@@ -1,0 +1,301 @@
+/* BoboLife — telas: título, criação, morte, ficha, menu, conquistas, cemitério, árvore, ajustes */
+'use strict';
+(function () {
+const B = window.B;
+const S = B.screens = {};
+const UI = B.ui;
+const $ = id => document.getElementById(id);
+const esc = B.esc;
+
+// ---------- título ----------
+const TAGS = ['Uma vida inteira em poucos toques.', 'Nasça. Erre. Ame. Repita.', 'Sua vida, suas escolhas, suas besteiras.', 'Do berço ao túmulo em 5 minutos.', 'Toda vida merece uma segunda chance (e uma terceira geração).', 'Vai ser rico, famoso ou preso? Só jogando.', 'O simulador de vida mais bobo do Brasil.', 'Agora com grupo da família no ZapZap. Boa sorte.', 'Príncipe, espiã, astronauta ou BoboTuber?', 'Mais de 1.700 jeitos de a vida dar errado (e certo).'];
+S.title = () => {
+  UI.show('title');
+  const tg = document.querySelector('#scr-title .tag'); if (tg) tg.textContent = B.pick(TAGS);
+  const save = B.loadSave();
+  $('btnContinue').hidden = !(save && !save.dead);
+  const demo = save && !save.dead && save.me ? Object.assign({}, save.me) : B.person({ age: B.rand(5, 70), g: B.chance(0.5) ? 'm' : 'f' }); demo.id = 'demo'; demo.bond = 95;
+  $('titleAv').innerHTML = B.avatar(demo);
+  const nAch = Object.keys(B.meta.ach).length;
+  $('titleStats').textContent = `${B.meta.lives || 0} vida(s) vivida(s) · ${nAch}/${B.sys.ach.ALL.length} conquistas · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões`;
+};
+
+// ---------- criação ----------
+let draft = null;
+const rollDraft = () => {
+  const country = B.chance(0.85) ? 'BR' : B.pick(Object.keys(B.COUNTRIES));
+  const g = B.chance(0.5) ? 'm' : 'f';
+  draft = { g, gMode: 'r', country, city: B.pick(B.COUNTRIES[country].cities), first: B.firstName(g, country), last: B.lastName(country), cls: '', traits: [], challenge: '' };
+};
+S.create = () => {
+  if (!draft) rollDraft();
+  UI.show('create');
+  drawCreate();
+};
+const drawCreate = () => {
+  const d = draft, C = B.COUNTRIES;
+  const prev = B.person({ age: 25, g: d.g, first: d.first, last: d.last }); prev.id = 'prev'; prev.bond = 90; prev.av = d.av || (d.av = B.avGen());
+  $('createBody').innerHTML = `
+  <div class="cr-av"><div class="pa">${B.avatar(prev)}</div><button class="btn sm" id="crRoll">🎲 Tudo aleatório</button></div>
+  <div class="two"><div class="fld"><label for="crFirst">Nome</label><input id="crFirst" maxlength="18" value="${esc(d.first)}"></div><div class="fld"><label for="crLast">Sobrenome</label><input id="crLast" maxlength="18" value="${esc(d.last)}"></div></div>
+  <div class="fld"><label>Gênero</label><div class="seg" id="crG"><button data-v="m" class="${d.gMode === 'm' ? 'on' : ''}">Menino</button><button data-v="f" class="${d.gMode === 'f' ? 'on' : ''}">Menina</button><button data-v="r" class="${d.gMode === 'r' ? 'on' : ''}">🎲 Sortear</button></div></div>
+  <div class="two"><div class="fld"><label for="crCountry">País</label><select id="crCountry">${Object.entries(C).map(([k, c]) => `<option value="${k}" ${k === d.country ? 'selected' : ''}>${c.flag} ${c.name}</option>`).join('')}</select></div>
+  <div class="fld"><label for="crCity">Cidade</label><select id="crCity">${C[d.country].cities.map(c => `<option ${c === d.city ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div>
+  <div class="fld"><label>Família</label><div class="seg" id="crCls">${[['', '🎲 Sorte'], ['pobre', 'Humilde'], ['media', 'Média'], ['rica', 'Rica'], ['milionaria', 'Milionária']].map(([k, n]) => `<button data-v="${k}" class="${d.cls === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  <div class="fld"><label>Personalidade (até 2, ou deixe vazio para sortear)</label><div class="traitpick" id="crTr">${Object.entries(B.TRAITS).map(([k, t]) => `<button data-v="${k}" class="${d.traits.includes(k) ? 'on' : ''}" title="${esc(t.d)}">${t.icon} ${esc(t.name)}</button>`).join('')}</div></div>
+  <div class="fld"><label for="crCh">Desafio (opcional)</label><select id="crCh"><option value="">Sem desafio — só viver</option>${B.sys.ach.CHALLENGES.map(c => `<option value="${c.id}" ${d.challenge === c.id ? 'selected' : ''}>${c.icon} ${esc(c.n)}${B.meta.challenges && B.meta.challenges[c.id] ? ' ✓' : ''}</option>`).join('')}</select></div>
+  ${B.MODES.length ? `<div class="fld"><label for="crMode">Modo de vida</label><select id="crMode"><option value="">🙂 Vida normal</option>${B.MODES.map(m => `<option value="${m.id}" ${d.mode === m.id ? 'selected' : ''}>${m.icon} ${esc(m.n)}</option>`).join('')}</select>${d.mode ? `<p class="tiny" style="margin:4px 2px 0;opacity:.75">${esc((B.MODES.find(m => m.id === d.mode) || {}).d || '')}</p>` : ''}</div>` : ''}
+  <button class="btn primary big" id="crGo" style="width:100%;margin-top:8px">Nascer! 👶</button>`;
+  $('crRoll').onclick = () => { B.sfx('pop'); rollDraft(); drawCreate(); };
+  $('crFirst').oninput = e => d.first = e.target.value; $('crLast').oninput = e => d.last = e.target.value;
+  $('crG').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.gMode = b.dataset.v; d.g = d.gMode === 'r' ? (B.chance(0.5) ? 'm' : 'f') : d.gMode; d.first = B.firstName(d.g, d.country); d.av = null; drawCreate(); };
+  $('crCountry').onchange = e => { d.country = e.target.value; d.city = B.pick(C[d.country].cities); d.first = B.firstName(d.g, d.country); d.last = B.lastName(d.country); drawCreate(); };
+  $('crCity').onchange = e => d.city = e.target.value;
+  $('crCls').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.cls = b.dataset.v; drawCreate(); };
+  $('crTr').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const k = b.dataset.v; if (d.traits.includes(k)) d.traits = d.traits.filter(x => x !== k); else { d.traits.push(k); if (d.traits.length > 2) d.traits.shift(); } drawCreate(); };
+  $('crCh').onchange = e => d.challenge = e.target.value;
+  if ($('crMode')) $('crMode').onchange = e => { d.mode = e.target.value; drawCreate(); };
+  $('crGo').onclick = () => S.startLife();
+};
+S.startLife = (opts) => {
+  const d = opts || draft || (rollDraft(), draft);
+  const g = d.g || (B.chance(0.5) ? 'm' : 'f');
+  const first = (d.first || '').trim().replace(/[<>]/g, '') || B.firstName(g, d.country);
+  let traits = d.traits && d.traits.length ? d.traits.slice() : null;
+  if (traits && traits.length === 1) { const more = B.rollTraits(3).filter(t => t !== traits[0]); traits.push(more[0]); }
+  B.newLife({ g, first, last: (d.last || '').trim().replace(/[<>]/g, '') || undefined, country: d.country, city: d.city, cls: d.cls || undefined, traits, challenge: d.challenge || null, mode: d.mode || null });
+  if (d.av) B.G.me.av = Object.assign({}, d.av);
+  draft = null;
+  S.game();
+  B.sfx('good');
+  if (B.G.challenge) { const c = B.sys.ach.CHALLENGES.find(x => x.id === B.G.challenge); if (c) UI.toast('Desafio: ' + c.n, c.icon); }
+};
+S.quick = () => { const country = B.chance(0.88) ? 'BR' : B.pick(Object.keys(B.COUNTRIES)); const g = B.chance(0.5) ? 'm' : 'f'; S.startLife({ g, country, city: B.pick(B.COUNTRIES[country].cities), first: B.firstName(g, country), last: B.lastName(country), traits: [], cls: '' }); };
+S.game = () => {
+  UI.resetLog();
+  UI.show('game');
+  UI.render();
+  setTimeout(() => { if (B.G && B.G.me.age === 0 && B.G.log.length <= 2) { $('btnAge').classList.add('pulse'); B.sys.dreams.tutorial(); } }, 600);
+  UI.pump();
+};
+
+// ---------- morte ----------
+const epitaph = (G, t) => {
+  const n = G.me.first;
+  const list = {
+    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu alguns.', 'Santo': 'O céu ganhou mais um anjo (que pagava as contas em dia).',
+    'Vilão': 'Ninguém foi ao velório. Só por garantia.', 'Celebridade': 'Saiu de cena, mas não dos stories.', 'Partiu cedo demais': 'Uma vela que queimou rápido e brilhou forte.'
+  };
+  for (const k in list) if (t.n.startsWith(k.slice(0, 6))) return list[k];
+  return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, `"Eu avisei que não estava me sentindo bem." — ${n}`, `${n} viveu do seu jeito. Meio bobo, mas do seu jeito.`]);
+};
+S.death = () => {
+  const G = B.G; if (!G || !G.dead) return;
+  B.sys.ach.check(true);
+  const titles = B.sys.ach.titles(G);
+  const main = titles[0];
+  G._title = main.n; G._titleIcon = main.icon;
+  if (!G._buried) {
+    G._buried = true;
+    try { B.run('death'); } catch (e) { console.error(e); }
+    B.meta.cemetery = B.meta.cemetery || [];
+    B.meta.cemetery.unshift({ name: B.name(G.me), g: G.me.g, born: G.birthYear, died: G.year, age: G.me.age, cause: G.dead.cause, title: main.n, icon: main.icon, nw: B.netWorth(), cpi: G.cpi, gen: G.gen, av: G.me.av, fam: (G.dynasty && G.dynasty.name) || G.me.last, dream: G.dream ? B.sys.dreams.def(G.dream).n + (G.dreamDone ? ' ✅' : ' 💭') : '', moments: G.moments.slice(-8), fame: G.fame, kids: G.flags.kids || 0, real: B.netWorth() / (G.cpi || 1) });
+    B.meta.cemetery = B.meta.cemetery.slice(0, 60);
+    B.saveMeta(); B.save();
+    B.sfx('death');
+  }
+  const kids = G.npcs.filter(p => p.alive && p.rel === 'filho');
+  const inh = B.inheritance(G);
+  const nw = B.netWorth();
+  const lifeAch = (G.achLife || []).length;
+  const deg = G.edu.degrees.length ? G.edu.degrees[G.edu.degrees.length - 1] : 'Sem estudo';
+  const prof = G.jobsHad.length ? (B.jobDef(G.jobsHad[G.jobsHad.length - 1]) || {}).name : (G.career.music ? 'Artista' : G.career.fb ? 'Jogador(a)' : G.tube && G.tube.subs >= 1000 ? 'BoboTuber' : G.career.special || '—');
+  const karmaW = G.karma >= 80 ? 'Iluminado' : G.karma >= 60 ? 'Do bem' : G.karma >= 40 ? 'Neutro' : G.karma >= 20 ? 'Duvidoso' : 'Péssimo';
+  const me = Object.assign({}, G.me, { alive: false });
+  $('scr-death').innerHTML = `<div class="dz">
+    <div class="tomb">${B.avatar(me, { dead: true })}<h2>${esc(B.name(G.me))}</h2><p>${G.birthYear} – ${G.year}</p><p>${main.icon} ${esc(main.n)}</p></div>
+    <p class="epi">“${esc(epitaph(G, main))}”</p>
+    <p class="dcause">Morreu aos ${G.me.age} anos · ${esc(G.dead.cause)}</p>
+    ${G.dream ? `<p class="dcause">🌠 Sonho: ${esc(B.sys.dreams.def(G.dream).n)} — ${G.dreamDone ? 'realizado aos ' + G.dreamDone + ' anos ✅' : 'não realizado 💭'}</p>` : ''}
+    <div class="ribbons">${titles.slice(0, 4).map((t, i) => `<span class="ribbon${i === 0 ? ' main' : ''}">${t.icon} ${esc(t.n)}</span>`).join('')}</div>
+    <div class="dstats">
+      <div><b>${B.fmt(nw)}</b><small>Patrimônio final</small></div>
+      <div><b>${B.fmt(G.lifeEarned || 0)}</b><small>Ganhou na vida</small></div>
+      <div><b>${esc(prof || '—')}</b><small>Última profissão</small></div>
+      <div><b>${esc(deg.split(' (')[0])}</b><small>Escolaridade</small></div>
+      <div><b>${G.flags.kids || 0}</b><small>Filhos</small></div>
+      <div><b>${G.flags.marriages || 0}</b><small>Casamentos</small></div>
+      <div><b>${G.fame}%</b><small>Fama</small></div>
+      <div><b>${karmaW}</b><small>Karma</small></div>
+      <div><b>${lifeAch}</b><small>Conquistas nesta vida</small></div>
+      <div><b>${G.record.length}</b><small>Condenações</small></div>
+    </div>
+    <div class="chart">${UI.chart(G.hist, [{ name: 'Felicidade', c: '#ffc83d', get: h => h.hap, min: 0, max: 100 }, { name: 'Saúde', c: '#ff5a4e', get: h => h.hea, min: 0, max: 100 }])}</div>
+    <div class="chart">${UI.chart(G.hist, [{ name: 'Patrimônio ao longo da vida', c: '#45d6a2', get: h => h.nw / 1, fill: 1 }])}</div>
+    <h3 class="epi" style="font-size:18px">Momentos marcantes</h3>
+    <div class="tl">${G.moments.slice(-18).map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('') || '<div>Uma vida discreta.</div>'}</div>
+    <div class="bio" id="bio" hidden></div>
+    <div id="dExtra"></div>
+    ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">Herança estimada: ${B.fmt(G.flags.heir && G.flags.heir !== 'gato' ? inh.total : inh.perKid)} ${G.flags.heir ? '(testamento)' : 'por herdeiro'}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${k.age} anos)</button>`).join('')}` : ''}
+    <button class="btn" id="dBio" hidden>✨ Biografia escrita por IA</button>
+    <button class="btn" id="dCopy">📋 Copiar obituário</button>
+    <button class="btn primary big" id="dNew">Nova vida</button>
+    <button class="btn" id="dMenu" style="background:transparent;color:#fff;border:2px solid #fff3">Menu principal</button>
+  </div>`;
+  UI.show('death');
+  $('scr-death').scrollTop = 0;
+  $('scr-death').querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { B.sfx('good'); B.continueAs(b.dataset.kid); S.game(); });
+  $('dNew').onclick = () => { B.sfx('tap'); B.clearSave(); B.G = null; S.create(); };
+  $('dMenu').onclick = () => { B.sfx('tap'); S.title(); };
+  $('dCopy').onclick = async () => {
+    const txt = `🪦 ${B.name(G.me)} (${G.birthYear}–${G.year})\n${main.icon} ${main.n}\nMorreu aos ${G.me.age} anos: ${G.dead.cause}.\n“${epitaph(G, main)}”\nPatrimônio: ${B.fmt(nw)}\n\n${G.moments.slice(-10).map(m => `${m.age} anos: ${m.icon} ${m.t}`).join('\n')}\n\n— vivido no BoboLife`;
+    try { await navigator.clipboard.writeText(txt); UI.toast('Obituário copiado!', '📋'); } catch (e) { UI.toast('Não foi possível copiar.', '⚠️'); }
+  };
+  if (B.ai && B.ai.ready) { $('dBio').hidden = false; $('dBio').onclick = () => B.ai.biography(G, $('bio'), $('dBio')); }
+};
+
+// ---------- ficha ----------
+S.sheetMe = () => {
+  const G = B.G, me = G.me;
+  const o = B.o();
+  const skills = Object.entries(G.skills).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const kv = (k, v) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  return {
+    title: 'Sua ficha',
+    top: `<div class="prof"><div class="pa">${B.avatar(me)}</div><div><h4>${esc(B.name(me))}</h4><p>${B.anos(me.age)} · ${me.sign[1]} ${me.sign[0]} · ${B.COUNTRIES[G.country].flag} ${esc(G.city)}</p><p>${esc(UI.status())}</p></div></div>
+    <div style="margin:2px 4px 10px">${me.traits.map(t => `<span class="trait" title="${esc(B.TRAITS[t].d)}">${B.TRAITS[t].icon} ${esc(B.TRAITS[t].name)}</span>`).join('')}</div>
+    <div style="padding:0 4px">${kv('Patrimônio', B.fmt(B.netWorth()))}${kv('Dinheiro', B.fmt(G.money))}${kv('Escolaridade', B.EDU_NAMES[G.edu.level])}${G.edu.degrees.length ? kv('Diplomas', G.edu.degrees.length + '') : ''}${kv('Orientação', { h: 'Hétero', g: me.g === 'f' ? 'Lésbica' : 'Gay', b: 'Bissexual' }[me.orient])}${kv('Karma', G.karma >= 80 ? 'Iluminado 😇' : G.karma >= 60 ? 'Do bem 🙂' : G.karma >= 40 ? 'Neutro 😐' : G.karma >= 20 ? 'Duvidoso 😏' : 'Péssimo 😈')}${kv('Fama', G.fame + '%')}${G.followers ? kv('Seguidores', B.short(G.followers)) : ''}${kv('Geração', G.gen + 'ª' + (G.dynasty ? ' · família ' + G.dynasty.name : ''))}${G.record.length ? kv('Ficha criminal', G.record.map(r => r.crime).join(', ')) : kv('Ficha criminal', 'Limpa')}${Object.keys(G.licenses).length ? kv('Licenças', Object.keys(G.licenses).map(k => ({ carro: 'Carro', moto: 'Moto', barco: 'Barco', piloto: 'Piloto' })[k]).join(', ')) : ''}${G.challenge ? kv('Desafio', (B.sys.ach.CHALLENGES.find(c => c.id === G.challenge) || {}).n + (G.flags.challengeDone ? ' ✅' : '')) : ''}</div>
+    <div class="chart" style="margin:10px 0">${UI.chart(G.hist, [{ name: 'Felicidade', c: '#ffc83d', get: h => h.hap, min: 0, max: 100 }, { name: 'Saúde', c: '#ff5a4e', get: h => h.hea, min: 0, max: 100 }, { name: 'Inteligência', c: '#4d7cfe', get: h => h.int, min: 0, max: 100 }])}</div>`,
+    items: [
+      skills.length ? { h: 'Habilidades' } : null,
+      ...skills.slice(0, 8).map(([k, v]) => ({ icon: B.SKILLS[k].icon, t: B.SKILLS[k].name, meter: { v, c: '#4d7cfe' }, r: v + '' })),
+      ...B.sys.dreams.items(),
+      { h: 'Vida' },
+      { icon: '⭐', t: 'Momentos marcantes', s: `${G.moments.length} momentos`, go: true, fn: () => UI.push(S.viewMoments) },
+      { icon: '🌳', t: 'Árvore da família', go: true, fn: () => UI.push(S.viewTree) },
+      G.god ? { h: 'Modo Deus' } : null,
+      ...(G.god ? Object.keys(B.STATS).map(k => ({ icon: '⚡', t: B.STATS[k] + ' → 100%', fn: () => { me[k] = 100; UI.render(); UI.refresh(); } })).concat([{ icon: '💸', t: '+ R$ 1 milhão', fn: () => { G.money += B.price(1e6); UI.render(); UI.refresh(); } }, { icon: '🩹', t: 'Curar todas as doenças', fn: () => { G.dis = []; UI.refresh(); } }]) : [])
+    ]
+  };
+};
+S.viewMoments = () => ({ title: 'Momentos', items: B.G.moments.length ? B.G.moments.slice().reverse().map(m => ({ icon: m.icon, t: m.t, s: `${B.anos(m.age)} · ${m.year}` })) : [{ empty: 'Ainda nada marcante. Vá viver!' }] });
+S.viewTree = () => {
+  const G = B.G;
+  const lives = (G.dynasty && G.dynasty.lives) || [];
+  const gp = G.npcs.filter(p => p.rel === 'avo'), par = G.npcs.filter(p => ['mae', 'pai'].includes(p.rel)), sib = G.npcs.filter(p => p.rel === 'irmao'), sp = G.npcs.filter(p => p.rel === 'conjuge'), kids = G.npcs.filter(p => p.rel === 'filho'), gk = G.npcs.filter(p => p.rel === 'neto');
+  const row = p => ({ av: p, t: B.name(p), s: `${B.relName(p)} · ${p.alive ? B.anos(p.age) : '✝ ' + (p.deathAge ?? p.age)}` });
+  return {
+    title: 'Árvore da família',
+    items: [
+      lives.length ? { h: `Dinastia ${G.dynasty.name}` } : null,
+      ...lives.map((l, i) => ({ icon: l.icon || '🪦', t: `${i + 1}ª geração · ${l.name}`, s: `${l.born}–${l.died} · ${l.title || ''} · ${B.fmt(l.nw)}` })),
+      lives.length ? { icon: '👉', t: `${G.gen}ª geração · ${B.name(G.me)} (você)`, hot: true } : null,
+      gp.length ? { h: 'Avós' } : null, ...gp.map(row),
+      par.length ? { h: 'Pais' } : null, ...par.map(row),
+      sib.length ? { h: 'Irmãos' } : null, ...sib.map(row),
+      sp.length ? { h: 'Cônjuge' } : null, ...sp.map(row),
+      kids.length ? { h: 'Filhos' } : null, ...kids.map(row),
+      gk.length ? { h: 'Netos' } : null, ...gk.map(row)
+    ]
+  };
+};
+
+// ---------- menu ----------
+S.menu = () => ({
+  title: 'Menu',
+  items: [
+    { icon: '🪪', t: 'Sua ficha', go: true, fn: () => UI.push(S.sheetMe) },
+    { icon: '🏆', t: 'Conquistas', s: `${Object.keys(B.meta.ach).length}/${B.sys.ach.ALL.length}`, go: true, fn: () => UI.push(S.viewAch) },
+    { icon: '🪦', t: 'Cemitério', s: `${(B.meta.cemetery || []).length} vidas`, go: true, fn: () => UI.push(S.viewCem) },
+    { icon: '⚙️', t: 'Ajustes', go: true, fn: () => UI.push(S.viewCfg) },
+    { icon: '❔', t: 'Como jogar', go: true, fn: () => UI.push(S.viewHelp) },
+    { h: 'Jogo' },
+    { icon: '🏠', t: 'Salvar e voltar ao início', fn: () => { B.save(); UI.close(); S.title(); } },
+    { icon: '🔄', t: 'Recomeçar com uma nova vida', fn: async () => { if (await UI.confirm('Nova vida?', 'Sua vida atual será perdida para sempre.', 'Recomeçar', 'Cancelar', '🔄')) { B.clearSave(); B.G = null; UI.close(); S.create(); } } }
+  ]
+});
+S.viewAch = () => {
+  const all = B.sys.ach.ALL, got = B.meta.ach;
+  const n = Object.keys(got).length;
+  return {
+    title: 'Conquistas',
+    top: `<div style="padding:6px 4px"><b>${n} de ${all.length}</b> desbloqueadas<div class="achbar"><i style="width:${n / all.length * 100}%"></i></div></div>`,
+    items: [...all.filter(a => got[a.id]).map(a => ({ icon: a.icon, t: a.n, s: a.d + (got[a.id].who ? ' · por ' + got[a.id].who : '') })), { h: 'Bloqueadas' }, ...all.filter(a => !got[a.id]).map(a => ({ icon: '🔒', t: a.n, s: a.d, dis: true }))]
+  };
+};
+S.viewCem = () => {
+  const c = B.meta.cemetery || [];
+  const rec = (lab, icon, sel, fmt) => { if (!c.length) return ''; const l = c.reduce((a, b) => (sel(b) > sel(a) ? b : a)); return `<div class="kv"><span>${icon} ${lab}</span><b>${esc(l.name)} · ${fmt(l)}</b></div>`; };
+  const top = c.length ? `<div class="panel" style="box-shadow:none;border:1px solid var(--line);margin:6px 0 4px"><h4>Recordes da família <small>${c.length} vidas · ${c.reduce((s, l) => s + l.age, 0)} anos vividos</small></h4>${rec('Vida mais longa', '🐢', l => l.age, l => l.age + ' anos')}${rec('Mais rica', '💰', l => l.real ?? l.nw / (l.cpi || 1), l => B.fmt(l.nw))}${rec('Mais famosa', '🌟', l => l.fame || 0, l => (l.fame || 0) + '% de fama')}${rec('Mais filhos', '👶', l => l.kids || 0, l => (l.kids || 0) + ' filhos')}</div>` : '';
+  return { title: 'Cemitério', top, items: c.length ? c.map(l => ({ av: { id: 'c' + l.name, age: l.age, g: l.g, av: l.av, alive: false, first: l.name }, t: l.name, s: `${l.born}–${l.died} · ${l.icon} ${l.title}`, r: B.fmt(l.nw), go: true, fn: () => UI.push(() => S.viewGrave(l)) })) : [{ empty: 'Ninguém enterrado ainda. Que bom!' }] };
+};
+S.viewGrave = l => {
+  const p = { id: 'c' + l.name, age: l.age, g: l.g, av: l.av, alive: false, first: l.name };
+  return { title: l.name, top: `<div class="prof"><div class="pa">${B.avatar(p, { dead: true })}</div><div><h4>${esc(l.name)}</h4><p>${l.born}–${l.died} · ${l.age} anos</p><p>${l.icon} ${esc(l.title)}</p></div></div>`, items: [{ icon: '🕯️', t: 'Causa da morte', s: l.cause }, { icon: '💰', t: 'Patrimônio final', s: B.fmt(l.nw) }, { icon: '🌳', t: 'Família', s: (l.fam || '') + (l.gen ? ' · ' + l.gen + 'ª geração' : '') }, l.dream ? { icon: '🌠', t: 'Sonho', s: l.dream } : null, l.moments && l.moments.length ? { h: 'Momentos' } : null, ...(l.moments || []).map(m => ({ icon: m.icon, t: m.t, s: m.age + ' anos' }))] };
+};
+S.viewCfg = () => {
+  const s = B.meta.settings;
+  const tg = (k, icon, t, sub, after) => ({ icon, t: t + (s[k] ? ' · Ligado' : ' · Desligado'), s: sub, hot: s[k], fn: () => { s[k] = !s[k]; B.saveMeta(); if (after) after(s[k]); UI.refresh(); } });
+  return {
+    title: 'Ajustes',
+    items: [
+      tg('sound', '🔊', 'Sons', 'Efeitos sonoros sintetizados'),
+      tg('vibrate', '📳', 'Vibração', 'No celular'),
+      tg('fast', '⏩', 'Modo rápido', 'Menos popups por ano'),
+      B.ai && B.ai.available ? tg('ai', '✨', 'Eventos criados por IA', 'Claude escreve eventos únicos para sua vida (beta)', on => { if (on) B.ai.warm(); }) : { icon: '✨', t: 'Eventos criados por IA', s: 'Indisponível nesta visualização', dis: true },
+      B.G ? { icon: '⚡', t: 'Modo Deus' + (B.G.god ? ' · Ligado' : ''), s: 'Edite atributos na ficha (desativa conquistas nesta vida)', hot: B.G.god, fn: async () => { if (B.G.god) return; if (await UI.confirm('Modo Deus?', 'Você poderá trapacear, mas esta vida não ganhará conquistas.', 'Ativar', 'Cancelar', '⚡')) { B.G.god = true; B.save(); UI.refresh(); } } } : null,
+      { h: 'Dados' },
+      B.cloud && B.cloud.ready ? { icon: '☁️', t: 'Sincronizar agora', s: B.cloud.label(), fn: async () => { B.save(); B.saveMeta(); await B.cloud.push(); UI.toast(B.cloud.state === 'on' ? 'Vida salva na sua conta!' : 'Não consegui falar com a nuvem.', '☁️'); UI.refresh(); } } : null,
+      B.G ? { icon: '📤', t: 'Copiar código do save', s: 'Para levar sua vida para outro aparelho', fn: async () => { try { B.save(); const code = btoa(unescape(encodeURIComponent(JSON.stringify(B.store.get('bobolife.save.v1', null))))); await navigator.clipboard.writeText('BOBO1:' + code); UI.toast('Código copiado! Cole em outro aparelho.', '📤'); } catch (e) { UI.toast('Não foi possível copiar.', '⚠️'); } } } : null,
+      { icon: '📥', t: 'Colar código de save', s: 'Restaura uma vida exportada', fn: async () => { const v = await UI.ask('Importar save', 'Cole aqui o código que começa com BOBO1:', '', { icon: '📥', max: 5000000, placeholder: 'BOBO1:...' }); if (!v) return; try { const s = JSON.parse(decodeURIComponent(escape(atob(v.trim().replace(/^BOBO1:/, ''))))); if (!s || !s.me) throw 0; B.store.set('bobolife.save.v1', s); UI.close(); UI.toast('Vida importada!', '📥'); S.title(); } catch (e) { UI.info('Código inválido', 'Não consegui ler esse código de save.', '⚠️'); } } },
+      { icon: '🗑️', t: 'Apagar todos os dados', s: 'Conquistas, cemitério e vida atual', fn: async () => { if (await UI.confirm('Apagar tudo?', 'Isso não pode ser desfeito.', 'Apagar', 'Cancelar', '🗑️')) { B.store.del('bobolife.meta.v1'); B.clearSave(); location.reload(); } } },
+      { note: `${B.cloud ? B.cloud.label() : ''} · BoboLife · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões · ${B.QUIZ.length} perguntas · ${B.sys.ach.ALL.length} conquistas.` }
+    ]
+  };
+};
+S.viewHelp = () => ({
+  title: 'Como jogar',
+  items: [
+    { icon: '➕', t: 'Aperte +1 ANO', s: 'Cada toque é um ano da sua vida. Eventos aparecem e você decide.' },
+    { icon: '💼', t: 'Carreira', s: 'Escola, faculdade, empregos, concursos, bicos e carreiras especiais (música, futebol, política...).' },
+    { icon: '🏠', t: 'Bens', s: 'Imóveis, carros, luxo, banco, ações, cripto e negócios próprios.' },
+    { icon: '👥', t: 'Pessoas', s: 'Família, amigos, amor (inclusive o app Bobinder), filhos e pets.' },
+    { icon: '⚡', t: 'Ações', s: 'Academia, hobbies, saúde, viagens, cassino, crimes, redes sociais e loucuras.' },
+    { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
+    { icon: '⌨️', t: 'Atalho', s: 'No computador, aperte espaço para envelhecer.' },
+    { h: 'Novidades' },
+    { icon: '👑', t: 'Nascer na realeza', s: 'Na criação, escolha o modo de vida da realeza no Reino da Bobônia: coroação, decretos e revoluções.' },
+    { icon: '💬', t: 'ZapZap', s: 'Em Ações: os grupos da família, amigos e trabalho reagem a tudo que acontece na sua vida.' },
+    { icon: '📹', t: 'BoboTube, espião e astronauta', s: 'Novas carreiras especiais na aba Carreira. Para virar agente secreto, espere o convite certo…' },
+    { icon: '💼', t: 'O Grande Golpe', s: 'Em Ações → Crimes: monte a equipe, escolha o plano e tente o golpe do século.' },
+    { icon: '🕹️', t: 'Fliperama e minijogos', s: 'Em Ações → Diversão: 7 minijogos novos, pescaria, kart e recordes.' },
+    { icon: '📅', t: 'Vida do dia', s: 'Na tela inicial: todo mundo nasce com o mesmo personagem e a mesma meta no dia.' },
+    { icon: '📰', t: 'Jornal e cartão da vida', s: 'Na morte, sua vida vira manchete e dá para baixar um cartão para compartilhar.' },
+    { h: 'Dicas' },
+    { icon: '🌠', t: 'Sonho de vida', s: 'Aos 14 você escolhe um sonho. Realizá-lo dá um baita bônus e aparece no seu túmulo.' },
+    { icon: '📝', t: 'ENEM e concursos', s: 'Provas são quizzes de verdade. Acertar garante faculdade federal e cargos públicos estáveis.' },
+    { icon: '🎯', t: 'Desafios', s: 'Na criação da vida, escolha um desafio (ex.: presidente antes dos 50) para uma meta extra.' },
+    { icon: '🧬', t: 'Traços', s: 'Cada pessoa nasce com 2 traços (sortudo, gênio, preguiçoso...) que mudam bastante o jogo.' },
+    { icon: '✨', t: 'IA', s: 'Em Ajustes, ligue os eventos criados por IA para situações únicas na sua vida. No túmulo, peça uma biografia.' },
+    { icon: '🤡', t: 'Segredo', s: 'Experimente batizar alguém com o nome do jogo...' }
+  ]
+});
+
+// ---------- painéis laterais (telas largas) ----------
+UI.renderSides = () => {
+  if (window.innerWidth < 1180) return;
+  const G = B.G; if (!G) return;
+  const me = G.me;
+  $('sideL').innerHTML = `<div class="brand">Bobo<span>Life</span></div>
+  <div class="panel"><h4>${esc(B.name(me))} <small>${B.anos(me.age)}</small></h4>
+  ${me.traits.map(t => `<span class="trait">${B.TRAITS[t].icon} ${esc(B.TRAITS[t].name)}</span>`).join('')}
+  <div class="kv"><span>Patrimônio</span><b>${B.fmt(B.netWorth())}</b></div><div class="kv"><span>Signo</span><b>${me.sign[1]} ${me.sign[0]}</b></div><div class="kv"><span>Onde</span><b>${B.COUNTRIES[G.country].flag} ${esc(G.city)}</b></div><div class="kv"><span>Ano</span><b>${G.year}</b></div><div class="kv"><span>Escolaridade</span><b>${B.EDU_NAMES[G.edu.level]}</b></div>${G.fame ? `<div class="kv"><span>Fama</span><b>${G.fame}%</b></div>` : ''}</div>
+  <div class="panel"><h4>Sua vida em gráfico</h4><div class="chart">${UI.chart(G.hist, [{ name: 'Felicidade', c: '#ffc83d', get: h => h.hap, min: 0, max: 100 }, { name: 'Saúde', c: '#ff5a4e', get: h => h.hea, min: 0, max: 100 }])}</div><div class="chart">${UI.chart(G.hist, [{ name: 'Patrimônio', c: '#14a39a', get: h => h.nw, fill: 1 }])}</div></div>`;
+  const n = Object.keys(B.meta.ach).length, tot = B.sys.ach.ALL.length;
+  const ch = G.challenge ? B.sys.ach.CHALLENGES.find(c => c.id === G.challenge) : null;
+  $('sideR').innerHTML = `<div class="panel"><h4>Momentos <small>${G.moments.length}</small></h4><div class="moments">${G.moments.slice(-10).reverse().map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('')}</div></div>
+  <div class="panel"><h4>Conquistas <small>${n}/${tot}</small></h4><div class="achbar"><i style="width:${n / tot * 100}%"></i></div>${(G.achLife || []).slice(-4).map(id => { const a = B.sys.ach.ALL.find(x => x.id === id); return a ? `<div class="kv"><span>${a.icon} ${esc(a.n)}</span><b>nova</b></div>` : ''; }).join('')}</div>
+  ${ch ? `<div class="panel"><h4>Desafio</h4><p style="margin:0;font-weight:800">${ch.icon} ${esc(ch.n)} ${G.flags.challengeDone ? '✅' : ''}</p></div>` : ''}
+  ${G.news ? `<div class="panel"><h4>Jornal de ${G.news.year}</h4><p style="margin:0">📰 ${esc(G.news.t)}</p></div>` : ''}`;
+};
+})();

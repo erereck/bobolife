@@ -1,0 +1,196 @@
+/* BoboLife — mundo: notícias, calendário, heranças */
+'use strict';
+(function () {
+const B = window.B;
+const W = B.sys.world = {};
+
+// manchete do ano
+B.on('year', G => {
+  const pool = B.NEWS.filter(n => { try { return !n.cond || n.cond(G); } catch (e) { return false; } });
+  if (!pool.length) return;
+  const n = B.pickW(pool, x => x.p ?? 1);
+  G.news = { year: G.year, t: n.t };
+  if (n.fx) { try { n.fx(G); } catch (e) { console.error(e); } }
+  if (G.me.age >= 8) B.log('📰 ' + n.t);
+}, 3);
+
+// herança quando parentes morrem
+B.onNpcDeath = (p, cause) => {
+  const G = B.G;
+  if (['mae', 'pai', 'avo', 'conjuge', 'tio'].includes(p.rel) && (p.money || 0) > 0) {
+    let share = p.rel === 'conjuge' ? 1 : p.rel === 'avo' ? 0.15 : p.rel === 'tio' ? (B.chance(0.2) ? 0.3 : 0) : 1 / Math.max(1, B.npcs('irmao').length + 1 + (p.rel === 'pai' || p.rel === 'mae' ? (B.parents().length ? 1 : 0) : 0));
+    if (p.bond < 20 && p.rel !== 'conjuge') share *= 0.2;
+    const v = Math.round(p.money * share * 0.92);
+    if (v > 0) {
+      setTimeout(() => {
+        B.money(v);
+        B.log(`Você herdou ${B.fmt(v)} de ${B.first(p)}.`, 'good');
+        if (v > B.price(1e6)) B.memory(`Herdou ${B.fmt(v)}`, '💰');
+        if (B.ui) B.ui.render();
+      }, 0);
+    }
+  }
+  if (p.rel === 'conjuge') { p.rel = 'conjuge'; G.flags.widowed = true; }
+};
+
+// datas do calendário
+B.on('year', G => {
+  const a = G.me.age;
+  if (G.year % 4 === 2 && a >= 18 && !G.prison) {
+    if (G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year) {
+      if (B.chance(0.18)) { G.flags.w_copa = G.year; B.stat('hap', 8); B.log('🏆 O BRASIL É CAMPEÃO DA COPA DO MUNDO! Buzinaço na rua até 4 da manhã!', 'good'); }
+      else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.log(B.pick(['A Seleção caiu nas quartas de final da Copa. O país inteiro de luto por 3 dias.', 'O Brasil perdeu nos pênaltis na Copa. Seu tio culpou o técnico.', 'Copa do Mundo! O bairro inteiro parou pra ver o jogo no telão da padaria.'])); }
+    }
+  }
+  if (G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.log(B.pick(['Ano de eleição: seu grupo da família virou um campo de batalha.', 'Você votou e ganhou um adesivo "Eu votei". Cidadania!', 'Teve debate na TV e seu tio gritou com a televisão.']));
+  if (a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.log('Eleições municipais: um candidato a vereador te deu um santinho com a cara dele de terno.');
+}, 4);
+
+// eventos centrais do motor
+B.ev({
+  id: 'w_alistamento', min: 18, max: 18, p: 1, cond: G => G.me.g === 'm' && G.country === 'BR', icon: '🎖️', title: 'Alistamento militar',
+  text: 'Você completou 18 anos e precisa se alistar no Exército, como manda a lei.',
+  choices: [
+    { t: 'Torcer pela dispensa', fx: () => { if (B.chance(0.85)) return 'Você foi dispensado por "excesso de contingente". Ganhou um certificado e foi pra casa.'; B.setFlag('militar'); B.stat('hea', 6); B.stat('hap', -6); return 'Você foi convocado! Um ano de quartel, cabelo raspado e acordar às 5h.'; } },
+    { t: 'Querer servir', fx: () => { B.setFlag('militar'); B.stat('hea', 8); B.stat('karma', 2); B.skill('luta', 8); B.memory('Serviu o Exército', '🎖️'); return 'Você serviu o Exército por um ano. Aprendeu a arrumar a cama em 30 segundos.'; } }
+  ]
+});
+B.ev({
+  id: 'w_meiaidade', min: 42, max: 52, p: 0.15, icon: '🏍️', title: 'Crise de meia-idade',
+  text: 'Você acordou e percebeu que tem mais passado que futuro. Bateu a crise de meia-idade.',
+  choices: [
+    { t: 'Comprar uma moto esportiva', fx: () => { const c = B.price(85000); if (!B.pay(c)) return { t: 'Você queria uma moto, mas comprou um capacete e ficou nisso.', c: 'bad' }; B.addItem({ kind: 'carro', name: 'Moto da crise', icon: '🏍️', value: c, price: c, cond: 100 }); B.stat('hap', 12); return { t: 'Você comprou uma moto esportiva e uma jaqueta de couro. Sentiu-se com 25 anos.', c: 'good' }; } },
+    { t: 'Fazer um mochilão', fx: () => { B.stat('hap', 14); B.incFlag('trips'); return { t: 'Você fez um mochilão pela América do Sul e postou 900 fotos.', c: 'good' }; } },
+    { t: 'Fazer terapia e aceitar', fx: () => { B.stat('hap', 6); B.stat('int', 2); return 'Você aceitou a passagem do tempo com serenidade. Que maturidade!'; } },
+    { t: 'Pintar o cabelo de azul', fx: () => { B.stat('look', B.rand(-5, 5)); B.stat('hap', 8); return 'Você pintou o cabelo de azul. Seus filhos fingem que não te conhecem.'; } }
+  ]
+});
+B.ev({
+  id: 'w_presente_avo', min: 4, max: 17, p: 0.15, once: false, setup: () => { const a = B.npcs('avo').filter(p => p.bond > 40); return a.length ? { a: B.pick(a) } : null; }, icon: '👵',
+  fx: (G, c) => { const v = B.price(B.rand(20, 200)); B.money(v); B.bond(c.a, 2); return { t: `${B.relName(c.a)} ${B.first(c.a)} te deu ${B.fmt(v)} escondido e disse "não conta pros seus pais".`, c: 'good' }; }
+});
+B.ev({
+  id: 'w_namoro_pede_morar', min: 20, max: 60, p: 0.12, setup: () => { const p = B.partner(); return p && p.rel === 'namorado' && p.together >= 1 && p.bond > 60 ? { p } : null; }, icon: '📦', title: 'Morar junto?',
+  text: (G, c) => `${B.first(c.p)} perguntou se vocês não deveriam morar juntos.`,
+  choices: [
+    { t: 'Bora!', fx: (G, c) => { B.bond(c.p, 12); B.stat('hap', 8); c.p.livesWith = true; return { t: `Você e ${B.first(c.p)} foram morar juntos. A briga pela tampa da pasta de dente começou.`, c: 'good' }; } },
+    { t: 'Ainda é cedo', fx: (G, c) => { B.bond(c.p, -10); return { t: `${B.first(c.p)} ficou chatead${B.gp(c.p, 'o', 'a')}.`, c: 'bad' }; } }
+  ]
+});
+B.ev({
+  id: 'w_traicao_descoberta', min: 16, max: 90, p: 0.25, once: false, setup: () => { const am = B.npcs('amante')[0], pt = B.partner(); return am && pt ? { am, pt } : null; }, icon: '😱', title: 'Flagra!',
+  text: (G, c) => `${B.first(c.pt)} descobriu seu caso com ${B.first(c.am)}!`,
+  choices: [
+    { t: 'Implorar perdão', fx: (G, c) => { if (B.chance(c.pt.bond / 140)) { B.bond(c.pt, -30); c.am.rel = 'ex'; return { t: `${B.first(c.pt)} te perdoou, mas vai olhar seu celular para sempre.`, c: 'bad' }; } c.pt.rel = c.pt.rel === 'conjuge' ? 'excon' : 'ex'; if (c.pt.rel === 'excon' && !c.pt.prenup) { const l = Math.round(Math.max(0, G.money) * 0.5); B.money(-l); } B.stat('hap', -15); return { t: `${B.first(c.pt)} terminou com você e contou pra família inteira.`, c: 'bad big' }; } },
+    { t: 'Assumir o caso', fx: (G, c) => { c.pt.rel = c.pt.rel === 'conjuge' ? 'excon' : 'ex'; c.am.rel = 'namorado'; c.am.together = 0; B.stat('karma', -8); return { t: `Você assumiu ${B.first(c.am)}. ${B.first(c.pt)} jogou suas roupas pela janela.`, c: 'bad' }; } }
+  ]
+});
+B.ev({
+  id: 'w_conjuge_trai', min: 20, max: 90, p: 0.3, setup: () => { const p = B.spouse(); return p && p.cheating ? { p } : null; }, icon: '💔', title: 'Descoberta',
+  text: (G, c) => `Você descobriu que ${B.first(c.p)} estava te traindo com ${B.pick(['o personal trainer', 'a vizinha', 'um colega de trabalho', 'o ex', 'alguém do Bobinder'])}.`,
+  choices: [
+    { t: 'Pedir divórcio', fx: (G, c) => { c.p.rel = 'excon'; B.stat('hap', -12); c.p.cheating = false; if (!c.p.prenup && c.p.money > 0) { const v = Math.round(c.p.money * 0.5); B.money(v); c.p.money -= v; return { t: `Você se divorciou e ficou com ${B.fmt(v)} na partilha.`, c: 'bad' }; } return { t: 'Você se divorciou. Página virada.', c: 'bad' }; } },
+    { t: 'Perdoar', fx: (G, c) => { c.p.cheating = false; B.bond(c.p, 10); B.stat('hap', -8); return 'Vocês fizeram terapia de casal e decidiram tentar de novo.'; } },
+    { t: 'Se vingar nas redes', fx: (G, c) => { c.p.rel = 'excon'; B.followers(B.rand(100, 5000)); B.stat('karma', -3); return 'Você expôs tudo num fio de 47 tweets. Viralizou. Você se divorciou com plateia.'; } }
+  ]
+});
+B.ev({
+  id: 'w_filho_pede_dinheiro', min: 40, max: 95, p: 0.12, once: false, setup: () => { const k = B.kids().filter(k => k.age >= 18); return k.length ? { k: B.pick(k) } : null; }, icon: '💸', title: 'Ajuda financeira',
+  text: (G, c) => `${B.first(c.k)} pediu ${B.fmt(B.price(8000))} emprestados para ${B.pick(['abrir uma hamburgueria artesanal', 'pagar o aluguel atrasado', 'fazer um curso de coach', 'comprar um carro usado', 'investir em criptomoeda (ai, ai)'])}.`,
+  choices: [
+    { t: 'Emprestar', fx: (G, c) => { if (!B.pay(B.price(8000))) return { t: 'Você não tinha esse dinheiro.', c: 'bad' }; B.bond(c.k, 15); c.k.money = (c.k.money || 0) + B.price(8000); return { t: `${B.first(c.k)} ficou muito grat${B.gp(c.k, 'o', 'a')}. Devolver? Talvez.`, c: 'good' }; } },
+    { t: 'Negar', fx: (G, c) => { B.bond(c.k, -12); return { t: `${B.first(c.k)} disse que você nunca apoia os sonhos dele(a).`, c: 'bad' }; } }
+  ]
+});
+B.ev({
+  id: 'w_idoso_tecnologia', min: 70, max: 120, p: 0.12, once: false, icon: '📱',
+  fx: () => B.pick(['Você mandou "bom dia" com uma imagem de flores para 47 grupos.', 'Você ligou para o neto para perguntar como desligar a câmera do celular. Estava em chamada de vídeo.', 'Você compartilhou uma notícia falsa sobre limão curar tudo.', 'Você aprendeu a mandar figurinha e não parou mais.', 'Você digitou "COMO FAZ PRA PESQUISAR" no Bobogle.'])
+});
+B.ev({
+  id: 'w_pais_idosos', min: 30, max: 70, p: 0.08, once: false, setup: () => { const p = B.parents().filter(x => x.age >= 75 && !x.away); return p.length ? { p: B.pick(p) } : null; }, icon: '👴', title: 'Pais idosos',
+  text: (G, c) => `${B.relName(c.p)} ${B.first(c.p)} está com ${c.p.age} anos e precisa de cuidados.`,
+  choices: [
+    { t: 'Levar para morar comigo', fx: (G, c) => { B.bond(c.p, 20); B.stat('karma', 6); B.stat('hap', -3); c.p.hea = B.clamp(c.p.hea + 10); return { t: `${B.first(c.p)} veio morar com você. Agora tem novela no volume máximo todo dia.`, c: 'good' }; } },
+    { t: 'Pagar uma cuidadora', fx: (G, c) => { const v = B.price(30000); if (!B.pay(v)) return { t: 'Você não teve como pagar.', c: 'bad' }; B.bond(c.p, 8); c.p.hea = B.clamp(c.p.hea + 8); return { t: `Você contratou uma cuidadora para ${B.first(c.p)} (${B.fmt(v)}/ano).`, c: 'good' }; } },
+    { t: 'Casa de repouso', fx: (G, c) => { B.bond(c.p, -15); B.stat('karma', -3); return `${B.first(c.p)} foi para uma casa de repouso e reclama da gelatina.`; } }
+  ]
+});
+B.ev({
+  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, icon: '🎓', title: 'Reencontro da turma',
+  text: 'Seus colegas de escola organizaram um reencontro de 20 anos de formatura.',
+  choices: [
+    { t: 'Ir e se exibir', fx: G => { const rich = B.netWorth() > B.price(2e6); B.stat('hap', rich ? 10 : -4); return rich ? { t: 'Você chegou de carro importado e todo mundo quis seu contato. Vingança servida fria.', c: 'good' } : { t: 'Todo mundo estava mais bem-sucedido que você. Até o que comia cola.', c: 'bad' }; } },
+    { t: 'Ir de boa', fx: () => { const p = B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-1, 1), bond: 60 }); B.stat('hap', 6); return { t: `Você reencontrou ${B.name(p)} e voltaram a ser amigos.`, c: 'good' }; } },
+    { t: 'Não ir', fx: () => 'Você ficou em casa vendo as fotos no grupo. Todo mundo envelheceu, menos você (mentira).' }
+  ]
+});
+B.ev({
+  id: 'w_aposentar_pergunta', min: 65, max: 65, p: 1, cond: G => !!G.job && !G.flags.retired, icon: '🏖️', title: 'Aposentadoria',
+  text: 'Você chegou aos 65. Seus colegas perguntam se não está na hora de pendurar o crachá.',
+  choices: [
+    { t: 'Me aposentar', fx: () => B.sys.career.retire() },
+    { t: 'Continuar trabalhando', fx: () => 'Você disse que só sai da empresa carregad' + B.o() + '. O RH anotou.' }
+  ]
+});
+B.ev({
+  id: 'w_neto_visita', min: 55, max: 110, p: 0.15, once: false, setup: () => { const n = B.npcs('neto'); return n.length ? { n: B.pick(n) } : null; }, icon: '👶',
+  fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(['Vocês fizeram bolo de cenoura.', 'Você ensinou a jogar dominó.', 'Ele(a) te ensinou a usar o tablet.', 'Você mimou até não poder mais.'])}`, c: 'good' }; }
+});
+B.ev({
+  id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', title: 'Herança inesperada',
+  text: 'Um advogado ligou: um parente distante que você nunca conheceu deixou algo para você.',
+  choices: [{ t: 'Ver o que é', fx: () => { const r = Math.random(); if (r < 0.3) { const v = B.price(B.rand(50000, 2000000)); B.money(v); B.memory('Herdou de um parente distante', '📜'); return { t: `Você herdou ${B.fmt(v)} do tio-avô Euclides!`, c: 'good big' }; } if (r < 0.6) { B.addItem({ kind: 'item', name: 'Coleção de selos do tio-avô', icon: '📮', value: B.price(B.rand(500, 30000)) }); return 'Você herdou uma coleção de selos. Pode valer algo. Ou não.'; } if (r < 0.8) { B.addPet({ species: 'Papagaio', name: 'Seu Lourival', age: 40 }); return 'Você herdou um papagaio de 40 anos que só fala palavrão.'; } B.money(-B.price(5000)); return { t: 'Você herdou... as dívidas dele. Que maravilha.', c: 'bad' }; } }]
+});
+B.ev({
+  id: 'w_golpe_ligacao', min: 60, max: 110, p: 0.1, once: false, icon: '☎️', title: 'Ligação estranha',
+  text: '"Alô, vó/vô? Sou eu, seu neto! Estou preso e preciso de um Pix urgente!"',
+  choices: [
+    { t: 'Fazer o Pix', fx: () => { const v = B.price(B.rand(1000, 8000)); B.money(-v); return { t: `Era golpe. Você perdeu ${B.fmt(v)}.`, c: 'bad' }; } },
+    { t: 'Desligar na cara', fx: () => 'Você desligou e ainda deu uma bronca no golpista. Malandragem de quem já viveu muito.' },
+    { t: 'Enrolar o golpista por 1 hora', fx: () => { B.stat('hap', 5); return 'Você contou a história da sua vida inteira pro golpista até ele desligar chorando.'; } }
+  ]
+});
+})();
+
+/* falas para anos sem acontecimentos */
+(function () {
+const B = window.B;
+const FILL = [
+  [1, 2, () => [`Você aprendeu a falar "mamá"... ou era "mamão"?`, 'Você deu seus primeiros passos e caiu sentad' + B.o() + ' em cima do cachorro.', 'Você descobriu seus próprios pés. Fascinante.', 'Você jogou papinha na parede. Arte abstrata.', 'Você chorou porque o sol se pôs.', 'Você mordeu o controle remoto. Delicioso.', 'Você aprendeu a dar tchau e não parou mais.']],
+  [3, 11, () => ['Você passou o ano colecionando figurinhas da Copa.', 'Você brincou de esconde-esconde e ninguém te achou. Por duas horas.', 'Você aprendeu a andar de bicicleta sem rodinha.', 'Você jurou que viu um fantasma no banheiro.', 'Seu dente caiu e a fada do dente deixou R$ 2.', 'Você assistiu ao mesmo desenho 400 vezes.', 'Você ralou o joelho jogando bola na rua.', 'Você montou uma cabana de lençol na sala.', 'Você descobriu que nuggets não nascem em árvores.']],
+  [12, 17, () => ['Você passou o ano trancad' + B.o() + ' no quarto ouvindo música alta.', 'Você descobriu que seus pais não sabem de nada.', 'O celular disse que você passou 7 horas por dia nele. Mentira (eram 9).', 'Você tingiu o cabelo de uma cor duvidosa.', 'Você virou fã de uma banda e não fala de outra coisa.', 'Você ficou acordad' + B.o() + ' até 4h jogando online.', 'Você escreveu poemas tristes no caderno de matemática.']],
+  [18, 29, () => ['Você descobriu que o boleto é uma entidade imortal.', 'Você jurou que ia começar a academia na segunda-feira. Várias segundas.', 'Você passou o ano maratonando séries.', 'Você aprendeu a fazer miojo de três jeitos diferentes.', 'Você foi a 14 aniversários e 3 casamentos.', 'Você comprou uma planta e ela sobreviveu. Vitória.', 'Você descobriu o prazer de dormir às 21h numa sexta.']],
+  [30, 59, () => ['Foi um ano tranquilo: trabalho, casa e série.', 'Você começou a gostar de documentário de natureza.', 'Você reclamou do preço da gasolina umas 37 vezes.', 'Você achou um restaurante novo e foi lá todo sábado.', 'Você tentou organizar as fotos do celular. Desistiu na foto 112.', 'Você passou a fazer barulho ao levantar do sofá.', 'Você descobriu que tem opinião forte sobre tipos de arroz.']],
+  [60, 130, () => ['Você passou o ano cuidando das suas plantas.', 'Você assistiu a todas as novelas. Até as reprises.', 'Você contou as mesmas histórias pra todo mundo. Continuam boas.', 'Você fez palavras cruzadas todos os dias.', 'Você reclamou do barulho dos jovens. Com toda a razão.', 'Você virou freguês VIP da farmácia do bairro.', 'Você ensinou o neto do vizinho a jogar dominó.']]
+];
+B.on('afterYear', G => {
+  const blk = G.log[G.log.length - 1];
+  if (!blk || blk.items.length || G.dead || G.prison) return;
+  const a = G.me.age, f = FILL.find(x => a >= x[0] && a <= x[1]);
+  if (f) B.log(B.pick(f[2]()));
+}, 96);
+})();
+
+/* retrospectiva a cada década */
+(function () {
+const B = window.B;
+const NAMES = { 10: 'a infância', 20: 'a adolescência', 30: 'os 20 e poucos', 40: 'os 30', 50: 'os 40', 60: 'os 50', 70: 'os 60', 80: 'os 70', 90: 'os 80', 100: 'os 90' };
+B.on('afterYear', G => {
+  const a = G.me.age;
+  if (a % 10 !== 0 || a < 10 || G.dead || B.meta.settings.fast) return;
+  const from = G.hist.find(h => h.a === a - 10) || G.hist[0];
+  if (!from) return;
+  const me = G.me, nw = B.netWorth();
+  const arrow = (x, y) => y > x ? `<b style="color:var(--good)">▲ ${y}</b>` : y < x ? `<b style="color:var(--bad)">▼ ${y}</b>` : `<b>${y}</b>`;
+  const ms = G.moments.filter(m => m.age > a - 10 && m.age <= a).slice(-8);
+  const html = `<div style="text-align:left;font-size:15px">
+    <div class="kv"><span>😊 Felicidade</span><span>${from.hap} → ${arrow(from.hap, me.hap)}</span></div>
+    <div class="kv"><span>❤️ Saúde</span><span>${from.hea} → ${arrow(from.hea, me.hea)}</span></div>
+    <div class="kv"><span>🧠 Inteligência</span><span>${from.int} → ${arrow(from.int, me.int)}</span></div>
+    <div class="kv"><span>💰 Patrimônio</span><span>${B.fmt(nw)}</span></div>
+    <div style="margin-top:10px;font-weight:800">Os momentos da década</div>
+    ${ms.length ? ms.map(m => `<div style="padding:3px 0">${m.icon} <b>${m.age}a</b> · ${B.esc(m.t)}</div>`).join('') : '<div style="padding:3px 0;color:var(--tx2)">Uma década tranquila. Às vezes isso é bom.</div>'}
+  </div>`;
+  B.popup({ icon: '🎞️', title: `Retrospectiva: ${NAMES[a] || 'a década'}`, html, choices: [{ t: a >= 60 ? 'Que vida, hein?' : 'Bora pra próxima década!' }] });
+}, 93);
+})();

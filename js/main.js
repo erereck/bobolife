@@ -1,0 +1,43 @@
+/* BoboLife — inicialização */
+'use strict';
+(function () {
+const B = window.B, UI = B.ui, S = B.screens;
+const $ = id => document.getElementById(id);
+
+const migrate = G => {
+  const base = B.freshState();
+  for (const k of Object.keys(base)) if (G[k] === undefined) G[k] = base[k];
+  G._queue = []; G._deltas = {};
+  G.edu = Object.assign(base.edu, G.edu);
+  G.career = G.career || {};
+  G.licenses = G.licenses || {};
+  G.yr = G.yr || { acts: {} };
+  if (!G.yr.acts) G.yr.acts = {};
+  return G;
+};
+
+const boot = () => {
+  UI.init();
+  $('btnNew').onclick = () => { B.sfx('tap'); const s = B.loadSave(); if (s && !s.dead) { UI.confirm('Começar outra vida?', 'Sua vida em andamento será perdida.', 'Nova vida', 'Cancelar', '👶').then(ok => { if (ok) { B.clearSave(); B.G = null; S.create(); } }); } else S.create(); };
+  $('btnContinue').onclick = () => {
+    B.sfx('tap');
+    const s = B.loadSave(); if (!s) return S.title();
+    B.G = migrate(s);
+    if (B.G.dead) { S.death(); return; }
+    S.game();
+  };
+  $('btnQuick').onclick = () => { B.sfx('tap'); const go = () => { B.clearSave(); B.G = null; S.quick(); }; const s = B.loadSave(); if (s && !s.dead) UI.confirm('Começar outra vida?', 'Sua vida em andamento será perdida.', 'Nascer', 'Cancelar', '👶').then(ok => ok && go()); else go(); };
+  $('btnAch').onclick = () => { B.sfx('tap'); UI.open(S.viewAch); };
+  $('btnCem').onclick = () => { B.sfx('tap'); UI.open(S.viewCem); };
+  $('btnCfg').onclick = () => { B.sfx('tap'); UI.open(S.viewCfg); };
+  $('createBack').onclick = () => { B.sfx('tap'); S.title(); };
+  window.addEventListener('resize', () => UI.renderSides && UI.renderSides());
+  S.title();
+  // novidades da versão 6 (uma vez)
+  if (!B.meta.v6) {
+    B.meta.v6 = true; B.saveMeta();
+    setTimeout(() => UI.modal({ icon: '🎉', title: 'Novidades do BoboLife', html: '<div style="text-align:left;line-height:1.55">👑 <b>Nascer na realeza</b> (modo de vida na criação)<br>💬 <b>ZapZap</b>: o grupo da família reage à sua vida<br>📹 <b>BoboTube</b>, 🕶️ <b>espião</b> e 🚀 <b>astronauta</b><br>💼 <b>O Grande Golpe</b> em Crimes<br>🕹️ <b>7 minijogos</b> e o Fliperama do Bairro<br>📅 <b>Vida do dia</b> na tela inicial<br>📰 <b>Jornal</b> e cartão da vida na morte<br>🧑‍🤝‍🧑 sogros, bichos, viagens, feriados e +1.300 eventos novos<br>🏆 191 conquistas e 22 histórias novas em capítulos</div>', choices: [{ t: 'Bora viver!', cls: 'primary' }] }), 400);
+  }
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

@@ -1,0 +1,269 @@
+/* BoboLife — núcleo: utilidades, registros e API de estado */
+'use strict';
+(function () {
+const B = window.B = window.B || {};
+
+// ---------- aleatoriedade ----------
+B.rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+B.randf = (a, b) => Math.random() * (b - a) + a;
+B.chance = p => Math.random() < p;
+B.pick = a => a[Math.floor(Math.random() * a.length)];
+B.pickW = (arr, w) => {
+  const ws = arr.map(x => Math.max(0, typeof w === 'function' ? w(x) : (x.w ?? 1)));
+  const t = ws.reduce((s, x) => s + x, 0);
+  if (t <= 0) return B.pick(arr);
+  let r = Math.random() * t;
+  for (let i = 0; i < arr.length; i++) { r -= ws[i]; if (r <= 0) return arr[i]; }
+  return arr[arr.length - 1];
+};
+B.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+B.clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+B.uid = () => Math.random().toString(36).slice(2, 10);
+B.gauss = (m = 0, sd = 1) => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+// ---------- formatação ----------
+B.fmt = n => {
+  n = Math.round(n || 0);
+  const neg = n < 0; let a = Math.abs(n), s;
+  if (a >= 1e9) s = (a / 1e9).toFixed(a >= 1e11 ? 0 : 1).replace('.', ',') + ' bi';
+  else if (a >= 1e7) s = (a / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' mi';
+  else s = a.toLocaleString('pt-BR');
+  return (neg ? '-' : '') + 'R$ ' + s;
+};
+B.num = n => Math.round(n).toLocaleString('pt-BR');
+B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',') + 'bi'; if (a >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
+B.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+B.cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+B.anos = n => n === 1 ? '1 ano' : n + ' anos';
+
+// ---------- registros de conteúdo ----------
+B.EVENTS = []; B.ev = d => { B.EVENTS.push(d); return d; };
+B.ACHS = []; B.ach = d => { B.ACHS.push(d); return d; };
+B.JOBS = []; B.job = d => { B.JOBS.push(d); return d; };
+B.QUIZ = []; B.INTERVIEW = []; B.DRIVING = []; B.NEWS = [];
+B.hooks = { year: [], newLife: [], death: [], afterYear: [] };
+B.on = (k, fn, order = 50) => { B.hooks[k].push({ fn, order }); B.hooks[k].sort((a, b) => a.order - b.order); };
+B.run = (k, ...a) => { for (const h of B.hooks[k]) { if (B.G && B.G.dead && k === 'year') break; try { h.fn(B.G, ...a); } catch (e) { console.error('hook', k, e); } } };
+
+// ---------- estado ----------
+B.G = null;
+B.me = () => B.G.me;
+B.age = () => B.G.me.age;
+B.cash = () => B.G.money;
+B.price = x => Math.round(x * (B.G ? B.G.cpi : 1));
+
+B.STATS = { hap: 'Felicidade', hea: 'Saúde', int: 'Inteligência', look: 'Aparência' };
+B.stat = (k, d) => {
+  const G = B.G; if (!G || !d) return G ? (k === 'karma' ? G.karma : G.me[k]) : 0;
+  if (k === 'karma') { G.karma = B.clamp(G.karma + d); return G.karma; }
+  if (k === 'fame') return B.fame(d);
+  const me = G.me;
+  if (me[k] === undefined) return 0;
+  // traços amortecem/amplificam
+  if (k === 'hap' && d < 0 && B.trait('otimista')) d = Math.round(d * 0.7);
+  if (k === 'hap' && d < 0 && B.trait('ansioso')) d = Math.round(d * 1.3);
+  if (k === 'hea' && d < 0 && B.trait('atleta')) d = Math.round(d * 0.8);
+  const old = me[k];
+  me[k] = B.clamp(old + d);
+  const real = me[k] - old;
+  if (real) { G._deltas[k] = (G._deltas[k] || 0) + real; }
+  return me[k];
+};
+B.setStat = (k, v) => { B.G.me[k] = B.clamp(v); };
+B.money = d => { const G = B.G; d = Math.round(d); G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
+B.canPay = x => B.G.money >= x;
+B.pay = x => { if (B.G.money < x) return false; B.money(-x); return true; };
+B.karma = d => B.stat('karma', d);
+B.fame = d => { const G = B.G; G.fame = B.clamp((G.fame || 0) + d); if (d) G._deltas.fame = (G._deltas.fame || 0) + d; return G.fame; };
+B.followers = d => { const G = B.G; G.followers = Math.max(0, Math.round((G.followers || 0) + d)); return G.followers; };
+
+B.flag = k => B.G.flags[k];
+B.setFlag = (k, v = true) => { B.G.flags[k] = v; return v; };
+B.incFlag = (k, d = 1) => { B.G.flags[k] = (B.G.flags[k] || 0) + d; return B.G.flags[k]; };
+B.trait = id => B.G && B.G.me.traits && B.G.me.traits.includes(id);
+
+// ações limitadas por ano
+B.limit = (id, n = 1) => { const y = B.G.yr; y.acts[id] = (y.acts[id] || 0); if (y.acts[id] >= n) return false; y.acts[id]++; return true; };
+B.used = id => B.G.yr.acts[id] || 0;
+
+// ---------- registro de vida (log) ----------
+B.log = (t, c = '') => {
+  const G = B.G; if (!G) return;
+  let blk = G.log[G.log.length - 1];
+  if (!blk || blk.age !== G.me.age) { blk = { age: G.me.age, year: G.year, items: [] }; G.log.push(blk); }
+  blk.items.push({ t, c });
+  if (B.ui && B.ui.onLog) B.ui.onLog(t, c);
+};
+B.memory = (t, icon = '⭐') => { const G = B.G; G.moments.push({ age: G.me.age, year: G.year, t, icon }); };
+
+// ---------- gênero e nomes ----------
+B.g = (m, f) => B.G.me.g === 'f' ? f : m;
+B.gp = (p, m, f) => p && p.g === 'f' ? f : m;
+B.o = p => (p || B.G.me).g === 'f' ? 'a' : 'o';
+B.name = p => p.first + (p.last ? ' ' + p.last : '');
+B.first = p => p.first;
+
+// ---------- NPCs ----------
+B.REL = {
+  mae: 'Mãe', pai: 'Pai', irmao: 'Irmã(o)', avo: 'Avó(ô)', tio: 'Tia(o)', primo: 'Prima(o)',
+  amigo: 'Amiga(o)', melhoramigo: 'Melhor amiga(o)', namorado: 'Namorada(o)', noivo: 'Noiva(o)', conjuge: 'Esposa(o)',
+  ex: 'Ex', filho: 'Filha(o)', neto: 'Neta(o)', colega: 'Colega', chefe: 'Chefe', inimigo: 'Inimiga(o)', amante: 'Amante',
+  pet: 'Pet', padrasto: 'Padrasto/Madrasta', enteado: 'Enteada(o)', conhecido: 'Conhecida(o)', sogro: 'Sogra(o)'
+};
+B.relName = p => {
+  const g = p.g === 'f';
+  const m = {
+    mae: 'Mãe', pai: 'Pai', irmao: g ? 'Irmã' : 'Irmão', avo: g ? 'Avó' : 'Avô', tio: g ? 'Tia' : 'Tio', primo: g ? 'Prima' : 'Primo',
+    amigo: g ? 'Amiga' : 'Amigo', melhoramigo: g ? 'Melhor amiga' : 'Melhor amigo', namorado: g ? 'Namorada' : 'Namorado',
+    noivo: g ? 'Noiva' : 'Noivo', conjuge: g ? 'Esposa' : 'Marido', ex: g ? 'Ex-namorada' : 'Ex-namorado', filho: g ? 'Filha' : 'Filho',
+    neto: g ? 'Neta' : 'Neto', colega: 'Colega', chefe: g ? 'Chefe' : 'Chefe', inimigo: g ? 'Inimiga' : 'Inimigo', amante: 'Amante',
+    pet: p.species || 'Pet', padrasto: g ? 'Madrasta' : 'Padrasto', enteado: g ? 'Enteada' : 'Enteado', conhecido: g ? 'Conhecida' : 'Conhecido',
+    sogro: g ? 'Sogra' : 'Sogro', excon: g ? 'Ex-esposa' : 'Ex-marido', sobrinho: g ? 'Sobrinha' : 'Sobrinho', cunhado: g ? 'Cunhada' : 'Cunhado'
+  };
+  return m[p.rel] || p.rel;
+};
+B.newNpc = (o = {}) => {
+  const p = B.person(o);
+  B.G.npcs.push(p);
+  return p;
+};
+B.npcs = kinds => {
+  const ks = kinds == null ? null : [].concat(kinds);
+  return B.G.npcs.filter(p => p.alive && (!ks || ks.includes(p.rel)));
+};
+B.allNpcs = kinds => { const ks = [].concat(kinds); return B.G.npcs.filter(p => ks.includes(p.rel)); };
+B.npc = id => B.G.npcs.find(p => p.id === id);
+B.partner = () => B.G.npcs.find(p => p.alive && ['namorado', 'noivo', 'conjuge'].includes(p.rel));
+B.spouse = () => B.G.npcs.find(p => p.alive && p.rel === 'conjuge');
+B.parents = () => B.npcs(['mae', 'pai']);
+B.kids = () => B.npcs('filho');
+B.friends = () => B.npcs(['amigo', 'melhoramigo']);
+B.bond = (p, d) => { if (!p) return 0; p.bond = B.clamp((p.bond ?? 50) + d); return p.bond; };
+B.killNpc = (p, cause = 'causas naturais') => {
+  if (!p || !p.alive) return;
+  p.alive = false; p.deathAge = p.age; p.cause = cause;
+  const close = ['mae', 'pai', 'irmao', 'conjuge', 'filho', 'melhoramigo', 'namorado', 'noivo', 'pet', 'avo'].includes(p.rel);
+  if (close) { B.stat('hap', -B.rand(10, 25)); B.memory(`${B.relName(p)} ${B.first(p)} faleceu`, '🕯️'); }
+  B.log(`${B.relName(p)} ${B.name(p)} faleceu aos ${p.age} anos (${cause}).`, 'bad');
+  if (B.onNpcDeath) B.onNpcDeath(p, cause);
+};
+
+// ---------- doenças ----------
+B.DISEASES = {};
+B.disease = id => {
+  const G = B.G, d = B.DISEASES[id];
+  if (!d || G.dis.find(x => x.id === id)) return false;
+  G.dis.push({ id, yrs: 0 });
+  B.log(`Você foi diagnosticad${B.o()} com ${d.name}.`, 'bad');
+  B.stat('hap', -B.rand(3, 8));
+  return true;
+};
+B.hasDisease = id => B.G.dis.some(x => x.id === id);
+B.cure = id => { const G = B.G; const i = G.dis.findIndex(x => x.id === id); if (i < 0) return false; G.dis.splice(i, 1); return true; };
+
+// ---------- itens / pets ----------
+B.addItem = o => {
+  const it = Object.assign({ uid: B.uid(), kind: 'item', name: 'Item', icon: '📦', value: 0, cond: 100, bought: B.G.me.age, price: o.value || 0 }, o);
+  B.G.assets.push(it);
+  return it;
+};
+B.addPet = (o = {}) => {
+  const sp = o.species || 'Cachorro';
+  const g = o.g || (B.chance(0.5) ? 'm' : 'f');
+  let nm = o.name;
+  if (!nm) { const fem = new Set(B.PETNAMES_F || []), msc = new Set(B.PETNAMES_M || []); const pool = B.PETNAMES.filter(n => g === 'f' ? !msc.has(n) : !fem.has(n)); nm = B.pick(pool.length ? pool : B.PETNAMES); }
+  const p = B.newNpc({ rel: 'pet', age: o.age ?? B.rand(0, 4), g, first: nm, last: '', bond: o.bond ?? 70 });
+  p.species = sp; p.icon = o.icon || ({ Cachorro: '🐶', Gato: '🐱', Coelho: '🐰', Papagaio: '🦜', Hamster: '🐹', Peixe: '🐠', Tartaruga: '🐢', Cobra: '🐍', Cavalo: '🐴', Porco: '🐷', Tigre: '🐯', Jacaré: '🐊', Macaco: '🐒', Galinha: '🐔', Bode: '🐐', Pavão: '🦚', Pato: '🦆', Carneiro: '🐑', Capivara: '🦫' }[sp] || '🐾');
+  p.maxAge = o.maxAge || ({ Hamster: 3, Peixe: 5, Coelho: 10, Cachorro: 14, Gato: 16, Papagaio: 50, Tartaruga: 80, Cobra: 20, Cavalo: 28, Porco: 15, Tigre: 20, Jacaré: 60, Macaco: 30, Galinha: 8, Bode: 15, Pavão: 20, Pato: 10, Carneiro: 12, Capivara: 10 }[sp] || 15);
+  return p;
+};
+
+// ---------- trabalho / escola (consultas) ----------
+B.jobDef = id => B.JOBS.find(j => j.id === id);
+const FEM_EX = new Set('ceo cfo cto cabo modelo sargento ubobo piloto copiloto júnior sênior junior senior maior menor superior todo membro major salva-vidas'.split(' '));
+const FEM_SP = { ator: 'atriz', juiz: 'juíza', 'garçom': 'garçonete', imperador: 'imperatriz', rapaz: 'moça', peão: 'peoa' };
+B.femWord = w => { const lw = w.toLowerCase(); if (FEM_EX.has(lw) || w.length < 3) return w; let r = FEM_SP[lw]; if (!r) { if (/ão$/.test(lw)) r = lw.replace(/ão$/, 'ã'); else if (/or$/.test(lw)) r = lw + 'a'; else if (/o$/.test(lw)) r = lw.slice(0, -1) + 'a'; else if (/ês$/.test(lw)) r = lw.replace(/ês$/, 'esa'); else return w; } return w[0] !== w[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r; };
+B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop) return p; if (/^(de|da|do|das|dos|em|no|na|com|e|para|pra|a|ao)$/i.test(p) || /^[("“]/.test(p)) { stop = true; return p; } return p.split('-').map(B.femWord).join('-'); }).join(' '); };
+B.jt = t => B.G && B.G.me && B.G.me.g === 'f' ? B.fem(t) : t;
+B.hasJob = () => !!B.G.job;
+B.jobTitle = () => { const j = B.G.job; if (!j) return null; if (j.custom) return j.custom; const d = B.jobDef(j.id); return d ? B.jt(d.ladder[Math.min(j.lvl, d.ladder.length - 1)][0]) : '—'; };
+B.inSchool = () => ['creche', 'fund', 'medio', 'facul', 'pos', 'tecnico'].includes(B.G.edu.stage);
+B.eduLevel = () => B.G.edu.level || 0; // 0 nada,1 fund,2 medio,3 tecnico,4 facul,5 mestrado,6 doutorado
+B.inPrison = () => !!B.G.prison;
+
+// ---------- popups ----------
+// def: {icon,title,text,choices:[{t,fx,cls,sub,cond}],fx}
+B.popup = def => { B.G._queue.push(def); if (B.ui && B.ui.pump) B.ui.pump(); };
+B.notify = (title, text, icon = '📣') => B.popup({ icon, title, text, choices: [{ t: 'OK' }] });
+// popup opcional de sistemas: respeita um limite por ano para não inundar o jogador
+B.softPop = def => { const G = B.G; if (!G || G.dead || G._queue.length >= 3) return false; G.yr.pops = (G.yr.pops || 0) + 1; if (G.yr.pops > 4) return false; B.popup(def); return true; };
+
+// ---------- extensões (pacotes) ----------
+// B.addMenu(onde, { id, order?, min?, max?, prison?, top?, cond?(G, arg), item(G, arg) => item | [items] | null })
+// top: true insere antes do primeiro cabeçalho de seção da tela (em vez de no fim)
+// onde: acts, fun, crazy, mind, bets, career, assets, people, person (arg = NPC), menu, me, cfg, health, crime, social, bank
+B.MENU = {};
+B.addMenu = (where, def) => { (B.MENU[where] = B.MENU[where] || []).push(def); return def; };
+B.menuItems = (where, arg, pos) => {
+  const G = B.G, out = [];
+  if (!G || !G.me) return out;
+  const list = (B.MENU[where] || []).slice().sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
+  for (const d of list) {
+    try {
+      if ((d.top ? 'top' : 'end') !== (pos || 'end')) continue;
+      if (G.prison && !d.prison) continue;
+      if (!G.prison && d.prison === 'only') continue;
+      const a = G.me.age;
+      if (d.min != null && a < d.min) continue;
+      if (d.max != null && a > d.max) continue;
+      if (d.cond && !d.cond(G, arg)) continue;
+      const r = d.item(G, arg);
+      if (r) out.push(...[].concat(r).filter(Boolean));
+    } catch (e) { console.error('menu', where, d.id, e); }
+  }
+  return out;
+};
+B.css = s => { if (typeof document === 'undefined' || !document.head) return; const st = document.createElement('style'); st.textContent = s; document.head.appendChild(st); };
+B.MODES = [];  // modos de vida na criação: { id, icon, n, d }  → G.mode = id (veja hook newLife)
+B.DEATH = [];  // extras na tela de morte: { id, order?, html(G) => string, mount?(root, G) }
+B.TITLE = [];  // botões extras na tela inicial: { id, icon, t, fn }
+
+// ---------- morte / prisão ----------
+B.die = (cause = 'causas naturais') => {
+  const G = B.G; if (G.dead) return;
+  G.dead = { cause, age: G.me.age, year: G.year };
+  B.log(`Você morreu aos ${G.me.age} anos. Causa: ${cause}.`, 'bad big');
+};
+B.jail = (years, crime) => { if (B.sys && B.sys.crime) return B.sys.crime.imprison(years, crime); };
+
+// ---------- conquistas ----------
+B.achieve = id => { if (B.sys && B.sys.ach) B.sys.ach.unlock(id); };
+
+// assinatura barata do estado: detecta se uma ação mudou algo
+B.sig = () => {
+  const G = B.G; if (!G) return '';
+  const m = G.me; let b = 0, s = 0;
+  for (const p of G.npcs) b += (p.bond || 0) + (p.alive ? 1 : 0) + p.rel.length + (p.first || '').length;
+  for (const k in G.skills) s += G.skills[k];
+  return [Math.round(G.money), m.hap, m.hea, m.int, m.look, m.first, G.karma, G.fame, G.followers, G.npcs.length, b, G.assets.length, G.job ? G.job.id + G.job.lvl + G.job.perf : '', G.edu.stage, G.edu.grade, G.dis.length, !!G.prison, Object.keys(G.flags).length, s, G.dead ? 1 : 0, (G.biz || []).length, G.home, G.rent ? 1 : 0, G.country].join('|');
+};
+
+// ---------- som / vibração (preenchido em ui) ----------
+B.sfx = () => {};
+B.confetti = () => {};
+
+// ---------- persistência ----------
+const SAVE = 'bobolife.save.v1', META = 'bobolife.meta.v1';
+B.store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+B.meta = B.store.get(META, null) || { ach: {}, cemetery: [], settings: { sound: true, ai: false, fast: false }, lives: 0, dynasty: null };
+B.meta.settings = Object.assign({ sound: true, ai: false, fast: false, vibrate: true }, B.meta.settings);
+B.saveMeta = () => B.store.set(META, B.meta);
+B.save = () => { if (!B.G) return; const s = Object.assign({}, B.G); s._queue = []; B.store.set(SAVE, s); };
+B.loadSave = () => B.store.get(SAVE, null);
+B.clearSave = () => B.store.del(SAVE);
+
+})();

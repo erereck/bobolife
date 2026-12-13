@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BoboLife</title>
+<meta name="claude:search" content="BoboLife é um simulador de vida em texto, em português do Brasil: você nasce, aperta +1 ano e decide estudos, carreira, amores, crimes, fama e família até morrer e continuar como herdeiro. Visual amarelo e tomate com avatares que envelhecem, minijogos, conquistas e cemitério de vidas. Jogo de life sim no estilo de simuladores de vida para celular.">
+<meta name="theme-color" content="#ffc83d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="world">
+  <aside id="sideL" class="side"></aside>
+
+  <div id="app">
+    <!-- tela título -->
+    <section id="scr-title" class="scr on">
+      <div class="title-wrap">
+        <div class="logo-blob" id="titleAv"></div>
+        <h1 class="logo">Bobo<span>Life</span></h1>
+        <p class="tag">Uma vida inteira em poucos toques.</p>
+        <div class="title-btns">
+          <button class="btn big primary" id="btnContinue" hidden>Continuar vida</button>
+          <button class="btn big" id="btnNew">Nova vida</button>
+          <button class="btn" id="btnQuick">🎲 Nascer agora (vida aleatória)</button>
+          <div class="title-row">
+            <button class="btn ghost" id="btnAch">Conquistas</button>
+            <button class="btn ghost" id="btnCem">Cemitério</button>
+            <button class="btn ghost" id="btnCfg">Ajustes</button>
+          </div>
+          <div class="title-row" id="titleExtra" hidden></div>
+        </div>
+        <p class="tiny" id="titleStats"></p>
+        <claude-share></claude-share>
+      </div>
+    </section>
+
+    <!-- criação -->
+    <section id="scr-create" class="scr">
+      <header class="bar"><button class="ib" id="createBack" aria-label="Voltar">‹</button><h2>Nova vida</h2><span></span></header>
+      <div class="create-body" id="createBody"></div>
+    </section>
+
+    <!-- jogo -->
+    <section id="scr-game" class="scr">
+      <header class="top" id="top">
+        <button class="top-av" id="meAv" aria-label="Sua ficha"></button>
+        <div class="top-id">
+          <div class="top-name" id="meName"></div>
+          <div class="top-sub" id="meSub"></div>
+        </div>
+        <div class="top-money" id="meMoney"></div>
+        <button class="ib menu" id="btnMenu" aria-label="Menu">☰</button>
+      </header>
+      <div class="ticker" id="ticker" hidden></div>
+      <main id="log" aria-live="polite"></main>
+      <section class="stats" id="stats"></section>
+      <nav class="dock" id="dock">
+        <button data-tab="career"><i class="ico ico-career"></i><span>Carreira</span></button>
+        <button data-tab="assets"><i class="ico ico-assets"></i><span>Bens</span></button>
+        <button class="age-btn" id="btnAge" aria-label="Envelhecer um ano"><b>+1</b><small>ANO</small></button>
+        <button data-tab="people"><i class="ico ico-people"></i><span>Pessoas</span></button>
+        <button data-tab="acts"><i class="ico ico-acts"></i><span>Ações</span></button>
+      </nav>
+    </section>
+
+    <!-- morte -->
+    <section id="scr-death" class="scr"></section>
+
+    <!-- camadas -->
+    <div id="sheet" class="sheet" aria-hidden="true">
+      <div class="sheet-scrim"></div>
+      <div class="sheet-card">
+        <header class="sheet-h"><button class="ib" id="sheetBack" aria-label="Voltar">‹</button><h3 id="sheetTitle"></h3><button class="ib" id="sheetClose" aria-label="Fechar">✕</button></header>
+        <div class="sheet-b" id="sheetBody"></div>
+      </div>
+    </div>
+    <div id="modal" class="modal" aria-hidden="true"><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
+    <div id="mini" class="mini" aria-hidden="true"><div class="mini-card" id="miniCard"></div></div>
+    <div id="toasts"></div>
+    <canvas id="fx"></canvas>
+  </div>
+
+  <aside id="sideR" class="side"></aside>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/data/base.js"></script>
+<script src="js/data/jobs.js"></script>
+<script src="js/data/quiz.js"></script>
+<script src="js/game.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/sys/school.js"></script>
+<script src="js/sys/career.js"></script>
+<script src="js/sys/people.js"></script>
+<script src="js/sys/money.js"></script>
+<script src="js/sys/assets.js"></script>
+<script src="js/sys/health.js"></script>
+<script src="js/sys/crime.js"></script>
+<script src="js/sys/fame.js"></script>
+<script src="js/sys/special.js"></script>
+<script src="js/sys/acts.js"></script>
+<script src="js/sys/world.js"></script>
+<script src="js/sys/dreams.js"></script>
+<script src="js/sys/ach.js"></script>
+<script src="js/events/kids.js"></script>
+<script src="js/events/adults.js"></script>
+<script src="js/events/extra.js"></script>
+<script src="js/events/stories.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/screens.js"></script>
+<!-- PACOTES -->
+<script src="js/data/more.js"></script>
+<script src="js/events/teen.js"></script>
+<script src="js/events/young.js"></script>
+<script src="js/events/mid.js"></script>
+<script src="js/events/old.js"></script>
+<script src="js/events/raiz.js"></script>
+<script src="js/events/school2.js"></script>
+<script src="js/events/work.js"></script>
+<script src="js/events/holidays.js"></script>
+<script src="js/events/stories2.js"></script>
+<script src="js/sys/relations.js"></script>
+<script src="js/sys/pets2.js"></script>
+<script src="js/sys/royal.js"></script>
+<script src="js/sys/travel.js"></script>
+<script src="js/sys/heist.js"></script>
+<script src="js/sys/zap.js"></script>
+<script src="js/sys/tube.js"></script>
+<script src="js/sys/spy.js"></script>
+<script src="js/sys/space.js"></script>
+<script src="js/sys/press.js"></script>
+<script src="js/sys/daily.js"></script>
+<script src="js/mini2.js"></script>
+<script src="js/sys/ach2.js"></script>
+<script src="js/music.js"></script>
+<script src="js/ext.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
