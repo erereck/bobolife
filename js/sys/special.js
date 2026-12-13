@@ -22,6 +22,8 @@ const pushFame = n => { const t = fameOf(n); if (B.G.fame < t) B.fame(Math.min(8
 // ================= MÚSICA =================
 SP.GENRES = [['funk', 'Funk', '🔊'], ['sertanejo', 'Sertanejo', '🤠'], ['pagode', 'Pagode', '🥁'], ['rock', 'Rock', '🎸'], ['mpb', 'MPB', '🌺'], ['pop', 'Pop', '🎤'], ['trap', 'Rap/Trap', '🧢'], ['forro', 'Forró', '🪗'], ['gospel', 'Gospel', '🙏'], ['eletronica', 'Eletrônica', '🎧'], ['axe', 'Axé', '🎺'], ['brega', 'Brega/Tecnobrega', '💜']];
 SP.KIDGEN = ['infantil', 'Música infantil', '🧸'];
+// título inédito (sem repetir músicas já lançadas); se acabar a lista, vira remix
+SP.songTitle = (m, pool) => { m.used = m.used || []; const fresh = pool.filter(t => !m.used.includes(t)); let t = fresh.length ? B.pick(fresh) : B.pick(pool) + ' (' + B.pick(['Remix', 'Ao Vivo', 'Acústico', 'Versão Piseiro', 'Feat. DJ Bobo']) + ')'; m.used.push(t); if (m.used.length > 80) m.used.shift(); return t; };
 // fãs têm teto (o planeta é finito): perto do topo, cada ganho rende menos
 SP.FAN_CAP = 2e8;
 SP.room = m => Math.max(0, 1 - (m.fans || 0) / SP.FAN_CAP);
@@ -87,7 +89,7 @@ SP.kidSong = () => {
   const G = B.G, m = CR().music;
   if (!B.limit('kidsong', 1)) return { t: 'Uma musiquinha por ano. Inspiração mirim tem limite.', icon: '⏳' };
   const q = B.clamp(SP.talent() + B.rand(-20, 25), 0, 100);
-  const title = B.pick(['A Dança do Abacaxi', 'Escova os Dentinhos', 'Meu Cachorro Bob', 'Pula Pipoquinha', 'O Sapo Que Queria Voar', 'Lanchinho da Escola', 'Bom Dia, Solzinho', 'A Galinha Que Fazia Pix']);
+  const title = SP.songTitle(m, ['A Dança do Abacaxi', 'Escova os Dentinhos', 'Meu Cachorro Bob', 'Pula Pipoquinha', 'O Sapo Que Queria Voar', 'Lanchinho da Escola', 'Bom Dia, Solzinho', 'A Galinha Que Fazia Pix', 'O Dinossauro Banguela', 'Tchau, Chupeta', 'A Formiguinha Atrasada', 'Pirata da Banheira', 'Minha Mochila Mágica', 'O Gato Que Miava em Inglês']);
   let gain = Math.round((q * q / 25) * B.randf(1, 4)); m.singles++; m.rel = G.year;
   let txt = `Você gravou "${title}". +${B.short(gain)} fãs.`;
   gain = Math.round(gain * SP.room(m));
@@ -104,7 +106,7 @@ SP.release = album => {
   const q = B.clamp(SP.talent() + B.rand(-20, 28) + (m.label ? 8 : 0) + (B.trait('sortudo') ? 5 : 0), 0, 100);
   const mult = (album ? 2.5 : 1) * (m.label ? 2.5 : 1);
   let gain = Math.round((q * q / 25) * B.randf(2, 10) * mult + m.fans * (q / 100) * B.randf(0.05, 0.3));
-  const title = B.pick(['Saudade de Você', 'Bota Pra Tremer', 'Coração Bobo', 'Paredão', 'Sextou', 'Ex Mandou Mensagem', 'Chorando no Ubobo', 'Lua de Mel', 'Vai Malandra Boba', 'Bebi e Liguei', 'Tô Nem Aí', 'Recaída', 'Batidão do Amor', 'Céu de Brigadeiro', 'Te Amo, Boleto']);
+  const title = SP.songTitle(m, ['Saudade de Você', 'Bota Pra Tremer', 'Coração Bobo', 'Paredão', 'Sextou', 'Ex Mandou Mensagem', 'Chorando no Ubobo', 'Lua de Mel', 'Vai Malandra Boba', 'Bebi e Liguei', 'Tô Nem Aí', 'Recaída', 'Batidão do Amor', 'Céu de Brigadeiro', 'Te Amo, Boleto', 'Áudio de 7 Minutos', 'Visualizou e Não Respondeu', 'Coração no Modo Avião', 'Fim de Semana em Bobópolis', 'Volta Pra Mim (Mas Traz o Carregador)', 'Lágrimas no Pagode', 'Bonde do Pix', 'Sofrência na Laje', 'Te Esqueci (Mentira)', 'Amor de Rodoviária', 'Saudade Tem Wi-Fi?', 'Meu Ex Virou Coach', 'Noite Sem Fim no Posto', 'Beijo de Novela', 'Bota a Cara no Sol', 'Quero Colo', 'Dançando na Chuva de Granizo', 'Último Ônibus', 'Rolê Aleatório', 'Fiz Tudo Por Você (E Nada Por Mim)', 'Batom Vermelho', 'Paixão de Carnaval', 'Hino do Churrasco', 'Sereno da Madrugada', 'Cobertor de Orelha']);
   m[album ? 'albums' : 'singles']++; m.rel = G.year;
   gain = Math.round(gain * SP.room(m));
   let txt;
@@ -251,6 +253,7 @@ SP.audition = () => {
   B.skill('atuacao', 2);
   if (score < need) return { t: B.pick(['O diretor disse "próximo!" antes de você terminar a primeira fala.', 'Você não passou no teste. "Faltou verdade", disseram.', 'Deram o papel para o sobrinho do produtor.']), icon: '🎭', c: 'bad' };
   if (!CR().act) CR().act = a;
+  const prevLvl = a.lvl;
   a.lvl = Math.max(a.lvl, lvl); a.roles++;
   const pay = B.price(SP.ACT[lvl].pay * B.randf(0.6, 1.3) * (age < 16 ? 0.5 : 1));
   B.money(pay); B.fame(lvl * 2 + 1); B.stat('hap', 6);
@@ -258,7 +261,7 @@ SP.audition = () => {
   const kidRole = B.pick(['criança do comercial de margarina', 'filh' + B.o() + ' da protagonista', 'criança que pede brinquedo no shopping', 'mascote do programa infantil', B.g('aluno', 'aluna') + ' da escolinha do comercial de achocolatado']);
   let t = age < 12 ? `Você conseguiu um papel de ${lvl ? B.g('ator mirim', 'atriz mirim') + ' de comercial' : 'figurante mirim'} — ${kidRole}! Cachê: ${B.fmt(pay)} (seus pais guardaram metade).` : `Você conseguiu um papel como ${SP.ACT[lvl].n.toLowerCase()} — interpretando ${role}! Cachê: ${B.fmt(pay)}.`;
   if (lvl >= maxL && maxL < 5) t += age < 12 ? ' Papéis maiores só quando você crescer.' : ' Protagonista, só depois dos 16.';
-  if (lvl >= 3) B.memory(`Estrelou como ${SP.ACT[lvl].n.toLowerCase()}`, '🎬');
+  if (lvl >= 3 && lvl > prevLvl) B.memory(['', '', '', 'Protagonizou a novela das nove', 'Virou estrela de cinema', 'Virou estrela de Hollywood'][lvl], '🎬');
   if (lvl >= 2 && B.chance(0.15 + lvl * 0.04)) { a.awards++; B.fame(6); t += ' E ainda ganhou o Troféu Bobo de Ouro! 🏆'; B.memory('Ganhou o Troféu Bobo de Ouro', '🏆'); }
   return { t, icon: '🎬', c: 'good', confetti: lvl >= 3 };
 };

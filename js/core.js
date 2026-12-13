@@ -98,7 +98,19 @@ B.log = (t, c = '') => {
   blk.items.push({ t, c });
   if (B.ui && B.ui.onLog) B.ui.onLog(t, c);
 };
-B.memory = (t, icon = '⭐') => { const G = B.G; G.moments.push({ age: G.me.age, year: G.year, t, icon }); };
+// momento marcante; pid liga o momento a uma pessoa (para atualizar se ela for renomeada)
+B.memory = (t, icon = '⭐', pid) => {
+  const G = B.G; if (!G || !G.moments) return;
+  if (G.moments.slice(-8).some(m => m.t === t)) return; // nada de momento repetido em sequência
+  const m = { age: G.me.age, year: G.year, t, icon }; if (pid) m.pid = pid;
+  G.moments.push(m);
+};
+// renomeia uma pessoa e atualiza os momentos ligados a ela
+B.renameNpc = (p, name) => {
+  const old = p.first; p.first = name;
+  if (old && old !== name && B.G) for (const m of B.G.moments) if (m.pid === p.id) m.t = m.t.split(old).join(name);
+  return old;
+};
 
 // ---------- gênero e nomes ----------
 B.g = (m, f) => B.G.me.g === 'f' ? f : m;

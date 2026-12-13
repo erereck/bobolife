@@ -56,7 +56,7 @@ B.on('year', G => {
       const n = B.newNpc({ rel: 'neto', age: 0, last: k.last, av: B.mixAv(k.av, null), bond: B.rand(60, 90) });
       n.parentId = k.id;
       B.log(`${B.first(k)} teve ${B.gp(n, 'um filho', 'uma filha')}! Você ganhou ${B.gp(n, 'um neto', 'uma neta')}: ${n.first}. 👶`, 'good');
-      B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶');
+      B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶', n.id);
     }
     k.int = B.clamp(k.int + (k.age < 18 ? B.rand(-1, 2) : 0));
   }
@@ -330,10 +330,10 @@ P.baby = (other, planned, adopted) => {
   B.stat('hap', 15);
   B.incFlag('kids');
   const txt = adopted ? `Você adotou ${B.gp(kid, 'um menino', 'uma menina')} de ${B.anos(kid.age)}!` : planned ? `Nasceu! ${B.gp(kid, 'É um menino', 'É uma menina')}! 👶` : `Surpresa! ${other ? B.first(other) + ' e você' : 'Você'} vão ter um bebê... e ${B.gp(kid, 'é um menino', 'é uma menina')}! 👶`;
-  B.memory((adopted ? 'Adotou ' : 'Nasceu ') + B.gp(kid, 'o filho ', 'a filha ') + kid.first, '👶');
+  B.memory((adopted ? 'Adotou ' : 'Nasceu ') + B.gp(kid, 'o filho ', 'a filha ') + kid.first, '👶', kid.id);
   setTimeout(async () => {
     const nm = await UI().ask('Nome do bebê', `Como vai se chamar ${B.gp(kid, 'seu filho', 'sua filha')}?`, kid.first, { icon: '👶', max: 18 });
-    if (nm) { kid.first = nm.replace(/[<>]/g, '').slice(0, 18); B.log(`${B.gp(kid, 'Seu filho', 'Sua filha')} se chama ${kid.first}.`); UI().render(); B.save(); }
+    if (nm) { B.renameNpc(kid, nm.replace(/[<>]/g, '').slice(0, 18)); B.log(`${B.gp(kid, 'Seu filho', 'Sua filha')} se chama ${kid.first}.`); UI().render(); B.save(); }
   }, 400);
   B.confetti();
   return { t: txt, icon: '👶', c: 'good big' };
@@ -554,6 +554,6 @@ P.buyPet = x => {
 P.petPlay = p => { if (!lim(p, 'pplay', 2)) return busy; B.bond(p, B.rand(5, 10)); B.stat('hap', B.rand(3, 6)); return { t: `Você brincou com ${p.first}. ${p.species === 'Gato' ? B.gp(p, 'Ele', 'Ela') + ' te ignorou e depois derrubou um copo.' : p.species === 'Peixe' ? B.gp(p, 'Ele', 'Ela') + ' nadou em círculos. Emocionante.' : 'Muita festa e rabo abanando!'}`, icon: p.icon, c: 'good' }; };
 P.petWalk = p => { if (!lim(p, 'pwalk', 2)) return busy; B.bond(p, B.rand(4, 8)); B.stat('hea', 2); return { t: `Você levou ${p.first} para passear. ${B.pick([B.gp(p, 'Ele', 'Ela') + ' latiu pra um carteiro.', 'Fizeram amizade com outro pet.', B.gp(p, 'Ele', 'Ela') + ' tentou comer um chinelo.', 'Foi tranquilo.'])}`, icon: '🦮', c: 'good' }; };
 P.vet = p => { if (!lim(p, 'pvet', 1)) return { t: `${p.first} já foi ao veterinário este ano.`, icon: '🩺' }; const c = B.price(300); if (!B.pay(c)) return { t: 'Sem dinheiro para o veterinário.', icon: '💸' }; if (!p.vetBonus || p.vetBonus < 3) { if (B.chance(0.4)) { p.maxAge = (p.maxAge || 14) + 1; p.vetBonus = (p.vetBonus || 0) + 1; } } B.bond(p, 4); return { t: `${p.first} foi ao veterinário e está saudável.`, icon: '🩺', c: 'good' }; };
-P.rename = async p => { const n = await UI().ask('Renomear', 'Novo nome para ' + p.first, p.first, { icon: p.icon }); if (!n) return null; const old = p.first; p.first = n.replace(/[<>]/g, '').slice(0, 18); return { t: `${old} agora se chama ${p.first}.`, icon: p.icon }; };
+P.rename = async p => { const n = await UI().ask('Renomear', 'Novo nome para ' + p.first, p.first, { icon: p.icon }); if (!n) return null; const old = B.renameNpc(p, n.replace(/[<>]/g, '').slice(0, 18)); return { t: `${old} agora se chama ${p.first}.`, icon: p.icon }; };
 P.abandon = async p => { if (!await UI().confirm('Doar o pet?', `Tem certeza que quer se livrar de ${p.first}?`, 'Doar', 'Nunca!', '💔')) return null; p.alive = false; p.cause = 'doado'; p.rel = 'conhecido'; B.stat('karma', -10); B.stat('hap', -6); return { t: `Você doou ${p.first}. ${B.gp(p, 'Ele', 'Ela')} olhou pra trás quando foi embora.`, icon: '💔', c: 'bad' }; };
 })();
