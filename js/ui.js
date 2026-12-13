@@ -72,8 +72,8 @@ UI.items = (items, fns) => items.map(it => {
   if (it.note) return `<p class="note">${it.note}</p>`;
   if (it.empty) return `<p class="empty">${esc(it.empty)}</p>`;
   if (it.h) return `<div class="sec"><span>${esc(it.h)}</span>${it.r ? `<span>${esc(it.r)}</span>` : ''}</div>`;
-  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = fns.push(x.fn) - 1; return `<button class="tile${x.dis ? ' dis' : ''}" data-i="${i}"><span class="te">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
-  const i = it.fn ? fns.push(it.fn) - 1 : -1;
+  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}><span class="te">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
+  const i = it.fn && (!it.dis || it.peek) ? fns.push(it.fn) - 1 : -1;
   const ic = it.av ? B.avatar(it.av) : (it.icon || '•');
   const meter = it.meter ? `<div class="mb"><i style="width:${B.clamp(it.meter.v)}%;background:${it.meter.c || barColor(it.meter.v)}"></i></div>` : '';
   return `<button class="row${it.dis ? ' dis' : ''}${it.hot ? ' hot' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}>

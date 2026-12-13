@@ -144,7 +144,7 @@ C.apply = async d => {
 const jobRow = d => {
   const why = C.check(d);
   const sal = B.price(d.ladder[0][1]);
-  return { icon: d.icon, t: d.name, s: why.length ? 'Requer: ' + why.join(', ') : (d.concurso ? 'Concurso público · ' : '') + (d.desc || ''), r: B.fmt(sal), dis: why.length > 0, fn: () => UI().push(() => C.viewJob(d)) };
+  return { icon: d.icon, t: d.name, s: why.length ? 'Requer: ' + why.join(', ') : (d.concurso ? 'Concurso público · ' : '') + (d.desc || ''), r: B.fmt(sal), dis: why.length > 0, peek: true, fn: () => UI().push(() => C.viewJob(d)) };
 };
 C.viewJob = d => {
   const why = C.check(d);

@@ -200,7 +200,10 @@ P.compliment = p => {
   B.bond(p, -2); return { t: `Você elogiou ${B.first(p)}, que achou que era ironia.`, icon: '😒' };
 };
 P.gift = async p => {
-  const opts = [['🍫 Chocolate', 30], ['💐 Flores', 120], ['📚 Livro', 80], ['👕 Roupa', 250], ['📱 Celular novo', 3500], ['⌚ Relógio chique', 9000], ['🚗 Um carro!', 90000]];
+  const opts = p.age < 4 ? [['🧸 Pelúcia', 60], ['🍭 Pirulito gigante', 15], ['🧩 Brinquedo educativo', 150]]
+    : p.age < 12 ? [['🍫 Chocolate', 30], ['🧸 Brinquedo', 120], ['📚 Livro infantil', 60], ['🚲 Bicicleta', 900], ['🎮 Videogame', 3500]]
+    : p.age < 18 ? [['🍫 Chocolate', 30], ['📚 Livro', 80], ['👕 Roupa', 250], ['🎧 Fone de ouvido', 600], ['🎮 Videogame', 3500], ['📱 Celular novo', 3500]]
+    : [['🍫 Chocolate', 30], ['💐 Flores', 120], ['📚 Livro', 80], ['👕 Roupa', 250], ['📱 Celular novo', 3500], ['⌚ Relógio chique', 9000], ['🚗 Um carro!', 90000]];
   const i = await UI().modal({ icon: '🎁', title: 'Presente para ' + B.first(p), text: 'O que você quer dar?', choices: opts.map(o => ({ t: `${o[0]} · ${B.fmt(B.price(o[1]))}` })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
   const [n, v] = opts[i]; const cost = B.price(v);

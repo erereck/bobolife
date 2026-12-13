@@ -207,8 +207,10 @@ B.SKILLS = {
   ingles: { name: 'Inglês', icon: '🇬🇧', lang: 1 }, espanhol: { name: 'Espanhol', icon: '🇪🇸', lang: 1 }, japones: { name: 'Japonês', icon: '🇯🇵', lang: 1 },
   marcenaria: { name: 'Marcenaria', icon: '🪚' }, jardinagem: { name: 'Jardinagem', icon: '🌱' }
 };
-B.skill = (k, d) => { const s = B.G.skills; if (d) { let m = 1; const def = B.SKILLS[k] || {}; if (B.trait('genio')) m += 0.4; if (def.art && B.trait('artista')) m += 0.6; if (def.sport && B.trait('atleta')) m += 0.5; if (B.trait('preguicoso')) m -= 0.25; s[k] = B.clamp((s[k] || 0) + Math.round(d * m)); } return s[k] || 0; };
+B.skill = (k, d) => { const s = B.G.skills; if (d) { let m = 1; const def = B.SKILLS[k] || {}; if (B.trait('genio')) m += 0.4; if (def.art && B.trait('artista')) m += 0.6; if (def.sport && B.trait('atleta')) m += 0.5; if (B.trait('preguicoso')) m -= 0.25; const old = s[k] || 0; let nv = B.clamp(old + Math.round(d * m)); if (d > 0 && B.G.me) { const a = B.G.me.age; const cap = Math.min(100, (a < 6 ? 25 : a < 10 ? 45 : a < 13 ? 65 : a < 16 ? 85 : 100) + (B.trait('genio') ? 10 : 0)); nv = Math.min(nv, Math.max(old, cap)); } s[k] = nv; } return s[k] || 0; };
+B.skillCap = () => { const a = B.G.me.age; return Math.min(100, (a < 6 ? 25 : a < 10 ? 45 : a < 13 ? 65 : a < 16 ? 85 : 100) + (B.trait('genio') ? 10 : 0)); };
 
+B.eduLabel = (G = B.G) => { const st = { creche: 'Na creche', fund: 'Cursando o Fundamental', medio: 'Cursando o Ensino Médio', tecnico: 'Cursando técnico', facul: 'Cursando faculdade', pos: 'Na pós-graduação' }[G.edu.stage]; return st || B.EDU_NAMES[G.edu.level]; };
 B.PETNAMES = 'Rex Thor Bob Mel Pipoca Paçoca Bolinha Pretinha Nina Luna Simba Fred Tobias Belinha Max Pandora Biscoito Farofa Amora Chico Pingo Pituca Sushi Brigadeiro Caramelo Zeus Mia Lili Fumaça Tequila Nego Bidu Kiko Tchutchuca Banguela Jujuba'.split(' ');
 B.PETNAMES_M = 'Rex Thor Bob Simba Fred Tobias Max Chico Zeus Nego Bidu Kiko'.split(' ');
 B.PETNAMES_F = 'Pretinha Nina Luna Belinha Pandora Amora Pituca Mia Lili Tchutchuca'.split(' ');
