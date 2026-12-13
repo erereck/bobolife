@@ -178,7 +178,9 @@ const fresh = (k, name) => ({
   cancel: 0, yv: 0, lastQ: 40, peak: 0, born: B.G ? B.G.year : 0, best: null, prod: {}, editor: false, rival: null, virals: 0, publis: 0, msgY: 0
 });
 const fix = t => { if (!t) return t; const D = fresh(t.niche, t.name); for (const k in D) if (t[k] === undefined || t[k] === null && k !== 'best' && k !== 'rival') t[k] = D[k]; if (!t.gear || typeof t.gear !== 'object') t.gear = D.gear; return t; };
-const sub = d => { const t = B.G.tube; d = Math.round(d); t.subs = Math.max(0, t.subs + d); t.peak = Math.max(t.peak || 0, t.subs); return d; };
+// agenda lotada: o canal não vira carreira de tempo integral (1 mi) enquanto houver outras duas
+const agendaCap = (t, s0) => { const S = B.sys.special; if (s0 <= 990000 && t.subs > 990000 && S && S.agendaFull && S.agendaFull(B.G, 'tube')) t.subs = 990000; };
+const sub = d => { const t = B.G.tube; d = Math.round(d); const s0 = t.subs; t.subs = Math.max(0, t.subs + d); agendaCap(t, s0); t.peak = Math.max(t.peak || 0, t.subs); return d; };
 const pct = (a, b) => Math.round(B.G.tube.subs * B.randf(a, b));
 const sgn = n => (n >= 0 ? '+' : '') + B.short(n);
 TB.calcQ = t => { const g = t.gear || {}; t.quality = Math.round(((g.cam || 0) + (g.mic || 0) + (g.luz || 0) + (g.pc || 0)) / 12 * 100); return t.quality; };
@@ -317,7 +319,7 @@ TB.publish = (title, kind, feat, extra) => {
     lines.push('Chuva de deslikes: "cadê o que o título prometeu?"');
   }
   gain = Math.round(gain); views = Math.round(Math.max(1, views));
-  t.subs = Math.max(0, t.subs + gain); t.views += views; t.peak = Math.max(t.peak || 0, t.subs);
+  t.subs = Math.max(0, t.subs + gain); agendaCap(t, s0); t.views += views; t.peak = Math.max(t.peak || 0, t.subs);
   if (!t.best || views > t.best.v) t.best = { t: title, v: views };
   if (G.social && gain > 0) B.followers(Math.round(gain * 0.15));
   B.stat('hap', q >= 60 ? 3 : q < 30 ? -3 : 1);
@@ -703,6 +705,7 @@ B.on('year', G => {
   const t = G.tube; if (!t || G.dead) return;
   fix(t);
   if (t.subs > 4e8) t.subs = 4e8;
+  const s0y = t.subs;
   const yv = t.yv || 0; t.yv = 0;
   if (G.prison) {
     const loss = Math.round(t.subs * B.randf(0.05, 0.14) * (t.msgY === G.year - 1 ? 0.4 : 1));
@@ -752,7 +755,7 @@ B.on('year', G => {
   }
   // strikes expiram
   if (t.strikes > 0 && G.year - (t.strikeY || 0) >= 3) { t.strikes--; t.strikeY = G.year; B.log('Um strike antigo do seu canal expirou. Ficha (quase) limpa no BoboTube.', 'good'); }
-  t.subs = Math.max(0, Math.round(t.subs)); t.peak = Math.max(t.peak || 0, t.subs);
+  t.subs = Math.max(0, Math.round(t.subs)); agendaCap(t, s0y); t.peak = Math.max(t.peak || 0, t.subs);
   // fama e Bobogram
   const ft = TB.fameT(t.subs);
   if ((G.fame || 0) < ft) B.fame(Math.min(5, ft - (G.fame || 0)));

@@ -25,13 +25,15 @@ B.gauss = (m = 0, sd = 1) => { let u = 0, v = 0; while (!u) u = Math.random(); w
 B.fmt = n => {
   n = Math.round(n || 0);
   const neg = n < 0; let a = Math.abs(n), s;
-  if (a >= 1e9) s = (a / 1e9).toFixed(a >= 1e11 ? 0 : 1).replace('.', ',') + ' bi';
+  const big = (v, u) => (v >= 100 ? Math.round(v).toLocaleString('pt-BR') : v.toFixed(1).replace('.', ',').replace(',0', '')) + ' ' + u;
+  if (a >= 1e12) s = big(a / 1e12, 'tri');
+  else if (a >= 1e9) s = big(a / 1e9, 'bi');
   else if (a >= 1e7) s = (a / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' mi';
   else s = a.toLocaleString('pt-BR');
   return (neg ? '-' : '') + 'R$ ' + s;
 };
 B.num = n => Math.round(n).toLocaleString('pt-BR');
-B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',') + 'bi'; if (a >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
+B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e12) return Math.round(n / 1e12).toLocaleString('pt-BR') + 'tri'; if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'bi'; if (a >= 999500) return (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
 B.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 B.anos = n => n === 1 ? '1 ano' : n + ' anos';

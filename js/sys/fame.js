@@ -23,7 +23,8 @@ B.on('year', G => {
   B.followers(drift);
   // publis
   if (G.followers >= 20000) {
-    const v = Math.round(B.price(G.followers * 0.1 * (S.verified ? 1.5 : 1)));
+    const f = G.followers, base = Math.min(f, 1e6) * 0.1 + Math.max(0, Math.min(f, 5e7) - 1e6) * 0.03 + Math.max(0, f - 5e7) * 0.01;
+    const v = Math.round(B.price(base * (S.verified ? 1.5 : 1)));
     B.money(v); S.lastPubli = v;
     if (v > B.price(5000)) B.log(`Você faturou ${B.fmt(v)} com publis no Bobogram este ano.`, 'good');
   }

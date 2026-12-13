@@ -20,7 +20,7 @@ const CITY_ART = { 'Rio de Janeiro': 'o', Porto: 'o', Recife: 'o', 'Cidade do M�
 const emC = c => CITY_ART[c] ? (CITY_ART[c] === 'o' ? 'no ' : 'na ') + c : 'em ' + c;
 const deC = c => CITY_ART[c] ? (CITY_ART[c] === 'o' ? 'do ' : 'da ') + c : 'de ' + c;
 const theC = c => CITY_ART[c] ? (CITY_ART[c] === 'o' ? 'O ' : 'A ') + c : c;
-const fols = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + (n < 2e6 ? ' milhão' : ' milhões') + ' de seguidores' : n >= 1000 ? B.num(Math.round(n / 1000)) + ' mil seguidores' : B.num(n) + ' seguidores';
+const fols = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + (n < 2e9 ? ' bilhão' : ' bilhões') + ' de seguidores' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + (n < 2e6 ? ' milhão' : ' milhões') + ' de seguidores' : n >= 1000 ? B.num(Math.round(n / 1000)) + ' mil seguidores' : B.num(n) + ' seguidores';
 // resolve "(a)" dos textos do jogo: "Jogador(a)" → Jogador / Jogadora
 const ga = (G, s) => { s = String(s ?? ''); return isF(G) ? s.replace(/ão\(ã\)/g, 'ã').replace(/o\(a\)/g, 'a').replace(/\(a\)/g, 'a').replace(/\(ã\)/g, '') : s.replace(/\((a|ã)\)/g, ''); };
 // dinheiro compacto: R$ 2,3 mi
@@ -98,6 +98,7 @@ P.facts = (G = B.G) => {
 
 // profissão para textos ("Professora aposentada")
 const profOf = G => {
+  if (B.screens && B.screens.lastProfession) { const p = B.screens.lastProfession(G); if (p && p !== '—') return p; }
   const o = isF(G) ? 'a' : 'o', c = G.career || {};
   if (G.job) { const t = B.jobTitle(); if (t && t !== '—') return t; }
   if (c.special) return ga(G, c.special);

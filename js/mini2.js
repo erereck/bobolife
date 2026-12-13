@@ -1021,7 +1021,7 @@ const liveShow = async () => {
   const s = clamp(Math.round(num(await mini('rhythm', { title: '🎸 Show ao vivo!', sub: `Hoje é em ${venue}. Toque no ritmo!`, diff: fans > 200000 ? 1.25 : fans > 20000 ? 1.1 : 0.95 }))), 0, 100);
   const l = fresh('rhythm', t0);
   const q = s / 100;
-  const crowd = Math.max(25, Math.round(fans * B.randf(0.03, 0.09)));
+  const crowd = Math.min(80000, Math.max(25, Math.round(fans * B.randf(0.03, 0.09)))); // um estádio tem limite
   const ticket = fans > 200000 ? 120 : fans > 20000 ? 40 : 10;   // parte do artista (o show padrão paga ~3x mais)
   const pay = Math.round(B.price(crowd * ticket * (0.25 + 0.6 * q)));
   let gain, hap, msg, c;

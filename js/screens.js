@@ -89,6 +89,21 @@ const epitaph = (G, t) => {
   for (const k in list) if (t.n.startsWith(k.slice(0, 6))) return list[k];
   return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, `"Eu avisei que não estava me sentindo bem." — ${n}`, `${n} viveu do seu jeito. Meio bobo, mas do seu jeito.`]);
 };
+// profissão mais marcante no fim da vida (emprego atual, carreira especial ativa, ou o que fez por último)
+S.lastProfession = G => {
+  const c = G.career || {}, g = (m, f) => G.me.g === 'f' ? f : m;
+  if (G.job) return B.jobTitle();
+  if (c.pol && c.pol.office && B.sys.special) return B.jt(String(B.sys.special.office(c.pol.office).n).replace(/\(a\)/g, ''));
+  if (G.royal && G.royal.st === 'monarch') return g('Rei', 'Rainha');
+  if (c.act && c.act.lvl >= 3) return c.act.lvl >= 5 ? g('Astro de Hollywood', 'Estrela de Hollywood') : g('Ator', 'Atriz');
+  if (c.music && c.music.fans >= 1e5) return g('Cantor', 'Cantora');
+  if (c.fb && c.fb.stage === 'pro') return g('Jogador de futebol', 'Jogadora de futebol');
+  if (G.tube && G.tube.subs >= 1000) return 'BoboTuber';
+  if (G.flags && G.flags.retired) return g('Aposentado', 'Aposentada');
+  if (c.fb && c.fb.stage === 'aposentado') return g('Ex-jogador de futebol', 'Ex-jogadora de futebol');
+  if (G.jobsHad.length) return B.jt((B.jobDef(G.jobsHad[G.jobsHad.length - 1]) || {}).name || '—');
+  return c.special || '—';
+};
 S.death = () => {
   const G = B.G; if (!G || !G.dead) return;
   B.sys.ach.check(true);
@@ -109,7 +124,7 @@ S.death = () => {
   const nw = B.netWorth();
   const lifeAch = (G.achLife || []).length;
   const deg = G.edu.degrees.length ? G.edu.degrees[G.edu.degrees.length - 1] : 'Sem estudo';
-  const prof = G.jobsHad.length ? (B.jobDef(G.jobsHad[G.jobsHad.length - 1]) || {}).name : (G.career.music ? 'Artista' : G.career.fb ? 'Jogador(a)' : G.tube && G.tube.subs >= 1000 ? 'BoboTuber' : G.career.special || '—');
+  const prof = S.lastProfession(G);
   const karmaW = G.karma >= 80 ? 'Iluminado' : G.karma >= 60 ? 'Do bem' : G.karma >= 40 ? 'Neutro' : G.karma >= 20 ? 'Duvidoso' : 'Péssimo';
   const me = Object.assign({}, G.me, { alive: false });
   $('scr-death').innerHTML = `<div class="dz">
