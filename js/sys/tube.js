@@ -295,6 +295,7 @@ TB.publish = (title, kind, feat, extra) => {
   // fama de fora: o público dos fãs migra pro canal até ele alcançar o tamanho da sua fama
   const aud = B.fameAudience(G.fame);
   if (aud > s0) { const pull = (aud - s0) * 0.05 * Math.pow(Math.max(q, 10) / 60, 1.2) * B.randf(0.6, 1.4); gain += pull; views += pull * B.rand(3, 8); }
+  gain *= Math.max(0, 1 - s0 / 4e8); // teto: o planeta é finito
   const vc = 0.015 + Math.max(0, q - 40) / 700 + (kind === 'c' ? 0.015 : kind === 'p' ? 0.03 : 0) + (B.trait('sortudo') ? 0.02 : 0) - (B.trait('azarado') ? 0.01 : 0);
   const viral = B.chance(vc);
   let c = q >= 60 ? 'good' : q < 30 ? 'bad' : '', icon = feat ? '🎥' : '🎬';
@@ -701,6 +702,7 @@ const PRISON_LOG = [
 B.on('year', G => {
   const t = G.tube; if (!t || G.dead) return;
   fix(t);
+  if (t.subs > 4e8) t.subs = 4e8;
   const yv = t.yv || 0; t.yv = 0;
   if (G.prison) {
     const loss = Math.round(t.subs * B.randf(0.05, 0.14) * (t.msgY === G.year - 1 ? 0.4 : 1));

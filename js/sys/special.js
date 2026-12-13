@@ -22,6 +22,11 @@ const pushFame = n => { const t = fameOf(n); if (B.G.fame < t) B.fame(Math.min(8
 // ================= MÚSICA =================
 SP.GENRES = [['funk', 'Funk', '🔊'], ['sertanejo', 'Sertanejo', '🤠'], ['pagode', 'Pagode', '🥁'], ['rock', 'Rock', '🎸'], ['mpb', 'MPB', '🌺'], ['pop', 'Pop', '🎤'], ['trap', 'Rap/Trap', '🧢'], ['forro', 'Forró', '🪗'], ['gospel', 'Gospel', '🙏'], ['eletronica', 'Eletrônica', '🎧'], ['axe', 'Axé', '🎺'], ['brega', 'Brega/Tecnobrega', '💜']];
 SP.KIDGEN = ['infantil', 'Música infantil', '🧸'];
+// fãs têm teto (o planeta é finito): perto do topo, cada ganho rende menos
+SP.FAN_CAP = 2e8;
+SP.room = m => Math.max(0, 1 - (m.fans || 0) / SP.FAN_CAP);
+SP.addFans = (m, g) => { g = Math.round(g > 0 ? g * SP.room(m) : g); m.fans = B.clamp(Math.round((m.fans || 0) + g), 0, SP.FAN_CAP); return g; };
+SP.musicIncome = f => Math.min(f, 1e6) * 0.25 + Math.max(0, Math.min(f, 2e7) - 1e6) * 0.06 + Math.max(0, f - 2e7) * 0.02;
 SP.genOf = id => SP.GENRES.find(g => g[0] === id) || SP.KIDGEN;
 const LABELS = ['Som Livre de Bobo', 'Bobo Records', 'Universal Boba', 'Gravadora Tá Tocando', 'Sony Bobo Music'];
 SP.talent = () => { const s = B.G.skills; return Math.max(s.canto || 0, s.violao || 0, s.piano || 0, s.bateria || 0, s.danca || 0) * 0.55 + B.me().int * 0.12 + B.me().look * 0.12 + (B.trait('artista') ? 10 : 0); };
@@ -66,7 +71,7 @@ SP.kidParty = () => {
   const m = CR().music;
   if (!B.limit('kidparty', 2)) return { t: 'Sua agenda de festinhas está lotada até o ano que vem.', icon: '📅' };
   const t = SP.talent(), pay = B.price(Math.round(B.rand(80, 400) * (0.6 + t / 80)));
-  const g = Math.round(B.rand(5, 25) + t / 3); m.fans += g; B.money(pay); B.stat('hap', 3);
+  const g = SP.addFans(m, B.rand(5, 25) + t / 3); B.money(pay); B.stat('hap', 3);
   return { t: B.pick([`Você cantou "Parabéns" em ritmo de axé e a festa inteira dançou. Cachê: ${B.fmt(pay)} e um saquinho de doces.`, `Você animou o aniversário de 5 anos do Pedrinho. Ele chorou de emoção (ou porque o balão estourou). Cachê: ${B.fmt(pay)}.`, `Show na festa da escola! As tias tiraram 300 fotos. Cachê: ${B.fmt(pay)}.`]) + ` +${g} fãs.`, icon: '🎂', c: 'good' };
 };
 SP.kidContest = async () => {
@@ -74,8 +79,8 @@ SP.kidContest = async () => {
   if (!B.limit('kidcontest', 1)) return { t: 'Um concurso por ano. Os jurados precisam se recuperar.', icon: '⏳' };
   const r = await B.mini.timing({ title: '🎤 A Voz Bobinha Kids', sub: 'Acerte o tempo da música três vezes!', rounds: 3, speed: 1.1 });
   const score = SP.talent() + r * 15 + B.rand(-15, 15);
-  if (score >= 70) { const g = B.rand(2000, 15000), prize = B.price(10000); m.fans += g; m.awards++; B.money(Math.round(prize / 2)); B.fame(4); B.memory('Venceu o A Voz Bobinha Kids', '🏆'); return { t: `VOCÊ VENCEU O "A VOZ BOBINHA KIDS"! O jurado chorou, a plateia chorou, sua avó desmaiou. +${B.short(g)} fãs e ${B.fmt(Math.round(prize / 2))} (o resto foi pra poupança).`, icon: '🏆', c: 'good big', confetti: true }; }
-  if (score >= 45) { const g = B.rand(300, 2000); m.fans += g; B.fame(1); return { t: `Você chegou à final e perdeu para uma criança que cantava ópera. Mesmo assim: +${B.num(g)} fãs.`, icon: '📺', c: 'good' }; }
+  if (score >= 70) { const g = SP.addFans(m, B.rand(2000, 15000)), prize = B.price(10000); m.awards++; B.money(Math.round(prize / 2)); B.fame(4); B.memory('Venceu o A Voz Bobinha Kids', '🏆'); return { t: `VOCÊ VENCEU O "A VOZ BOBINHA KIDS"! O jurado chorou, a plateia chorou, sua avó desmaiou. +${B.short(g)} fãs e ${B.fmt(Math.round(prize / 2))} (o resto foi pra poupança).`, icon: '🏆', c: 'good big', confetti: true }; }
+  if (score >= 45) { const g = SP.addFans(m, B.rand(300, 2000)); B.fame(1); return { t: `Você chegou à final e perdeu para uma criança que cantava ópera. Mesmo assim: +${B.num(g)} fãs.`, icon: '📺', c: 'good' }; }
   return { t: 'Você foi eliminad' + B.o() + ' na primeira fase. O jurado disse que você tem futuro (no coral da escola).', icon: '📺', c: 'bad' };
 };
 SP.kidSong = () => {
@@ -85,8 +90,9 @@ SP.kidSong = () => {
   const title = B.pick(['A Dança do Abacaxi', 'Escova os Dentinhos', 'Meu Cachorro Bob', 'Pula Pipoquinha', 'O Sapo Que Queria Voar', 'Lanchinho da Escola', 'Bom Dia, Solzinho', 'A Galinha Que Fazia Pix']);
   let gain = Math.round((q * q / 25) * B.randf(1, 4)); m.singles++; m.rel = G.year;
   let txt = `Você gravou "${title}". +${B.short(gain)} fãs.`;
-  if (q >= 75 && B.chance(0.4)) { gain *= 4; m.hits++; B.fame(3); txt = `"${title}" virou febre nas escolinhas! Toda criança do país sabe a coreografia. +${B.short(gain)} fãs!`; B.memory(`Lançou o hit infantil "${title}"`, '🧸'); }
-  m.fans += gain;
+  gain = Math.round(gain * SP.room(m));
+  if (q >= 75 && B.chance(0.4)) { gain = Math.round(gain * 4 * SP.room(m)); m.hits++; B.fame(3); txt = `"${title}" virou febre nas escolinhas! Toda criança do país sabe a coreografia. +${B.short(gain)} fãs!`; B.memory(`Lançou o hit infantil "${title}"`, '🧸'); }
+  m.fans = Math.min(SP.FAN_CAP, m.fans + gain);
   const pay = Math.round(B.price(gain * 0.15)); B.money(pay); pushFame(m.fans); B.stat('hap', 4);
   return { t: txt + (pay > 50 ? ` Rendeu ${B.fmt(pay)} (seus pais guardaram uma parte).` : ''), icon: '🎵', c: q >= 50 ? 'good' : '' };
 };
@@ -100,11 +106,12 @@ SP.release = album => {
   let gain = Math.round((q * q / 25) * B.randf(2, 10) * mult + m.fans * (q / 100) * B.randf(0.05, 0.3));
   const title = B.pick(['Saudade de Você', 'Bota Pra Tremer', 'Coração Bobo', 'Paredão', 'Sextou', 'Ex Mandou Mensagem', 'Chorando no Ubobo', 'Lua de Mel', 'Vai Malandra Boba', 'Bebi e Liguei', 'Tô Nem Aí', 'Recaída', 'Batidão do Amor', 'Céu de Brigadeiro', 'Te Amo, Boleto']);
   m[album ? 'albums' : 'singles']++; m.rel = G.year;
+  gain = Math.round(gain * SP.room(m));
   let txt;
-  if (q >= 82 && B.chance(0.6)) { gain = Math.max(gain * 3, 30000 * mult); m.hits++; m.hitYear = G.year; B.fame(6); txt = `"${title}" virou HIT! Tocando em todo lugar, do carro de som ao casamento. +${B.short(gain)} fãs!`; B.memory(`Lançou o hit "${title}"`, '🔥'); }
+  if (q >= 82 && B.chance(0.6)) { gain = Math.round(Math.max(gain * 3, 30000 * mult) * SP.room(m)); m.hits++; m.hitYear = G.year; B.fame(6); txt = `"${title}" virou HIT! Tocando em todo lugar, do carro de som ao casamento. +${B.short(gain)} fãs!`; B.memory(`Lançou o hit "${title}"`, '🔥'); }
   else if (q < 30) { gain = Math.round(gain * 0.3); txt = `"${title}" foi um fracasso. Os críticos chamaram de "barulho com rima".`; }
   else txt = `Você lançou ${album ? 'o álbum' : 'o single'} "${title}". +${B.short(gain)} fãs.`;
-  m.fans += gain;
+  m.fans = Math.min(SP.FAN_CAP, m.fans + gain);
   const pay = Math.round(B.price(gain * (m.label ? 1.2 : 0.6)));
   B.money(pay); pushFame(m.fans); B.stat('hap', q > 60 ? 5 : -2);
   return { t: txt + (pay > 100 ? ` Ganhou ${B.fmt(pay)} em streams.` : ''), icon: album ? '💿' : '🎵', c: q >= 60 ? 'good' : q < 30 ? 'bad' : '' };
@@ -116,19 +123,20 @@ SP.show = async () => {
   const crowd = Math.max(30, Math.round(m.fans * B.randf(0.02, 0.15)));
   const ticket = m.fans > 200000 ? 250 : m.fans > 20000 ? 90 : 20;
   const pay = Math.round(B.price(crowd * ticket * (0.4 + r * 0.3)));
-  B.money(pay); m.fans += Math.round(crowd * r * 0.3); pushFame(m.fans); B.stat('hap', 4 + r * 2);
+  B.money(pay); SP.addFans(m, crowd * r * 0.3); pushFame(m.fans); B.stat('hap', 4 + r * 2);
   return { t: r >= 2 ? `Show impecável para ${B.num(crowd)} pessoas! A plateia cantou junto. Cachê: ${B.fmt(pay)}.` : r === 1 ? `Show ok para ${B.num(crowd)} pessoas. Desafinou no refrão, mas ninguém ligou. Cachê: ${B.fmt(pay)}.` : `Show desastroso: o som falhou e você esqueceu a letra. Cachê: ${B.fmt(pay)}.`, icon: '🎤', c: r >= 2 ? 'good' : r === 0 ? 'bad' : '' };
 };
 SP.clip = () => {
   const m = CR().music;
   if (!B.limit('clip', 1)) return { t: 'Um clipe por ano.', icon: '📹' };
   if (!B.pay(B.price(40000))) return { t: 'Sem dinheiro para o clipe.', icon: '💸', c: 'bad' };
-  const g = Math.round(m.fans * B.randf(0.1, 0.6) + B.rand(1000, 8000)); m.fans += g; pushFame(m.fans);
+  const g = SP.addFans(m, m.fans * B.randf(0.1, 0.6) + B.rand(1000, 8000)); pushFame(m.fans);
   return { t: `Seu clipe ${B.pick(['numa mansão alugada', 'com dançarinas e um carro emprestado', 'gravado no meio da favela com drone', 'com uma participação de um cachorro famoso'])} bombou: +${B.short(g)} fãs.`, icon: '📹', c: 'good' };
 };
 B.on('year', G => {
   const m = G.career.music; if (!m) return;
-  B.money(B.price(m.fans * (m.kid ? 0.08 : 0.25)));
+  if (m.fans > SP.FAN_CAP) m.fans = SP.FAN_CAP;
+  B.money(B.price(m.kid ? m.fans * 0.08 : SP.musicIncome(m.fans)));
   if (m.rel !== G.year - 1 && m.rel !== G.year) m.fans = Math.round(m.fans * 0.88);
   if (m.kid && G.me.age === 14) B.softPop({ icon: '🎤', title: 'Hora de crescer', text: 'Você fez 14 anos! Já dá pra deixar a música infantil e escolher seu estilo. Vá em Carreira → Música quando quiser.', choices: [{ t: 'Bora!' }] });
   if (!m.kid && !m.label && m.fans > 40000 && B.chance(0.4)) {

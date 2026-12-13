@@ -130,13 +130,13 @@ B.ev({ id: 'x_publi', min: 16, max: 90, p: 0.12, once: false, cond: G => G.fame 
 B.ev({ id: 'x_show_lotado', min: 14, max: 90, p: 0.2, once: false, cond: () => C().music && C().music.fans > 50000, icon: '🎤', title: 'Show lotado',
   text: 'Seu show esgotou em 4 minutos! Mas na hora do show, o som falha no meio do seu maior hit.',
   choices: [
-    { t: 'Cantar à capela com o público', fx: () => { C().music.fans += B.rand(2000, 20000); B.fame(2); return { t: 'O estádio inteiro cantou com você. Momento histórico, virou documentário.', c: 'good' }; } },
+    { t: 'Cantar à capela com o público', fx: () => { B.sys.special.addFans(C().music, B.rand(2000, 20000)); B.fame(2); return { t: 'O estádio inteiro cantou com você. Momento histórico, virou documentário.', c: 'good' }; } },
     { t: () => 'Sair do palco irritad' + B.o(), fx: () => { C().music.fans = Math.round(C().music.fans * 0.9); return { t: 'O público vaiou. Você saiu como "estrela temperamental".', c: 'bad' }; } }
   ] });
 B.ev({ id: 'x_feat', min: 15, max: 80, p: 0.1, cond: () => C().music && C().music.fans > 10000, icon: '🎶', title: 'Feat!',
   text: () => `${B.pick(['Uma dupla sertaneja famosa', 'Um MC estourado', 'Uma diva do pop', 'Uma banda de forró das antigas'])} te chamou para um feat.`,
   choices: [
-    { t: 'Aceitar na hora', fx: () => { const g = B.rand(10000, 120000); C().music.fans += g; B.fame(3); B.memory('Gravou um feat histórico', '🎶'); return { t: `O feat estourou! +${B.short(g)} fãs.`, c: 'good' }; } },
+    { t: 'Aceitar na hora', fx: () => { const g = B.sys.special.addFans(C().music, B.rand(10000, 120000)); B.fame(3); B.memory('Gravou um feat histórico', '🎶'); return { t: `O feat estourou! +${B.short(g)} fãs.`, c: 'good' }; } },
     { t: 'Recusar, meu som é único', fx: () => 'Você recusou. Seus fãs raiz aplaudiram.' }
   ] });
 B.ev({ id: 'x_classico', min: 17, max: 40, p: 0.25, once: false, cond: () => C().fb && C().fb.stage === 'pro', icon: '⚽', title: 'Clássico decisivo',

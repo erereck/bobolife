@@ -78,7 +78,8 @@ B.fame = d => { const G = B.G; G.fame = B.clamp((G.fame || 0) + d); if (d) G._de
 // público potencial de quem tem fama (fama 30 ≈ 16 mil · 50 ≈ 100 mil · 75 ≈ 1 mi · 97 ≈ 7,6 mi)
 B.fameAudience = f => Math.round(1000 * Math.pow(10, (f || 0) / 25));
 B.famousElsewhere = G => !!((G.career && (G.career.music || G.career.act || (G.career.fb && G.career.fb.stage === 'pro') || (G.career.pol && G.career.pol.office))) || (G.tube && G.tube.subs >= 1e5) || G.royal || (G.flags && G.flags.bbbWin));
-B.followers = d => { const G = B.G; G.followers = Math.max(0, Math.round((G.followers || 0) + d)); return G.followers; };
+B.FOLLOW_CAP = 5e8;
+B.followers = d => { const G = B.G; const f0 = Math.min(G.followers || 0, B.FOLLOW_CAP); if (d > 0) d *= Math.max(0, 1 - f0 / B.FOLLOW_CAP); G.followers = B.clamp(Math.round(f0 + d), 0, B.FOLLOW_CAP); return G.followers; };
 
 B.flag = k => B.G.flags[k];
 B.setFlag = (k, v = true) => { B.G.flags[k] = v; return v; };

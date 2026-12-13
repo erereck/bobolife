@@ -1030,7 +1030,7 @@ const liveShow = async () => {
   else if (s >= 60) { gain = Math.round(crowd * 0.18); hap = 4; msg = `Ótimo show em ${venue}! Só errou uma entrada e ninguém percebeu.`; c = 'good'; }
   else if (s >= 35) { gain = Math.round(crowd * 0.05); hap = 1; msg = `Show mediano em ${venue}. Teve gente indo pegar cerveja no meio da música.`; c = ''; }
   else { gain = -Math.round(fans * 0.01); hap = -4; msg = `Show desastroso em ${venue}: você atravessou o samba e o som deu microfonia.`; c = 'bad'; }
-  m.fans = Math.max(0, Math.round(fans + gain));
+  if (B.sys.special && B.sys.special.addFans) { m.fans = fans; B.sys.special.addFans(m, gain); } else m.fans = Math.max(0, Math.round(fans + gain));
   B.money(pay); B.stat('hap', hap);
   const tgt = musicFameOf(m.fans); if (G.fame < tgt) B.fame(Math.min(3, tgt - G.fame));
   const sk = ['canto', 'violao', 'piano', 'bateria'].sort((x, y) => B.skill(y) - B.skill(x))[0];
