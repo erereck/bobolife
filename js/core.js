@@ -75,6 +75,9 @@ B.canPay = x => B.G.money >= x;
 B.pay = x => { if (B.G.money < x) return false; B.money(-x); return true; };
 B.karma = d => B.stat('karma', d);
 B.fame = d => { const G = B.G; G.fame = B.clamp((G.fame || 0) + d); if (d) G._deltas.fame = (G._deltas.fame || 0) + d; return G.fame; };
+// público potencial de quem tem fama (fama 30 ≈ 16 mil · 50 ≈ 100 mil · 75 ≈ 1 mi · 97 ≈ 7,6 mi)
+B.fameAudience = f => Math.round(1000 * Math.pow(10, (f || 0) / 25));
+B.famousElsewhere = G => !!((G.career && (G.career.music || G.career.act || (G.career.fb && G.career.fb.stage === 'pro') || (G.career.pol && G.career.pol.office))) || (G.tube && G.tube.subs >= 1e5) || G.royal || (G.flags && G.flags.bbbWin));
 B.followers = d => { const G = B.G; G.followers = Math.max(0, Math.round((G.followers || 0) + d)); return G.followers; };
 
 B.flag = k => B.G.flags[k];

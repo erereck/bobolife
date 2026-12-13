@@ -270,8 +270,9 @@ TB.create = async (k, how) => {
     t.subs = B.rand(80, 600); G.flags.k_canal = null;
     txt = `Você ressuscitou seu canalzinho de infância! ${t.subs} inscritos ainda estavam lá — alguns achando que o canal tinha morrido.`;
   } else {
-    t.subs = B.rand(3, 40);
-    txt = `Nasceu o canal "${name}"! ${N.icon} Seus primeiros ${t.subs} inscritos: família, dois amigos e um robô da Indonésia.`;
+    const celeb = (G.fame || 0) >= 20 ? Math.round(B.fameAudience(G.fame) * B.randf(0.04, 0.1) + (G.followers || 0) * B.randf(0.05, 0.15)) : 0;
+    t.subs = B.rand(3, 40) + celeb;
+    txt = celeb > 1000 ? `Nasceu o canal "${name}"! ${N.icon} Como você já é famos${B.o()}, ${B.short(t.subs)} pessoas se inscreveram no primeiro dia, antes mesmo do primeiro vídeo.` : `Nasceu o canal "${name}"! ${N.icon} Seus primeiros ${t.subs} inscritos: família, dois amigos e um robô da Indonésia.`;
   }
   if (G.me.age < 16) txt += ' (Seus pais autorizaram, desde que você não mostre a casa bagunçada.)';
   t.peak = t.subs;
@@ -291,6 +292,9 @@ TB.publish = (title, kind, feat, extra) => {
   let views = (s0 * B.randf(0.2, 0.9) + B.rand(30, 800)) * (0.4 + q / 80);
   if (kind === 'c') { views *= 1.4; gain *= 0.9; } else if (kind === 'p') views *= 1.5; else gain *= 1.1;
   if (feat) gain *= 1.15;
+  // fama de fora: o público dos fãs migra pro canal até ele alcançar o tamanho da sua fama
+  const aud = B.fameAudience(G.fame);
+  if (aud > s0) { const pull = (aud - s0) * 0.05 * Math.pow(Math.max(q, 10) / 60, 1.2) * B.randf(0.6, 1.4); gain += pull; views += pull * B.rand(3, 8); }
   const vc = 0.015 + Math.max(0, q - 40) / 700 + (kind === 'c' ? 0.015 : kind === 'p' ? 0.03 : 0) + (B.trait('sortudo') ? 0.02 : 0) - (B.trait('azarado') ? 0.01 : 0);
   const viral = B.chance(vc);
   let c = q >= 60 ? 'good' : q < 30 ? 'bad' : '', icon = feat ? '🎥' : '🎬';

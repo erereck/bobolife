@@ -27,9 +27,12 @@ B.on('year', G => {
     B.money(v); S.lastPubli = v;
     if (v > B.price(5000)) B.log(`Você faturou ${B.fmt(v)} com publis no Bobogram este ano.`, 'good');
   }
+  // quem é famoso por outra coisa ganha seguidores naturalmente
+  const aud = B.fameAudience(G.fame);
+  if (G.fame >= 20 && G.followers < aud * 0.7) B.followers(Math.round((aud - G.followers) * B.randf(0.25, 0.45)));
   const target = F.fameFromFollowers(G.followers);
   if (G.fame < target) B.fame(Math.min(6, target - G.fame));
-  else if (G.fame > target + 10 && B.chance(0.5)) B.fame(-B.rand(1, 3));
+  else if (G.fame > target + 25 && !B.famousElsewhere(G) && B.chance(0.5)) B.fame(-B.rand(1, 3));
   if (G.followers >= 1e6 && !G.flags.million) { G.flags.million = true; B.memory('1 milhão de seguidores', '📱'); B.log('Você bateu 1 MILHÃO de seguidores! 🎉', 'good big'); }
   // paparazzi / fãs
   if (G.fame >= 50 && B.chance(0.15)) B.log(B.pick(['Um paparazzo te fotografou comendo coxinha. Virou capa de site de fofoca.', 'Uma fã chorou ao te ver no shopping.', 'Seu nome entrou nos assuntos do momento por 2 horas.', 'Fizeram um meme com a sua cara. Você virou figurinha de zap.']));
@@ -38,7 +41,7 @@ B.on('year', G => {
 F.view = () => {
   const G = B.G, S = G.social;
   if (G.me.age < 13) return { title: 'Redes sociais', items: [{ empty: 'O Bobogram só aceita maiores de 13 anos (oficialmente).' }] };
-  if (!S) return { title: 'Bobogram', items: [{ note: 'A rede social dos bobos. Poste, viralize, fique famos' + B.o() + ' — ou seja cancelad' + B.o() + '.' }, { icon: '📱', t: 'Criar conta no Bobogram', hot: true, fn: () => UI().act(() => { G.social = { posts: 0, verified: false }; B.followers(B.rand(15, 120)); return { t: `Você criou sua conta @${(G.me.first + G.me.last).toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 14)}${B.rand(1, 99)}. Seus primeiros seguidores: família e bots.`, icon: '📱', c: 'good' }; }) }] };
+  if (!S) return { title: 'Bobogram', items: [{ note: 'A rede social dos bobos. Poste, viralize, fique famos' + B.o() + ' — ou seja cancelad' + B.o() + '.' }, { icon: '📱', t: 'Criar conta no Bobogram', hot: true, fn: () => UI().act(() => { G.social = { posts: 0, verified: false }; B.followers(B.rand(15, 120) + (G.fame >= 20 ? Math.round(B.fameAudience(G.fame) * B.randf(0.1, 0.25)) : 0)); return { t: `Você criou sua conta @${(G.me.first + G.me.last).toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 14)}${B.rand(1, 99)}. Seus primeiros seguidores: família e bots.`, icon: '📱', c: 'good' }; }) }] };
   return {
     title: 'Bobogram',
     top: `<div class="prof"><div class="pa">${B.avatar(G.me)}</div><div><h4>${B.short(G.followers)} seguidores ${S.verified ? '✅' : ''}</h4><p>${S.posts} publicações · fama ${G.fame}%</p>${S.lastPubli ? `<p>Publis no último ano: ${B.fmt(S.lastPubli)}</p>` : ''}</div></div>`,
