@@ -215,6 +215,7 @@ B.menuItems = (where, arg, pos) => {
       if (!G.prison && d.prison === 'only') continue;
       const a = G.me.age;
       if (d.min != null && a < d.min) continue;
+      if (where === 'person' && (a < 3 || (a < 6 && d.min == null))) continue; // bebês e crianças pequenas: só o básico
       if (d.max != null && a > d.max) continue;
       if (d.cond && !d.cond(G, arg)) continue;
       const r = d.item(G, arg);

@@ -288,7 +288,7 @@ C.view = () => {
     items.push({ icon: '🔎', t: G.job ? 'Procurar outro emprego' : 'Procurar emprego', s: `${B.JOBS.length} profissões`, go: true, fn: () => UI().push(C.viewJobs) });
   }
   if (a >= 10) items.push({ icon: '🧰', t: 'Bicos', s: 'Dinheiro rápido', go: true, fn: () => UI().push(C.viewGigs) });
-  if (B.sys.special) items.push(...B.sys.special.items());
+  if (B.sys.special && a >= 6) items.push(...B.sys.special.items());
   if (a >= 55 && !G.flags.retired && (G.flags.inssYears || 0) >= 10) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentar-se', s: `${Math.round(G.flags.inssYears || 0)} anos de contribuição`, fn: () => UI().act(async () => { if (!await UI().confirm('Aposentar?', 'Você vai parar de trabalhar e receber pensão do INSS.', 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
   if (G.flags.retired) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentad' + B.o(), s: `Pensão de ${B.fmt(B.price(G.pension || 0))}/ano` });
   if (a < 3) items.push({ empty: 'Você é um bebê. Sua única carreira é chorar e dormir.' });

@@ -131,22 +131,32 @@ const A = (icon, t, fn, s) => ({ icon, t, s, fn: () => UI().act(fn) });
 P.actionsFor = p => {
   const a = B.age(), r = p.rel, out = [];
   if (r === 'pet') {
-    out.push(A('🎾', 'Brincar', () => P.petPlay(p)), ...(['Peixe', 'Tartaruga', 'Cobra', 'Hamster'].includes(p.species) ? [] : [A('🦮', 'Passear', () => P.petWalk(p))]), A('🩺', 'Levar ao veterinário', () => P.vet(p), B.fmt(B.price(300))), A('✏️', 'Renomear', () => P.rename(p)));
+    if (a < 3) { out.push(A('🤲', 'Fazer carinho (meio desajeitado)', () => P.babyPet(p))); return out; }
+    out.push(A('🎾', 'Brincar', () => P.petPlay(p)));
+    if (a >= 8 && !['Peixe', 'Tartaruga', 'Cobra', 'Hamster'].includes(p.species)) out.push(A('🦮', 'Passear', () => P.petWalk(p)));
+    if (a >= 12) out.push(A('🩺', 'Levar ao veterinário', () => P.vet(p), B.fmt(B.price(300))));
+    if (a >= 6) out.push(A('✏️', 'Renomear', () => P.rename(p)));
     if (a >= 16) out.push(A('💔', 'Doar / abandonar', () => P.abandon(p)));
     return out;
   }
   const kid = p.age < 6;
   out.push({ h: 'Interações' });
-  if (!kid || a >= 14) out.push(A('💬', 'Conversar', () => P.talk(p)));
-  out.push(A('⏰', 'Passar tempo juntos', () => P.spend(p)));
-  if (!kid) out.push(A('🥰', 'Elogiar', () => P.compliment(p)), A('🎁', 'Dar presente', () => P.gift(p)), A('🤗', 'Abraçar', () => P.hug(p)));
-  if (['mae', 'pai', 'avo', 'padrasto'].includes(r) || (r === 'conjuge') || (r === 'filho' && p.age >= 25) || (['amigo', 'melhoramigo', 'irmao'].includes(r) && p.age >= 18)) out.push(A('💸', 'Pedir dinheiro', () => P.askMoney(p)));
+  if (a < 3) {
+    out.push(A('😊', 'Sorrir', () => P.babySmile(p)));
+    if (p.age >= 8) out.push(A('🤱', 'Pedir colo', () => P.babyHold(p)));
+    out.push(A('✊', 'Puxar o cabelo', () => P.babyPull(p)));
+    return out;
+  }
+  if (!kid || a >= 14) out.push(A('💬', a < 6 ? 'Tagarelar' : 'Conversar', () => P.talk(p)));
+  out.push(A('⏰', a < 6 ? 'Brincar juntos' : 'Passar tempo juntos', () => P.spend(p)));
+  if (!kid) { if (a >= 4) out.push(A('🥰', 'Elogiar', () => P.compliment(p))); if (a >= 8) out.push(A('🎁', 'Dar presente', () => P.gift(p))); out.push(A('🤗', 'Abraçar', () => P.hug(p))); }
+  if (a >= 6 && (['mae', 'pai', 'avo', 'padrasto'].includes(r) || (r === 'conjuge') || (r === 'filho' && p.age >= 25) || (['amigo', 'melhoramigo', 'irmao'].includes(r) && p.age >= 18))) out.push(A('💸', a < 14 ? 'Pedir um trocado' : 'Pedir dinheiro', () => P.askMoney(p)));
   if (a >= 8 && !kid) out.push(A('😜', 'Pregar uma peça', () => P.prank(p)), A('😤', 'Discutir', () => P.argue(p)), A('🤬', 'Insultar', () => P.insult(p)));
   if (a >= 12 && p.age >= 12 && !['filho', 'neto'].includes(r)) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
   // específicos
   if (['amigo', 'colega', 'conhecido', 'primo'].includes(r) && a >= 6) out.push(A('⭐', 'Chamar de melhor amig' + B.gp(p, 'o', 'a'), () => P.bestie(p)));
   if (['amigo', 'melhoramigo', 'colega', 'conhecido', 'ex'].includes(r) && a >= 14 && p.age >= 14 && Math.abs(p.age - a) < 15) out.push(A('😏', 'Dar em cima', () => P.flirt(p)));
-  if (['amigo', 'melhoramigo', 'inimigo', 'colega'].includes(r)) out.push(A('✂️', r === 'inimigo' ? 'Fazer as pazes' : 'Terminar amizade', () => r === 'inimigo' ? P.makePeace(p) : P.unfriend(p)));
+  if (a >= 6 && ['amigo', 'melhoramigo', 'inimigo', 'colega'].includes(r)) out.push(A('✂️', r === 'inimigo' ? 'Fazer as pazes' : 'Terminar amizade', () => r === 'inimigo' ? P.makePeace(p) : P.unfriend(p)));
   if (['filho', 'neto', 'irmao', 'enteado', 'sobrinho'].includes(r) && p.age < 14 && a >= 16) out.push(A('📖', 'Ler uma história', () => P.read(p)), A('🎮', 'Brincar', () => P.play(p)));
   if (r === 'filho' && p.age >= 6 && p.age < 18 && a >= 18) out.push(A('💵', 'Dar mesada', () => P.allowance(p)), A('🚫', 'Colocar de castigo', () => P.ground(p)));
   if (r === 'filho' && p.age >= 18) out.push(A('🏠', 'Ajudar com dinheiro', () => P.giveMoney(p)));
@@ -164,6 +174,10 @@ P.actionsFor = p => {
 };
 
 // ---------- ações ----------
+P.babySmile = p => { if (!B.limit('bsmile_' + p.id, 2)) return { t: 'Você já sorriu tanto que ficou com sono.', icon: '😴' }; B.bond(p, B.rand(3, 7)); B.stat('hap', 2); return { t: B.pick([`Você deu um sorriso banguela para ${B.first(p)}. Derreteu.`, `${B.first(p)} tirou 47 fotos do seu sorriso.`, `Você sorriu e ${B.first(p)} jurou que foi o primeiro sorriso "de verdade".`]), icon: '😊', c: 'good' }; };
+P.babyHold = p => { if (!B.limit('bhold_' + p.id, 2)) return { t: `${B.first(p)} está com o braço dormente.`, icon: '💤' }; B.bond(p, B.rand(2, 6)); B.stat('hap', 3); return { t: B.pick([`${B.first(p)} te pegou no colo e você dormiu em 3 segundos.`, `Colo de ${B.first(p)}: o melhor lugar do mundo.`, `Você esticou os bracinhos e ${B.first(p)} não resistiu.`]), icon: '🤱', c: 'good' }; };
+P.babyPull = p => { if (!B.limit('bpull_' + p.id, 1)) return null; if (B.chance(0.5)) { B.bond(p, 1); return { t: `Você agarrou o cabelo de ${B.first(p)} com uma força inexplicável. Todo mundo achou fofo (menos o couro cabeludo).`, icon: '✊' }; } B.bond(p, -1); return { t: `Você puxou o cabelo de ${B.first(p)} e não soltou mais. Precisou de duas pessoas.`, icon: '😣' }; };
+P.babyPet = p => { if (!B.limit('bpet_' + p.id, 1)) return null; B.bond(p, B.rand(1, 4)); B.stat('hap', 2); return { t: B.pick([`Você fez carinho em ${p.first} do jeito que dá: com tapinhas. ${B.gp(p, 'Ele', 'Ela')} aguentou com paciência.`, `${p.first} lambeu sua mão e você gargalhou por dez minutos.`, `Você tentou pegar o rabo de ${p.first}. Quase.`]), icon: p.icon || '🐾', c: 'good' }; };
 const lim = (p, k, n = 2) => B.limit(k + '_' + p.id, n);
 const busy = { t: 'Vocês já fizeram muito isso este ano. Dê um respiro.', icon: '⏳' };
 P.talk = p => {

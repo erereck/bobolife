@@ -130,7 +130,12 @@ A.view = () => {
   const owned = G.assets;
   const items = [];
   items.push({ html: `<div class="prof"><div class="pa" style="font-size:44px">💰</div><div><h4>${B.fmt(B.netWorth())}</h4><p>Patrimônio líquido · ${B.fmt(G.money)} em conta</p>${G.home ? `<p>🏠 Mora em: ${B.esc((owned.find(x => x.uid === G.home) || {}).name || '')}</p>` : G.rent ? `<p>🏠 Aluga: ${B.esc(G.rent.name)}</p>` : a >= 18 ? '<p>🏠 Mora com os pais</p>' : ''}</div></div>` });
-  items.push({ tiles: [
+  if (a < 12) {
+    items.push({ tiles: [
+      { icon: '🐷', t: 'Cofrinho', s: B.fmt(G.money), fn: () => UI().info('Cofrinho', a < 6 ? 'Você ainda não sabe contar até dez, mas o porquinho está guardando tudo.' : 'Banco de verdade só a partir dos 12. Por enquanto, o porquinho cuida do seu dinheiro.', '🐷') },
+      a >= 8 ? { icon: '🛍️', t: 'Shopping', s: 'Comprinhas', fn: () => UI().push(A.viewShop) } : { icon: '🧸', t: 'Brinquedos', s: 'Os seus são da família toda', dis: true }
+    ] });
+  } else items.push({ tiles: [
     { icon: '🏦', t: 'Banco', s: 'Investimentos', fn: () => UI().push(B.sys.money.view) },
     { icon: '🏘️', t: 'Imóveis', s: 'Comprar ou alugar', fn: () => UI().push(A.viewHouses) },
     { icon: '🚗', t: 'Veículos', s: 'Concessionária', fn: () => UI().push(A.viewCars) },

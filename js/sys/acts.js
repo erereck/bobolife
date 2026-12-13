@@ -23,7 +23,7 @@ X.view = () => {
   if (a >= 18) items.push({ icon: '🎰', t: 'Apostas & cassino', s: 'Loteria, blackjack, caça-níquel', go: true, fn: () => UI().push(X.viewBets) });
   if (a >= 16) items.push({ icon: '🪪', t: 'Licenças', s: 'Habilitação e outras', go: true, fn: () => UI().push(X.viewLic) });
   if (a >= 18) items.push({ icon: '🌎', t: 'Emigrar', s: 'Morar em outro país', go: true, fn: () => UI().push(X.viewEmigrate) });
-  items.push({ icon: '🤪', t: 'Loucuras', s: 'Coisas que você vai contar pros netos', go: true, fn: () => UI().push(X.viewCrazy) });
+  if (a >= 10) items.push({ icon: '🤪', t: 'Loucuras', s: 'Coisas que você vai contar pros netos', go: true, fn: () => UI().push(X.viewCrazy) });
   if (a >= 16) items.push({ icon: '💉', t: 'Tatuagem & piercing', go: true, fn: () => UI().push(X.viewTattoo) });
   if (a >= 18) items.push({ icon: '📝', t: 'Testamento', s: G.flags.heir ? 'Herdeiro definido' : 'Defina quem herda tudo', go: true, fn: () => UI().push(X.viewWill) });
   if (a >= 16) items.push({ icon: '✏️', t: 'Mudar de nome', s: B.fmt(B.price(1500)) + ' no cartório', fn: act(X.rename) });
