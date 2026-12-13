@@ -253,7 +253,11 @@ UI.render = () => {
   renderLog();
   // ticker
   const tk = $('ticker');
-  if (G.news && G.news.year === G.year) { tk.hidden = false; tk.innerHTML = `<span>📰 ${esc(G.news.t)}</span>`; } else tk.hidden = true;
+  if (G.news && G.news.year === G.year) {
+    tk.hidden = false;
+    const key = G.year + '|' + G.news.t; // só recria quando a notícia muda (senão a rolagem reinicia)
+    if (tk._key !== key) { tk._key = key; tk.innerHTML = `<span>📰 ${esc(G.news.t)}</span>`; }
+  } else { tk.hidden = true; tk._key = null; }
   if (UI.renderSides) UI.renderSides();
 };
 UI.status = () => {
