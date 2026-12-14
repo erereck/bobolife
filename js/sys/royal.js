@@ -91,7 +91,7 @@ const syncNpcs = G => {
   const fam = FAM.includes(r.st);
   for (const p of G.npcs) {
     if (!p.alive || p.rel === 'pet') continue;
-    if (fam && !p.ryOut && !p.ryJob && p.royal === 'principe' && p.age >= 18) p.ryJob = B.gp(p, 'Príncipe', 'Princesa');
+    if (!p.ryOut && !p.ryJob && p.royal === 'principe' && p.age >= 18) p.ryJob = fam ? B.gp(p, 'Príncipe', 'Princesa') : r.st === 'deposto' ? B.gp(p, 'Ex-príncipe', 'Ex-princesa') : B.gp(p, 'Duque', 'Duquesa') + (r.duchy ? ' de ' + r.duchy : '');
     if (r.st === 'monarch' && p.rel === 'conjuge' && !p.ryJob) p.ryJob = B.gp(p, 'Rei consorte', 'Rainha consorte');
     if (p.ryJob && /consorte/.test(p.ryJob) && p.rel !== 'conjuge' && !['mae', 'pai'].includes(p.rel)) { p.ryJob = null; p.job = null; }
     if (p.ryJob && p.job !== p.ryJob) p.job = p.ryJob;
@@ -102,7 +102,7 @@ R.sync = G => { syncNpcs(G); R.syncTitle(G); };
 // ======================= SUCESSÃO =======================
 R.reorder = G => {
   const r = G.royal, mid = r.mon && r.mon.id; if (!mid || mid === 'me') return;
-  const kids = G.npcs.filter(p => p.alive && p.ryParent === mid && !p.ryOut).sort(byAge).map(p => p.id);
+  const kids = G.npcs.filter(p => p.alive && (p.ryParent || p.ofSib) === mid && !p.ryOut).sort(byAge).map(p => p.id);
   r.ahead = kids.concat((r.ahead || []).filter(id => !kids.includes(id) && id !== mid));
 };
 R.makeMonarchNpc = (G, p, since) => {
@@ -258,7 +258,7 @@ R.birth = G => {
   if (sibs.length) B.log(`À sua frente na linha de sucessão: ${sibs.map(s => `${B.gp(s, 'o príncipe', 'a princesa')} ${s.first}`).join(', ')}. Você está em ${k}º lugar na fila do trono.`);
   else B.log(`Você é ${B.g('o primeiro', 'a primeira')} na linha de sucessão: ${B.g('príncipe herdeiro', 'princesa herdeira')}! Sem pressão.`, 'good');
   B.log('A família real é absurdamente rica: o palácio tem 300 quartos, 40 banheiros e nenhum carregador de celular que funcione.');
-  B.log(`Traços de personalidade: ${me.traits.map(t => B.TRAITS[t].icon + ' ' + B.TRAITS[t].name).join(', ')}.`);
+  B.log(`Traços de personalidade: ${me.traits.map(t => B.TRAITS[t].icon + ' ' + (B.traitName ? B.traitName(t) : B.TRAITS[t].name)).join(', ')}.`);
   B.log('O povo ganhou feriado, e 21 salvas de canhão assustaram todos os pombos da capital.');
   const mo = G.moments.find(x => /^Nasceu em /.test(x.t)); if (mo) { mo.t = `Nasceu ${B.g('príncipe', 'princesa')} no Palácio Real`; mo.icon = '👑'; }
   r.lastRank = k;
@@ -303,6 +303,8 @@ R.legacy = (G, old) => {
     r.ahead = ah.map(p => p.id).concat(olderSibs().map(s => s.id));
   } else if (o.st === 'deposto') { r.st = 'deposto'; r.republic = true; }
   else r.st = 'nobre';
+  for (const p of G.npcs) if (p.alive && p.ofSib && !p.ryParent && npcOf(G, p.ofSib)) { p.ryParent = p.ofSib; if (!p.royal && !p.ryOut) p.royal = 'principe'; } // netos do monarca anterior: filhos do novo monarca/dos tios
+  if (r.mon && r.mon.id !== 'me') R.reorder(G);
   const wasHeir = r.st === 'heir';
   if (crownMe) R.crown(G, o.mon);
   else if (wasHeir) R.succession(G);
@@ -327,7 +329,7 @@ B.on('year', G => {
   const r = G.royal; if (!r || G.dead) return;
   const a = G.me.age;
   // novos príncipes: irmãos mais novos e filhos
-  if (FAM.includes(r.st)) for (const p of G.npcs) if (p.alive && !p.royal && !p.ryOut && (p.rel === 'irmao' || (p.rel === 'filho' && r.st !== 'renunciou'))) p.royal = 'principe';
+  if (FAM.includes(r.st)) for (const p of G.npcs) if (p.alive && !p.royal && !p.ryOut && (p.rel === 'irmao' || (['filho', 'neto'].includes(p.rel) && r.st !== 'renunciou') || (p.rel === 'sobrinho' && p.last === r.house))) p.royal = 'principe'; // netos e sobrinhos da casa real também são príncipes (cargo cerimonial, nunca emprego comum)
   // o monarca (quando não é seu pai/mãe) tem filhos que entram na sua frente na fila
   if (r.st === 'heir' && r.mon && r.mon.id !== 'me') {
     const m = npcOf(G, r.mon.id);
@@ -341,6 +343,7 @@ B.on('year', G => {
     }
   }
   syncNpcs(G);
+  if (R.active(G) && !G.prison && G.job && !G.job.custom && !(B.jobDef(G.job.id) || {}).pt && B.sys.career) { const t = B.jobTitle(); B.sys.career.quit(true); B.log(`O protocolo real não permite bater ponto: você deixou o emprego de ${String(t).toLowerCase()}. Os tabloides adoraram a manchete.`); }
   // popularidade e fama
   if (R.active(G)) {
     let d = Math.round((55 - r.pop) * 0.08) + B.rand(-3, 3);

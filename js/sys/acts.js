@@ -60,7 +60,7 @@ X.gym = () => {
   return { t: B.pick(['Você foi à academia e postou foto no espelho. Obrigatório.', 'Treino de perna! Você não vai conseguir descer escadas amanhã.', 'Você fez esteira olhando o celular por 40 minutos.', 'Você ouviu um "monstro!" do personal. Sentiu-se poderos' + B.o() + '.']), icon: '🏋️', c: 'good' };
 };
 X.run = () => { if (!B.limit('run', 2)) return { t: 'Seus joelhos pediram arrego.', icon: '🦵' }; B.G.fit = Math.min(14, (B.G.fit || 0) + 3); B.stat('hea', B.rand(2, 5)); B.stat('hap', B.rand(1, 3)); if (B.chance(0.05)) { B.stat('hap', -3); return { t: 'Um cachorro te perseguiu por 3 quarteirões. Melhor treino da sua vida.', icon: '🐕', c: 'bad' }; } return { t: B.pick(['Você correu 5 km no parque e se sentiu atleta olímpic' + B.o() + '.', 'Corrida matinal! Até viu o nascer do sol.', 'Você correu 200 metros e sentou num banco. Conta, sim.']), icon: '🏃', c: 'good' }; };
-X.read = () => { if (!B.limit('read', 3)) return { t: 'Sua vista está cansada.', icon: '👓' }; const g = B.rand(1, 4) + (B.trait('genio') ? 1 : 0); B.stat('int', g); B.stat('hap', 1); B.incFlag('books'); return { t: `Você leu "${B.pick(['Dom Casmurro', 'O Alquimista Bobo', 'Capitães da Areia Movediça', 'Grande Sertão: Bobeiras', 'O Cortiço', 'Harry Bobo e a Pedra Filosofal', 'Pai Rico, Pai Bobo', 'Bobiens: Uma Breve História da Bobeira', 'O Pequeno Príncipe', 'A Hora da Bobeira', 'Vidas Secas', '1984', 'O Auto da Bobecida'])}". Inteligência +${g}.`, icon: '📚', c: 'good' }; };
+X.read = () => { if (!B.limit('read', 3)) return { t: 'Sua vista está cansada.', icon: '👓' }; const g0 = B.rand(1, 4) + (B.trait('genio') ? 1 : 0), i0 = B.me().int; B.stat('int', g0); const g = B.me().int - i0; B.stat('hap', 1); B.incFlag('books'); return { t: `Você leu "${B.pick(['Dom Casmurro', 'O Alquimista Bobo', 'Capitães da Areia Movediça', 'Grande Sertão: Bobeiras', 'O Cortiço', 'Harry Bobo e a Pedra Filosofal', 'Pai Rico, Pai Bobo', 'Bobiens: Uma Breve História da Bobeira', 'O Pequeno Príncipe', 'A Hora da Bobeira', 'Vidas Secas', '1984', 'O Auto da Bobecida'])}". ${g > 0 ? 'Inteligência +' + g + '.' : 'Você já sabia tudo, mas releu pelo prazer.'}`, icon: '📚', c: 'good' }; };
 X.library = () => { if (!B.limit('library', 1)) return { t: 'A bibliotecária já te conhece pelo nome.', icon: '🤫' }; B.stat('int', B.rand(2, 5)); if (B.chance(0.1)) { const p = B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-3, 3), bond: 55 }); return { t: `Você estudou na biblioteca e fez amizade com ${B.name(p)}, que estava lendo o mesmo livro.`, icon: '🏛️', c: 'good' }; } return { t: 'Você passou a tarde na biblioteca. Silêncio e ar-condicionado. Paraíso.', icon: '🏛️', c: 'good' }; };
 X.meditate = () => { if (!B.limit('meditate', 2)) return { t: 'Você já está zen demais.', icon: '🧘' }; B.stat('hap', B.rand(3, 7)); B.stat('hea', 1); const d = B.G.dis.find(x => x.id === 'ansiedade' || x.id === 'insonia'); if (d && B.chance(0.2)) { B.cure(d.id); return { t: `Com a meditação, você se curou de ${B.DISEASES[d.id].name}. Namastê.`, icon: '🧘', c: 'good' }; } return { t: B.pick(['Você meditou por 20 minutos. Pensou no boleto em 19 deles.', 'Ommmm. Você se sentiu em paz.', 'Você dormiu no meio da meditação. Conta como descanso.']), icon: '🧘', c: 'good' }; };
 X.spa = () => { if (!B.limit('spa', 1)) return null; if (!B.pay(B.price(600))) return { t: 'Sem dinheiro para o spa.', icon: '💸' }; B.stat('hap', B.rand(5, 10)); B.stat('look', B.rand(1, 3)); return { t: 'Massagem, sauna e pepino nos olhos. Você renasceu.', icon: '🧖', c: 'good' }; };
@@ -262,19 +262,27 @@ X.license = async l => {
 X.viewEmigrate = () => ({ title: 'Emigrar', items: [{ note: `Você mora em ${B.G.city}, ${B.COUNTRIES[B.G.country].name}. Mudar custa ${B.fmt(B.price(15000))}. Idiomas ajudam a se adaptar.` }, ...Object.entries(B.COUNTRIES).filter(([k]) => k !== B.G.country).map(([k, c]) => ({ icon: c.flag, t: c.name, fn: act(() => X.emigrate(k)) }))] });
 X.emigrate = async k => {
   const c = B.COUNTRIES[k], G = B.G;
-  const perde = ['o emprego atual'].concat(G.career && G.career.pol && G.career.pol.office ? ['o mandato'] : [], ['facul', 'tecnico', 'pos'].includes(G.edu.stage) ? ['a matrícula no curso'] : []);
+  const perde = ['o emprego atual'].concat(G.career && G.career.pol && G.career.pol.office ? ['o mandato'] : [], G.career && G.career.fb && ['pro', 'base'].includes(G.career.fb.stage) ? ['o contrato com o ' + G.career.fb.club] : [], ['facul', 'tecnico', 'pos'].includes(G.edu.stage) ? ['a matrícula no curso'] : []);
   if (!await UI().confirm('Emigrar?', `Mudar para ${c.name}? Você perde ${perde.length > 1 ? perde.slice(0, -1).join(', ') + ' e ' + perde[perde.length - 1] : perde[0]}.`, 'Fazer as malas', 'Ficar', c.flag)) return null;
   const cost = B.price(15000); if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)} para a mudança.`, icon: '💸', c: 'bad' };
   if (['US', 'GB', 'CA', 'JP', 'AU'].includes(k) && B.chance(0.3 - B.skill(c.lang === 'en' ? 'ingles' : c.lang === 'ja' ? 'japones' : 'ingles') / 400)) { B.money(cost / 2); return { t: `Seu visto para ${c.name} foi negado no consulado. "Volte sempre (pra casa)."`, icon: '🛂', c: 'bad' }; }
   if (G.job) B.sys.career.quit(true);
-  if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G, ['pol', 'edu']); // mandato e matrícula não atravessam a fronteira
+  if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G, ['pol', 'edu', 'fb']); // mandato, matrícula e clube não atravessam a fronteira
+  // o par: cônjuge vai junto; namoro/noivado decide na hora
+  const pt = B.partner(); let ptTxt = '';
+  if (pt && pt.rel === 'conjuge') ptTxt = ` ${B.first(pt)} foi junto, com três malas e um pacote de farofa.`;
+  else if (pt) {
+    const i = await UI().modal({ icon: '🧳', title: 'E o namoro?', text: `${B.first(pt)} ficou olhando suas malas em silêncio. Vai junto para ${c.name} ou o amor fica no portão de embarque?`, choices: [{ t: `Chamar ${B.first(pt)} pra ir junto`, cls: 'primary' }, { t: 'Terminar com carinho antes de ir' }] });
+    if (i === 0 && B.chance(B.clamp((pt.bond || 50) / 100 + (pt.rel === 'noivo' ? 0.25 : 0.1), 0.1, 0.95))) { B.bond(pt, 6); pt.livesWith = true; ptTxt = ` ${B.first(pt)} topou e foi junto. Amor com passaporte carimbado!`; }
+    else { pt.rel = 'ex'; pt.bond = Math.min(pt.bond || 0, 40); B.stat('hap', -6); ptTxt = i === 0 ? ` ${B.first(pt)} disse que não largava a vida aqui. Vocês se despediram no aeroporto, com direito a trilha sonora triste.` : ` Você e ${B.first(pt)} terminaram antes do embarque. Doeu, mas foi com carinho.`; }
+  }
   G.country = k; G.city = B.pick(c.cities); G.home = null; G.rent = null;
   B.stat('hap', B.rand(-5, 12));
   const langSkill = c.lang === 'en' ? 'ingles' : c.lang === 'es' ? 'espanhol' : c.lang === 'ja' ? 'japones' : null;
   if (langSkill && B.skill(langSkill) < 30) B.stat('hap', -6);
   B.incFlag('countries');
   B.memory('Mudou-se para ' + c.name, c.flag);
-  return { t: `Você se mudou para ${G.city}, ${c.name} ${c.flag}! ${langSkill && B.skill(langSkill) < 30 ? 'Você não entende nada do que falam, mas sorri e acena.' : 'Vida nova!'}`, icon: c.flag, c: 'good' };
+  return { t: `Você se mudou para ${G.city}, ${c.name} ${c.flag}! ${langSkill && B.skill(langSkill) < 30 ? 'Você não entende nada do que falam, mas sorri e acena.' : 'Vida nova!'}${ptTxt}`, icon: c.flag, c: 'good' };
 };
 
 // ---------- loucuras ----------

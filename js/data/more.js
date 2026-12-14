@@ -703,7 +703,7 @@ news('Surto de Bobovírus: escritórios adotam o cumprimento de cotovelo e o abr
 news('Virose misteriosa se espalha e "é uma virose" vira o diagnóstico oficial do ano.', 0.25, { fx: pandemia(-2) });
 
 // ---- Copa do Mundo (anos em que G.year % 4 === 2), mesma trava de quiz.js ----
-const copaAberta = G => G.year % 4 === 2 && G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year;
+const copaAberta = G => G.year % 4 === 2 && G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year && (!B.sys.special || !B.sys.special.selecao || B.sys.special.selecao(G).br); // manchete de Copa é da Seleção Brasileira: quem torce por outra seleção lê a dela no calendário (world.js)
 news('Gol de bicicleta no último minuto: o Brasil é campeão da Copa e o país vira um carnaval!', 0.3, { cond: copaAberta, fx: G => { G.flags.w_copa = G.year; B.stat('hap', 10); } });
 news('Seleção cai na semifinal da Copa e 2 milhões de cornetas encalham nas mãos dos ambulantes.', 0.35, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -3); } });
 
@@ -861,7 +861,7 @@ B.job({
 });
 
 B.job({
-  id: 'locutor_carro_som', name: 'Locutor de carro de som', icon: '📢', cat: 'Comunicação',
+  id: 'locutor_carro_som', name: 'Locutor de carro de som', icon: '📢', cat: 'Comunicação', br: true,
   req: { edu: 0, int: 10, look: 0, minAge: 18 },
   ladder: [['Locutor de carro de pamonha', 14000], ['Locutor de carro de som de ofertas', 20000], ['Voz oficial das promoções da cidade', 30000]],
   stress: 1, pt: false, concurso: false, skill: 'canto',
@@ -943,7 +943,7 @@ B.job({
 });
 
 B.job({
-  id: 'despachante', name: 'Despachante', icon: '📑', cat: 'Escritório',
+  id: 'despachante', name: 'Despachante', icon: '📑', cat: 'Escritório', br: true,
   req: { edu: 2, int: 35, look: 0, minAge: 18 },
   ladder: [['Auxiliar de despachante', 21000], ['Despachante', 32000], ['Despachante com escritório próprio', 48000], ['Lenda da papelada', 70000]],
   stress: 1, pt: false, concurso: false,

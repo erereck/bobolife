@@ -42,7 +42,7 @@ B.job({
 B.job({
   id: 'panfleteiro', name: 'Panfleteiro', icon: '📄', cat: 'Meio período',
   req: { edu: 0, int: 0, look: 0, minAge: 14 },
-  ladder: [['Panfleteiro de semáforo', 6000], ['Panfleteiro de shopping', 7000], ['Homem-placa premium', 8500]],
+  ladder: [['Panfleteiro de semáforo', 6000], ['Panfleteiro de shopping', 7000], ['Placa humana premium', 8500]],
   stress: 1, pt: true, concurso: false,
   desc: '"Compro ouro." "Empréstimo na hora." Distribua 2 mil papéis que vão direto pro chão.'
 });
@@ -56,7 +56,7 @@ B.job({
 });
 
 B.job({
-  id: 'vendedor_brigadeiro', name: 'Vendedor de brigadeiro', icon: '🍫', cat: 'Meio período',
+  id: 'vendedor_brigadeiro', name: 'Vendedor de brigadeiro', icon: '🍫', cat: 'Meio período', br: true,
   req: { edu: 0, int: 0, look: 0, minAge: 14 },
   ladder: [['Vendedor de brigadeiro no recreio', 4000], ['Brigadeireiro de porta de faculdade', 7000], ['Magnata do docinho gourmet', 12000]],
   stress: 0, pt: true, concurso: false, skill: 'culinaria',
@@ -65,7 +65,7 @@ B.job({
 
 B.job({
   id: 'jovem_aprendiz', name: 'Jovem aprendiz', icon: '📎', cat: 'Meio período',
-  req: { edu: 0, int: 25, look: 0, minAge: 14 },
+  req: { edu: 0, int: 25, look: 0, minAge: 14, maxAge: 24 },
   ladder: [['Jovem aprendiz', 9500], ['Jovem aprendiz veterano', 10500], ['Aprendiz promissor', 12000]],
   stress: 1, pt: true, concurso: false,
   desc: 'Tirar xerox, buscar café e descobrir, enfim, o que é uma "planilha".'
@@ -137,7 +137,7 @@ B.job({
 
 B.job({
   id: 'estagiario', name: 'Estagiário', icon: '🗂️', cat: 'Meio período',
-  req: { edu: 2, int: 40, look: 0, minAge: 16 },
+  req: { edu: 2, int: 40, look: 0, minAge: 16, study: true },
   ladder: [['Estagiário', 12000], ['Estagiário sênior', 15000], ['Estagiário prestes a ser efetivado', 18000]],
   stress: 2, pt: true, concurso: false,
   desc: 'Trabalhe como CLT, ganhe como estagiário, sonhe como CEO.'
@@ -166,7 +166,7 @@ B.job({
 B.job({
   id: 'pedreiro', name: 'Pedreiro autônomo', icon: '🏚️', cat: 'Construção',
   req: { edu: 0, int: 10, look: 0, minAge: 18 },
-  ladder: [['Pedreiro de bico', 18000], ['Pedreiro autônomo', 30000], ['Pedreiro que some no meio da obra', 40000], ['Pedreiro com agenda lotada até 2050', 55000]],
+  ladder: [['Pedreiro de bico', 18000], ['Pedreiro autônomo', 30000], ['Pedreiro que some no meio da obra', 40000], ['Pedreiro com agenda lotada até o ano que vem', 55000]],
   stress: 2, pt: false, concurso: false,
   desc: '"Segunda-feira eu passo aí." Spoiler: não passa.'
 });
@@ -196,7 +196,7 @@ B.job({
 });
 
 B.job({
-  id: 'camelo', name: 'Camelô', icon: '🕶️', cat: 'Comércio',
+  id: 'camelo', name: 'Camelô', icon: '🕶️', cat: 'Comércio', br: true,
   req: { edu: 0, int: 0, look: 0, minAge: 16 },
   ladder: [['Camelô de calçada', 14000], ['Camelô de barraca fixa', 22000], ['Rei do camelódromo', 38000]],
   stress: 2, pt: false, concurso: false,
@@ -204,7 +204,7 @@ B.job({
 });
 
 B.job({
-  id: 'lavrador', name: 'Lavrador', icon: '🌱', cat: 'Campo',
+  id: 'lavrador', name: 'Lavrador', icon: '🌱', cat: 'Campo', br: true,
   req: { edu: 0, int: 0, look: 0, minAge: 16 },
   ladder: [['Boia-fria', 15000], ['Lavrador', 19000], ['Capataz', 28000], ['Administrador de fazenda', 45000]],
   stress: 2, pt: false, concurso: false, skill: 'jardinagem',
@@ -220,7 +220,7 @@ B.job({
 });
 
 B.job({
-  id: 'cortador_cana', name: 'Cortador de cana', icon: '🎋', cat: 'Campo',
+  id: 'cortador_cana', name: 'Cortador de cana', icon: '🎋', cat: 'Campo', br: true,
   req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Cortador de cana', 17000], ['Cortador recordista', 21000], ['Fiscal de turma', 27000]],
   stress: 3, pt: false, concurso: false,
@@ -332,7 +332,7 @@ B.job({
 });
 
 B.job({
-  id: 'ambulante_praia', name: 'Ambulante de praia', icon: '🏖️', cat: 'Comércio',
+  id: 'ambulante_praia', name: 'Ambulante de praia', icon: '🏖️', cat: 'Comércio', br: true,
   req: { edu: 0, int: 0, look: 0, minAge: 16 },
   ladder: [['Vendedor de mate', 12000], ['Vendedor de queijo coalho', 18000], ['Lenda da areia', 26000]],
   stress: 1, pt: false, concurso: false,
@@ -584,7 +584,7 @@ B.job({
 });
 
 B.job({
-  id: 'agente_saude', name: 'Agente comunitário de saúde', icon: '🏘️', cat: 'Saúde',
+  id: 'agente_saude', name: 'Agente comunitário de saúde', icon: '🏘️', cat: 'Saúde', br: true,
   req: { edu: 2, int: 25, look: 0, minAge: 18 },
   ladder: [['Agente comunitário de saúde', 22000], ['Agente veterano', 26000], ['Supervisor de território', 34000]],
   stress: 1, pt: false, concurso: false,
@@ -636,7 +636,7 @@ B.job({
 });
 
 B.job({
-  id: 'socorrista', name: 'Socorrista do SAMU', icon: '🚑', cat: 'Saúde',
+  id: 'socorrista', name: 'Socorrista do SAMU', icon: '🚑', cat: 'Saúde', br: true,
   req: { edu: 3, major: ['t_enfermagem', 'enfermagem'], int: 35, look: 0, minAge: 20 },
   ladder: [['Socorrista', 34000], ['Socorrista de UTI móvel', 44000], ['Coordenador de resgate', 58000]],
   stress: 3, pt: false, concurso: false,
@@ -907,7 +907,7 @@ B.job({
 });
 
 B.job({
-  id: 'engenheiro_petrobobras', name: 'Engenheiro da Petrobobras', icon: '🛢️', cat: 'Engenharia',
+  id: 'engenheiro_petrobobras', name: 'Engenheiro da Petrobobras', icon: '🛢️', cat: 'Engenharia', br: true,
   req: { edu: 4, major: ['engenharia', 'quimica', 'fisica'], int: 70, look: 0, minAge: 22 },
   ladder: [['Engenheiro júnior', 140000], ['Engenheiro de plataforma', 220000], ['Gerente de plataforma', 330000], ['Diretor de exploração', 520000]],
   stress: 3, pt: false, concurso: true,

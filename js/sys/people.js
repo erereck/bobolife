@@ -152,7 +152,7 @@ P.actionsFor = p => {
   if (!kid) { if (a >= 4) out.push(A('🥰', 'Elogiar', () => P.compliment(p))); if (a >= 8) out.push(A('🎁', 'Dar presente', () => P.gift(p))); out.push(A('🤗', 'Abraçar', () => P.hug(p))); }
   if (a >= 6 && (['mae', 'pai', 'avo', 'padrasto'].includes(r) || (r === 'conjuge') || (r === 'filho' && p.age >= 25) || (['amigo', 'melhoramigo', 'irmao'].includes(r) && p.age >= 18))) out.push(A('💸', a < 14 ? 'Pedir um trocado' : 'Pedir dinheiro', () => P.askMoney(p)));
   if (a >= 8 && !kid) out.push(A('😜', 'Pregar uma peça', () => P.prank(p)), A('😤', 'Discutir', () => P.argue(p)), A('🤬', 'Insultar', () => P.insult(p)));
-  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho'].includes(r) && (a < 18 || p.age >= 18)) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
+  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'avo'].includes(r) && !isPartner(p) && !(['mae', 'pai', 'padrasto'].includes(r) && p.age > 60) && (a < 18 || p.age >= 18)) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
   // específicos
   if (['amigo', 'colega', 'conhecido'].includes(r) && a >= 6) out.push(A('⭐', 'Chamar de melhor amig' + B.gp(p, 'o', 'a'), () => P.bestie(p)));
   if (['amigo', 'melhoramigo', 'colega', 'conhecido', 'ex'].includes(r) && a >= 14 && p.age >= 14 && ((a >= 18 && p.age >= 18 && Math.abs(p.age - a) < 25) || (a < 18 && p.age < 18 && Math.abs(p.age - a) <= 2))) out.push(A('😏', 'Dar em cima', () => P.flirt(p)));
@@ -183,14 +183,16 @@ const lim = (p, k, n = 2) => B.limit(k + '_' + p.id, n);
 const busy = { t: 'Vocês já fizeram muito isso este ano. Dê um respiro.', icon: '⏳' };
 P.talk = p => {
   if (!lim(p, 'talk', 3)) return busy;
-  const topics = p.age < 12 ? ['desenho animado', 'dinossauros', 'por que o céu é azul', 'o recreio'] : p.age > 60 ? ['como as coisas eram na época ' + B.gp(p, 'dele', 'dela'), 'remédios', 'a novela das nove', 'o preço do tomate'] : ['futebol', 'a última fofoca', 'séries', 'política (erro!)', 'o sentido da vida', 'memes', 'o Bobo Brother Brasil', 'trabalho'];
+  const kid = B.age() < 12 || p.age < 12, teen = B.age() < 18 || p.age < 18;
+  const topics = kid ? ['desenho animado', 'dinossauros', 'por que o céu é azul', 'o recreio'] : p.age > 60 ? ['como as coisas eram na época ' + B.gp(p, 'dele', 'dela'), 'remédios', 'a novela das nove', 'o preço do tomate'] : teen ? ['futebol', 'a última fofoca', 'séries', 'memes', 'a escola', 'videogame', 'o Bobo Brother Brasil', 'o sentido da vida'] : ['futebol', 'a última fofoca', 'séries', 'política (erro!)', 'o sentido da vida', 'memes', 'o Bobo Brother Brasil', 'trabalho'];
   const t = B.pick(topics);
   if (B.chance(0.82)) { B.bond(p, Math.round(B.rand(2, 7) * charm())); return { t: `Você e ${B.first(p)} conversaram sobre ${t}.`, icon: '💬', c: 'good' }; }
   B.bond(p, -B.rand(2, 6)); return { t: `Você e ${B.first(p)} conversaram sobre ${t} e acabaram brigando.`, icon: '💬', c: 'bad' };
 };
 P.spend = p => {
   if (!lim(p, 'spend', 2)) return busy;
-  const what = p.rel === 'pet' ? 'brincando' : B.pick(p.age < 12 ? ['no parquinho', 'montando bloquinhos', 'vendo desenho', 'empinando pipa'] : p.age > 65 ? ['jogando dominó', 'tomando café com bolo', 'vendo álbuns de fotos', 'na pracinha'] : ['no shopping', 'num churrasco', 'jogando videogame', 'vendo um filme', 'numa roda de samba', 'no boteco', 'fazendo trilha']);
+  const kid = B.age() < 12 || p.age < 12, teen = B.age() < 18 || p.age < 18; // criança não vai ao boteco nem à roda de samba
+  const what = p.rel === 'pet' ? 'brincando' : B.pick(kid ? ['no parquinho', 'montando bloquinhos', 'vendo desenho', 'empinando pipa'] : p.age > 65 ? ['jogando dominó', 'tomando café com bolo', 'vendo álbuns de fotos', 'na pracinha'] : teen ? ['no shopping', 'jogando videogame', 'vendo um filme', 'fazendo trilha', 'tomando açaí', 'andando de bicicleta'] : ['no shopping', 'num churrasco', 'jogando videogame', 'vendo um filme', 'numa roda de samba', 'no boteco', 'fazendo trilha']);
   B.bond(p, Math.round(B.rand(4, 10) * charm())); B.stat('hap', B.rand(1, 4));
   return { t: `Você passou um tempo com ${B.first(p)} ${what}.`, icon: '⏰', c: 'good' };
 };
@@ -241,7 +243,7 @@ P.prank = p => {
 };
 P.argue = p => {
   if (!lim(p, 'argue', 2)) return busy;
-  const t = B.pick(['quem lava a louça', 'política', 'futebol', 'um empréstimo antigo', 'o volume da música', 'biscoito versus bolacha']);
+  const t = B.pick(B.age() < 14 || p.age < 14 ? ['quem lava a louça', 'futebol', 'o volume da música', 'biscoito versus bolacha', 'de quem era a vez no videogame'] : ['quem lava a louça', 'política', 'futebol', 'um empréstimo antigo', 'o volume da música', 'biscoito versus bolacha']);
   B.bond(p, -B.rand(4, 10)); B.stat('hap', -2);
   if (B.chance(0.15) && !['mae', 'pai', 'filho', 'conjuge'].includes(p.rel) && p.bond < 25) { p.rel = 'inimigo'; return { t: `Você discutiu com ${B.first(p)} sobre ${t}. Agora vocês são inimigos mortais.`, icon: '😤', c: 'bad' }; }
   return { t: `Você discutiu com ${B.first(p)} sobre ${t}.`, icon: '😤', c: 'bad' };
@@ -257,6 +259,7 @@ P.fight = async p => {
   const win = await B.mini.fight({ name: B.first(p), foe: p, power: Math.round((p.hea || 60) / 2 + p.age / 3) });
   B.bond(p, -20); B.stat('karma', -3);
   if (['mae', 'pai', 'avo'].includes(p.rel)) B.stat('karma', -6);
+  if (p.rel === 'chefe' && B.G.job && B.chance(0.7)) { B.sys.career.quit(true); B.stat('hap', -8); return { t: `Você partiu pra cima ${B.gp(p, 'do seu chefe', 'da sua chefe')} ${B.first(p)}. O segurança te acompanhou até a porta: demissão por justa causa.`, icon: '🥊', c: 'bad big' }; }
   if (win) { B.stat('hap', 3); if (B.chance(0.15) && B.age() >= 18) { B.jail(B.rand(0, 1) || 1, 'lesão corporal'); return { t: `Você venceu a briga contra ${B.first(p)}, mas alguém chamou a polícia.`, icon: '🚓', c: 'bad' }; } return { t: `Você saiu na mão com ${B.first(p)} e venceu!`, icon: '🥊', c: 'good' }; }
   B.stat('hea', -B.rand(5, 15)); return { t: `Você apanhou feio de ${B.first(p)}.`, icon: '🤕', c: 'bad' };
 };
@@ -420,7 +423,7 @@ P.candidate = (o = {}) => {
 P.findLove = async () => {
   const G = B.G;
   if (!B.limit('findlove', 2)) return { t: 'Você já saiu à caça demais este ano. Descanse o coração.', icon: '💤' };
-  const where = B.pick(['na fila do pão', 'num show', 'na academia', 'na igreja', 'numa festa', 'no ponto de ônibus', 'na biblioteca', 'num casamento de um amigo', 'num bloquinho de Carnaval', 'na faculdade', 'no mercado, disputando o último abacate']);
+  const where = B.age() < 18 ? B.pick(['na escola', 'no recreio', 'na pracinha', 'no aniversário de um colega', 'no curso de inglês', 'na quadra do bairro']) : B.pick(['na fila do pão', 'num show', 'na academia', 'na igreja', 'numa festa', 'no ponto de ônibus', 'na biblioteca', 'num casamento de um amigo', 'num bloquinho de Carnaval', 'na faculdade', 'no mercado, disputando o último abacate']);
   const p = P.candidate();
   const i = await UI().modal({ av: p, title: B.name(p), text: `Você conheceu ${B.first(p)} (${p.age} anos, ${p.job || 'estudante'}) ${where}. Aparência: ${p.look}%. Inteligência: ${p.int}%.`, choices: [{ t: 'Chamar pra sair 😏', cls: 'primary' }, { t: 'Deixar pra lá' }] });
   if (i !== 0) return null;
@@ -435,7 +438,7 @@ P.findLove = async () => {
     return { t: `${B.first(p)} topou! Vocês estão namorando! 💘`, icon: '💘', c: 'good' };
   }
   B.stat('hap', -4);
-  return { t: `${B.first(p)} ${B.pick(['disse que tem namorad' + B.gp(p, 'a', 'o') + '.', 'riu e foi embora.', 'te deu um número de telefone falso.', 'disse que está "focad' + B.gp(p, 'o', 'a') + ' na carreira".'])}`, icon: '🧊', c: 'bad' };
+  return { t: `${B.first(p)} ${B.pick(['disse que tem namorad' + B.gp(p, 'a', 'o') + '.', 'riu e foi embora.', G.fame >= 60 ? 'pediu uma selfie, mas não um encontro.' : 'te deu um número de telefone falso.', 'disse que está "focad' + B.gp(p, 'o', 'a') + ' na carreira".'])}`, icon: '🧊', c: 'bad' };
 };
 P.makeFriend = () => {
   if (!B.limit('makefriend', 2)) return { t: 'Você já socializou demais este ano.', icon: '🥱' };
@@ -558,7 +561,7 @@ P.buyPet = x => {
   p.icon = x.icon;
   if (x.from === 'Abrigo') B.stat('karma', 4);
   B.stat('hap', 8); B.incFlag('pets');
-  if (x.illegal) { B.stat('karma', -5); if (B.chance(0.25)) { B.killNpc(p, 'apreendido pelo IBAMA'); p.cause = 'apreendido pelo IBAMA'; B.money(-B.price(15000)); return { t: `O IBAMA apreendeu ${x.sp === 'Cobra' ? 'sua cobra' : 'seu ' + x.sp.toLowerCase()} e você levou uma multa de ${B.fmt(B.price(15000))}.`, icon: '🚔', c: 'bad' }; } }
+  if (x.illegal) { B.stat('karma', -5); if (B.chance(0.25)) { p.alive = false; p.rel = 'conhecido'; p.cause = 'apreendido pelo IBAMA'; B.stat('hap', -6); B.money(-B.price(15000)); return { t: `O IBAMA apreendeu ${x.sp === 'Cobra' ? 'sua cobra' : 'seu ' + x.sp.toLowerCase()} e você levou uma multa de ${B.fmt(B.price(15000))}.`, icon: '🚔', c: 'bad' }; } }
   return { t: `Você adotou ${x.sp === 'Cobra' || x.sp === 'Tartaruga' ? 'uma ' : 'um '}${x.sp.toLowerCase()} e deu o nome de ${p.first}! ${x.icon}`, icon: x.icon, c: 'good' };
 };
 P.petPlay = p => { if (!lim(p, 'pplay', 2)) return busy; B.bond(p, B.rand(5, 10)); B.stat('hap', B.rand(3, 6)); return { t: `Você brincou com ${p.first}. ${p.species === 'Gato' ? B.gp(p, 'Ele', 'Ela') + ' te ignorou e depois derrubou um copo.' : p.species === 'Peixe' ? B.gp(p, 'Ele', 'Ela') + ' nadou em círculos. Emocionante.' : 'Muita festa e rabo abanando!'}`, icon: p.icon, c: 'good' }; };

@@ -133,8 +133,11 @@ const reward = (k, extraFame) => {
   if (k === 'lua') B.setFlag('as_lua');
   return pay ? ` Pagamento da missão: ${B.fmt(pay)}.` : '';
 };
+// morte em missão: primeiro o relato, depois o óbito (antes o diário dizia 'Você morreu' e só então contava o que houve)
+const fatal = (cause, t, icon) => { B.log(t, 'bad big'); B.die(cause); return { t, icon, c: 'bad big', nolog: true }; };
 const preflight = () => {
   const G = B.G;
+  if (G.space && G.space.backY === G.year) return { t: 'Você acabou de voltar de Marte: o médico do PEB exige um ano de readaptação à gravidade (você ainda solta o copo achando que ele vai flutuar).', icon: '🩺' };
   if (G.me.hea < 50) return { t: 'O médico do PEB vetou: saúde abaixo de 50%. Vá se cuidar e volte depois.', icon: '🩺' };
   if (G.me.age >= 61) return { t: 'O PEB agradece, mas acha melhor você comandar as missões aqui de baixo.', icon: '👴' };
   if (B.used('as_mission') >= 1) return { t: 'Uma missão por ano. Foguete não é Ubobo.', icon: '🚀' };
@@ -150,7 +153,7 @@ AS.orbit = async () => {
   if (B.G !== G || G.dead) return null;
   let t, extra = r === 2 ? 2 : 0;
   if (i === 1) {
-    if (B.chance(0.015)) { B.die('acidente numa caminhada espacial'); return { t: 'Você saiu para consertar o painel, mas o cabo de segurança não estava preso. Virou lenda do PEB e um pontinho brilhante no céu.', icon: '🌠', c: 'bad big' }; }
+    if (B.chance(0.015)) return fatal('acidente numa caminhada espacial', 'Você saiu para consertar o painel, mas o cabo de segurança não estava preso. Virou lenda do PEB e um pontinho brilhante no céu.', '🌠');
     if (B.chance(0.25)) { B.stat('hea', -B.rand(8, 15)); t = 'Você consertou o painel, mas bateu o capacete três vezes e voltou com um galo espacial.'; }
     else { extra += 5; t = 'Você consertou o painel com fita isolante e um clipe. O controle da missão aplaudiu de pé.'; }
   } else if (i === 2) { B.followers(B.rand(20000, 120000)); t = 'Sua selfie com a Terra ao fundo bombou no Bobogram. A legenda "minha casa 🌍" ganhou prêmio de criatividade.'; }
@@ -194,12 +197,12 @@ AS.moon = async () => {
     if (r >= 2) { extra = 8; t = 'Pouso manual perfeito, suave como pousar um pudim na mesa. O controle da missão chorou.'; }
     else if (r === 1) { extra = 3; t = 'Pouso manual meio torto, mas inteiro. Uma perna do módulo ficou num buraquinho.'; }
     else {
-      if (B.chance(0.04)) { B.die('pouso lunar desastrado'); return { t: 'O pouso manual não deu certo. O módulo virou uma cratera nova, que hoje leva o seu nome.', icon: '🌑', c: 'bad big' }; }
+      if (B.chance(0.04)) return fatal('pouso lunar desastrado', 'O pouso manual não deu certo. O módulo virou uma cratera nova, que hoje leva o seu nome.', '🌑');
       B.stat('hea', -B.rand(10, 18)); t = 'Pouso forçado! O módulo quicou três vezes e parou de lado. Você saiu engatinhando, mas saiu.';
     }
   } else t = 'O piloto automático pousou tranquilo, tocando uma musiquinha de elevador.';
   const flag = (B.COUNTRIES[G.country] || B.COUNTRIES.BR).flag;
-  const j = await UI().modal({ icon: '👣', title: 'Na Lua!', text: 'Você deu o primeiro passo na Lua. O silêncio é total. E agora?', choices: [{ t: flag + ' Fincar a bandeira' }, { t: '⚽ Embaixadinha em baixa gravidade' }, { t: '✍️ Escrever seu nome no pó lunar' }, { t: '🪨 Guardar uma pedrinha de lembrança' }] });
+  const j = await UI().modal({ icon: '👣', title: 'Na Lua!', text: (st().m.lua ? B.pick(['De volta à Lua! Você desceu a escadinha como quem chega na casa da avó.', 'Mais uma vez na Lua. Sua pegada da última visita continua lá, intacta.', 'Lua de novo. O silêncio continua total, e você já sabe onde fica a melhor vista da Terra.']) : 'Você deu o primeiro passo na Lua. O silêncio é total.') + ' E agora?', choices: [{ t: flag + ' Fincar a bandeira' }, { t: '⚽ Embaixadinha em baixa gravidade' }, { t: '✍️ Escrever seu nome no pó lunar' }, { t: '🪨 Guardar uma pedrinha de lembrança' }] });
   if (B.G !== G || G.dead) return null;
   if (j === 0) { extra += 2; t += ' Você fincou a bandeira. Ela ficou meio torta, mas a foto ficou histórica.'; }
   else if (j === 1) { B.skill('futebol', 3); t += ' Você fez 312 embaixadinhas. A bola subiu tanto que entrou em órbita.'; }
@@ -428,7 +431,7 @@ B.ev({ id: 'as_tempestade', min: 18, max: 80, p: 0.45, cond: G => isAway(G) && !
   choices: [
     { t: 'Ficar na base jogando dominó', sub: 'Seguro', fx: () => { B.stat('hap', 3); return 'Vocês passaram três dias jogando dominó enquanto a tempestade uivava. O rover sobreviveu sozinho, só ficou meio empoeirado.'; } },
     { t: 'Sair para salvar o rover', sub: 'Perigoso: risco de vida', fx: () => {
-      if (B.chance(0.04)) { B.die('tempestade de areia marciana'); return { t: 'Você saiu para salvar o rover e a tempestade te levou. O rover voltou sozinho para a base, com as amostras. E com a sua foto colada no painel.', c: 'bad big' }; }
+      if (B.chance(0.04)) return fatal('tempestade de areia marciana', 'Você saiu para salvar o rover e a tempestade te levou. O rover voltou sozinho para a base, com as amostras. E com a sua foto colada no painel.');
       if (B.chance(0.35)) { B.stat('hea', -B.rand(8, 15)); return { t: 'Você trouxe o rover de volta, mas com areia até dentro dos ouvidos e uma tosse marciana.', c: 'bad' }; }
       B.fame(6); B.memory('Salvou o rover Teimoso numa tempestade em Marte', '🌪️'); return { t: 'Você trouxe o Teimoso de volta no meio da tempestade. Os cientistas da Terra te chamam de "herói das amostras".', c: 'good' };
     } }

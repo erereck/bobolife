@@ -65,7 +65,7 @@ const virarInimigo = c => {
 };
 B.ev({
   id: 'a_colega_credito', min: 30, max: 65, p: 0.05,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && B.officeJob(G),
   setup: G => { const col = B.pick(B.npcs('colega')); if (col) return { col, n: B.first(col), cg: col.g }; const cg = B.pick(['m', 'f']); return { col: null, n: B.firstName(cg, G.country), cg }; },
   icon: '🦹', title: 'Roubaram sua ideia',
   text: (G, c) => `Na reunião, ${c.n} apresentou a SUA ideia como se fosse ${c.cg === 'f' ? 'dela' : 'dele'}. Com os seus slides. Com o seu erro de digitação no slide 3.`,
@@ -78,7 +78,7 @@ B.ev({
 
 B.ev({
   id: 'a_reuniao_email', min: 30, max: 70, p: 0.08, once: false,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && B.officeJob(G),
   icon: '🗓️', title: 'Reunião que podia ser e-mail',
   fx: () => { B.stat('hap', -2); return B.pick([
     'Você participou de uma reunião de 2 horas que podia ser um e-mail. O e-mail de resumo teve três linhas.',
@@ -102,7 +102,7 @@ B.ev({
 
 B.ev({
   id: 'a_camera_ligada', min: 30, max: 65, p: 0.04,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && B.officeJob(G), // videochamada com a diretoria: só emprego de escritório
   icon: '🎥', title: 'Câmera ligada',
   fx: () => { B.stat('hap', -3); return B.pick([
     'Numa videochamada com a diretoria, você esqueceu a câmera ligada comendo miojo direto da panela. Ganhou o apelido de "Panelinha".',
@@ -150,7 +150,7 @@ B.ev({
 
 B.ev({
   id: 'a_impressora', min: 18, max: 70, p: 0.05, once: false,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && B.officeJob(G),
   icon: '🖨️', title: 'A impressora',
   fx: () => { B.stat('hap', -1); return B.pick([
     'A impressora da firma travou exatamente quando chegou a sua vez. Com todo mundo funcionou.',
@@ -679,8 +679,9 @@ B.ev({
 
 B.ev({
   id: 'a_heranca_tio', min: 30, max: 90, p: 0.02,
-  setup: () => ({ n: B.pick(['Tio Valdemar', 'Tio Belarmino', 'Tia Hermengarda', 'Tio-avô Juvenal']) }),
-  icon: '📜', title: 'Herança inesperada',
+  cond: G => !G.flags.herancaMisteriosa,
+  setup: G => { G.flags.herancaMisteriosa = G.year; return { n: B.pick(['Tio Valdemar', 'Tio Belarmino', 'Tia Hermengarda', 'Tio-avô Juvenal']) }; },
+  icon: '📜', title: 'Carta do cartório',
   text: (G, c) => `Carta do cartório: ${c.n}, um parente que você nunca conheceu, faleceu e deixou uma herança pra você. Com "condições especiais".`,
   choices: [
     { t: 'Aceitar a herança', fx: (G, c) => { const r = Math.random(); if (r < sorte(0.35)) { const v = P(80000); B.money(v); B.memory(`Herdou ${R$(v)} de ${c.n}`, '📜'); return { t: `Era um terreno no interior, vendido por ${R$(v)}. Obrigad${B.o()}, ${c.n}, onde quer que esteja!`, c: 'good' }; } if (r < 0.72) { B.addPet({ species: 'Papagaio', name: 'Juvenal', age: 60, maxAge: 80 }); B.stat('hap', 3); return 'A herança era um papagaio de 60 anos que xinga o juiz e canta o hino do time. Agora ele é seu.'; } const v = P(15000); B.money(-v); B.stat('hap', -6); return { t: `A herança veio com as dívidas: ${R$(v)}. ${c.n} tinha 14 cartões de crédito e um carnê de colchão.`, c: 'bad' }; } },
@@ -728,7 +729,7 @@ B.ev({
   id: 'a_nome_sujo', min: 18, max: 80, p: 0.08,
   cond: G => G.money < 0,
   icon: '📛', title: 'Nome sujo',
-  text: 'Chegou uma carta: seu nome foi parar no Bobasa, o cadastro nacional de caloteiros. Agora nem o crediário da loja de colchões te aceita.',
+  text: 'Chegou uma carta: seu nome foi parar no Serasa, o cadastro nacional de caloteiros. Agora nem o crediário da loja de colchões te aceita.',
   choices: [
     { t: 'Ir no feirão Limpa Nome', fx: () => { const d = Math.round(-B.cash() * 0.4); if (d > 0) B.money(d); B.setFlag('a_limpou_nome', B.G.year); return { t: 'O feirão te deu 40% de desconto na dívida. Você saiu da fila com o nome limpo e o pé doendo.', c: 'good' }; } },
     { t: 'Ignorar, é só um nome', fx: () => { B.stat('hap', -3); B.setFlag('a_nome_sujo', B.G.year); return { t: 'Agora toda ligação de número desconhecido é cobrança. Até as de golpe.', c: 'bad' }; } },
@@ -1229,7 +1230,7 @@ B.ev({
 
 B.ev({
   id: 'a_primeiro_ape', min: 18, max: 28, p: 0.08,
-  cond: G => !B.flag('a_morou_sozinho') && !B.flag('movedOut') && !G.home && !G.rent && B.parents().some(p => !p.away),
+  cond: G => !B.flag('a_morou_sozinho') && !B.flag('movedOut') && !G.home && !G.rent && B.parents().some(p => !p.away) && B.comum(G),
   icon: '🔑', title: 'Sair da casa dos pais',
   text: 'Chegou a hora de pensar em sair de casa. Os anúncios chamam de "aconchegante" um apê de 18 m² com o vaso sanitário dentro do box.',
   choices: [
@@ -1604,5 +1605,19 @@ B.ev({
     { t: 'Fingir que não ouviu', fx: () => { B.stat('karma', -5); B.stat('hap', -3); return { t: 'Você entrou em casa, mas o miado ficou ecoando na sua cabeça a noite inteira.', c: 'bad' }; } }
   ]
 });
+
+
+// EAD forma: 4 anos depois da matrícula (a_volta_estudar), chega o diploma de verdade
+B.on('year', G => {
+  const y = G.flags.a_ead; if (typeof y !== 'number' || G.flags.a_ead_ok || G.prison || G.dead || (B.away && B.away()) || G.year - y < 4) return;
+  G.flags.a_ead_ok = G.year;
+  const pool = ['administracao', 'pedagogia', 'contabilidade', 'letras', 'historia'].map(B.majorDef).filter(Boolean);
+  const m = B.pick(pool.length ? pool : B.MAJORS), e = G.edu;
+  e.degrees = e.degrees || []; e.majors = e.majors || [];
+  e.degrees.push(`Graduação EAD em ${m.name}`); if (!e.majors.includes(m.id)) e.majors.push(m.id);
+  e.level = Math.max(e.level || 0, 4);
+  B.log(`Depois de 4 anos de aulas no ônibus, você se formou em ${m.name} (EAD)! O diploma chegou pelo correio e foi direto pra porta da geladeira.`, 'good');
+  B.memory(`Formou-se em ${m.name} (EAD)`, '🎓');
+}, 55);
 
 })();

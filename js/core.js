@@ -78,10 +78,16 @@ B.money = d => { const G = B.G; d = Math.round(d);
 B.canPay = x => B.G.money >= x;
 B.pay = x => { if (B.G.money < x) return false; B.money(-x); return true; };
 B.karma = d => B.stat('karma', d);
-B.fame = d => { const G = B.G; G.fame = B.clamp((G.fame || 0) + d); if (d) G._deltas.fame = (G._deltas.fame || 0) + d; return G.fame; };
+B.fame = d => { const G = B.G; const f0 = Math.round(G.fame || 0); G.fame = B.clamp(Math.round(f0 + (d || 0))); const real = G.fame - f0; if (real) G._deltas.fame = (G._deltas.fame || 0) + real; return G.fame; }; // sempre inteira (antes: 'fama 23.1666…')
 // público potencial de quem tem fama (fama 30 ≈ 16 mil · 50 ≈ 100 mil · 75 ≈ 1 mi · 97 ≈ 7,6 mi)
 B.fameAudience = f => Math.round(1000 * Math.pow(10, (f || 0) / 25));
 B.famousElsewhere = G => !!((G.career && (G.career.music || G.career.act || (G.career.fb && G.career.fb.stage === 'pro') || (G.career.pol && G.career.pol.office))) || (G.tube && G.tube.subs >= 1e5) || G.royal || (G.flags && G.flags.bbbWin));
+// rico (patrimônio acima de ~R$ 2 mi de hoje) e astro (famoso de verdade): perrengue de quitinete e currículo não combina com eles
+B.rico = (G = B.G) => !!G && (B.netWorth ? B.netWorth(G) : G.money) / (G.cpi || 1) > 2e6;
+B.astro = (G = B.G) => { if (!G) return false; const c = G.career || {}; return (G.fame || 0) >= 60 || !!G.royal || !!(c.fb && c.fb.stage === 'pro' && c.fb.tier >= 2) || !!(c.act && c.act.lvl >= 3) || !!(c.music && !c.music.kid && c.music.fans >= 1e6) || !!(G.tube && G.tube.subs >= 1e6) || !!(c.pol && ['governador', 'senador', 'presidente'].includes(c.pol.office)); };
+B.comum = (G = B.G) => !B.rico(G) && !B.astro(G); // use na cond de eventos de perrengue
+// emprego de escritório (para piadas de reunião, home office, impressora...)
+B.officeJob = (G = B.G) => { const j = G && G.job; if (!j || j.custom) return false; const d = B.jobDef(j.id); return !!d && /Escritório|Finanças|Tecnologia|Jurídico|Comunicação|Educação|Serviço público|Ciência|Engenharia/.test(d.cat || ''); };
 B.FOLLOW_CAP = 5e8;
 B.followers = d => { const G = B.G; const f0 = Math.min(G.followers || 0, B.FOLLOW_CAP); if (d > 0) d *= Math.max(0, 1 - f0 / B.FOLLOW_CAP); G.followers = B.clamp(Math.round(f0 + d), 0, B.FOLLOW_CAP); return G.followers; };
 
@@ -93,6 +99,11 @@ B.trait = id => B.G && B.G.me.traits && B.G.me.traits.includes(id);
 // ações limitadas por ano
 B.limit = (id, n = 1) => { const y = B.G.yr; y.acts[id] = (y.acts[id] || 0); if (y.acts[id] >= n) return false; y.acts[id]++; return true; };
 B.used = id => B.G.yr.acts[id] || 0;
+// fôlego do ano: ações GRANDES de carreira (show, lançamento, teste de elenco, missão, vídeo, campanha, abrir negócio...)
+// dividem um orçamento anual. Uso: const cheio = B.bigFull(); if (cheio) return cheio; ...(limite do sistema)...; B.bigUse();
+B.BIG_MAX = 8;
+B.bigFull = () => B.used('grande') >= B.BIG_MAX ? { t: `Seu ano já está lotado: foram ${B.BIG_MAX} compromissos grandes e até sua agenda pediu férias. Ano que vem tem mais!`, icon: '🗓️' } : null;
+B.bigUse = () => { const y = B.G.yr; y.acts.grande = (y.acts.grande || 0) + 1; };
 
 // ---------- registro de vida (log) ----------
 B.log = (t, c = '') => {
@@ -146,8 +157,13 @@ B.relName = p => {
 const ROMANCE = ['namorado', 'noivo', 'conjuge', 'amante'];
 B.romanceAge = (want) => { const a = B.G && B.G.me ? B.G.me.age : 18; const v = want == null ? a : want; return a >= 18 ? Math.max(18, v) : B.clamp(v, Math.max(13, a - 2), Math.min(17, a + 2)); };
 B.away = () => !!(B.G && B.G.space && B.G.space.away);
+// nomes já usados na família (vivos e falecidos) e o seu: parente novo não repete
+const FAM_RELS = new Set(['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'sobrinho', 'conjuge', 'noivo', 'namorado', 'padrasto', 'enteado', 'sogro', 'cunhado', 'excon']);
+B.takenNames = () => { const G = B.G, s = new Set(); if (!G) return s; if (G.me) s.add(G.me.first); for (const p of G.npcs || []) if (p.rel !== 'pet' && FAM_RELS.has(p.rel)) s.add(p.first); return s; };
+B.freshName = (g, c) => { const t = B.takenNames(); let n; for (let i = 0; i < 8; i++) { n = B.firstName(g, c); if (!t.has(n)) break; } return n; };
 B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
+  if (!o.first && o.rel !== 'pet' && B.firstName && B.G) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'); o = Object.assign({}, o, { g, first: B.freshName(g, o.country || B.G.country || 'BR') }); }
   const p = B.person(o);
   if (p.cpiAt == null) p.cpiAt = B.G.cpi || 1;
   B.G.npcs.push(p);
@@ -197,7 +213,7 @@ B.addPet = (o = {}) => {
   const sp = o.species || 'Cachorro';
   const g = o.g || (B.chance(0.5) ? 'm' : 'f');
   let nm = o.name;
-  if (!nm) { const fem = new Set(B.PETNAMES_F || []), msc = new Set(B.PETNAMES_M || []); const pool = B.PETNAMES.filter(n => g === 'f' ? !msc.has(n) : !fem.has(n)); nm = B.pick(pool.length ? pool : B.PETNAMES); }
+  if (!nm) { const fem = new Set(B.PETNAMES_F || []), msc = new Set(B.PETNAMES_M || []); const used = new Set((B.G ? B.G.npcs : []).filter(x => x.rel === 'pet' || x.species).map(x => x.first)); const pool0 = B.PETNAMES.filter(n => g === 'f' ? !msc.has(n) : !fem.has(n)), pool = pool0.filter(n => !used.has(n)); nm = B.pick(pool.length ? pool : pool0.length ? pool0 : B.PETNAMES); }
   const p = B.newNpc({ rel: 'pet', age: o.age ?? B.rand(0, 4), g, first: nm, last: '', bond: o.bond ?? 70 });
   p.species = sp; p.icon = o.icon || ({ Cachorro: '🐶', Gato: '🐱', Coelho: '🐰', Papagaio: '🦜', Hamster: '🐹', Peixe: '🐠', Tartaruga: '🐢', Cobra: '🐍', Cavalo: '🐴', Porco: '🐷', Tigre: '🐯', Jacaré: '🐊', Macaco: '🐒', Galinha: '🐔', Bode: '🐐', Pavão: '🦚', Pato: '🦆', Carneiro: '🐑', Capivara: '🦫' }[sp] || '🐾');
   p.maxAge = o.maxAge || ({ Hamster: 3, Peixe: 5, Coelho: 10, Cachorro: 14, Gato: 16, Papagaio: 50, Tartaruga: 80, Cobra: 20, Cavalo: 28, Porco: 15, Tigre: 20, Jacaré: 60, Macaco: 30, Galinha: 8, Bode: 15, Pavão: 20, Pato: 10, Carneiro: 12, Capivara: 10 }[sp] || 15);
@@ -276,7 +292,7 @@ B.sig = () => {
   const m = G.me; let b = 0, s = 0;
   for (const p of G.npcs) b += (p.bond || 0) + (p.alive ? 1 : 0) + p.rel.length + (p.first || '').length;
   for (const k in G.skills) s += G.skills[k];
-  return [Math.round(G.money), m.hap, m.hea, m.int, m.look, m.first, G.karma, G.fame, G.followers, G.npcs.length, b, G.assets.length, G.job ? G.job.id + G.job.lvl + G.job.perf : '', G.edu.stage, G.edu.grade, G.dis.length, !!G.prison, Object.keys(G.flags).length, s, G.dead ? 1 : 0, (G.biz || []).length, G.home, G.rent ? 1 : 0, G.country].join('|');
+  return [Math.round(G.money), m.hap, m.hea, m.int, m.look, m.first, G.karma, G.fame, G.followers, G.npcs.length, b, G.assets.length, G.job ? G.job.id + G.job.lvl + G.job.perf + '/' + (G.job.raise || 0) : '', JSON.stringify(G.career || {}).length, G.edu.stage, G.edu.grade, G.dis.length, !!G.prison, Object.keys(G.flags).length, s, G.dead ? 1 : 0, (G.biz || []).length, G.home, G.rent ? 1 : 0, G.country].join('|');
 };
 
 // ---------- som / vibração (preenchido em ui) ----------

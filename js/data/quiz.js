@@ -597,7 +597,7 @@ news('Epidemia de espirros fecha escolas; alunos comemoram, pais choram.', 0.25,
 news('Ministério do Bem-Estar pede: lave as mãos cantando parabéns duas vezes.', 0.2, { fx: pandemia() });
 
 // ---- Copa do Mundo (anos em que G.year % 4 === 2) ----
-const copaAberta = G => G.year % 4 === 2 && G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year;
+const copaAberta = G => G.year % 4 === 2 && G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year && (!B.sys.special || !B.sys.special.selecao || B.sys.special.selecao(G).br); // manchete de Copa é da Seleção Brasileira: quem torce por outra seleção lê a dela no calendário (world.js)
 const campeao = hap => G => { G.flags.w_copa = G.year; B.stat('hap', hap); };
 news('É CAMPEÃO! Seleção vence a Copa do Mundo e o país para por três dias!', 0.35, { cond: copaAberta, fx: campeao(10) });
 news('Hexa, hepta, perdemos a conta: Brasil é campeão do mundo de novo!', 0.3, { cond: copaAberta, fx: campeao(8) });

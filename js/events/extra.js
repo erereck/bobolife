@@ -56,7 +56,7 @@ B.ev({ id: 'x_obra', min: 16, max: 70, p: 0.14, once: false, cond: G => ['Constr
     { t: 'Dar o sangue', fx: () => { perf(6); B.stat('hea', -3); B.money(B.price(500)); return { t: 'Laje pronta! O mestre pagou um extra e um churrasco no fim do dia.', c: 'good' }; } },
     { t: 'Ir no seu ritmo', fx: () => 'Você foi devagar e sempre. A laje fica pronta amanhã. Ou depois.' }
   ] });
-B.ev({ id: 'x_homeoffice', min: 20, max: 70, p: 0.08, once: false, cond: G => !!G.job, icon: '🏠',
+B.ev({ id: 'x_homeoffice', min: 20, max: 70, p: 0.08, once: false, cond: G => !!G.job && B.officeJob(G), icon: '🏠',
   fx: () => B.pick(['Você trabalhou de pijama a semana inteira. Produtividade: discutível. Conforto: máximo.', 'Um gato entrou pela janela, pisou no teclado e mandou um e-mail para a diretoria. Ninguém entendeu, mas acharam inovador.', 'Seu vizinho começou uma reforma bem na hora da sua apresentação.']) });
 
 // ---------- faculdade ----------
@@ -138,7 +138,7 @@ B.ev({ id: 'x_show_lotado', min: 14, max: 90, p: 0.2, once: false, cond: () => C
 B.ev({ id: 'x_feat', min: 15, max: 80, p: 0.1, cond: () => C().music && C().music.fans > 10000, icon: '🎶', title: 'Feat!',
   text: () => `${B.pick(['Uma dupla sertaneja famosa', 'Um MC estourado', 'Uma diva do pop', 'Uma banda de forró das antigas'])} te chamou para um feat.`,
   choices: [
-    { t: 'Aceitar na hora', fx: () => { const g = B.sys.special.addFans(C().music, B.rand(10000, 120000)); B.fame(3); B.memory('Gravou um feat histórico', '🎶'); return { t: `O feat estourou! +${B.short(g)} fãs.`, c: 'good' }; } },
+    { t: 'Aceitar na hora', fx: () => { const g = B.sys.special.addFans(C().music, B.rand(10000, 120000)); B.fame(3); B.memory('Gravou um feat histórico', '🎶'); return { t: g >= 1 ? `O feat estourou! +${B.short(g)} fãs.` : 'O feat ficou ótimo, mas seu público já está no teto: quem tinha que virar fã já virou.', c: 'good' }; } },
     { t: 'Recusar, meu som é único', fx: () => 'Você recusou. Seus fãs raiz aplaudiram.' }
   ] });
 B.ev({ id: 'x_classico', min: 17, max: 40, p: 0.25, once: false, cond: () => C().fb && C().fb.stage === 'pro', icon: '⚽', title: 'Clássico decisivo',
@@ -154,8 +154,9 @@ B.ev({ id: 'x_lesao_craque', min: 20, max: 38, p: 0.06, cond: () => C().fb && C(
     { t: 'Operar e fazer reabilitação', fx: () => { B.stat('hea', -5); B.skill('futebol', -3); return 'Seis meses de fisioterapia. Você voltou mais forte (de cabeça).'; } },
     { t: 'Jogar no sacrifício', fx: () => { if (B.chance(0.5)) { B.fame(2); return { t: 'Você jogou mancando e ainda fez gol. Ídolo!', c: 'good' }; } B.stat('hea', -15); B.skill('futebol', -10); return { t: 'A lesão piorou muito. Sua carreira nunca mais foi a mesma.', c: 'bad' }; } }
   ] });
-B.ev({ id: 'x_debate', min: 18, max: 90, p: 0.6, once: false, cond: G => C().pol && !C().pol.office && SPElection(G), icon: '🎙️', title: 'Debate na TV',
-  text: () => 'Você foi convidad' + B.o() + ' para o debate dos candidatos. O adversário te provoca ao vivo.',
+// só quem já foi candidato de verdade (SP.run grava pol.ran) é chamado para o debate dos pré-candidatos
+B.ev({ id: 'x_debate', min: 18, max: 90, p: 0.35, once: false, cond: G => C().pol && !C().pol.office && C().pol.ran && G.year - C().pol.ran <= 8 && SPElection(G), icon: '🎙️', title: 'Debate na TV',
+  text: () => 'Como ex-candidat' + B.o() + ', você foi convidad' + B.o() + ' para o debate dos pré-candidatos. O adversário te provoca ao vivo.',
   choices: [
     { t: 'Responder com dados', fx: G => { G.flags.politicalXP = (G.flags.politicalXP || 0) + (B.me().int > 60 ? 10 : 3); return { t: B.me().int > 60 ? 'Você destruiu o argumento dele com números. Virou o assunto da noite.' : 'Você tentou citar dados e errou todos. Mas falou com convicção.', c: B.me().int > 60 ? 'good' : '' }; } },
     { t: 'Lacrar com uma frase de efeito', fx: G => { G.flags.politicalXP = (G.flags.politicalXP || 0) + (B.trait('carismatico') ? 12 : 5); B.fame(2); return { t: 'Sua frase virou figurinha de zap em 10 minutos.', c: 'good' }; } },

@@ -95,10 +95,12 @@ S.lastProfession = G => {
   if (G.job) return B.jobTitle();
   if (c.pol && c.pol.office && B.sys.special) return B.jt(String(B.sys.special.office(c.pol.office).n).replace(/\(a\)/g, ''));
   if (G.royal && G.royal.st === 'monarch') return g('Rei', 'Rainha');
-  if (c.act && c.act.lvl >= 3) return c.act.lvl >= 5 ? g('Astro de Hollywood', 'Estrela de Hollywood') : g('Ator', 'Atriz');
+  const exAct = c.act && c.act.lvl >= 3 && c.act.last && G.year - c.act.last > 5; // sem papel há mais de 5 anos: ex-estrela
+  if (c.act && c.act.lvl >= 3 && !exAct) return c.act.lvl >= 5 ? g('Astro de Hollywood', 'Estrela de Hollywood') : g('Ator', 'Atriz');
   if (c.music && c.music.fans >= 1e5) return g('Cantor', 'Cantora');
   if (c.fb && c.fb.stage === 'pro') return g('Jogador de futebol', 'Jogadora de futebol');
   if (G.tube && G.tube.subs >= 1000) return 'BoboTuber';
+  if (exAct) return c.act.lvl >= 5 ? g('Ex-astro de Hollywood', 'Ex-estrela de Hollywood') : g('Ator aposentado', 'Atriz aposentada');
   if (G.flags && G.flags.retired) return g('Aposentado', 'Aposentada');
   if (c.fb && c.fb.stage === 'aposentado') return g('Ex-jogador de futebol', 'Ex-jogadora de futebol');
   if (G.jobsHad.length) return B.jt((B.jobDef(G.jobsHad[G.jobsHad.length - 1]) || {}).name || '—');
@@ -279,6 +281,8 @@ S.viewHelp = () => ({
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalho', s: 'No computador, aperte espaço para envelhecer.' },
     { h: 'Novidades' },
+    { icon: '🎖️', t: 'Carreira militar', s: 'Em Carreira → Forças Armadas (17+): concurso para sargento ou oficial, postos com os nomes de cada força e reserva remunerada.' },
+    { icon: '🏡', t: 'Minha casa', s: 'Em Bens (18+): onde você mora, astral da casa, reformas, festas e o vizinho.' },
     { icon: '🏺', t: 'Relíquias de família', s: 'Objetos que passam de geração em geração e ganham história. Veja na ficha (Você) e escolha para quem deixar.' },
     { icon: '⚱️', t: 'O velório', s: 'Na tela de morte: quem foi se despedir, o discurso, o testamento e o epitáfio que você escolheu (ficha, a partir dos 60).' },
     { icon: '🏅', t: 'Competições', s: 'Em Ações → Hobbies: torneios do bairro ao Mundial, por categoria de idade. Os troféus vão para a estante.' },

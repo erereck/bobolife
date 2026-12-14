@@ -970,7 +970,7 @@ B.ev({
     return { dad, h: B.person({ rel: 'irmao', g, age: B.rand(lo, hi), last: dad.last, bond: 45 }) };
   },
   icon: '🧬', title: 'Meio-irmão?',
-  text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos irmãos. Meu pai também é ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
+  text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos irmãos. Meu pai também ${c.dad.alive ? 'é' : 'era'} ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
   choices: [
     { t: 'Marcar um encontro', fx: (G, c) => { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 5); B.memory(`Descobriu ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}: ${B.first(c.h)}`, '🧬'); if (c.dad.alive) B.bond(c.dad, -5); return { t: `Vocês se encontraram num café. Mesmo jeito de rir, mesma mania de roer a tampa da caneta. Não tinha como negar: você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}.${c.dad.alive ? ` ${B.first(c.dad)} ficou vermelho como pimentão quando soube.` : ''}`, c: 'good' }; } },
     { t: () => `Pedir exame de DNA (${R$(P$(800))})`, cond: () => B.cash() >= P$(800), fx: (G, c) => { B.money(-P$(800)); if (B.chance(0.8)) { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 4); return { t: `O DNA confirmou: 99,9%. Você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}. ${c.h.age >= 18 ? 'Pra comemorar, vocês dividiram o boleto do exame.' : 'Pra comemorar, vocês dividiram um sorvete de dois sabores.'}`, c: 'good' }; } c.h.rel = 'amigo'; B.G.npcs.push(c.h); return 'O exame deu negativo: era só coincidência de nariz. Vocês riram e viraram amigos mesmo assim.'; } },

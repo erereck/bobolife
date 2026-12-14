@@ -34,25 +34,37 @@ B.onNpcDeath = (p, cause) => {
 };
 
 // datas do calendário
+// Copa: fala da seleção do jogador (SP.selecao). Brasileira: w_copa / quiz_copa_fora. Outra: selCopa / selFora (= G.year), lidas em special.js
 B.on('year', G => {
   const a = G.me.age;
-  if (G.year % 4 === 2 && a >= 18 && !G.prison) {
+  const longe = !!G.prison || B.away(); // preso ou em Marte: sem telão da padaria nem santinho
+  const SPx = B.sys.special, se = SPx && SPx.selecao ? SPx.selecao(G) : { br: true };
+  if (G.year % 4 === 2 && a >= 18 && !longe && !se.br) {
+    if (G.flags.selCopa !== G.year && G.flags.selFora !== G.year) {
+      if (G.flags.w_copa !== G.year && B.chance(0.15)) { G.flags.selCopa = G.year; G.flags.quiz_copa_fora = G.year; B.stat('hap', 8); B.log(`🏆 A ${se.n.toUpperCase()} É CAMPEÃ DA COPA DO MUNDO! ${se.flag} Você comemorou até as 4 da manhã.`, 'good'); }
+      else if (G.flags.w_copa === G.year || B.chance(0.5)) { G.flags.selFora = G.year; B.log(B.pick([`A ${se.n} ${se.flag} caiu nas quartas de final da Copa. Luto nacional por 3 dias.`, `A ${se.n} ${se.flag} perdeu nos pênaltis na Copa. Seu tio culpou o técnico.`, `A ${se.n} ${se.flag} se despediu da Copa na fase de grupos. Você jura que foi o juiz.`])); }
+    }
+  }
+  if (G.year % 4 === 2 && a >= 18 && !longe && se.br) {
     if (G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year) {
       if (B.chance(0.18)) { G.flags.w_copa = G.year; B.stat('hap', 8); B.log('🏆 O BRASIL É CAMPEÃO DA COPA DO MUNDO! Buzinaço na rua até as 4 da manhã!', 'good'); }
       else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.log(B.pick(['A Seleção caiu nas quartas de final da Copa. O país inteiro de luto por 3 dias.', 'O Brasil perdeu nos pênaltis na Copa. Seu tio culpou o técnico.', 'Copa do Mundo! O bairro inteiro parou pra ver o jogo no telão da padaria.'])); }
     }
   }
-  if (G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.log(B.pick(['Ano de eleição: seu grupo da família virou um campo de batalha.', 'Você votou e ganhou um adesivo "Eu votei". Cidadania!', 'Teve debate na TV e seu tio gritou com a televisão.']));
-  if (a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.log('Eleições municipais: um candidato a vereador te deu um santinho com a cara dele de terno.');
+  const eleitor = G.country === 'BR' && !longe; // calendário eleitoral brasileiro: só quem está aqui e solto
+  if (eleitor && G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.log(B.pick(['Ano de eleição: seu grupo da família virou um campo de batalha.', 'Você votou e ganhou um adesivo "Eu votei". Cidadania!', 'Teve debate na TV e seu tio gritou com a televisão.']));
+  if (eleitor && a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.log('Eleições municipais: um candidato a vereador te deu um santinho com a cara dele de terno.');
 }, 4);
 
 // eventos centrais do motor
+// quem estuda ou trabalha não some um ano no quartel: faz o Tiro de Guerra nos fins de semana
+const tiroGuerra = () => { const G = B.G; return G.job ? 'O trabalho' : ['facul', 'tecnico', 'medio'].includes(G.edu.stage) ? 'Os estudos' : ''; };
 B.ev({
   id: 'w_alistamento', min: 18, max: 18, p: 1, cond: G => G.me.g === 'm' && G.country === 'BR', icon: '🎖️', title: 'Alistamento militar',
   text: 'Você completou 18 anos e precisa se alistar no Exército, como manda a lei.',
   choices: [
-    { t: 'Torcer pela dispensa', fx: () => { if (B.chance(0.85)) return 'Você foi dispensado por "excesso de contingente". Ganhou um certificado e foi pra casa.'; B.setFlag('militar'); B.stat('hea', 6); B.stat('hap', -6); return 'Você foi convocado! Um ano de quartel, cabelo raspado e acordar às 5h.'; } },
-    { t: 'Querer servir', fx: () => { B.setFlag('militar'); B.stat('hea', 8); B.stat('karma', 2); B.skill('luta', 8); B.memory('Serviu o Exército', '🎖️'); return 'Você serviu o Exército por um ano. Aprendeu a arrumar a cama em 30 segundos.'; } }
+    { t: 'Torcer pela dispensa', fx: () => { if (B.chance(0.85)) return 'Você foi dispensado por "excesso de contingente". Ganhou um certificado e foi pra casa.'; B.setFlag('militar'); B.stat('hea', 6); B.stat('hap', -6); return tiroGuerra() ? `Você foi convocado para o Tiro de Guerra: instrução nos fins de semana, cabelo raspado e acordar às 5h no sábado. ${tiroGuerra()} continua${B.G.job ? '' : 'm'}.` : 'Você foi convocado! Um ano de quartel, cabelo raspado e acordar às 5h.'; } },
+    { t: 'Querer servir', fx: () => { B.setFlag('militar'); B.stat('hea', 8); B.stat('karma', 2); B.skill('luta', 8); B.memory('Serviu o Exército', '🎖️'); return tiroGuerra() ? `Você serviu no Tiro de Guerra, nos fins de semana, sem largar o resto (${tiroGuerra().toLowerCase()} continua${B.G.job ? '' : 'm'}). Aprendeu a arrumar a cama em 30 segundos.` : 'Você serviu o Exército por um ano. Aprendeu a arrumar a cama em 30 segundos.'; } }
   ]
 });
 B.ev({
@@ -137,7 +149,7 @@ B.ev({
   fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); const L = c.n.age < 4 ? [`Você ninou ${B.gp(c.n, 'o neto', 'a neta')} até ${B.gp(c.n, 'ele', 'ela')} dormir no seu colo.`, 'Você trocou uma fralda pela primeira vez em décadas. Ainda leva jeito.', `Você cantou as mesmas três cantigas 40 vezes. ${B.gp(c.n, 'Ele', 'Ela')} pediu bis.`] : [c.n.age >= 6 ? 'Vocês fizeram bolo de cenoura.' : 'Vocês fizeram bolo de cenoura — ou melhor, você fez e ' + B.gp(c.n, 'ele', 'ela') + ' lambeu a colher.', c.n.age >= 6 ? `Você ${B.gp(c.n, 'o', 'a')} ensinou a jogar dominó.` : `Vocês montaram uma cabana de lençol na sala.`, c.n.age >= 6 ? `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a usar o tablet.` : `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a dança do desenho favorito.`, `Você mimou ${B.gp(c.n, 'o neto', 'a neta')} até não poder mais.`]; return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(L)}`, c: 'good' }; }
 });
 B.ev({
-  id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', title: 'Herança inesperada',
+  id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', title: 'Ligação do advogado', cond: G => !G.flags.herancaMisteriosa, setup: G => { G.flags.herancaMisteriosa = G.year; return {}; },
   text: 'Um advogado ligou: um parente distante que você nunca conheceu deixou algo para você.',
   choices: [{ t: 'Ver o que é', fx: () => { const r = Math.random(); if (r < 0.3) { const v = B.price(B.rand(50000, 2000000)); B.money(v); B.memory('Herdou de um parente distante', '📜'); return { t: `Você herdou ${B.fmt(v)} do tio-avô Euclides!`, c: 'good big' }; } if (r < 0.6) { B.addItem({ kind: 'item', name: 'Coleção de selos do tio-avô', icon: '📮', value: B.price(B.rand(500, 30000)) }); return 'Você herdou uma coleção de selos. Pode valer algo. Ou não.'; } if (r < 0.8) { B.addPet({ species: 'Papagaio', name: 'Seu Lourival', age: 40 }); return 'Você herdou um papagaio de 40 anos que só fala palavrão.'; } B.money(-B.price(5000)); return { t: 'Você herdou... as dívidas dele. Que maravilha.', c: 'bad' }; } }]
 });

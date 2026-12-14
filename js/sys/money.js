@@ -88,10 +88,20 @@ B.on('year', G => {
   // imposto de renda
   if (G.job) { const sal = B.sys.career.salary(G); const t = M.tax(sal); if (t > 0) { B.money(-t); G.yr.tax = t; } }
   // custo de vida
-  if (a >= 18 && !G.prison) {
-    const withParents = !G.home && B.parents().some(p => !p.away) && !G.rent;
+  if (a >= 18 && !G.prison && !B.away()) {
+    const sp = B.spouse && B.spouse();
+    if (sp && !G.home && !G.rent) { G.rent = { name: 'Apartamento do casal', cost: 14000 }; B.setFlag('movedOut'); B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar juntos num apartamento alugado. Dividir o controle remoto é o novo desafio.`); }
+    // despejo: aluguel atrasado demais e conta no vermelho
+    if (G.rent && G.money < -B.price(40000) && B.chance(0.5)) {
+      const pais = B.parents().some(p => !p.away && p.alive);
+      G.rent = null;
+      B.log(pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa de um parente, com as caixas da mudança no corredor.`, 'bad');
+      B.stat('hap', -8); B.memory('Foi despejad' + B.o(), '📦');
+    }
+    const withParents = !G.home && B.parents().some(p => !p.away) && !G.rent && !sp;
     let c = withParents ? 0 : (!G.home && !G.rent ? 7000 : 16000);
     if (B.trait('economico')) c *= 0.85; if (B.trait('gastador')) c *= 1.15;
+    if (G.lifestyle === 'luxo' && G.flags.serasa) { G.lifestyle = 'normal'; B.log('Com o nome no Serasa, o cartão black foi cancelado. O estilo de vida voltou ao normal (à força).', 'bad'); }
     if (G.lifestyle === 'luxo') c *= 4; if (G.lifestyle === 'simples') c *= 0.7;
     c = B.price(c);
     // já afundad@ em dívida e sem renda: ninguém mais empresta pra pagar aluguel — vive de bico, favor e marmita
@@ -99,7 +109,7 @@ B.on('year', G => {
     if (c && noIncome && G.money < -B.price(20000)) { c = G.money < -B.price(100000) ? 0 : Math.round(c * 0.35); if (B.chance(0.25)) B.log(B.pick(['Sem renda e sem crédito, você viveu de bico, favor de parente e marmita congelada.', 'O ano foi no aperto: sofá de amigo, bico no fim de semana e miojo de jantar.']), 'bad'); B.stat('hap', -2); }
     if (c) B.money(-c); G.yr.living = c;
     if (G.lifestyle === 'luxo') B.stat('hap', 3); if (G.lifestyle === 'simples') B.stat('hap', -1);
-    if (withParents && a >= 30 && B.chance(0.3)) B.log('Você tem ' + a + ' anos e ainda mora com seus pais. A roupa suja vai pro cesto e volta limpa, como mágica.', '');
+    if (withParents && a >= 30 && a - (G.flags.paisLog || 0) >= 8 && B.chance(0.4)) { G.flags.paisLog = a; B.log(B.pick(['Você tem ' + a + ' anos e ainda mora com seus pais. A roupa suja vai pro cesto e volta limpa, como mágica.', 'Aos ' + a + ', você ainda divide o banheiro com seus pais. Seu pai bate na porta depois de 4 minutos.', 'Sua mãe ainda separa a sua marmita. Você tem ' + a + ' anos e não reclama.']), ''); }
   }
   // empréstimo
   if (G.loan && G.loan.left > 0) {
@@ -108,7 +118,7 @@ B.on('year', G => {
     if (G.loan.left <= 0) { G.loan = null; B.log('Você quitou seu empréstimo no banco!', 'good'); }
   }
   // dívidas
-  if (G.money < -B.price(1500000)) {
+  if (G.money < -B.price(500000)) {
     // falência pessoal: liquida bens e renegocia o resto
     let got = 0;
     for (const a of G.assets.slice()) { got += Math.max(0, Math.round(a.value * 0.5) - (a.loan || 0)); }
@@ -128,6 +138,7 @@ B.on('year', G => {
     // para de rolar a dívida e manda para a cobrança (sem bola de neve infinita para quem não tem renda)
     // sem renda nenhuma e com a dívida já na cobrança, ela fica parada (o banco desistiu de rolar)
     if (!(M.noIncome(G) && G.money < -B.price(100000))) G.money = Math.round(G.money - Math.min(-G.money, B.price(100000)) * 0.12);
+    if (G.money < -B.price(20000)) B.stat('hap', -2); // dívida grande tira o sono
     if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log('Seu nome foi parar no Serasa. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(0.2)) M.repossess();
   } else if (G.flags.serasa && G.money > 0) { G.flags.serasa = false; B.log('Você limpou seu nome no Serasa! 🧼', 'good'); }
@@ -137,11 +148,21 @@ B.on('year', G => {
 
 M.repossess = () => {
   const G = B.G;
-  const it = G.assets.filter(a => a.value > 0).sort((a, b) => b.value - a.value)[0];
+  // primeiro o banco resgata os investimentos (é dinheiro parado)
+  const pv = Math.round(M.portfolioValue(G));
+  if (pv > 0) {
+    G.invest.stocks = {}; G.invest.crypto = {}; G.invest.poup = 0; G.invest.tes = 0;
+    B.money(pv);
+    B.log(`O banco resgatou seus investimentos (${B.fmt(pv)}) para cobrir a dívida.`, 'bad');
+    if (G.money >= 0) return;
+  }
+  // depois, o bem com mais valor livre (valor de leilão menos o que ainda deve dele)
+  const eq = a => Math.round(a.value * 0.6) - (a.loan || 0);
+  const it = G.assets.filter(a => a.value > 0).sort((a, b) => eq(b) - eq(a))[0];
   if (!it) return;
   G.assets = G.assets.filter(a => a !== it);
   if (G.home === it.uid) G.home = null;
-  B.money(Math.round(it.value * 0.6) - (it.loan || 0));
+  B.money(Math.max(0, eq(it))); // o leilão quita o financiamento; o que sobrar abate a dívida (nunca aumenta)
   B.log(`O banco tomou seu bem "${it.name}" para pagar as dívidas.`, 'bad big');
 };
 
@@ -166,7 +187,7 @@ M.view = () => {
       G.loan ? { icon: '📄', t: 'Empréstimo ativo', s: `Quitação hoje: ${B.fmt(M.loanPayoff(G))} · ${B.fmt(G.loan.yearly)}/ano`, fn: () => M.payLoan() } : { icon: '💳', t: 'Pedir empréstimo', s: 'Juros de banco brasileiro (prepare-se)', fn: () => M.askLoan() },
       { h: 'Resumo do ano' },
       { icon: '🧾', t: 'Imposto de renda', r: B.fmt(G.yr.tax || 0) },
-      { icon: '🛒', t: 'Custo de vida', r: B.fmt(G.yr.living || 0), fn: () => UI().push(M.viewLife) },
+      ...(G.me.age >= 18 ? [{ icon: '🛒', t: 'Custo de vida', r: B.fmt(G.yr.living || 0), fn: () => UI().push(M.viewLife) }] : []),
       { icon: '📊', t: 'Investimentos totais', r: B.fmt(pv) }
     ]
   };
@@ -257,7 +278,7 @@ M.viewLife = () => {
     items: [
       { note: 'Define quanto você gasta por ano com comida, roupas, lazer e contas (morando ' + B.g('sozinho', 'sozinha') + ').' },
       ...[['simples', '🥫', 'Simples', 'Arroz, feijão e ovo. Gasta 30% menos, um pouco menos feliz.'], ['normal', '🍽️', 'Normal', 'Vida equilibrada.'], ['luxo', '🥂', 'Luxuosa', 'Restaurantes, grifes e Ubobo Black. 4x o custo, mais feliz.']]
-        .map(([k, i, t, s]) => ({ icon: i, t: t + (cur === k ? ' ✓' : ''), s, hot: cur === k, fn: () => { G.lifestyle = k; UI().refresh(); UI().toast('Estilo de vida: ' + t, i); } }))
+        .map(([k, i, t, s]) => ({ icon: i, t: t + (cur === k ? ' ✓' : ''), s: k === 'luxo' && G.flags.serasa ? 'Bloqueado: nome no Serasa, nada de cartão black.' : s, hot: cur === k, dis: k === 'luxo' && !!G.flags.serasa, fn: () => { if (k === 'luxo' && G.flags.serasa) return; if (cur !== k) B.log(`Novo estilo de vida: ${t.toLowerCase()}.`); G.lifestyle = k; UI().refresh(); UI().toast('Estilo de vida: ' + t, i); } }))
     ]
   };
 };

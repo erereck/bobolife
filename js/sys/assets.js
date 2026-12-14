@@ -83,16 +83,17 @@ B.on('year', G => {
       a.value = Math.round(a.value * (a.classic ? 1.04 : 0.88));
       a.cond = B.clamp((a.cond ?? 95) - B.rand(2, 6));
       if (a.cat !== 'bike') B.money(-Math.round(a.value * 0.05)); // IPVA, seguro e manutenção (antes testava a.p, que nunca existia)
-      if (a.cond < 25 && B.chance(0.2)) { B.log(`Seu veículo (${a.name}) quebrou de vez e foi pro ferro-velho.`, 'bad'); a.value = Math.round(a.value * 0.1); a.cond = 5; }
+      if (a.cond < 25 && B.chance(0.2)) { const sucata = Math.round(a.value * 0.1); B.log(`Seu veículo (${a.name}) quebrou de vez e foi pro ferro-velho. O desmanche pagou ${B.fmt(sucata)} pela sucata${a.loan > 0 ? `, e o resto do financiamento (${B.fmt(a.loan)}) continua na sua conta` : ''}.`, 'bad'); B.money(sucata - (a.loan || 0)); a.loan = 0; a.junk = true; }
     } else if (a.vol) {
       a.value = Math.max(1, Math.round(a.value * Math.exp((a.dr || 0.04) - a.vol * a.vol / 2 + B.gauss(0, a.vol)))); // média = e^dr (sem ganho "de graça" pela volatilidade)
     } else if (a.dep != null) {
       a.value = Math.round(a.value * (1 - a.dep));
     } else if (a.kind === 'gadget') {
-      a.value = Math.round(a.value * 0.6);
+      a.value = Math.max(Math.round((a.price || 0) * 0.05), Math.round(a.value * 0.6)); // eletrônico velho ainda vale uns trocados
     }
     if (a.up) G.money -= Math.round(a.price * a.up * G.cpi / (a.cpiAt || 1));
   }
+  if (G.assets.some(a => a.junk)) G.assets = G.assets.filter(a => !a.junk); // carro que virou sucata sai da garagem
   if (G.rent && !G.prison) { G.money -= B.price(G.rent.cost); }
   // acidente de carro
   const car = A.cars().find(c => c.cond > 5 && c.cat !== 'bike');

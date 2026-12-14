@@ -19,6 +19,9 @@ const chargeParents = amt => {
   const ps = B.parents().filter(x => !x.away && x.money > 0).sort((a, b) => b.money - a.money);
   let left = amt;
   for (const p of ps) { const take = Math.min(p.money, left); p.money -= take; left -= take; if (left <= 0) break; }
+  // órfão (ou pais sem dinheiro) com herança guardada: os responsáveis pagam com a poupança da criança
+  const G = B.G;
+  if (left > 0 && G && G.me && G.me.age < 18 && (G.kidSave || 0) > 0) { const take = Math.min(G.kidSave, left); G.kidSave -= take; left -= take; }
   return left <= 0;
 };
 
@@ -142,6 +145,11 @@ S.graduate = G => {
     B.log(`Você se formou em ${m.name}! Jogou o capelo pro alto e tudo. 🎓🎉`, 'good big');
     B.memory('Formou-se em ' + m.name, '🎓');
     if (e.grade >= 90) { B.log('Você se formou com honras: summa cum laude!', 'good'); B.setFlag('honors'); }
+  }
+  // próximo passo: lembrar das vagas da área (o diploma tem que levar a algum lugar)
+  if (e.stage !== 'pos' && m) {
+    const area = (B.JOBS || []).filter(d => d.req && d.req.major && d.req.major.includes(m.id) && !d.concurso).map(d => d.name);
+    if (area.length && (!G.job || !(B.jobDef(G.job.id) || {}).req || !((B.jobDef(G.job.id).req.major || []).includes(m.id)))) B.log(`💼 Diploma na mão, vaga na área: ${area.slice(0, 3).join(', ')}. Procure em Carreira → Empregos.`);
   }
   B.stat('hap', 12); B.confetti();
   e.stage = 'done'; e.year = 0; e.cost = 0; e.scholar = false; e.public = false; e.payer = null;
@@ -363,6 +371,7 @@ S.enroll = async (m, kind) => {
   const G = B.G, e = G.edu, UIx = UI();
   if (G.me.age < 17) return UIx.info('Calma!', `Você ainda é muito ${B.g('novo', 'nova')} para isso.`);
   if (['facul', 'tecnico', 'pos'].includes(e.stage)) return UIx.info('Já estudando', 'Termine (ou tranque) o curso atual primeiro.');
+  if (kind !== 'pos' && (e.majors || []).includes(m.id)) return UIx.info(B.g('Já formado', 'Já formada'), `Você já tem diploma de ${m.name}. Que tal uma pós ou um curso novo?`);
   const cost = B.price(m.cost);
   const opts = [];
   if (kind === 'facul') {

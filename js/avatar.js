@@ -81,7 +81,7 @@ const hat = (h, cy, hr, jid) => {
     case 'fire': // capacete de bombeiro
       return `<ellipse cx="50" cy="${T + 8}" rx="${hr + 8}" ry="4" fill="#9e2a1f"/>` + dome('#d93a2b', 8) + `<path d="M46.5 ${T - 5} h7 v4 q-3.5 4.5 -7 0z" fill="${GOLD}"/>`;
     case 'cap': case 'pilot': { // quepe (polícia/exército/piloto)
-      const c = h === 'pilot' ? '#1f2f4f' : jid === 'exercito' ? '#3b5232' : '#22344a', b = h === 'pilot' ? GOLD : '#111';
+      const c = h === 'pilot' ? '#1f2f4f' : (jid === 'exercito' || /^ml_ex_/.test(jid || '')) ? '#3b5232' : /^ml_mb_/.test(jid || '') ? '#f4f4f4' : /^ml_fab_/.test(jid || '') ? '#2c4a7a' : '#22344a', b = h === 'pilot' ? GOLD : '#111';
       return `<path d="M${L - 1} ${T + 8} Q${L} ${T - 9} 50 ${T - 9} Q${Rt} ${T - 9} ${Rt + 1} ${T + 8}Z" fill="${c}"/><rect x="${L - 1}" y="${T + 5}" width="${2 * hr + 2}" height="4" rx="2" fill="${b}"/><path d="M${L + 3} ${T + 8} q${hr - 3} 7 ${2 * hr - 6} 0z" fill="#111"/><circle cx="50" cy="${T + 1}" r="2.6" fill="${GOLD}"/>`;
     }
     case 'bone': { // boné com aba de lado

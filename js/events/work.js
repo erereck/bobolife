@@ -31,7 +31,7 @@ const concurso = G => { const d = def(G); return !!(d && d.concurso); };
 const isCat = (...cs) => G => !!G.job && cs.includes(cat(G));
 const isJob = (...ids) => G => !!G.job && ids.includes(G.job.id);
 const retired = G => !!(G.flags.retired || G.flags.a_aposentado);
-const desemp = G => !G.job && !G.prison && !retired(G) && !B.inSchool() && !(G.career && (G.career.special || (G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) && !((G.biz || []).length);
+const desemp = G => !G.job && !G.prison && !retired(G) && !B.inSchool() && B.comum(G) && !(G.career && (G.career.special || (G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) && !((G.biz || []).length);
 
 // colegas (NPC existente ou só um nome; vira NPC quando a relação muda)
 const nomeNovo = g => { g = g || (B.chance(0.5) ? 'm' : 'f'); return { p: null, n: B.firstName(g, B.G.country), cg: g }; };
@@ -1048,7 +1048,7 @@ B.ev({ id: 'wk_ci_espaco', min: 25, max: 70, p: 0.1, cond: isJob('astronauta'), 
   fx: () => { B.stat('hap', 3); return 'Na estação espacial, seu feijão flutuou e grudou no teto. Cozinhar em gravidade zero é para os fortes.'; } });
 
 // ---------- Forças Armadas ----------
-B.ev({ id: 'wk_fa_lama', min: 18, max: 60, p: PC, cond: isJob('exercito'), icon: '🪖', title: 'Acampamento na lama',
+B.ev({ id: 'wk_fa_lama', min: 18, max: 60, p: PC, cond: isJob('exercito', 'ml_ex_eng', 'ml_ex_sgt', 'ml_ex_of'), icon: '🪖', title: 'Acampamento na lama',
   text: () => `Exercício de campo: três dias acampad${B.o()} na lama, comendo ração com gosto de papelão salgado. O sargento grita até dormindo.`,
   choices: [
     { t: 'Encarar com disciplina', fx: () => { perf(5); B.stat('hea', 2); B.stat('hap', -2); return 'Você aguentou firme. O sargento disse "bom" — a palavra mais carinhosa que ele já falou na vida.'; } },

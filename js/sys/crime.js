@@ -27,6 +27,7 @@ K.imprison = (years, crime) => {
   if (G.job) { B.sys.career.quit(true); }
   G.prison = { left: years, total: years, crime, respect: B.rand(10, 30), name: juv ? 'Centro Socioeducativo' : B.pick(JAILS), served: 0, gang: null };
   G.record.push({ crime, age: G.me.age, years });
+  if (G.flags.prisonYrs == null) G.flags.prisonYrs = 0;
   G.flags.wanted = false;
   B.stat('hap', -20);
   B.parents().forEach(p => B.bond(p, -15));
@@ -67,7 +68,7 @@ K.trial = (c, yrs, p, cost) => {
   if (B.G.record.length > 1) p -= 0.15;
   if (B.chance(p)) { B.stat('hap', 10); return { t: `O juiz bateu o martelo: INOCENTE! Você saiu livre do tribunal. ⚖️`, c: 'good' }; }
   K.imprison(yrs, low(c.t));
-  return { t: `Culpad${B.o()}! O juiz te condenou a ${B.anos(yrs)} de prisão.`, c: 'bad' };
+  return { t: `Culpad${B.o()}! O martelo bateu, e não foi a seu favor.`, c: 'bad' }; // a pena e o presídio já foram para o diário em K.imprison
 };
 
 K.commit = async c => {
@@ -104,6 +105,7 @@ B.on('year', G => {
   }
   const P = G.prison; if (!P) return;
   P.left--; P.served++;
+  G.flags.prisonYrs = (G.flags.prisonYrs || 0) + 1; // anos efetivamente cumpridos (obituário)
   B.stat('hap', -B.rand(2, 6));
   if (P.left <= 0) {
     G.prison = null;

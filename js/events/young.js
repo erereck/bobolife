@@ -56,7 +56,7 @@ const recemMudou = () => { const y = B.G.flags.ya_saiu; return sozinho() && (y =
 
 EV({
   id: 'ya_quarto_closet', min: 22, max: 32, p: 0.05,
-  cond: () => comPais() && !B.flag('a_morou_sozinho'),
+  cond: G => comPais() && !B.flag('a_morou_sozinho') && B.comum(G),
   setup: () => { const m = paiOuMae(); return m ? { m } : null; },
   icon: '📏', title: 'Indireta direta',
   text: (G, c) => `${B.cap(B.gp(c.m, 'seu pai', 'sua mãe'))} começou a medir o seu quarto com uma trena. "É só pra ver se cabe uma esteira", ${ele(c.m)} disse, sem te olhar nos olhos.`,
@@ -295,7 +295,7 @@ EV({
 // ---------- mini-saga: colega de apê ----------
 EV({
   id: 'ya_colega_1', min: 18, max: 32, p: 0.04,
-  cond: G => sozinho() && !G.home && !B.flag('ya_colega'),
+  cond: G => sozinho() && !G.home && !B.flag('ya_colega') && B.comum(G),
   icon: '🧑‍🤝‍🧑', title: 'Procura-se colega de apê',
   text: 'O aluguel tá pesado. Dividir o apê cortaria a conta pela metade. Candidatos: um amigo de longa data ou alguém do grupo "Divido Apê" que se descreve como "tranquilo, só toco tuba às vezes".',
   choices: [
@@ -322,7 +322,7 @@ EV({
 
 EV({
   id: 'ya_planilha', min: 18, max: 35, p: 0.04, cd: 3,
-  cond: G => !!G.rent || !!colega(),
+  cond: G => (!!G.rent || !!colega()) && B.comum(G),
   icon: '📊', title: 'A planilha',
   fx: () => B.pick([
     'A planilha de contas do apê tem 14 abas, gráficos e uma célula vermelha dizendo que alguém te deve três reais e quarenta e sete centavos há dois anos.',
@@ -333,7 +333,7 @@ EV({
 
 EV({
   id: 'ya_dia_10', min: 18, max: 35, p: 0.05, cd: 3,
-  cond: () => sozinho(),
+  cond: G => sozinho() && B.comum(G),
   icon: '🧾', title: 'Dia 10',
   fx: () => {
     const i = B.rand(0, 3);
@@ -422,7 +422,7 @@ EV({
 
 EV({
   id: 'ya_kit_canetas', min: 18, max: 35, p: 0.04,
-  cond: () => !B.hasJob(),
+  cond: G => !B.hasJob() && B.comum(G),
   icon: '🖊️', title: 'Trabalhe em casa!',
   text: () => `Anúncio no poste: "TRABALHE EM CASA MONTANDO CANETAS! GANHE ATÉ ${R$(P(4000))} POR MÊS!". Pra começar, é só comprar o kit inicial de ${R$(P(250))}.`,
   choices: [
@@ -483,7 +483,7 @@ EV({
 
 EV({
   id: 'ya_carreto', min: 18, max: 35, p: 0.12,
-  cond: () => recemMudou(),
+  cond: G => recemMudou() && B.comum(G),
   icon: '🚚', title: 'O carreto do primo',
   text: 'Pra economizar na mudança, você contratou o carreto de um primo de um amigo. Ele chegou numa perua 1989, sem corda, e perguntou: "cadê os ajudantes?". O ajudante era você.',
   choices: [

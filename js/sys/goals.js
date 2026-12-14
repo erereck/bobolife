@@ -221,6 +221,8 @@ const review = G => {
   const d = DEF[c.id]; if (!d) return;
   const A = (G.yrLast && G.yrLast.age === c.a) ? G.yrLast.acts : {};
   const ok = doneOf(G, c, A, true);
+  // preso ou longe da Terra: a meta fica suspensa (não conta como fracasso)
+  if (!ok && (G.prison || B.away())) { B.log(G.prison ? `📝 Meta suspensa: a meta de \"${lower(c.n)}\" ficou do lado de fora das grades. O juiz não aceitou "meta de Ano-Novo" como motivo pra saidinha.` : `📝 Meta suspensa: difícil cumprir meta de Ano-Novo comendo feijoada em tubo a milhões de quilômetros de casa.`); return; }
   s.n++; if (ok) s.w++;
   s.h.push({ a: c.a, y: c.y, n: c.n, i: c.i, ok: ok ? 1 : 0 }); if (s.h.length > 8) s.h.splice(0, s.h.length - 8);
   if (ok) {

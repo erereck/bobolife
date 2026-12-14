@@ -98,7 +98,11 @@ const learn = (d, G = B.G, k = G.country) => {
 const saud = d => { const f = B.G.flags; if (d) f.tr_saud = B.clamp((f.tr_saud || 0) + d); return f.tr_saud || 0; };
 const saudWord = () => { const s = saud(0); return s >= 70 ? 'saudade apertando' : s >= 40 ? 'com saudade' : 'saudade sob controle'; };
 const famHome = () => B.npcs(['mae', 'pai', 'avo', 'irmao']).filter(p => !p.away);
-const viajou = (G = B.G) => (G.flags.trips || 0) > 0 || (G.flags.tr_mochila || 0) > 0 || fora(G) || (G.flags.tr_fora || 0) > 0;
+// "viajou" = viajou há pouco (até 2 anos) ou mora fora: quem viajou uma vez aos 20 não tem mala extraviada aos 74
+const tripsN = G => (G.flags.trips || 0) + (G.flags.tr_mochila || 0) + (G.flags.tr_fora || 0);
+const viajou = (G = B.G) => fora(G) || tripsN(G) !== (G.flags._tripsSeen || 0) || (G.flags.lastTripY != null && G.year - G.flags.lastTripY <= 2);
+// marca o ano da última viagem sempre que o contador de viagens (ou mochilão) anda
+B.on('afterYear', G => { if (!G || !G.flags) return; const t = tripsN(G); if (t !== (G.flags._tripsSeen || 0)) { G.flags._tripsSeen = t; G.flags.lastTripY = G.year; } }, 2);
 
 TR.born = born; TR.abroad = fora; TR.flu = flu; TR.learn = learn; TR.noP = noP; TR.doP = doP; TR.praP = praP; TR.dem = dem; TR.saudade = () => saud(0);
 
@@ -1027,7 +1031,7 @@ BK({
 // ======================================================================
 // B) VIAGENS — PARA TODO MUNDO
 // ======================================================================
-const viajouOuSorte = G => viajou(G) || B.chance(0.3);
+const viajouOuSorte = G => viajou(G) || (B.age() <= 75 && B.cash() > B.price(5000) && !G.prison && !B.away() && B.chance(0.2));
 TV({
   id: 'tr_mala', p: 0.05, icon: '🧳', title: 'Mala extraviada',
   cond: viajou,

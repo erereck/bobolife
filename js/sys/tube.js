@@ -179,10 +179,17 @@ const fresh = (k, name) => ({
 });
 const fix = t => { if (!t) return t; const D = fresh(t.niche, t.name); for (const k in D) if (t[k] === undefined || t[k] === null && k !== 'best' && k !== 'rival') t[k] = D[k]; if (!t.gear || typeof t.gear !== 'object') t.gear = D.gear; return t; };
 // agenda lotada: o canal não vira carreira de tempo integral (1 mi) enquanto houver outras duas
-const agendaCap = (t, s0) => { const S = B.sys.special; if (s0 <= 990000 && t.subs > 990000 && S && S.agendaFull && S.agendaFull(B.G, 'tube')) t.subs = 990000; };
-const sub = d => { const t = B.G.tube; d = Math.round(d); const s0 = t.subs; t.subs = Math.max(0, t.subs + d); agendaCap(t, s0); t.peak = Math.max(t.peak || 0, t.subs); return d; };
+let capHit = false; // o último ganho bateu no teto da agenda?
+const agendaFull = () => { const S = B.sys.special; return !!(S && S.agendaFull && S.agendaFull(B.G, 'tube')); };
+const agendaCap = (t, s0) => { if (s0 <= 990000 && t.subs > 990000 && agendaFull()) { t.subs = 990000; capHit = true; } };
+// devolve o ganho REAL (depois do teto da agenda), não o sorteado
+const sub = d => { const t = B.G.tube; d = Math.round(d) || 0; const s0 = t.subs; capHit = false; t.subs = Math.max(0, t.subs + d); agendaCap(t, s0); t.peak = Math.max(t.peak || 0, t.subs); return t.subs - s0; };
 const pct = (a, b) => Math.round(B.G.tube.subs * B.randf(a, b));
-const sgn = n => (n >= 0 ? '+' : '') + B.short(n);
+const sgn = n => { n = Math.round(n) || 0; return n > 0 ? '+' + B.short(n) : n < 0 ? B.short(n) : '0'; };
+const CAPTXT = 'a agenda lotada não deixou o canal crescer';
+const ins = n => { n = Math.round(n) || 0; if (!n) return capHit ? `0 inscritos novos (${CAPTXT})` : '0 inscritos novos'; return sgn(n) + (Math.abs(n) === 1 ? ' inscrito' : ' inscritos') + (capHit && n > 0 ? ` (${CAPTXT} mais)` : ''); };
+// público de quem é famoso fora do canal (seguidores e fama): ajuda live e produtos, com teto
+const fanBase = () => { const G = B.G; return Math.min(2e7, Math.round((G.followers || 0) * 0.05 + ((G.fame || 0) >= 30 ? B.fameAudience(G.fame) * 0.3 : 0))); };
 TB.calcQ = t => { const g = t.gear || {}; t.quality = Math.round(((g.cam || 0) + (g.mic || 0) + (g.luz || 0) + (g.pc || 0)) / 12 * 100); return t.quality; };
 TB.fameT = s => s < 1000 ? 0 : B.clamp(Math.round(Math.log10(s) * 15 - 42));
 
@@ -318,15 +325,16 @@ TB.publish = (title, kind, feat, extra) => {
     gain *= 0.4; B.stat('karma', -1);
     lines.push('Chuva de deslikes: "cadê o que o título prometeu?"');
   }
-  gain = Math.round(gain); views = Math.round(Math.max(1, views));
-  t.subs = Math.max(0, t.subs + gain); agendaCap(t, s0); t.views += views; t.peak = Math.max(t.peak || 0, t.subs);
+  gain = Math.round(gain) || 0; views = Math.round(Math.max(1, views));
+  capHit = false; t.subs = Math.max(0, t.subs + gain); agendaCap(t, s0); t.views += views; t.peak = Math.max(t.peak || 0, t.subs);
+  gain = t.subs - s0; // o que entrou de verdade
   if (!t.best || views > t.best.v) t.best = { t: title, v: views };
   if (G.social && gain > 0) B.followers(Math.round(gain * 0.15));
   B.stat('hap', q >= 60 ? 3 : q < 30 ? -3 : 1);
   const qw = q >= 85 ? 'uma obra-prima' : q >= 65 ? 'muito bom' : q >= 45 ? 'ok' : q >= 25 ? 'fraquinho' : 'um desastre';
   let txt = viral
-    ? `🚀 VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações e +${B.short(gain)} inscritos!`
-    : `Você postou "${title}". Ficou ${qw}: ${B.short(views)} visualizações e ${sgn(gain)} inscritos.`;
+    ? (capHit && gain < 1000 ? `🚀 VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações. Mas ${CAPTXT}: ${gain > 0 ? sgn(gain) + " inscritos" : "nenhum inscrito novo"}.` : `🚀 VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações e ${ins(gain)}!`)
+    : `Você postou "${title}". Ficou ${qw}: ${B.short(views)} visualizações e ${ins(gain)}.`;
   if (extra) txt += ' ' + extra;
   if (lines.length) txt += ' ' + lines.join(' ');
   txt += `\n💬 Comentário mais curtido: "${P(COMMENTS)()}"`;
@@ -342,10 +350,12 @@ TB.publish = (title, kind, feat, extra) => {
 TB.video = async () => {
   const t = B.G.tube; if (!t) return null;
   if (B.used('tb_vid') >= VID_MAX) return { t: `Você já postou ${VID_MAX} vídeos este ano. O algoritmo pediu calma.`, icon: '⏳' };
+  const cheio = B.bigFull(); if (cheio) return cheio;
   const opts = TB.titles(t);
   const i = await UI().modal({ icon: '🎬', title: 'Qual vai ser o título?', text: 'O título faz metade do trabalho. A outra metade é a thumbnail com sua cara de espanto.', choices: opts.map(o => ({ t: o.t, sub: KIND[o.k] })).concat([{ t: 'Desistir' }]) });
   if (typeof i !== 'number' || i < 0 || i >= opts.length) return null;
-  if (!B.G.tube || !B.limit('tb_vid', VID_MAX)) return null;
+  if (!B.G.tube || B.bigFull() || !B.limit('tb_vid', VID_MAX)) return null;
+  B.bigUse();
   return TB.publish(opts[i].t, opts[i].k);
 };
 
@@ -361,7 +371,9 @@ const featTitle = p => {
 };
 TB.featVideo = p => {
   const t = B.G.tube; if (!t || !p || !p.alive) return null;
+  const cheio = B.bigFull(); if (cheio) return cheio;
   if (!B.limit('tb_vid', VID_MAX)) return { t: `Você já postou ${VID_MAX} vídeos este ano. O algoritmo pediu calma.`, icon: '⏳' };
+  B.bigUse();
   let extra = '';
   if (p.rel !== 'pet' && (p.bond ?? 50) < 30 && B.chance(0.5)) { B.bond(p, -5); extra = `${B.first(p)} passou o vídeo inteiro de cara fechada. Os comentários amaram mesmo assim.`; }
   else { B.bond(p, B.rand(2, 6)); if (B.chance(0.3)) extra = `Os inscritos pediram mais vídeos com ${B.first(p)}.`; }
@@ -382,8 +394,10 @@ const LIVE = [
 TB.live = async () => {
   const G = B.G, t = G.tube; if (!t) return null;
   if (B.used('tb_live') >= LIVE_MAX) return { t: 'Duas lives por ano já é muita exposição. Sua garganta pediu folga.', icon: '🤐' };
-  B.limit('tb_live', LIVE_MAX);
-  const viewers = Math.max(2, Math.round(t.subs * B.randf(0.004, 0.02) + B.rand(1, 25)));
+  const cheio = B.bigFull(); if (cheio) return cheio;
+  B.limit('tb_live', LIVE_MAX); B.bigUse();
+  const v0 = Math.max(2, Math.round(t.subs * B.randf(0.004, 0.02) + B.rand(1, 25))), fanV = Math.round(Math.min(3e5, fanBase() * B.randf(0.005, 0.015)));
+  const viewers = v0 + fanV, vSub = v0 + fanV * 0.25; // fã de fora assiste, mas nem todo mundo se inscreve
   const mom = P(LIVE)();
   let i = await UI().modal({ icon: '🔴', title: `AO VIVO · ${B.num(viewers)} assistindo`, text: mom, choices: [{ t: 'Rir de si mesm' + B.o(), sub: 'Carisma conta' }, { t: 'Fingir que nada aconteceu' }, { t: 'Encerrar a live correndo' }] });
   if (typeof i !== 'number' || i < 0 || i > 2) i = 1;
@@ -392,21 +406,20 @@ TB.live = async () => {
   if (i === 0) {
     const ok = B.chance(0.45 + (B.trait('carismatico') ? 0.2 : 0) - (B.trait('timido') ? 0.2 : 0) + (G.fame || 0) / 300 + (t.niche === 'humor' ? 0.1 : 0));
     if (ok) {
-      g = viewers * B.randf(0.3, 1.2) + B.rand(5, 50); don *= 1.3; B.stat('hap', 4); c = 'good';
+      g = vSub * B.randf(0.3, 1.2) + B.rand(5, 50); don *= 1.3; B.stat('hap', 4); c = 'good';
       if (B.chance(0.12)) { g += B.rand(3000, 30000); out = 'Você gargalhou junto e o momento virou corte que rodou a internet inteira!'; }
       else out = 'Você riu de si mesm' + B.o() + ' e o chat amou. Virou o melhor momento do mês.';
-    } else { g = viewers * B.randf(0.05, 0.3); B.stat('hap', -3); out = 'Você tentou rir, mas saiu um riso nervoso. Virou figurinha de "quando o boleto chega".'; }
+    } else { g = vSub * B.randf(0.05, 0.3); B.stat('hap', -3); out = 'Você tentou rir, mas saiu um riso nervoso. Virou figurinha de "quando o boleto chega".'; }
   } else if (i === 1) {
-    g = viewers * B.randf(0.1, 0.4);
+    g = vSub * B.randf(0.1, 0.4);
     out = B.chance(0.5) ? 'Ninguém percebeu. Ou todo mundo percebeu e foi educado.' : `Você seguiu firme como ${B.g('apresentador', 'apresentadora')} de telejornal. O chat te chamou de "profissional".`;
   } else {
     don *= 0.4; g = -t.subs * B.randf(0, 0.01); B.stat('hap', -3); c = 'bad';
     out = 'Você encerrou na hora. O chat ficou comentando o assunto por uma semana.';
   }
-  don = Math.round(don); g = Math.round(g);
-  sub(g); t.lives++; t.burnout = B.clamp(t.burnout + 5);
+  don = Math.round(don); g = sub(g); t.lives++; t.burnout = B.clamp(t.burnout + 5);
   B.money(don); t.earnings += don;
-  return withPlaque({ t: `Live com ${B.num(viewers)} pessoas: ${out} Doações: ${B.fmt(don)} · ${sgn(g)} inscritos.`, icon: '🔴', c });
+  return withPlaque({ t: `Live com ${B.num(viewers)} pessoas: ${out} Doações: ${B.fmt(don)} · ${ins(g)}.`, icon: '🔴', c });
 };
 
 const SUF = {
@@ -435,7 +448,7 @@ TB.collab = async () => {
   const q = TB.score('h', true);
   const g = sub(Math.pow(c.subs, 0.55) * B.randf(1, 5) * Math.pow(q / 60, 1.5) + B.rand(20, 300));
   t.collabs++; t.burnout = B.clamp(t.burnout + 3); B.stat('hap', 3);
-  let txt = `Collab com ${c.name}! Vocês gravaram "${P(COLLAB_T)}" e você ganhou ${sgn(g)} inscritos.`;
+  let txt = `Collab com ${c.name}! Vocês gravaram "${P(COLLAB_T)}" e você ganhou ${ins(g)}.`;
   if (B.chance(0.3)) {
     const f = B.newNpc({ rel: 'amigo', g: c.g, first: c.first, age: B.clamp(B.age() + B.rand(-4, 6), 12, 95), bond: B.rand(55, 75) });
     f.job = 'BoboTuber';
@@ -474,12 +487,12 @@ TB.publi = async () => {
   }
   B.limit('tb_publi', 1);
   B.earn(fee); t.earnings += fee; t.publis = (t.publis || 0) + 1;
-  if (!pr.shady) { const g = sub(t.subs * B.randf(0, 0.01)); return { t: `Você fez a publi e embolsou ${B.fmt(fee)}. Até que o produto era bom.${g > 0 ? ` (${sgn(g)} inscritos)` : ''}`, icon: '💸', c: 'good' }; }
+  if (!pr.shady) { const g = sub(t.subs * B.randf(0, 0.01)); return { t: `Você fez a publi e embolsou ${B.fmt(fee)}. Até que o produto era bom.${g > 0 ? ` (${ins(g)})` : ''}`, icon: '💸', c: 'good' }; }
   B.stat('karma', -B.rand(4, 8) * pr.shady);
   if (B.chance(pr.shady > 1 ? 0.55 : 0.35)) {
     const l = sub(-t.subs * B.randf(0.03, 0.1));
     if (B.chance(0.4)) t.cancel = Math.min(3, (t.cancel || 0) + 1);
-    return { t: `Você embolsou ${B.fmt(fee)}, mas os inscritos caíram em cima: "${P(BACKLASH)}". ${sgn(l)} inscritos.`, icon: '🫣', c: 'bad' };
+    return { t: `Você embolsou ${B.fmt(fee)}, mas os inscritos caíram em cima: "${P(BACKLASH)}". ${ins(l)}.`, icon: '🫣', c: 'bad' };
   }
   return { t: `Você divulgou ${nm} com a cara mais séria do mundo e embolsou ${B.fmt(fee)}. Por enquanto, ninguém reclamou.`, icon: '💸' };
 };
@@ -502,8 +515,9 @@ TB.product = async () => {
   if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)} pra tirar isso do papel.`, icon: '💸' };
   B.limit('tb_prod', 1); t.prod[x.k] = G.year;
   const q = TB.score('h') + (x.sk ? B.skill(x.sk) / 5 : 0);
-  if (B.chance(x.flop * (q > 70 ? 0.6 : 1))) { const n = B.rand(3, 30); B.stat('hap', -6); return { t: `Fracasso: vendeu ${n} unidades, metade para a sua própria família. ${x.bad}`, icon: '📉', c: 'bad' }; }
-  const rev = B.price(Math.round(Math.pow(t.subs, 0.85) * B.randf(0.25, 1.0) * (0.6 + q / 100)));
+  const fb = fanBase();
+  if (B.chance(x.flop * (q > 70 ? 0.6 : 1) * (fb > 1e6 ? 0.5 : 1))) { B.stat('hap', -6); if (fb + t.subs > 2e5) { const n = Math.round((fb + t.subs) * B.randf(0.0002, 0.001)); return { t: `Fracasso: vendeu só ${B.num(n)} unidades, um vexame para quem tem o seu tamanho. ${x.bad}`, icon: '📉', c: 'bad' }; } const n = B.rand(3, 30); return { t: `Fracasso: vendeu ${n} unidades, metade para a sua própria família. ${x.bad}`, icon: '📉', c: 'bad' }; }
+  const rev = B.price(Math.round(Math.pow(t.subs + fb, 0.85) * B.randf(0.25, 1.0) * (0.6 + q / 100)));
   B.earn(rev); t.earnings += rev; B.stat('hap', 6); B.fame(1);
   if (rev >= B.price(100000)) B.memory(`Lançou ${x.mem} e faturou alto`, x.icon);
   return { t: `${x.ok} Faturamento: ${B.fmt(rev)}.`, icon: x.icon, c: 'good' };
@@ -519,23 +533,23 @@ TB.respond = async () => {
   if (i === 0) {
     if (B.chance(0.5 + (B.trait('carismatico') ? 0.15 : 0) + B.skill('atuacao') / 300 - (t.cancel - 1) * 0.1)) {
       t.cancel = 0; const l = sub(-t.subs * B.randf(0, 0.02)); B.stat('hap', 3);
-      return { t: `Funcionou. Uns acharam sincero, outros acharam "roteirizado", mas a poeira baixou. ${sgn(l)} inscritos.`, icon: '🙏', c: 'good' };
+      return { t: `Funcionou. Uns acharam sincero, outros acharam "roteirizado", mas a poeira baixou. ${ins(l)}.`, icon: '🙏', c: 'good' };
     }
     const l = sub(-t.subs * B.randf(0.03, 0.08)); B.stat('hap', -6);
-    return { t: `Todo mundo reparou na cebola fora do quadro. A polêmica ganhou uma segunda temporada. ${sgn(l)} inscritos.`, icon: '🧅', c: 'bad' };
+    return { t: `Todo mundo reparou na cebola fora do quadro. A polêmica ganhou uma segunda temporada. ${ins(l)}.`, icon: '🧅', c: 'bad' };
   }
   if (i === 1) {
-    if (B.chance(0.35)) { t.cancel = 0; const g = sub(t.subs * B.randf(0.03, 0.08)); B.stat('hap', 6); return { t: `Você rebateu tudo com prints e ironia. Virou debate nacional — e você saiu por cima. ${sgn(g)} inscritos.`, icon: '🥊', c: 'good' }; }
+    if (B.chance(0.35)) { t.cancel = 0; const g = sub(t.subs * B.randf(0.03, 0.08)); B.stat('hap', 6); return { t: `Você rebateu tudo com prints e ironia. Virou debate nacional — e você saiu por cima. ${ins(g)}.`, icon: '🥊', c: 'good' }; }
     t.cancel = Math.min(3, t.cancel + 1); const l = sub(-t.subs * B.randf(0.06, 0.12)); B.stat('hap', -10); B.incFlag('canceled');
-    return { t: `Você brigou com a internet inteira. A internet ganhou: cancelad${B.o()} com sucesso. ${sgn(l)} inscritos.`, icon: '💀', c: 'bad big' };
+    return { t: `Você brigou com a internet inteira. A internet ganhou: cancelad${B.o()} com sucesso. ${ins(l)}.`, icon: '💀', c: 'bad big' };
   }
   if (i === 2) {
-    if (B.chance(0.4 + (t.niche === 'humor' ? 0.15 : 0) + (B.trait('carismatico') ? 0.1 : 0))) { t.cancel = 0; const g = sub(t.subs * B.randf(0.02, 0.05)); B.stat('hap', 5); return { t: `Você fez um vídeo rindo de si mesm${B.o()} e virou o assunto mais leve da semana. Ninguém cancela quem se zoa primeiro. ${sgn(g)} inscritos.`, icon: '🤡', c: 'good' }; }
+    if (B.chance(0.4 + (t.niche === 'humor' ? 0.15 : 0) + (B.trait('carismatico') ? 0.1 : 0))) { t.cancel = 0; const g = sub(t.subs * B.randf(0.02, 0.05)); B.stat('hap', 5); return { t: `Você fez um vídeo rindo de si mesm${B.o()} e virou o assunto mais leve da semana. Ninguém cancela quem se zoa primeiro. ${ins(g)}.`, icon: '🤡', c: 'good' }; }
     t.cancel = Math.min(3, t.cancel + 1); const l = sub(-t.subs * B.randf(0.03, 0.07)); B.stat('hap', -5);
-    return { t: `A piada não caiu bem. "Nem pra pedir desculpas direito", disseram. ${sgn(l)} inscritos.`, icon: '😬', c: 'bad' };
+    return { t: `A piada não caiu bem. "Nem pra pedir desculpas direito", disseram. ${ins(l)}.`, icon: '😬', c: 'bad' };
   }
   t.cancel = Math.max(0, t.cancel - 1); t.burnout = B.clamp(t.burnout - 20); const l = sub(-t.subs * B.randf(0.03, 0.06)); B.stat('hap', 3);
-  return { t: `Você sumiu, foi tocar grama e deixou a internet esfriar. Ela esfria — mas leva uns inscritos junto (${sgn(l)}).`, icon: '🌱' };
+  return { t: `Você sumiu, foi tocar grama e deixou a internet esfriar. Ela esfria — mas leva uns inscritos junto${l ? ` (${sgn(l)})` : ""}.`, icon: '🌱' };
 };
 
 const VAC = [
@@ -638,6 +652,7 @@ TB.view = () => {
   const top = `<div class="prof"><div class="pa" style="font-size:50px">${N.icon}</div><div><h4>${B.esc(t.name)}</h4><p>${B.short(t.subs)} inscritos · ${B.short(t.views)} views</p><p>${t.monetized ? 'Ganhos no último ano: ' + B.fmt(t.lastEarn) : 'Monetização a partir de ' + B.num(MON_MIN) + ' inscritos'}</p><div class="tb-pl">${pl}</div></div></div>`;
   const items = [];
   if (t.cancel > 0) items.push({ icon: '🔥', t: 'Responder à polêmica', s: 'A internet está esperando seu posicionamento', hot: true, fn: () => act(TB.respond) });
+  if (t.subs < 1e6 && agendaFull()) items.push({ note: '🗓️ Agenda lotada: o canal não passa de 1 mi de inscritos enquanto você tiver outras duas carreiras de tempo integral.' });
   items.push({ h: 'Este ano', r: `${used}/${VID_MAX} vídeos` });
   items.push({ icon: '🎬', t: 'Gravar vídeo', s: `${N.n} · você escolhe o título`, dis: used >= VID_MAX, fn: () => act(TB.video) });
   items.push({ icon: '🔴', t: 'Fazer live', s: 'Doações e vergonha ao vivo', fn: () => act(TB.live) });
@@ -831,8 +846,8 @@ B.ev({
   text: (G, c) => `${c.nick} comenta em TODOS os seus vídeos, segundos depois de postar: "pior canal do BoboTube". E assiste tudo até o fim, inclusive os anúncios.`,
   choices: [
     { t: 'Ignorar com classe', fx: () => { B.stat('hap', -2); return 'Você ignorou. A pessoa comentou "tá me ignorando, né?" em 14 vídeos seguidos.'; } },
-    { t: 'Responder com ironia', fx: (G, c) => { if (B.chance(0.55 + (B.trait('carismatico') ? 0.15 : 0))) { const g = sub(pct(0.01, 0.04) + B.rand(50, 500)); B.stat('hap', 4); return ok(`Sua resposta pro ${c.nick} ganhou 40 mil curtidas e virou print. ${sgn(g)} inscritos.`); } B.stat('hap', -4); return bad('A pessoa respondeu sua ironia com uma ironia melhor. Os comentários ficaram do lado dela.'); } },
-    { t: 'Fazer um vídeo sobre o hater', fx: (G, c) => { if (B.chance(0.5)) { const g = sub(pct(0.02, 0.06) + B.rand(100, 800)); return ok(`Seu vídeo "Lendo os comentários do ${c.nick}" bombou. O hater virou seu maior divulgador. ${sgn(g)} inscritos.`); } TT().cancel = Math.min(3, (TT().cancel || 0) + 1); B.stat('hap', -4); return bad('Pegou mal: "influencer persegue fã". Agora quem tem hater é o seu vídeo sobre o hater.'); } },
+    { t: 'Responder com ironia', fx: (G, c) => { if (B.chance(0.55 + (B.trait('carismatico') ? 0.15 : 0))) { const g = sub(pct(0.01, 0.04) + B.rand(50, 500)); B.stat('hap', 4); return ok(`Sua resposta pro ${c.nick} ganhou 40 mil curtidas e virou print. ${ins(g)}.`); } B.stat('hap', -4); return bad('A pessoa respondeu sua ironia com uma ironia melhor. Os comentários ficaram do lado dela.'); } },
+    { t: 'Fazer um vídeo sobre o hater', fx: (G, c) => { if (B.chance(0.5)) { const g = sub(pct(0.02, 0.06) + B.rand(100, 800)); return ok(`Seu vídeo "Lendo os comentários do ${c.nick}" bombou. O hater virou seu maior divulgador. ${ins(g)}.`); } TT().cancel = Math.min(3, (TT().cancel || 0) + 1); B.stat('hap', -4); return bad('Pegou mal: "influencer persegue fã". Agora quem tem hater é o seu vídeo sobre o hater.'); } },
     { t: 'Descobrir quem é', fx: (G, c) => { if (c.p && c.p.alive) { B.bond(c.p, -4); B.stat('hap', -3); return `Rastreando os comentários, você descobriu: era ${B.gp(c.p, 'seu', 'sua')} ${B.relName(c.p).toLowerCase()} ${B.first(c.p)}! "Só queria te motivar", foi a desculpa.`; } return 'Depois de uma semana de investigação, você descobriu que era um robô. Você brigou uma semana com um robô.'; } }
   ]
 });
@@ -843,9 +858,9 @@ B.ev({
   icon: '🙈', title: 'O vídeo antigo',
   text: (G, c) => `Alguém desenterrou um vídeo seu de ${c.yr} em que você ${P(['dançava com uma franja de lado gigante', 'cantava em inglês inventado', `jurava que ia ser ${B.g('o maior', 'a maior')} BoboTuber do universo`, 'ensinava "como ser estiloso" usando pochete'])}. Já tem ${B.short(c.v)} views e um remix.`,
   choices: [
-    { t: 'Assumir e rir junto', fx: () => { if (B.chance(0.6 + (B.trait('carismatico') ? 0.15 : 0))) { const g = sub(pct(0.03, 0.08)); B.stat('hap', 3); return ok(`Você reagiu ao próprio vídeo e virou o assunto mais fofo da semana. ${sgn(g)} inscritos.`); } B.stat('hap', -2); return 'Você riu junto, mas por dentro quis mudar de país.'; } },
-    { t: 'Apagar o vídeo', fx: () => { B.stat('hap', -5); const g = sub(pct(0, 0.01)); return bad(`Você apagou, mas já tinham baixado. Agora existem 40 cópias com o título "O VÍDEO QUE ${B.g('ELE', 'ELA')} APAGOU". (${sgn(g)} inscritos)`); } },
-    { t: 'Dizer que era um sósia', fx: () => { if (B.chance(0.2)) return 'Incrivelmente, colou. A internet agora procura o seu sósia.'; B.stat('karma', -2); const l = sub(-pct(0.01, 0.03)); return bad(`Ninguém acreditou: o "sósia" tem a mesma pinta no nariz. ${sgn(l)} inscritos.`); } }
+    { t: 'Assumir e rir junto', fx: () => { if (B.chance(0.6 + (B.trait('carismatico') ? 0.15 : 0))) { const g = sub(pct(0.03, 0.08)); B.stat('hap', 3); return ok(`Você reagiu ao próprio vídeo e virou o assunto mais fofo da semana. ${ins(g)}.`); } B.stat('hap', -2); return 'Você riu junto, mas por dentro quis mudar de país.'; } },
+    { t: 'Apagar o vídeo', fx: () => { B.stat('hap', -5); const g = sub(pct(0, 0.01)); return bad(`Você apagou, mas já tinham baixado. Agora existem 40 cópias com o título "O VÍDEO QUE ${B.g('ELE', 'ELA')} APAGOU". (${ins(g)})`); } },
+    { t: 'Dizer que era um sósia', fx: () => { if (B.chance(0.2)) return 'Incrivelmente, colou. A internet agora procura o seu sósia.'; B.stat('karma', -2); const l = sub(-pct(0.01, 0.03)); return bad(`Ninguém acreditou: o "sósia" tem a mesma pinta no nariz. ${ins(l)}.`); } }
   ]
 });
 
@@ -855,11 +870,11 @@ B.ev({
   icon: '🏠', title: 'Visita inesperada',
   text: (G, c) => `${c.g === 'f' ? 'Uma fã' : 'Um fã'} descobriu seu endereço pelo reflexo de uma janela num vídeo e apareceu no seu portão com um cartaz: "${B.me().first.toUpperCase()}, ME NOTA!"`,
   choices: [
-    { t: 'Tirar foto e dar autógrafo', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', 4); const g = sub(pct(0, 0.01) + B.rand(20, 200)); return ok(`${c.g === 'f' ? 'Ela' : 'Ele'} chorou, você se emocionou e o porteiro tirou a foto. Virou notícia fofa. ${sgn(g)} inscritos.`); } },
+    { t: 'Tirar foto e dar autógrafo', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', 4); const g = sub(pct(0, 0.01) + B.rand(20, 200)); return ok(`${c.g === 'f' ? 'Ela' : 'Ele'} chorou, você se emocionou e o porteiro tirou a foto. Virou notícia fofa. ${ins(g)}.`); } },
     { t: 'Convidar pra um café', cond: () => !menor(), fx: (G, c) => { if (B.chance(0.7)) { B.stat('hap', 4); return ok(`Foi um amor de pessoa e saiu falando bem de você pela internet inteira.`); } B.stat('hap', -3); return `${c.g === 'f' ? 'Ela' : 'Ele'} ficou 7 horas e só foi embora quando o vizinho ligou a mangueira "sem querer".`; } },
     { t: () => `Chamar ${pais()}`, cond: () => menor(), fx: (G, c) => { B.stat('hap', 2); return `${B.cap(pais())} desceram, agradeceram o carinho, tiraram uma foto e explicaram com toda a educação que endereço é coisa privada. ${c.g === 'f' ? 'A fã' : 'O fã'} pediu desculpas e foi embora com um autógrafo.`; } },
     { t: 'Fingir que não tem ninguém', fx: () => { B.stat('hap', -2); return 'A pessoa esperou até a noite e deixou uma carta de 12 páginas e um bolo de pote. O bolo estava ótimo.'; } },
-    { t: 'Gravar um vídeo pedindo privacidade', fx: () => { const g = sub(pct(0.01, 0.03)); return `Você gravou um vídeo pedindo respeito à privacidade. Foi o seu vídeo mais visto do mês. Ironias da vida. (${sgn(g)} inscritos)`; } }
+    { t: 'Gravar um vídeo pedindo privacidade', fx: () => { const g = sub(pct(0.01, 0.03)); return `Você gravou um vídeo pedindo respeito à privacidade. Foi o seu vídeo mais visto do mês. Ironias da vida. (${ins(g)})`; } }
   ]
 });
 
@@ -870,10 +885,10 @@ B.ev({
   choices: [
     { t: 'Aceitar o desafio', fx: G => {
       const r = Math.random(), w = 0.3 + (B.trait('carismatico') ? 0.1 : 0) + G.me.look / 600;
-      if (r < w) { const pr = B.price(500000); B.money(pr); B.fame(10); const g = sub(pct(0.1, 0.25)); B.memory('Venceu o reality "Ilha dos Influencers"', '🏝️'); return ok(`Você VENCEU o reality! Levou ${B.fmt(pr)}, ${sgn(g)} inscritos e uma tatuagem de coqueiro que vai precisar explicar pro resto da vida.`); }
-      if (r < w + 0.4) { B.fame(5); const g = sub(pct(0.04, 0.1)); return `Eliminad${B.o()} na segunda semana, mas virou meme brigando por um coco. ${sgn(g)} inscritos.`; }
-      const l = sub(-pct(0.01, 0.03)); B.stat('hap', -5); return bad(`Você passou o reality inteiro dormindo na rede. O público te apelidou de "a planta do coqueiro". ${sgn(l)} inscritos.`); } },
-    { t: 'Recusar: meu conteúdo é sagrado', fx: () => { B.stat('karma', 1); const g = sub(pct(0.01, 0.03)); return `Você recusou e gravou "Por que recusei o reality". Teve mais views que a estreia do programa. ${sgn(g)} inscritos.`; } }
+      if (r < w) { const pr = B.price(500000); B.money(pr); B.fame(10); const g = sub(pct(0.1, 0.25)); B.memory('Venceu o reality "Ilha dos Influencers"', '🏝️'); return ok(`Você VENCEU o reality! Levou ${B.fmt(pr)}, ${ins(g)} e uma tatuagem de coqueiro que vai precisar explicar pro resto da vida.`); }
+      if (r < w + 0.4) { B.fame(5); const g = sub(pct(0.04, 0.1)); return `Eliminad${B.o()} na segunda semana, mas virou meme brigando por um coco. ${ins(g)}.`; }
+      const l = sub(-pct(0.01, 0.03)); B.stat('hap', -5); return bad(`Você passou o reality inteiro dormindo na rede. O público te apelidou de "a planta do coqueiro". ${ins(l)}.`); } },
+    { t: 'Recusar: meu conteúdo é sagrado', fx: () => { B.stat('karma', 1); const g = sub(pct(0.01, 0.03)); return `Você recusou e gravou "Por que recusei o reality". Teve mais views que a estreia do programa. ${ins(g)}.`; } }
   ]
 });
 
@@ -885,7 +900,7 @@ B.ev({
   choices: [
     { t: 'Contestar o strike', fx: G => { if (B.chance(0.4 + G.me.int / 300)) return ok('Você escreveu uma contestação de 3 páginas citando "uso justo" e venceu! Strike removido.'); const d = TB.addStrike(); return bad(d || `Contestação negada pelo robô em 0,3 segundo. Strikes: ${TT().strikes}/3.`); } },
     { t: 'Aceitar e trocar por música de elevador', fx: () => { const d = TB.addStrike(); B.stat('hap', -2); return d ? bad(d) : `Você aceitou e trocou a trilha por música de elevador. Strikes: ${TT().strikes}/3.`; } },
-    { t: 'Fazer vídeo reclamando do BoboTube', fx: () => { const d = TB.addStrike(); if (d) return bad(d); const g = sub(pct(0.01, 0.04)); return `Outros criadores se solidarizaram e seu desabafo bombou (${sgn(g)} inscritos). O strike continua lá: ${TT().strikes}/3.`; } }
+    { t: 'Fazer vídeo reclamando do BoboTube', fx: () => { const d = TB.addStrike(); if (d) return bad(d); const g = sub(pct(0.01, 0.04)); return `Outros criadores se solidarizaram e seu desabafo bombou (${ins(g)}). O strike continua lá: ${TT().strikes}/3.`; } }
   ]
 });
 
@@ -895,8 +910,8 @@ B.ev({
   icon: '🤖', title: 'O algoritmo mudou',
   text: (G, c) => `O algoritmo do BoboTube mudou de novo. Agora ele só recomenda ${c.m}.`,
   choices: [
-    { t: 'Se adaptar ao algoritmo', fx: () => { const t = TT(); t.burnout = B.clamp(t.burnout + 8); if (B.chance(0.6)) { const g = sub(pct(0.04, 0.12)); return ok(`Você se rendeu e funcionou: ${sgn(g)} inscritos. Só não reconhece mais o próprio canal.`); } return bad('Quando você terminou de se adaptar, o algoritmo mudou de novo.'); } },
-    { t: 'Manter a essência', fx: () => { const l = sub(-pct(0.02, 0.06)); B.stat('hap', 3); B.stat('karma', 1); return `Você manteve seu estilo. Perdeu inscritos (${sgn(l)}), mas ganhou respeito — que não paga boleto.`; } },
+    { t: 'Se adaptar ao algoritmo', fx: () => { const t = TT(); t.burnout = B.clamp(t.burnout + 8); if (B.chance(0.6)) { const g = sub(pct(0.04, 0.12)); return ok(`Você se rendeu e funcionou: ${ins(g)}. Só não reconhece mais o próprio canal.`); } return bad('Quando você terminou de se adaptar, o algoritmo mudou de novo.'); } },
+    { t: 'Manter a essência', fx: () => { const l = sub(-pct(0.02, 0.06)); B.stat('hap', 3); B.stat('karma', 1); return `Você manteve seu estilo. Perdeu inscritos${l ? ` (${sgn(l)})` : ""}, mas ganhou respeito — que não paga boleto.`; } },
     { t: 'Reclamar no Bobogram', fx: () => { if (B.chance(0.5)) { B.stat('hap', 2); return 'Seu desabafo viralizou entre outros criadores. Nada mudou, mas foi bom desabafar.'; } return 'Três pessoas curtiram. Uma era você na conta reserva.'; } }
   ]
 });
@@ -907,8 +922,8 @@ B.ev({
   icon: '🥊', title: 'Treta entre criadores',
   text: (G, c) => `${c.r.name} disse num vídeo que você "copia o conteúdo ${c.r.g === 'f' ? 'dela' : 'dele'}" e mostrou slides com setas vermelhas. Os comentários viraram um ringue.`,
   choices: [
-    { t: 'Vídeo-resposta de 40 minutos', fx: (G, c) => { TT().rival = c.r; if (B.chance(0.45 + G.me.int / 400 + (B.trait('carismatico') ? 0.1 : 0))) { const g = sub(pct(0.05, 0.15)); B.stat('hap', 6); return ok(`Você rebateu ponto por ponto, com prints e trilha de suspense. A internet te deu razão. ${sgn(g)} inscritos.`); } const l = sub(-pct(0.03, 0.08)); B.stat('hap', -6); return bad(`Seu vídeo-resposta tinha 40 minutos, e 39 eram você respirando fundo. Perdeu a treta. ${sgn(l)} inscritos.`); } },
-    { t: 'Propor um vídeo de paz', fx: (G, c) => { TT().rival = null; const g = sub(pct(0.03, 0.08)); return ok(`Vocês gravaram "Acabou a treta?" e os dois lucraram (${sgn(g)} inscritos). Treta também é negócio.`); } },
+    { t: 'Vídeo-resposta de 40 minutos', fx: (G, c) => { TT().rival = c.r; if (B.chance(0.45 + G.me.int / 400 + (B.trait('carismatico') ? 0.1 : 0))) { const g = sub(pct(0.05, 0.15)); B.stat('hap', 6); return ok(`Você rebateu ponto por ponto, com prints e trilha de suspense. A internet te deu razão. ${ins(g)}.`); } const l = sub(-pct(0.03, 0.08)); B.stat('hap', -6); return bad(`Seu vídeo-resposta tinha 40 minutos, e 39 eram você respirando fundo. Perdeu a treta. ${ins(l)}.`); } },
+    { t: 'Propor um vídeo de paz', fx: (G, c) => { TT().rival = null; const g = sub(pct(0.03, 0.08)); return ok(`Vocês gravaram "Acabou a treta?" e os dois lucraram (${ins(g)}). Treta também é negócio.`); } },
     { t: 'Ignorar', fx: (G, c) => { TT().rival = c.r; return 'A treta morreu sozinha em uma semana. A internet tem memória de peixe.'; } }
   ]
 });
@@ -919,9 +934,9 @@ B.ev({
   icon: '🙋', title: 'Encontro de fãs',
   text: (G, c) => `Você marcou um encontro de fãs ${c.where}. Agora é torcer pra aparecer alguém.`,
   choices: [
-    { t: 'Ir com tudo (camiseta, brindes, discurso)', sub: 'Custa uma graninha', fx: () => { B.money(-B.price(2000)); const n = Math.max(2, Math.round(TT().subs * B.randf(0.0005, 0.004))); if (n < 12) { B.stat('hap', -3); return `Apareceram ${n} pessoas. Uma era sua tia; outra estava esperando o ônibus.`; } const g = sub(pct(0.01, 0.04)); B.stat('hap', 8); if (n >= 1000) B.memory(`Reuniu ${B.num(n)} fãs num encontro`, '🙋'); return ok(`Apareceram ${B.num(n)} fãs! Você autografou até gesso de braço quebrado. ${sgn(g)} inscritos.`); } },
+    { t: 'Ir com tudo (camiseta, brindes, discurso)', sub: 'Custa uma graninha', fx: () => { B.money(-B.price(2000)); const n = Math.max(2, Math.round(TT().subs * B.randf(0.0005, 0.004))); if (n < 12) { B.stat('hap', -3); return `Apareceram ${n} pessoas. Uma era sua tia; outra estava esperando o ônibus.`; } const g = sub(pct(0.01, 0.04)); B.stat('hap', 8); if (n >= 1000) B.memory(`Reuniu ${B.num(n)} fãs num encontro`, '🙋'); return ok(`Apareceram ${B.num(n)} fãs! Você autografou até gesso de braço quebrado. ${ins(g)}.`); } },
     { t: 'Fazer simples, só abraços', fx: () => { const n = Math.max(2, Math.round(TT().subs * B.randf(0.0003, 0.003))); B.stat('hap', n >= 12 ? 6 : -2); return n >= 12 ? ok(`Apareceram ${B.num(n)} fãs e você abraçou cada um. Seu braço ainda dói, seu coração também (de alegria).`) : `Apareceram ${n} pessoas. Vocês tomaram um sorvete e foi ótimo mesmo assim.`; } },
-    { t: 'Desmarcar de última hora', fx: () => { const l = sub(-pct(0.005, 0.015)); B.stat('hap', -2); return bad(`Você desmarcou num story chorando. Metade entendeu; a outra metade fez montagem. ${sgn(l)} inscritos.`); } }
+    { t: 'Desmarcar de última hora', fx: () => { const l = sub(-pct(0.005, 0.015)); B.stat('hap', -2); return bad(`Você desmarcou num story chorando. Metade entendeu; a outra metade fez montagem. ${ins(l)}.`); } }
   ]
 });
 
@@ -931,8 +946,8 @@ B.ev({
   icon: '🏆', title: 'Prêmio Bobo da Internet',
   text: (G, c) => `Você foi indicad${B.o()} ao Prêmio Bobo da Internet na categoria "${c.cat}".`,
   choices: [
-    { t: 'Ir de look alugado e discurso pronto', fx: G => { if (B.chance(0.3 + (TT().lastQ || 50) / 250 + (G.fame || 0) / 300)) { B.fame(5); const g = sub(pct(0.03, 0.08)); B.stat('hap', 10); B.memory('Ganhou o Prêmio Bobo da Internet', '🏆'); return ok(`Você GANHOU! No discurso, agradeceu até o wi-fi. ${sgn(g)} inscritos.`); } B.stat('hap', -2); return 'Você perdeu para um gato que toca teclado. Justo.'; } },
-    { t: 'Ir de pijama (estilo é tudo)', fx: () => { if (B.chance(0.5)) { const g = sub(pct(0.02, 0.06)); B.fame(2); return ok(`Seu pijama foi o look mais comentado da noite. ${sgn(g)} inscritos.`); } return 'Ninguém entendeu a referência. O segurança quase não te deixou entrar.'; } },
+    { t: 'Ir de look alugado e discurso pronto', fx: G => { if (B.chance(0.3 + (TT().lastQ || 50) / 250 + (G.fame || 0) / 300)) { B.fame(5); const g = sub(pct(0.03, 0.08)); B.stat('hap', 10); B.memory('Ganhou o Prêmio Bobo da Internet', '🏆'); return ok(`Você GANHOU! No discurso, agradeceu até o wi-fi. ${ins(g)}.`); } B.stat('hap', -2); return 'Você perdeu para um gato que toca teclado. Justo.'; } },
+    { t: 'Ir de pijama (estilo é tudo)', fx: () => { if (B.chance(0.5)) { const g = sub(pct(0.02, 0.06)); B.fame(2); return ok(`Seu pijama foi o look mais comentado da noite. ${ins(g)}.`); } return 'Ninguém entendeu a referência. O segurança quase não te deixou entrar.'; } },
     { t: 'Não ir e assistir de casa', fx: () => { if (B.chance(0.25)) { B.fame(3); B.memory('Ganhou o Prêmio Bobo da Internet (sem estar lá)', '🏆'); return ok(`Você ganhou e não estava lá! O apresentador disse que você "mandou um beijo". Você não mandou.`); } return 'Você assistiu de casa, comendo pipoca e xingando os jurados. Não ganhou.'; } }
   ]
 });
@@ -945,8 +960,8 @@ B.ev({
   choices: [
     { t: 'Abrir chamado no suporte', fx: () => { const l = sub(-pct(0.05, 0.12)); return bad(`O suporte respondeu em 3 semanas: "já tentou desligar e ligar de novo?". Recuperou o canal, mas perdeu ${B.short(-l)} inscritos.`); } },
     { t: () => 'Resolver você mesm' + B.o(),cond: () => B.skill('programacao') >= 40, fx: () => { B.skill('programacao', 2); return ok('Você trocou senhas, ativou a verificação em duas etapas e expulsou os hackers em 40 minutos. Hacker que hackeia hacker...'); } },
-    { t: 'Chamar o primo que "manja de computador"', fx: () => { if (B.chance(0.4)) return ok('Seu primo resolveu em uma tarde e cobrou só um pastel. Herói sem capa.'); const l = sub(-pct(0.08, 0.15)); return bad(`Seu primo formatou seu computador e o canal continuou hackeado por um mês. ${sgn(l)} inscritos.`); } },
-    { t: 'Avisar os fãs pelo Bobogram', cond: G => !!G.social, fx: () => { const l = sub(-pct(0.01, 0.03)); B.stat('karma', 2); return ok(`Os fãs denunciaram em massa e o canal voltou em 2 dias (${sgn(l)} inscritos). Fã-clube raiz.`); } }
+    { t: 'Chamar o primo que "manja de computador"', fx: () => { if (B.chance(0.4)) return ok('Seu primo resolveu em uma tarde e cobrou só um pastel. Herói sem capa.'); const l = sub(-pct(0.08, 0.15)); return bad(`Seu primo formatou seu computador e o canal continuou hackeado por um mês. ${ins(l)}.`); } },
+    { t: 'Avisar os fãs pelo Bobogram', cond: G => !!G.social, fx: () => { const l = sub(-pct(0.01, 0.03)); B.stat('karma', 2); return ok(`Os fãs denunciaram em massa e o canal voltou em 2 dias (${ins(l)}). Fã-clube raiz.`); } }
   ]
 });
 
@@ -976,15 +991,15 @@ B.ev({
   choices: [
     { t: 'Processar', sub: 'Advogado não é barato', cond: () => !menor(), fx: () => { if (!B.pay(B.price(15000))) return 'Você nem tinha dinheiro pro advogado. Ficou só na indignação.'; if (B.chance(0.4)) { const v = B.price(B.rand(30000, 120000)); B.money(v); return ok(`Você ganhou o processo! Indenização de ${B.fmt(v)} e um pedido de desculpas em inglês.`); } return bad('O processo vai levar 9 anos. Seu advogado já comprou um barco.'); } },
     { t: () => `Pedir que ${pais()} processem`, cond: () => menor(), fx: () => { if (B.chance(0.3)) { const v = B.price(B.rand(10000, 60000)); B.money(v); return ok(`${B.cap(pais())} contrataram um advogado e ganharam o processo! A indenização de ${B.fmt(v)} foi para uma conta no seu nome.`); } return `${B.cap(pais())} conversaram com um advogado e desistiram: o processo levaria 9 anos e custaria mais que a indenização. Você ficou só na indignação.`; } },
-    { t: 'Aceitar como homenagem', fx: () => { B.stat('karma', 1); const g = sub(pct(0.01, 0.03)); return `Você comentou "nice video, my friend" e ganhou fãs gringos (${sgn(g)} inscritos).`; } },
-    { t: 'Propor uma collab internacional', fx: () => { const ing = B.skill('ingles'); B.skill('ingles', 2); if (B.chance(0.2 + ing / 100)) { const g = sub(pct(0.05, 0.15)); return ok(`Vocês gravaram juntos e seu inglês foi elogiado ("very good, very nice"). ${sgn(g)} inscritos.`); } B.stat('hap', -3); return bad('Seu inglês travou no "hello, my name is". Viralizou do jeito errado.'); } }
+    { t: 'Aceitar como homenagem', fx: () => { B.stat('karma', 1); const g = sub(pct(0.01, 0.03)); return `Você comentou "nice video, my friend" e ganhou fãs gringos (${ins(g)}).`; } },
+    { t: 'Propor uma collab internacional', fx: () => { const ing = B.skill('ingles'); B.skill('ingles', 2); if (B.chance(0.2 + ing / 100)) { const g = sub(pct(0.05, 0.15)); return ok(`Vocês gravaram juntos e seu inglês foi elogiado ("very good, very nice"). ${ins(g)}.`); } B.stat('hap', -3); return bad('Seu inglês travou no "hello, my name is". Viralizou do jeito errado.'); } }
   ]
 });
 
 B.ev({
   id: 'tb_viral_errado', min: 12, p: 0.03, cond: has(100),
   icon: '🧦', title: 'Viralizou pelo motivo errado',
-  fx: () => { const g = sub(B.rand(5000, 60000)); B.setFlag('viral'); return ok(`Um vídeo seu viralizou... por causa ${P(['da meia furada que aparecia no fundo', 'do vizinho dançando de roupão na janela de trás', 'de uma careta que você fez sem perceber', 'da sua planta de plástico que "parecia viva demais"'])}. Ninguém prestou atenção no conteúdo, mas foram ${sgn(g)} inscritos.`); }
+  fx: () => { const g = sub(B.rand(5000, 60000)); B.setFlag('viral'); return ok(`Um vídeo seu viralizou... por causa ${P(['da meia furada que aparecia no fundo', 'do vizinho dançando de roupão na janela de trás', 'de uma careta que você fez sem perceber', 'da sua planta de plástico que "parecia viva demais"'])}. Ninguém prestou atenção no conteúdo, mas foram ${ins(g)}.`); }
 });
 
 B.ev({
@@ -992,8 +1007,8 @@ B.ev({
   icon: '🪦', title: 'Notícia falsa',
   text: 'Um canal de fofoca anunciou a sua MORTE, com trilha triste e foto em preto e branco. Você estava comendo um pastel quando viu.',
   choices: [
-    { t: () => 'Live provando que está viv' + B.o(),fx: () => { const g = sub(pct(0.02, 0.06)); return ok(`Você entrou ao vivo mastigando o pastel: "tô viv${B.o()}, gente". Recorde de audiência (${sgn(g)} inscritos).`); } },
-    { t: 'Aproveitar o hype com um vídeo misterioso', fx: () => { B.stat('karma', -3); if (B.chance(0.6)) { const g = sub(pct(0.05, 0.12)); return ok(`Seu vídeo "A VERDADE SOBRE A MINHA MORTE" bombou (${sgn(g)} inscritos). Spoiler: você está viv${B.o()}.`); } TT().cancel = Math.min(3, (TT().cancel || 0) + 1); return bad(`Acharam de mau gosto. Cancelad${B.o()} por fingir que morreu — e você nem fingiu.`); } },
+    { t: () => 'Live provando que está viv' + B.o(),fx: () => { const g = sub(pct(0.02, 0.06)); return ok(`Você entrou ao vivo mastigando o pastel: "tô viv${B.o()}, gente". Recorde de audiência (${ins(g)}).`); } },
+    { t: 'Aproveitar o hype com um vídeo misterioso', fx: () => { B.stat('karma', -3); if (B.chance(0.6)) { const g = sub(pct(0.05, 0.12)); return ok(`Seu vídeo "A VERDADE SOBRE A MINHA MORTE" bombou (${ins(g)}). Spoiler: você está viv${B.o()}.`); } TT().cancel = Math.min(3, (TT().cancel || 0) + 1); return bad(`Acharam de mau gosto. Cancelad${B.o()} por fingir que morreu — e você nem fingiu.`); } },
     { t: 'Processar o canal de fofoca', cond: () => !menor(), fx: () => { if (B.chance(0.5)) { const v = B.price(B.rand(20000, 80000)); B.money(v); return ok(`A Justiça mandou o canal pagar ${B.fmt(v)} de indenização. E um pastel.`); } return 'O canal de fofoca sumiu da internet antes da audiência. Você ficou com o pastel.'; } }
   ]
 });
@@ -1016,9 +1031,9 @@ B.ev({
   icon: '🧔', title: 'Participação especial',
   text: (G, c) => `${B.gp(c.p, 'Seu', 'Sua')} ${B.relName(c.p).toLowerCase()} ${B.first(c.p)} quer aparecer no seu canal pra divulgar o curso ${B.gp(c.p, 'dele', 'dela')} de "${P(['trading de figurinha da Copa', 'investimento em consórcio de jet ski', 'como ganhar dinheiro dormindo (literalmente)', 'coaching quântico de churrasco'])}".`,
   choices: [
-    { t: 'Deixar aparecer', fx: (G, c) => { B.bond(c.p, 6); if (B.chance(0.5)) { const g = sub(pct(0.01, 0.04)); return ok(`Virou o vídeo mais engraçado do canal. Ninguém comprou o curso, mas todo mundo pediu parte 2 (${sgn(g)} inscritos).`); } B.stat('karma', -2); const l = sub(-pct(0.01, 0.03)); return bad(`Seus inscritos acharam que era golpe. Era. ${sgn(l)} inscritos.`); } },
+    { t: 'Deixar aparecer', fx: (G, c) => { B.bond(c.p, 6); if (B.chance(0.5)) { const g = sub(pct(0.01, 0.04)); return ok(`Virou o vídeo mais engraçado do canal. Ninguém comprou o curso, mas todo mundo pediu parte 2 (${ins(g)}).`); } B.stat('karma', -2); const l = sub(-pct(0.01, 0.03)); return bad(`Seus inscritos acharam que era golpe. Era. ${ins(l)}.`); } },
     { t: 'Recusar com jeitinho', fx: (G, c) => { B.bond(c.p, -6); return `"Família é pra essas coisas", reclamou ${B.first(c.p)} no grupo. Você foi removid${B.o()} do grupo da família por 3 dias.`; } },
-    { t: 'Fazer um react do curso', fx: (G, c) => { B.bond(c.p, -10); const g = sub(pct(0.02, 0.05)); return `Seu react do curso de ${B.first(c.p)} bombou (${sgn(g)} inscritos). O próximo churrasco de família vai ser tenso.`; } }
+    { t: 'Fazer um react do curso', fx: (G, c) => { B.bond(c.p, -10); const g = sub(pct(0.02, 0.05)); return `Seu react do curso de ${B.first(c.p)} bombou (${ins(g)}). O próximo churrasco de família vai ser tenso.`; } }
   ]
 });
 
@@ -1027,7 +1042,7 @@ B.ev({
   icon: '🫠', title: 'Esgotamento criativo',
   text: 'Você chorou editando vídeo às 3h da manhã, ao som de uma música motivacional. A energia criativa acabou.',
   choices: [
-    { t: 'Anunciar uma pausa', fx: () => { const t = TT(); t.burnout = B.clamp(t.burnout - 50); const l = sub(-pct(0.03, 0.06)); B.stat('hap', 6); return ok(`Você postou "precisamos conversar" e tirou um tempo. Sua cabeça agradece (${sgn(l)} inscritos).`); } },
+    { t: 'Anunciar uma pausa', fx: () => { const t = TT(); t.burnout = B.clamp(t.burnout - 50); const l = sub(-pct(0.03, 0.06)); B.stat('hap', 6); return ok(`Você postou "precisamos conversar" e tirou um tempo. Sua cabeça agradece (${ins(l)}).`); } },
     { t: 'Contratar alguém pra editar', cond: G => !G.tube.editor, fx: () => { const t = TT(), cost = B.price(EDITOR_COST); if (!B.pay(cost)) { B.stat('hap', -4); return bad('Você não tinha dinheiro pra um editor. Seguiu editando e sofrendo.'); } t.editor = true; t.burnout = B.clamp(t.burnout - 20); return ok(`Você contratou um editor (${B.fmt(cost)}/ano). Agora você só grava — e surta bem menos.`); } },
     { t: 'Seguir em frente, o algoritmo não espera', fx: () => { B.stat('hap', -6); if (B.chance(0.4) && B.disease('burnout')) return bad('Você seguiu em frente até o corpo dizer chega.'); return 'Você seguiu em frente à base de café e teimosia. Por enquanto, está aguentando.'; } }
   ]

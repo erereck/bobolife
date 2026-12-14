@@ -10,39 +10,39 @@ const N = {
     l: 'Silva Santos Oliveira Souza Rodrigues Ferreira Alves Pereira Lima Gomes Costa Ribeiro Martins Carvalho Almeida Lopes Soares Fernandes Vieira Barbosa Rocha Dias Nascimento Andrade Moreira Nunes Marques Machado Mendes Freitas Cardoso Ramos Gonçalves Santana Teixeira Araújo Pinto Moraes Campos Cavalcanti Batista Monteiro Correia Barros Farias Medeiros Brito Xavier Bezerra Castro Reis Matos Bittencourt Siqueira Toledo Fonseca Cunha Prado Azevedo Queiroz Bragança Magalhães Pimentel Tavares Leite Sales Aguiar'.split(' ')
   },
   en: {
-    m: 'James John Michael David Chris Ryan Tyler Jake Ethan Noah Liam Mason Logan Owen Kevin Brandon Justin Aaron Connor Dylan Hunter Austin'.split(' '),
-    f: 'Emma Olivia Ava Mia Emily Madison Abigail Chloe Grace Lily Hannah Ashley Jessica Sarah Taylor Brooke Kayla Megan Lauren Amber'.split(' '),
-    l: 'Smith Johnson Williams Brown Jones Miller Davis Wilson Anderson Taylor Thomas Moore Jackson White Harris Martin Thompson Clark Lewis Walker Hall Young'.split(' ')
+    m: 'James John Michael David Chris Ryan Tyler Jake Ethan Noah Liam Mason Logan Owen Kevin Brandon Justin Aaron Connor Dylan Hunter Austin William Henry Jack Samuel Benjamin Daniel Matthew Andrew Nathan Caleb'.split(' '),
+    f: 'Emma Olivia Ava Mia Emily Madison Abigail Chloe Grace Lily Hannah Ashley Jessica Sarah Taylor Brooke Kayla Megan Lauren Amber Sophie Charlotte Amelia Harper Ella Zoe Natalie Rachel Samantha Victoria'.split(' '),
+    l: 'Smith Johnson Williams Brown Jones Miller Davis Wilson Anderson Taylor Thomas Moore Jackson White Harris Martin Thompson Clark Lewis Walker Hall Young King Wright Scott Green Baker Adams Nelson Carter Mitchell Turner'.split(' ')
   },
   es: {
-    m: 'Mateo Santiago Diego Javier Alejandro Pablo Carlos Juan Martín Lucas Thiago Facundo Agustín Joaquín Emiliano Sergio Raúl Andrés'.split(' '),
-    f: 'Lucía Sofía Martina Valentina Camila Isabella Paula Carmen Daniela Florencia Agustina Rocío Guadalupe Ximena Renata Pilar'.split(' '),
-    l: 'García Fernández González Rodríguez López Martínez Sánchez Pérez Gómez Díaz Romero Álvarez Torres Ruiz Ramírez Flores Herrera Medina'.split(' ')
+    m: 'Mateo Santiago Diego Javier Alejandro Pablo Carlos Juan Martín Lucas Thiago Facundo Agustín Joaquín Emiliano Sergio Raúl Andrés Miguel Daniel Hugo Álvaro Adrián Manuel Gonzalo Nicolás Tomás Rodrigo'.split(' '),
+    f: 'Lucía Sofía Martina Valentina Camila Isabella Paula Carmen Daniela Florencia Agustina Rocío Guadalupe Ximena Renata Pilar Elena Julia Andrea Natalia Mariana Victoria Alba Claudia Inés Regina'.split(' '),
+    l: 'García Fernández González Rodríguez López Martínez Sánchez Pérez Gómez Díaz Romero Álvarez Torres Ruiz Ramírez Flores Herrera Medina Castro Vargas Morales Ortiz Navarro Ríos Mendoza Silva'.split(' ')
   },
   ja: {
-    m: 'Haruto Sota Yuto Riku Ren Kaito Hiroshi Takeshi Kenji Daiki Shota Yuki Kazuki Ryo'.split(' '),
-    f: 'Yui Hina Sakura Aoi Mei Yuna Rin Hana Miyu Akari Emi Nanami Kaori Ayaka'.split(' '),
-    l: 'Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Nakamura Kobayashi Kato Yoshida Yamada Sasaki Matsumoto'.split(' ')
+    m: 'Haruto Sota Yuto Riku Ren Kaito Hiroshi Takeshi Kenji Daiki Shota Yuki Kazuki Ryo Hayato Takumi Kenta Naoki Sho Yusuke Tatsuya Koji Minato Haruki'.split(' '),
+    f: 'Yui Hina Sakura Aoi Mei Yuna Rin Hana Miyu Akari Emi Nanami Kaori Ayaka Mio Saki Yuka Misaki Haruka Natsuki Chihiro Kana Riko Asuka'.split(' '),
+    l: 'Sato Suzuki Takahashi Tanaka Watanabe Ito Yamamoto Nakamura Kobayashi Kato Yoshida Yamada Sasaki Matsumoto Inoue Kimura Hayashi Shimizu Mori Ikeda Hashimoto Ishikawa'.split(' ')
   },
   it: {
-    m: 'Francesco Alessandro Lorenzo Leonardo Mattia Andrea Gabriele Matteo Tommaso Riccardo Giuseppe Marco'.split(' '),
-    f: 'Sofia Giulia Aurora Alice Ginevra Emma Giorgia Greta Beatrice Chiara Francesca Martina'.split(' '),
-    l: 'Rossi Russo Ferrari Esposito Bianchi Romano Colombo Ricci Marino Greco Bruno Gallo Conti Costa'.split(' ')
+    m: 'Francesco Alessandro Lorenzo Leonardo Mattia Andrea Gabriele Matteo Tommaso Riccardo Giuseppe Marco Luca Davide Federico Simone Pietro Giovanni Antonio Stefano Edoardo Nicola'.split(' '),
+    f: 'Sofia Giulia Aurora Alice Ginevra Emma Giorgia Greta Beatrice Chiara Francesca Martina Anna Elena Sara Valentina Ludovica Camilla Bianca Elisa Federica Noemi'.split(' '),
+    l: 'Rossi Russo Ferrari Esposito Bianchi Romano Colombo Ricci Marino Greco Bruno Gallo Conti Costa Giordano Mancini Lombardi Moretti Barbieri Fontana Rinaldi Caruso'.split(' ')
   },
   fr: {
-    m: 'Louis Gabriel Léo Raphaël Arthur Jules Hugo Lucas Adam Nathan Théo Antoine'.split(' '),
-    f: 'Emma Jade Louise Alice Chloé Lina Léa Manon Camille Inès Zoé Juliette'.split(' '),
-    l: 'Martin Bernard Dubois Thomas Robert Richard Petit Durand Leroy Moreau Simon Laurent Lefebvre'.split(' ')
+    m: 'Louis Gabriel Léo Raphaël Arthur Jules Hugo Lucas Adam Nathan Théo Antoine Paul Tom Maxime Clément Baptiste Victor Mathis Noé Julien Alexandre'.split(' '),
+    f: 'Emma Jade Louise Alice Chloé Lina Léa Manon Camille Inès Zoé Juliette Clara Sarah Anna Eva Margaux Lucie Charlotte Pauline Mathilde Romane'.split(' '),
+    l: 'Martin Bernard Dubois Thomas Robert Richard Petit Durand Leroy Moreau Simon Laurent Lefebvre Michel Garcia David Bertrand Roux Vincent Fournier Morel'.split(' ')
   },
   de: {
-    m: 'Ben Paul Leon Finn Elias Jonas Luis Noah Felix Lukas Maximilian Jakob'.split(' '),
-    f: 'Mia Emma Hannah Sofia Anna Emilia Lina Marie Lea Lena Clara Johanna'.split(' '),
-    l: 'Müller Schmidt Schneider Fischer Weber Meyer Wagner Becker Schulz Hoffmann Koch Richter'.split(' ')
+    m: 'Ben Paul Leon Finn Elias Jonas Luis Noah Felix Lukas Maximilian Jakob Henry Emil Theo Moritz Anton Julian Niklas Tim David Matthias'.split(' '),
+    f: 'Mia Emma Hannah Sofia Anna Emilia Lina Marie Lea Lena Clara Johanna Ella Leonie Amelie Luisa Charlotte Frieda Paula Greta Ida Katharina'.split(' '),
+    l: 'Müller Schmidt Schneider Fischer Weber Meyer Wagner Becker Schulz Hoffmann Koch Richter Bauer Klein Wolf Schröder Neumann Schwarz Zimmermann Braun'.split(' ')
   },
   ko: {
-    m: 'Min-jun Seo-jun Do-yun Ha-joon Ji-ho Joon-woo Hyun-woo Ji-hoon'.split(' '),
-    f: 'Seo-yeon Ji-woo Ha-eun Seo-yun Min-seo Ji-yoo Yuna Soo-ah'.split(' '),
-    l: 'Kim Lee Park Choi Jung Kang Cho Yoon Jang Lim'.split(' ')
+    m: 'Min-jun Seo-jun Do-yun Ha-joon Ji-ho Joon-woo Hyun-woo Ji-hoon Jae-won Sung-min Dong-hyun Woo-jin Tae-yang Jun-seo Si-woo Eun-woo Ye-jun Jung-ho Min-ho Seung-hyun'.split(' '),
+    f: 'Seo-yeon Ji-woo Ha-eun Seo-yun Min-seo Ji-yoo Yuna Soo-ah Ji-min Su-bin Ye-eun Chae-won Da-eun Hye-jin Eun-ji Na-yeon So-yeon Ji-hye Min-ji Ha-rin'.split(' '),
+    l: 'Kim Lee Park Choi Jung Kang Cho Yoon Jang Lim Han Oh Seo Shin Kwon Hwang'.split(' ')
   }
 };
 B.NAMES = N;

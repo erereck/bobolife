@@ -7,14 +7,25 @@ const UI = () => B.ui;
 
 F.fameFromFollowers = f => f < 1000 ? 0 : B.clamp(Math.round(Math.log10(f) * 15 - 40));
 F.grow = (mult = 1) => {
-  const G = B.G, me = G.me;
-  const base = Math.max(20, G.followers * B.randf(0.02, 0.12));
+  const G = B.G, me = G.me, f = G.followers || 0;
+  // conta pequena cresce rápido em proporção; acima de 100 mil a taxa vai encolhendo (e cada post tem teto)
+  const shrink = f > 1e5 ? Math.max(0.12, 1 - Math.log10(f / 1e5) * 0.3) : 1;
+  const base = Math.max(20, f * B.randf(0.02, 0.12) * shrink);
   let g = base * (0.5 + me.look / 100) * mult * (B.trait('fotogenico') ? 1.6 : 1) * (B.trait('carismatico') ? 1.2 : 1) * (1 + G.fame / 60);
-  return Math.round(g * B.randf(0.6, 1.6));
+  return Math.round(Math.min(g * B.randf(0.6, 1.6), Math.max(5e6, f * 0.02)));
 };
+// aplica o ganho e devolve o que REALMENTE entrou (perto do teto de 500 mi quase nada entra)
+F.gain = g => { const G = B.G, f0 = G.followers || 0; B.followers(g); const d = (G.followers || 0) - f0; return { d, tiny: d < 1 || (f0 > B.FOLLOW_CAP * 0.6 && d < f0 * 0.01) }; };
+const teto = d => d >= 1 ? `Só +${B.short(d)} seguidores: seu público já está no teto.` : 'Seu público já está no teto: quem tinha que te seguir já segue.';
 B.on('year', G => {
   if (!G.social) {
     if (G.fame > 0) G.fame = Math.max(0, G.fame - 1);
+    // famoso sem conta: a assessoria mantém uma "conta oficial" e os seguidores acompanham a fama
+    const aud0 = B.fameAudience(G.fame);
+    if (G.fame >= 40 && (G.followers || 0) < aud0 * 0.7 && !G.prison) {
+      B.followers(Math.round((aud0 - (G.followers || 0)) * B.randf(0.25, 0.45)));
+      if (!G.flags.contaOficial) { G.flags.contaOficial = true; B.log('Sua assessoria abriu uma conta oficial no Bobogram em seu nome. Você nem sabe a senha.'); }
+    }
     return;
   }
   const S = G.social;
@@ -42,7 +53,7 @@ B.on('year', G => {
 F.view = () => {
   const G = B.G, S = G.social;
   if (G.me.age < 13) return { title: 'Redes sociais', items: [{ empty: 'O Bobogram só aceita maiores de 13 anos (oficialmente).' }] };
-  if (!S) return { title: 'Bobogram', items: [{ note: 'A rede social dos bobos. Poste, viralize, fique famos' + B.o() + ' — ou seja cancelad' + B.o() + '.' }, { icon: '📱', t: 'Criar conta no Bobogram', hot: true, fn: () => UI().act(() => { G.social = { posts: 0, verified: false }; B.followers(B.rand(15, 120) + (G.fame >= 20 ? Math.round(B.fameAudience(G.fame) * B.randf(0.1, 0.25)) : 0)); return { t: `Você criou sua conta @${(G.me.first + G.me.last).toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 14)}${B.rand(1, 99)}. Seus primeiros seguidores: família e bots.`, icon: '📱', c: 'good' }; }) }] };
+  if (!S) return { title: 'Bobogram', items: [{ note: 'A rede social dos bobos. Poste, viralize, fique famos' + B.o() + ' — ou seja cancelad' + B.o() + '.' }, { icon: '📱', t: 'Criar conta no Bobogram', hot: true, fn: () => UI().act(() => { const had = G.followers || 0; G.social = { posts: 0, verified: false }; if (had > 1000) return { t: `Você assumiu a conta oficial que sua assessoria cuidava: ${B.short(had)} seguidores te esperando (a senha era 123456).`, icon: '📱', c: 'good' }; B.followers(B.rand(15, 120) + (G.fame >= 20 ? Math.round(B.fameAudience(G.fame) * B.randf(0.1, 0.25)) : 0)); return { t: `Você criou sua conta @${(G.me.first + G.me.last).toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 14)}${B.rand(1, 99)}. Seus primeiros seguidores: família e bots.`, icon: '📱', c: 'good' }; }) }] };
   return {
     title: 'Bobogram',
     top: `<div class="prof"><div class="pa">${B.avatar(G.me)}</div><div><h4>${B.short(G.followers)} seguidores ${S.verified ? '✅' : ''}</h4><p>${S.posts} publicações · fama ${G.fame}%</p>${S.lastPubli ? `<p>Publis no último ano: ${B.fmt(S.lastPubli)}</p>` : ''}</div></div>`,
@@ -67,23 +78,23 @@ F.post = kind => {
   if (kind === 'dance') m += B.skill('danca') / 50; if (kind === 'food') m += B.skill('culinaria') / 60; if (kind === 'live') m += (B.trait('carismatico') ? 0.6 : 0) - (B.trait('timido') ? 0.4 : 0);
   if (kind === 'dance') B.skill('danca', 2);
   let g = F.grow(m);
-  if (B.chance(0.06 + (B.trait('sortudo') ? 0.04 : 0))) { g = g * B.rand(8, 30) + B.rand(5000, 50000); B.followers(g); B.fame(4); B.setFlag('viral'); return { t: `VIRALIZOU! 🚀 Seu post bombou e você ganhou ${B.short(g)} seguidores!`, icon: '🚀', c: 'good big' }; }
-  B.followers(g); B.stat('hap', 2);
+  if (B.chance(0.06 + (B.trait('sortudo') ? 0.04 : 0))) { g = Math.min(g * B.rand(8, 30) + B.rand(5000, 50000), Math.max(5e6, (G.followers || 0) * 0.1)); const r = F.gain(g); B.fame(4); B.setFlag('viral'); if (r.tiny) return { t: `Seu post bombou, mas ${teto(r.d).charAt(0).toLowerCase() + teto(r.d).slice(1)}`, icon: '📱', c: 'good' }; return { t: `VIRALIZOU! 🚀 Seu post bombou e você ganhou ${B.short(r.d)} seguidores!`, icon: '🚀', c: 'good big' }; }
+  const r = F.gain(g); B.stat('hap', 2);
   const lines = { selfie: 'Você postou uma selfie com filtro de cachorrinho.', dance: 'Você postou uma dancinha. Errou o passo, mas o povo amou.', food: 'Você postou uma receita de macarrão instantâneo gourmet.', live: 'Você fez uma live de 3 horas falando sobre nada.' };
-  return { t: `${lines[kind]} +${B.short(g)} seguidores.`, icon: '📱', c: 'good', toast: false };
+  return { t: `${lines[kind]} ${r.tiny ? teto(r.d) : '+' + B.short(r.d) + ' seguidores.'}`, icon: '📱', c: 'good', toast: false };
 };
 F.drama = () => {
   const G = B.G;
   if (!B.limit('drama', 1)) return { t: 'Uma polêmica por ano já é muito.', icon: '🌶️' };
   const topic = B.pick(['disse que pizza com ketchup é aceitável', 'criticou o cantor mais amado do país', 'defendeu que biscoito é o nome certo', 'disse que não gosta de praia', 'falou mal do Carnaval', 'opinou sobre o Bobo Brother Brasil']);
-  if (B.chance(0.45)) { const g = F.grow(4) + B.rand(2000, 20000); B.followers(g); B.fame(3); return { t: `Você ${topic}. Virou debate nacional! +${B.short(g)} seguidores.`, icon: '🔥', c: 'good' }; }
-  const lost = Math.round(G.followers * B.randf(0.2, 0.5)); B.followers(-lost); B.stat('hap', -12); B.fame(-3); B.incFlag('canceled');
+  if (B.chance(0.45)) { const r = F.gain(F.grow(4) + B.rand(2000, 20000)); B.fame(3); if (r.tiny) return { t: `Você ${topic}. Rendeu discussão, mas ${teto(r.d).charAt(0).toLowerCase() + teto(r.d).slice(1)}`, icon: '🔥', c: 'good' }; return { t: `Você ${topic}. Virou debate nacional! +${B.short(r.d)} seguidores.`, icon: '🔥', c: 'good' }; }
+  const lost = Math.round(G.followers * B.randf(0.04, 0.1)); B.followers(-lost); B.stat('hap', -12); B.fame(-3); B.incFlag('canceled');
   return { t: `Você ${topic} e foi CANCELAD${B.o().toUpperCase()}. 💀 Perdeu ${B.short(lost)} seguidores e ganhou um apelido horrível.`, icon: '💀', c: 'bad big' };
 };
 F.collab = () => {
   if (!B.limit('collab', 1)) return { t: 'Os famosos não respondem sua DM duas vezes no ano.', icon: '📩' };
   const who = B.pick(['MC Bobolinha', 'o craque Juninho Bobó', 'o comediante Zé Risada', 'o streamer Gordão do Chat', 'a blogueira Bia Glow', 'o rapper Lil Bobo']);
-  if (B.chance(0.55)) { const g = F.grow(3) + B.rand(10000, 80000); B.followers(g); B.fame(4); return { t: `Você fez collab com ${who}! +${B.short(g)} seguidores.`, icon: '🤝', c: 'good' }; }
+  if (B.chance(0.55)) { const r = F.gain(F.grow(3) + B.rand(10000, 80000)); B.fame(4); return { t: `Você fez collab com ${who}! ${r.tiny ? teto(r.d) : '+' + B.short(r.d) + ' seguidores.'}`, icon: '🤝', c: 'good' }; }
   return { t: `${B.cap(who)} visualizou sua proposta de collab e não respondeu.`, icon: '📩', c: 'bad' };
 };
 F.buy = () => {

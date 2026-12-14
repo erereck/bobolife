@@ -96,7 +96,10 @@ const has = g => { const s = S(); return !!s && s.gadgets.includes(g); };
 const ag = () => B.g('agente secreto', 'agente secreta');
 const rankName = r => { const s = S(); return B.g(...RANKS[r == null ? (s ? s.rank : 0) : r].n); };
 const stars = d => '★'.repeat(d) + '☆'.repeat(3 - d);
-const lim = () => (S().rank >= 1 ? 2 : 1);
+const famous = G => !!(G && ((G.fame || 0) >= 60 || (B.astro && B.astro(G))));
+const lim = () => (famous(B.G) ? 1 : S().rank >= 1 ? 2 : 1);
+// piadas de missão não se repetem na mesma vida em menos de 5 anos
+const pickJ = (list, key) => { const s = S(), G = B.G; s.jk = s.jk || {}; const ok = list.map((_, i) => i).filter(i => !(s.jk[key + i] && G.year - s.jk[key + i] < 5)); const i = ok.length ? B.pick(ok) : list.map((_, j) => j).sort((x, y) => (s.jk[key + x] || 0) - (s.jk[key + y] || 0))[0]; /* todas recentes: a mais antiga */ s.jk[key + i] = G.year; return list[i]; };
 const heatGain = v => Math.round(v * (has('bigode') ? 0.65 : 1));
 const cover = () => { const G = B.G, s = S(); if (G.job) return B.jobTitle(); if (B.inSchool()) return 'Estudante (fachada perfeita)'; return (s && s.cover) || B.g('Consultor autônomo', 'Consultora autônoma'); };
 const closePeople = () => B.npcs(CLOSE).filter(p => p.age >= 6);
@@ -105,6 +108,7 @@ AG.active = active;
 
 const quals = G => {
   const q = [];
+  if (famous(G)) return q; // a ABOBRA não recruta quem sai na capa de revista
   if (G.me.int >= 72) q.push('int');
   if (G.me.hea >= 80 && (B.trait('atleta') || B.skill('luta') >= 30 || B.skill('natacao') >= 30 || (G.fit || 0) >= 4)) q.push('fit');
   if (Math.max(B.skill('ingles'), B.skill('espanhol'), B.skill('japones')) >= 40) q.push('lang');
@@ -174,11 +178,13 @@ AG.run = async id => {
   if (!s || !active(G)) return null;
   const m = s.offers.list.find(x => x.id === id); if (!m) return null;
   if (s.ice === G.year) return { t: 'Você está "na geladeira" este ano. A ABOBRA não te passa nem missão de comprar pão.', icon: '🧊' };
-  if (B.used('ag_mission') >= lim()) return { t: 'Chega de missões este ano. Até espião precisa dormir.', icon: '🏖️' };
+  if (B.used('ag_mission') >= lim()) return { t: famous(G) ? 'Com sua vida pública, a ABOBRA só te libera uma missão por ano. Óculos escuros não escondem tanta fama.' : 'Chega de missões este ano. Até espião precisa dormir.', icon: '🏖️' };
+  const cheio = B.bigFull(); if (cheio) return cheio;
   if (G.me.hea < 25) return { t: 'Você está sem condições físicas. A ABOBRA mandou você tomar uma canja e ficar em casa.', icon: '🍲' };
   const C = B.COUNTRIES[m.ck] || B.COUNTRIES.BR, T = TYPES[m.type];
   const go = await UI().confirm('Operação ' + m.name, `Destino: ${C.flag} ${m.city}, ${C.name}.\nObjetivo: ${m.obj}.\nDificuldade: ${stars(m.d)}\n\nEsta mensagem vai se autodestruir em 5 segundos. (Mentira, é só um papel.)`, 'Aceitar missão', 'Agora não', T.icon);
-  if (!go || !B.limit('ag_mission', lim())) return null;
+  if (!go || B.bigFull() || !B.limit('ag_mission', lim())) return null;
+  B.bigUse();
   s.offers.list = s.offers.list.filter(x => x !== m);
   s.last = G.year;
   const r = await T.run(m.d, m);
@@ -195,7 +201,7 @@ AG.run = async id => {
     B.money(pay);
     s.heat = B.clamp(s.heat + (perfect ? 0 : heatGain(B.rand(2, 6))));
     B.stat('hap', B.rand(3, 7));
-    let t = saved + B.pick(WIN)(m, C) + ` Pagamento em envelope pardo: ${B.fmt(pay)}.`;
+    let t = saved + pickJ(WIN, 'w')(m, C) + ` Pagamento em envelope pardo: ${B.fmt(pay)}.`;
     if (B.chance(perfect ? 0.45 : 0.25)) { const g = newGadget(); if (g) t += ` Gadget novo: ${GADGETS[g].icon} ${GADGETS[g].n}. ${GADGETS[g].d}`; }
     if (s.missions === 1) B.memory('Primeira missão secreta (não pode contar)', '🕶️');
     t += promo();
@@ -207,16 +213,16 @@ AG.run = async id => {
   const pCap = Math.min(0.35, 0.03 + m.d * 0.03 + s.heat / 400);
   if (B.chance(pCap)) {
     const g = s.gadgets.find(k => GADGETS[k].save === 'capture');
-    if (g && B.chance(0.4)) return { t: `${B.pick(FAIL)(m)} A polícia local quase te pegou. ${GADGETS[g].saveTxt}`, icon: GADGETS[g].icon, c: 'bad', keep: true };
+    if (g && B.chance(0.4)) return { t: `${pickJ(FAIL, 'f')(m)} A polícia local quase te pegou. ${GADGETS[g].saveTxt}`, icon: GADGETS[g].icon, c: 'bad', keep: true };
     const yrs = B.rand(2, 3) + m.d - 1;
     AG.capture(yrs, m.ck, m.city);
-    return { t: `${B.pick(FAIL)(m)} Você foi capturad${B.o()} em ${m.city} e condenad${B.o()} a ${B.anos(yrs)} numa prisão ${prep(m.ck, 'de')} ${C.flag}. A ABOBRA declarou oficialmente que nunca ouviu falar de você.`, icon: '⛓️', c: 'bad big' };
+    return { t: `${pickJ(FAIL, 'f')(m)} Você foi capturad${B.o()} em ${m.city} e condenad${B.o()} a ${B.anos(yrs)} numa prisão ${prep(m.ck, 'de')} ${C.flag}. A ABOBRA declarou oficialmente que nunca ouviu falar de você.`, icon: '⛓️', c: 'bad big' };
   }
   if (s.heat >= 85 && s.fails >= 3 && B.chance(0.45)) {
     AG.fire();
-    return { t: `${B.pick(FAIL)(m)} Foi a gota d'água: a ABOBRA te desligou. Você recebeu um envelope com um "obrigado" e uma bala de hortelã.`, icon: '📁', c: 'bad big' };
+    return { t: `${pickJ(FAIL, 'f')(m)} Foi a gota d'água: a ABOBRA te desligou. Você recebeu um envelope com um "obrigado" e uma bala de hortelã.`, icon: '📁', c: 'bad big' };
   }
-  return { t: `${B.pick(FAIL)(m)} ${B.pick(ESCAPES)()}`, icon: '💨', c: 'bad', keep: true };
+  return { t: `${pickJ(FAIL, 'f')(m)} ${pickJ(ESCAPES, 'e')()}`, icon: '💨', c: 'bad', keep: true };
 };
 
 // ================= prisão no exterior =================
@@ -411,15 +417,15 @@ const S2 = G => norm(G.spy);
 B.ev({ id: 'ag_recruta', min: 18, max: 35, p: 0.025, cond: G => !G.spy && !G.prison && !away(G) && !G.flags.ag_declined && quals(G).length > 0,
   setup: G => { const q = quals(G); return B.chance(0.25 + q.length * 0.18) ? { why: WHY[B.pick(q)] } : null; },
   icon: '🕴️', title: 'Um homem de terno',
-  text: (G, c) => `Você esperava no ponto de ônibus pelo 702, que nunca vem, quando um homem de terno preto, óculos escuros e crachá escrito "NÃO SOU ESPIÃO" sentou ao seu lado. Sem olhar para você, sussurrou: "Belo dia para observar pombos, não acha?" ${c.why}\n\nEle deslizou um cartão pelo banco: ABOBRA — Agência Bobo de Inteligência.`,
+  text: (G, c) => `${B.rico(G) ? 'Você esperava seu motorista na calçada (ele nunca chega na hora)' : 'Você esperava no ponto de ônibus pelo 702, que nunca vem,'} quando um homem de terno preto, óculos escuros e crachá escrito "NÃO SOU ESPIÃO" sentou ao seu lado. Sem olhar para você, sussurrou: "Belo dia para observar pombos, não acha?" ${c.why}\n\nEle deslizou um cartão pelo banco: ABOBRA — Agência Bobo de Inteligência.`,
   choices: [
     { t: 'Responder: "Os pombos voam ao meio-dia"', sub: 'Aceitar o recrutamento', fx: () => { const s = AG.recruit(); return { t: `Ele sorriu pela primeira vez em 20 anos. "Bem-vind${B.o()} à ABOBRA. Seu codinome é ${s.code}." Você ganhou uma caneta-laser e uma ordem: nunca, jamais, contar para ninguém. Sua vida normal agora é só fachada. (Missões em Carreira.)`, c: 'good' }; } },
     { t: 'Perguntar se tem vale-refeição', sub: 'Aceitar, mas com critério', fx: () => { const s = AG.recruit(); return { t: `"Tem. Vale-coxinha", ele suspirou, já arrependido. Você agora é ${ag()}, codinome ${s.code}. (Missões em Carreira.)`, c: 'good' }; } },
     { t: 'Dizer que não fala com estranhos', fx: () => { B.setFlag('ag_declined'); return 'Ele assentiu, satisfeito: "Ótimo instinto." E sumiu atrás de um poste fino demais para esconder alguém.'; } },
-    { t: 'Pegar o ônibus correndo', fx: () => { B.setFlag('ag_declined'); return 'Você pulou no 702 (milagre!). Pela janela, viu o homem de terno anotando algo num caderninho.'; } }
+    { t: () => B.rico() ? 'Entrar no carro correndo' : 'Pegar o ônibus correndo', fx: () => { B.setFlag('ag_declined'); return B.rico() ? 'Seu motorista apareceu (milagre!) e você entrou correndo. Pelo vidro fumê, viu o homem de terno anotando algo num caderninho.' : 'Você pulou no 702 (milagre!). Pela janela, viu o homem de terno anotando algo num caderninho.'; } }
   ] });
 
-B.ev({ id: 'ag_segunda_chance', min: 20, max: 40, p: 0.04, cond: G => !G.spy && !G.prison && !!G.flags.ag_declined, icon: '🕴️', title: 'O homem de terno voltou',
+B.ev({ id: 'ag_segunda_chance', min: 20, max: 40, p: 0.04, cond: G => !G.spy && !G.prison && !away(G) && !famous(G) && !!G.flags.ag_declined, icon: '🕴️', title: 'O homem de terno voltou',
   text: 'O mesmo homem de terno apareceu na fila da lotérica, agora com um bigode visivelmente falso. "Lembra de mim? Não lembra. Ótimo. A proposta continua de pé. A ABOBRA anda precisando de gente."',
   choices: [
     { t: 'Aceitar desta vez', fx: () => { const s = AG.recruit(); return { t: `"Sabia que você ia voltar", ele disse, tirando o bigode. Codinome: ${s.code}. Bem-vind${B.o()} à ABOBRA. (Missões em Carreira.)`, c: 'good' }; } },

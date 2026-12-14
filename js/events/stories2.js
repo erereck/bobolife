@@ -43,16 +43,25 @@ const npcDe = (k, s = 'npc') => { const id = get(k, s); const p = id ? B.npc(id)
 // pet da história que fugiu de casa (evento "Sumiu!") volta no capítulo seguinte
 const petVolta = k => { const id = get(k, 'npc'); const p = id ? B.npc(id) : null; if (p && !p.alive && p.cause === 'fugiu') { p.alive = true; p.cause = null; } return p && p.alive ? p : null; };
 // registra um capítulo: id s2_<k>_<n>, once, e a condição de encadeamento
+// capítulos seguintes respeitam a faixa etária da história (máximo do capítulo 1 + 4 anos) e têm prioridade no sorteio (chain);
+// história parada há mais de PARADA anos é encerrada em silêncio (nada de clube infantil aos 34 anos)
+const MAX1 = {}, KEYS = new Set(), PARADA = 4;
 const cap = (k, n, d) => {
   const extra = d.cond;
+  KEYS.add(k);
+  if (n === 1) MAX1[k] = d.max ?? 120;
   const base = n === 1
     ? G => G.flags[F(k)] == null
     : G => G.flags[F(k)] === n - 1 && G.year > G.flags[F(k, '_y')];
-  return B.ev(Object.assign({ min: 0, max: 120, p: 0.6 }, d, {
-    id: `s2_${k}_${n}`, once: true,
+  return B.ev(Object.assign({ min: 0, max: n === 1 ? 120 : Math.min(120, (MAX1[k] ?? 116) + 4), p: 0.6 }, d, {
+    id: `s2_${k}_${n}`, once: true, chain: n > 1,
     cond: G => base(G) && (!extra || extra(G))
   }));
 };
+B.on('year', G => {
+  if (G.dead) return;
+  for (const k of KEYS) { const n = G.flags[F(k)]; if (typeof n === 'number' && n >= 1 && n < 99 && G.year - (G.flags[F(k, '_y')] ?? G.year) > PARADA) fim(k); }
+}, 88);
 
 // ======================================================================
 // 1. O CLUBE SECRETO E A "BRUXA" DA CASA 13 (7–11)
@@ -233,7 +242,7 @@ const guarda = c => { put(K, 'npc', c.a.id); put(K, 'g', c.a.g); put(K, 'nome', 
 cap(K, 1, {
   min: 9, max: 35, p: 0.03,
   setup: () => { const a = one(B.npcs('avo')); return a ? { a } : null; },
-  icon: '🧶', title: 'Reflexos de vó',
+  icon: '🧶', title: (G, c) => 'Reflexos de ' + (c && c.a ? B.gp(c.a, 'vô', 'vó') : 'vó'),
   text: (G, c) => { const v = `${B.gp(c.a, 'seu avô', 'sua avó')} ${B.first(c.a)}`; return `Passeando na feira com ${v}, um trombadinha tentou levar a ${B.gp(c.a, 'carteira', 'bolsa')} d${B.gp(c.a, 'ele', 'ela')}. Em 0,3 segundo, ${v} desarmou o rapaz com ${B.gp(c.a, 'a bengala', 'uma agulha de tricô')}, imobilizou ele com um golpe que você nunca viu e voltou a escolher tomate como se nada tivesse acontecido.`; },
   choices: [
     { t: (G, c) => `Perguntar onde ${B.gp(c.a, 'ele', 'ela')} aprendeu aquilo`, fx: (G, c) => { avanca(K, 1); guarda(c); return `${Vo()} sorriu: "Curso de defesa pessoal da paróquia, meu bem." A paróquia só tem curso de crochê.`; } },

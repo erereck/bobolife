@@ -31,8 +31,13 @@ D.LIST = [
 ];
 D.def = id => D.LIST.find(d => d.id === id);
 
+// idade máxima para um sonho ainda fazer sentido (atleta aos 75 não dá)
+D.MAXAGE = { atleta: 25, doutor: 55, medico: 45, familia: 45, ator: 60, artista: 60, politico: 70, topo: 60, empresa: 70, aventura: 70, viajar: 75 };
 D.choose = (G, again) => {
-  const opts = B.shuffle(D.LIST).slice(0, 4);
+  const a = G.me.age;
+  const ok = d => d.id !== G.dream && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
+  const opts = B.shuffle(D.LIST.filter(ok)).slice(0, 4);
+  if (opts.length < 2) return;
   B.popup({
     icon: '🌠', title: again ? 'Um novo sonho?' : 'Seu grande sonho',
     text: again ? 'Você anda pensando no que realmente quer da vida. Qual é o seu sonho agora?' : 'Deitad' + B.o() + ' olhando para o teto, você pensou no futuro. Qual é o seu maior sonho na vida?',
@@ -50,7 +55,7 @@ B.on('afterYear', G => {
     const d = D.def(G.dream);
     let ok = false; try { ok = d && d.chk(G); } catch (e) { }
     if (ok) {
-      G.dreamDone = a;
+      G.dreamDone = a; (G.dreamsDone = G.dreamsDone || []).push(d.id);
       B.stat('hap', 25);
       B.log(`🌠 SONHO REALIZADO: ${d.n}! Você chorou de felicidade.`, 'good big');
       B.memory('Realizou o sonho: ' + d.n, '🌠');

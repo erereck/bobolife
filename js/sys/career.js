@@ -22,6 +22,9 @@ C.check = d => {
   const G = B.G, r = d.req || {}, me = G.me, e = G.edu;
   const why = [];
   if (me.age < (r.minAge || (d.pt ? 14 : 18))) why.push(`idade mínima ${r.minAge || (d.pt ? 14 : 18)}`);
+  if (r.maxAge && me.age > r.maxAge) why.push(`idade máxima ${r.maxAge}`);
+  if (r.study && !['facul', 'tecnico', 'pos'].includes(e.stage)) why.push('estar matriculad' + B.o() + ' em faculdade ou técnico');
+  if (d.br && G.country !== 'BR') why.push('vaga que só existe no Brasil');
   if (!d.pt && B.inSchool() && !['pos'].includes(e.stage) && me.age < 18) why.push('termine a escola');
   if ((r.edu || 0) > e.level) why.push(B.EDU_NAMES[r.edu]);
   if (r.major && r.major.length && !r.major.some(m => (e.majors || []).includes(m))) why.push('formação em ' + r.major.slice(0, 2).map(m => (B.majorDef(m) || {}).name || m).join(' ou ') + (r.major.length > 2 ? '…' : ''));
@@ -43,6 +46,7 @@ B.on('year', G => {
   const j = G.job; if (!j || G.prison) return;
   const d = B.jobDef(j.id);
   if (!d && !j.custom) { G.job = null; return; }
+  if (d && d.req && d.req.maxAge && G.me.age > d.req.maxAge) { G.job = null; B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; }); B.log(`Seu contrato de ${B.jt(d.name).toLowerCase()} terminou: aos ${G.me.age} anos, a lei já não te considera tão jovem assim.`); return; }
   j.yrs++; j.yrsLvl = (j.yrsLvl || 0) + 1;
   const sal = C.salary(G);
   B.money(sal);
@@ -127,6 +131,7 @@ C.apply = async d => {
   const G = B.G;
   if (G.prison) return { t: 'Difícil fazer entrevista de dentro da cadeia.', icon: '⛓️' };
   if (B.away && B.away()) return { t: 'Entrevista de emprego por rádio interplanetário? Fica para a volta de Marte.', icon: '🚀' };
+  if (!d.pt && G.royal && B.sys.royal && B.sys.royal.active && B.sys.royal.active(G)) return { t: 'O protocolo real não permite bater ponto. Um dia de trabalho comum viraria escândalo nos tabloides (e o mordomo pediria demissão).', icon: '👑' };
   const why = C.check(d);
   if (why.length) return { t: 'Você não preenche os requisitos: ' + why.join(', ') + '.', icon: '🚫', c: 'bad' };
   if (G.job && G.job.id === d.id) return { t: 'Você já trabalha aqui!', icon: '🙃' };
@@ -175,14 +180,15 @@ C.viewJob = d => {
 const seedPick = (arr, n, seed) => { let s = seed; const out = arr.slice(); for (let i = out.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out.slice(0, n); };
 C.viewJobs = () => {
   const G = B.G;
-  const ok = B.JOBS.filter(d => !C.check(d).length);
-  const feat = seedPick(ok.length ? ok : B.JOBS, 8, G.year * 7 + G.me.age);
+  const JOBS = B.JOBS.filter(d => !d.br || G.country === 'BR'); // sem queijo coalho em Montreal
+  const ok = JOBS.filter(d => !C.check(d).length);
+  const feat = seedPick(ok.length ? ok : JOBS, 8, G.year * 7 + G.me.age);
   const cats = {};
-  B.JOBS.forEach(d => { (cats[d.cat] = cats[d.cat] || []).push(d); });
+  JOBS.forEach(d => { (cats[d.cat] = cats[d.cat] || []).push(d); });
   return {
     title: 'Vagas de emprego',
     items: [
-      { note: `Você se qualifica para ${ok.length} de ${B.JOBS.length} profissões.` },
+      { note: `Você se qualifica para ${ok.length} de ${JOBS.length} profissões.` },
       { h: 'Vagas em destaque este ano' },
       ...feat.map(jobRow),
       { h: 'Todas as áreas' },
@@ -204,7 +210,7 @@ C.items = () => {
   out.push({ icon: '🤝', t: 'Socializar com colegas', fn: () => UI().act(C.socialize) });
   out.push({ icon: '👔', t: 'Puxar saco do chefe', fn: () => UI().act(C.boss) });
   out.push({ icon: '🏝️', t: 'Tirar férias', s: 'Felicidade ↑', fn: () => UI().act(C.vacation) });
-  out.push({ icon: '🖇️', t: 'Levar material do escritório pra casa', s: 'Clipes, grampeador, dignidade...', fn: () => UI().act(C.steal) });
+  if (B.officeJob(G)) out.push({ icon: '🖇️', t: 'Levar material do escritório pra casa', s: 'Clipes, grampeador, dignidade...', fn: () => UI().act(C.steal) });
   out.push({ icon: '🚪', t: 'Pedir demissão', fn: () => UI().act(async () => { if (!await UI().confirm('Pedir demissão?', 'Você vai perder seu salário.', 'Pedir demissão', 'Ficar')) return null; C.quit(); B.stat('hap', 4); return { t: 'Você pediu as contas e saiu de cabeça erguida (e sem plano B).', icon: '🚪' }; }) });
   return out;
 };
@@ -212,7 +218,7 @@ C.workHard = () => {
   if (!B.limit('workhard', 1)) return { t: 'Você já está se matando de trabalhar este ano.', icon: '😵' };
   const j = B.G.job; j.perf = B.clamp(j.perf + B.rand(6, 12)); B.G.yr.workHard = true;
   B.stat('hea', -B.rand(1, 4)); B.stat('hap', -B.rand(1, 4));
-  return { t: B.pick(['Você chegou cedo e saiu tarde a semana toda.', 'Você respondeu e-mails até de madrugada.', `Você entregou o relatório antes do prazo. ${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`]), icon: '💪', c: 'good' };
+  return { t: B.pick(B.officeJob() ? ['Você chegou cedo e saiu tarde a semana toda.', 'Você respondeu e-mails até de madrugada.', `Você entregou o relatório antes do prazo. ${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`] : ['Você chegou cedo e saiu tarde a semana toda.', 'Você fez o serviço de dois e ainda cobriu a folga de um colega.', `Você terminou tudo antes do prazo. ${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`]), icon: '💪', c: 'good' };
 };
 C.overtime = () => {
   if (!B.limit('overtime', 2)) return { t: 'O RH limitou suas horas extras. Vá pra casa.', icon: '🏠' };
@@ -286,7 +292,7 @@ C.gig = g => {
   if (!B.limit('gigs', 3)) return { t: 'Chega de bico por este ano. Seu corpo agradece.', icon: '🥱' };
   const v = B.price(B.rand(g.pay[0], g.pay[1]) * (B.trait('esforcado') ? 1.2 : 1));
   B.money(v);
-  const extra = g.fx ? g.fx() || '' : '';
+  const ex = g.fx ? g.fx() : ''; const extra = typeof ex === 'string' ? ex : '';
   return { t: `${g.t}: você ganhou ${B.fmt(v)}.${extra}`, icon: g.icon, c: 'good' };
 };
 

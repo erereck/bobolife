@@ -464,7 +464,7 @@ B.ev({
   cond: () => livre('md_joelho_y', 4),
   icon: '🦵',
   fx: () => { marca('md_joelho_y'); S('hea', -1); return B.pick([
-    'Seu joelho estalou tão alto na reunião que alguém perguntou se foi tiro.',
+    B.officeJob() ? 'Seu joelho estalou tão alto na reunião que alguém perguntou se foi tiro.' : 'Seu joelho estalou tão alto na fila do pão que alguém perguntou se foi tiro.',
     'Você se agachou pra pegar uma moeda e precisou de um plano estratégico pra levantar.',
     'Seu joelho agora faz barulho de plástico-bolha toda vez que você levanta do sofá.',
     'Você subiu dois lances de escada e precisou sentar pra "admirar a vista".'
@@ -1023,7 +1023,7 @@ B.ev({
   cond: () => B.hasJob(),
   setup: () => ({ v: B.pick(VIRADAS) }),
   icon: '🔀', title: 'E se eu largasse tudo?',
-  text: (G, c) => `No meio de mais uma reunião, você se pegou pensando: "E se, aos ${B.age()}, eu largasse tudo pra ${B.g(c.v[0], c.v[1])}?" A ideia não saiu mais da cabeça.`,
+  text: (G, c) => `No meio de mais ${B.officeJob(G) ? 'uma reunião' : 'um dia de trabalho'}, você se pegou pensando: "E se, aos ${B.age()}, eu largasse tudo pra ${B.g(c.v[0], c.v[1])}?" A ideia não saiu mais da cabeça.`,
   choices: [
     { t: 'Largar tudo e recomeçar', fx: (G, c) => {
       const x = virada(c.v[2]);

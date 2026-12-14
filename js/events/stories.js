@@ -45,16 +45,25 @@ const soma = (k, s, d) => { const v = (get(k, s) || 0) + d; put(k, s, v); return
 const npcDe = (k, s = 'npc') => { const id = get(k, s); const p = id ? B.npc(id) : null; return p && p.alive ? p : null; };
 const desde = k => Math.max(1, B.G.year - (get(k, 'y0') || B.G.year - 1));
 // registra um capítulo: id s_<k>_<n>, once, e a condição de encadeamento
+// capítulos seguintes respeitam a faixa etária da história (máximo do capítulo 1 + 4 anos) e têm prioridade no sorteio (chain);
+// história parada há mais de PARADA anos é encerrada em silêncio (nada de clube infantil aos 34 anos)
+const MAX1 = {}, KEYS = new Set(), PARADA = 4;
 const cap = (k, n, d) => {
   const extra = d.cond;
+  KEYS.add(k);
+  if (n === 1) MAX1[k] = d.max ?? 120;
   const base = n === 1
     ? G => G.flags[F(k)] == null
     : G => G.flags[F(k)] === n - 1 && G.year > G.flags[F(k, '_y')];
-  return B.ev(Object.assign({ min: 0, max: 120, p: 0.6 }, d, {
-    id: `s_${k}_${n}`, once: true,
+  return B.ev(Object.assign({ min: 0, max: n === 1 ? 120 : Math.min(120, (MAX1[k] ?? 116) + 4), p: 0.6 }, d, {
+    id: `s_${k}_${n}`, once: true, chain: n > 1,
     cond: G => base(G) && (!extra || extra(G))
   }));
 };
+B.on('year', G => {
+  if (G.dead) return;
+  for (const k of KEYS) { const n = G.flags[F(k)]; if (typeof n === 'number' && n >= 1 && n < 99 && G.year - (G.flags[F(k, '_y')] ?? G.year) > PARADA) fim(k); }
+}, 88);
 
 // ======================================================================
 // 1. ADMIRADOR SECRETO (13+)
@@ -462,7 +471,7 @@ const K = 'gemeo';
 const gn = () => get(K, 'nome') || B.g('Juliano', 'Juliana');
 cap(K, 1, {
   min: 18, max: 55, p: 0.025,
-  setup: G => { for (let i = 0; i < 5; i++) { const n = B.firstName(B.me().g, G.country); if (n !== B.me().first) return { n }; } return null; },
+  setup: G => { for (let i = 0; i < 5; i++) { const n = B.freshName ? B.freshName(B.me().g, G.country) : B.firstName(B.me().g, G.country); if (n !== B.me().first) return { n }; } return null; }, // sem repetir nome de irmão/parente
   icon: '👯', title: 'Você tem um sósia?',
   text: (G, c) => `Coisas estranhas estão acontecendo. A moça da padaria perguntou: "Ué, ontem você não tava de cabelo azul?". Um desconhecido te abraçou na rua e te chamou de "${c.n}". E o porteiro jura que te viu num show de forró enquanto você dormia.`,
   choices: [

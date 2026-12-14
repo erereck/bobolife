@@ -475,11 +475,11 @@ B.ev({ id: 'pt_carteiro', min: 5, max: 100, p: 0.04, setup: need('Cachorro'), ic
 
 // 8. caramelo herói
 B.ev({ id: 'pt_caramelo_heroi', min: 6, max: 95, p: 0.02, setup: () => { const l = pets('Cachorro'); return { p: l.length ? B.pick(l) : null }; }, icon: '🦸', title: 'Herói de quatro patas',
-  text: (G, c) => c.p ? `De madrugada, ${c.p.first} começou a latir sem parar e puxou seu cobertor com os dentes. Você levantou irritad${B.o()}... e sentiu o cheiro: vazamento de gás na cozinha!` : `Você ia atravessar a rua distraíd${B.o()} no celular quando um vira-lata caramelo pulou na sua frente e não te deixou passar. No segundo seguinte, um carro furou o sinal vermelho a mil por hora.`,
+  text: (G, c) => c.p ? `De madrugada, ${c.p.first} começou a latir sem parar e puxou seu cobertor com os dentes. Você levantou irritad${B.o()}... e sentiu o cheiro: vazamento de gás na cozinha!` : `Você ia atravessar a rua distraíd${B.o()} ${B.age() >= 12 ? 'no celular' : 'correndo atrás da bola'} quando um vira-lata caramelo pulou na sua frente e não te deixou passar. No segundo seguinte, um carro furou o sinal vermelho a mil por hora.`,
   choices: [
     { t: (G, c) => `Abraçar ${c.p ? c.p.first : 'o herói'} e chorar`, cond: (G, c) => !!c.p, fx: (G, c) => { B.bond(c.p, 15); B.stat('karma', 2); B.stat('hap', 8); B.fame(1); B.memory(`${c.p.first} salvou a casa de um vazamento de gás`, '🦸'); return ok(`Você abriu as janelas, chamou a companhia de gás e abraçou ${c.p.first} até amassar. O jornal do bairro estampou: "${c.p.first}, ${B.gp(c.p, 'o herói', 'a heroína')} do gás".`); } },
     { t: (G, c) => `Banquete de petiscos para ${c.p ? B.gp(c.p, 'o herói', 'a heroína') : 'o herói'}`, cond: (G, c) => !!c.p, fx: (G, c) => { B.money(-B.price(80)); B.bond(c.p, 10); B.stat('hap', 6); return ok(`Depois do susto, ${c.p.first} ganhou bife, petisco e o direito vitalício de dormir na sua cama.`); } },
-    { t: 'Adotar o caramelo herói', cond: (G, c) => !c.p, fx: () => { const k = B.addPet({ species: 'Cachorro', name: 'Herói', age: B.rand(2, 6), bond: 85, g: 'm' }); B.stat('hap', 10); B.stat('karma', 4); B.memory('Adotou o caramelo que salvou sua vida', '🦸'); return ok(`Você levou ${k.first} para casa. Ele salvou sua vida; você deu a ele um sofá. Parece justo.`); } },
+    { t: () => B.age() < 18 ? 'Implorar aos seus pais para adotar o caramelo' : 'Adotar o caramelo herói', cond: (G, c) => !c.p, fx: () => { const k = B.addPet({ species: 'Cachorro', name: 'Herói', age: B.rand(2, 6), bond: 85, g: 'm' }); B.stat('hap', 10); B.stat('karma', 4); B.memory('Adotou o caramelo que salvou sua vida', '🦸'); return ok(`Você levou ${k.first} para casa. Ele salvou sua vida; você deu a ele um sofá. Parece justo.`); } },
     { t: 'Pagar um lanche e agradecer', cond: (G, c) => !c.p, fx: () => { B.stat('karma', 2); return 'Você comprou duas salsichas da carrocinha. Ele comeu, abanou o rabo e seguiu protegendo o bairro.'; } }
   ] });
 
@@ -512,12 +512,12 @@ B.ev({ id: 'pt_peixe_preguica', min: 5, max: 110, p: 0.06, setup: need('Peixe'),
   ] });
 
 // 12. tartaruga na herança
-B.ev({ id: 'pt_tartaruga_heranca', min: 55, max: 120, p: 0.12, setup: need('Tartaruga'), icon: '🐢', title: 'A herdeira de casco',
+B.ev({ id: 'pt_tartaruga_heranca', min: 55, max: 120, p: 0.12, setup: need('Tartaruga'), icon: '🐢', title: (G, c) => (c && c.p && c.p.g === 'm' ? 'O herdeiro' : 'A herdeira') + ' de casco',
   text: (G, c) => `${c.p.first} já tem ${c.p.age} anos e continua com a mesma cara de sempre. Fazendo as contas: vai viver mais que você. Melhor resolver isso no testamento.`,
   choices: [
     { t: 'Deixar a tartaruga para um filho ou neto', cond: () => B.npcs(['filho', 'neto']).length > 0, fx: (G, c) => { const h = B.pick(B.npcs(['filho', 'neto'])); ptd(c.p).heir = h.id; B.bond(h, 5); B.memory(`Deixou ${c.p.first} no testamento para ${B.first(h)}`, '🐢'); return ok(`${B.first(h)} herdará ${c.p.first} e um estoque vitalício de alface. ${B.gp(h, 'Ele', 'Ela')} chorou de emoção (ou de medo da responsabilidade).`); } },
-    { t: 'Criar o "Fundo Alface Eterna"', fx: (G, c) => { const v = B.price(5000); B.money(-v); B.stat('karma', 2); return ok(`Um advogado registrou ${B.fmt(v)} para garantir a alface de ${c.p.first} pelos próximos 60 anos. Corrigido pela inflação.`); } },
-    { t: 'Deixar para a vizinha que sempre dá banana a ela', fx: () => { B.stat('karma', 1); return 'A vizinha aceitou emocionada e já comprou um terrário maior. As duas vão se dar bem por décadas.'; } }
+    { t: 'Criar o "Fundo Alface Eterna"', fx: (G, c) => { const v = B.price(5000); if (!B.pay(v)) return `O advogado cobra ${B.fmt(v)} pelo fundo. Sem dinheiro, ${c.p.first} vai ter que confiar na sua palavra.`; B.stat('karma', 2); return ok(`Um advogado registrou ${B.fmt(v)} para garantir a alface de ${c.p.first} pelos próximos 60 anos. Corrigido pela inflação.`); } },
+    { t: (G, c) => `Deixar para a vizinha que sempre dá banana a ${c && c.p && c.p.g === 'm' ? 'ele' : 'ela'}`, fx: (G, c) => { B.stat('karma', 1); return `A vizinha aceitou emocionada e já comprou um terrário maior. ${c.p.g === 'm' ? 'Os dois vão' : 'As duas vão'} se dar bem por décadas.`; } }
   ] });
 
 // 13. hamster fugitivo

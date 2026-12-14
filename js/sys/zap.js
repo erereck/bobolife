@@ -1383,10 +1383,25 @@ const famLeft = S => {
 
 const secRisk = S => {
   const G = B.G, c = S.c.sec, p = B.partner();
-  if (!c || !p || G.prison || !B.chance(0.07)) return;
-  B.bond(p, -B.rand(15, 25));
+  if (!c || !p || G.prison || B.away() || !B.chance(0.07)) return;
+  const last = G.flags.zap_flagra;
+  if (last && G.year - last < 6) return; // um flagra por vez: o susto dura uns anos
   B.setFlag('zap_flagra', G.year);
-  B.log(`${B.first(p)} pegou seu celular e viu as mensagens de “${c.nm}”. Você disse que era sobre o pneu. Ninguém acreditou.`, 'bad');
+  const n = B.incFlag('zap_flagras');
+  if (n === 1) {
+    B.bond(p, -B.rand(15, 25));
+    B.log(`${B.first(p)} pegou seu celular e viu as mensagens de “${c.nm}”. Você disse que era sobre o pneu. Ninguém acreditou.`, 'bad');
+    c.nm = B.pick(['Borracharia do Zé', 'Grupo da Academia', 'Dentista (urgência)', 'Banco (não atender)']); // o contato foi "renomeado"
+    return;
+  }
+  // reincidência: agora é sério
+  B.bond(p, -B.rand(30, 45));
+  if (p.bond < 25 && B.chance(0.6)) {
+    if (p.rel === 'conjuge' && B.sys.people && B.sys.people.divorce) { B.log(`${B.first(p)} achou de novo as mensagens, agora com o contato salvo como “${c.nm}”. Não teve pneu que explicasse.`, 'bad big'); B.sys.people.divorce(p, true); }
+    else { p.rel = 'ex'; B.stat('hap', -8); B.log(`${B.first(p)} achou de novo as mensagens, agora com o contato salvo como “${c.nm}”. Terminou com você por áudio de 11 minutos.`, 'bad big'); }
+    return;
+  }
+  B.log(`Segundo flagra: ${B.first(p)} descobriu que “${c.nm}” não é borracharia nenhuma. Vocês dormiram em quartos separados por um mês.`, 'bad');
 };
 
 // ---------- popups urgentes (1 a cada poucos anos) ----------

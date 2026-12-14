@@ -1030,12 +1030,12 @@ const liveShow = async () => {
   else if (s >= 60) { gain = Math.round(crowd * 0.18); hap = 4; msg = `Ótimo show em ${venue}! Só errou uma entrada e ninguém percebeu.`; c = 'good'; }
   else if (s >= 35) { gain = Math.round(crowd * 0.05); hap = 1; msg = `Show mediano em ${venue}. Teve gente indo pegar cerveja no meio da música.`; c = ''; }
   else { gain = -Math.round(fans * 0.01); hap = -4; msg = `Show desastroso em ${venue}: você atravessou o samba e o som deu microfonia.`; c = 'bad'; }
-  if (B.sys.special && B.sys.special.addFans) { m.fans = fans; B.sys.special.addFans(m, gain); } else m.fans = Math.max(0, Math.round(fans + gain));
+  if (B.sys.special && B.sys.special.addFans) { m.fans = fans; gain = B.sys.special.addFans(m, gain); } else { const f0 = fans; m.fans = Math.max(0, Math.round(fans + gain)); gain = m.fans - f0; } gain = Math.round(gain) || 0; // mostra o ganho real (depois do teto), nunca '+-0'
   B.money(pay); B.stat('hap', hap);
   const tgt = musicFameOf(m.fans); if (G.fame < tgt) B.fame(Math.min(3, tgt - G.fame));
   const sk = ['canto', 'violao', 'piano', 'bateria'].sort((x, y) => B.skill(y) - B.skill(x))[0];
   B.skill(sk, s >= 60 ? 2 : 1);
-  const fanTxt = gain >= 0 ? `+${B.short(gain)} fãs` : `-${B.short(-gain)} fãs`;
+  const fanTxt = gain > 0 ? `+${B.short(gain)} ${gain === 1 ? 'fã' : 'fãs'}` : gain < 0 ? `-${B.short(-gain)} ${gain === -1 ? 'fã' : 'fãs'}` : 'nenhum fã novo';
   return { t: `${msg} ${s}% de acertos · ${fanTxt} · cachê de ${B.fmt(pay)}.`, icon: '🎸', c, confetti: s >= 90 };
 };
 

@@ -87,7 +87,7 @@ P.facts = (G = B.G) => {
     followers: G.followers || 0,
     countries: 1 + (f.countries || 0), trips: f.trips || 0,
     diseases: [...diag], prisons: Math.max(f.prisonTimes || 0, rec.filter(r => r.years > 0).length),
-    record: rec, jailYears: rec.reduce((t, r) => t + (r.years || 0), 0), crimes: f.crimes || 0,
+    record: rec, jailYears: f.prisonYrs != null ? f.prisonYrs : rec.reduce((t, r) => t + (r.years || 0), 0), crimes: f.crimes || 0,
     ach: (G.achLife || []).length, moments: (G.moments || []).length,
     events: Object.keys(G.evDone || {}).length, logLines,
     hapAvg: hist.length ? Math.round(hapSum / hist.length) : G.me.hap, best, worst,
@@ -263,13 +263,20 @@ P.obit = (G = B.G) => {
   // 2) estudo e trabalho
   const c2 = G.career || {}, e = G.edu || {};
   if (age >= 18) {
-    const majors = e.majors || [], mj = B.majorDef ? B.majorDef(majors[majors.length - 1] || e.major) : null;
+    const majors = e.majors || [], isFac = id => (B.MAJORS || []).some(m => m.id === id);
+    const facs = majors.filter(isFac), mjId = facs.length ? facs[facs.length - 1] : (isFac(e.major) ? e.major : null);
+    const mj = mjId && B.majorDef ? B.majorDef(mjId) : null;
+    const gradM = mj ? (G.moments || []).filter(m => m.t === 'Formou-se em ' + mj.name).pop() : null;
+    const honrasAqui = !!(f.honors && gradM && (G.log || []).some(b => b.age === gradM.age && (b.items || []).some(it => /formou com honras/.test(it.t || ''))));
+    const maeViu = !!(mae && gradM && (mae.alive || (mae.deathYear != null && mae.deathYear >= gradM.year)));
+    const facV = [`Diplomad${o} em ${mj ? mj.name : 'algo que ninguém sabia explicar'}, usava o diploma principalmente para ganhar discussão em churrasco.`];
+    if (maeViu) facV.unshift(`Formou-se em ${mj.name}${honrasAqui ? ' com honras' : ''}, diploma que a mãe emoldurou na sala.`);
     const eduS = pick([
       ['Não teve muito estudo: "A escola da vida não dá diploma, mas dá calo", dizia.', 'Largou os estudos cedo e dizia ter se formado "na universidade da rua, com pós em boteco".'],
       ['Parou no Ensino Fundamental, mas fazia conta de cabeça mais rápido que a calculadora do celular.', 'Estudou até o Fundamental e, mesmo assim, corrigia o português de todo mundo no grupo da família.'],
       ['Terminou o Ensino Médio e jurou, por décadas, que "ano que vem" faria faculdade.', 'Concluiu o Ensino Médio e guardou o diploma na mesma pasta dos manuais de eletrodoméstico.', `Com o Ensino Médio completo, considerava-se "praticamente formad${o}" em qualquer assunto do zap.`],
       ['Fez curso técnico e virou a pessoa que a família inteira chamava para consertar o roteador.', 'Formou-se no técnico e nunca mais pagou ninguém para trocar um chuveiro.'],
-      [`Formou-se em ${mj ? mj.name : 'uma faculdade que ninguém da família sabia pronunciar'}${f.honors ? ' com honras' : ''}, diploma que a mãe emoldurou na sala.`, `Diplomad${o} em ${mj ? mj.name : 'algo que ninguém sabia explicar'}, usava o diploma principalmente para ganhar discussão em churrasco.`],
+      facV,
       ['Fez mestrado e mencionava isso em toda conversa, mesmo quando ninguém perguntava.', 'Tinha mestrado e citava a própria dissertação até em fila de banco.'],
       [`${g('Doutor', 'Doutora')} de verdade, fazia questão de ser chamad${o} assim até na fila da padaria.`, 'Fez doutorado e passou anos explicando à família o que pesquisava. Ninguém entendeu, mas todos se orgulhavam.']
     ][Math.min(6, Math.max(0, e.level || 0))]);
@@ -315,11 +322,11 @@ P.obit = (G = B.G) => {
   const rec = G.record || [];
   if (fx.jailYears > 0) {
     const crimes = [...new Set(rec.filter(r => r.years > 0).map(r => r.crime))].slice(0, 2);
-    s4.push(`Passou ${B.anos(fx.jailYears)} atrás das grades por ${joinE(crimes)}, período que chamava de "intercâmbio".`);
+    s4.push(`Passou ${B.anos(fx.jailYears)} atrás das grades${crimes.length ? ' por ' + joinE(crimes) : ''}, período que chamava de "intercâmbio".`);
   } else if (rec.length) s4.push(`Teve uma passagem pela delegacia por ${rec[0].crime}, assunto proibido nos almoços de domingo.`);
   if (fx.peakFame >= 40) {
     const clips = (G.press && G.press.clips) || [];
-    const fol = fx.followers >= 1000 ? `Com ${fols(fx.followers)} no Bobogram, ` : 'Famos' + o + ', ';
+    const fol = fx.followers >= Math.max(1000, B.fameAudience(G.fame || 0) * 0.3) ? `Com ${fols(fx.followers)} no Bobogram, ` : 'Famos' + o + ', ';
     const bestClips = clips.filter(x => x.k === 'm').length ? clips.filter(x => x.k === 'm') : clips;
     s4.push(clips.length ? `${fol}foi manchete ${vezes(clips.length)}. A mais lembrada: "${pick(bestClips).t}".` : `${fol}era reconhecid${o} até na fila do pão.`);
   }
@@ -792,7 +799,7 @@ P.viewStats = () => {
       opt(f.bloodDonations || 0, '🩸', 'Doações de sangue', 'sangue bom, literalmente'),
       opt(f.volunteer || 0, '🤲', 'Trabalhos voluntários', 'o karma agradece'),
       { h: 'Encrencas' },
-      row('⛓️', 'Prisões', B.num(fx.prisons), fx.prisons ? `${B.anos(fx.jailYears)} de pena no total` : 'ficha limpinha'),
+      row('⛓️', 'Prisões', B.num(fx.prisons), fx.prisons ? `${B.anos(fx.jailYears)} atrás das grades` : 'ficha limpinha'),
       opt(fx.crimes, '🚨', 'Crimes cometidos', 'a polícia não sabe de todos'),
       opt(f.suitsWon || 0, '⚖️', 'Processos ganhos', 'o advogado comprou um carro novo'),
       opt(f.canceled || 0, '💀', 'Cancelamentos na internet', 'a internet esquece. Mais ou menos.')
