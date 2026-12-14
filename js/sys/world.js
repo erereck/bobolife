@@ -110,7 +110,7 @@ B.ev({
   id: 'w_filho_pede_dinheiro', min: 40, max: 95, p: 0.12, once: false, setup: () => { const k = B.kids().filter(k => k.age >= 18); return k.length ? { k: B.pick(k) } : null; }, icon: '💸', title: 'Ajuda financeira',
   text: (G, c) => `${B.first(c.k)} pediu ${B.fmt(B.price(8000))} emprestados para ${B.pick(['abrir uma hamburgueria artesanal', 'pagar o aluguel atrasado', 'fazer um curso de coach', 'comprar um carro usado', 'investir em criptomoeda (ai, ai)'])}.`,
   choices: [
-    { t: 'Emprestar', fx: (G, c) => { if (!B.pay(B.price(8000))) return { t: 'Você não tinha esse dinheiro.', c: 'bad' }; B.bond(c.k, 15); c.k.money = (c.k.money || 0) + B.price(8000); return { t: `${B.first(c.k)} ficou muito grat${B.gp(c.k, 'o', 'a')}. Devolver? Talvez.`, c: 'good' }; } },
+    { t: 'Emprestar', fx: (G, c) => { if (!B.pay(B.price(8000))) return { t: 'Você não tinha esse dinheiro.', c: 'bad' }; B.bond(c.k, 15); B.npcCash(c.k, B.price(8000)); return { t: `${B.first(c.k)} ficou muito grat${B.gp(c.k, 'o', 'a')}. Devolver? Talvez.`, c: 'good' }; } },
     { t: 'Negar', fx: (G, c) => { B.bond(c.k, -12); return { t: `${B.first(c.k)} disse que você nunca apoia os sonhos ${B.gp(c.k, 'dele', 'dela')}.`, c: 'bad' }; } }
   ]
 });

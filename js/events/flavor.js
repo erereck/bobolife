@@ -102,6 +102,12 @@ const tio = () => B.pick(B.npcs('tio').filter(p => p.age >= 25)) || null;
 const sogro = () => B.pick(B.npcs('sogro')) || null;
 const par = () => { const p = B.partner(); return p && p.age >= 18 ? p : null; };
 const moraComPais = G => G.me.age >= 18 && !G.home && !G.rent && B.parents().some(p => !p.away);
+// vizinho fixo do sistema Minha casa (home.js): nome e se é prédio
+const HMx = () => B.sys && B.sys.home || null;
+const PRED_RE = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
+const predioFB = G => { const a = G.home ? (G.assets || []).find(x => x.uid === G.home && x.kind === 'casa') : null; if (a) return ['quitinete', 'apto', 'cobertura'].includes(a.cat) || PRED_RE.test(a.name || ''); return !!(G.rent && PRED_RE.test(G.rent.name || '')); };
+const predio = G => { const h = HMx(); return h && h.predio ? !!h.predio(G) : predioFB(G); };
+const vizNome = () => { const h = HMx(); return h && h.nbName ? h.nbName() : null; };
 const moraSozinho = G => !!(G.home || G.rent) && !B.spouse() && !(B.partner() && B.partner().livesWith) && !B.kids().some(k => k.age < 18);
 const nasceu = G => (G.flags && G.flags.tr_born) || null;
 const fora = G => { const b = nasceu(G); return !!(b && G.country && G.country !== b); };
@@ -312,7 +318,19 @@ grp({ id: 'idoso', min: 60, max: 130, p: 0.12, cd: 2, icon: '🧶', lines: [
 // ======================================================================
 
 // ---------- trabalho ----------
-grp({ id: 'trampo', min: 14, max: 90, p: 0.1, cd: 3, icon: '💼', cond: G => !!G.job,
+// quartel: o militar da ativa tem frases próprias (sem crachá, grampeador nem RH)
+const farda = G => !!G.job && /^ml_/.test(G.job.id);
+grp({ id: 'quartel', min: 17, max: 70, p: 0.1, cd: 3, icon: '🪖', cond: farda,
+  ctx: G => ({ j: G.job }),
+  lines: [
+    () => 'A alvorada tocou às 5h e você já estava de pé, por reflexo. Nas férias também.',
+    () => 'Você engraxou o coturno até ver o próprio reflexo. A inspeção achou um cisco mesmo assim.',
+    () => 'No rancho, o cardápio teve arroz, feijão e a mesma conversa de sempre sobre a promoção que não sai.',
+    () => 'Você passou a dobrar as camisetas em quadrados perfeitos. Sua família acha preocupante.',
+    c => (c.j.yrs || 0) >= 8 && 'Depois de tantos anos de farda, você chama o fim de semana de "licença" e a cozinha de casa de "rancho".'
+  ] });
+
+grp({ id: 'trampo', min: 14, max: 90, p: 0.1, cd: 3, icon: '💼', cond: G => !!G.job && !farda(G),
   ctx: G => { const t = B.jobTitle(); return t && t !== '—' ? { t: low(t), j: G.job } : null; },
   lines: [
     c => `Você explicou de novo para a família o que faz no trabalho (${c.t}). Sua tia continua achando que você "mexe no computador".`,
@@ -544,9 +562,9 @@ grp({ id: 'casa', min: 18, max: 110, p: 0.06, cd: 3, icon: '🏠', cond: G => mo
     () => moraSozinho(B.G) && `Você comprou um tapete e se sentiu ${g('dono', 'dona')} de uma mansão.`,
     () => moraSozinho(B.G) && `Você dançou sozinh${o()} pela sala ao som de músicas antigas. Ninguém viu. Ainda bem.`,
     () => !!B.G.home && 'Ter casa própria significa que agora a goteira é problema seu. Só seu.',
-    () => !!B.G.home && `Você virou ${g('o vizinho', 'a vizinha')} que reclama da árvore do outro vizinho.`,
+    () => !!B.G.home && !predio(B.G) && `Você virou ${g('o vizinho', 'a vizinha')} que reclama da árvore do outro vizinho.`,
     () => !!B.G.rent && 'O dono do imóvel te mandou mensagem e seu coração parou. Era só um "bom dia".',
-    () => !!B.G.rent && 'Você descobriu que o vizinho de cima tem um hobby: arrastar móveis às 23h.'
+    () => { const G = B.G, v = vizNome(); return !!G.rent && predio(G) && (v ? `Você descobriu que ${v}, do andar de cima, tem um hobby: arrastar móveis às 23h.` : 'Você descobriu que o vizinho de cima tem um hobby: arrastar móveis às 23h.'); }
   ] });
 
 // ---------- dinheiro ----------
@@ -718,7 +736,7 @@ grp({ id: 'familia', min: 6, max: 70, p: 0.07, cd: 3, icon: '👨‍👩‍👧'
     c => { const m = mae(), p = pai(); return c.a >= 8 && m && p && `Seus pais, ${F(m)} e ${F(p)}, discutiram meia hora sobre o caminho mais rápido. Chegaram atrasados os dois.`; },
     c => { const m = mae(); return c.a >= 18 && m && 'Sua mãe te mandou um link "importante" sobre os perigos de dormir com o celular na cabeceira. Você leu no celular, na cabeceira.'; },
     c => { const p = pai(); return c.a >= 18 && p && `Seu pai, ${F(p)}, ligou para perguntar qual é a senha do wi-fi da casa dele.`; },
-    c => { const t = tio(); return c.a >= 18 && t && `${gp(t, 'Seu tio', 'Sua tia')} ${F(t)} perguntou "e o namoro?" no almoço de família, na frente de todo mundo. De novo.`; },
+    c => { const t = tio(); return c.a >= 18 && t && !B.partner() && `${gp(t, 'Seu tio', 'Sua tia')} ${F(t)} perguntou "e o namoro?" no almoço de família, na frente de todo mundo. De novo.`; },
     c => { const s = sogro(); return c.a >= 20 && s && `${gp(s, 'Seu sogro', 'Sua sogra')}, ${F(s)}, reparou que você mudou o corte de cabelo. Disse só "hum".`; }
   ] });
 

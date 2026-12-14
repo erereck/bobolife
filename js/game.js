@@ -405,13 +405,16 @@ B.legacyTree = (old, G, kid, inh, heir) => {
     const asParent = !kid.otherParent && sp.age - kid.age >= 14;
     bring(sp, asParent ? (sp.g === 'f' ? 'mae' : 'pai') : 'padrasto', { bond: asParent ? B.rand(50, 90) : B.rand(30, 75) });
   }
-  if (sp) { const q = G.npcs.find(p => p.id === sp.id); if (q) q.money = Math.round((q.money || 0) + spShare); }
+  // o dinheiro do NPC fica na base do cpiAt dele (B.onNpcDeath corrige pela inflação); a parte do espólio está em valor corrente
+  if (sp) B.npcCash(G.npcs.find(p => p.id === sp.id), spShare, old.cpi);
   // irmãos (meio-irmãos quando o outro genitor é diferente)
   for (const p of alive('filho')) if (p.id !== kid.id) bring(p, 'irmao', (kid.otherParent && p.otherParent && p.otherParent !== kid.otherParent) ? { rlHalf: true } : {});
   // netos do falecido: os do herdeiro viram filhos; os dos irmãos, sobrinhos
   let nk = 0;
   for (const p of alive('neto')) {
-    if (p.parentId === kid.id && kid.age - p.age >= 14) { if (bring(p, 'filho', { bond: Math.max(p.bond || 0, B.rand(65, 95)) })) nk++; }
+    // neto sem registro do genitor (saves antigos): não dá para saber de quem é, então fica com o herdeiro (se a idade permitir)
+    const mine = p.parentId ? p.parentId === kid.id : true;
+    if (mine && kid.age - p.age >= 14) { if (bring(p, 'filho', { bond: Math.max(p.bond || 0, B.rand(65, 95)) })) nk++; }
     else bring(p, 'sobrinho', p.parentId ? { ofSib: p.parentId } : {}); // ofSib: de qual irmão é filho (linha de sucessão real)
   }
   // família do falecido sobe uma geração

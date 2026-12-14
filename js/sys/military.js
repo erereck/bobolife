@@ -120,6 +120,30 @@ if (typeof C0.raise === 'function' && !C0.raise._ml) {
   const r1 = (...a) => (hasMlJob(B.G) ? { t: 'Você pediu aumento ao comando. Abriram a tabela de soldos, publicada em lei, e perguntaram se você queria discutir direto com o Congresso. Na farda, só promoção mexe no contracheque.', icon: '📜' } : r0(...a));
   r1._ml = true; C0.raise = r1;
 }
+// largou a farda por fora (evento genérico, outro emprego, briga com o chefe...): a baixa sai logo depois, no mesmo ano.
+// Fica para o fim da operação em curso (microtarefa): quem troca de posto (ML.join) ou de situação (licenciado,
+// reserva, prisão) já terá ajustado o estado, e o resultado do evento já foi para o diário, quando a checagem rodar.
+let leftPend = false;
+const leftSoon = G => {
+  if (leftPend || !G || !G.ml || G.ml.st !== 'ativo' || hasMlJob(G)) return;
+  leftPend = true;
+  Promise.resolve().then(() => { leftPend = false; if (B.G === G && !G.dead && G.ml && G.ml.st === 'ativo' && !hasMlJob(G)) { norm(G.ml); leave(G); } });
+};
+if (typeof C0.quit === 'function' && !C0.quit._ml) {
+  const q0 = C0.quit;
+  const q1 = (...a) => { const r = q0(...a); leftSoon(B.G); return r; };
+  q1._ml = true; C0.quit = q1;
+}
+// eventos que zeram o emprego direto (sem career.quit): confere depois de cada escolha de popup
+if (typeof B.wrapChoices === 'function' && !B.wrapChoices._ml) {
+  const w0 = B.wrapChoices;
+  const w1 = (e, c) => w0(e, c).map(ch => (ch && ch.fx ? Object.assign({}, ch, { fx: () => {
+    const G = B.G, had = !!(G && G.ml && G.ml.st === 'ativo' && hasMlJob(G)), r = ch.fx();
+    if (had) { if (r && typeof r.then === 'function') r.then(() => leftSoon(G), () => {}); else leftSoon(G); }
+    return r;
+  } }) : ch));
+  w1._ml = true; B.wrapChoices = w1;
+}
 
 // ================= quiz do concurso =================
 const QZ = [
@@ -183,6 +207,21 @@ const canEngage = (G = B.G) => {
   return !baseCheck(defOf('ml_ex_eng')).length;
 };
 const agenda = G => { const sp = SPc(); return sp && sp.agendaFull ? sp.agendaFull(G, 'job') : null; };
+const inCourse = G => !!(G.edu && ['facul', 'tecnico', 'pos'].includes(G.edu.stage));
+const ENG_CONF = () => ['Vida de quartel', `Engajad${B.o()}, você serve em tempo integral no quartel. Se engajar, sua matrícula no curso atual será trancada. Engajar mesmo assim?`, 'Engajar', 'Desistir', '🪖'];
+
+// moradia: transferência com a família vai para a vila militar; fora da ativa, a moradia funcional é devolvida
+const famHome = () => !!(B.spouse() || B.kids().some(k => k.age < 18));
+const syncHome = G => { const H = B.sys.home; if (H && H.sync) H.sync(G); };
+const toVila = G => {
+  G.home = null; // o imóvel próprio continua nos bens
+  G.rent = { name: 'Moradia funcional (vila militar)', cost: 6000, city: G.city, ml: true };
+  syncHome(G);
+  return ' Endereço novo: moradia funcional na vila militar.';
+};
+const stay = G => ` A família ficou em ${G.city} e você passou a ir e voltar nas folgas.`;
+// "Arrumar as malas": quem tem cônjuge ou filho pequeno vai e volta; quem mora só leva a vida para a vila
+const moveFor = G => (famHome() ? stay(G) : toVila(G));
 
 // ================= ingresso =================
 ML.join = (f, tr) => {
@@ -209,6 +248,7 @@ ML.engage = () => {
   const G = B.G;
   if (!canEngage(G)) return null;
   const full = agenda(G); if (full) return { t: full, icon: '🗓️' };
+  if (inCourse(G) && SPc() && SPc().endFor) SPc().endFor(G, ['edu']); // engajado vive no quartel: o curso é trancado
   ML.join('ex', 'eng');
   return { ok: true, t: `Você engajou no Exército! Agora é ${B.g('soldado profissional', 'soldada profissional')}, com soldo de ${B.fmt(salary(G))}/ano, rancho garantido e despertador às 5h. Militar temporário fica até ${ENG_MAX} anos; para seguir carreira, dá pra prestar o concurso para sargento por dentro.`, icon: '🪖', c: 'good' };
 };
@@ -222,7 +262,7 @@ ML.exam = async tr => {
   const ch = await UI().modal({ icon: '🎖️', title: tr === 'of' ? 'Academia de oficiais' : 'Escola de sargentos', text: 'Para qual força você vai prestar o concurso?', choices: [{ t: '🪖 Exército' }, { t: '⚓ Marinha' }, { t: '✈️ Aeronáutica' }, { t: 'Cancelar' }] });
   if (ch == null || ch < 0 || ch > 2) return null;
   const f = ['ex', 'mb', 'fab'][ch], F = FORCES[f], esc0 = tr === 'of' ? F.escO : F.escS;
-  if (['facul', 'tecnico', 'pos'].includes(G.edu.stage) && !await UI().confirm('Regime de internato', `A formação ${na(esc0)} é em tempo integral. Se você passar, sua matrícula no curso atual será trancada. Prestar mesmo assim?`, 'Prestar', 'Desistir', '🎒')) return null;
+  if (inCourse(G) && !await UI().confirm('Regime de internato', `A formação ${na(esc0)} é em tempo integral. Se você passar, sua matrícula no curso atual será trancada. Prestar mesmo assim?`, 'Prestar', 'Desistir', '🎒')) return null;
   if (!B.limit('ml_conc', 1)) return null;
   const need = tr === 'of' ? 5 : 4;
   const q = await B.mini.quiz({ title: 'Concurso: ' + esc0[0], sub: `Acerte ${need} de 6 para passar.`, n: 6, pool: poolFor(tr), time: 18 });
@@ -233,7 +273,7 @@ ML.exam = async tr => {
   const pTaf = B.clamp(0.4 + (G.me.hea - 50) / 60 + (B.trait('atleta') ? 0.25 : 0) + (Math.max(B.skill('luta'), B.skill('natacao'), B.skill('futebol')) >= 30 ? 0.1 : 0) - (B.trait('preguicoso') ? 0.1 : 0), 0.1, 0.97);
   if (!B.chance(pTaf)) return { t: `Você passou na prova escrita, mas no teste físico ficou pendurad${B.o()} na barra fixa feito roupa no varal. Reprovad${B.o()} no TAF. Bora treinar para o ano que vem.`, icon: '🏃', c: 'bad', keep: true };
   B.setFlag('passouConcurso');
-  if (['facul', 'tecnico', 'pos'].includes(G.edu.stage) && SPc() && SPc().endFor) SPc().endFor(G, ['edu']);
+  if (inCourse(G) && SPc() && SPc().endFor) SPc().endFor(G, ['edu']);
   ML.join(f, tr);
   const r = rank(G), full2 = /Escola|Academia|Curso/.test(r) ? r : `${r} ${da(esc0)}`;
   return { t: `${B.g('APROVADO', 'APROVADA')}! Você passou na prova, na inspeção de saúde e no TAF. Agora é ${full2}, ${F.no}. Formatura em ${B.anos(ESC[tr])}. Soldo de formação: ${B.fmt(salary(G))}/ano. ${B.g('Corte de cabelo: máquina zero.', 'Cabelo: coque regulamentar, todo dia.')}`, icon: F.icon, c: 'good big', confetti: true };
@@ -322,7 +362,7 @@ const discharge = G => {
   const s = G.ml, j = G.job, d = defOf(j.id);
   const v = Math.round(B.price(d.ladder[Math.min(j.lvl, d.ladder.length - 1)][1] / 13 * s.yrs));
   s.rank = rankRaw(G); const r = rank(G);
-  CR().quit(true); s.st = 'licenciado';
+  s.st = 'licenciado'; CR().quit(true);
   B.money(v);
   B.memory(`Deu baixa do Exército como ${r}`, '🪖');
   B.log(`🪖 Fim do engajamento: militar temporário fica no máximo ${ENG_MAX} anos. Você foi licenciad${B.o()} como ${r}, recebeu ${B.fmt(v)} de compensação pecuniária e uma salva de palmas do pelotão. A farda foi para o fundo do armário (e o coturno, para a horta).`, 'good');
@@ -383,7 +423,7 @@ B.on('year', G => {
   if (s.esc > 0) {
     s.esc--;
     if (j.perf < 25 && B.chance(0.35)) {
-      const e0 = school(s); CR().quit(true); s.st = 'baixa';
+      const e0 = school(s); s.st = 'baixa'; CR().quit(true);
       B.log(`Você foi desligad${B.o()} ${da(e0)} por baixo rendimento. O instrutor disse que "nem todo mundo nasceu para o coturno".`, 'bad');
       B.stat('hap', -10);
       return;
@@ -397,6 +437,17 @@ B.on('year', G => {
   tryPromo(G);
   if (B.chance(0.4)) B.stat('hea', 1); // rotina de treino físico
 }, 41);
+// fim do ano: largou a farda por evento genérico (food truck, mudança, outro emprego...) → baixa no mesmo ano;
+// fora da ativa, a moradia funcional da vila militar é devolvida
+B.on('afterYear', G => {
+  if (!G || G.dead || !G.me) return;
+  if (G.ml && G.ml.st === 'ativo' && !hasMlJob(G)) { norm(G.ml); leave(G); }
+  if (G.rent && G.rent.ml && !G.prison && !(G.ml && G.ml.st === 'ativo' && hasMlJob(G))) {
+    G.rent = { name: 'Apartamento alugado', cost: 14000, city: G.city };
+    B.log('Fora da ativa, você devolveu a moradia funcional da vila militar e alugou um apartamento comum. A continência para o porteiro ficou de herança.');
+    syncHome(G);
+  }
+});
 
 // ================= ações =================
 ML.train = () => {
@@ -425,7 +476,8 @@ ML.transfer = () => {
   const np = B.pick(POSTS[s.f].filter(x => x !== s.post)); s.post = np;
   B.stat('hap', B.rand(-2, 5));
   const pt = B.partner(); if (pt) B.bond(pt, -2);
-  return { t: `Transferência aprovada! Você foi para ${np}.${pt ? ` ${B.first(pt)} fez as malas resmungando, mas foi.` : ''}`, icon: '🗺️', c: 'good' };
+  const home = toVila(G); // pedido seu: a casa vai junto
+  return { t: `Transferência aprovada! Você foi para ${np}.${pt ? ` ${B.first(pt)} fez as malas resmungando, mas foi.` : ''}${home}`, icon: '🗺️', c: 'good' };
 };
 const STORIES = ['do acampamento debaixo de chuva', 'do sargento que acordava o batalhão só de pigarrear', 'da faxina em que até uma pedra do jardim foi pintada de branco', 'do dia em que o rancho serviu feijoada e o pelotão inteiro cochilou em pé'];
 ML.story = () => {
@@ -487,7 +539,7 @@ const viewEntry = () => {
   items.push({ note: 'Concurso público com prova, inspeção de saúde e teste físico (TAF). Requisitos: Ensino Médio completo, ficha limpa e boa saúde. Escola de sargentos: 17 a 25 anos, 2 anos de formação. Academia de oficiais: 17 a 22 anos, 4 anos de formação. Uma tentativa por ano.' });
   if (s && s.st === 'expulso') { items.push({ empty: 'Quem foi excluído a bem da disciplina não volta às fileiras.' }); return { title: 'Forças Armadas', items }; }
   if (s && s.st !== 'ativo') items.push({ icon: '📁', t: `Ex-militar: ${fixT(s.rank)}`, s: `${B.anos(s.yrs)} de serviço ${FN(s).no}` });
-  if (canEngage(G)) items.push({ icon: '🪖', t: 'Engajar no Exército', s: 'Soldado temporário, sem concurso (você já serviu)', fn: () => UI().act(ML.engage) });
+  if (canEngage(G)) items.push({ icon: '🪖', t: 'Engajar no Exército', s: 'Soldado temporário, sem concurso (você já serviu)', fn: () => UI().act(async () => { if (inCourse(B.G) && !await UI().confirm(...ENG_CONF())) return null; return ML.engage(); }) });
   const ws = whyNot('sgt', G), wo = whyNot('of', G);
   items.push({ icon: '🎖️', t: 'Concurso: escola de sargentos', s: ws ? 'Requer: ' + ws : 'Exército, Marinha ou Aeronáutica · 2 anos de formação', dis: !!ws, fn: ws ? null : () => UI().act(() => ML.exam('sgt')) });
   items.push({ icon: '⭐', t: 'Concurso: academia de oficiais', s: wo ? 'Requer: ' + wo : 'Exército, Marinha ou Aeronáutica · 4 anos de formação', dis: !!wo, fn: wo ? null : () => UI().act(() => ML.exam('of')) });
@@ -518,7 +570,7 @@ B.addMenu('career', {
 const oA = g => (g === 'f' ? 'A' : 'O'), oa = g => (g === 'f' ? 'a' : 'o');
 
 B.ev({ id: 'ml_engajar', min: 19, max: 20, p: 0.9, cond: G => canEngage(G) && !G.flags.ml_engNo, icon: '🪖', title: 'Fim do serviço militar',
-  text: () => `Seu ano de serviço militar acabou. No último dia, o comandante da companhia te chamou: "Você leva jeito. Quer engajar e continuar na tropa?" Engajad${B.o()}, você vira ${B.g('soldado profissional temporário', 'soldada profissional temporária')} e ainda pode prestar o concurso para sargento por dentro.`,
+  text: G => `Seu ano de serviço militar acabou. No último dia, o comandante da companhia te chamou: "Você leva jeito. Quer engajar e continuar na tropa?" Engajad${B.o()}, você vira ${B.g('soldado profissional temporário', 'soldada profissional temporária')} e ainda pode prestar o concurso para sargento por dentro.${inCourse(G) ? ' Só que é vida de quartel em tempo integral: engajar tranca a sua matrícula no curso atual.' : ''}`,
   choices: [
     { t: 'Engajar!', sub: `Soldado temporário · até ${ENG_MAX} anos`, fx: () => { const r = ML.engage(); if (!r || !r.ok) return (r && r.t) || 'Na hora de assinar, faltou um documento. Fica para outra vez.'; return { t: r.t, c: 'good' }; } },
     { t: 'Dar baixa e voltar à vida civil', fx: () => { B.setFlag('ml_engNo'); B.addItem({ kind: 'item', name: 'Boina do serviço militar', icon: '🪖', value: B.price(40) }); return 'Você deu baixa, pegou o certificado de reservista e guardou a boina de recordação. O despertador das 5h vai fazer falta (mentira).'; } }
@@ -589,9 +641,9 @@ B.ev({ id: 'ml_transferencia', min: 19, max: 60, p: 0.05, once: false, cond: G =
   icon: '🗺️', title: 'Transferência',
   text: (G, c) => `Saiu no boletim: você foi transferid${B.o()} para ${c.p}.${B.partner() ? ' Em casa, a notícia caiu como um balde de água fria.' : ' Hora de encaixotar a vida inteira em três malas.'}`,
   choices: [
-    { t: 'Arrumar as malas com entusiasmo', fx: (G, c) => { G.ml.post = c.p; B.stat('hap', 3); perf(3); const pt = B.partner(); if (pt) B.bond(pt, -3); return { t: `Você se apresentou ${em(c.p)} antes do prazo. O comando gostou da disposição.${pt ? ` ${B.first(pt)} ainda está decidindo se gostou.` : ''}`, c: 'good' }; } },
-    { t: 'Pedir para ficar (motivo de família)', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', 3); return 'Seu pedido foi aceito. Você fica onde está, e o colega que queria a vaga agradeceu de coração.'; } G.ml.post = c.p; perf(-2); return { t: `Pedido negado. Você foi para ${c.p} mesmo assim, com cara de quem perdeu o ônibus.`, c: 'bad' }; } },
-    { t: 'Levar a família inteira (e o cachorro)', cond: () => !!(B.partner() || B.kids().length || B.npcs('pet').length), fx: (G, c) => { G.ml.post = c.p; B.stat('hap', 2); const pt = B.partner(); if (pt) B.bond(pt, 4); B.kids().forEach(k => B.bond(k, 2)); return { t: `Mudança completa para ${c.p}: caixas, panelas, plantas e o bicho de estimação de cinto de segurança. Vida nova, família junta.`, c: 'good' }; } }
+    { t: 'Arrumar as malas com entusiasmo', fx: (G, c) => { G.ml.post = c.p; B.stat('hap', 3); perf(3); const pt = B.partner(); if (pt) B.bond(pt, -3); return { t: `Você se apresentou ${em(c.p)} antes do prazo. O comando gostou da disposição.${pt ? ` ${B.first(pt)} ainda está decidindo se gostou.` : ''}${moveFor(G)}`, c: 'good' }; } },
+    { t: 'Pedir para ficar (motivo de família)', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', 3); return 'Seu pedido foi aceito. Você fica onde está, e o colega que queria a vaga agradeceu de coração.'; } G.ml.post = c.p; perf(-2); return { t: `Pedido negado. Você foi para ${c.p} mesmo assim, com cara de quem perdeu o ônibus.${moveFor(G)}`, c: 'bad' }; } },
+    { t: 'Levar a família inteira (e o cachorro)', cond: () => !!(B.partner() || B.kids().length || B.npcs('pet').length), fx: (G, c) => { G.ml.post = c.p; B.stat('hap', 2); const pt = B.partner(); if (pt) B.bond(pt, 4); B.kids().forEach(k => B.bond(k, 2)); const home = toVila(G); return { t: `Mudança completa para ${c.p}: caixas, panelas, plantas e o bicho de estimação de cinto de segurança. Vida nova, família junta.${home}`, c: 'good' }; } }
   ] });
 
 const PAISES = [['na República do Bobostão', 'República do Bobostão'], ['nas Ilhas Jabuticaba', 'Ilhas Jabuticaba'], ['no Principado de San Pamonha', 'Principado de San Pamonha'], ['no Reino de Quindim do Norte', 'Reino de Quindim do Norte']];
@@ -636,7 +688,7 @@ B.ev({ id: 'ml_sargento', min: 17, max: 35, p: 0.08, cond: G => active(G) && (G.
     { t: 'Perguntar se está tudo bem em casa', fx: (G, c) => { B.stat('karma', 2); if (B.chance(0.6)) return { t: `${oA(c.g)} Sargento ${c.n} piscou, desconcertad${oa(c.g)}, e contou que o time ${c.g === 'f' ? 'dela' : 'dele'} perdeu no domingo. Desde então, grita com você só com 80% do volume.`, c: 'good' }; perf(-2); return { t: '"ESTÁ ÓTIMO, OBRIGADO POR PERGUNTAR. AGORA, VINTE VOLTAS NA PISTA!"', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'ml_amigo', min: 17, max: 50, p: 0.07, cond: G => active(G) && !G.ml.friend,
+B.ev({ id: 'ml_amigo', min: 17, max: 50, p: 0.07, cond: G => active(G) && !G.ml.friend && G.ml.yrs <= 6, // alojamento é coisa de início de carreira
   setup: () => { const g = B.chance(0.5) ? 'm' : 'f'; return { g, first: B.firstName(g, 'BR'), last: B.lastName('BR') }; },
   icon: '🤝', title: 'Amizade de farda',
   text: (G, c) => `Na farda, todo mundo é chamado pelo nome de guerra. ${oA(c.g)} ${c.last} dividiu ${G.ml.f === 'mb' ? 'o beliche' : 'o alojamento'} com você, a última bolacha do pacote e várias broncas. Quando um vacila, o outro segura.`,
@@ -733,7 +785,7 @@ if (B.sys.ach && Array.isArray(B.sys.ach.ALL)) {
       const T = t0(G);
       try {
         const s = G.ml;
-        if (s && (+s.yrs || 0) >= 5 && s.st !== 'expulso') {
+        if (s && (+s.yrs || 0) >= 10 && s.st !== 'expulso') {
           const gen = s.tr === 'of' && s.lvl >= GEN, cel = s.tr === 'of' && s.lvl >= 7;
           T.push({ score: gen ? 84 : cel ? 64 : 46, icon: gen ? '⭐' : '🎖️', n: gen || cel ? fixT(s.rank) : 'Militar de carreira' });
           T.sort((a, b) => b.score - a.score);

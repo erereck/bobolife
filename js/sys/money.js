@@ -90,12 +90,21 @@ B.on('year', G => {
   // custo de vida
   if (a >= 18 && !G.prison && !B.away()) {
     const sp = B.spouse && B.spouse();
-    if (sp && !G.home && !G.rent) { G.rent = { name: 'Apartamento do casal', cost: 14000 }; B.setFlag('movedOut'); B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar juntos num apartamento alugado. Dividir o controle remoto é o novo desafio.`); }
+    // casal sem teto aluga um apartamento, mas só com as contas no azul (endividado, segue de favor até se acertar)
+    if (sp && !G.home && !G.rent && G.money >= 0) {
+      G.rent = { name: 'Apartamento do casal', cost: 14000 }; B.setFlag('movedOut');
+      const recem = sp.married != null ? a - sp.married <= 1 : !G.flags.casalApt;
+      if (G.flags.despejoY) B.log(`Com as contas de volta ao azul, você e ${B.first(sp)} alugaram um apartamento de novo. Adeus, colchão inflável e caixas no corredor.`, 'good');
+      else if (recem) B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar juntos num apartamento alugado. Dividir o controle remoto é o novo desafio.`);
+      else B.log(`Você e ${B.first(sp)} alugaram um apartamento para chamar de lar. A primeira briga foi sobre onde fica o sofá.`);
+      G.flags.casalApt = G.flags.casalApt || G.year; delete G.flags.despejoY;
+    }
     // despejo: aluguel atrasado demais e conta no vermelho
     if (G.rent && G.money < -B.price(40000) && B.chance(0.5)) {
       const pais = B.parents().some(p => !p.away && p.alive);
       G.rent = null;
-      B.log(pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa de um parente, com as caixas da mudança no corredor.`, 'bad');
+      B.log(pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? 'dos seus pais' : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
+      if (!(pais && !sp)) G.flags.despejoY = G.year;
       B.stat('hap', -8); B.memory('Foi despejad' + B.o(), '📦');
     }
     const withParents = !G.home && B.parents().some(p => !p.away) && !G.rent && !sp;

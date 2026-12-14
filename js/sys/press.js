@@ -258,7 +258,7 @@ P.obit = (G = B.G) => {
   paras.push(pick([
     `Nascid${o} ${emC(bornCity)}, em ${G.birthYear}, numa ${CLS[G.cls] || 'família como outra qualquer'}, ${F} era ${g('filho', 'filha')} de ${parents || 'pais que preferem não ser identificados'}. Desde pequen${o} se mostrava ${adjTxt} — o que explica muita coisa.${gen}`,
     `${F} veio ao mundo em ${G.birthYear}, ${emC(bornCity)}${parents ? ', ' + g('filho', 'filha') + ' de ' + parents : ''}. Cresceu numa ${CLS[G.cls] || 'família como outra qualquer'} e logo ficou conhecid${o} por ser ${adjTxt}.${gen}`,
-    `Quem conheceu ${F} na infância, ${emC(bornCity)}, lembra de uma criança ${adjKid}. ${mae ? 'A mãe, ' + B.first(mae) + ',' : 'A família'} jura que ${g('ele', 'ela')} já nasceu reclamando do calor.${gen}`
+    `Quem conheceu ${F} na infância, ${emC(bornCity)}, lembra de uma criança ${adjKid}. ${mae ? 'A mãe, ' + B.first(mae) + (mae.alive ? ', jura' : ', jurava') : 'A família jura'} que ${g('ele', 'ela')} já nasceu reclamando do calor.${gen}`
   ]));
   // 2) estudo e trabalho
   const c2 = G.career || {}, e = G.edu || {};
@@ -345,7 +345,12 @@ P.obit = (G = B.G) => {
   s5.push(`${F} ${causeClause(G, cause)} aos ${age < 1 ? 'poucos meses de vida' : B.anos(age)}, ${emC(city)}.`);
   if (age < 14) s5.push(pick(['A despedida será na escola, com balões e o lanche favorito de ' + F + '.', 'Os amigos da rua vão soltar pipa em homenagem.']));
   else {
-    s5.push(nw < -1000 ? 'Em vez de flores, a família aceita Pix.' : pick(['O velório será no salão de festas do prédio, com pão de queijo liberado.', 'O velório será na quadra da escola, ao som de sertanejo de sofrência.', 'O velório será transmitido ao vivo no Bobogram, com o filtro de cachorrinho desativado.', 'O velório será na casa da família. Favor tirar o sapato.', 'O velório será no clube do bairro, logo depois do bingo.', 'A família pede que, em vez de flores, mandem coxinhas.', 'Traje do velório: esporte fino. Chinelo só se for de marca.']));
+    // o lugar do velório bate com o que o velório conta (presídio, espaço, realeza, gente muito famosa)
+    const vSp = G.prison ? 'O velório será no pátio do presídio, com autorização especial.' : (G.space && G.space.away) ? 'O velório será na Terra, com um capacete vazio em cima do caixão.'
+      : (G.royal && ['monarch', 'heir'].includes(G.royal.st)) ? 'O velório será na Catedral Real da Bobônia, com a Guarda Real de luvas brancas.' : null;
+    if (vSp) s5.push(vSp);
+    else if ((G.fame || 0) >= 70 && nw >= -1000) s5.push(pick(['O velório será no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão.', 'O velório será transmitido ao vivo no Bobogram, com o filtro de cachorrinho desativado.', 'A família pede que, em vez de flores, mandem coxinhas.']));
+    else s5.push(nw < -1000 ? 'Em vez de flores, a família aceita Pix.' : pick(['O velório será no salão de festas do prédio, com pão de queijo liberado.', 'O velório será na quadra da escola, ao som de sertanejo de sofrência.', 'O velório será transmitido ao vivo no Bobogram, com o filtro de cachorrinho desativado.', 'O velório será na casa da família. Favor tirar o sapato.', 'O velório será no clube do bairro, logo depois do bingo.', 'A família pede que, em vez de flores, mandem coxinhas.', 'Traje do velório: esporte fino. Chinelo só se for de marca.']));
   }
   paras.push(s5.join(' '));
 

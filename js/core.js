@@ -169,6 +169,8 @@ B.newNpc = (o = {}) => {
   B.G.npcs.push(p);
   return p;
 };
+// dinheiro de NPC fica na base do cpiAt dele (B.onNpcDeath corrige pela inflação): valor corrente entra convertido
+B.npcCash = (p, v, cpi) => { if (p) p.money = Math.round((p.money || 0) + v * (p.cpiAt || 1) / (cpi || (B.G && B.G.cpi) || 1)); return p; };
 B.npcs = kinds => {
   const ks = kinds == null ? null : [].concat(kinds);
   return B.G.npcs.filter(p => p.alive && (!ks || ks.includes(p.rel)));
@@ -223,7 +225,7 @@ B.addPet = (o = {}) => {
 // ---------- trabalho / escola (consultas) ----------
 B.jobDef = id => B.JOBS.find(j => j.id === id);
 const FEM_EX = new Set('ceo cfo cto cabo modelo sargento ubobo piloto copiloto júnior sênior junior senior maior menor superior todo membro major salva-vidas'.split(' '));
-const FEM_SP = { ator: 'atriz', juiz: 'juíza', 'garçom': 'garçonete', imperador: 'imperatriz', rapaz: 'moça', peão: 'peoa' };
+const FEM_SP = { ator: 'atriz', juiz: 'juíza', 'garçom': 'garçonete', imperador: 'imperatriz', rapaz: 'moça', peão: 'peoa', mordomo: 'governanta', patriarca: 'matriarca' };
 B.femWord = w => { const lw = w.toLowerCase(); if (FEM_EX.has(lw) || w.length < 3) return w; let r = FEM_SP[lw]; if (!r) { if (/ão$/.test(lw)) r = lw.replace(/ão$/, 'ã'); else if (/or$/.test(lw)) r = lw + 'a'; else if (/o$/.test(lw)) r = lw.slice(0, -1) + 'a'; else if (/ês$/.test(lw)) r = lw.replace(/ês$/, 'esa'); else return w; } return w[0] !== w[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r; };
 B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop) return p; if (/^(de|da|do|das|dos|em|no|na|com|e|para|pra|a|ao)$/i.test(p) || /^[("“]/.test(p)) { stop = true; return p; } return p.split('-').map(B.femWord).join('-'); }).join(' '); };
 B.jt = t => B.G && B.G.me && B.G.me.g === 'f' ? B.fem(t) : t;

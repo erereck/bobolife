@@ -57,10 +57,12 @@ const D = [
     prog: (G, c, A) => [c.kid ? (A.run || 0) : (A.gym || 0) + (A.run || 0), c.k],
     rw: () => { B.stat('hea', 4); B.stat('look', 2); }, win: () => 'O espelho da academia já te reconhece.',
     fail: c => c.kid ? 'Sua meta de correr no parque perdeu para o videogame. Por WO.' : B.pick(['Sua meta de academia durou até 3 de janeiro.', 'Você pagou a academia o ano inteiro e foi uma vez. Para tirar foto.']) },
-  { id: 'grana', icon: '💰', min: 16, w: 1.2, ok: G => !!jobOk(G) || (G.me.age >= 18 && G.money >= B.price(2000)),
-    mk: G => { const s = jobOk(G) ? B.sys.career.salary(G) * 0.12 : B.price(2500); return { x: nice(Math.max(B.price(1000), s)) }; },
+  { id: 'grana', icon: '💰', min: 16, w: 1.2, ok: G => G.money >= 0 && (!!jobOk(G) || (G.me.age >= 18 && G.money >= B.price(2000))),
+    // quem já tem 30 vezes o alvo na conta não precisa de meta de poupar (seria cumprida sem querer)
+    mk: G => { const s = jobOk(G) ? B.sys.career.salary(G) * 0.12 : B.price(2500), x = nice(Math.max(B.price(1000), s)); return G.money > x * 30 ? null : { x }; },
     n: c => `Juntar ${B.fmt(c.x)}`, how: 'Gaste menos do que ganha (hora extra ajuda)', money: true,
     base: G => ({ b: G.money + (G.kidSave || 0) }), prog: (G, c) => [Math.max(0, G.money + (G.kidSave || 0) - c.b), c.x],
+    done: (G, c) => G.money + (G.kidSave || 0) > 0 && G.money + (G.kidSave || 0) - c.b >= c.x, // no vermelho, não conta como "juntar"
     rw: () => B.stat('int', 1), win: c => `Você juntou ${B.fmt(c.x)} e nem precisou vender um rim.`,
     fail: () => B.pick(['Sua meta de poupar morreu na primeira promoção relâmpago.', 'O dinheiro que ia para a poupança foi para o delivery. Todo ele.']) },
   { id: 'nota80', icon: '📝', min: 10, w: 1.5, ok: G => inAny(G) && G.edu.grade >= 60 && G.edu.grade <= 80, n: () => 'Tirar nota acima de 80', how: 'Estudos → estudar e fazer prova',
@@ -94,7 +96,7 @@ const D = [
     show: G => G.job ? `Desempenho atual: ${G.job.perf}%` : 'Sem emprego no momento',
     rw: () => B.stat('hap', 3), win: () => 'A meta virou crachá novo.',
     fail: () => 'A promoção não veio. Mas você ganhou uma caneca escrito "Colaborador do mês" (de março).' },
-  { id: 'aumento', icon: '💵', min: 16, ok: G => { const o = jobOk(G); return !!o && (o.j.raise || 0) < 0.45 && (o.j.perf || 0) >= 45; },
+  { id: 'aumento', icon: '💵', min: 16, ok: G => { const o = jobOk(G); return !!o && !/^ml_/.test(o.j.id) && (o.j.raise || 0) < 0.45 && (o.j.perf || 0) >= 45; }, // soldo é tabelado: na farda, só promoção
     n: () => 'Conseguir um aumento', how: 'Carreira → pedir aumento',
     base: G => ({ jid: G.job.id, lvl: G.job.lvl, r: G.job.raise || 0 }),
     prog: (G, c) => [G.job && G.job.id === c.jid && ((G.job.raise || 0) > c.r + 0.001 || G.job.lvl > c.lvl) ? 1 : 0, 1],

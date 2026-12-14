@@ -100,7 +100,7 @@ add('cr_consultor', '👮', 'Do outro lado do balcão', 'Largue o crime e vire c
 add('pt_trofeu', '🏅', 'Pet de pódio', 'Vença um concurso de pets', G => pets(G).some(p => num(ptd(p).wins) >= 1));
 add('pt_truques', '🦮', 'Encantador(a) de bichos', 'Ensine 5 truques ao mesmo pet', G => pets(G).some(p => tricks(p) >= 5));
 add('pt_influ', '📸', 'Petfluencer', 'Faça seu pet passar de 10 mil seguidores', G => pets(G).some(p => !!ptd(p).inf));
-add('pt_nacional', '🏆', 'Campeão(ã) nacional de focinho', 'Vença o Campeonato Nacional Bobo Pet', G => moment(G, /Campeonato Nacional/));
+add('pt_nacional', '🏆', 'Campeão(ã) nacional de focinho', 'Vença o Campeonato Nacional Bobo Pet', G => moment(G, /Campeonato Nacional Bobo Pet/));
 add('pt_capi', '🦫', 'Amigo(a) da capivara', 'Receba 5 visitas da capivara do lago', G => { const l = petlife(G); return !!(l && l.capi && num(l.capi.visits) >= 5); });
 add('pt_zoo', '🦜', 'Zoológico em casa', 'Tenha 5 bichos vivos ao mesmo tempo', G => pets(G).filter(p => p.alive).length >= 5);
 
@@ -184,7 +184,7 @@ const extraTitles = G => {
   else if (h && (fl(G, 'cr_lenda') || num(h.legend) >= 70)) put(79, '🎩', 'Lenda do crime');
   else if (h && num(h.ok) >= 3) put(57, '💼', 'Golpista profissional');
   // pets
-  if (moment(G, /Campeonato Nacional/)) put(58, '🏆', (F ? 'Mãe' : 'Pai') + ' de pet campeão');
+  if (moment(G, /Campeonato Nacional Bobo Pet/)) put(58, '🏆', (F ? 'Mãe' : 'Pai') + ' de pet campeão');
   else if (pets(G).some(p => !!ptd(p).inf)) put(47, '📸', 'Tutor' + (F ? 'a' : '') + ' de petfluencer');
   // relações
   if (marriedYrs(G) >= 50) put(63, '🥇', 'Bodas de ouro');
@@ -234,7 +234,7 @@ if (Array.isArray(AC.CHALLENGES)) {
     { id: 'c2_sombras', icon: '🕶️', n: 'Virar Mestre(a) das Sombras na ABOBRA', chk: G => num((spy(G) || {}).rank) >= 5 },
     { id: 'c2_museu', icon: '🖼️', n: 'Roubar a Mona Bobo sem nunca ser preso(a)', chk: G => heistHit(G, /Museu/i, /Mona Bobo/) && !fn(G, 'prisonTimes') && !G.prison },
     { id: 'c2_ouro', icon: '🥇', n: 'Bodas de ouro com a mesma pessoa', chk: G => marriedYrs(G) >= 50 },
-    { id: 'c2_pet', icon: '🐾', n: 'Ter um pet campeão nacional', chk: G => moment(G, /Campeonato Nacional/) }
+    { id: 'c2_pet', icon: '🐾', n: 'Ter um pet campeão nacional', chk: G => moment(G, /Campeonato Nacional Bobo Pet/) }
   ].forEach(c => { if (!AC.CHALLENGES.some(x => x.id === c.id)) AC.CHALLENGES.push({ id: c.id, icon: c.icon, n: c.n, chk: safe(c.chk) }); });
 }
 })();

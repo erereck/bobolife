@@ -359,8 +359,14 @@ S.viewPos = () => {
     ...(e.majors || []).map(id => B.majorDef(id)).filter(m => m && B.MAJORS.includes(m)).map(m => ({ icon: m.icon, t: (lvl === 6 ? 'Doutorado em ' : 'Mestrado em ') + m.name, s: 'Bolsa de ' + B.fmt(B.price(lvl === 6 ? 37000 : 25000)) + '/ano', fn: () => UI().act(() => S.enrollPos(m, lvl)) }))]
   };
 };
+// formação militar em internato (escola/academia) ou engajado no quartel: curso só depois
+const mlBusy = G => { const s = G.ml; return !!(s && s.st === 'ativo' && G.job && /^ml_/.test(G.job.id) && (s.esc > 0 || s.tr === 'eng')); };
+const mlBusyTxt = G => G.ml.esc > 0
+  ? 'Você está em formação militar, em regime de internato e tempo integral. A faculdade fica para depois da formatura.'
+  : `Engajad${B.o()}, você vive em regime de quartel, em tempo integral. Curso, só depois da baixa (ou do concurso para sargento).`;
 S.enrollPos = (m, lvl) => {
   const G = B.G, e = G.edu;
+  if (mlBusy(G)) return { t: mlBusyTxt(G), icon: '🎒' };
   if (G.me.int < (lvl === 6 ? 65 : 55) && B.chance(0.6)) return { t: 'Seu projeto de pesquisa foi recusado. O avaliador escreveu só "não".', icon: '📄', c: 'bad' };
   e.stage = 'pos'; e.posLevel = lvl; e.major = m.id; e.year = 0; e.public = true; e.cost = 0; e.school = `Universidade Federal de ${G.city}`;
   if (G.job && !B.sys.career.isPartTime()) B.sys.career.quit(true);
@@ -371,6 +377,7 @@ S.enroll = async (m, kind) => {
   const G = B.G, e = G.edu, UIx = UI();
   if (G.me.age < 17) return UIx.info('Calma!', `Você ainda é muito ${B.g('novo', 'nova')} para isso.`);
   if (['facul', 'tecnico', 'pos'].includes(e.stage)) return UIx.info('Já estudando', 'Termine (ou tranque) o curso atual primeiro.');
+  if (mlBusy(G)) return UIx.info(G.ml.esc > 0 ? 'Regime de internato' : 'Vida de quartel', mlBusyTxt(G), '🎒');
   if (kind !== 'pos' && (e.majors || []).includes(m.id)) return UIx.info(B.g('Já formado', 'Já formada'), `Você já tem diploma de ${m.name}. Que tal uma pós ou um curso novo?`);
   const cost = B.price(m.cost);
   const opts = [];

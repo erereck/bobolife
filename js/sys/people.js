@@ -152,7 +152,7 @@ P.actionsFor = p => {
   if (!kid) { if (a >= 4) out.push(A('🥰', 'Elogiar', () => P.compliment(p))); if (a >= 8) out.push(A('🎁', 'Dar presente', () => P.gift(p))); out.push(A('🤗', 'Abraçar', () => P.hug(p))); }
   if (a >= 6 && (['mae', 'pai', 'avo', 'padrasto'].includes(r) || (r === 'conjuge') || (r === 'filho' && p.age >= 25) || (['amigo', 'melhoramigo', 'irmao'].includes(r) && p.age >= 18))) out.push(A('💸', a < 14 ? 'Pedir um trocado' : 'Pedir dinheiro', () => P.askMoney(p)));
   if (a >= 8 && !kid) out.push(A('😜', 'Pregar uma peça', () => P.prank(p)), A('😤', 'Discutir', () => P.argue(p)), A('🤬', 'Insultar', () => P.insult(p)));
-  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'avo'].includes(r) && !isPartner(p) && !(['mae', 'pai', 'padrasto'].includes(r) && p.age > 60) && (a < 18 || p.age >= 18)) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
+  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'avo', 'mae', 'pai', 'padrasto'].includes(r) && !isPartner(p) && (a < 18 || p.age >= 18)) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
   // específicos
   if (['amigo', 'colega', 'conhecido'].includes(r) && a >= 6) out.push(A('⭐', 'Chamar de melhor amig' + B.gp(p, 'o', 'a'), () => P.bestie(p)));
   if (['amigo', 'melhoramigo', 'colega', 'conhecido', 'ex'].includes(r) && a >= 14 && p.age >= 14 && ((a >= 18 && p.age >= 18 && Math.abs(p.age - a) < 25) || (a < 18 && p.age < 18 && Math.abs(p.age - a) <= 2))) out.push(A('😏', 'Dar em cima', () => P.flirt(p)));
@@ -214,7 +214,7 @@ P.gift = async p => {
   if (!B.pay(cost)) return { t: 'Você não tem dinheiro pra isso.', icon: '💸', c: 'bad' };
   const gain = Math.min(30, Math.round(4 + Math.log10(v) * 4));
   B.bond(p, gain); B.stat('karma', 1);
-  if (v >= 90000) { p.money = (p.money || 0) + cost; B.memory('Deu um carro para ' + B.first(p), '🚗'); }
+  if (v >= 90000) { B.npcCash(p, cost); B.memory('Deu um carro para ' + B.first(p), '🚗'); }
   return { t: `Você deu ${what} para ${B.first(p)}. ${B.pick(['Amou!', 'Ficou emocionad' + B.gp(p, 'o', 'a') + '!', 'Postou nos stories agradecendo.'])}`, icon: '🎁', c: 'good' };
 };
 P.hug = p => {
@@ -284,7 +284,7 @@ P.giveMoney = async p => {
   const n = Math.round(+String(v || '').replace(/\D/g, ''));
   if (!n) return null;
   if (!B.pay(n)) return { t: 'Você não tem esse dinheiro.', icon: '💸', c: 'bad' };
-  p.money = (p.money || 0) + n; B.bond(p, Math.min(25, 3 + Math.round(Math.log10(n) * 3)));
+  B.npcCash(p, n); B.bond(p, Math.min(25, 3 + Math.round(Math.log10(n) * 3)));
   return { t: `Você deu ${B.fmt(n)} para ${B.first(p)}.`, icon: '🏠', c: 'good' };
 };
 P.care = p => {

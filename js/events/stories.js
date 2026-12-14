@@ -16,6 +16,13 @@ const esperto = (b = 0) => L(0.45 + b + ((B.me().int || 50) - 50) / 120 + (B.tra
 const charme = (b = 0.5) => L(b + (B.trait('carismatico') ? 0.2 : 0) + (B.trait('malandro') ? 0.05 : 0) - (B.trait('timido') ? 0.15 : 0) + ((B.me().look || 50) - 50) / 250);
 const hab = (k, b = 0.4) => L(b + (B.skill(k) || 0) / 150);
 const gg = (g, m, f) => (g === 'f' ? f : m); // gênero de alguém guardado só como 'm'/'f'
+// vizinho fixo do sistema Minha casa (home.js): onde mora e quem é o vizinho do lado
+const HMx = () => (B.sys && B.sys.home) || null;
+const temCanto = G => !!(G.home || G.rent);
+const PRED_RE = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
+const predioFB = G => { const a = G.home ? (G.assets || []).find(x => x.uid === G.home && x.kind === 'casa') : null; if (a) return ['quitinete', 'apto', 'cobertura'].includes(a.cat) || PRED_RE.test(a.name || ''); return !!(G.rent && PRED_RE.test(G.rent.name || '')); };
+const emPredio = G => { if (!temCanto(G)) return false; const h = HMx(); return h && h.predio ? !!h.predio(G) : predioFB(G); };
+const vizHM = G => { const n = G.hm && G.hm.nb; return n && n.first ? n : null; };
 const ele = p => B.gp(p, 'ele', 'ela');
 const gAmor = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.pick(['m', 'f']); return me.g === 'f' ? 'm' : 'f'; };
 const compat = g => { const me = B.me(); return me.orient === 'b' || (me.orient === 'g' ? g === me.g : g !== me.g); };
@@ -213,7 +220,8 @@ const viz = () => `${get(K, 'g') === 'f' ? 'Dona' : 'Seu'} ${get(K, 'nome') || '
 const vg = (m, f) => gg(get(K, 'g'), m, f);
 cap(K, 1, {
   min: 18, max: 70, p: 0.03,
-  setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.firstName(g, G.country) }; },
+  cond: G => !temCanto(G) || emPredio(G), // história de prédio: elevador, corredor, condomínio
+  setup: G => { const g = B.pick(['m', 'f']), v = vizHM(G); let n = B.firstName(g, G.country); if (v && n === v.first) n = B.firstName(g, G.country); return { g, n }; },
   icon: '🕶️', title: (G, c) => gg(c.g, 'O vizinho novo', 'A vizinha nova'),
   text: (G, c) => `Alguém se mudou pro apartamento ao lado do seu: ${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n}. Usa óculos escuros até no elevador, recebe caixas à meia-noite e, quando perguntam o que faz da vida, responde: "Importação." De quê? "Coisas."`,
   choices: [
@@ -1044,13 +1052,19 @@ const vg = (m, f) => gg(get(K, 'g'), m, f);
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); put(K, 'pts', 0); };
 cap(K, 1, {
   min: 25, max: 80, p: 0.03,
-  setup: () => { const g = B.pick(['m', 'f']); return { g, n: B.pick(VELHOS[g]) }; },
+  cond: G => !temCanto(G) || !emPredio(G), // vizinho de muro: só fora de prédio
+  setup: G => { const v = temCanto(G) ? vizHM(G) : null; if (v) return { g: v.g, n: v.first, hm: true }; const g = B.pick(['m', 'f']); return { g, n: B.pick(VELHOS[g]) }; },
   icon: '🥩', title: 'Picanha ofendida',
   text: (G, c) => `No churrasco de domingo, ${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n}, ${gg(c.g, 'seu vizinho', 'sua vizinha')} de muro, provou sua picanha e soltou, alto o bastante pra rua ouvir: "Tá mais pra sola de chinelo que pra picanha." Silêncio. Até o cachorro parou de mastigar.`,
   choices: [
     { t: 'Desafiar pra um duelo de churrasco', fx: (G, c) => { avanca(K, 1); guarda(c); return 'Vocês apertaram as mãos por cima do muro. A rua já está fazendo apostas.'; } },
     { t: 'Responder com um áudio de 6 minutos no grupo da rua', fx: (G, c) => { avanca(K, 1); guarda(c); return 'O áudio teve três partes, uma pausa dramática e a frase "eu não vou nem comentar", seguida de quatro minutos comentando. Guerra declarada.'; } },
-    { t: 'Rir e pedir a receita', fx: (G, c) => { fim(K); S('karma', 3); B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: Math.max(30, B.age() + B.rand(0, 15)), bond: 65 }); return ok(`${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n} ficou ${gg(c.g, 'desarmado', 'desarmada')}, ensinou o segredo (sal grosso e paciência) e agora vocês fazem churrasco juntos todo domingo.`); } }
+    { t: 'Rir e pedir a receita', fx: (G, c) => {
+      fim(K); S('karma', 3);
+      const v = c.hm ? vizHM(G) : null, old = v && v.first === c.n && v.friend ? B.npc(v.friend) : null;
+      if (old && old.alive) B.bond(old, 8);
+      else { const p = B.newNpc({ rel: 'amigo', g: c.g, first: c.n, last: v && v.first === c.n ? v.last : undefined, age: v && v.first === c.n ? v.age : Math.max(30, B.age() + B.rand(0, 15)), bond: 65 }); if (v && v.first === c.n) { p.hmNb = true; v.friend = p.id; } }
+      return ok(`${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n} ficou ${gg(c.g, 'desarmado', 'desarmada')}, ensinou o segredo (sal grosso e paciência) e agora vocês fazem churrasco juntos todo domingo.`); } }
   ]
 });
 cap(K, 2, {

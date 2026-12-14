@@ -112,8 +112,16 @@ C.quit = silent => {
   B.npcs('chefe').forEach(p => p.rel = 'conhecido');
   if (!silent) B.log(`Você pediu demissão do cargo de ${t}.`);
 };
+const mlReserve = G => !!(G.ml && G.ml.st === 'reserva');
 C.retire = auto => {
   const G = B.G;
+  // militar da reserva não se aposenta de novo pelo INSS: só larga o emprego civil e segue com os proventos da reserva
+  if (mlReserve(G)) {
+    if (G.job) C.quit(true);
+    const t = `Você deixou o emprego civil${auto ? ' de vez' : ''}. Como militar da reserva, nada de aposentadoria do INSS: os proventos da farda continuam pagando o pão de queijo.`;
+    if (auto) B.log(t, 'good');
+    return { t, icon: '🎖️', c: 'good' };
+  }
   const avg = (G.flags.salSum || 0) / Math.max(1, G.flags.salN || 1) / G.cpi;
   const yrs = G.flags.inssYears || 0;
   G.pension = Math.round(Math.min(95000, Math.max(18000, avg * Math.min(1, 0.6 + yrs * 0.01))));
@@ -309,7 +317,7 @@ C.view = () => {
   }
   if (a >= 10) items.push({ icon: '🧰', t: 'Bicos', s: 'Dinheiro rápido', go: true, fn: () => UI().push(C.viewGigs) });
   if (B.sys.special && a >= 6) items.push(...B.sys.special.items());
-  if (a >= 55 && !G.flags.retired && (G.flags.inssYears || 0) >= 10) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentar-se', s: `${Math.round(G.flags.inssYears || 0)} anos de contribuição`, fn: () => UI().act(async () => { if (!await UI().confirm('Aposentar?', 'Você vai parar de trabalhar e viver da aposentadoria do INSS.', 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
+  if (a >= 55 && !G.flags.retired && !mlReserve(G) && (G.flags.inssYears || 0) >= 10) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentar-se', s: `${Math.round(G.flags.inssYears || 0)} anos de contribuição`, fn: () => UI().act(async () => { if (!await UI().confirm('Aposentar?', 'Você vai parar de trabalhar e viver da aposentadoria do INSS.', 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
   if (G.flags.retired) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentad' + B.o(), s: `Benefício do INSS: ${B.fmt(B.price(G.pension || 0))}/ano` });
   if (a < 3) items.push({ empty: 'Você é um bebê. Sua única carreira é chorar e dormir.' });
   else if (!items.length) items.push({ empty: 'Ainda é cedo para pensar em carreira. Vá brincar!' });

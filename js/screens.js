@@ -81,13 +81,14 @@ S.game = () => {
 
 // ---------- morte ----------
 const epitaph = (G, t) => {
-  const n = G.me.first;
+  const n = G.me.first, o = G.me.g === 'f' ? 'a' : 'o';
+  let nw = G.money || 0; try { nw = B.netWorth(G); } catch (e) { }
   const list = {
-    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu alguns.', 'Sant': 'O céu ganhou mais um anjo (que pagava as contas em dia).',
+    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu alguns.', 'Sant': nw < 0 ? 'O céu ganhou mais um anjo (que deixou umas continhas por aqui).' : 'O céu ganhou mais um anjo (que pagava as contas em dia).',
     'Vilã': 'Ninguém foi ao velório. Só por garantia.', 'Celebridade': 'Saiu de cena, mas não dos stories.', 'Partiu cedo demais': 'Uma vela que queimou rápido e brilhou forte.'
   };
   for (const k in list) if (t.n.startsWith(k.slice(0, 6))) return list[k];
-  return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, `"Eu avisei que não estava me sentindo bem." — ${n}`, `${n} viveu do seu jeito. Meio bobo, mas do seu jeito.`]);
+  return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, `"Eu avisei que não estava me sentindo bem." — ${n}`, `${n} viveu do seu jeito. Meio bob${o}, mas do seu jeito.`]);
 };
 // profissão mais marcante no fim da vida (emprego atual, carreira especial ativa, ou o que fez por último)
 S.lastProfession = G => {
@@ -281,6 +282,8 @@ S.viewHelp = () => ({
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalho', s: 'No computador, aperte espaço para envelhecer.' },
     { h: 'Novidades' },
+    { icon: '👨‍👧', t: 'Filhos que crescem', s: 'Seus filhos fazem ENEM, se formam, arrumam emprego, casam e te dão netos. Você decide se paga cursinho e faculdade.' },
+    { icon: '👵', t: 'Melhor idade', s: 'Em Ações (60+): hidroginástica, dominó, coral, baile, excursão e a turma da praça.' },
     { icon: '🎖️', t: 'Carreira militar', s: 'Em Carreira → Forças Armadas (17+): concurso para sargento ou oficial, postos com os nomes de cada força e reserva remunerada.' },
     { icon: '🏡', t: 'Minha casa', s: 'Em Bens (18+): onde você mora, astral da casa, reformas, festas e o vizinho.' },
     { icon: '🏺', t: 'Relíquias de família', s: 'Objetos que passam de geração em geração e ganham história. Veja na ficha (Você) e escolha para quem deixar.' },

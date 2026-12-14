@@ -237,7 +237,7 @@ RL.agrado = p => {
   const v = P$(B.rand(20, 100));
   if (B.cash() < v) return { t: 'Nem um trocadinho sobrando no bolso.', icon: '💸' };
   if (!lim('agrado', p)) return busy;
-  B.money(-v); p.money = (p.money || 0) + v; B.bond(p, B.rand(6, 10));
+  B.money(-v); B.npcCash(p, v); B.bond(p, B.rand(6, 10));
   return { t: `Você deu ${R$(v)} escondido pra ${B.first(p)} e sussurrou "não conta pros seus pais". ${B.pick(['Gastou tudo em figurinha.', 'Comprou um presente pra você com metade. Você quase chorou.', 'Contou pros pais em menos de cinco minutos.'])}`, icon: '🤫', c: 'good' };
 };
 

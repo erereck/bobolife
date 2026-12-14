@@ -94,7 +94,7 @@ GR.gain = (t, why, o = {}) => {
   s.p[t] = 0; if (c) s.p[c] = 0;
   if (!o.noMem) B.memory(`Tornou-se ${GR.adj(t)}`, icon(t));
   if (c) return `Você deixou de ser ${GR.adj(c)} e virou ${GR.adj(t)}.`;
-  if (dropped) return `Agora você é ${GR.adj(t)}. O lado ${GR.adj(dropped)} foi ficando para trás.`;
+  if (dropped) return `Agora você é ${GR.adj(t)}. O lado ${TR[dropped] ? TR[dropped][0] : GR.adj(dropped)} foi ficando para trás.`; // "o lado" pede o adjetivo no masculino
   return `Agora você é ${GR.adj(t)}.`;
 };
 // perde um traço. Se ele for o único, troca pelo oposto (quando existe e swap != false) para ninguém ficar sem personalidade.
@@ -120,6 +120,9 @@ const sum = (A, keys) => {
   return n;
 };
 const FKEYS = ['trips', 'countries', 'crimes', 'prisonTimes', 'divorces', 'fired', 'bankrupt', 'personalBankrupt', 'friendsMade', 'bigPurchases'];
+// torneios de hobby do ano (B.limit 'hb_<k>' em hobbies2.js) e pódios do ano por tipo de hobby: competir também é exercitar
+const hbComp = (A, kind) => Object.keys(B.SKILLS || {}).filter(k => B.SKILLS[k][kind]).reduce((n, k) => n + (A['hb_' + k] || 0), 0);
+const hbPod = (G, kind, age) => (Array.isArray(G.trophies) ? G.trophies : []).filter(t => t && t.age === age && B.SKILLS && B.SKILLS[t.k] && B.SKILLS[t.k][kind]).length;
 const skillSum = (G, kind) => Object.keys(B.SKILLS || {}).filter(k => B.SKILLS[k][kind]).reduce((s, k) => s + ((G.skills && G.skills[k]) || 0), 0);
 const MENTAL = new Set(['depressao', 'ansiedade', 'burnout', 'insonia']);
 const snap = G => {
@@ -142,11 +145,11 @@ const busy = G => !!(G.job || B.inSchool() || G.prison || (G.biz && G.biz.length
    otimista       felicidade 80+ por 3 anos seguidos ou mais (90+ conta mais)
    ansioso        mortes de pessoas próximas, doenças novas (mentais pesam mais), divórcio, demissão, falência, prisão, felicidade < 30
    -ansioso       terapia, meditação, benzedeira, chá, spa, felicidade alta → perde 'ansioso'
-   atleta         academia, corrida, treinos (futebol, prisão, agente), ganho em habilidades esportivas, jogador profissional
+   atleta         academia, corrida, treinos (futebol, prisão, agente), ganho em habilidades esportivas, jogador profissional, torneios e pódios de hobbies esportivos
    aventureiro    viagens e países novos, mochilão, loucuras (paraquedas, Everest, touro mecânico, OVNI, recorde, tatuagem...)
    gastador       spa, plástica, cassino, loteria, raspadinha, compra de seguidores, compras e bens caros, compras milionárias
    economico      adulto que fechou o ano com bem mais dinheiro (≥35% do salário ou R$ 10 mil reais) sem gastança
-   artista        ganho em habilidades artísticas, ensaios, lançamentos, testes e concursos de música; carreira artística
+   artista        ganho em habilidades artísticas, ensaios, lançamentos, testes e concursos de música; carreira artística, torneios e pódios de hobbies artísticos
    sossegar       sem exercício (40+), sem viagens/loucuras (40+), sem brigas/crimes (30+), sem crimes (35+) e sem arte (30+) por
                   uns 10 anos → perde atleta, aventureiro, encrenqueiro, malandro e artista
    Se o jogador tem o traço oposto (ex.: preguiçoso e estuda muito), primeiro ele PERDE o oposto; só depois pode ganhar.
@@ -171,14 +174,16 @@ const metrics = (G, A, pv, nw) => {
   let ill = 0; for (const id of nw.dis) if (!pv.dis.includes(id)) { const def = B.DISEASES[id] || {}; ill += MENTAL.has(id) ? 1.5 : (def.hit || 0) >= 4 ? 1 : 0.3; }
   const loss = deaths * 1.5 + ill + d('divorces') * 1.5 + d('fired') + d('bankrupt') + d('personalBankrupt') + (hap < 30 ? 1 : 0) + jailed * 0.5;
   const calm = sum(A, ['therapy', 'meditate', 'benze', 'tea', 'spa']) + (hap >= 75 ? 0.5 : 0);
-  const sport = sum(A, ['gym', 'run', 'pgym', 'fbtrain', 'ag_train', 'peneira']) * 0.8 + Math.max(0, nw.sp - pv.sp) / 6 + (G.career && G.career.fb && G.career.fb.stage === 'pro' ? 1.5 : 0);
+  const sport = sum(A, ['gym', 'run', 'pgym', 'fbtrain', 'ag_train', 'peneira']) * 0.8 + Math.max(0, nw.sp - pv.sp) / 6 + (G.career && G.career.fb && G.career.fb.stage === 'pro' ? 1.5 : 0)
+    + hbComp(A, 'sport') * 0.8 + hbPod(G, 'sport', age - 1) * 0.4;
   const crazy = sum(A, ['sky', 'everest', 'bull', 'ufo', 'record', 'pepper', 'tattoo', 'bbb', 'tv', 'escape']);
   const adv = (d('trips') + d('countries') + (A.tr_mochilao || 0) * 0.5) * 1.1 + crazy * 0.8;
   const bought = (G.assets || []).filter(a => a.bought === age - 1 && (a.price || 0) >= B.price(5000)).length;
   const spend = sum(A, ['spa', 'plastic', 'casino', 'lottery', 'scratch', 'buyfol', 'shop_']) * 0.6 + bought * 0.6 + d('bigPurchases') * 1.5;
   const inc = salaryReal(G), dm = nw.m - pv.m;
   const save = age >= 18 && inc > 0 && spend < 0.6 && dm >= Math.max(10000, inc * 0.35) ? (dm >= Math.max(50000, inc * 0.6) ? 2 : 1.3) : 0;
-  const art = Math.max(0, nw.ar - pv.ar) / 8 + sum(A, ['rehearse', 'single', 'album', 'audition', 'kidsong', 'kidcontest']) * 0.4 + (G.career && (G.career.music || G.career.act) ? 0.6 : 0);
+  const art = Math.max(0, nw.ar - pv.ar) / 8 + sum(A, ['rehearse', 'single', 'album', 'audition', 'kidsong', 'kidcontest']) * 0.4 + (G.career && (G.career.music || G.career.act) ? 0.6 : 0)
+    + hbComp(A, 'art') * 0.5 + hbPod(G, 'art', age - 1) * 0.3;
   return {
     esforcado: effort, preguicoso: Math.max(0, lazy - study * 0.3), bondoso: kind, '-bondoso': K <= 30 ? (35 - K) / 6 : 0,
     malandro: crime * 0.8 + (G.mafia ? 1 : 0), encrenqueiro: fights * 0.7 + jailed * 1.5 + crime * 0.3,

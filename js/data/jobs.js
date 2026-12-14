@@ -26,7 +26,7 @@ B.job({
 B.job({
   id: 'baba', name: 'Babá', icon: '🍼', cat: 'Meio período',
   req: { edu: 0, int: 20, look: 0, minAge: 14 },
-  ladder: [['Babá do vizinho', 6000], ['Babá de confiança', 8000], ['Babá mais disputada do condomínio', 11000]],
+  ladder: [['Babá do vizinho', 6000], ['Babá de confiança', 8000], ['Babá mais disputado do condomínio', 11000]],
   stress: 1, pt: true, concurso: false,
   desc: 'Ganhe dinheiro assistindo desenho com crianças que não são suas.'
 });
@@ -182,7 +182,7 @@ B.job({
 B.job({
   id: 'diarista', name: 'Diarista', icon: '🧽', cat: 'Serviços gerais',
   req: { edu: 0, int: 0, look: 0, minAge: 18 },
-  ladder: [['Diarista', 18000], ['Diarista com clientela fixa', 24000], ['Diarista disputada do bairro', 32000], ['Governanta de mansão', 48000]],
+  ladder: [['Diarista', 18000], ['Diarista com clientela fixa', 24000], ['Diarista disputado do bairro', 32000], ['Mordomo de mansão', 48000]],
   stress: 2, pt: false, concurso: false,
   desc: 'A patroa diz que você é "praticamente da família". Menos na hora do 13º.'
 });

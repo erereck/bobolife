@@ -75,91 +75,168 @@ const FIGHTERS = ['Zé Marreta', 'Dona Socorro Voadora', 'Tião Armário', 'Kát
 // torneios por habilidade: lv = nomes por nível ({c} = cidade), mg = minijogo
 // kind: duel (chaveamento), race (tempo), judge (júri)
 // ======================================================================
+// frases: w = vitória · l = derrota (vale para qualquer rodada) · l1 = só para quem caiu logo na estreia · q = "quase" (bateu na trave do pódio)
+// cada frase pode ser função (L) => texto, para combinar com o nível da prova (ex.: horta × flores × abóbora gigante)
+const byLv = (hort, flor, abob) => L => (L >= 3 ? abob : L === 1 ? flor : hort);   // jardinagem: horta (0, 2), flores (1), abóbora (3, 4)
+const orat = (spell, speech) => L => (L === 1 ? speech : spell);                     // inglês: oratória só no nível 1; o resto é soletrar
 const TOUR = {
   xadrez: { nm: 'xadrez', mg: 'jk', kind: 'duel', sub: 'Xadrez relâmpago: vença a melhor de 3 lendo o estilo do adversário!',
     lv: ['Torneio de Xadrez da Praça', 'Aberto {c} de Xadrez', 'Campeonato Estadual de Xadrez Relâmpago', 'Campeonato Nacional de Xadrez', 'Mundial de Xadrez Bobo'],
-    w: ['Você deu xeque-mate com um peão e o adversário ficou encarando o tabuleiro por dez minutos.', 'O adversário ofereceu empate; você recusou com uma sobrancelha levantada. E venceu.'],
-    l: ['Você esqueceu que o cavalo anda em L. O cavalo não esqueceu.', 'Você perdeu a rainha no quinto lance e a dignidade no sexto.'] },
+    w: ['Você deu xeque-mate com um peão e o adversário ficou encarando o tabuleiro por dez minutos.', 'O adversário ofereceu empate; você recusou com uma sobrancelha levantada. E venceu.',
+      'Você sacrificou a dama de propósito. A plateia gemeu; três lances depois, aplaudiu.', 'Seu adversário pediu para ir ao banheiro e voltou já sabendo que tinha perdido.'],
+    l: ['Você esqueceu que o cavalo anda em L. O cavalo não esqueceu.', 'Você perdeu a rainha no quinto lance e a dignidade no sexto.',
+      'Você estourou o tempo no relógio com a partida ganha. O relógio não tem coração.', 'Você passou dez minutos planejando um ataque genial e levou mate em um lance.'],
+    q: ['Ficou um peão de diferença entre você e a medalha. Um peão!', 'Na partida do bronze, você tinha vantagem, ofereceu empate na hora errada e perdeu no tempo.'] },
   natacao: { nm: 'natação', mg: 'tim', kind: 'race', sport: 1, sub: 'Acerte a virada na borda! Três voltas.',
     lv: ['Travessia da Piscina do Clube', 'Torneio {c} de Natação', 'Campeonato Estadual de Natação', 'Troféu Nacional de Natação Bobo', 'Mundial Aquático Bobo'],
-    w: ['Você bateu na borda um dedo antes de todo mundo. Um dedo! Valeu cada treino às 5 da manhã.', 'Você nadou tão rápido que a touca saiu sozinha. Recorde do campeonato!'],
-    l: ['Você queimou a largada, voltou e nadou mesmo assim. Chegou quando já estavam secando as raias.', 'Seus óculos encheram de água na primeira volta. Você nadou por instinto.'] },
+    w: ['Você bateu na borda um dedo antes de todo mundo. Um dedo! Valeu cada treino às 5 da manhã.', 'Você nadou tão rápido que a touca saiu sozinha. Recorde do campeonato!',
+      'Sua virada na borda foi tão perfeita que o juiz pediu para ver o replay.', 'Você saiu da piscina, olhou o placar e só então lembrou de respirar.'],
+    l: ['Você queimou a largada, voltou e nadou mesmo assim. Chegou quando já estavam secando as raias.', 'Seus óculos encheram de água na primeira volta. Você nadou por instinto.',
+      'Você errou a virada e deu de cara com a borda. A touca salvou sua dignidade, mais ou menos.', 'Você nadou costas olhando o teto e foi parar na raia do vizinho.'],
+    q: ['Faltou um palmo para o pódio. Um palmo! Você vai sonhar com essa borda.', 'Você estava no pódio até a última volta, quando o braço simplesmente pediu demissão.'] },
   futebol: { nm: 'futebol', mg: 'pen', kind: 'duel', sport: 1, sub: 'Empatou no tempo normal. Decisão nos pênaltis!',
     lv: ['Pelada Valendo Coxinha do Bairro', 'Copa {c} de Várzea', 'Copa Estadual de Futebol Amador', 'Taça Nacional da Pelada', 'Mundial de Futebol Amador Bobo'],
-    w: ['Seu time ganhou nos pênaltis e você levantou o troféu como se fosse a Copa do Mundo.', 'Você fez o gol do título de canela. Gol é gol.'],
-    l: ['Seu time levou de sete e o goleiro culpou o sol.', 'Você perdeu um gol sem goleiro. Vai rever esse lance nos pesadelos.'] },
+    w: ['Seu time ganhou nos pênaltis e você levantou o troféu como se fosse a Copa do Mundo.', 'Você fez o gol do título de canela. Gol é gol.',
+      'O goleiro adversário pulou para um lado, a bola foi para o outro e a torcida invadiu o campo (eram oito pessoas).', 'Você bateu o pênalti decisivo com paradinha. O coração da torcida parou junto.'],
+    l: ['Seu time levou de sete e o goleiro culpou o sol.', 'Você perdeu um gol sem goleiro. Vai rever esse lance nos pesadelos.',
+      'O juiz marcou um pênalti que só ele viu. Contra vocês, claro.', 'Seu time chegou atrasado, sem meião e com o goleiro de chinelo. Deu no que deu.'],
+    q: ['A disputa do bronze foi para os pênaltis e a sua cobrança explodiu na trave. A trave ainda está vibrando.', 'Vocês perderam a semifinal no último minuto, num gol contra que você prefere não comentar.'] },
   culinaria: { nm: 'culinária', mg: 'mem', kind: 'judge', sub: 'Lembre onde estão os ingredientes: ache os pares!',
     lv: ['Concurso de Bolos da Igreja', 'Festival Gastronômico {c}', 'Copa Estadual de Cozinha Amadora', 'MasterBobo Amador', 'Mundial dos Chefs Bobos'],
-    w: ['O júri provou seu prato e um deles chorou. De emoção, juram.', 'Seu bolo de cenoura com cobertura de chocolate fez o jurado pedir a receita "pra mãe dele".'],
-    l: ['Seu suflê murchou bem na hora da avaliação.', 'Você confundiu sal com açúcar. O jurado bebeu dois copos d\'água seguidos.'] },
+    w: ['O júri provou seu prato e um deles chorou. De emoção, juram.', 'Seu bolo de cenoura com cobertura de chocolate fez o jurado pedir a receita "pra mãe dele".',
+      'Um jurado repetiu o prato três vezes "só para ter certeza".', 'Seu pudim não tinha um furinho sequer. O júri aplaudiu de pé.'],
+    l: ['Seu suflê murchou bem na hora da avaliação.', 'Você confundiu sal com açúcar. O jurado bebeu dois copos d\'água seguidos.',
+      'O forno do evento desligou no meio do preparo. Você serviu tudo "al dente". Até o frango.', 'Você esqueceu de tirar a etiqueta do pote de tempero pronto. O júri leu a etiqueta antes de provar.'],
+    q: ['O júri amou o seu prato, mas achou que faltou "um pouquinho de sal". Um pouquinho de sal te tirou do pódio.', 'Ficou a meio ponto do pódio porque a sobremesa chegou à mesa dois minutos depois do prazo.'] },
   canto: { nm: 'canto', mg: 'rhy', kind: 'judge', art: 1, sub: 'Siga o tom: toque nas notas no tempo certo!',
     lv: ['Show de Calouros da Quermesse', 'Festival {c} da Canção', 'Festival Estadual de Música', 'Festival Nacional A Voz Bobo', 'Festival Mundial Bobovisão'],
-    w: ['Você segurou a nota final por 14 segundos e a plateia se levantou.', 'Os jurados viraram as cadeiras antes do primeiro refrão.'],
-    l: ['Sua voz falhou bem no agudo. O microfone deu microfonia em solidariedade.', 'Você esqueceu a letra e cantou "lá-lá-lá" com muita convicção.'] },
+    w: ['Você segurou a nota final por 14 segundos e a plateia se levantou.', 'Os jurados viraram as cadeiras antes do primeiro refrão.',
+      'No fim da música, até o técnico de som estava chorando no fone.', 'Você cantou com tanta emoção que a plateia acendeu a lanterna do celular sem ninguém pedir.'],
+    l: ['Sua voz falhou bem no agudo. O microfone deu microfonia em solidariedade.', 'Você esqueceu a letra e cantou "lá-lá-lá" com muita convicção.',
+      'Você entrou no tom errado e passou a música inteira procurando o certo.', 'A base travou no refrão e você repetiu "amor, amor, amor" até alguém desligar o som.'],
+    q: ['Os jurados elogiaram "a emoção", que é o que jurado diz quando a afinação não ajudou. Faltou pouco.', 'Você ficou a um ponto do pódio por causa de uma tosse bem no meio do agudo.'] },
   violao: { nm: 'violão', mg: 'rhy', kind: 'judge', art: 1, sub: 'Toque no ritmo, sem arrebentar a corda!',
     lv: ['Luau Valendo Pastel', 'Festival {c} de Violeiros', 'Festival Estadual de Viola e Violão', 'Festival Nacional do Violão Bobo', 'Mundial de Violão Bobo'],
-    w: ['Seu solo foi tão bonito que até o técnico de som largou o celular.', 'Uma corda arrebentou no meio e você venceu com cinco. Lenda.'],
-    l: ['Uma corda arrebentou no meio da música e você terminou assobiando.', 'Você afinou o violão por oito minutos e o tempo acabou.'] },
+    w: ['Seu solo foi tão bonito que até o técnico de som largou o celular.', 'Uma corda arrebentou no meio e você venceu com cinco. Lenda.',
+      'Você tocou um chorinho tão rápido que o júri pediu para ver seus dedos de perto.', 'No último acorde, a plateia ficou em silêncio de respeito e depois explodiu.'],
+    l: ['Uma corda arrebentou no meio da música e você terminou assobiando.', 'Você afinou o violão por oito minutos e o tempo acabou.',
+      'A palheta caiu dentro do violão no primeiro acorde. Você tocou com a unha e com fé.', 'Você abriu com "Asa Branca" e o júri suspirou: era a nona "Asa Branca" do dia.'],
+    q: ['Seu arranjo era lindo, mas o júri achou "longo demais". Eram 11 minutos. Ficou na porta do pódio.', 'Você errou um acorde só, no finalzinho. O suficiente para ficar fora do pódio por um triz.'] },
   piano: { nm: 'piano', mg: 'rhy', kind: 'judge', art: 1, sub: 'Toque no tempo da partitura!',
     lv: ['Recital da Escolinha de Música', 'Concurso {c} de Piano', 'Concurso Estadual de Piano', 'Concurso Nacional de Piano Bobo', 'Concurso Internacional de Piano Bobo'],
-    w: ['Você tocou a peça inteira de olhos fechados. A banca ficou de boca aberta.', 'A plateia pediu bis. A banca também, mas disfarçou.'],
-    l: ['Você virou duas páginas da partitura de uma vez e improvisou o resto.', 'O banquinho estava baixo demais e você tocou como um tiranossauro.'] },
+    w: ['Você tocou a peça inteira de olhos fechados. A banca ficou de boca aberta.', 'A plateia pediu bis. A banca também, mas disfarçou.',
+      'Você tocou Chopin com tanta delicadeza que um jurado esqueceu de anotar a nota.', 'O piano do teatro estava desafinado e mesmo assim soou como um piano de cauda nas suas mãos.'],
+    l: ['Você virou duas páginas da partitura de uma vez e improvisou o resto.', 'O banquinho estava baixo demais e você tocou como um tiranossauro.',
+      'Seu celular tocou no bolso no meio da sonata. O toque era funk.', 'Você esqueceu a partitura em casa e tocou de memória. Sua memória discordou da partitura.'],
+    q: ['Você ficou fora do pódio por causa de um pedal pisado na hora errada. Um pedal!', 'A banca disse que você tocou "certinho demais". Você não sabe se foi elogio. Faltou pouco.'] },
   bateria: { nm: 'bateria', mg: 'rhy', kind: 'judge', art: 1, sub: 'Mantenha o ritmo! O chão vai tremer.',
     lv: ['Batalha de Bateras da Garagem', 'Batalha {c} de Bateras', 'Festival Estadual de Percussão', 'Batalha Nacional de Bateristas', 'Mundial de Bateria Bobo'],
-    w: ['Você quebrou duas baquetas e o recorde de decibéis do evento.', 'Seu solo fez o chão tremer e até o vizinho do palco aplaudiu.'],
-    l: ['Uma baqueta voou da sua mão e acertou um jurado. Ele não achou graça.', 'Você atravessou o ritmo e a banda inteira foi junto.'] },
+    w: ['Você quebrou duas baquetas e o recorde de decibéis do evento.', 'Seu solo fez o chão tremer e até o vizinho do palco aplaudiu.',
+      'Seu solo foi tão longo que cancelaram a banda seguinte. Vitória por exaustão.', 'Você girou a baqueta entre os dedos e ela não caiu. Só isso já valeu metade da nota.'],
+    l: ['Uma baqueta voou da sua mão e acertou um jurado. Ele não achou graça.', 'Você atravessou o ritmo e a banda inteira foi junto.',
+      'O pedal do bumbo quebrou no primeiro compasso. Você bateu o pé no chão o resto da música.', 'Você tocou tão alto que o júri tirou os protetores de ouvido só para reclamar.'],
+    q: ['Você ficou a um ponto do pódio por "excesso de prato", segundo o júri. Existe isso?', 'Seu solo estava perfeito até a baqueta escapar no último compasso. Quase!'] },
   danca: { nm: 'dança', mg: 'rhy', kind: 'judge', art: 1, sport: 1, sub: 'Acerte os passos no tempo da música!',
     lv: ['Concurso de Dança da Festa Junina', 'Festival {c} de Dança', 'Festival Estadual de Dança', 'Dança dos Bobos: Edição Nacional', 'Mundial de Dança Bobo'],
-    w: ['Você fez um giro triplo e parou no tempo exato. A plateia gritou seu nome.', 'Sua coreografia viralizou no Bobogram antes de você sair do palco.'],
-    l: ['Você escorregou no glitter de outra competidora e fez um espacate não planejado.', 'Você dançou a coreografia certa na música errada.'] },
+    w: ['Você fez um giro triplo e parou no tempo exato. A plateia gritou seu nome.', 'Sua coreografia viralizou no Bobogram antes de você sair do palco.',
+      'Você terminou a coreografia num espacate perfeito, e de propósito desta vez.', 'Seu passo final foi tão bom que outros competidores filmaram para copiar no ano que vem.'],
+    l: ['Você escorregou no glitter de outra competidora e fez um espacate não planejado.', 'Você dançou a coreografia certa na música errada.',
+      'Seu sapato voou no meio do giro e caiu no colo de um jurado.', 'Você esqueceu a coreografia na metade e improvisou o passinho da formatura.'],
+    q: ['Faltou pouco: o júri adorou, mas tirou ponto porque você sorriu "só com a boca".', 'Seu último giro saiu meio torto. Meio giro te separou do pódio.'] },
   desenho: { nm: 'desenho e pintura', mg: 'tim', kind: 'judge', art: 1, sub: 'Pincelada final: pare na zona certa!',
     lv: ['Varal de Desenhos da Praça', 'Salão {c} de Arte', 'Salão Estadual de Pintura', 'Bienal Nacional de Arte Bobo', 'Festival Mundial de Pintura da Bobolândia'],
-    w: ['Sua pintura foi comparada a um mestre renascentista. Ou ao sobrinho dele.', 'O júri ficou dez minutos parado na frente da sua tela. Bom sinal.'],
-    l: ['O júri pendurou seu quadro de cabeça para baixo e gostou mais assim. Mas não o suficiente.', 'Sua tinta ainda estava fresca e grudou no crachá de um jurado.'] },
+    w: ['Sua pintura foi comparada a um mestre renascentista. Ou ao sobrinho dele.', 'O júri ficou dez minutos parado na frente da sua tela. Bom sinal.',
+      'Seu quadro foi pendurado na entrada da exposição. Do lado certo, inclusive.', 'Um colecionador perguntou o preço da sua tela antes de o júri terminar de votar.'],
+    l: ['O júri pendurou seu quadro de cabeça para baixo e gostou mais assim. Mas não o suficiente.', 'Sua tinta ainda estava fresca e grudou no crachá de um jurado.',
+      'Você pintou um pôr do sol que o júri achou que era uma pizza.', 'Seu cavalete desabou na montagem e a tela ganhou uma pegada de sapato.'],
+    q: ['Você perdeu o pódio por um voto. O voto de minerva foi de um jurado que "prefere paisagens".', 'Sua obra ganhou menção honrosa, que é o jeito educado de dizer "quase".'] },
   escrita: { nm: 'escrita', mg: 'typ', kind: 'judge', art: 1, sub: 'Escreva as frases do seu conto antes do prazo!',
     lv: ['Concurso de Redação da Biblioteca', 'Prêmio Literário {c}', 'Concurso Estadual de Contos', 'Prêmio Nacional Bobuti de Literatura', 'Prêmio Mundial de Literatura Bobo'],
-    w: ['Seu conto fez o júri rir na página 1 e chorar na página 3.', 'Você escreveu um poema sobre o boleto que emocionou a todos.'],
-    l: ['Seu texto foi elogiado pela "coragem de usar tantas vírgulas".', 'O júri achou seu final previsível. Era um plot twist, mas tudo bem.'] },
+    w: ['Seu conto fez o júri rir na página 1 e chorar na página 3.', 'Você escreveu um poema sobre o boleto que emocionou a todos.',
+      'O júri leu seu conto em voz alta na cerimônia. Ninguém tossiu.', 'Seu texto tinha uma frase tão boa que o júri sublinhou com caneta dourada.'],
+    l: ['Seu texto foi elogiado pela "coragem de usar tantas vírgulas".', 'O júri achou seu final previsível. Era um plot twist, mas tudo bem.',
+      'Você mandou o arquivo errado: em vez do conto, foi a lista de compras. Elogiaram a concisão.', 'O corretor automático trocou "saudade" por "salada" no texto inteiro.'],
+    q: ['Você ficou com a menção honrosa. O júri disse que o seu final "quase" emocionou.', 'Seu conto ficou a um voto do pódio. O jurado que não votou em você disse que "não lê ficção".'] },
   fotografia: { nm: 'fotografia', mg: 'tim', kind: 'judge', art: 1, sub: 'Clique no instante perfeito!',
     lv: ['Concurso de Fotos do Bairro', 'Salão {c} de Fotografia', 'Concurso Estadual de Fotografia', 'Prêmio Nacional de Fotografia Bobo', 'Mundial de Fotografia Bobo'],
-    w: ['Sua foto de um pombo no instante exato do voo levou o primeiro lugar.', 'Você fotografou o pôr do sol de um jeito que ninguém tinha feito. Juram.'],
-    l: ['Seu dedo apareceu em todas as fotos inscritas.', 'Você esqueceu de tirar a tampa da lente na foto principal.'] },
+    w: ['Sua foto de um pombo no instante exato do voo levou o primeiro lugar.', 'Você fotografou o pôr do sol de um jeito que ninguém tinha feito. Juram.',
+      'Você clicou uma noiva tropeçando e rindo no segundo exato. Foto do ano.', 'Sua foto de uma vira-lata dormindo no sol fez o júri suspirar em coro.'],
+    l: ['Seu dedo apareceu em todas as fotos inscritas.', 'Você esqueceu de tirar a tampa da lente na foto principal.',
+      'A melhor foto da sua vida saiu tremida. A segunda melhor também.', 'Você inscreveu sem querer uma selfie com filtro de cachorrinho.'],
+    q: ['Sua foto ganhou menção honrosa. O júri achou o céu "azul demais". O céu não teve culpa.', 'Um pombo entrou no quadro da foto principal. O júri gostou, mas não o bastante para o pódio.'] },
   programacao: { nm: 'programação', mg: 'sim', kind: 'judge', sub: 'Repita a sequência de comandos sem nenhum bug!',
     lv: ['Hackathon da Lan House', 'Maratona {c} de Programação', 'Olimpíada Estadual de Programação', 'Olimpíada Nacional de Programação', 'Olimpíada Mundial de Programação Bobo'],
-    w: ['Seu código rodou de primeira. O júri desconfiou, mas era verdade.', 'Você resolveu o último problema com 12 segundos sobrando.'],
-    l: ['Faltou um ponto e vírgula. Um.', 'Seu programa funcionou perfeitamente... na sua máquina.'] },
+    w: ['Seu código rodou de primeira. O júri desconfiou, mas era verdade.', 'Você resolveu o último problema com 12 segundos sobrando.',
+      'Você achou o bug do problema mais difícil em 30 segundos. Ele estava num comentário.', 'Sua solução tinha três linhas. O júri imprimiu e pendurou no mural.'],
+    l: ['Faltou um ponto e vírgula. Um.', 'Seu programa funcionou perfeitamente... na sua máquina.',
+      'O Wi-Fi da maratona caiu e você passou duas horas reiniciando o roteador.', 'Seu código entrou em loop infinito e esquentou o notebook a ponto de fritar um ovo.'],
+    q: ['Você enviou a última solução um segundo depois do fim do prazo. Um segundo!', 'Seu programa passou em 99 dos 100 testes. O teste 100 era o que valia o pódio.'] },
   luta: { nm: 'artes marciais', mg: 'fig', kind: 'duel', sport: 1, sub: '',
     lv: ['Torneio da Academia do Bairro', 'Copa {c} de Artes Marciais', 'Campeonato Estadual de Artes Marciais', 'Campeonato Nacional de Artes Marciais', 'Mundial de Artes Marciais Bobo'],
-    w: ['Você venceu a final com um golpe que nem o seu mestre sabia que você sabia.', 'Seu grito de "KIAI" assustou o adversário antes do primeiro golpe.'],
-    l: ['Você tropeçou na própria faixa logo na primeira luta.', 'Seu adversário era do tamanho de um armário. De duas portas.'] },
+    w: ['Você venceu a final com um golpe que nem o seu mestre sabia que você sabia.', 'Seu grito de "KIAI" assustou o adversário antes do primeiro golpe.',
+      'Você venceu a final por pontos e ainda ajudou o adversário a levantar. Classe.', 'Seu chute giratório foi tão bonito que o árbitro quase aplaudiu antes de levantar seu braço.'],
+    l: ['Seu adversário era do tamanho de um armário. De duas portas.', 'Você fez a reverência, se distraiu com a torcida e levou um golpe antes de levantar a cabeça.',
+      'Sua faixa desamarrou três vezes. Na quarta, o árbitro desistiu de esperar.', 'Você treinou o ano inteiro o chute alto e esqueceu de treinar a defesa.'],
+    l1: ['Você tropeçou na própria faixa logo na primeira luta.'],
+    q: ['Foi meio ponto na semifinal e uma cãibra na disputa do bronze. O corpo te traiu.', 'A luta pelo bronze foi para a decisão dos juízes: dois votaram no adversário e um votou em você e piscou.'] },
   jardinagem: { nm: 'jardinagem', mg: 'tim', kind: 'judge', sub: 'Regue na hora certa para a planta crescer!',
     lv: ['Concurso de Hortas do Bairro', 'Exposição {c} de Flores', 'Feira Estadual de Agricultura Caseira', 'Campeonato Nacional de Abóboras Gigantes', 'Mundial de Abóboras Gigantes Bobo'],
-    w: ['Sua abóbora pesava mais que o carro do jurado.', 'Suas flores eram tão bonitas que uma abelha pediu autógrafo.'],
-    l: ['Uma lagarta comeu metade da sua planta na noite anterior.', 'Seu tomate premiado foi confundido com o lanche de um jurado.'] },
+    w: [byLv('Seus tomates eram tão vermelhos que o jurado conferiu se não eram de plástico.', 'Suas flores eram tão bonitas que uma abelha pediu autógrafo.', 'Sua abóbora pesava mais que o carro do jurado.'),
+      byLv('Sua alface era tão crespa que o júri quis levar para casa.', 'Seu arranjo de orquídeas fez uma jurada chorar e pedir o nome do adubo.', 'Precisaram de uma empilhadeira para colocar sua abóbora na balança.'),
+      byLv('Seu canteiro de temperos perfumou o salão inteiro. O júri ficou com fome.', 'Seus girassóis viraram todos para o júri na hora da avaliação. Coincidência? Não.', 'Sua abóbora ganhou apelido, foto no jornal e um fã-clube de crianças.'),
+      'Você explicou seu adubo caseiro com tanta paixão que o júri anotou a receita.'],
+    l: ['Uma lagarta comeu metade da sua planta na noite anterior.',
+      byLv('Seu tomate premiado foi confundido com o lanche de um jurado.', 'Seu buquê murchou no calor do salão antes de o júri chegar.', 'Sua abóbora rachou no transporte. Virou doce antes de virar troféu.'),
+      'Choveu granizo na semana do concurso. Sua plantação virou salada picada.', 'O cachorro do vizinho cavou um buraco bem embaixo da sua planta principal.'],
+    q: [byLv('Sua horta ficou a um pé de alface do pódio.', 'Suas flores perderam o pódio por uma pétala caída na hora da foto.', 'Sua abóbora perdeu o pódio por 300 gramas. Devia ter regado mais um dia.'),
+      'O júri adorou, mas uma folha amarelada no cantinho custou o pódio.'] },
   marcenaria: { nm: 'marcenaria', mg: 'dar', kind: 'judge', sub: 'Martele bem no centro do prego!',
     lv: ['Gincana do Faça Você Mesmo do Bairro', 'Feira {c} de Marcenaria', 'Mostra Estadual de Marcenaria', 'Desafio Nacional Mãos de Bobo', 'Mundial de Marcenaria Bobo'],
-    w: ['Sua cadeira aguentou o jurado mais pesado do evento. Prova final cumprida.', 'Seu banquinho não balança. Nenhum dos quatro pés. Lendário.'],
-    l: ['Sua estante tombou no momento da avaliação.', 'Você pregou a sua peça na mesa da organização.'] },
+    w: ['Sua cadeira aguentou o jurado mais pesado do evento. Prova final cumprida.', 'Seu banquinho não balança. Nenhum dos quatro pés. Lendário.',
+      'Sua mesa encaixou sem um único prego. O júri ficou procurando o truque.', 'Seu banquinho ficou tão bem acabado que um jurado sentou e não quis mais levantar.'],
+    l: ['Sua estante tombou no momento da avaliação.', 'Você pregou a sua peça na mesa da organização.',
+      'Você mediu duas vezes e cortou uma. Cortou errado, mas cortou uma vez só.', 'Sua gaveta abria perfeitamente. Fechar é que era o problema.'],
+    q: ['Seu armário estava lindo, mas uma porta ficou um milímetro torta. O júri tinha esquadro.', 'Faltou passar verniz numa perna da mesa. O júri reparou: fora do pódio por uma perna.'] },
   atuacao: { nm: 'atuação', mg: 'mem', kind: 'judge', art: 1, sub: 'Decore as falas: ache os pares antes do tempo!',
     lv: ['Peça da Quermesse', 'Festival {c} de Teatro Amador', 'Festival Estadual de Teatro', 'Festival Nacional de Teatro Bobo', 'Mundial de Teatro Amador Bobo'],
-    w: ['Sua cena de choro foi tão convincente que a plateia te ofereceu lenços.', 'O júri disse que você "viveu o personagem". Você está vivendo até agora.'],
-    l: ['Você esqueceu a fala e improvisou uma receita de bolo.', 'O cenário caiu no clímax. A plateia achou que fazia parte da peça.'] },
+    w: ['Sua cena de choro foi tão convincente que a plateia te ofereceu lenços.', 'O júri disse que você "viveu o personagem". Você está vivendo até agora.',
+      'Seu vilão foi tão bom que uma senhora te deu uma bolsada na saída. Elogio máximo.', 'No seu monólogo, a plateia ficou tão quieta que dava para ouvir a pipoca do vizinho.'],
+    l: ['Você esqueceu a fala e improvisou uma receita de bolo.', 'O cenário caiu no clímax. A plateia achou que fazia parte da peça.',
+      'Você entrou em cena um ato antes e teve que fingir que era outro personagem.', 'Seu bigode falso caiu no meio da cena dramática. A plateia chorou de rir.'],
+    q: ['O júri disse que você estava "quase lá". No teatro, "quase lá" é o 4º lugar.', 'Sua cena final foi linda, mas o cenário rangeu bem na pausa dramática. Faltou pouco.'] },
   ingles: { nm: 'inglês', mg: 'quiz', kind: 'duel', lang: 1, sub: 'Responda rápido: a plateia está em silêncio!',
     lv: ['Soletrando em Inglês do Bairro', 'Concurso {c} de Oratória em Inglês', 'Spelling Bee Estadual', 'Spelling Bee Nacional Bobo', 'World Spelling Bee Bobo'],
-    w: ['Você soletrou "Worcestershire" sem piscar. Ovação.', 'Seu sotaque britânico impressionou até o jurado de Londres. De Londrina, mas impressionou.'],
-    l: ['Você soletrou "banana" com quatro N.', 'Você travou em "squirrel" e soletrou "esquilo".'] },
+    w: [orat('Você soletrou "Worcestershire" sem piscar. Ovação.', 'Seu discurso em inglês teve até piada, e o júri riu na hora certa.'),
+      'Seu sotaque britânico impressionou até o jurado de Londres. De Londrina, mas impressionou.',
+      orat('Você soletrou "onomatopoeia" de trás para frente só para se exibir.', 'Você falou cinco minutos sem um único "é... tipo... you know".'),
+      orat('A palavra final era "necessary" e você não esqueceu nenhum S. Glória.', 'Você terminou o discurso com uma frase de Shakespeare e uma reverência.')],
+    l: [orat('Você soletrou "banana" com quatro N.', () => `No meio do discurso, deu branco e você disse "the book is on the table" só para não ficar ${B.g('calado', 'calada')}.`),
+      orat('Você travou em "squirrel" e soletrou "esquilo".', 'Você confundiu "pretend" com "pretender" e prometeu ao júri que pretende vencer.'),
+      orat('Você soletrou "colonel" do jeito que se fala. O júri lamentou junto.', 'Seu discurso sobre "my family" virou uma lista de todos os seus tios.'),
+      'Na hora H, deu branco e só vinha na cabeça a letra de uma música que você nem sabe traduzir.'],
+    q: [orat('Na disputa do bronze, você errou "Wednesday". Aquele D mudo vai te assombrar.', 'O júri elogiou sua pronúncia, mas tirou ponto porque você passou do tempo. Por três segundos.'),
+      orat('Faltou uma palavra para o pódio. Uma! E era "beautiful".', 'Seu discurso empatou com o do 3º lugar e o desempate foi a postura. Você estava com a mão no bolso.')] },
   espanhol: { nm: 'espanhol', mg: 'quiz', kind: 'duel', lang: 1, sub: 'Cuidado com os falsos amigos!',
     lv: ['Concurso de Declamação em Espanhol do Bairro', 'Torneio {c} de Oratória em Espanhol', 'Olimpíada Estadual de Espanhol', 'Olimpíada Nacional de Espanhol', 'Mundial de Oratória em Espanhol Bobo'],
-    w: ['Você declamou um poema com tanto drama que pareceu novela mexicana.', 'Você não confundiu "embarazada" com envergonhada. Jurados impressionados.'],
-    l: ['Você misturou espanhol com portunhol e criou um idioma novo.', () => `Você disse que estava "embarazada" quando queria dizer ${B.g('envergonhado', 'envergonhada')}.`] },
+    w: ['Você declamou um poema com tanto drama que pareceu novela mexicana.', 'Você não confundiu "embarazada" com envergonhada. Jurados impressionados.',
+      'Você enrolou o R de "perro" por quatro segundos. O júri aplaudiu de pé.', 'Você não caiu em nenhum falso amigo. Nem no "exquisito". Respeito.'],
+    l: ['Você misturou espanhol com portunhol e criou um idioma novo.', () => `Você disse que estava "embarazada" quando queria dizer ${B.g('envergonhado', 'envergonhada')}.`,
+      'Você contou que trabalhava numa "oficina" consertando carros. O júri te imaginou trocando pneu num escritório.', 'Seu espanhol saiu com sotaque argentino, uruguaio e paraguaio na mesma frase.'],
+    q: ['Ficou fora do pódio por um acento. Um acento!', 'Você estava indo muito bem até chamar o jurado de "señora". Era um senhor. Quase!'] },
   japones: { nm: 'japonês', mg: 'quiz', kind: 'duel', lang: 1, sub: 'Responda com calma e uma reverência.',
     lv: ['Concurso de Karaokê de Anime do Bairro', 'Concurso {c} de Oratória em Japonês', 'Concurso Estadual de Língua Japonesa', 'Concurso Nacional de Oratória em Japonês', 'Mundial de Língua Japonesa Bobo'],
-    w: ['Sua pronúncia foi tão boa que o júri achou que você era de Bobóquio.', 'Você citou um provérbio antigo e o júri fez reverência.'],
-    l: ['Você começou o discurso dizendo "sayonara".', 'Você trocou um kanji e disse que seu sonho é ser uma batata.'] }
+    w: ['Sua pronúncia foi tão boa que o júri achou que você era de Bobóquio.', L => (L === 0 ? 'Você cantou o refrão com tanto sentimento que o júri fez reverência.' : 'Você citou um provérbio antigo e o júri fez reverência.'),
+      'Você fez a reverência no ângulo exato. O júri anotou: "45 graus, perfeito".',
+      L => (L === 0 ? 'Você cantou a abertura do anime inteira sem olhar a letra. A plateia fez o coro.' : 'Você escreveu seu nome em kanji sem errar um traço. Nem o professor consegue.')],
+    l: ['Você abriu a sua apresentação dizendo "sayonara".', 'Você trocou um kanji e disse que seu sonho é ser uma batata.',
+      'Você confundiu "kawaii" com "kowai" e chamou o jurado de assustador.', 'Na hora H, deu branco e você só lembrava de "arigatou". Disse quinze vezes.'],
+    q: ['Você ficou a um ponto do pódio por uma reverência curta demais.', 'Foi lindo até o finalzinho, quando você contou em japonês e depois do 3 veio "quatro".'] }
 };
 const KEYS = Object.keys(TOUR);
 const P2 = ['Perdeu o título por um detalhe e ficou com a prata.', 'Medalha de prata! "O primeiro dos perdedores", como diz seu tio.', 'Doeu, mas a medalha é bonita.'];
-const P3 = ['Subiu no pódio no degrauzinho mais baixo, mas subiu.', 'Bronze e uma foto no pódio com cara de quem merecia mais.', 'Terceiro lugar! Sua mãe já emoldurou a medalha.'];
+// bronze: a frase da mãe só entra com a mãe viva e presente (montada na hora)
+const P3 = () => ['Subiu no pódio no degrauzinho mais baixo, mas subiu.', 'Bronze e uma foto no pódio com cara de quem merecia mais.', 'Terceiro lugar! A medalha já está pendurada na parede, meio torta, do jeito que tem que ser.']
+  .concat(B.npcs('mae').some(p => !p.away) ? ['Terceiro lugar! Sua mãe já emoldurou a medalha.'] : []);
 const CHEAT = {
   xadrez: 'com um ponto eletrônico escondido no ouvido', culinaria: 'com um bolo comprado na padaria (a etiqueta ainda estava na forma)', jardinagem: 'com uma abóbora recheada de isopor',
   canto: 'cantando em playback', natacao: 'com um pé de pato escondido na sunga', futebol: 'com um time cheio de ex-jogadores profissionais disfarçados', luta: 'com uma placa de ferro dentro da luva',
@@ -167,14 +244,14 @@ const CHEAT = {
   danca: 'com um dublê idêntico nos passos difíceis', desenho: 'com um quadro pintado pelo professor'
 };
 const NO = { xadrez: 'no', natacao: 'na', futebol: 'no', culinaria: 'na', canto: 'no', violao: 'no', piano: 'no', bateria: 'na', danca: 'na', desenho: 'no', escrita: 'na', fotografia: 'na', programacao: 'na', luta: 'nas', jardinagem: 'na', marcenaria: 'na', atuacao: 'na', ingles: 'no', espanhol: 'no', japones: 'no' };
-const SPORT_HURT = { futebol: 'torceu o tornozelo numa dividida', luta: 'deslocou o ombro num treino', natacao: 'pegou uma tendinite no ombro', danca: 'torceu o pé num giro' };
+const SPORT_HURT = { futebol: 'torceu o tornozelo numa dividida', luta: 'deslocou o ombro', natacao: 'pegou uma tendinite no ombro', danca: 'torceu o pé num giro' };
 
 // ======================================================================
 // utilidades
 // ======================================================================
 const num = v => { v = +v; return isFinite(v) ? v : 0; };
 const c01 = v => Math.max(0, Math.min(1, num(v)));
-const ln = a => { const x = B.pick(a); return typeof x === 'function' ? x() : x; };
+const ln = (a, ...x) => { let v = B.pick(a); for (let i = 0; i < 3 && typeof v === 'function'; i++) v = v(...x); return v; };
 const plural = (n, s, p) => (n === 1 ? `1 ${s}` : `${n} ${p}`);
 const okG = G => !!(G && G.me && !G.dead && !G.prison && !B.away());
 const catOf = a => (a < 13 ? 'inf' : a < 18 ? 'juv' : a < 60 ? 'adu' : 'mas');
@@ -198,9 +275,20 @@ const st = () => {
   h.n = num(h.n); h.wins = num(h.wins);
   return h;
 };
+// sorteia uma frase sem repetir a última usada naquela lista (por hobby e tipo de resultado)
+const lnK = (key, a, L) => {
+  const h = st(); if (!h.lp || typeof h.lp !== 'object') h.lp = {};
+  let i = B.rand(0, a.length - 1);
+  if (a.length > 1 && h.lp[key] === i) i = (i + 1 + B.rand(0, a.length - 2)) % a.length;
+  h.lp[key] = i;
+  let v = a[i]; for (let j = 0; j < 3 && typeof v === 'function'; j++) v = v(L); return v;
+};
 const trophies = () => { const G = B.G; if (!Array.isArray(G.trophies)) G.trophies = []; return G.trophies; };
 const rank = t => num(t.lvl) * 10 + (t.p === 1 ? 6 : t.p === 2 ? 3 : 1) + (t.cat === 'adu' ? 0.5 : 0) - (t.tap ? 0.2 : 0) - (t.cheat ? 0.3 : 0);
 const sorted = list => list.slice().sort((a, b) => rank(b) - rank(a) || num(a.year) - num(b.year));
+// pódios da vida: os que estão na estante + os que foram para a caixa no armário (a estante guarda só os 80 maiores)
+const podN = G => (Array.isArray(G && G.trophies) ? G.trophies.length : 0) + num(G && G.hb && G.hb.over);
+HB.podiums = podN;
 HB.top = (G, n = 5) => sorted(Array.isArray(G && G.trophies) ? G.trophies : []).slice(0, n);
 
 // nível máximo pela habilidade, nível liberado pela escada (pódio no anterior) e nível disponível
@@ -273,14 +361,14 @@ const award = (k, L, place, o = {}) => {
     if (o.cheat) t.cheat = 1;
     const list = trophies();
     list.push(t);
-    if (list.length > 80) { const low = sorted(list).pop(); list.splice(list.indexOf(low), 1); }
+    if (list.length > 80) { const low = sorted(list).pop(); list.splice(list.indexOf(low), 1); h.over = num(h.over) + 1; }
     h.best[k] = Math.max(num(h.best[k] ?? -1), L);
     if (place === 1) {
       h.wins++;
       h.lastWin = { n: name, lvl: L, y: G.year, k };
       if (L >= 2) B.memory(n, '🏆');
       if (L === 4) B.setFlag('hb_mundial');
-      if (L >= 3) { B.fame(L === 4 ? 4 : 2); if (G.me.age >= 13) B.followers(B.rand(300, 3000) * (L - 2)); }
+      if (L >= 3) { B.fame(L === 4 ? 4 : 2); if (G.me.age >= 13 && G.social) B.followers(B.rand(300, 3000) * (L - 2)); }
     } else if (L === 4) { B.fame(1); B.memory(n, t.icon); }
   }
   // patrocínio
@@ -297,14 +385,16 @@ const award = (k, L, place, o = {}) => {
 const resultText = (k, L, place, score, ctx) => {
   const G = B.G, h = st(), T = TOUR[k], cat = catOf(G.me.age), name = tn(k, L);
   let t, c = '', ic = icon(k);
-  if (place === 1) { t = `${B.g('Campeão', 'Campeã')} ${de(name)}${catTxt(cat)}! ${ln(T.w)}`; c = 'good'; ic = '🏆'; B.stat('hap', B.rand(7, 11) + L); }
+  if (place === 1) { t = `${B.g('Campeão', 'Campeã')} ${de(name)}${catTxt(cat)}! ${lnK(k + ':w', T.w, L)}`; c = 'good'; ic = '🏆'; B.stat('hap', B.rand(7, 11) + L); }
   else if (place === 2) { t = `Vice! Você ficou em 2º lugar ${em(name)}${catTxt(cat)}. ${ln(P2)}`; c = 'good'; ic = '🥈'; B.stat('hap', B.rand(4, 7)); }
-  else if (place === 3) { t = `Bronze! Você ficou em 3º lugar ${em(name)}${catTxt(cat)}. ${ln(P3)}`; c = 'good'; ic = '🥉'; B.stat('hap', B.rand(3, 5)); }
+  else if (place === 3) { t = `Bronze! Você ficou em 3º lugar ${em(name)}${catTxt(cat)}. ${ln(P3())}`; c = 'good'; ic = '🥉'; B.stat('hap', B.rand(3, 5)); }
   else {
-    const close = score > ctx.pod - 0.12;
-    const phase = T.kind === 'duel' ? (close ? 'perdeu na semifinal e na disputa do bronze' : score > ctx.pod - 0.25 ? 'parou nas quartas de final' : 'caiu na primeira rodada')
+    const close = score > ctx.pod - 0.12, first = !close && score <= ctx.pod - 0.25;
+    const phase = T.kind === 'duel' ? (close ? 'perdeu na semifinal e na disputa do bronze' : !first ? 'parou nas quartas de final' : 'caiu na primeira rodada')
       : T.kind === 'race' ? `chegou em ${close ? B.rand(4, 5) : B.rand(6, 8)}º lugar` : `ficou em ${close ? B.rand(4, 6) : B.rand(7, 15)}º lugar`;
-    t = `Você ${phase} ${em(name)}${catTxt(cat)}. ${ln(T.l)}`;
+    // a frase combina com a fase: "quase" para quem bateu na trave; estreia desastrosa só para quem caiu na primeira rodada
+    const pool = close && T.q ? T.q : first && T.kind === 'duel' && T.l1 ? T.l.concat(T.l1) : T.l;
+    t = `Você ${phase} ${em(name)}${catTxt(cat)}. ${lnK(k + (pool === T.q ? ':q' : ':l'), pool, L)}`;
     c = G.me.age < 13 ? '' : 'bad';
     B.stat('hap', G.me.age < 13 ? 1 : -B.rand(1, 3));
     if (G.me.age < 13) t += ' Mas ganhou uma medalha de participação e um suco de caixinha.';
@@ -313,8 +403,8 @@ const resultText = (k, L, place, score, ctx) => {
   const r = ctx.rival;
   if (r) {
     r.y = G.year;
-    if (place === 1) { r.d++; t += ` Na final, você venceu ${rvName(r)}${rvFrom(r)}, ${B.gp(r, 'seu rival', 'sua rival')} de sempre (${r.d} × ${r.w} no histórico).`; }
-    else if (place === 2 || (place !== 1 && B.chance(0.45))) { r.w++; t += ` E quem levou o título? ${rvName(r)}${rvFrom(r)}. ${r.w > r.d ? `${B.gp(r, 'Ele', 'Ela')} lidera o histórico por ${r.w} × ${r.d}.` : `O histórico está ${r.d} × ${r.w} para você.`}`; }
+    if (place === 1) { r.d++; const hist = r.d > r.w ? `${r.d} × ${r.w} no histórico` : r.d === r.w ? `o histórico empatou em ${r.d} × ${r.w}` : `${B.gp(r, 'ele', 'ela')} ainda lidera o histórico por ${r.w} × ${r.d}`; t += ` Na final, você venceu ${rvName(r)}${rvFrom(r)}, ${B.gp(r, 'seu rival', 'sua rival')} de sempre (${hist}).`; }
+    else if (place === 2 || (place !== 1 && B.chance(0.45))) { r.w++; t += ` E quem levou o título? ${rvName(r)}${rvFrom(r)}. ${r.w > r.d ? `${B.gp(r, 'Ele', 'Ela')} lidera o histórico por ${r.w} × ${r.d}.` : r.w === r.d ? `O histórico está empatado em ${r.d} × ${r.w}.` : `O histórico está ${r.d} × ${r.w} para você.`}`; }
   } else if (ctx.newRival) {
     const nr = ctx.newRival; h.rv[k] = nr;
     t += ` Nesse torneio apareceu ${rvName(nr)}${rvFrom(nr)}, que jurou ser ${B.gp(nr, 'seu rival', 'sua rival')} pelos próximos anos.`;
@@ -419,7 +509,7 @@ HB.viewComp = () => {
   }
   const never = KEYS.filter(k => !B.skill(k)).length;
   if (never) items.push({ note: `Outros ${never} hobbies também têm torneios, do bairro ao Mundial. Comece a praticar em Hobbies.` });
-  if ((G.trophies || []).length) items.push({ icon: '🏆', t: 'Estante de troféus', s: plural(G.trophies.length, 'título', 'títulos'), go: true, fn: () => B.ui.push(HB.viewShelf) });
+  if ((G.trophies || []).length) items.push({ icon: '🏆', t: 'Estante de troféus', s: plural(podN(G), 'pódio', 'pódios'), go: true, fn: () => B.ui.push(HB.viewShelf) });
   return { title: '🏅 Competições', items };
 };
 const T_SPORT_INJ = k => !!(TOUR[k].sport && st().inj === B.G.year);
@@ -430,10 +520,11 @@ HB.viewShelf = () => {
   const icons = list.slice(0, 40).map(t => t.icon || '🏆');
   const rows = []; for (let i = 0; i < icons.length; i += 8) rows.push(icons.slice(i, i + 8).join(''));
   const top = list.length ? `<div class="hb-shelf">${rows.map(r => `<div class="hb-row">${B.esc(r)}</div>`).join('')}<small>${B.esc([plural(n1, 'troféu', 'troféus'), n2 ? plural(n2, 'prata', 'pratas') : '', n3 ? plural(n3, 'bronze', 'bronzes') : ''].filter(Boolean).join(' · '))}</small></div>` : '';
-  const items = list.length ? [{ h: 'Títulos', r: 'do maior ao menor' }, ...list.map(t => ({
+  const over = num(G.hb && G.hb.over);
+  const items = list.length ? [{ h: 'Pódios', r: 'do maior ao menor' }, ...list.map(t => ({
     icon: t.icon || '🏆', t: t.n + (t.cola ? ' (colado com cola)' : t.arte ? ' (agora é arte moderna)' : ''),
     s: `aos ${t.age} anos · ${t.year}${t.tap ? ' · no tapetão' : ''}${t.cheat ? ' · com a consciência pesada' : ''}`, r: LV_N[t.lvl] || ''
-  }))] : [{ empty: 'Sua estante ainda está vazia. Que tal uma competição?' }];
+  })), ...(over ? [{ note: `E mais ${plural(over, 'medalha menor guardada', 'medalhas menores guardadas')} numa caixa no armário: na estante não cabia tudo.` }] : [])] : [{ empty: 'Sua estante ainda está vazia. Que tal uma competição?' }];
   return { title: '🏆 Estante de troféus', top, items };
 };
 
@@ -470,7 +561,7 @@ B.addMenu('acts', { id: 'hb_comp', order: 30, min: MIN_AGE, cond: () => !(B.sys.
 B.addMenu('me', {
   id: 'hb_shelf', order: 55, prison: true,
   cond: G => Array.isArray(G.trophies) && G.trophies.length > 0,
-  item: G => { const b = HB.top(G, 1)[0]; return { icon: '🏆', t: 'Estante de troféus', s: `${plural(G.trophies.length, 'título', 'títulos')}${b ? ' · maior: ' + b.n : ''}`, go: true, fn: () => B.ui.push(HB.viewShelf) }; }
+  item: G => { const b = HB.top(G, 1)[0]; return { icon: '🏆', t: 'Estante de troféus', s: `${plural(podN(G), 'pódio', 'pódios')}${b ? ' · maior: ' + b.n : ''}`, go: true, fn: () => B.ui.push(HB.viewShelf) }; }
 });
 
 // tela de morte: os 5 maiores títulos
@@ -478,8 +569,8 @@ B.DEATH.push({
   id: 'hb_titles', order: 45,
   html: G => {
     const top = HB.top(G, 5); if (!top.length) return '';
-    const tot = G.trophies.length;
-    return `<div class="hb-death"><b>🏆 Maiores títulos da vida</b>${tot > 5 ? ` <small style="opacity:.7">(de ${tot})</small>` : ''}<ol>${top.map(t => `<li>${B.esc(t.icon || '🏆')} ${B.esc(t.n)} <small>(aos ${num(t.age)} anos, ${num(t.year)})</small></li>`).join('')}</ol></div>`;
+    const tot = podN(G);
+    return `<div class="hb-death"><b>🏆 Maiores conquistas da vida</b>${tot > 5 ? ` <small style="opacity:.7">(de ${tot} pódios)</small>` : ''}<ol>${top.map(t => `<li>${B.esc(t.icon || '🏆')} ${B.esc(t.n)} <small>(aos ${num(t.age)} anos, ${num(t.year)})</small></li>`).join('')}</ol></div>`;
   }
 });
 
@@ -581,7 +672,7 @@ B.ev({
     const g = B.chance(0.5) ? 'm' : 'f', set = (B.NAMES && B.NAMES.pt) || { m: ['Bobão'], f: ['Bobona'] };
     return { k, co: { k, f: B.pick(set[g]), g }, fee: B.price(2500) };
   },
-  icon: '🧑‍🏫', title: 'Um técnico apareceu',
+  icon: '🧑‍🏫', title: (G, c) => B.gp(c.co, 'Um técnico apareceu', 'Uma técnica apareceu'),
   text: (G, c) => `${B.gp(c.co, 'O ex-campeão', 'A ex-campeã')} ${c.co.f} viu você praticando ${TOUR[c.k].nm} e disse: "Tem talento. Mas falta método. Comigo, você chega ao Mundial."`,
   choices: [
     { t: (G, c) => `Contratar (${B.fmt(c.fee)})`, cond: G => G.me.age >= 18, fx: (G, c) => {
@@ -594,7 +685,7 @@ B.ev({
       B.skill(c.k, 1); return { t: 'Seus pais disseram que técnico bom é vídeo de graça no BoboTube.' };
     } },
     { t: () => `Aprender ${B.g('sozinho', 'sozinha')} pelo BoboTube`, fx: (G, c) => { const g = gain(c.k, 2); return { t: `Você assistiu 47 tutoriais de ${TOUR[c.k].nm}, 12 deles em velocidade 2x.${g}` }; } },
-    { t: 'Recusar', fx: () => ({ t: '"Talento a gente lapida", disse o técnico, indo embora devagar para dar tempo de você mudar de ideia.' }) }
+    { t: 'Recusar', fx: (G, c) => ({ t: `"Talento a gente lapida", disse ${B.gp(c.co, 'o técnico', 'a técnica')}, indo embora devagar para dar tempo de você mudar de ideia.` }) }
   ]
 });
 
@@ -618,7 +709,7 @@ B.ev({
 // 6. troféu quebrado na mudança
 B.ev({
   id: 'hb_mudanca', min: 18, max: 95, p: 0.05,
-  cond: G => okG(G) && Array.isArray(G.trophies) && G.trophies.length >= 3,
+  cond: G => okG(G) && Array.isArray(G.trophies) && G.trophies.length >= 3 && !!(G.hm && G.hm.movedY != null && G.hm.movedY >= G.year - 1),
   setup: G => { const t = pickTrophy(x => !x.cola && !x.arte); return t ? { t } : null; },
   icon: '📦', title: 'Desastre na mudança',
   text: (G, c) => `Na mudança dos móveis da sala, a caixa da estante escorregou da escada. O troféu "${c.t.n}" se partiu em três pedaços.`,
@@ -672,7 +763,7 @@ B.ev({
   text: (G, c) => `A TV Bobo local quer entrevistar ${B.g('o campeão', 'a campeã')} ${de(c.w.n)}. O repórter já chegou com o microfone e um assistente segurando um rebatedor de luz.`,
   choices: [
     { t: 'Ser humilde', fx: () => { B.stat('karma', 2); B.fame(1); return { t: '"Foi trabalho de equipe", você disse, mesmo competindo sozinh' + B.o() + '. A cidade inteira te achou um amor.', c: 'good' }; } },
-    { t: 'Agradecer à mãe, ao técnico e ao pastel da feira', fx: () => { B.stat('hap', 3); const m = B.npcs('mae')[0]; if (m) B.bond(m, 5); return { t: `Você agradeceu a todo mundo e mandou um beijo pro pastel de queijo da feira. ${m ? 'Sua mãe gravou e assistiu 40 vezes.' : 'O pasteleiro te mandou um combo de presente.'}`, c: 'good' }; } },
+    { t: G => `Agradecer ${B.npcs('mae').some(p => !p.away) ? 'à mãe' : 'à família'}, ${G.hb && G.hb.coach ? B.gp(G.hb.coach, 'ao técnico', 'à técnica') : 'ao técnico'} e ao pastel da feira`, fx: () => { B.stat('hap', 3); const m = B.npcs('mae').find(p => !p.away); if (m) B.bond(m, 5); return { t: `Você agradeceu a todo mundo e mandou um beijo pro pastel de queijo da feira. ${m ? 'Sua mãe gravou e assistiu 40 vezes.' : 'O pasteleiro te mandou um combo de presente.'}`, c: 'good' }; } },
     { t: 'Prometer o título mundial', cond: (G, c) => c.w.lvl < 4, fx: () => { B.fame(2); B.stat('hap', 2); return { t: '"Ano que vem, o mundo!", você gritou para a câmera. Agora a cidade inteira vai cobrar.' }; } },
     { t: 'Falar mal do adversário', fx: () => { B.stat('karma', -3); B.fame(1); B.stat('hap', 2); return { t: 'Você disse que o adversário "joga igual a minha avó". A avó dele respondeu no Bobogram. Virou meme.' }; } }
   ]
@@ -781,7 +872,7 @@ B.ev({
 
 // 16. legado: troféus de quem veio antes
 B.ev({
-  id: 'hb_legado', min: 8, max: 40, p: 0.2,
+  id: 'hb_legado', min: 8, max: 75, p: 0.3,
   cond: G => okG(G) && G.hb && G.hb.her && TOUR[G.hb.her.k],
   setup: G => ({ her: st().her }),
   icon: '🏛️', title: 'A estante da família',
@@ -789,7 +880,7 @@ B.ev({
   choices: [
     { t: (G, c) => `Seguir os passos ${NO[c.her.k]} ${TOUR[c.her.k].nm}`, fx: (G, c) => { const g = gain(c.her.k, 8); B.stat('hap', 3); return { t: `Você pegou o equipamento antigo e começou a treinar ${TOUR[c.her.k].nm}. Parece que está no sangue.${g}`, c: 'good' }; } },
     { t: 'Polir os troféus e seguir seu próprio caminho', fx: () => { B.stat('hap', 2); B.stat('karma', 1); return { t: 'Você poliu cada troféu com carinho e decidiu escrever sua própria história.' }; } },
-    { t: 'Guardar o troféu mais bonito no quarto', fx: (G, c) => { B.addItem({ kind: 'item', name: `Troféu de ${c.her.pf}`, icon: '🏆', value: B.price(150) }); B.stat('hap', 2); return { t: `O troféu de ${c.her.pf} agora fica na sua estante. Brilha mais que qualquer coisa no quarto.`, c: 'good' }; } }
+    { t: G => (G.me.age >= 18 ? 'Levar o troféu mais bonito para a sua casa' : 'Guardar o troféu mais bonito no quarto'), fx: (G, c) => { B.addItem({ kind: 'item', name: `Troféu de ${c.her.pf}`, icon: '🏆', value: B.price(150) }); B.stat('hap', 2); return { t: `O troféu de ${c.her.pf} agora fica na sua estante. Brilha mais que qualquer coisa ${G.me.age >= 18 ? 'na sala' : 'no quarto'}.`, c: 'good' }; } }
   ]
 });
 

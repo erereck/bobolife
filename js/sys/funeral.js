@@ -16,9 +16,11 @@ const ga = (G, s) => { s = String(s ?? ''); return G.me.g === 'f' ? s.replace(/o
 const pg = (p, m, f) => p && p.g === 'f' ? f : m;
 const relTxt = p => `${pg(p, 'o', 'a')} ${B.relName(p).toLowerCase()} ${p.first}`; // "a filha Bia"
 const safeTitles = G => { try { const t = B.sys.ach && B.sys.ach.titles ? B.sys.ach.titles(G) : []; return t && t.length ? t : [{ icon: '🌱', n: 'Vida simples' }]; } catch (e) { return [{ icon: '🌱', n: 'Vida simples' }]; } };
+// "Foi aposentada por muitos anos" não dá: aposentado vira o último emprego; "Ex-jogador" vira "jogador"
 const profOf = G => {
-  try { if (B.screens && B.screens.lastProfession) { const p = B.screens.lastProfession(G); if (p && p !== '—') return p; } } catch (e) { }
-  if (G.job) { const t = B.jobTitle(); if (t && t !== '—') return t; }
+  const fix = p => { p = String(p || '').replace(/^Ex-/, '').replace(/ aposentad[oa]$/, ''); return p && p !== '—' && !/^Aposentad/.test(p) ? p : null; };
+  try { if (B.screens && B.screens.lastProfession) { const p = fix(B.screens.lastProfession(G)); if (p) return p; } } catch (e) { }
+  if (G.job) { const t = fix(B.jobTitle()); if (t) return t; }
   const last = (G.jobsHad || []).slice(-1)[0], d = last && B.jobDef(last);
   return d ? B.jt(d.name) : null;
 };
@@ -43,11 +45,18 @@ const LINES = {
     : x.pick(['Chegou direto do aeroporto, de mala e tudo, e foi abraçar o caixão.', 'Fez a playlist do velório: abriu com sofrência e fechou com axé, como você pediu.', 'Passou a noite mostrando as suas fotos antigas no celular para quem quisesse (e para quem não quisesse).', `Herdou a sua mania de chegar cedo: foi ${pg(p, 'o primeiro', 'a primeira')} a chegar e ${pg(p, 'o último', 'a última')} a sair.`]),
   neto: (p, x) => p.age < 13
     ? x.pick(['Desenhou você de super-herói e colocou o desenho em cima do caixão.', 'Perguntou se no céu tem Wi-Fi. Ninguém soube responder.'])
+    : p.age < 18 ? x.pick(['Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.', `Tirou o fone de ouvido pela primeira vez no ano e ficou ${pg(p, 'quietinho', 'quietinha')} o velório inteiro.`])
     : x.pick(['Contou que aprendeu a dirigir com você, e que até hoje não superou o trauma.', 'Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.']),
   avo: (p, x) => x.pick([`Disse para todo mundo que você era ${x.g('o neto preferido', 'a neta preferida')}. Na frente dos outros netos.`, 'Disse que não era para ser nessa ordem, e ficou segurando a sua foto o tempo todo.']),
-  irmao: (p, x) => x.pick(['Lembrou das brigas pelo controle remoto e riu chorando.', `Confessou, enfim, que foi ${pg(p, 'ele', 'ela')} quem quebrou o vaso da sala em ${x.vaso}.`, 'Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês dois.']),
+  irmao: (p, x) => {
+    const a = ['Lembrou das brigas pelo controle remoto e riu chorando.', `Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês ${x.dois(p)}.`];
+    // o vaso: só quem cresceu junto (meio-irmão descoberto depois não conta), num ano em que os dois já tinham nascido
+    const vy = x.vaso(p);
+    if (!p.rlHalf && vy) a.splice(1, 0, `Confessou, enfim, que foi ${pg(p, 'ele', 'ela')} quem quebrou o vaso da sala em ${vy}.`);
+    return x.pick(a);
+  },
   melhoramigo: (p, x) => x.pick(['Contou a história mais constrangedora da sua vida, e o velório inteiro gargalhou.', 'Trouxe um pastel de feira e deixou do lado das flores, "para a viagem".', 'Leu em voz alta as mensagens mais antigas de vocês no ZapZap. Algumas foram censuradas.']),
-  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', 'Assinou o livro de presença com uma piada interna que só vocês dois entendiam.', 'Trouxe o violão e tocou aquela música desafinada de sempre. Ninguém teve coragem de pedir para parar.']),
+  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', `Assinou o livro de presença com uma piada interna que só vocês ${x.dois(p)} entendiam.`, 'Trouxe o violão e tocou aquela música desafinada de sempre. Ninguém teve coragem de pedir para parar.']),
   namorado: (p, x) => x.pick(['Chorou muito, mas antes postou uma foto de vocês com uma legenda enorme.', 'Usou o seu moletom o velório inteiro e não pretende devolver.']),
   noivo: () => 'Ainda usava a aliança de noivado e disse que o "sim" continua valendo.',
   ex: (p, x) => x.pick(['Apareceu de óculos escuros, ficou cinco minutos e foi embora sem falar com ninguém.', 'Mandou uma coroa de flores escrito "Sem ressentimentos (quase)".', 'Sentou no fundo e chorou mais do que gostaria de admitir.']),
@@ -142,7 +151,8 @@ FN.build = (G = B.G) => {
   const used = new Set();
   const key = s => String(s).slice(0, 24);
   const pick = a => { const ok = a.filter(s => !used.has(key(s))); const arr = ok.length ? ok : a; const v = arr[Math.floor(R() * arr.length)]; used.add(key(v)); return v; };
-  const x = { R, pick, g: (m, f) => (fem ? f : m), vaso: G.birthYear + 6 + Math.floor(R() * 9) };
+  const x = { R, pick, g: (m, f) => (fem ? f : m), dois: p => (fem && p && p.g === 'f' ? 'duas' : 'dois'),
+    vaso: p => { const y0 = Math.max(G.birthYear || G.year, G.year - (p.age || 0)) + 6; return y0 < G.year ? Math.min(G.year - 1, y0 + Math.floor(R() * 9)) : null; } };
   const npcs = G.npcs || [];
 
   // onde
@@ -150,11 +160,10 @@ FN.build = (G = B.G) => {
   if (G.prison) place = 'no pátio do presídio, com autorização especial e dois agentes de olho no relógio';
   else if (G.space && G.space.away) place = 'na Terra, com um capacete vazio em cima do caixão (a nave ainda estava voltando)';
   else if (G.royal && ['monarch', 'heir'].includes(G.royal.st)) place = 'na Catedral Real da Bobônia, com a Guarda Real de luvas brancas';
-  else if (fame >= 70) place = 'no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão';
   else {
-    // mesmo lugar anunciado no jornal (se o jornal anunciou)
+    // mesmo lugar anunciado no jornal (se o jornal anunciou), inclusive para gente famosa
     try { const ob = B.sys.press && B.sys.press.obit ? B.sys.press.obit(G) : null; const mm = ob && /O velório será (.+?)\.(?:\s|$)/.exec((ob.paras || []).join(' ')); if (mm) place = mm[1]; } catch (e) { }
-    if (!place) place = age < 14 ? 'na quadra da escola, decorada com balões e cartazes feitos pela turma' : x.pick(PLACES);
+    if (!place) place = fame >= 70 ? 'no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão' : age < 14 ? 'na quadra da escola, decorada com balões e cartazes feitos pela turma' : x.pick(PLACES);
   }
 
   // quem foi

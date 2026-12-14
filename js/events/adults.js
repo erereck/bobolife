@@ -12,6 +12,12 @@ const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp((j.perf == null ?
 const demitir = () => { if (B.sys.career && B.sys.career.quit) B.sys.career.quit(true); else B.G.job = null; B.setFlag('a_demitido', B.G.year); };
 const largarEmprego = () => { if (B.sys.career && B.sys.career.quit) B.sys.career.quit(true); else B.G.job = null; B.setFlag('a_largou_emprego', B.G.year); };
 const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
+// Minha casa (home.js): prédio ou casa (sem casa/aluguel próprio não dá pra saber: vale o texto de prédio) e se já existe vizinho fixo
+const HMx = () => (B.sys && B.sys.home) || null;
+const PRED_RE = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
+const predioFB = G => { const a = G.home ? (G.assets || []).find(x => x.uid === G.home && x.kind === 'casa') : null; if (a) return ['quitinete', 'apto', 'cobertura'].includes(a.cat) || PRED_RE.test(a.name || ''); return !!(G.rent && PRED_RE.test(G.rent.name || '')); };
+const emPredio = G => { if (!(G.home || G.rent)) return true; const h = HMx(); return h && h.predio ? !!h.predio(G) : predioFB(G); };
+const temVizHM = G => !!(G.hm && G.hm.nb && G.hm.nb.first);
 const gAmor = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.pick(['m', 'f']); return me.g === 'f' ? 'm' : 'f'; };
 const novoAmor = (rel = 'namorado') => B.newNpc({ rel, g: gAmor(), age: Math.max(18, B.age() + B.rand(-5, 5)), bond: B.rand(55, 75) });
 // termina relação; devolve texto extra (divórcio)
@@ -49,7 +55,7 @@ const OChefe = () => B.cap(oChefe());
 
 B.ev({
   id: 'a_chefe_madrugada', min: 18, max: 70, p: 0.06, once: false,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && !/^ml_/.test(G.job.id), // militar não tem "direitos trabalhistas" pra cobrar no áudio
   icon: '📱', title: 'Chefe às 23h47',
   text: () => `${B.gp(chefe(), 'Seu chefe', 'Sua chefe')} mandou no zap: "Tá acordad${B.o()}? Coisa rápida." Nunca, na história da humanidade, existiu uma coisa rápida às 23h47.`,
   choices: [
@@ -90,7 +96,7 @@ B.ev({
 
 B.ev({
   id: 'a_home_office', min: 30, max: 65, p: 0.05,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && B.officeJob(G), // home office só para quem trabalha em escritório (não quartel, obra, cozinha...)
   icon: '🏠', title: 'Home office liberado',
   text: 'A empresa liberou home office! Você já está imaginando reuniões de pantufa e almoço na própria cozinha.',
   choices: [
@@ -113,7 +119,7 @@ B.ev({
 
 B.ev({
   id: 'a_happy_hour', min: 18, max: 60, p: 0.06, once: false,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && !/^ml_/.test(G.job.id),
   icon: '🍻', title: 'Happy hour da firma',
   text: 'A galera do trabalho chamou pro happy hour. "Só uma cervejinha", disseram, mentindo como sempre.',
   choices: [
@@ -588,10 +594,11 @@ B.ev({
 B.ev({
   id: 'a_neto_nasce', min: 40, max: 95, p: 0.06, once: false,
   cond: G => B.npcs('neto').length < 6,
-  setup: () => { const k = filhoEntre(20, 50); return k ? { k } : null; },
+  setup: () => { const k = filhoEntre(20, 45); return k ? { k } : null; },
   icon: '👶', title: 'Neto a caminho',
   fx: (G, c) => {
     const n = B.newNpc({ rel: 'neto', age: 0, g: B.pick(['m', 'f']), last: c.k.last, bond: 70 });
+    n.parentId = c.k.id;
     B.stat('hap', 12); B.setFlag('a_avo', true);
     B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${B.first(n)}`, '👶');
     return { t: `${B.first(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Você virou ${vovo()} e já comprou ${B.pick(['um macacão de time', 'um chocalho barulhento demais', 'um enxoval inteiro'])}.`, c: 'good' };
@@ -896,13 +903,14 @@ B.ev({
 
 B.ev({
   id: 'a_vizinho_festa', min: 18, max: 90, p: 0.05, once: false,
-  setup: () => ({ m: B.pick(['funk', 'arrocha', 'sertanejo universitário', 'karaokê de bolero']) }),
+  // o vizinho fixo (home.js) mora em cima; a festa é no de baixo. Em casa, é o da frente
+  setup: G => ({ m: B.pick(['funk', 'arrocha', 'sertanejo universitário', 'karaokê de bolero']), pr: emPredio(G), hm: temVizHM(G) }),
   icon: '🔊', title: 'Festa do vizinho',
-  text: (G, c) => `São 3h da manhã e o vizinho de cima está dando uma festa com ${c.m} no volume "show em estádio".`,
+  text: (G, c) => `São 3h da manhã e o vizinho ${c.pr ? (c.hm ? 'de baixo' : 'de cima') : 'da casa da frente'} está dando uma festa com ${c.m} no volume "show em estádio".`,
   choices: [
     { t: 'Bater na porta pra reclamar', fx: () => { const r = Math.random(); if (r < 0.4) { B.stat('hap', -2); return 'Ele pediu desculpas e baixou o som. Por dez minutos.'; } if (r < 0.7) { B.stat('hap', 6); B.stat('hea', -2); return { t: 'Te chamaram pra entrar. Você comeu bolo, dançou e voltou às 6h. Melhor reclamação da vida.', c: 'good' }; } B.stat('hap', -5); B.setFlag('a_vizinho_inimigo'); return { t: `Ele disse "tá incomodad${B.o()}? Muda!" e aumentou o volume. Guerra declarada.`, c: 'bad' }; } },
-    { t: 'Reclamar no grupo do condomínio', fx: () => { B.stat('hap', -3); return 'Sua mensagem gerou 147 respostas, três enquetes e um áudio de 8 minutos da síndica. A festa continuou.'; } },
-    { t: 'Colocar sua música mais alto', fx: () => { B.stat('hap', 2); B.stat('hea', -3); B.stat('karma', -2); return 'Batalha de caixas de som! Às 4h, o prédio todo assistia da janela. Ninguém venceu, todo mundo perdeu o sono.'; } },
+    { t: (G, c) => c && c.pr === false ? 'Reclamar no grupo da rua' : 'Reclamar no grupo do condomínio', fx: (G, c) => { B.stat('hap', -3); return `Sua mensagem gerou 147 respostas, três enquetes e um áudio de 8 minutos ${c && c.pr === false ? 'da presidente da associação de moradores' : 'da síndica'}. A festa continuou.`; } },
+    { t: 'Colocar sua música mais alto', fx: (G, c) => { B.stat('hap', 2); B.stat('hea', -3); B.stat('karma', -2); return `Batalha de caixas de som! Às 4h, ${c && c.pr === false ? 'a rua toda' : 'o prédio todo'} assistia da janela. Ninguém venceu, todo mundo perdeu o sono.`; } },
     { t: 'Tampões de ouvido e paciência', fx: () => { B.stat('hap', -1); return 'Você dormiu de tampão e sonhou que era jurado de programa de calouros.'; } }
   ]
 });
