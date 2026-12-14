@@ -16,8 +16,8 @@ M.ASSETS = [
   { s: 'PTBO3', n: 'PetBobo', d: 'Pet shops', p: 7, vol: 0.45, dr: 0.03, icon: '🐶' }
 ];
 M.CRYPTO = [
-  { s: 'BBC', n: 'BoboCoin', d: 'A cripto original', p: 350000, vol: 0.85, dr: 0.22, icon: '🪙' },
-  { s: 'ETB', n: 'Etherbobo', d: 'Contratos inteligentes (às vezes)', p: 15000, vol: 1.0, dr: 0.2, icon: '💠' },
+  { s: 'BBC', n: 'BoboCoin', d: 'A cripto original', p: 350000, vol: 0.85, dr: 0.08, icon: '🪙' },
+  { s: 'ETB', n: 'Etherbobo', d: 'Contratos inteligentes (às vezes)', p: 15000, vol: 1.0, dr: 0.06, icon: '💠' },
   { s: 'DGB', n: 'DogeBobo', d: 'Moeda-meme do cachorro', p: 0.8, vol: 1.5, dr: 0.05, icon: '🐕', meme: 1 }
 ];
 const all = () => M.ASSETS.concat(M.CRYPTO);
@@ -38,7 +38,16 @@ const step = (a, G) => {
   if (G.flags.w_boom === G.year) r += 0.15;
   if (a.meme && B.chance(0.06)) r += B.randf(2, 8);
   if (a.meme && B.chance(0.08)) r -= 0.7;
-  m.p = Math.max(a.p * 0.01, m.p * Math.exp(Math.max(-2.5, Math.min(2.5, r)) - a.vol * a.vol / 2));
+  const np = m.p * Math.exp(Math.max(-2.5, Math.min(2.5, r)) - a.vol * a.vol / 2);
+  // sem piso de preço (era uma opção grátis): abaixo de 1% do preço-base o ativo quebra, a posição vira pó e ele relança
+  if (np < a.p * 0.01) {
+    const inv = G.invest || {}, had = (inv.stocks && inv.stocks[a.s]) || (inv.crypto && inv.crypto[a.s]);
+    if (inv.stocks) delete inv.stocks[a.s]; if (inv.crypto) delete inv.crypto[a.s]; if (inv.cost) delete inv.cost[a.s];
+    m.p = a.p * B.randf(0.7, 1.3); m.h = [m.p];
+    if (had) B.log(`${a.n} (${a.s}) quebrou e foi deslistada. Seu investimento virou pó. 📉`, 'bad');
+    return;
+  }
+  m.p = np;
   m.h.push(m.p); if (m.h.length > 24) m.h.shift();
 };
 M.portfolioValue = (G = B.G) => {
@@ -55,13 +64,24 @@ M.tax = sal => {
   for (const [lim, rate] of br) { if (s > prev) t += (Math.min(s, lim) - prev) * rate; prev = lim; }
   return Math.round(t * B.G.cpi);
 };
+// renda tributável fora do emprego (cachês, salários de carreiras especiais, lucro de negócios, aluguéis, publis):
+// B.earn credita como B.money e acumula; o IR sai uma vez por ano (afterYear), pela mesma tabela do salário, empilhado sobre ele
+B.earn = d => { const G = B.G; d = Math.round(d); if (G && d > 0 && G.me && G.me.age >= 18) G.txAcc = (G.txAcc || 0) + d; return B.money(d); };
+B.on('afterYear', G => {
+  const v = G.txAcc || 0; G.txAcc = 0;
+  if (v <= 0 || G.dead || G.me.age < 18) return;
+  const sal = G.job ? B.sys.career.salary(G) : 0;
+  const t = M.tax(sal + v) - M.tax(sal);
+  if (t > 0) { B.money(-t); G.yr.tax = (G.yr.tax || 0) + t; if (t >= B.price(5000)) B.log(`🦁 O Leão levou ${B.fmt(t)} de imposto de renda sobre cachês, lucros e outras rendas.`); }
+}, 20);
 
 B.on('year', G => {
   if (!G.market) initMarket(G);
   all().forEach(a => step(a, G));
-  // renda fixa
-  if (G.invest.poup > 0) G.invest.poup = Math.round(G.invest.poup * 1.065);
-  if (G.invest.tes > 0) G.invest.tes = Math.round(G.invest.tes * (1.09 + B.randf(0, 0.04)));
+  // renda fixa (acompanha a inflação do ano): poupança ~inflação + 0,5% (isenta); Tesouro inflação + 3–5%, com 15% de IR sobre o rendimento
+  const inf = G.infl ?? 0.04;
+  if (G.invest.poup > 0) G.invest.poup = Math.round(G.invest.poup * (1 + inf + 0.005));
+  if (G.invest.tes > 0) G.invest.tes = Math.round(G.invest.tes * (1 + (inf + B.randf(0.03, 0.05)) * 0.85));
   const a = G.me.age;
   // imposto de renda
   if (G.job) { const sal = B.sys.career.salary(G); const t = M.tax(sal); if (t > 0) { B.money(-t); G.yr.tax = t; } }
@@ -99,12 +119,12 @@ B.on('year', G => {
   }
   if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serasa */ if (B.parents().length && B.chance(0.5)) { G.money = 0; B.log('Seus pais cobriram suas dívidas (e o sermão veio de brinde).'); } }
   else if (G.money < 0) {
-    G.money = Math.round(G.money * (G.money < -B.price(300000) ? 1.06 : 1.12));
+    G.money = Math.round(G.money * 1.12); // juros do cheque especial (iguais para dívida pequena ou grande)
     if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log('Seu nome foi parar no Serasa. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(0.2)) M.repossess();
   } else if (G.flags.serasa && G.money > 0) { G.flags.serasa = false; B.log('Você limpou seu nome no Serasa! 🧼', 'good'); }
   // fundo fiduciário
-  if (a === 18 && G.flags.trustFund) { B.money(G.flags.trustFund); B.log(`Você recebeu seu fundo fiduciário da família: ${B.fmt(G.flags.trustFund)}! 💰`, 'good big'); G.flags.trustFund = 0; }
+  if (a === 18 && G.flags.trustFund) { const tf = B.price(G.flags.trustFund); B.money(tf); B.log(`Você recebeu seu fundo fiduciário da família: ${B.fmt(tf)}! 💰`, 'good big'); G.flags.trustFund = 0; } // valor definido ao nascer, em reais de hoje
 }, 50);
 
 M.repossess = () => {
@@ -128,14 +148,14 @@ M.view = () => {
     top: `<div class="prof"><div class="pa" style="font-size:46px">🏦</div><div><h4>${B.fmt(G.money)}</h4><p>Saldo em conta · Patrimônio ${B.fmt(B.netWorth())}</p></div></div>`,
     items: [
       { h: 'Renda fixa' },
-      { icon: '🐷', t: 'Poupança', s: '6,5% ao ano · resgate quando quiser', r: B.fmt(G.invest.poup || 0), fn: () => M.fixed('poup', 'Poupança') },
-      { icon: '🏛️', t: 'Tesouro Bobo Direto', s: '9–13% ao ano', r: B.fmt(G.invest.tes || 0), fn: () => M.fixed('tes', 'Tesouro') },
+      { icon: '🐷', t: 'Poupança', s: 'Inflação + 0,5% ao ano · resgate quando quiser', r: B.fmt(G.invest.poup || 0), fn: () => M.fixed('poup', 'Poupança') },
+      { icon: '🏛️', t: 'Tesouro Bobo Direto', s: 'Inflação + 3 a 5% ao ano · 15% de IR no rendimento', r: B.fmt(G.invest.tes || 0), fn: () => M.fixed('tes', 'Tesouro') },
       { h: 'Bolsa de valores', r: 'preço' },
       ...M.ASSETS.map(a => M.row(a, 'stocks')),
       { h: 'Criptomoedas', r: 'alto risco' },
       ...M.CRYPTO.map(a => M.row(a, 'crypto')),
       { h: 'Crédito' },
-      G.loan ? { icon: '📄', t: 'Empréstimo ativo', s: `Faltam ${B.fmt(G.loan.left)} · ${B.fmt(G.loan.yearly)}/ano`, fn: () => M.payLoan() } : { icon: '💳', t: 'Pedir empréstimo', s: 'Juros de banco brasileiro (prepare-se)', fn: () => M.askLoan() },
+      G.loan ? { icon: '📄', t: 'Empréstimo ativo', s: `Quitação hoje: ${B.fmt(M.loanPayoff(G))} · ${B.fmt(G.loan.yearly)}/ano`, fn: () => M.payLoan() } : { icon: '💳', t: 'Pedir empréstimo', s: 'Juros de banco brasileiro (prepare-se)', fn: () => M.askLoan() },
       { h: 'Resumo do ano' },
       { icon: '🧾', t: 'Imposto de renda', r: B.fmt(G.yr.tax || 0) },
       { icon: '🛒', t: 'Custo de vida', r: B.fmt(G.yr.living || 0), fn: () => UI().push(M.viewLife) },
@@ -187,10 +207,11 @@ M.sell = (a, kind, frac) => UI().act(() => {
   const prof = v - cost * frac;
   G.invest[kind][a.s] = q - sq; if (G.invest[kind][a.s] < 1e-9) delete G.invest[kind][a.s];
   if (G.invest.cost) G.invest.cost[a.s] = cost * (1 - frac);
-  B.money(v);
+  const ir = prof > 0 ? Math.round(prof * 0.15) : 0; // 15% de IR sobre o ganho de capital
+  B.money(v - ir);
   if (prof > B.price(1e6)) B.setFlag('bigTrade');
   if (prof > 0) B.stat('hap', Math.min(15, Math.round(Math.log10(prof + 1))));
-  return { t: `Você vendeu ${a.n} por ${B.fmt(v)} (${prof >= 0 ? 'lucro' : 'prejuízo'} de ${B.fmt(Math.abs(prof))}).`, icon: a.icon, c: prof >= 0 ? 'good' : 'bad' };
+  return { t: `Você vendeu ${a.n} por ${B.fmt(v)} (${prof >= 0 ? 'lucro' : 'prejuízo'} de ${B.fmt(Math.abs(prof))}${ir ? `; ${B.fmt(ir)} de IR` : ''}).`, icon: a.icon, c: prof >= 0 ? 'good' : 'bad' };
 });
 M.fixed = async (k, name) => {
   const G = B.G;
@@ -204,6 +225,7 @@ M.fixed = async (k, name) => {
 M.askLoan = async () => {
   const G = B.G;
   if (G.me.age < 18) return UI().info('Banco', 'Menores de idade não podem pegar empréstimo.', '🏦');
+  if (G.loan) return UI().info('Banco', 'Você já tem um empréstimo ativo. Quite esse antes de pedir outro.', '📄');
   const inc = G.job ? B.sys.career.salary() : 0;
   const max = G.flags.serasa ? 0 : Math.round((inc * 3 + Math.max(0, B.netWorth()) * 0.3) / 1000) * 1000;
   if (max < 1000) return UI().info('Crédito negado', G.flags.serasa ? 'Seu nome está sujo no Serasa.' : 'Sem renda comprovada, sem empréstimo.', '🚫');
@@ -212,9 +234,12 @@ M.askLoan = async () => {
   if (!n) return;
   UI().act(() => { const total = Math.round(n * 1.25 ** 2.6); G.loan = { left: total, yearly: Math.round(total / 5) }; B.money(n); return { t: `Você pegou ${B.fmt(n)} emprestados. Vai pagar ${B.fmt(total)} no total. O gerente sorriu.`, icon: '💳' }; });
 };
+// quitação antecipada: valor presente das parcelas que faltam (juros de 25% a.a.), não a soma com os juros futuros
+M.loanPayoff = (G = B.G) => { const l = G && G.loan; if (!l || !(l.left > 0)) return 0; if (!(l.yearly > 0)) return l.left; return Math.min(l.left, Math.round(l.yearly * (1 - Math.pow(1.25, -(l.left / l.yearly))) / 0.25)); };
 M.payLoan = () => UI().act(() => {
   const G = B.G; if (!G.loan) return null;
-  if (!B.pay(G.loan.left)) return { t: `Você precisa de ${B.fmt(G.loan.left)} para quitar.`, icon: '💸', c: 'bad' };
+  const due = M.loanPayoff(G);
+  if (!B.pay(due)) return { t: `Você precisa de ${B.fmt(due)} para quitar.`, icon: '💸', c: 'bad' };
   G.loan = null; return { t: 'Empréstimo quitado! Você está livre do banco.', icon: '🎉', c: 'good' };
 });
 M.viewLife = () => {

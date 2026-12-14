@@ -59,7 +59,7 @@ B.on('afterYear', G => {
     }
   }
   // crise existencial: sonho esquecido
-  if (G.dream && !G.dreamDone && a >= 45 && a % 10 === 5 && B.chance(0.6)) D.choose(G, true);
+  if (G.dream && !G.dreamDone && a >= 45 && a % 10 === 5 && !G.prison && !G.dead && B.chance(0.6)) D.choose(G, true);
 }, 94);
 
 // descoberta da orientação na adolescência

@@ -25,6 +25,9 @@ const mae = () => B.npcs('mae')[0];
 const pai = () => B.npcs('pai').find(p => !p.away);
 const filhoEntre = (a, b) => { const ks = B.kids().filter(k => k.age >= a && k.age <= b); return ks.length ? B.pick(ks) : null; };
 const netos = () => B.npcs('neto');
+const adultos = () => { const ps = B.parents().filter(p => !p.away); return ps.length > 1 ? 'Seus pais' : ps.length ? `${seu(ps[0])} ${B.relName(ps[0]).toLowerCase()}`.replace(/^./, m => m.toUpperCase()) : 'Sua família'; };
+// quem ajuda o filho pequeno a preparar a surpresa: "do pai", "da namorada", "da avó"...
+const ajudante = () => { const p = B.partner(); if (p) return `${B.gp(p, 'do', 'da')} ${B.relName(p).toLowerCase()}`; return B.npcs('mae').length ? 'da avó' : 'da família'; };
 const familia = () => B.npcs(['mae', 'pai', 'irmao', 'avo']).filter(p => !p.away);
 const bondAll = (list, d) => list.forEach(p => B.bond(p, d));
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp((j.perf == null ? 50 : j.perf) + d); };
@@ -35,7 +38,7 @@ const seu = p => B.gp(p, 'seu', 'sua');
 const quem = p => `${seu(p)} ${B.relName(p).toLowerCase()} ${B.first(p)}`;
 const pra = p => `${B.gp(p, 'pro', 'pra')} ${quem(p)}`; // "pro seu pai Zé" / "pra sua avó Ana"
 const gAmor = () => (B.sys.people && B.sys.people.prefG) ? B.sys.people.prefG() : (B.me().g === 'f' ? 'm' : 'f');
-const novoAmor = () => { const p = B.newNpc({ rel: 'namorado', g: gAmor(), age: Math.max(16, B.age() + B.rand(-4, 4)), bond: B.rand(55, 75) }); p.together = 0; B.incFlag('partners'); return p; };
+const novoAmor = () => { const p = B.newNpc({ rel: 'namorado', g: gAmor(), age: B.romanceAge(B.age() + B.rand(-4, 4)), bond: B.rand(55, 75) }); p.together = 0; B.incFlag('partners'); return p; };
 const novoAmigo = country => B.newNpc({ rel: 'amigo', age: B.clamp(B.age() + B.rand(-5, 5), 6, 99), bond: B.rand(50, 70), country });
 const NE = ['Salvador', 'Recife', 'Fortaleza', 'Natal', 'João Pessoa', 'Maceió', 'Teresina', 'São Luís', 'Aracaju', 'Feira de Santana', 'Caruaru', 'Petrolina', 'Sobral', 'Itabuna'];
 const papaiNoel = () => B.g('Papai Noel', 'Mamãe Noel');
@@ -159,12 +162,12 @@ H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, icon: '🎄', ti
   setup: () => { const p = B.spouse(); return p ? { p } : null; },
   text: (G, c) => `A pergunta mais perigosa do ano: a ceia de Natal vai ser na casa da sua família ou na da família d${B.gp(c.p, 'o', 'a')} ${B.first(c.p)}?`,
   choices: [
-    { t: 'Na casa da sogra', fx: (G, c) => { B.bond(c.p, 8);
+    { t: 'Na casa da sogra', cond: () => B.npcs('sogro').some(s => s.g === 'f'), fx: (G, c) => { B.bond(c.p, 8);
       if (L(0.5)) { S('hap', 4); return ok(`A sogra serviu seu prato com o dobro de farofa. Você saiu de lá com duas sacolas de sobras e o título de ${B.g('genro', 'nora')} de ouro.`); }
       S('hap', -3); return `A sogra passou a ceia perguntando por que você está "mais cheinh${o()}" e se o salário melhorou. Foi um Natal longo.`; } },
-    { t: 'Na casa da sua família', fx: (G, c) => { B.bond(c.p, -3); S('hap', 4); bondAll(familia(), 2);
-      return `Sua família adorou. ${B.first(c.p)} passou a noite sendo ${B.gp(c.p, 'interrogado', 'interrogada')} pelo seu tio sobre "planos para o futuro".`; } },
-    { t: 'Nas duas (maratona de ceias)', fx: (G, c) => { B.bond(c.p, 3); S('hea', -2); S('hap', 2);
+    { t: 'Na casa da sua família', cond: () => familia().length > 0, fx: (G, c) => { B.bond(c.p, -3); S('hap', 4); bondAll(familia(), 2);
+      return `Sua família adorou. ${B.first(c.p)} passou a noite sendo ${B.gp(c.p, 'interrogado', 'interrogada')} ${B.npcs('tio').length ? 'pelo seu tio' : 'pela família inteira'} sobre "planos para o futuro".`; } },
+    { t: 'Nas duas (maratona de ceias)', cond: () => familia().length > 0 && B.npcs('sogro').length > 0, fx: (G, c) => { B.bond(c.p, 3); S('hea', -2); S('hap', 2);
       return 'Ceia às 20h numa casa, às 23h na outra. Você comeu dois perus, três farofas e chegou à meia-noite rolando. Diplomacia tem preço.'; } },
     { t: 'Só a gente, em casa', fx: (G, c) => { B.bond(c.p, 6); S('hap', 3);
       if (B.kids().length) return ok('Vocês e as crianças, de pijama, com pizza e filme de Natal. As duas famílias ficaram ofendidas, mas foi o melhor Natal em anos.');
@@ -237,15 +240,16 @@ H({ ...NATAL, id: 'hol_natal_prisao', min: 12, max: 120, p: 0.12, prison: true, 
 });
 
 H({ ...NATAL, id: 'hol_natal_idoso', min: 65, max: 110, p: 0.045, icon: '🎄', title: 'O Natal é na sua casa',
+  cond: () => B.kids().length > 0,
   text: () => `Agora você é ${B.g('o patriarca', 'a matriarca')} da família e a ceia de Natal acontece na sua casa. São 31 pessoas confirmadas e quatro cadeiras de plástico emprestadas.`,
   choices: [
     { t: () => `Cozinhar tudo sozinh${o()}, como sempre`, fx: () => { S('hea', -2); S('hap', 6); bondAll(B.kids().concat(netos()), 3);
       return 'Você cozinhou por três dias e não deixou ninguém entrar na cozinha. Todo mundo comeu demais e você ficou feliz em silêncio.'; } },
-    { t: 'Delegar pros filhos e netos', cond: () => B.kids().length + netos().length > 0, fx: () => { bondAll(B.kids().concat(netos()), 4);
-      if (L(0.5)) { S('hap', 6); return ok('Os netos fizeram a ceia. O arroz queimou, o pernil ficou cru no meio e foi a ceia mais divertida em anos.'); }
+    { t: () => netos().length ? 'Delegar pros filhos e netos' : 'Delegar pros filhos', cond: () => B.kids().length + netos().length > 0, fx: () => { bondAll(B.kids().concat(netos()), 4);
+      if (L(0.5)) { S('hap', 6); return ok(`${netos().length ? 'Os netos' : 'Os filhos'} fizeram a ceia. O arroz queimou, o pernil ficou cru no meio e foi a ceia mais divertida em anos.`); }
       S('hap', 3); return 'Cada um levou uma coisa. Vieram cinco saladas de maionese e nenhuma carne. Você fez um macarrão às 23h e salvou o Natal.'; } },
     { t: 'Contar a história do Natal de antigamente', fx: () => { S('hap', 4);
-      return 'Você contou pela trigésima vez a história do Natal em que o peru fugiu pelo quintal. Os netos já sabem de cor e falam junto. Virou tradição.'; } },
+      return `Você contou pela trigésima vez a história do Natal em que o peru fugiu pelo quintal. ${netos().length ? 'Os netos já sabem' : 'A família já sabe'} de cor e ${netos().length ? 'falam' : 'fala'} junto. Virou tradição.`; } },
     { t: 'Decretar pizza e especial de fim de ano na TV', fx: () => { S('hap', 5);
       return 'Você decretou: este ano ninguém cozinha. Pizza na mesa de Natal e todo mundo cantando junto com o especial da TV.'; } }
   ]
@@ -264,7 +268,7 @@ H({ ...NATAL, id: 'hol_natal_enfeite', min: 18, max: 95, p: 0.03, icon: '✨',
 
 H({ ...NATAL, id: 'hol_natal_panetone', min: 8, max: 100, p: 0.03, icon: '🍞',
   fx: G => { S('hap', 1);
-    if (G.me.age >= 60 && B.chance(0.5)) return 'Você colocou uva-passa em tudo na ceia, até na farofa. Os netos protestaram e você explicou que é "tradição".';
+    if (G.me.age >= 60 && netos().length && B.chance(0.5)) return 'Você colocou uva-passa em tudo na ceia, até na farofa. Os netos protestaram e você explicou que é "tradição".';
     return B.pick([
       'O grande debate da ceia deste ano: panetone de frutas cristalizadas ou de chocolate. A família rachou, e você catou as frutinhas uma por uma.',
       'Você ganhou nove panetones de brinde em dezembro. Em fevereiro, ainda tinha panetone no café da manhã.',
@@ -280,7 +284,7 @@ const REV = { fam: 'reveillon', cd: [3, 5] };
 H({ ...REV, id: 'hol_rev_metas', min: 15, max: 85, p: 0.04, icon: '📝', title: 'Metas para o ano novo',
   text: 'Véspera de ano novo e você está escrevendo a famosa lista de metas. Este ano vai ser diferente. (Você diz isso todo ano.)',
   choices: [
-    { t: 'Entrar na academia', fx: () => { const v = P(1200); B.money(-v);
+    { t: 'Entrar na academia', cond: () => tem(P(1200)), fx: () => { const v = P(1200); B.money(-v);
       if (L(B.trait('esforcado') ? 0.6 : B.trait('preguicoso') ? 0.1 : 0.3)) { S('hea', 6); S('look', 2); return ok(`Contra todas as estatísticas, você foi à academia o ano inteiro. Seus amigos acham que você foi substituíd${o()} por um clone.`); }
       S('hap', -2); return `Você pagou o plano anual (${R$(v)}) e foi três vezes. A academia agradece sua generosa doação.`; } },
     { t: 'Aprender inglês', fx: () => {
@@ -400,7 +404,7 @@ H({ ...CARN, id: 'hol_carn_escola', min: 16, max: 75, p: 0.025, icon: '🥁', ti
   ]
 });
 
-H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 40, p: 0.025, icon: '⛪', title: 'Retiro de Carnaval',
+H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 25, p: 0.025, icon: '⛪', title: 'Retiro de Carnaval',
   text: 'O grupo de jovens da igreja vai fazer um retiro de Carnaval num sítio: quatro dias de reflexão, violão e comida de cozinha comunitária.',
   choices: [
     { t: 'Ir pro retiro', fx: () => { S('hap', 6); B.stat('karma', 3);
@@ -427,7 +431,7 @@ H({ ...CARN, id: 'hol_carn_baile', min: 60, max: 110, p: 0.03, icon: '🎺',
   fx: () => { S('hap', 4); return B.pick([
     'Baile de Carnaval da terceira idade no clube: você dançou marchinha com a turma da hidroginástica até as dez da noite. Um escândalo!',
     `Você tirou do armário a fantasia de ${B.g('pierrô', 'colombina')} de décadas atrás (ainda serve, mais ou menos) e fez sucesso no baile do clube.`,
-    'Você assistiu ao desfile pela TV e explicou pros netos que "no seu tempo, samba-enredo era samba-enredo de verdade".'
+    `Você assistiu ao desfile pela TV e explicou ${netos().length ? 'pros netos' : 'pra vizinhança'} que "no seu tempo, samba-enredo era samba-enredo de verdade".`
   ]); }
 });
 
@@ -491,7 +495,7 @@ H({ ...PASCOA, id: 'hol_pascoa_almoco', min: 25, max: 100, p: 0.03, icon: '🐟'
   fx: () => { S('hap', 2); return B.pick([
     'Almoço de Páscoa com bacalhau a preço de ouro. A família passou meia hora discutindo se aquilo era bacalhau mesmo ou "um peixe parecido".',
     'Na Sexta-feira Santa, a família lembrou que "não se come carne". Seu tio respeitou a tradição comendo seis pastéis de queijo.',
-    'Você ganhou um ovo de Páscoa de brinde no trabalho. Estava vencido desde a Páscoa passada. A firma é coerente.'
+    ...(B.hasJob() ? ['Você ganhou um ovo de Páscoa de brinde no trabalho. Estava vencido desde a Páscoa passada. A firma é coerente.'] : [])
   ]); }
 });
 
@@ -552,7 +556,7 @@ H({ ...JUN, id: 'hol_junina_fogueira', min: 8, max: 95, p: 0.03, icon: '🔥',
 });
 
 H({ ...JUN, id: 'hol_saojoao', min: 16, max: 75, p: 0.025, fam: 'saojoao', icon: '🪗', title: 'São João do Nordeste',
-  cond: BR,
+  cond: G => BR(G) && (NE.includes(G.city) || (B.age() >= 18 && tem(P(2500)))), // viagem pro Nordeste só adulto e com dinheiro
   text: G => NE.includes(G.city)
     ? `São João em ${G.city}! A cidade inteira cheira a milho, a sanfona não para e as quadrilhas ensaiam desde março.`
     : 'Os amigos querem passar o São João em Caruaru ou Campina Grande: forró a noite toda, quadrilha profissional e comida de milho em todas as formas possíveis.',
@@ -606,12 +610,16 @@ H({ ...MAES, id: 'hol_maes_almoco', min: 18, max: 75, p: 0.03, icon: '🍽️',
 H({ ...MAES, id: 'hol_maes_sou_mae', min: 20, max: 80, p: 0.04, icon: '💝', title: 'Seu Dia das Mães',
   cond: G => G.me.g === 'f',
   setup: () => { const ks = B.kids(); return ks.length ? { k: B.pick(ks) } : null; },
-  text: (G, c) => `É Dia das Mães, e desta vez a homenageada é você. ${B.first(c.k)} está tramando alguma coisa na cozinha.`,
+  text: (G, c) => c.k.age < 5
+    ? `É Dia das Mães, e desta vez a homenageada é você. ${B.first(c.k)} está tramando alguma coisa na sala, com uma ajudinha ${ajudante()}.`
+    : `É Dia das Mães, e desta vez a homenageada é você. ${B.first(c.k)} está tramando alguma coisa na cozinha.`,
   choices: [
     { t: 'Fingir que não ouve o barulho das panelas', fx: (G, c) => { B.bond(c.k, 6); S('hap', 7);
+      if (c.k.age < 5) return ok(`${B.first(c.k)} te entregou um cartão com a mãozinha pintada de guache (e o rosto, a camiseta e o sofá também). Você vai guardar pra sempre.`);
       if (c.k.age < 12) return ok(`${B.first(c.k)} te trouxe café na cama: pão com manteiga dos dois lados e suco de laranja com casca. Você comeu tudo como se fosse restaurante chique.`);
       return ok(`${B.first(c.k)} fez um almoço inteiro ${B.gp(c.k, 'sozinho', 'sozinha')}. A cozinha ficou destruída, mas a lasanha ficou boa. Você chorou um pouquinho.`); } },
     { t: 'Ir lá ajudar', fx: (G, c) => { B.bond(c.k, 2); S('hap', 3);
+      if (c.k.age < 5) return `Você "só foi dar uma olhadinha" e acabou limpando guache até do teto. ${B.first(c.k)} te deu um beijo melado. Valeu cada mancha.`;
       return `Você "só foi dar uma olhadinha" e acabou cozinhando tudo. ${B.first(c.k)} disse que o que vale é a intenção.`; } },
     { t: 'Pedir um dia de folga e silêncio', fx: () => { S('hap', 8); S('hea', 2);
       return 'Você pediu de presente um dia inteiro sem ninguém te chamar de "mãe". Durou 40 minutos, mas foram 40 minutos maravilhosos.'; } }
@@ -632,16 +640,17 @@ H({ ...PAIS, id: 'hol_pais_presente', min: 11, max: 70, p: 0.04, icon: '👔', t
   setup: () => { const p = pai(); return p ? { p } : null; },
   text: (G, c) => `Dia dos Pais. O que dar pro seu pai, ${B.first(c.p)}, que diz todo ano que "não precisa de nada"?`,
   choices: [
-    { t: 'Meias e cuecas (o clássico)', fx: (G, c) => { B.money(-P(60)); B.bond(c.p, 3);
+    { t: 'Meias e cuecas (o clássico)', cond: () => tem(P(60)), fx: (G, c) => { B.money(-P(60)); B.bond(c.p, 3);
       return 'Ele abriu o pacote de meias e disse "era o que eu precisava" com sinceridade absoluta. Pai é outro nível de ser humano.'; } },
-    { t: 'Kit churrasco com avental', fx: (G, c) => { B.money(-P(250)); B.bond(c.p, 6);
+    { t: 'Kit churrasco com avental', cond: () => tem(P(250)), fx: (G, c) => { B.money(-P(250)); B.bond(c.p, 6);
+      if (c.p.age >= 85) return ok('Ele vestiu o avental "Rei da Picanha" na hora e comandou o churrasco inteiro sentado na cadeira de praia, dando ordens pros mais novos. Nunca foi tão feliz.');
       if (L(0.6)) return ok('Ele estreou o avental "Rei da Picanha" no mesmo dia e fez churrasco pra família toda. Já está procurando outro motivo pra usar.');
       return 'Ele amou o avental, mas queimou a picanha na estreia e culpou o carvão "de má qualidade".'; } },
-    { t: 'Uma gravata', fx: (G, c) => { B.money(-P(120)); B.bond(c.p, 1);
+    { t: 'Uma gravata', cond: () => tem(P(120)), fx: (G, c) => { B.money(-P(120)); B.bond(c.p, 1);
       return 'Ele agradeceu e guardou a gravata junto com as outras 17 que ganhou nos últimos anos. Ele usou gravata duas vezes na vida.'; } },
     { t: 'Passar o dia com ele', fx: (G, c) => { B.bond(c.p, 9); S('hap', 4);
       return ok(B.pick([
-        'Vocês foram pescar e não pegaram nada, mas ele contou histórias que você nunca tinha ouvido.',
+        c.p.age >= 85 ? 'Vocês passaram a tarde na varanda, e ele contou histórias que você nunca tinha ouvido.' : 'Vocês foram pescar e não pegaram nada, mas ele contou histórias que você nunca tinha ouvido.',
         'Vocês assistiram ao jogo juntos e ele explicou o impedimento pela milésima vez. Você fingiu que não sabia, pela milésima vez.'
       ])); } }
   ]
@@ -651,6 +660,7 @@ H({ ...PAIS, id: 'hol_pais_sou_pai', min: 20, max: 85, p: 0.04, icon: '☕',
   cond: G => G.me.g === 'm',
   setup: () => { const ks = B.kids(); return ks.length ? { k: B.pick(ks) } : null; },
   fx: (G, c) => { B.bond(c.k, 4); S('hap', 5);
+    if (c.k.age < 4) return ok(`${B.first(c.k)} "assinou" seu cartão de Dia dos Pais com o pezinho pintado de tinta, com uma ajudinha ${ajudante()}. Foi direto pra porta da geladeira, e o pezinho, direto pro banho.`);
     if (c.k.age < 12) return ok(`${B.first(c.k)} te deu uma caneca com "Melhor Pai do Mundo" escrito e um desenho em que você tem quatro braços e um nariz enorme. Foi direto pra porta da geladeira.`);
     return ok(B.pick([
       `No Dia dos Pais, ${B.first(c.k)} te deu um presente e um abraço desajeitado. Você fingiu que entrou um cisco no olho.`,
@@ -685,10 +695,10 @@ H({ ...NAMOR, id: 'hol_namor_casal', min: 16, max: 90, p: 0.045, icon: '💘', t
     { t: 'Jantar caseiro surpresa', fx: (G, c) => {
       if (L(0.4 + B.skill('culinaria') / 120)) { B.skill('culinaria', 2); B.bond(c.p, 10); S('hap', 5); return ok(`Risoto, velas e playlist romântica. ${B.first(c.p)} ficou sem palavras, e repetiu o prato.`); }
       B.bond(c.p, 4); S('hap', 3); return 'O risoto grudou na panela, o alarme de fumaça tocou e vocês pediram pizza. Rindo muito, que é o que importa.'; } },
-    { t: 'Comprar um presente no posto às 23h', fx: (G, c) => { B.money(-P(60));
+    { t: 'Comprar um presente no posto às 23h', cond: () => tem(P(60)), fx: (G, c) => { B.money(-P(60));
       if (L(0.3)) { B.bond(c.p, 2); return `Chaveiro de pelúcia e caixa de bombom do posto de gasolina. ${B.first(c.p)} não percebeu. Por pouco.`; }
       B.bond(c.p, -7); S('hap', -3); return ruim(`${B.first(c.p)} reconheceu a etiqueta do posto. O silêncio no caminho de volta foi longo.`); } },
-    { t: () => `Viagem surpresa (${R$(P(8000))})`, cond: () => rico(), fx: (G, c) => { B.money(-P(8000)); B.bond(c.p, 14); S('hap', 8); B.memory(`Viagem surpresa de Dia dos Namorados com ${B.first(c.p)}`, '💘');
+    { t: () => `Viagem surpresa (${R$(P(8000))})`, cond: () => rico() && B.age() >= 18, fx: (G, c) => { B.money(-P(8000)); B.bond(c.p, 14); S('hap', 8); B.memory(`Viagem surpresa de Dia dos Namorados com ${B.first(c.p)}`, '💘');
       return ok(`Você apareceu com duas passagens e a reserva de uma pousada na praia. ${B.first(c.p)} chorou no aeroporto. Pontos infinitos.`); } }
   ]
 });
@@ -733,8 +743,8 @@ H({ ...CRI, id: 'hol_criancas_pedido', min: 4, max: 11, p: 0.045, icon: '🧸', 
       if (B.chance(0.25)) { S('hea', -1); return 'Você andou no barco viking logo depois do algodão-doce. O resultado foi rosa e espalhado. Mesmo assim, melhor dia da sua vida.'; }
       return ok('Montanha-russa, carrinho bate-bate e um algodão-doce maior que a sua cabeça. Dia perfeito.'); } },
     { t: 'Pedir um cachorro', fx: () => {
-      if (!B.npcs('pet').length && L(0.3)) { B.addPet({ species: 'Cachorro', name: 'Presente' }); S('hap', 10); return ok('Seus pais cederam! Você ganhou um vira-lata caramelo e deu a ele o nome de "Presente".'); }
-      return 'Seus pais disseram "vamos ver". Você já sabe muito bem o que "vamos ver" significa.'; } }
+      if (!B.npcs('pet').length && L(0.3)) { B.addPet({ species: 'Cachorro', name: 'Presente' }); S('hap', 10); return ok(`${adultos()} cede${adultos() === 'Seus pais' ? 'ram' : 'u'}! Você ganhou um vira-lata caramelo e deu a ele o nome de "Presente".`); }
+      return `${adultos()} disse${adultos() === 'Seus pais' ? 'ram' : ''} "vamos ver". Você já sabe muito bem o que "vamos ver" significa.`; } }
   ]
 });
 
@@ -826,7 +836,7 @@ const REDONDAS = [15, 18, 30, 40, 50, 60, 80, 100];
 const NIVER = { fam: 'niver', cd: [3, 5], skip: REDONDAS }; // nas idades redondas quem aparece são as festas especiais
 
 H({ ...NIVER, id: 'hol_niver_surpresa', min: 25, max: 75, p: 0.035, icon: '🎂', title: 'Aniversário suspeito',
-  text: 'É seu aniversário e ninguém te deu parabéns até agora. Nem a família, nem os amigos, nem o grupo do trabalho. Suspeito.',
+  text: () => `É seu aniversário e ninguém te deu parabéns até agora. Nem a família, nem os amigos${B.hasJob() ? ', nem o grupo do trabalho' : ''}. Suspeito.`,
   choices: [
     { t: 'Fingir que não percebeu', fx: () => {
       if (L(0.7)) { S('hap', 10); bondAll(B.friends(), 3); return ok(`À noite, ao abrir a porta: "SURPRESA!". Amigos, família e um bolo de brigadeiro gigante. Você fez a melhor cara de ${B.g('surpreso', 'surpresa')} da sua vida (e nem precisou fingir).`); }
@@ -837,7 +847,7 @@ H({ ...NIVER, id: 'hol_niver_surpresa', min: 25, max: 75, p: 0.035, icon: '🎂'
     { t: 'Investigar como detetive', fx: () => {
       if (L(0.6)) { S('hap', 6); return 'Você achou as bexigas escondidas no porta-malas do seu melhor amigo. Estragou a surpresa, mas pelo menos escolheu o sabor do bolo.'; }
       return 'Você investigou todo mundo e descobriu... nada. Era esquecimento mesmo. A investigação, pelo menos, foi divertida.'; } },
-    { t: 'Organizar a própria festa', fx: () => { B.money(-P(400)); S('hap', 7);
+    { t: 'Organizar a própria festa', cond: () => tem(P(400)), fx: () => { B.money(-P(400)); S('hap', 7);
       return `${B.g('Cansado', 'Cansada')} de esperar, você mesm${o()} fez a festa: comprou bolo, chamou todo mundo e cobrou presença. Autossuficiência.`; } }
   ]
 });
@@ -885,9 +895,9 @@ H({ ...REDONDO, id: 'hol_niver_18', min: 18, max: 18, once: true, p: 0.5, icon: 
       return `Você foi ${B.g('barrado', 'barrada')} na porta porque esqueceu o documento em casa. Comemorou os 18 numa lanchonete 24 horas. Também valeu.`; } },
     { t: 'Churrasco com a família e os amigos', fx: () => { bondAll(familia(), 4); S('hap', 6);
       return ok('Teve churrasco, bolo e um discurso emocionado do seu tio sobre "responsabilidade" enquanto ele derrubava a farofa.'); } },
-    { t: 'Viagem com os amigos', fx: () => { B.money(-P(1200)); bondAll(B.friends(), 5); S('hap', 10);
+    { t: 'Viagem com os amigos', cond: () => tem(P(1200)), fx: () => { B.money(-P(1200)); bondAll(B.friends(), 5); S('hap', 10);
       return ok('Você e os amigos alugaram uma casa na praia. Choveu três dias seguidos, e foi a melhor viagem da vida de vocês.'); } },
-    { t: 'Abrir uma conta no banco', fx: () => { S('int', 1); S('hap', 2);
+    { t: 'Abrir uma conta no banco', cond: () => !B.flag('tn_conta'), fx: () => { S('int', 1); S('hap', 2);
       return `Você abriu sua primeira conta e recebeu uma oferta de empréstimo no mesmo dia. Bem-vind${o()} à vida adulta.`; } }
   ]
 });
@@ -941,14 +951,14 @@ H({ ...REDONDO, id: 'hol_niver_60', min: 60, max: 60, once: true, p: 0.5, icon: 
 });
 
 H({ ...REDONDO, id: 'hol_niver_80', min: 80, max: 80, once: true, p: 0.5, icon: '🎂', title: 'Oitenta anos!',
-  text: 'Oitenta anos! A família quer fazer uma festa e já perguntou três vezes se você está "se sentindo bem pra isso".',
+  text: () => `Oitenta anos! ${B.kids().length || netos().length ? 'A família quer' : 'Os amigos querem'} fazer uma festa e já ${B.kids().length || netos().length ? 'perguntou' : 'perguntaram'} três vezes se você está "se sentindo bem pra isso".`,
   choices: [
-    { t: 'Festa com a família toda', fx: () => { bondAll(B.kids().concat(netos()), 5); S('hap', 10);
-      return ok(`A casa lotou de filhos, netos, vizinhos e gente que você não reconheceu, mas cumprimentou mesmo assim. Você assoprou as velinhas de primeira e foi ${B.g('aplaudido', 'aplaudida')} como se tivesse feito um gol.`); } },
+    { t: () => B.kids().length || netos().length ? 'Festa com a família toda' : 'Festa com a turma toda', fx: () => { bondAll(B.kids().concat(netos()), 5); S('hap', 10);
+      return ok(`A casa lotou de ${B.kids().length ? (netos().length ? 'filhos, netos' : 'filhos, sobrinhos') : 'sobrinhos, amigos'}, vizinhos e gente que você não reconheceu, mas cumprimentou mesmo assim. Você assoprou as velinhas de primeira e foi ${B.g('aplaudido', 'aplaudida')} como se tivesse feito um gol.`); } },
     { t: 'Dizer "umas palavrinhas" no microfone', fx: () => { S('hap', 6);
       return 'Você pegou o microfone pra "dizer umas palavrinhas" e falou por 45 minutos. Ninguém teve coragem de interromper, e no fim todo mundo estava emocionado.'; } },
     { t: 'Dançar até cansar os jovens', fx: () => { S('hap', 8); S('hea', -1);
-      return ok('Você dançou forró, samba e até aquela música nova dos netos. Os jovens foram dormir antes de você.'); } }
+      return ok(`Você dançou forró, samba e até aquela música nova ${netos().length ? 'dos netos' : 'da garotada'}. Os jovens foram dormir antes de você.`); } }
   ]
 });
 
@@ -1058,7 +1068,7 @@ H({ fam: 'feriadao', cd: [3, 5], id: 'hol_feriadao_praia', min: 16, max: 85, p: 
 const COPA = { fam: 'copa', cd: [2, 3] };
 const campeao = G => G.flags.w_copa === G.year;
 
-H({ ...COPA, id: 'hol_copa_bolao', min: 16, max: 85, p: 0.1, icon: '⚽', title: 'Bolão da Copa',
+H({ ...COPA, id: 'hol_copa_bolao', min: 18, max: 85, p: 0.1, icon: '⚽', title: 'Bolão da Copa',
   cond: copa,
   text: () => `Bolão da Copa na ${B.hasJob() ? 'firma' : 'família'}! A cota é ${R$(P(50))}. Quem acertar o campeão e o placar da final leva tudo.`,
   choices: [
@@ -1108,7 +1118,7 @@ H({ ...COPA, id: 'hol_copa_longe', min: 16, max: 85, p: 0.12, icon: '🇧🇷', 
   text: G => `Jogo do Brasil na Copa e você está em ${G.city}. O único bar que vai passar o jogo está cheio de torcedores do outro time.`,
   choices: [
     { t: 'Ir de camisa amarela e encarar', fx: G => { S('hap', 6);
-      if (campeao(G)) return ok('Você era a única camisa amarela do bar. Quando o Brasil ganhou, até os rivais pagaram uma rodada pra você. Futebol une.');
+      if (campeao(G)) return ok('Você era a única camisa amarela do bar. Quando o Brasil ganhou, até os rivais pagaram uma rodada' + (B.age() < 18 ? ' de refrigerante' : '') + ' pra você. Futebol une.');
       if (L(0.5)) return ok(`O Brasil ganhou e você comemorou ${B.g('sozinho', 'sozinha')} no meio de 80 pessoas em silêncio. Ninguém te tira esse momento.`);
       return 'O Brasil perdeu e 80 pessoas olharam pra você ao mesmo tempo. Você saiu de fininho, de camisa amarela.'; } },
     { t: 'Juntar os brasileiros num apartamento', fx: () => { const a = novoAmigo('BR'); S('hap', 7);
@@ -1128,7 +1138,7 @@ H({ ...COPA, id: 'hol_copa_prisao', min: 14, max: 120, p: 0.3, prison: true, ico
 H({ ...COPA, id: 'hol_copa_idoso', min: 65, max: 115, p: 0.12, icon: '📻',
   cond: copa,
   fx: () => { S('hap', 3); return B.pick([
-    'Na Copa, você contou pros netos como era ouvir os jogos no rádio de pilha, "sem replay e sem VAR, com emoção de verdade". Eles fingiram interesse. Você percebeu e contou de novo.',
+    `Na Copa, você contou ${netos().length ? 'pros netos' : 'pros vizinhos mais novos'} como era ouvir os jogos no rádio de pilha, "sem replay e sem VAR, com emoção de verdade". Eles fingiram interesse. Você percebeu e contou de novo.`,
     'Você assistiu a todos os jogos da Copa com uma camisa da Seleção de 30 anos atrás. Está apertada, mas dá sorte.'
   ]); }
 });
@@ -1263,6 +1273,7 @@ H({ fam: 'avos', id: 'hol_avos_neto', min: 4, max: 14, p: 0.035, icon: '👵', t
 H({ fam: 'avos', id: 'hol_avos_voce', min: 55, max: 115, p: 0.04, icon: '🖍️',
   setup: () => { const ns = netos(); return ns.length ? { n: B.pick(ns) } : null; },
   fx: (G, c) => { B.bond(c.n, 5); S('hap', 5);
+    if (c.n.age < 5) return ok(`No Dia dos Avós, ${B.first(c.n)} dormiu no seu colo a tarde inteira, babando na sua camisa. Melhor presente não há.`);
     if (c.n.age <= 12) return ok(`No Dia dos Avós, ${B.first(c.n)} te deu um desenho em que você usa capa de super-herói, com a legenda "${B.g('Super Vovô', 'Super Vovó')}". Você emoldurou.`);
     return ok(`${B.first(c.n)} passou o Dia dos Avós com você e foi mimad${B.gp(c.n, 'o', 'a')} como manda a tradição: sorvete antes do almoço, conversa até tarde e nenhum "não".`); }
 });
@@ -1328,7 +1339,7 @@ H({ fam: 'oktober', id: 'hol_oktober', min: 18, max: 75, p: 0.04, icon: '🥨', 
 });
 
 H({ fam: 'cirio', id: 'hol_cirio', min: 10, max: 90, p: 0.05, icon: '🕯️', title: 'Círio de Nazaré',
-  cond: G => BR(G) && (G.city === 'Belém' || B.chance(0.2)),
+  cond: G => BR(G) && (G.city === 'Belém' || (B.age() >= 18 && tem(P(2000)) && B.chance(0.2))),
   text: G => G.city === 'Belém'
     ? 'Segundo domingo de outubro, dia do Círio de Nazaré. Belém amanheceu tomada por milhões de pessoas, fé, flores e cheiro de maniçoba.'
     : 'Uma amiga paraense te convidou pra conhecer o Círio de Nazaré, em Belém: uma das maiores procissões do mundo, seguida de um almoço que dura o dia todo.',

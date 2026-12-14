@@ -30,13 +30,22 @@ S.hasMajor = id => (B.G.edu.majors || []).includes(id);
 
 // ---------- ciclo anual ----------
 B.on('newLife', (G, legacy) => {
-  if (legacy) return;
+  if (legacy) {
+    // herdeiro em idade escolar: matricula na etapa certa pela idade
+    const a = G.me.age, e = G.edu;
+    if (e.stage === 'none' || !e.stage) {
+      if (a >= 3 && a < 6) { e.stage = 'creche'; e.school = S.schoolName('creche'); }
+      else if (a >= 6 && a <= 14) { e.stage = 'fund'; e.year = a - 6; e.grade = B.clamp(45 + (G.me.int - 50) / 2 + B.rand(-10, 10)); e.school = S.schoolName('fund', e.private); }
+      else if (a >= 15 && a <= 17) { e.level = Math.max(e.level || 0, 1); if (!e.degrees.includes('Ensino Fundamental')) e.degrees.push('Ensino Fundamental'); e.stage = 'medio'; e.year = Math.min(2, a - 15); e.grade = B.clamp(45 + (G.me.int - 50) / 2 + B.rand(-10, 10)); e.school = S.schoolName('medio', e.private); }
+    }
+    return;
+  }
   G.edu.private = ['rica', 'milionaria'].includes(G.cls) || (G.cls === 'media' && B.chance(0.3));
 }, 10);
 
 B.on('year', G => {
   const e = G.edu, a = G.me.age;
-  if (G.prison) return;
+  if (G.prison || (G.space && G.space.away)) return; // preso ou em Marte: a escola fica parada
   if (a === 3 && e.stage === 'none') { e.stage = 'creche'; e.school = S.schoolName('creche'); B.log(`Você começou a frequentar ${S.a(e.school)}.`); return; }
   if (a === 6 && (e.stage === 'creche' || e.stage === 'none')) {
     e.stage = 'fund'; e.year = 0; e.grade = B.clamp(45 + (G.me.int - 50) / 2 + B.rand(-10, 10)); e.school = S.schoolName('fund', e.private);
@@ -58,7 +67,8 @@ B.on('year', G => {
     if (!chargeParents(cost)) { e.private = false; e.school = S.schoolName(e.stage, false); B.log('Seus pais não conseguiram mais pagar a escola particular. Você foi transferid' + B.o() + ' para a escola pública.', 'bad'); }
   }
   // aprovação
-  const passed = e.grade >= 32 || B.chance(0.55);
+  // progressão: quem já está muito atrasado passa (ninguém fica no fundamental aos 25)
+  const passed = e.grade >= 32 || B.chance(0.55) || (e.stage === 'fund' && a >= 16) || (e.stage === 'medio' && a >= 19);
   if (e.stage === 'fund' || e.stage === 'medio') {
     if (!passed) { B.log(`Você repetiu o ${e.year + 1}º ano${e.stage === 'medio' ? ' do Ensino Médio' : ''}. Nota final: ${e.grade}. Que vergonha na reunião de pais...`, 'bad'); B.stat('hap', -8); B.incFlag('repetiu'); B.parents().forEach(p => B.bond(p, -5)); return; }
     e.year++;

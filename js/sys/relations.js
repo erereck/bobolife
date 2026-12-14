@@ -21,6 +21,8 @@ const dona = p => (p.g === 'f' ? 'Dona ' : 'Seu ') + p.first;
 const gAmor = () => (B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (B.me().g === 'm' ? 'f' : 'm'));
 const near = (d = 4, lo = 18) => B.clamp(B.age() + B.rand(-d, d), lo, 99);
 const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
+// mora por conta própria (casa, aluguel, república) — ou já é adulto sem pais por perto
+const casa = () => { const G = B.G, f = G.flags || {}; return !!(G.home || G.rent || ((f.a_morou_sozinho || f.republica || f.movedOut) && !f.ya_voltou_pais) || (B.age() >= 18 && !B.parents().some(p => !p.away))); };
 const yrsMarried = p => (p.married != null ? B.age() - p.married : (p.together || 0));
 const spouseOf = s => (s && s.rlInlawOf ? B.npc(s.rlInlawOf) : null);
 const isPartner = p => p && ['namorado', 'noivo', 'conjuge'].includes(p.rel);
@@ -93,7 +95,7 @@ B.on('year', G => {
   for (const s of B.npcs(['sogro', 'cunhado'])) {
     if (!s.rlInlawOf) continue;
     const sp = B.npc(s.rlInlawOf);
-    if (!sp || !sp.alive || ['noivo', 'conjuge'].includes(sp.rel)) continue;
+    if (!sp || ['noivo', 'conjuge'].includes(sp.rel)) continue; // quem ficou viúvo mantém os sogros; de ex (mesmo já falecido) eles viram ex-sogros
     const wasSogro = s.rel === 'sogro';
     s.rel = 'conhecido'; s.rlExSogro = wasSogro; s.rlExCunhado = !wasSogro;
     if (wasSogro) B.log(`${dona(s)} agora é ${B.gp(s, 'seu ex-sogro', 'sua ex-sogra')}. ${B.pick(['Ainda curte suas fotos.', 'Saiu do grupo da família com um áudio de despedida de 6 minutos.', 'Pediu de volta a forma de pudim que tinha te emprestado.'])}`);
@@ -389,7 +391,7 @@ B.addMenu('person', { id: 'rl_person', order: 30, cond: (G, p) => !!(p && p.aliv
 // ======================================================================
 B.ev({
   id: 'rl_sogra_visita', min: 20, max: 80, p: 0.05,
-  setup: () => inlawSet(),
+  setup: () => { const x = inlawSet(); return x && ['conjuge', 'noivo'].includes(x.p.rel) && casa() ? x : null; },
   icon: '🧳', title: 'Visita surpresa',
   text: (G, c) => `Domingo, 7h da manhã, a campainha toca. É ${dona(c.s)}, ${quemRel(c.s)}, com uma mala, um isopor e a frase: "Vim passar uns diazinhos!" Ninguém sabe quantos dias cabem num "diazinhos".`,
   choices: [
@@ -401,7 +403,7 @@ B.ev({
 
 B.ev({
   id: 'rl_sogra_palpite', min: 20, max: 70, p: 0.06,
-  setup: () => { const x = inlawSet(); const k = kidIn(0, 10); return x && k ? Object.assign(x, { k, what: B.pick(['a papinha', 'o banho', 'uma bronca']) }) : null; },
+  setup: () => { const x = inlawSet(); const k = kidIn(0, 10); return x && k ? Object.assign(x, { k, what: B.pick([k.age <= 2 ? 'a papinha' : 'o lanche', k.age <= 6 ? 'o banho' : 'a lição de casa', 'uma bronca']) }) : null; },
   icon: '👵', title: 'Palpite de avó',
   text: (G, c) => `${dona(c.s)} assistiu você dar ${c.what} em ${B.first(c.k)} e soltou: "Na minha época a gente fazia diferente... e olha como ${B.first(c.p)} ficou ótim${o(c.p)}!"`,
   choices: [
@@ -438,7 +440,7 @@ B.ev({
 
 B.ev({
   id: 'rl_sogra_chave', min: 22, max: 75, p: 0.04,
-  setup: () => { const x = inlawSet(); return x && x.p.rel === 'conjuge' ? x : null; },
+  setup: () => { const x = inlawSet(); return x && x.p.rel === 'conjuge' && casa() ? x : null; },
   icon: '🔑', title: 'A cópia da chave',
   text: (G, c) => `${dona(c.s)} pediu uma cópia da chave da sua casa "pra emergências". ${B.first(c.p)} já disse que sim antes de você abrir a boca.`,
   choices: [
@@ -495,6 +497,7 @@ B.ev({
 
 B.ev({
   id: 'rl_cunhado_folgado', min: 22, max: 75, p: 0.05,
+  cond: () => casa(),
   setup: cunhadoSet,
   icon: '🛋️', title: 'Cunhado folgado',
   text: (G, c) => `${Quem(c.c)} veio "passar o fim de semana" na sua casa. Já faz três semanas. ${Ele(c.c)} come o seu iogurte, usa sua toalha e chama a senha do wi-fi de "nossa senha".`,
@@ -576,11 +579,11 @@ B.ev({
   id: 'rl_traicao_namoro', min: 16, max: 60, p: 0.04,
   setup: () => { const p = B.partner(); return p && p.rel !== 'conjuge' && p.bond < 50 ? { p } : null; },
   icon: '🔥', title: 'O perfil ainda ativo',
-  text: (G, c) => `Uma amiga te mandou um print: o perfil de ${B.first(c.p)} continua ativo no Bobinder, com foto nova e bio "solteir${o(c.p)} e feliz". Atualizado ontem.`,
+  text: (G, c) => `Uma amiga te mandou um print: o perfil de ${B.first(c.p)} continua ativo ${B.age() >= 18 ? 'no Bobinder' : 'no Bobogram, com status de paquera'}, com foto nova e bio "solteir${o(c.p)} e feliz". Atualizado ontem.`,
   choices: [
     { t: 'Terminar na hora', fx: (G, c) => { c.p.rel = 'ex'; B.bond(c.p, -30); B.stat('hap', -10); B.memory(`Terminou com ${B.first(c.p)} depois de descobrir uma traição`, '💔'); return { t: 'Você mandou o print com uma única palavra: "tchau". Bloqueou em tudo, chorou no banho, cantou sofrência e, uma semana depois, já estava rindo com os amigos.', c: 'bad' }; } },
     { t: 'Conversar antes de decidir', fx: (G, c) => { if (B.chance(0.4)) { B.bond(c.p, 5); return { t: `${B.first(c.p)} jurou que o perfil era antigo e que "o app atualizou sozinho". Você conferiu: era verdade. Mesmo assim, ${ele(c.p)} apagou a conta na sua frente.`, c: 'good' }; } c.p.rel = 'ex'; B.bond(c.p, -20); B.stat('hap', -8); return { t: 'A conversa revelou que não era bug nenhum. Vocês terminaram ali, sem gritos, mas com muita verdade.', c: 'bad' }; } },
-    { t: 'Criar um perfil falso pra testar', sub: 'novela', fx: (G, c) => { if (B.chance(0.5)) { c.p.rel = 'ex'; B.stat('hap', -6); B.followers(B.rand(100, 3000)); return { t: `${B.first(c.p)} deu match no seu perfil falso em quatro minutos. Você revelou tudo no encontro, como numa novela das nove. Fim do namoro, começo de uma ótima história pra contar.`, c: 'bad' }; } B.bond(c.p, -12); B.stat('karma', -2); return { t: `${B.first(c.p)} percebeu o perfil falso pelas suas fotos de comida. Agora quem está desconfiad${o(c.p)} é ${ele(c.p)}.`, c: 'bad' }; } },
+    { t: 'Criar um perfil falso pra testar', sub: 'novela', fx: (G, c) => { if (B.chance(0.5)) { c.p.rel = 'ex'; B.stat('hap', -6); B.followers(B.rand(100, 3000)); return { t: `${B.first(c.p)} ${B.age() >= 18 ? 'deu match no' : 'mandou mensagem pro'} seu perfil falso em quatro minutos. Você revelou tudo no encontro, como numa novela das nove. Fim do namoro, começo de uma ótima história pra contar.`, c: 'bad' }; } B.bond(c.p, -12); B.stat('karma', -2); return { t: `${B.first(c.p)} percebeu o perfil falso pelas suas fotos de comida. Agora quem está desconfiad${o(c.p)} é ${ele(c.p)}.`, c: 'bad' }; } },
     { t: 'Fingir que não viu', fx: (G, c) => { B.stat('hap', -6); B.bond(c.p, -5); return { t: 'Você guardou o print e a dúvida. Os dois ocupam espaço demais na sua cabeça.', c: 'bad' }; } }
   ]
 });
@@ -606,8 +609,8 @@ B.ev({
   text: (G, c) => `Bodas de ouro! Cinquenta anos ao lado de ${B.first(c.p)}. A família inteira veio, alguém fez uma faixa e o bolo em formato de coração saiu meio torto. Perfeito.`,
   choices: [
     { t: 'Fazer um discurso', fx: (G, c) => { B.bond(c.p, 15); B.stat('hap', 15); B.memory(`Bodas de ouro com ${B.first(c.p)}`, '🥇'); return { t: `Você olhou pra ${B.first(c.p)} e disse só: "Eu faria tudo de novo. Até as brigas." Não sobrou um olho seco na festa.`, c: 'good big' }; } },
-    { t: 'Dançar a música do casamento', fx: (G, c) => { B.stat('hea', -1); B.bond(c.p, 12); B.stat('hap', 14); B.memory(`Bodas de ouro com ${B.first(c.p)}`, '🥇'); return { t: 'Vocês dançaram devagarinho, entre os netos e os joelhos que estalavam. Foi o momento mais bonito da festa.', c: 'good big' }; } },
-    { t: 'Contar como vocês se conheceram (versão sem cortes)', fx: (G, c) => { B.bond(c.p, 10); B.stat('hap', 12); B.memory(`Bodas de ouro com ${B.first(c.p)}`, '🥇'); return { t: `A família descobriu detalhes que nem os filhos sabiam. Rendeu gargalhada, vergonha e um "eu não precisava saber disso, ${B.g('vô', 'vó')}!".`, c: 'good big' }; } }
+    { t: 'Dançar a música do casamento', fx: (G, c) => { B.stat('hea', -1); B.bond(c.p, 12); B.stat('hap', 14); B.memory(`Bodas de ouro com ${B.first(c.p)}`, '🥇'); return { t: `Vocês dançaram devagarinho, entre ${B.npcs('neto').length ? 'os netos' : B.kids().length ? 'os filhos' : 'os sobrinhos'} e os joelhos que estalavam. Foi o momento mais bonito da festa.`, c: 'good big' }; } },
+    { t: 'Contar como vocês se conheceram (versão sem cortes)', fx: (G, c) => { B.bond(c.p, 10); B.stat('hap', 12); B.memory(`Bodas de ouro com ${B.first(c.p)}`, '🥇'); return { t: `A família descobriu detalhes que ${B.kids().length ? 'nem os filhos' : 'ninguém'} sabia${B.kids().length ? 'm' : ''}. Rendeu gargalhada, vergonha e um "eu não precisava saber disso, ${B.npcs('neto').length ? B.g('vô', 'vó') : B.kids().length ? B.g('pai', 'mãe') : 'gente'}!".`, c: 'good big' }; } }
   ]
 });
 
@@ -943,6 +946,7 @@ B.ev({
 
 B.ev({
   id: 'rl_irmao_sofa', min: 18, max: 60, p: 0.04,
+  cond: () => casa(),
   setup: () => { const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18)); return s ? { s } : null; },
   icon: '🛋️', title: 'Uns dias no sofá',
   text: (G, c) => `${Quem(c.s)} brigou com ${B.pick(['o senhorio', 'quem dividia o apê', 'a vida'])} e pediu pra ficar "uns dias" no seu sofá. Chegou com uma mochila, um violão e um peixe beta chamado Godofredo.`,
@@ -960,7 +964,7 @@ B.ev({
   text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos irmãos. Meu pai também é ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
   choices: [
     { t: 'Marcar um encontro', fx: (G, c) => { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 5); B.memory(`Descobriu ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}: ${B.first(c.h)}`, '🧬'); if (c.dad.alive) B.bond(c.dad, -5); return { t: `Vocês se encontraram num café. Mesmo jeito de rir, mesma mania de roer a tampa da caneta. Não tinha como negar: você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}.${c.dad.alive ? ` ${B.first(c.dad)} ficou vermelho como pimentão quando soube.` : ''}`, c: 'good' }; } },
-    { t: () => `Pedir exame de DNA (${R$(P$(800))})`, fx: (G, c) => { B.money(-P$(800)); if (B.chance(0.8)) { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 4); return { t: `O DNA confirmou: 99,9%. Você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}. Pra comemorar, vocês dividiram o boleto do exame.`, c: 'good' }; } c.h.rel = 'amigo'; B.G.npcs.push(c.h); return 'O exame deu negativo: era só coincidência de nariz. Vocês riram e viraram amigos mesmo assim.'; } },
+    { t: () => `Pedir exame de DNA (${R$(P$(800))})`, cond: () => B.cash() >= P$(800), fx: (G, c) => { B.money(-P$(800)); if (B.chance(0.8)) { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 4); return { t: `O DNA confirmou: 99,9%. Você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}. ${c.h.age >= 18 ? 'Pra comemorar, vocês dividiram o boleto do exame.' : 'Pra comemorar, vocês dividiram um sorvete de dois sabores.'}`, c: 'good' }; } c.h.rel = 'amigo'; B.G.npcs.push(c.h); return 'O exame deu negativo: era só coincidência de nariz. Vocês riram e viraram amigos mesmo assim.'; } },
     { t: 'Ignorar a mensagem', fx: () => { B.stat('hap', -2); return 'Você arquivou a conversa. Mas, de vez em quando, abre a foto e fica comparando narizes no espelho.'; } }
   ]
 });
@@ -1067,7 +1071,7 @@ B.ev({
 
 B.ev({
   id: 'rl_filho_apresenta_par', min: 35, max: 80, p: 0.06,
-  setup: () => { const k = kidIn(17, 30); return k ? { k, desc: B.pick(['é coach quântico e quer alinhar seus chakras antes da sobremesa', `tem uma tatuagem do rosto de ${k.first} no braço`, `tem quinze anos a mais que ${k.first} e chama você de "parça"`, 'não come carne e trouxe uma lasanha de jaca', 'é educada demais, do tipo que agradece até a porta — o que é suspeito']) } : null; },
+  setup: () => { const k = kidIn(18, 30); return k ? { k, desc: B.pick(['é coach quântico e quer alinhar seus chakras antes da sobremesa', `tem uma tatuagem do rosto de ${k.first} no braço`, k.age >= 21 ? `tem quinze anos a mais que ${k.first} e chama você de "parça"` : 'chama você de "parça" desde o primeiro minuto', 'não come carne e trouxe uma lasanha de jaca', 'é educada demais, do tipo que agradece até a porta — o que é suspeito']) } : null; },
   icon: '💑', title: 'Conhecendo o mozão',
   text: (G, c) => `${B.first(c.k)} trouxe "o mozão" pra jantar e conhecer a família. Quando a campainha toca, você descobre que a pessoa ${c.desc}.`,
   choices: [
@@ -1152,7 +1156,7 @@ B.ev({
 
 B.ev({
   id: 'rl_neto_pede', min: 50, max: 110, p: 0.06, once: false,
-  setup: () => { const n = netoIn(5, 16); return n ? { n, pedido: B.pick(['me dá um celular novo? O meu é de três anos atrás!', 'posso dormir aqui sábado? Lá em casa não pode comer doce.', 'me ensina a fazer aquele bolo?', `me empresta dinheiro? Te pago quando eu for famos${o(n)}.`]) } : null; },
+  setup: () => { const n = netoIn(5, 16); return n ? { n, pedido: B.pick([n.age >= 9 ? 'me dá um celular novo? O meu é de três anos atrás!' : 'me dá aquele brinquedo que apareceu na TV? Todo mundo da escola tem!', 'posso dormir aqui sábado? Lá em casa não pode comer doce.', 'me ensina a fazer aquele bolo?', `me empresta dinheiro? Te pago quando eu for famos${o(n)}.`]) } : null; },
   icon: '🧒', title: 'Pedido de neto',
   text: (G, c) => `${Quem(c.n)} chegou com aquela carinha: "${B.g('Vovô', 'Vovó')}, ${c.pedido}"`,
   choices: [

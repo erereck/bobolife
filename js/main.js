@@ -13,6 +13,13 @@ const migrate = G => {
   G.licenses = G.licenses || {};
   G.yr = G.yr || { acts: {} };
   if (!G.yr.acts) G.yr.acts = {};
+  // campos da ficha que saves muito antigos podem não ter (a ficha e a tela de morte usam)
+  if (G.me) {
+    if (!G.me.birth) G.me.birth = { d: 1, m: 1 };
+    if (!G.me.sign && B.zodiac) G.me.sign = B.zodiac(G.me.birth.d, G.me.birth.m);
+    if (!G.me.av && B.avGen) G.me.av = B.avGen();
+  }
+  for (const p of G.npcs || []) if (!p.av && B.avGen) p.av = B.avGen();
   return G;
 };
 
@@ -24,6 +31,7 @@ const boot = () => {
     const s = B.loadSave(); if (!s) return S.title();
     B.G = migrate(s);
     if (B.G.dead) { S.death(); return; }
+    if (B.restoreQueue) B.restoreQueue(B.G); // popups que ficaram sem resposta voltam
     S.game();
   };
   $('btnQuick').onclick = () => { B.sfx('tap'); const go = () => { B.clearSave(); B.G = null; S.quick(); }; const s = B.loadSave(); if (s && !s.dead) UI.confirm('Começar outra vida?', 'Sua vida em andamento será perdida.', 'Nascer', 'Cancelar', '👶').then(ok => ok && go()); else go(); };

@@ -31,7 +31,7 @@ const concurso = G => { const d = def(G); return !!(d && d.concurso); };
 const isCat = (...cs) => G => !!G.job && cs.includes(cat(G));
 const isJob = (...ids) => G => !!G.job && ids.includes(G.job.id);
 const retired = G => !!(G.flags.retired || G.flags.a_aposentado);
-const desemp = G => !G.job && !G.prison && !retired(G) && !B.inSchool() && !(G.career && (G.career.special || (G.career.politics && G.career.politics.office))) && !((G.biz || []).length);
+const desemp = G => !G.job && !G.prison && !retired(G) && !B.inSchool() && !(G.career && (G.career.special || (G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) && !((G.biz || []).length);
 
 // colegas (NPC existente ou só um nome; vira NPC quando a relação muda)
 const nomeNovo = g => { g = g || (B.chance(0.5) ? 'm' : 'f'); return { p: null, n: B.firstName(g, B.G.country), cg: g }; };
@@ -364,8 +364,11 @@ B.ev({ id: 'wk_vaga_irreal', min: 18, max: 60, p: 0.05, cond: desemp, icon: '�
   ] });
 
 const seguroKey = G => `${G.flags.fired || 0}|${G.flags.a_demitido || 0}|${G.flags.wk_demitido || 0}`;
+// lembra o último emprego (antes da carreira, que pode demitir): o seguro só vale pra demissão recente de emprego formal, não de bico de adolescente
+B.on('year', G => { if (G && G.job && G.flags) { const d = B.jobDef(G.job.id); G.flags.wk_ultEmp = { y: G.year, pt: !!(d && d.pt) }; } }, 39);
+const empFormalRecente = G => { const u = G.flags.wk_ultEmp; return !!u && !u.pt && G.year - u.y <= 1; };
 B.ev({ id: 'wk_seguro_desemprego', min: 18, max: 64, p: 0.6, once: false,
-  cond: G => desemp(G) && !!(G.flags.fired || G.flags.a_demitido || G.flags.wk_demitido) && G.flags.wk_seguro !== seguroKey(G), icon: '📄',
+  cond: G => desemp(G) && !!(G.flags.fired || G.flags.a_demitido || G.flags.wk_demitido) && G.flags.wk_seguro !== seguroKey(G) && empFormalRecente(G), icon: '📄',
   fx: G => { G.flags.wk_seguro = seguroKey(G); const v = P(B.rand(5000, 8000)); B.money(v); return { t: `Depois de três tentativas no site do governo (que caiu duas vezes), você conseguiu o seguro-desemprego: ${R$(v)}. Respira.`, c: 'good' }; } });
 
 B.ev({ id: 'wk_ex_chefe', min: 20, max: 64, p: 0.03, cond: G => desemp(G) && (G.jobsHad || []).length > 0,
@@ -546,7 +549,7 @@ B.ev({ id: 'wk_ti_tomada', min: 18, max: 70, p: PC, cond: isJob('suporte_ti'), i
   ] });
 
 B.ev({ id: 'wk_ti_familia', min: 18, max: 75, p: PC, cond: isCat('Tecnologia'), icon: '🖨️', title: 'Você que entende de computador',
-  text: 'No almoço de domingo, a família descobriu que você "mexe com computador". Agora tem fila: a impressora da tia, o celular do avô e o Wi-Fi do vizinho.',
+  text: () => `No almoço de domingo, a família descobriu que você "mexe com computador". Agora tem fila: a impressora da tia, o celular ${B.npcs('avo').length ? B.gp(B.npcs('avo')[0], 'do avô', 'da avó') : B.npcs('mae').length ? 'da sua mãe' : 'do tio'} e o Wi-Fi do vizinho.`,
   choices: [
     { t: 'Consertar tudo', fx: () => { B.stat('karma', 3); B.stat('hap', -3); familia().forEach(p => B.bond(p, 3)); return { t: `Você consertou a impressora (era papel), o celular (era o volume) e o Wi-Fi (era só reiniciar). ${B.g('Herói', 'Heroína')} da família.`, c: 'good' }; } },
     { t: 'Dizer que você só mexe com "nuvem"', fx: () => { B.stat('hap', 2); return 'Ninguém sabe o que é "nuvem", mas todos aceitaram. Sua tia acha que você trabalha com meteorologia.'; } },
@@ -682,7 +685,7 @@ B.ev({ id: 'wk_co_black_friday', min: 16, max: 70, p: PC, cond: isJob('vendedor_
 B.ev({ id: 'wk_co_meta', min: 18, max: 70, p: PC, cond: isJob('vendedor_loja', 'vendedor_carros', 'corretor_imoveis'), icon: '🎯', title: 'A meta do mês',
   text: 'Faltam dois dias para fechar o mês e você está em 30% da meta. O gerente escreveu "FOCO" no quadro branco com caneta vermelha.',
   choices: [
-    { t: 'Oferecer pra família toda', fx: () => { if (B.chance(0.5)) { perf(6); familia().forEach(p => B.bond(p, -2)); return { t: 'Sua tia comprou, seu primo comprou e sua avó comprou duas vezes "pra garantir". Meta batida. Almoço de domingo constrangedor.', c: 'good' }; } perf(-2); return 'A família toda visualizou e não respondeu. Até o grupo da família ficou em silêncio.'; } },
+    { t: 'Oferecer pra família toda', fx: () => { if (B.chance(0.5)) { perf(6); familia().forEach(p => B.bond(p, -2)); return { t: `Sua tia comprou, seu primo comprou e ${B.npcs('avo').some(a => a.g === 'f') ? 'sua avó' : B.npcs('mae').length ? 'sua mãe' : 'a vizinha'} comprou duas vezes "pra garantir". Meta batida. Almoço de domingo constrangedor.`, c: 'good' }; } perf(-2); return 'A família toda visualizou e não respondeu. Até o grupo da família ficou em silêncio.'; } },
     { t: 'Dar um desconto que não pode', sub: 'arriscado', fx: () => { if (B.chance(0.5)) { perf(5); return 'Você vendeu tudo com desconto "especial". Meta batida, margem enterrada. Problema do mês que vem.'; } perf(-6); return { t: 'O gerente descobriu os descontos. A meta foi batida; a advertência também.', c: 'bad' }; } },
     { t: 'Aceitar e tentar no mês que vem', fx: () => { perf(-3); B.stat('hap', 1); return 'Você não bateu a meta, mas dormiu bem. O gerente apagou "FOCO" e escreveu "DECEPÇÃO".'; } }
   ] });
@@ -1085,15 +1088,16 @@ B.ev({ id: 'wk_mp_estagio', min: 16, max: 30, p: 0.08, cond: isJob('estagiario',
   choices: [
     { t: 'Pedir uma tarefa de verdade', fx: () => { if (B.chance(0.55)) { perf(6); B.stat('int', 1); return { t: `Te deram um projeto de verdade! Você entregou bem e o gerente disse: "${B.g('Esse estagiário', 'Essa estagiária')} vai longe."`, c: 'good' }; } perf(1); return 'Te deram uma tarefa de verdade: organizar o arquivo morto dos anos 90. Cuidado com o que deseja.'; } },
     { t: 'Virar mestre do cafezinho', fx: () => { B.stat('hap', 2); perf(2); return 'Você decorou o café preferido de cada um. Agora é indispensável. Pelo motivo errado, mas indispensável.'; } },
-    { t: 'Fazer o mínimo e estudar escondido', fx: () => { B.stat('int', 2); perf(-2); return 'Você estudou escondid' + B.o() + ' atrás de uma planilha. Suas notas agradecem; sua avaliação de estágio, nem tanto.'; } }
+    { t: 'Fazer o mínimo e estudar escondido', cond: () => B.inSchool(), fx: () => { B.stat('int', 2); perf(-2); return 'Você estudou escondid' + B.o() + ' atrás de uma planilha. Suas notas agradecem; sua avaliação de estágio, nem tanto.'; } }
   ] });
 
+const baba = () => !!(B.G.job && B.G.job.id === 'baba');
 B.ev({ id: 'wk_mp_enzo', min: 14, max: 40, p: PC, cond: isJob('monitor_colonia', 'recreador_festa', 'baba'), icon: '🎈', title: 'Cadê o Enzo?',
-  text: 'No meio da gincana, você contou as crianças: 29. Eram 30. O Enzo sumiu.',
+  text: () => baba() ? 'Na pracinha, você contou as crianças que está olhando: duas. Eram três. O Enzo sumiu.' : 'No meio da gincana, você contou as crianças: 29. Eram 30. O Enzo sumiu.',
   choices: [
-    { t: 'Procurar com calma', fx: () => { perf(3); return 'O Enzo estava dentro da piscina de bolinhas desde o almoço, dormindo. Ele disse que estava "meditando".'; } },
-    { t: 'Apitar até ele aparecer', fx: () => { perf(2); B.stat('hap', -1); return 'Você apitou tanto que até as crianças da festa vizinha vieram. O Enzo apareceu comendo o bolo da outra festa.'; } },
-    { t: 'Contar de novo', fx: () => { B.stat('hap', 3); return 'Você recontou: 30. Na primeira vez, tinha pulado a criança fantasiada de arbusto.'; } }
+    { t: 'Procurar com calma', fx: () => { perf(3); return baba() ? 'O Enzo estava dentro do túnel do escorregador, dormindo. Ele disse que estava "meditando".' : 'O Enzo estava dentro da piscina de bolinhas desde o almoço, dormindo. Ele disse que estava "meditando".'; } },
+    { t: () => baba() ? 'Gritar até ele aparecer' : 'Apitar até ele aparecer', fx: () => { perf(2); B.stat('hap', -1); return baba() ? 'Você gritou "ENZOOO!" tão alto que três Enzos diferentes apareceram. O seu estava comendo a pipoca de outra família.' : 'Você apitou tanto que até as crianças da festa vizinha vieram. O Enzo apareceu comendo o bolo da outra festa.'; } },
+    { t: 'Contar de novo', fx: () => { B.stat('hap', 3); return baba() ? 'Você recontou: três. Na primeira vez, tinha esquecido a que estava no seu colo.' : 'Você recontou: 30. Na primeira vez, tinha pulado a criança fantasiada de arbusto.'; } }
   ] });
 
 B.ev({ id: 'wk_mp_bandeira', min: 16, max: 50, p: PC, cond: isJob('salva_vidas'), icon: '🏊', title: 'Bandeira vermelha',

@@ -35,7 +35,7 @@ B.on('year', G => {
     if (pt.bond < 18 && B.chance(0.45)) {
       if (pt.rel === 'conjuge') P.divorce(pt, true);
       else { B.log(`${B.first(pt)} terminou com você. "Não é você, sou eu." (Era você.)`, 'bad'); pt.rel = 'ex'; B.stat('hap', -12); }
-    } else if (pt.rel === 'namorado' && pt.bond > 75 && pt.together >= 2 && a >= 18 && B.chance(0.18)) {
+    } else if (pt.rel === 'namorado' && pt.bond > 75 && pt.together >= 2 && a >= 18 && !G.prison && !(G.space && G.space.away) && B.chance(0.18)) {
       B.popup({
         av: pt, title: 'Pedido de casamento!', text: `${B.first(pt)} se ajoelhou com uma aliança e pediu você em casamento! 💍`,
         choices: [
@@ -223,7 +223,7 @@ P.hug = p => {
 };
 P.askMoney = p => {
   if (!lim(p, 'money', 1)) return { t: `${B.first(p)} já te deu dinheiro este ano. Não abuse.`, icon: '🙄' };
-  const pm = Math.max(0, p.money || B.price(B.rand(2000, 50000)));
+  const pm = Math.max(0, p.money ?? B.price(B.rand(2000, 50000)));
   const ch = (p.bond / 130) * (['mae', 'pai', 'avo'].includes(p.rel) ? 1.3 : 0.8);
   if (B.chance(ch) && pm > 100) {
     const v = Math.round(Math.min(pm * B.randf(0.01, 0.06), B.price(B.age() < 18 ? 300 : 20000)) + B.price(B.rand(10, 100)));
@@ -315,6 +315,7 @@ P.date = p => {
   B.bond(p, -5); return { t: `O encontro ${place} foi um desastre. ${B.pick(['Você derrubou molho na roupa.', 'Vocês brigaram por causa do celular.', 'Choveu e o guarda-chuva quebrou.'])}`, icon: '🌧️', c: 'bad' };
 };
 P.night = p => {
+  if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
   if (B.age() < 18 || p.age < 18) return { t: 'Calma, isso fica para quando vocês forem adultos.', icon: '🙈' };
   if (!lim(p, 'night', 2)) return busy;
   const me = B.me();
@@ -342,6 +343,7 @@ P.baby = (other, planned, adopted) => {
   return { t: txt, icon: '👶', c: 'good big' };
 };
 P.propose = async p => {
+  if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
   if (!lim(p, 'propose', 1)) return { t: 'Espere um pouco antes de pedir de novo.', icon: '⏳' };
   const opts = [['Sem anel, só amor', 0], ['Anel de prata', 800], ['Anel de ouro', 5000], ['Diamante de 1 quilate', 30000], ['Diamante absurdo', 250000]];
   const i = await UI().modal({ icon: '💍', title: 'Pedido de casamento', text: `Com que anel você vai pedir ${B.first(p)} em casamento?`, choices: opts.map(o => ({ t: o[0] + (o[1] ? ' · ' + B.fmt(B.price(o[1])) : '') })).concat([{ t: 'Cancelar' }]) });
@@ -356,6 +358,7 @@ P.propose = async p => {
   return { t: `${B.first(p)} disse que ainda não está pront${B.gp(p, 'o', 'a')}. Que climão.`, icon: '😬', c: 'bad' };
 };
 P.wedding = async p => {
+  if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
   const opts = [['Só no cartório', 600, 5], ['Festinha no salão do prédio', 15000, 12], ['Casamento dos sonhos', 90000, 20], ['Casamento de novela, em Trancoso', 500000, 28]];
   const i = await UI().modal({ icon: '💒', title: 'O grande dia', text: `Como vai ser o casamento com ${B.first(p)}?`, choices: opts.map(o => ({ t: `${o[0]} · ${B.fmt(B.price(o[1]))}` })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
@@ -518,6 +521,7 @@ P.viewFamilyPlan = () => {
   };
 };
 P.tryBaby = (pt, bio) => {
+  if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
   if (pt && pt.age < 18) return { t: 'Vocês ainda são muito novos para isso.', icon: '✋' };
   if (B.age() < 18) return { t: `Calma, você ainda é muito ${B.g('novo', 'nova')} para isso.`, icon: '✋' };
   if (!B.limit('trybaby', 1)) return { t: 'Vocês já tentaram este ano.', icon: '⏳' };
@@ -528,6 +532,7 @@ P.tryBaby = (pt, bio) => {
   return { t: 'Vocês tentaram, mas não foi dessa vez.', icon: '🍼' };
 };
 P.adopt = () => {
+  if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
   if (B.age() < 21) return { t: 'É preciso ter pelo menos 21 anos para adotar.', icon: '✋' };
   if (!B.limit('adopt', 1)) return { t: 'Um processo de adoção por ano.', icon: '📄' };
   const c = B.price(8000);

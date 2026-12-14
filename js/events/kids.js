@@ -6,9 +6,12 @@ const B = window.B;
 // ---------- utilidades do pacote ----------
 const one = a => (a && a.length ? B.pick(a) : null);
 const mae = () => one(B.npcs('mae'));
-const pai = () => one(B.npcs('pai'));
-const par = () => one(B.parents());
-const irmao = () => one(B.npcs('irmao'));
+// pais que moram com você (o pai que "sumiu" não conta)
+const pais = () => B.parents().filter(p => !p.away);
+const pai = () => one(B.npcs('pai').filter(p => !p.away));
+const par = () => one(pais());
+// irmão numa faixa de idade (o motor cria caçulas recém-nascidos e irmãos bem mais velhos)
+const irmao = (a = 0, b = 130) => one(B.npcs('irmao').filter(x => x.age >= a && x.age <= b));
 const avo = () => one(B.npcs('avo'));
 const tio = () => one(B.npcs('tio'));
 const primo = () => one(B.npcs('primo'));
@@ -30,7 +33,7 @@ const brabo = (b = 0.5) => L(b + (B.trait('atleta') ? 0.15 : 0) + (B.trait('encr
 const esc = () => B.inSchool();
 const nota = d => { const e = B.G.edu; if (e) e.grade = B.clamp((e.grade ?? 50) + d); };
 const pop = d => { const e = B.G.edu; if (e) e.pop = B.clamp((e.pop ?? 50) + d); };
-const paisBond = d => B.parents().forEach(p => B.bond(p, d));
+const paisBond = d => pais().forEach(p => B.bond(p, d));
 const reais = x => B.fmt(B.price(x));
 const ganha = x => { const v = B.price(x); B.money(v); return B.fmt(v); };
 const idadeTurma = () => Math.max(1, B.age() + B.rand(-1, 1));
@@ -130,7 +133,8 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_creche', min: 2, max: 4, p: 0.1, icon: '🎒', title: 'Primeiro dia na escolinha',
+  id: 'k_creche', min: 3, max: 3, p: 0.3, icon: '🎒', title: 'Primeiro dia na escolinha',
+  cond: G => !!G.edu && G.edu.stage === 'creche',
   text: 'Primeiro dia na escolinha Pequenos Bobinhos. A tia da sala tem um sorriso que esconde muito café.',
   choices: [
     { t: 'Agarrar na perna de quem te levou e chorar', fx: () => { S('hap', -3); return 'Você chorou duas horas, depois esqueceu e foi brincar de massinha. Clássico.'; } },
@@ -141,7 +145,7 @@ B.ev({
 
 B.ev({
   id: 'k_parede', min: 2, max: 4, p: 0.08, icon: '🖍️', title: 'Arte na parede',
-  setup: () => ({ s: irmao(), pet: one(B.npcs('pet')) }),
+  setup: () => ({ s: irmao(3, 12), pet: one(B.npcs('pet')) }),
   text: 'Você achou uma canetinha permanente e uma parede branca. A arte chamou.',
   choices: [
     { t: 'Fazer um mural completo', fx: () => { B.skill('desenho', 4);
@@ -151,7 +155,7 @@ B.ev({
       const n = c.s ? B.first(c.s) : c.pet.first;
       if (L(0.3)) { S('karma', -3); if (c.s) B.bond(c.s, -4); return `Colou: ${n} levou a bronca. Você sente um leve peso na consciência (leve mesmo).`; }
       return ruim(`Ninguém acreditou que ${n} desenha estrelinhas com a sua letra. Castigo dobrado.`); } },
-    { t: 'Assinar a obra', fx: () => { S('hap', 2); return 'Você assinou o mural com o próprio nome, escrito errado. Prova do crime perfeita.'; } }
+    { t: 'Assinar a obra', fx: () => { S('hap', 2); return B.age() < 4 ? 'Você "assinou" o mural com um rabisco que jura ser o seu nome. Prova do crime perfeita.' : 'Você assinou o mural com o próprio nome, escrito errado. Prova do crime perfeita.'; } }
   ]
 });
 
@@ -188,7 +192,7 @@ B.ev({
   setup: () => ({ p: par() }),
   text: 'Você tem certeza absoluta de que existe um monstro morando debaixo da sua cama.',
   choices: [
-    { t: 'Chamar os pais no meio da noite', cond: (G, c) => !!c.p, fx: (G, c) => { paisBond(2); S('hap', 2); return B.parents().length > 1 ? 'Você dormiu no meio dos dois, ocupando 80% da cama. Missão cumprida.' : `Você dormiu na cama ${dSeu(c.p)}, ocupando 80% do colchão. Missão cumprida.`; } },
+    { t: 'Chamar os pais no meio da noite', cond: (G, c) => !!c.p, fx: (G, c) => { paisBond(2); S('hap', 2); return pais().length > 1 ? 'Você dormiu no meio dos dois, ocupando 80% da cama. Missão cumprida.' : `Você dormiu na cama ${dSeu(c.p)}, ocupando 80% do colchão. Missão cumprida.`; } },
     { t: 'Enfrentar com a lanterna', fx: () => {
       if (L(0.6)) { S('hap', 4); return ok(`Era só uma meia velha. Você é ${B.g('o herói', 'a heroína')} do quarto.`); }
       S('hap', -2); return 'Era o gato. O grito acordou o prédio inteiro.'; } },
@@ -311,7 +315,7 @@ B.ev({
 
 B.ev({
   id: 'k_pais_brigando', min: 5, max: 13, p: 0.06, icon: '🗯️', title: 'Briga em casa',
-  setup: () => { const m = mae(), p = pai(); return m && p ? { m, p, mot: B.pick(['quem perdeu o controle remoto', 'a conta de luz', 'a sogra vir passar "só uns dias"', 'a forma certa de estender roupa', 'o volume do jogo de futebol']) } : null; },
+  setup: () => { const m = mae(), p = pai(); return m && p && !B.G.flags.parentsDivorced ? { m, p, mot: B.pick(['quem perdeu o controle remoto', 'a conta de luz', 'a sogra vir passar "só uns dias"', 'a forma certa de estender roupa', 'o volume do jogo de futebol']) } : null; },
   text: (G, c) => `${B.first(c.m)} e ${B.first(c.p)}, seus pais, estão brigando feio. O motivo: ${c.mot}.`,
   choices: [
     { t: 'Fingir que não está ouvindo', fx: () => { S('hap', -3); return 'Você aumentou o volume do desenho até a briga virar trilha sonora.'; } },
@@ -326,13 +330,13 @@ B.ev({
 
 B.ev({
   id: 'k_irmao_chato', min: 5, max: 12, p: 0.08, icon: '😤', title: (G, c) => B.gp(c.s, 'Irmão chato', 'Irmã chata'),
-  setup: () => { const s = irmao(); return s ? { s, mot: B.pick(['leu seu diário em voz alta no almoço', 'escondeu o controle do videogame', 'contou pra todo mundo que você dorme com ursinho', 'comeu o último pedaço de pizza que tinha seu nome escrito']) } : null; },
+  setup: () => { const s = irmao(6, 18); return s ? { s, mot: B.pick(['leu seu diário em voz alta no almoço', 'escondeu o controle do videogame', 'contou pra todo mundo que você dorme com ursinho', 'comeu o último pedaço de pizza que tinha seu nome escrito']) } : null; },
   text: (G, c) => `${B.gp(c.s, 'Seu irmão', 'Sua irmã')} ${B.first(c.s)} ${c.mot}.`,
   choices: [
     { t: 'Revidar', fx: (G, c) => {
       if (brabo(0.5)) { B.bond(c.s, -5); S('hap', 3); return 'Você revidou à altura. Os dois ficaram de castigo, mas valeu cada segundo.'; }
       B.bond(c.s, -3); S('hea', -2); S('hap', -4); return ruim('Você tentou revidar e levou a pior. Agora tem vergonha e um galo na testa.'); } },
-    { t: 'Dedurar pros pais', cond: () => B.parents().length > 0, fx: (G, c) => {
+    { t: 'Dedurar pros pais', cond: () => pais().length > 0, fx: (G, c) => {
       if (L(0.6)) { B.bond(c.s, -4); S('hap', 3); return `${B.first(c.s)} ficou de castigo. Você assistiu à cena comendo pipoca.`; }
       S('hap', -2); return 'Seus pais disseram "resolvam entre vocês". Traição do sistema judiciário.'; } },
     { t: 'Propor trégua com um doce', fx: (G, c) => { B.bond(c.s, 6); S('karma', 2); return ok('Vocês assinaram um tratado de paz selado com um pacote de biscoito. Durou até o jantar.'); } }
@@ -462,7 +466,7 @@ B.ev({
       if (L(0.75)) { S('hap', 8); return ok('Festa no buffet Bobolândia: piscina de bolinhas, cama elástica e um tio que se machucou na cama elástica.'); }
       S('hap', 4); return 'No meio da festa, a cama elástica furou com três crianças e um tio em cima. Ainda assim, foi lendário.'; } },
     { t: 'Bolo simples em casa com os primos', fx: () => { S('hap', 4); paisBond(2); return ok('Brigadeiro, cachorro-quente e parabéns cantado errado. Simples e perfeito.'); } },
-    { t: 'Pedir o dinheiro da festa no Pix', cond: () => B.parents().length > 0, fx: () => {
+    { t: 'Pedir o dinheiro da festa no Pix', cond: () => pais().length > 0 && B.age() >= 9, fx: () => {
       if (L(0.35 + (B.trait('malandro') || B.trait('economico') ? 0.2 : 0))) { const v = ganha(300); S('hap', 2); return ok(`Seus pais toparam. Você ganhou ${v} e passou o aniversário olhando o saldo.`); }
       S('hap', 3); return 'Seus pais riram por dez minutos. Teve festa mesmo assim.'; } }
   ]
@@ -521,7 +525,7 @@ B.ev({
   text: 'Um vira-lata caramelo te seguiu da escola até em casa, abanando o rabo como se te conhecesse de outras vidas.',
   choices: [
     { t: 'Implorar pra ficar com ele', fx: () => {
-      if (!B.parents().length || L(0.6)) { B.addPet({ species: 'Cachorro', name: 'Caramelo', g: 'm' }); S('hap', 10); B.memory('Adotou o Caramelo', '🐶'); return ok('Depois de três dias de choro estratégico, o Caramelo virou da família.'); }
+      if (!pais().length || L(0.6)) { B.addPet({ species: 'Cachorro', name: 'Caramelo', g: 'm' }); S('hap', 10); B.memory('Adotou o Caramelo', '🐶'); return ok('Depois de três dias de choro estratégico, o Caramelo virou da família.'); }
       S('hap', -4); return 'Seus pais disseram não. O Caramelo agora mora no portão do vizinho e te visita todo dia.'; } },
     { t: 'Dar comida e deixar ele seguir', fx: () => { S('karma', 3); S('hap', 3); return 'Você dividiu o lanche com ele. Ele virou o cachorro comunitário da rua e te cumprimenta todo dia.'; } },
     { t: 'Ensinar um truque', fx: () => {
@@ -532,6 +536,7 @@ B.ev({
 
 B.ev({
   id: 'k_tia_zap', min: 7, max: 13, p: 0.08, icon: '📲', title: 'Tia do zap',
+  cond: () => B.flag('k_celular') || B.age() >= 11,
   setup: () => { const p = one(B.npcs('tio').filter(x => x.g === 'f')); return { p, n: p ? 'Tia ' + B.first(p) : 'Tia Nilce' }; },
   text: (G, c) => `${c.n} te mandou no zap: "URGENTE!!! Se não repassar pra 10 pessoas em 1 hora, seu celular explode 💣🙏".`,
   choices: [
@@ -681,7 +686,7 @@ B.ev({
     { t: 'Torcer pra ninguém ver a fatura', fx: (G, c) => {
       if (L(0.25)) { S('hap', 3); S('karma', -2); return 'A fatura chegou e ninguém percebeu. Você vive com medo, mas com skins lindas.'; }
       B.bond(c.p, -8); S('hap', -8); return ruim('A fatura chegou. O grito ecoou pelo bairro. Videogame confiscado por três meses.'); } },
-    { t: 'Culpar o irmão', cond: () => B.npcs('irmao').length > 0, fx: (G, c) => { S('karma', -4); const s = irmao();
+    { t: 'Culpar o irmão', cond: () => B.npcs('irmao').some(x => x.age >= 6 && x.age <= 20), fx: (G, c) => { S('karma', -4); const s = irmao(6, 20);
       if (L(0.35)) { if (s) B.bond(s, -6); return `${s ? B.first(s) : 'Seu irmão'} levou a bronca. Você ficou com as skins e uma dívida moral.`; }
       B.bond(c.p, -10); S('hap', -8); return ruim('O histórico de compras tinha o seu nome de usuário. Castigo duplo: pela compra e pela mentira.'); } }
   ]
@@ -794,6 +799,7 @@ B.ev({
 
 B.ev({
   id: 'k_espinha', min: 12, max: 16, p: 0.09, icon: '🔴', title: 'A espinha',
+  cond: esc,
   text: 'Você acordou com uma espinha gigante na ponta do nariz. Justo no dia da foto da turma.',
   choices: [
     { t: 'Espremer', fx: () => {
@@ -946,6 +952,7 @@ B.ev({
 
 B.ev({
   id: 'k_festa_junina_teen', min: 12, max: 16, p: 0.08, icon: '💌', title: 'Correio elegante',
+  cond: esc,
   text: 'Arraiá da escola com correio elegante! Bilhetinhos anônimos voando pra todo lado.',
   choices: [
     { t: 'Mandar um correio pro crush', fx: () => {
@@ -1019,12 +1026,12 @@ B.ev({
 
 B.ev({
   id: 'k_irmao_wifi', min: 12, max: 17, p: 0.07, icon: '🐢', title: 'Guerra da internet',
-  setup: need('s', irmao),
+  setup: need('s', () => irmao(8, 25)),
   text: (G, c) => `${B.gp(c.s, 'Seu irmão', 'Sua irmã')} ${B.first(c.s)} está baixando um jogo de 90 GB e o seu vídeo está travando em 144p.`,
   choices: [
     { t: 'Desligar o roteador', fx: (G, c) => { B.bond(c.s, -6); S('hap', 2); return 'Você desligou o roteador. Começou a Terceira Guerra Mundial no corredor.'; } },
     { t: 'Negociar horários', fx: (G, c) => { B.bond(c.s, 4); S('int', 1); return ok('Vocês criaram uma tabela de horários do wi-fi. Foi respeitada por exatos dois dias.'); } },
-    { t: 'Chamar os pais', cond: () => B.parents().length > 0, fx: (G, c) => {
+    { t: 'Chamar os pais', cond: () => pais().length > 0, fx: (G, c) => {
       if (L(0.5)) { B.bond(c.s, -3); S('hap', 3); return 'Seus pais te deram razão. Vitória doce como leite condensado.'; }
       S('hap', -2); B.bond(c.s, -2); return 'Seus pais desligaram a internet de todo mundo. Ninguém venceu.'; } }
   ]
@@ -1112,7 +1119,7 @@ B.ev({
   id: 'k_boletim', min: 13, max: 17, p: 0.1, icon: '📉', title: 'Boletim vermelho',
   cond: G => esc() && (G.edu.grade ?? 50) < 55,
   setup: need('p', par),
-  text: 'O boletim chegou com mais vermelho que bandeira de time. Seus pais vão ver hoje à noite.',
+  text: (G, c) => `O boletim chegou com mais vermelho que bandeira de time. ${pais().length > 1 ? 'Seus pais vão' : Seu(c.p) + ' vai'} ver hoje à noite.`,
   choices: [
     { t: 'Esconder o boletim', fx: (G, c) => {
       if (L(0.3)) { S('karma', -1); return 'Você escondeu no fundo do armário. Sobreviveu mais um bimestre.'; }
@@ -1167,6 +1174,7 @@ B.ev({
 
 B.ev({
   id: 'k_viral', min: 13, max: 17, p: 0.06, icon: '🤳', title: 'Viralizou sem querer',
+  cond: esc,
   text: 'Um vídeo seu caiu no BoboTok sem você saber: você tropeçando na escada da escola com uma bandeja de merenda.',
   choices: [
     { t: 'Abraçar a fama e gravar mais', fx: () => { B.setFlag('k_viral', true); B.followers(B.rand(1000, 8000)); B.fame(B.rand(1, 3)); S('hap', 5);
@@ -1223,7 +1231,7 @@ B.ev({
 
 B.ev({
   id: 'k_15anos', min: 15, max: 15, p: 0.12, icon: '👑', title: '15 anos',
-  cond: () => B.parents().length > 0,
+  cond: () => pais().length > 0,
   text: () => B.g('Seus 15 anos chegaram! A família quer comemorar: festão, viagem ou o dinheiro no Pix?', 'Seus 15 anos chegaram! A família quer saber: festa de debutante, viagem ou o dinheiro no Pix?'),
   choices: [
     { t: () => B.g('Festão com DJ e mesa de doces', 'Festa com valsa, vestido e DJ'), fx: () => { S('hap', 10); pop(5); B.followers(B.rand(50, 300)); B.memory('Festa de 15 anos', '👑');
@@ -1298,7 +1306,7 @@ B.ev({
 
 B.ev({
   id: 'k_cursinho', min: 15, max: 17, p: 0.1, icon: '📖', title: 'Preparação pro ENEM',
-  cond: esc,
+  cond: () => !!B.G.edu && B.G.edu.stage === 'medio',
   text: 'O ENEM está chegando. Todo mundo fala em cursinho, redação nota mil e "foco".',
   choices: [
     { t: 'Cursinho popular à noite', fx: () => { B.setFlag('k_enem_estudo', 2); S('int', 4); S('hap', -3); S('hea', -1);
@@ -1326,7 +1334,7 @@ const enemNota = (bonus = 0) => Math.round(B.clamp(320 + (B.me().int || 50) * 4.
 
 B.ev({
   id: 'k_enem', min: 16, max: 17, p: 0.15, icon: '✏️', title: 'Dia de ENEM',
-  cond: () => esc() && !B.flag('k_enem_nota'),
+  cond: () => B.G.edu && B.G.edu.stage === 'medio' && !B.flag('k_enem_nota'),
   text: 'Dia de ENEM! Caneta preta de tubo transparente, documento com foto, chocolate e fé.',
   choices: [
     { t: 'Chegar duas horas antes', fx: () => fimEnem(enemNota(10), 'Você chegou tão cedo que ajudou o fiscal a abrir o portão.') },
@@ -1340,6 +1348,7 @@ B.ev({
 
 B.ev({
   id: 'k_pombo', min: 12, max: 17, p: 0.04, icon: '🐦', title: 'Sorte grande?',
+  cond: esc,
   fx: () => {
     if (L(0.3)) { const v = ganha(B.rand(10, 50)); return ok(`Um pombo fez cocô na sua cabeça no dia da foto da turma. Uma hora depois você achou ${v} no chão. A avó tinha razão: é sorte.`); }
     S('look', -1); return 'Um pombo fez cocô na sua cabeça bem no dia da foto da turma. Sua avó garantiu que é sorte. Até agora, nada.';

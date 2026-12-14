@@ -411,6 +411,8 @@ const P = () => B.G.prison || { left: 0, total: 0, respect: 0, served: 0 };
 const resp = d => { const p = B.G.prison; if (p) p.respect = B.clamp((p.respect || 0) + d); };
 const addYears = n => { const p = B.G.prison; if (p) { p.left += n; p.total += n; } };
 const good = d => { B.G.flags.goodBehavior = (B.G.flags.goodBehavior || 0) + d; };
+// menor (ou quem cumpre medida no Centro Socioeducativo): unidade, ala e internos em vez de presídio, pavilhão e detentos
+const juv = () => B.age() < 18 || /Socioeducativo/.test((B.G.prison && B.G.prison.name) || '');
 
 // ----- para quem tem ficha / histórico de golpes -----
 B.ev({ id: 'cr_detetive_cola', min: 18, max: 90, p: 0.07, once: false, cond: G => free(G) && crook(G) && (heat(G) >= 15 || G.record.length > 0),
@@ -685,20 +687,20 @@ B.ev({ id: 'cr_p_colher', min: 16, max: 90, p: 0.12, once: false, prison: true, 
 
 B.ev({ id: 'cr_p_culinaria', min: 16, max: 100, p: 0.1, prison: true, cond: G => !!G.prison,
   icon: '👨‍🍳', title: 'Aula de culinária',
-  text: 'Um chef famoso da TV, o Chef Bobô, veio dar uma aula de culinária no presídio. O tema: "Alta gastronomia com ingredientes de cantina".',
+  text: () => `Um chef famoso da TV, o Chef Bobô, veio dar uma aula de culinária ${juv() ? 'na unidade' : 'no presídio'}. O tema: "Alta gastronomia com ingredientes de cantina".`,
   choices: [
-    { t: 'Caprichar num escondidinho', fx: () => { B.skill('culinaria', 8); resp(8); good(1); return { t: 'Seu escondidinho de miojo com salsicha ganhou elogio do chef: "Rústico. Ousado. Quase ilegal de tão bom." O pavilhão inteiro quer a receita.', c: 'good' }; } },
-    { t: 'Fazer o clássico bolo com uma lima dentro', fx: () => { if (B.chance(0.3)) { resp(15); return { t: 'Os guardas acharam a lima, mas comeram o bolo mesmo assim e elogiaram a massa. Você virou lenda da confeitaria do presídio.', c: 'good' }; } addYears(1); return { t: 'O guarda mordeu a lima e lascou um dente. Mais 1 ano de pena e uma conta de dentista.', c: 'bad' }; } },
+    { t: 'Caprichar num escondidinho', fx: () => { B.skill('culinaria', 8); resp(8); good(1); return { t: `Seu escondidinho de miojo com salsicha ganhou elogio do chef: "Rústico. Ousado. Quase ilegal de tão bom." ${juv() ? 'A ala inteira' : 'O pavilhão inteiro'} quer a receita.`, c: 'good' }; } },
+    { t: 'Fazer o clássico bolo com uma lima dentro', fx: () => { if (B.chance(0.3)) { resp(15); return { t: `${juv() ? 'Os monitores' : 'Os guardas'} acharam a lima, mas comeram o bolo mesmo assim e elogiaram a massa. Você virou lenda da confeitaria ${juv() ? 'da unidade' : 'do presídio'}.`, c: 'good' }; } addYears(1); return { t: `${juv() ? 'O monitor' : 'O guarda'} mordeu a lima e lascou um dente. Mais 1 ano ${juv() ? 'de internação' : 'de pena'} e uma conta de dentista.`, c: 'bad' }; } },
     { t: 'Só provar tudo', fx: () => { B.stat('hap', 5); B.stat('hea', -2); return 'Você provou tudo e passou mal de tanto comer. Valeu cada garfada.'; } }
   ] });
 
 B.ev({ id: 'cr_p_radio', min: 16, max: 100, p: 0.1, prison: true, cond: G => !!G.prison,
   icon: '📻', title: 'Rádio Grade FM',
-  text: 'A direção liberou uma rádio interna no presídio, a Rádio Grade FM, e procura alguém para apresentar um programa. O microfone é um chuveirinho adaptado, mas o som é bom.',
+  text: () => `A direção liberou uma rádio interna ${juv() ? 'na unidade' : 'no presídio'}, a Rádio Grade FM, e procura alguém para apresentar um programa. O microfone é um chuveirinho adaptado, mas o som é bom.`,
   choices: [
     { t: 'Programa de música brega', fx: () => { B.stat('hap', 6); resp(10); return { t: 'Seu programa "Sofrência Atrás das Grades" virou febre. Até o diretor pede música: sempre a mesma, sempre chorando.', c: 'good' }; } },
-    { t: 'Programa de conselhos amorosos', fx: () => { resp(6); B.skill('escrita', 3); return { t: 'Você deu conselhos amorosos para metade do pavilhão. Três casamentos depois, virou cupido oficial do presídio.', c: 'good' }; } },
-    { t: 'Fofocas do pavilhão', fx: () => { if (B.chance(0.5)) { resp(15); return { t: 'Seu programa de fofoca é o mais ouvido da prisão. Você sabe de tudo, de todos.', c: 'good' }; } B.stat('hea', -8); resp(-5); return { t: 'Você contou a fofoca errada sobre o Armário. Ele não gostou nada da edição de hoje.', c: 'bad' }; } }
+    { t: 'Programa de conselhos amorosos', fx: () => { resp(6); B.skill('escrita', 3); return { t: juv() ? 'Você deu conselhos amorosos para metade da ala. Três namoros por carta depois, virou cupido oficial da unidade.' : 'Você deu conselhos amorosos para metade do pavilhão. Três casamentos depois, virou cupido oficial do presídio.', c: 'good' }; } },
+    { t: () => (juv() ? 'Fofocas da ala' : 'Fofocas do pavilhão'), fx: () => { if (B.chance(0.5)) { resp(15); return { t: `Seu programa de fofoca é o mais ouvido ${juv() ? 'da unidade' : 'da prisão'}. Você sabe de tudo, de todos.`, c: 'good' }; } if (juv()) { B.stat('hap', -6); resp(-5); return { t: 'Você contou a fofoca errada sobre o grandalhão da ala. Ele passou uma semana sem falar com você, e a direção tirou seu programa do ar.', c: 'bad' }; } B.stat('hea', -8); resp(-5); return { t: 'Você contou a fofoca errada sobre o Armário. Ele não gostou nada da edição de hoje.', c: 'bad' }; } }
   ] });
 
 B.ev({ id: 'cr_p_casamento', min: 18, max: 90, p: 0.12, prison: true, cond: G => !!G.prison && !!B.partner() && B.partner().rel !== 'conjuge',
@@ -731,27 +733,27 @@ B.ev({ id: 'cr_p_visita_bobao', min: 18, max: 100, p: 0.1, prison: true, cond: G
 
 B.ev({ id: 'cr_p_talentos', min: 14, max: 100, p: 0.1, prison: true, cond: G => !!G.prison,
   icon: '🎙️', title: 'Show de talentos',
-  text: 'Vai ter show de talentos no presídio! O prêmio é uma semana sem lavar a louça.',
+  text: () => `Vai ter show de talentos ${juv() ? 'na unidade' : 'no presídio'}! O prêmio é uma semana sem lavar a louça.`,
   choices: [
-    { t: 'Cantar uma balada romântica', fx: () => { if (B.chance(0.3 + B.skill('canto') / 150)) { resp(12); B.stat('hap', 8); return { t: `Você fez até o carcereiro chorar. ${B.g('Campeão', 'Campeã')} da semana sem louça!`, c: 'good' }; } return 'Você desafinou no refrão. O pavilhão vaiou, mas com carinho.'; } },
-    { t: 'Fazer stand-up', fx: () => { if (B.chance(0.5)) { resp(10); return { t: 'Sua piada sobre a comida da cadeia derrubou o refeitório de tanto rir.', c: 'good' }; } resp(-5); return { t: 'Ninguém riu. Um detento tossiu. Foi o som mais alto da noite.', c: 'bad' }; } },
+    { t: 'Cantar uma balada romântica', fx: () => { if (B.chance(0.3 + B.skill('canto') / 150)) { resp(12); B.stat('hap', 8); return { t: `Você fez até ${juv() ? 'o monitor mais sério' : 'o carcereiro'} chorar. ${B.g('Campeão', 'Campeã')} da semana sem louça!`, c: 'good' }; } return `Você desafinou no refrão. ${juv() ? 'A ala' : 'O pavilhão'} vaiou, mas com carinho.`; } },
+    { t: 'Fazer stand-up', fx: () => { if (B.chance(0.5)) { resp(10); return { t: `Sua piada sobre a comida ${juv() ? 'do refeitório' : 'da cadeia'} derrubou o refeitório de tanto rir.`, c: 'good' }; } resp(-5); return { t: `Ninguém riu. Um ${juv() ? 'interno' : 'detento'} tossiu. Foi o som mais alto da noite.`, c: 'bad' }; } },
     { t: 'Número de mágica: fazer algo sumir', fx: () => { resp(8); B.stat('karma', -1); return { t: 'Você fez sumir o relógio do diretor. Devolveu, claro. Ele ainda está tentando entender como.', c: 'good' }; } }
   ] });
 
 B.ev({ id: 'cr_p_xadrez', min: 14, max: 100, p: 0.1, prison: true, cond: G => !!G.prison,
   icon: '♟️', title: 'Xadrez no xadrez',
-  text: 'Torneio de xadrez no presídio! Na final, você enfrenta o Professor, chefe do pavilhão, que jura ter vencido um computador no século passado.',
+  text: () => juv() ? 'Torneio de xadrez na unidade! Na final, você enfrenta o Professor, o educador mais antigo da casa, que jura ter vencido um computador no século passado.' : 'Torneio de xadrez no presídio! Na final, você enfrenta o Professor, chefe do pavilhão, que jura ter vencido um computador no século passado.',
   choices: [
-    { t: 'Jogar pra ganhar', fx: () => { if (B.chance(0.25 + B.skill('xadrez') / 120)) { B.skill('xadrez', 6); resp(15); return { t: 'Xeque-mate! O Professor apertou sua mão: "Tem futuro." O pavilhão inteiro bateu nas grades.', c: 'good' }; } B.skill('xadrez', 3); return 'O Professor te deu xeque-mate em sete lances e explicou cada um com paciência de vovô.'; } },
-    { t: 'Deixar o chefe ganhar', fx: () => { resp(8); return `Você perdeu de propósito, mas com estilo. O Professor percebeu e gostou: agora você é protegid${B.o()} dele.`; } }
+    { t: 'Jogar pra ganhar', fx: () => { if (B.chance(0.25 + B.skill('xadrez') / 120)) { B.skill('xadrez', 6); resp(15); return { t: `Xeque-mate! O Professor apertou sua mão: "Tem futuro." ${juv() ? 'A ala inteira bateu palmas.' : 'O pavilhão inteiro bateu nas grades.'}`, c: 'good' }; } B.skill('xadrez', 3); return 'O Professor te deu xeque-mate em sete lances e explicou cada um com paciência de vovô.'; } },
+    { t: () => (juv() ? 'Deixar o Professor ganhar' : 'Deixar o chefe ganhar'), fx: () => { resp(8); return juv() ? 'Você perdeu de propósito, mas com estilo. O Professor percebeu, riu e passou a te emprestar os livros de xadrez dele.' : `Você perdeu de propósito, mas com estilo. O Professor percebeu e gostou: agora você é protegid${B.o()} dele.`; } }
   ] });
 
 B.ev({ id: 'cr_p_horta', min: 14, max: 100, p: 0.08, prison: true, cond: G => !!G.prison,
   icon: '🍅', title: 'A horta do presídio',
-  text: 'O presídio inaugurou uma horta comunitária. Você ganhou um canteiro e um regador furado.',
+  text: () => `${juv() ? 'A unidade' : 'O presídio'} inaugurou uma horta comunitária. Você ganhou um canteiro e um regador furado.`,
   choices: [
     { t: 'Plantar tomates', fx: () => { B.skill('jardinagem', 6); good(1); return { t: 'Seus tomates ficaram tão bonitos que viraram molho na cantina. A gororoba melhorou 12%.', c: 'good' }; } },
-    { t: 'Plantar girassóis', fx: () => { B.skill('jardinagem', 5); B.stat('hap', 5); return { t: 'O pavilhão ficou mais colorido e até o Armário sorriu.', c: 'good' }; } },
-    { t: 'Esconder chocolate entre as alfaces', fx: () => { if (B.chance(0.5)) { resp(6); return { t: 'Seu "hortifrúti de chocolate" virou o comércio mais disputado do pavilhão.', c: 'good' }; } resp(-5); return { t: 'O guarda achou o esconderijo, confiscou o chocolate... e comeu na sua frente.', c: 'bad' }; } }
+    { t: 'Plantar girassóis', fx: () => { B.skill('jardinagem', 5); B.stat('hap', 5); return { t: juv() ? 'A ala ficou mais colorida e até o monitor mais sério sorriu.' : 'O pavilhão ficou mais colorido e até o Armário sorriu.', c: 'good' }; } },
+    { t: 'Esconder chocolate entre as alfaces', fx: () => { if (B.chance(0.5)) { resp(6); return { t: `Seu "hortifrúti de chocolate" virou o comércio mais disputado ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } resp(-5); return { t: `${juv() ? 'O monitor' : 'O guarda'} achou o esconderijo, confiscou o chocolate... e comeu na sua frente.`, c: 'bad' }; } }
   ] });
 })();

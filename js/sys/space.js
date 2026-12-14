@@ -214,12 +214,17 @@ AS.mars = async () => {
   if (s.m.marte) return { t: 'Você já foi a Marte. Deixe um pouco de planeta vermelho para os outros.', icon: '🔴' };
   if (G.me.hea < 60) return { t: 'Para Marte, o PEB exige saúde 60%+. É uma viagem longa.', icon: '🩺' };
   if (G.flags.wanted || G.mafia) return { t: 'A checagem de antecedentes do PEB encontrou umas pendências suas aqui embaixo. Marte vai ter que esperar.', icon: '🗂️' };
-  if (!await UI().confirm('Missão a Marte', 'A viagem dura 3 anos: um de ida, um na superfície e um de volta. Seu emprego aqui embaixo fica para trás, e quase nada da vida na Terra vai acontecer com você nesse tempo. Partir?', 'Partir para Marte!', 'Agora não', '🔴')) return null;
+  // agenda: emprego, mandato e contrato de jogador acabam na decolagem; o resto (coroa, música, canal...) precisa caber
+  const SPc = B.sys.special, keep = SPc && SPc.busy ? SPc.busy(G, 'space').filter(f => !['job', 'pol', 'fb'].includes(f.k)) : [];
+  if (keep.length >= ((SPc && SPc.MAX_FULL) || 2)) return { t: `Sua agenda já está lotada com ${keep.map(x => x.n).join(' e ')}. Marte vai ter que esperar.`, icon: '🗓️' };
+  if (G.royal && G.royal.st === 'monarch') return { t: 'O Conselho Real vetou: monarca não passa 3 anos fora do planeta.', icon: '👑' };
+  if (!await UI().confirm('Missão a Marte', 'A viagem dura 3 anos: um de ida, um na superfície e um de volta. Emprego, mandato, contrato de jogador e matrícula em curso ficam para trás, e quase nada da vida na Terra vai acontecer com você nesse tempo. Partir?', 'Partir para Marte!', 'Agora não', '🔴')) return null;
   if (!B.limit('as_mission', 1)) return null;
   const hadJob = !!G.job;
   if (G.job) B.sys.career.quit(true);
   const r = await B.mini.timing({ title: '🚀 Lançamento para Marte', sub: 'Ignição na hora certa: pare no verde!', speed: 1.2 });
   if (B.G !== G || G.dead) return null;
+  if (SPc && SPc.endFor) SPc.endFor(G, ['pol', 'fb', 'edu']);
   s.away = { y: 0, n: 3, y0: G.year }; s.inSpace = true;
   if (G.career) G.career.special = 'Astronauta em missão a Marte';
   B.fame(6);
@@ -372,7 +377,7 @@ B.ev({ id: 'as_sorteio', min: 18, max: 60, p: 0.008, cond: G => free(G) && (!G.s
   choices: [
     { t: 'Aceitar a vaga!', fx: () => ({ t: winTicket('num bilhete de cereal'), c: 'good big' }) },
     { t: 'Vender o bilhete', fx: () => { const v = B.price(80000); B.money(v); return { t: `Um colecionador pagou ${B.fmt(v)} pelo bilhete. Você comprou uma luneta e ficou olhando para o céu, pensativ${B.o()}.`, c: 'good' }; } },
-    { t: 'Dar para um dos avós', cond: () => B.npcs('avo').length > 0, fx: () => { const p = B.pick(B.npcs('avo')); B.bond(p, 15); B.stat('karma', 6); return { t: `${B.relName(p)} ${B.first(p)} foi para a órbita e voltou dizendo que a Terra é "redondinha igual pão de queijo". Agora só fala disso no grupo da família.`, c: 'good' }; } }
+    { t: 'Dar para um dos avós', cond: () => B.npcs('avo').some(a => a.age <= 85), fx: () => { const p = B.pick(B.npcs('avo').filter(a => a.age <= 85)); B.bond(p, 15); B.stat('karma', 6); return { t: `${B.relName(p)} ${B.first(p)} foi para a órbita e voltou dizendo que a Terra é "redondinha igual pão de queijo". Agora só fala disso no grupo da família.`, c: 'good' }; } }
   ] });
 
 B.ev({ id: 'as_vizinho', min: 21, max: 60, p: 0.1, cond: G => free(G) && G.space && G.space.st === 'treino', icon: '🧒', title: 'O foguete do vizinho',
@@ -460,7 +465,7 @@ B.ev({ id: 'as_programa_tv', min: 18, max: 85, p: 0.1, cond: G => free(G) && !!G
   text: 'O "Domingão do Bobão" quer você no palco do programa, ao vivo, para contar como é andar na Lua (e participar do quadro de dança).',
   choices: [
     { t: 'Contar causos do espaço', fx: () => { B.fame(4); return { t: 'Você contou da vez em que espirrou dentro do capacete. O auditório gargalhou e a audiência bateu recorde.', c: 'good' }; } },
-    { t: 'Demonstrar o andar lunar no palco', fx: () => { B.fame(3); B.followers(B.rand(50000, 300000)); return { t: 'Seu "andar lunar" em câmera lenta virou dança de TikBobo. Até sua avó fez.', c: 'good' }; } },
+    { t: 'Demonstrar o andar lunar no palco', fx: () => { B.fame(3); B.followers(B.rand(50000, 300000)); const a = B.pick(B.npcs('avo')); return { t: `Seu "andar lunar" em câmera lenta virou dança de TikBobo. Até ${a ? B.gp(a, 'seu avô', 'sua avó') : 'o porteiro do prédio'} fez.`, c: 'good' }; } },
     { t: 'Recusar: astronauta não dança', fx: () => { B.stat('hap', 2); return 'Você recusou com elegância. Chamaram seu primo no lugar. Ele dançou mal e ficou famoso.'; } }
   ] });
 

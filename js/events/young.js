@@ -255,7 +255,7 @@ EV({
   id: 'ya_gato_escada', min: 18, max: 35, p: 0.04,
   cond: () => sozinho() && B.npcs('pet').length < 2,
   icon: '🐈', title: 'O filhote da escada',
-  text: 'Um filhote de gato miando na escada do prédio, sozinho e molhado. Detalhe: o seu contrato de aluguel proíbe animais.',
+  text: () => `Um filhote de gato miando na escada do prédio, sozinho e molhado. Detalhe: ${B.G.rent && !B.G.home ? 'o seu contrato de aluguel proíbe animais' : 'o regulamento do condomínio proíbe animais'}.`,
   choices: [
     { t: 'Levar pra casa escondido', fx: () => { const p = B.addPet({ species: 'Gato', age: 0, name: B.pick(['Escadinha', 'Degrau', 'Corrimão', 'Clandestino']) }); B.stat('hap', 8); B.stat('karma', 3); if (B.chance(0.4)) return `O porteiro descobriu ${p.first} em uma semana. Em vez de contar, virou padrinho e leva petisco todo dia.`; return ok(`Você adotou ${p.first}. Agora fala "não tem gato nenhum aqui" com convicção pra qualquer pessoa que bate na porta.`); } },
     { t: 'Achar um lar pra ele', fx: () => { B.stat('karma', 5); B.stat('hap', 3); return ok('Você postou no grupo do bairro e em duas horas uma família apaixonada veio buscar. Às vezes você ainda recebe fotos dele.'); } },

@@ -202,6 +202,7 @@ UI.pump = async () => {
       UI.render();
       await UI.modal(def);
       UI.render(); UI.refresh();
+      if (B.G && B.G._queue.length) B.save(); // a fila restante fica salva (sem repetir o popup já respondido)
     }
   } finally { pumping = false; }
   if (B.G) { B.save(); UI.render(); if (B.G.dead) UI.deathSoon(); }
@@ -263,7 +264,7 @@ UI.render = () => {
 UI.status = () => {
   const G = B.G, me = G.me;
   if (G.prison) return 'Presidiári' + B.o();
-  if (G.career && G.career.politics && G.career.politics.office) return G.career.politics.office;
+  if (G.career && G.career.pol && G.career.pol.office && B.sys.special && B.sys.special.office) { const o = B.sys.special.office(G.career.pol.office); if (o) return B.sys.special.offN(o); }
   const t = B.jobTitle(); if (t) return t;
   if (G.career.special) return G.career.special;
   if (G.edu.stage === 'facul') return 'Estudante de ' + (B.majorDef(G.edu.major) || {}).name;

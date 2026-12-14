@@ -33,7 +33,7 @@ const quemRel = p => `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()}`;
 const ele = p => B.gp(p, 'ele', 'ela');
 const dele = p => B.gp(p, 'dele', 'dela');
 const filhoEntre = (a, b) => { const ks = B.kids().filter(k => k.age >= a && k.age <= b); return ks.length ? B.pick(ks) : null; };
-const paiVelho = min => { const ps = B.parents().filter(p => p.age >= min); return ps.length ? B.pick(ps) : null; };
+const paiVelho = min => { const ps = B.parents().filter(p => !p.away && p.age >= min); return ps.length ? B.pick(ps) : null; };
 const amigo = f => { const fs = B.friends().filter(f || (() => true)); return fs.length ? B.pick(fs) : null; };
 const netoEntre = (a, b) => { const ns = B.npcs('neto').filter(n => n.age >= a && n.age <= b); return ns.length ? B.pick(ns) : null; };
 const vovo = () => B.g('vovô', 'vovó');
@@ -138,7 +138,7 @@ B.ev({
 
 B.ev({
   id: 'a_estagiario_trote', min: 18, max: 24, p: 0.07,
-  cond: G => B.hasJob(),
+  cond: G => B.hasJob() && (G.job.yrs || 0) < 1,
   icon: '🔑', title: 'A chave do Wi-Fi',
   text: 'Primeira semana no trampo e um veterano te mandou buscar "a chave do Wi-Fi" no almoxarifado.',
   choices: [
@@ -370,7 +370,8 @@ B.ev({
 
 B.ev({
   id: 'a_sogra_almoco', min: 30, max: 75, p: 0.05,
-  setup: comPar,
+  // precisa de sogra viva (cônjuge) ou, no namoro, de um par jovem o bastante pra ter mãe por perto
+  setup: () => { const p = B.partner(); if (!p) return null; return B.npcs('sogro').some(s => s.g === 'f') || (p.rel !== 'conjuge' && p.age <= 55) ? { p } : null; },
   icon: '🍝', title: 'A lasanha da sogra',
   text: (G, c) => `Almoço de domingo na casa da mãe de ${B.first(c.p)}. Ela fez a famosa lasanha da família, que tem gosto de papelão com orégano.`,
   choices: [
@@ -455,7 +456,8 @@ B.ev({
 
 B.ev({
   id: 'a_bodas', min: 50, max: 95, p: 0.06,
-  setup: () => { const p = B.spouse(); return p ? { p } : null; },
+  // bodas só depois de uns bons anos de casamento
+  setup: () => { const p = B.spouse(); if (!p) return null; const anos = p.married != null ? B.age() - p.married : p.together; return anos == null || anos >= 10 ? { p } : null; },
   icon: '💒', title: 'Bodas',
   text: (G, c) => `Você e ${B.first(c.p)} estão ${B.g('juntos', B.gp(c.p, 'juntos', 'juntas'))} há tanto tempo que a família quer comemorar as bodas.`,
   choices: [
@@ -642,7 +644,7 @@ B.ev({
 
 B.ev({
   id: 'a_golpe_pix', min: 18, max: 80, p: 0.04, once: false,
-  setup: G => { const m = B.pick(B.npcs(['mae', 'pai', 'irmao', 'filho', 'melhoramigo'])); return { n: m ? B.first(m) : 'seu primo Juninho', v: P(1500) }; },
+  setup: G => { const m = B.pick(B.npcs(['mae', 'pai', 'irmao', 'filho', 'melhoramigo']).filter(p => !p.away && (!['filho', 'irmao'].includes(p.rel) || p.age >= 12))); return { n: m ? B.first(m) : 'seu primo Juninho', v: P(1500) }; },
   icon: '🌻', title: 'Troquei de número',
   text: (G, c) => `Número desconhecido no zap: "Oi, aqui é ${c.n}! Troquei de número. Me faz um Pix de ${R$(c.v)}? Depois te explico." A foto de perfil é um girassol.`,
   choices: [
@@ -665,7 +667,7 @@ B.ev({
 
 B.ev({
   id: 'a_falso_sequestro', min: 30, max: 85, p: 0.03,
-  setup: () => { const k = B.pick(B.kids()) || B.pick(B.npcs(['irmao', 'mae', 'pai'])); return { k, v: P(10000) }; },
+  setup: () => { const k = B.pick(B.kids().filter(x => x.age >= 5)) || B.pick(B.npcs(['irmao', 'mae', 'pai']).filter(x => !x.away)); return { k, v: P(10000) }; },
   icon: '☎️', title: 'Ligação de sequestro',
   text: (G, c) => `O telefone toca e uma voz chorosa grita "socorro!". Depois, uma voz grossa exige um Pix de ${R$(c.v)}${c.k ? `, dizendo estar com ${quem(c.k)}` : ''}.`,
   choices: [
@@ -681,7 +683,7 @@ B.ev({
   icon: '📜', title: 'Herança inesperada',
   text: (G, c) => `Carta do cartório: ${c.n}, um parente que você nunca conheceu, faleceu e deixou uma herança pra você. Com "condições especiais".`,
   choices: [
-    { t: 'Aceitar a herança', fx: (G, c) => { const r = Math.random(); if (r < sorte(0.35)) { const v = P(80000); B.money(v); B.memory(`Herdou ${R$(v)} de ${c.n}`, '📜'); return { t: `Era um terreno no interior, vendido por ${R$(v)}. Obrigad${B.o()}, ${c.n}, onde quer que esteja!`, c: 'good' }; } if (r < 0.72) { B.addPet({ species: 'Papagaio', name: 'Juvenal', age: 60 }); B.stat('hap', 3); return 'A herança era um papagaio de 60 anos que xinga o juiz e canta o hino do time. Agora ele é seu.'; } const v = P(15000); B.money(-v); B.stat('hap', -6); return { t: `A herança veio com as dívidas: ${R$(v)}. ${c.n} tinha 14 cartões de crédito e um carnê de colchão.`, c: 'bad' }; } },
+    { t: 'Aceitar a herança', fx: (G, c) => { const r = Math.random(); if (r < sorte(0.35)) { const v = P(80000); B.money(v); B.memory(`Herdou ${R$(v)} de ${c.n}`, '📜'); return { t: `Era um terreno no interior, vendido por ${R$(v)}. Obrigad${B.o()}, ${c.n}, onde quer que esteja!`, c: 'good' }; } if (r < 0.72) { B.addPet({ species: 'Papagaio', name: 'Juvenal', age: 60, maxAge: 80 }); B.stat('hap', 3); return 'A herança era um papagaio de 60 anos que xinga o juiz e canta o hino do time. Agora ele é seu.'; } const v = P(15000); B.money(-v); B.stat('hap', -6); return { t: `A herança veio com as dívidas: ${R$(v)}. ${c.n} tinha 14 cartões de crédito e um carnê de colchão.`, c: 'bad' }; } },
     { t: 'Recusar por precaução', fx: () => 'Você recusou. Nunca vai saber se era um sítio, uma mina de ouro ou um carnê de colchão. Paz e mistério.' }
   ]
 });
@@ -916,7 +918,7 @@ B.ev({
 
 B.ev({
   id: 'a_assembleia_condominio', min: 30, max: 95, p: 0.04,
-  cond: G => !B.flag('a_sindico'),
+  cond: G => !B.flag('a_sindico') && !!(G.home || G.rent),
   icon: '🏢', title: 'Assembleia do condomínio',
   text: 'Assembleia do condomínio. A pauta: a cor do portão. Bege ou bege-claro. A tensão é palpável.',
   choices: [
@@ -1032,7 +1034,7 @@ B.ev({
   text: (G, c) => `Um post seu de anos atrás dizendo "${c.o}" ressurgiu e a internet decidiu: hoje a pessoa cancelada é você.`,
   choices: [
     { t: 'Gravar vídeo de desculpas chorando', fx: G => { B.setFlag('a_cancelado', G.year); if (B.chance(0.5)) { B.fame(1); B.followers(B.rand(100, 1000)); return 'O vídeo foi aceito. A internet te perdoou e foi cancelar outra pessoa.'; } B.stat('hap', -8); B.followers(-Math.round((G.followers || 0) * 0.2)); return { t: `Acharam o choro falso. Agora você é cancelad${B.o()} por dois motivos.`, c: 'bad' }; } },
-    { t: 'Dobrar a aposta', fx: G => { B.setFlag('a_cancelado', G.year); if (B.chance(B.trait('encrenqueiro') || B.trait('malandro') ? 0.5 : 0.3)) { B.fame(3); B.followers(B.rand(2000, 20000)); return { t: 'Você defendeu sua opinião com tanta convicção que virou ícone de um movimento. Agora tem fã-clube.', c: 'good' }; } B.stat('hap', -10); return { t: 'A treta cresceu. Até sua avó ficou sabendo. Ela também discorda de você.', c: 'bad' }; } },
+    { t: 'Dobrar a aposta', fx: G => { B.setFlag('a_cancelado', G.year); if (B.chance(B.trait('encrenqueiro') || B.trait('malandro') ? 0.5 : 0.3)) { B.fame(3); B.followers(B.rand(2000, 20000)); return { t: 'Você defendeu sua opinião com tanta convicção que virou ícone de um movimento. Agora tem fã-clube.', c: 'good' }; } B.stat('hap', -10); return { t: `A treta cresceu. Até ${B.npcs('avo').some(a => a.g === 'f') ? 'sua avó' : 'a tia do zap'} ficou sabendo. Ela também discorda de você.`, c: 'bad' }; } },
     { t: 'Apagar as redes e ir plantar batata', fx: G => { B.setFlag('a_cancelado', G.year); B.followers(-Math.round((G.followers || 0) * 0.5)); B.stat('hap', 5); B.skill('jardinagem', 4); return 'Você sumiu da internet por três meses. Descobriu que o céu é bonito e que batata demora pra crescer.'; } }
   ]
 });
@@ -1149,6 +1151,7 @@ B.ev({
 
 B.ev({
   id: 'a_volta_estudar', min: 35, max: 60, p: 0.03,
+  cond: () => !B.inSchool(),
   icon: '📚', title: 'De volta aos estudos',
   text: 'Um anúncio na sua tela: "Faculdade EAD: realize seu sonho de pijama!". A ideia de voltar a estudar bateu forte.',
   choices: [
@@ -1160,10 +1163,11 @@ B.ev({
 
 B.ev({
   id: 'a_reencontro_turma', min: 30, max: 80, p: 0.04,
+  cond: () => !B.flag('dropout') && B.eduLevel() >= 2,
   icon: '📸', title: 'Reencontro da turma',
   text: 'Criaram o grupo "Turma do 3º B — REENCONTRO!!!". Vai ter festa num salão alugado e foto oficial na escadaria.',
   choices: [
-    { t: 'Ir e exagerar as conquistas', fx: () => { if (B.chance(B.trait('malandro') ? 0.7 : 0.4)) { B.stat('hap', 6); return `Você disse que é "${B.g('empreendedor', 'empreendedora')} do ramo de soluções". Ninguém entendeu, todo mundo se impressionou.`; } B.stat('hap', -6); return { t: 'Um ex-colega trabalha no mesmo lugar que você e desmentiu tudo ao vivo, com detalhes.', c: 'bad' }; } },
+    { t: 'Ir e exagerar as conquistas', fx: () => { if (B.chance(B.trait('malandro') ? 0.7 : 0.4)) { B.stat('hap', 6); return `Você disse que é "${B.g('empreendedor', 'empreendedora')} do ramo de soluções". Ninguém entendeu, todo mundo se impressionou.`; } B.stat('hap', -6); return { t: B.hasJob() ? 'Um ex-colega trabalha no mesmo lugar que você e desmentiu tudo ao vivo, com detalhes.' : 'Um ex-colega mora na sua rua e desmentiu tudo ao vivo, com detalhes.', c: 'bad' }; } },
     { t: () => `Ir e ser sincer${B.o()}`, fx: () => { B.stat('hap', 6); if (B.chance(0.3)) { const g = B.pick(['m', 'f']); const f = B.newNpc({ rel: 'amigo', g, age: B.age(), bond: 65 }); return { t: `Você reencontrou ${B.first(f)}, ${B.gp(f, 'seu colega', 'sua colega')} de carteira, e a amizade voltou como se nunca tivesse parado.`, c: 'good' }; } return 'Vocês riram das fotos antigas, viram quem ficou careca e descobriram que o valentão da turma virou professor de yoga.'; } },
     { t: 'Não ir e stalkear as fotos depois', fx: () => { B.stat('hap', 1); return 'Você viu todas as fotos no dia seguinte. Feliz por não ter ido e triste por não ter ido. Ao mesmo tempo.'; } }
   ]
@@ -1225,13 +1229,13 @@ B.ev({
 
 B.ev({
   id: 'a_primeiro_ape', min: 18, max: 28, p: 0.08,
-  cond: G => !B.flag('a_morou_sozinho'),
+  cond: G => !B.flag('a_morou_sozinho') && !B.flag('movedOut') && !G.home && !G.rent && B.parents().some(p => !p.away),
   icon: '🔑', title: 'Sair da casa dos pais',
   text: 'Chegou a hora de pensar em sair de casa. Os anúncios chamam de "aconchegante" um apê de 18 m² com o vaso sanitário dentro do box.',
   choices: [
     { t: () => `Alugar uma quitinete sozinh${B.o()}`, fx: G => { B.money(-P(6000)); B.stat('hap', 10); B.setFlag('a_morou_sozinho', G.year); if (!G.home && !G.rent) { G.rent = { name: 'Quitinete', cost: 14000 }; B.setFlag('movedOut'); } B.memory('Saiu da casa dos pais', '🔑'); return { t: 'Liberdade! Você jantou cereal por três semanas seguidas e foi feliz.', c: 'good' }; } },
     { t: 'Dividir apê com amigos', fx: G => { B.money(-P(3000)); B.stat('hap', 6); B.setFlag('a_morou_sozinho', G.year); B.setFlag('a_republica'); if (!G.home && !G.rent) { G.rent = { name: 'República', cost: 7000 }; B.setFlag('movedOut'); } return 'Dividir apê é assim: alguém sempre come seu iogurte, mas alguém sempre tem carregador.'; } },
-    { t: 'Ficar e juntar dinheiro', fx: () => { const v = P(4000); B.money(v); B.stat('hap', -3); B.parents().forEach(p => B.bond(p, 3)); return `Você economizou ${R$(v)}. Em troca, ainda ouve "vai sair com essa roupa?" toda vez.`; } }
+    { t: 'Ficar e juntar dinheiro', fx: () => { const v = P(4000); B.money(v); B.stat('hap', -3); B.parents().filter(p => !p.away).forEach(p => B.bond(p, 3)); return `Você economizou ${R$(v)}. Em troca, ainda ouve "vai sair com essa roupa?" toda vez.`; } }
   ]
 });
 
@@ -1485,7 +1489,7 @@ B.ev({
 B.ev({
   id: 'a_dentadura', min: 68, max: 110, p: 0.04,
   icon: '🦷', title: 'Mergulho da dentadura',
-  fx: () => { B.stat('hap', -1); return 'Sua dentadura caiu na panela de feijão em pleno almoço de domingo. O caçula da família achou com a concha. Ninguém mais quis feijão.'; }
+  fx: () => { B.stat('hap', -1); const quem = B.npcs('neto').length ? 'Um dos netos' : B.kids().length ? 'Um dos filhos' : 'A vizinha que veio filar o almoço'; return `Sua dentadura caiu na panela de feijão em pleno almoço de domingo. ${quem} achou com a concha. Ninguém mais quis feijão.`; }
 });
 
 B.ev({

@@ -55,8 +55,10 @@ B.person = (o = {}) => {
 // ---------- patrimônio ----------
 B.netWorth = (G = B.G) => {
   let v = G.money;
-  for (const a of G.assets) { v += (a.value || 0); if (a.loan) v -= a.loan; }
-  if (G.invest) v += B.sys.money ? B.sys.money.portfolioValue() : 0;
+  for (const a of G.assets) { v += (a.value || 0); if (a.loan) v -= (B.sys.assets && B.sys.assets.payoff ? B.sys.assets.payoff(a) : a.loan); }
+  if (G.invest) v += B.sys.money ? B.sys.money.portfolioValue(G) : 0;
+  for (const b of (G.biz || [])) v += Math.round((b.value || 0) * 0.9); // negócios valem o preço de venda
+  if (G.loan && G.loan.left > 0) v -= (B.sys.money && B.sys.money.loanPayoff ? B.sys.money.loanPayoff(G) : G.loan.left); // empréstimo em aberto (saldo devedor)
   if (G.edu && G.edu.loan) v -= G.edu.loan;
   if (G.debt) v -= G.debt;
   if (G.kidSave) v += G.kidSave;
@@ -177,10 +179,68 @@ B.deathCause = () => {
 
 // ---------- eventos ----------
 const res = (v, G, c) => typeof v === 'function' ? v(G, c) : v;
-B.wrapChoices = (e, c) => (e.choices || []).filter(ch => !ch.cond || ch.cond(B.G, c)).map(ch => ({
-  t: res(ch.t, B.G, c), sub: ch.sub, cls: ch.cls, mini: ch.mini,
-  fx: ch.fx ? () => { if (ch.cond) { let ok = false; try { ok = ch.cond(B.G, c); } catch (e) { ok = false; } if (!ok) return { t: 'A situação mudou e essa opção não fazia mais sentido.' }; } return ch.fx(B.G, c); } : null
-}));
+// a escolha é revalidada no clique: o mundo pode ter mudado desde que o popup entrou na fila
+// (morte, prisão ou a pessoa do evento morreu/sumiu nesse meio-tempo)
+const STALE = () => ({ t: 'A situação mudou e essa opção não fazia mais sentido.' });
+const liveNpcs = c => (c && typeof c === 'object') ? Object.values(c).filter(v => v && typeof v === 'object' && v.id && v.alive === true) : [];
+// eventos cuja condição exige emprego/par: se isso sumiu antes do clique, a escolha não faz mais sentido
+const condSrc = e => { try { return e.cond ? String(e.cond) : ''; } catch (er) { return ''; } };
+B.wrapChoices = (e, c) => {
+  const G0 = B.G, live = liveNpcs(c), freeAt = !(G0 && G0.prison), jobAt = G0 && G0.job, ptAt = G0 && B.partner();
+  const src = condSrc(e), needJob = /hasJob|\.job\b|jobTitle/.test(src), needPt = /partner\(|spouse\(/.test(src);
+  return (e.choices || []).filter(ch => !ch.cond || ch.cond(B.G, c)).map(ch => ({
+    t: res(ch.t, B.G, c), sub: ch.sub, cls: ch.cls, mini: ch.mini,
+    fx: ch.fx ? () => {
+      const G = B.G; if (!G || G.dead) return null;
+      if (freeAt && G.prison && !e.prison) return STALE();
+      if (live.some(p => !p.alive)) return STALE();
+      if (needJob && jobAt && !G.job) return STALE();
+      if (needPt && ptAt && !B.partner()) return STALE();
+      if (ch.cond) { let ok = false; try { ok = ch.cond(G, c); } catch (er) { ok = false; } if (!ok) return STALE(); }
+      try { return ch.fx(G, c); }
+      catch (er) { if (G.job !== jobAt || B.partner() !== ptAt) return STALE(); throw er; } // o estado mudou embaixo do popup
+    } : null
+  }));
+};
+// fila de popups no save: só eventos (id + contexto com NPCs por id) — o resto não sobrevive ao recarregar
+B.packQueue = G => {
+  const out = [];
+  for (const q of (G && G._queue) || []) {
+    if (!q || !q.ev) continue;
+    try {
+      const c = JSON.parse(JSON.stringify(q.ctx || {}, function (k, v) {
+        if (k && v && typeof v === 'object' && !Array.isArray(v)) {
+          if (G.npcs.includes(v)) return { __npc: v.id };
+          if (B.JOBS.includes(v)) return { __job: v.id };
+        }
+        return v;
+      }));
+      out.push({ ev: q.ev, c });
+    } catch (er) { /* contexto não serializável: o popup se perde, como antes */ }
+  }
+  return out;
+};
+B.restoreQueue = G => {
+  const list = (G && G._pending) || []; if (G) delete G._pending;
+  if (!G || G.dead || !list.length) return;
+  for (const p of list) {
+    const e = B.EVENTS.find(x => x.id === p.ev); if (!e || !e.choices) continue;
+    let miss = false;
+    const rev = v => {
+      if (Array.isArray(v)) return v.map(rev);
+      if (v && typeof v === 'object') {
+        if (v.__npc) { const n = G.npcs.find(x => x.id === v.__npc); if (!n) miss = true; return n || null; }
+        if (v.__job) { const d = B.jobDef(v.__job); if (!d) miss = true; return d || null; }
+        const o = {}; for (const k in v) o[k] = rev(v[k]); return o;
+      }
+      return v;
+    };
+    try {
+      const c = rev(p.c || {}); if (miss) continue;
+      G._queue.push({ icon: e.icon, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c });
+    } catch (er) { console.error('restaurar popup', p.ev, er); }
+  }
+};
 B.fireEvent = (e, force) => {
   const G = B.G;
   let c = {};
@@ -188,7 +248,7 @@ B.fireEvent = (e, force) => {
   if (e.once !== false) G.evDone[e.id] = G.me.age;
   try {
     if (e.choices) {
-      B.popup({ icon: e.icon, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id });
+      B.popup({ icon: e.icon, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c });
     } else {
       const r = e.fx ? e.fx(G, c) : res(e.text, G, c);
       if (r) { if (typeof r === 'string') B.log(r); else B.log(r.t, r.c || ''); }
@@ -278,7 +338,8 @@ B.ageUp = () => {
   G.me.age++;
   G.year++;
   const crise = G.flags.w_crise === G.year - 1;
-  G.cpi *= 1 + B.randf(0.025, crise ? 0.1 : 0.06);
+  G.infl = B.randf(0.025, crise ? 0.1 : 0.06); // inflação do ano (a renda fixa acompanha)
+  G.cpi *= 1 + G.infl;
   G.log.push({ age: G.me.age, year: G.year, items: [] });
   B.run('year');
   B.run('afterYear');
@@ -298,14 +359,97 @@ B.inheritance = G => {
   const shares = kids.length + (sp ? 1 : 0);
   return { total, perKid: shares ? total / shares : 0, kids, sp };
 };
+// herdeiro do testamento ainda válido (vivo); 'gato' é o testamento de brincadeira do evento
+B.heirOf = G => { const h = G && G.flags && G.flags.heir; if (!h) return null; if (h === 'gato') return h; const p = G.npcs.find(x => x.id === h); return p && p.alive ? h : null; };
+
+// árvore da nova geração: cada parente vivo ganha o papel certo em relação ao herdeiro
+// (antes os filhos do herdeiro, o outro genitor, avós e tios sumiam e o cônjuge do falecido virava pai/mãe)
+const LOVE_KEYS = ['married', 'together', 'prenup', 'cheating', 'rlInlaws', 'rlInlawOf', 'livesWith', 'rlVows', 'parentId', 'rlBaby'];
+B.legacyTree = (old, G, kid, inh, heir) => {
+  const seen = new Set();
+  const bring = (p, rel, extra) => {
+    if (!p || seen.has(p.id)) return null; seen.add(p.id);
+    const q = Object.assign({}, p, { rel }, extra || {});
+    for (const k of LOVE_KEYS) delete q[k];
+    G.npcs.push(q); return q;
+  };
+  const alive = rels => old.npcs.filter(p => p.alive && [].concat(rels).includes(p.rel));
+  const sp = inh.sp;
+  const spShare = heir ? (sp && heir === sp.id ? inh.total : 0) : (sp ? inh.perKid : 0);
+  // o outro genitor (vivo ou falecido), registrado no nascimento
+  const op = kid.otherParent ? old.npcs.find(p => p.id === kid.otherParent) : null;
+  if (op) bring(op, op.g === 'f' ? 'mae' : 'pai', op.alive ? { bond: op === sp ? B.rand(50, 90) : B.rand(35, 80) } : {});
+  // cônjuge do falecido que não é o genitor vira padrasto/madrasta (sem registro, vira pai/mãe só se a idade permitir)
+  if (sp && sp !== op) {
+    const asParent = !kid.otherParent && sp.age - kid.age >= 14;
+    bring(sp, asParent ? (sp.g === 'f' ? 'mae' : 'pai') : 'padrasto', { bond: asParent ? B.rand(50, 90) : B.rand(30, 75) });
+  }
+  if (sp) { const q = G.npcs.find(p => p.id === sp.id); if (q) q.money = Math.round((q.money || 0) + spShare); }
+  // irmãos (meio-irmãos quando o outro genitor é diferente)
+  for (const p of alive('filho')) if (p.id !== kid.id) bring(p, 'irmao', (kid.otherParent && p.otherParent && p.otherParent !== kid.otherParent) ? { rlHalf: true } : {});
+  // netos do falecido: os do herdeiro viram filhos; os dos irmãos, sobrinhos
+  let nk = 0;
+  for (const p of alive('neto')) {
+    if (p.parentId === kid.id && kid.age - p.age >= 14) { if (bring(p, 'filho', { bond: Math.max(p.bond || 0, B.rand(65, 95)) })) nk++; }
+    else bring(p, 'sobrinho');
+  }
+  // família do falecido sobe uma geração
+  for (const p of alive(['mae', 'pai'])) if (!p.away) bring(p, 'avo');
+  for (const p of alive(['irmao', 'cunhado'])) bring(p, 'tio');
+  for (const p of alive('sobrinho')) bring(p, 'primo');
+  // pais do genitor (sogros do falecido) são avós do herdeiro
+  if (op) for (const p of alive('sogro')) if (p.rlInlawOf === op.id) bring(p, 'avo');
+  for (const p of alive('pet')) bring(p, 'pet');
+  // herdeiro casado continua casado
+  if (kid.married && kid.age >= 18) {
+    const o = G.me.orient, g = o === 'g' ? kid.g : o === 'b' ? (B.chance(0.5) ? 'm' : 'f') : (kid.g === 'f' ? 'm' : 'f');
+    const s = B.newNpc({ rel: 'conjuge', g, age: B.clamp(kid.age + B.rand(-5, 5), 18, 99), bond: B.rand(60, 88) });
+    s.married = Math.max(18, kid.age - B.rand(1, Math.max(1, kid.age - 20))); s.together = kid.age - s.married + 1; s.rlInlaws = true;
+    for (const p of G.npcs) if (p.rel === 'filho' && !p.otherParent) p.otherParent = s.id;
+  }
+  if (nk) G.flags.kids = nk;
+};
+// herdeiro adulto: herda a profissão que já tinha (e a formação que ela exige)
+B.legacyCareer = (G, kid) => {
+  const t = kid.job || '';
+  if (/^Aposentad/.test(t) && kid.age >= 60) { G.flags.retired = true; G.flags.inssYears = 30; G.pension = 18000; return; }
+  let d = null, lvl = 0;
+  for (const j of B.JOBS) { if (j.pt) continue; const i = j.ladder.findIndex(l => l[0] === t || B.fem(l[0]) === t); if (i >= 0) { d = j; lvl = i; break; } }
+  if (!d) return;
+  const r = d.req || {}, e = G.edu, need = r.edu || 0;
+  e.level = Math.max(2, need); e.majors = e.majors || [];
+  if (need >= 3) {
+    const pool = need === 3 ? B.TECH : B.MAJORS;
+    const m = (r.major && r.major.map(B.majorDef).find(Boolean)) || B.pick(pool);
+    if (m) {
+      e.majors.push(m.id);
+      e.degrees.push(need === 3 ? m.name : `${m.name} (Universidade Federal de ${G.city})`);
+      if (need >= 5) e.degrees.push(`Mestrado em ${m.name}`);
+      if (need >= 6) e.degrees.push(`Doutorado em ${m.name}`);
+    }
+  }
+  if (/advogad|socio_escrit/.test(d.id)) G.flags.oab = true;
+  if (r.license) G.licenses[r.license] = G.year;
+  if (d.concurso) G.flags.servidor = true;
+  if (B.sys.career && B.sys.career.check(d).length) return; // algo não bate: melhor sem emprego do que incoerente
+  const yrs = B.clamp(kid.age - 21, 1, 40);
+  G.job = { id: d.id, lvl, perf: 60, yrs: Math.min(yrs, 2 + lvl * 4), yrsLvl: 1, raise: 0 };
+  G.jobsHad.push(d.id);
+  G.flags.inssYears = yrs; G.flags.salN = yrs; G.flags.salSum = B.price(d.ladder[lvl][1]) * yrs;
+  const boss = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(40, 65) }); boss.job = 'Chefe';
+};
 B.continueAs = kidId => {
   const old = B.G;
   const kid = old.npcs.find(p => p.id === kidId);
   if (!kid) return null;
   const inh = B.inheritance(old);
-  const heir = old.flags.heir;
+  const heir = B.heirOf(old); // herdeiro do testamento que já morreu não vale: volta a divisão legal
   let money = inh.perKid;
   if (heir) money = heir === kid.id ? inh.total : 0;
+  // imóveis herdados vão em espécie e saem da parte em dinheiro (antes eram contados duas vezes: no netWorth e copiados)
+  const homes = (inh.kids.length <= 1 || heir === kid.id) ? old.assets.filter(a => a.kind === 'casa') : [];
+  const homeEq = homes.reduce((s, h) => s + Math.max(0, (h.value || 0) - (B.sys.assets && B.sys.assets.payoff ? B.sys.assets.payoff(h) : (h.loan || 0))), 0) * 0.92;
+  money = Math.max(0, money - homeEq);
   const G = B.freshState();
   B.G = G;
   G.gen = (old.gen || 1) + 1;
@@ -323,17 +467,13 @@ B.continueAs = kidId => {
   const parentOld = B.person({ rel: old.me.g === 'f' ? 'mae' : 'pai', g: old.me.g, first: old.me.first, last: old.me.last, age: old.me.age, av: old.me.av, bond: kid.bond });
   parentOld.alive = false; parentOld.deathAge = old.me.age; parentOld.cause = old.dead ? old.dead.cause : '';
   G.npcs.push(parentOld);
-  const sp = old.npcs.find(p => p.alive && p.rel === 'conjuge');
-  if (sp) { const p = Object.assign({}, sp, { rel: sp.g === 'f' ? 'mae' : 'pai', bond: B.rand(50, 90) }); G.npcs.push(p); }
-  old.npcs.filter(p => p.alive && p.rel === 'filho' && p.id !== kid.id).forEach(p => G.npcs.push(Object.assign({}, p, { rel: 'irmao' })));
-  old.npcs.filter(p => p.alive && p.rel === 'pet').forEach(p => G.npcs.push(Object.assign({}, p)));
+  B.legacyTree(old, G, kid, inh, heir);
   // casa herdada
-  if (inh.kids.length <= 1 || heir === kid.id) {
-    const homes = old.assets.filter(a => a.kind === 'casa' && !a.rented);
+  if (homes.length) {
     homes.forEach(h => G.assets.push(Object.assign({}, h, { loan: h.loan || 0 })));
-    if (homes.length && G.me.age >= 18) G.home = homes[0].uid;
+    if (G.me.age >= 18) { const h0 = homes.find(h => !h.tenant) || homes[0]; G.home = h0.uid; const mine = G.assets.find(a => a.uid === h0.uid); if (mine) mine.tenant = false; }
   }
-  if (kid.age >= 18) { G.edu.level = 2; G.edu.stage = 'done'; G.edu.degrees = ['Ensino Médio']; }
+  if (kid.age >= 18) { G.edu.level = 2; G.edu.stage = 'done'; G.edu.degrees = ['Ensino Fundamental', 'Ensino Médio']; B.legacyCareer(G, kid); }
   B.log(`Você é ${B.name(G.me)}, ${B.relName({ g: kid.g, rel: 'filho' }).toLowerCase()} de ${B.name(old.me)}. Geração ${G.gen} da família ${G.dynasty.name}.`, 'big');
   if (money > 0) B.log(`Você herdou ${B.fmt(money)}.`, 'good');
   else if (heir) B.log('Você foi deixad' + B.o() + ' de fora do testamento. Que climão.', 'bad');

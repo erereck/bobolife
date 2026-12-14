@@ -20,7 +20,7 @@ B.onNpcDeath = (p, cause) => {
   if (['mae', 'pai', 'avo', 'conjuge', 'tio'].includes(p.rel) && (p.money || 0) > 0) {
     let share = p.rel === 'conjuge' ? 1 : p.rel === 'avo' ? 0.15 : p.rel === 'tio' ? (B.chance(0.2) ? 0.3 : 0) : 1 / Math.max(1, B.npcs('irmao').length + 1 + (p.rel === 'pai' || p.rel === 'mae' ? (B.parents().length ? 1 : 0) : 0));
     if (p.bond < 20 && p.rel !== 'conjuge') share *= 0.2;
-    const v = Math.round(p.money * share * 0.92);
+    const v = Math.round(p.money * share * 0.92 * Math.max(1, (G.cpi || 1) / (p.cpiAt || 1))); // dinheiro do NPC acompanha a inflação desde que ele surgiu
     if (v > 0) {
       setTimeout(() => {
         B.money(v);
@@ -116,8 +116,8 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, icon: '🎓', title: 'Reencontro da turma',
-  text: 'Seus colegas de escola organizaram um reencontro de 20 anos de formatura.',
+  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: () => !B.flag('dropout') && B.eduLevel() >= 2, icon: '🎓', title: 'Reencontro da turma',
+  text: () => `Seus colegas de escola organizaram um reencontro de ${Math.max(15, Math.round((B.age() - 18) / 5) * 5)} anos de formatura.`,
   choices: [
     { t: 'Ir e se exibir', fx: G => { const rich = B.netWorth() > B.price(2e6); B.stat('hap', rich ? 10 : -4); return rich ? { t: 'Você chegou de carro importado e todo mundo quis seu contato. Vingança servida fria.', c: 'good' } : { t: 'Todo mundo estava mais bem-sucedido que você. Até o que comia cola.', c: 'bad' }; } },
     { t: 'Ir de boa', fx: () => { const p = B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-1, 1), bond: 60 }); B.stat('hap', 6); return { t: `Você reencontrou ${B.name(p)} e vocês voltaram a ser ${B.g('amigos', p.g === 'f' ? 'amigas' : 'amigos')}.`, c: 'good' }; } },
@@ -133,8 +133,8 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_neto_visita', min: 55, max: 110, p: 0.15, once: false, setup: () => { const n = B.npcs('neto'); return n.length ? { n: B.pick(n) } : null; }, icon: '👶',
-  fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(['Vocês fizeram bolo de cenoura.', `Você ${B.gp(c.n, 'o', 'a')} ensinou a jogar dominó.`, `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a usar o tablet.`, `Você mimou ${B.gp(c.n, 'o neto', 'a neta')} até não poder mais.`])}`, c: 'good' }; }
+  id: 'w_neto_visita', min: 55, max: 110, p: 0.15, once: false, setup: () => { const n = B.npcs('neto').filter(x => x.age <= 17); return n.length ? { n: B.pick(n) } : null; }, icon: '👶',
+  fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); const L = c.n.age < 4 ? [`Você ninou ${B.gp(c.n, 'o neto', 'a neta')} até ${B.gp(c.n, 'ele', 'ela')} dormir no seu colo.`, 'Você trocou uma fralda pela primeira vez em décadas. Ainda leva jeito.', `Você cantou as mesmas três cantigas 40 vezes. ${B.gp(c.n, 'Ele', 'Ela')} pediu bis.`] : [c.n.age >= 6 ? 'Vocês fizeram bolo de cenoura.' : 'Vocês fizeram bolo de cenoura — ou melhor, você fez e ' + B.gp(c.n, 'ele', 'ela') + ' lambeu a colher.', c.n.age >= 6 ? `Você ${B.gp(c.n, 'o', 'a')} ensinou a jogar dominó.` : `Vocês montaram uma cabana de lençol na sala.`, c.n.age >= 6 ? `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a usar o tablet.` : `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a dança do desenho favorito.`, `Você mimou ${B.gp(c.n, 'o neto', 'a neta')} até não poder mais.`]; return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(L)}`, c: 'good' }; }
 });
 B.ev({
   id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', title: 'Herança inesperada',

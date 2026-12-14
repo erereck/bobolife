@@ -22,6 +22,11 @@ const tirarNpc = p => { const i = p ? B.G.npcs.indexOf(p) : -1; if (i >= 0) B.G.
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp((j.perf == null ? 50 : j.perf) + d); };
 const promover = () => { const j = B.G.job, d = j && !j.custom ? B.jobDef(j.id) : null; if (!d || j.lvl >= d.ladder.length - 1) return false; j.lvl++; j.yrsLvl = 0; j.raise = 0; return true; };
 const O = () => B.o().toUpperCase();
+// menores de idade: decisões de adulto passam pelos pais, e dinheiro grande vai pra poupança
+const menor = () => B.age() < 18;
+const poupanca = (o = 'cuidaram de tudo') => (menor() ? ` Como você ainda é menor de idade, seus pais ${o} e guardaram boa parte na poupança até você fazer 18.` : '');
+// mora fora da casa dos pais (casa própria, aluguel, república, ou casado)
+const moraFora = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || ((f.a_morou_sozinho || f.republica) && !f.ya_voltou_pais) || B.spouse()); };
 
 // ---------- motor das histórias (mesmo de stories.js, com prefixo s2_) ----------
 // G.flags.s2_<k>      = número do capítulo concluído (99 = fim)
@@ -160,7 +165,7 @@ cap(K, 4, {
   text: () => `Uma van do Instituto Bobo de Biologia parou na sua porta. Uma bióloga de colete cheio de bolsos explicou: ${nm()} é de uma linhagem raríssima, e o lugar d${eg('ele', 'ela')} é numa reserva natural, com outros da mesma espécie. "Mas a decisão é sua. ${eg('Ele', 'Ela')} claramente te escolheu."`,
   choices: [
     { t: () => `Levar ${nm()} pra reserva e visitar sempre`, fx: (G, c) => { fim(K); tirarNpc(c.p); S('karma', 8); S('hap', 3); B.memory(`Devolveu ${nm()} à natureza`, bi().ic); return ok(`Na reserva, ${nm()} encontrou outros da espécie e, antes de sumir no mato, voltou pra te dar uma última cabeçada carinhosa. Todo ano você visita — e ${eg('ele', 'ela')} te reconhece de longe.`); } },
-    { t: () => `Ficar com ${nm()}, com licença ambiental (${R$(P(1500))})`, cond: (G, c) => !!c.p, fx: (G, c) => { fim(K); B.money(-P(1500)); B.bond(c.p, 10); S('hap', 6); B.memory(`Ganhou a licença oficial para criar ${nm()}`, bi().ic); return `Depois de 14 formulários, ${R$(P(1500))} de taxas e uma vistoria, ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.`; } },
+    { t: () => (menor() ? `Implorar pros seus pais tirarem a licença ambiental de ${nm()}` : `Ficar com ${nm()}, com licença ambiental (${R$(P(1500))})`), cond: (G, c) => !!c.p && (menor() || B.cash() >= P(1500)), fx: (G, c) => { fim(K); if (!menor()) B.money(-P(1500)); B.bond(c.p, 10); S('hap', 6); B.memory(`Ganhou a licença oficial para criar ${nm()}`, bi().ic); return menor() ? `Seus pais preencheram 14 formulários, pagaram ${R$(P(1500))} de taxas (resmungando) e encararam uma vistoria. ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.` : `Depois de 14 formulários, ${R$(P(1500))} de taxas e uma vistoria, ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.`; } },
     { t: () => `Virar ${B.g('voluntário', 'voluntária')} da reserva`, fx: (G, c) => { fim(K); tirarNpc(c.p); S('int', 5); S('hap', 6); B.memory(`Virou voluntári${B.o()} do Instituto Bobo de Biologia`, '🌿'); return ok(`A bióloga riu e te deu um colete igual ao dela. Agora, nas férias, você cuida da reserva — e ${nm()} te segue pra todo lado, como no primeiro dia.`); } }
   ]
 });
@@ -198,7 +203,7 @@ cap(K, 3, {
   choices: [
     { t: 'Dar sachê e um nome', fx: () => { const n = B.pick(['Bigode', 'Flash', 'Retrato', 'Filtro']); const p = B.addPet({ species: 'Gato', name: n, g: 'm', age: 3, bond: 70 }); avanca(K, 3); put(K, 'npc', p.id); put(K, 'nome', n); S('hap', 6); return ok(`Você deu sachê e chamou de ${n}. Ele aceitou o nome com a dignidade de quem já teve uns quarenta.`); } },
     { t: 'Tirar uma foto dele, finalmente', fx: () => { avanca(K, 3); return 'Você apontou a câmera. Na tela: sofá vazio. Na sua frente: o gato, lambendo a pata. Ele piscou devagar, como quem diz "nem tenta". E foi embora pela janela.'; } },
-    { t: () => `Levar ao veterinário (${R$(P(250))})`, fx: () => { B.money(-P(250)); avanca(K, 3); return 'O veterinário leu o microchip e ficou pálido: "Segundo o registro... ele nasceu há 112 anos." Disse que o leitor devia estar com defeito. Depois foi tomar uma água. O gato foi embora pela porta da frente.'; } }
+    { t: () => `Levar ao veterinário (${R$(P(250))})`, cond: () => B.cash() >= P(250), fx: () => { B.money(-P(250)); avanca(K, 3); return 'O veterinário leu o microchip e ficou pálido: "Segundo o registro... ele nasceu há 112 anos." Disse que o leitor devia estar com defeito. Depois foi tomar uma água. O gato foi embora pela porta da frente.'; } }
   ]
 });
 cap(K, 4, {
@@ -207,7 +212,7 @@ cap(K, 4, {
   text: (G, c) => `Espalhando todas as fotos da sua vida no chão, você finalmente viu o padrão: o gato aparece sempre nos dias em que alguma coisa deu certo. ${c.p ? `${B.first(c.p)} ronronou no seu colo, como quem confirma.` : 'Nessa noite, ele apareceu no muro de casa, esperando você decidir o que fazer com o segredo.'}`,
   choices: [
     { t: 'Montar um álbum só com as aparições dele', fx: () => { fim(K); S('hap', 10); B.addItem({ kind: 'item', name: 'Álbum "Caso Bigode"', icon: '📔', value: P(500) }); B.memory('Montou o álbum do gato que aparece em todas as fotos', '🐈'); return ok('O álbum ficou lindo: 47 fotos, 47 gatos. Na última página, deixada em branco, apareceu uma foto que você não tirou: você, hoje, sorrindo. E ele no fundo.'); } },
-    { t: 'Vender a história pra um programa de mistérios', fx: () => { fim(K); const v = P(15000); B.money(v); B.fame(5); B.memory('Contou na TV a história do gato que aparece em todas as fotos', '📺'); return ok(`O "Bobo Mistério" fez um especial de uma hora e te pagou ${R$(v)}. Na hora da exibição, o gato apareceu em todos os televisores do país por três segundos. Audiência recorde.`); } },
+    { t: () => (menor() ? 'Contar a história num programa de mistérios (com seus pais)' : 'Vender a história pra um programa de mistérios'), fx: () => { fim(K); const v = menor() ? P(3000) : P(15000); B.money(v); B.fame(5); B.memory('Contou na TV a história do gato que aparece em todas as fotos', '📺'); return ok(`O "Bobo Mistério" fez um especial de uma hora e ${menor() ? `pagou um cachê de ${R$(v)}, com seus pais assinando a autorização e guardando quase tudo na poupança` : `te pagou ${R$(v)}`}. Na hora da exibição, o gato apareceu em todos os televisores do país por três segundos. Audiência recorde.`); } },
     { t: 'Deixar o mistério em paz', fx: (G, c) => { fim(K); S('hap', 6); S('karma', 2); if (c.p) B.bond(c.p, 10); B.memory('Deixou em paz o gato das fotos (ele continua aparecendo)', '🐈'); return ok('Você guardou as fotos e nunca mais procurou. Ele continua aparecendo: em formaturas, casamentos e churrascos. Tem gente que tem anjo da guarda. Você tem um gato.'); } }
   ]
 });
@@ -380,8 +385,8 @@ cap(K, 4, {
   p: 0.7, icon: '✨', title: 'O retorno de Astolfini',
   text: 'Numa noite, a cartola tremeu, soltou fumaça roxa e de dentro saiu... o tio Astolfo, de bermuda e protetor solar no nariz. "Ufa! Fiquei preso na dimensão dos objetos perdidos. Sabe quantos pés de meia tem lá?" Ele te olhou: "Você cuidou bem dela. E agora?"',
   choices: [
-    { t: () => `Virar ${B.g('o novo', 'a nova')} Grande Astolfini`, fx: () => { fim(K); B.skill('atuacao', 8); B.fame(3); B.addItem({ kind: 'item', name: 'Cartola mágica do Grande Astolfini', icon: '🎩', value: P(20000) }); B.memory('Herdou a cartola mágica do Grande Astolfini', '🎩'); return ok('O tio te passou a cartola oficialmente, com direito a varinha e capa. Você virou atração de festas infantis, casamentos e um batizado muito confuso.'); } },
-    { t: 'Devolver a cartola pro tio', fx: () => { fim(K); S('hap', 6); S('karma', 3); const v = P(5000); B.money(v); B.memory('Resgatou o tio Astolfo da dimensão dos objetos perdidos', '🎩'); return `O tio te deu um abraço com cheiro de bronzeador e um saco com tudo o que você já perdeu na vida — incluindo ${R$(v)} esquecidos em bolsos e sua dignidade da 5ª série.`; } },
+    { t: () => `Virar ${B.g('o novo', 'a nova')} Grande Astolfini`, fx: () => { fim(K); B.skill('atuacao', 8); B.fame(3); B.addItem({ kind: 'item', name: 'Cartola mágica do Grande Astolfini', icon: '🎩', value: menor() ? P(800) : P(20000) }); B.memory('Herdou a cartola mágica do Grande Astolfini', '🎩'); return ok('O tio te passou a cartola oficialmente, com direito a varinha e capa. Você virou atração de festas infantis, casamentos e um batizado muito confuso.'); } },
+    { t: 'Devolver a cartola pro tio', fx: () => { fim(K); S('hap', 6); S('karma', 3); const v = P(5000); B.money(v); B.memory('Resgatou o tio Astolfo da dimensão dos objetos perdidos', '🎩'); return `O tio te deu um abraço com cheiro de bronzeador e um saco com tudo o que você já perdeu na vida — incluindo ${R$(v)} esquecidos em bolsos e sua dignidade da 5ª série.${poupanca('contaram o dinheiro')}`; } },
     { t: 'Pedir pra conhecer a dimensão dos objetos perdidos', sub: 'aventura', fx: () => { fim(K); if (L(0.6)) { S('hap', 10); B.memory('Visitou a dimensão dos objetos perdidos', '🌀'); return ok('Você entrou de cabeça e passeou entre montanhas de guarda-chuvas, tampas de pote e canetas. Voltou com sua primeira chupeta e uma calma inexplicável.'); } S('hap', 3); B.memory(`Ficou três dias perdid${B.o()} na dimensão dos objetos perdidos`, '🌀'); return 'Você se perdeu lá dentro por três dias (pra você, foram dez minutos). Voltou com uma meia que não é sua e muitas perguntas.'; } }
   ]
 });
@@ -401,8 +406,8 @@ cap(K, 1, {
   setup: () => ({ f: B.pick(['ESSA CAMISA TÁ DO AVESSO', 'ALGUÉM AQUI NÃO ESCOVOU OS DENTES', 'ELE TÁ MENTINDO, EU CUSTO MENOS']) }),
   text: (G, c) => `Na feira, um vendedor de chapéu te ofereceu um papagaio por ${R$(P(150))}: "Ele fala. O problema é que só fala a verdade." Na mesma hora, o papagaio te encarou e gritou: "${c.f}!"`,
   choices: [
-    { t: () => `Levar o papagaio (${R$(P(150))})`, fx: () => leva(P(150), n => `Você levou ${n} pra casa. No ônibus, ${n} comentou em voz alta o bafo do cobrador e a peruca de um passageiro. Vai ser uma convivência intensa.`) },
-    { t: 'Pechinchar', fx: () => (charme(0.5)
+    { t: () => `Levar o papagaio (${R$(P(150))})`, cond: () => B.cash() >= P(150), fx: () => leva(P(150), n => `Você levou ${n} pra casa. No ônibus, ${n} comentou em voz alta o bafo do cobrador e a peruca de um passageiro. Vai ser uma convivência intensa.`) },
+    { t: 'Pechinchar', cond: () => B.cash() >= P(200), fx: () => (charme(0.5)
       ? leva(P(50), n => `Antes que você abrisse a boca, o próprio papagaio entregou: "ELE ME COMPROU POR 20!" O vendedor, vermelho, baixou pra ${R$(P(50))}. ${n} foi pra casa com você, orgulhos${pg('o', 'a')} da delação.`)
       : leva(P(200), n => `O papagaio te dedurou na hora: "${B.g('ELE', 'ELA')} TEM MAIS DINHEIRO NO BOLSO!" O preço subiu pra ${R$(P(200))}. Você levou ${n} assim mesmo, por teimosia.`)) },
     { t: 'Recusar: verdade demais faz mal', fx: () => { fim(K); return 'Você recusou. Enquanto ia embora, o papagaio anunciou pra feira inteira o que você tinha comprado na farmácia. Era só pomada pra calo, mas mesmo assim.'; } }
@@ -450,7 +455,7 @@ cap(K, 4, {
   text: () => `A fama de ${nm()} se espalhou. Um juiz quer ${pg('ele', 'ela')} como testemunha no caso do "sumiço das galinhas do prefeito", e o programa de TV "Verdade ou Bobagem" ofereceu ${R$(P(50000))} por uma temporada.`,
   choices: [
     { t: () => `Levar ${nm()} ao tribunal`, fx: (G, c) => { fim(K); S('karma', 6); B.fame(4); if (c.p) B.bond(c.p, 5); B.memory(`${nm()}, seu papagaio sincero, resolveu o caso das galinhas do prefeito`, '⚖️'); return ok(`No banco das testemunhas, ${nm()} olhou pro prefeito e gritou: "FOI ELE! COMEU COM FAROFA!" Caso encerrado. ${nm()} ganhou uma medalha de honra ao mérito — e tentou comer a medalha.`); } },
-    { t: 'Aceitar o programa de TV', fx: () => { fim(K); const v = P(50000); B.money(v); B.fame(8); B.followers(B.rand(20000, 150000)); B.memory(`Transformou ${nm()}, o papagaio sincero, em estrela da TV`, '📺'); if (L(0.6)) return ok(`Audiência recorde! Ao vivo, ${nm()} desmentiu o apresentador, o patrocinador e a moça do tempo (e acertou: choveu). Cachê: ${R$(v)}.`); return `Na estreia, ${nm()} revelou ao vivo quanto você ganhava — e quanto o apresentador ganhava. O programa durou uma temporada só, mas o cachê de ${R$(v)} foi pago.`; } },
+    { t: () => (menor() ? 'Aceitar o programa de TV (seus pais assinam)' : 'Aceitar o programa de TV'), fx: () => { fim(K); const v = P(50000); B.money(v); B.fame(8); B.followers(B.rand(20000, 150000)); B.memory(`Transformou ${nm()}, o papagaio sincero, em estrela da TV`, '📺'); if (L(0.6)) return ok(`Audiência recorde! Ao vivo, ${nm()} desmentiu o apresentador, o patrocinador e a moça do tempo (e acertou: choveu). Cachê: ${R$(v)}.${poupanca('assinaram o contrato')}`); return `Na estreia, ${nm()} revelou ao vivo quanto você ganhava — e quanto o apresentador ganhava. O programa durou uma temporada só, mas o cachê de ${R$(v)} foi pago.${poupanca('assinaram o contrato')}`; } },
     { t: () => `Recusar tudo: ${nm()} é da família`, fx: (G, c) => { fim(K); S('hap', 8); if (c.p) B.bond(c.p, 15); B.memory(`Recusou a fama por ${nm()}, seu papagaio sincero`, '🦜'); return ok(`Você recusou. ${nm()} te olhou, pensou e disse, baixinho: "VOCÊ É GENTE BOA." Vindo de quem só fala a verdade, foi o maior elogio da sua vida.`); } }
   ]
 });
@@ -792,18 +797,21 @@ cap(K, 4, {
 {
 const K = 'boyband';
 const paz = () => !!get(K, 'paz');
+const turma = () => { const a = B.age(); return a < 40 ? 'trinta e tantos' : a < 50 ? 'quarenta e poucos' : a < 60 ? 'cinquenta e tantos' : 'sessenta e tantos'; };
+const haAnos = () => Math.max(15, Math.round((B.age() - 14) / 5) * 5); // desde a adolescência
+const idBanda = () => Math.ceil((B.age() + 5) / 10) * 10;
 cap(K, 1, {
   min: 30, max: 65, p: 0.03, icon: '🎤', title: 'Eles voltaram!',
   text: () => `Notícia bombástica: os Bobo Boys, a boyband que te fez chorar abraçad${B.o()} no pôster aos 14 anos, anunciaram a turnê de reencontro! Você foi presidente do fã-clube oficial da cidade, o "Bobolovers". Seu coração adolescente acordou na hora.`,
   choices: [
     { t: () => `Comprar ingresso na pré-venda (${R$(P(600))})`, fx: () => { B.money(-P(600)); avanca(K, 1); S('hap', 5); return 'Fila virtual de quatro horas, três quedas de internet e um grito que acordou o prédio: CONSEGUI!'; } },
-    { t: 'Reativar o fã-clube Bobolovers', fx: () => { avanca(K, 1); put(K, 'fa'); B.followers(B.rand(100, 1000)); return 'Você achou a galera do fã-clube no Bobogram. Em uma semana, eram 40 pessoas de trinta e tantos anos ensaiando a coreografia do hit "Meu Coração é Wi-Fi".'; } },
+    { t: 'Reativar o fã-clube Bobolovers', fx: () => { avanca(K, 1); put(K, 'fa'); B.followers(B.rand(100, 1000)); return `Você achou a galera do fã-clube no Bobogram. Em uma semana, eram 40 pessoas de ${turma()} anos ensaiando a coreografia do hit "Meu Coração é Wi-Fi".`; } },
     { t: 'Fingir que nunca foi fã', fx: () => { fim(K); return `Você disse "Bobo Boys? Nunca ouvi falar". À noite, sozinh${B.o()}, cantou "Meu Coração é Wi-Fi" inteirinha no chuveiro. Com coreografia.`; } }
   ]
 });
 cap(K, 2, {
   p: 0.65, icon: '🧢', title: 'A briga do boné',
-  text: 'A turnê balançou: o Kiko e o Duda, os dois vocalistas, não se falam há 20 anos por causa de uma briga sobre quem ficou com o boné do clipe. O empresário postou: "Procuram-se fãs voluntários para ajudar na produção."',
+  text: () => `A turnê balançou: o Kiko e o Duda, os dois vocalistas, não se falam há ${haAnos()} anos por causa de uma briga sobre quem ficou com o boné do clipe. O empresário postou: "Procuram-se fãs voluntários para ajudar na produção."`,
   choices: [
     { t: () => `Se candidatar como ${B.g('voluntário', 'voluntária')}`, fx: () => { avanca(K, 2); put(K, 'prod'); return 'Você carregou caixa de som, montou camarim e passou café pros cinco. O Kiko te chamou pelo nome. Você quase desmaiou.'; } },
     { t: 'Usar o fã-clube pra pressionar a reconciliação', cond: () => !!get(K, 'fa'), fx: () => { avanca(K, 2); put(K, 'campanha'); B.followers(B.rand(1000, 8000)); return 'A hashtag #VoltaKikoEDuda subiu pros assuntos mais comentados. Os dois curtiram o mesmo post. É um começo.'; } },
@@ -814,14 +822,14 @@ cap(K, 3, {
   p: 0.65, icon: '😤', title: 'Climão nos bastidores',
   text: () => `Dias antes do grande show, ${get(K, 'prod') ? 'nos bastidores' : 'num encontro com fãs'}, você presenciou a cena: Kiko e Duda discutindo aos berros por causa do bendito boné. A turnê está a um boné de acabar.`,
   choices: [
-    { t: 'Mediar a briga como terapeuta de boyband', fx: () => { avanca(K, 3); if (charme(0.45 + (get(K, 'campanha') ? 0.1 : 0))) { put(K, 'paz'); return ok('Você sentou os dois e disse: "Gente, vocês têm quase 50 anos." Silêncio. Choro. Abraço. O boné foi doado pra um museu.'); } return `Você tentou mediar e acabou expuls${B.o()} da sala junto com o boné. Mas a briga parou, de puro susto.`; } },
-    { t: 'Procurar o boné original no seu baú', fx: () => { avanca(K, 3); if (L(0.4)) { put(K, 'paz'); return ok('Você revirou o baú da adolescência e... estava lá. O boné. Você tinha pegado num show, 20 anos atrás, e esquecido. Kiko e Duda caíram na gargalhada juntos.'); } return 'Você achou um boné parecido, de posto de gasolina. Os dois perceberam na hora, mas riram juntos pela primeira vez em 20 anos. Já é alguma coisa.'; } },
+    { t: 'Mediar a briga como terapeuta de boyband', fx: () => { avanca(K, 3); if (charme(0.45 + (get(K, 'campanha') ? 0.1 : 0))) { put(K, 'paz'); return ok(`Você sentou os dois e disse: "Gente, vocês têm quase ${idBanda()} anos." Silêncio. Choro. Abraço. O boné foi doado pra um museu.`); } return `Você tentou mediar e acabou expuls${B.o()} da sala junto com o boné. Mas a briga parou, de puro susto.`; } },
+    { t: 'Procurar o boné original no seu baú', fx: () => { avanca(K, 3); if (L(0.4)) { put(K, 'paz'); return ok(`Você revirou o baú da adolescência e... estava lá. O boné. Você tinha pegado num show, ${haAnos()} anos atrás, e esquecido. Kiko e Duda caíram na gargalhada juntos.`); } return `Você achou um boné parecido, de posto de gasolina. Os dois perceberam na hora, mas riram juntos pela primeira vez em ${haAnos()} anos. Já é alguma coisa.`; } },
     { t: 'Vazar a briga pra um site de fofoca', sub: 'feio', fx: () => { avanca(K, 3); const v = P(5000); B.money(v); S('karma', -5); return `O site pagou ${R$(v)}. A briga virou meme e a turnê continuou, mas a culpa te persegue no chuveiro.`; } }
   ]
 });
 cap(K, 4, {
   p: 0.7, icon: '🏟️', title: 'O show do reencontro',
-  text: 'Estádio lotado de gente de trinta e tantos anos, joelho ruim e alma de 14. As luzes se apagam. Os primeiros acordes de "Meu Coração é Wi-Fi"...',
+  text: () => `Estádio lotado de gente de ${turma()} anos, joelho ruim e alma de 14. As luzes se apagam. Os primeiros acordes de "Meu Coração é Wi-Fi"...`,
   choices: [
     { t: 'Cantar até perder a voz', fx: () => { fim(K); S('hap', 15); B.memory('Foi ao show de reencontro dos Bobo Boys', '🎤'); return ok(paz() ? 'Kiko e Duda dividiram o microfone, abraçados. No meio do show, o Kiko apontou pra plateia: "Essa é pra quem salvou a banda!" Era pra você. Você chorou o show inteiro.' : 'Os dois cantaram cada um de um lado do palco, mas a música era a mesma, e você cantou cada palavra. Valeu cada centavo.'); } },
     { t: 'Tentar subir no palco', sub: 'loucura', fx: () => {
@@ -843,7 +851,7 @@ const K = 'obra';
 const ped = () => (get(K, 'barato') ? 'o Wesley' : 'o Seu Valdir');
 const Ped = () => B.cap(ped());
 cap(K, 1, {
-  min: 25, max: 75, p: 0.025, icon: '🧱', title: 'Só duas semaninhas',
+  min: 25, max: 75, p: 0.025, icon: '🧱', title: 'Só duas semaninhas', cond: () => !!B.G.home, // reforma e paredes quebradas: só em casa própria
   text: () => `Você precisava trocar o piso da cozinha e chamou o Seu Valdir, pedreiro recomendado pela vizinha. "Coisa de duas semaninhas", ele garantiu, tomando o seu café. Orçamento: ${R$(P(8000))}. O sobrinho dele, Wesley, faz por ${R$(P(3000))}, "com a ajuda dos tutoriais".`,
   choices: [
     { t: () => `Contratar o Seu Valdir (${R$(P(8000))})`, cond: () => B.cash() >= P(8000), fx: () => { B.money(-P(8000)); avanca(K, 1); return 'No primeiro dia, Seu Valdir chegou com um ajudante, um rádio de pilha e uma marreta. Quebrou a parede errada. "Fica mais ventilado", explicou.'; } },
@@ -1073,7 +1081,7 @@ const K = 'skate';
 const a = () => get(K, 'a') || 'Juvenal';
 const b = () => get(K, 'b') || 'Cidinha';
 cap(K, 1, {
-  min: 60, max: 84, p: 0.035, setup: () => ({ n: one(B.npcs('neto')) }),
+  min: 60, max: 84, p: 0.035, setup: () => ({ n: one(B.npcs('neto').filter(x => x.age >= 7 && x.age <= 30)) }),
   icon: '🛹', title: 'O skate do neto',
   text: (G, c) => `${c.n ? `${B.gp(c.n, 'Seu neto', 'Sua neta')} ${B.first(c.n)} esqueceu` : 'Alguém esqueceu'} um skate na sua garagem. Você olhou pra ele. Ele olhou pra você. Seu joelho disse "não". Seu coração disse "a gente só vive uma vez" — e você já está bem adiantad${B.o()} nisso.`,
   choices: [
@@ -1155,7 +1163,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.75, setup: () => ({ t: B.pick(['"A novela das nove como patrimônio nacional"', '"Uma história da fila do banco"', '"O pão de queijo como fenômeno afetivo"']), k: one(B.npcs(['neto', 'filho'])) }),
+  p: 0.75, setup: () => ({ t: B.pick(['"A novela das nove como patrimônio nacional"', '"Uma história da fila do banco"', '"O pão de queijo como fenômeno afetivo"']), k: one(B.npcs(['neto', 'filho']).filter(x => x.age >= 12)) }),
   icon: '📚', title: 'O TCC',
   text: (G, c) => `Último ano: hora do TCC! Tema escolhido: ${c.t}. Seu orientador é 40 anos mais novo e te chama de "${B.g('senhor', 'senhora')}" com medo de errar.`,
   choices: [
@@ -1231,7 +1239,7 @@ const pr = () => `${pg('o primo', 'a prima')} ${get(K, 'nome') || 'Jefferson'}`;
 const Pr = () => B.cap(pr());
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); if (c.id) put(K, 'npc', c.id); };
 cap(K, 1, {
-  min: 20, max: 70, p: 0.03,
+  min: 20, max: 70, p: 0.03, cond: () => moraFora(), // hospedar no sofá pressupõe casa sua
   setup: () => { const p = one(B.npcs('primo').filter(x => x.age >= 18)); if (p) return { id: p.id, g: p.g, n: B.first(p) }; const g = B.pick(['m', 'f']); return { g, n: B.pick(g === 'f' ? ['Kelly', 'Gleyce', 'Jéssica', 'Daiane'] : ['Jefferson', 'Wellington', 'Cleiton', 'Maicon']) }; },
   icon: '🧳', title: 'Só uma semaninha',
   text: (G, c) => `${gg(c.g, 'Seu primo', 'Sua prima')} ${c.n} chegou do interior com uma mala, uma caixa de isopor e um violão: "É só uma semaninha, até eu me ajeitar na cidade grande!" Já escolheu o sofá. E o controle remoto.`,

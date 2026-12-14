@@ -10,7 +10,8 @@ const par = () => one(pais());
 const avo = () => one(B.npcs('avo'));
 const irmaoNovo = () => one(B.npcs('irmao').filter(s => s.age >= 5 && s.age < B.age()));
 const irmaoVelho = () => one(B.npcs('irmao').filter(s => s.age > B.age() && s.age >= 16));
-const namorado = () => { const p = B.partner(); return p && p.rel === 'namorado' && p.age <= 22 ? p : null; };
+// namoro adolescente: par com idade próxima e do mesmo lado dos 18
+const namorado = () => { const p = B.partner(); return p && p.rel === 'namorado' && Math.abs(p.age - B.age()) <= 3 && B.romanceAge(p.age) === p.age ? p : null; };
 const need = (k, fn) => () => { const p = fn(); return p ? { [k]: p } : null; };
 const rel = p => B.relName(p).toLowerCase();
 const seu = p => (p.g === 'f' ? 'sua ' : 'seu ') + rel(p);
@@ -110,7 +111,7 @@ B.ev({
 
 B.ev({
   id: 'tn_irmao_diario', min: 12, max: 16, p: 0.05, icon: '📔', title: 'Chantagem doméstica',
-  setup: need('s', irmaoNovo),
+  setup: need('s', () => one(B.npcs('irmao').filter(s => s.age >= 8 && s.age < B.age()))),
   text: (G, c) => `${B.gp(c.s, 'Seu irmão mais novo', 'Sua irmã mais nova')}, ${B.first(c.s)}, leu suas conversas e descobriu quem é seu crush. A exigência: sua sobremesa por um mês.`,
   choices: [
     { t: 'Pagar a chantagem', fx: (G, c) => { S('hap', -3); B.bond(c.s, 2); return `Um mês sem pudim. ${B.first(c.s)} engordou de felicidade e você aprendeu a nunca mais deixar o celular desbloqueado.`; } },
@@ -250,7 +251,7 @@ B.ev({
 
 B.ev({
   id: 'tn_primo_perfeito', min: 12, max: 17, p: 0.05, icon: '🏅', title: 'O primo perfeito',
-  setup: () => { const p = one(B.npcs('primo')); if (p) return { p }; const g = B.pick(['m', 'f']); return { p: { tmp: true, g, first: nome(g) } }; },
+  setup: () => { const p = one(B.npcs('primo').filter(x => Math.abs(x.age - B.age()) <= 4)); if (p) return { p }; const g = B.pick(['m', 'f']); return { p: { tmp: true, g, first: nome(g) } }; },
   text: (G, c) => `Em toda reunião de família a comparação é com ${B.gp(c.p, 'seu primo', 'sua prima')} ${B.first(c.p)}: fala três línguas, toca piano e nunca teve uma espinha.`,
   choices: [
     { t: 'Competir em tudo', fx: (G, c) => {
@@ -265,7 +266,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_aula_direcao', min: 16, max: 19, p: 0.05, icon: '🚙', title: 'Aula no estacionamento',
+  id: 'tn_aula_direcao', min: 18, max: 19, p: 0.05, icon: '🚙', title: 'Aula no estacionamento',
   cond: G => !(G.licenses && G.licenses.carro),
   setup: need('p', par),
   text: (G, c) => `${Seu(c.p)} resolveu te ensinar a dirigir no estacionamento vazio do supermercado, num domingo de manhã.`,
@@ -314,7 +315,7 @@ B.ev({
 
 B.ev({
   id: 'tn_natal_duplo', min: 12, max: 17, p: 0.1, icon: '🎄', title: 'Natal em dobro',
-  cond: G => !!G.flags.parentsDivorced,
+  cond: G => !!G.flags.parentsDivorced && pais().length >= 2,
   fx: () => { S('hap', 2); S('hea', -1); return 'Natal em duas casas: duas ceias, dois perus, dois amigos-secretos e uma indigestão em dobro. Pelo menos foram dois presentes.'; }
 });
 
@@ -925,30 +926,30 @@ B.ev({
 
 // --- mini-saga: a tatuagem escondida ---
 B.ev({
-  id: 'tn_tattoo_1', min: 16, max: 17, p: 0.05, icon: '🖋️', title: 'Tatuagem escondida',
-  cond: () => pais().length > 0,
+  id: 'tn_tattoo_1', min: 18, max: 19, p: 0.05, icon: '🖋️', title: 'Tatuagem escondida',
+  cond: G => pais().length > 0 && !G.home && !G.rent,
   setup: () => ({ d: B.pick(['uma estrelinha', 'um coração com um raio', 'o símbolo do infinito', 'uma frase em latim que você acha que significa "liberdade"']) }),
-  text: () => `Você quer muito uma tatuagem. O estúdio exige autorização dos responsáveis. ${quem('respondeu', 'responderam')}: "Só depois dos 30. Talvez."`,
+  text: () => `Você fez 18 e quer muito uma tatuagem. Pela lei, já pode. Mas ainda mora em casa, e ${quem('decretou', 'decretaram', false)}: "Debaixo deste teto, tatuagem só depois dos 30. Talvez."`,
   choices: [
     { t: 'Fazer uma pequenininha escondida', cond: () => temGrana(150), fx: (G, c) => { B.money(-P(150)); B.incFlag('tattoos'); saga('tattoo', 'escondida'); B.setFlag('tn_tattoo_d', c.d); S('look', 1); S('hap', 6); S('karma', -1);
-      return `Com a autorização assinada por um primo maior de idade, você fez ${c.d} num lugar discreto. Agora é só nunca mais ir à praia com a família.`; } },
+      return `Maior de idade e com o RG na mão, você fez ${c.d} num lugar discreto, sem contar pra ninguém em casa. Agora é só nunca mais ir à praia com a família.`; } },
     { t: 'Tatuagem de henna (de mentira)', fx: () => { S('look', 2); S('hap', 3); paisBond(-1); return 'Você apareceu com uma henna enorme no braço. A família quase infartou, até ela sumir em 15 dias. A melhor pegadinha da sua vida.'; } },
-    { t: 'Pedir autorização com argumentos', fx: () => {
+    { t: 'Pedir a bênção com argumentos', fx: () => {
       if (charme(0.3)) { B.incFlag('tattoos'); saga('tattoo', 'liberada'); paisBond(2); S('hap', 6); B.memory('Primeira tatuagem', '🖋️');
-        return ok('Contra todas as probabilidades, liberaram! Com uma condição: escolher o desenho juntos. Ficou um passarinho fofo.'); }
+        return ok('Contra todas as probabilidades, abençoaram! Com uma condição: escolher o desenho juntos. Ficou um passarinho fofo.'); }
       S('hap', -3); return 'A resposta foi um "NÃO" tão alto que o cachorro do vizinho latiu em apoio.'; } }
   ]
 });
 
 B.ev({
-  id: 'tn_tattoo_2', min: 16, max: 19, p: 0.4, icon: '😱', title: 'Tatuagem descoberta',
+  id: 'tn_tattoo_2', min: 18, max: 21, p: 0.4, icon: '😱', title: 'Tatuagem descoberta',
   cond: G => sagaEm('tattoo', 'escondida')(G) && pais().length > 0,
   setup: () => { const p = par(); return p ? { p, d: B.flag('tn_tattoo_d') || 'uma estrelinha', onde: B.pick(['na piscina do clube', 'no churrasco de família, quando a camiseta subiu', 'numa foto marcada no Bobogram', `quando ${ele(p)} entrou no seu quarto sem bater`]) } : null; },
   text: (G, c) => `${Seu(c.p)} viu sua tatuagem secreta ${c.onde}. O silêncio na casa é ensurdecedor.`,
   choices: [
     { t: 'Confessar tudo', fx: (G, c) => { saga('tattoo', 'fim'); S('karma', 2);
       if (L(0.55)) { B.bond(c.p, 2); return ok(`Depois de um sermão de 40 minutos sobre confiança, ${seu(c.p)} perguntou se doeu. Doeu. ${B.cap(ele(c.p))} riu. Paz selada.`); }
-      B.bond(c.p, -8); castigo(); return ruim(`${Seu(c.p)} ouviu tudo e respondeu com um castigo do tamanho da tatuagem: pequeno, mas eterno.`); } },
+      B.bond(c.p, -8); castigo(); return ruim(`${Seu(c.p)} ouviu tudo e respondeu com um gelo do tamanho da tatuagem: pequeno, mas eterno.`); } },
     { t: 'Jurar que é de henna', fx: (G, c) => { saga('tattoo', 'fim');
       if (L(0.3)) { S('hap', 2); return `${Seu(c.p)} acreditou e está esperando sumir há oito meses. Uma hora vai ter que contar.`; }
       B.bond(c.p, -8); castigo(); return ruim(`${Seu(c.p)} esfregou com bucha e sabão. Não saiu. Nem a tatuagem, nem a bronca.`); } },
@@ -1206,7 +1207,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_festival', min: 15, max: 19, p: 0.04, icon: '🎪', title: 'Primeiro festival',
+  id: 'tn_festival', min: 16, max: 19, p: 0.04, icon: '🎪', title: 'Primeiro festival',
   setup: () => ({ a: amg(), v: P(B.rand(180, 350)) }),
   text: (G, c) => `Primeiro festival de música sem adulto por perto: o "Bobopalooza". ${B.first(c.a)} já comprou o ingresso e jura que vai ser histórico.`,
   choices: [

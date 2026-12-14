@@ -288,7 +288,7 @@ B.ev({
   icon: '🎉', title: 'A festa até as 3h',
   text: (G, c) => `${B.first(c.k)} foi convidad${o(c.k)} pra uma festa na casa de "um amigo que você não conhece" e quer voltar "lá pelas 3h".`,
   choices: [
-    { t: 'Deixar, mas você busca à meia-noite', fx: (G, c) => { B.bond(c.k, 2); S('hea', -1); return B.chance(0.5) ? ok(`Você chegou às 23h50, de pijama e chinelo. ${B.first(c.k)} entrou no carro em silêncio absoluto. Vitória dos pais.`) : `Você esperou na porta 40 minutos porque ${B.first(c.k)} estava "se despedindo". De 60 pessoas.`; } },
+    { t: 'Deixar, mas você busca à meia-noite', fx: (G, c) => { B.bond(c.k, 2); S('hea', -1); return B.chance(0.5) ? ok(`Você chegou às 23h50, de pijama e chinelo. ${B.first(c.k)} entrou ${carro() ? 'no carro' : 'no Ubobo'} em silêncio absoluto. Vitória dos pais.`) : `Você esperou na porta 40 minutos porque ${B.first(c.k)} estava "se despedindo". De 60 pessoas.`; } },
     { t: 'Proibir', fx: (G, c) => { B.bond(c.k, -6); return B.chance(0.3) ? ruim(`${B.first(c.k)} tentou sair pela janela e ficou pres${o(c.k)} no arbusto. Você ouviu tudo da sala.`) : `Você proibiu e ganhou uma porta batida e um "te odeio" que durou até o jantar.`; } },
     { t: 'Ir junto "ajudar os pais do amigo"', fx: (G, c) => { B.bond(c.k, -8); S('hap', 5); return `Você virou ${B.g('o rei', 'a rainha')} da festa ensinando uma coreografia da sua adolescência pra 30 adolescentes. ${B.first(c.k)} vai precisar de terapia.`; } }
   ]
@@ -323,7 +323,7 @@ B.ev({
 
 B.ev({
   id: 'md_teen_direcao', min: 38, max: 62, p: 0.04,
-  setup: () => { const k = filhoEntre(18, 19); return k ? { k, pt: B.partner() || null } : null; },
+  setup: () => { const k = filhoEntre(18, 19); return k && carro() ? { k, pt: B.partner() || null } : null; },
   icon: '🚦', title: 'Aula de direção',
   text: (G, c) => `${B.first(c.k)} quer aprender a dirigir e pediu pra você ensinar no estacionamento do mercado. Domingo, 7h da manhã.`,
   choices: [
@@ -408,9 +408,10 @@ B.ev({
 // ======================================================================
 
 B.ev({
-  id: 'md_turma_1', min: 37, max: 45, p: 0.04,
+  id: 'md_turma_1', min: 38, max: 40, p: 0.06,
+  cond: () => !B.flag('dropout') && B.eduLevel() >= 2,
   icon: '📲', title: 'Formandos ❤️ (412 mensagens)',
-  text: () => `Alguém te adicionou no grupo "Formandos ${anoForm()} ❤️ 20 ANOS!!!". Em uma hora: 412 mensagens, 30 fotos antigas e uma enquete sobre o local da festa.`,
+  text: () => `Alguém te adicionou no grupo "Formandos ${anoForm()} ❤️ ${B.age() - 18} ANOS!!!". Em uma hora: 412 mensagens, 30 fotos antigas e uma enquete sobre o local da festa.`,
   choices: [
     { t: 'Se oferecer pra organizar', fx: () => { marca('md_turma'); B.setFlag('md_turma_org', true); S('hap', 2); return `Você virou ${B.g('o organizador', 'a organizadora')} oficial. Agora tem uma planilha, uma vaquinha e 60 pessoas te cobrando.`; } },
     { t: 'Mandar "kkkkk" e silenciar', fx: () => { marca('md_turma'); return 'Você silenciou o grupo por 8 horas. Depois por uma semana. Depois "sempre".'; } },
@@ -1332,7 +1333,7 @@ B.ev({
     'Você tentou pagar com QR code e acabou seguindo um restaurante no Bobogram. Pagou em dinheiro.',
     'Você esqueceu a senha, redefiniu, e a nova "não pode ser igual às anteriores". Você não lembra de nenhuma das anteriores.',
     'Você atendeu uma chamada de vídeo com a câmera apontada pro teto. Conversou 20 minutos assim.',
-    'Você mandou um áudio pro grupo do condomínio que era pra ser pro seu par. O prédio inteiro agora sabe o que tem pro jantar.'
+    ...(B.partner() ? [`Você mandou um áudio pro grupo ${B.G.home || B.G.rent ? 'do condomínio' : 'da família'} que era pra ser pro seu par. ${B.G.home || B.G.rent ? 'O prédio inteiro' : 'A família inteira'} agora sabe o que tem pro jantar.`] : [])
   ]); }
 });
 
@@ -1411,7 +1412,7 @@ B.ev({
     { t: () => `Trocar por um SUV seminovo (${R$(P(45000))} + o velho)`, cond: () => B.cash() >= P(45000), fx: (G, c) => {
       B.money(-P(45000)); const old = c.car; B.G.assets = B.G.assets.filter(a => a !== old);
       const v = P(60000); B.addItem({ kind: 'carro', name: 'SUV seminovo', icon: '🚙', value: v, price: v, cond: 85, p: 60000 }); S('hap', 6);
-      return ok('Os filhos ainda brigam pela janela, mas agora com ar-condicionado. Progresso.');
+      return ok(B.kids().filter(k => k.age >= 4 && k.age <= 17).length >= 2 ? 'Os filhos ainda brigam pela janela, mas agora com ar-condicionado. Progresso.' : 'Ainda tem briga pra escolher a música, mas agora com ar-condicionado. Progresso.');
     } },
     { t: 'Manter o velho guerreiro', fx: (G, c) => { S('hap', 2); c.car.cond = B.clamp((c.car.cond ?? 60) + 5); return 'Você decidiu que ele só sai da família quando parar de vez. No dia seguinte, ligou de primeira. Gratidão.'; } },
     { t: 'Pendurar um terço no retrovisor', fx: (G, c) => { if (B.chance(0.3)) { const v = P(2500); B.money(-v); return ruim(`O terço não deu conta: a embreagem morreu na serra. Guincho e oficina: ${R$(v)}.`); } S('hap', 1); return 'O terço está funcionando. O carro anda movido a fé e gasolina aditivada.'; } }
@@ -1420,6 +1421,7 @@ B.ev({
 
 B.ev({
   id: 'md_viagem_carro', min: 35, max: 55, p: 0.04,
+  cond: () => !!carro(),
   setup: () => { const ks = B.kids().filter(k => k.age >= 4 && k.age <= 17); return ks.length ? { ks, k: B.pick(ks), h: B.rand(6, 11) } : null; },
   icon: '🏖️', title: 'Já chegamos?',
   text: (G, c) => `Viagem de família: ${c.h} horas de estrada até a praia. Antes de sair da cidade, ${B.first(c.k)} já perguntou "falta muito?".`,

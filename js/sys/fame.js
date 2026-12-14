@@ -22,10 +22,10 @@ B.on('year', G => {
   const drift = Math.round(G.followers * B.randf(-0.08, 0.06));
   B.followers(drift);
   // publis
-  if (G.followers >= 20000) {
+  if (G.followers >= 20000 && !G.prison && !(G.space && G.space.away)) { // marca nenhuma fecha publi com quem está preso ou em Marte
     const f = G.followers, base = Math.min(f, 1e6) * 0.1 + Math.max(0, Math.min(f, 5e7) - 1e6) * 0.03 + Math.max(0, f - 5e7) * 0.01;
     const v = Math.round(B.price(base * (S.verified ? 1.5 : 1)));
-    B.money(v); S.lastPubli = v;
+    B.earn(v); S.lastPubli = v; // publis: renda tributável
     if (v > B.price(5000)) B.log(`Você faturou ${B.fmt(v)} com publis no Bobogram este ano.`, 'good');
   }
   // quem é famoso por outra coisa ganha seguidores naturalmente

@@ -32,6 +32,7 @@ K.imprison = (years, crime) => {
   B.parents().forEach(p => B.bond(p, -15));
   const pt = B.partner(); if (pt) { B.bond(pt, -25); if (B.chance(0.35) && pt.rel !== 'conjuge') { pt.rel = 'ex'; B.log(`${B.first(pt)} terminou com você por carta.`, 'bad'); } }
   B.log(`Você foi condenad${B.o()} a ${B.anos(years)} de prisão por ${crime}. Destino: ${G.prison.name}.`, 'bad big');
+  if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G); // mandato, contrato de jogador, gravadora e matrícula acabam aqui
   B.memory(`Pres${B.o()} por ${crime}`, '⛓️');
   B.incFlag('prisonTimes');
   if (B.ui) B.ui.close && setTimeout(() => B.ui.close(), 50);
@@ -207,12 +208,14 @@ K.escape = async () => {
 (function () {
 const B = window.B;
 const P = () => B.G.prison || { left: 0, total: 0, respect: 0 };
+// menor (ou quem cumpre medida no Centro Socioeducativo): internos e unidade em vez de detentos e presídio
+const juv = () => B.age() < 18 || /Socioeducativo/.test((B.G.prison && B.G.prison.name) || '');
 B.ev({ id: 'p_rebeliao', min: 12, max: 120, p: 0.12, once: false, prison: true, cond: G => !!G.prison, icon: '🔥', title: 'Rebelião!',
-  text: 'Os detentos do pavilhão começaram uma rebelião. Colchões pegando fogo, gritaria e um cara de cueca no telhado.',
+  text: () => `Os ${juv() ? 'internos da ala' : 'detentos do pavilhão'} começaram uma rebelião. Colchões pegando fogo, gritaria e um cara de cueca no telhado.`,
   choices: [
-    { t: 'Liderar a rebelião', fx: () => { if (B.chance(0.4)) { P().respect = B.clamp(P().respect + 25); B.fame(2); return { t: 'Você virou o porta-voz da rebelião e conseguiu melhorias na comida. Lenda do presídio!', c: 'good' }; } P().left += 2; P().total += 2; return { t: 'A rebelião foi contida e você foi identificad' + B.o() + ' como líder. +2 anos.', c: 'bad' }; } },
+    { t: 'Liderar a rebelião', fx: () => { if (B.chance(0.4)) { P().respect = B.clamp(P().respect + 25); B.fame(2); return { t: `Você virou o porta-voz da rebelião e conseguiu melhorias na comida. Lenda ${juv() ? 'da unidade' : 'do presídio'}!`, c: 'good' }; } P().left += 2; P().total += 2; return { t: 'A rebelião foi contida e você foi identificad' + B.o() + ' como líder. +2 anos.', c: 'bad' }; } },
     { t: 'Se esconder debaixo do beliche', fx: () => { P().respect = B.clamp(P().respect - 5); return 'Você passou 9 horas debaixo do beliche comendo bolacha. Sobreviveu.'; } },
-    { t: 'Ajudar os guardas', fx: () => { B.stat('karma', 4); P().respect = B.clamp(P().respect - 20); B.G.flags.goodBehavior = (B.G.flags.goodBehavior || 0) + 2; return { t: 'Os guardas anotaram sua colaboração. Os detentos também. Durma de olho aberto.', c: 'bad' }; } }
+    { t: () => (juv() ? 'Ajudar os monitores' : 'Ajudar os guardas'), fx: () => { B.stat('karma', 4); P().respect = B.clamp(P().respect - 20); B.G.flags.goodBehavior = (B.G.flags.goodBehavior || 0) + 2; return { t: `${juv() ? 'Os monitores' : 'Os guardas'} anotaram sua colaboração. Os ${juv() ? 'internos' : 'detentos'} também. Durma de olho aberto.`, c: 'bad' }; } }
   ] });
 B.ev({ id: 'p_tunel', min: 14, max: 90, p: 0.08, once: false, prison: true, cond: G => !!G.prison && P().left > 1, icon: '🥄', title: 'O túnel',
   text: 'Seu colega de cela está cavando um túnel com uma colher há 3 anos. Ele te convida para a fuga.',
@@ -230,10 +233,10 @@ B.ev({ id: 'p_artesanato', min: 12, max: 120, p: 0.12, once: false, prison: true
     { t: 'Esculpir sabonetes', fx: () => { B.skill('desenho', 4); B.stat('hap', 3); return 'Você esculpiu um sabonete em formato de pato. Obra-prima.'; } }
   ] });
 B.ev({ id: 'p_protecao', min: 15, max: 90, p: 0.1, prison: true, cond: G => !!G.prison && !G.prison.gang, icon: '💪', title: 'Proteção',
-  text: 'Um detento enorme chamado Armário oferece proteção em troca de "favores" (lavar a roupa dele e ouvir os poemas que ele escreve).',
+  text: () => juv() ? 'Um interno mais velho e enorme, apelidado de Armário, oferece proteção em troca de umas tarefas: lavar a roupa dele e ouvir os poemas que ele escreve.' : 'Um detento enorme chamado Armário oferece proteção em troca de "favores" (lavar a roupa dele e ouvir os poemas que ele escreve).',
   choices: [
     { t: 'Aceitar', fx: G => { P().respect = B.clamp(P().respect + 20); B.skill('escrita', 3); return { t: 'Agora ninguém mexe com você. Os poemas do Armário são surpreendentemente bons.', c: 'good' }; } },
-    { t: 'Recusar', fx: G => { if (B.chance(0.5)) { B.stat('hea', -10); return { t: 'O Armário não gostou da recusa. Você levou uma surra no banho de sol.', c: 'bad' }; } P().respect = B.clamp(P().respect + 10); return { t: 'Você recusou com firmeza e ganhou o respeito do pavilhão.', c: 'good' }; } }
+    { t: 'Recusar', fx: G => { if (B.chance(0.5)) { if (juv()) { B.stat('hap', -6); B.stat('hea', -3); return { t: 'O Armário não gostou da recusa e passou a te dar encontrões no pátio até um monitor intervir.', c: 'bad' }; } B.stat('hea', -10); return { t: 'O Armário não gostou da recusa. Você levou uma surra no banho de sol.', c: 'bad' }; } P().respect = B.clamp(P().respect + 10); return { t: `Você recusou com firmeza e ganhou o respeito ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } }
   ] });
 B.on('afterYear', G => {
   if (!G.prison || G.dead) return;

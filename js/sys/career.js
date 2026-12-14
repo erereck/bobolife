@@ -28,13 +28,16 @@ C.check = d => {
   if (/advogad|socio_escrit/.test(d.id) && !G.flags.oab) why.push('carteira da OAB');
   if (d.req && d.req.license && !G.licenses[d.req.license]) why.push('habilitação');
   if (G.record.length && /policia|delegad|juiz|promotor|agente_pen|guarda|militar|exercito|bombeiro|federal/.test(d.id)) why.push('ficha limpa');
+  // mandato e contrato de jogador são dedicação exclusiva (tomar posse/virar profissional já encerra o emprego)
+  if (!d.pt && G.career && G.career.pol && G.career.pol.office) why.push('renunciar ao mandato');
+  if (!d.pt && G.career && G.career.fb && G.career.fb.stage === 'pro') why.push('pendurar as chuteiras');
   return why;
 };
 
 // ---------- ciclo anual ----------
 B.on('year', G => {
   // bolsa da pós
-  if (G.edu.stage === 'pos' && G.flags.posStipend) { B.money(B.price(G.flags.posStipend)); }
+  if (G.edu.stage === 'pos' && G.flags.posStipend && !G.prison && !(G.space && G.space.away)) { B.money(B.price(G.flags.posStipend)); }
   // aposentadoria
   if (G.flags.retired && G.pension) { B.money(B.price(G.pension)); }
   const j = G.job; if (!j || G.prison) return;
@@ -87,7 +90,9 @@ C.hire = (d, how) => {
   else if (G.job) G.job = null;
   G.job = { id: d.id, lvl: 0, perf: 55, yrs: 0, yrsLvl: 0, raise: 0 };
   G.jobsHad.push(d.id);
-  G.career.special = null;
+  // aposentado que volta a trabalhar: o benefício fica suspenso até se aposentar de novo (nada de salário + pensão)
+  if (G.flags.retired) { G.flags.retired = false; B.log('Você voltou ao mercado de trabalho. A aposentadoria fica suspensa enquanto durar o emprego.'); }
+  if (!((G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) G.career.special = null;
   const boss = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(35, 65) });
   boss.job = 'Chefe';
   B.npcs('chefe').filter(p => p !== boss).forEach(p => p.rel = 'conhecido');
@@ -121,9 +126,12 @@ C.retire = auto => {
 C.apply = async d => {
   const G = B.G;
   if (G.prison) return { t: 'Difícil fazer entrevista de dentro da cadeia.', icon: '⛓️' };
+  if (B.away && B.away()) return { t: 'Entrevista de emprego por rádio interplanetário? Fica para a volta de Marte.', icon: '🚀' };
   const why = C.check(d);
   if (why.length) return { t: 'Você não preenche os requisitos: ' + why.join(', ') + '.', icon: '🚫', c: 'bad' };
   if (G.job && G.job.id === d.id) return { t: 'Você já trabalha aqui!', icon: '🙃' };
+  const fullJ = !d.pt && B.sys.special && B.sys.special.agendaFull ? B.sys.special.agendaFull(G, 'job') : null; // emprego de tempo integral conta na agenda de 2
+  if (fullJ) return { t: fullJ, icon: '🗓️' };
   if (!B.limit('apply_' + d.id, 1)) return { t: 'Você já se candidatou a essa vaga este ano. Aguarde.', icon: '⏳' };
   const r = d.req || {};
   if (d.concurso) {
@@ -212,11 +220,14 @@ C.overtime = () => {
   B.money(v); B.stat('hea', -2); B.stat('hap', -2);
   return { t: `Você fez hora extra e ganhou ${B.fmt(v)}.`, icon: '🕰️', c: 'good' };
 };
+C.RAISE_CAP = 0.5;
 C.raise = () => {
   const j = B.G.job, ch = chefe();
   if (!B.limit('raise', 1)) return { t: 'Pedir aumento duas vezes no mesmo ano? Ousad' + B.o() + '.', icon: '😬' };
-  let p = (j.perf - 40) / 80 + (B.trait('malandro') ? 0.1 : 0) + (B.trait('carismatico') ? 0.08 : 0);
-  if (B.chance(p)) { const r = B.rand(5, 15) / 100; j.raise = (j.raise || 0) + r; return { t: `Você conseguiu um aumento de ${Math.round(r * 100)}%! Novo salário: ${B.fmt(C.salary())}.`, icon: '💰', c: 'good' }; }
+  // aumentos acumulados têm teto de +50% sobre a faixa do cargo (depois, só promoção)
+  if ((j.raise || 0) >= C.RAISE_CAP) return { t: `Você já está no teto da faixa salarial do cargo. Só uma promoção te dá mais dinheiro agora.`, icon: '📊' };
+  let p = ((j.perf - 40) / 80 + (B.trait('malandro') ? 0.1 : 0) + (B.trait('carismatico') ? 0.08 : 0)) * (1 - (j.raise || 0) / C.RAISE_CAP);
+  if (B.chance(p)) { const r = Math.min(B.rand(5, 15) / 100, C.RAISE_CAP - (j.raise || 0)); j.raise = (j.raise || 0) + r; return { t: `Você conseguiu um aumento de ${Math.round(r * 100)}%! Novo salário: ${B.fmt(C.salary())}.`, icon: '💰', c: 'good' }; }
   if (j.perf < 35 && B.chance(0.25)) { C.quit(true); B.stat('hap', -10); return { t: `${B.cap(oChefe(ch))} riu, chamou o RH e você saiu demitid${B.o()}. Ops.`, icon: '🔥', c: 'bad big' }; }
   j.perf = B.clamp(j.perf - 3);
   return { t: `"Agora não é um bom momento", disse ${oChefe(ch)}, comprando um carro novo.`, icon: '🙅', c: 'bad' };
@@ -271,7 +282,7 @@ C.viewGigs = () => ({
   })]
 });
 C.gig = g => {
-  if (B.G.prison) return null;
+  if (B.G.prison || (B.away && B.away())) return null;
   if (!B.limit('gigs', 3)) return { t: 'Chega de bico por este ano. Seu corpo agradece.', icon: '🥱' };
   const v = B.price(B.rand(g.pay[0], g.pay[1]) * (B.trait('esforcado') ? 1.2 : 1));
   B.money(v);

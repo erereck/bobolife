@@ -21,10 +21,24 @@ SP.FULL = [
   { k: 'music', n: 'a música', on: G => G.career.music && !G.career.music.kid && (G.career.music.label || G.career.music.fans >= 1e6) },
   { k: 'tube', n: 'o BoboTube', on: G => G.tube && G.tube.subs >= 1e6 },
   { k: 'royal', n: 'a coroa', on: G => G.royal && G.royal.st === 'monarch' },
-  { k: 'space', n: 'a missão espacial', on: G => G.space && G.space.away }
+  { k: 'space', n: 'a missão espacial', on: G => G.space && G.space.away },
+  { k: 'job', n: 'o emprego', on: G => !!G.job && !G.job.custom && !(B.jobDef(G.job.id) || {}).pt }
 ];
 SP.MAX_FULL = 2;
-SP.busy = (G, except) => SP.FULL.filter(f => { if (f.k === except) return false; try { return !!f.on(G); } catch (e) { return false; } });
+SP.REPLACES_JOB = ['fb', 'pol']; // virar profissional ou tomar posse já encerra o emprego
+SP.busy = (G, except) => SP.FULL.filter(f => { if (f.k === except || (f.k === 'job' && SP.REPLACES_JOB.includes(except))) return false; try { return !!f.on(G); } catch (e) { return false; } });
+// compromissos que não sobrevivem a prisão, emigração ou missão a Marte; devolve o que acabou (para o diário)
+// what: 'pol' mandato · 'fb' contrato de jogador · 'label' gravadora · 'edu' matrícula em faculdade/técnico/pós
+SP.endFor = (G, what = ['pol', 'fb', 'label', 'edu']) => {
+  const out = [], c = G.career || {};
+  if (what.includes('pol') && c.pol && c.pol.office) { const o = SP.office(c.pol.office); c.pol.office = null; c.pol.termLeft = 0; out.push(`você perdeu o mandato de ${o ? lowOff(o) : 'político'}`); if (c.special && o && [o.n, SP.offN(o)].includes(c.special)) c.special = null; }
+  if (what.includes('fb') && c.fb && c.fb.stage === 'pro') { c.fb.stage = 'aposentado'; out.push(`o ${c.fb.club} rescindiu seu contrato`); if (c.special && /^Jogador/.test(c.special)) c.special = null; }
+  if (what.includes('fb') && c.fb && c.fb.stage === 'base') { out.push(`a base do ${c.fb.club} te dispensou`); c.fb = null; }
+  if (what.includes('label') && c.music && c.music.label) { out.push(`a ${c.music.label} rompeu seu contrato`); c.music.label = null; }
+  if (what.includes('edu') && G.edu && ['facul', 'tecnico', 'pos'].includes(G.edu.stage)) { G.edu.stage = 'done'; G.edu.cost = 0; G.edu.year = 0; G.edu.payer = null; out.push('sua matrícula no curso foi trancada'); }
+  if (out.length) B.log(B.cap(out.join(', ')) + '.', 'bad');
+  return out;
+};
 SP.agendaFull = (G, k) => { const b = SP.busy(G, k); return b.length >= SP.MAX_FULL ? `Sua agenda já está lotada com ${b.map(x => x.n).join(' e ')}. Largue uma delas antes.` : null; };
 SP.items = () => {
   const G = B.G, a = G.me.age, c = CR(), out = [{ h: 'Carreiras especiais' }];
@@ -138,7 +152,7 @@ SP.release = album => {
   else txt = `Você lançou ${album ? 'o álbum' : 'o single'} "${title}". +${B.short(gain)} fãs.`;
   m.fans = Math.min(SP.fanCeil(m), m.fans + gain);
   const pay = Math.round(B.price(gain * (m.label ? 1.2 : 0.6)));
-  B.money(pay); pushFame(m.fans); B.stat('hap', q > 60 ? 5 : -2);
+  B.earn(pay); pushFame(m.fans); B.stat('hap', q > 60 ? 5 : -2);
   return { t: txt + (pay > 100 ? ` Ganhou ${B.fmt(pay)} em streams.` : ''), icon: album ? '💿' : '🎵', c: q >= 60 ? 'good' : q < 30 ? 'bad' : '' };
 };
 SP.show = async () => {
@@ -147,8 +161,9 @@ SP.show = async () => {
   const r = await B.mini.timing({ title: '🎤 Show!', sub: 'Acerte o tempo da música três vezes!', rounds: 3, speed: 1.3 });
   const crowd = Math.min(Math.max(30, Math.round(m.fans * B.randf(0.02, 0.15))), m.fans > 20000 ? 200000 : 5000); // lotação tem limite
   const ticket = m.fans > 200000 ? 250 : m.fans > 20000 ? 90 : 20;
-  const pay = Math.round(B.price(crowd * ticket * (0.4 + r * 0.3)));
-  B.money(pay); SP.addFans(m, crowd * r * 0.3); pushFame(m.fans); B.stat('hap', 4 + r * 2);
+  const share = B.clamp(0.6 - 0.225 * Math.log10(Math.max(1, crowd / 2000)), 0.15, 0.6); // cachê líquido: produção, equipe e casa ficam com o resto
+  const pay = Math.round(B.price(crowd * ticket * (0.4 + r * 0.3) * share));
+  B.earn(pay); SP.addFans(m, crowd * r * 0.3); pushFame(m.fans); B.stat('hap', 4 + r * 2);
   return { t: r >= 2 ? `Show impecável para ${B.num(crowd)} pessoas! A plateia cantou junto. Cachê: ${B.fmt(pay)}.` : r === 1 ? `Show ok para ${B.num(crowd)} pessoas. Desafinou no refrão, mas ninguém ligou. Cachê: ${B.fmt(pay)}.` : `Show desastroso: o som falhou e você esqueceu a letra. Cachê: ${B.fmt(pay)}.`, icon: '🎤', c: r >= 2 ? 'good' : r === 0 ? 'bad' : '' };
 };
 SP.clip = () => {
@@ -161,8 +176,10 @@ SP.clip = () => {
 B.on('year', G => {
   const m = G.career.music; if (!m) return;
   if (m.fans > SP.FAN_CAP) m.fans = SP.FAN_CAP;
-  B.money(B.price(m.kid ? m.fans * 0.08 : SP.musicIncome(m.fans)));
+  const parado = !!G.prison || !!(G.space && G.space.away); // preso ou em Marte: só os direitos das músicas antigas
+  B.earn(B.price((m.kid ? m.fans * 0.08 : SP.musicIncome(m.fans)) * (parado ? 0.5 : 1)));
   if (m.rel !== G.year - 1 && m.rel !== G.year) m.fans = Math.round(m.fans * 0.88);
+  if (parado) return;
   if (m.kid && G.me.age === 14) B.softPop({ icon: '🎤', title: 'Hora de crescer', text: 'Você fez 14 anos! Já dá pra deixar a música infantil e escolher seu estilo. Vá em Carreira → Música quando quiser.', choices: [{ t: 'Bora!' }] });
   if (!m.kid && !m.label && m.fans > 40000 && !SP.agendaFull(G, 'music') && B.chance(0.4)) {
     const lab = B.pick(LABELS), adv = B.price(Math.round(m.fans * 1.5));
@@ -175,14 +192,14 @@ B.on('year', G => {
 SP.TIERS = [
   { n: 'Série C', clubs: ['Bobo Futebol Clube', 'Esporte Clube Pé de Pano', 'Atlético Bobense', 'Ypiranguinha'], sal: 60000 },
   { n: 'Série B', clubs: ['Sport Club Bobolândia', 'Paysandobo', 'Vila Nova Boba', 'Grêmio Tapetão'], sal: 300000 },
-  { n: 'Série A', clubs: ['Clube de Regatas Bobo', 'Sociedade Esportiva Bobense', 'Bobofogo', 'Internacional de Bobópolis', 'Cruzeiro do Sul Bobo'], sal: 1500000 },
-  { n: 'Europa', clubs: ['Sporting Bobo de Lisboa', 'Inter de Bobolândia', 'Olympique Bobonnais', 'Borussia Bobo', 'Atlético Bobrileño'], sal: 10000000 },
-  { n: 'Elite mundial', clubs: ['Real Club Galáctico', 'Bobo City (petrodólares)', 'Paris Bobo-Germain'], sal: 40000000 }
+  { n: 'Série A', clubs: ['Clube de Regatas Bobo', 'Sociedade Esportiva Bobense', 'Bobofogo', 'Internacional de Bobópolis', 'Cruzeiro do Sul Bobo'], sal: 800000 },
+  { n: 'Europa', clubs: ['Sporting Bobo de Lisboa', 'Inter de Bobolândia', 'Olympique Bobonnais', 'Borussia Bobo', 'Atlético Bobrileño'], sal: 4000000 },
+  { n: 'Elite mundial', clubs: ['Real Club Galáctico', 'Bobo City (petrodólares)', 'Paris Bobo-Germain'], sal: 12000000 }
 ];
 SP.viewFb = () => {
   const G = B.G, f = CR().fb, a = G.me.age;
   if (!f) {
-    return { title: 'Futebol', items: [{ note: `Habilidade no futebol: ${B.skill('futebol')}. Treine em Ações → Hobbies. Peneiras dos 10 aos 17 anos.` }, a >= 10 && a <= 17 ? { icon: '🥅', t: 'Fazer uma peneira', s: 'Cobre 5 pênaltis', hot: true, fn: () => UI().act(SP.peneira) } : { icon: '⏰', t: a > 17 ? 'Você passou da idade das peneiras' : B.g('Muito novo', 'Muito nova') + ' para peneiras', dis: true }, a > 17 && a < 30 && B.skill('futebol') >= 70 ? { icon: '🤝', t: 'Tentar time da Série C', s: 'Seu talento fala por você', fn: () => UI().act(() => { if (!B.limit('lateFb', 1)) return null; if (B.chance(0.35)) { SP.signFb(0, 'pro'); return { t: `Você foi contratad${B.o()} pelo ${CR().fb.club}! Aos ${a}, quem diria.`, icon: '⚽', c: 'good' }; } return { t: 'O técnico disse que você é "velho demais para promessa".', icon: '⚽', c: 'bad' }; }) } : null] };
+    return { title: 'Futebol', items: [{ note: `Habilidade no futebol: ${B.skill('futebol')}. Treine em Ações → Hobbies. Peneiras dos 10 aos 17 anos.` }, a >= 10 && a <= 17 ? { icon: '🥅', t: 'Fazer uma peneira', s: 'Cobre 5 pênaltis', hot: true, fn: () => UI().act(SP.peneira) } : { icon: '⏰', t: a > 17 ? 'Você passou da idade das peneiras' : B.g('Muito novo', 'Muito nova') + ' para peneiras', dis: true }, a > 17 && a < 30 && B.skill('futebol') >= 70 ? { icon: '🤝', t: 'Tentar time da Série C', s: 'Seu talento fala por você', fn: () => UI().act(() => { const full = SP.agendaFull(B.G, 'fb'); if (full) return { t: full, icon: '🗓️' }; if (!B.limit('lateFb', 1)) return null; if (B.chance(0.35)) { SP.signFb(0, 'pro'); return { t: `Você foi contratad${B.o()} pelo ${CR().fb.club}! Aos ${a}, quem diria.`, icon: '⚽', c: 'good' }; } return { t: 'O técnico disse que você é "velho demais para promessa".', icon: '⚽', c: 'bad' }; }) } : null] };
   }
   const t = SP.TIERS[f.tier];
   const items = [];
@@ -221,7 +238,8 @@ SP.transfer = () => {
 };
 SP.fbRetire = () => { const f = CR().fb; f.stage = 'aposentado'; CR().special = null; B.memory('Pendurou as chuteiras', '👟'); return { t: `Você se aposentou do futebol com ${pl(f.goals, 'gol', 'gols')} na carreira.`, icon: '👟', c: 'good' }; };
 B.on('year', G => {
-  const f = G.career.fb; if (!f || f.stage === 'aposentado' || G.prison) return;
+  const f = G.career.fb; if (!f || f.stage === 'aposentado') return;
+  if (G.prison || (G.space && G.space.away)) { SP.endFor(G, ['fb']); return; } // contrato não sobrevive à cadeia nem a 3 anos em Marte
   const a = G.me.age, sk = B.skill('futebol') + (B.trait('atleta') ? 8 : 0);
   if (f.stage === 'base') {
     B.skill('futebol', B.rand(2, 6));
@@ -231,18 +249,18 @@ B.on('year', G => {
     return;
   }
   f.seasons++;
-  B.money(B.price(SP.TIERS[f.tier].sal));
+  B.earn(B.price(SP.TIERS[f.tier].sal));
   if (a >= 31) B.skill('futebol', -B.rand(2, 5)); else B.skill('futebol', B.rand(0, 3));
   if (B.chance(0.08)) { B.stat('hea', -B.rand(10, 25)); B.log('Você rompeu o ligamento do joelho e ficou meses parad' + B.o() + '.', 'bad'); return; }
   const goals = Math.max(0, Math.round(B.gauss(sk / 4 * (G.me.hea / 100), 5) - f.tier * 2));
   f.goals += goals;
   B.log(`Temporada pelo ${f.club}: ${pl(goals, 'gol', 'gols')}.`, goals > 15 ? 'good' : '');
   B.fame(Math.max(0, Math.round(goals / 10) + f.tier - 1));
-  if (f.tier >= 2 && sk >= 72 && B.chance(0.45)) { f.caps += B.rand(3, 10); if (!G.flags.selecao) { G.flags.selecao = true; B.memory('Convocad' + B.o() + ' para a Seleção', '🟡'); B.log('Você foi convocad' + B.o() + ' para a SELEÇÃO BRASILEIRA! 🇧🇷', 'good big'); } f.called = G.year; }
+  if (f.tier >= 2 && sk >= 72 && B.chance(0.45)) { f.caps += B.rand(3, 10); if (!G.flags.selecao) { const se = SP.selecao(G); G.flags.selecao = true; B.memory('Convocad' + B.o() + ' para a ' + se.n, '🟡'); B.log('Você foi convocad' + B.o() + ' para a ' + se.n.toUpperCase() + '! ' + se.flag, 'good big'); } f.called = G.year; }
   if (B.chance(goals / 60) && f.tier >= 1) { f.titles++; B.log(`O ${f.club} foi CAMPEÃO! 🏆`, 'good'); }
   if (f.tier >= 3 && goals >= 28 && B.chance(0.35)) { f.ballon++; B.fame(12); B.log('Você ganhou a BOLA DE OURO! Melhor do mundo! ⚽🥇', 'good big'); B.memory('Ganhou a Bola de Ouro', '🥇'); }
-  if (f.called === G.year && G.year % 4 === 2) {
-    B.popup({ icon: '🏆', title: 'Final da Copa do Mundo!', text: 'Empate na final! A decisão vai para os pênaltis... e você vai bater o último!', choices: [{ t: 'Pegar a bola', fx: async () => { const g = await B.mini.penalty({ title: '🏆 Final da Copa', sub: 'Uma cobrança. O país inteiro assiste.', n: 1 }); if (g) { f.titles++; G.flags.worldCup = true; B.fame(20); B.stat('hap', 25); B.memory(B.g('CAMPEÃO DO MUNDO!', 'CAMPEÃ DO MUNDO!'), '🏆'); B.confetti(160); return { t: 'GOOOOOL! VOCÊ É CAMPEÃ' + (B.me().g === 'f' ? '' : 'O') + ' DO MUNDO! O Brasil para pra te ver erguer a taça!', c: 'good big' }; } B.stat('hap', -20); B.fame(-5); return { t: 'Você chutou pra fora... O Brasil chora. Você vira meme por 10 anos.', c: 'bad big' }; } }] });
+  if (f.called === G.year && G.year % 4 === 2 && SP.copaFinal(G)) {
+    B.popup({ icon: '🏆', title: 'Final da Copa do Mundo!', text: 'Empate na final! A decisão vai para os pênaltis... e você vai bater o último!', choices: [{ t: 'Pegar a bola', fx: async () => { const g = await B.mini.penalty({ title: '🏆 Final da Copa', sub: 'Uma cobrança. O país inteiro assiste.', n: 1 }); if (g) { f.titles++; G.flags.worldCup = true; if (SP.selecao(G).br) G.flags.w_copa = G.year; B.fame(20); B.stat('hap', 25); B.memory(B.g('CAMPEÃO DO MUNDO!', 'CAMPEÃ DO MUNDO!'), '🏆'); B.confetti(160); return { t: 'GOOOOOL! VOCÊ É CAMPEÃ' + (B.me().g === 'f' ? '' : 'O') + ' DO MUNDO! ' + (SP.selecao(G).br ? 'O Brasil' : 'Seu país') + ' para pra te ver erguer a taça!', c: 'good big' }; } if (SP.selecao(G).br) G.flags.quiz_copa_fora = G.year; B.stat('hap', -20); B.fame(-5); return { t: 'Você chutou pra fora... ' + (SP.selecao(G).br ? 'O Brasil' : 'Seu país') + ' chora. Você vira meme por 10 anos.', c: 'bad big' }; } }] });
   }
   if (goals > 20 && f.tier < 4 && B.chance(0.35)) {
     const nt = f.tier + 1, club = B.pick(SP.TIERS[nt].clubs);
@@ -251,8 +269,19 @@ B.on('year', G => {
   if (a >= 38 || (a >= 33 && sk < 40)) { B.log(SP.fbRetire().t, 'good'); }
 }, 77);
 
+// seleção do país de nascimento (não é sempre a brasileira)
+const SEL = { BR: 'Seleção Brasileira', PT: 'seleção portuguesa', US: 'seleção dos Estados Unidos', AR: 'seleção argentina', JP: 'seleção japonesa', IT: 'seleção italiana', FR: 'seleção francesa', DE: 'seleção alemã', ES: 'seleção espanhola', MX: 'seleção mexicana', GB: 'seleção inglesa', CA: 'seleção canadense', AO: 'seleção angolana', KR: 'seleção sul-coreana', AU: 'seleção australiana', BO: 'seleção da Bobônia' };
+SP.selecao = G => { const k = (G.flags && G.flags.tr_born) || G.country || 'BR'; return { k, br: k === 'BR', n: SEL[k] || 'seleção nacional', flag: (B.COUNTRIES[k] || {}).flag || '🏳️' }; };
+// a final da Copa do jogador tem que bater com o resultado já anunciado no ano (manchete/calendário)
+SP.copaFinal = G => {
+  if (!SP.selecao(G).br) return true;
+  if (G.flags.quiz_copa_fora === G.year) { B.log('Você estava na Copa, mas a Seleção caiu antes da final. Choro no vestiário e volta pro clube.', 'bad'); return false; }
+  if (G.flags.w_copa === G.year) { const f = G.career.fb; f.titles++; G.flags.worldCup = true; B.fame(15); B.stat('hap', 20); B.memory(B.g('CAMPEÃO DO MUNDO!', 'CAMPEÃ DO MUNDO!'), '🏆'); B.log('Você estava em campo na final: o Brasil é campeão do mundo! 🏆', 'good big'); return false; }
+  return true;
+};
+
 // ================= ATUAÇÃO =================
-SP.ACT = [{ n: 'Figurante', pay: 3000 }, { n: 'Ator/atriz de comercial', pay: 20000 }, { n: 'Coadjuvante de novela', pay: 150000 }, { n: 'Protagonista da novela das nove', pay: 800000 }, { n: 'Estrela de cinema', pay: 2500000 }, { n: 'Estrela de Hollywood', pay: 20000000 }];
+SP.ACT = [{ n: 'Figurante', pay: 3000 }, { n: 'Ator/atriz de comercial', pay: 20000 }, { n: 'Coadjuvante de novela', pay: 150000 }, { n: 'Protagonista da novela das nove', pay: 800000 }, { n: 'Estrela de cinema', pay: 1500000 }, { n: 'Estrela de Hollywood', pay: 6000000 }];
 SP.viewAct = () => {
   const a = CR().act;
   return {
@@ -281,7 +310,7 @@ SP.audition = () => {
   const prevLvl = a.lvl;
   a.lvl = Math.max(a.lvl, lvl); a.roles++;
   const pay = B.price(SP.ACT[lvl].pay * B.randf(0.6, 1.3));
-  B.money(pay); B.fame(lvl * 2 + 1); B.stat('hap', 6);
+  B.earn(pay); B.fame(lvl * 2 + 1); B.stat('hap', 6);
   const role = B.pick([B.g('vilão que joga café na cara da mocinha', 'vilã que joga café na cara da mocinha'), B.g('mocinho sofredor', 'mocinha sofredora'), 'personagem que volta dos mortos', B.g('gêmeo mau', 'gêmea má'), B.g('policial durão', 'policial durona'), B.g('médico galã', 'médica charmosa'), B.g('bicheiro carismático', 'bicheira carismática'), B.g('herói de ação', 'heroína de ação')]);
   const kidRole = B.pick(['criança do comercial de margarina', 'filh' + B.o() + ' da protagonista', 'criança que pede brinquedo no shopping', 'mascote do programa infantil', B.g('aluno', 'aluna') + ' da escolinha do comercial de achocolatado']);
   let t = age < 12 ? `Você conseguiu um papel de ${lvl ? B.g('ator mirim', 'atriz mirim') + ' de comercial' : 'figurante mirim'} — ${kidRole}! Cachê: ${B.fmt(pay)} (seus pais guardaram metade).` : `Você conseguiu um papel como ${low1(SP.actN(lvl))} — interpretando ${role}! Cachê: ${B.fmt(pay)}.`;
@@ -378,8 +407,9 @@ SP.corrupt = () => {
 const K = () => B.sys.crime;
 B.on('year', G => {
   const p = G.career.pol; if (!p || !p.office) return;
+  if (G.prison || (G.space && G.space.away)) { SP.endFor(G, ['pol']); return; } // não se governa de dentro da cela nem de Marte
   const o = SP.office(p.office);
-  B.money(B.price(o.sal));
+  B.earn(B.price(o.sal));
   p.pop = B.clamp(p.pop + B.rand(-8, 4));
   p.termLeft--;
   if (p.office === 'presidente' && p.pop < 15 && B.chance(0.35)) { p.office = null; CR().special = null; B.log('Você sofreu IMPEACHMENT! O Congresso votou pela sua saída.', 'bad big'); B.memory('Sofreu impeachment', '📉'); B.setFlag('impeached'); return; }
@@ -423,34 +453,40 @@ SP.open = async t => {
   B.memory('Abriu ' + n, t.icon);
   return { t: `Você abriu "${n}"! Agora é empreendedor${B.me().g === 'f' ? 'a' : ''}. Boa sorte (vai precisar).`, icon: t.icon, c: 'good big', confetti: true };
 };
+// marketing custa 8% da operação (o lucro é calculado sobre no máximo SP.BIZ_BASE x o custo de abertura)
+SP.mktCost = b => { const t = SP.BIZ.find(x => x.k === b.k) || SP.BIZ[0]; return Math.round(Math.min(b.value, B.price(t.cost) * (SP.BIZ_BASE || 20)) * 0.08); };
 SP.viewOne = uid => {
   const G = B.G, b = G.biz.find(x => x.uid === uid); if (!b) return null;
   return {
     title: b.name,
     top: `<div class="prof"><div class="pa" style="font-size:50px">${b.icon}</div><div><h4>${B.esc(b.name)}</h4><p>${B.esc(b.type)} · ${B.anos(b.yrs)}</p><p>Valor: ${B.fmt(b.value)} · lucro: ${B.fmt(b.profit || 0)}${b.mgr ? ' · com gerente' : ''}</p></div></div>`,
     items: [
-      { icon: '📣', t: 'Investir em marketing', s: B.fmt(b.value * 0.08) + ' · melhora o próximo ano', fn: () => UI().act(() => { if (!B.limit('mkt_' + uid, 1)) return null; const c = Math.round(b.value * 0.08); if (!B.pay(c)) return { t: 'Sem caixa para marketing.', icon: '💸' }; b.mkt = 0.12; return { t: 'Você contratou um influenciador e fez panfletagem. Vamos ver no balanço.', icon: '📣' }; }) },
+      { icon: '📣', t: 'Investir em marketing', s: B.fmt(SP.mktCost(b)) + ' · melhora o próximo ano', fn: () => UI().act(() => { if (!B.limit('mkt_' + uid, 1)) return null; const c = SP.mktCost(b); if (!B.pay(c)) return { t: 'Sem caixa para marketing.', icon: '💸' }; b.mkt = 0.12; return { t: 'Você contratou um influenciador e fez panfletagem. Vamos ver no balanço.', icon: '📣' }; }) },
       { icon: '🧑‍💼', t: b.mgr ? 'Demitir gerente' : 'Contratar gerente', s: 'Reduz o risco, custa ' + B.fmt(B.price(60000)) + '/ano', fn: () => UI().act(() => { b.mgr = !b.mgr; return { t: b.mgr ? 'Você contratou um gerente experiente.' : 'Você demitiu o gerente.', icon: '🧑‍💼' }; }) },
-      { icon: '📈', t: 'Expandir (nova filial)', s: 'Custa ' + B.fmt(b.value * 0.7) + ' · aumenta o valor', fn: () => UI().act(() => { if (!B.limit('exp_' + uid, 1)) return null; const c = Math.round(b.value * 0.7); if (!B.pay(c)) return { t: 'Sem dinheiro para expandir.', icon: '💸' }; b.value = Math.round(b.value + c * B.randf(0.8, 1.6)); return { t: 'Nova filial inaugurada! Faixa na porta e tudo.', icon: '📈', c: 'good' }; }) },
+      { icon: '📈', t: 'Expandir (nova filial)', s: 'Custa ' + B.fmt(b.value * 0.7) + ' · aumenta o valor', fn: () => UI().act(() => { if (!B.limit('exp_' + uid, 1)) return null; const c = Math.round(b.value * 0.7); if (!B.pay(c)) return { t: 'Sem dinheiro para expandir.', icon: '💸' }; b.value = Math.round(b.value + c * B.randf(0.8, 1.2)); return { t: 'Nova filial inaugurada! Faixa na porta e tudo.', icon: '📈', c: 'good' }; }) },
       b.value > B.price(3e8) ? { icon: '🔔', t: 'Abrir capital (IPO)', s: 'Vender 30% na bolsa', fn: () => UI().act(() => { if (b.ipo) return { t: 'Já é uma empresa de capital aberto.', icon: '🔔' }; b.ipo = true; const v = Math.round(b.value * 0.3); b.value -= v; B.money(v); B.fame(8); B.memory('Levou ' + b.name + ' para a bolsa', '🔔'); return { t: `IPO de sucesso! Você tocou o sino da bolsa e embolsou ${B.fmt(v)}.`, icon: '🔔', c: 'good big', confetti: true }; }) } : null,
       { icon: '💰', t: 'Vender o negócio', r: B.fmt(b.value * 0.9), fn: () => UI().act(async () => { if (!await UI().confirm('Vender?', `Vender ${b.name} por ${B.fmt(b.value * 0.9)}?`, 'Vender', 'Cancelar')) return null; G.biz = G.biz.filter(x => x !== b); B.money(Math.round(b.value * 0.9)); UI().back(); return { t: `Você vendeu ${b.name} por ${B.fmt(b.value * 0.9)}.`, icon: '💰', c: 'good' }; }) }
     ]
   };
 };
+// teto de escala: um negócio vale no máximo ~200x o custo de abertura (em reais de hoje) e o lucro é calculado sobre até 20x esse custo
+SP.BIZ_CAP = 200; SP.BIZ_BASE = 20;
 B.on('year', G => {
+  const spread = Math.max(0, G.biz.length - 3) * 0.02; // muitos negócios ao mesmo tempo: atenção dividida, margem menor em todos
   for (const b of G.biz.slice()) {
     const t = SP.BIZ.find(x => x.k === b.k) || SP.BIZ[0];
     b.yrs++;
     let lo = t.m[0], hi = t.m[1];
     if (b.mgr) { lo *= 0.5; B.money(-B.price(60000)); }
-    let mg = B.randf(lo, hi) + (G.me.int - 50) / 400 + (b.mkt || 0) + (B.trait('malandro') ? 0.03 : 0);
+    let mg = B.randf(lo, hi) + (G.me.int - 50) / 400 + (b.mkt || 0) + (B.trait('malandro') ? 0.03 : 0) - spread;
     if (G.flags.w_crise === G.year) mg -= 0.15; if (G.flags.w_boom === G.year) mg += 0.08;
     b.mkt = 0;
-    if (t.unicorn && B.chance(0.03)) { b.value *= B.rand(6, 15); B.log(`${b.name} virou um UNICÓRNIO! 🦄 Valuation de ${B.fmt(b.value)}!`, 'good big'); B.memory(b.name + ' virou unicórnio', '🦄'); B.setFlag('unicorn'); }
-    b.profit = Math.max(Math.round(b.value * mg * 0.45), -Math.round(b.value * 0.1));
-    B.money(b.profit);
-    b.value = Math.max(0, Math.round(b.value * (1 + mg * 0.4)));
-    if (b.value < b.cost * 0.12 * G.cpi / 1.5 || (b.profit < 0 && G.money < 0 && B.chance(0.3))) {
+    const base = B.price(t.cost), sat = Math.max(0, 1 - b.value / (base * SP.BIZ_CAP));
+    if (t.unicorn && !b.uni && B.chance(0.015)) { b.uni = true; b.value *= B.rand(4, 10); B.log(`${b.name} virou um UNICÓRNIO! 🦄 Valuation de ${B.fmt(b.value)}!`, 'good big'); B.memory(b.name + ' virou unicórnio', '🦄'); B.setFlag('unicorn'); }
+    b.profit = Math.max(Math.round(Math.min(b.value, base * SP.BIZ_BASE) * mg * 0.45), -Math.round(b.value * 0.1));
+    if (b.profit > 0) B.earn(b.profit); else B.money(b.profit);
+    b.value = Math.max(0, Math.round(b.value * (1 + mg * 0.4 * (mg > 0 ? sat : 1))));
+    if (b.value < b.cost * 0.12 || (b.profit < 0 && G.money < 0 && B.chance(0.3))) {
       G.biz = G.biz.filter(x => x !== b);
       B.log(`${b.name} faliu. Fechou as portas com uma placa de "passa-se o ponto".`, 'bad big');
       B.incFlag('bankrupt'); B.stat('hap', -12);
@@ -469,6 +505,7 @@ SP.bbb = async () => {
   if (G.career.fb && G.career.fb.stage === 'pro') return { t: 'Seu clube não libera você por três meses de confinamento.', icon: '⚽' };
   if (G.career.pol && G.career.pol.office) return { t: 'Com mandato não dá: o povo não votou em você pra ver você na piscina do reality.', icon: '🏛️' };
   if (G.royal && G.royal.st === 'monarch') return { t: 'O protocolo real proíbe confinamento com câmeras 24 horas.', icon: '👑' };
+  if (G.flags.bbbWin) return { t: B.g('Campeão', 'Campeã') + ' de reality não volta pra casa: a produção quer caras novas.', icon: '📺' };
   if (G.flags.bbbYear === G.year || !B.limit('bbb', 1)) return { t: 'Você já se inscreveu este ano.', icon: '📺' };
   G.flags.bbbYear = G.year;
   if (G.me.age > 55) return { t: 'A produção agradeceu, mas está buscando "outro perfil".', icon: '📺' };

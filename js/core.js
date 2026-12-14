@@ -45,7 +45,7 @@ B.JOBS = []; B.job = d => { B.JOBS.push(d); return d; };
 B.QUIZ = []; B.INTERVIEW = []; B.DRIVING = []; B.NEWS = [];
 B.hooks = { year: [], newLife: [], death: [], afterYear: [] };
 B.on = (k, fn, order = 50) => { B.hooks[k].push({ fn, order }); B.hooks[k].sort((a, b) => a.order - b.order); };
-B.run = (k, ...a) => { for (const h of B.hooks[k]) { if (B.G && B.G.dead && k === 'year') break; try { h.fn(B.G, ...a); } catch (e) { console.error('hook', k, e); } } };
+B.run = (k, ...a) => { for (const h of B.hooks[k]) { if (B.G && B.G.dead && (k === 'year' || k === 'afterYear') && !h.fn.afterDeath) break; try { h.fn(B.G, ...a); } catch (e) { console.error('hook', k, e); } } };
 
 // ---------- estado ----------
 B.G = null;
@@ -149,6 +149,7 @@ B.away = () => !!(B.G && B.G.space && B.G.space.away);
 B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
   const p = B.person(o);
+  if (p.cpiAt == null) p.cpiAt = B.G.cpi || 1;
   B.G.npcs.push(p);
   return p;
 };
@@ -218,7 +219,7 @@ B.inPrison = () => !!B.G.prison;
 
 // ---------- popups ----------
 // def: {icon,title,text,choices:[{t,fx,cls,sub,cond}],fx}
-B.popup = def => { B.G._queue.push(def); if (B.ui && B.ui.pump) B.ui.pump(); };
+B.popup = def => { if (B.G.dead && !def.afterDeath) return; B.G._queue.push(def); if (B.ui && B.ui.pump) B.ui.pump(); };
 B.notify = (title, text, icon = '📣') => B.popup({ icon, title, text, choices: [{ t: 'OK' }] });
 // popup opcional de sistemas: respeita um limite por ano para não inundar o jogador
 B.softPop = def => { const G = B.G; if (!G || G.dead || G._queue.length >= 3) return false; G.yr.pops = (G.yr.pops || 0) + 1; if (G.yr.pops > 4) return false; B.popup(def); return true; };
@@ -261,6 +262,7 @@ B.TITLE = [];  // botões extras na tela inicial: { id, icon, t, fn }
 B.die = (cause = 'causas naturais') => {
   const G = B.G; if (G.dead) return;
   G.dead = { cause, age: G.me.age, year: G.year };
+  G._queue = []; // nada de popup depois da morte
   B.log(`Você morreu aos ${G.me.age} anos. Causa: ${cause}.`, 'bad big');
 };
 B.jail = (years, crime) => { if (B.sys && B.sys.crime) return B.sys.crime.imprison(years, crime); };
@@ -291,7 +293,8 @@ B.store = {
 B.meta = B.store.get(META, null) || { ach: {}, cemetery: [], settings: { sound: true, ai: false, fast: false }, lives: 0, dynasty: null };
 B.meta.settings = Object.assign({ sound: true, ai: false, fast: false, vibrate: true }, B.meta.settings);
 B.saveMeta = () => B.store.set(META, B.meta);
-B.save = () => { if (!B.G) return; const s = Object.assign({}, B.G); s._queue = []; B.store.set(SAVE, s); };
+// a fila de popups vai como dados (id do evento + NPCs por id) e é reconstruída ao carregar (B.restoreQueue)
+B.save = () => { if (!B.G) return; const s = Object.assign({}, B.G); s._queue = []; s._pending = B.packQueue && !B.G.dead ? B.packQueue(B.G) : []; B.store.set(SAVE, s); };
 B.loadSave = () => B.store.get(SAVE, null);
 B.clearSave = () => B.store.del(SAVE);
 

@@ -151,7 +151,7 @@ S.death = () => {
     <div class="tl">${G.moments.slice(-18).map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('') || '<div>Uma vida discreta.</div>'}</div>
     <div class="bio" id="bio" hidden></div>
     <div id="dExtra"></div>
-    ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">Herança estimada: ${B.fmt(G.flags.heir && G.flags.heir !== 'gato' ? inh.total : inh.perKid)} ${G.flags.heir ? '(testamento)' : 'por herdeiro'}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
+    ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">Herança estimada: ${B.fmt(B.heirOf(G) === 'gato' ? 0 : B.heirOf(G) ? inh.total : inh.perKid)} ${B.heirOf(G) ? '(testamento)' : 'por herdeiro'}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
     <button class="btn" id="dBio" hidden>✨ Biografia escrita por IA</button>
     <button class="btn" id="dCopy">📋 Copiar obituário</button>
     <button class="btn primary big" id="dNew">Nova vida</button>

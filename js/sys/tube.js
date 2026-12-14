@@ -473,7 +473,7 @@ TB.publi = async () => {
     return { t: 'Você recusou a publi duvidosa. Ninguém vai saber, mas sua consciência sabe — e agradece.', icon: '😇', c: 'good' };
   }
   B.limit('tb_publi', 1);
-  B.money(fee); t.earnings += fee; t.publis = (t.publis || 0) + 1;
+  B.earn(fee); t.earnings += fee; t.publis = (t.publis || 0) + 1;
   if (!pr.shady) { const g = sub(t.subs * B.randf(0, 0.01)); return { t: `Você fez a publi e embolsou ${B.fmt(fee)}. Até que o produto era bom.${g > 0 ? ` (${sgn(g)} inscritos)` : ''}`, icon: '💸', c: 'good' }; }
   B.stat('karma', -B.rand(4, 8) * pr.shady);
   if (B.chance(pr.shady > 1 ? 0.55 : 0.35)) {
@@ -504,7 +504,7 @@ TB.product = async () => {
   const q = TB.score('h') + (x.sk ? B.skill(x.sk) / 5 : 0);
   if (B.chance(x.flop * (q > 70 ? 0.6 : 1))) { const n = B.rand(3, 30); B.stat('hap', -6); return { t: `Fracasso: vendeu ${n} unidades, metade para a sua própria família. ${x.bad}`, icon: '📉', c: 'bad' }; }
   const rev = B.price(Math.round(Math.pow(t.subs, 0.85) * B.randf(0.25, 1.0) * (0.6 + q / 100)));
-  B.money(rev); t.earnings += rev; B.stat('hap', 6); B.fame(1);
+  B.earn(rev); t.earnings += rev; B.stat('hap', 6); B.fame(1);
   if (rev >= B.price(100000)) B.memory(`Lançou ${x.mem} e faturou alto`, x.icon);
   return { t: `${x.ok} Faturamento: ${B.fmt(rev)}.`, icon: x.icon, c: 'good' };
 };
@@ -711,7 +711,7 @@ B.on('year', G => {
     const loss = Math.round(t.subs * B.randf(0.05, 0.14) * (t.msgY === G.year - 1 ? 0.4 : 1));
     t.subs = Math.max(0, t.subs - loss); t.burnout = 0;
     const v = Math.round(TB.adRev(t, 0) * 0.5); t.lastEarn = v;
-    if (v > 0) { B.money(v); t.earnings += v; }
+    if (v > 0) { B.earn(v); t.earnings += v; }
     if (t.subs >= 50 && B.chance(0.6)) B.log(P(PRISON_LOG)());
     TB.status(G);
     return;
@@ -733,7 +733,7 @@ B.on('year', G => {
   if (t.monetized) {
     const v = TB.adRev(t, yv); t.lastEarn = v;
     if (v > 0) {
-      B.money(v); t.earnings += v;
+      B.earn(v); t.earnings += v; // anúncios: renda tributável
       if (v >= B.price(5000)) B.log(`📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.`, 'good');
       else if (v >= B.price(400)) B.log(`📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.`);
       else B.log(`📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`);
@@ -820,6 +820,9 @@ const TT = () => B.G.tube;
 const has = (min = 0) => G => !!G.tube && G.tube.subs >= min;
 const ok = t => ({ t, c: 'good' });
 const bad = t => ({ t, c: 'bad' });
+// menor de idade: contrato, processo e visita de estranho passam pelos adultos
+const menor = () => B.age() < 18;
+const pais = () => (B.parents().some(p => !p.away) ? 'seus pais' : 'seus responsáveis');
 
 B.ev({
   id: 'tb_hater', min: 12, p: 0.06, cond: has(500),
@@ -853,7 +856,8 @@ B.ev({
   text: (G, c) => `${c.g === 'f' ? 'Uma fã' : 'Um fã'} descobriu seu endereço pelo reflexo de uma janela num vídeo e apareceu no seu portão com um cartaz: "${B.me().first.toUpperCase()}, ME NOTA!"`,
   choices: [
     { t: 'Tirar foto e dar autógrafo', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', 4); const g = sub(pct(0, 0.01) + B.rand(20, 200)); return ok(`${c.g === 'f' ? 'Ela' : 'Ele'} chorou, você se emocionou e o porteiro tirou a foto. Virou notícia fofa. ${sgn(g)} inscritos.`); } },
-    { t: 'Convidar pra um café', fx: (G, c) => { if (B.chance(0.7)) { B.stat('hap', 4); return ok(`Foi um amor de pessoa e saiu falando bem de você pela internet inteira.`); } B.stat('hap', -3); return `${c.g === 'f' ? 'Ela' : 'Ele'} ficou 7 horas e só foi embora quando o vizinho ligou a mangueira "sem querer".`; } },
+    { t: 'Convidar pra um café', cond: () => !menor(), fx: (G, c) => { if (B.chance(0.7)) { B.stat('hap', 4); return ok(`Foi um amor de pessoa e saiu falando bem de você pela internet inteira.`); } B.stat('hap', -3); return `${c.g === 'f' ? 'Ela' : 'Ele'} ficou 7 horas e só foi embora quando o vizinho ligou a mangueira "sem querer".`; } },
+    { t: () => `Chamar ${pais()}`, cond: () => menor(), fx: (G, c) => { B.stat('hap', 2); return `${B.cap(pais())} desceram, agradeceram o carinho, tiraram uma foto e explicaram com toda a educação que endereço é coisa privada. ${c.g === 'f' ? 'A fã' : 'O fã'} pediu desculpas e foi embora com um autógrafo.`; } },
     { t: 'Fingir que não tem ninguém', fx: () => { B.stat('hap', -2); return 'A pessoa esperou até a noite e deixou uma carta de 12 páginas e um bolo de pote. O bolo estava ótimo.'; } },
     { t: 'Gravar um vídeo pedindo privacidade', fx: () => { const g = sub(pct(0.01, 0.03)); return `Você gravou um vídeo pedindo respeito à privacidade. Foi o seu vídeo mais visto do mês. Ironias da vida. (${sgn(g)} inscritos)`; } }
   ]
@@ -952,15 +956,15 @@ B.ev({
   icon: '🤝', title: 'Patrocínio anual',
   text: (G, c) => `${B.cap(c.co)} quer patrocinar seu canal por um ano: ${B.fmt(c.fee)}. Em troca, você fala o nome da marca no começo de todo vídeo, sorrindo.`,
   choices: [
-    { t: 'Fechar contrato', fx: (G, c) => { B.money(c.fee); TT().earnings += c.fee; TT().burnout = B.clamp(TT().burnout + 3); return ok(`Contrato assinado! ${B.fmt(c.fee)} na conta. ${B.chance(0.3) ? 'A marca ainda pediu pra você dançar o jingle. Você dançou.' : 'Seu sorriso de propaganda já está ensaiado.'}`); } },
-    { t: 'Pedir o dobro', fx: (G, c) => { if (B.chance(0.4)) { B.money(c.fee * 2); TT().earnings += c.fee * 2; return ok(`Eles aceitaram o dobro! ${B.fmt(c.fee * 2)}. Seu contador chorou de alegria.`); } return bad('A marca fechou com outro criador. Agora ele começa todo vídeo sorrindo.'); } },
-    { t: 'Recusar: ninguém compra minha voz', fx: () => { B.stat('karma', 2); return `Seus inscritos te chamaram de íntegr${B.o()}. Seu contador te chamou de outra coisa.`; } }
+    { t: 'Fechar contrato', fx: (G, c) => { B.money(c.fee); TT().earnings += c.fee; TT().burnout = B.clamp(TT().burnout + 3); return ok(`${menor() ? `${B.cap(pais())} assinaram o contrato por você! ${B.fmt(c.fee)} numa conta no seu nome.` : `Contrato assinado! ${B.fmt(c.fee)} na conta.`} ${B.chance(0.3) ? 'A marca ainda pediu pra você dançar o jingle. Você dançou.' : 'Seu sorriso de propaganda já está ensaiado.'}`); } },
+    { t: 'Pedir o dobro', fx: (G, c) => { if (B.chance(0.4)) { B.money(c.fee * 2); TT().earnings += c.fee * 2; return ok(`Eles aceitaram o dobro! ${B.fmt(c.fee * 2)}. ${menor() ? `${B.cap(pais())} assinaram e quase choraram de alegria.` : 'Seu contador chorou de alegria.'}`); } return bad('A marca fechou com outro criador. Agora ele começa todo vídeo sorrindo.'); } },
+    { t: 'Recusar: ninguém compra minha voz', fx: () => { B.stat('karma', 2); return `Seus inscritos te chamaram de íntegr${B.o()}. ${menor() ? `${B.cap(pais())} te chamaram` : 'Seu contador te chamou'} de outra coisa.`; } }
   ]
 });
 
 B.ev({
   id: 'tb_familia_comenta', min: 12, p: 0.07, cond: has(0),
-  setup: () => { const m = B.npcs('mae')[0] || B.npcs('pai')[0]; return m ? { m } : null; },
+  setup: () => { const m = B.npcs('mae').filter(p => !p.away)[0] || B.npcs('pai').filter(p => !p.away)[0]; return m ? { m } : null; },
   icon: '💬', title: 'Comentário de família',
   fx: (G, c) => { B.bond(c.m, 2); B.stat('hap', 2); return `${B.gp(c.m, 'Seu pai', 'Sua mãe')} comentou "${B.g('LINDO', 'LINDA')} DEMAIS, ${B.g('FILHO', 'FILHA')}!! 😍😍" em todos os seus vídeos, inclusive nos mais sérios. Sempre assina: "Beijos, ${B.gp(c.m, 'Pai', 'Mãe')}".`; }
 });
@@ -970,7 +974,8 @@ B.ev({
   icon: '🌎', title: 'Copiaram seu vídeo',
   text: G => `Um canal da Bobolândia do Norte traduziu seu vídeo "${G.tube.best ? G.tube.best.t : 'mais famoso'}" palavra por palavra e teve 10 vezes mais views que você.`,
   choices: [
-    { t: 'Processar', sub: 'Advogado não é barato', fx: () => { if (!B.pay(B.price(15000))) return 'Você nem tinha dinheiro pro advogado. Ficou só na indignação.'; if (B.chance(0.4)) { const v = B.price(B.rand(30000, 120000)); B.money(v); return ok(`Você ganhou o processo! Indenização de ${B.fmt(v)} e um pedido de desculpas em inglês.`); } return bad('O processo vai levar 9 anos. Seu advogado já comprou um barco.'); } },
+    { t: 'Processar', sub: 'Advogado não é barato', cond: () => !menor(), fx: () => { if (!B.pay(B.price(15000))) return 'Você nem tinha dinheiro pro advogado. Ficou só na indignação.'; if (B.chance(0.4)) { const v = B.price(B.rand(30000, 120000)); B.money(v); return ok(`Você ganhou o processo! Indenização de ${B.fmt(v)} e um pedido de desculpas em inglês.`); } return bad('O processo vai levar 9 anos. Seu advogado já comprou um barco.'); } },
+    { t: () => `Pedir que ${pais()} processem`, cond: () => menor(), fx: () => { if (B.chance(0.3)) { const v = B.price(B.rand(10000, 60000)); B.money(v); return ok(`${B.cap(pais())} contrataram um advogado e ganharam o processo! A indenização de ${B.fmt(v)} foi para uma conta no seu nome.`); } return `${B.cap(pais())} conversaram com um advogado e desistiram: o processo levaria 9 anos e custaria mais que a indenização. Você ficou só na indignação.`; } },
     { t: 'Aceitar como homenagem', fx: () => { B.stat('karma', 1); const g = sub(pct(0.01, 0.03)); return `Você comentou "nice video, my friend" e ganhou fãs gringos (${sgn(g)} inscritos).`; } },
     { t: 'Propor uma collab internacional', fx: () => { const ing = B.skill('ingles'); B.skill('ingles', 2); if (B.chance(0.2 + ing / 100)) { const g = sub(pct(0.05, 0.15)); return ok(`Vocês gravaram juntos e seu inglês foi elogiado ("very good, very nice"). ${sgn(g)} inscritos.`); } B.stat('hap', -3); return bad('Seu inglês travou no "hello, my name is". Viralizou do jeito errado.'); } }
   ]
@@ -989,7 +994,7 @@ B.ev({
   choices: [
     { t: () => 'Live provando que está viv' + B.o(),fx: () => { const g = sub(pct(0.02, 0.06)); return ok(`Você entrou ao vivo mastigando o pastel: "tô viv${B.o()}, gente". Recorde de audiência (${sgn(g)} inscritos).`); } },
     { t: 'Aproveitar o hype com um vídeo misterioso', fx: () => { B.stat('karma', -3); if (B.chance(0.6)) { const g = sub(pct(0.05, 0.12)); return ok(`Seu vídeo "A VERDADE SOBRE A MINHA MORTE" bombou (${sgn(g)} inscritos). Spoiler: você está viv${B.o()}.`); } TT().cancel = Math.min(3, (TT().cancel || 0) + 1); return bad(`Acharam de mau gosto. Cancelad${B.o()} por fingir que morreu — e você nem fingiu.`); } },
-    { t: 'Processar o canal de fofoca', fx: () => { if (B.chance(0.5)) { const v = B.price(B.rand(20000, 80000)); B.money(v); return ok(`A Justiça mandou o canal pagar ${B.fmt(v)} de indenização. E um pastel.`); } return 'O canal de fofoca sumiu da internet antes da audiência. Você ficou com o pastel.'; } }
+    { t: 'Processar o canal de fofoca', cond: () => !menor(), fx: () => { if (B.chance(0.5)) { const v = B.price(B.rand(20000, 80000)); B.money(v); return ok(`A Justiça mandou o canal pagar ${B.fmt(v)} de indenização. E um pastel.`); } return 'O canal de fofoca sumiu da internet antes da audiência. Você ficou com o pastel.'; } }
   ]
 });
 

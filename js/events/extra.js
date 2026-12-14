@@ -5,6 +5,8 @@ const B = window.B;
 const cat = G => { const d = G.job && B.jobDef(G.job.id); return d ? d.cat : ''; };
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp(j.perf + d); };
 const C = () => B.G.career || {};
+// menor de idade: contrato e cachê passam pelos pais (o core já guarda parte na poupança)
+const kidNota = () => (B.age() < 18 ? ' (Como você é menor de idade, seus pais assinaram tudo e guardaram boa parte na poupança.)' : '');
 
 // ---------- profissões ----------
 B.ev({ id: 'x_plantao', min: 20, max: 75, p: 0.18, once: false, cond: G => cat(G) === 'Saúde', icon: '🚑', title: 'Plantão caótico',
@@ -65,11 +67,11 @@ B.ev({ id: 'x_trote', min: 17, max: 30, p: 0.5, cond: G => G.edu.stage === 'facu
     { t: 'Fugir pelo estacionamento', fx: () => { B.G.edu.pop = B.clamp((B.G.edu.pop || 50) - 5); return `Você escapou, mas virou "${B.g('o bixo', 'a bixete')} que fugiu" pelo resto do curso.`; } },
     { t: 'Propor trote solidário', fx: () => { B.stat('karma', 5); B.G.edu.pop = B.clamp((B.G.edu.pop || 50) + 6); return { t: 'Vocês arrecadaram alimentos em vez de pintar gente. A reitoria te elogiou.', c: 'good' }; } }
   ] });
-B.ev({ id: 'x_republica', min: 17, max: 30, p: 0.15, cond: G => G.edu.stage === 'facul', icon: '🏚️', title: 'República',
+B.ev({ id: 'x_republica', min: 17, max: 30, p: 0.15, cond: G => G.edu.stage === 'facul' && !G.home && !G.rent && !G.flags.republica, icon: '🏚️', title: 'República',
   text: 'Abriu uma vaga numa república perto da faculdade. Aluguel baratinho, louça eterna.',
   choices: [
     { t: 'Ir morar lá', fx: () => { B.stat('hap', 8); B.setFlag('republica'); B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-1, 2), bond: 55 }); return { t: 'Você foi morar na república. Tem uma geladeira com 7 iogurtes, nenhum é seu.', c: 'good' }; } },
-    { t: 'Continuar onde está', fx: () => 'Você continuou em casa, com comida de mãe e sem festa às 3h da manhã.' }
+    { t: 'Continuar onde está', fx: () => `Você continuou em casa, com ${B.npcs('mae').length ? 'comida de mãe' : 'comida caseira'} e sem festa às 3h da manhã.` }
   ] });
 B.ev({ id: 'x_tcc', min: 20, max: 40, p: 0.7, cond: G => { const m = B.majorDef(G.edu.major); return G.edu.stage === 'facul' && m && G.edu.year === m.yrs - 1; }, icon: '📑', title: 'TCC',
   text: 'Último ano. Seu TCC precisa ser entregue e você tem... um título.',
@@ -95,7 +97,7 @@ B.ev({ id: 'x_pet_fugiu', min: 6, max: 100, p: 0.05, once: false, setup: () => {
 B.ev({ id: 'x_pet_talento', min: 8, max: 90, p: 0.03, setup: () => { const p = B.npcs('pet').find(x => x.species === 'Cachorro' || x.species === 'Papagaio'); return p ? { p } : null; }, icon: '⭐', title: 'Pet talentoso',
   text: (G, c) => `${c.p.first} aprendeu um truque incrível sozinho. Dá pra levar num programa de TV!`,
   choices: [
-    { t: 'Levar ao programa', fx: (G, c) => { if (B.chance(0.5)) { const v = B.price(20000); B.money(v); B.fame(3); B.followers(B.rand(2000, 30000)); B.memory(`${c.p.first} brilhou na TV`, '📺'); return { t: `${c.p.first} foi a estrela do programa! Prêmio de ${B.fmt(v)}.`, c: 'good' }; } return `${c.p.first} travou ao vivo e ficou olhando para a câmera. Fofo, mas sem prêmio.`; } },
+    { t: () => (B.age() < 18 ? 'Levar ao programa (com seus pais)' : 'Levar ao programa'), fx: (G, c) => { if (B.chance(0.5)) { const v = B.price(20000); B.money(v); B.fame(3); B.followers(B.rand(2000, 30000)); B.memory(`${c.p.first} brilhou na TV`, '📺'); return { t: `${c.p.first} foi a estrela do programa! Prêmio de ${B.fmt(v)}.${kidNota()}`, c: 'good' }; } return `${c.p.first} travou ao vivo e ficou olhando para a câmera. Fofo, mas sem prêmio.`; } },
     { t: 'Deixar só para a família', fx: () => 'O truque virou a atração dos almoços de domingo.' }
   ] });
 
@@ -122,7 +124,7 @@ B.ev({ id: 'x_escandalo', min: 18, max: 90, p: 0.06, once: false, cond: G => G.f
 B.ev({ id: 'x_publi', min: 16, max: 90, p: 0.12, once: false, cond: G => G.fame >= 35 || G.followers >= 100000, icon: '🤝', title: 'Proposta de publicidade',
   text: () => `Uma marca de ${B.pick(['shampoo anticaspa', 'cueca térmica', 'tempero pronto', 'banco digital', 'colchão magnético', 'energético sabor jabuticaba'])} quer você como ${B.g('garoto', 'garota')}-propaganda.`,
   choices: [
-    { t: 'Fechar contrato', fx: G => { const v = B.price(Math.round(20000 + G.fame * 4000 + G.followers * 0.05)); B.money(v); B.fame(1); return { t: `Você gravou o comercial e faturou ${B.fmt(v)}. Sua família não aguenta mais ver o comercial.`, c: 'good' }; } },
+    { t: () => (B.age() < 18 ? 'Fechar contrato (seus pais assinam)' : 'Fechar contrato'), fx: G => { const v = B.price(Math.round(20000 + G.fame * 4000 + G.followers * 0.05)); B.money(v); B.fame(1); return { t: `Você gravou o comercial e faturou ${B.fmt(v)}. Sua família não aguenta mais ver o comercial.${kidNota()}`, c: 'good' }; } },
     { t: 'Recusar, não combina comigo', fx: () => { B.stat('karma', 1); return 'Você recusou. Integridade artística!'; } }
   ] });
 

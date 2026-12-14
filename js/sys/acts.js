@@ -25,7 +25,7 @@ X.view = () => {
   if (a >= 18) items.push({ icon: '🌎', t: 'Emigrar', s: 'Morar em outro país', go: true, fn: () => UI().push(X.viewEmigrate) });
   if (a >= 10) items.push({ icon: '🤪', t: 'Loucuras', s: 'Coisas que você vai contar pros netos', go: true, fn: () => UI().push(X.viewCrazy) });
   if (a >= 18) items.push({ icon: '💉', t: 'Tatuagem & piercing', go: true, fn: () => UI().push(X.viewTattoo) });
-  if (a >= 18) items.push({ icon: '📝', t: 'Testamento', s: G.flags.heir ? 'Herdeiro definido' : 'Defina quem herda tudo', go: true, fn: () => UI().push(X.viewWill) });
+  if (a >= 18) items.push({ icon: '📝', t: 'Testamento', s: B.heirOf(G) ? 'Herdeiro definido' : G.flags.heir ? 'Seu herdeiro faleceu: vale a divisão legal' : 'Defina quem herda tudo', go: true, fn: () => UI().push(X.viewWill) });
   if (a >= 18) items.push({ icon: '✏️', t: 'Mudar de nome', s: B.fmt(B.price(1500)) + ' no cartório', fn: act(X.rename) });
   if (a >= 18) items.push({ icon: '⚖️', t: 'Processar alguém', s: 'Juizado de Pequenas Causas e além', go: true, fn: () => UI().push(X.viewSue) });
   if (a >= 14) items.push({ icon: '💝', t: 'Doar para caridade', s: 'Karma e consciência tranquila', fn: act(X.donate) });
@@ -168,6 +168,8 @@ const betAsk = async (title, icon) => {
   const n = Math.round(+String(v || '').replace(/\D/g, ''));
   if (!n) return 0;
   if (n > B.G.money) { await UI().info('Saldo insuficiente', 'Você não tem esse dinheiro.', '💸'); return 0; }
+  const cap = B.price(200000); // limite da mesa
+  if (n > cap) { await UI().info('Limite da mesa', `A aposta máxima do cassino é ${B.fmt(cap)}. O gerente sorriu e chamou o segurança.`, '🎰'); return cap; }
   return n;
 };
 X.addict = () => { B.incFlag('bets'); if ((B.G.flags.bets || 0) > 12 && B.chance(0.08)) B.disease('vicio_jogo'); };
@@ -260,10 +262,12 @@ X.license = async l => {
 X.viewEmigrate = () => ({ title: 'Emigrar', items: [{ note: `Você mora em ${B.G.city}, ${B.COUNTRIES[B.G.country].name}. Mudar custa ${B.fmt(B.price(15000))}. Idiomas ajudam a se adaptar.` }, ...Object.entries(B.COUNTRIES).filter(([k]) => k !== B.G.country).map(([k, c]) => ({ icon: c.flag, t: c.name, fn: act(() => X.emigrate(k)) }))] });
 X.emigrate = async k => {
   const c = B.COUNTRIES[k], G = B.G;
-  if (!await UI().confirm('Emigrar?', `Mudar para ${c.name}? Você perde o emprego atual.`, 'Fazer as malas', 'Ficar', c.flag)) return null;
+  const perde = ['o emprego atual'].concat(G.career && G.career.pol && G.career.pol.office ? ['o mandato'] : [], ['facul', 'tecnico', 'pos'].includes(G.edu.stage) ? ['a matrícula no curso'] : []);
+  if (!await UI().confirm('Emigrar?', `Mudar para ${c.name}? Você perde ${perde.length > 1 ? perde.slice(0, -1).join(', ') + ' e ' + perde[perde.length - 1] : perde[0]}.`, 'Fazer as malas', 'Ficar', c.flag)) return null;
   const cost = B.price(15000); if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)} para a mudança.`, icon: '💸', c: 'bad' };
   if (['US', 'GB', 'CA', 'JP', 'AU'].includes(k) && B.chance(0.3 - B.skill(c.lang === 'en' ? 'ingles' : c.lang === 'ja' ? 'japones' : 'ingles') / 400)) { B.money(cost / 2); return { t: `Seu visto para ${c.name} foi negado no consulado. "Volte sempre (pra casa)."`, icon: '🛂', c: 'bad' }; }
   if (G.job) B.sys.career.quit(true);
+  if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G, ['pol', 'edu']); // mandato e matrícula não atravessam a fronteira
   G.country = k; G.city = B.pick(c.cities); G.home = null; G.rent = null;
   B.stat('hap', B.rand(-5, 12));
   const langSkill = c.lang === 'en' ? 'ingles' : c.lang === 'es' ? 'espanhol' : c.lang === 'ja' ? 'japones' : null;

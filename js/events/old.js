@@ -133,9 +133,9 @@ ev({
 
 ev({
   id: 'ol_bico', min: 62, max: 85, p: 0.03, cd: 7,
-  cond: G => !!G.flags.retired || !G.job,
+  cond: G => !G.job && B.cash() < P(200000),
   icon: '🧁', title: 'Um bico pra completar',
-  text: 'A aposentadoria não aumentou, mas o preço do remédio aumentou. Um bico pra completar a renda cairia bem.',
+  text: G => `${G.flags.retired || G.flags.a_aposentado ? 'A aposentadoria não aumentou' : 'O dinheiro anda curto'}, mas o preço do remédio aumentou. Um bico pra completar a renda cairia bem.`,
   choices: [
     { t: 'Vender bolo de pote na porta de casa', fx: () => { B.skill('culinaria', 3); if (hab('culinaria', 0.4)) { const v = P(3000); B.money(v); S('hap', 4); return ok(`O bolo de pote virou febre na rua. Tem fila às 16h e encomenda pra festa. Lucro de ${R$(v)} e fama de doceir${o()}.`); } S('hap', 3); return 'Você comeu metade do estoque "pra testar a qualidade". Lucro: zero. Felicidade: alta.'; } },
     { t: 'Consertar rádio e ventilador da vizinhança', fx: () => { B.skill('marcenaria', 2); if (hab('marcenaria', 0.45)) { const v = P(2000); B.money(v); S('karma', 2); return ok(`Virou a assistência técnica oficial do bairro. Rendeu ${R$(v)} e muito cafezinho.`); } S('hap', 2); return 'Você abriu o ventilador e sobraram três parafusos. Ele está funcionando melhor do que antes. Ninguém entende.'; } },
@@ -199,8 +199,9 @@ ev({
 
 ev({
   id: 'ol_neto_segredo', min: 60, max: 100, p: 0.035, cd: 6,
-  cond: () => netos(13, 25).length > 0,
-  setup: () => { const n = neto(13, 25); return n ? { n, s: B.pick(['estou namorando escondido', 'tranquei a faculdade pra ser DJ', 'reprovei em matemática', 'fiz uma tatuagem de golfinho', 'bati o carro do meu pai (só um pouquinho)']) } : null; },
+  cond: () => netos(13, 22).length > 0,
+  // segredo de acordo com a idade do neto
+  setup: () => { const n = neto(13, 22); if (!n) return null; const s = n.age < 18 ? B.pick(['estou namorando escondido', 'reprovei em matemática', 'matei aula pra ir no shopping', 'quebrei a tela do celular novo e escondi com capinha']) : B.pick(['estou namorando escondido', 'tranquei a faculdade pra ser DJ', 'fiz uma tatuagem de golfinho', 'bati o carro do meu pai (só um pouquinho)']); return { n, s }; },
   icon: '🤫', title: 'Segredo de neto',
   text: (G, c) => `${NetoW(c.n)} chegou cochichando: "${B.cap(vovo())}, só você pode saber: ${c.s}. Não conta pros meus pais!"`,
   choices: [
@@ -213,11 +214,11 @@ ev({
 ev({
   id: 'ol_neto_emprestimo', min: 60, max: 100, p: 0.035, cd: 6,
   cond: () => netos(16, 35).length > 0,
-  setup: () => { const n = neto(16, 35); return n ? { n, v: P(B.pick([1500, 3000, 5000])), m: B.pick(['fazer um curso de barista', 'consertar a moto', 'uma viagem "de autoconhecimento"', 'abrir uma loja de capinha de celular']) } : null; },
+  setup: () => { const n = neto(16, 35); return n ? { n, v: P(B.pick([1500, 3000, 5000])), m: B.pick(['fazer um curso de barista', n.age >= 18 ? 'consertar a moto' : 'comprar um notebook pra escola', 'uma viagem "de autoconhecimento"', 'abrir uma loja de capinha de celular']) } : null; },
   icon: '🤲', title: 'Me empresta?',
   text: (G, c) => `${NetoW(c.n)} apareceu com cara de pidão: "${B.cap(vovo())}, me empresta ${R$(c.v)} pra ${c.m}? Juro que devolvo!"`,
   choices: [
-    { t: 'Dar escondido dos pais', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.n, 8); if (L(0.3)) { B.money(Math.round(c.v * 1.2)); return ok(`E não é que devolveu? Com juros e uma caixa de bombom. Milagre registrado em cartório.`); } return `O dinheiro nunca voltou, mas as visitas aumentaram. Você chama isso de "investimento afetivo".`; } },
+    { t: (G, c) => c.n.age < 22 ? 'Dar escondido dos pais' : 'Dar sem perguntar nada', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.n, 8); if (L(0.3)) { B.money(Math.round(c.v * 1.2)); return ok(`E não é que devolveu? Com juros e uma caixa de bombom. Milagre registrado em cartório.`); } return `O dinheiro nunca voltou, mas as visitas aumentaram. Você chama isso de "investimento afetivo".`; } },
     { t: 'Dar metade e um sermão sobre poupança', cond: (G, c) => B.cash() >= Math.round(c.v / 2), fx: (G, c) => { B.money(-Math.round(c.v / 2)); B.bond(c.n, 3); return `Você deu metade e 40 minutos de palestra sobre a caderneta de poupança. ${nm(c.n)} saiu com o dinheiro e um trauma leve.`; } },
     { t: 'Mostrar a carteira vazia e oferecer um bolo', cond: (G, c) => B.cash() < c.v, fx: (G, c) => { B.bond(c.n, 2); S('hap', 2); return `Você abriu a carteira e uma traça saiu voando. ${nm(c.n)} riu, te deu um abraço e levou um bolo inteiro de consolação.`; } },
     { t: 'Negar: "no meu tempo, a gente trabalhava"', fx: (G, c) => { if (L(0.4)) { B.bond(c.n, 3); return ok(`${nm(c.n)} arrumou um bico e, meses depois, te agradeceu pela lição. Ou pelo menos foi o que disse.`); } B.bond(c.n, -6); return `${nm(c.n)} ficou de bico por três almoços de domingo seguidos.`; } }
@@ -239,8 +240,8 @@ ev({
 
 ev({
   id: 'ol_bisneto', min: 68, max: 115, p: 0.05,
-  cond: () => netos(22, 60).length > 0,
-  setup: G => { const n = neto(22, 60); if (!n) return null; const g = gRand(); return { n, g, nome: B.firstName(g, G.country) }; },
+  cond: () => netos(22, 45).length > 0,
+  setup: G => { const n = neto(22, 45); if (!n) return null; const g = gRand(); return { n, g, nome: B.firstName(g, G.country) }; },
   icon: '🍼', title: 'Bisneto!',
   fx: (G, c) => { S('hap', 10); B.bond(c.n, 5); B.memory(`Virou ${B.g('bisavô', 'bisavó')}: nasceu ${gg(c.g, 'o', 'a')} ${c.nome}`, '🍼'); return ok(`${NetoW(c.n)} teve ${gg(c.g, 'um menino', 'uma menina')}: ${c.nome}! Você virou ${B.g('bisavô', 'bisavó')}. Segurou o bebê com as duas mãos, três almofadas e a família inteira de prontidão.`); }
 });
@@ -420,7 +421,7 @@ ev({
   icon: '💠', title: 'Só aceito Pix',
   text: 'Todo mundo agora só aceita Pix: a feira, o bingo, até o pipoqueiro da praça. Chegou a hora de aprender.',
   choices: [
-    { t: () => (B.npcs('neto').length ? 'Pedir aula pros netos' : 'Pedir aula pra alguém mais novo'), fx: () => { S('int', 2); const n = neto(10, 60); if (n) B.bond(n, 4); if (L(0.75)) { B.setFlag('ol_pix'); S('hap', 4); return ok('Em uma tarde você aprendeu a fazer Pix, ler QR code e conferir o nome antes de confirmar. O pipoqueiro já te chama de "cliente digital".'); } const v = P(80); B.money(-v); return `No primeiro Pix, você mandou ${R$(v)} pra pessoa errada: uma moça de Manaus. Ela não devolveu, mas mandou uma foto linda do Rio Negro.`; } },
+    { t: () => (netos(10, 60).length ? 'Pedir aula pros netos' : 'Pedir aula pra alguém mais novo'), fx: () => { S('int', 2); const n = neto(10, 60); if (n) B.bond(n, 4); if (L(0.75)) { B.setFlag('ol_pix'); S('hap', 4); return ok('Em uma tarde você aprendeu a fazer Pix, ler QR code e conferir o nome antes de confirmar. O pipoqueiro já te chama de "cliente digital".'); } const v = P(80); B.money(-v); return `No primeiro Pix, você mandou ${R$(v)} pra pessoa errada: uma moça de Manaus. Ela não devolveu, mas mandou uma foto linda do Rio Negro.`; } },
     { t: () => `Treinar sozinh${o()} com valores pequenos`, fx: () => { if (esperto()) { S('int', 3); B.setFlag('ol_pix'); return ok(`Você mandou um real pra si mesm${o()} trinta vezes até pegar o jeito. O banco achou suspeito, mas você aprendeu.`); } B.money(-P(30)); return 'Você apertou tanto "confirmar" que pagou o mesmo pastel quatro vezes. O pasteleiro devolveu três. Gente boa.'; } },
     { t: 'Resistir: "só pago em dinheiro vivo"', fx: () => { S('hap', 2); return 'Você agora anda com um envelope de notas organizadas por valor. O pipoqueiro aceita, resmungando. Você também resmunga. Vocês se entendem.'; } }
   ]
@@ -590,7 +591,7 @@ ev({
   cond: G => SG_MAR.ready(G),
   setup: () => { SG_MAR.end(); return { tr: SG_MAR.v() || 1 }; },
   icon: '🏅', title: 'Dia de maratona',
-  text: () => `Chegou o dia da maratona! 42 quilômetros pela frente, uma banana na pochete e a família com um cartaz: "VAI, ${Vovo().toUpperCase()}!"`,
+  text: () => `Chegou o dia da maratona! 42 quilômetros pela frente, uma banana na pochete e ${B.kids().length || netos().length ? 'a família' : 'a turma do bairro'} com um cartaz: "VAI, ${Vovo().toUpperCase()}!"`,
   choices: [
     { t: 'Correr tudo, nem que seja engatinhando', fx: (G, c) => {
       const ch = 0.25 + c.tr * 0.15 + (G.me.hea - 50) / 150 + (B.trait('atleta') ? 0.15 : 0);
@@ -598,7 +599,7 @@ ev({
         S('hap', 15); B.fame(3); B.followers(B.rand(2000, 15000));
         B.memory(`Completou uma maratona aos ${B.age()} anos`, '🏅');
         if (B.age() >= 90) { B.setFlag('worldRecord'); return ok(`Você cruzou a linha de chegada em 7 horas e 12 minutos, de braços erguidos. Recorde mundial da categoria 90+! O repórter perguntou o segredo: "Banana e teimosia".`); }
-        return ok('Você cruzou a linha de chegada em 7 horas e 12 minutos, de braços erguidos. O locutor gritou seu nome, a família chorou e um repórter perguntou o segredo: "Banana e teimosia".');
+        return ok('Você cruzou a linha de chegada em 7 horas e 12 minutos, de braços erguidos. O locutor gritou seu nome, ' + (B.kids().length || netos().length ? 'a família' : 'a turma do bairro') + ' chorou e um repórter perguntou o segredo: "Banana e teimosia".');
       }
       S('hea', -4); S('hap', 4);
       return 'No km 19 você parou pra comer pastel, no 21 sentou pra conversar com uma senhora e no 23 aceitou carona da ambulância, "só pra descansar". Cruzou a linha andando. Medalha de participação, com orgulho.';
@@ -787,6 +788,7 @@ ev({
 
 ev({
   id: 'ol_conselho_praca', min: 65, max: 105, p: 0.035,
+  cond: G => !G.job,
   icon: '🪑', title: 'Conselho do Banco da Praça',
   fx: () => { S('hap', 4); return 'Você e mais três aposentados fundaram o Conselho do Banco da Praça. Vocês decidem tudo sobre o bairro: o trânsito, a escalação da Seleção e o casamento da filha do padeiro. Ninguém pede, mas vocês decidem.'; }
 });
@@ -1025,7 +1027,7 @@ ev({
   icon: '🍝', title: 'Conhecendo a família',
   text: (G, c) => `Chegou a hora de apresentar ${nm(c.p)} pros seus filhos no almoço de domingo. ${B.cap(filhoW(c.k))} chegou de braços cruzados, perguntando "e quais são as intenções?"`,
   choices: [
-    { t: 'Almoço normal, com lasanha', fx: (G, c) => { if (B.chance(0.6)) { B.bond(c.p, 4); B.bond(c.k, 4); S('hap', 6); return ok(`${nm(c.p)} elogiou a lasanha, contou uma piada boa e conquistou todo mundo. ${nm(c.k)} até pediu o telefone pra trocar receita.`); } B.bond(c.k, -4); B.bond(c.p, -3); return `${nm(c.p)} errou o nome de dois netos e falou mal do time da família. O almoço terminou antes da sobremesa.`; } },
+    { t: 'Almoço normal, com lasanha', fx: (G, c) => { if (B.chance(0.6)) { B.bond(c.p, 4); B.bond(c.k, 4); S('hap', 6); return ok(`${nm(c.p)} elogiou a lasanha, contou uma piada boa e conquistou todo mundo. ${nm(c.k)} até pediu o telefone pra trocar receita.`); } B.bond(c.k, -4); B.bond(c.p, -3); return `${nm(c.p)} errou o nome de ${netos().length >= 2 ? 'dois netos' : 'dois parentes'} e falou mal do time da família. O almoço terminou antes da sobremesa.`; } },
     { t: 'Avisar que não precisa da aprovação de ninguém', fx: (G, c) => { B.bond(c.k, -5); B.bond(c.p, 8); S('hap', 5); return 'Você disse, entre o arroz e o feijão: "Eu troquei as suas fraldas. Agora é a minha vez de ser feliz." Silêncio. Depois, aplausos tímidos de alguém da mesa.'; } },
     { t: () => 'Fazer o almoço em território neutro', fx: (G, c) => { B.bond(c.p, 4); B.bond(c.k, 3); S('hap', 4); return ok(`Churrascaria rodízio! Ninguém consegue reclamar de nada com a boca cheia. Na saída, ${nm(c.k)} disse: "Gostei d${B.gp(c.p, 'ele', 'ela')}."`); } }
   ]
@@ -1196,7 +1198,7 @@ ev({
     const v = SG_HER.v(); SG_HER.end();
     if (v === 'gastar') { const x = Math.max(0, Math.min(Math.round(B.cash() * 0.15), P(40000))); if (x > 0) B.money(-x); B.incFlag('trips'); S('hap', 10); return ok(`Promessa cumprida: cruzeiro, sofá massageador e festa de aniversário com banda.${x > 0 ? ` Foram ${R$(x)}` : ' Foi tudo no fiado'}, e você não se arrependeu de um centavo.`); }
     if (v === 'gato') { S('hap', 5); return 'O gato herdeiro virou celebridade na família. Os filhos agora mandam ração importada e perguntam pelo "irmão" toda semana. Ele continua sem dar a mínima.'; }
-    if (v === 'fav') { B.kids().forEach(k => B.bond(k, 5)); S('hap', 6); return ok('Desde o anúncio do testamento, as visitas triplicaram. Tem filho trazendo bolo, neto consertando chuveiro e até quem nunca aparecia oferecendo carona pro médico.'); }
+    if (v === 'fav') { B.kids().forEach(k => B.bond(k, 5)); S('hap', 6); return ok('Desde o anúncio do testamento, as visitas triplicaram. Tem filho trazendo bolo, ' + (netos(14).length ? 'neto' : 'genro') + ' consertando chuveiro e até quem nunca aparecia oferecendo carona pro médico.'); }
     B.kids().forEach(k => B.bond(k, 4)); S('hap', 5);
     return ok('Envergonhados com a briga, os filhos organizaram um almoço da paz, com faixa: "A família é o nosso maior patrimônio". E torta de limão.');
   }
@@ -1238,6 +1240,7 @@ ev({
 
 ev({
   id: 'ol_aniversario_80', min: 80, max: 80, p: 0.45,
+  cond: () => B.npcs(['filho', 'neto', 'conjuge', 'irmao', 'sobrinho']).length > 0,
   icon: '🎂', title: 'Oitentão!',
   text: '80 anos! A família alugou o salão de festas, contratou um tecladista e fez uma faixa com a sua foto de bebê. Você fingiu que não sabia de nada.',
   choices: [

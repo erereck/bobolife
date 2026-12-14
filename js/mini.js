@@ -246,7 +246,8 @@ MI.slots = o => new Promise(resolve => {
   const reels = [...$('miniCard').querySelectorAll('.slots div')];
   let luck = B.trait('sortudo') ? 0.06 : 0;
   const res = [B.pick(S), B.pick(S), B.pick(S)];
-  if (B.chance(luck)) res[2] = res[1] = res[0];
+  // sorte salva a aposta (vira um par, que devolve o valor) em vez de forçar trinca: antes o sortudo tinha retorno esperado de 186%
+  if (B.chance(luck) && res[0] !== res[1] && res[1] !== res[2] && res[0] !== res[2]) res[1] = res[0];
   const iv = setInterval(() => reels.forEach((r, i) => { if (r.classList.contains('spin')) r.textContent = B.pick(S); }), 70);
   reels.forEach((r, i) => setTimeout(() => { r.classList.remove('spin'); r.textContent = res[i]; B.sfx('pop'); if (i === 2) { clearInterval(iv); done(); } }, 700 + i * 450));
   const done = () => {

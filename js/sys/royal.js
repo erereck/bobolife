@@ -230,7 +230,8 @@ R.birth = G => {
   r.mon = { id: monP.id, first: monP.first, g: monP.g, num, since: G.year - B.rand(1, Math.max(1, monP.age - 20)) };
   monP.ryJob = monP.job = B.gp(monP, 'Rei', 'Rainha') + ' da Bobônia';
   if (cons) { cons.consort = true; cons.ryJob = cons.job = B.gp(cons, 'Rei consorte', 'Rainha consorte'); }
-  for (const a of B.npcs('avo')) { a.first = B.firstName(a.g, 'BO'); a.last = B.lastName('BO'); a.money = B.price(B.rand(5, 40) * 1e6); }
+  const oldest = Math.max(...par.map(p => p.age));
+  for (const a of B.npcs('avo')) { a.first = B.firstName(a.g, 'BO'); a.last = B.lastName('BO'); a.money = B.price(B.rand(5, 40) * 1e6); a.age = Math.max(a.age, oldest + B.rand(18, 35)); } // os pais envelheceram: os avós acompanham
   const sibs = B.npcs('irmao').sort(byAge);
   for (const s of sibs) { s.first = B.firstName(s.g, 'BO'); s.last = house; s.royal = 'principe'; }
   r.ahead = sibs.map(s => s.id);
@@ -345,20 +346,20 @@ B.on('year', G => {
     if (G.fame < floor) B.fame(Math.min(5, floor - G.fame));
     if (r.pop >= 80 && G.fame < 92) B.fame(2);
   } else if (r.st === 'emerito' && G.fame < 25) B.fame(1);
-  // reinado e dotação real (o Tesouro Real paga as despesas de representação)
-  if (r.st === 'monarch') {
+  // monarca preso não reina (e não recebe a dotação do ano)
+  if (r.st === 'monarch' && G.prison) {
+    B.log('O Conselho Real decidiu que reinar de dentro de uma cela "não pega bem".', 'bad');
+    const res = R.abdicate(G, true); if (res) B.log(res.t, 'bad');
+    return;
+  }
+  // reinado e dotação real (o Tesouro Real paga as despesas de representação; preso não recebe)
+  if (G.prison) { /* sem dotação na cadeia */ } else if (r.st === 'monarch') {
     r.reign = (r.reign || 0) + 1;
     B.money(B.price(1500000 * (1 + 0.3 * (r.tax || 0))));
   } else if (r.st === 'heir' && a >= 18) {
     if (!r.dotLog) { r.dotLog = true; B.log(`Você passou a receber a dotação real: ${B.fmt(B.price(200000))} por ano para "despesas de representação" (leia-se: roupas e croissants).`, 'good'); }
     B.money(B.price(200000));
   } else if (r.st === 'emerito') B.money(B.price(400000));
-  // monarca preso não reina
-  if (r.st === 'monarch' && G.prison) {
-    B.log('O Conselho Real decidiu que reinar de dentro de uma cela "não pega bem".', 'bad');
-    const res = R.abdicate(G, true); if (res) B.log(res.t, 'bad');
-    return;
-  }
   // morando fora do reino
   if (R.active(G) && G.country !== 'BO' && !G.prison) {
     if (r.st === 'monarch' && a >= 16) {
@@ -474,7 +475,7 @@ R.noble = g => {
   const G = B.G, me = G.me;
   const rm = B.pick(REALMS);
   const pg = g || (B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (me.g === 'm' ? 'f' : 'm'));
-  const p = B.person({ rel: 'conhecido', g: pg, age: B.clamp(me.age + B.rand(-6, 8), 18, 90), country: B.COUNTRIES[rm[4]] ? rm[4] : 'BR', look: B.rand(30, 95), int: B.rand(20, 95), job: null });
+  const p = B.person({ rel: 'conhecido', g: pg, age: me.age < 18 ? B.clamp(me.age + B.rand(-1, 1), 14, 17) : B.clamp(me.age + B.rand(-6, 8), 18, 90), country: B.COUNTRIES[rm[4]] ? rm[4] : 'BR', look: B.rand(30, 95), int: B.rand(20, 95), job: null });
   p.last = 'de ' + rm[1]; p.noble = rm[0];
   p.job = (p.g === 'f' ? rm[3] : rm[2]) + ' de ' + rm[1];
   p.money = B.price(B.rand(5, 80) * 1e6);
@@ -490,7 +491,7 @@ A.arranged = async () => {
   if (i == null || i >= cands.length) return { t: 'Você recusou todos os pretendentes. O Conselho Real suspirou em uníssono.', icon: '🙅' };
   const p = cands[i];
   let extra = '';
-  if (pt) { pt.rel = 'ex'; B.bond(pt, -30); extra = ` ${B.first(pt)} ficou sabendo pelo jornal e jogou seu porta-retrato pela janela.`; }
+  if (pt) { if (pt.rel === 'conjuge' && B.sys.people && B.sys.people.divorce) B.sys.people.divorce(pt, true); else pt.rel = 'ex'; B.bond(pt, -30); extra = ` ${B.first(pt)} ficou sabendo pelo jornal e jogou seu porta-retrato pela janela.`; }
   p.rel = 'conjuge'; p.married = G.me.age; p.prenup = true; p.bond = B.rand(40, 75); p.together = 0;
   G.npcs.push(p);
   B.incFlag('marriages'); r.pop = cp(r.pop + 10); B.fame(5); B.stat('hap', B.rand(-3, 14));
@@ -665,7 +666,7 @@ const meT = G => (R.isMon(G) ? W(G, 'Rei', 'Rainha') : W(G, 'Príncipe', 'Prince
 
 // ---- infância ----
 B.ev({
-  id: 'ry_baba', min: 2, max: 6, p: 0.35, cond: K, icon: '🫖', title: 'Babá britânica',
+  id: 'ry_baba', min: 4, max: 6, p: 0.35, cond: K, icon: '🫖', title: 'Babá britânica',
   text: 'O palácio contratou Miss Pumpernickel, uma babá importada que toma chá até no banho e diz "inaceitável" para tudo.',
   choices: [
     { t: 'Obedecer e aprender boas maneiras', fx: () => { B.stat('int', 3); B.stat('hap', -2); B.skill('ingles', 4); return 'Você aprendeu a dizer "por favor" em quatro idiomas e a segurar a xícara com o mindinho levantado.'; } },
@@ -719,9 +720,10 @@ B.ev({
   setup: G => { const T = `${meT(G)} ${G.me.first}`; return { h: B.pick([`"${T} é ${B.g('flagrado', 'flagrada')} comendo miojo cru às 3h da manhã"`, `"${T} usa a mesma meia há quatro dias, diz fonte"`, `"${T} perde no par ou ímpar para o mordomo"`, `"${T} canta pagode no chuveiro e desafina"`]), T }; },
   text: (G, c) => `O "Diário da Fofoca Real" estampou na capa: ${c.h}.`,
   choices: [
-    { t: 'Processar o jornal', fx: () => { const v = B.price(B.rand(80, 400) * 1000); if (B.chance(0.55)) { B.money(v); return { t: `Você processou o jornal e ganhou ${B.fmt(v)} de indenização. A manchete seguinte foi sobre o processo.`, c: 'good' }; } B.money(-B.price(60000)); return { t: `Você perdeu o processo e ainda pagou ${B.fmt(B.price(60000))} de custas. O jornal publicou a foto de novo, maior.`, c: 'bad' }; } },
+    { t: 'Processar o jornal', cond: () => B.age() >= 18, fx: () => { const v = B.price(B.rand(80, 400) * 1000); if (B.chance(0.55)) { B.money(v); return { t: `Você processou o jornal e ganhou ${B.fmt(v)} de indenização. A manchete seguinte foi sobre o processo.`, c: 'good' }; } B.money(-B.price(60000)); return { t: `Você perdeu o processo e ainda pagou ${B.fmt(B.price(60000))} de custas. O jornal publicou a foto de novo, maior.`, c: 'bad' }; } },
     { t: () => `Rir de si mesm${B.o()} nas redes`, fx: () => { pop(5); B.fame(2); B.followers(B.rand(2000, 30000)); return { t: 'Você postou: "Pelo menos eu estava de coroa." O povo amou o bom humor real.', c: 'good' }; } },
-    { t: 'Comprar o jornal inteiro', fx: (G, c) => { const v = B.price(3e6); if (!B.pay(v)) return 'Você não tinha dinheiro para comprar o jornal, então comprou só uma assinatura.'; pop(-2); B.fame(1); B.addItem({ kind: 'item', name: 'Diário da Fofoca Real', icon: '📰', value: Math.round(v * 0.5) }); return `Você comprou o jornal. A capa de amanhã: "${c.T}: brilhante, ${B.g('lindo', 'linda')} e humilde".`; } }
+    { t: 'Reclamar com a assessoria do palácio', cond: () => B.age() < 18, fx: () => { if (B.chance(0.5)) { pop(1); return 'A assessoria real soltou uma nota oficial desmentindo "tudo, menos o que é verdade". O jornal publicou a nota na capa, ao lado da foto. Empate técnico.'; } pop(-1); return { t: 'A assessoria mandou uma carta indignada ao jornal. O jornal publicou a carta, a foto e uma enquete: "A realeza exagerou na reclamação?" Ganhou o sim.', c: 'bad' }; } },
+    { t: 'Comprar o jornal inteiro', cond: () => B.age() >= 18, fx: (G, c) => { const v = B.price(3e6); if (!B.pay(v)) return 'Você não tinha dinheiro para comprar o jornal, então comprou só uma assinatura.'; pop(-2); B.fame(1); B.addItem({ kind: 'item', name: 'Diário da Fofoca Real', icon: '📰', value: Math.round(v * 0.5) }); return `Você comprou o jornal. A capa de amanhã: "${c.T}: brilhante, ${B.g('lindo', 'linda')} e humilde".`; } }
   ]
 });
 B.ev({
@@ -734,9 +736,10 @@ B.ev({
   ]
 });
 const PLEB = ['vendedor de pamonha', 'motorista de ônibus', 'confeiteiro', 'dono de uma banca de jornal', 'professor de zumba', 'entregador de pizza'];
+const PLEB_TEEN = ['ajudante na barraca de pamonha', 'aprendiz de confeiteiro', 'aluno da escola pública do bairro', 'goleiro do time da praça', 'filho do dono da banca de jornal'];
 B.ev({
   id: 'ry_plebeu', min: 17, max: 32, p: 0.25, cond: G => K(G) && !B.partner(), icon: '💘', title: 'Romance proibido',
-  setup: G => { const g = B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (G.me.g === 'm' ? 'f' : 'm'); const j = B.pick(PLEB); return { g, n: B.firstName(g, G.country), job: g === 'f' ? B.fem(j) : j }; },
+  setup: G => { const g = B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (G.me.g === 'm' ? 'f' : 'm'); const j = B.pick(B.age() < 18 ? PLEB_TEEN : PLEB); return { g, n: B.firstName(g, G.country), job: g === 'f' ? B.fem(j) : j }; },
   text: (G, c) => `Você se apaixonou por ${c.n}, ${c.job}, que não faz ideia de quem você é: ${c.g === 'f' ? 'ela' : 'ele'} acha que você trabalha no palácio "lavando as coroas".`,
   choices: [
     { t: 'Assumir o romance publicamente', fx: (G, c) => { const p = R.pleb(c); p.bond = 75; if (B.chance(0.6 + (B.trait('carismatico') ? 0.15 : 0))) { pop(8); return { t: `O reino parou: ${B.g('o príncipe', 'a princesa')} está namorando ${c.g === 'f' ? 'uma plebeia' : 'um plebeu'}! O povo achou lindo; o Conselho Real precisou de sais de cheiro.`, c: 'good' }; } pop(-4); return { t: `Você assumiu o namoro com ${c.n}. Os tradicionalistas fizeram um abaixo-assinado de 40 páginas, mas vocês estão felizes.`, c: '' }; } },
@@ -745,7 +748,7 @@ B.ev({
   ]
 });
 R.pleb = c => {
-  const p = B.newNpc({ rel: 'namorado', g: c.g, first: c.n, age: B.clamp(B.age() + B.rand(-3, 4), 18, 90), bond: 70 });
+  const p = B.newNpc({ rel: 'namorado', g: c.g, first: c.n, age: B.romanceAge(B.age() + B.rand(-3, 4)), bond: 70 });
   p.together = 0; p.job = B.cap(c.job); B.incFlag('partners'); B.stat('hap', 8);
   B.memory('Começou a namorar ' + B.first(p), '💘');
   return p;

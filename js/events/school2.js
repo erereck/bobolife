@@ -750,8 +750,8 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_recup_2', min: 11, max: 30, p: 0.9, icon: '📋', title: 'A prova de recuperação',
-  cond: G => !!G.flags.sc_recup && !G.flags.sc_recup_fim,
+  id: 'sc_recup_2', min: 11, max: 23, p: 0.9, icon: '📋', title: 'A prova de recuperação',
+  cond: G => !!G.flags.sc_recup && !G.flags.sc_recup_fim && (fundII(G) || em('medio', 'tecnico')(G)),
   setup: () => { const r = B.flag('sc_recup'); return r && r.m ? { m: r.m, prep: r.prep || 0 } : null; },
   text: (G, c) => `Chegou o dia da prova de recuperação de ${c.m}. Sala vazia, ventilador barulhento e só os sobreviventes do ano.`,
   choices: [
@@ -869,7 +869,7 @@ B.ev({
 
 B.ev({
   id: 'sc_vizprof_2', min: 12, max: 22, p: 0.45, icon: '👀', title: 'Flagra do vizinho',
-  cond: G => !!(G.flags.sc_vizprof && G.flags.sc_vizprof.n) && !G.flags.sc_vizprof_fim && B.inSchool(),
+  cond: G => !!(G.flags.sc_vizprof && G.flags.sc_vizprof.n) && !G.flags.sc_vizprof_fim && (fundII(G) || G.edu.stage === 'medio'),
   setup: () => ({ v: B.flag('sc_vizprof'), s: B.pick(['cantando sertanejo no karaokê do churrasco da família', 'saindo de fininho para uma festa na véspera da prova', 'jogando videogame às 3h da manhã com o som no máximo', 'dançando sozinh' + B.o() + ' na laje achando que ninguém via']) }),
   text: (G, c) => `${c.v.n} te viu ${c.s}. Amanhã tem aula ${c.v.g === 'f' ? 'dela' : 'dele'}.`,
   choices: [
@@ -1333,7 +1333,7 @@ B.ev({
 const INTER = ['PT', 'US', 'JP'];
 B.ev({
   id: 'sc_intercambio_1', min: 18, max: 40, p: 0.07, icon: '🌍', title: 'Edital de intercâmbio',
-  cond: G => G.edu.stage === 'facul' && !G.flags.exchange && !G.flags.sc_inter && (G.edu.year || 0) >= 1 && INTER.every(k => B.COUNTRIES[k]),
+  cond: G => G.edu.stage === 'facul' && !ultimoAno(G) && !G.flags.exchange && !G.flags.sc_inter && (G.edu.year || 0) >= 1 && INTER.every(k => B.COUNTRIES[k]),
   text: 'Saiu o edital de intercâmbio com bolsa parcial! São três destinos possíveis, e a seleção considera a nota e uma carta de motivação. Para onde você se inscreve?',
   choices: [
     ...INTER.map(k => ({ t: () => `${B.COUNTRIES[k].flag} ${B.COUNTRIES[k].name}`, fx: () => inter(k) })),
@@ -1353,7 +1353,7 @@ function inter(k) {
 
 B.ev({
   id: 'sc_intercambio_2', min: 18, max: 45, p: 0.9, icon: '✈️', title: 'Vida de intercâmbio',
-  cond: G => !!(G.flags.sc_inter && G.flags.sc_inter.k && B.COUNTRIES[G.flags.sc_inter.k]) && !G.flags.sc_inter_fim,
+  cond: G => !!(G.flags.sc_inter && G.flags.sc_inter.k && B.COUNTRIES[G.flags.sc_inter.k]) && !G.flags.sc_inter_fim && em('facul', 'pos')(G),
   setup: () => { const v = B.flag('sc_inter'); return { v, C: B.COUNTRIES[v.k] }; },
   text: (G, c) => ({
     PT: `Semestre em ${c.v.city}! Você descobriu que "pequeno-almoço" é café da manhã, "fixe" é legal e que pedir "um café" te dá um café do tamanho de um dedal.`,
@@ -1612,10 +1612,10 @@ B.ev({
   id: 'sc_pos_bolsa', min: 21, max: 65, p: 0.12, icon: '💸', title: 'A bolsa atrasou',
   cond: em('pos'),
   setup: () => ({ p: one(B.parents().filter(q => !q.away)) }),
-  text: 'A bolsa da pós atrasou. De novo. A agência de fomento diz que o pagamento "está em processamento". O seu aluguel não está em processamento.',
+  text: G => `A bolsa da pós atrasou. De novo. A agência de fomento diz que o pagamento "está em processamento". ${G.rent ? 'O seu aluguel não está' : 'As suas contas não estão'} em processamento.`,
   choices: [
     { t: 'Viver de miojo por dois meses', fx: () => { S('hea', -4); S('hap', -3); B.skill('culinaria', 3); return 'Dois meses de miojo, ovo e criatividade. Você inventou 23 receitas diferentes de miojo. Dava um livro.'; } },
-    { t: 'Pegar um freela', fx: () => { const v = ganha(3000); nota(-4); S('hea', -2); return `Você revisou textos de madrugada e ganhou ${v}. Pagou o aluguel e aprendeu tudo sobre vírgulas. A tese esperou.`; } },
+    { t: 'Pegar um freela', fx: () => { const v = ganha(3000); nota(-4); S('hea', -2); return `Você revisou textos de madrugada e ganhou ${v}. Pagou ${B.G.rent ? 'o aluguel' : 'as contas'} e aprendeu tudo sobre vírgulas. A tese esperou.`; } },
     { t: 'Pedir ajuda à família', cond: (G, c) => !!c.p, fx: (G, c) => {
       const v = B.price(2500);
       if ((c.p.money || 0) >= v) { c.p.money -= v; B.money(v); B.bond(c.p, -1); return `${Seu(c.p)} mandou um Pix de ${B.fmt(v)} e um áudio perguntando quando você vai arrumar "um emprego de verdade".`; }

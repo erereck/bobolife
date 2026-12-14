@@ -226,6 +226,7 @@ AG.capture = (yrs, ck, city) => {
   if (G.job) B.sys.career.quit(true);
   G.prison = { left: yrs, total: yrs, crime: 'espionagem (a ABOBRA nega tudo)', respect: B.rand(15, 35), name: `Prisão de segurança máxima ${C.flag} (${city || B.pick(C.cities)})`, served: 0, gang: null, ag: ck };
   s.status = 'preso'; s.cap = { ck, y: G.year, job: hadJob };
+  if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G);
   B.stat('hap', -15);
   B.incFlag('ag_captured');
   B.memory(`Capturad${B.o()} numa missão ${prep(ck, 'em')}`, '⛓️');
@@ -535,7 +536,7 @@ B.ev({ id: 'ag_troca', min: 18, max: 95, p: 0.18, prison: true, cond: G => !!(G.
 B.ev({ id: 'ag_ultima_missao', min: 45, max: 85, p: 0.06, cond: G => !!(G.spy && G.spy.status === 'aposentado') && !G.prison && !away(G), icon: '☎️', title: 'Uma última missão',
   text: () => `O telefone fixo tocou às 3 da manhã. "Agente? Aqui é a Diretora Coruja. Sei que você está aposentad${B.o()}, mas preciso de você para uma última missão."`,
   choices: [
-    { t: 'Topar: "Uma última vez"', sub: 'Desarmar um dispositivo', fx: async G => { const r = await B.mini.timing({ title: '💣 Última missão', sub: 'Corte o fio certo: pare no verde!', speed: 1.3 }); if (r >= 1) { const v = B.price(50000); B.money(v); B.stat('hap', 8); B.memory('Cumpriu uma última missão secreta', '☎️'); return { t: `Você desarmou o dispositivo com 1 segundo sobrando, ajeitou a dentadura e voltou para casa a tempo da novela. Bônus: ${B.fmt(v)}.`, c: 'good' }; } B.stat('hea', -6); return { t: 'O dispositivo soltou uma nuvem de purpurina. Você vai achar brilho no cabelo até o fim da vida.', c: 'bad' }; } },
+    { t: 'Topar: "Uma última vez"', sub: 'Desarmar um dispositivo', fx: async G => { const r = await B.mini.timing({ title: '💣 Última missão', sub: 'Corte o fio certo: pare no verde!', speed: 1.3 }); if (r >= 1) { const v = B.price(50000); B.money(v); B.stat('hap', 8); B.memory('Cumpriu uma última missão secreta', '☎️'); return { t: `Você desarmou o dispositivo com 1 segundo sobrando, ajeitou ${B.age() >= 65 ? 'a dentadura' : 'os óculos de leitura'} e voltou para casa a tempo da novela. Bônus: ${B.fmt(v)}.`, c: 'good' }; } B.stat('hea', -6); return { t: 'O dispositivo soltou uma nuvem de purpurina. Você vai achar brilho no cabelo até o fim da vida.', c: 'bad' }; } },
     { t: 'Desligar e voltar a dormir', fx: () => { B.stat('hap', 2); return 'Você desligou, virou para o lado e sonhou com o Dr. Pamonha.'; } }
   ] });
 
