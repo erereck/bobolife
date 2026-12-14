@@ -199,6 +199,7 @@ UI.pump = async () => {
   try {
     while (B.G && B.G._queue.length) {
       const def = B.G._queue.shift();
+      if (def && def.valid) { let ok = false; try { ok = def.valid(); } catch (e) { ok = false; } if (!ok) continue; } // o mundo mudou desde que entrou na fila
       UI.render();
       await UI.modal(def);
       UI.render(); UI.refresh();

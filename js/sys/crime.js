@@ -112,8 +112,8 @@ B.on('year', G => {
     B.stat('hap', 15);
     return;
   }
-  if (!P.gang && B.chance(0.15)) B.log(B.pick(['Teve rebelião no pavilhão B. Você se escondeu debaixo do beliche.', 'Seu colega de cela ronca como um trator.', 'A comida da cadeia hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou um campeonato de dominó na cadeia.']));
-  if (P.respect < 20 && B.chance(0.2)) { B.stat('hea', -B.rand(5, 15)); B.log('Você apanhou de outros detentos no banho de sol.', 'bad'); }
+  if (!P.gang && B.chance(0.15)) B.log(G.me.age < 18 ? B.pick(['Teve confusão na ala C. Você ficou quiet' + B.o() + ' no seu canto.', 'Seu colega de quarto fala dormindo. Sobre futebol.', 'A comida da unidade hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou o campeonato de pingue-pongue da unidade.']) : B.pick(['Teve rebelião no pavilhão B. Você se escondeu debaixo do beliche.', 'Seu colega de cela ronca como um trator.', 'A comida da cadeia hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou um campeonato de dominó na cadeia.']));
+  if (P.respect < 20 && B.chance(0.2)) { B.stat('hea', -B.rand(5, 15)); B.log(G.me.age < 18 ? 'Uns internos mais velhos te encurralaram no pátio até o monitor chegar.' : 'Você apanhou de outros detentos no banho de sol.', 'bad'); }
 }, 80);
 
 // ---------- telas ----------
@@ -242,6 +242,7 @@ B.on('afterYear', G => {
   if (!G.prison || G.dead) return;
   const blk = G.log[G.log.length - 1];
   if (blk && blk.items.length) return;
+  if (G.me.age < 18) { B.log(B.pick(['Mais um ano na unidade socioeducativa. Você fez supletivo, oficina de marcenaria e muita reflexão.', 'Você virou ' + B.g('o rei', 'a rainha') + ' do pingue-pongue da unidade.', 'A assistente social disse que você está "evoluindo". Você achou bonito.', 'Você aprendeu a fazer pão na oficina. É o melhor pão da unidade (o único).'])); return; }
   B.log(B.pick(['Mais um ano atrás das grades. Você riscou mais 365 tracinhos na parede.', 'Você virou ' + B.g('o rei', 'a rainha') + ' do truco no pavilhão.', 'A comida continua horrível. Você já inventou 14 receitas com macarrão instantâneo.', 'Você leu a Bíblia, o dicionário e um manual de geladeira.', 'Seu colega de cela decidiu aprender gaita. Foi um ano longo.']));
 }, 96);
 })();

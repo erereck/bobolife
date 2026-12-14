@@ -3,6 +3,8 @@
 (function () {
 const B = window.B;
 const M = B.sys.money = {};
+// sem fonte de renda nenhuma (emprego, aposentadoria, carreira especial ou negócio)
+M.noIncome = G => !G.job && !G.pension && !(G.career && G.career.special) && !(G.biz && G.biz.length);
 const UI = () => B.ui;
 
 M.ASSETS = [
@@ -92,6 +94,9 @@ B.on('year', G => {
     if (B.trait('economico')) c *= 0.85; if (B.trait('gastador')) c *= 1.15;
     if (G.lifestyle === 'luxo') c *= 4; if (G.lifestyle === 'simples') c *= 0.7;
     c = B.price(c);
+    // já afundad@ em dívida e sem renda: ninguém mais empresta pra pagar aluguel — vive de bico, favor e marmita
+    const noIncome = M.noIncome(G);
+    if (c && noIncome && G.money < -B.price(20000)) { c = G.money < -B.price(100000) ? 0 : Math.round(c * 0.35); if (B.chance(0.25)) B.log(B.pick(['Sem renda e sem crédito, você viveu de bico, favor de parente e marmita congelada.', 'O ano foi no aperto: sofá de amigo, bico no fim de semana e miojo de jantar.']), 'bad'); B.stat('hap', -2); }
     if (c) B.money(-c); G.yr.living = c;
     if (G.lifestyle === 'luxo') B.stat('hap', 3); if (G.lifestyle === 'simples') B.stat('hap', -1);
     if (withParents && a >= 30 && B.chance(0.3)) B.log('Você tem ' + a + ' anos e ainda mora com seus pais. A roupa suja vai pro cesto e volta limpa, como mágica.', '');
@@ -119,7 +124,10 @@ B.on('year', G => {
   }
   if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serasa */ if (B.parents().length && B.chance(0.5)) { G.money = 0; B.log('Seus pais cobriram suas dívidas (e o sermão veio de brinde).'); } }
   else if (G.money < 0) {
-    G.money = Math.round(G.money * 1.12); // juros do cheque especial (iguais para dívida pequena ou grande)
+    // juros do cheque especial: 12% a.a., mas só sobre os primeiros R$ 100 mil (de hoje) — acima disso o banco
+    // para de rolar a dívida e manda para a cobrança (sem bola de neve infinita para quem não tem renda)
+    // sem renda nenhuma e com a dívida já na cobrança, ela fica parada (o banco desistiu de rolar)
+    if (!(M.noIncome(G) && G.money < -B.price(100000))) G.money = Math.round(G.money - Math.min(-G.money, B.price(100000)) * 0.12);
     if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log('Seu nome foi parar no Serasa. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(0.2)) M.repossess();
   } else if (G.flags.serasa && G.money > 0) { G.flags.serasa = false; B.log('Você limpou seu nome no Serasa! 🧼', 'good'); }

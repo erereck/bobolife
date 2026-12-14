@@ -167,7 +167,7 @@ B.friends = () => B.npcs(['amigo', 'melhoramigo']);
 B.bond = (p, d) => { if (!p) return 0; p.bond = B.clamp((p.bond ?? 50) + d); return p.bond; };
 B.killNpc = (p, cause = 'causas naturais') => {
   if (!p || !p.alive) return;
-  p.alive = false; p.deathAge = p.age; p.cause = cause;
+  p.alive = false; p.deathAge = p.age; p.deathYear = B.G && B.G.year; p.cause = cause;
   const close = ['mae', 'pai', 'irmao', 'conjuge', 'filho', 'melhoramigo', 'namorado', 'noivo', 'pet', 'avo'].includes(p.rel);
   if (close) { B.stat('hap', -B.rand(10, 25)); B.memory(`${B.relName(p)} ${B.first(p)} faleceu`, '🕯️'); }
   B.log(`${B.relName(p)} ${B.name(p)} faleceu aos ${p.age} anos (${cause}).`, 'bad');

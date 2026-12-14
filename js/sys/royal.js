@@ -161,6 +161,12 @@ R.succession = (G = B.G) => {
     B.log(`👑 ${m ? `Depois ${doDa(m)} ${R.monLabel(m)}, ` : ''}${pos(next)} ${next.first} foi coroad${B.gp(next, 'o', 'a')} ${R.monLabel(r.mon)}. Você agora está em ${R.rank(G)}º lugar na linha de sucessão.`);
     return true;
   }
+  // preso ou em Marte: não há coroação atrás das grades (nem a 225 milhões de km) — o Conselho segura o trono
+  if (G.prison || (B.away && B.away())) {
+    if (!r.regency) { r.regency = 1; B.log(`👑 O trono ficou vago e a vez é sua, mas não dá para coroar alguém ${G.prison ? 'atrás das grades' : 'fora do planeta'}. O Conselho Real governa como regente até você voltar.`, 'big'); }
+    return false;
+  }
+  r.regency = 0;
   R.crown(G, m);
   return true;
 };

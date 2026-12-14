@@ -959,7 +959,16 @@ B.ev({
 
 B.ev({
   id: 'rl_meio_irmao', min: 16, max: 80, p: 0.02,
-  setup: () => { const dad = B.allNpcs('pai')[0]; if (!dad) return null; const g = B.chance(0.5) ? 'm' : 'f'; return { dad, h: B.person({ rel: 'irmao', g, age: B.clamp(B.age() + B.rand(-8, 8), 14, 95), last: dad.last, bond: 45 }) }; },
+  setup: () => {
+    const dad = B.allNpcs('pai')[0]; if (!dad) return null;
+    // a idade precisa caber na vida do pai: nascido com o pai entre 16 anos e a morte dele
+    const since = dad.alive ? 0 : (dad.deathYear != null ? Math.max(0, B.G.year - dad.deathYear) : B.age());
+    const dadNow = dad.alive ? dad.age : (dad.deathAge ?? dad.age) + since;
+    const lo = Math.max(14, since, B.age() - 8), hi = Math.min(95, dadNow - 16, B.age() + 8);
+    if (hi < lo) return null;
+    const g = B.chance(0.5) ? 'm' : 'f';
+    return { dad, h: B.person({ rel: 'irmao', g, age: B.rand(lo, hi), last: dad.last, bond: 45 }) };
+  },
   icon: '🧬', title: 'Meio-irmão?',
   text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos irmãos. Meu pai também é ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
   choices: [

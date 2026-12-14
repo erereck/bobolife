@@ -1435,7 +1435,9 @@ const urgent = S => {
   const opts = URG.filter(u => { try { return !!u.ok(S); } catch (e) { return false; } });
   if (!opts.length) return;
   const d = B.pick(opts).mk(S);
-  if (B.softPop({ icon: '📱', title: 'ZapZap urgente', text: d.text, choices: d.choices })) S.pop = G.year;
+  const dead0 = G.npcs.filter(p => !p.alive).length;
+  const valid = () => B.G === G && !G.dead && !G.prison && G.npcs.filter(p => !p.alive).length === dead0; // mensagem engraçada logo depois de um luto? não
+  if (B.softPop({ icon: '📱', title: 'ZapZap urgente', text: d.text, choices: d.choices, valid })) S.pop = G.year;
 };
 
 // ---------- inicialização ----------

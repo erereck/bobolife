@@ -1,0 +1,272 @@
+/* BoboLife — metas do ano (resolução de Ano-Novo): escolha 1 de 3 metas e veja se dura até o Carnaval */
+'use strict';
+(function () {
+const B = window.B;
+B.sys = B.sys || {};
+const GL = B.sys.goals = {};
+
+// ---------- gancho: ações do ano que passou ----------
+// O +1 ano zera G.yr (e com ele B.used) ANTES de rodar os hooks. Para medir as metas, guardamos uma cópia de
+// G.yr.acts (e da nota) em G.yrLast logo antes do reset. Mesmo bloco em growth.js: quem carregar primeiro instala.
+if (!B._yrLastHook && typeof B.ageUp === 'function') {
+  B._yrLastHook = true;
+  const ageUp0 = B.ageUp;
+  B.ageUp = function () {
+    const G = B.G;
+    if (G && G.me && !G.dead && !(G._queue && G._queue.length)) {
+      G.yrLast = { age: G.me.age, acts: Object.assign({}, (G.yr && G.yr.acts) || {}), grade: G.edu ? G.edu.grade : 0, stage: G.edu ? G.edu.stage : 'none' };
+    }
+    return ageUp0.apply(this, arguments);
+  };
+}
+B.usedLast = B.usedLast || (id => { const y = B.G && B.G.yrLast; return (y && y.acts && y.acts[id]) || 0; });
+
+// ---------- estado (G.gl) ----------
+// cur: meta atual { id, a: idade em que escolheu, y: ano, n: nome, i: ícone, ...parâmetros e base }
+// off: idade da última oferta (nunca 2 anos seguidos) · h: histórico curto · w/n: cumpridas/total
+const st = () => B.G.gl || (B.G.gl = { cur: null, off: -9, h: [], w: 0, n: 0 });
+GL.state = st;
+const P = 0.5; // chance de oferecer quando pode (com o intervalo mínimo de 3 anos, dá ~1 oferta a cada 4-5 anos — leve)
+
+const sum = (A, keys) => {
+  let n = 0;
+  for (const k of keys) {
+    if (k.endsWith('_')) { for (const x in A) if (x.startsWith(k)) n += A[x] || 0; }
+    else n += A[k] || 0;
+  }
+  return n;
+};
+const nice = v => { const s = v < 2000 ? 100 : v < 10000 ? 500 : v < 100000 ? 1000 : 10000; return Math.max(s, Math.round(v / s) * s); };
+const inBasic = G => ['fund', 'medio'].includes(G.edu.stage);
+const inAny = G => ['fund', 'medio', 'facul', 'tecnico', 'pos'].includes(G.edu.stage);
+const jobOk = G => { const j = G.job; if (!j || j.custom) return null; const d = B.jobDef(j.id); return d ? { j, d } : null; };
+const salR = G => { try { return B.sys.career.salary(G) / (G.cpi || 1); } catch (e) { return 0; } };
+const famIds = () => B.npcs(['mae', 'pai', 'irmao', 'avo']).filter(p => !p.away && p.age >= 4).map(p => p.id);
+const lower = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+const pf = (n, one, many) => n === 1 ? one : many;
+
+/* Metas. ok(G): disponível agora · mk(G): parâmetros sorteados na oferta ({} ou null = indisponível) · n(c): nome
+   base(G, c): retrato no momento da escolha · prog(G, c, A): [feito, alvo] · done(G, c, A, fim): cumpriu? (padrão: feito >= alvo)
+   A = contagem de ações do ano (G.yr.acts durante o ano; cópia G.yrLast no balanço) · how: onde fazer · rw: recompensa leve. */
+const D = [
+  { id: 'ler', icon: '📚', min: 10, n: () => 'Ler 3 livros', how: 'Ações → Mente & corpo',
+    base: G => ({ b: G.flags.books || 0 }), prog: (G, c) => [Math.max(0, (G.flags.books || 0) - c.b), 3],
+    rw: () => B.stat('int', 3), win: () => 'Você até usou a palavra "outrossim" numa conversa.',
+    fail: () => B.pick(['Sua meta de leitura parou na página 12 do primeiro livro.', 'O marcador de página continua no capítulo 1, firme como um monumento.']) },
+  { id: 'treino', icon: '🏋️', min: 10, mk: G => G.me.age < 12 ? { k: 2, kid: 1 } : { k: 3 }, n: c => c.kid ? 'Correr no parque 2 vezes' : 'Treinar 3 vezes (academia ou corrida)', how: 'Ações → Mente & corpo',
+    prog: (G, c, A) => [c.kid ? (A.run || 0) : (A.gym || 0) + (A.run || 0), c.k],
+    rw: () => { B.stat('hea', 4); B.stat('look', 2); }, win: () => 'O espelho da academia já te reconhece.',
+    fail: c => c.kid ? 'Sua meta de correr no parque perdeu para o videogame. Por WO.' : B.pick(['Sua meta de academia durou até 3 de janeiro.', 'Você pagou a academia o ano inteiro e foi uma vez. Para tirar foto.']) },
+  { id: 'grana', icon: '💰', min: 16, w: 1.2, ok: G => !!jobOk(G) || (G.me.age >= 18 && G.money >= B.price(2000)),
+    mk: G => { const s = jobOk(G) ? B.sys.career.salary(G) * 0.12 : B.price(2500); return { x: nice(Math.max(B.price(1000), s)) }; },
+    n: c => `Juntar ${B.fmt(c.x)}`, how: 'Gaste menos do que ganha (hora extra ajuda)', money: true,
+    base: G => ({ b: G.money + (G.kidSave || 0) }), prog: (G, c) => [Math.max(0, G.money + (G.kidSave || 0) - c.b), c.x],
+    rw: () => B.stat('int', 1), win: c => `Você juntou ${B.fmt(c.x)} e nem precisou vender um rim.`,
+    fail: () => B.pick(['Sua meta de poupar morreu na primeira promoção relâmpago.', 'O dinheiro que ia para a poupança foi para o delivery. Todo ele.']) },
+  { id: 'nota80', icon: '📝', min: 10, w: 1.5, ok: G => inAny(G) && G.edu.grade >= 60 && G.edu.grade <= 80, n: () => 'Tirar nota acima de 80', how: 'Estudos → estudar e fazer prova',
+    prog: (G, c, A, fim) => [fim ? Math.max(G.edu.grade, (G.yrLast && G.yrLast.age === c.a ? G.yrLast.grade : 0)) : G.edu.grade, 81], grade: true,
+    rw: () => B.stat('int', 3), win: () => 'Seus pais imprimiram o boletim e colaram na geladeira.',
+    fail: () => 'A meta era nota acima de 80. O boletim discordou.' },
+  { id: 'notaup', icon: '📈', min: 10, w: 1.3, ok: G => inAny(G) && G.edu.grade < 60, mk: G => ({ x: Math.min(75, Math.round(G.edu.grade) + 12) }),
+    n: c => `Subir a nota para ${c.x}`, how: 'Estudos → estudar e fazer prova', grade: true,
+    prog: (G, c, A, fim) => [fim ? Math.max(G.edu.grade, (G.yrLast && G.yrLast.age === c.a ? G.yrLast.grade : 0)) : G.edu.grade, c.x],
+    rw: () => B.stat('int', 2), win: () => 'A professora até escreveu "parabéns" no boletim. Com ponto de exclamação!',
+    fail: () => 'Sua nota não subiu. O caderno ficou limpinho, intocado, novinho em folha.' },
+  { id: 'amigo', icon: '🤝', min: 10, n: () => 'Fazer um amigo novo', how: 'Pessoas → fazer amigos',
+    base: () => ({ ids: B.friends().map(p => p.id) }), prog: (G, c) => [B.friends().some(p => !c.ids.includes(p.id)) ? 1 : 0, 1],
+    rw: () => B.stat('hap', 2), win: c => { const p = B.friends().find(x => !c.ids.includes(x.id)); return p ? `Você e ${B.first(p)} já até têm piada interna.` : 'Você fez amizade nova e já tem piada interna.'; },
+    fail: () => 'Sua meta de fazer amigos esbarrou num detalhe: sair de casa.' },
+  { id: 'avo', icon: '👵', min: 10, w: 1.2, ok: G => B.npcs('avo').some(p => !p.away),
+    mk: () => { const p = B.npcs('avo').filter(x => !x.away).sort((a, b) => a.bond - b.bond)[0]; return p ? { pid: p.id, nm: B.first(p), f: p.g === 'f' ? 1 : 0 } : null; },
+    n: c => `Visitar ${c.f ? 'a vó' : 'o vô'} ${c.nm}`, how: 'Pessoas → conversar ou passar tempo juntos',
+    prog: (G, c, A) => [Math.min(2, sum(A, ['spend_' + c.pid, 'talk_' + c.pid, 'gift_' + c.pid, 'hug_' + c.pid, 'care_' + c.pid])), 2],
+    rw: (G, c) => { const p = B.npc(c.pid); if (p) B.bond(p, 8); B.stat('karma', 1); },
+    win: c => `Você voltou da casa ${c.f ? 'da vó' : 'do vô'} com um pote de sorvete cheio de feijão e o coração quentinho.`,
+    fail: (c, G) => { const p = B.npc(c.pid); return p && !p.alive ? `Você não chegou a visitar ${c.f ? 'a vó' : 'o vô'} ${c.nm} este ano. Fica a lição: visite quem você ama enquanto dá.` : `Você ia visitar ${c.f ? 'a vó' : 'o vô'} ${c.nm} "no fim de semana". Foram 52 fins de semana.`; } },
+  { id: 'aula', icon: '🏫', min: 12, ok: G => inBasic(G), n: () => 'Não matar aula', how: 'É só não clicar em "Matar aula"',
+    prog: (G, c, A) => [A.skip ? 0 : 1, 1], show: (G, c, A) => A.skip ? `Já matou ${A.skip}x` : 'Nenhuma aula matada até agora',
+    rw: G => { B.stat('int', 2); G.edu.grade = B.clamp(G.edu.grade + 3); }, win: () => 'Ano inteiro sem matar aula. A coordenação estranhou e ligou para saber se estava tudo bem.',
+    fail: () => 'Sua meta de não matar aula durou até o primeiro dia de sol.' },
+  { id: 'promo', icon: '📈', min: 16, w: 1.3, ok: G => { const o = jobOk(G); return !!o && o.j.lvl < o.d.ladder.length - 1 && (o.j.perf || 0) >= 68 && (o.j.yrsLvl || 0) >= 1; },
+    n: () => 'Ganhar uma promoção', how: 'Carreira → trabalhar mais duro',
+    base: G => ({ jid: G.job.id, lvl: G.job.lvl, sal: salR(G) }),
+    prog: (G, c) => [G.job && ((G.job.id === c.jid && G.job.lvl > c.lvl) || (G.job.id !== c.jid && salR(G) >= c.sal * 1.15)) ? 1 : 0, 1],
+    show: G => G.job ? `Desempenho atual: ${G.job.perf}%` : 'Sem emprego no momento',
+    rw: () => B.stat('hap', 3), win: () => 'A meta virou crachá novo.',
+    fail: () => 'A promoção não veio. Mas você ganhou uma caneca escrito "Colaborador do mês" (de março).' },
+  { id: 'aumento', icon: '💵', min: 16, ok: G => { const o = jobOk(G); return !!o && (o.j.raise || 0) < 0.45 && (o.j.perf || 0) >= 45; },
+    n: () => 'Conseguir um aumento', how: 'Carreira → pedir aumento',
+    base: G => ({ jid: G.job.id, lvl: G.job.lvl, r: G.job.raise || 0 }),
+    prog: (G, c) => [G.job && G.job.id === c.jid && ((G.job.raise || 0) > c.r + 0.001 || G.job.lvl > c.lvl) ? 1 : 0, 1],
+    rw: () => B.stat('hap', 2), win: () => 'O contracheque engordou e você comemorou com um pastel de queijo extra.',
+    fail: () => 'O aumento ficou para "quando a empresa melhorar". A empresa nunca melhora.' },
+  { id: 'musica', icon: '🎤', min: 10, w: 1.3, ok: G => !!(G.career && G.career.music), n: () => 'Lançar 2 músicas', how: 'Carreira → música',
+    base: G => ({ b: (G.career.music.singles || 0) + (G.career.music.albums || 0) }),
+    prog: (G, c) => { const m = G.career && G.career.music; return [m ? Math.max(0, (m.singles || 0) + (m.albums || 0) - c.b) : 0, 2]; },
+    rw: () => { B.fame(1); B.stat('hap', 2); }, win: () => 'Pelo menos sua mãe ouviu as duas no repeat.',
+    fail: () => 'Sua meta de lançar 2 músicas virou um áudio de 14 segundos no celular.' },
+  { id: 'viagem', icon: '✈️', min: 16, ok: G => !!G.job || G.money >= B.price(2000), n: () => 'Viajar', how: 'Ações → Diversão → viagens',
+    base: G => ({ b: G.flags.trips || 0 }), prog: (G, c) => [Math.min(1, Math.max(0, (G.flags.trips || 0) - c.b)), 1],
+    rw: () => B.stat('hap', 2), win: () => 'Você voltou com 400 fotos e um ímã de geladeira.',
+    fail: () => 'Sua viagem dos sonhos ficou no "quem sabe ano que vem". De novo.' },
+  { id: 'cigarro', icon: '🚬', min: 12, w: 3, ok: () => B.hasDisease('vicio_cigarro'), n: () => 'Largar o cigarro', how: 'Ações → Saúde → tratar o vício',
+    prog: () => [B.hasDisease('vicio_cigarro') ? 0 : 1, 1], show: () => B.hasDisease('vicio_cigarro') ? 'Ainda fumando' : 'Largou! Agora é não voltar',
+    rw: () => B.stat('hea', 6), win: () => 'Seu pulmão mandou um cartão de agradecimento.',
+    fail: () => 'Sua meta de largar o cigarro virou fumaça. Literalmente.' },
+  { id: 'bebida', icon: '🍺', min: 18, w: 3, ok: () => B.hasDisease('vicio_alcool'), n: () => 'Largar a bebida', how: 'Ações → Saúde → tratar o vício',
+    prog: () => [B.hasDisease('vicio_alcool') ? 0 : 1, 1], show: () => B.hasDisease('vicio_alcool') ? 'Ainda bebendo' : 'Largou! Agora é não voltar',
+    rw: () => B.stat('hea', 6), win: () => 'Seu fígado está pensando em te dar um presente.',
+    fail: () => 'Sua meta de largar a bebida não sobreviveu ao primeiro churrasco.' },
+  { id: 'apostas', icon: '🎰', min: 18, w: 2, ok: G => B.hasDisease('vicio_jogo') || (G.flags.bets || 0) >= 5, n: () => 'Ficar um ano sem apostar', how: 'É só não entrar em Apostas',
+    prog: (G, c, A) => [sum(A, ['casino', 'lottery', 'scratch', 'bicho']) ? 0 : 1, 1],
+    show: (G, c, A) => { const n = sum(A, ['casino', 'lottery', 'scratch', 'bicho']); return n ? `Já apostou ${n}x` : 'Nenhuma aposta até agora'; },
+    rw: () => B.stat('hap', 2), win: () => 'O dono da lotérica perguntou se você tinha se mudado.',
+    fail: () => 'Sua meta de parar de apostar durou até a Mega da Virada.' },
+  { id: 'volunt', icon: '🤲', min: 12, n: () => 'Fazer trabalho voluntário', how: 'Ações → Mente & corpo',
+    prog: (G, c, A) => [Math.min(1, A.volunteer || 0), 1], rw: () => B.stat('karma', 3), win: () => 'Você saiu de lá mais leve do que entrou.',
+    fail: () => 'Você ia fazer trabalho voluntário. Ia.' },
+  { id: 'skill', icon: '🎯', min: 10,
+    mk: G => { const cap = B.skillCap ? B.skillCap() : 100; let ks = Object.keys(B.SKILLS).filter(k => (G.skills[k] || 0) > 0 && (G.skills[k] || 0) <= cap - 10); if (!ks.length) ks = ['violao', 'desenho', 'ingles', 'futebol', 'culinaria', 'programacao', 'xadrez', 'canto'].filter(k => B.SKILLS[k] && (G.skills[k] || 0) <= cap - 10); return ks.length ? { k: B.pick(ks) } : null; },
+    n: c => `Evoluir em ${lower(B.SKILLS[c.k].name)}`, how: 'Ações → Hobbies',
+    base: (G, c) => ({ b: G.skills[c.k] || 0 }), prog: (G, c) => [Math.max(0, (G.skills[c.k] || 0) - c.b), 8],
+    show: (G, c) => { const v = Math.max(0, (G.skills[c.k] || 0) - c.b); return v >= 8 ? `+${v} pontos ✅` : `+${v} de 8 pontos`; },
+    rw: (G, c) => { B.skill(c.k, 2); B.stat('hap', 1); }, win: () => 'Já dá para se exibir no almoço de família.',
+    fail: c => `Você treinou ${lower(B.SKILLS[c.k].name)} uma vez e decidiu que era "dom natural". Não era.` },
+  { id: 'checkup', icon: '🩺', min: 30, n: () => 'Fazer um check-up', how: 'Ações → Saúde',
+    prog: (G, c, A) => [Math.min(1, A.checkup || 0), 1], rw: () => B.stat('hea', 3), win: () => 'O médico disse que está tudo certo. Só pediu para largar o pastel.',
+    fail: () => 'Você ia ao médico "quando desse tempo". O tempo não deu.' },
+  { id: 'dieta', icon: '🥗', min: 14, n: () => 'Comer melhor (dieta e zero besteira)', how: 'Ações → Mente & corpo',
+    prog: (G, c, A) => [(A.diet || 0) >= 1 && !A.junk ? 1 : 0, 1], show: (G, c, A) => `${A.diet ? 'Dieta feita' : 'Falta fazer a dieta'}${A.junk ? ` · besteira: ${A.junk}x` : ' · zero besteira'}`,
+    rw: () => { B.stat('hea', 4); B.stat('look', 1); }, win: () => 'Você descobriu que brócolis nem é tão ruim. Quase.',
+    fail: () => 'Sua dieta durou até o primeiro rodízio de pizza.' },
+  { id: 'meditar', icon: '🧘', min: 10, w: () => B.trait('ansioso') ? 2 : 0.8, n: () => 'Meditar 2 vezes', how: 'Ações → Mente & corpo',
+    prog: (G, c, A) => [A.meditate || 0, 2], rw: () => B.stat('hap', 2), win: () => 'Você está tão zen que nem o trânsito te tira do sério.',
+    fail: () => 'Você tentou meditar, mas lembrou de 37 boletos no meio do "om".' },
+  { id: 'familia', icon: '🏡', min: 10, ok: () => famIds().length > 0, n: () => 'Passar mais tempo com a família', how: 'Pessoas → conversar e passar tempo juntos',
+    base: () => ({ ids: famIds() }), prog: (G, c, A) => [Math.min(3, c.ids.reduce((s, id) => s + sum(A, ['spend_' + id, 'talk_' + id]), 0) + (A.bbq || 0)), 3],
+    rw: (G, c) => { c.ids.forEach(id => { const p = B.npc(id); if (p && p.alive) B.bond(p, 3); }); B.stat('hap', 2); },
+    win: () => 'Teve até foto de família em que todo mundo saiu de olho aberto.',
+    fail: () => 'Você ia passar mais tempo com a família. Acabou vendo todo mundo só no grupo do ZapZap.' },
+  { id: 'tube', icon: '📹', min: 10, ok: G => !!G.tube, n: () => 'Postar 3 vídeos no BoboTube', how: 'Seu canal no BoboTube',
+    prog: (G, c, A) => [A.tb_vid || 0, 3], rw: () => B.stat('hap', 2), win: () => 'O algoritmo te notou. Pelo menos por uma semana.',
+    fail: () => 'Você gravou a introdução do vídeo 11 vezes e não postou nenhum.' },
+  { id: 'amor', icon: '💘', min: 18, ok: G => !B.partner() && !G.prison, n: () => 'Arranjar um amor', how: 'Pessoas → procurar amor',
+    prog: () => [B.partner() ? 1 : 0, 1], rw: () => B.stat('hap', 3), win: () => 'Seu status mudou para "num relacionamento sério". A tia do zap já quer data do casamento.',
+    fail: () => 'Sua meta amorosa terminou como sempre: você, o sofá e uma série coreana.' },
+  { id: 'linha', icon: '😇', min: 14, ok: G => (G.flags.crimes || 0) >= 2 || (G.record && G.record.length > 0), n: () => 'Andar na linha (nada de crimes)', how: 'É só ficar longe de Crimes',
+    prog: (G, c, A) => [sum(A, ['crime', 'steal', 'cr_heist', 'mafiajob', 'corrupt', 'bicho']) ? 0 : 1, 1], rw: () => B.stat('karma', 4),
+    win: () => 'Um ano inteiro de ficha limpa. Sua mãe acendeu uma vela de agradecimento.',
+    fail: () => 'Sua meta de andar na linha durou até a primeira oportunidade.' }
+];
+const DEF = {}; D.forEach(d => { DEF[d.id] = d; });
+GL.DEF = DEF;
+
+const avail = G => {
+  const a = G.me.age, out = [];
+  for (const d of D) {
+    try {
+      if (a < (d.min || 10) || (d.max && a > d.max)) continue;
+      if (d.ok && !d.ok(G)) continue;
+      const c = d.mk ? d.mk(G) : {};
+      if (!c) continue;
+      out.push({ d, c, n: d.n(c), w: typeof d.w === 'function' ? d.w(G) : (d.w || 1) });
+    } catch (e) { console.error('goals', d.id, e); }
+  }
+  return out;
+};
+const progOf = (G, c, A, fim) => { const d = DEF[c.id]; if (!d) return [0, 1]; try { return d.prog(G, c, A || {}, fim); } catch (e) { return [0, 1]; } };
+const doneOf = (G, c, A, fim) => { const d = DEF[c.id]; if (!d) return false; try { if (d.done) return !!d.done(G, c, A || {}, fim); const [v, m] = d.prog(G, c, A || {}, fim); return v >= m; } catch (e) { return false; } };
+GL.progText = (G, c) => {
+  const d = DEF[c.id], A = (G.yr && G.yr.acts) || {};
+  if (!d) return '';
+  try { if (d.show) return d.show(G, c, A); } catch (e) { return ''; }
+  const [v, m] = progOf(G, c, A, false);
+  if (d.money) return `${B.fmt(Math.min(v, m))} de ${B.fmt(m)}`;
+  if (d.grade) return `Nota atual: ${v} · meta: ${c.id === 'nota80' ? 'acima de 80' : m}`;
+  if (m === 1) return v >= 1 ? 'Feito! ✅' : 'Ainda não';
+  return `${Math.min(v, m)} de ${m}${v >= m ? ' ✅' : ''}`;
+};
+
+// começa uma meta (usado pela escolha no popup; útil para testes)
+GL.start = (id, c0) => {
+  const G = B.G, d = DEF[id]; if (!d) return null;
+  try {
+    if (G.me.age < (d.min || 10) || (d.ok && !d.ok(G))) return null; // a situação mudou entre a oferta e a escolha (perdeu o emprego, largou o vício...)
+    const c = Object.assign({ id, a: G.me.age, y: G.year, i: d.icon }, c0 || (d.mk ? d.mk(G) : {}) || {});
+    if (c.pid) { const p = B.npc(c.pid); if (!p || !p.alive) return null; }
+    c.n = d.n(c);
+    if (d.base) Object.assign(c, d.base(G, c));
+    st().cur = c;
+    return c;
+  } catch (e) { console.error('goals start', id, e); return null; }
+};
+
+const offer = G => {
+  const opts = [], pool = avail(G);
+  while (opts.length < 3 && pool.length) { const o = B.pickW(pool, x => x.w); opts.push(o); pool.splice(pool.indexOf(o), 1); }
+  if (opts.length < 2) return false;
+  return B.softPop({
+    icon: '🎆', title: 'Metas para o ano',
+    text: `Ano novo, você nov${B.o()}! (Pelo menos até o Carnaval.) Qual vai ser a sua meta para ${G.year}?`,
+    choices: opts.map(o => ({ t: `${o.d.icon} ${o.n}`, sub: o.d.how, fx: () => { const c = GL.start(o.d.id, o.c); return c ? `🎯 Meta de ${c.y}: ${lower(c.n)}. Agora é com você!` : 'A meta escapuliu antes de começar.'; } }))
+      .concat([{ t: 'Sem metas este ano', fx: () => 'Sem metas este ano. Zero expectativa, zero decepção.' }])
+  });
+};
+
+// balanço da meta do ano anterior (no fim do +1 ano: salário, promoções e a nota final já foram processados)
+const review = G => {
+  const s = st(), c = s.cur;
+  if (!c || c.a >= G.me.age) return;
+  s.cur = null;
+  const d = DEF[c.id]; if (!d) return;
+  const A = (G.yrLast && G.yrLast.age === c.a) ? G.yrLast.acts : {};
+  const ok = doneOf(G, c, A, true);
+  s.n++; if (ok) s.w++;
+  s.h.push({ a: c.a, y: c.y, n: c.n, i: c.i, ok: ok ? 1 : 0 }); if (s.h.length > 8) s.h.splice(0, s.h.length - 8);
+  if (ok) {
+    try { if (d.rw) d.rw(G, c); } catch (e) { console.error('goals rw', e); }
+    B.stat('hap', B.rand(4, 7));
+    let w = ''; try { w = d.win ? d.win(c, G) : ''; } catch (e) { w = ''; }
+    B.log(`🎯 Meta cumprida: ${lower(c.n)}! ${w}`.trim(), 'good');
+    if ([5, 10, 20].includes(s.w)) B.memory(`Cumpriu ${s.w} metas de Ano-Novo`, '🎯');
+  } else {
+    let f = ''; try { f = d.fail ? d.fail(c, G) : ''; } catch (e) { f = ''; }
+    B.log(`📝 ${f || 'A meta do ano passado não rolou. Fica pra próxima.'}`);
+  }
+};
+
+B.on('afterYear', G => {
+  if (!G || !G.me || G.dead) return;
+  const s = st(), a = G.me.age;
+  review(G);
+  if (a < 10 || G.prison || B.away() || s.cur) return;
+  if (s.off != null && a - s.off <= 3) return; // pelo menos 3 anos de folga entre ofertas
+  if (!B.chance(P)) return;
+  if (offer(G)) s.off = a;
+}, 92);
+
+// ---------- ficha: meta atual e histórico ----------
+GL.view = () => {
+  const G = B.G, s = st(), c = s.cur, items = [];
+  if (c) {
+    items.push({ h: `Meta de ${c.y}` });
+    items.push({ icon: c.i || '🎯', t: c.n, s: GL.progText(G, c), hot: doneOf(G, c, (G.yr && G.yr.acts) || {}, false) });
+    const d = DEF[c.id]; if (d && d.how) items.push({ note: B.esc(`Dica: ${d.how}. O balanço sai quando o ano virar.`) });
+  }
+  items.push({ h: 'Histórico', r: s.n ? `${Math.round(s.w / s.n * 100)}% cumpridas` : '' });
+  if (!s.h.length) items.push({ empty: 'Nenhuma meta encerrada ainda.' });
+  for (const h of s.h.slice().reverse()) items.push({ icon: h.ok ? '✅' : '❌', t: `${h.y}: ${h.n}`, s: h.ok ? 'Cumprida' : 'Não rolou' });
+  items.push({ note: 'A partir dos 10 anos, no começo de alguns anos, você pode escolher uma meta. Cumpriu? Ganha um gás. Não cumpriu? Ninguém precisa saber.' });
+  return { title: 'Metas do ano', items };
+};
+B.addMenu('me', {
+  id: 'gl_ficha', order: 21, prison: true,
+  cond: G => !!(G.gl && (G.gl.cur || G.gl.n)),
+  item: G => {
+    const s = st(), c = s.cur, rate = s.n ? `${s.w} de ${s.n} ${pf(s.n, 'meta cumprida', 'metas cumpridas')}` : '';
+    if (c) return { icon: c.i || '🎯', t: `Meta de ${c.y}: ${c.n}`, s: GL.progText(G, c) + (rate ? ' · ' + rate : ''), go: true, fn: () => B.ui.push(GL.view) };
+    return { icon: '🎯', t: 'Metas do ano', s: rate || 'Nenhuma meta agora', go: true, fn: () => B.ui.push(GL.view) };
+  }
+});
+
+})();

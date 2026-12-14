@@ -52,7 +52,7 @@ B.on('year', G => {
   let dp = B.rand(-6, 6) + (G.me.int - 50) / 15;
   if (B.trait('esforcado')) dp += 4; if (B.trait('preguicoso')) dp -= 5;
   if (d && d.skill) dp += B.skill(d.skill) / 25;
-  if (G.yr.workHard) dp += 6;
+  if (G.yr.workHard || (G.yrPrev && G.yrPrev.workHard)) dp += 6; // trabalhou duro no ano que passou
   if (G.dis.some(x => x.id === 'burnout' || x.id === 'depressao')) dp -= 6;
   j.perf = B.clamp(Math.round(j.perf + dp));
   // estresse

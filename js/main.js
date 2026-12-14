@@ -41,8 +41,11 @@ const boot = () => {
   $('createBack').onclick = () => { B.sfx('tap'); S.title(); };
   window.addEventListener('resize', () => UI.renderSides && UI.renderSides());
   S.title();
-  // novidades da versão 6 (uma vez)
-  if (!B.meta.v6) {
+  // novidades da versão 7 (uma vez; quem nunca viu a 6 vê só esta, que é a mais recente)
+  if (!B.meta.v7) {
+    B.meta.v7 = true; B.meta.v6 = true; B.saveMeta();
+    setTimeout(() => UI.modal({ icon: '🎉', title: 'Novidades do BoboLife 7', html: '<div style="text-align:left;line-height:1.55">🏺 <b>Relíquias de família</b> que passam de geração em geração (e ganham história)<br>⚱️ <b>O velório</b> na tela de morte: quem foi, o discurso e a briga pela herança<br>🏅 <b>Competições</b> em Hobbies: do torneio do bairro ao Mundial, com estante de troféus<br>🧬 <b>Personalidade que muda</b> conforme você vive<br>🎆 <b>Metas de Ano-Novo</b> (quando você quiser)<br>🪦 Escolha o seu <b>epitáfio</b> a partir dos 60<br>📔 Centenas de momentos novos no diário<br>🧮 Economia mais realista e muitas correções de coerência</div>', choices: [{ t: 'Bora viver!', cls: 'primary' }] }), 400);
+  } else if (!B.meta.v6) {
     B.meta.v6 = true; B.saveMeta();
     setTimeout(() => UI.modal({ icon: '🎉', title: 'Novidades do BoboLife', html: '<div style="text-align:left;line-height:1.55">👑 <b>Nascer na realeza</b> (modo de vida na criação)<br>💬 <b>ZapZap</b>: o grupo da família reage à sua vida<br>📹 <b>BoboTube</b>, 🕶️ <b>espião</b> e 🚀 <b>astronauta</b><br>💼 <b>O Grande Golpe</b> em Crimes<br>🕹️ <b>7 minijogos</b> e o Fliperama do Bairro<br>📅 <b>Vida do dia</b> na tela inicial<br>📰 <b>Jornal</b> e cartão da vida na morte<br>🧑‍🤝‍🧑 sogros, bichos, viagens, feriados e +1.300 eventos novos<br>🏆 191 conquistas e 22 histórias novas em capítulos</div>', choices: [{ t: 'Bora viver!', cls: 'primary' }] }), 400);
   }

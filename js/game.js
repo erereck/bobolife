@@ -333,6 +333,7 @@ B.on('year', G => {
 B.ageUp = () => {
   const G = B.G;
   if (!G || G.dead || G._queue.length) return false;
+  G.yrPrev = { workHard: !!(G.yr && G.yr.workHard), studied: !!(G.yr && G.yr.studied) }; // o que se fez no ano que acabou (os hooks rodam já com G.yr zerado)
   G.yr = { acts: {} };
   G._deltas = {};
   G.me.age++;
@@ -512,5 +513,7 @@ B.continueAs = kidId => {
       B.log(`Seus pais te entregaram a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good');
       if (v > B.price(50000)) B.memory('Recebeu a poupança da infância: ' + B.fmt(v), '🐷');
     }
+    // objetos raros ganhos na infância: aos 18 passam a valer o preço de adulto (antes, vender era coisa dos pais)
+    if (G.me.age >= 18) for (const it of G.assets || []) if (it && it.adultValue) { it.value = Math.max(it.value || 0, it.adultValue); delete it.adultValue; }
   }, 3);
 })();

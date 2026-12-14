@@ -1,0 +1,357 @@
+/* BoboLife — O velório: quem foi, o discurso, a briga pela herança e o epitáfio escolhido em vida */
+'use strict';
+(function () {
+const B = window.B;
+B.sys = B.sys || {};
+const FN = B.sys.funeral = {};
+const esc = s => B.esc(s);
+
+// ---------- utilidades ----------
+const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const joinE = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+// minúscula só em palavra comum ("BoboTuber" e "Bola de Ouro" ficam como estão)
+const lcw = s => { s = String(s || ''); const w = s.split(' ')[0]; return /^[A-ZÀ-Ý][a-zà-ÿ]/.test(s) && !/[A-ZÀ-Ý]/.test(w.slice(1)) ? s[0].toLowerCase() + s.slice(1) : s; };
+const ga = (G, s) => { s = String(s ?? ''); return G.me.g === 'f' ? s.replace(/o\(a\)/g, 'a').replace(/\(a\)/g, 'a') : s.replace(/\(a\)/g, ''); };
+const pg = (p, m, f) => p && p.g === 'f' ? f : m;
+const relTxt = p => `${pg(p, 'o', 'a')} ${B.relName(p).toLowerCase()} ${p.first}`; // "a filha Bia"
+const safeTitles = G => { try { const t = B.sys.ach && B.sys.ach.titles ? B.sys.ach.titles(G) : []; return t && t.length ? t : [{ icon: '🌱', n: 'Vida simples' }]; } catch (e) { return [{ icon: '🌱', n: 'Vida simples' }]; } };
+const profOf = G => {
+  try { if (B.screens && B.screens.lastProfession) { const p = B.screens.lastProfession(G); if (p && p !== '—') return p; } } catch (e) { }
+  if (G.job) { const t = B.jobTitle(); if (t && t !== '—') return t; }
+  const last = (G.jobsHad || []).slice(-1)[0], d = last && B.jobDef(last);
+  return d ? B.jt(d.name) : null;
+};
+
+// ======================================================================
+// quem vai ao velório
+// ======================================================================
+const PRIO = { conjuge: 100, mae: 96, pai: 94, filho: 90, noivo: 88, namorado: 86, avo: 84, melhoramigo: 82, irmao: 78, pet: 74, neto: 70, enteado: 62, padrasto: 55, amigo: 52, ex: 40, excon: 40, sogro: 34, tio: 34, primo: 32, sobrinho: 30, amante: 30, cunhado: 26, inimigo: 22, chefe: 14, colega: 14, conhecido: 4 };
+const ALWAYS = new Set(['conjuge', 'mae', 'pai', 'filho', 'ex', 'excon', 'inimigo', 'amante', 'primo', 'tio']);
+// quantos de cada tipo aparecem na lista (o resto entra no "e mais X pessoas")
+const CAP = { filho: 4, neto: 2, irmao: 3, amigo: 2, pet: 2, avo: 2 };
+const LINES = {
+  conjuge: (p, x) => (p.bond ?? 50) < 40
+    ? x.pick(['Apareceu, recebeu os pêsames com cara de paisagem e foi embora antes do café.', 'Passou o velório perguntando onde estavam os documentos do carro.'])
+    : x.pick(['Não soltou a sua mão nem por um minuto e ainda brigou com o florista pelo tom das rosas.', 'Chorou o velório inteiro e, entre um soluço e outro, contou para todo mundo que você roncava.', 'Usou o perfume que você mais gostava (e que ninguém mais aguentava).', `Ficou ${pg(p, 'sentado', 'sentada')} do seu lado, contando baixinho os capítulos da novela, como sempre.`]),
+  mae: (p, x) => x.pick(['Levou o seu lanche favorito da época da escola e deixou do lado das flores.', `Mostrou para todo mundo a sua foto de bebê ${x.g('pelado', 'pelada')} na banheira. Todo mundo mesmo.`, 'Disse que mãe nenhuma devia passar por isso, e passou o velório inteiro arrumando a sua gola.']),
+  pai: (p, x) => x.pick(['Ficou firme o velório inteiro e desabou na hora de assinar o livro de presença.', 'Contou pela décima vez a história do seu primeiro tombo de bicicleta. Todo mundo riu na hora certa.', 'Ficou na porta cumprimentando cada um, do jeito que fazia nas suas festas de aniversário.']),
+  filho: (p, x) => p.age < 12
+    ? x.pick(['Perguntou se você ia virar estrela. Todo mundo disse que sim.', 'Deixou um desenho seu, de capa de super-herói, em cima do caixão.'])
+    : p.age < 18 ? `Fingiu que estava tudo bem e foi chorar ${pg(p, 'escondido', 'escondida')} no banheiro.`
+    : (p.bond ?? 50) < 35 ? x.pick(['Veio, mas passou boa parte do tempo no estacionamento, atendendo ligação.', 'Chegou no finalzinho, com cara de quem queria ter vindo antes. Muito antes.'])
+    : x.pick(['Chegou direto do aeroporto, de mala e tudo, e foi abraçar o caixão.', 'Fez a playlist do velório: abriu com sofrência e fechou com axé, como você pediu.', 'Passou a noite mostrando as suas fotos antigas no celular para quem quisesse (e para quem não quisesse).', `Herdou a sua mania de chegar cedo: foi ${pg(p, 'o primeiro', 'a primeira')} a chegar e ${pg(p, 'o último', 'a última')} a sair.`]),
+  neto: (p, x) => p.age < 13
+    ? x.pick(['Desenhou você de super-herói e colocou o desenho em cima do caixão.', 'Perguntou se no céu tem Wi-Fi. Ninguém soube responder.'])
+    : x.pick(['Contou que aprendeu a dirigir com você, e que até hoje não superou o trauma.', 'Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.']),
+  avo: (p, x) => x.pick([`Disse para todo mundo que você era ${x.g('o neto preferido', 'a neta preferida')}. Na frente dos outros netos.`, 'Disse que não era para ser nessa ordem, e ficou segurando a sua foto o tempo todo.']),
+  irmao: (p, x) => x.pick(['Lembrou das brigas pelo controle remoto e riu chorando.', `Confessou, enfim, que foi ${pg(p, 'ele', 'ela')} quem quebrou o vaso da sala em ${x.vaso}.`, 'Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês dois.']),
+  melhoramigo: (p, x) => x.pick(['Contou a história mais constrangedora da sua vida, e o velório inteiro gargalhou.', 'Trouxe um pastel de feira e deixou do lado das flores, "para a viagem".', 'Leu em voz alta as mensagens mais antigas de vocês no ZapZap. Algumas foram censuradas.']),
+  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', 'Assinou o livro de presença com uma piada interna que só vocês dois entendiam.', 'Trouxe o violão e tocou aquela música desafinada de sempre. Ninguém teve coragem de pedir para parar.']),
+  namorado: (p, x) => x.pick(['Chorou muito, mas antes postou uma foto de vocês com uma legenda enorme.', 'Usou o seu moletom o velório inteiro e não pretende devolver.']),
+  noivo: () => 'Ainda usava a aliança de noivado e disse que o "sim" continua valendo.',
+  ex: (p, x) => x.pick(['Apareceu de óculos escuros, ficou cinco minutos e foi embora sem falar com ninguém.', 'Mandou uma coroa de flores escrito "Sem ressentimentos (quase)".', 'Sentou no fundo e chorou mais do que gostaria de admitir.']),
+  amante: () => 'Ficou no fundo, de óculos escuros e chapéu. A família ainda está tentando descobrir quem era.',
+  tio: (p, x) => x.pick(['Perguntou para todo mundo se você "deixou alguma coisa".', 'Cochilou na cadeira e roncou bem na hora da oração.']),
+  primo: (p, x) => x.pick(['Perguntou do testamento antes mesmo de dar os pêsames.', 'Trouxe a família inteira e ainda levou docinho para casa num guardanapo.']),
+  sobrinho: (p, x) => x.pick(['Lembrou que você dava as melhores mesadas, escondido dos pais.', `Contou que você foi ${x.g('o tio', 'a tia')} que ensinou todos os palavrões que ${pg(p, 'ele', 'ela')} sabe.`]),
+  cunhado: (p, x) => x.pick(['Comentou o preço do caixão em voz alta. Duas vezes.', 'Ficou responsável pelo café e errou a mão no açúcar, como em todo Natal.']),
+  sogro: (p, x) => x.pick(['Chorou mais que todo mundo. Ninguém esperava, muito menos você.', 'Admitiu, finalmente, que você era uma boa escolha. Tarde, mas admitiu.']),
+  inimigo: (p, x) => x.pick(['Veio conferir pessoalmente. Saiu com uma cara estranha, quase de saudade.', 'Mandou flores. As mais baratas da floricultura, mas mandou.']),
+  chefe: (p, x) => x.pick(['Perguntou se você tinha deixado a senha do computador anotada em algum lugar.', `Fez um discurso curto, chamou você de "colaborador${x.g('', 'a')} exemplar" e errou o seu sobrenome.`]),
+  colega: (p, x) => x.pick(['Veio pelo café, ficou pelo pão de queijo e saiu falando bem de você.', `Contou que você salvou o emprego ${pg(p, 'dele', 'dela')} numa sexta-feira às 17h59.`]),
+  enteado: (p, x) => `Disse que você foi mais ${x.g('pai', 'mãe')} do que muita gente.`,
+  padrasto: p => `Ficou num cantinho, ${pg(p, 'emocionado', 'emocionada')}, segurando um lenço que já não dava conta.`,
+  conhecido: () => 'Ninguém sabe direito de onde conhecia você, mas comeu muito bem e se emocionou de verdade.',
+  pet: (p, x) => {
+    const sp = String(p.species || '');
+    if (sp === 'Cachorro') return x.pick([`Ficou ${pg(p, 'deitado', 'deitada')} ao lado do caixão, com o focinho em cima do seu sapato.`, 'Não saiu do lado do caixão nem para comer. Nem para comer picanha.']);
+    if (sp === 'Gato') return 'Fingiu indiferença o velório inteiro. Depois, foi dormir em cima do seu travesseiro.';
+    if (sp === 'Papagaio') return 'Repetiu o seu bordão favorito bem na hora mais silenciosa da cerimônia.';
+    return 'Não saiu de perto do caixão nem para comer.';
+  }
+};
+LINES.excon = LINES.ex;
+const lineFor = (p, x) => {
+  if (p.rel !== 'pet' && p.age < 4) return `Ainda ${pg(p, 'pequenininho', 'pequenininha')}, passou a cerimônia no colo de alguém, sem entender nada. Às vezes, isso é uma bênção.`;
+  const f = LINES[p.rel];
+  return f ? f(p, x) : 'Veio, abraçou todo mundo e ficou até o fim.';
+};
+
+// ======================================================================
+// o discurso
+// ======================================================================
+const BORING = /^(Nasceu|Fez 18|Deu os primeiros|Primeira palavra|Aprendeu a andar|Sonho:|Assumiu o legado|Recebeu a poupança)/;
+const YOU = /\b(te|você|Você|seu|sua|teu|tua|contigo)\b/;
+const VERB = /^(Fez|Foi|Teve|Viu|Deu|Disse|Trouxe|Pôs|Quis|Veio|Esteve|[A-ZÀ-Ý][a-zà-ÿ]+(ou|eu|iu)|[A-ZÀ-Ý][a-zà-ÿ]+-se)(\s|$)/;
+const ICW = { '🏆': 10, '🇧🇷': 10, '🦄': 9, '💰': 8, '🍀': 8, '🚀': 8, '🎬': 8, '🏛️': 8, '🥇': 8, '🎯': 8, '🌠': 8, '💯': 8, '🎸': 7, '🎶': 7, '📺': 7, '🌟': 7, '⚽': 6, '💒': 6, '💡': 6, '📹': 6, '📈': 5, '🎓': 5, '⭐': 5, '👶': 4, '✈️': 4, '💍': 4, '🔑': 4 };
+const bestMoment = (G, R) => {
+  const ms = (G.moments || []).filter(m => m && m.t && m.icon !== '🕯️' && !BORING.test(m.t) && !YOU.test(m.t) && !m.t.includes(':') && VERB.test(m.t));
+  if (!ms.length) return null;
+  return ms.map(m => ({ m, s: (/Ensino (Médio|Fundamental)/.test(m.t) ? 1 : (ICW[m.icon] ?? 3)) + R() * 2 })).sort((a, b) => b.s - a.s)[0].m;
+};
+const tribute = (G, x, sp) => {
+  const F = G.me.first, age = G.me.age, mn = safeTitles(G)[0].n || '', o = x.g('o', 'a');
+  const kidsN = Math.max((G.flags && G.flags.kids) || 0, (G.npcs || []).filter(p => p.rel === 'filho').length);
+  const T = [], add = (w, t) => T.push({ w, t });
+  if (/Bilionári|Magnata|Milionári/.test(mn)) add(3, `${F} podia comprar quase tudo. Mas o que mais gostava era de pastel de feira com caldo de cana.`);
+  if (/^Presidente/.test(mn)) add(4, 'Governou o país inteiro, mas nunca conseguiu governar o grupo da família no zap.');
+  else if (/^Polític/.test(mn)) add(3, 'Prometeu asfaltar a rua e, no fim, asfaltou quase metade. Para quem é da política, isso é muito.');
+  if (/^Sant/.test(mn) || G.karma >= 85) add(3, `Nunca deixou ninguém sem ajuda, sem carona ou sem marmita. O céu ganhou ${x.g('um voluntário', 'uma voluntária')} de primeira.`);
+  if (/^Vil/.test(mn) || G.karma <= 15) add(3, `Não vou mentir: ${F} não era fácil. Mas era ${x.g('nosso', 'nossa')}.`);
+  if (/Celebridade|Estrela|Hollywood|BBB/.test(mn)) add(3, `Para o mundo, ${F} era uma estrela. Para a gente, era quem sempre esquecia o guarda-chuva na casa dos outros.`);
+  if (/Criminos|Ex-detent|Fugitiv|Chef/.test(mn)) add(3, `${F} errou, pagou e às vezes errou de novo. Mas nunca faltou a um aniversário da família.`);
+  if (/do mundo|^Jogador/.test(mn)) add(3, 'Fez o país inteiro gritar gol. Em casa, gritava mesmo era com o juiz da TV.');
+  if (/^Gênio/.test(mn)) add(3, 'Era a pessoa mais inteligente que eu conheci, e mesmo assim não conseguia abrir um pote de palmito.');
+  if (/numerosa/.test(mn)) add(3, `Criou ${kidsN} filhos e ainda achava tempo para dar bronca nos filhos dos vizinhos.`);
+  if (/^Romântic/.test(mn)) add(3, 'Amou muito, e casou quase tanto quanto amou.');
+  if (/^Viajante/.test(mn)) add(3, 'Conheceu meio mundo e voltava sempre dizendo que comida boa mesmo era a de casa.');
+  if (/^Workaholic/.test(mn)) add(3, 'Trabalhou a vida inteira. Hoje, pela primeira vez, tirou folga sem pedir para ninguém.');
+  if (/^Centenári/.test(mn)) add(4, `Viveu ${age} anos e reclamou de todos eles, sempre com razão e sempre com graça.`);
+  if (/Partiu cedo/.test(mn)) add(4, 'Foi pouco tempo, mas foi o suficiente para encher a nossa vida de bagunça boa.');
+  if (/^Astronauta/.test(mn)) add(3, 'Foi ao espaço e voltou. Desta vez, foi mais longe ainda.');
+  if (/^Sortud/.test(mn)) add(3, 'Ganhou na loteria e, mesmo assim, continuou pedindo desconto na feira.');
+  if (/^Vagabund/.test(mn)) add(3, `${F} nunca correu atrás de nada. Mas, quando alguém precisava, ${x.g('ele', 'ela')} estava lá. Geralmente no sofá.`);
+  if (/Empresári|startups/.test(mn)) add(3, 'Construiu um negócio do zero e nunca esqueceu o nome de ninguém da equipe. Nem o da moça do cafezinho.');
+  try {
+    const dd = G.dream && B.sys.dreams && B.sys.dreams.def ? B.sys.dreams.def(G.dream) : null;
+    if (dd && G.dreamDone) add(3, `Sonhou em ${lcw(ga(G, dd.n))} e conseguiu. Quantos de nós podem dizer isso?`);
+  } catch (e) { }
+  const m = bestMoment(G, x.R);
+  // "Formou-se no Ensino Médio" → "o dia em que Ana se formou no Ensino Médio"
+  if (m) add(3, `Nunca vou esquecer o dia em que ${F} ${lcw(String(m.t).replace(/[.!]+$/, '')).replace(/^(\S+)-se\b/, 'se $1')}.`);
+  const prof = age >= 35 ? profOf(G) : null;
+  if (prof) add(2, `Foi ${lcw(prof)} por muitos anos e nunca reclamou. Mentira: reclamava todo santo dia, mas ia.`);
+  if (sp && sp.rel === 'filho') add(2, 'Me ensinou a andar de bicicleta, a pedir desculpa e a nunca, jamais, sair de casa sem casaco.');
+  add(1, `${F} viveu do jeito que quis: meio bob${o}, muito intens${o} e sempre atrasad${o} para o almoço.`);
+  add(1, 'A gente vai sentir falta até das suas manias. Principalmente das suas manias.');
+  add(1, `Valeu por tudo, ${F}. Inclusive pelas piadas ruins.`);
+  let r = x.R() * T.reduce((s, t) => s + t.w, 0);
+  for (const t of T) { r -= t.w; if (r <= 0) return t.t; }
+  return T[T.length - 1].t;
+};
+
+// ======================================================================
+// monta o velório (determinístico por vida: redesenhar não muda nada)
+// ======================================================================
+const PLACES = ['na capela do bairro, com café ralo e bolacha de maisena', 'no salão de festas do prédio, com pão de queijo liberado', 'no clube do bairro, logo depois do bingo', 'na casa da família (favor tirar o sapato)', 'na igrejinha da esquina, com o coral desafinado da paróquia'];
+FN.build = (G = B.G) => {
+  const me = G.me, F = me.first, fem = me.g === 'f', age = me.age, fame = G.fame || 0, cpi = G.cpi || 1;
+  const R = rng(hash(['velorio', B.name(me), G.birthYear, G.year, (G.dead && G.dead.cause) || '', age].join('|')));
+  // pick sem repetir frase no mesmo velório
+  const used = new Set();
+  const key = s => String(s).slice(0, 24);
+  const pick = a => { const ok = a.filter(s => !used.has(key(s))); const arr = ok.length ? ok : a; const v = arr[Math.floor(R() * arr.length)]; used.add(key(v)); return v; };
+  const x = { R, pick, g: (m, f) => (fem ? f : m), vaso: G.birthYear + 6 + Math.floor(R() * 9) };
+  const npcs = G.npcs || [];
+
+  // onde
+  let place = null;
+  if (G.prison) place = 'no pátio do presídio, com autorização especial e dois agentes de olho no relógio';
+  else if (G.space && G.space.away) place = 'na Terra, com um capacete vazio em cima do caixão (a nave ainda estava voltando)';
+  else if (G.royal && ['monarch', 'heir'].includes(G.royal.st)) place = 'na Catedral Real da Bobônia, com a Guarda Real de luvas brancas';
+  else if (fame >= 70) place = 'no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão';
+  else {
+    // mesmo lugar anunciado no jornal (se o jornal anunciou)
+    try { const ob = B.sys.press && B.sys.press.obit ? B.sys.press.obit(G) : null; const mm = ob && /O velório será (.+?)\.(?:\s|$)/.exec((ob.paras || []).join(' ')); if (mm) place = mm[1]; } catch (e) { }
+    if (!place) place = age < 14 ? 'na quadra da escola, decorada com balões e cartazes feitos pela turma' : x.pick(PLACES);
+  }
+
+  // quem foi
+  const cand = npcs.filter(p => p && p.alive && !p.away && PRIO[p.rel] != null && ((p.bond ?? 50) >= 15 || ALWAYS.has(p.rel)));
+  const came = cand.map(p => {
+    const skip = (p.rel === 'ex' || p.rel === 'excon') ? R() < 0.5 : p.rel === 'inimigo' ? R() < 0.6 : p.rel === 'amante' ? R() < 0.4 : false;
+    return { p, s: skip ? -1 : PRIO[p.rel] + (p.bond ?? 50) * 0.25 + R() * 14 };
+  }).filter(c => c.s > 0).sort((a, b) => b.s - a.s).map(c => c.p);
+  const shown = [], perRel = {};
+  for (const p of came) {
+    if (shown.length >= 8) break;
+    const cap = CAP[p.rel] || 1;
+    if ((perRel[p.rel] || 0) >= cap) continue;
+    perRel[p.rel] = (perRel[p.rel] || 0) + 1;
+    shown.push(p);
+  }
+  const people = shown.map(p => ({ p, label: B.relName(p), line: lineFor(p, x) }));
+  const humans = came.filter(p => p.rel !== 'pet');
+  const restH = humans.filter(p => !shown.includes(p)).length;
+
+  // o resto da multidão
+  const lonely = humans.length <= 2 && fame < 25 && (G.karma ?? 50) < 75;
+  let more = restH, moreTxt;
+  if (lonely) {
+    moreTxt = humans.length === 0 ? 'Não foi quase ninguém: só o coveiro, que tirou o boné, e o pombo de sempre, que ficou até o fim.'
+      : `Além ${humans.length === 1 ? 'dessa pessoa' : 'dessas duas pessoas'}, só apareceram o coveiro e o pombo de sempre, que ficou até o fim.`;
+  } else {
+    const kinds = [];
+    let tail = '';
+    if (restH) kinds.push('parentes de todos os graus');
+    if (age < 18) { more += 20 + Math.floor(R() * 25); kinds.push('a turma inteira da escola, com um cartaz escrito "SAUDADE"'); }
+    else if (age < 90) { more += 2 + Math.floor(R() * 8); kinds.push('vizinhos'); }
+    else kinds.push('os netos dos amigos que já tinham partido antes');
+    if (G.job || (G.jobsHad || []).length) { more += 2 + Math.floor(R() * 10); kinds.push('colegas de trabalho'); }
+    if ((G.karma ?? 50) >= 75) { more += 10 + Math.floor(R() * 40); kinds.push('gente que você ajudou um dia e nunca esqueceu'); }
+    if (fame >= 25) {
+      more += Math.round(B.fameAudience(fame) * 0.002);
+      kinds.push(fame >= 80 ? 'milhares de fãs' : fame >= 50 ? 'fãs com cartazes' : 'curiosos que te conheciam da internet');
+      tail = fame >= 80 ? ' Do lado de fora, três drones da imprensa e um vendedor de pipoca.' : fame >= 50 ? ' Na porta, um repórter da TV entrevistava quem saía.' : '';
+    }
+    if ((G.record || []).length >= 2) kinds.push('um delegado que veio "só para garantir"');
+    moreTxt = (more > 0 ? `E mais ${more === 1 ? '1 pessoa' : B.num(more) + ' pessoas'}, entre ${joinE(kinds)}.` : `Entre os presentes, ${joinE(kinds)}.`) + tail;
+  }
+
+  // discurso
+  const kidsAd = came.filter(p => p.rel === 'filho' && p.age >= 14).sort((a, b) => (b.bond ?? 0) - (a.bond ?? 0));
+  const sp = kidsAd[0] || came.find(p => p.rel === 'conjuge') || came.find(p => p.rel === 'melhoramigo' && p.age >= 10) || came.find(p => p.rel === 'irmao' && p.age >= 12) || came.find(p => p.rel === 'mae' || p.rel === 'pai') || came.find(p => ['amigo', 'neto', 'noivo', 'namorado'].includes(p.rel) && p.age >= 12) || null;
+  const how = x.pick([', que leu o discurso no verso de uma conta de luz', ', que falou sem papel e não conseguiu terminar', ', que pegou o microfone e ninguém mais conseguiu tirar', ', com a voz embargada e o papel tremendo na mão']);
+  const speech = { t: tribute(G, x, sp), by: sp ? `${B.relName(sp)} ${sp.first}${how}` : 'O celebrante, que não conhecia você e leu tudo de um papelzinho' };
+
+  // herança, testamento, relíquias
+  const notes = [];
+  const kidsAll = npcs.filter(p => p.alive && p.rel === 'filho');
+  const kidsBig = kidsAll.filter(p => p.age >= 14);
+  const spouse = npcs.find(p => p.alive && p.rel === 'conjuge');
+  let nw = 0; try { nw = B.netWorth(G); } catch (e) { nw = G.money || 0; }
+  const heir = G.flags && G.flags.heir;
+  if (heir === 'gato') {
+    const cat = npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato');
+    notes.push(`📜 O testamento foi lido em voz alta: tudo fica para ${cat ? `${cat.first}, ${pg(cat, 'o gato', 'a gata')} da casa` : 'um gato'}. ${kidsBig[0] ? `${kidsBig[0].first} pediu para lerem de novo.` : 'Ninguém pediu para lerem de novo.'} ${cat ? pg(cat, 'O gato', 'A gata') : 'O gato'} bocejou.`);
+  } else if (heir) {
+    const h = npcs.find(p => p.id === heir);
+    if (h && h.alive) {
+      const others = kidsBig.filter(p => p.id !== h.id);
+      notes.push(`📜 O testamento foi lido: ${relTxt(h)} fica com tudo. ${others.length ? `${others[0].first} saiu sem se despedir do caixão.` : 'Ninguém se surpreendeu.'}`);
+    } else notes.push('📜 O testamento deixava tudo para alguém que já tinha partido. O advogado coçou a cabeça, pediu mais um café e dividiu tudo como manda a lei.');
+  } else if (kidsBig.length >= 2 && nw / cpi >= 400000) {
+    const [a, b, c] = B.shuffle(kidsBig);
+    let inh = null; try { inh = B.inheritance(G); } catch (e) { }
+    const W0 = (G.heirTo && typeof G.heirTo === 'object') ? G.heirTo : {};
+    const relic = Array.isArray(G.heir) && G.heir.find(r => !W0[r.id]);
+    const item = relic ? relic.a + ' ' + relic.nl : (G.assets || []).some(z => z.kind === 'casa') ? 'a casa' : x.pick(['a air fryer', 'a cadeira de balanço', 'o sofá retrátil', 'a coleção de panelas', 'o controle remoto da TV da sala']);
+    notes.push(`⚖️ O caixão nem tinha baixado e ${a.first} e ${b.first} já discutiam quem fica com ${item}. ${c ? `${c.first} sugeriu decidir no par ou ímpar.` : 'O advogado da família pediu um café e uma cadeira.'}${inh && inh.perKid > 0 ? ` Cada um deve receber uns ${B.fmt(inh.perKid)}, mas a briga, pelo visto, é por princípio.` : ''}`);
+  } else if (!kidsAll.length && !spouse && nw / cpi >= 50000 && age >= 18) {
+    notes.push('🏦 Sem herdeiros diretos, o banco mandou uma coroa de flores enorme, com o logotipo bem visível.');
+  }
+  if (nw / cpi <= -10000 && age >= 18) notes.push('💳 Entre as coroas de flores, uma do Serasa, com a faixa: "Até breve".');
+  if (Array.isArray(G.heir) && G.heir.length) {
+    const W = (G.heirTo && typeof G.heirTo === 'object') ? G.heirTo : {};
+    // agrupa por destino: "a moeda e o troféu vão para quem continuar a família"
+    // sem filhos, a relíquia volta para a família mais próxima (pais, irmãos, cônjuge)
+    const back = npcs.find(p => p.alive && !p.away && (p.rel === 'mae' || p.rel === 'pai')) || npcs.find(p => p.alive && !p.away && p.rel === 'irmao' && p.age >= 12) || spouse || null;
+    const groups = new Map();
+    for (const r of G.heir.slice(0, 4)) {
+      const k = W[r.id] && kidsAll.find(p => p.id === W[r.id]);
+      const key = k ? 'k' + k.id : kidsAll.length ? 'fam' : heir === 'gato' ? 'gato' : back ? 'back' : 'brecho';
+      if (!groups.has(key)) groups.set(key, { k: k || (key === 'back' ? back : null), list: [] });
+      groups.get(key).list.push(r.a + ' ' + r.nl);
+    }
+    const parts = [...groups.entries()].map(([key, gr]) => {
+      const pl = gr.list.length > 1, t = joinE(gr.list);
+      if (key === 'back') return `${t} ${pl ? 'voltam' : 'volta'} para as mãos d${relTxt(gr.k)}`;
+      if (gr.k) return `${t} ${pl ? 'ficam' : 'fica'} com ${gr.k.first}, como prometido`;
+      if (key === 'fam') return `${t} ${pl ? 'vão' : 'vai'} para quem continuar a família`;
+      if (key === 'gato') return `${t} ${pl ? 'ficaram' : 'ficou'} com o gato, junto com o resto`;
+      return `${t} ${pl ? 'foram parar' : 'foi parar'} num brechó do centro, com etiqueta de ${B.fmt(B.price(15))}`;
+    });
+    const extra = G.heir.length > 4 ? ` (e mais ${G.heir.length - 4 === 1 ? 'uma relíquia' : (G.heir.length - 4) + ' relíquias'})` : '';
+    notes.push(`🏺 ${B.cap(parts.join('; '))}${extra}.`);
+  }
+  const epi = typeof G.epitaph === 'string' && G.epitaph.trim() ? G.epitaph.trim().slice(0, 120) : '';
+  return { place, epitaph: epi, people, more, moreTxt, lonely, speech, notes };
+};
+
+// texto puro (para testes)
+FN.text = (G = B.G) => {
+  const d = FN.build(G);
+  return [`O VELÓRIO — foi ${d.place}.`, d.epitaph ? `Na lápide: “${d.epitaph}”` : '', 'QUEM FOI', ...d.people.map(x => `  ${x.p.first} (${x.label}): ${x.line}`), '  ' + d.moreTxt, 'O DISCURSO', `  “${d.speech.t}” — ${d.speech.by}`, ...d.notes.map(n => '  ' + n)].filter(Boolean).join('\n');
+};
+
+const avatar = p => { try { return B.avatar ? B.avatar(p) || '' : ''; } catch (e) { return ''; } };
+FN.html = (G = B.G) => {
+  const d = FN.build(G);
+  const ppl = d.people.map(x => `<li><span class="fn-av">${avatar(x.p)}</span><div><b>${esc(x.p.first)}</b> <small>${esc(x.label)}</small><p>${esc(x.line)}</p></div></li>`).join('');
+  return `<div class="fn-box">
+  <h3 class="fn-h">⚱️ O velório</h3>
+  <p class="fn-place">Foi ${esc(d.place)}.</p>
+  ${d.epitaph ? `<p class="fn-epi">🪦 Na lápide, como você pediu:<span>“${esc(d.epitaph)}”</span></p>` : ''}
+  <h4 class="fn-sub">Quem foi</h4>
+  ${ppl ? `<ul class="fn-ppl">${ppl}</ul>` : ''}
+  <p class="fn-more">${esc(d.moreTxt)}</p>
+  <h4 class="fn-sub">O discurso</h4>
+  <blockquote class="fn-sp"><span>“${esc(d.speech.t)}”</span><cite>— ${esc(d.speech.by)}</cite></blockquote>
+  ${d.notes.map(n => `<p class="fn-note">${esc(n)}</p>`).join('')}
+</div>`;
+};
+
+B.DEATH.push({
+  id: 'funeral', order: 25,
+  html: G => { try { return FN.html(G); } catch (e) { console.error('funeral', e); return ''; } }
+});
+
+// ======================================================================
+// epitáfio escolhido em vida (a partir dos 60)
+// ======================================================================
+const clean = s => String(s ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+const short = s => { s = String(s || ''); return s.length > 34 ? s.slice(0, 32).trimEnd() + '…' : s; };
+FN.epiOptions = (G = B.G) => {
+  const F = G.me.first, g = (m, f) => (G.me.g === 'f' ? f : m);
+  const out = [
+    `Aqui jaz ${F}. Agora sim, sem despertador.`,
+    'Eu avisei que não estava me sentindo bem.',
+    'Volto já. (Não volto.)',
+    'Desculpe o transtorno: estamos em obras para melhor atendê-los no além.',
+    'Viveu, amou e nunca descobriu a senha do Wi-Fi.',
+    'Não pisem na grama. Nem em mim.',
+    'Fiz o que deu. Às vezes, até mais.',
+    'Saí sem dar tchau, como sempre.',
+    'Favor regar as flores e fofocar baixinho.'
+  ];
+  if ((G.npcs || []).some(p => p.rel === 'filho')) out.push('Filhos: a herança está no coração de vocês. O resto está no banco, mas não muito.');
+  if ((G.karma ?? 50) >= 70) out.push('Fiz o bem sem olhar a quem. Mas olhei, viu? Por curiosidade.');
+  if ((G.fame || 0) >= 40) out.push('Sem fotos, por favor. Tá bom, só uma.');
+  if (G.flags && G.flags.retired) out.push(`${g('Aposentado', 'Aposentada')} do trabalho, da vida e do grupo da família.`);
+  if (G.me.age >= 90) out.push('Durou mais que a garantia de todos os eletrodomésticos da casa.');
+  return out;
+};
+FN.viewEpi = () => {
+  const G = B.G, cur = typeof G.epitaph === 'string' ? G.epitaph : '';
+  const set = (v, msg) => { if (v) G.epitaph = v; else delete G.epitaph; B.ui.refresh(); B.ui.toast(msg, '🪦'); };
+  return {
+    title: 'Seu epitáfio',
+    items: [
+      { note: esc('A última palavra é sua. Escolha a frase do seu túmulo, ou escreva a sua. Ela vai aparecer no seu velório.') },
+      cur ? { icon: '🪦', t: `“${cur}”`, s: 'Epitáfio escolhido', hot: true } : null,
+      { icon: '✍️', t: 'Escrever o meu', s: 'Até 90 letras', fn: async () => { const v = await B.ui.ask('Seu epitáfio', 'Escreva a frase do seu túmulo:', cur, { icon: '🪦', max: 90, placeholder: 'Aqui jaz alguém que…' }); const c = clean(v); if (!c) return; set(c, 'Epitáfio escolhido'); } },
+      { h: 'Sugestões' },
+      ...FN.epiOptions(G).map(t => ({ icon: '⚰️', t, hot: t === cur, fn: () => set(t, 'Epitáfio escolhido') })),
+      cur ? { icon: '🧽', t: 'Apagar o epitáfio', s: 'Deixar a família decidir', fn: () => set('', 'Epitáfio apagado') } : null
+    ]
+  };
+};
+B.addMenu('me', { id: 'fn_epi', order: 58, min: 60, prison: true, item: G => ({ icon: '🪦', t: 'Escolher epitáfio', s: G.epitaph ? `“${short(G.epitaph)}”` : 'A frase do seu túmulo', go: true, fn: () => B.ui.push(FN.viewEpi) }) });
+
+// ======================================================================
+// estilo (tela de morte: fundo escuro, texto claro)
+// ======================================================================
+B.css(`
+.dx-funeral{width:100%;max-width:420px;margin:4px 0 14px}
+.fn-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 14px 10px;text-align:left;color:#fff}
+.fn-h{font:600 20px/1.15 var(--f-t);color:var(--sun);margin:0 0 4px;text-align:center}
+.fn-place{margin:0 0 10px;text-align:center;font-weight:700;opacity:.85;font-size:14px;line-height:1.35}
+.fn-epi{margin:0 0 12px;padding:9px 10px;border-radius:12px;background:rgba(216,212,227,.12);font-size:13px;font-weight:700;text-align:center;opacity:.95}
+.fn-epi span{display:block;font:500 17px/1.3 var(--f-t);color:#d8d4e3;margin-top:3px}
+.fn-sub{font:800 11px/1.2 var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:12px 0 4px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:4px}
+.fn-ppl{list-style:none;margin:0;padding:0}
+.fn-ppl li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.fn-ppl li:last-child{border-bottom:0}
+.fn-av{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden;font-size:22px}
+.fn-av svg,.fn-av .av,.fn-av .av-emoji{width:100%;height:100%;display:grid;place-items:center}
+.fn-ppl b{font:600 15px var(--f-t);color:var(--sun)}
+.fn-ppl small{font-size:12px;font-weight:700;opacity:.65}
+.fn-ppl p{margin:1px 0 0;font-size:13.5px;line-height:1.35;opacity:.92}
+.fn-more{margin:8px 0 2px;font-size:13.5px;line-height:1.4;font-style:italic;opacity:.8}
+.fn-sp{margin:6px 0 8px;padding:9px 11px;border-left:4px solid var(--sun);background:rgba(255,255,255,.05);border-radius:0 12px 12px 0}
+.fn-sp span{display:block;font:500 16px/1.35 var(--f-t)}
+.fn-sp cite{display:block;font-style:normal;font-size:12.5px;font-weight:700;opacity:.7;margin-top:5px}
+.fn-note{margin:8px 0 0;font-size:13.5px;line-height:1.4;padding:8px 10px;border-radius:12px;background:rgba(255,200,61,.08)}
+`);
+})();
