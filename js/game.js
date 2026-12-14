@@ -59,6 +59,7 @@ B.netWorth = (G = B.G) => {
   if (G.invest) v += B.sys.money ? B.sys.money.portfolioValue() : 0;
   if (G.edu && G.edu.loan) v -= G.edu.loan;
   if (G.debt) v -= G.debt;
+  if (G.kidSave) v += G.kidSave;
   return Math.round(v);
 };
 
@@ -223,7 +224,7 @@ B.on('year', G => {
     }
     if (p.age === 18 && !p.job) p.job = B.npcJob(p);
     if (p.age === 66 && p.job && !/Aposent/.test(p.job)) p.job = 'Aposentad' + (p.g === 'f' ? 'a' : 'o');
-    if (p.away && p.rel === 'pai') continue;
+    if (p.away && p.rel === 'pai') { if (B.chance(B.deathChance(p.age, p.hea))) B.killNpc(p, p.age > 75 ? 'velhice' : B.pick(['infarto', 'doença', 'acidente', 'AVC'])); continue; } // ausente: sem convivência, mas envelhece e morre
     const dc = B.deathChance(p.age, p.hea) * (p.rel === 'filho' ? 0.3 : 1);
     if (B.chance(dc)) { B.killNpc(p, p.age > 75 ? 'velhice' : B.pick(['infarto', 'doença', 'acidente', 'AVC'])); continue; }
     if (p.age > 50 && B.chance(0.3)) p.hea = B.clamp(p.hea - B.rand(1, 5));
@@ -359,4 +360,17 @@ B.continueAs = kidId => {
       B.log(`${B.first(p)} descobriu que não era ${B.gp(p, 'o único', 'a única')} na sua vida e terminou tudo.`, 'bad');
     }
   }, 5);
+})();
+
+// ---------- poupança da infância: avisos e entrega aos 18 ----------
+(function () {
+  const B = window.B;
+  B.on('afterYear', G => {
+    if (G.kidSaveY > 0) { B.log(`Seus pais guardaram ${B.fmt(G.kidSaveY)} na sua poupança. Você recebe tudo aos 18.`); G.kidSaveY = 0; }
+    if (G.me.age >= 18 && G.kidSave > 0) {
+      const v = G.kidSave; G.kidSave = 0; B._kidRelease = true; try { B.money(v); } finally { B._kidRelease = false; }
+      B.log(`Seus pais te entregaram a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good');
+      if (v > B.price(50000)) B.memory('Recebeu a poupança da infância: ' + B.fmt(v), '🐷');
+    }
+  }, 3);
 })();

@@ -11,9 +11,9 @@ M.ASSETS = [
   { s: 'ITBO4', n: 'BoboBank', d: 'Banco', p: 31, vol: 0.18, dr: 0.07, icon: '🏦' },
   { s: 'MGBO3', n: 'Magazine Boba', d: 'Varejo', p: 9, vol: 0.55, dr: 0.04, icon: '🛍️' },
   { s: 'ABOB3', n: 'Ambobev', d: 'Bebidas', p: 14, vol: 0.12, dr: 0.05, icon: '🍺' },
-  { s: 'EMBB3', n: 'Embraer Bobo', d: 'Aviões', p: 45, vol: 0.32, dr: 0.07, icon: '✈️' },
+  { s: 'EMBB3', n: 'Embrabobo', d: 'Aviões', p: 45, vol: 0.32, dr: 0.07, icon: '✈️' },
   { s: 'BTEC', n: 'BoboTech Inc.', d: 'Big tech (EUA)', p: 180, vol: 0.4, dr: 0.12, icon: '💻' },
-  { s: 'PTBO3', n: 'Petz Bobo', d: 'Pet shops', p: 7, vol: 0.45, dr: 0.03, icon: '🐶' }
+  { s: 'PTBO3', n: 'PetBobo', d: 'Pet shops', p: 7, vol: 0.45, dr: 0.03, icon: '🐶' }
 ];
 M.CRYPTO = [
   { s: 'BBC', n: 'BoboCoin', d: 'A cripto original', p: 350000, vol: 0.85, dr: 0.22, icon: '🪙' },
@@ -74,7 +74,7 @@ B.on('year', G => {
     c = B.price(c);
     if (c) B.money(-c); G.yr.living = c;
     if (G.lifestyle === 'luxo') B.stat('hap', 3); if (G.lifestyle === 'simples') B.stat('hap', -1);
-    if (withParents && a >= 30 && B.chance(0.3)) B.log('Você tem ' + a + ' anos e ainda mora com seus pais. Sua mãe ainda lava suas cuecas.', '');
+    if (withParents && a >= 30 && B.chance(0.3)) B.log('Você tem ' + a + ' anos e ainda mora com seus pais. A roupa suja vai pro cesto e volta limpa, como mágica.', '');
   }
   // empréstimo
   if (G.loan && G.loan.left > 0) {
@@ -97,7 +97,8 @@ B.on('year', G => {
     B.log('Você declarou FALÊNCIA PESSOAL. O banco levou quase tudo, renegociou o resto e te deu um panfleto de educação financeira.', 'bad big');
     B.memory('Declarou falência pessoal', '📉');
   }
-  if (G.money < 0) {
+  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serasa */ if (B.parents().length && B.chance(0.5)) { G.money = 0; B.log('Seus pais cobriram suas dívidas (e o sermão veio de brinde).'); } }
+  else if (G.money < 0) {
     G.money = Math.round(G.money * (G.money < -B.price(300000) ? 1.06 : 1.12));
     if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log('Seu nome foi parar no Serasa. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(0.2)) M.repossess();
@@ -120,7 +121,7 @@ M.repossess = () => {
 const pct = (a, b) => b ? ((a / b - 1) * 100) : 0;
 M.view = () => {
   const G = B.G;
-  if (G.me.age < 12) return { title: 'Banco', items: [{ empty: 'Você é muito novo para ter conta no banco. Tente o cofrinho de porquinho.' }] };
+  if (G.me.age < 12) return { title: 'Banco', items: [{ empty: `Você é muito ${B.g('novo', 'nova')} para ter conta no banco. Tente o cofrinho de porquinho.` }] };
   const pv = M.portfolioValue();
   return {
     title: 'Banco & investimentos',
@@ -197,8 +198,8 @@ M.fixed = async (k, name) => {
   if (i === 0) {
     const v = await UI().ask('Aplicar em ' + name, 'Quanto?', String(Math.max(0, Math.floor(G.money / 2))), { icon: '💰', max: 14 });
     const n = Math.round(+String(v || '').replace(/\D/g, ''));
-    if (n) UI().act(() => { if (!B.pay(n)) return { t: 'Saldo insuficiente.', icon: '💸' }; G.invest[k] = (G.invest[k] || 0) + n; return { t: `${B.fmt(n)} aplicados em ${name}.`, icon: '💰', toast: true, nolog: true }; });
-  } else if (i === 1) UI().act(() => { const v = G.invest[k] || 0; if (!v) return null; G.invest[k] = 0; B.money(v); return { t: `Você resgatou ${B.fmt(v)} de ${name}.`, icon: '💰', toast: true, nolog: true }; });
+    if (n) UI().act(() => { if (!B.pay(n)) return { t: 'Saldo insuficiente.', icon: '💸' }; G.invest[k] = (G.invest[k] || 0) + n; return { t: `${B.fmt(n)} aplicados (${name}).`, icon: '💰', toast: true, nolog: true }; });
+  } else if (i === 1) UI().act(() => { const v = G.invest[k] || 0; if (!v) return null; G.invest[k] = 0; B.money(v); return { t: `Você resgatou ${B.fmt(v)} (${name}).`, icon: '💰', toast: true, nolog: true }; });
 };
 M.askLoan = async () => {
   const G = B.G;
@@ -206,7 +207,7 @@ M.askLoan = async () => {
   const inc = G.job ? B.sys.career.salary() : 0;
   const max = G.flags.serasa ? 0 : Math.round((inc * 3 + Math.max(0, B.netWorth()) * 0.3) / 1000) * 1000;
   if (max < 1000) return UI().info('Crédito negado', G.flags.serasa ? 'Seu nome está sujo no Serasa.' : 'Sem renda comprovada, sem empréstimo.', '🚫');
-  const v = await UI().ask('Empréstimo', `O banco aprova até ${B.fmt(max)}. Juros de 25% ao ano, pago em 5 anos. Quanto?`, String(Math.round(max / 2)), { icon: '💳', max: 14 });
+  const v = await UI().ask('Empréstimo', `O banco aprova até ${B.fmt(max)}. Juros de 25% ao ano, para pagar em 5 anos. Quanto?`, String(Math.round(max / 2)), { icon: '💳', max: 14 });
   const n = Math.min(max, Math.round(+String(v || '').replace(/\D/g, '')));
   if (!n) return;
   UI().act(() => { const total = Math.round(n * 1.25 ** 2.6); G.loan = { left: total, yearly: Math.round(total / 5) }; B.money(n); return { t: `Você pegou ${B.fmt(n)} emprestados. Vai pagar ${B.fmt(total)} no total. O gerente sorriu.`, icon: '💳' }; });
@@ -221,7 +222,7 @@ M.viewLife = () => {
   return {
     title: 'Estilo de vida',
     items: [
-      { note: 'Define quanto você gasta por ano com comida, roupas, lazer e contas (morando sozinho).' },
+      { note: 'Define quanto você gasta por ano com comida, roupas, lazer e contas (morando ' + B.g('sozinho', 'sozinha') + ').' },
       ...[['simples', '🥫', 'Simples', 'Arroz, feijão e ovo. Gasta 30% menos, um pouco menos feliz.'], ['normal', '🍽️', 'Normal', 'Vida equilibrada.'], ['luxo', '🥂', 'Luxuosa', 'Restaurantes, grifes e Ubobo Black. 4x o custo, mais feliz.']]
         .map(([k, i, t, s]) => ({ icon: i, t: t + (cur === k ? ' ✓' : ''), s, hot: cur === k, fn: () => { G.lifestyle = k; UI().refresh(); UI().toast('Estilo de vida: ' + t, i); } }))
     ]

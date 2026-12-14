@@ -72,7 +72,9 @@ B.stat = (k, d) => {
   return me[k];
 };
 B.setStat = (k, v) => { B.G.me[k] = B.clamp(v); };
-B.money = d => { const G = B.G; d = Math.round(d); G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
+// menor de idade não recebe bolada: a maior parte vai pra poupança da infância (entregue aos 18)
+B.money = d => { const G = B.G; d = Math.round(d);
+  if (d > 0 && G.me && G.me.age < 18 && !B._kidRelease) { const th = B.price(G.me.age < 16 ? 500 : 5000); if (d > th) { const keep = Math.round(th + (d - th) * (G.me.age < 16 ? 0.25 : 0.5)); G.kidSave = (G.kidSave || 0) + (d - keep); G.kidSaveY = (G.kidSaveY || 0) + (d - keep); G.lifeEarned = (G.lifeEarned || 0) + (d - keep); d = keep; } } G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
 B.canPay = x => B.G.money >= x;
 B.pay = x => { if (B.G.money < x) return false; B.money(-x); return true; };
 B.karma = d => B.stat('karma', d);
@@ -140,7 +142,12 @@ B.relName = p => {
   };
   return m[p.rel] || p.rel;
 };
+// pares românticos sempre com idade compatível: dois adultos, ou dois adolescentes com idade próxima
+const ROMANCE = ['namorado', 'noivo', 'conjuge', 'amante'];
+B.romanceAge = (want) => { const a = B.G && B.G.me ? B.G.me.age : 18; const v = want == null ? a : want; return a >= 18 ? Math.max(18, v) : B.clamp(v, Math.max(13, a - 2), Math.min(17, a + 2)); };
+B.away = () => !!(B.G && B.G.space && B.G.space.away);
 B.newNpc = (o = {}) => {
+  if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
   const p = B.person(o);
   B.G.npcs.push(p);
   return p;
@@ -222,6 +229,8 @@ B.softPop = def => { const G = B.G; if (!G || G.dead || G._queue.length >= 3) re
 // onde: acts, fun, crazy, mind, bets, career, assets, people, person (arg = NPC), menu, me, cfg, health, crime, social, bank
 B.MENU = {};
 B.addMenu = (where, def) => { (B.MENU[where] = B.MENU[where] || []).push(def); return def; };
+const AWAY_W = ['acts', 'fun', 'crazy', 'mind', 'bets', 'assets', 'crime', 'career', 'people', 'person'];
+const SPACE_OK = new Set(['as_peb', 'zap', 'daily', 'px_stats', 'px_clips']);
 B.menuItems = (where, arg, pos) => {
   const G = B.G, out = [];
   if (!G || !G.me) return out;
@@ -230,6 +239,7 @@ B.menuItems = (where, arg, pos) => {
     try {
       if ((d.top ? 'top' : 'end') !== (pos || 'end')) continue;
       if (G.prison && !d.prison) continue;
+      if (G.space && G.space.away && AWAY_W.includes(where) && !d.space && !SPACE_OK.has(d.id)) continue; // longe da Terra
       if (!G.prison && d.prison === 'only') continue;
       const a = G.me.age;
       if (d.min != null && a < d.min) continue;

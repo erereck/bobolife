@@ -14,7 +14,7 @@ X.view = () => {
   items.push({ tiles: [
     { icon: '🧘', t: 'Mente & corpo', s: 'Academia, leitura...', fn: () => UI().push(X.viewMind) },
     { icon: '🎨', t: 'Hobbies', s: 'Habilidades', fn: () => UI().push(X.viewHobbies) },
-    { icon: '❤️', t: 'Saúde', s: G.dis.length ? `${G.dis.length} doença(s)` : 'Médicos', fn: () => UI().push(B.sys.health.view) },
+    { icon: '❤️', t: 'Saúde', s: G.dis.length ? (G.dis.length === 1 ? '1 doença' : `${G.dis.length} doenças`) : 'Médicos', fn: () => UI().push(B.sys.health.view) },
     { icon: '🎉', t: 'Diversão', s: 'Rolês e viagens', fn: () => UI().push(X.viewFun) }
   ] });
   items.push({ h: 'Mais' });
@@ -24,12 +24,12 @@ X.view = () => {
   if (a >= 16) items.push({ icon: '🪪', t: 'Licenças', s: 'Habilitação e outras', go: true, fn: () => UI().push(X.viewLic) });
   if (a >= 18) items.push({ icon: '🌎', t: 'Emigrar', s: 'Morar em outro país', go: true, fn: () => UI().push(X.viewEmigrate) });
   if (a >= 10) items.push({ icon: '🤪', t: 'Loucuras', s: 'Coisas que você vai contar pros netos', go: true, fn: () => UI().push(X.viewCrazy) });
-  if (a >= 16) items.push({ icon: '💉', t: 'Tatuagem & piercing', go: true, fn: () => UI().push(X.viewTattoo) });
+  if (a >= 18) items.push({ icon: '💉', t: 'Tatuagem & piercing', go: true, fn: () => UI().push(X.viewTattoo) });
   if (a >= 18) items.push({ icon: '📝', t: 'Testamento', s: G.flags.heir ? 'Herdeiro definido' : 'Defina quem herda tudo', go: true, fn: () => UI().push(X.viewWill) });
-  if (a >= 16) items.push({ icon: '✏️', t: 'Mudar de nome', s: B.fmt(B.price(1500)) + ' no cartório', fn: act(X.rename) });
+  if (a >= 18) items.push({ icon: '✏️', t: 'Mudar de nome', s: B.fmt(B.price(1500)) + ' no cartório', fn: act(X.rename) });
   if (a >= 18) items.push({ icon: '⚖️', t: 'Processar alguém', s: 'Juizado de Pequenas Causas e além', go: true, fn: () => UI().push(X.viewSue) });
   if (a >= 14) items.push({ icon: '💝', t: 'Doar para caridade', s: 'Karma e consciência tranquila', fn: act(X.donate) });
-  if (a < 12) items.push({ icon: '📺', t: 'Assistir desenho', fn: act(() => { if (!B.limit('cartoon', 2)) return null; B.stat('hap', 3); return { t: `Você assistiu ${B.pick(['Esponja Bobinha', 'Turma da Bobica', 'Castelo Rá-Tim-Bobo', 'Os Bobosauros', 'Galinha Bobinha Pintadinha'])} por 4 horas.`, icon: '📺' }; }) }, { icon: '😫', t: 'Fazer birra por um brinquedo', fn: act(X.tantrum) });
+  if (a < 12) items.push({ icon: '📺', t: 'Assistir desenho', fn: act(() => { if (!B.limit('cartoon', 2)) return null; B.stat('hap', 3); return { t: `Você ficou 4 horas vendo ${B.pick(['Esponja Bobinha', 'Turma da Bobica', 'Castelo Rá-Tim-Bobo', 'Os Bobosauros', 'Galinha Bobinha Pintadinha'])}.`, icon: '📺' }; }) }, { icon: '😫', t: 'Fazer birra por um brinquedo', fn: act(X.tantrum) });
   return { title: 'Ações', items };
 };
 
@@ -60,9 +60,9 @@ X.gym = () => {
   return { t: B.pick(['Você foi à academia e postou foto no espelho. Obrigatório.', 'Treino de perna! Você não vai conseguir descer escadas amanhã.', 'Você fez esteira olhando o celular por 40 minutos.', 'Você ouviu um "monstro!" do personal. Sentiu-se poderos' + B.o() + '.']), icon: '🏋️', c: 'good' };
 };
 X.run = () => { if (!B.limit('run', 2)) return { t: 'Seus joelhos pediram arrego.', icon: '🦵' }; B.G.fit = Math.min(14, (B.G.fit || 0) + 3); B.stat('hea', B.rand(2, 5)); B.stat('hap', B.rand(1, 3)); if (B.chance(0.05)) { B.stat('hap', -3); return { t: 'Um cachorro te perseguiu por 3 quarteirões. Melhor treino da sua vida.', icon: '🐕', c: 'bad' }; } return { t: B.pick(['Você correu 5 km no parque e se sentiu atleta olímpic' + B.o() + '.', 'Corrida matinal! Até viu o nascer do sol.', 'Você correu 200 metros e sentou num banco. Conta, sim.']), icon: '🏃', c: 'good' }; };
-X.read = () => { if (!B.limit('read', 3)) return { t: 'Sua vista está cansada.', icon: '👓' }; const g = B.rand(1, 4) + (B.trait('genio') ? 1 : 0); B.stat('int', g); B.stat('hap', 1); B.incFlag('books'); return { t: `Você leu "${B.pick(['Dom Casmurro', 'O Alquimista Bobo', 'Capitães da Areia', 'Grande Sertão: Veredas', 'O Cortiço', 'Harry Bobo e a Pedra Filosofal', 'Pai Rico, Pai Bobo', 'Sapiens', 'O Pequeno Príncipe', 'A Hora da Estrela', 'Vidas Secas', '1984', 'Auto da Compadecida'])}". Inteligência +${g}.`, icon: '📚', c: 'good' }; };
+X.read = () => { if (!B.limit('read', 3)) return { t: 'Sua vista está cansada.', icon: '👓' }; const g = B.rand(1, 4) + (B.trait('genio') ? 1 : 0); B.stat('int', g); B.stat('hap', 1); B.incFlag('books'); return { t: `Você leu "${B.pick(['Dom Casmurro', 'O Alquimista Bobo', 'Capitães da Areia Movediça', 'Grande Sertão: Bobeiras', 'O Cortiço', 'Harry Bobo e a Pedra Filosofal', 'Pai Rico, Pai Bobo', 'Bobiens: Uma Breve História da Bobeira', 'O Pequeno Príncipe', 'A Hora da Bobeira', 'Vidas Secas', '1984', 'O Auto da Bobecida'])}". Inteligência +${g}.`, icon: '📚', c: 'good' }; };
 X.library = () => { if (!B.limit('library', 1)) return { t: 'A bibliotecária já te conhece pelo nome.', icon: '🤫' }; B.stat('int', B.rand(2, 5)); if (B.chance(0.1)) { const p = B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-3, 3), bond: 55 }); return { t: `Você estudou na biblioteca e fez amizade com ${B.name(p)}, que estava lendo o mesmo livro.`, icon: '🏛️', c: 'good' }; } return { t: 'Você passou a tarde na biblioteca. Silêncio e ar-condicionado. Paraíso.', icon: '🏛️', c: 'good' }; };
-X.meditate = () => { if (!B.limit('meditate', 2)) return { t: 'Você já está zen demais.', icon: '🧘' }; B.stat('hap', B.rand(3, 7)); B.stat('hea', 1); const d = B.G.dis.find(x => x.id === 'ansiedade' || x.id === 'insonia'); if (d && B.chance(0.2)) { B.cure(d.id); return { t: `A meditação curou sua ${B.DISEASES[d.id].name}. Namastê.`, icon: '🧘', c: 'good' }; } return { t: B.pick(['Você meditou por 20 minutos. Pensou no boleto em 19 deles.', 'Ommmm. Você se sentiu em paz.', 'Você dormiu no meio da meditação. Conta como descanso.']), icon: '🧘', c: 'good' }; };
+X.meditate = () => { if (!B.limit('meditate', 2)) return { t: 'Você já está zen demais.', icon: '🧘' }; B.stat('hap', B.rand(3, 7)); B.stat('hea', 1); const d = B.G.dis.find(x => x.id === 'ansiedade' || x.id === 'insonia'); if (d && B.chance(0.2)) { B.cure(d.id); return { t: `Com a meditação, você se curou de ${B.DISEASES[d.id].name}. Namastê.`, icon: '🧘', c: 'good' }; } return { t: B.pick(['Você meditou por 20 minutos. Pensou no boleto em 19 deles.', 'Ommmm. Você se sentiu em paz.', 'Você dormiu no meio da meditação. Conta como descanso.']), icon: '🧘', c: 'good' }; };
 X.spa = () => { if (!B.limit('spa', 1)) return null; if (!B.pay(B.price(600))) return { t: 'Sem dinheiro para o spa.', icon: '💸' }; B.stat('hap', B.rand(5, 10)); B.stat('look', B.rand(1, 3)); return { t: 'Massagem, sauna e pepino nos olhos. Você renasceu.', icon: '🧖', c: 'good' }; };
 X.diet = () => { if (!B.limit('diet', 1)) return null; B.G.flags.junk = false; B.stat('hea', B.rand(3, 7)); B.stat('look', B.rand(0, 3)); B.stat('hap', -B.rand(1, 4)); return { t: B.pick(['Você trocou o pão francês por tapioca. Sofrido.', 'Dieta low carb: você sonha com coxinha toda noite.', 'Você começou a comer salada. Seu intestino estranhou.']), icon: '🥗', c: 'good' }; };
 X.junk = () => { if (!B.limit('junk', 2)) return null; B.G.flags.junk = true; B.stat('hap', B.rand(4, 8)); B.stat('hea', -B.rand(1, 4)); return { t: B.pick(['Você pediu um combo gigante no McBobo\'s. Sem arrependimentos (ainda).', 'Rodízio de pizza até passar mal. Valeu cada fatia.', 'Você comeu um pote inteiro de sorvete vendo série triste.', 'Coxinha, pastel e caldo de cana na feira. Combo dos deuses.']), icon: '🍔' }; };
@@ -95,7 +95,7 @@ X.practice = async k => {
   });
 };
 X.practiceLine = k => ({
-  canto: 'Você cantou no chuveiro até a água acabar.', violao: 'Você tocou "Wonderwall Bobo" pela 300ª vez.', piano: 'Você praticou escalas. Os vizinhos reclamaram.', bateria: 'Você tocou bateria e o prédio inteiro tremeu.',
+  canto: 'Você cantou no chuveiro até a água acabar.', violao: 'Você tocou a mesma música de luau pela 300ª vez.', piano: 'Você praticou escalas. Os vizinhos reclamaram.', bateria: 'Você tocou bateria e o prédio inteiro tremeu.',
   danca: 'Você dançou na frente do espelho até suar.', desenho: 'Você desenhou um retrato. Ficou parecendo uma batata, mas uma batata expressiva.', escrita: 'Você escreveu um capítulo do seu romance.',
   fotografia: 'Você fotografou o pôr do sol. Igual a todos, mas é o SEU pôr do sol.', atuacao: 'Você ensaiou cenas dramáticas na frente do espelho.', programacao: 'Você programou por horas. 90% do tempo foi procurando um ponto e vírgula.',
   culinaria: 'Você cozinhou um prato novo. Ninguém passou mal!', xadrez: 'Você jogou xadrez online e perdeu para uma criança de 9 anos. Aprendeu muito.', futebol: 'Você jogou pelada no campinho até escurecer.',
@@ -109,21 +109,22 @@ X.viewFun = () => {
   const a = B.age();
   return {
     title: 'Diversão', items: [
-      a >= 16 ? { icon: '🪩', t: 'Ir para a balada', s: 'Conhecer gente, perder a voz', fn: act(X.club) } : null,
+      a >= 18 ? { icon: '🪩', t: 'Ir para a balada', s: 'Conhecer gente, perder a voz', fn: act(X.club) } : null,
       { icon: '🎬', t: 'Ir ao cinema', s: B.fmt(B.price(60)), fn: act(X.movie) },
       { icon: '🏖️', t: 'Dia de praia', fn: act(X.beach) },
       a >= 12 ? { icon: '🎊', t: 'Pular Carnaval', s: 'Bloquinho e glitter', fn: act(X.carnival) } : null,
       { icon: '🎡', t: 'Ir ao parque de diversões', s: B.fmt(B.price(200)), fn: act(X.park) },
-      a >= 14 ? { icon: '🎤', t: 'Karaokê com amigos', fn: act(X.karaoke) } : null,
+      a >= 16 ? { icon: '🎤', t: 'Karaokê com amigos', fn: act(X.karaoke) } : null,
       { icon: '🍖', t: 'Churrasco de domingo', fn: act(X.bbq) },
       a >= 16 ? { h: 'Viagens', r: 'felicidade ↑' } : null,
-      ...(a >= 16 ? TRIPS.map(([i, n, c]) => ({ icon: i, t: n, r: B.fmt(B.price(c)), fn: act(() => X.trip(n, c, i)) })) : [])
+      a >= 16 && a < 18 ? { note: 'Menor de idade: só viagens nacionais, com a família. O mundo espera seus 18.' } : null,
+      ...(a >= 16 ? TRIPS.filter(t => a >= 18 || ['Praia no Nordeste', 'Serra Gaúcha', 'Fernando de Noronha'].includes(t[1])).map(([i, n, c]) => ({ icon: i, t: n, r: B.fmt(B.price(c)), fn: act(() => X.trip(n, c, i)) })) : [])
     ]
   };
 };
 X.club = () => {
   if (!B.limit('club', 2)) return { t: 'Seu corpo não aguenta mais uma balada este ano.', icon: '🥴' };
-  B.money(-B.price(B.rand(80, 300))); B.stat('hap', B.rand(4, 9));
+  if (!B.pay(B.price(B.rand(80, 300)))) return { t: 'Sem dinheiro nem pro ingresso. A balada fica pra próxima.', icon: '💸' }; B.stat('hap', B.rand(4, 9));
   const r = Math.random();
   if (r < 0.2) { const p = B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-4, 4), bond: B.rand(45, 65) }); return { t: `Você conheceu ${B.name(p)} na balada e viraram amigos.`, icon: '🪩', c: 'good' }; }
   if (r < 0.32 && !B.partner() && B.age() >= 16) { const p = B.newNpc({ rel: 'namorado', g: B.sys.people.prefG(), age: B.clamp(B.age() + B.rand(-4, 5), 16, 90), bond: B.rand(50, 70) }); p.together = 0; return { t: `Você ficou com ${B.name(p)} na balada... e vocês começaram a namorar! 💘`, icon: '💘', c: 'good' }; }
@@ -131,11 +132,11 @@ X.club = () => {
   if (r < 0.45) { B.money(-B.price(800)); return { t: 'Roubaram seu celular na balada. Clássico.', icon: '📵', c: 'bad' }; }
   return { t: B.pick(['A balada foi épica! Você dançou funk até o DJ ir embora.', 'Você ficou na área VIP de penetra e ninguém percebeu.', 'O DJ tocou sua música favorita e você surtou.']), icon: '🪩', c: 'good' };
 };
-X.movie = () => { if (!B.limit('movie', 2)) return null; B.money(-B.price(60)); B.stat('hap', B.rand(2, 5)); return { t: `Você assistiu "${B.pick(['Vingadores Bobos: Ultimato', 'Tropa de Bobos 7', 'Se Eu Fosse Bobo', 'O Auto da Compadecida 3', 'Velozes e Bobos 15', 'Bobolândia: O Musical'])}" no cinema. ${B.pick(['Pipoca cara, mas valeu.', 'Alguém atendeu o celular no meio do filme.', 'Você chorou no final e fingiu que era cisco.'])}`, icon: '🎬', c: 'good' }; };
+X.movie = () => { if (!B.limit('movie', 2)) return null; if (B.age() >= 18 && !B.pay(B.price(60))) return { t: 'Sem dinheiro pro ingresso.', icon: '💸' }; B.stat('hap', B.rand(2, 5)); return { t: `Você assistiu "${B.pick(['Vingadores Bobos: Ultimato', 'Tropa de Bobos 7', 'Se Eu Fosse Bobo', 'O Auto da Bobecida 3', 'Velozes e Bobos 15', 'Bobolândia: O Musical'])}" no cinema. ${B.pick(['Pipoca cara, mas valeu.', 'Alguém atendeu o celular no meio do filme.', 'Você chorou no final e fingiu que era cisco.'])}`, icon: '🎬', c: 'good' }; };
 X.beach = () => { if (!B.limit('beach', 2)) return null; B.stat('hap', B.rand(3, 7)); if (B.chance(0.15)) { B.stat('hea', -3); return { t: 'Você esqueceu o protetor e ficou parecendo um camarão.', icon: '🦐', c: 'bad' }; } return { t: B.pick(['Dia perfeito: mar, sol, milho cozido e queijo coalho.', 'Você pegou onda e tomou um caldo daqueles.', 'Você ficou na sombra comendo biscoito de polvilho e tomando mate.']), icon: '🏖️', c: 'good' }; };
 X.carnival = () => { if (!B.limit('carnival', 1)) return { t: 'Carnaval só uma vez por ano (infelizmente).', icon: '🎊' }; B.stat('hap', B.rand(8, 14)); if (B.age() >= 16 && !B.partner() && B.chance(0.25)) { return { t: 'Você beijou 7 pessoas no bloquinho e não sabe o nome de nenhuma. Carnaval!', icon: '🎊', c: 'good' }; } if (B.chance(0.15)) { B.stat('hea', -4); return { t: 'Você pulou 5 dias seguidos e passou a Quarta de Cinzas na cama.', icon: '🥴' }; } return { t: B.pick(['Você saiu fantasiad' + B.o() + ' de abacaxi no bloco e foi o maior sucesso.', 'Glitter até em lugares que você nem sabia que existiam.', 'Você desfilou numa escola de samba! A avenida tremeu.']), icon: '🎊', c: 'good' }; };
-X.park = () => { if (!B.limit('park', 1)) return null; B.money(-B.price(200)); B.stat('hap', B.rand(4, 8)); if (B.chance(0.1)) return { t: 'Você vomitou na montanha-russa. Em cima das pessoas do carrinho de trás.', icon: '🤢', c: 'bad' }; return { t: 'Você foi em todos os brinquedos radicais e gritou como nunca.', icon: '🎡', c: 'good' }; };
-X.karaoke = () => { if (!B.limit('karaoke', 1)) return null; B.stat('hap', B.rand(4, 8)); B.skill('canto', 2); B.friends().forEach(f => B.bond(f, 3)); return { t: B.skill('canto') > 60 ? 'Você cantou e o bar inteiro aplaudiu de pé!' : `Você cantou "${B.pick(['Saudade de Rodoviária', 'Garçom, Traz Mais Uma', 'Sozinho no Pagode', 'Meu Abrigo É Você', 'Fogo na Paixão'])}" e esganiçou no refrão. Momento inesquecível.`, icon: '🎤', c: 'good' }; };
+X.park = () => { if (!B.limit('park', 1)) return null; if (B.age() >= 18 && !B.pay(B.price(200))) return { t: 'Sem dinheiro pro parque.', icon: '💸' }; B.stat('hap', B.rand(4, 8)); if (B.chance(0.1)) return { t: 'Você vomitou na montanha-russa. Em cima das pessoas do carrinho de trás.', icon: '🤢', c: 'bad' }; return { t: 'Você foi em todos os brinquedos radicais e gritou como nunca.', icon: '🎡', c: 'good' }; };
+X.karaoke = () => { if (!B.limit('karaoke', 1)) return null; B.stat('hap', B.rand(4, 8)); B.skill('canto', 2); B.friends().forEach(f => B.bond(f, 3)); return { t: B.skill('canto') > 60 ? 'Você cantou e o bar inteiro aplaudiu de pé!' : `Você cantou "${B.pick(['Saudade de Rodoviária', 'Garçom, Traz Mais Uma', 'Sozinho no Pagode', 'Meu Abrigo É Você', 'Fogo na Paixão'])}" e a voz falhou no refrão. Momento inesquecível.`, icon: '🎤', c: 'good' }; };
 X.bbq = () => { if (!B.limit('bbq', 1)) return null; B.stat('hap', B.rand(3, 7)); B.npcs(['mae', 'pai', 'irmao', 'tio', 'primo', 'avo']).forEach(p => B.bond(p, 2)); return { t: B.pick(['Churrasco de domingo: picanha, farofa, pagode e o tio do pavê.', 'Seu tio queimou a carne e culpou o carvão.', 'Teve discussão de futebol e vinagrete. Família reunida.']), icon: '🍖', c: 'good' }; };
 X.trip = (n, c, i) => {
   if (!B.limit('trip', 2)) return { t: 'Você já viajou demais este ano.', icon: '🧳' };
@@ -154,7 +155,7 @@ X.trip = (n, c, i) => {
 X.viewBets = () => ({
   title: 'Apostas', items: [
     { note: '⚠️ Apostar pode viciar. A casa sempre ganha (quase sempre).' },
-    { icon: '🍀', t: 'Mega-Bobo', s: 'R$ 5 · escolha 6 números (1 a 60)', fn: () => X.lottery() },
+    { icon: '🍀', t: 'Mega-Bobo', s: B.fmt(B.price(5)) + ' · escolha 6 números (1 a 60)', fn: () => X.lottery() },
     { icon: '🎫', t: 'Raspadinha', s: B.fmt(B.price(10)), fn: act(X.scratch) },
     { icon: '🃏', t: 'Blackjack', s: 'Chegue a 21 sem estourar', fn: () => X.casino('bj') },
     { icon: '🎰', t: 'Caça-níquel', s: 'Três iguais = prêmio', fn: () => X.casino('slots') },
@@ -182,7 +183,7 @@ X.casino = async kind => {
     if (win > B.price(100000)) B.setFlag('bigWin');
     const net = win - bet;
     if (net > 0) B.stat('hap', Math.min(10, 2 + Math.round(Math.log10(net)))); else B.stat('hap', -2);
-    return { t: net > 0 ? `Você ganhou ${B.fmt(win)} no cassino! (lucro de ${B.fmt(net)})` : net === 0 ? 'Empate. Você recuperou sua aposta.' : `Você perdeu ${B.fmt(bet)} no cassino.`, icon: net > 0 ? '🤑' : '😩', c: net > 0 ? 'good' : net < 0 ? 'bad' : '' };
+    return { t: net > 0 ? `Você ganhou ${B.fmt(win)} no cassino! (lucro de ${B.fmt(net)})` : net === 0 ? 'Empate. Você recuperou sua aposta.' : `Você perdeu ${B.fmt(-net)} no cassino.`, icon: net > 0 ? '🤑' : '😩', c: net > 0 ? 'good' : net < 0 ? 'bad' : '' };
   });
 };
 X.scratch = () => {
@@ -200,8 +201,9 @@ X.bicho = () => {
   X.addict(); B.stat('karma', -1);
   const bichos = ['avestruz', 'águia', 'burro', 'borboleta', 'cachorro', 'cabra', 'carneiro', 'camelo', 'cobra', 'coelho', 'cavalo', 'elefante', 'galo', 'gato', 'jacaré', 'leão', 'macaco', 'porco', 'pavão', 'peru', 'touro', 'tigre', 'urso', 'veado', 'vaca'];
   const mine = B.pick(bichos), res = B.chance(1 / 25 + (B.trait('sortudo') ? 0.03 : 0)) ? mine : B.pick(bichos);
-  if (mine === res) { const v = c * 18; B.money(v); return { t: `Você jogou no ${mine} e DEU ${mine.toUpperCase()}! Ganhou ${B.fmt(v)}.`, icon: '🐆', c: 'good' }; }
-  return { t: `Você jogou no ${mine}, mas deu ${res}.`, icon: '🐆' };
+  const no = b => (['águia', 'borboleta', 'cabra', 'cobra', 'vaca'].includes(b) ? 'na ' : 'no ') + b;
+  if (mine === res) { const v = c * 18; B.money(v); return { t: `Você jogou ${no(mine)} e DEU ${mine.toUpperCase()}! Ganhou ${B.fmt(v)}.`, icon: '🐆', c: 'good' }; }
+  return { t: `Você jogou ${no(mine)}, mas deu ${res}.`, icon: '🐆' };
 };
 X.lottery = async () => {
   if (!B.limit('lottery', 3)) return UI().info('Mega-Bobo', 'Você já jogou demais este ano.', '🍀');
@@ -244,14 +246,14 @@ X.license = async l => {
   if (!B.limit('lic_' + l.k, 1)) return { t: 'Você já tentou este ano. Tente de novo ano que vem.', icon: '⏳' };
   const c = B.price(l.cost); if (!B.pay(c)) return { t: `O curso custa ${B.fmt(c)}.`, icon: '💸', c: 'bad' };
   const r = await B.mini.quiz({ title: l.icon + ' Prova teórica', sub: 'Acerte 3 de 4', n: 4, pool: B.DRIVING.length ? B.DRIVING : null, time: 20 });
-  if (r.correct < 3) return { t: `Você reprovou na prova teórica (${r.correct}/4). Dinheiro da autoescola foi pro ralo.`, icon: '📝', c: 'bad' };
+  if (r.correct < 3) return { t: `Você foi reprovad${B.o()} na prova teórica (${r.correct}/4). O dinheiro da autoescola foi pro ralo.`, icon: '📝', c: 'bad' };
   if (l.k === 'carro' || l.k === 'moto') {
-    const p = await B.mini.timing({ title: '🚦 Prova prática', sub: 'Baliza! Pare o carro na vaga (zona verde).', speed: 1.1 });
-    if (p === 0) return { t: B.pick(['Você bateu no cone da baliza. Reprovad' + B.o() + '!', 'Você deixou o carro morrer 3 vezes na subida. Reprovad' + B.o() + '.', 'Você esqueceu a seta. O examinador anotou com prazer.']), icon: '🚧', c: 'bad' };
+    const p = await B.mini.timing({ title: '🚦 Prova prática', sub: 'Baliza! Pare na vaga (zona verde).', speed: 1.1 });
+    if (p === 0) return { t: B.pick(['Você bateu no cone da baliza. Reprovad' + B.o() + '!', 'Você deixou o motor morrer 3 vezes na subida. Reprovad' + B.o() + '.', 'Você esqueceu a seta. O examinador anotou com prazer.']), icon: '🚧', c: 'bad' };
   }
   B.G.licenses[l.k] = B.G.year;
-  B.memory('Tirou ' + l.t, l.icon);
-  return { t: `Aprovad${B.o()}! Você agora tem ${l.t}. ${l.k === 'carro' ? 'Primeira coisa: buzinar sem motivo.' : ''}`, icon: l.icon, c: 'good', confetti: true };
+  B.memory('Tirou ' + l.t.charAt(0).toLowerCase() + l.t.slice(1), l.icon);
+  return { t: `Aprovad${B.o()}! Você agora tem ${l.t.charAt(0).toLowerCase() + l.t.slice(1)}.${l.k === 'carro' ? ' Primeira coisa: buzinar sem motivo.' : ''}`, icon: l.icon, c: 'good', confetti: true };
 };
 
 // ---------- emigrar ----------
@@ -260,7 +262,7 @@ X.emigrate = async k => {
   const c = B.COUNTRIES[k], G = B.G;
   if (!await UI().confirm('Emigrar?', `Mudar para ${c.name}? Você perde o emprego atual.`, 'Fazer as malas', 'Ficar', c.flag)) return null;
   const cost = B.price(15000); if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)} para a mudança.`, icon: '💸', c: 'bad' };
-  if (['US', 'GB', 'CA', 'JP', 'AU'].includes(k) && B.chance(0.3 - B.skill(c.lang === 'en' ? 'ingles' : c.lang === 'ja' ? 'japones' : 'ingles') / 400)) { B.money(cost / 2); return { t: `Seu visto para ${c.name} foi negado no consulado. "Volte sempre (pra casa)".`, icon: '🛂', c: 'bad' }; }
+  if (['US', 'GB', 'CA', 'JP', 'AU'].includes(k) && B.chance(0.3 - B.skill(c.lang === 'en' ? 'ingles' : c.lang === 'ja' ? 'japones' : 'ingles') / 400)) { B.money(cost / 2); return { t: `Seu visto para ${c.name} foi negado no consulado. "Volte sempre (pra casa)."`, icon: '🛂', c: 'bad' }; }
   if (G.job) B.sys.career.quit(true);
   G.country = k; G.city = B.pick(c.cities); G.home = null; G.rent = null;
   B.stat('hap', B.rand(-5, 12));
@@ -286,7 +288,7 @@ X.viewCrazy = () => ({
 });
 X.skydive = () => { if (B.age() < 18) return { t: 'Paraquedas só a partir dos 18 anos.', icon: '🪂' }; if (!B.limit('sky', 1)) return null; if (!B.pay(B.price(1200))) return { t: 'Sem dinheiro.', icon: '💸' }; if (B.chance(0.003)) { B.die('paraquedas não abriu'); return { t: 'O paraquedas não abriu.', icon: '🪂', c: 'bad big' }; } B.stat('hap', 15); B.setFlag('skydive'); B.memory('Pulou de paraquedas', '🪂'); return { t: 'Você pulou de 4 mil metros gritando "MÃEEEE". Inesquecível!', icon: '🪂', c: 'good' }; };
 X.record = () => { if (!B.limit('record', 1)) return null; const r = B.pick(['mais tempo equilibrando uma colher no nariz', 'mais coxinhas comidas em 1 minuto', 'maior quantidade de camisetas vestidas ao mesmo tempo', 'mais tempo sem piscar', 'mais pulos de corda em 1 minuto']); if (B.chance(0.12)) { B.fame(6); B.memory('Quebrou um recorde mundial', '🏆'); B.setFlag('worldRecord'); return { t: `VOCÊ QUEBROU O RECORDE MUNDIAL de ${r}! Está no Livro dos Recordes Bobos!`, icon: '🏆', c: 'good big', confetti: true }; } return { t: `Você tentou o recorde de ${r}, mas ficou longe. Pelo menos se divertiu.`, icon: '🏆' }; };
-X.tvshow = () => { if (!B.limit('tv', 1)) return null; const r = Math.random(); if (r < 0.15) { const v = B.price(B.rand(10000, 300000)); B.money(v); B.fame(4); return { t: `Você foi ao ${B.pick(['Domingão do Bobão', 'Programa do Tio Bobinho', 'Show do Milhão de Bobos'])} e ganhou ${B.fmt(v)} na roleta! "Ô loco, meu!"`, icon: '📺', c: 'good big' }; } if (r < 0.5) { B.fame(1); return { t: 'Você foi na plateia do programa e apareceu 2 segundos na TV acenando. Sua tia gravou.', icon: '📺' }; } return { t: 'Você tentou entrar no programa, mas a fila estava dando a volta no quarteirão.', icon: '📺' }; };
+X.tvshow = () => { if (!B.limit('tv', 1)) return null; const r = Math.random(); if (r < 0.15) { const v = B.price(B.rand(10000, 300000)); B.money(v); B.fame(4); return { t: `Você foi ao ${B.pick(['Domingão do Bobão', 'Programa do Tio Bobinho', 'Show do Milhão de Bobos'])} e ganhou ${B.fmt(v)} na roleta! O apresentador gritou até ficar rouco.`, icon: '📺', c: 'good big' }; } if (r < 0.5) { B.fame(1); return { t: 'Você ficou na plateia do programa e apareceu 2 segundos na TV acenando. Sua tia gravou.', icon: '📺' }; } return { t: 'Você tentou entrar no programa, mas a fila estava dando a volta no quarteirão.', icon: '📺' }; };
 X.ufo = () => { if (!B.limit('ufo', 1)) return null; if (B.chance(0.03)) { B.setFlag('abducted'); B.memory('Foi abduzid' + B.o() + ' por ETs', '🛸'); B.stat('int', 5); return { t: 'Você FOI ABDUZID' + B.o().toUpperCase() + '! Os ETs te devolveram 3 dias depois com um corte de cabelo novo.', icon: '🛸', c: 'good big' }; } return { t: 'Você passou a noite em Varginha olhando pro céu. Viu um satélite e um drone de casamento.', icon: '🛸' }; };
 X.everest = () => { if (B.age() < 18) return { t: 'Expedição ao Everest só a partir dos 18 anos.', icon: '🏔️' }; if (!B.limit('everest', 1)) return null; if (!B.pay(B.price(300000))) return { t: 'Sem dinheiro para a expedição.', icon: '💸' }; if (B.G.me.hea < 50) { B.stat('hea', -15); return { t: 'Você desistiu no acampamento base com falta de ar.', icon: '🏔️', c: 'bad' }; } if (B.chance(0.04)) { B.die('avalanche no Everest'); return { t: 'Uma avalanche...', icon: '🏔️', c: 'bad big' }; } if (B.chance(0.6)) { B.memory('Chegou ao topo do Everest', '🏔️'); B.setFlag('everest'); B.stat('hap', 20); B.fame(3); return { t: 'Você chegou ao topo do mundo! Fincou uma bandeira do Brasil e chorou de emoção.', icon: '🏔️', c: 'good big', confetti: true }; } B.stat('hea', -10); return { t: 'O tempo fechou e você teve que voltar a 300 metros do topo.', icon: '🏔️', c: 'bad' }; };
 X.tarot = () => { if (!B.limit('tarot', 1)) return null; if (!B.pay(B.price(100))) return null; return { t: `A cartomante disse: "${B.pick(['Vejo um grande amor... ou uma grande conta de luz.', 'Você vai viajar. Talvez para o mercado.', 'Cuidado com uma pessoa de nome começando com vogal.', 'Grandes riquezas te aguardam... no próximo ano. Ou no outro.', 'Vejo sucesso! Ou é mancha na carta, não sei.'])}"`, icon: '🔮' }; };
@@ -296,11 +298,12 @@ X.bull = () => { if (!B.limit('bull', 1)) return null; if (B.chance(0.35 + (B.tr
 // ---------- tatuagem ----------
 X.viewTattoo = () => ({ title: 'Tatuagem & piercing', items: [['🌹', 'Tatuagem de rosa', 600], ['🐉', 'Dragão nas costas', 3500], ['💖', 'Nome do amor em um coração', 400], ['🔤', 'Frase em chinês (você não sabe o que significa)', 300], ['🦋', 'Borboleta delicada', 350], ['💀', 'Caveira no braço inteiro', 4000], ['💍', 'Piercing no nariz', 150], ['👂', 'Alargador', 100]].map(([i, n, c]) => ({ icon: i, t: n, r: B.fmt(B.price(c)), fn: act(() => X.tattoo(n, c, i)) })) });
 X.tattoo = (n, c, i) => {
+  if (!B.limit('tattoo', 2)) return { t: 'O tatuador mandou cicatrizar antes de fazer outra.', icon: '🩹' };
   if (!B.pay(B.price(c))) return { t: 'Sem dinheiro.', icon: '💸' };
   B.incFlag('tattoos');
   let extra = '';
   if (n.includes('amor')) { const p = B.partner(); extra = p ? ` Você tatuou "${B.first(p)}".` : ' Você tatuou o nome de um crush que nem sabe que você existe.'; }
-  if (B.chance(0.15)) { B.stat('look', -3); return { t: `A tatuagem (${n.toLowerCase()}) ficou torta.${extra} O tatuador disse que "é estilo".`, icon: i, c: 'bad' }; }
+  if (B.chance(0.15)) { B.stat('look', -3); return { t: `O resultado (${n.toLowerCase()}) ficou torto.${extra} O tatuador disse que "é estilo".`, icon: i, c: 'bad' }; }
   B.stat('look', B.rand(0, 3)); B.stat('hap', 4);
   return { t: `Você fez: ${n.toLowerCase()}.${extra} Ficou ótimo!`, icon: i, c: 'good' };
 };
@@ -325,14 +328,14 @@ X.rename = async () => {
 (function () {
 const B = window.B, X = B.sys.acts, UI = () => B.ui;
 const SUITS = [
-  { icon: '✈️', t: 'Companhia aérea', s: 'Perderam sua mala (de novo)', win: 0.7, pay: [3000, 15000] },
-  { icon: '🍔', t: 'Lanchonete', s: 'Tinha um fio de cabelo no lanche', win: 0.45, pay: [1000, 8000] },
-  { icon: '🏢', t: 'Ex-patrão', s: 'Horas extras nunca pagas', win: 0.6, pay: [8000, 80000], need: () => (B.G.jobsHad || []).length > 0 },
-  { icon: '🏚️', t: 'Vizinho', s: 'A infiltração dele estragou seu teto', win: 0.55, pay: [2000, 20000] },
-  { icon: '📱', t: 'Operadora de celular', s: 'Cobraram um plano que você nunca pediu', win: 0.75, pay: [2000, 10000] },
-  { icon: '🏦', t: 'Banco', s: 'Juros abusivos', win: 0.35, pay: [5000, 60000] },
-  { icon: '⭐', t: 'Uma celebridade', s: 'Ela pisou no seu pé num show', win: 0.15, pay: [20000, 500000] },
-  { icon: '🐦', t: 'O papagaio do vizinho', s: 'Danos morais por xingamentos diários', win: 0.1, pay: [500, 3000] }
+  { icon: '✈️', t: 'Companhia aérea', d: 'a companhia aérea', s: 'Perderam sua mala (de novo)', win: 0.7, pay: [3000, 15000] },
+  { icon: '🍔', t: 'Lanchonete', d: 'a lanchonete', s: 'Tinha um fio de cabelo no lanche', win: 0.45, pay: [1000, 8000] },
+  { icon: '🏢', t: 'Ex-patrão', d: 'o ex-patrão', s: 'Horas extras nunca pagas', win: 0.6, pay: [8000, 80000], need: () => (B.G.jobsHad || []).length > 0 },
+  { icon: '🏚️', t: 'Vizinho', d: 'o vizinho', s: 'A infiltração dele estragou seu teto', win: 0.55, pay: [2000, 20000] },
+  { icon: '📱', t: 'Operadora de celular', d: 'a operadora de celular', s: 'Cobraram um plano que você nunca pediu', win: 0.75, pay: [2000, 10000] },
+  { icon: '🏦', t: 'Banco', d: 'o banco', s: 'Juros abusivos', win: 0.35, pay: [5000, 60000] },
+  { icon: '⭐', t: 'Uma celebridade', d: 'uma celebridade', s: 'Ela pisou no seu pé num show', win: 0.15, pay: [20000, 500000] },
+  { icon: '🐦', t: 'O papagaio do vizinho', d: 'o papagaio do vizinho', s: 'Danos morais por xingamentos diários', win: 0.1, pay: [500, 3000] }
 ];
 X.viewSue = () => ({ title: 'Processar alguém', items: [{ note: 'Advogado custa ' + B.fmt(B.price(2500)) + '. Um processo por ano. A Justiça pode demorar (e falhar).' }, ...SUITS.filter(s => !s.need || s.need()).map(s => ({ icon: s.icon, t: s.t, s: s.s, r: `${Math.round(s.win * 100)}%`, fn: () => UI().act(() => X.sue(s)) }))] });
 X.sue = s => {
@@ -343,17 +346,18 @@ X.sue = s => {
   if (B.chance(p)) {
     const v = B.price(B.rand(s.pay[0], s.pay[1]));
     B.money(v); B.stat('hap', 6); B.incFlag('suitsWon');
-    if (v > B.price(100000)) B.memory(`Ganhou um processo contra ${s.t.toLowerCase()}`, '⚖️');
-    return { t: `Você ganhou o processo contra ${s.t.toLowerCase()}! Indenização de ${B.fmt(v)}. O juiz até piscou pra você.`, icon: '⚖️', c: 'good' };
+    if (v > B.price(100000)) B.memory(`Ganhou um processo contra ${s.d}`, '⚖️');
+    return { t: `Você ganhou o processo contra ${s.d}! Indenização de ${B.fmt(v)}. O juiz até piscou pra você.`, icon: '⚖️', c: 'good' };
   }
   B.stat('hap', -4);
-  return { t: B.pick([`Você perdeu o processo contra ${s.t.toLowerCase()}. O juiz disse que foi "mero aborrecimento".`, 'Processo arquivado por falta de provas. Seu advogado já mandou a conta.', 'A outra parte tinha um advogado de terno mais caro. Você perdeu.']), icon: '⚖️', c: 'bad' };
+  return { t: B.pick([`Você perdeu o processo contra ${s.d}. O juiz disse que foi "mero aborrecimento".`, 'Processo arquivado por falta de provas. Seu advogado já mandou a conta.', 'A outra parte tinha um advogado de terno mais caro. Você perdeu.']), icon: '⚖️', c: 'bad' };
 };
 X.donate = async () => {
   const G = B.G;
+  if (!B.limit('donate', 2)) return { t: 'Você já doou este ano. A ONG agradece (e manda boleto ano que vem).', icon: '💝' };
   if (G.money <= 0) return { t: 'Você não tem dinheiro para doar agora. Mas pode fazer trabalho voluntário!', icon: '💝' };
   const opts = [10, 100, 1000, 10000, 100000, 1000000].map(v => B.price(v)).filter(v => v <= G.money);
-  const causes = ['abrigo de animais', 'hospital infantil', 'banco de alimentos', 'escola pública do bairro', 'ONG ambiental'];
+  const causes = ['um abrigo de animais', 'um hospital infantil', 'um banco de alimentos', 'a escola pública do bairro', 'uma ONG ambiental'];
   const cause = B.pick(causes);
   const i = await UI().modal({ icon: '💝', title: 'Doar para ' + cause, text: 'Quanto você quer doar?', choices: opts.map(v => ({ t: B.fmt(v) })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
@@ -363,6 +367,6 @@ X.donate = async () => {
   B.stat('karma', Math.round(k)); B.stat('hap', Math.min(12, Math.round(k / 1.5)));
   G.flags.donated = (G.flags.donated || 0) + v / G.cpi;
   if (v / G.cpi >= 1e6) { B.fame(4); B.memory('Doou R$ 1 milhão para caridade', '💝'); }
-  return { t: `Você doou ${B.fmt(v)} para um ${cause}. ${v / G.cpi >= 100000 ? 'Saiu até no jornal!' : 'Seu coração ficou quentinho.'}`, icon: '💝', c: 'good' };
+  return { t: `Você doou ${B.fmt(v)} para ${cause}. ${v / G.cpi >= 100000 ? 'Saiu até no jornal!' : 'Seu coração ficou quentinho.'}`, icon: '💝', c: 'good' };
 };
 })();

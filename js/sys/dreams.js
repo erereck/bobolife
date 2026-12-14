@@ -6,18 +6,20 @@ const D = B.sys.dreams = {};
 const f = k => B.G.flags[k];
 const real = v => v / (B.G.cpi || 1);
 const C = () => B.G.career || {};
+// gênero do jogador (seguro mesmo sem jogo carregado)
+const gg = (m, fe) => (B.G && B.G.me && B.G.me.g === 'f' ? fe : m);
 
 D.LIST = [
-  { id: 'rico', icon: '💰', n: 'Ficar milionário(a)', chk: G => real(B.netWorth()) >= 1e6 },
-  { id: 'famoso', icon: '🌟', n: 'Ser famoso(a)', chk: G => G.fame >= 70 },
+  { id: 'rico', icon: '💰', get n() { return gg('Ficar milionário', 'Ficar milionária'); }, chk: G => real(B.netWorth()) >= 1e6 },
+  { id: 'famoso', icon: '🌟', get n() { return gg('Ser famoso', 'Ser famosa'); }, chk: G => G.fame >= 70 },
   { id: 'familia', icon: '👨‍👩‍👧‍👦', n: 'Ter uma família grande', chk: G => (f('marriages') || 0) >= 1 && (f('kids') || 0) >= 3 },
   { id: 'viajar', icon: '✈️', n: 'Conhecer o mundo', chk: G => (f('trips') || 0) >= 8 || (f('countries') || 0) >= 2 },
   { id: 'doutor', icon: '📜', n: 'Fazer um doutorado', chk: G => G.edu.level >= 6 },
-  { id: 'medico', icon: '🩺', n: 'Virar médico(a)', chk: G => { const d = G.job && B.jobDef(G.job.id); return !!(d && d.req && d.req.major && d.req.major.includes('medicina')); } },
-  { id: 'atleta', icon: '⚽', n: 'Ser jogador(a) de futebol profissional', chk: G => C().fb && ['pro', 'aposentado'].includes(C().fb.stage) },
+  { id: 'medico', icon: '🩺', get n() { return gg('Virar médico', 'Virar médica'); }, chk: G => { const d = G.job && B.jobDef(G.job.id); return !!(d && d.req && d.req.major && d.req.major.includes('medicina')); } },
+  { id: 'atleta', icon: '⚽', get n() { return gg('Ser jogador de futebol profissional', 'Ser jogadora de futebol profissional'); }, chk: G => C().fb && ['pro', 'aposentado'].includes(C().fb.stage) },
   { id: 'artista', icon: '🎤', n: 'Fazer sucesso na música', chk: G => C().music && C().music.hits >= 1 },
   { id: 'ator', icon: '🎬', n: 'Brilhar na TV ou no cinema', chk: G => C().act && C().act.lvl >= 3 },
-  { id: 'politico', icon: '🏛️', n: 'Ser eleito(a) para um cargo', chk: G => C().pol && C().pol.terms >= 1 },
+  { id: 'politico', icon: '🏛️', get n() { return gg('Ser eleito para um cargo', 'Ser eleita para um cargo'); }, chk: G => C().pol && C().pol.terms >= 1 },
   { id: 'casa', icon: '🏡', n: 'Ter a casa própria quitada', chk: G => G.assets.some(a => a.kind === 'casa' && !a.loan) },
   { id: 'amor', icon: '💘', n: 'Encontrar o amor da vida', chk: G => G.npcs.some(p => p.alive && p.rel === 'conjuge' && p.bond >= 85) },
   { id: 'topo', icon: '💼', n: 'Chegar ao topo da carreira', chk: G => f('topCareer') },
@@ -34,7 +36,7 @@ D.choose = (G, again) => {
   B.popup({
     icon: '🌠', title: again ? 'Um novo sonho?' : 'Seu grande sonho',
     text: again ? 'Você anda pensando no que realmente quer da vida. Qual é o seu sonho agora?' : 'Deitad' + B.o() + ' olhando para o teto, você pensou no futuro. Qual é o seu maior sonho na vida?',
-    choices: opts.map(d => ({ t: `${d.icon} ${d.n}`, fx: () => { G.dream = d.id; G.dreamDone = null; B.memory('Sonho: ' + d.n, '🌠'); return { t: `Seu grande sonho agora é: ${d.n.toLowerCase()}. Vá atrás!`, c: 'good' }; } }))
+    choices: opts.map(d => ({ t: `${d.icon} ${d.n}`, fx: () => { G.dream = d.id; G.dreamDone = null; B.memory('Sonho: ' + d.n, '🌠'); return { t: `Seu grande sonho agora é: ${d.n[0].toLowerCase() + d.n.slice(1)}. Vá atrás!`, c: 'good' }; } }))
       .concat(again ? [{ t: 'Manter o sonho atual', fx: () => 'Você decidiu seguir firme no seu sonho.' }] : [{ t: 'Ainda não sei...', fx: () => { G.flags.dreamAsk = G.me.age + 1; return 'Tudo bem não saber ainda. A vida é longa (ou nem tanto).'; } }])
   });
 };
@@ -65,7 +67,7 @@ B.ev({
   id: 'd_orientacao', min: 13, max: 17, p: 0.3, cond: G => G.me.orient !== 'h', icon: '🌈', title: 'Descoberta',
   text: G => G.me.orient === 'g' ? `Você percebeu que se sente atraíd${B.o()} por pessoas do mesmo gênero. Tudo faz mais sentido agora.` : 'Você percebeu que se sente atraíd' + B.o() + ' por pessoas de mais de um gênero. Tudo faz mais sentido agora.',
   choices: [
-    { t: 'Contar para a família', fx: G => { B.setFlag('out'); const ps = B.parents(); let txt = ''; if (B.chance(0.8)) { ps.forEach(p => B.bond(p, 8)); B.stat('hap', 12); txt = 'Sua família te abraçou forte. Sua mãe disse que "já sabia" e sua tia já quer conhecer seu primeiro amor.'; } else { ps.forEach(p => B.bond(p, -6)); B.stat('hap', 2); txt = 'Seus pais disseram que precisam de um tempo para entender. Mas no jantar seguinte já estavam pesquisando sobre o assunto.'; } return { t: txt, c: 'good' }; } },
+    { t: 'Contar para a família', fx: G => { B.setFlag('out'); const ps = B.parents(); let txt = ''; if (B.chance(0.8)) { ps.forEach(p => B.bond(p, 8)); B.stat('hap', 12); txt = `Sua família te abraçou forte. ${B.npcs('mae').length ? 'Sua mãe' : 'Metade da família'} disse que "já sabia", e uma tia quer muito conhecer seu primeiro amor.`; } else { ps.forEach(p => B.bond(p, -6)); B.stat('hap', 2); txt = ps.length > 1 ? 'Seus pais disseram que precisam de um tempo para entender. Mas, no jantar seguinte, já estavam pesquisando sobre o assunto.' : ps.length ? `${B.gp(ps[0], 'Seu pai', 'Sua mãe')} disse que precisa de um tempo para entender. Mas, no jantar seguinte, já estava pesquisando sobre o assunto.` : 'Sua família disse que precisa de um tempo para entender. Mas, no jantar seguinte, já estava pesquisando sobre o assunto.'; } return { t: txt, c: /um tempo/.test(txt) ? '' : 'good' }; } },
     { t: 'Contar só para os amigos', fx: () => { B.friends().forEach(p => B.bond(p, 8)); B.stat('hap', 8); return { t: 'Seus amigos fizeram uma festa surpresa "de boas-vindas". Teve bolo com glitter.', c: 'good' }; } },
     { t: 'Guardar para mim por enquanto', fx: () => { B.stat('hap', 2); return 'Você decidiu que vai contar quando se sentir pront' + B.o() + '. No seu tempo.'; } }
   ]
@@ -73,7 +75,7 @@ B.ev({
 
 // tutorial e easter eggs no nascimento
 B.on('newLife', (G, legacy) => {
-  if (!legacy && /^bobo$/i.test(G.me.first)) { G.me.traits = ['fotogenico', 'sortudo']; B.log('Seus pais te batizaram com o nome do jogo. Você é, literalmente, o Bobo desta história. Ganhou sorte e carisma de brinde. 🤡', 'good'); B.setFlag('egg_bobo'); }
+  if (!legacy && /^bobo$/i.test(G.me.first)) { G.me.traits = ['fotogenico', 'sortudo']; B.log('Seus pais te batizaram com o nome do jogo. Você é, literalmente, o Bobo desta história. Ganhou sorte e fotogenia de brinde. 🤡', 'good'); B.setFlag('egg_bobo'); }
   if (!legacy && /^(neo|morpheus)$/i.test(G.me.first)) { G.me.int = 100; B.log('Você nasceu e a primeira coisa que fez foi desviar de uma colher em câmera lenta. Inteligência no máximo.', 'good'); }
   if (!legacy && G.me.birth.d === 29 && G.me.birth.m === 2) B.log('Você nasceu num 29 de fevereiro!');
 }, 90);

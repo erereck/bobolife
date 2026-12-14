@@ -3,7 +3,7 @@
 (function () {
 const B = window.B;
 
-const OFFWORLD = ['acts', 'fun', 'crazy', 'mind', 'bets', 'assets', 'crime'];
+const OFFWORLD = ['acts', 'fun', 'crazy', 'mind', 'bets', 'assets', 'crime', 'career', 'people'];
 const wrapV = (obj, key, where) => {
   if (!obj || typeof obj[key] !== 'function' || obj[key]._ext) return;
   const f = obj[key];
@@ -11,7 +11,7 @@ const wrapV = (obj, key, where) => {
     const G = B.G;
     // longe da Terra (missão a Marte): ações terrestres ficam indisponíveis
     if (G && G.space && G.space.away && !G.prison && OFFWORLD.includes(where)) {
-      return { title: where === 'assets' ? 'Bens' : 'Ações', items: [{ empty: '🚀 Você está longe da Terra, numa missão espacial. Balada, shopping e churrasco esperam a sua volta.' }, ...B.menuItems(where, a[0], 'top'), ...B.menuItems(where, a[0])] };
+      return { title: { assets: 'Bens', career: 'Carreira', people: 'Pessoas' }[where] || 'Ações', items: [{ empty: where === 'career' ? '🚀 Emprego, estudos e carreiras na Terra ficam para a volta.' : where === 'people' ? '🚀 Sua família e seus amigos estão a milhões de km. Dá pra mandar mensagem pelo ZapZap ou um recado pelo Programa Espacial.' : '🚀 Você está longe da Terra, numa missão espacial. Balada, shopping e churrasco esperam a sua volta.' }, ...B.menuItems(where, a[0], 'top'), ...B.menuItems(where, a[0])] };
     }
     const v = f.apply(this, a);
     try {
@@ -29,6 +29,7 @@ const wrapA = (obj, key, where) => {
   if (!obj || typeof obj[key] !== 'function' || obj[key]._ext) return;
   const f = obj[key];
   const w = function (...a) {
+    if (where === 'person' && B.away()) return [{ note: '🚀 Você está longe da Terra. Por enquanto, só dá pra falar por mensagem.' }, ...B.menuItems(where, a[0], 'top'), ...B.menuItems(where, a[0])];
     const v = f.apply(this, a);
     try { if (Array.isArray(v)) { const ex = B.menuItems(where, a[0]).concat(B.menuItems(where, a[0], 'top')); if (ex.length) v.push(...ex); } } catch (e) { console.error('ext', where, e); }
     return v;

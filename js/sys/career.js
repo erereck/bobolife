@@ -4,6 +4,9 @@
 const B = window.B;
 const C = B.sys.career = {};
 const UI = () => B.ui;
+// chefe atual (para concordar o gênero nos textos)
+const chefe = () => B.npcs('chefe')[0] || null;
+const oChefe = (p = chefe()) => B.gp(p, 'o chefe', 'a chefe');
 
 C.def = () => B.G.job ? B.jobDef(B.G.job.id) : null;
 C.isPartTime = () => { const d = C.def(); return d && d.pt; };
@@ -90,7 +93,7 @@ C.hire = (d, how) => {
   B.npcs('chefe').filter(p => p !== boss).forEach(p => p.rel = 'conhecido');
   B.memory('Contratad' + B.o() + ' como ' + B.jt(d.ladder[0][0]), d.icon);
   if (d.concurso) B.setFlag('servidor');
-  return { t: `Você foi contratad${B.o()} como ${B.jt(d.ladder[0][0])}${how ? ' ' + how : ''}! Salário: ${B.fmt(C.salary(G))}/ano. Seu chefe é ${B.name(boss)}.`, icon: d.icon, c: 'good big', confetti: true };
+  return { t: `Você foi contratad${B.o()} como ${B.jt(d.ladder[0][0])}${how ? ' ' + how : ''}! Salário: ${B.fmt(C.salary(G))}/ano. ${B.gp(boss, 'Seu chefe', 'Sua chefe')} é ${B.name(boss)}.`, icon: d.icon, c: 'good big', confetti: true };
 };
 C.quit = silent => {
   const G = B.G; const d = C.def();
@@ -127,7 +130,7 @@ C.apply = async d => {
     const q = await B.mini.quiz({ title: 'Concurso: ' + d.name, sub: 'Acerte 4 de 5 para passar (ou chegue perto e conte com a sorte).', n: 5, lvl: [2, 3], time: 16 });
     const score = q.correct + (G.me.int >= (r.int || 0) + 25 ? 1 : 0) + (B.trait('sortudo') && B.chance(0.3) ? 1 : 0);
     if (score >= 4) { B.setFlag('passouConcurso'); return C.hire(d, 'após passar no concurso público'); }
-    return { t: `Você fez a prova do concurso e acertou ${q.correct}/5. Não passou, mas o cursinho já te liga pro ano que vem.`, icon: '📝', c: 'bad' };
+    return { t: `Você fez a prova do concurso e acertou ${q.correct}/5. Não passou, mas o cursinho já ligou oferecendo matrícula pro ano que vem.`, icon: '📝', c: 'bad' };
   }
   const iv = await B.mini.interview(d);
   let p = 0.42 + iv * 0.09 + (G.me.int - (r.int || 0)) / 250 + (G.me.look - 50) / 400 + (r.look ? (G.me.look - r.look) / 150 : 0);
@@ -186,7 +189,7 @@ C.items = () => {
   if (!j) return out;
   const d = C.def();
   out.push({ h: 'Emprego', r: B.fmt(C.salary()) + '/ano' });
-  out.push({ icon: d ? d.icon : '💼', t: B.jobTitle(), s: `${d ? d.name : ''} · ${B.anos(j.yrs)} na empresa`, meter: { v: j.perf }, r: `${j.perf}%` });
+  out.push({ icon: d ? d.icon : '💼', t: B.jobTitle(), s: `${d ? B.jt(d.name) : ''} · ${B.anos(j.yrs)} na empresa`, meter: { v: j.perf }, r: `${j.perf}%` });
   out.push({ icon: '💪', t: 'Trabalhar mais duro', s: 'Desempenho ↑, saúde ↓', fn: () => UI().act(C.workHard) });
   out.push({ icon: '🕰️', t: 'Fazer hora extra', s: 'Dinheiro extra, cansaço extra', fn: () => UI().act(C.overtime) });
   out.push({ icon: '🙏', t: 'Pedir aumento', fn: () => UI().act(C.raise) });
@@ -201,7 +204,7 @@ C.workHard = () => {
   if (!B.limit('workhard', 1)) return { t: 'Você já está se matando de trabalhar este ano.', icon: '😵' };
   const j = B.G.job; j.perf = B.clamp(j.perf + B.rand(6, 12)); B.G.yr.workHard = true;
   B.stat('hea', -B.rand(1, 4)); B.stat('hap', -B.rand(1, 4));
-  return { t: B.pick(['Você chegou cedo e saiu tarde a semana toda.', 'Você respondeu e-mails até de madrugada.', 'Você entregou o relatório antes do prazo. O chefe ficou desconfiado.']), icon: '💪', c: 'good' };
+  return { t: B.pick(['Você chegou cedo e saiu tarde a semana toda.', 'Você respondeu e-mails até de madrugada.', `Você entregou o relatório antes do prazo. ${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`]), icon: '💪', c: 'good' };
 };
 C.overtime = () => {
   if (!B.limit('overtime', 2)) return { t: 'O RH limitou suas horas extras. Vá pra casa.', icon: '🏠' };
@@ -210,26 +213,26 @@ C.overtime = () => {
   return { t: `Você fez hora extra e ganhou ${B.fmt(v)}.`, icon: '🕰️', c: 'good' };
 };
 C.raise = () => {
-  const j = B.G.job;
+  const j = B.G.job, ch = chefe();
   if (!B.limit('raise', 1)) return { t: 'Pedir aumento duas vezes no mesmo ano? Ousad' + B.o() + '.', icon: '😬' };
   let p = (j.perf - 40) / 80 + (B.trait('malandro') ? 0.1 : 0) + (B.trait('carismatico') ? 0.08 : 0);
   if (B.chance(p)) { const r = B.rand(5, 15) / 100; j.raise = (j.raise || 0) + r; return { t: `Você conseguiu um aumento de ${Math.round(r * 100)}%! Novo salário: ${B.fmt(C.salary())}.`, icon: '💰', c: 'good' }; }
-  if (j.perf < 35 && B.chance(0.25)) { C.quit(true); B.stat('hap', -10); return { t: 'O chefe riu, chamou o RH e você saiu demitid' + B.o() + '. Ops.', icon: '🔥', c: 'bad big' }; }
+  if (j.perf < 35 && B.chance(0.25)) { C.quit(true); B.stat('hap', -10); return { t: `${B.cap(oChefe(ch))} riu, chamou o RH e você saiu demitid${B.o()}. Ops.`, icon: '🔥', c: 'bad big' }; }
   j.perf = B.clamp(j.perf - 3);
-  return { t: '"Agora não é um bom momento", disse o chefe, comprando um carro novo.', icon: '🙅', c: 'bad' };
+  return { t: `"Agora não é um bom momento", disse ${oChefe(ch)}, comprando um carro novo.`, icon: '🙅', c: 'bad' };
 };
 C.socialize = () => {
   if (!B.limit('socialize', 2)) return { t: 'Você já conversou com todo mundo no cafezinho.', icon: '☕' };
   B.stat('hap', B.rand(1, 4));
-  if (B.chance(0.45)) { const p = B.newNpc({ rel: 'colega', age: B.age() + B.rand(-8, 10), bond: B.rand(45, 70) }); p.job = B.jobTitle(); return { t: `Você fez amizade com ${B.name(p)} no cafezinho.`, icon: '☕', c: 'good' }; }
+  if (B.chance(0.45)) { const p = B.newNpc({ rel: 'colega', age: B.clamp(B.age() + B.rand(-8, 10), B.age() < 18 ? 14 : 18, 70), bond: B.rand(45, 70) }); const dj = C.def(), raw = dj ? dj.ladder[Math.min(B.G.job.lvl, dj.ladder.length - 1)][0] : B.jobTitle(); p.job = B.gp(p, raw, B.fem(raw)); return { t: `Você fez amizade com ${B.name(p)} no cafezinho.`, icon: '☕', c: 'good' }; }
   return { t: B.pick(['Você participou da fofoca do cafezinho. Descobriu coisas que não queria saber.', 'Você foi ao happy hour e cantou no karaokê. Ninguém vai esquecer.', 'Você comeu o bolo do aniversariante do mês. Missão cumprida.']), icon: '🎂' };
 };
 C.boss = () => {
-  if (!B.limit('boss', 1)) return { t: 'Mais puxa-saquismo e o chefe vai pedir medida protetiva.', icon: '🚫' };
+  if (!B.limit('boss', 1)) return { t: `Mais puxa-saquismo e ${oChefe()} vai pedir medida protetiva.`, icon: '🚫' };
   const j = B.G.job, b = B.npcs('chefe')[0];
-  if (B.chance(0.55 + (B.trait('carismatico') ? 0.15 : 0))) { j.perf = B.clamp(j.perf + B.rand(3, 8)); if (b) B.bond(b, 8); return { t: 'Você elogiou a gravata do chefe e riu das piadas dele. Funcionou.', icon: '👔', c: 'good' }; }
+  if (B.chance(0.55 + (B.trait('carismatico') ? 0.15 : 0))) { j.perf = B.clamp(j.perf + B.rand(3, 8)); if (b) B.bond(b, 8); return { t: `Você elogiou ${B.gp(b, 'a gravata do chefe e riu das piadas dele', 'o brinco da chefe e riu das piadas dela')}. Funcionou.`, icon: '👔', c: 'good' }; }
   if (b) B.bond(b, -5);
-  return { t: 'O chefe percebeu a bajulação e ficou desconfiado.', icon: '🤨', c: 'bad' };
+  return { t: `${B.cap(oChefe(b))} percebeu a bajulação e ficou ${B.gp(b, 'desconfiado', 'desconfiada')}.`, icon: '🤨', c: 'bad' };
 };
 C.vacation = () => {
   if (!B.limit('vacation', 1)) return { t: 'Você já tirou férias este ano.', icon: '📅' };
@@ -258,7 +261,7 @@ const GIGS = [
   { id: 'show', icon: '🎸', t: 'Tocar em barzinho', s: 'Requer Violão ou Canto 35+', min: 16, pay: [300, 1800], need: () => B.skill('violao') >= 35 || B.skill('canto') >= 35 },
   { id: 'reciclagem', icon: '♻️', t: 'Catar latinha', s: 'Ajuda o planeta e o bolso', min: 10, pay: [30, 200], fx: () => B.stat('karma', 1) },
   { id: 'cobaia', icon: '🧪', t: 'Cobaia de pesquisa médica', s: 'Paga bem, efeitos colaterais grátis', min: 18, pay: [2000, 6000], fx: () => { if (B.chance(0.25)) { B.stat('hea', -8); return ' Efeito colateral: sua orelha ficou verde por uma semana.'; } } },
-  { id: 'fantasia', icon: '🐻', t: 'Animador de festa infantil', s: 'Fantasia de urso no calor de 40°', min: 16, pay: [200, 700], fx: () => B.stat('hea', -1) }
+  { id: 'fantasia', icon: '🐻', t: 'Animar festa infantil', s: 'Fantasia de urso num calor de 40 graus', min: 16, pay: [200, 700], fx: () => B.stat('hea', -1) }
 ];
 C.viewGigs = () => ({
   title: 'Bicos',
@@ -289,8 +292,8 @@ C.view = () => {
   }
   if (a >= 10) items.push({ icon: '🧰', t: 'Bicos', s: 'Dinheiro rápido', go: true, fn: () => UI().push(C.viewGigs) });
   if (B.sys.special && a >= 6) items.push(...B.sys.special.items());
-  if (a >= 55 && !G.flags.retired && (G.flags.inssYears || 0) >= 10) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentar-se', s: `${Math.round(G.flags.inssYears || 0)} anos de contribuição`, fn: () => UI().act(async () => { if (!await UI().confirm('Aposentar?', 'Você vai parar de trabalhar e receber pensão do INSS.', 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
-  if (G.flags.retired) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentad' + B.o(), s: `Pensão de ${B.fmt(B.price(G.pension || 0))}/ano` });
+  if (a >= 55 && !G.flags.retired && (G.flags.inssYears || 0) >= 10) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentar-se', s: `${Math.round(G.flags.inssYears || 0)} anos de contribuição`, fn: () => UI().act(async () => { if (!await UI().confirm('Aposentar?', 'Você vai parar de trabalhar e viver da aposentadoria do INSS.', 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
+  if (G.flags.retired) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentad' + B.o(), s: `Benefício do INSS: ${B.fmt(B.price(G.pension || 0))}/ano` });
   if (a < 3) items.push({ empty: 'Você é um bebê. Sua única carreira é chorar e dormir.' });
   else if (!items.length) items.push({ empty: 'Ainda é cedo para pensar em carreira. Vá brincar!' });
   return { title: 'Carreira', items };

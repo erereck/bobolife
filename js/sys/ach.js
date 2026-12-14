@@ -47,10 +47,10 @@ const L = [
   ['fuga', '🏃', 'Fuga de Alcatraz', 'Fuja da prisão', G => f('escaped')],
   ['banco', '🏦', 'La Casa de Bobo', 'Assalte um banco e escape', G => f('bankRobber')],
   ['mafia', '🕴️', 'Família', 'Entre para a máfia', G => !!G.mafia || f('godfather')],
-  ['chefao', '👑', 'O Poderoso Chefão', 'Vire o Chefão da máfia', G => f('godfather')],
+  ['chefao', '👑', 'O Poderoso Bobão', 'Vire o Chefão da máfia', G => f('godfather')],
   ['vereador', '🗳️', 'Vossa Excelência', 'Vença uma eleição', G => C().pol && C().pol.terms >= 1],
   ['presidente', '🇧🇷', 'Presidente da República', 'Seja eleito(a) presidente', G => f('president')],
-  ['impeach', '📉', 'Tchau, querido(a)', 'Sofra impeachment', G => f('impeached')],
+  ['impeach', '📉', 'Despejado(a) do Palácio', 'Sofra impeachment', G => f('impeached')],
   ['peneira', '⚽', 'Promessa do futebol', 'Passe numa peneira', G => !!C().fb],
   ['selecao', '🟡', 'Amarelinha', 'Seja convocado(a) para a Seleção', G => f('selecao')],
   ['copa', '🏆', 'Campeão(ã) do mundo', 'Vença a Copa como jogador(a)', G => f('worldCup')],
@@ -133,7 +133,7 @@ AC.titles = G => {
   if (c.act && c.act.lvl >= 5) add(90, '🎬', 'Estrela de Hollywood'); else if (c.act && c.act.lvl >= 3) add(70, '📺', 'Estrela da TV');
   if (f('bbbWin')) add(75, '📺', 'Campeã' + (o === 'a' ? '' : 'o') + ' do BBB');
   if (G.fame >= 80) add(78, '🌟', 'Celebridade'); else if (G.fame >= 50) add(48, '⭐', 'Subcelebridade');
-  if (f('godfather')) add(88, '👑', 'Chefão' + (o === 'a' ? '/Chefona' : '') + ' da máfia');
+  if (f('godfather')) add(88, '👑', (o === 'a' ? 'Chefona' : 'Chefão') + ' da máfia');
   if (G.record.length >= 3) add(65, '⛓️', 'Criminos' + o + ' de carreira'); else if (G.record.length) add(35, '🚔', 'Ex-detent' + o);
   if (f('escaped')) add(62, '🏃', 'Fugitiv' + o);
   if (G.karma >= 90) add(72, '😇', 'Sant' + o); else if (G.karma <= 10) add(66, '😈', 'Vilã' + (o === 'a' ? '' : 'o'));

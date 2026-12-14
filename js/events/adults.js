@@ -9,8 +9,8 @@ const R$ = x => B.fmt(x);
 // probabilidade ajustada por sorte/azar
 const sorte = p => Math.max(0.02, Math.min(0.98, p + (B.trait('sortudo') ? 0.15 : 0) - (B.trait('azarado') ? 0.15 : 0)));
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp((j.perf == null ? 50 : j.perf) + d); };
-const demitir = () => { B.G.job = null; B.setFlag('a_demitido', B.G.year); };
-const largarEmprego = () => { B.G.job = null; B.setFlag('a_largou_emprego', B.G.year); };
+const demitir = () => { if (B.sys.career && B.sys.career.quit) B.sys.career.quit(true); else B.G.job = null; B.setFlag('a_demitido', B.G.year); };
+const largarEmprego = () => { if (B.sys.career && B.sys.career.quit) B.sys.career.quit(true); else B.G.job = null; B.setFlag('a_largou_emprego', B.G.year); };
 const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
 const gAmor = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.pick(['m', 'f']); return me.g === 'f' ? 'm' : 'f'; };
 const novoAmor = (rel = 'namorado') => B.newNpc({ rel, g: gAmor(), age: Math.max(18, B.age() + B.rand(-5, 5)), bond: B.rand(55, 75) });
@@ -38,6 +38,10 @@ const amigo = f => { const fs = B.friends().filter(f || (() => true)); return fs
 const netoEntre = (a, b) => { const ns = B.npcs('neto').filter(n => n.age >= a && n.age <= b); return ns.length ? B.pick(ns) : null; };
 const vovo = () => B.g('vovô', 'vovó');
 const comPar = () => { const p = B.partner(); return p ? { p } : null; };
+// chefe atual (só para concordar o gênero nos textos; sem chefe = masculino genérico)
+const chefe = () => B.npcs('chefe')[0] || null;
+const oChefe = () => B.gp(chefe(), 'o chefe', 'a chefe');
+const OChefe = () => B.cap(oChefe());
 
 // ======================================================================
 // TRABALHO
@@ -47,11 +51,11 @@ B.ev({
   id: 'a_chefe_madrugada', min: 18, max: 70, p: 0.06, once: false,
   cond: G => B.hasJob(),
   icon: '📱', title: 'Chefe às 23h47',
-  text: () => `Seu chefe mandou no zap: "Tá acordad${B.o()}? Coisa rápida." Nunca, na história da humanidade, existiu uma coisa rápida às 23h47.`,
+  text: () => `${B.gp(chefe(), 'Seu chefe', 'Sua chefe')} mandou no zap: "Tá acordad${B.o()}? Coisa rápida." Nunca, na história da humanidade, existiu uma coisa rápida às 23h47.`,
   choices: [
-    { t: 'Responder na hora', fx: () => { perf(6); B.stat('hap', -5); if (B.chance(0.35)) { B.stat('hea', -3); return { t: 'A "coisa rápida" durou até as 3h da manhã. No fim, o chefe mandou um 👍. Só isso.', c: 'bad' }; } return `Você resolveu em dez minutos e ganhou fama de prestativ${B.o()}. Isso vai te assombrar pra sempre.`; } },
-    { t: 'Visualizar e dormir', fx: () => { if (B.chance(0.5)) { perf(-6); return { t: 'De manhã, o chefe te deu um "bom dia" gelado como freezer de açougue.', c: 'bad' }; } B.stat('hap', 3); return 'No dia seguinte ele nem lembrava o que queria. Vitória do sono.'; } },
-    { t: 'Mandar um áudio de 7 minutos sobre direitos trabalhistas', sub: 'arriscado', fx: () => { if (B.chance(B.trait('carismatico') ? 0.6 : 0.35)) { B.stat('hap', 8); B.setFlag('a_limites'); return { t: 'O chefe pediu desculpas e criou a regra "nada de mensagem depois das 20h". Você virou lenda no RH.', c: 'good' }; } perf(-12); B.stat('hap', -4); return { t: 'Ele ouviu em velocidade 2x, respondeu "ok" e te tirou do projeto legal.', c: 'bad' }; } }
+    { t: 'Responder na hora', fx: () => { perf(6); B.stat('hap', -5); if (B.chance(0.35)) { B.stat('hea', -3); return { t: `A "coisa rápida" durou até as 3h da manhã. No fim, ${oChefe()} mandou um 👍. Só isso.`, c: 'bad' }; } return `Você resolveu em dez minutos e ganhou fama de prestativ${B.o()}. Isso vai te assombrar pra sempre.`; } },
+    { t: 'Visualizar e dormir', fx: () => { if (B.chance(0.5)) { perf(-6); return { t: `De manhã, ${oChefe()} te deu um "bom dia" gelado como freezer de açougue.`, c: 'bad' }; } B.stat('hap', 3); return `No dia seguinte, ${ele(chefe())} nem lembrava o que queria. Vitória do sono.`; } },
+    { t: 'Mandar um áudio de 7 minutos sobre direitos trabalhistas', sub: 'arriscado', fx: () => { if (B.chance(B.trait('carismatico') ? 0.6 : 0.35)) { B.stat('hap', 8); B.setFlag('a_limites'); return { t: `${OChefe()} pediu desculpas e criou a regra "nada de mensagem depois das 20h". Você virou lenda no RH.`, c: 'good' }; } perf(-12); B.stat('hap', -4); return { t: `${B.cap(ele(chefe()))} ouviu em velocidade 2x, respondeu "ok" e te tirou do projeto legal.`, c: 'bad' }; } }
   ]
 });
 
@@ -66,9 +70,9 @@ B.ev({
   icon: '🦹', title: 'Roubaram sua ideia',
   text: (G, c) => `Na reunião, ${c.n} apresentou a SUA ideia como se fosse ${c.cg === 'f' ? 'dela' : 'dele'}. Com os seus slides. Com o seu erro de digitação no slide 3.`,
   choices: [
-    { t: 'Desmascarar na hora', fx: (G, c) => { if (B.chance(B.trait('carismatico') ? 0.6 : 0.4)) { perf(10); B.stat('hap', 6); return { t: `Você perguntou, inocentemente, sobre o erro do slide 3. Silêncio. O chefe entendeu tudo e ${c.n} ficou da cor do grampeador.`, c: 'good' }; } perf(-5); virarInimigo(c); return { t: `Virou barraco. O chefe disse que "ideia boa é do time" e foi almoçar. ${c.n} agora é seu arqui-inimigo corporativo.`, c: 'bad' }; } },
-    { t: 'Falar com o chefe depois, com provas', fx: (G, c) => { if (B.chance(0.6)) { perf(7); return `Você mostrou o histórico do arquivo. O chefe agradeceu e passou a olhar ${c.n} de canto de olho.`; } perf(-2); return 'O chefe pediu pra vocês "se alinharem". Você saiu da sala mais desalinhad' + B.o() + ' do que nunca.'; } },
-    { t: 'Vingança: mandar a planilha com fórmulas quebradas', sub: 'pequena maldade', fx: (G, c) => { B.stat('karma', -4); if (B.chance(0.5)) { B.stat('hap', 5); return `A planilha explodiu na mão de ${c.n} no meio da apresentação. Justiça poética em células vermelhas.`; } perf(-8); virarInimigo(c); return { t: 'Descobriram que a planilha era sua. Agora você tem duas manchas no currículo interno e um inimigo.', c: 'bad' }; } }
+    { t: 'Desmascarar na hora', fx: (G, c) => { if (B.chance(B.trait('carismatico') ? 0.6 : 0.4)) { perf(10); B.stat('hap', 6); return { t: `Você perguntou, inocentemente, sobre o erro do slide 3. Silêncio. ${OChefe()} entendeu tudo e ${c.n} ficou ${c.cg === 'f' ? 'vermelha' : 'vermelho'} igual planilha cheia de erro.`, c: 'good' }; } perf(-5); virarInimigo(c); return { t: `Virou barraco. ${OChefe()} disse que "ideia boa é do time" e foi almoçar. ${c.n} agora é ${c.cg === 'f' ? 'sua arqui-inimiga' : 'seu arqui-inimigo'} corporativ${c.cg === 'f' ? 'a' : 'o'}.`, c: 'bad' }; } },
+    { t: () => `Falar com ${oChefe()} depois, com provas`, fx: (G, c) => { if (B.chance(0.6)) { perf(7); return `Você mostrou o histórico do arquivo. ${OChefe()} agradeceu e passou a olhar ${c.n} de canto de olho.`; } perf(-2); return `${OChefe()} pediu pra vocês "se alinharem". Você saiu da sala mais desalinhad${B.o()} do que nunca.`; } },
+    { t: 'Vingança: mandar a planilha com fórmulas quebradas', sub: 'pequena maldade', fx: (G, c) => { B.stat('karma', -4); if (B.chance(0.5)) { B.stat('hap', 5); return `A planilha explodiu na mão de ${c.n} no meio da apresentação. Justiça poética em células vermelhas.`; } perf(-8); virarInimigo(c); return { t: `Descobriram que a planilha era sua. Agora você tem duas manchas no currículo interno e ${c.cg === 'f' ? 'uma inimiga' : 'um inimigo'}.`, c: 'bad' }; } }
   ]
 });
 
@@ -92,7 +96,7 @@ B.ev({
   choices: [
     { t: 'Trabalhar de pijama da cintura pra baixo', fx: () => { B.setFlag('a_home_office'); if (B.chance(0.25)) { perf(-3); B.stat('hap', -3); return { t: 'Você levantou pra pegar café com a câmera ligada. A firma inteira conheceu sua bermuda do Bobo Esponja.', c: 'bad' }; } B.stat('hap', 8); return { t: 'Produtividade nas alturas, calça nas profundezas. Melhor fase da sua vida.', c: 'good' }; } },
     { t: () => `Montar um escritório decente (${R$(P(2500))})`, cond: () => B.cash() >= P(2500), fx: () => { B.money(-P(2500)); B.setFlag('a_home_office'); B.stat('hea', 3); perf(5); return 'Cadeira ergonômica, luz boa e uma plantinha de plástico. Você se sente CEO da própria sala.'; } },
-    { t: 'Voltar pro escritório pelo cafezinho grátis', fx: () => { B.stat('hap', 2); if (B.chance(0.5)) return 'Você é a única pessoa no andar. O cafezinho grátis acabou em 2019 e ninguém avisou.'; perf(3); return 'Você voltou, fez amizade com a moça do café e virou central oficial de fofoca da firma.'; } }
+    { t: 'Voltar pro escritório pelo cafezinho grátis', fx: () => { B.stat('hap', 2); if (B.chance(0.5)) return 'Você é a única pessoa no andar. O cafezinho grátis acabou há uns dez anos e ninguém avisou.'; perf(3); return 'Você voltou, fez amizade com a moça do café e virou a central oficial de fofoca da firma.'; } }
   ]
 });
 
@@ -103,7 +107,7 @@ B.ev({
   fx: () => { B.stat('hap', -3); return B.pick([
     'Numa videochamada com a diretoria, você esqueceu a câmera ligada comendo miojo direto da panela. Ganhou o apelido de "Panelinha".',
     'Você achou que estava no mudo e cantou o refrão inteiro de um pagode na reunião. O diretor deu nota 7.',
-    'Seu gato andou no teclado durante a apresentação e encerrou a reunião pra todo mundo. Herói da firma.'
+    'Um gato que ninguém sabe de onde veio andou no seu teclado durante a apresentação e encerrou a reunião pra todo mundo. Herói da firma.'
   ]); }
 });
 
@@ -139,7 +143,7 @@ B.ev({
   text: 'Primeira semana no trampo e um veterano te mandou buscar "a chave do Wi-Fi" no almoxarifado.',
   choices: [
     { t: 'Ir buscar, ué', fx: () => { B.stat('hap', -3); perf(1); return 'O almoxarife te entregou uma chave de fenda e uma risada. Todo mundo riu. Inclusive você, por fora.'; } },
-    { t: 'Devolver o trote', fx: () => { if (B.chance(B.trait('malandro') || B.trait('carismatico') ? 0.65 : 0.4)) { B.stat('hap', 6); return { t: 'Você voltou com um "formulário de solicitação de senha" em três vias. O veterano preencheu tudo. Lenda.', c: 'good' }; } B.stat('hap', -2); return 'Seu contra-trote não colou e agora você é "o novato que se acha".'; } },
+    { t: 'Devolver o trote', fx: () => { if (B.chance(B.trait('malandro') || B.trait('carismatico') ? 0.65 : 0.4)) { B.stat('hap', 6); return { t: 'Você voltou com um "formulário de solicitação de senha" em três vias. O veterano preencheu tudo. Lenda.', c: 'good' }; } B.stat('hap', -2); return `Seu contra-trote não colou e agora você é "${B.g('o novato', 'a novata')} que se acha".`; } },
     { t: 'Perguntar se ele quer o login também', fx: () => { B.stat('hap', 3); return 'Você respondeu com tanta naturalidade que o veterano ficou em dúvida se Wi-Fi tem chave mesmo.'; } }
   ]
 });
@@ -150,7 +154,7 @@ B.ev({
   icon: '🖨️', title: 'A impressora',
   fx: () => { B.stat('hap', -1); return B.pick([
     'A impressora da firma travou exatamente quando chegou a sua vez. Com todo mundo funcionou.',
-    'A impressora mostrou "erro 0x000BOBO". Você desligou e ligou de novo. Ela imprimiu 300 cópias de um boleto de 2017.',
+    'A impressora mostrou "erro 0x000BOBO". Você desligou e ligou de novo. Ela imprimiu 300 cópias de um boleto de dez anos atrás.',
     'Você ficou 40 minutos brigando com a impressora. Ela venceu. Ela sempre vence.'
   ]); }
 });
@@ -197,8 +201,8 @@ B.ev({
   icon: '📈', title: 'Pedir aumento',
   text: 'Faz anos que seu salário não sobe, mas o preço do cafezinho sobe todo mês. Hora de pedir aumento?',
   choices: [
-    { t: 'Pedir com planilha e argumentos', fx: G => { const p = ((G.job.perf || 50) >= 70 ? 0.65 : 0.35) + (B.trait('esforcado') ? 0.1 : 0); if (B.chance(p)) { const v = P(6000); B.money(v); perf(3); B.setFlag('a_aumento', G.year); return { t: `O chefe ficou impressionado com os gráficos. Você ganhou ${R$(v)} de bônus e um "continue assim".`, c: 'good' }; } perf(-2); B.stat('hap', -4); return 'O chefe disse que "o momento não é favorável". O momento nunca é favorável. Só pra ele trocar de carro.'; } },
-    { t: 'Ameaçar pedir demissão', sub: 'blefe', fx: G => { const r = Math.random(); if (r < 0.35) { const v = P(10000); B.money(v); B.setFlag('a_aumento', G.year); return { t: `Blefe bem-sucedido! Te deram ${R$(v)} pra ficar. Você saiu da sala tremendo e rico.`, c: 'good' }; } if (r < 0.65) { demitir(); B.stat('hap', -10); return { t: 'O chefe respondeu "fica à vontade". Você ficou sem emprego e com uma lição.', c: 'bad' }; } perf(-4); return 'O chefe fingiu que não ouviu. Você fingiu que não disse. Seguiram a vida.'; } },
+    { t: 'Pedir com planilha e argumentos', fx: G => { const p = ((G.job.perf || 50) >= 70 ? 0.65 : 0.35) + (B.trait('esforcado') ? 0.1 : 0); if (B.chance(p)) { const v = P(6000); B.money(v); perf(3); B.setFlag('a_aumento', G.year); return { t: `${OChefe()} ficou ${B.gp(chefe(), 'impressionado', 'impressionada')} com os gráficos. Você ganhou ${R$(v)} de bônus e um "continue assim".`, c: 'good' }; } perf(-2); B.stat('hap', -4); return `${OChefe()} disse que "o momento não é favorável". O momento nunca é favorável. Só pra ${ele(chefe())} trocar de carro.`; } },
+    { t: 'Ameaçar pedir demissão', sub: 'blefe', fx: G => { const r = Math.random(); if (r < 0.35) { const v = P(10000); B.money(v); B.setFlag('a_aumento', G.year); return { t: `Blefe bem-sucedido! Te deram ${R$(v)} pra ficar. Você saiu da sala tremendo e ${B.g('rico', 'rica')}.`, c: 'good' }; } if (r < 0.65) { demitir(); B.stat('hap', -10); return { t: `${OChefe()} respondeu "fica à vontade". Você ficou sem emprego e com uma lição.`, c: 'bad' }; } perf(-4); return `${OChefe()} fingiu que não ouviu. Você fingiu que não disse. Seguiram a vida.`; } },
     { t: 'Desistir e comprar um cafezinho', fx: () => { B.stat('hap', -2); return 'Você comprou o cafezinho. Ele subiu de novo. A vida segue.'; } }
   ]
 });
@@ -235,9 +239,9 @@ B.ev({
   icon: '🏖️', title: 'Hora de pendurar o crachá?',
   text: G => `Depois de ${G.job && G.job.yrs ? B.anos(G.job.yrs) + ' nesse emprego' : 'tanto tempo de batente'}, o RH perguntou se você quer se aposentar. O bolo de despedida já foi encomendado (de ameixa, infelizmente).`,
   choices: [
-    { t: () => `Aposentar e virar ${B.g('o rei', 'a rainha')} do pijama`, fx: G => { const v = P(20000); B.G.job = null; B.setFlag('a_aposentado', G.year); B.money(v); B.stat('hap', 12); B.memory('Aposentou-se', '🏖️'); return { t: `Você se aposentou! Ganhou uma placa, ${R$(v)} de acerto e um bolo de ameixa. Amanhã, nenhum despertador.`, c: 'good' }; } },
+    { t: () => `Aposentar e virar ${B.g('o rei', 'a rainha')} do pijama`, fx: G => { const v = P(20000); if (B.sys.career && B.sys.career.retire && (G.flags.inssYears || 0) >= 10) B.sys.career.retire(true); else if (B.sys.career) B.sys.career.quit(true); B.setFlag('a_aposentado', G.year); B.money(v); B.stat('hap', 12); B.memory('Aposentou-se', '🏖️'); return { t: `Você se aposentou! Ganhou uma placa, ${R$(v)} de acerto e um bolo de ameixa. Amanhã, nenhum despertador.`, c: 'good' }; } },
     { t: 'Trabalhar mais uns anos', fx: () => { perf(3); B.stat('hap', -2); return 'Você ficou. Os novatos te chamam de "a enciclopédia" e te pedem ajuda com tudo, inclusive com a impressora.'; } },
-    { t: () => `Virar consultor${B.g('', 'a')} free-lancer`, fx: G => { const v = P(30000); B.G.job = null; B.setFlag('a_aposentado', G.year); B.setFlag('a_consultor'); B.money(v); B.stat('hap', 8); B.memory('Aposentou-se (mas virou consultoria)', '🏖️'); return { t: `Você se aposentou e agora cobra o triplo pra resolver os mesmos problemas, de pijama. Já faturou ${R$(v)}.`, c: 'good' }; } }
+    { t: () => `Virar consultor${B.g('', 'a')} freelancer`, fx: G => { const v = P(30000); if (B.sys.career && B.sys.career.retire && (G.flags.inssYears || 0) >= 10) B.sys.career.retire(true); else if (B.sys.career) B.sys.career.quit(true); B.setFlag('a_aposentado', G.year); B.setFlag('a_consultor'); B.money(v); B.stat('hap', 8); B.memory(`Aposentou-se (mas virou ${B.g('consultor', 'consultora')})`, '🏖️'); return { t: `Você se aposentou e agora cobra o triplo pra resolver os mesmos problemas, de pijama. Já faturou ${R$(v)}.`, c: 'good' }; } }
   ]
 });
 
@@ -253,7 +257,7 @@ B.ev({
   text: (G, c) => `No ônibus lotado, alguém ${c.cena}. Rolou um clima entre o ponto 4 e o ponto 9.`,
   choices: [
     { t: 'Puxar papo', fx: () => { const p = (B.trait('carismatico') || B.trait('romantico')) ? 0.6 : B.trait('timido') ? 0.25 : 0.4; if (B.chance(p)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês conversaram até perder o ponto juntos. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}!`, c: 'good' }; } B.stat('hap', -4); return { t: 'Você disse "oi" no exato momento em que o motorista freou. Caiu no colo de um senhor. Romance cancelado.', c: 'bad' }; } },
-    { t: 'Passar o @ do Bobogram', fx: () => { if (B.chance(0.45)) { B.stat('hap', 5); B.followers(1); B.setFlag('a_crush_bobogram'); return 'Te seguiu de volta e curtiu uma foto sua de 2016. Isso é praticamente um noivado.'; } B.stat('hap', -2); return 'Vácuo. Seu story de "nada acontece por acaso" ficou meio passivo-agressivo.'; } },
+    { t: 'Passar o @ do Bobogram', fx: () => { if (B.chance(0.45)) { B.stat('hap', 5); B.followers(1); B.setFlag('a_crush_bobogram'); return 'Te seguiu de volta e curtiu uma foto sua de oito anos atrás. Isso é praticamente um noivado.'; } B.stat('hap', -2); return 'Vácuo. Seu story de "nada acontece por acaso" ficou meio passivo-agressivo.'; } },
     { t: 'Fingir que está dormindo', fx: () => { B.stat('hap', -1); return 'Você fingiu dormir tão bem que passou do ponto de verdade. Acordou no terminal.'; } }
   ]
 });
@@ -284,13 +288,13 @@ B.ev({
 B.ev({
   id: 'a_ex_oi_sumida', min: 18, max: 50, p: 0.05,
   setup: () => { const ex = B.pick(B.npcs('ex')); return ex ? { ex } : null; },
-  icon: '👻', title: 'Mensagem do ex',
+  icon: '👻', title: (G, c) => B.gp(c.ex, 'Mensagem do ex', 'Mensagem da ex'),
   text: (G, c) => `${B.first(c.ex)}, ${B.gp(c.ex, 'seu', 'sua')} ex, mandou às 2h da manhã: "oi ${B.g('sumido', 'sumida')}". Anos de silêncio e vem com essa.`,
   choices: [
     { t: 'Responder "oi"', fx: (G, c) => { const p = B.partner(); if (p) { if (B.chance(0.5)) { B.bond(p, -15); return { t: `${Quem(p)} viu a notificação. A DR durou mais que o seu namoro com ${B.first(c.ex)}.`, c: 'bad' }; } B.stat('karma', -2); return 'Vocês trocaram três mensagens nostálgicas. Ninguém descobriu. Sua consciência descobriu.'; } if (B.chance(0.35)) { c.ex.rel = 'namorado'; B.bond(c.ex, 25); B.stat('hap', 6); return 'Uma coisa levou à outra e vocês voltaram. Todos os seus amigos suspiraram: "de novo, não".'; } B.stat('hap', -4); return `O "oi" virou "lembra quando a gente..." e terminou com ${ele(c.ex)} pedindo sua senha do Bobflix.`; } },
     { t: 'Deixar no visto', fx: () => { B.stat('hap', 5); return 'Visualizou às 2h01 e não respondeu. O poder que você sentiu deveria ser ilegal.'; } },
     { t: 'Bloquear sem dó', fx: (G, c) => { B.stat('hap', 3); B.bond(c.ex, -20); return 'Bloqueou e foi dormir em paz. Crescimento pessoal desbloqueado.'; } },
-    { t: 'Mostrar pro seu par e rir junto', cond: () => !!B.partner(), fx: () => { B.bond(B.partner(), 6); B.stat('hap', 4); return { t: 'Vocês riram juntos do "oi sumida". Nada une mais um casal do que um ex inconveniente.', c: 'good' }; } }
+    { t: 'Mostrar pro seu par e rir junto', cond: () => !!B.partner(), fx: (G, c) => { B.bond(B.partner(), 6); B.stat('hap', 4); return { t: `Vocês riram juntos do "oi ${B.g('sumido', 'sumida')}". Nada une mais um casal do que ${B.gp(c.ex, 'um ex inconveniente', 'uma ex inconveniente')}.`, c: 'good' }; } }
   ]
 });
 
@@ -314,19 +318,19 @@ B.ev({
   choices: [
     { t: 'Conversar com calma', fx: (G, c) => { B.bond(c.p, 5); B.stat('hap', 2); return 'Vocês conversaram, riram e combinaram que curtida em foto de cachorro não conta. Maturidade nível sênior.'; } },
     { t: 'Entregar o celular desbloqueado', fx: (G, c) => { if (B.chance(0.7)) { B.bond(c.p, 8); return `Transparência total. ${B.first(c.p)} ficou sem graça... e depois viu que você pesquisou "brigadeiro de micro-ondas" 40 vezes.`; } B.bond(c.p, -6); return { t: 'No meio da inspeção apareceu um contato salvo como "Moço do Gás 🔥". Era mesmo o moço do gás. Ninguém acreditou.', c: 'bad' }; } },
-    { t: 'Devolver o ciúme', fx: (G, c) => { B.bond(c.p, -8); B.stat('hap', -3); return { t: 'Você lembrou daquele comentário de 2019. Começou uma guerra fria que ainda tem trincheiras na sala.', c: 'bad' }; } }
+    { t: 'Devolver o ciúme', fx: (G, c) => { B.bond(c.p, -8); B.stat('hap', -3); return { t: 'Você lembrou daquele comentário de três anos atrás. Começou uma guerra fria que ainda tem trincheiras na sala.', c: 'bad' }; } }
   ]
 });
 
 B.ev({
   id: 'a_pedido_surpresa', min: 20, max: 50, p: 0.06,
-  setup: () => { const p = B.partner(); return p && p.rel === 'namorado' ? { p, lugar: B.pick(['no telão do estádio, no intervalo do clássico', 'num rodízio de pizza, com os garçons cantando', 'em cima do palco de um show de pagode']) } : null; },
+  setup: () => { const p = B.partner(); return p && p.rel === 'namorado' ? { p, lugar: B.pick(['no estádio, ao vivo no telão, no intervalo do clássico', 'num rodízio de pizza, com os garçons cantando', 'em cima do palco de um show de pagode']) } : null; },
   icon: '💍', title: 'Pedido em público',
-  text: (G, c) => `De repente, ${c.lugar}, ${quem(c.p)} se ajoelhou com um anel. Milhares de olhos viraram pra você.`,
+  text: (G, c) => `De repente, ${c.lugar}, ${quem(c.p)} se ajoelhou com um anel. Todos os olhos se viraram pra você.`,
   choices: [
-    { t: 'SIM!', fx: (G, c) => { c.p.rel = 'noivo'; B.bond(c.p, 15); B.stat('hap', 15); B.setFlag('a_pedido_publico', G.year); B.memory(`${B.first(c.p)} te pediu em casamento em público`, '💍'); return { t: 'Você disse sim e a multidão explodiu. Vocês viraram meme fofo: "o casal do telão". Noivado oficial!', c: 'good' }; } },
+    { t: 'SIM!', fx: (G, c) => { c.p.rel = 'noivo'; B.bond(c.p, 15); B.stat('hap', 15); B.setFlag('a_pedido_publico', G.year); B.memory(`${B.first(c.p)} te pediu em casamento em público`, '💍'); return { t: 'Você disse sim e todo mundo explodiu em aplausos. O vídeo virou o meme fofo da semana. Noivado oficial!', c: 'good' }; } },
     { t: 'Preciso pensar...', fx: (G, c) => { B.bond(c.p, -20); B.stat('hap', -5); return { t: `Silêncio. Alguém tossiu lá no fundo. ${B.first(c.p)} levantou e fingiu que estava amarrando o sapato.`, c: 'bad' }; } },
-    { t: 'Não.', fx: (G, c) => { terminar(c.p); B.stat('hap', -8); B.followers(B.rand(500, 5000)); return { t: 'Você disse não na frente de milhares de pessoas. O vídeo passou de 4 milhões de visualizações. A relação acabou ali mesmo.', c: 'bad' }; } }
+    { t: 'Não.', fx: (G, c) => { terminar(c.p); B.stat('hap', -8); B.followers(B.rand(500, 5000)); return { t: 'Você disse não na frente de todo mundo. O vídeo passou de 4 milhões de visualizações. A relação acabou ali mesmo.', c: 'bad' }; } }
   ]
 });
 
@@ -348,7 +352,7 @@ B.ev({
   icon: '🤵', title: 'Convite de casamento',
   text: (G, c) => `${Quem(c.f)} vai casar e te chamou pra ser ${B.g('padrinho', 'madrinha')}! Isso inclui roupa nova, presente caro e... um discurso.`,
   choices: [
-    { t: 'Aceitar e fazer um discurso épico', fx: (G, c) => { B.money(-P(1200)); const p = B.trait('carismatico') ? 0.7 : B.trait('timido') ? 0.25 : 0.45; if (B.chance(p)) { B.bond(c.f, 15); B.stat('hap', 8); return { t: 'Seu discurso fez a noiva chorar, o noivo chorar e o DJ pausar a música. Lenda de casamento.', c: 'good' }; } B.bond(c.f, 5); B.stat('hap', -5); return { t: 'Você esqueceu o discurso e improvisou contando a história da viagem pra Porto Seguro. Era segredo. Não é mais.', c: 'bad' }; } },
+    { t: 'Aceitar e fazer um discurso épico', fx: (G, c) => { B.money(-P(1200)); const p = B.trait('carismatico') ? 0.7 : B.trait('timido') ? 0.25 : 0.45; if (B.chance(p)) { B.bond(c.f, 15); B.stat('hap', 8); return { t: 'Seu discurso fez os noivos chorarem, a família chorar e o DJ pausar a música. Lenda de casamento.', c: 'good' }; } B.bond(c.f, 5); B.stat('hap', -5); return { t: 'Você esqueceu o discurso e improvisou contando a história da viagem pra Porto Seguro. Era segredo. Não é mais.', c: 'bad' }; } },
     { t: 'Aceitar, mas discurso de 15 segundos', fx: (G, c) => { B.money(-P(1200)); B.bond(c.f, 8); return '"Felicidades, e que o bolo esteja bom." Curto, honesto, aplaudido de pé.'; } },
     { t: 'Recusar com uma desculpa', fx: (G, c) => { B.bond(c.f, -20); B.stat('hap', -2); return { t: `Você disse que tinha "um compromisso inadiável". ${B.first(c.f)} viu seu story na praia naquele dia.`, c: 'bad' }; } }
   ]
@@ -372,7 +376,7 @@ B.ev({
   choices: [
     { t: 'Elogiar e repetir o prato', fx: (G, c) => { B.bond(c.p, 8); B.stat('karma', -1); B.setFlag('a_sogra_fa'); return 'Você repetiu duas vezes. A sogra agora te ama e manda marmita de lasanha toda semana. Pra sempre.'; } },
     { t: 'Ajudar a lavar a louça', fx: (G, c) => { B.bond(c.p, 5); B.stat('karma', 2); return { t: 'Lavou tudo, até as panelas de 1987. A sogra contou pra vizinhança inteira que você é "de família".', c: 'good' }; } },
-    { t: () => `Ser sincer${B.o()} sobre a lasanha`, fx: (G, c) => { if (B.chance(0.2)) { B.stat('hap', 5); B.bond(c.p, 3); return 'A sogra riu, confessou que também odeia lasanha e pediu pizza. Nasceu uma aliança.'; } B.bond(c.p, -12); B.stat('hap', -4); return { t: 'Climão. Ela não falou com você até o Natal, quando te deu um par de meias. Só um pé.', c: 'bad' }; } }
+    { t: () => `Ser sincer${B.o()} sobre a lasanha`, fx: (G, c) => { if (B.chance(0.2)) { B.stat('hap', 5); B.bond(c.p, 3); return 'A sogra riu, confessou que também odeia lasanha e pediu pizza. Nasceu uma aliança.'; } B.bond(c.p, -12); B.stat('hap', -4); return { t: 'Climão. Ela não falou com você até o Natal, quando te deu uma meia de presente. Só o pé esquerdo.', c: 'bad' }; } }
   ]
 });
 
@@ -431,16 +435,16 @@ B.ev({
   icon: '🗯️', title: 'Discussão de casal',
   text: (G, c) => `Começou uma discussão daquelas com ${B.first(c.p)} sobre ${c.tema}.`,
   choices: [
-    { t: 'Ceder pela paz', fx: (G, c) => { B.bond(c.p, 3); B.stat('hap', -2); return 'Você cedeu. Ganhou paz, perdeu a discussão e o pudim.'; } },
-    { t: 'Defender sua posição até o fim', fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.p, -2); B.stat('hap', 3); return `Você venceu com argumentos e um gráfico de pizza. Ninguém ficou feliz, mas você estava cert${B.o()}.`; } B.bond(c.p, -8); return { t: 'A discussão virou três dias de silêncio, com recados passados pelo pet.', c: 'bad' }; } },
-    { t: 'Resolver no par ou ímpar', fx: (G, c) => { B.bond(c.p, 4); B.stat('hap', 3); return B.chance(0.5) ? 'Vocês riram tanto que esqueceram o motivo da briga. Relacionamento saudável é isso.' : 'Você perdeu no par ou ímpar e aceitou com honra. Uva-passa no arroz, para sempre.'; } }
+    { t: 'Ceder pela paz', fx: (G, c) => { B.bond(c.p, 3); B.stat('hap', -2); return 'Você cedeu. Ganhou paz, perdeu a discussão e vai ouvir "eu avisei" pelo resto do mês.'; } },
+    { t: 'Defender sua posição até o fim', fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.p, -2); B.stat('hap', 3); return `Você venceu com argumentos e um gráfico de pizza. Ninguém ficou feliz, mas você estava cert${B.o()}.`; } B.bond(c.p, -8); return { t: 'A discussão virou três dias de silêncio, com recados deixados em bilhetinhos na geladeira.', c: 'bad' }; } },
+    { t: 'Resolver no par ou ímpar', fx: (G, c) => { B.bond(c.p, 4); B.stat('hap', 3); return B.chance(0.5) ? 'Vocês riram tanto que esqueceram o motivo da briga. Relacionamento saudável é isso.' : 'Você perdeu no par ou ímpar e aceitou a derrota com honra. Regra é regra.'; } }
   ]
 });
 
 B.ev({
   id: 'a_ex_casamento', min: 30, max: 60, p: 0.04,
   setup: () => { const ex = B.pick(B.npcs('ex')); return ex ? { ex } : null; },
-  icon: '💌', title: 'Convite do ex',
+  icon: '💌', title: (G, c) => B.gp(c.ex, 'Convite do ex', 'Convite da ex'),
   text: (G, c) => `Chegou um convite dourado: ${B.first(c.ex)}, ${B.gp(c.ex, 'seu', 'sua')} ex, vai se casar. E te convidou. Por quê? Ninguém sabe.`,
   choices: [
     { t: 'Ir arrasando no visual', fx: () => { B.money(-P(600)); B.stat('look', 2); if (B.chance(0.5)) { B.stat('hap', 8); return { t: 'Você chegou deslumbrante e dançou a noite toda. O casamento foi deles; a noite foi sua.', c: 'good' }; } B.stat('hap', -5); return { t: 'Te colocaram na mesa das crianças, ao lado do primo que come massinha.', c: 'bad' }; } },
@@ -453,7 +457,7 @@ B.ev({
   id: 'a_bodas', min: 50, max: 95, p: 0.06,
   setup: () => { const p = B.spouse(); return p ? { p } : null; },
   icon: '💒', title: 'Bodas',
-  text: (G, c) => `Você e ${B.first(c.p)} estão juntos há tanto tempo que a família quer comemorar as bodas.`,
+  text: (G, c) => `Você e ${B.first(c.p)} estão ${B.g('juntos', B.gp(c.p, 'juntos', 'juntas'))} há tanto tempo que a família quer comemorar as bodas.`,
   choices: [
     { t: () => `Festa com renovação de votos (${R$(P(15000))})`, cond: () => B.cash() >= P(15000), fx: (G, c) => { B.money(-P(15000)); B.bond(c.p, 15); B.stat('hap', 12); B.memory(`Renovou os votos com ${B.first(c.p)}`, '💒'); return { t: `Teve DJ, bolo de três andares e um tio chorando no microfone. ${B.first(c.p)} disse "sim" de novo, sem hesitar.`, c: 'good' }; } },
     { t: () => `Voltar ao lugar da lua de mel (${R$(P(6000))})`, cond: () => B.cash() >= P(6000), fx: (G, c) => { B.money(-P(6000)); B.bond(c.p, 12); B.stat('hap', 10); return { t: 'O hotel da lua de mel virou um prédio comercial, mas vocês riram do mesmo jeito de antes.', c: 'good' }; } },
@@ -472,7 +476,7 @@ B.ev({
   text: (G, c) => `No meio do mercado, ${quem(c.k)} se jogou no chão gritando porque queria um ovo de Páscoa gigante. Em agosto.`,
   choices: [
     { t: 'Ceder e comprar o doce', fx: (G, c) => { B.money(-P(60)); B.bond(c.k, 3); B.setFlag('a_cedeu_birra'); return `${B.first(c.k)} parou de chorar na hora. Você aprendeu uma lição. ${B.first(c.k)} também: birra funciona.`; } },
-    { t: 'Ignorar com dignidade', fx: () => { if (B.chance(0.5)) { B.stat('hap', 4); return { t: 'Você seguiu calmamente pro corredor de produtos de limpeza. A birra perdeu a plateia e acabou.', c: 'good' }; } B.stat('hap', -5); return { t: 'Uma senhora disse "na minha época era chinelo". Outra disse "coitadinho". Você saiu sem o arroz.', c: 'bad' }; } },
+    { t: 'Ignorar com dignidade', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', 4); return { t: 'Você seguiu calmamente pro corredor de produtos de limpeza. A birra perdeu a plateia e acabou.', c: 'good' }; } B.stat('hap', -5); return { t: `Uma senhora disse "na minha época era chinelo". Outra disse "${B.gp(c.k, 'coitadinho', 'coitadinha')}". Você saiu sem o arroz.`, c: 'bad' }; } },
     { t: 'Deitar no chão e fazer birra junto', fx: (G, c) => { B.stat('hap', 6); B.followers(B.rand(100, 3000)); return `${B.first(c.k)} parou, chocad${B.gp(c.k, 'o', 'a')}, e mandou você levantar. Um funcionário filmou. Você virou ${B.g('o pai', 'a mãe')} meme do mês.`; } }
   ]
 });
@@ -494,7 +498,7 @@ B.ev({
   setup: () => { const k = filhoEntre(3, 8); return k ? { k } : null; },
   icon: '🙊', title: 'Pergunta em voz alta',
   fx: (G, c) => { B.stat('hap', 2); return B.pick([
-    `No ônibus lotado, ${B.first(c.k)} perguntou bem alto por que o moço do banco da frente não tem cabelo. O moço respondeu: "Gastei tudo, querido".`,
+    `No ônibus lotado, ${B.first(c.k)} perguntou bem alto por que o moço do banco da frente não tem cabelo. O moço respondeu: "Gastei tudo, ${B.gp(c.k, 'querido', 'querida')}".`,
     `${B.first(c.k)} contou pra professora que você "fala palavrão com o computador". A professora riu. Você não.`,
     `Na fila do banco, ${B.first(c.k)} anunciou pra todo mundo quanto você tem na conta. Foi humilhante em vários níveis.`
   ]); }
@@ -519,14 +523,14 @@ B.ev({
   text: (G, c) => `Reunião de pais na escola de ${B.first(c.k)}. A professora pediu "uma palavrinha em particular".`,
   choices: [
     { t: 'Ir pessoalmente', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', 3); return `A palavrinha: ${B.first(c.k)} é ótim${B.gp(c.k, 'o', 'a')} aluno${B.gp(c.k, '', 'a')}, mas vende figurinha no recreio com margem de lucro de 300%.`; } B.stat('hap', -4); B.bond(c.k, -2); return { t: 'A palavrinha durou 40 minutos e envolvia uma cola, um sapo e um extintor.', c: 'bad' }; } },
-    { t: 'Mandar seu par no seu lugar', cond: () => !!B.partner(), fx: () => { B.bond(B.partner(), -3); return 'Seu par foi e voltou dizendo "precisamos conversar sobre o SEU filho". Agora é seu.'; } },
-    { t: 'Esquecer da reunião', fx: (G, c) => { B.bond(c.k, -3); B.stat('karma', -2); return { t: 'A escola mandou bilhete no caderno: "Senhor(a) responsável, estamos aguardando." Em letra vermelha.', c: 'bad' }; } }
+    { t: 'Mandar seu par no seu lugar', cond: () => !!B.partner(), fx: (G, c) => { B.bond(B.partner(), -3); return `Seu par foi e voltou dizendo "precisamos conversar sobre ${B.gp(c.k, 'o SEU filho', 'a SUA filha')}". Pelo jeito, agora a criança é só sua.`; } },
+    { t: 'Esquecer da reunião', fx: (G, c) => { B.bond(c.k, -3); B.stat('karma', -2); return { t: `A escola mandou bilhete no caderno: "${B.g('Senhor responsável', 'Senhora responsável')}, estamos aguardando." Em letra vermelha.`, c: 'bad' }; } }
   ]
 });
 
 B.ev({
   id: 'a_adolescente_rebelde', min: 30, max: 70, p: 0.07,
-  setup: () => { const k = filhoEntre(13, 17); return k ? { k, o: B.pick(['o cabelo pintado de verde-limão', 'um piercing no nariz', 'o anúncio de que vai largar a escola pra ser cantor de trap', 'uma jaqueta de couro e a frase "vocês não me entendem"']) } : null; },
+  setup: () => { const k = filhoEntre(13, 17); return k ? { k, o: B.pick(['o cabelo pintado de verde-limão', 'um piercing no nariz', `o anúncio de que vai largar a escola pra ser ${B.gp(k, 'cantor', 'cantora')} de trap`, 'uma jaqueta de couro e a frase "vocês não me entendem"']) } : null; },
   icon: '🤘', title: 'Adolescência',
   text: (G, c) => `${B.first(c.k)} chegou em casa com ${c.o}.`,
   choices: [
@@ -539,7 +543,7 @@ B.ev({
 B.ev({
   id: 'a_filho_pede_dinheiro', min: 38, max: 90, p: 0.05, once: false,
   setup: () => { const k = filhoEntre(18, 70); return k ? { k, v: P(B.rand(2, 8) * 1000) } : null; },
-  icon: '🤲', title: 'Filho pedindo dinheiro',
+  icon: '🤲', title: (G, c) => B.gp(c.k, 'Filho pedindo dinheiro', 'Filha pedindo dinheiro'),
   text: (G, c) => `${B.first(c.k)} ligou com aquela voz doce: "${B.g('Paizinho', 'Mãezinha')}, tudo bem? Então... preciso de ${R$(c.v)} pra um negócio que dessa vez vai dar certo."`,
   choices: [
     { t: 'Dar o dinheiro', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.k, 8); if (B.chance(0.3)) { B.money(c.v * 2); return { t: `O negócio deu certo! ${B.first(c.k)} te devolveu o dobro e um abraço.`, c: 'good' }; } return 'O negócio era uma franquia de picolé de chuchu. Não deu certo dessa vez também.'; } },
@@ -564,7 +568,7 @@ B.ev({
   id: 'a_presente_caneca', min: 30, max: 80, p: 0.04,
   setup: () => { const k = filhoEntre(4, 14); return k ? { k } : null; },
   icon: '☕', title: 'Presente feito à mão',
-  fx: (G, c) => { B.stat('hap', 5); B.bond(c.k, 3); return { t: `${B.first(c.k)} te deu uma caneca escrita "${B.g('Melhor pai', 'Melhor mãe')} do mundo". Ela vaza. Você vai usar pra sempre.`, c: 'good' }; }
+  fx: (G, c) => { B.stat('hap', 5); B.bond(c.k, 3); return { t: `${B.first(c.k)} te deu uma caneca pintada à mão com "${B.g('Melhor pai', 'Melhor mãe')} do mundo". Ela vaza. Você vai usar pra sempre.`, c: 'good' }; }
 });
 
 B.ev({
@@ -616,7 +620,7 @@ B.ev({
   choices: [
     { t: 'Trazer pra morar com você', fx: (G, c) => { B.bond(c.p, 12); B.money(-P(3000)); B.stat('hap', -2); B.setFlag('a_cuida_pais'); return { t: 'A casa ficou cheia, a TV ficou no canal da novela e o almoço ficou mais gostoso. Vale a pena.', c: 'good' }; } },
     { t: () => `Contratar uma cuidadora (${R$(P(12000))})`, cond: () => B.cash() >= P(12000), fx: (G, c) => { B.money(-P(12000)); B.bond(c.p, 5); return `A Dona Cida assumiu e é maravilhosa. Agora ${ele(c.p)} gosta mais dela do que de você.`; } },
-    { t: 'Revezar com os irmãos', cond: () => B.npcs('irmao').length > 0, fx: (G, c) => { B.bond(c.p, 6); if (B.chance(0.5)) { B.stat('hap', -2); return 'O revezamento funcionou, mas o grupo de zap dos irmãos virou um tribunal.'; } B.stat('hap', -6); return { t: 'Seus irmãos sumiram. Coincidentemente, todos ficaram "muito ocupados" ao mesmo tempo.', c: 'bad' }; } }
+    { t: 'Revezar com os irmãos', cond: () => B.npcs('irmao').length > 0, fx: (G, c) => { B.bond(c.p, 6); const irs = B.npcs('irmao'); if (B.chance(0.5)) { B.stat('hap', -2); return 'O revezamento funcionou, mas a conversa no zap sobre a escala de cada um virou um tribunal.'; } B.stat('hap', -6); return { t: irs.length > 1 ? 'Seus irmãos sumiram. Coincidentemente, todos ficaram "muito ocupados" ao mesmo tempo.' : `${Quem(irs[0])} sumiu. Coincidentemente, ficou "muito ${B.gp(irs[0], 'ocupado', 'ocupada')}" bem nessa hora.`, c: 'bad' }; } }
   ]
 });
 
@@ -642,9 +646,9 @@ B.ev({
   icon: '🌻', title: 'Troquei de número',
   text: (G, c) => `Número desconhecido no zap: "Oi, aqui é ${c.n}! Troquei de número. Me faz um Pix de ${R$(c.v)}? Depois te explico." A foto de perfil é um girassol.`,
   choices: [
-    { t: 'Fazer o Pix, coitado', fx: (G, c) => { B.money(-c.v); B.stat('hap', -8); B.incFlag('a_golpes_caidos'); return { t: `Era golpe. O girassol sumiu junto com ${R$(c.v)}. ${c.n} de verdade estava dormindo.`, c: 'bad' }; } },
-    { t: 'Ligar pro número antigo pra confirmar', fx: (G, c) => { B.stat('hap', 2); return `${c.n} atendeu: "Pix? Que Pix?" Golpe desmascarado em 30 segundos.`; } },
-    { t: 'Zoar o golpista', fx: () => { if (B.chance(B.trait('malandro') ? 0.7 : 0.45)) { B.stat('hap', 6); B.followers(B.rand(200, 4000)); return { t: 'Você mandou um comprovante feito no Paint de R$ 0,50. O golpista te bloqueou. O print viralizou.', c: 'good' }; } B.stat('hap', -2); return 'O golpista te xingou em quatro idiomas e te inscreveu em 300 grupos de promoção de panela.'; } }
+    { t: 'Fazer o Pix, é emergência', fx: (G, c) => { B.money(-c.v); B.stat('hap', -8); B.incFlag('a_golpes_caidos'); return { t: `Era golpe. O girassol sumiu junto com ${R$(c.v)}. ${B.cap(c.n)} de verdade estava dormindo.`, c: 'bad' }; } },
+    { t: 'Ligar pro número antigo pra confirmar', fx: (G, c) => { B.stat('hap', 2); return `${B.cap(c.n)} atendeu: "Pix? Que Pix?" Golpe desmascarado em 30 segundos.`; } },
+    { t: 'Zoar o golpista', fx: () => { if (B.chance(B.trait('malandro') ? 0.7 : 0.45)) { B.stat('hap', 6); B.followers(B.rand(200, 4000)); return { t: 'Você mandou um comprovante de R$ 0,50 feito no BoboPaint. O golpista te bloqueou. O print viralizou.', c: 'good' }; } B.stat('hap', -2); return 'O golpista te xingou em quatro idiomas e te inscreveu em 300 grupos de promoção de panela.'; } }
   ]
 });
 
@@ -666,7 +670,7 @@ B.ev({
   text: (G, c) => `O telefone toca e uma voz chorosa grita "socorro!". Depois, uma voz grossa exige um Pix de ${R$(c.v)}${c.k ? `, dizendo estar com ${quem(c.k)}` : ''}.`,
   choices: [
     { t: 'Desligar e ligar pra pessoa', fx: (G, c) => { B.stat('hap', -2); return c.k ? `${B.first(c.k)} estava no cabeleireiro comendo pastel, tranquilíssim${B.gp(c.k, 'o', 'a')}. Golpe.` : 'Ninguém da família estava desaparecido. Você bloqueou o número e tomou um copo de água com açúcar.'; } },
-    { t: 'Negociar o resgate', fx: () => { const v = P(3000); B.money(-v); B.stat('hap', -10); B.incFlag('a_golpes_caidos'); return { t: `Você negociou de 10 pra 3 mil e pagou. Ninguém estava sequestrado. Péssima negociação, ótima vítima.`, c: 'bad' }; } },
+    { t: 'Negociar o resgate', fx: (G, c) => { const v = P(3000); B.money(-v); B.stat('hap', -10); B.incFlag('a_golpes_caidos'); return { t: `Você negociou de ${R$(c.v)} pra ${R$(v)} e pagou. Ninguém estava sequestrado. Péssima negociação, ótima vítima.`, c: 'bad' }; } },
     { t: 'Entrar no jogo: "Pode ficar!"', fx: () => { B.stat('hap', 5); return 'Você disse "pode ficar, não lava nem um copo". O golpista ficou tão confuso que desligou. Talvez largue o crime.'; } }
   ]
 });
@@ -758,10 +762,10 @@ B.ev({
 B.ev({
   id: 'a_bolao', min: 18, max: 85, p: 0.05, once: false,
   setup: () => ({ v: P(50) }),
-  icon: '🎰', title: 'Bolão da Mega da Virada',
-  text: (G, c) => `O pessoal está fazendo um bolão da Mega da Virada. Cada cota custa ${R$(c.v)}.`,
+  icon: '🎰', title: 'Bolão da Bobo-Sena da Virada',
+  text: (G, c) => `O pessoal está fazendo um bolão da Bobo-Sena da Virada. Cada cota custa ${R$(c.v)}.`,
   choices: [
-    { t: 'Entrar no bolão', fx: (G, c) => { B.money(-c.v); if (B.chance(B.trait('sortudo') ? 0.006 : 0.002)) { const v = P(3000000); B.money(v); B.fame(5); B.setFlag('a_mega', G.year); B.memory(`Ganhou ${R$(v)} no bolão da Mega da Virada!`, '🍀'); return { t: `O BOLÃO GANHOU! Sua parte: ${R$(v)}! Você gritou tão alto que o vizinho chamou a polícia.`, c: 'good' }; } if (B.chance(sorte(0.06))) { const v = P(4000); B.money(v); return { t: `Acertaram a quina! Sua parte: ${R$(v)}. Não é mansão, mas é churrasco garantido.`, c: 'good' }; } return 'Nenhum número. O bolão rendeu só uma conversa sobre o que cada um faria com o dinheiro.'; } },
+    { t: 'Entrar no bolão', fx: (G, c) => { B.money(-c.v); if (B.chance(B.trait('sortudo') ? 0.006 : 0.002)) { const v = P(3000000); B.money(v); B.fame(5); B.setFlag('a_mega', G.year); B.memory(`Ganhou ${R$(v)} no bolão da Bobo-Sena da Virada!`, '🍀'); return { t: `O BOLÃO GANHOU! Sua parte: ${R$(v)}! Você gritou tão alto que o vizinho chamou a polícia.`, c: 'good' }; } if (B.chance(sorte(0.06))) { const v = P(4000); B.money(v); return { t: `Acertaram a quina! Sua parte: ${R$(v)}. Não é mansão, mas é churrasco garantido.`, c: 'good' }; } return 'Nenhum número. O bolão rendeu só uma conversa sobre o que cada um faria com o dinheiro.'; } },
     { t: 'Não entrar', fx: (G, c) => { if (B.chance(0.02)) { B.stat('hap', -15); return { t: 'O bolão ganhou e todo mundo ficou rico, menos você. Você vai lembrar disso pra sempre.', c: 'bad' }; } return `Ninguém ganhou nada. Você economizou ${R$(c.v)} e o direito de dizer "eu avisei".`; } }
   ]
 });
@@ -771,7 +775,7 @@ B.ev({
   icon: '🪙', title: 'BoboCoin',
   text: 'Seu primo jura que a BoboCoin vai "pra lua". Ele já comprou um Lamborbobo... em miniatura, mas comprou.',
   choices: [
-    { t: () => `Investir um pouco (${R$(P(1000))})`, cond: () => B.cash() >= P(1000), fx: () => { const v = P(1000); B.money(-v); if (B.chance(sorte(0.25))) { B.money(v * 4); return { t: `Subiu 400%! Você vendeu na hora certa e embolsou ${R$(v * 4)}. Lobo de Wall Street do Méier.`, c: 'good' }; } if (B.chance(0.5)) { B.money(Math.round(v * 0.3)); return 'Caiu 70%. Você vendeu o que sobrou e comprou um pastel de consolação.'; } return { t: 'A BoboCoin virou pó. O site saiu do ar e o fundador foi visto em Dubai.', c: 'bad' }; } },
+    { t: () => `Investir um pouco (${R$(P(1000))})`, cond: () => B.cash() >= P(1000), fx: () => { const v = P(1000); B.money(-v); if (B.chance(sorte(0.25))) { B.money(v * 4); return { t: `Subiu 400%! Você vendeu na hora certa e embolsou ${R$(v * 4)}. Lobo da Bolsa do Méier.`, c: 'good' }; } if (B.chance(0.5)) { B.money(Math.round(v * 0.3)); return 'Caiu 70%. Você vendeu o que sobrou e comprou um pastel de consolação.'; } return { t: 'A BoboCoin virou pó. O site saiu do ar e o fundador foi visto em Dubai.', c: 'bad' }; } },
     { t: 'Colocar quase tudo', sub: 'all-in', cond: () => B.cash() >= P(5000), fx: G => { const v = Math.round(B.cash() * 0.8); B.money(-v); if (B.chance(sorte(0.12))) { B.money(v * 5); B.memory('Ficou rico com BoboCoin', '🚀'); return { t: `FOI PRA LUA! Você multiplicou por cinco: ${R$(v * 5)}. Seu primo te chama de "mentor" agora.`, c: 'good' }; } B.money(Math.round(v * 0.1)); B.stat('hap', -12); B.setFlag('a_cripto_quebrado', G.year); return { t: 'Caiu 90% numa terça-feira à tarde. Você agora entende o sentido da palavra "volatilidade".', c: 'bad' }; } },
     { t: 'Passar', fx: () => { if (B.chance(0.3)) { B.stat('hap', -6); return 'Subiu 2000%. Seu primo comprou um carro de verdade. Você comprou um pastel.'; } B.stat('hap', 2); return 'Caiu 98% na semana seguinte. Seu primo agora vende o Lamborbobo em miniatura.'; } }
   ]
@@ -849,7 +853,7 @@ B.ev({
   icon: '🏃', title: 'Corrida de 10 km',
   text: 'Seus amigos te inscreveram numa corrida de rua de 10 km. A camiseta é linda. O percurso, nem tanto.',
   choices: [
-    { t: 'Treinar e correr de verdade', fx: () => { B.stat('hea', 8); B.stat('hap', B.trait('atleta') ? 10 : 6); B.setFlag('a_corredor'); return { t: 'Você completou os 10 km e chorou na linha de chegada. A medalha está pendurada no retrovisor.', c: 'good' }; } },
+    { t: 'Treinar e correr de verdade', fx: () => { B.stat('hea', 8); B.stat('hap', B.trait('atleta') ? 10 : 6); B.setFlag('a_corredor'); return { t: 'Você completou os 10 km e chorou na linha de chegada. A medalha está pendurada na sala, bem à vista das visitas.', c: 'good' }; } },
     { t: 'Correr sem treinar', fx: () => { if (B.chance(B.trait('atleta') ? 0.8 : 0.4)) { B.stat('hea', 3); return 'Na raça e no improviso, você terminou. Andou 6 dos 10 km, mas terminou.'; } B.stat('hea', -6); return { t: 'No km 3 você pegou carona na ambulância. Mesmo assim, ganhou a camiseta.', c: 'bad' }; } },
     { t: 'Ir só pela camiseta e pelo lanche', fx: () => { B.stat('hap', 3); return 'Você pegou o kit, comeu a banana do patrocinador e foi pra casa. Esporte é inclusão.'; } }
   ]
@@ -953,8 +957,8 @@ B.ev({
   icon: '🚙', title: 'Amassado misterioso',
   text: 'Você voltou ao estacionamento e achou um amassado novo no carro e um bilhete: "Desculpa! 😬". Sem telefone.',
   choices: [
-    { t: 'Procurar o culpado nas câmeras', fx: () => { if (B.chance(0.4)) { B.money(P(2000)); return { t: 'Achou! Era uma vizinha do bairro, que pagou o conserto e ainda te deu uma torta de limão de desculpas.', c: 'good' }; } B.money(-P(1500)); return { t: 'As câmeras estavam "em manutenção" desde 2018. Conserto por sua conta.', c: 'bad' }; } },
-    { t: 'Levar no funileiro', fx: () => { B.money(-P(1500)); return 'O funileiro resolveu, cobrou caro e disse "esse carro já teve dias melhores". Você também, amigo.'; } },
+    { t: 'Procurar o culpado nas câmeras', fx: () => { if (B.chance(0.4)) { B.money(P(2000)); return { t: 'Achou! Era uma vizinha do bairro, que pagou o conserto e ainda te deu uma torta de limão de desculpas.', c: 'good' }; } B.money(-P(1500)); return { t: 'As câmeras estavam "em manutenção" desde a Copa retrasada. Conserto por sua conta.', c: 'bad' }; } },
+    { t: 'Levar no funileiro', fx: () => { B.money(-P(1500)); return `O funileiro resolveu, cobrou caro e disse "esse carro já teve dias melhores". Você também, ${B.g('amigo', 'amiga')}.`; } },
     { t: 'Deixar o amassado como cicatriz de guerra', fx: () => { B.stat('hap', -1); return 'O amassado agora faz parte da personalidade do carro. Você até deu um nome: Amassadinho.'; } }
   ]
 });
@@ -994,7 +998,7 @@ B.ev({
   text: 'Seus amigos estão planejando um mochilão pela América do Sul: ônibus, albergue e miojo. Bora?',
   choices: [
     { t: () => `Ir com tudo (${R$(P(5000))})`, cond: () => B.cash() >= P(5000), fx: G => { B.money(-P(5000)); B.stat('hap', B.trait('aventureiro') ? 25 : 15); B.skill('espanhol', 5); B.setFlag('a_mochilao', G.year); B.memory('Mochilão pela América do Sul', '🎒'); return { t: 'Você viu Machu Picchu, congelou o pé no Atacama e aprendeu a dizer "só quero um banho quente" em espanhol.', c: 'good' }; } },
-    { t: 'Ir de carona, na raça', fx: G => { B.stat('hap', 8); B.stat('hea', -4); B.skill('espanhol', 4); B.setFlag('a_mochilao', G.year); return 'Ficou três dias preso numa cidadezinha esperando ônibus e fez amizade com uma lhama chamada Rosângela.'; } },
+    { t: 'Ir de carona, na raça', fx: G => { B.stat('hap', 8); B.stat('hea', -4); B.skill('espanhol', 4); B.setFlag('a_mochilao', G.year); return `Ficou três dias pres${B.o()} numa cidadezinha esperando ônibus e fez amizade com uma lhama chamada Rosângela.`; } },
     { t: 'Ficar e acompanhar pelos stories', fx: () => { B.stat('hap', -3); return 'Você acompanhou tudo pelos stories. A foto do pôr do sol no deserto doeu na alma.'; } }
   ]
 });
@@ -1018,7 +1022,7 @@ B.ev({
 B.ev({
   id: 'a_viralizou', min: 18, max: 70, p: 0.03,
   icon: '📈', title: 'Viralizou',
-  fx: () => { B.followers(B.rand(5000, 50000)); B.fame(2); B.stat('hap', 4); return { t: B.pick(['Um vídeo seu escorregando numa casca de banana, igual desenho animado, viralizou. Milhões de views. Zero dignidade.', 'Você gravou seu gato "falando" bom dia e o vídeo explodiu. O gato agora tem mais fãs que você.', 'Sua resposta atravessada num comentário de receita de bolo virou meme nacional.']), c: 'good' }; }
+  fx: () => { B.followers(B.rand(5000, 50000)); B.fame(2); B.stat('hap', 4); return { t: B.pick(['Um vídeo seu escorregando numa casca de banana, igual desenho animado, viralizou. Milhões de views. Zero dignidade.', 'Você gravou o gato do vizinho "falando" bom dia e o vídeo explodiu. O gato agora tem mais fãs que você.', 'Sua resposta atravessada num comentário de receita de bolo virou meme nacional.']), c: 'good' }; }
 });
 
 B.ev({
@@ -1038,7 +1042,7 @@ B.ev({
   icon: '🤳', title: 'Carreira de influencer',
   text: 'Você decidiu: vai ser influencer no Bobogram. Só falta escolher o nicho.',
   choices: [
-    { t: 'Dancinhas', fx: () => { B.setFlag('a_influencer', 'danca'); B.skill('danca', 4); if (B.chance(0.25 + B.skill('danca') / 200 + (B.trait('fotogenico') ? 0.2 : 0))) { B.followers(B.rand(5000, 40000)); B.fame(2); return { t: 'Sua coreografia virou trend. Até o padre da paróquia fez o passinho.', c: 'good' }; } B.followers(B.rand(10, 200)); return 'Você postou 30 dancinhas. Sua mãe curtiu todas. Só ela.'; } },
+    { t: 'Dancinhas', fx: () => { B.setFlag('a_influencer', 'danca'); B.skill('danca', 4); if (B.chance(0.25 + B.skill('danca') / 200 + (B.trait('fotogenico') ? 0.2 : 0))) { B.followers(B.rand(5000, 40000)); B.fame(2); return { t: 'Sua coreografia virou trend. Até o padre da paróquia fez o passinho.', c: 'good' }; } B.followers(B.rand(10, 200)); return 'Você postou 30 dancinhas. Uma tia curtiu todas. Só ela.'; } },
     { t: 'Receitas com o que sobrou na geladeira', fx: () => { B.setFlag('a_influencer', 'receitas'); B.skill('culinaria', 5); if (B.chance(0.3 + B.skill('culinaria') / 200)) { B.followers(B.rand(3000, 25000)); return { t: 'Seu "risoto de sobra de pizza" viralizou. Uma marca de panela te mandou um jogo completo.', c: 'good' }; } B.followers(B.rand(10, 300)); return 'Seu vídeo de "omelete de miojo com requeijão" foi denunciado por crime culinário.'; } },
     { t: 'Review sincero de coxinha da cidade', fx: () => { B.setFlag('a_influencer', 'coxinha'); B.stat('hea', -2); if (B.chance(0.45)) { B.followers(B.rand(2000, 15000)); return { t: 'Uma lanchonete te mandou 200 coxinhas de presente. Você virou "a voz da coxinha".', c: 'good' }; } B.followers(B.rand(50, 500)); return 'Você deu nota 3 pra coxinha do bairro e agora não pode mais passar naquela rua.'; } }
   ]
@@ -1052,10 +1056,10 @@ B.ev({
   id: 'a_eleicao', min: 18, max: 95, p: 0.05, once: false,
   setup: () => ({ c: B.pick(['Zé da Pamonha', 'Professora Cida Raio Laser', 'Dr. Bobo Fofura', 'Tonhão do Gás']) }),
   icon: '🗳️', title: 'Ano de eleição',
-  text: (G, c) => `Ano de eleição! O carro de som passou 47 vezes na sua rua tocando o jingle do candidato ${c.c}.`,
+  text: (G, c) => `Ano de eleição! O carro de som passou 47 vezes na sua rua tocando o jingle de ${c.c}.`,
   choices: [
-    { t: 'Pesquisar e votar consciente', fx: () => { B.stat('int', 2); B.stat('karma', 2); return 'Você leu propostas, checou fichas e votou com convicção. Sentiu-se adulto por 12 minutos inteiros.'; } },
-    { t: 'Votar no jingle mais grudento', fx: (G, c) => { B.stat('hap', 2); return `${c.c} ganhou! Prometeu asfalto na sua rua. O asfalto chega em 2087.`; } },
+    { t: 'Pesquisar e votar consciente', fx: () => { B.stat('int', 2); B.stat('karma', 2); return `Você leu propostas, checou fichas e votou com convicção. Sentiu-se adult${B.o()} por 12 minutos inteiros.`; } },
+    { t: 'Votar no jingle mais grudento', fx: (G, c) => { B.stat('hap', 2); return `${c.c} ganhou! Prometeu asfalto na sua rua. O asfalto chega em ${G.year + 40}.`; } },
     { t: () => `Ser mesári${B.o()}`, fx: () => { B.stat('hap', -2); B.stat('int', 1); B.setFlag('a_mesario'); return 'Doze horas de seção eleitoral, um lanche de mortadela e um senhor tentando votar com o cartão fidelidade da farmácia.'; } },
     { t: 'Anular e reclamar o resto do ano', fx: () => { B.stat('hap', -1); return 'Você anulou e passou quatro anos dizendo "eu avisei". Ninguém pediu, mas você disse.'; } }
   ]
@@ -1076,7 +1080,7 @@ B.ev({
 B.ev({
   id: 'a_vereador', min: 35, max: 70, p: 0.02,
   icon: '🎤', title: 'Candidatura',
-  text: 'Os vizinhos insistem: "Você devia se candidatar a vereador! Fala bem, conhece todo mundo e tem um apelido ótimo pra urna."',
+  text: () => `Os vizinhos insistem: "Você devia se candidatar a ${B.g('vereador', 'vereadora')}! Fala bem, conhece todo mundo e tem um apelido ótimo pra urna."`,
   choices: [
     { t: () => `Candidatar-se com jingle de forró (${R$(P(5000))})`, cond: () => B.cash() >= P(5000), fx: G => { B.money(-P(5000)); if (B.chance((B.trait('carismatico') ? 0.45 : 0.2) + (G.fame || 0) / 200)) { B.setFlag('a_vereador', G.year); B.fame(6); B.stat('hap', 10); B.memory('Eleit' + B.o() + ' vereador' + B.g('', 'a'), '🏛️'); return { t: `Eleit${B.o()}! Seu jingle grudou na cidade inteira. Primeiro projeto de lei: feriado municipal do pão de queijo.`, c: 'good' }; } B.stat('hap', -6); return { t: 'Você teve 312 votos. Sua família tem 40 pessoas. Faça as contas e chore.', c: 'bad' }; } },
     { t: 'Apoiar outro candidato', fx: () => { B.stat('hap', -1); return 'Você fez campanha pro vizinho. Ele ganhou e nunca mais respondeu suas mensagens.'; } },
@@ -1123,7 +1127,7 @@ B.ev({
 B.ev({
   id: 'a_crise_meia_idade', min: 40, max: 55, p: 0.08,
   icon: '🏍️', title: 'Crise de meia-idade',
-  text: 'Você se olhou no espelho e pensou: "Quem é esse adulto? Onde foram parar os meus 20 anos?" A crise de meia-idade chegou sem bater.',
+  text: () => `Você se olhou no espelho e pensou: "Quem é ${B.g('esse adulto', 'essa adulta')}? Onde foram parar os meus 20 anos?" A crise de meia-idade chegou sem bater.`,
   choices: [
     { t: () => `Comprar um conversível vermelho (${R$(P(60000))})`, cond: () => B.cash() >= P(60000), fx: () => { const v = P(60000); B.money(-v); B.addItem({ kind: 'carro', name: 'Conversível vermelho da crise', icon: '🏎️', value: v }); B.stat('hap', 12); B.setFlag('a_crise', 'carro'); return { t: 'O conversível não cabe na garagem e a primeira multa veio no dia 2. Mas que vento no cabelo que sobrou!', c: 'good' }; } },
     { t: 'Montar uma banda de rock com os amigos', fx: () => { B.skill('bateria', 5); B.stat('hap', 10); B.setFlag('a_crise', 'banda'); return 'A banda "Os Boletos" ensaia toda quinta na garagem. Já tocou em dois aniversários e num velório, por engano.'; } },
@@ -1159,7 +1163,7 @@ B.ev({
   icon: '📸', title: 'Reencontro da turma',
   text: 'Criaram o grupo "Turma do 3º B — REENCONTRO!!!". Vai ter festa num salão alugado e foto oficial na escadaria.',
   choices: [
-    { t: 'Ir e exagerar as conquistas', fx: () => { if (B.chance(B.trait('malandro') ? 0.7 : 0.4)) { B.stat('hap', 6); return 'Você disse que é "empreendedor do ramo de soluções". Ninguém entendeu, todo mundo se impressionou.'; } B.stat('hap', -6); return { t: 'Um ex-colega trabalha no mesmo lugar que você e desmentiu tudo ao vivo, com detalhes.', c: 'bad' }; } },
+    { t: 'Ir e exagerar as conquistas', fx: () => { if (B.chance(B.trait('malandro') ? 0.7 : 0.4)) { B.stat('hap', 6); return `Você disse que é "${B.g('empreendedor', 'empreendedora')} do ramo de soluções". Ninguém entendeu, todo mundo se impressionou.`; } B.stat('hap', -6); return { t: 'Um ex-colega trabalha no mesmo lugar que você e desmentiu tudo ao vivo, com detalhes.', c: 'bad' }; } },
     { t: () => `Ir e ser sincer${B.o()}`, fx: () => { B.stat('hap', 6); if (B.chance(0.3)) { const g = B.pick(['m', 'f']); const f = B.newNpc({ rel: 'amigo', g, age: B.age(), bond: 65 }); return { t: `Você reencontrou ${B.first(f)}, ${B.gp(f, 'seu colega', 'sua colega')} de carteira, e a amizade voltou como se nunca tivesse parado.`, c: 'good' }; } return 'Vocês riram das fotos antigas, viram quem ficou careca e descobriram que o valentão da turma virou professor de yoga.'; } },
     { t: 'Não ir e stalkear as fotos depois', fx: () => { B.stat('hap', 1); return 'Você viu todas as fotos no dia seguinte. Feliz por não ter ido e triste por não ter ido. Ao mesmo tempo.'; } }
   ]
@@ -1174,9 +1178,9 @@ B.ev({
 
 B.ev({
   id: 'a_amigo_exterior', min: 30, max: 60, p: 0.04,
-  setup: () => { const f = amigo(); return f ? { f, l: B.pick(['Portugal', 'o Canadá', 'a Irlanda', 'o Japão']) } : null; },
+  setup: () => { const f = amigo(); return f ? { f, l: B.pick(['pra Portugal', 'pro Canadá', 'pra Irlanda', 'pro Japão']) } : null; },
   icon: '🛫', title: 'Despedida',
-  text: (G, c) => `${Quem(c.f)} vai se mudar pra ${c.l} de vez. A despedida é sábado.`,
+  text: (G, c) => `${Quem(c.f)} vai se mudar ${c.l} de vez. A despedida é sábado.`,
   choices: [
     { t: 'Organizar uma despedida épica', fx: (G, c) => { B.money(-P(500)); B.bond(c.f, 10); B.stat('hap', 4); return { t: `Teve faixa, bolo e todo mundo chorando no karaokê. ${B.first(c.f)} levou um pedaço de você na mala. E sua blusa preferida.`, c: 'good' }; } },
     { t: 'Prometer visitar', fx: (G, c) => { B.bond(c.f, 5); B.setFlag('a_promessa_visita'); return 'Você prometeu visitar "ano que vem". Os dois sabem que esse ano que vem é elástico.'; } },
@@ -1191,7 +1195,7 @@ B.ev({
   choices: [
     { t: () => `Caprichar na picanha (${R$(P(250))})`, cond: () => B.cash() >= P(250), fx: () => { B.money(-P(250)); B.skill('culinaria', 2); if (B.chance(0.55 + B.skill('culinaria') / 250)) { B.stat('hap', 8); B.setFlag('a_mestre_churrasco'); return { t: `A picanha ficou no ponto. Um tio derramou uma lágrima. Você agora é ${B.g('o mestre', 'a mestra')} da brasa.`, c: 'good' }; } B.stat('hap', -5); return { t: 'Você queimou a picanha. Os tios vão comentar isso até o fim dos tempos.', c: 'bad' }; } },
     { t: 'Só linguiça e pão de alho', fx: () => { B.stat('hap', 4); return 'Linguiça e pão de alho: o básico que nunca falha. Ninguém reclamou, ninguém lembrou.'; } },
-    { t: 'Passar o espeto pro tio', fx: () => { B.stat('hap', 2); return 'O tio assumiu, contou a mesma história de 1998 e fez a melhor carne do ano. Você ficou com a farofa.'; } }
+    { t: 'Passar o espeto pro tio', fx: () => { B.stat('hap', 2); return 'O tio assumiu, contou a mesma história de trinta anos atrás e fez a melhor carne do ano. Você ficou com a farofa.'; } }
   ]
 });
 
@@ -1203,7 +1207,7 @@ B.ev({
   choices: [
     { t: 'Beber com moderação', fx: (G, c) => { B.money(-c.v); B.stat('hap', 6); return 'Você dançou, riu e lembrou de tudo no dia seguinte. Raridade científica.'; } },
     { t: 'Ir com tudo', fx: (G, c) => { B.money(-c.v); B.stat('hap', 4); B.stat('hea', -6); B.incFlag('a_ressacas'); return B.chance(0.3) ? { t: 'Você acordou num banco de praça vestindo uma fantasia de abacaxi. Ninguém sabe de onde veio a fantasia.', c: 'bad' } : { t: 'Ressaca bíblica. Você jurou nunca mais beber. Juramento válido até sexta.', c: 'bad' }; } },
-    { t: 'Ser motorista da rodada', fx: () => { B.stat('karma', 4); B.stat('hap', 2); return 'Você levou seis amigos pra casa. Um deles declarou amor eterno ao seu porta-luvas.'; } }
+    { t: 'Ficar no refri e cuidar da galera', fx: () => { B.stat('karma', 4); B.stat('hap', 2); return 'Você ficou no refrigerante e despachou seis amigos pra casa em segurança. Um deles declarou amor eterno ao motorista do Ubobo.'; } }
   ]
 });
 
@@ -1225,7 +1229,7 @@ B.ev({
   icon: '🔑', title: 'Sair da casa dos pais',
   text: 'Chegou a hora de pensar em sair de casa. Os anúncios chamam de "aconchegante" um apê de 18 m² com o vaso sanitário dentro do box.',
   choices: [
-    { t: () => `Alugar uma kitnet sozinh${B.o()}`, fx: G => { B.money(-P(6000)); B.stat('hap', 10); B.setFlag('a_morou_sozinho', G.year); if (!G.home && !G.rent) { G.rent = { name: 'Quitinete', cost: 14000 }; B.setFlag('movedOut'); } B.memory('Saiu da casa dos pais', '🔑'); return { t: 'Liberdade! Você jantou cereal por três semanas seguidas e foi feliz.', c: 'good' }; } },
+    { t: () => `Alugar uma quitinete sozinh${B.o()}`, fx: G => { B.money(-P(6000)); B.stat('hap', 10); B.setFlag('a_morou_sozinho', G.year); if (!G.home && !G.rent) { G.rent = { name: 'Quitinete', cost: 14000 }; B.setFlag('movedOut'); } B.memory('Saiu da casa dos pais', '🔑'); return { t: 'Liberdade! Você jantou cereal por três semanas seguidas e foi feliz.', c: 'good' }; } },
     { t: 'Dividir apê com amigos', fx: G => { B.money(-P(3000)); B.stat('hap', 6); B.setFlag('a_morou_sozinho', G.year); B.setFlag('a_republica'); if (!G.home && !G.rent) { G.rent = { name: 'República', cost: 7000 }; B.setFlag('movedOut'); } return 'Dividir apê é assim: alguém sempre come seu iogurte, mas alguém sempre tem carregador.'; } },
     { t: 'Ficar e juntar dinheiro', fx: () => { const v = P(4000); B.money(v); B.stat('hap', -3); B.parents().forEach(p => B.bond(p, 3)); return `Você economizou ${R$(v)}. Em troca, ainda ouve "vai sair com essa roupa?" toda vez.`; } }
   ]
@@ -1260,11 +1264,11 @@ B.ev({
 B.ev({
   id: 'a_netos_visita', min: 60, max: 100, p: 0.07, once: false,
   setup: () => { const n = netoEntre(3, 14); return n ? { n } : null; },
-  icon: '🧸', title: 'Fim de semana com os netos',
+  icon: '🧸', title: (G, c) => B.gp(c.n, 'Fim de semana com o neto', 'Fim de semana com a neta'),
   text: (G, c) => `${B.first(c.n)} veio passar o fim de semana na sua casa. Os pais deixaram uma lista: "sem doce, sem tela, dormir às 21h".`,
   choices: [
     { t: 'Ignorar todas as regras', fx: (G, c) => { B.bond(c.n, 12); B.stat('hap', 8); return { t: `Bolo no café, desenho até meia-noite e refrigerante no jantar. Os pais ficaram furiosos. ${B.first(c.n)} te declarou "${B.g('melhor vovô', 'melhor vovó')} do universo".`, c: 'good' }; } },
-    { t: 'Contar histórias da sua juventude', fx: (G, c) => { B.bond(c.n, 5); return B.chance(0.5) ? `${B.first(c.n)} ouviu tudo de olhos arregalados, principalmente a parte (inventada) em que você enfrentou uma onça.` : `${B.first(c.n)} dormiu no meio da história. Você terminou de contar pro gato.`; } },
+    { t: 'Contar histórias da sua juventude', fx: (G, c) => { B.bond(c.n, 5); return B.chance(0.5) ? `${B.first(c.n)} ouviu tudo de olhos arregalados, principalmente a parte (inventada) em que você enfrentou uma onça.` : `${B.first(c.n)} dormiu no meio da história. Você terminou de contar pro abajur.`; } },
     { t: 'Ensinar truco', fx: (G, c) => { B.bond(c.n, 8); B.stat('hap', 4); B.setFlag('a_ensinou_truco'); return `Em duas horas, ${B.first(c.n)} já gritava "TRUCO!" e blefava melhor que você. Orgulho e humilhação.`; } }
   ]
 });
@@ -1355,7 +1359,7 @@ B.ev({
   id: 'a_catarata', min: 62, max: 100, p: 0.04,
   cond: () => !B.hasDisease('catarata'),
   icon: '🌫️', title: 'Vista embaçada',
-  fx: () => { B.disease('catarata'); return 'Você começou a cumprimentar postes e chamou o gato de "doutor". Era hora de ir ao oculista.'; }
+  fx: () => { B.disease('catarata'); return 'Você começou a cumprimentar postes e chamou o cabideiro de "doutor". Era hora de ir ao oftalmologista.'; }
 });
 
 B.ev({
@@ -1393,7 +1397,7 @@ B.ev({
   text: 'O advogado da família sugeriu fazer um testamento. "É só precaução", disse ele, olhando pro seu exame de colesterol.',
   choices: [
     { t: 'Dividir tudo igualmente', fx: () => { B.stat('karma', 3); B.stat('hap', 2); B.setFlag('a_testamento', 'igual'); B.kids().forEach(k => B.bond(k, 3)); return 'Testamento justo e sem drama. A família te olhou com carinho e um pouquinho de alívio.'; } },
-    { t: 'Deixar tudo pro bichinho de estimação', fx: () => { const pet = B.pick(B.npcs('pet')); B.setFlag('a_testamento', 'pet'); B.kids().forEach(k => B.bond(k, -8)); B.stat('hap', 5); return pet ? `Tudo vai pro ${B.first(pet)}. A família ficou em choque. ${B.first(pet)} nem ligou, estava dormindo.` : 'Você não tem bicho, então deixou tudo pro gato da vizinha. A vizinha agora te traz bolo toda semana.'; } },
+    { t: 'Deixar tudo pro bichinho de estimação', fx: () => { const pet = B.pick(B.npcs('pet')); B.setFlag('a_testamento', 'pet'); B.kids().forEach(k => B.bond(k, -8)); B.stat('hap', 5); return pet ? `Tudo vai ${B.gp(pet, 'pro', 'pra')} ${B.first(pet)}. A família ficou em choque. ${B.first(pet)} nem ligou, estava dormindo.` : 'Você não tem bicho, então deixou tudo pro gato da vizinha. A vizinha agora te traz bolo toda semana.'; } },
     { t: 'Gastar tudo em vida', fx: () => { B.setFlag('a_testamento', 'gastar'); B.stat('hap', 8); const v = Math.round(Math.max(0, B.cash()) * 0.2); if (v > 0) B.money(-v); return { t: 'Você já começou: cruzeiro, colchão novo e um jet-ski que nunca vai usar. Os herdeiros que lutem.', c: 'good' }; } }
   ]
 });
@@ -1401,12 +1405,12 @@ B.ev({
 B.ev({
   id: 'a_amigo_internado', min: 65, max: 110, p: 0.05, once: false,
   setup: () => { const f = amigo(x => x.age >= 60); return f ? { f } : null; },
-  icon: '🏥', title: 'Amigo no hospital',
+  icon: '🏥', title: (G, c) => B.gp(c.f, 'Amigo no hospital', 'Amiga no hospital'),
   text: (G, c) => `${Quem(c.f)}, ${B.gp(c.f, 'companheiro', 'companheira')} de tantas histórias, está internad${B.gp(c.f, 'o', 'a')} no hospital.`,
   choices: [
     { t: 'Visitar todo dia', fx: (G, c) => { B.bond(c.f, 15); if (B.chance(0.55)) { B.stat('hap', 8); return { t: `Com suas visitas e suas piadas ruins, ${B.first(c.f)} se recuperou! Os médicos falam em milagre. Você diz que foi o pudim contrabandeado.`, c: 'good' }; } B.killNpc(c.f, 'complicações da idade'); return `Você esteve lá até o fim, contando as histórias de sempre. ${B.first(c.f)} partiu sorrindo.`; } },
     { t: 'Mandar flores e mensagens', fx: (G, c) => { B.bond(c.f, 4); if (B.chance(0.5)) return `${B.first(c.f)} se recuperou e te mandou um áudio de nove minutos agradecendo as flores.`; B.killNpc(c.f, 'complicações da idade'); return 'Você não conseguiu se despedir pessoalmente. Ficou a saudade e o último áudio guardado no celular.'; } },
-    { t: 'Não ter coragem de ir', fx: (G, c) => { B.bond(c.f, -5); B.stat('hap', -3); if (B.chance(0.4)) { B.killNpc(c.f, 'complicações da idade'); return { t: 'Você não foi, e agora não dá mais. A saudade veio de mãos dadas com o arrependimento.', c: 'bad' }; } return `${B.first(c.f)} se recuperou e te ligou bravo: "Achei que você ia me visitar!" Você vai compensar.`; } }
+    { t: 'Não ter coragem de ir', fx: (G, c) => { B.bond(c.f, -5); B.stat('hap', -3); if (B.chance(0.4)) { B.killNpc(c.f, 'complicações da idade'); return { t: 'Você não foi, e agora não dá mais. A saudade veio de mãos dadas com o arrependimento.', c: 'bad' }; } return `${B.first(c.f)} se recuperou e te ligou ${B.gp(c.f, 'bravo', 'brava')}: "Achei que você ia me visitar!" Você vai compensar.`; } }
   ]
 });
 
@@ -1415,7 +1419,7 @@ B.ev({
   icon: '📺', title: 'Novela das nove',
   fx: () => { B.stat('hap', 3); return B.pick([
     'Você brigou em voz alta com o vilão da novela. A vizinha ouviu e concordou pela parede.',
-    'Você ligou pra sua irmã às 22h só pra comentar o capítulo. Vocês ficaram duas horas no telefone. O capítulo teve 40 minutos.',
+    'Você ligou pra sua comadre às 22h só pra comentar o capítulo. Vocês ficaram duas horas no telefone. O capítulo teve 40 minutos.',
     'A mocinha da novela finalmente descobriu a verdade e você aplaudiu de pé, sozinh' + B.o() + ', na sala.'
   ]); }
 });
@@ -1481,7 +1485,7 @@ B.ev({
 B.ev({
   id: 'a_dentadura', min: 68, max: 110, p: 0.04,
   icon: '🦷', title: 'Mergulho da dentadura',
-  fx: () => { B.stat('hap', -1); return 'Sua dentadura caiu na panela de feijão em pleno almoço de domingo. O neto achou com a concha. Ninguém mais quis feijão.'; }
+  fx: () => { B.stat('hap', -1); return 'Sua dentadura caiu na panela de feijão em pleno almoço de domingo. O caçula da família achou com a concha. Ninguém mais quis feijão.'; }
 });
 
 B.ev({
@@ -1494,7 +1498,7 @@ B.ev({
 B.ev({
   id: 'a_centenario', min: 99, max: 125, p: 0.12,
   icon: '🎂', title: 'Quase cem',
-  fx: () => { B.stat('hap', 10); B.fame(2); B.memory('Homenageado pela prefeitura por quase um século de vida', '🎂'); return { t: 'Você está chegando aos 100! A prefeitura mandou um bolo, um jornalista e um vereador querendo foto.', c: 'good' }; }
+  fx: () => { const q = B.age() < 100; B.stat('hap', 10); B.fame(2); B.memory(`Homenagead${B.o()} pela prefeitura por ${q ? 'quase' : 'mais de'} um século de vida`, '🎂'); return { t: `${q ? 'Você está chegando aos 100!' : `${B.age()} anos e contando!`} A prefeitura mandou um bolo, um jornalista e um vereador querendo foto.`, c: 'good' }; }
 });
 
 B.ev({
@@ -1541,18 +1545,18 @@ B.ev({
   choices: [
     { t: 'Pular!', sub: 'perigoso', fx: G => { const risco = (B.trait('atleta') || B.skill('natacao') > 50) ? 0.01 : 0.03; if (B.chance(risco)) { B.die('pulou de uma pedra de 15 metros numa cachoeira'); return { t: 'Você pulou. A pedra era mais alta e a água mais rasa do que parecia.', c: 'bad' }; } if (B.chance(0.25)) { B.stat('hea', -15); return { t: `Você bateu de barriga na água com um estalo ouvido na cidade vizinha. Ficou vermelh${B.o()} por uma semana.`, c: 'bad' }; } B.stat('hap', 12); B.followers(B.rand(100, 2000)); B.setFlag('a_pulou_cachoeira', G.year); return { t: 'Você pulou, gritou e emergiu como protagonista de filme. A galera foi à loucura.', c: 'good' }; } },
     { t: 'Pular da pedra baixinha', fx: () => { B.stat('hap', 4); return `Pedra de dois metros, mergulho seguro. A galera zoou, mas você está viv${B.o()} pra ser zoad${B.o()}.`; } },
-    { t: 'Ficar segurando as mochilas', fx: () => { B.stat('hap', -1); return 'Você foi o guardião oficial das mochilas e dos celulares. Herói anônimo.'; } }
+    { t: 'Ficar segurando as mochilas', fx: () => { B.stat('hap', -1); return `Você foi ${B.g('o guardião oficial', 'a guardiã oficial')} das mochilas e dos celulares. ${B.g('Herói anônimo', 'Heroína anônima')}.`; } }
   ]
 });
 
 B.ev({
   id: 'a_sosia', min: 30, max: 70, p: 0.02,
   icon: '🤠', title: 'Sósia famoso',
-  text: () => `Na rua, alguém gritou: "É ${B.g('O BOBO LUAN', 'A BOBA MARÍLIA')}!" Você é a cara de ${B.g('um cantor', 'uma cantora')} sertanej${B.o()} famos${B.o()}. Uma multidão vem na sua direção.`,
+  text: () => `Na rua, alguém gritou: "É ${B.g('O BOBÔ BOIADEIRO', 'A BOBETE BOIADEIRA')}!" Você é a cara de ${B.g('um cantor', 'uma cantora')} sertanej${B.o()} famos${B.o()}. Uma multidão vem na sua direção.`,
   choices: [
     { t: 'Entrar no personagem', fx: () => { if (B.chance(0.6)) { const v = P(3000); B.money(v); B.followers(B.rand(500, 5000)); B.setFlag('a_sosia'); return { t: `Fotos, autógrafos e um contrato de "presença VIP" numa festa de 15 anos. Faturou ${R$(v)}.`, c: 'good' }; } B.stat('hap', -4); return { t: `A estrela verdadeira apareceu do outro lado da rua. Você foi desmascarad${B.o()} ao vivo e saiu correndo.`, c: 'bad' }; } },
     { t: 'Negar e correr', fx: () => { B.stat('hea', 2); return `Você negou tudo. Ninguém acreditou. Correu três quarteirões perseguid${B.o()} por fãs.`; } },
-    { t: 'Cantar um trecho', fx: () => { if (B.skill('canto') > 50) { B.fame(2); B.followers(B.rand(2000, 20000)); return { t: 'Você cantou tão bem que até os fãs ficaram na dúvida. Um vídeo de "sósia melhor que o original" bombou.', c: 'good' }; } B.stat('hap', -3); return 'Você cantou. A multidão percebeu na hora. Um senhor comentou: "esse aí é o primo pobre".'; } }
+    { t: 'Cantar um trecho', fx: () => { if (B.skill('canto') > 50) { B.fame(2); B.followers(B.rand(2000, 20000)); return { t: 'Você cantou tão bem que até os fãs ficaram na dúvida. Um vídeo de "sósia melhor que o original" bombou.', c: 'good' }; } B.stat('hap', -3); return `Você cantou. A multidão percebeu na hora. Um senhor comentou: "${B.g('esse aí é o primo pobre', 'essa aí é a prima pobre')}".`; } }
   ]
 });
 

@@ -69,13 +69,13 @@ F.post = kind => {
   let g = F.grow(m);
   if (B.chance(0.06 + (B.trait('sortudo') ? 0.04 : 0))) { g = g * B.rand(8, 30) + B.rand(5000, 50000); B.followers(g); B.fame(4); B.setFlag('viral'); return { t: `VIRALIZOU! 🚀 Seu post bombou e você ganhou ${B.short(g)} seguidores!`, icon: '🚀', c: 'good big' }; }
   B.followers(g); B.stat('hap', 2);
-  const lines = { selfie: 'Você postou uma selfie com filtro de cachorrinho.', dance: 'Você postou uma dancinha. Errou o passo, mas o povo amou.', food: 'Você postou uma receita de miojo gourmet.', live: 'Você fez uma live de 3 horas falando sobre nada.' };
+  const lines = { selfie: 'Você postou uma selfie com filtro de cachorrinho.', dance: 'Você postou uma dancinha. Errou o passo, mas o povo amou.', food: 'Você postou uma receita de macarrão instantâneo gourmet.', live: 'Você fez uma live de 3 horas falando sobre nada.' };
   return { t: `${lines[kind]} +${B.short(g)} seguidores.`, icon: '📱', c: 'good', toast: false };
 };
 F.drama = () => {
   const G = B.G;
   if (!B.limit('drama', 1)) return { t: 'Uma polêmica por ano já é muito.', icon: '🌶️' };
-  const topic = B.pick(['disse que pizza com ketchup é aceitável', 'criticou o cantor mais amado do país', 'defendeu que biscoito é o nome certo', 'disse que não gosta de praia', 'falou mal do Carnaval', 'opinou sobre o BBB']);
+  const topic = B.pick(['disse que pizza com ketchup é aceitável', 'criticou o cantor mais amado do país', 'defendeu que biscoito é o nome certo', 'disse que não gosta de praia', 'falou mal do Carnaval', 'opinou sobre o Bobo Brother Brasil']);
   if (B.chance(0.45)) { const g = F.grow(4) + B.rand(2000, 20000); B.followers(g); B.fame(3); return { t: `Você ${topic}. Virou debate nacional! +${B.short(g)} seguidores.`, icon: '🔥', c: 'good' }; }
   const lost = Math.round(G.followers * B.randf(0.2, 0.5)); B.followers(-lost); B.stat('hap', -12); B.fame(-3); B.incFlag('canceled');
   return { t: `Você ${topic} e foi CANCELAD${B.o().toUpperCase()}. 💀 Perdeu ${B.short(lost)} seguidores e ganhou um apelido horrível.`, icon: '💀', c: 'bad big' };
@@ -84,9 +84,10 @@ F.collab = () => {
   if (!B.limit('collab', 1)) return { t: 'Os famosos não respondem sua DM duas vezes no ano.', icon: '📩' };
   const who = B.pick(['MC Bobolinha', 'o craque Juninho Bobó', 'o comediante Zé Risada', 'o streamer Gordão do Chat', 'a blogueira Bia Glow', 'o rapper Lil Bobo']);
   if (B.chance(0.55)) { const g = F.grow(3) + B.rand(10000, 80000); B.followers(g); B.fame(4); return { t: `Você fez collab com ${who}! +${B.short(g)} seguidores.`, icon: '🤝', c: 'good' }; }
-  return { t: `${who} visualizou sua proposta de collab e não respondeu.`, icon: '📩', c: 'bad' };
+  return { t: `${B.cap(who)} visualizou sua proposta de collab e não respondeu.`, icon: '📩', c: 'bad' };
 };
 F.buy = () => {
+  if (!B.limit('buyfol', 1)) return { t: 'O vendedor de bots sumiu até o ano que vem.', icon: '🤖' };
   const c = B.price(2000); if (!B.pay(c)) return { t: 'Sem dinheiro.', icon: '💸' };
   if (B.chance(0.15)) { B.followers(-Math.round(B.G.followers * 0.3)); return { t: 'O Bobogram detectou seus seguidores falsos e apagou um monte de contas. Vexame.', icon: '🤖', c: 'bad' }; }
   B.followers(10000); B.stat('karma', -1); return { t: 'Você comprou 10 mil seguidores. Todos se chamam "user8273645".', icon: '🤖' };

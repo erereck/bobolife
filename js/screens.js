@@ -17,7 +17,7 @@ S.title = () => {
   const demo = save && !save.dead && save.me ? Object.assign({}, save.me) : B.person({ age: B.rand(5, 70), g: B.chance(0.5) ? 'm' : 'f' }); demo.id = 'demo'; demo.bond = 95;
   $('titleAv').innerHTML = B.avatar(demo);
   const nAch = Object.keys(B.meta.ach).length;
-  $('titleStats').textContent = `${B.meta.lives || 0} vida(s) vivida(s) · ${nAch}/${B.sys.ach.ALL.length} conquistas · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões`;
+  $('titleStats').textContent = `${(B.meta.lives || 0) === 1 ? '1 vida vivida' : (B.meta.lives || 0) + ' vidas vividas'} · ${nAch}/${B.sys.ach.ALL.length} conquistas · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões`;
 };
 
 // ---------- criação ----------
@@ -83,8 +83,8 @@ S.game = () => {
 const epitaph = (G, t) => {
   const n = G.me.first;
   const list = {
-    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu alguns.', 'Santo': 'O céu ganhou mais um anjo (que pagava as contas em dia).',
-    'Vilão': 'Ninguém foi ao velório. Só por garantia.', 'Celebridade': 'Saiu de cena, mas não dos stories.', 'Partiu cedo demais': 'Uma vela que queimou rápido e brilhou forte.'
+    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu alguns.', 'Sant': 'O céu ganhou mais um anjo (que pagava as contas em dia).',
+    'Vilã': 'Ninguém foi ao velório. Só por garantia.', 'Celebridade': 'Saiu de cena, mas não dos stories.', 'Partiu cedo demais': 'Uma vela que queimou rápido e brilhou forte.'
   };
   for (const k in list) if (t.n.startsWith(k.slice(0, 6))) return list[k];
   return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, `"Eu avisei que não estava me sentindo bem." — ${n}`, `${n} viveu do seu jeito. Meio bobo, mas do seu jeito.`]);
@@ -130,7 +130,7 @@ S.death = () => {
   $('scr-death').innerHTML = `<div class="dz">
     <div class="tomb">${B.avatar(me, { dead: true })}<h2>${esc(B.name(G.me))}</h2><p>${G.birthYear} – ${G.year}</p><p>${main.icon} ${esc(main.n)}</p></div>
     <p class="epi">“${esc(epitaph(G, main))}”</p>
-    <p class="dcause">Morreu aos ${G.me.age} anos · ${esc(G.dead.cause)}</p>
+    <p class="dcause">Morreu aos ${B.anos(G.me.age)} · ${esc(G.dead.cause)}</p>
     ${G.dream ? `<p class="dcause">🌠 Sonho: ${esc(B.sys.dreams.def(G.dream).n)} — ${G.dreamDone ? 'realizado aos ' + G.dreamDone + ' anos ✅' : 'não realizado 💭'}</p>` : ''}
     <div class="ribbons">${titles.slice(0, 4).map((t, i) => `<span class="ribbon${i === 0 ? ' main' : ''}">${t.icon} ${esc(t.n)}</span>`).join('')}</div>
     <div class="dstats">
@@ -151,7 +151,7 @@ S.death = () => {
     <div class="tl">${G.moments.slice(-18).map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('') || '<div>Uma vida discreta.</div>'}</div>
     <div class="bio" id="bio" hidden></div>
     <div id="dExtra"></div>
-    ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">Herança estimada: ${B.fmt(G.flags.heir && G.flags.heir !== 'gato' ? inh.total : inh.perKid)} ${G.flags.heir ? '(testamento)' : 'por herdeiro'}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${k.age} anos)</button>`).join('')}` : ''}
+    ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">Herança estimada: ${B.fmt(G.flags.heir && G.flags.heir !== 'gato' ? inh.total : inh.perKid)} ${G.flags.heir ? '(testamento)' : 'por herdeiro'}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
     <button class="btn" id="dBio" hidden>✨ Biografia escrita por IA</button>
     <button class="btn" id="dCopy">📋 Copiar obituário</button>
     <button class="btn primary big" id="dNew">Nova vida</button>
@@ -163,7 +163,7 @@ S.death = () => {
   $('dNew').onclick = () => { B.sfx('tap'); B.clearSave(); B.G = null; S.create(); };
   $('dMenu').onclick = () => { B.sfx('tap'); S.title(); };
   $('dCopy').onclick = async () => {
-    const txt = `🪦 ${B.name(G.me)} (${G.birthYear}–${G.year})\n${main.icon} ${main.n}\nMorreu aos ${G.me.age} anos: ${G.dead.cause}.\n“${epitaph(G, main)}”\nPatrimônio: ${B.fmt(nw)}\n\n${G.moments.slice(-10).map(m => `${m.age} anos: ${m.icon} ${m.t}`).join('\n')}\n\n— vivido no BoboLife`;
+    const txt = `🪦 ${B.name(G.me)} (${G.birthYear}–${G.year})\n${main.icon} ${main.n}\nMorreu aos ${B.anos(G.me.age)}: ${G.dead.cause}.\n“${epitaph(G, main)}”\nPatrimônio: ${B.fmt(nw)}\n\n${G.moments.slice(-10).map(m => `${B.anos(m.age)}: ${m.icon} ${m.t}`).join('\n')}\n\n— vivido no BoboLife`;
     try { await navigator.clipboard.writeText(txt); UI.toast('Obituário copiado!', '📋'); } catch (e) { UI.toast('Não foi possível copiar.', '⚠️'); }
   };
   if (B.ai && B.ai.ready) { $('dBio').hidden = false; $('dBio').onclick = () => B.ai.biography(G, $('bio'), $('dBio')); }
@@ -186,7 +186,7 @@ S.sheetMe = () => {
       ...skills.slice(0, 8).map(([k, v]) => ({ icon: B.SKILLS[k].icon, t: B.SKILLS[k].name, meter: { v, c: '#4d7cfe' }, r: v + '' })),
       ...B.sys.dreams.items(),
       { h: 'Vida' },
-      { icon: '⭐', t: 'Momentos marcantes', s: `${G.moments.length} momentos`, go: true, fn: () => UI.push(S.viewMoments) },
+      { icon: '⭐', t: 'Momentos marcantes', s: G.moments.length === 1 ? '1 momento' : `${G.moments.length} momentos`, go: true, fn: () => UI.push(S.viewMoments) },
       { icon: '🌳', t: 'Árvore da família', go: true, fn: () => UI.push(S.viewTree) },
       G.god ? { h: 'Modo Deus' } : null,
       ...(G.god ? Object.keys(B.STATS).map(k => ({ icon: '⚡', t: B.STATS[k] + ' → 100%', fn: () => { me[k] = 100; UI.render(); UI.refresh(); } })).concat([{ icon: '💸', t: '+ R$ 1 milhão', fn: () => { G.money += B.price(1e6); UI.render(); UI.refresh(); } }, { icon: '🩹', t: 'Curar todas as doenças', fn: () => { G.dis = []; UI.refresh(); } }]) : [])
@@ -221,7 +221,7 @@ S.menu = () => ({
   items: [
     { icon: '🪪', t: 'Sua ficha', go: true, fn: () => UI.push(S.sheetMe) },
     { icon: '🏆', t: 'Conquistas', s: `${Object.keys(B.meta.ach).length}/${B.sys.ach.ALL.length}`, go: true, fn: () => UI.push(S.viewAch) },
-    { icon: '🪦', t: 'Cemitério', s: `${(B.meta.cemetery || []).length} vidas`, go: true, fn: () => UI.push(S.viewCem) },
+    { icon: '🪦', t: 'Cemitério', s: (B.meta.cemetery || []).length === 1 ? '1 vida' : `${(B.meta.cemetery || []).length} vidas`, go: true, fn: () => UI.push(S.viewCem) },
     { icon: '⚙️', t: 'Ajustes', go: true, fn: () => UI.push(S.viewCfg) },
     { icon: '❔', t: 'Como jogar', go: true, fn: () => UI.push(S.viewHelp) },
     { h: 'Jogo' },
@@ -241,12 +241,12 @@ S.viewAch = () => {
 S.viewCem = () => {
   const c = B.meta.cemetery || [];
   const rec = (lab, icon, sel, fmt) => { if (!c.length) return ''; const l = c.reduce((a, b) => (sel(b) > sel(a) ? b : a)); return `<div class="kv"><span>${icon} ${lab}</span><b>${esc(l.name)} · ${fmt(l)}</b></div>`; };
-  const top = c.length ? `<div class="panel" style="box-shadow:none;border:1px solid var(--line);margin:6px 0 4px"><h4>Recordes da família <small>${c.length} vidas · ${c.reduce((s, l) => s + l.age, 0)} anos vividos</small></h4>${rec('Vida mais longa', '🐢', l => l.age, l => l.age + ' anos')}${rec('Mais rica', '💰', l => l.real ?? l.nw / (l.cpi || 1), l => B.fmt(l.nw))}${rec('Mais famosa', '🌟', l => l.fame || 0, l => (l.fame || 0) + '% de fama')}${rec('Mais filhos', '👶', l => l.kids || 0, l => (l.kids || 0) + ' filhos')}</div>` : '';
+  const top = c.length ? `<div class="panel" style="box-shadow:none;border:1px solid var(--line);margin:6px 0 4px"><h4>Recordes da família <small>${c.length === 1 ? '1 vida' : c.length + ' vidas'} · ${c.reduce((s, l) => s + l.age, 0)} anos vividos</small></h4>${rec('Vida mais longa', '🐢', l => l.age, l => B.anos(l.age))}${rec('Mais rica', '💰', l => l.real ?? l.nw / (l.cpi || 1), l => B.fmt(l.nw))}${rec('Mais famosa', '🌟', l => l.fame || 0, l => (l.fame || 0) + '% de fama')}${rec('Mais filhos', '👶', l => l.kids || 0, l => (l.kids || 0) === 1 ? '1 filho' : (l.kids || 0) + ' filhos')}</div>` : '';
   return { title: 'Cemitério', top, items: c.length ? c.map(l => ({ av: { id: 'c' + l.name, age: l.age, g: l.g, av: l.av, alive: false, first: l.name }, t: l.name, s: `${l.born}–${l.died} · ${l.icon} ${l.title}`, r: B.fmt(l.nw), go: true, fn: () => UI.push(() => S.viewGrave(l)) })) : [{ empty: 'Ninguém enterrado ainda. Que bom!' }] };
 };
 S.viewGrave = l => {
   const p = { id: 'c' + l.name, age: l.age, g: l.g, av: l.av, alive: false, first: l.name };
-  return { title: l.name, top: `<div class="prof"><div class="pa">${B.avatar(p, { dead: true })}</div><div><h4>${esc(l.name)}</h4><p>${l.born}–${l.died} · ${l.age} anos</p><p>${l.icon} ${esc(l.title)}</p></div></div>`, items: [{ icon: '🕯️', t: 'Causa da morte', s: l.cause }, { icon: '💰', t: 'Patrimônio final', s: B.fmt(l.nw) }, { icon: '🌳', t: 'Família', s: (l.fam || '') + (l.gen ? ' · ' + l.gen + 'ª geração' : '') }, l.dream ? { icon: '🌠', t: 'Sonho', s: l.dream } : null, l.moments && l.moments.length ? { h: 'Momentos' } : null, ...(l.moments || []).map(m => ({ icon: m.icon, t: m.t, s: m.age + ' anos' }))] };
+  return { title: l.name, top: `<div class="prof"><div class="pa">${B.avatar(p, { dead: true })}</div><div><h4>${esc(l.name)}</h4><p>${l.born}–${l.died} · ${B.anos(l.age)}</p><p>${l.icon} ${esc(l.title)}</p></div></div>`, items: [{ icon: '🕯️', t: 'Causa da morte', s: l.cause }, { icon: '💰', t: 'Patrimônio final', s: B.fmt(l.nw) }, { icon: '🌳', t: 'Família', s: (l.fam || '') + (l.gen ? ' · ' + l.gen + 'ª geração' : '') }, l.dream ? { icon: '🌠', t: 'Sonho', s: l.dream } : null, l.moments && l.moments.length ? { h: 'Momentos' } : null, ...(l.moments || []).map(m => ({ icon: m.icon, t: m.t, s: B.anos(m.age) }))] };
 };
 S.viewCfg = () => {
   const s = B.meta.settings;

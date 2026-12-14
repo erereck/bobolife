@@ -34,7 +34,7 @@ B.on('year', G => {
     if (def.look && d.yrs === 1) B.stat('look', def.look);
     // curas espontâneas: pais levam a criança ao médico, adultos se automedicam
     const pc = { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
-    if (pc && B.chance(pc)) { B.cure(d.id); if (def.hit > 0 || def.look) B.log(a < 18 && def.cure !== 'auto' ? `Seus pais te levaram ao médico e você se curou de ${def.name}.` : `Você se recuperou de ${def.name}.`, 'good'); continue; }
+    if (pc && B.chance(pc)) { B.cure(d.id); if (def.hit > 0 || def.look) B.log(a < 18 && def.cure !== 'auto' && B.parents().length ? `Seus pais te levaram ao médico e você se curou de ${def.name}.` : `Você se recuperou de ${def.name}.`, 'good'); continue; }
     if (def.lethal && !d.treated && B.chance(def.lethal * (1 + d.yrs * 0.5))) { B.die(def.name); return; }
     if (d.id === 'acne' && a > 20) B.cure('acne');
   }
@@ -89,7 +89,7 @@ H.checkup = priv => {
   B.stat('hea', B.rand(1, priv ? 6 : 3));
   if (!G.dis.length) return { t: B.pick([`O médico disse que você está ótim${B.o()} e mandou beber mais água.`, 'Exames normais! O médico recomendou "menos sal, mais caminhada".', 'Tudo certo. O médico olhou mais para o computador do que para você.']), icon: '👨‍⚕️', c: 'good' };
   const easy = G.dis.filter(d => ['auto', 'med'].includes(B.DISEASES[d.id]?.cure));
-  if (easy.length && B.chance(priv ? 0.85 : 0.5)) { const d = B.pick(easy); B.cure(d.id); return { t: `O médico tratou sua ${B.DISEASES[d.id].name}. Curad${B.o()}!`, icon: '💊', c: 'good' }; }
+  if (easy.length && B.chance(priv ? 0.85 : 0.5)) { const d = B.pick(easy); B.cure(d.id); return { t: `O médico acertou o remédio e você se curou de ${B.DISEASES[d.id].name}!`, icon: '💊', c: 'good' }; }
   return { t: 'O médico passou uns exames e mandou voltar daqui a 6 meses.', icon: '📋' };
 };
 H.treat = async id => {
@@ -126,7 +126,7 @@ H.therapy = () => {
 H.benzedeira = () => {
   if (!B.limit('benze', 1)) return { t: 'A benzedeira disse que já fez o que pôde.', icon: '🌿' };
   B.stat('hap', 3);
-  if (B.G.dis.length && B.chance(0.12)) { const d = B.pick(B.G.dis); B.cure(d.id); return { t: `A benzedeira rezou com um galho de arruda e... sua ${B.DISEASES[d.id].name} sumiu?! Milagre.`, icon: '🌿', c: 'good' }; }
+  if (B.G.dis.length && B.chance(0.12)) { const d = B.pick(B.G.dis); B.cure(d.id); return { t: `A benzedeira rezou com um galho de arruda e... você se curou de ${B.DISEASES[d.id].name}?! Milagre.`, icon: '🌿', c: 'good' }; }
   return { t: 'A benzedeira disse que é "olho gordo" e mandou usar fita do Senhor do Bonfim.', icon: '🌿' };
 };
 H.tea = () => {
@@ -135,14 +135,15 @@ H.tea = () => {
   return { t: B.pick(['O chá de boldo era tão amargo que você esqueceu da dor.', 'Sua vó fez chá de boldo e um sermão de brinde.', 'Você tomou o chá. O fígado agradeceu.']), icon: '🍵', c: 'good' };
 };
 H.blood = () => {
-  if (!B.limit('blood', 1)) return { t: 'Só pode doar de novo daqui uns meses.', icon: '🩸' };
+  if (!B.limit('blood', 1)) return { t: 'Só pode doar de novo daqui a uns meses.', icon: '🩸' };
   if (B.G.me.hea < 40) return { t: 'Você foi recusad' + B.o() + ' na triagem. Cuide da saúde primeiro.', icon: '🩸' };
   B.stat('karma', 6); B.stat('hap', 3); B.incFlag('bloodDonations');
-  return { t: 'Você doou sangue e ganhou um suco e um biscoito. Herói(na) anônimo(a)!', icon: '🩸', c: 'good' };
+  return { t: 'Você doou sangue e ganhou um suco e um biscoito. ' + B.g('Herói anônimo', 'Heroína anônima') + '!', icon: '🩸', c: 'good' };
 };
 const PLASTIC = [['👃', 'Rinoplastia (nariz)', 18000, 6], ['🫦', 'Preenchimento labial', 3500, 3], ['💆', 'Harmonização facial', 12000, 5], ['💉', 'Botox', 2000, 2], ['🏋️', 'Lipoaspiração', 25000, 7], ['🍑', 'Prótese de silicone', 20000, 6], ['👨‍🦲', 'Transplante capilar', 30000, 6], ['👀', 'Blefaroplastia (pálpebras)', 12000, 4], ['🦷', 'Lentes de contato dental', 25000, 5]];
-H.viewPlastic = () => ({ title: 'Cirurgia plástica', items: [{ note: 'Cada procedimento tem 8% de chance de dar muito errado. Cirurgião barato = mais risco.' }, ...PLASTIC.map(([i, n, c, g]) => ({ icon: i, t: n, s: `Aparência +${g}–${g * 2}`, r: B.fmt(B.price(c)), fn: () => UI().act(() => H.plastic(n, c, g)) }))] });
+H.viewPlastic = () => ({ title: 'Cirurgia plástica', items: [{ note: 'Com cirurgião renomado, a chance de dar errado é de 6%. Na clínica baratinha, 30%.' }, ...PLASTIC.map(([i, n, c, g]) => ({ icon: i, t: n, s: `Aparência +${g}–${g * 2}`, r: B.fmt(B.price(c)), fn: () => UI().act(() => H.plastic(n, c, g)) }))] });
 H.plastic = async (n, c, g) => {
+  if (!B.limit('plastic', 1)) return { t: 'O cirurgião exige um ano de recuperação entre procedimentos.', icon: '🩺' };
   const cheap = await UI().modal({ icon: '💉', title: n, text: 'Que tipo de clínica?', choices: [{ t: 'Cirurgião renomado · ' + B.fmt(B.price(c)) }, { t: 'Clínica "baratinha" do Bobogram · ' + B.fmt(B.price(c * 0.3)) }, { t: 'Cancelar' }] });
   if (cheap == null || cheap === 2) return null;
   const cost = B.price(cheap === 1 ? c * 0.3 : c);
@@ -150,7 +151,7 @@ H.plastic = async (n, c, g) => {
   B.incFlag('plastic');
   if (n.includes('capilar')) B.cure('calvicie');
   const risk = cheap === 1 ? 0.3 : 0.06;
-  if (B.chance(risk)) { B.stat('look', -B.rand(8, 20)); B.stat('hap', -10); if (B.chance(0.04)) { B.die('complicações em cirurgia plástica'); return { t: 'Houve complicações fatais.', c: 'bad big', icon: '🕯️' }; } return { t: `A ${n.toLowerCase()} deu errado. Você ficou parecendo um personagem de desenho animado.`, icon: '😱', c: 'bad' }; }
+  if (B.chance(risk)) { B.stat('look', -B.rand(8, 20)); B.stat('hap', -10); if (B.chance(0.04)) { B.die('complicações em cirurgia plástica'); return { t: 'Houve complicações fatais.', c: 'bad big', icon: '🕯️' }; } return { t: `O procedimento (${n.toLowerCase()}) deu errado. Você ficou parecendo um personagem de desenho animado.`, icon: '😱', c: 'bad' }; }
   B.stat('look', B.rand(g, g * 2)); B.stat('hap', 6);
   return { t: `${n}: sucesso! Você está se achando no espelho.`, icon: '✨', c: 'good' };
 };

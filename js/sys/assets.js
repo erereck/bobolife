@@ -17,12 +17,12 @@ A.HOUSES = [
   { k: 'castelo', n: 'Castelo na Europa', icon: '🏯', p: [45000000, 130000000] },
   { k: 'ilha', n: 'Ilha particular', icon: '🏝️', p: [80000000, 350000000] }
 ];
-const STREETS = ['Rua das Flores', 'Av. Brasil', 'Rua Sete de Setembro', 'Rua XV de Novembro', 'Av. Paulista', 'Rua do Sossego', 'Travessa da Saudade', 'Rua Tiradentes', 'Av. Beira-Mar', 'Rua dos Bobos, nº 0', 'Alameda Santos', 'Rua da Paz'];
+const STREETS = ['Rua das Flores', 'Av. Brasil', 'Rua Sete de Setembro', 'Rua XV de Novembro', 'Av. Paulista', 'Rua do Sossego', 'Travessa da Saudade', 'Rua Tiradentes', 'Av. Beira-Mar', 'Rua dos Bobos', 'Alameda Santos', 'Rua da Paz'];
 A.CARS = [
   { n: 'Bicicleta', icon: '🚲', p: 1500, lic: false, kind: 'bike' },
   { n: 'Moto 150cc usada', icon: '🏍️', p: 9000, lic: 'moto' },
-  { n: 'Fusquinha 1978', icon: '🚙', p: 18000 },
-  { n: 'Popular usado (Gol bolinha)', icon: '🚗', p: 26000 },
+  { n: 'Fuscobo 1978', icon: '🚙', p: 18000 },
+  { n: 'Popular usado (Bobol bolinha)', icon: '🚗', p: 26000 },
   { n: 'Bobo Mobi 0km', icon: '🚗', p: 72000 },
   { n: 'Sedã executivo', icon: '🚘', p: 145000 },
   { n: 'SUV familiar', icon: '🚙', p: 230000 },
@@ -68,20 +68,20 @@ B.on('year', G => {
       a.cond = B.clamp((a.cond ?? 90) - B.rand(1, 4));
       if (a.loan > 0) {
         const pay = Math.min(a.loan, a.yearly || 0);
-        if (G.money >= pay || true) { G.money -= pay; a.loan -= pay; if (a.loan <= 0) { a.loan = 0; B.log(`Você quitou o financiamento de ${a.name}! O imóvel é todo seu. 🏠`, 'good'); B.memory('Quitou a casa própria', '🔑'); } }
+        { B.money(-pay); a.loan -= pay; if (a.loan <= 0) { a.loan = 0; B.log(`Financiamento quitado: ${a.name}! O imóvel agora é todo seu. 🏠`, 'good'); B.memory('Quitou a casa própria', '🔑'); } }
       }
       const iptu = Math.round(a.value * 0.006); G.money -= iptu;
       if (a.tenant) {
         const rent = Math.round(a.value * 0.05 * (a.cond / 100));
-        if (B.chance(0.1)) B.log(`O inquilino de ${a.name} sumiu sem pagar o aluguel. Clássico.`, 'bad');
+        if (B.chance(0.1)) B.log(`O inquilino do imóvel (${a.name}) sumiu sem pagar o aluguel. Clássico.`, 'bad');
         else { B.money(rent); }
-        if (B.chance(0.08)) { a.cond = B.clamp(a.cond - 15); B.log(`O inquilino destruiu o banheiro de ${a.name}.`, 'bad'); }
+        if (B.chance(0.08)) { a.cond = B.clamp(a.cond - 15); B.log(`O inquilino destruiu o banheiro do imóvel (${a.name}).`, 'bad'); }
       }
     } else if (a.kind === 'carro') {
       a.value = Math.round(a.value * (a.classic ? 1.04 : 0.88));
       a.cond = B.clamp((a.cond ?? 95) - B.rand(2, 6));
       if (a.p > 5000) G.money -= Math.round(a.value * 0.05);
-      if (a.cond < 25 && B.chance(0.2)) { B.log(`Seu ${a.name} quebrou de vez e foi pro ferro-velho.`, 'bad'); a.value = Math.round(a.value * 0.1); a.cond = 5; }
+      if (a.cond < 25 && B.chance(0.2)) { B.log(`Seu veículo (${a.name}) quebrou de vez e foi pro ferro-velho.`, 'bad'); a.value = Math.round(a.value * 0.1); a.cond = 5; }
     } else if (a.vol) {
       a.value = Math.max(1, Math.round(a.value * Math.exp((a.dr || 0.04) + B.gauss(0, a.vol))));
     } else if (a.dep != null) {
@@ -94,11 +94,12 @@ B.on('year', G => {
   if (G.rent && !G.prison) { G.money -= B.price(G.rent.cost); }
   // acidente de carro
   const car = A.cars().find(c => c.cond > 5 && c.cat !== 'bike');
-  if (car && B.chance(G.licenses.carro ? 0.025 : 0.06) && !G.prison) {
-    B.popup({ icon: '💥', title: 'Acidente!', text: `Você bateu o ${car.name}${G.licenses.carro ? '' : ' — e nem tem habilitação'}!`, choices: [{ t: 'Ver o estrago', fx: () => {
+  const lk = car && (car.lic === 'moto' || /moto/i.test(car.name || '')) ? 'moto' : 'carro', hasL = !!G.licenses[lk];
+  if (car && B.chance(hasL ? 0.025 : 0.06) && !G.prison) {
+    B.popup({ icon: '💥', title: 'Acidente!', text: `Você bateu seu veículo (${car.name})${hasL ? '' : ' — e nem tem habilitação'}!`, choices: [{ t: 'Ver o estrago', fx: () => {
       const r = Math.random();
       car.cond = B.clamp(car.cond - B.rand(20, 50));
-      if (!G.licenses.carro && B.chance(0.5)) { B.money(-B.price(3000)); B.incFlag('noLicenseCrash'); }
+      if (!hasL && B.chance(0.5)) { B.money(-B.price(3000)); B.incFlag('noLicenseCrash'); }
       if (r < 0.04) { B.die('acidente de carro'); return { t: 'O acidente foi fatal.', c: 'bad big' }; }
       if (r < 0.25) { B.stat('hea', -B.rand(15, 30)); return { t: 'Você foi parar no hospital com várias fraturas.', c: 'bad' }; }
       return { t: B.pick(['Só lataria amassada. E seu orgulho.', 'Você bateu num poste. O poste está bem.', 'Ralou o para-choque na garagem do shopping.']), c: 'bad' };
@@ -133,7 +134,7 @@ A.view = () => {
   if (a < 12) {
     items.push({ tiles: [
       { icon: '🐷', t: 'Cofrinho', s: B.fmt(G.money), fn: () => UI().info('Cofrinho', a < 6 ? 'Você ainda não sabe contar até dez, mas o porquinho está guardando tudo.' : 'Banco de verdade só a partir dos 12. Por enquanto, o porquinho cuida do seu dinheiro.', '🐷') },
-      a >= 8 ? { icon: '🛍️', t: 'Shopping', s: 'Comprinhas', fn: () => UI().push(A.viewShop) } : { icon: '🧸', t: 'Brinquedos', s: 'Os seus são da família toda', dis: true }
+      a >= 8 ? { icon: '🛍️', t: 'Shopping', s: 'Comprinhas', fn: () => UI().push(A.viewShop) } : { icon: '🧸', t: 'Brinquedos', s: 'Herdados dos primos', dis: true }
     ] });
   } else items.push({ tiles: [
     { icon: '🏦', t: 'Banco', s: 'Investimentos', fn: () => UI().push(B.sys.money.view) },
@@ -141,7 +142,7 @@ A.view = () => {
     { icon: '🚗', t: 'Veículos', s: 'Concessionária', fn: () => UI().push(A.viewCars) },
     { icon: '💎', t: 'Luxo', s: 'Para ostentar', fn: () => UI().push(A.viewLux) },
     { icon: '🛍️', t: 'Shopping', s: 'Comprinhas', fn: () => UI().push(A.viewShop) },
-    { icon: '🏪', t: 'Negócios', s: 'Seja dono', fn: () => B.sys.special ? UI().push(B.sys.special.viewBiz) : null }
+    { icon: '🏪', t: 'Negócios', s: B.g('Seja dono', 'Seja dona'), fn: () => B.sys.special ? UI().push(B.sys.special.viewBiz) : null }
   ] });
   if (owned.length) {
     items.push({ h: 'Seus bens', r: owned.length + '' });
@@ -195,13 +196,13 @@ A.buyHouse = async i => {
   if (k === 'cash') B.money(-h.price); else B.money(-down);
   const it = B.addItem({ kind: 'casa', name: h.name, icon: h.icon, value: h.price, price: h.price, cond: h.cond, addr: h.addr, loan: k === 'fin' ? Math.round(yearly * 25) : 0, yearly: k === 'fin' ? yearly : 0, cat: h.k });
   h.sold = true;
-  let txt = `Você comprou ${h.name}${k === 'fin' ? ' financiado' : ' à vista'}!`;
-  if (!G.home && (!G.rent || true)) {
+  let txt = `Você comprou um imóvel (${h.name}) ${k === 'fin' ? 'financiado' : 'à vista'}!`;
+  if (!G.home) {
     const move = await UI().confirm('Mudar para cá?', 'Quer morar neste imóvel?', 'Mudar', 'Deixar vazio', '📦');
     if (move) { G.home = it.uid; G.rent = null; txt += ' E já se mudou.'; B.setFlag('movedOut'); }
   }
   B.stat('hap', 10); B.incFlag('housesBought');
-  B.memory('Comprou ' + h.name, h.icon);
+  B.memory('Comprou um imóvel: ' + h.name, h.icon);
   return { t: txt + ' 🔑', icon: h.icon, c: 'good big', confetti: true };
 };
 A.viewOwned = uid => {
@@ -210,21 +211,21 @@ A.viewOwned = uid => {
   const items = [];
   const sellV = Math.round(x.value * (x.kind === 'casa' ? 0.95 : x.kind === 'carro' ? 0.85 : 0.8)) - (x.loan || 0);
   if (x.kind === 'casa') {
-    if (G.home !== x.uid) items.push({ icon: '📦', t: 'Mudar para cá', fn: () => UI().act(() => { G.home = x.uid; G.rent = null; x.tenant = false; B.setFlag('movedOut'); return { t: `Você se mudou para ${x.name}.`, icon: '📦' }; }) });
-    if (G.home !== x.uid) items.push({ icon: '🧑‍🤝‍🧑', t: x.tenant ? 'Despejar inquilino' : 'Alugar para inquilinos', s: x.tenant ? '' : `Renda aprox. ${B.fmt(x.value * 0.05)}/ano`, fn: () => UI().act(() => { x.tenant = !x.tenant; return { t: x.tenant ? `Você colocou ${x.name} para alugar.` : 'Você despejou o inquilino. Ele levou até as lâmpadas.', icon: '🔑' }; }) });
+    if (G.home !== x.uid) items.push({ icon: '📦', t: 'Mudar para cá', fn: () => UI().act(() => { G.home = x.uid; G.rent = null; x.tenant = false; B.setFlag('movedOut'); return { t: `Você se mudou! Novo lar: ${x.name}.`, icon: '📦' }; }) });
+    if (G.home !== x.uid) items.push({ icon: '🧑‍🤝‍🧑', t: x.tenant ? 'Despejar inquilino' : 'Alugar para inquilinos', s: x.tenant ? '' : `Renda aprox. ${B.fmt(x.value * 0.05)}/ano`, fn: () => UI().act(() => { x.tenant = !x.tenant; return { t: x.tenant ? `Você colocou o imóvel (${x.name}) para alugar.` : 'Você despejou o inquilino. Ele levou até as lâmpadas.', icon: '🔑' }; }) });
     items.push({ icon: '🛠️', t: 'Reformar', s: `${B.fmt(x.value * 0.08)} · estado → 100%`, fn: () => UI().act(() => { const c = Math.round(x.value * 0.08); if (!B.pay(c)) return { t: 'Sem dinheiro para a reforma.', icon: '💸' }; x.cond = 100; x.value = Math.round(x.value * 1.06); return { t: `Reforma concluída! O pedreiro só atrasou 4 meses.`, icon: '🛠️', c: 'good' }; }) });
     items.push({ icon: '🎉', t: 'Dar uma festa', fn: () => UI().act(() => { if (!B.limit('houseparty', 1)) return { t: 'Os vizinhos ainda estão se recuperando da última.', icon: '🙉' }; B.stat('hap', 8); B.friends().forEach(f => B.bond(f, 5)); if (B.chance(0.25)) { x.cond = B.clamp(x.cond - 10); return { t: 'A festa foi épica, mas quebraram a mesa de vidro.', icon: '🎉' }; } return { t: 'Você deu uma festa em casa e todo mundo amou!', icon: '🎉', c: 'good' }; }) });
   }
   if (x.kind === 'carro') {
     items.push({ icon: '🔧', t: 'Levar ao mecânico', s: `${B.fmt(x.value * 0.06 + B.price(300))} · estado → 100%`, fn: () => UI().act(() => { const c = Math.round(x.value * 0.06 + B.price(300)); if (!B.pay(c)) return { t: 'Sem dinheiro para o mecânico.', icon: '💸' }; x.cond = 100; return { t: 'O mecânico consertou tudo e ainda achou "mais umas coisinhas".', icon: '🔧', c: 'good' }; }) });
-    items.push({ icon: '🛣️', t: 'Dar uma volta', fn: () => UI().act(() => { if (!B.limit('drive', 1)) return null; B.stat('hap', 4); if (!G.licenses.carro && x.cat !== 'bike' && B.chance(0.3)) { B.money(-B.price(2934)); x.impounded = true; return { t: 'Blitz! Você foi pego dirigindo sem habilitação. Multa gravíssima e carro guinchado.', icon: '🚓', c: 'bad' }; } return { t: B.pick(['Você deu uma volta com o som no talo.', 'Passeio de domingo pela orla.', 'Você foi buscar pão... a 80 km de casa.']), icon: x.icon, c: 'good' }; }) });
+    items.push({ icon: '🛣️', t: 'Dar uma volta', fn: () => UI().act(() => { if (B.age() < 18 && x.cat !== 'bike') return { t: 'Você ainda não pode dirigir. O carro fica na garagem.', icon: '🚫' }; if (!B.limit('drive', 1)) return null; B.stat('hap', 4); if (x.cat !== 'bike' && !G.licenses[(x.lic === 'moto' || /moto/i.test(x.name || '')) ? 'moto' : 'carro'] && B.chance(0.3)) { B.money(-B.price(2934)); x.impounded = true; return { t: 'Blitz! Você foi ' + B.g('pego', 'pega') + ' dirigindo sem habilitação. Multa gravíssima e veículo guinchado.', icon: '🚓', c: 'bad' }; } return { t: B.pick(['Você deu uma volta com o som no talo.', 'Passeio de domingo pela orla.', 'Você foi buscar pão... a 80 km de casa.']), icon: x.icon, c: 'good' }; }) });
   }
   items.push({ icon: '💰', t: 'Vender', s: x.loan ? `Quita o financiamento de ${B.fmt(x.loan)}` : '', r: B.fmt(Math.max(0, sellV)), fn: () => UI().act(async () => {
-    if (!await UI().confirm('Vender?', `Vender ${x.name} por ${B.fmt(sellV)}?`, 'Vender', 'Cancelar', '💰')) return null;
+    if (!await UI().confirm('Vender?', `Vender "${x.name}" por ${B.fmt(sellV)}?`, 'Vender', 'Cancelar', '💰')) return null;
     G.assets = G.assets.filter(a => a !== x); if (G.home === x.uid) G.home = null;
     B.money(sellV);
     UI().back();
-    return { t: `Você vendeu ${x.name} por ${B.fmt(sellV)}.`, icon: '💰', c: sellV > 0 ? 'good' : 'bad' };
+    return { t: `Você vendeu "${x.name}" por ${B.fmt(sellV)}.`, icon: '💰', c: sellV > 0 ? 'good' : 'bad' };
   }) });
   return {
     title: x.name,
@@ -241,10 +242,11 @@ A.viewLux = () => ({ title: 'Luxo', items: [{ note: 'Itens de luxo têm manuten�
 A.viewShop = () => ({ title: 'Shopping', items: A.SHOP.map(c => ({ icon: c.icon, t: c.n, r: B.fmt(B.price(c.p)), fn: () => UI().act(() => A.shop(c)) })) });
 A.buyThing = (c, kind) => {
   const G = B.G;
-  if (G.me.age < 16 && c.p > 2000) return { t: 'Você é muito novo para isso. Peça para seus pais (eles vão rir).', icon: '🙅' };
+  if (kind === 'carro' && c.kind !== 'bike' && G.me.age < 18) return { t: 'Veículo só a partir dos 18, com habilitação. Por enquanto, bicicleta.', icon: '🚲' };
+  if (G.me.age < 16 && c.p > 2000) return { t: `Você é muito ${B.g('novo', 'nova')} para isso. Peça para seus pais (eles vão rir).`, icon: '🙅' };
   const cost = B.price(c.p);
   if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)}.`, icon: '💸', c: 'bad' };
-  B.addItem({ kind, name: c.n, icon: c.icon, value: cost, price: cost, cond: kind === 'carro' ? (c.p < 30000 ? B.rand(40, 75) : 100) : undefined, vol: c.vol, dr: c.dr, dep: c.dep, up: c.up, cpiAt: G.cpi, classic: /1978/.test(c.n), cat: c.kind });
+  B.addItem({ kind, name: c.n, icon: c.icon, value: cost, price: cost, cond: kind === 'carro' ? (c.p < 30000 ? B.rand(40, 75) : 100) : undefined, vol: c.vol, dr: c.dr, dep: c.dep, up: c.up, cpiAt: G.cpi, classic: /1978/.test(c.n), cat: c.kind, lic: c.lic || (c.kind === 'bike' ? null : 'carro') });
   B.stat('hap', Math.min(20, 3 + Math.round(Math.log10(cost) * (B.trait('gastador') ? 2 : 1.2))));
   if (cost > B.price(1e6)) B.incFlag('bigPurchases');
   return { t: `Você comprou: ${c.n}! ${c.icon}`, icon: c.icon, c: 'good' };
@@ -256,6 +258,6 @@ A.shop = c => {
   B.stat('hap', c.hap * (B.trait('gastador') ? 2 : 1));
   if (c.look) B.stat('look', c.look); if (c.int) B.stat('int', c.int); if (c.hea) B.stat('hea', c.hea); if (c.skill) B.skill(c.skill, 5);
   if (c.p >= 4000) B.addItem({ kind: 'gadget', name: c.n, icon: c.icon, value: Math.round(cost * 0.7), price: cost });
-  return { t: `Você comprou ${c.n}.`, icon: c.icon, c: 'good' };
+  return { t: `Você comprou: ${c.n}.`, icon: c.icon, c: 'good' };
 };
 })();

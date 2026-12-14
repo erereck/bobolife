@@ -11,7 +11,7 @@ S.schoolName = (stage, priv) => {
   if (stage === 'creche') return B.pick(['Creche Pinguinho de Gente', 'Escolinha Pequeno Bobo', 'Creche Arco-Íris', 'Berçário Sonho Meu']);
   if (stage === 'facul') return priv ? B.pick(['Universidade Bobo-Paulista', 'Centro Universitário Unibobo', 'Faculdade Estácio de Bobá', 'PUC (Pontifícia Universidade dos Bobos)']) : `Universidade Federal de ${G.city}`;
   if (priv) return B.pick(['Colégio Objetivo Bobo', 'Colégio Santa Bobolina', 'Colégio Anglo-Bobo', 'Colégio Elite do Saber', 'Colégio Marista São Bobo']);
-  return B.pick([`Escola Municipal ${B.pick(['Prof.', 'Profa.', 'Dr.', 'Dona'])} ${B.firstName(B.chance(.5) ? 'm' : 'f', 'BR')} ${B.lastName('BR')}`, `Escola Estadual ${B.pick(['Tiradentes', 'Rui Barbosa', 'Castro Alves', 'Monteiro Lobato', 'Cecília Meireles', 'Machado de Assis', 'Anísio Teixeira', 'Paulo Freire'])}`]);
+  return B.pick([(gn => `Escola Municipal ${B.pick(gn === 'm' ? ['Prof.', 'Dr.'] : ['Profa.', 'Dra.', 'Dona'])} ${B.firstName(gn, 'BR')} ${B.lastName('BR')}`)(B.chance(.5) ? 'm' : 'f'), `Escola Estadual ${B.pick(['Tiradentes', 'Rui Barbosa', 'Castro Alves', 'Monteiro Lobato', 'Cecília Meireles', 'Machado de Assis', 'Anísio Teixeira', 'Paulo Freire'])}`]);
 };
 const famPays = () => { const p = B.parents().filter(x => !x.away); return p.reduce((s, x) => s + (x.money || 0), 0); };
 S.famPays = famPays;
@@ -60,7 +60,7 @@ B.on('year', G => {
   // aprovação
   const passed = e.grade >= 32 || B.chance(0.55);
   if (e.stage === 'fund' || e.stage === 'medio') {
-    if (!passed) { B.log(`Você repetiu o ${e.year + 1}º ano. Nota final: ${e.grade}. Que vergonha na reunião de pais...`, 'bad'); B.stat('hap', -8); B.incFlag('repetiu'); B.parents().forEach(p => B.bond(p, -5)); return; }
+    if (!passed) { B.log(`Você repetiu o ${e.year + 1}º ano${e.stage === 'medio' ? ' do Ensino Médio' : ''}. Nota final: ${e.grade}. Que vergonha na reunião de pais...`, 'bad'); B.stat('hap', -8); B.incFlag('repetiu'); B.parents().forEach(p => B.bond(p, -5)); return; }
     e.year++;
     if (e.stage === 'fund' && e.year >= 9) {
       e.level = Math.max(e.level, 1); e.degrees.push('Ensino Fundamental');
@@ -77,7 +77,7 @@ B.on('year', G => {
     return;
   }
   // faculdade / técnico / pós
-  if (e.grade < 20 && B.chance(0.4)) { B.log(`Você reprovou em várias matérias e perdeu o ano na faculdade. Nota: ${e.grade}.`, 'bad'); B.stat('hap', -6); return; }
+  if (e.grade < 20 && B.chance(0.4)) { B.log(`Você reprovou em várias matérias e perdeu o ano ${e.stage === 'tecnico' ? 'no curso técnico' : e.stage === 'pos' ? 'na pós' : 'na faculdade'}. Nota: ${e.grade}.`, 'bad'); B.stat('hap', -6); return; }
   e.year++;
   const m = B.majorDef(e.major);
   const yrs = e.stage === 'pos' ? (e.posLevel === 6 ? 4 : 2) : (m ? m.yrs : 4);
@@ -107,7 +107,7 @@ S.charge = G => {
 };
 S.repayLoan = G => {
   const e = G.edu; if (!(e.loan > 0)) return;
-  const inc = G.job ? (G.job.salary || 0) : 0;
+  const inc = G.job && B.sys.career && B.sys.career.salary ? (B.sys.career.salary() || 0) : 0;
   const pay = Math.min(e.loan, Math.max(B.price(1500), inc * 0.12));
   if (G.money >= pay) { B.money(-pay); e.loan -= pay; if (e.loan <= 0) { e.loan = 0; B.log('Você quitou o FIES! Liberdade financeira (quase). 🎉', 'good'); } }
   else { e.loan = Math.round(e.loan * 1.06); if (B.chance(0.4)) B.log('Você atrasou a parcela do FIES. Os juros agradecem.', 'bad'); }
@@ -119,7 +119,7 @@ S.graduate = G => {
     e.level = Math.max(e.level, e.posLevel);
     const t = e.posLevel === 6 ? 'Doutorado' : 'Mestrado';
     e.degrees.push(`${t} em ${m ? m.name : 'algo complicado'}`);
-    B.log(`Você concluiu seu ${t}! Agora pode exigir ser chamad${B.o()} de ${e.posLevel === 6 ? 'Doutor' + (B.me().g === 'f' ? 'a' : '') : 'Mestre'}. 🎓`, 'good big');
+    B.log(`Você concluiu seu ${t}! Agora pode exigir ser chamad${B.o()} de ${e.posLevel === 6 ? B.g('Doutor', 'Doutora') : B.g('Mestre', 'Mestra')}. 🎓`, 'good big');
     B.memory(`Concluiu ${t}`, '📜');
   } else if (e.stage === 'tecnico') {
     e.level = Math.max(e.level, 3); e.majors.push(e.major);
@@ -131,7 +131,7 @@ S.graduate = G => {
     e.degrees.push(`${m.name} (${e.school})`);
     B.log(`Você se formou em ${m.name}! Jogou o capelo pro alto e tudo. 🎓🎉`, 'good big');
     B.memory('Formou-se em ' + m.name, '🎓');
-    if (e.grade >= 90) { B.log('Formou com honras: summa cum laude!', 'good'); B.setFlag('honors'); }
+    if (e.grade >= 90) { B.log('Você se formou com honras: summa cum laude!', 'good'); B.setFlag('honors'); }
   }
   B.stat('hap', 12); B.confetti();
   e.stage = 'done'; e.year = 0; e.cost = 0; e.scholar = false; e.public = false; e.payer = null;
@@ -164,8 +164,8 @@ S.items = () => {
       out.push({ icon: '📝', t: 'Fazer prova', s: 'Mostre o que sabe (quiz)', fn: () => UI().act(S.exam) });
       out.push({ icon: '🎭', t: 'Atividades extracurriculares', s: 'Clubes, esportes, grêmio...', go: true, fn: () => UI().push(S.viewClubs) });
       out.push({ icon: '😎', t: 'Popularidade', s: `Você é ${S.popName(e.pop)}`, meter: { v: e.pop, c: '#8e5cf0' }, fn: () => UI().act(S.popular) });
-      out.push({ icon: '🙋', t: 'Puxar saco do professor', s: 'Bajulação estratégica', fn: () => UI().act(S.teacher) });
-      out.push({ icon: '🏃', t: 'Matar aula', s: 'Vale a pena?', fn: () => UI().act(S.skip) });
+      out.push({ icon: '🙋', t: 'Puxar o saco dos professores', s: 'Bajulação estratégica', fn: () => UI().act(S.teacher) });
+      if (a >= 12) out.push({ icon: '🏃', t: 'Matar aula', s: 'Vale a pena?', fn: () => UI().act(S.skip) });
       if (a >= 16 && e.stage === 'medio') out.push({ icon: '🚪', t: 'Largar a escola', s: 'Decisão drástica', fn: () => UI().act(S.dropout) });
       if (!e.private && famPays() > B.price(60000)) out.push({ icon: '💎', t: 'Pedir escola particular', s: 'Se seus pais toparem pagar', fn: () => UI().act(S.askPrivate) });
     }
@@ -193,7 +193,7 @@ S.items = () => {
   }
   return out;
 };
-S.popName = v => v > 85 ? 'a lenda da escola' : v > 65 ? 'popular' : v > 40 ? 'na média' : v > 20 ? 'meio invisível' : 'o alvo das zoeiras';
+S.popName = v => v > 85 ? 'a lenda da escola' : v > 65 ? 'popular' : v > 40 ? 'mais um rosto na multidão' : v > 20 ? 'meio invisível' : 'o alvo das zoeiras';
 
 S.study = () => {
   const G = B.G, e = G.edu;
@@ -223,12 +223,13 @@ S.popular = () => {
   return { t: B.pick(['Você tentou fazer uma dancinha viral e tropeçou. Gravaram.', 'Você falou uma gíria de 2010. Silêncio constrangedor.', 'Você tentou sentar com a galera popular e fingiram que o lugar estava ocupado.']), icon: '😬', c: 'bad' };
 };
 S.teacher = () => {
-  if (!B.limit('teacher', 1)) return { t: 'O professor já está desconfiado da sua simpatia.', icon: '🤨' };
+  if (!B.limit('teacher', 1)) return { t: B.pick(['O professor já está desconfiado da sua simpatia.', 'A professora já está desconfiada da sua simpatia.']), icon: '🤨' };
   const e = B.G.edu;
-  if (B.chance(0.6)) { e.grade = B.clamp(e.grade + B.rand(2, 6)); e.pop = B.clamp(e.pop - 3); return { t: 'Você levou uma maçã pro professor. Ele sorriu. A turma te chamou de puxa-saco.', icon: '🍎', c: 'good' }; }
-  return { t: 'O professor percebeu a bajulação e te deu mais lição de casa.', icon: '📚', c: 'bad' };
+  if (B.chance(0.6)) { e.grade = B.clamp(e.grade + B.rand(2, 6)); e.pop = B.clamp(e.pop - 3); return { t: B.pick(['Você levou uma maçã pro professor. Ele sorriu.', 'Você levou uma maçã pra professora. Ela sorriu.']) + ' A turma te chamou de puxa-saco.', icon: '🍎', c: 'good' }; }
+  return { t: B.pick(['O professor', 'A professora']) + ' percebeu a bajulação e te deu mais lição de casa.', icon: '📚', c: 'bad' };
 };
 S.skip = () => {
+  if (!B.limit('skip', 2)) return { t: 'A coordenação já tem o telefone da sua casa na discagem rápida.', icon: '📞' };
   const e = B.G.edu;
   B.stat('hap', B.rand(3, 8));
   if (B.chance(0.35)) {
@@ -242,12 +243,12 @@ S.dropout = async () => {
   if (!await UI().confirm('Largar a escola?', 'Sem Ensino Médio fica bem mais difícil arrumar emprego.', 'Largar', 'Melhor não', '🚪')) return null;
   const e = B.G.edu; e.stage = 'done'; B.setFlag('dropout');
   B.parents().forEach(p => B.bond(p, -15)); B.stat('hap', 5);
-  return { t: 'Você largou a escola. Sua mãe chorou no banheiro.', icon: '🚪', c: 'bad' };
+  return { t: 'Você largou a escola. ' + (B.npcs('mae').length ? 'Sua mãe chorou no banheiro.' : 'Alguém lá em casa chorou no banheiro.'), icon: '🚪', c: 'bad' };
 };
 S.askPrivate = () => {
   if (!B.limit('askpriv', 1)) return { t: 'Seus pais já disseram que vão pensar. (Não vão.)', icon: '🙄' };
   const ps = B.parents(); const bond = ps.reduce((s, p) => s + p.bond, 0) / (ps.length || 1);
-  if (B.chance(bond / 120)) { const e = B.G.edu; e.private = true; e.school = S.schoolName(e.stage, true); return { t: `Seus pais toparam! Você foi transferid${B.o()} para o ${e.school}.`, icon: '💎', c: 'good' }; }
+  if (B.chance(bond / 120)) { const e = B.G.edu; e.private = true; e.school = S.schoolName(e.stage, true); return { t: `Seus pais toparam! Você foi transferid${B.o()} para ${S.a(e.school)}.`, icon: '💎', c: 'good' }; }
   return { t: 'Seus pais riram e disseram "dinheiro não dá em árvore".', icon: '🌳' };
 };
 S.party = () => {
@@ -269,7 +270,7 @@ S.exchange = () => {
   const c = B.price(45000);
   if (!B.pay(c)) return { t: 'Você não tem ' + B.fmt(c) + ' para o intercâmbio.', icon: '💸', c: 'bad' };
   B.setFlag('exchange'); B.skill('ingles', B.rand(20, 35)); B.stat('hap', 12); B.stat('int', 4);
-  return { t: `Você passou um semestre em ${B.pick(['Dublin', 'Toronto', 'Lisboa', 'Sydney', 'Londres', 'Coimbra'])}. Voltou falando "tipo, sabe?" com sotaque.`, icon: '✈️', c: 'good' };
+  return { t: `Você passou um semestre em ${B.pick(['Dublin', 'Toronto', 'Vancouver', 'Sydney', 'Londres', 'Auckland'])}. Voltou falando português com sotaque gringo, sabe-se lá como.`, icon: '✈️', c: 'good' };
 };
 S.quitUni = async () => {
   if (!await UI().confirm('Trancar o curso?', 'Você vai sair sem diploma.', 'Trancar', 'Continuar estudando', '⏸️')) return null;
@@ -313,7 +314,7 @@ S.club = (n, sk) => {
   if (sk) { const d = B.rand(6, 14); B.skill(sk, d); if (sk === 'futebol' || sk === 'natacao' || sk === 'luta' || sk === 'danca') B.stat('hea', 3); }
   else { B.setFlag('gremio'); B.G.flags.politicalXP = (B.G.flags.politicalXP || 0) + 5; }
   B.incFlag('clubs');
-  return { t: `Você participou do(a) ${n} este ano.` + (sk ? ` ${B.SKILLS[sk].name}: ${B.skill(sk)}.` : ' Você aprendeu a discursar e a fazer promessas.'), icon: '🎯', c: 'good' };
+  return { t: `Você participou ${/^(Banda|Robótica|Dança|Natação)/.test(n) ? 'da' : 'do'} ${n.charAt(0).toLowerCase() + n.slice(1)} este ano.` + (sk ? ` ${B.SKILLS[sk].name}: ${B.skill(sk)}.` : ' Você aprendeu a discursar e a fazer promessas.'), icon: '🎯', c: 'good' };
 };
 
 S.viewUni = () => {
@@ -330,7 +331,7 @@ S.viewUni = () => {
 };
 S.viewTech = () => ({
   title: 'Cursos técnicos',
-  items: [{ note: 'Rápidos, baratos e sem ENEM. Abrem portas para empregos técnicos.' }, ...B.TECH.map(m => ({ icon: m.icon, t: m.name, s: `${m.yrs} ano(s)`, r: B.fmt(B.price(m.cost)) + '/ano', fn: () => S.enroll(m, 'tecnico') }))]
+  items: [{ note: 'Rápidos, baratos e sem ENEM. Abrem portas para empregos técnicos.' }, ...B.TECH.map(m => ({ icon: m.icon, t: m.name, s: B.anos(m.yrs), r: B.fmt(B.price(m.cost)) + '/ano', fn: () => S.enroll(m, 'tecnico') }))]
 });
 S.viewPos = () => {
   const e = B.G.edu, lvl = e.level >= 5 ? 6 : 5;
@@ -350,14 +351,14 @@ S.enrollPos = (m, lvl) => {
 };
 S.enroll = async (m, kind) => {
   const G = B.G, e = G.edu, UIx = UI();
-  if (G.me.age < 17) return UIx.info('Calma!', 'Você ainda é muito novo para isso.');
+  if (G.me.age < 17) return UIx.info('Calma!', `Você ainda é muito ${B.g('novo', 'nova')} para isso.`);
   if (['facul', 'tecnico', 'pos'].includes(e.stage)) return UIx.info('Já estudando', 'Termine (ou tranque) o curso atual primeiro.');
   const cost = B.price(m.cost);
   const opts = [];
   if (kind === 'facul') {
     const nota = G.yr.enem || (G.flags.k_enem_ano === G.year ? (G.yr.enem = G.flags.k_enem_nota) : null);
     if (!nota) {
-      const go = await UIx.confirm('Precisa do ENEM', 'Para entrar numa universidade federal você precisa da nota do ENEM deste ano. Fazer agora?', 'Fazer ENEM', 'Só particular', '📝');
+      const go = await UIx.confirm('Precisa do ENEM', 'Para entrar numa universidade federal, você precisa da nota do ENEM deste ano. Fazer agora?', 'Fazer ENEM', 'Só particular', '📝');
       if (go) await S.enem();
     }
     const n2 = G.yr.enem || (G.flags.k_enem_ano === G.year ? G.flags.k_enem_nota : 0) || 0;
@@ -370,19 +371,19 @@ S.enroll = async (m, kind) => {
   if (G.money >= cost) opts.push({ t: `Particular — eu pago (${B.fmt(cost)}/ano)`, k: 'eu' });
   opts.push({ t: `Particular com FIES (empréstimo)`, k: 'fies' });
   opts.push({ t: 'Cancelar', k: 'no' });
-  const i = await UIx.modal({ icon: m.icon, title: m.name, text: `Duração: ${m.yrs} ano(s). Como você quer estudar?`, choices: opts.map(o => ({ t: o.t, cls: o.k === 'pub' ? 'good' : '' })) });
+  const i = await UIx.modal({ icon: m.icon, title: m.name, text: `Duração: ${B.anos(m.yrs)}. Como você quer estudar?`, choices: opts.map(o => ({ t: o.t, cls: o.k === 'pub' ? 'good' : '' })) });
   const k = opts[i] && opts[i].k;
   if (!k || k === 'no' || k === 'x') return;
   if (k === 'pais') {
     const ps = B.parents(); const bond = ps.reduce((s, p) => s + p.bond, 0) / (ps.length || 1);
-    if (!B.chance(0.3 + bond / 100)) { await UIx.info('Recusado', 'Seus pais disseram que você precisa se virar. Tente FIES.', '🙅'); return; }
+    if (!B.chance(0.3 + bond / 100)) { await UIx.info('Pedido negado', 'Seus pais disseram que você precisa se virar. Tente o FIES.', '🙅'); return; }
   }
   e.stage = kind; e.major = m.id; e.year = 0; e.cost = m.cost;
   e.public = k === 'pub'; e.scholar = k === 'prouni'; e.payer = k === 'pub' || k === 'prouni' ? null : k;
   e.school = kind === 'tecnico' ? B.pick(['SENAI', 'SENAC', 'Instituto Federal', 'ETEC Bobo']) + ' ' + G.city : S.schoolName('facul', !e.public);
   e.grade = B.clamp(50 + (G.me.int - 50) / 2);
   B.log(`Você começou ${kind === 'tecnico' ? 'o curso de' : 'a faculdade de'} ${m.name} ${S.na(e.school)}!`, 'good big');
-  B.memory('Começou ' + m.name, m.icon);
+  B.memory((kind === 'tecnico' ? 'Começou o curso de ' : 'Começou a faculdade de ') + m.name, m.icon);
   B.stat('hap', 8); B.confetti(60);
   UIx.close();
   UIx.render();
