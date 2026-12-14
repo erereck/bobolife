@@ -32,6 +32,12 @@ const familia = () => B.npcs(['mae', 'pai', 'irmao', 'tio', 'primo', 'avo', 'sob
 const desde = (k, n) => { const y = B.flag(k); return typeof y === 'number' && B.G.year - y >= n; };
 const livre = (k, n) => { const y = B.flag(k); return typeof y !== 'number' || B.G.year - y >= n; };
 const marca = k => B.setFlag(k, B.G.year);
+// kids2 (filhos que crescem) é a fonte da verdade sobre a vida do filho (formatura do médio, carteira, empréstimos)
+const K2 = () => (B.sys && B.sys.kids2) || null;
+const kdFez = (k, id) => !!(K2() && K2().did(k, id));
+const kdCnh = k => !!(k && k.kd && k.kd.cnh);
+// preparo pro vestibular conversado aqui vale como o "Ano de vestibular" do kids2 (bônus no ENEM dele)
+const kdBonus = (k, b) => { const d = K2() && K2().info(k); if (d) d.bonus = Math.max(d.bonus || 0, b); };
 const anoForm = () => B.G.year - B.age() + 18;
 // vizinho fixo da vida (aparece em vários eventos)
 const VIZ = { m: ['Valdemar', 'Arlindo', 'Josué', 'Edvaldo', 'Carlão'], f: ['Cleide', 'Rosângela', 'Sueli', 'Marlene', 'Vera'] };
@@ -221,7 +227,7 @@ B.ev({
 B.ev({
   id: 'md_teen_carro', min: 36, max: 62, p: 0.05,
   cond: () => !!carro(),
-  setup: () => { const k = filhoEntre(18, 19); return k ? { k } : null; },
+  setup: () => { const k = one(B.kids().filter(x => x.age >= 18 && x.age <= 19 && (!K2() || !kdFez(x, 'cnh') || kdCnh(x)))); if (!k) return null; if (K2() && !kdFez(k, 'cnh')) { K2().mark(k, 'cnh'); K2().info(k).cnh = true; } return { k }; },
   icon: '🚗', title: 'Me empresta o carro?',
   text: (G, c) => `${B.first(c.k)} acabou de tirar a carteira e pediu o carro "só pra ir ali" no sábado à noite. "Ali" fica a 40 km.`,
   choices: [
@@ -238,19 +244,19 @@ B.ev({
 
 B.ev({
   id: 'md_vest_1', min: 35, max: 62, p: 0.06,
-  setup: () => { const k = filhoEntre(16, 18); return k ? { k } : null; },
+  setup: () => { const k = K2() ? one(B.kids().filter(x => x.age === 16 && !(x.kd && (x.kd.path || (x.kd.m && (x.kd.m.cursinho != null || x.kd.m.enem != null)))))) : filhoEntre(16, 18); if (!k) return null; if (K2()) K2().mark(k, 'cursinho'); return { k }; },
   icon: '📚', title: 'Ano de vestibular',
-  text: (G, c) => `${B.first(c.k)} está no 3º ano e o ENEM vem aí. A casa entrou em clima de vestibular: silêncio, café e choro no banho.`,
+  text: (G, c) => `${B.first(c.k)} está no ${c.k.age >= 17 ? '3º ano e o ENEM vem aí' : '2º ano e o ENEM já virou assunto'}. A casa entrou em clima de vestibular: silêncio, café e choro no banho.`,
   choices: [
-    { t: () => `Cursinho caro (${R$(P(9000))})`, cond: () => B.cash() >= P(9000), fx: (G, c) => { B.money(-P(9000)); marca('md_vest'); B.setFlag('md_vest_k', c.k.id); B.setFlag('md_vest_b', 0.2); B.bond(c.k, 4); return `${B.first(c.k)} entrou no Bobo Vestibulares, aquele do professor que canta a tabela periódica em ritmo de pagode.`; } },
-    { t: 'Apoio moral e vitamina na madrugada', fx: (G, c) => { marca('md_vest'); B.setFlag('md_vest_k', c.k.id); B.setFlag('md_vest_b', 0.1); B.bond(c.k, 6); S('hea', -2); return ok(`Você virou ${B.g('o garçom', 'a garçonete')} oficial da madrugada: vitamina de banana às 2h e bilhete motivacional na geladeira.`); } },
+    { t: () => `Cursinho caro (${R$(P(9000))})`, cond: () => B.cash() >= P(9000), fx: (G, c) => { B.money(-P(9000)); marca('md_vest'); B.setFlag('md_vest_k', c.k.id); B.setFlag('md_vest_b', 0.2); kdBonus(c.k, 12); B.bond(c.k, 4); return `${B.first(c.k)} entrou no Bobo Vestibulares, aquele do professor que canta a tabela periódica em ritmo de pagode.`; } },
+    { t: 'Apoio moral e vitamina na madrugada', fx: (G, c) => { marca('md_vest'); B.setFlag('md_vest_k', c.k.id); B.setFlag('md_vest_b', 0.1); kdBonus(c.k, 6); B.bond(c.k, 6); S('hea', -2); return ok(`Você virou ${B.g('o garçom', 'a garçonete')} oficial da madrugada: vitamina de banana às 2h e bilhete motivacional na geladeira.`); } },
     { t: 'Deixar que se vire', fx: (G, c) => { marca('md_vest'); B.setFlag('md_vest_k', c.k.id); B.setFlag('md_vest_b', -0.05); B.bond(c.k, -3); return `Você disse "no meu tempo ninguém fazia cursinho". ${B.first(c.k)} respondeu "no seu tempo tinha dinossauro". Justo.`; } }
   ]
 });
 
 B.ev({
   id: 'md_vest_2', min: 36, max: 64, p: 0.5,
-  cond: () => desde('md_vest', 1),
+  cond: () => !K2() && desde('md_vest', 1),
   setup: () => {
     const k = B.npc(B.flag('md_vest_k')); if (!k || !k.alive) return null;
     const pass = L(0.35 + (+B.flag('md_vest_b') || 0) + ((k.int || 50) - 50) / 150);
@@ -297,7 +303,7 @@ B.ev({
 B.ev({
   id: 'md_teen_pix', min: 38, max: 60, p: 0.04, once: false,
   cond: () => livre('md_teen_pix_y', 3),
-  setup: () => { const k = filhoEntre(13, 19); if (!k) return null; marca('md_teen_pix_y'); return { k, v: P(B.rand(150, 400)) }; },
+  setup: () => { const k = filhoEntre(13, 19); if (!k || B.cash() < P(400)) return null; marca('md_teen_pix_y'); return { k, v: P(B.rand(150, 400)) }; },
   icon: '💸',
   fx: (G, c) => { B.money(-c.v); return B.pick([
     `${B.first(c.k)} pediu ${R$(c.v)} no Pix pra um "trabalho em grupo". Foi o quarto trabalho em grupo do mês. Todos no shopping.`,
@@ -323,7 +329,7 @@ B.ev({
 
 B.ev({
   id: 'md_teen_direcao', min: 38, max: 62, p: 0.04,
-  setup: () => { const k = filhoEntre(18, 19); return k && carro() ? { k, pt: B.partner() || null } : null; },
+  setup: () => { const k = one(B.kids().filter(x => x.age >= 18 && x.age <= 19 && !kdCnh(x))); return k && carro() ? { k, pt: B.partner() || null } : null; },
   icon: '🚦', title: 'Aula de direção',
   text: (G, c) => `${B.first(c.k)} quer aprender a dirigir e pediu pra você ensinar no estacionamento do mercado. Domingo, 7h da manhã.`,
   choices: [
@@ -355,11 +361,11 @@ B.ev({
 
 B.ev({
   id: 'md_teen_intercambio', min: 38, max: 60, p: 0.03,
-  setup: () => { const k = filhoEntre(15, 18); return k ? { k, v: P(45000) } : null; },
+  setup: () => { const k = one(B.kids().filter(x => x.age >= 15 && x.age <= 18 && !kdFez(x, 'intercambio') && !(x.kd && x.kd.inter))); if (!k) return null; if (K2()) K2().mark(k, 'intercambio'); return { k, v: P(45000) }; },
   icon: '✈️', title: 'Intercâmbio',
   text: (G, c) => `${B.first(c.k)} quer fazer seis meses de intercâmbio no Canadá. O orçamento da agência: ${R$(c.v)}. Você leu três vezes.`,
   choices: [
-    { t: 'Pagar e chorar no aeroporto', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.k, 10); S('hap', -2); c.k.int = B.clamp((c.k.int || 50) + 5); B.memory(`${B.first(c.k)} fez intercâmbio`, '✈️'); return ok(`${B.first(c.k)} voltou pedindo "sorry" pra porta e chamando 12 graus de "calorzinho". Valeu cada centavo.`); } },
+    { t: 'Pagar e chorar no aeroporto', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.k, 10); S('hap', -2); c.k.int = B.clamp((c.k.int || 50) + 5); { const d = K2() && K2().info(c.k); if (d) d.inter = 'Canadá'; } B.memory(`${B.first(c.k)} fez intercâmbio`, '✈️'); return ok(`${B.first(c.k)} voltou pedindo "sorry" pra porta e chamando 12 graus de "calorzinho". Valeu cada centavo.`); } },
     { t: 'Intercâmbio na casa da tia, no interior', fx: (G, c) => { B.bond(c.k, -2); S('hap', 3); return `${B.first(c.k)} voltou do interior falando "uai" e sabendo tirar leite de vaca. Cultura é cultura.`; } },
     { t: 'Fazer uma vaquinha online', fx: (G, c) => {
       if (L(0.3)) { B.bond(c.k, 8); return ok(`A vaquinha bateu a meta! A internet pagou metade e a tia pagou o resto. ${B.first(c.k)} embarca em julho.`); }
@@ -393,7 +399,7 @@ B.ev({
 
 B.ev({
   id: 'md_teen_formatura', min: 36, max: 60, p: 0.04,
-  setup: () => { const k = filhoEntre(17, 18); return k ? { k, v: P(4500) } : null; },
+  setup: () => { const k = one(B.kids().filter(x => x.age >= 17 && x.age <= 18 && !kdFez(x, 'auto_medio'))); if (!k) return null; if (K2()) K2().mark(k, 'auto_medio'); return { k, v: P(4500) }; },
   icon: '🎓', title: 'Formatura do 3º ano',
   text: (G, c) => `A comissão de formatura do 3º ano de ${B.first(c.k)} mandou o carnê: baile, colação, camiseta, foto e "taxa de imprevistos". Total: ${R$(c.v)}.`,
   choices: [
@@ -698,8 +704,8 @@ B.ev({
   id: 'md_parcelas', min: 35, max: 60, p: 0.03,
   icon: '🛒',
   fx: () => {
-    if (B.chance(0.4)) { const v = P(310); B.money(-v); return `Você foi ao mercado comprar só pão e voltou com ${R$(v)} em compras, incluindo um abacaxi e uma mangueira de jardim.`; }
-    return B.chance(0.5) ? 'Você descobriu que ainda está pagando a parcela 11 de 12 de uma TV que já quebrou.' : `Você gastou ${R$(P(800))} pra ganhar ${R$(P(4))} de cashback. Mente de investidor.`;
+    if (B.cash() >= P(800) && B.chance(0.4)) { const v = P(310); B.money(-v); return `Você foi ao mercado comprar só pão e voltou com ${R$(v)} em compras, incluindo um abacaxi e uma mangueira de jardim.`; }
+    return B.cash() < P(800) || B.chance(0.5) ? 'Você descobriu que ainda está pagando a parcela 11 de 12 de uma TV que já quebrou.' : `Você gastou ${R$(P(800))} pra ganhar ${R$(P(4))} de cashback. Mente de investidor.`;
   }
 });
 
@@ -844,6 +850,7 @@ B.ev({
 
 B.ev({
   id: 'md_tenis_carbono', min: 36, max: 58, p: 0.025,
+  cond: () => B.cash() >= P(3000),
   icon: '👟',
   fx: () => { const v = P(1200); B.money(-v); return `Você comprou um tênis de corrida com placa de carbono por ${R$(v)}. Correu duas vezes. Hoje ele vai ao mercado, com muito estilo.`; }
 });
@@ -977,6 +984,7 @@ B.ev({
 
 B.ev({
   id: 'md_drone', min: 36, max: 58, p: 0.025,
+  cond: () => B.cash() >= P(4000),
   icon: '🚁',
   fx: () => { B.money(-P(1800)); return 'Você comprou um drone pra "filmar a cidade do alto". Ele está há quatro meses preso na árvore da praça. Os passarinhos fizeram ninho nele.'; }
 });
@@ -1115,7 +1123,7 @@ B.ev({
 
 B.ev({
   id: 'md_ninho', min: 42, max: 62, p: 0.06,
-  cond: () => { const ks = B.kids(); return ks.length > 0 && ks.every(k => k.age >= 18) && ks.some(k => k.age <= 25); },
+  cond: () => { const ks = B.kids(); return ks.length > 0 && ks.every(k => k.age >= 18 && k.rlMoved) && ks.some(k => k.age <= 25); },
   setup: () => { const ks = B.kids().slice().sort((a, b) => a.age - b.age); return { k: ks[0], n: ks.length, pt: B.partner() || null }; },
   icon: '🪺', title: 'Ninho vazio',
   text: (G, c) => `${B.first(c.k)} ${c.n > 1 ? `foi ${B.gp(c.k, 'o último', 'a última')} a sair de casa` : 'saiu de casa'}. A casa ficou silenciosa. Silenciosa demais. Até a geladeira parece triste.`,
@@ -1175,7 +1183,7 @@ B.ev({
 B.ev({
   id: 'md_filho_emprestimo', min: 42, max: 62, p: 0.04, once: false,
   cond: () => livre('md_filho_emp_y', 3),
-  setup: () => { const k = filhoEntre(19, 32); if (!k) return null; marca('md_filho_emp_y'); return { k, v: P(B.rand(200, 600)) }; },
+  setup: () => { const k = one(B.kids().filter(x => x.age >= 19 && x.age <= 32 && !(K2() && K2().owes(x)))); if (!k || B.cash() < P(2000)) return null; marca('md_filho_emp_y'); return { k, v: P(B.rand(200, 600)) }; },
   icon: '🤲',
   fx: (G, c) => { B.money(-c.v); return `${B.first(c.k)} pediu ${R$(c.v)} "emprestado até sexta". Não especificou de qual ano.`; }
 });
@@ -1465,6 +1473,7 @@ B.ev({
 
 B.ev({
   id: 'md_halteres', min: 38, max: 60, p: 0.025,
+  cond: () => B.cash() >= P(1000),
   icon: '🏋️',
   fx: () => { B.money(-P(400)); return 'Você comprou um par de halteres pra "malhar em casa". Hoje eles seguram a porta da cozinha com muita eficiência.'; }
 });

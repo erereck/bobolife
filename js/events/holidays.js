@@ -765,7 +765,7 @@ H({ ...CRI, id: 'hol_criancas_pais', min: 22, max: 55, p: 0.04, icon: '🎁', ti
 
 H({ ...CRI, id: 'hol_criancas_adulto', min: 18, max: 45, p: 0.03, icon: '🪀',
   fx: () => { S('hap', 3);
-    if (B.chance(0.4)) { B.money(-P(200)); return `No Dia das Crianças, você comprou pra si mesm${o()} o brinquedo que nunca teve na infância. Está na estante, na caixa, e ninguém pode tocar.`; }
+    if (B.cash() >= P(200) && B.chance(0.4)) { B.money(-P(200)); return `No Dia das Crianças, você comprou pra si mesm${o()} o brinquedo que nunca teve na infância. Está na estante, na caixa, e ninguém pode tocar.`; }
     return B.pick([
       'Você passou o Dia das Crianças vendo desenhos antigos e comendo doce de padaria. Sua criança interior agradeceu.',
       'O Dia das Crianças caiu num feriado e você comemorou como adulto: dormindo até o meio-dia.'
@@ -821,7 +821,7 @@ H({ ...HAL, id: 'hol_halloween_doces', min: 25, max: 90, p: 0.03, icon: '🍬',
 // =====================================================================
 const BF = { fam: 'blackfriday', cd: [3, 5] };
 
-H({ ...BF, id: 'hol_bf_ressaca', min: 18, max: 85, p: 0.025, icon: '📦',
+H({ ...BF, id: 'hol_bf_ressaca', min: 18, max: 85, p: 0.025, icon: '📦', cond: () => B.cash() >= P(200),
   fx: () => { B.money(-P(200)); return B.pick([
     'Você comprou um relógio na Black Friday. Chegou em março, quebrado e com a pulseira de outro modelo.',
     `Você ficou acordad${o()} até a meia-noite pra pegar a promoção relâmpago. O site caiu às 00h01 e voltou com o preço cheio. Você comprou mesmo assim.`,

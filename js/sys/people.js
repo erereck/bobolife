@@ -5,7 +5,7 @@ const B = window.B;
 const P = B.sys.people = {};
 const UI = () => B.ui;
 
-const FAMILY = ['mae', 'pai', 'padrasto', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'enteado', 'sogro', 'sobrinho', 'cunhado'];
+const FAMILY = ['mae', 'pai', 'padrasto', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'enteado', 'sogro', 'sobrinho', 'cunhado', 'genro'];
 const LOVE = ['namorado', 'noivo', 'conjuge', 'amante'];
 const isPartner = p => ['namorado', 'noivo', 'conjuge'].includes(p.rel);
 P.prefG = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.chance(0.5) ? 'm' : 'f'; return me.g === 'm' ? 'f' : 'm'; };
@@ -49,13 +49,17 @@ B.on('year', G => {
     if (pt.rel === 'conjuge' && B.chance(0.05) && pt.bond < 50 && !G.flags.affairSpouse) { G.flags.affairSpouse = true; pt.cheating = true; }
   }
   // filhos crescem
+  const K2 = B.sys.kids2;
   for (const k of B.kids()) {
     if (k.age === 6) B.log(`${B.first(k)} começou a ir para a escola.`);
-    if (k.age === 18) { B.log(`${B.first(k)} completou 18 anos${B.chance(0.5) ? ' e saiu de casa' : ''}.`); k.job = B.npcJob(k); }
-    if (k.age >= 24 && k.age <= 42 && B.chance(0.06)) {
-      const n = B.newNpc({ rel: 'neto', age: 0, last: k.last, av: B.mixAv(k.av, null), bond: B.rand(60, 90) });
-      n.parentId = k.id;
-      B.log(`${B.first(k)} teve ${B.gp(n, 'um filho', 'uma filha')}! Você ganhou ${B.gp(n, 'um neto', 'uma neta')}: ${n.first}. 👶`, 'good');
+    // com o kids2, o caminho depois da escola (faculdade, técnico ou trabalho) é decidido lá: não sorteia cargo aqui
+    if (k.age === 18) { B.log(`${B.first(k)} completou 18 anos${B.chance(0.5) ? ' e saiu de casa' : ''}.`); if (!K2) k.job = B.npcJob(k); }
+    // netos: com o kids2, só de filho casado ou em união estável (20–45 anos), e o primeiro é o popup "Você virou vovó" de lá
+    if (k.age >= 24 && k.age <= 42 && (!K2 || (K2.parentOk(k) && K2.netosOf(k).length > 0 && B.npcs('neto').length < 12)) && B.chance(0.06)) {
+      const sp = K2 && K2.spouseOf(k);
+      const ng = B.chance(0.5) ? 'm' : 'f', n = B.newNpc({ rel: 'neto', g: ng, age: 0, first: B.freshName(ng, G.country), last: k.last, av: B.mixAv(k.av, sp ? sp.av : null), bond: B.rand(60, 90) });
+      if (K2) K2.tagNeto(n, k); else n.parentId = k.id;
+      B.log(`${sp ? B.first(k) + ' e ' + B.first(sp) + ' tiveram' : B.first(k) + ' teve'} ${B.gp(n, 'um filho', 'uma filha')}! Você ganhou ${B.gp(n, 'um neto', 'uma neta')}: ${n.first}. 👶`, 'good');
       B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶', n.id);
     }
     k.int = B.clamp(k.int + (k.age < 18 ? B.rand(-1, 2) : 0));

@@ -39,8 +39,10 @@ const lista = arr => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(',
 const tripsN = G => (G.flags.trips || 0) + (G.flags.tr_mochila || 0) + (G.flags.tr_fora || 0);
 
 const NOMES = {
-  m: ['Durval', 'Juvenal', 'Osvaldo', 'Valdemar', 'Nestor', 'Genésio', 'Aristides', 'Benedito', 'Clóvis', 'Laerte', 'Moacir', 'Sebastião', 'Waldir', 'Otacílio', 'Jurandir', 'Leopoldo', 'Anselmo', 'Romualdo'],
-  f: ['Nair', 'Zilda', 'Odete', 'Dirce', 'Iolanda', 'Neusa', 'Jurema', 'Cleide', 'Filomena', 'Rosário', 'Benedita', 'Ercília', 'Wanda', 'Zuleica', 'Diva', 'Celeste', 'Hilda', 'Alzira']
+  m: ['Durval', 'Juvenal', 'Osvaldo', 'Valdemar', 'Nestor', 'Genésio', 'Aristides', 'Benedito', 'Clóvis', 'Laerte', 'Moacir', 'Sebastião', 'Waldir', 'Otacílio', 'Jurandir', 'Leopoldo', 'Anselmo', 'Romualdo',
+    'Ademar', 'Agenor', 'Alcides', 'Arlindo', 'Belmiro', 'Dorival', 'Euclides', 'Fausto', 'Geraldo', 'Hermes', 'Lindolfo', 'Nelson', 'Orlando', 'Rubens', 'Tadeu', 'Virgílio', 'Amadeu', 'Teodoro'],
+  f: ['Nair', 'Zilda', 'Odete', 'Dirce', 'Iolanda', 'Neusa', 'Jurema', 'Cleide', 'Filomena', 'Rosário', 'Benedita', 'Ercília', 'Wanda', 'Zuleica', 'Diva', 'Celeste', 'Hilda', 'Alzira',
+    'Adelaide', 'Albertina', 'Aurora', 'Carmelita', 'Conceição', 'Dalva', 'Edite', 'Eunice', 'Glória', 'Ivone', 'Lourdes', 'Marlene', 'Nadir', 'Olga', 'Penha', 'Terezinha', 'Zenaide', 'Matilde']
 };
 // manias da turma (cada membro tem uma; aparecem nos textos)
 const QUIRKS = [
@@ -65,12 +67,12 @@ const STORIES = [
   p => `a piada do papagaio, pela última vez, do jeitinho que ${ele(p)} contava`,
   p => `a fofoca que ${ele(p)} espalhou sobre um casamento que nunca existiu (e que quase aconteceu, de tanto que falaram)`,
   p => `a noite em que ${ele(p)} reclamou do joelho até a banda começar e depois dançou até o salão fechar`,
-  p => `as três mil fotos tremidas que ${ele(p)} tirou da turma, todas com o dedo na frente`,
-  p => `o chá de casca de cebola que ${ele(p)} jurava curar até dor de cotovelo`,
+  p => `a história das três mil fotos tremidas que ${ele(p)} tirou da turma, todas com o dedo na frente`,
+  p => `a história do chá de casca de cebola que ${ele(p)} jurava curar até dor de cotovelo`,
   p => `o dia em que ${ele(p)} chorou no último capítulo da novela e pôs a culpa na cebola`,
   p => `a vez em que ${ele(p)} apresentou cada pombo da praça, pelo nome, ao prefeito`,
-  p => `o café da garrafa térmica ${dele(p)}, tão forte que acordava a praça inteira`,
-  p => `a moedinha da sorte que ${ele(p)} mostrava pra todo mundo, como se fosse ouro`
+  p => `a história do café da garrafa térmica ${dele(p)}, tão forte que acordava a praça inteira`,
+  p => `a história da moedinha da sorte que ${ele(p)} mostrava pra todo mundo, como se fosse ouro`
 ];
 const EXCURSOES = ['as águas termais de Caldas Bobas', 'a Festa da Uva de Bobolândia', 'o Santuário do Bom Bobo', 'a cidade das flores, Holambobo', 'uma praia fora de temporada', 'a fábrica de chocolate de Campos do Bobão', 'a Feira do Doce de Leite de Bobópolis'];
 
@@ -84,8 +86,19 @@ const st = () => {
   if (!Array.isArray(s.turma)) s.turma = [];
   if (!Array.isArray(s.gone)) s.gone = [];
   if (!Array.isArray(s.pend)) s.pend = [];
-  for (const k of ['q', 'n', 'cd', 'niv']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  for (const k of ['q', 'n', 'cd', 'niv', 'last']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  // saves antigos: as excursões de ônibus somavam em G.flags.trips (agora têm contador próprio, G.flags.sn_trips)
+  if (s.excOld == null) s.excOld = G.flags && G.flags.sn_trips == null ? (s.n.exc || 0) : 0;
   return s;
+};
+// sorteio que evita repetir as últimas frases da mesma atividade (a rotina anual não vira disco arranhado)
+// (guarda as últimas n; por padrão quase um rodízio: só as 2 mais antigas ficam liberadas)
+const varia = (key, arr, n) => {
+  const s = st(), L = Array.isArray(s.last[key]) ? s.last[key] : [], tag = t => String(t).slice(0, 40);
+  const fresh = arr.filter(t => !L.includes(tag(t)));
+  const t = B.pick(fresh.length ? fresh : arr);
+  s.last[key] = L.concat(tag(t)).slice(-Math.max(1, Math.min(n || arr.length - 2, arr.length - 1)));
+  return t;
 };
 const TREL = ['amigo', 'melhoramigo', 'namorado', 'noivo', 'conjuge'];
 const turma = () => { const G = B.G, s = G && G.sn; if (!s || !Array.isArray(s.turma)) return []; return s.turma.map(id => B.npc(id)).filter(p => p && p.alive && TREL.includes(p.rel)); };
@@ -112,11 +125,28 @@ const addToTurma = p => {
   }
   return p;
 };
+// nome livre: ninguém vivo com o mesmo nome, nem quem partiu da turma, nem falecido recente da família ou dos amigos
+// (sem "Dona Hilda" nova sentada no banco no ano da homenagem à outra Dona Hilda)
+const LUTO = ['mae', 'pai', 'padrasto', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'enteado', 'sogro', 'sobrinho', 'cunhado', 'genro', 'conjuge', 'noivo', 'namorado', 'ex', 'amigo', 'melhoramigo', 'conhecido'];
 const nomeLivre = g => {
-  const G = B.G, used = new Set([G.me.first, ...G.npcs.filter(p => p.alive).map(p => p.first)]);
+  const G = B.G, s = G.sn, gone = new Set(s && Array.isArray(s.gone) ? s.gone.map(x => x.id) : []);
+  const vivos = new Set([G.me.first]), used = new Set([G.me.first, ...((G.flags && G.flags.snAntigos) || []), ...(G.flags && G.flags.ol_reencontro_n ? [G.flags.ol_reencontro_n] : [])]); // + turma das gerações anteriores (sem o Seu Genésio da avó de volta)
+  for (const p of G.npcs || []) {
+    if (!p || !p.first) continue;
+    if (p.alive) { vivos.add(p.first); used.add(p.first); continue; }
+    if (gone.has(p.id) || p.snTurma || (LUTO.includes(p.rel) && (p.deathYear == null || G.year - p.deathYear <= 15))) used.add(p.first);
+  }
   const pool = NOMES[g].filter(n => !used.has(n));
-  return B.pick(pool.length ? pool : NOMES[g]);
+  if (pool.length) return B.pick(pool);
+  const pool2 = NOMES[g].filter(n => !vivos.has(n)); // sem saída: pelo menos ninguém vivo com o mesmo nome
+  return B.pick(pool2.length ? pool2 : NOMES[g]);
 };
+// legado: os nomes da turma da praça das vidas anteriores da família ficam guardados (até 40)
+B.on('newLife', (G, legacy, old) => {
+  if (!legacy || !G || !old || !Array.isArray(old.npcs)) return;
+  const prev = (old.flags && Array.isArray(old.flags.snAntigos)) ? old.flags.snAntigos : [];
+  G.flags.snAntigos = [...new Set(prev.concat(old.npcs.filter(p => p && p.snTurma && p.first).map(p => p.first)))].slice(-40);
+});
 const mkMember = (opt = {}) => {
   const G = B.G;
   const g = opt.g || (B.chance(0.5) ? 'm' : 'f');
@@ -175,7 +205,7 @@ const hidro = (G, pay) => {
   S('hea', B.rand(2, 5)); S('hap', B.rand(2, 4)); G.fit = Math.min(14, (G.fit || 0) + 2);
   const a = tm1(); if (a) B.bond(a, B.rand(2, 4));
   if (B.chance(0.05)) { S('hea', -2); return { t: `Você escorregou na borda da piscina, fez um "ploft" digno de filme e saiu ${B.g('ileso', 'ilesa')}. Só o orgulho precisou de gelo.`, icon: '🏊' }; }
-  return { t: B.pick([
+  return { t: varia('hidro', [
     `Aula de hidro com sertanejo no último volume. ${a ? seu(a) + ' jura' : 'A turma jura'} que perdeu dois quilos; a balança jura que não.`,
     `Você fez a aula inteira com o macarrão de piscina debaixo do braço, como ${B.g('um gondoleiro', 'uma gondoleira')} de Veneza.`,
     `${a ? seu(a) + ' chegou' : 'Uma senhora chegou'} de touca florida e óculos de mergulhador. Na semana seguinte, a turma inteira estava igual.`,
@@ -189,7 +219,7 @@ const domino = G => {
   bondTurma(2, 4);
   if (!a) return { t: 'Você sentou na mesa de dominó da praça e um senhor desconhecido topou uma partida. Ele joga calado e sem piedade. Você voltou no dia seguinte.', icon: '🎲', c: 'good' };
   const b = t.find(x => x !== a);
-  return { t: B.pick([
+  return { t: varia('domino', [
     `Você e ${seu(a)} bateram a dupla do banco ao lado com uma carroça de seis no final. Teve grito, abraço e a mesa quase virou.`,
     `${seu(a)} gritou "TRUCO!" com uma mão que não valia nada e vocês perderam feio. Você ainda está tentando entender a lógica.`,
     'A partida foi interrompida três vezes: pelo pipoqueiro, por uma discussão sobre novela e por um pombo que pousou em cima das pedras.',
@@ -202,13 +232,22 @@ const coral = G => {
   B.skill('canto', B.rand(2, 4)); S('hap', B.rand(3, 6));
   const a = tm1(); if (a) B.bond(a, 2);
   if (fraco()) return { t: 'Você ensaiou sentad' + o() + ', na primeira fila, com uma garrafinha de água e uma almofada. O maestro diz que a sua voz vale por duas.', icon: '🎶', c: 'good' };
-  if (B.skill('canto') >= 55) return { t: 'O maestro te chamou de "a voz mais afinada do bairro" na frente de todo mundo. Você fingiu modéstia por três segundos inteiros.', icon: '🎶', c: 'good' };
-  return { t: B.pick([
+  const s = st(), L = [
     'O maestro dividiu as vozes: sopranos, contraltos, tenores e "os que cantam alto". Você ficou no último grupo, com orgulho.',
     'Você ensaiou "Asa Branca" o ano inteiro. Em casa, até o gato já sabe fazer a segunda voz.',
     'O coral ganhou camiseta nova, com o seu nome bordado errado. Você usa mesmo assim, toda semana.',
     `${a ? seu(a) + ' entrou' : 'Um vizinho entrou'} no coral só pelo lanche do intervalo. Canta pouco, come muito e é muito querid${a ? oa(a) : 'o'}.`
-  ]), icon: '🎶', c: 'good' };
+  ];
+  // voz afinada: variantes (o elogio do maestro, com intervalo, para não virar refrão)
+  if (B.skill('canto') >= 55) {
+    L.push('O maestro te deu o solo de "Carinhoso" no ensaio geral. Você ensaiou no chuveiro até o vizinho pedir bis pela janela.',
+      'O coral da paróquia vizinha tentou te contratar com uma proposta irrecusável: lanche melhor. Você ficou, por lealdade (e pelo bolo de cenoura).',
+      `Agora é você quem dá o tom antes de cada música. O maestro só aponta e você solta o "lááá", ${B.g('sério e compenetrado', 'séria e compenetrada')}.`);
+    if (G.year - (s.cd.afinada ?? -99) >= 6) L.push('O maestro te chamou de "a voz mais afinada do bairro" na frente de todo mundo. Você fingiu modéstia por três segundos inteiros.');
+  }
+  const t = varia('coral', L);
+  if (/voz mais afinada/.test(t)) s.cd.afinada = G.year;
+  return { t, icon: '🎶', c: 'good' };
 };
 const baile = (G, pay) => {
   pay();
@@ -222,7 +261,7 @@ const baile = (G, pay) => {
     return { t: `${gg(g, 'Um cavalheiro de terno risca de giz', 'Uma dama de vestido de bolinhas')}, ${gg(g, 'Seu ', 'Dona ')}${n}, dançou três músicas seguidas com você e pediu seu telefone. A turma já está fazendo fofoca.`, icon: '💘', c: 'good' };
   }
   const a = tm1();
-  return { t: B.pick([
+  return { t: varia('baile', [
     'Forró, bolero e samba de gafieira até as 22h, que é a madrugada da terceira idade.',
     a ? `${seu(a)} te tirou pra dançar um bolero e pisou no seu pé quatro vezes. Pediu desculpa cinco.` : 'Um senhor muito educado te tirou pra dançar e pisou no seu pé quatro vezes. Pediu desculpa cinco.',
     'O DJ do baile tem 74 anos e só toca vinil. Quando tocou "a sua música", você dançou de olhos fechados.',
@@ -246,11 +285,16 @@ const info = G => {
     return { t: INFO[k] + ` Com isso, você se formou no curso! Ganhou certificado, foto com a turma e o título de suporte técnico oficial da praça.`, icon: '🎓', c: 'good' };
   }
   S('karma', 2);
-  const a = tm1();
-  return { t: B.pick([
-    `Agora você volta ao curso como monitor${B.g('', 'a')} voluntári${o()}. Ensinou uma senhora de 88 anos a mandar figurinha e ganhou um bolo de cenoura de pagamento.`,
+  const a = tm1(), mon = `monitor${B.g('', 'a')} voluntári${o()}`;
+  // o primeiro ano depois da formatura anuncia a volta como monitor(a); depois, a rotina varia
+  if (k === INFO.length) return { t: `Agora você volta ao curso como ${mon}. Ensinou uma senhora de 88 anos a mandar figurinha e ganhou um bolo de cenoura de pagamento.`, icon: '💻', c: 'good' };
+  return { t: varia('info', [
+    `Mais um ano como ${mon} do curso: você ensinou uma senhora de 88 anos a mandar figurinha e ganhou um bolo de cenoura de pagamento.`,
     a ? `${seu(a)} te ligou três vezes pra perguntar onde fica "o botão da internet". Era o wi-fi desligado. Você cobrou em pão de queijo.` : 'A vizinha te ligou três vezes pra perguntar onde fica "o botão da internet". Era o wi-fi desligado. Você cobrou em pão de queijo.',
-    'Você ajudou a turma nova do curso a criar e-mail. Metade usou o nome do neto como senha. Você deu um sermão sobre segurança e uma bala de menta.'
+    'Você ajudou a turma nova do curso a criar e-mail. Metade usou o nome do neto como senha. Você deu um sermão sobre segurança e uma bala de menta.',
+    'Você deu uma aula inteira sobre "como não cair no golpe do Pix". A turma aplaudiu de pé, e uma senhora pediu pra você ensinar o golpe também, "só pra entender".',
+    'Você ensinou um senhor de 91 anos a fazer chamada de vídeo. Ele ligou pra bisneta na mesma hora e chorou. Você também.',
+    'A professora faltou e você assumiu a turma: print, figurinha e como sair do grupo da família sem ninguém perceber. Aula mais concorrida do semestre.'
   ]), icon: '💻', c: 'good' };
 };
 const UNATI = [
@@ -264,7 +308,7 @@ const UNATI = [
   ['Culinária saudável', 'culinaria', 'Você aprendeu a fazer brigadeiro de batata-doce. Ninguém na família acredita que é saudável. Nem você.']
 ];
 const unati = G => {
-  const [c, sk, tx] = B.pick(UNATI);
+  const c0 = varia('unati', UNATI.map(u => u[0])), [c, sk, tx] = UNATI.find(u => u[0] === c0) || B.pick(UNATI);
   S('int', B.rand(3, 5)); S('hap', B.rand(2, 4)); if (sk) B.skill(sk, 4);
   return { t: `Semestre de ${c} na Universidade Aberta da Terceira Idade, com caderno novo e lanche na cantina. ${tx}`, icon: '🎓', c: 'good' };
 };
@@ -273,8 +317,16 @@ const horta = G => {
   if (fraco()) { S('hea', 1); return { t: `Você cuidou da horta comunitária sentad${o()} num banquinho: regou o que alcançava e deu opinião sobre o resto. A couve cresceu bonita mesmo assim.`, icon: '🌱', c: 'good' }; }
   S('hea', B.rand(1, 3));
   const a = tm1(), fam = B.npcs(['filho', 'neto']).filter(p => p.age >= 3);
-  if (fam.length && B.chance(0.35)) { fam.forEach(p => B.bond(p, 1)); return { t: 'A horta deu tanta couve e tanto tomate que você distribuiu sacolinhas pra família inteira, com recomendações de preparo que ninguém pediu.', icon: '🥬', c: 'good' }; }
-  return { t: B.pick([
+  const s = st();
+  if (fam.length && G.year - (s.cd.hortaFam ?? -99) >= 3 && B.chance(0.35)) {
+    s.cd.hortaFam = G.year; fam.forEach(p => B.bond(p, 1));
+    return { t: varia('hortaFam', [
+      'A horta deu tanta couve e tanto tomate que você distribuiu sacolinhas pra família inteira, com recomendações de preparo que ninguém pediu.',
+      'Você chegou ao almoço de domingo com uma abóbora debaixo do braço e um maço de couve no outro. Ninguém sabia o que fazer com a abóbora: virou doce, sopa e enfeite de mesa.',
+      'Os tomates da horta viraram molho caseiro em potes de vidro, com etiqueta escrita à mão. A família inteira ganhou um, com instruções e ameaça de devolver o pote.'
+    ], 2), icon: '🥬', c: 'good' };
+  }
+  return { t: varia('horta', [
     'Você plantou alface, couve e uma pimenta que ninguém tem coragem de experimentar. A horta comunitária agradece.',
     'Sua abóbora cresceu tanto que precisou de duas pessoas pra carregar. Foi parar na sopa da igreja.',
     a ? `Você e ${seu(a)} discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.` : 'Você e um vizinho discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.',
@@ -283,27 +335,33 @@ const horta = G => {
 };
 const volun = G => {
   S('karma', B.rand(4, 7) + (B.trait('bondoso') ? 2 : 0)); S('hap', B.rand(3, 5)); B.incFlag('volunteer');
-  return { t: B.pick([
+  return { t: varia('volun', [
     'Você tricotou doze sapatinhos pro berçário do hospital. Um deles saiu do tamanho de uma bota. Foi o mais disputado.',
     'Você ensinou a receita do seu bolo de fubá pras crianças da escola do bairro. Saíram quarenta bolos e uma cozinha irreconhecível.',
     'Você ajudou na campanha do agasalho e separou trezentos casacos. Voltou pra casa com um no braço, que ninguém sabe de onde veio.',
-    'Você passou o sábado ouvindo os moradores do lar de idosos do bairro. Ouviu a mesma história de pescaria seis vezes e riu em todas.'
+    'Você passou o sábado ouvindo os moradores do lar de idosos do bairro. Ouviu a mesma história de pescaria seis vezes e riu em todas.',
+    'Você leu histórias pra uma roda de crianças na biblioteca do bairro. Fez voz de lobo, de vovó e de caçador; as crianças pediram bis do lobo.',
+    'Você serviu sopa na quermesse beneficente da paróquia e ainda convenceu o padre a repetir o prato. A arrecadação dobrou.',
+    'Você entrou no mutirão de pintura da escola do bairro. Pintou mais o próprio chapéu do que a parede, mas o muro ficou lindo.'
   ]), icon: '🤲', c: 'good' };
 };
 const excursao = (G, pay) => {
   if (fraquinho()) { S('hap', 2); return { t: 'O médico vetou a excursão deste ano. A turma voltou com lembrancinha pra você: um chaveiro, uma garrafa de licor de jabuticaba e fotos de todo mundo fazendo joinha.', icon: '🚌' }; }
   pay();
-  const a = tm1(), dest = B.pick(EXCURSOES);
-  S('hap', B.rand(6, 10)); bondTurma(3, 5); B.incFlag('trips');
+  const a = tm1(), dest = varia('excDest', EXCURSOES);
+  // ônibus fretado não é avião: contador próprio (não libera upgrade, voo atrasado nem mala extraviada)
+  S('hap', B.rand(6, 10)); bondTurma(3, 5); B.incFlag('sn_trips');
   if (fraco()) return { t: `Excursão da turma para ${dest}! Com a saúde pedindo calma, você aproveitou do seu jeito: janelinha no ônibus, banco na sombra e o melhor pastel da viagem.`, icon: '🚌', c: 'good' };
   if (B.chance(0.06)) return { t: `Excursão da turma para ${dest}! O ônibus quebrou na serra e a turma fez um piquenique no acostamento, com farofa e cantoria. Foi a melhor parte da viagem.`, icon: '🚌', c: 'good' };
-  const ida = B.pick([
+  const ida = varia('excIda', [
     'Ônibus fretado saindo às 5h, com karaokê a bordo e uma caixa de som que só tocava brega.',
+    'A saída era às 6h; às 5h40 a turma inteira já estava na porta do ônibus, de boné, pochete e garrafinha d\'água.',
+    'O motorista pôs um DVD de seresta e o ônibus virou um baile sobre rodas, com bolero no corredor.',
     a ? `${seu(a)} levou farofa, frango assado e um isopor que pesava mais que a mala.` : 'Uma senhora levou farofa, frango assado e um isopor que pesava mais que a mala.',
     'O guia contou a mesma piada em todas as paradas. Vocês riram em todas, por educação e por costume.',
     'No meio da estrada, o ônibus inteiro cantou parabéns pro motorista, que nem fazia aniversário.'
   ]);
-  const parada = B.pick([
+  const parada = varia('excParada', [
     'Na parada do restaurante de beira de estrada, você comprou pamonha, doce de leite e um chapéu de palha de que não precisava.',
     'Na parada da estrada, a fila do banheiro deu volta no posto; a do pastel, também.',
     'No restaurante de beira de estrada, o bufê a quilo foi atacado com tanta vontade que o dono veio cumprimentar a excursão.',
@@ -353,7 +411,10 @@ const runAct = A => {
   const s = st(); s.lastY = G.year; s.n[A.k] = (s.n[A.k] || 0) + 1;
   let paid = false;
   const pay = () => { if (!paid && cost) { paid = true; B.pay(cost); } };
-  return A.fn(G, pay);
+  // atividade feita de verdade: vai pro diário mesmo com os atributos no teto (antes virava só toast)
+  const r = A.fn(G, pay);
+  if (r && r.t) r.keep = true;
+  return r;
 };
 const recruit = () => {
   const G = B.G;
@@ -373,12 +434,12 @@ const prosa = p => {
   if (!B.limit('sn_prosa_' + p.id, 1)) return { t: `Você e ${seu(p)} já colocaram todo o assunto do ano em dia. Até o do ano que vem.`, icon: '🪑' };
   B.bond(p, B.rand(4, 7)); S('hap', 2);
   const s = st(); s.lastY = G.year;
-  return { t: `Você passou a tarde no banco da praça com ${seu(p)}, ${quirk(p)}. ${B.pick([
+  return { t: `Você passou a tarde no banco da praça com ${seu(p)}, ${quirk(p)}. ${varia('prosa', [
     'Falaram de remédio, de neto e do preço do tomate, nessa ordem.',
     'Teve pipoca, milho pros pombos e uma opinião forte sobre cada pessoa que passou.',
     `${Ele(p)} contou uma história que você já ouviu umas vinte vezes. Você riu como se fosse a primeira.`,
     'Vocês resolveram todos os problemas do país antes do café esfriar. Pena que ninguém perguntou.'
-  ])}`, icon: '🪑', c: 'good' };
+  ])}`, icon: '🪑', c: 'good', keep: true };
 };
 
 // ======================================================================
@@ -509,7 +570,9 @@ ev({
   id: 'sn_falso_neto', min: 62, max: 100, p: 0.08,
   setup: () => {
     const real = one(netos(12));
-    return { real, peq: !real && netos().length > 0, guess: real ? nm(real) : B.pick(['Juninho', 'Netinho', 'Rafinha']), v: P(B.pick([2000, 3500, 5000])), hist: B.pick(['Bati o carro numa viatura.', 'Levei uma multa numa blitz e guincharam o carro.', 'Perdi a carteira numa viagem e o hotel não me deixa sair.', 'Quebrei o celular e estou sem dinheiro na rodoviária.']) };
+    // com netos pequenos, o golpista vem com história de carro (é ela que a resposta "nem sabem dirigir" desmonta)
+    const peq = !real && netos().length > 0, CARRO = ['Bati o carro numa viatura.', 'Levei uma multa numa blitz e guincharam o carro.'];
+    return { real, peq, guess: real ? nm(real) : B.pick(['Juninho', 'Netinho', 'Rafinha']), v: P(B.pick([2000, 3500, 5000])), hist: B.pick(peq ? CARRO : CARRO.concat(['Perdi a carteira numa viagem e o hotel não me deixa sair.', 'Quebrei o celular e estou sem dinheiro na rodoviária.'])) };
   },
   icon: '☎️', title: 'Adivinha quem é?',
   text: (G, c) => `O telefone fixo tocou às 7h. Uma voz chorosa: "${B.cap(vo())}, sou eu! Adivinha quem é?". Você chutou "${c.guess}?" e a voz respondeu na hora: "Isso, sou eu! ${c.hist} Preciso de ${R$(c.v)} agora. Não conta pra ninguém, tá?"`,
@@ -526,7 +589,7 @@ ev({
       S('hap', 1); return 'A voz respondeu tudo com tanta confiança que você ficou na dúvida. Por via das dúvidas, disse que ia pensar e desligou. Ninguém ligou de volta. Melhor assim.';
     } },
     { t: (G, c) => `Desligar e ligar pr${oa(c.real)} ${nm(c.real)} de verdade`, cond: (G, c) => !!c.real && c.real.alive, fx: (G, c) => { B.bond(c.real, 5); S('hap', 4); S('karma', 1); return ok(`${nm(c.real)} atendeu de boca cheia, no intervalo ${c.real.age < 18 ? 'da escola' : 'do trabalho'}, comendo pastel, sem problema nenhum na vida além ${c.real.age < 18 ? 'da prova de sexta' : 'do boleto do mês'}. ${Ele(c.real)} ficou tão comovid${oa(c.real)} com o susto que agora liga toda semana "pra você conhecer a voz verdadeira".`); } },
-    { t: (G, c) => (c.peq ? 'Responder: "Mas meus netos ainda nem sabem dirigir!"' : 'Responder: "Mas eu não tenho neto!"'), cond: (G, c) => !c.real, fx: () => { S('hap', 4); return ok('Do outro lado, um silêncio constrangido. O golpista gaguejou, pediu desculpas e desligou. Dez minutos depois, ligou de novo com outra voz. Você deu risada e desligou de novo.'); } }
+    { t: (G, c) => { if (!c.peq) return 'Responder: "Mas eu não tenho neto!"'; const ns = netos(); return ns.length === 1 ? `Responder: "Mas ${B.gp(ns[0], 'meu neto', 'minha neta')} ainda nem sabe dirigir!"` : 'Responder: "Mas meus netos ainda nem sabem dirigir!"'; }, cond: (G, c) => !c.real, fx: () => { S('hap', 4); return ok('Do outro lado, um silêncio constrangido. O golpista gaguejou, pediu desculpas e desligou. Dez minutos depois, ligou de novo com outra voz. Você deu risada e desligou de novo.'); } }
   ]
 });
 
@@ -667,7 +730,8 @@ ev({
 const VOOS_BR = ['Salvador', 'Recife', 'Fortaleza', 'Manaus', 'Natal', 'Maceió', 'Porto Alegre', 'Curitiba', 'Foz do Iguaçu', 'Florianópolis', 'Belém'];
 ev({
   id: 'sn_aviao', min: 62, max: 92, p: 0.08,
-  cond: G => tripsN(G) - (st().n.exc || 0) <= 1 && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.sn_aviao && G.me.hea >= 20,
+  // só viagens de verdade contam (a excursão de ônibus tem contador próprio; em saves antigos, desconta as que somaram em trips)
+  cond: G => tripsN(G) - (st().excOld || 0) <= 1 && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.sn_aviao && G.me.hea >= 20,
   setup: G => {
     const giver = one(B.npcs(['filho', 'neto']).filter(p => p.age >= 20 && !p.away));
     const pool = VOOS_BR.filter(c => c !== G.city);

@@ -27,7 +27,8 @@ const VELHOS = {
   m: ['Agenor', 'Altamiro', 'Arlindo', 'Belmiro', 'Durval', 'Expedito', 'Horácio', 'Lindolfo', 'Raimundo', 'Wilson', 'Juarez', 'Ataíde'],
   f: ['Aparecida', 'Conceição', 'Glória', 'Jandira', 'Leonor', 'Lourdes', 'Marlene', 'Nair', 'Terezinha', 'Zuleide', 'Dalva', 'Ivone']
 };
-const velho = g => B.pick(VELHOS[g]);
+// nome de idoso que ninguém vivo da sua vida já usa (sem dois "Seu Lindolfo" no mesmo banco da praça)
+const velho = g => { const G = B.G, vivos = new Set(G && G.me ? [G.me.first, ...G.npcs.filter(p => p.alive).map(p => p.first)] : []); const L = VELHOS[g].filter(n => !vivos.has(n)); return B.pick(L.length ? L : VELHOS[g]); };
 const gRand = () => (B.chance(0.5) ? 'm' : 'f');
 const prefG = () => (B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (B.me().g === 'm' ? 'f' : 'm'));
 const idadeVelha = () => B.clamp(B.age() + B.rand(-6, 5), 58, 104);
@@ -40,6 +41,11 @@ const filhoW = k => `${B.gp(k, 'seu filho', 'sua filha')} ${nm(k)}`;
 const famAdulta = () => B.npcs(['filho', 'neto']).filter(p => p.age >= 16);
 const gato = () => B.npcs('pet').find(p => p.species === 'Gato');
 const conjMorto = () => { const l = B.G.npcs.filter(p => !p.alive && p.rel === 'conjuge'); return l.length ? l[l.length - 1] : null; };
+// kids2 (filhos que crescem) é a fonte da verdade sobre a vida do filho: neto só de filho casado ou em união estável (20 a 45 anos)
+const K2 = () => (B.sys && B.sys.kids2) || null;
+const podeTerFilho = k => { const K = K2(); return K ? K.parentOk(k) : !!(k && k.age <= 46); };
+// atividades do menu Melhor idade (senior.js): quantas vezes já fez
+const snN = (G, k) => (G.sn && G.sn.n && G.sn.n[k]) || 0;
 const novoAmigo = (g, first, bond = 65) => B.newNpc({ rel: 'amigo', g, first, age: idadeVelha(), bond });
 const novoAmor = (op = {}) => {
   const g = op.g || prefG();
@@ -81,7 +87,7 @@ B.on('afterYear', G => {
   if (!G || !G.flags || !G.npcs) return;
   if (G.flags.retired && G.flags.ol_apos_y == null) G.flags.ol_apos_y = G.year;
   const n = G.npcs.filter(p => !p.alive && p.rel === 'conjuge').length;
-  if (n > (G.flags.ol_viuva_n || 0)) { G.flags.ol_viuva_n = n; G.flags.ol_viuva_y = G.year; }
+  if (n > (G.flags.ol_viuva_n || 0)) { const p = conjMorto(); G.flags.ol_viuva_n = n; G.flags.ol_viuva_y = p && typeof p.deathYear === 'number' ? p.deathYear : (p && p.rlDied > 0 ? p.rlDied : G.year); }
 }, 60);
 
 // ======================================================================
@@ -241,7 +247,7 @@ ev({
 ev({
   id: 'ol_bisneto', min: 68, max: 115, p: 0.05,
   cond: () => netos(22, 45).length > 0,
-  setup: G => { const n = neto(22, 45); if (!n) return null; const g = gRand(); return { n, g, nome: B.firstName(g, G.country) }; },
+  setup: G => { const n = neto(22, 45); if (!n) return null; const g = gRand(); return { n, g, nome: B.freshName(g, G.country) }; },
   icon: '🍼', title: 'Bisneto!',
   fx: (G, c) => { S('hap', 10); B.bond(c.n, 5); B.memory(`Virou ${B.g('bisavô', 'bisavó')}: nasceu ${gg(c.g, 'o', 'a')} ${c.nome}`, '🍼'); return ok(`${NetoW(c.n)} teve ${gg(c.g, 'um menino', 'uma menina')}: ${c.nome}! Você virou ${B.g('bisavô', 'bisavó')}. Segurou o bebê com as duas mãos, três almofadas e a família inteira de prontidão.`); }
 });
@@ -249,11 +255,11 @@ ev({
 ev({
   id: 'ol_sem_netos', min: 60, max: 85, p: 0.035, cd: 8,
   cond: () => !B.npcs('neto').length && filhos(25).length > 0,
-  setup: () => ({ k: one(filhos(25).filter(k => k.age <= 46)) || one(filhos(25)) }),
+  setup: () => ({ k: one(filhos(25).filter(k => podeTerFilho(k))) || one(filhos(25).filter(k => k.age <= 46)) || one(filhos(25)) }),
   icon: '🍼', title: 'Cadê o netinho?',
   text: 'Todo mundo do seu grupo já tem neto e vive mostrando foto no celular. Você só tem foto do seu almoço.',
   choices: [
-    { t: 'Cobrar os filhos no almoço de domingo', fx: (G, c) => { B.kids().forEach(k => B.bond(k, -3)); if (c.k && c.k.age <= 46 && L(0.25)) { const n = B.newNpc({ rel: 'neto', age: 0, last: c.k.last, av: B.mixAv(c.k.av, null), bond: B.rand(60, 90) }); n.parentId = c.k.id; S('hap', 12); B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${nm(n)}`, '👶'); return ok(`Silêncio total na mesa. Meses depois, a notícia: ${nm(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}! ${nm(n)} chegou. Você jura que foi a sua pergunta.`); } return 'Você perguntou "e o netinho, quando vem?" entre o arroz e a farofa. Silêncio constrangedor. Alguém mudou de assunto pro preço da gasolina.'; } },
+    { t: 'Cobrar os filhos no almoço de domingo', fx: (G, c) => { B.kids().forEach(k => B.bond(k, -3)); if (c.k && c.k.age <= 46 && podeTerFilho(c.k) && L(0.25)) { const g = gRand(), sp = K2() && K2().spouseOf(c.k); const n = B.newNpc({ rel: 'neto', g, first: B.freshName(g, G.country), age: 0, last: c.k.last, av: B.mixAv(c.k.av, sp ? sp.av : null), bond: B.rand(60, 90) }); n.parentId = c.k.id; if (K2()) K2().tagNeto(n, c.k); S('hap', 12); B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${nm(n)}`, '👶'); return ok(`Silêncio total na mesa. Meses depois, a notícia: ${nm(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}! ${nm(n)} chegou. Você jura que foi a sua pergunta.`); } return 'Você perguntou "e o netinho, quando vem?" entre o arroz e a farofa. Silêncio constrangedor. Alguém mudou de assunto pro preço da gasolina.'; } },
     { t: () => `Comprar um berço "por precaução" (${R$(P(800))})`, cond: () => B.cash() >= P(800), fx: () => { B.money(-P(800)); S('hap', 3); return 'O berço está montado no quarto de hóspedes, com móbile e tudo. Por enquanto, quem dorme nele é o ursinho de pelúcia que veio de brinde.'; } },
     { t: 'Adotar um pet e chamar de neto', fx: () => { const sp = B.pick(['Cachorro', 'Gato']); const p = B.addPet({ species: sp }); B.incFlag('pets'); S('hap', 6); return ok(`${nm(p)} não fala "${vovo()}", mas faz festa toda vez que você chega. Neto de quatro patas também conta.`); } }
   ]
@@ -706,6 +712,7 @@ ev({
 
 ev({
   id: 'ol_gramado', min: 60, max: 92, p: 0.03,
+  cond: G => !snN(G, 'exc'), // quem já viaja com a turma da praça (excursão do menu Melhor idade) não recebe outro convite de excursão avulso
   icon: '🫕', title: 'Excursão pra Gramado',
   text: 'Excursão pra Gramado: fondue, chocolate, frio de bater o queixo e um guia que conta a mesma piada em todas as paradas.',
   choices: [
@@ -826,7 +833,7 @@ ev({
       if ((r && r.correct) >= 2) { SG_EST.go('facul'); S('hap', 12); S('int', 3); B.memory(`Passou no vestibular aos ${B.age()} anos`, '🎓'); return ok('Você passou! Na lista de aprovados, seu nome ficou entre um Enzo e uma Valentina. Na primeira semana, você já era a pessoa mais popular da turma.'); }
       S('int', 1); S('hap', -2); return 'Não foi dessa vez. Mas você descobriu que sabe mais do que imaginava e já marcou de tentar de novo.';
     } },
-    { t: 'Fazer os cursos da Universidade da Terceira Idade', fx: () => { SG_EST.go('unati'); S('int', 3); S('hap', 6); return ok('História da Arte às terças, Filosofia às quintas e fofoca na cantina todo dia. Você comprou caderno novo e estojo com zíper.'); } },
+    { t: 'Fazer os cursos da Universidade da Terceira Idade', cond: G => !snN(G, 'unati'), fx: () => { SG_EST.go('unati'); S('int', 3); S('hap', 6); return ok('História da Arte às terças, Filosofia às quintas e fofoca na cantina todo dia. Você comprou caderno novo e estojo com zíper.'); } },
     { t: 'Deixar a faculdade pros jovens', fx: () => { S('hap', 1); return 'Você decidiu que já estudou o bastante na escola da vida, onde, segundo você, a prova é todo dia.'; } }
   ]
 });
@@ -1077,8 +1084,9 @@ ev({
 const SG_VIU = saga('viuvez');
 ev({
   id: 'ol_viuvez_1', min: 60, max: 110, p: 0.45,
-  cond: G => G.flags.ol_viuva_y != null && G.year - G.flags.ol_viuva_y <= 3 && !B.partner() && !!conjMorto(),
-  setup: () => { const p = conjMorto(); return p ? { p, prato: B.pick(['a lasanha', 'o frango assado', 'a moqueca', 'o feijão tropeiro', 'o bolo de laranja']) } : null; },
+  // um luto só por cônjuge: se o rl_viuvez (relations.js) já entrou ou já passou, este não repete (rlLuto/rlMourned)
+  cond: G => { const p = conjMorto(); return G.flags.ol_viuva_y != null && G.year - G.flags.ol_viuva_y <= 3 && !B.partner() && !!p && !p.rlMourned && p.rlLuto == null; },
+  setup: G => { const p = conjMorto(); if (!p || p.rlMourned || p.rlLuto != null) return null; p.rlLuto = G.year; return p ? { p, prato: B.pick(['a lasanha', 'o frango assado', 'a moqueca', 'o feijão tropeiro', 'o bolo de laranja']) } : null; },
   icon: '🕯️', title: 'A casa ficou grande',
   text: (G, c) => `A casa ficou grande sem ${nm(c.p)}. O lado da cama arrumado, a xícara favorita no armário, o chinelo do lado da porta. Tem dias em que você ainda conversa em voz alta, por hábito.`,
   choices: [

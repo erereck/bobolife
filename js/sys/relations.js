@@ -21,6 +21,9 @@ const dona = p => (p.g === 'f' ? 'Dona ' : 'Seu ') + p.first;
 const gAmor = () => (B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (B.me().g === 'm' ? 'f' : 'm'));
 const near = (d = 4, lo = 18) => B.clamp(B.age() + B.rand(-d, d), lo, 99);
 const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
+// kids2 (filhos que crescem) é a fonte da verdade sobre a vida do filho: mudança, curso, casamento e netos
+const K2 = () => (B.sys && B.sys.kids2) || null;
+const podeTerFilho = k => { const K = K2(); return K ? K.parentOk(k) : !!(k && k.married); };
 // mora por conta própria (casa, aluguel, república) — ou já é adulto sem pais por perto
 const casa = () => { const G = B.G, f = G.flags || {}; return !!(G.home || G.rent || ((f.a_morou_sozinho || f.republica || f.movedOut) && !f.ya_voltou_pais) || (B.age() >= 18 && !B.parents().some(p => !p.away))); };
 const yrsMarried = p => (p.married != null ? B.age() - p.married : (p.together || 0));
@@ -37,7 +40,7 @@ const st = () => {
   }
   return G.rl;
 };
-const tagDeaths = G => { for (const p of G.npcs) if (!p.alive && p.rlDied == null) p.rlDied = G.year; };
+const tagDeaths = G => { for (const p of G.npcs) if (!p.alive && p.rlDied == null) p.rlDied = typeof p.deathYear === 'number' ? p.deathYear : G.year; };
 const recentDead = rels => B.G.npcs.filter(p => !p.alive && rels.includes(p.rel) && p.rlDied != null && p.rlDied >= B.G.year - 1);
 
 // seleções comuns
@@ -104,8 +107,9 @@ B.on('year', G => {
   for (const k of B.kids()) {
     if (!k.rlBaby || G.year <= k.rlBaby) continue;
     delete k.rlBaby;
-    const n = B.newNpc({ rel: 'neto', age: 0, last: k.last, av: B.mixAv(k.av, null), bond: B.rand(65, 95) });
-    n.parentId = k.id;
+    const sp = K2() && K2().spouseOf(k), g = B.chance(0.5) ? 'm' : 'f';
+    const n = B.newNpc({ rel: 'neto', g, first: B.freshName(g, G.country), age: 0, last: k.last, av: B.mixAv(k.av, sp ? sp.av : null), bond: B.rand(65, 95) });
+    n.parentId = k.id; if (K2()) K2().tagNeto(n, k);
     B.log(`Nasceu ${B.gp(n, 'o', 'a')} bebê de ${B.first(k)}: ${B.gp(n, 'seu neto', 'sua neta')} ${n.first}! Aquele "e os netinhos?" deu resultado. 👶`, 'good');
     B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶');
   }
@@ -212,7 +216,7 @@ RL.dirigir = p => {
 RL.netos = p => {
   if (!lim('netos', p)) return busy;
   const tem = B.npcs('neto').some(n => n.parentId === p.id);
-  if (B.chance(0.12 + (p.bond > 70 ? 0.05 : 0))) {
+  if (podeTerFilho(p) && B.chance(0.12 + (p.bond > 70 ? 0.05 : 0))) { // neto só de filho casado ou em união estável (20 a 45 anos)
     p.rlBaby = B.G.year; B.stat('hap', 10); B.bond(p, 5);
     return { t: `Você soltou o clássico "${tem ? 'e o próximo netinho?' : 'e os netinhos?'}"... e ${B.first(p)} sorriu: "Ia contar no Natal, mas... vem aí!" Você gritou tão alto que o vizinho veio ver se estava tudo bem.`, icon: '🍼', c: 'good big' };
   }
@@ -708,8 +712,8 @@ B.ev({
 // ======================================================================
 B.ev({
   id: 'rl_viuvez', min: 20, max: 120, p: 0.9, once: false,
-  cond: () => recentDead(['conjuge']).some(p => !p.rlMourned),
-  setup: () => { const p = recentDead(['conjuge']).find(x => !x.rlMourned); return p ? { p } : null; },
+  cond: () => recentDead(['conjuge']).some(p => !p.rlMourned && p.rlLuto == null),
+  setup: () => { const p = recentDead(['conjuge']).find(x => !x.rlMourned && x.rlLuto == null); if (!p) return null; p.rlLuto = B.G.year; return { p }; },
   icon: '🕊️', title: 'Saudade',
   text: (G, c) => `A casa ficou grande demais sem ${B.first(c.p)}. ${B.pick(['A xícara favorita continua no mesmo lugar.', 'Ainda dá pra sentir o perfume no travesseiro.', 'Às vezes você ainda põe dois pratos na mesa, sem perceber.'])} O luto chegou sem pedir licença.`,
   choices: [
@@ -1056,6 +1060,7 @@ B.ev({
 
 B.ev({
   id: 'rl_filho_sai_casa', min: 36, max: 75, p: 0.08,
+  cond: () => !K2(), // o kids2 já narra a saída de casa (kd_mudanca), sabendo se o filho estuda, casou ou voltou
   setup: () => { const k = kidIn(18, 24, x => !x.rlMoved); return k ? { k, why: B.pick(['passou numa faculdade em outra cidade', 'arrumou emprego e vai dividir apê com amigos', 'quer "ter o próprio espaço"']) } : null; },
   icon: '🎒', title: 'Saindo de casa',
   text: (G, c) => `${B.first(c.k)} anunciou que vai sair de casa: ${c.why}. A mochila já está pronta; o seu coração, nem tanto.`,
@@ -1080,7 +1085,7 @@ B.ev({
 
 B.ev({
   id: 'rl_filho_apresenta_par', min: 35, max: 80, p: 0.06,
-  setup: () => { const k = kidIn(18, 30); return k ? { k, desc: B.pick(['é coach quântico e quer alinhar seus chakras antes da sobremesa', `tem uma tatuagem do rosto de ${k.first} no braço`, k.age >= 21 ? `tem quinze anos a mais que ${k.first} e chama você de "parça"` : 'chama você de "parça" desde o primeiro minuto', 'não come carne e trouxe uma lasanha de jaca', 'é educada demais, do tipo que agradece até a porta — o que é suspeito']) } : null; },
+  setup: () => { const k = kidIn(18, 30, x => !x.married); return k ? { k, desc: B.pick(['é coach quântico e quer alinhar seus chakras antes da sobremesa', `tem uma tatuagem do rosto de ${k.first} no braço`, k.age >= 21 ? `tem quinze anos a mais que ${k.first} e chama você de "parça"` : 'chama você de "parça" desde o primeiro minuto', 'não come carne e trouxe uma lasanha de jaca', 'é educada demais, do tipo que agradece até a porta — o que é suspeito']) } : null; },
   icon: '💑', title: 'Conhecendo o mozão',
   text: (G, c) => `${B.first(c.k)} trouxe "o mozão" pra jantar e conhecer a família. Quando a campainha toca, você descobre que a pessoa ${c.desc}.`,
   choices: [
@@ -1116,7 +1121,8 @@ B.ev({
 
 B.ev({
   id: 'rl_filho_vestibular', min: 33, max: 75, p: 0.06,
-  setup: () => { const k = kidIn(16, 18); return k ? { k, curso: B.pick(['Artes Cênicas', 'Música', 'Filosofia', 'Gastronomia', 'Cinema', 'Dança']), opina: B.pick(['A família inteira já opinou.', 'A avó perguntou se "isso dá dinheiro".', 'O tio disse que "isso não é profissão".']) } : null; },
+  // com o kids2, a escolha do curso vem antes do ENEM (15–16 anos, caminho ainda em aberto): o curso conversado em casa vira o curso prestado
+  setup: () => { const k = K2() ? kidIn(15, 16, x => !(x.kd && (x.kd.path || (x.kd.m && x.kd.m.enem != null)))) : kidIn(16, 18); return k ? { k, curso: B.pick(['Artes Cênicas', 'Música', 'Filosofia', 'Gastronomia', 'Cinema', 'Dança']), opina: B.pick(['A família inteira já opinou.', 'A avó perguntou se "isso dá dinheiro".', 'O tio disse que "isso não é profissão".']) } : null; },
   icon: '🎓', title: 'Escolha de curso',
   text: (G, c) => `${B.first(c.k)} anunciou que quer prestar vestibular para ${c.curso}. ${c.opina}`,
   choices: [
@@ -1153,6 +1159,7 @@ B.ev({
 
 B.ev({
   id: 'rl_filho_casamento', min: 45, max: 90, p: 0.06,
+  cond: () => !K2(), // o kids2 já narra o casamento do filho (kd_casamento) e cria o genro ou a nora: sem casamento contado duas vezes
   setup: () => { const k = kidIn(23, 40, x => !x.married); return k ? { k } : null; },
   icon: '💒', title: 'Casamento na família',
   text: (G, c) => `${B.first(c.k)} vai se casar! E veio com a pergunta que ${B.g('todo pai', 'toda mãe')} teme: "Você ajuda com a festa?" O orçamento cabe num pedido de empréstimo.`,

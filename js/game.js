@@ -30,11 +30,14 @@ B.npcJobRaw = p => {
   if (p.age >= 66) return 'Aposentad' + (p.g === 'f' ? 'a' : 'o');
   if (B.chance(0.1)) return 'Desempregad' + (p.g === 'f' ? 'a' : 'o');
   const br = !B.G || B.G.country === 'BR'; // sem "vendedora de queijo coalho" em Montreal
+  // sem promotor de 27 nem engenheiro de 18: a vaga respeita a idade mínima e uma escolaridade plausível para a idade
+  const maxEdu = p.age < 23 ? 2 : 4, fit = j => (j.req?.edu || 0) <= maxEdu && (j.req?.minAge || 0) <= p.age && (!j.req?.maxAge || j.req.maxAge >= p.age);
   if (B.JOBS.length && B.chance(0.7)) {
-    const ok = B.JOBS.filter(j => !j.pt && (!j.br || br) && (j.req?.int || 0) <= p.int + 10);
+    const ok = B.JOBS.filter(j => !j.pt && (!j.br || br) && (j.req?.int || 0) <= (p.int ?? 50) + 10 && fit(j));
     if (ok.length) { const j = B.pick(ok); return j.ladder[lvlFor(j, p.age)][0]; }
   }
-  const t = B.pick(NPC_JOBS), j = NPC_MAP[t] && B.jobDef(NPC_MAP[t]);
+  const gen = NPC_JOBS.filter(t => { const j = NPC_MAP[t] && B.jobDef(NPC_MAP[t]); return !j || fit(j); });
+  const t = B.pick(gen.length ? gen : NPC_JOBS), j = NPC_MAP[t] && B.jobDef(NPC_MAP[t]);
   return j && (!j.br || br) ? j.ladder[lvlFor(j, p.age)][0] : t;
 };
 const npcForm = (t, f) => t.includes('/') ? t.split('/')[f ? 1 : 0] : t.includes('(a)') ? (f ? t.replace(/o\(a\)/g, 'a').replace(/\(a\)/g, 'a') : t.replace(/\(a\)/g, '')) : (f ? B.fem(t) : t);
@@ -197,9 +200,13 @@ const res = (v, G, c) => typeof v === 'function' ? v(G, c) : v;
 const STALE = () => ({ t: 'A situação mudou e essa opção não fazia mais sentido.' });
 const liveNpcs = c => (c && typeof c === 'object') ? Object.values(c).filter(v => v && typeof v === 'object' && v.id && v.alive === true) : [];
 // validade do popup na hora de aparecer (o UI.pump descarta em silêncio o que não vale mais)
-const validFor = (e, c) => { const G0 = B.G, freeAt = !(G0 && G0.prison), live = liveNpcs(c); return () => { const G = B.G; return !!G && !G.dead && !(freeAt && G.prison && !e.prison) && !live.some(p => !p.alive); }; };
 // eventos cuja condição exige emprego/par: se isso sumiu antes do clique, a escolha não faz mais sentido
 const condSrc = e => { try { return e.cond ? String(e.cond) : ''; } catch (er) { return ''; } };
+const validFor = (e, c) => {
+  const G0 = B.G, freeAt = !(G0 && G0.prison), live = liveNpcs(c), src = condSrc(e);
+  const jobAt = !!(G0 && G0.job) && /hasJob|\.job\b|jobTitle/.test(src), ptAt = /partner\(|spouse\(/.test(src) && !!(G0 && B.partner && B.partner());
+  return () => { const G = B.G; return !!G && !G.dead && !(freeAt && G.prison && !e.prison) && !live.some(p => !p.alive) && !(jobAt && !G.job) && !(ptAt && !B.partner()); };
+};
 B.wrapChoices = (e, c) => {
   const G0 = B.G, live = liveNpcs(c), freeAt = !(G0 && G0.prison), jobAt = G0 && G0.job, ptAt = G0 && B.partner();
   const src = condSrc(e), needJob = /hasJob|\.job\b|jobTitle/.test(src), needPt = /partner\(|spouse\(/.test(src);
@@ -298,9 +305,11 @@ B.on('year', G => {
       if (p.age >= p.maxAge - 1 && B.chance(0.35 + (p.age - p.maxAge) * 0.2)) { B.killNpc(p, 'velhice'); }
       continue;
     }
-    if (p.age === 18 && !p.job && !p.royal) p.job = B.npcJob(p);
+    // filho com o kids2: o caminho depois da escola e as vagas seguem o que ele estudou (decidido lá)
+    const k2 = p.rel === 'filho' && B.sys.kids2 && B.sys.kids2.jobFor ? B.sys.kids2 : null;
+    if (p.age === 18 && !p.job && !p.royal) { if (!k2) p.job = B.npcJob(p); }
     else if (p.job && !p.ryJob && p.age > 18 && p.age < 66 && (p.age - 18) % 8 === 0 && B.chance(0.7)) {
-      if (/^Desempregad/.test(p.job)) { if (B.chance(0.5)) p.job = B.npcJob(p); }
+      if (/^Desempregad/.test(p.job)) { if (B.chance(0.5)) p.job = (k2 ? k2.jobFor(p) : B.npcJob(p)) || p.job; }
       else { const L = B.ladderOf(p.job); if (L) { const i = Math.min(L[0].ladder.length - 1, L[1] < 0 ? Math.floor((p.age - 18) / 8) : L[1] + 1), t = L[0].ladder[i][0]; p.job = p.g === 'f' ? B.fem(t) : t; } }
     }
     if (p.age === 66 && p.job && !/Aposent/.test(p.job)) p.job = 'Aposentad' + (p.g === 'f' ? 'a' : 'o');
@@ -408,7 +417,12 @@ B.legacyTree = (old, G, kid, inh, heir) => {
   // o dinheiro do NPC fica na base do cpiAt dele (B.onNpcDeath corrige pela inflação); a parte do espólio está em valor corrente
   if (sp) B.npcCash(G.npcs.find(p => p.id === sp.id), spShare, old.cpi);
   // irmãos (meio-irmãos quando o outro genitor é diferente)
-  for (const p of alive('filho')) if (p.id !== kid.id) bring(p, 'irmao', (kid.otherParent && p.otherParent && p.otherParent !== kid.otherParent) ? { rlHalf: true } : {});
+  for (const p of alive('filho')) if (p.id !== kid.id) {
+    const q = bring(p, 'irmao', (kid.otherParent && p.otherParent && p.otherParent !== kid.otherParent) ? { rlHalf: true } : {});
+    const gs = p.kdSpouse ? old.npcs.find(x => x.id === p.kdSpouse && x.alive && x.rel === 'genro') : null;
+    if (q && p.married) q.married = true; // casamento do irmão não some na troca de geração (senão "casa" de novo com outra pessoa)
+    if (q && gs) bring(gs, 'cunhado', { cunhadoOf: p.id }); else if (q) delete q.kdSpouse;
+  }
   // netos do falecido: os do herdeiro viram filhos; os dos irmãos, sobrinhos
   let nk = 0;
   for (const p of alive('neto')) {
@@ -429,20 +443,47 @@ B.legacyTree = (old, G, kid, inh, heir) => {
     const o = G.me.orient, g = o === 'g' ? kid.g : o === 'b' ? (B.chance(0.5) ? 'm' : 'f') : (kid.g === 'f' ? 'm' : 'f');
     const s = B.newNpc({ rel: 'conjuge', g, age: B.clamp(kid.age + B.rand(-5, 5), 18, 99), bond: B.rand(60, 88) });
     s.married = Math.max(18, kid.age - B.rand(1, Math.max(1, kid.age - 20))); s.together = kid.age - s.married + 1; s.rlInlaws = true;
-    for (const p of G.npcs) if (p.rel === 'filho' && !p.otherParent) p.otherParent = s.id;
+    for (const p of G.npcs) if (p.rel === 'filho' && !p.otherParent && p.age <= kid.age - s.married) p.otherParent = s.id;
   }
   if (nk) G.flags.kids = nk;
+};
+// herdeiro adulto: diploma real ou matrícula em andamento (o curso que o kids2 registrou na vida anterior)
+B.legacyStudy = (G, kid) => {
+  const d = kid.kd, f = d && d.facul, m = f && B.majorDef(f.m), e = G.edu;
+  if (!m) return;
+  e.majors = e.majors || [];
+  const pub = f.pay === 'pub', Sc = B.sys.school;
+  const uni = f.tech ? `${B.pick(['SENAI', 'SENAC', 'Instituto Federal', 'ETEC Bobo'])} ${G.city}` : pub ? `Universidade Federal de ${G.city}` : (Sc && Sc.schoolName ? Sc.schoolName('facul', true) : 'Universidade Bobo-Paulista');
+  if (d.formou) {
+    e.level = Math.max(e.level || 0, f.tech ? 3 : 4);
+    if (!e.majors.includes(m.id)) e.majors.push(m.id);
+    e.degrees.push(f.tech ? m.name : `${m.name} (${uni})`);
+    return;
+  }
+  const yrs = m.yrs || (f.tech ? 2 : 4);
+  e.stage = f.tech ? 'tecnico' : 'facul'; e.major = m.id; e.year = B.clamp(G.year - f.y0, 0, yrs - 1); e.cost = m.cost;
+  e.public = pub; e.scholar = false; e.payer = pub ? null : f.pay === 'priv' ? 'eu' : 'fies'; e.school = uni;
+  e.grade = B.clamp(50 + ((G.me.int || 50) - 50) / 2);
+  if (f.pay === 'fies' && e.year > 0) e.loan = (e.loan || 0) + B.price(m.cost) * e.year;
 };
 // herdeiro adulto: herda a profissão que já tinha (e a formação que ela exige)
 B.legacyCareer = (G, kid) => {
   const t = kid.job || '';
-  if (/^Aposentad/.test(t) && kid.age >= 60) { G.flags.retired = true; G.flags.inssYears = 30; G.pension = 18000; return; }
-  const L = B.ladderOf(t); if (!L) return;
+  const L = B.ladderOf(t);
+  // aposentado (ou idoso sem carreira, ou com 70+): aposentadoria pelo último cargo conhecido, nunca abaixo do mínimo
+  if (kid.age >= 60 && (/^Aposentad/.test(t) || !L || kid.age >= 70)) {
+    const sal = L ? L[0].ladder[Math.max(0, L[1])][1] : 0;
+    G.flags.retired = true; G.flags.inssYears = 30; G.pension = Math.round(B.clamp(sal * 0.6, 18000, 95000)); return;
+  }
+  if (!L) return;
   const d = L[0], byAge = Math.min(d.ladder.length - 1, Math.max(0, Math.floor((kid.age - 22) / 9)));
   let lvl = L[1] < 0 ? byAge : Math.max(L[1], Math.min(byAge, L[1] + 1)); // título antigo congelado no 1º degrau sobe um pouco com a idade
   const r = d.req || {}, e = G.edu, need = r.edu || 0;
-  e.level = Math.max(2, need); e.majors = e.majors || [];
-  if (need >= 3) {
+  e.level = Math.max(e.level || 2, need); e.majors = e.majors || [];
+  // o diploma de verdade já serve para o cargo? então não inventa outro (só a pós, se o cargo exigir)
+  const real = need >= 3 ? e.majors.map(B.majorDef).find(m => m && (!r.major || r.major.includes(m.id)) && (need === 3 || B.MAJORS.includes(m))) : null;
+  if (real && need >= 5) { e.degrees.push(`Mestrado em ${real.name}`); if (need >= 6) e.degrees.push(`Doutorado em ${real.name}`); }
+  if (need >= 3 && !real) {
     const pool = need === 3 ? B.TECH : B.MAJORS;
     const m = (r.major && r.major.map(B.majorDef).find(Boolean)) || B.pick(pool);
     if (m) {
@@ -504,7 +545,7 @@ B.continueAs = kidId => {
     homes.forEach(h => G.assets.push(Object.assign({}, h, { loan: h.loan || 0 })));
     if (G.me.age >= 18) { const h0 = homes.find(h => !h.tenant) || homes[0]; G.home = h0.uid; const mine = G.assets.find(a => a.uid === h0.uid); if (mine) mine.tenant = false; }
   }
-  if (kid.age >= 18) { G.edu.level = 2; G.edu.stage = 'done'; G.edu.degrees = ['Ensino Fundamental', 'Ensino Médio']; B.legacyCareer(G, kid); }
+  if (kid.age >= 18) { G.edu.level = 2; G.edu.stage = 'done'; G.edu.degrees = ['Ensino Fundamental', 'Ensino Médio']; B.legacyStudy(G, kid); B.legacyCareer(G, kid); }
   B.log(`Você é ${B.name(G.me)}, ${B.relName({ g: kid.g, rel: 'filho' }).toLowerCase()} de ${B.name(old.me)}. Geração ${G.gen} da família ${G.dynasty.name}.`, 'big');
   if (money > 0) B.log(`Você herdou ${B.fmt(money)}.` + (G.kidSave ? ' Como você ainda é menor de idade, a herança fica com seus responsáveis até os 18.' : ''), 'good');
   else if (heir === 'gato') { const gt = old.npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato'); B.log(`Você foi deixad${B.o()} de fora do testamento: ${inh.total > 0 ? B.fmt(inh.total) + ' foram' : 'tudo foi'} para ${gt ? B.gp(gt, 'o gato ', 'a gata ') + B.first(gt) : 'um gato'}, que agora tem advogado, mordomo e sachê importado. Que climão.`, 'bad'); }

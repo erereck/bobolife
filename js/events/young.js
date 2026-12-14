@@ -337,12 +337,12 @@ EV({
   icon: '🧾', title: 'Dia 10',
   fx: () => {
     const i = B.rand(0, 3);
-    if (i === 3) { B.money(-P(200)); return 'Você digitou o código de barras errado e pagou o boleto do vizinho. O vizinho agradeceu. Muito.'; }
+    if (i === 3 && B.cash() >= P(200)) { B.money(-P(200)); return 'Você digitou o código de barras errado e pagou o boleto do vizinho. O vizinho agradeceu. Muito.'; }
     return [
       'Dia 10: aluguel, luz, internet, celular e cartão vencendo juntos. Você olhou o saldo, o saldo olhou de volta. Ninguém piscou.',
       'Você pagou todos os boletos do mês em dia e o banco te mandou um e-mail de parabéns. Que fase.',
       'A internet veio mais cara "por reajuste". Você ligou pra cancelar, ganhou desconto e desligou se sentindo um gênio da negociação.'
-    ][i];
+    ][Math.min(i, 2)];
   }
 });
 
@@ -581,7 +581,7 @@ EV({
   id: 'ya_academia_fantasma', min: 20, max: 35, p: 0.03,
   icon: '👻', title: 'Academia fantasma',
   fx: () => {
-    if (B.chance(0.5)) { B.money(-P(600)); return 'Você paga a academia há oito meses sem ir. A recepcionista acha que você se mudou de planeta.'; }
+    if (B.cash() >= P(600) && B.chance(0.5)) { B.money(-P(600)); return 'Você paga a academia há oito meses sem ir. A recepcionista acha que você se mudou de planeta.'; }
     return B.pick(['Você foi à academia uma vez, tirou foto no espelho e considerou a meta do mês cumprida.', 'Você comprou roupa de academia nova. Usou pra ir ao mercado. Contou como treino.']);
   }
 });
@@ -736,7 +736,7 @@ EV({
 EV({
   id: 'ya_temporada_casamentos', min: 25, max: 34, p: 0.05,
   icon: '💒', title: 'Temporada de casamentos',
-  fx: () => { const n = B.rand(3, 6); const v = P(300 * n); B.money(-v); return `Temporada de casamentos: foram ${n} este ano. Você usou a mesma roupa em todos e torce pra ninguém comparar as fotos. Gastou ${R$(v)} em presentes.`; }
+  fx: () => { const n = B.rand(3, 6); const v = P(300 * n); if (B.cash() < v) return `Temporada de casamentos: foram ${n} este ano. Você usou a mesma roupa em todos e, com a conta no vermelho, deu de presente um cartão escrito à mão com "votos de muita felicidade". Ninguém reclamou em voz alta.`; B.money(-v); return `Temporada de casamentos: foram ${n} este ano. Você usou a mesma roupa em todos e torce pra ninguém comparar as fotos. Gastou ${R$(v)} em presentes.`; }
 });
 
 EV({
@@ -811,7 +811,7 @@ EV({
 
 EV({
   id: 'ya_sobrinho_presente', min: 20, max: 35, p: 0.04,
-  setup: () => { const k = sobrinho(4, 12); return k ? { k } : null; },
+  setup: () => { const k = sobrinho(4, 12); return k && B.cash() >= P(350) ? { k } : null; },
   icon: '🎁', title: 'Presente de Natal',
   fx: (G, c) => { B.money(-P(350)); B.bond(c.k, 8); return `${B.first(c.k)} pediu de Natal o brinquedo mais caro da loja. Você comprou, porque é ${B.g('tio', 'tia')}, e ${B.g('tio', 'tia')} é pra essas coisas.`; }
 });
@@ -1211,7 +1211,7 @@ EV({
   text: 'Você pediu delivery três vezes hoje. O entregador já sabe seu nome e que você "só vai pedir hoje porque o dia foi difícil". Todo dia é difícil.',
   choices: [
     { t: 'Cozinhar pelo menos uma vez', fx: () => { B.skill('culinaria', 3); if (B.chance(0.5)) { B.stat('hea', 2); return ok('Você cozinhou um macarrão e ficou bom! Pena que levou duas horas e usou nove panelas.'); } return 'Você queimou o arroz e pediu delivery. O entregador disse: "achei que você tinha sumido".'; } },
-    { t: 'Continuar pedindo', fx: G => { B.money(-P(1500)); B.stat('hap', 3); G.flags.junk = true; return `Este ano você gastou ${R$(P(1500))} a mais com delivery. Dava uma viagem. Mas sem sair do sofá.`; } },
+    { t: 'Continuar pedindo', fx: G => { G.flags.junk = true; if (!B.pay(P(1500))) { B.stat('hap', 1); return 'Você tentou continuar pedindo, mas o aplicativo recusou o cartão três vezes. Jantou miojo, com o orgulho ferido.'; } B.stat('hap', 3); return `Este ano você gastou ${R$(P(1500))} a mais com delivery. Dava uma viagem. Mas sem sair do sofá.`; } },
     { t: 'Pedir só salada pelo app', fx: () => { B.money(-P(800)); B.stat('hea', 2); return 'Você pediu salada pelo app. Veio com um molho que tinha mais calorias que uma feijoada.'; } }
   ]
 });

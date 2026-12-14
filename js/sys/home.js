@@ -35,9 +35,15 @@ const st = (G = B.G) => {
 };
 const free = G => !!(G && G.me && !G.dead && !G.prison && !B.away());
 const myHouse = G => G.home ? (G.assets || []).find(a => a.uid === G.home && a.kind === 'casa') || null : null;
-const withParents = G => !G.home && !G.rent && B.parents().some(p => !p.away);
+const withParents = G => !G.home && !G.rent && !(G.flags && G.flags.comFilho) && B.parents().some(p => !p.away);
 const where = G => G.home ? (myHouse(G) ? 'casa' : 'sem') : G.rent ? 'aluguel' : withParents(G) ? 'pais' : 'sem';
 const onOwn = G => { const w = where(G); return w === 'casa' || w === 'aluguel'; };
+// morando com um filho adulto (herdeiro idoso que não tinha como pagar aluguel)
+const comFilho = G => { const id = G.flags && G.flags.comFilho; if (!id || G.home || G.rent) return null; const p = (G.npcs || []).find(x => x.id === id); return p && p.alive ? p : null; };
+// quem recebe: um filho adulto, de preferência; senão, outro parente adulto (irmão, sobrinho, neto)
+const anfitriao = (G, sem) => { const ok = r => (G.npcs || []).filter(p => p.alive && !p.away && p.rel === r && p.age >= 25 && p.id !== sem).sort((x, y) => (y.bond || 0) - (x.bond || 0))[0]; return ok('filho') || ok('irmao') || ok('sobrinho') || ok('neto') || null; };
+const quemCasa = p => `${B.gp(p, 'o seu', 'a sua')} ${B.relName(p).toLowerCase()} ${p.first}`;
+HM.comFilho = comFilho;
 const PRED = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
 const predio = G => { const h = myHouse(G); if (h) return ['quitinete', 'apto', 'cobertura'].includes(h.cat) || PRED.test(h.name || ''); if (G.rent) return PRED.test(G.rent.name || ''); return false; };
 const keyOf = G => {
@@ -156,6 +162,12 @@ const astral = (s, d) => { s.astral = B.clamp(Math.round(s.astral + d)); return 
 B.on('year', G => {
   if (!G || !G.me || G.dead || G.me.age < 18 || G.prison || B.away()) return;
   const s = sync(G);
+  if (G.flags && G.flags.comFilho && !comFilho(G)) {
+    // comprou ou alugou um canto: a estadia acabou; o filho que hospedava morreu: vai para a casa de outro filho, se houver
+    const gone = !G.home && !G.rent, novo = gone ? anfitriao(G, G.flags.comFilho) : null;
+    if (novo) { G.flags.comFilho = novo.id; B.log(`Você foi morar com ${quemCasa(novo)}. Levou a poltrona, as plantas e o rádio.`); }
+    else delete G.flags.comFilho;
+  }
   const w = where(G), h = myHouse(G);
   const t = takeIntro(G, s); if (t) B.log(t);
   if (s.nb) nbYear(G, s);
@@ -184,6 +196,14 @@ B.on('newLife', (G, isLegacy) => {
   const a = G.me.age, pais = (G.npcs || []).some(p => p.alive && !p.away && (p.rel === 'mae' || p.rel === 'pai'));
   if (a < 25 && (a < 18 || pais)) return; // jovem com pai ou mãe vivos ainda pode morar com eles
   const inc = income(G), fam = (G.npcs || []).some(p => p.alive && (p.rel === 'conjuge' || (p.rel === 'filho' && p.age < 18)));
+  // idoso que herdou pouco e vive da aposentadoria mínima: vai morar com um filho (sem aluguel) ou num aluguel que caiba no benefício
+  if (a >= 60 && inc < P(40000) && G.money < P(200000)) {
+    const host = anfitriao(G);
+    if (G.flags) G.flags.movedOut = true;
+    if (host) { G.flags.comFilho = host.id; B.log(`A aposentadoria não dava pra aluguel, então você foi morar com ${quemCasa(host)}: um quarto só seu, café passado e palpite de graça na cozinha.`); return; }
+    G.rent = { name: 'Quarto alugado na casa de uma senhora', cost: 3000, city: G.city };
+    return;
+  }
   const [n, c] = inc >= P(300000) || G.money >= P(5e6) ? ['Apartamento de alto padrão', 90000] : fam ? ['Apartamento 2 quartos', 26000] : ['Apartamento alugado', 14000];
   G.rent = { name: n, cost: c, city: G.city };
   if (G.flags) G.flags.movedOut = true;
@@ -486,6 +506,7 @@ const placeOf = G => {
   if (w === 'casa') return { icon: h.icon || '🏠', n: h.name, d: 'Casa própria' + (h.loan ? ' (financiada)' : ''), city: G.city };
   if (w === 'aluguel') return { icon: '🔑', n: G.rent.name, d: `Aluguel · ${R$(P(G.rent.cost || 0))}/ano`, city: G.rent.city || G.city };
   if (w === 'pais') return { icon: '🏡', n: 'Casa dos seus pais', d: 'Com os pais: sem aluguel, com supervisão', city: G.city };
+  const hf = comFilho(G); if (hf) return { icon: '🏡', n: `Casa d${quemCasa(hf)}`, d: 'Um quarto só seu, café passado e palpite de graça na cozinha', city: G.city };
   if (G.flags && G.flags.despejoY) return { icon: '📦', n: 'De favor na casa de um parente', d: 'Com as caixas da mudança no corredor, até as contas voltarem ao azul', city: G.city };
   return { icon: '🎒', n: 'Sem endereço fixo', d: 'Sofá de amigo, quarto de parente, vida de mochila', city: G.city };
 };
@@ -524,7 +545,7 @@ HM.view = () => {
 };
 B.addMenu('assets', { id: 'hm_casa', order: 5, min: 18, top: true, item: G => {
   const s = sync(G), w = where(G);
-  const sub = w === 'pais' ? 'Com os pais' : w === 'sem' ? (G.flags && G.flags.despejoY ? 'De favor com um parente' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
+  const sub = w === 'pais' ? 'Com os pais' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
   return { icon: '🏡', t: 'Minha casa', s: sub, go: true, fn: () => UI().push(HM.view) };
 } });
 

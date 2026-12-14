@@ -24,7 +24,7 @@ const preso = () => !!(B.G && B.G.prison);
 const marte = () => !!(B.away && B.away());
 const here = () => !preso() && !marte();
 const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
-const far = k => !!k && (!!k.away || (k.bond ?? 50) < 30); // filho afastado: versões distantes
+const far = k => !!k && (!!k.away || (k.bond ?? 50) < 45 || (k.kdFrio || 0) >= 12); // filho afastado: versões distantes (vínculo baixo ou muita bronca recente)
 const royal = k => !!(k && (k.royal || k.ryJob));
 const via = () => (preso() ? 'Chegou uma carta: ' : marte() ? 'Notícia da Terra: ' : '');
 const fedW = () => (br() ? 'na federal' : 'na universidade pública');
@@ -37,7 +37,15 @@ const cash = v => B.cash() >= v;
 // G.kd: trava global (no máximo 1 popup e 1 nota de diário de filhos por ano)
 // p.kd (no filho): { m: {marco: ano}, path, facul, formou, job1, crush, loan, ... }
 const st = () => { const G = B.G; if (!G.kd || typeof G.kd !== 'object') G.kd = { p: -1, a: -1 }; return G.kd; };
-const kd = k => { if (!k.kd || typeof k.kd !== 'object') k.kd = { m: {} }; if (!k.kd.m) k.kd.m = {}; return k.kd; };
+// filho que já era adulto quando o pacote o conheceu (herdeiro, save antigo): não reescreve a história (path 'old')
+// (se o cargo que ele já tem exige diploma, registra a formação que esse cargo pede: "Copiloto" é formado em Aviação)
+const kd = k => { if (!k.kd || typeof k.kd !== 'object') { k.kd = k.age > 18 ? { m: {}, path: 'old' } : { m: {} }; if (k.age > 18) oldStudy(k); } if (!k.kd.m) k.kd.m = {}; return k.kd; };
+const oldStudy = k => {
+  const L = k.job && B.ladderOf ? B.ladderOf(k.job) : null, r = L && L[0].req; if (!r || (r.edu || 0) < 3 || !r.major || !r.major.length || !B.majorDef) return;
+  const m = B.majorDef(r.major[0]); if (!m || !B.G) return;
+  const tech = (r.edu || 0) === 3, yrs = m.yrs || (tech ? 2 : 4), y1 = B.G.year - Math.max(0, k.age - 18 - yrs);
+  k.kd.facul = { m: m.id, pay: 'pub', tech, y0: y1 - yrs, y1 }; k.kd.formou = y1;
+};
 const did = (k, id) => !!(k.kd && k.kd.m && k.kd.m[id] != null);
 const MAJ = id => (id && B.majorDef ? B.majorDef(id) : null) || null;
 const studying = k => { const d = k.kd, f = d && d.facul; return !!(f && !d.formou); };
@@ -47,6 +55,8 @@ const netosOf = k => B.npcs('neto').filter(n => n.parentId === k.id);
 
 // genro/nora: parente novo (o núcleo não tinha esse papel)
 if (B.REL && !B.REL.genro) B.REL.genro = 'Genro/Nora';
+// frieza: soma das perdas de vínculo com cada filho (esfria 20% ao ano); muita bronca recente = versões "afastadas" dos marcos
+if (!B.bond._kd) { const b0 = B.bond; B.bond = (p, d) => { if (p && p.rel === 'filho' && d < 0) p.kdFrio = (p.kdFrio || 0) - d; return b0(p, d); }; B.bond._kd = true; }
 if (!B.relName._kd) { const rn0 = B.relName; B.relName = p => (p && p.rel === 'genro' ? (p.g === 'f' ? 'Nora' : 'Genro') : rn0(p)); B.relName._kd = true; }
 
 // ---------- carreiras coerentes com o estudo ----------
@@ -54,9 +64,12 @@ const gt = (k, t) => (k.g === 'f' ? B.fem(t) : t);
 const pool = f => B.JOBS.filter(j => !j.pt && (!j.br || br()) && !j.concurso && !(j.req && j.req.license) && f(j.req || {}, j));
 const first = (k, j) => gt(k, j.ladder[0][0]);
 const fits = (k, r) => (r.minAge || 0) <= k.age && (!r.maxAge || r.maxAge >= k.age);
+const AREA = { musica: ['dj_festa', 'dublador'] }; // cursos sem carreira própria em B.JOBS: profissões vizinhas
 const jobMajor = (k, mid) => {
   // recém-formado já cumpre a idade mínima da área (o diploma é a exigência de verdade)
-  for (const e of [4, 3]) { const L = pool(r => (r.edu || 0) === e && r.major && r.major.includes(mid) && (!r.maxAge || r.maxAge >= k.age)); if (L.length) return first(k, B.pick(L)); }
+  // (se houver vaga da área que já caiba na idade, ela vem primeiro: sem residente de dermatologia aos 24)
+  for (const e of [4, 3]) { const L = pool(r => (r.edu || 0) === e && r.major && r.major.includes(mid) && (!r.maxAge || r.maxAge >= k.age)); if (L.length) { const L2 = L.filter(j => fits(k, j.req || {})); return first(k, B.pick(L2.length ? L2 : L)); } }
+  if (AREA[mid]) { const L = AREA[mid].map(id => B.jobDef(id)).filter(j => j && (!j.br || br())); if (L.length) return first(k, B.pick(L)); }
   const L = pool(r => (r.edu || 0) >= 2 && (r.edu || 0) <= 4 && !r.major && (r.int || 0) <= (k.int || 50) + 15 && fits(k, r));
   return L.length ? first(k, B.pick(L)) : null;
 };
@@ -69,6 +82,8 @@ const jobTech = (k, tid) => { const L = pool(r => (r.edu || 0) === 3 && (!r.majo
 const uniT = (k, f) => { const m = MAJ(f.m); return f.tech ? `${B.gp(k, 'Aluno', 'Aluna')} do curso ${m ? m.name : 'técnico'}` : `Estudante de ${m ? m.name : 'faculdade'}`; };
 
 // ---------- caminhos depois da escola ----------
+// vaga coerente com o que o filho estudou (sem diploma conhecido: só o que não exige diploma)
+const jobFor = k => { const d = k.kd || {}, f = d.facul; return (d.formou && f) ? (f.tech ? jobTech(k, f.m) : jobMajor(k, f.m)) : jobBasic(k); };
 const giveJob = (k, t) => { const d = kd(k); d.w = 1; if (!t) { k.job = 'Desempregad' + o(k); return null; } k.job = t; if (!d.job1) d.job1 = B.G.year; return t; };
 const startFacul = (k, m, pay, y0) => { const d = kd(k); d.path = 'facul'; d.facul = { m: m.id, pay, y0, y1: y0 + (m.yrs || 4) }; if (k.age >= 18 && B.G.year >= y0) k.job = uniT(k, d.facul); };
 const startTech = (k, t, y0) => { const d = kd(k); d.path = 'tecnico'; d.facul = { m: t.id, pay: 'pub', tech: true, y0, y1: y0 + (t.yrs || 2) }; if (k.age >= 18 && B.G.year >= y0) k.job = uniT(k, d.facul); };
@@ -84,6 +99,9 @@ const wantP = k => B.clamp(0.3 + ((k.int || 50) - 40) / 70 + (B.rico() ? 0.2 : 0
 const fedP = (k, m, b) => B.clamp(((k.int || 50) - m.int + 22 + (b || 0)) / 50, 0.06, 0.92);
 
 // decisão silenciosa aos 18 (quando o ENEM não apareceu como evento)
+// dá pra bancar a particular sem apertar (metade do curso inteiro em caixa)? Se sim, a 1ª anuidade já sai agora
+const podePagar = m => B.cash() >= P$(m.cost) * (m.yrs || 4) * 0.5;
+const cobra1 = k => { const f = kd(k).facul, m = f && MAJ(f.m), v = P$(m ? m.cost : 20000); if (f && B.pay(v)) { f.paid = B.G.year; return ` (${R$(v)} por ano)`; } if (f) f.pay = 'fies'; return ', mas o primeiro boleto já não fechou e o curso foi para o financiamento estudantil'; };
 const silentPath = k => {
   const G = B.G;
   if (!B.chance(wantP(k))) {
@@ -98,6 +116,7 @@ const silentPath = k => {
     B.log(`${via()}${k.first} passou em ${m.name} na ${pubName()}! ${B.pick(['O grupo da família explodiu em figurinhas.', 'Você contou pra rua inteira, inclusive pra quem não perguntou.', 'Teve bolo, abraço e choro na cozinha.'])}`, 'good');
     return;
   }
+  if (podePagar(m)) { startFacul(k, m, 'priv', G.year); B.log(`${via()}${k.first} não passou ${fedW()}, mas entrou em ${m.name} numa faculdade particular, e você assumiu as mensalidades${cobra1(k)}.`); return; }
   startFacul(k, m, 'fies', G.year);
   B.log(`${via()}${k.first} não passou ${fedW()}, mas entrou em ${m.name} numa faculdade particular, com financiamento estudantil. Vai pagar "quando ficar ric${o(k)}".`);
 };
@@ -106,6 +125,7 @@ const silentRetry = k => {
   delete d.retryY;
   if (d.retryM || B.chance(wantP(k))) {
     if (B.chance(fedP(k, m, (d.bonus || 0) + 8))) { startFacul(k, m, 'pub', G.year); B.log(`${via()}Na segunda tentativa, ${k.first} passou em ${m.name} na ${pubName()}! Valeu cada simulado.`, 'good'); return; }
+    if (podePagar(m)) { startFacul(k, m, 'priv', G.year); B.log(`${via()}${k.first} tentou de novo e não passou ${fedW()}, mas entrou em ${m.name} numa particular, e você assumiu as mensalidades${cobra1(k)}.`); return; }
     startFacul(k, m, 'fies', G.year);
     B.log(`${via()}${k.first} tentou de novo e não passou ${fedW()}, mas entrou em ${m.name} numa particular, com financiamento estudantil.`);
     return;
@@ -124,14 +144,14 @@ const draftSpouse = k => {
 const makeSpouse = (k, dr) => {
   dr = dr || draftSpouse(k);
   const s = B.newNpc({ rel: 'genro', g: dr.g, first: dr.first, last: dr.last, age: dr.age, bond: B.rand(45, 75) });
-  s.kdOf = k.id; k.kdSpouse = s.id; k.married = true; k.rlMoved = true;
+  s.kdOf = k.id; k.kdSpouse = s.id; k.married = true; k.rlMoved = true; k.kdWedY = B.G.year;
   const d = kd(k); delete d.voltaAte;
   return s;
 };
 const born = (k, dr) => {
   const sp = spouseOf(k), longe = far(k);
   const n = B.newNpc({ rel: 'neto', g: dr.g, first: dr.first, age: dr.age, last: k.last, av: B.mixAv(k.av, sp ? sp.av : null), bond: B.rand(longe ? 35 : 60, longe ? 60 : 92) });
-  n.parentId = k.id;
+  n.parentId = k.id; if (sp) n.otherParent = sp.id;
   B.stat('hap', 8);
   B.memory(`${dr.adopt ? 'Chegou' : 'Nasceu'} ${B.gp(n, 'o neto', 'a neta')} ${n.first}, ${B.gp(n, 'filho', 'filha')} de ${k.first}`, '👶', k.id);
   return n;
@@ -153,6 +173,7 @@ B.on('year', G => {
   if (!G || !G.me) return;
   st();
   for (const k of B.kids()) {
+    if (k.kdFrio) { k.kdFrio = Math.floor(k.kdFrio * 0.8); if (!k.kdFrio) delete k.kdFrio; }
     const d = k.kd; if (!d) continue;
     const f = d.facul;
     // mensalidade da particular (paga por você enquanto der)
@@ -179,18 +200,19 @@ B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;
   st();
   for (const k of B.kids()) {
-    const fresh = !k.kd, d = kd(k);
-    if (fresh && k.age > 18) d.path = 'old'; // já era adulto quando o pacote conheceu: não reescreve a história
+    const d = kd(k); // adulto sem p.kd (herdeiro, save antigo) já nasce aqui com path 'old': não reescreve a história
     if (k.married && !k.rlMoved) k.rlMoved = true;
     if (k.age === 18 && !k.rlMoved && saiu18(G, k)) { k.rlMoved = true; d.saiu = G.year; }
     // genro/nora para quem casou por outro caminho (sem par registrado)
     if (k.married && k.age >= 18 && !k.kdSpouse && !royal(k)) { const s = makeSpouse(k); B.log(`${via()}${k.first} e ${s.first} oficializaram a união: você ganhou ${B.gp(s, 'um genro', 'uma nora')}.`); }
     if (!k.married && k.kdSpouse) divorceKid(k);
     if (royal(k) || k.age < 18) continue;
+    // adulto sem história conhecida (neto que virou filho no legado) e sem ocupação: um emprego que não exige diploma
+    if (d.path === 'old' && !k.job && k.age < 66) { k.job = jobBasic(k) || 'Desempregad' + o(k); d.w = 1; } // (sem "primeiro salário" aos 30: não marca job1)
     // desempregado volta ao mercado
     if (/^Desempregad/.test(k.job || '') && (d.w || d.dem) && k.age < 50 && B.chance(0.35)) {
       const f = d.facul;
-      const t = d.path === 'old' || !d.path ? B.npcJob(k) : (d.formou && f) ? (f.tech ? jobTech(k, f.m) : jobMajor(k, f.m)) : jobBasic(k);
+      const t = jobFor(k);
       if (realJob(t)) { giveJob(k, t); B.log(`${via()}${k.first} arrumou emprego: agora é ${t}.`, 'good'); }
     }
     if (d.path === 'old') continue;
@@ -203,7 +225,7 @@ B.on('afterYear', G => {
       if (f.tech && G.year >= f.y1) {
         const t = graduate(k);
         B.log(`${via()}${k.first} terminou o curso ${m ? m.name : 'técnico'}${t ? ' e já trabalha como ' + t : ''}.`, 'good');
-      } else if (!f.tech && G.year > f.y1 + 1) {
+      } else if (!f.tech && G.year >= f.y1 && d.m.formatura !== G.year) {
         const t = graduate(k);
         B.log(`${via()}${k.first} se formou em ${m ? m.name : 'faculdade'}!${t ? ' Já começou a trabalhar como ' + t + '.' : ' Agora começa a caça ao primeiro emprego.'}`, 'good');
         B.memory(`Formatura de ${k.first} em ${m ? m.name : 'faculdade'}`, '🎓', k.id);
@@ -228,7 +250,23 @@ B.on('newLife', (G, legacy, old) => {
     const s0 = old.npcs.find(p => p.id === kid.kdSpouse), s = G.npcs.find(p => p.rel === 'conjuge');
     if (!s0 || !s || s0.rel !== 'genro') return;
     for (const key of ['first', 'last', 'g', 'age', 'av', 'look', 'int', 'job', 'hea']) if (s0[key] !== undefined) s[key] = s0[key];
-    if (!s0.alive) { s.alive = false; s.deathAge = s0.deathAge ?? s0.age; s.cause = s0.cause || ''; }
+    // anos de casamento de verdade (antes eram sorteados: "bodas de prata" com 43 anos de casados)
+    const wy = typeof kid.kdWedY === 'number' ? kid.kdWedY : (kid.kd && kid.kd.m && typeof kid.kd.m.casamento === 'number' ? kid.kd.m.casamento : null);
+    if (wy != null && wy <= G.year) { s.married = Math.max(16, G.me.age - (G.year - wy)); s.together = G.year - wy + 1; }
+    // filhos do herdeiro: o outro genitor registrado era o genro/nora (id da vida anterior) → é o cônjuge agora;
+    // quem nasceu antes do casamento não ganha esse cônjuge como pai/mãe
+    for (const p of G.npcs) {
+      if (p.rel !== 'filho') continue;
+      if (p.otherParent === s0.id) p.otherParent = s.id;
+      else if (p.otherParent === s.id && s.married != null && p.age > G.me.age - s.married) delete p.otherParent;
+    }
+    if (!s0.alive) {
+      s.alive = false; s.deathAge = s0.deathAge ?? s0.age; s.cause = s0.cause || '';
+      // luto antigo não vira luto novo: a morte é de antes (só a do último ano ainda rende o popup de saudade)
+      const dy = typeof s0.deathYear === 'number' ? s0.deathYear : (typeof s0.rlDied === 'number' && s0.rlDied > 0 ? s0.rlDied : G.year - 5);
+      s.deathYear = dy; s.rlDied = dy; if (G.year - dy > 1) { s.rlMourned = true; s.rlLuto = dy; }
+      G.flags.ol_viuva_n = G.npcs.filter(p => !p.alive && p.rel === 'conjuge').length; G.flags.ol_viuva_y = dy;
+    }
     const me = G.me;
     if (s.g === me.g) { if (me.orient === 'h') me.orient = 'g'; } else if (me.orient === 'g') me.orient = 'h';
   } catch (er) { console.error('kd legado', er); }
@@ -323,10 +361,10 @@ kev({
 // VESTIBULAR, ESCOLA E CARTEIRA
 // ======================================================================
 kev({
-  id: 'cursinho', ka: 15, kb: 17, q: 0.45, here: true, icon: '📚', title: 'Ano de vestibular',
+  id: 'cursinho', ka: 16, kb: 17, q: 0.45, here: true, icon: '📚', title: (G, c) => c.k.age >= 17 ? 'Ano de vestibular' : 'Vestibular à vista',
   ok: k => !kd(k).path,
   ctx: () => ({ v: P$(B.rico() ? 25000 : 7000) }),
-  text: (G, c) => c.far ? `${c.k.first} vai prestar o ${exame()} e você só soube porque achou uma apostila esquecida no sofá.` : `${c.k.first} entrou no último ano da escola e o assunto da casa virou ${exame()}. Até o cachorro já sabe o que é redação nota mil.`,
+  text: (G, c) => c.far ? `${c.k.first} vai prestar o ${exame()} e você só soube porque achou uma apostila esquecida no sofá.` : c.k.age >= 17 ? `${c.k.first} entrou no último ano da escola e o assunto da casa virou ${exame()}. Até o cachorro já sabe o que é redação nota mil.` : `${c.k.first} ainda está no penúltimo ano da escola, mas o assunto da casa já virou ${exame()}. Até o cachorro já sabe o que é redação nota mil.`,
   choices: [
     { t: (G, c) => B.rico() ? `Contratar professor particular (${R$(c.v)})` : `Pagar ${cursinho()} pré-vestibular (${R$(c.v)})`, cond: (G, c) => cash(c.v), fx: (G, c) => { if (!B.pay(c.v)) return { t: 'O dinheiro não fechou. Fica a videoaula grátis mesmo.' }; kd(c.k).bonus = 12; B.bond(c.k, 5); return { t: `${c.k.first} passou o ano entre simulados, apostilas e marca-texto. Chegou a sonhar com Bhaskara. Está mais preparad${o(c.k)} do que nunca.`, c: 'good' }; } },
     { t: 'Videoaulas grátis e uma mesa de estudo', fx: (G, c) => { kd(c.k).bonus = 6; B.bond(c.k, 3); return `Você montou um cantinho de estudos com luminária e garrafa de café. ${c.k.first} assistiu a 300 videoaulas no BoboTube: 40 de matemática e o resto sobre "como estudar".`; } },
@@ -480,7 +518,7 @@ kev({
   ctx: () => ({ com: B.pick(['uma pizza gigante', 'um bolo de pote pra cada um da casa', 'um perfume que você nunca pediu (mas amou)', 'uma caixa de bombons e a conta de luz paga']) }),
   text: (G, c) => c.far ? `${c.k.first} postou no Bobogram a foto do crachá novo: ${c.k.job}. Você soube junto com 300 seguidores.` : `${c.k.first} recebeu o primeiro salário como ${c.k.job}! Apareceu com ${c.com} e a pose de quem agora "entende de economia".`,
   choices: [
-    { t: (G, c) => `Aceitar o jantar que ${ele(c.k)} quer pagar`, cond: W, fx: (G, c) => { if (B.chance(0.7)) { B.bond(c.k, 8); B.stat('hap', 5); return { t: `${c.k.first} pediu a conta com a confiança de um magnata. O cartão passou! Você guardou o comprovante de recordação.`, c: 'good' }; } B.pay(P$(250)); B.bond(c.k, 5); B.stat('hap', 3); return `${c.k.first} pediu a conta, o cartão recusou duas vezes e você pagou "só dessa vez". Foi o jantar mais caro e mais feliz do ano.`; } },
+    { t: (G, c) => `Aceitar o jantar que ${ele(c.k)} quer pagar`, cond: W, fx: (G, c) => { if (B.chance(0.7)) { B.bond(c.k, 8); B.stat('hap', 5); return { t: `${c.k.first} pediu a conta com a confiança de um magnata. O cartão passou! Você guardou o comprovante de recordação.`, c: 'good' }; } B.bond(c.k, 5); B.stat('hap', 3); if (!B.pay(P$(250))) return `${c.k.first} pediu a conta, o cartão recusou duas vezes e o seu também. Vocês racharam no Pix, centavo por centavo, rindo de nervoso. Foi o jantar mais feliz do ano.`; return `${c.k.first} pediu a conta, o cartão recusou duas vezes e você pagou "só dessa vez". Foi o jantar mais caro e mais feliz do ano.`; } },
     { t: 'Ensinar a montar uma planilha de gastos', cond: W, fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.k, 3); c.k.money = (c.k.money || 0) + P$(2000); return { t: `Vocês fizeram uma planilha colorida, com gráfico de pizza. ${c.k.first} guardou 10% do salário e já se sente ${B.gp(c.k, 'um investidor', 'uma investidora')}.`, c: 'good' }; } B.bond(c.k, -2); return `Você explicou juros compostos por 40 minutos. ${c.k.first} dormiu na parte da "reserva de emergência".`; } },
     { t: 'Cobrar a conta de luz atrasada desde a época do videogame', cond: W, fx: (G, c) => { B.money(P$(300)); B.bond(c.k, -3); B.stat('hap', 3); return `${c.k.first} pagou, reclamando, e ainda pediu recibo. Você emoldurou o comprovante.`; } },
     { t: 'Mandar parabéns no privado', cond: F, fx: (G, c) => { B.bond(c.k, 7); return { t: `Você mandou: "Parabéns, ${filh(c.k)}. Tô orgulhos${B.o()}." ${c.k.first} respondeu com um coração. Um só. Mas foi o melhor coração do ano.`, c: 'good' }; } },
@@ -491,13 +529,13 @@ kev({
 kev({
   id: 'mudanca', ka: 19, kb: 30, q: 0.15, here: true, min: 36, icon: '📦', title: 'Saindo de casa',
   ok: k => !k.rlMoved && !k.married && !kd(k).voltaAte,
-  ctx: () => ({ lugar: B.pick(['uma quitinete de 18 m² que a imobiliária chama de "studio"', 'uma república com cinco pessoas e um banheiro', 'um apê dividido com dois amigos e um gato', 'um apartamento perto do trabalho, com vista pra outro prédio']) }),
+  ctx: k => ({ lugar: netosOf(k).length ? B.pick(['um apartamento de dois quartos, com um deles já virando quarto de bebê', 'uma casinha de vila com quintal pro bebê engatinhar', 'um apê perto de uma creche, com vista pra pracinha']) : B.pick(['uma quitinete de 18 m² que a imobiliária chama de "studio"', 'uma república com cinco pessoas e um banheiro', 'um apê dividido com dois amigos e um gato', 'um apartamento perto do trabalho, com vista pra outro prédio']) }),
   text: (G, c) => c.far ? `${c.k.first} saiu de casa. Você soube porque o quarto amanheceu vazio, com um bilhete na porta: "Fui. Depois mando o endereço."` : `${c.k.first} vai sair de casa: achou ${c.lugar}. A caixa de mudança da cozinha já leva os seus melhores potes.`,
   choices: (() => {
     const sai = (G, c) => { c.k.rlMoved = true; kd(c.k).saiu = G.year; };
     return [
       { t: () => `Ajudar com a mudança (${R$(P$(2500))})`, cond: (G, c) => !c.far && cash(P$(2500)), fx: (G, c) => { B.pay(P$(2500)); sai(G, c); B.bond(c.k, 10); B.stat('hap', -2); return { t: `Você alugou o caminhão, montou o guarda-roupa (sobraram seis parafusos) e encheu a geladeira nova. ${c.k.first} te abraçou na porta e você segurou o choro até o elevador.`, c: 'good' }; } },
-      { t: 'Montar um kit sobrevivência: panela, potes e 30 marmitas', cond: W, fx: (G, c) => { B.pay(P$(400)); sai(G, c); B.bond(c.k, 8); return { t: `Marmitas etiquetadas por dia da semana, um pano de prato e um bilhete: "Arroz: duas de água pra uma de arroz". ${c.k.first} ligou no mesmo dia perguntando como acende o fogão.`, c: 'good' }; } },
+      { t: () => `Montar um kit sobrevivência: panela, potes e 30 marmitas (${R$(P$(400))})`, cond: (G, c) => !c.far && cash(P$(400)), fx: (G, c) => { if (!B.pay(P$(400))) return { t: 'O dinheiro não fechou pro kit. Ficou a promessa de marmita aos domingos.' }; sai(G, c); B.bond(c.k, 8); return { t: `Marmitas etiquetadas por dia da semana, um pano de prato e um bilhete: "Arroz: duas de água pra uma de arroz". ${c.k.first} ligou no mesmo dia perguntando como acende o fogão.`, c: 'good' }; } },
       { t: 'Entregar uma cópia da chave: "Aqui sempre vai ser sua casa"', cond: W, fx: (G, c) => { sai(G, c); B.bond(c.k, 7); B.stat('hap', 2); return `Você entregou a chave com um chaveiro de pelúcia. ${c.k.first} riu, mas pendurou no molho de chaves novo, bem na frente.`; } },
       { t: 'Fazer drama na porta', cond: W, fx: (G, c) => { sai(G, c); B.bond(c.k, 3); B.stat('hap', -5); return `Você disse "vai com Deus" sete vezes, abraçou a mochila e pediu pra ${c.k.first} "não esquecer de quem te criou". ${Ele(c.k)} prometeu almoço todo domingo. Promessa registrada em cartório (mental).`; } },
       { t: () => `Dar um apartamento de presente (${R$(P$(450000))})`, cond: (G, c) => !c.far && B.rico() && cash(P$(450000)), fx: (G, c) => { B.pay(P$(450000)); sai(G, c); B.bond(c.k, 15); return { t: `Você comprou um apartamento pra ${c.k.first}. ${Ele(c.k)} chorou, postou e agora recebe os amigos dizendo "foi presente d${B.g('o meu pai', 'a minha mãe')}" a cada cinco minutos.`, c: 'good' }; } },
@@ -513,7 +551,7 @@ kev({
   ctx: () => ({ pq: B.pick(['o aluguel subiu 40% de uma vez', 'o namoro acabou e o apartamento ficou com a outra pessoa', 'quer "juntar dinheiro pra dar entrada num apê"', 'o colega de apartamento sumiu com o dinheiro do condomínio']) }),
   text: (G, c) => c.far ? `${c.k.first}, que mal fala com você, apareceu na porta com duas malas: ${c.pq}. Não pediu nada. Nem precisava.` : `${c.k.first} apareceu com a vida inteira em quatro sacolas de feira e um ventilador: ${c.pq}. "É só por uns meses, ${pai()}."`,
   choices: [
-    { t: 'Receber de braços abertos (o quarto ainda tem os pôsteres)', cond: W, fx: (G, c) => { back(c.k); B.pay(P$(1500)); B.bond(c.k, 8); return { t: `Você trocou o lençol, tirou as caixas de cima da cama e chamou os pôsteres de "decoração retrô". ${c.k.first} dormiu doze horas seguidas na primeira noite.`, c: 'good' }; } },
+    { t: 'Receber de braços abertos (o quarto ainda tem os pôsteres)', cond: W, fx: (G, c) => { back(c.k); if (cash(P$(1500))) B.pay(P$(1500)); B.bond(c.k, 8); return { t: `Você trocou o lençol, tirou as caixas de cima da cama e chamou os pôsteres de "decoração retrô". ${c.k.first} dormiu doze horas seguidas na primeira noite.`, c: 'good' }; } },
     { t: 'Aceitar, com contrato colado na geladeira', cond: W, fx: (G, c) => { back(c.k); B.bond(c.k, 3); B.stat('hap', 3); return `Louça dia sim, dia não; visita só até as 23h; quem acabar com o café compra outro. ${c.k.first} assinou rindo. Até agora, cumpre quase tudo.`; } },
     { t: 'Abrir a porta (e o coração)', cond: F, fx: (G, c) => { back(c.k); B.bond(c.k, 14); B.stat('hap', 4); return { t: 'Você não perguntou nada: só passou um café. Naquela noite, vocês conversaram como não conversavam havia anos.', c: 'good' }; } },
     { t: () => `Ajudar com o aluguel em outro lugar (${R$(P$(3000))})`, cond: () => cash(P$(3000)), fx: (G, c) => { B.pay(P$(3000)); B.bond(c.k, 4); return `Você bancou três meses de aluguel numa quitinete perto do trabalho ${dele(c.k)}. Cada um no seu canto, todo mundo em paz.`; } }
@@ -581,6 +619,7 @@ kev({
 
 kev({
   id: 'emprestimo', ka: 22, kb: 60, q: 0.035, here: true, min: 40, icon: '🤝',
+  cond: G => !(typeof G.flags.fil_pede_y === 'number' && G.year - G.flags.fil_pede_y < 5),
   title: (G, c) => B.gp(c.k, 'Filho pedindo empréstimo', 'Filha pedindo empréstimo'),
   ok: k => !kd(k).loan,
   ctx: () => ({ v: P$(B.rico() ? B.rand(5, 20) * 10000 : B.rand(3, 15) * 1000), pra: B.pick(['dar entrada num carro', 'quitar o cartão de crédito "antes que vire bola de neve"', 'abrir um food truck de pastel gourmet', 'pagar um curso que "vai mudar tudo"', 'consertar o carro que quebrou no meio da avenida']) }),
@@ -726,6 +765,7 @@ B.addMenu('person', {
     if (d.inter) lines.push(`Fez intercâmbio: ${d.inter}`);
     if (d.voltaAte && !p.rlMoved) lines.push('Morando com você (por enquanto)');
     else if (p.rlMoved && !p.married && p.age >= 18) lines.push('Mora no próprio canto');
+    else if (!p.rlMoved && p.age >= 18) lines.push('Mora com você');
     if (d.loan) lines.push(`Te deve ${R$(d.loan.v)}`);
     const sp = spouseOf(p), nets = netosOf(p);
     if (!lines.length && !sp && !nets.length) return null;
@@ -737,7 +777,20 @@ B.addMenu('person', {
   }
 });
 
-// para testes e outros pacotes
+// para testes e outros pacotes (o kids2 é a fonte da verdade sobre a vida do filho: os eventos antigos consultam aqui)
 KD.info = k => (k && k.kd) || null;
 KD.spouseOf = spouseOf;
+KD.netosOf = netosOf;
+// filho que pode ter filhos: casado ou em união estável, entre 20 e 45 anos
+KD.parentOk = k => !!k && k.alive !== false && k.age >= 20 && k.age <= 45 && (!!k.married || !!spouseOf(k));
+// neto criado por outro sistema: registra pai/mãe (o filho) e o outro genitor (genro/nora atual)
+KD.tagNeto = (n, k) => { if (!n || !k) return n; n.parentId = k.id; const sp = spouseOf(k); if (sp) n.otherParent = sp.id; return n; };
+KD.studying = k => !!k && studying(k);
+KD.graduated = k => !!(k && k.kd && k.kd.formou);
+KD.did = did;
+KD.mark = (k, id) => { if (k) kd(k).m[id] = B.G.year; };
+// empréstimo a filho: um só por vez, controlado aqui (devolução ou perdão em até 4 anos)
+KD.owes = k => !!(k && k.kd && k.kd.loan);
+KD.jobFor = k => jobFor(k);
+KD.lend = (k, v) => { if (k && v > 0) kd(k).loan = { v, y: B.G.year }; };
 })();

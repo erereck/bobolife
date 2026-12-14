@@ -91,7 +91,7 @@ B.on('year', G => {
   if (a >= 18 && !G.prison && !B.away()) {
     const sp = B.spouse && B.spouse();
     // casal sem teto aluga um apartamento, mas só com as contas no azul (endividado, segue de favor até se acertar)
-    if (sp && !G.home && !G.rent && G.money >= 0) {
+    if (sp && !G.home && !G.rent && G.money >= 0 && !(B.sys.home && B.sys.home.comFilho && B.sys.home.comFilho(G))) {
       G.rent = { name: 'Apartamento do casal', cost: 14000 }; B.setFlag('movedOut');
       const recem = sp.married != null ? a - sp.married <= 1 : !G.flags.casalApt;
       if (G.flags.despejoY) B.log(`Com as contas de volta ao azul, você e ${B.first(sp)} alugaram um apartamento de novo. Adeus, colchão inflável e caixas no corredor.`, 'good');
@@ -117,6 +117,8 @@ B.on('year', G => {
     const noIncome = M.noIncome(G);
     if (c && noIncome && G.money < -B.price(20000)) { c = G.money < -B.price(100000) ? 0 : Math.round(c * 0.35); if (B.chance(0.25)) B.log(B.pick(['Sem renda e sem crédito, você viveu de bico, favor de parente e marmita congelada.', 'O ano foi no aperto: sofá de amigo, bico no fim de semana e miojo de jantar.']), 'bad'); B.stat('hap', -2); }
     if (c) B.money(-c); G.yr.living = c;
+    // aposentadoria que não cobre as contas: o saldo afunda, mas pelo menos o diário explica (de tempos em tempos)
+    if (G.flags.retired && G.pension && !G.job && G.money < 0 && G.year - (G.flags.aposAperto || 0) >= 8 && B.chance(0.5)) { G.flags.aposAperto = G.year; B.log(B.pick(['A aposentadoria não fecha a conta: aluguel, mercado e farmácia comem o benefício antes do dia 20, e o saldo segue no vermelho.', 'O benefício do INSS chega no dia 5 e vai embora no dia 6. As contas da casa são maiores que a aposentadoria, e o vermelho do extrato só cresce.']), 'bad'); }
     if (G.lifestyle === 'luxo') B.stat('hap', 3); if (G.lifestyle === 'simples') B.stat('hap', -1);
     if (withParents && a >= 30 && a - (G.flags.paisLog || 0) >= 8 && B.chance(0.4)) { G.flags.paisLog = a; B.log(B.pick(['Você tem ' + a + ' anos e ainda mora com seus pais. A roupa suja vai pro cesto e volta limpa, como mágica.', 'Aos ' + a + ', você ainda divide o banheiro com seus pais. Seu pai bate na porta depois de 4 minutos.', 'Sua mãe ainda separa a sua marmita. Você tem ' + a + ' anos e não reclama.']), ''); }
   }

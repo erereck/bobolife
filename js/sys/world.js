@@ -3,6 +3,11 @@
 (function () {
 const B = window.B;
 const W = B.sys.world = {};
+// kids2 (filhos que crescem) controla a dívida dos filhos: um empréstimo por vez, devolvido ou perdoado em até 4 anos
+const K2 = () => (B.sys && B.sys.kids2) || null;
+const deve = k => !!(K2() && K2().owes(k));
+// pedido de dinheiro de filho: no máximo um a cada 5 anos somando todos os eventos (o empréstimo do kids2 também conta)
+const pedidoLivre = G => { const y = G.flags.fil_pede_y; if (typeof y === 'number' && G.year - y < 5) return false; return !B.kids().some(k => k.kd && k.kd.m && k.kd.m.emprestimo != null && G.year - k.kd.m.emprestimo < 5); };
 
 // manchete do ano
 B.on('year', G => {
@@ -107,10 +112,10 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_filho_pede_dinheiro', min: 40, max: 95, p: 0.12, once: false, setup: () => { const k = B.kids().filter(k => k.age >= 18); return k.length ? { k: B.pick(k) } : null; }, icon: '💸', title: 'Ajuda financeira',
+  id: 'w_filho_pede_dinheiro', min: 40, max: 95, p: 0.12, once: false, cond: G => pedidoLivre(G), setup: G => { const k = B.kids().filter(k => k.age >= 18 && !deve(k)); if (!k.length || !pedidoLivre(G)) return null; G.flags.fil_pede_y = G.year; return { k: B.pick(k) }; }, icon: '💸', title: 'Ajuda financeira',
   text: (G, c) => `${B.first(c.k)} pediu ${B.fmt(B.price(8000))} emprestados para ${B.pick(['abrir uma hamburgueria artesanal', 'pagar o aluguel atrasado', 'fazer um curso de coach', 'comprar um carro usado', 'investir em criptomoeda (ai, ai)'])}.`,
   choices: [
-    { t: 'Emprestar', fx: (G, c) => { if (!B.pay(B.price(8000))) return { t: 'Você não tinha esse dinheiro.', c: 'bad' }; B.bond(c.k, 15); B.npcCash(c.k, B.price(8000)); return { t: `${B.first(c.k)} ficou muito grat${B.gp(c.k, 'o', 'a')}. Devolver? Talvez.`, c: 'good' }; } },
+    { t: 'Emprestar', fx: (G, c) => { if (!B.pay(B.price(8000))) return { t: 'Você não tinha esse dinheiro.', c: 'bad' }; B.bond(c.k, 15); B.npcCash(c.k, B.price(8000)); if (K2()) K2().lend(c.k, B.price(8000)); return { t: `${B.first(c.k)} ficou muito grat${B.gp(c.k, 'o', 'a')}. Devolver? Talvez.`, c: 'good' }; } },
     { t: 'Negar', fx: (G, c) => { B.bond(c.k, -12); return { t: `${B.first(c.k)} disse que você nunca apoia os sonhos ${B.gp(c.k, 'dele', 'dela')}.`, c: 'bad' }; } }
   ]
 });

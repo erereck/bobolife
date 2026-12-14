@@ -39,6 +39,11 @@ const quemRel = p => `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()}`;
 const ele = p => B.gp(p, 'ele', 'ela');
 const dele = p => B.gp(p, 'dele', 'dela');
 const filhoEntre = (a, b) => { const ks = B.kids().filter(k => k.age >= a && k.age <= b); return ks.length ? B.pick(ks) : null; };
+// kids2 (filhos que crescem) é a fonte da verdade sobre a vida do filho: formatura, mudança, casamento, netos e empréstimos
+const K2 = () => (B.sys && B.sys.kids2) || null;
+const deve = k => !!(K2() && K2().owes && K2().owes(k));
+// pedido de dinheiro de filho: no máximo um a cada 5 anos somando todos os eventos (o empréstimo do kids2 também conta)
+const pedidoLivre = G => { const y = G.flags.fil_pede_y; if (typeof y === 'number' && G.year - y < 5) return false; return !B.kids().some(k => k.kd && k.kd.m && k.kd.m.emprestimo != null && G.year - k.kd.m.emprestimo < 5); };
 const paiVelho = min => { const ps = B.parents().filter(p => !p.away && p.age >= min); return ps.length ? B.pick(ps) : null; };
 const amigo = f => { const fs = B.friends().filter(f || (() => true)); return fs.length ? B.pick(fs) : null; };
 const netoEntre = (a, b) => { const ns = B.npcs('neto').filter(n => n.age >= a && n.age <= b); return ns.length ? B.pick(ns) : null; };
@@ -550,7 +555,8 @@ B.ev({
 
 B.ev({
   id: 'a_filho_pede_dinheiro', min: 38, max: 90, p: 0.05, once: false,
-  setup: () => { const k = filhoEntre(18, 70); return k ? { k, v: P(B.rand(2, 8) * 1000) } : null; },
+  cond: G => pedidoLivre(G),
+  setup: G => { const ks = B.kids().filter(k => k.age >= 18 && k.age <= 70 && !deve(k)); if (!ks.length || !pedidoLivre(G)) return null; G.flags.fil_pede_y = G.year; return { k: B.pick(ks), v: P(B.rand(2, 8) * 1000) }; },
   icon: '🤲', title: (G, c) => B.gp(c.k, 'Filho pedindo dinheiro', 'Filha pedindo dinheiro'),
   text: (G, c) => `${B.first(c.k)} ligou com aquela voz doce: "${B.g('Paizinho', 'Mãezinha')}, tudo bem? Então... preciso de ${R$(c.v)} pra um negócio que dessa vez vai dar certo."`,
   choices: [
@@ -562,6 +568,7 @@ B.ev({
 
 B.ev({
   id: 'a_filho_volta', min: 42, max: 85, p: 0.04,
+  cond: () => !K2(), // o kids2 já tem o filho bumerangue (kd_bumerangue), que sabe se ele saiu de casa
   setup: () => { const k = filhoEntre(22, 50); return k ? { k } : null; },
   icon: '🧳', title: 'O retorno',
   text: (G, c) => `${B.first(c.k)} apareceu com três malas e um videogame: "É só por uns meses, até eu me organizar." Você já viu esse filme.`,
@@ -581,6 +588,7 @@ B.ev({
 
 B.ev({
   id: 'a_filho_formatura', min: 40, max: 85, p: 0.08,
+  cond: () => !K2(), // o kids2 já narra a formatura de quem fez faculdade (kd_formatura): sem segunda formatura nem formatura de quem não estudou
   setup: () => { const k = filhoEntre(21, 30); return k ? { k, v: P(5000) } : null; },
   icon: '🎓', title: 'Formatura',
   text: (G, c) => `${B.first(c.k)} vai se formar! A comissão de formatura mandou o boleto da festa: ${R$(c.v)}.`,
@@ -594,14 +602,17 @@ B.ev({
 B.ev({
   id: 'a_neto_nasce', min: 40, max: 95, p: 0.06, once: false,
   cond: G => B.npcs('neto').length < 6,
-  setup: () => { const k = filhoEntre(20, 45); return k ? { k } : null; },
+  // neto só de filho casado ou em união estável (20 a 45 anos); com o kids2, o primeiro neto de cada filho é o popup "Você virou vovó" (kd_neto)
+  setup: () => { const K = K2(); const ks = B.kids().filter(k => k.age >= 20 && k.age <= 45 && (K ? K.parentOk(k) && K.netosOf(k).length > 0 : !!k.married)); return ks.length ? { k: B.pick(ks), ja: B.npcs('neto').length > 0 } : null; },
   icon: '👶', title: 'Neto a caminho',
   fx: (G, c) => {
-    const n = B.newNpc({ rel: 'neto', age: 0, g: B.pick(['m', 'f']), last: c.k.last, bond: 70 });
-    n.parentId = c.k.id;
+    const g = B.pick(['m', 'f']), sp = K2() && K2().spouseOf(c.k);
+    const n = B.newNpc({ rel: 'neto', age: 0, g, first: B.freshName(g, G.country), last: c.k.last, av: B.mixAv(c.k.av, sp ? sp.av : null), bond: 70 });
+    n.parentId = c.k.id; if (K2()) K2().tagNeto(n, c.k);
     B.stat('hap', 12); B.setFlag('a_avo', true);
-    B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${B.first(n)}`, '👶');
-    return { t: `${B.first(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Você virou ${vovo()} e já comprou ${B.pick(['um macacão de time', 'um chocalho barulhento demais', 'um enxoval inteiro'])}.`, c: 'good' };
+    B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${B.first(n)}, ${B.gp(n, 'filho', 'filha')} de ${B.first(c.k)}`, '👶', c.k.id);
+    const mimo = B.pick(['um macacão de time', 'um chocalho barulhento demais', 'um enxoval inteiro']);
+    return { t: c.ja ? `${B.first(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Mais ${B.gp(n, 'um neto', 'uma neta')} pra coleção, e você já comprou ${mimo}.` : `${B.first(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Você virou ${vovo()} e já comprou ${mimo}.`, c: 'good' };
   }
 });
 
@@ -1338,6 +1349,7 @@ B.ev({
 
 B.ev({
   id: 'a_hidroginastica', min: 60, max: 95, p: 0.05,
+  cond: G => !(G.sn && G.sn.n && G.sn.n.hidro), // quem já faz hidro pelo menu Melhor idade não "descobre" a turma nova
   icon: '🏊', title: 'Hidroginástica',
   text: 'Abriu turma de hidroginástica no bairro. O professor tem 23 anos e muita, muita animação.',
   choices: [
@@ -1450,6 +1462,7 @@ B.ev({
 
 B.ev({
   id: 'a_domino_praca', min: 60, max: 100, p: 0.05, once: false,
+  cond: G => !(G.sn && G.sn.n && G.sn.n.domino), // quem já joga dominó com a turma da praça (menu Melhor idade) não é "desafiado" como novato
   setup: () => ({ v: P(50) }),
   icon: '🁣', title: 'Desafio na praça',
   text: 'Na praça, o campeão invicto do dominó te encarou: "Vai sentar ou vai ficar só olhando?"',

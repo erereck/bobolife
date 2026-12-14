@@ -201,19 +201,25 @@ S.viewTree = () => {
   const G = B.G;
   const lives = (G.dynasty && G.dynasty.lives) || [];
   const gp = G.npcs.filter(p => p.rel === 'avo'), par = G.npcs.filter(p => ['mae', 'pai'].includes(p.rel)), sib = G.npcs.filter(p => p.rel === 'irmao'), sp = G.npcs.filter(p => p.rel === 'conjuge'), kids = G.npcs.filter(p => p.rel === 'filho'), gk = G.npcs.filter(p => p.rel === 'neto');
-  const row = p => ({ av: p, t: B.name(p), s: `${B.relName(p)} · ${p.alive ? B.anos(p.age) : '✝ ' + (p.deathAge ?? p.age)}` });
+  // genro/nora e cunhado(a) aparecem logo abaixo de quem são casados; neto diz de quem é filho
+  const byId = id => G.npcs.find(p => p.id === id);
+  const row = (p, de) => ({ av: p, t: B.name(p), s: `${B.relName(p)}${de ? ' · ' + de : ''} · ${p.alive ? B.anos(p.age) : '✝ ' + (p.deathAge ?? p.age)}` });
+  const par2 = (x, p) => `${B.gp(x, 'marido', 'esposa')} de ${p.first}`;
+  const kidRows = k => [row(k), ...G.npcs.filter(x => x.rel === 'genro' && x.kdOf === k.id).map(x => row(x, par2(x, k)))];
+  const sibRows = p => [row(p), ...G.npcs.filter(x => x.rel === 'cunhado' && x.cunhadoOf === p.id).map(x => row(x, par2(x, p)))];
+  const gkRow = n => { const k = n.parentId && byId(n.parentId); return row(n, k ? `${B.gp(n, 'filho', 'filha')} de ${k.first}` : ''); };
   return {
     title: 'Árvore da família',
     items: [
       lives.length ? { h: `Dinastia ${G.dynasty.name}` } : null,
       ...lives.map((l, i) => ({ icon: l.icon || '🪦', t: `${i + 1}ª geração · ${l.name}`, s: `${l.born}–${l.died} · ${l.title || ''} · ${B.fmt(l.nw)}` })),
       lives.length ? { icon: '👉', t: `${G.gen}ª geração · ${B.name(G.me)} (você)`, hot: true } : null,
-      gp.length ? { h: 'Avós' } : null, ...gp.map(row),
-      par.length ? { h: 'Pais' } : null, ...par.map(row),
-      sib.length ? { h: 'Irmãos' } : null, ...sib.map(row),
-      sp.length ? { h: 'Cônjuge' } : null, ...sp.map(row),
-      kids.length ? { h: 'Filhos' } : null, ...kids.map(row),
-      gk.length ? { h: 'Netos' } : null, ...gk.map(row)
+      gp.length ? { h: 'Avós' } : null, ...gp.map(p => row(p)),
+      par.length ? { h: 'Pais' } : null, ...par.map(p => row(p)),
+      sib.length ? { h: 'Irmãos' } : null, ...sib.flatMap(sibRows),
+      sp.length ? { h: 'Cônjuge' } : null, ...sp.map(p => row(p)),
+      kids.length ? { h: 'Filhos' } : null, ...kids.flatMap(kidRows),
+      gk.length ? { h: 'Netos' } : null, ...gk.map(gkRow)
     ]
   };
 };
