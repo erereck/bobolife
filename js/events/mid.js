@@ -103,7 +103,7 @@ B.ev({
 
 B.ev({
   id: 'md_tinta_cabelo', min: 38, max: 56, p: 0.04,
-  icon: '👩‍🦳', title: 'A invasão dos brancos',
+  icon: '👩‍🦳', title: 'A invasão dos fios brancos',
   text: 'Os fios brancos deixaram de ser "uns fiozinhos" e viraram maioria absoluta. O espelho do banheiro exige uma decisão.',
   choices: [
     { t: () => `Tinta de farmácia no banheiro (${R$(P(40))})`, fx: () => {
@@ -208,7 +208,7 @@ B.ev({
       return `${B.first(c.k)} descobriu a nova senha do Wi-Fi em 12 minutos. Pelo menos tem futuro em TI.`;
     } },
     { t: () => `Professor particular (${R$(P(1500))})`, cond: () => B.cash() >= P(1500), fx: (G, c) => { B.money(-P(1500)); c.k.int = B.clamp((c.k.int || 50) + 6); B.bond(c.k, 2); return ok(`O professor particular é um universitário que ${B.first(c.k)} acha "muito legal". As notas subiram por pura vaidade.`); } },
-    { t: 'Confessar que você também ia mal', fx: (G, c) => { B.bond(c.k, 7); return `Vocês riram juntos do seu boletim de ${B.G.year - B.age() + 15}. Agora ${B.first(c.k)} usa isso como argumento em toda discussão.`; } }
+    { t: 'Confessar que você também ia mal', fx: (G, c) => { B.bond(c.k, 7); return `Vocês riram ${B.gpar(c.k, 'juntos', 'juntas')} do seu boletim de ${B.G.year - B.age() + 15}. Agora ${B.first(c.k)} usa isso como argumento em toda discussão.`; } }
   ]
 });
 
@@ -267,7 +267,7 @@ B.ev({
     ? `Saiu a lista! ${B.first(c.k)} passou em ${c.curso}! A família está gritando tanto que o vizinho achou que foi gol.`
     : `Saiu a lista e o nome de ${B.first(c.k)} não está lá. ${Ele(c.k)} está no quarto, de porta fechada, ouvindo música triste.`,
   choices: [
-    { t: 'Raspar a cabeça junto no trote', cond: (G, c) => c.pass, fx: (G, c) => { S('hap', 10); S('look', -2); B.bond(c.k, 10); B.memory(`${B.first(c.k)} passou no vestibular`, '🎓'); return ok('Você raspou a cabeça junto. Na foto, os dois carecas e pintados de tinta. Já foi pra parede da sala.'); } },
+    { t: 'Raspar a cabeça junto no trote', cond: (G, c) => c.pass, fx: (G, c) => { S('hap', 10); S('look', -2); B.bond(c.k, 10); B.memory(`${B.first(c.k)} passou no vestibular`, '🎓'); return ok(`Você raspou a cabeça junto. Na foto, ${B.gpar(c.k, 'os dois carecas e pintados', 'as duas carecas e pintadas')} de tinta. Já foi pra parede da sala.`); } },
     { t: () => `Churrasco pra família toda (${R$(P(1200))})`, cond: (G, c) => c.pass, fx: (G, c) => { B.money(-P(1200)); S('hap', 8); B.bond(c.k, 6); B.memory(`${B.first(c.k)} passou no vestibular`, '🎓'); return ok('Teve churrasco, faixa na porta e tia chorando. O tio perguntou duas vezes se o curso "dá dinheiro".'); } },
     { t: 'Abraço, pizza e sofá', cond: (G, c) => !c.pass, fx: (G, c) => { B.bond(c.k, 10); S('hap', -2); c.k.int = B.clamp((c.k.int || 50) + 2); return ok(`Vocês comeram pizza e você contou todas as vezes que se deu mal na vida. ${B.first(c.k)} riu pela primeira vez na semana.`); } },
     { t: () => `Mais um ano de cursinho (${R$(P(9000))})`, cond: (G, c) => !c.pass && B.cash() >= P(9000), fx: (G, c) => { B.money(-P(9000)); B.bond(c.k, 4); c.k.int = B.clamp((c.k.int || 50) + 6); return `${B.first(c.k)} colou na parede: "Desistir é para os fracos (e para quem tem plano B)". Ano que vem é o ano.`; } },

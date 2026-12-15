@@ -606,7 +606,7 @@ grp({ id: 'fama', min: 16, max: 120, p: 0.08, cd: 3, icon: '⭐', cond: G => (G.
   ] });
 
 // ---------- prisão ----------
-const juv = () => B.age() < 18;
+const juv = () => B.age() < 18 || /Socioeducativo/.test((B.G.prison && B.G.prison.name) || ''); // internação de menor (pode passar dos 18)
 grp({ id: 'preso', min: 12, max: 120, p: 0.2, cd: 1, prison: true, icon: '⛓️', cond: G => !!G.prison,
   ctx: G => ({ juv: juv(), cela: juv() ? 'no alojamento' : 'na cela', da: juv() ? 'do alojamento' : 'da cela', lugar: juv() ? 'unidade' : 'galeria' }),
   lines: [
@@ -618,11 +618,11 @@ grp({ id: 'preso', min: 12, max: 120, p: 0.2, cd: 1, prison: true, icon: '⛓️
     () => 'Você ficou tão em forma fazendo flexão no chão que poderia dar aula. Só falta o apito.',
     c => `${c.juv ? 'O monitor' : 'O guarda'} chamou seu nome e você respondeu antes de ele terminar. Isso não é bom sinal.`,
     () => 'Você aprendeu mais gírias em um ano aqui dentro do que em toda a vida lá fora.',
-    c => `No banho de sol, você e ${c.juv ? 'os outros internos' : g('os outros detentos', 'as outras detentas')} discutiram futebol como se fossem técnicos da Seleção.`,
+    c => `${c.juv ? 'Na hora do pátio' : 'No banho de sol'}, você e ${c.juv ? g('os outros internos', 'as outras internas') : g('os outros detentos', 'as outras detentas')} discutiram futebol como se fossem técnicos da Seleção.`,
     () => 'Você fez as contas de quantos dias faltam. Depois fez de novo, porque não gostou do resultado.',
     () => 'O travesseiro daqui é tão fino que você dobra o casaco junto. Nunca dormiu tão perto do chão.',
     () => (B.G.prison.respect || 0) >= 60 && 'Você ganhou tanto respeito que agora tem lugar fixo na fila do almoço. É o luxo possível.',
-    c => !c.juv && 'Você aprendeu a jogar truco com um senhor que está aqui desde antes de você nascer.'
+    c => !c.juv && `Você aprendeu a jogar truco com ${g('um senhor', 'uma senhora')} que está aqui desde antes de você nascer.`
   ] });
 
 // ---------- morando fora do país de origem ----------

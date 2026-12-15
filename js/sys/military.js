@@ -30,6 +30,18 @@ const POSTS = {
   mb: ['um navio-patrulha no litoral nordestino', 'uma flotilha fluvial no Pantanal', 'um navio de pesquisa rumo à Antártida', 'um navio-hospital que sobe os rios da Amazônia', 'a base naval da capital do estado'],
   fab: ['uma base aérea no meio do Cerrado', 'um esquadrão de busca e salvamento no Norte', 'uma base aérea no Sul, com neblina até no café', 'o controle do espaço aéreo na capital', 'um destacamento numa ilha no meio do Atlântico']
 };
+// primeira lotação: perto de casa (a transferência é que leva para longe)
+const LOCAL = { ex: c => `o batalhão de infantaria de ${c}`, mb: () => 'a base naval da capital do estado', fab: c => `o destacamento da Aeronáutica em ${c}` };
+const localPost = (f, G) => (LOCAL[f] ? LOCAL[f](G.city || 'Brasília') : B.pick(POSTS[f]));
+// cidade de cada lotação (null = continua na cidade atual); só muda G.city quando a casa vai junto
+const POST_CITY = {
+  'um batalhão de selva na Amazônia': 'Manaus', 'um quartel de fronteira no Pantanal': 'Corumbá', 'um batalhão de engenharia no sertão': 'Petrolina',
+  'um regimento no Sul, onde o chimarrão é quase regulamentar': 'Santa Maria', 'o quartel-general na capital': 'Brasília',
+  'um navio-patrulha no litoral nordestino': 'Natal', 'uma flotilha fluvial no Pantanal': 'Corumbá', 'um navio de pesquisa rumo à Antártida': 'Rio de Janeiro',
+  'um navio-hospital que sobe os rios da Amazônia': 'Manaus', 'a base naval da capital do estado': null,
+  'uma base aérea no meio do Cerrado': 'Anápolis', 'um esquadrão de busca e salvamento no Norte': 'Belém', 'uma base aérea no Sul, com neblina até no café': 'Canoas',
+  'o controle do espaço aéreo na capital': 'Brasília', 'um destacamento numa ilha no meio do Atlântico': null
+};
 
 // salários anuais em R$ de hoje (soldo + adicionais, moderados); o jogo aplica inflação e IR
 const DEFS = [
@@ -97,7 +109,8 @@ const FN = s => FORCES[(s && s.f) || 'ex'] || FORCES.ex;
 ML.state = S; ML.active = active;
 
 // patente com gênero (Brigadeiro não vira "Brigadeira")
-const fixT = t => B.jt(t).replace(/Brigadeira/g, 'Brigadeiro');
+// patente de mulher: segue o B.fem (Capitã, Coronela...), o ordinal concorda (2ª Tenente) e Soldado/Brigadeiro ficam invariáveis
+const fixT = t => { const f = B.jt(t).replace(/Brigadeira/g, 'Brigadeiro').replace(/\bSoldada\b/g, 'Soldado'); return B.G && B.G.me && B.G.me.g === 'f' ? f.replace(/(\d)º/g, '$1ª') : f; };
 const rankRaw = G => { const j = G.job, d = j && isMlId(j.id) && defOf(j.id); return d ? d.ladder[Math.min(j.lvl, d.ladder.length - 1)][0] : ((G.ml && G.ml.rank) || 'Militar'); };
 const rank = (G = B.G) => fixT(rankRaw(G));
 const salary = G => (CR() && CR().salary ? CR().salary(G) : 0);
@@ -214,12 +227,16 @@ const ENG_CONF = () => ['Vida de quartel', `Engajad${B.o()}, você serve em temp
 const famHome = () => !!(B.spouse() || B.kids().some(k => k.age < 18));
 const syncHome = G => { const H = B.sys.home; if (H && H.sync) H.sync(G); };
 const toVila = G => {
+  const nc = G.country === 'BR' && G.ml && POST_CITY[G.ml.post];
+  const moved = !!(nc && nc !== G.city);
+  if (moved) G.city = nc;
   G.home = null; // o imóvel próprio continua nos bens
   G.rent = { name: 'Moradia funcional (vila militar)', cost: 6000, city: G.city, ml: true };
   syncHome(G);
-  return ' Endereço novo: moradia funcional na vila militar.';
+  return moved ? ` Endereço novo: moradia funcional na vila militar, em ${G.city}.` : ' Endereço novo: moradia funcional na vila militar.';
 };
-const stay = G => ` A família ficou em ${G.city} e você passou a ir e voltar nas folgas.`;
+// família fica: a casa continua na cidade, e o texto diz onde você passa a servir
+const stay = G => { const pc = G.ml && POST_CITY[G.ml.post]; return pc && pc !== G.city ? ` A família ficou em ${G.city}; você serve em ${pc} e volta para casa nas folgas.` : ` A família ficou em ${G.city}, e o quartel é perto: dá para dormir em casa quase todo dia.`; };
 // "Arrumar as malas": quem tem cônjuge ou filho pequeno vai e volta; quem mora só leva a vida para a vila
 const moveFor = G => (famHome() ? stay(G) : toVila(G));
 
@@ -240,7 +257,7 @@ ML.join = (f, tr) => {
     tig: 0, lvl: 0, esc: ESC[tr], bonus: 0,
     meds: old.meds || 0, pun: old.pun || 0, friend: old.friend || 0, band: !!old.band, para: !!old.para,
     inssN: prev ? prev.inssN : 0, salS: prev ? prev.salS : 0,
-    rank: d.ladder[0][0], post: B.pick(POSTS[f]), eng: !!old.eng || tr === 'eng', cd: old.cd || {}
+    rank: d.ladder[0][0], post: prev && prev.post ? prev.post : localPost(f, G), eng: !!old.eng || tr === 'eng', cd: old.cd || {}
   });
   return G.ml;
 };
@@ -294,7 +311,7 @@ const graduate = G => {
   }
   B.stat('hap', 12); B.setFlag('ml_formado');
   B.memory(`Formou-se ${na(e0)} como ${r}`, '🎓');
-  B.log(`🎓 FORMATURA! Depois de ${B.anos(ESC[s.tr])} ${na(e0)}, você recebeu ${s.tr === 'of' ? 'a espada de oficial' : 'as divisas de sargento'} e agora é ${r}. Primeira lotação: ${s.post}. Novo soldo: ${B.fmt(salary(G))}/ano.${extra}`, 'good big');
+  B.log(`🎓 FORMATURA! Depois de ${B.anos(ESC[s.tr])} ${na(e0)}, você recebeu ${s.tr === 'of' ? 'a espada de oficial' : 'as divisas de sargento'} e agora é ${r}. Primeira lotação: ${s.post}.${moveFor(G)} Novo soldo: ${B.fmt(salary(G))}/ano.${extra}`, 'good big'); // quem mora só vai para a vila militar da cidade do posto; família fica e você vai e volta
 };
 const promote = (G, senior) => {
   const s = G.ml, j = G.job, d = defOf(j.id);
@@ -391,7 +408,7 @@ const leave = G => {
 // emprego militar sem estado (save antigo, herança, evento de outro pacote): adota
 const adopt = G => {
   const j = G.job, p = parse(j.id), old = G.ml ? norm(G.ml) : {};
-  G.ml = norm({ f: p.f, tr: p.tr, st: 'ativo', y0: G.year, yrs: Math.max(old.yrs || 0, j.yrs || 0), tig: 0, lvl: j.lvl || 0, esc: (j.lvl || 0) === 0 ? ESC[p.tr] : 0, meds: old.meds || 0, pun: old.pun || 0, friend: old.friend || 0, rank: rankRaw(G), post: B.pick(POSTS[p.f]), eng: !!old.eng || p.tr === 'eng', cd: old.cd || {} });
+  G.ml = norm({ f: p.f, tr: p.tr, st: 'ativo', y0: G.year, yrs: Math.max(old.yrs || 0, j.yrs || 0), tig: 0, lvl: j.lvl || 0, esc: (j.lvl || 0) === 0 ? ESC[p.tr] : 0, meds: old.meds || 0, pun: old.pun || 0, friend: old.friend || 0, rank: rankRaw(G), post: localPost(p.f, G), eng: !!old.eng || p.tr === 'eng', cd: old.cd || {} });
 };
 
 // ================= ciclo anual =================
@@ -419,7 +436,7 @@ B.on('year', G => {
   }
   if (s.st !== 'ativo' || !hasMlJob(G) || G.prison || (G.space && G.space.away)) return;
   const j = G.job;
-  s.yrs++; s.tig++; s.inssN++; s.salS += salary(G);
+  s.yrs++; s.tig++; s.inssN++; s.salS += salary(G) / (G.cpi || 1); // em reais de hoje, como o salSum do INSS (career.js)
   if (s.esc > 0) {
     s.esc--;
     if (j.perf < 25 && B.chance(0.35)) {
@@ -477,7 +494,7 @@ ML.transfer = () => {
   B.stat('hap', B.rand(-2, 5));
   const pt = B.partner(); if (pt) B.bond(pt, -2);
   const home = toVila(G); // pedido seu: a casa vai junto
-  return { t: `Transferência aprovada! Você foi para ${np}.${pt ? ` ${B.first(pt)} fez as malas resmungando, mas foi.` : ''}${home}`, icon: '🗺️', c: 'good' };
+  return { keep: true, t: `Transferência aprovada! Você foi para ${np}.${pt ? ` ${B.first(pt)} fez as malas resmungando, mas foi.` : ''}${home}`, icon: '🗺️', c: 'good' };
 };
 const STORIES = ['do acampamento debaixo de chuva', 'do sargento que acordava o batalhão só de pigarrear', 'da faxina em que até uma pedra do jardim foi pintada de branco', 'do dia em que o rancho serviu feijoada e o pelotão inteiro cochilou em pé'];
 ML.story = () => {
@@ -740,7 +757,7 @@ B.ev({ id: 'ml_promovido', min: 18, max: 70, p: 0.85, once: false, cond: G => ac
   choices: [
     { t: 'Chamar a família', fx: () => { const p = B.partner() || B.npcs('mae').find(x => !x.away) || B.npcs('pai').find(x => !x.away) || B.kids().find(k => k.age >= 6); B.stat('hap', 6); if (p) { B.bond(p, 6); return { t: `${B.first(p)} colocou as insígnias com as mãos tremendo e quase arrancou o botão da farda de tanta emoção.`, c: 'good' }; } return { t: 'Um colega de turma colocou as insígnias e fez um discurso de improviso. Ninguém entendeu nada, mas todo mundo aplaudiu.', c: 'good' }; } },
     { t: 'Pagar o tradicional churrasco da promoção', fx: () => { if (!B.pay(B.price(1500))) { B.stat('hap', 3); return 'O caixa estava baixo, então a tropa fez uma vaquinha para o seu churrasco de promoção. Emocionante e levemente vergonhoso.'; } perf(2); B.stat('hap', 5); return { t: 'Você bancou o churrasco da promoção: doze quilos de carne, quarenta pães de alho e o sargento mais sério do quartel dançando pagode.', c: 'good' }; } },
-    { t: 'Comemorar discretamente', fx: () => { B.stat('hap', 3); return `Você colocou as insígnias sozinh${B.o()} em frente ao espelho e bateu continência para si mesm${B.o()}. Ninguém viu. Talvez o gato.`; } }
+    { t: 'Comemorar discretamente', fx: () => { B.stat('hap', 3); return `Você colocou as insígnias sozinh${B.o()} em frente ao espelho e bateu continência para si mesm${B.o()}. Ninguém viu.${B.npcs('pet').some(p => p.species === 'Gato') ? ' Talvez o gato.' : ' Talvez o espelho conte para alguém.'}`; } }
   ] });
 
 B.ev({ id: 'ml_reserva_festa', min: 40, max: 80, p: 1, cond: G => inReserve(G) && G.year - (G.ml.ret || 0) <= 1, icon: '🎉', title: 'Despedida da farda',

@@ -83,7 +83,7 @@ const AMI_ADULT = ['Rolê de Sexta 🍻', 'Os Mesmos de Sempre', 'Churrasco Nunc
 const TRAB_N = ['Firma 🏢 Avisos', 'Equipe 🚀 (OFICIAL)', 'Galera do Trampo 💼', 'Setor de Operações', 'Café da Copa ☕', 'Avisos Importantes ⚠️'];
 const COND_N = ['Condomínio Residencial Bobo 🏢', 'Moradores — Edifício Solar dos Bobos', 'Condomínio Vila Feliz (às vezes)', 'Residencial Jardim das Fofocas 🌳'];
 const ESC_N = ['Pais e Responsáveis 🎒', 'Mamães & Papais — Escola Bobo', 'Grupo dos Pais (SÓ AVISOS) 📢'];
-const FAM_REN = ['Família 🙏 SEM POLÍTICA', 'Família Unida (por enquanto)', 'Família 👨‍👩‍👧 (bom dia obrigatório)', 'Família Buscapé 🏡'];
+const FAM_REN = ['Família 🙏 SEM POLÍTICA', 'Família Unida (por enquanto)', 'Família 💛 (bom dia obrigatório)', 'Família Buscapé 🏡'];
 const ALIASES = [['Borracharia do Zé', '🔧'], ['Salão da Rose', '💅'], ['Dentista (Retorno)', '🦷'], ['Chaveiro 24h', '🔑'], ['Pizzaria Bella Bobo', '🍕']];
 const LOCK = { fam: 'Exceto da sua tia.', amor: 'Nem a sogra consegue ler. Ainda.', trab: 'O RH, porém, lê tudo.', ami: 'Os prints, porém, são eternos.', cond: 'O síndico imprime e cola no elevador.', esc: 'A professora vê tudo.', sec: 'Apague depois de ler. 🤫' };
 const TIPS = ['📌 Silenciar o grupo da família não é uma opção. Já tentaram.', '📌 Respostas rápidas mexem de leve com suas relações. “Amém” resolve quase tudo.', '📌 Áudio com mais de 5 minutos é considerado podcast.', '📌 “Visualizado” também é uma resposta. Uma resposta ruim.'];
@@ -520,7 +520,7 @@ const BDAY = {
 const REACT = {
   casou: {
     fam: [
-      ['mae', 'Meu {g:filho|filha} casou!!! 😭😭 Que Deus abençoe essa união! Bem-vind{vg:o|a} à família, {v} ❤️', 0, 'parabens'],
+      ['mae', '{g:Meu filho|Minha filha} casou!!! 😭😭 Que Deus abençoe essa união! Bem-vind{vg:o|a} à família, {v} ❤️', 0, 'parabens'],
       ['avo', 'Que Deus abençoe os noivos. Quando vem o bisneto?', 0, 'parabens'],
       ['tia', 'Lindo casamento!!! Só o bolo que tava meio seco 🤭 Mas tudo lindo!', 0, 'parabens'],
       ['tio', 'Bem-vind{vg:o|a} à família, {v}! Agora você também tem que aguentar este grupo kkkk', 0, 'parabens'],
@@ -834,7 +834,7 @@ const REACT = {
   divorcio: {
     fam: [
       ['mae', 'Eu sempre soube. Mãe sabe dessas coisas 🙄 Mas tô do seu lado ❤️', 0, 'apoio'],
-      ['tia', 'Separou? Tenho um conhecido da hidroginástica que tá solteiro... 👀', 0, 'zoeira'],
+      ['tia', 'Separou? Tenho uma pessoa da hidroginástica que tá solteira... 👀', 0, 'zoeira'],
       ['avo', 'No meu tempo a gente casava pra sempre. ({sg:Sua avó que o diga, coitada|Seu avô que o diga, coitado})', 0, 'zoeira'],
       ['any', 'Força, {eu}! Bola pra frente 💪', 0, 'apoio']
     ],
@@ -1143,11 +1143,11 @@ const mkFam = S => {
   if (!B.npcs('tio').some(p => p.g === 'f')) x.push({ k: 'xt', n: 'Tia ' + fname('f', cty), g: 'f', r: 'tia' });
   if (!B.npcs('tio').some(p => p.g === 'm') && B.chance(0.5)) x.push({ k: 'xo', n: 'Tio ' + fname('m', cty), g: 'm', r: 'tio' });
   if (!B.npcs('primo').length) { const g = B.pick(['m', 'f']); x.push({ k: 'xp', n: (g === 'f' ? 'Prima ' : 'Primo ') + fname(g, cty), g, r: 'primo' }); }
-  const c = newChat('Família 👨‍👩‍👧', '👨‍👩‍👧', { x });
+  const c = newChat('Família 🏡', '🏡', { x }); // emoji neutro: serve para qualquer formação de família
   const mem = members('fam', c);
   c.m = mem.filter(m => m.p).map(m => m.k);
   const adm = admin('fam', mem);
-  welcome(S, 'fam', c, B.rand(2, 3), [`${adm} criou o grupo “Família 👨‍👩‍👧”`, `${adm} adicionou você`]);
+  welcome(S, 'fam', c, B.rand(2, 3), [`${adm} criou o grupo “Família 🏡”`, `${adm} adicionou você`]);
   return c;
 };
 const mkAmi = (S, fr) => {
@@ -1250,12 +1250,14 @@ const sync = (S, quiet) => {
   else if (C.trab && !C.trab.off) offTrab(S);
   if (C.trab && C.trab.off && G.year - C.trab.off >= 2) delete C.trab;
   // condomínio
-  const hk = a >= 18 ? (G.home || (G.rent ? 'r:' + G.rent.name : null)) : null;
+  // grupo do condomínio só para quem mora em prédio (república, casa, vila militar e sítio não têm síndico)
+  const HMz = B.sys && B.sys.home, emPr = HMz && HMz.predio ? HMz.predio(G) : true;
+  const hk = a >= 18 && emPr ? (G.home || (G.rent ? 'r:' + G.rent.name : null)) : null;
   if (hk) { if (!C.cond || C.cond.hk !== hk) C.cond = mkCond(S, hk); }
   else if (C.cond) delete C.cond;
   // pais da escola
   if (schoolKid()) { if (!C.esc) C.esc = mkEsc(S); }
-  else if (C.esc) { delete C.esc; if (!quiet) B.log('Seu último filho saiu do fundamental e você saiu do grupo de pais da escola. Libertação! 🎒', 'good'); }
+  else if (C.esc) { delete C.esc; if (!quiet) { const cac = B.kids().slice().sort((x, y) => x.age - y.age)[0]; B.log(`${cac && cac.g === 'f' ? 'Sua caçula saiu' : 'Seu caçula saiu'} do fundamental e você saiu do grupo de pais da escola. Libertação! 🎒`, 'good'); } }
   // amor
   const pt = B.partner();
   if (pt) { if (!C.amor || C.amor.pid !== pt.id) C.amor = mkAmor(S, pt); else C.amor.nm = pt.first + ' ❤️'; }
@@ -1419,22 +1421,22 @@ const URG = [
   { ok: S => S.c.trab && !S.c.trab.off && B.npcs('chefe').length, mk: () => { const p = B.npcs('chefe')[0]; return { text: `${B.first(p)} (chefe), às 23h47: “Tem um minutinho amanhã cedo?”`, choices: [
     { t: 'Passar a noite em claro 😵', fx: () => { B.stat('hap', -4); B.stat('hea', -1); return { t: 'Você não dormiu. De manhã, era só pra avisar que tinha bolo na copa.', c: 'bad' }; } },
     { t: 'Responder “Claro!” e dormir', fx: () => { B.stat('hap', 1); return { t: `Era só pra pedir uma planilha. Você dormiu como um anjo e acordou como ${B.g('um funcionário', 'uma funcionária')}.` }; } }] }; } },
-  { ok: S => S.c.ami && B.friends().length, mk: () => { const p = B.npcs('melhoramigo')[0] || B.pick(B.friends()); return { text: `${B.first(p)}: “${B.gp(p, 'cara', 'amiga')}... você não vai acreditar no que aconteceu” (digitando...)`, choices: [
-    { t: 'Esperar terminar de digitar', fx: () => { B.bond(p, 2); return { t: 'Vinte minutos de “digitando...” depois: o crush curtiu uma foto de 2019.' }; } },
+  { ok: S => S.c.ami && B.friends().length, mk: () => { const p = B.npcs('melhoramigo')[0] || B.pick(B.friends()); return { text: `${B.first(p)}: “${B.g('cara', 'amiga')}... você não vai acreditar no que aconteceu” (digitando...)`, choices: [
+    { t: 'Esperar terminar de digitar', fx: () => { B.bond(p, 2); const G = B.G, y = G.year - B.rand(3, B.clamp(G.me.age - 8, 3, 12)); return { t: `Vinte minutos de “digitando...” depois: o crush curtiu uma foto de ${y}.` }; } },
     { t: 'Ligar na hora', fx: () => { B.bond(p, 3); B.stat('hap', 2); return { t: 'Era fofoca de altíssimo nível. Vocês ficaram 2 horas no telefone. Valeu cada minuto.', c: 'good' }; } }] }; } },
   { ok: S => S.c.amor && B.partner(), mk: () => { const p = B.partner(); return { text: `${B.first(p)}: “Precisamos conversar.”`, choices: [
     { t: 'Entrar em pânico 😨', fx: () => { B.stat('hap', -3); return { t: 'Era pra decidir o que pedir no jantar. Foram 2 horas de debate. Pediram pizza de novo.' }; } },
     { t: 'Responder “sobre o quê?”', fx: () => { B.bond(p, -1); return { t: '“Nada não.” Você nunca descobriu. Ainda pensa nisso às vezes.' }; } }] }; } },
   { ok: S => famOn(S) && members('fam', S.c.fam).some(m => m.r === 'tia'), mk: S => { const t = members('fam', S.c.fam).find(m => m.r === 'tia'); return { text: `${t.n}: “URGENTE!!! REPASSEM!!!”`, choices: [
-    { t: 'Abrir a mensagem', fx: () => { B.stat('hap', -1); return { t: 'Era uma corrente dizendo que o ZapZap vai ficar pago amanhã. Pela 47ª vez.' }; } },
-    { t: 'Ignorar', fx: () => { if (t.p) B.bond(t.p, -2); return { t: 'Você ignorou. A tia mandou de novo no privado. E no grupo da igreja. E pra sua mãe.' }; } }] }; } },
+    { t: 'Abrir a mensagem', fx: () => { B.stat('hap', -1); S.corr = (S.corr || B.rand(30, 60)) + B.rand(1, 4); return { t: `Era uma corrente dizendo que o ZapZap vai ficar pago amanhã. Pela ${S.corr}ª vez.` }; } },
+    { t: 'Ignorar', fx: () => { if (t.p) B.bond(t.p, -2); return { t: `Você ignorou. A tia mandou de novo no privado. E no grupo da igreja.${B.npcs('mae').length ? ' E pra sua mãe.' : ' E pro seu vizinho, que você nem sabia que ela conhecia.'}` }; } }] }; } },
   { ok: S => famOn(S) && B.npcs('irmao').some(p => p.age >= 11) && B.npcs('mae').length, mk: () => { const s = B.pick(B.npcs('irmao').filter(p => p.age >= 11)), m = B.npcs('mae')[0]; return { text: `${B.first(s)}: “a mãe tá brava com você, só avisando”`, choices: [
     { t: 'Perguntar o que você fez', fx: () => { B.stat('hap', -2); B.bond(s, -1); return { t: `Era mentira. ${B.gp(s, 'Ele', 'Ela')} só queria ver você desesperad${B.o()}. Funcionou.` }; } },
     { t: 'Ligar pra mãe', fx: () => { B.bond(m, 2); return { t: 'Sua mãe não estava brava. Agora está, porque você ligou na hora da novela.' }; } }] }; } },
   { ok: S => famOn(S) && B.kids().some(k => k.age >= 16), mk: () => { const k = B.pick(B.kids().filter(x => x.age >= 16)); return { text: `${B.first(k)}: “${B.g('pai', 'mãe')}, me liga quando puder”`, choices: [
     { t: 'Ligar na hora', fx: () => { const v = B.price(B.rand(100, 400)); B.bond(k, 3); if (B.pay(v)) return { t: `Era pra pedir dinheiro. Claro que era. Lá se foram ${B.fmt(v)}.` }; return { t: 'Era pra pedir dinheiro. Você também estava sem. Choraram juntos.' }; } },
     { t: 'Mandar “o que foi?”', fx: () => { B.bond(k, -1); return { t: '“nada, deixa”, seguido imediatamente da chave Pix.' }; } }] }; } },
-  { ok: S => S.c.cond && !S.c.cond.left, mk: () => ({ text: 'Administração do condomínio: “ATENÇÃO, MORADOR DO SEU APARTAMENTO”', choices: [
+  { ok: S => S.c.cond && !S.c.cond.left, mk: () => ({ text: `Administração do condomínio: “ATENÇÃO, ${B.g('MORADOR', 'MORADORA')} DO SEU APARTAMENTO”`, choices: [
     { t: 'Abrir com medo', fx: () => { B.stat('hap', -1); return { t: 'Seu tapete estava “invadindo a área comum” em 3 centímetros. Foi registrado em ata.' }; } },
     { t: 'Fingir que não viu', fx: () => { B.stat('karma', -1); return { t: 'Você ganhou uma advertência por escrito. Escrita à mão. Com caneta vermelha.' }; } }] }) },
   { ok: S => S.c.esc && !S.c.esc.left, mk: () => ({ text: 'Grupo dos pais da escola: 147 mensagens novas', choices: [
@@ -1447,12 +1449,17 @@ const URG = [
 const urgent = S => {
   const G = B.G;
   if (G.prison || G.me.age < 13 || G.year - (S.pop || 0) < 3 || !B.chance(0.33)) return;
-  const opts = URG.filter(u => { try { return !!u.ok(S); } catch (e) { return false; } });
+  if (B.anoCheio && B.anoCheio(G)) return; // ano de retrospectiva (ou já com 3 popups): o urgente fica para depois
+  let opts = URG.filter(u => { try { return !!u.ok(S); } catch (e) { return false; } });
   if (!opts.length) return;
-  const d = B.pick(opts).mk(S);
+  // não repete o mesmo tipo de urgente antes de passar pelos outros
+  const rec = Array.isArray(S.urgL) ? S.urgL : (S.urgL = []);
+  const novos = opts.filter(u => !rec.includes(URG.indexOf(u)));
+  if (novos.length) opts = novos; else rec.length = 0;
+  const u = B.pick(opts), d = u.mk(S);
   const dead0 = G.npcs.filter(p => !p.alive).length;
   const valid = () => B.G === G && !G.dead && !G.prison && G.npcs.filter(p => !p.alive).length === dead0; // mensagem engraçada logo depois de um luto? não
-  if (B.softPop({ icon: '📱', title: 'ZapZap urgente', text: d.text, choices: d.choices, valid })) S.pop = G.year;
+  if (B.softPop({ icon: '📱', title: 'ZapZap urgente', text: d.text, choices: d.choices, valid })) { S.pop = G.year; rec.push(URG.indexOf(u)); if (rec.length > 8) rec.shift(); }
 };
 
 // ---------- inicialização ----------
@@ -1466,7 +1473,9 @@ const init = (S, quiet) => {
     const mem = S.c.fam ? members('fam', S.c.fam) : [];
     const a = mem.find(m => ['mae', 'pai', 'avo'].includes(m.r));
     const who = !a ? null : a.r === 'mae' ? 'Sua mãe' : a.r === 'pai' ? 'Seu pai' : a.g === 'f' ? 'Sua avó' : 'Seu avô';
-    B.log(who ? `📱 Você ganhou seu primeiro celular! ${who} já te adicionou no grupo da família do ZapZap. Começou.` : '📱 Você ganhou seu primeiro celular e instalou o ZapZap. Ninguém te mandou nada ainda. Paz.');
+    const ja = B.flag('k_celular'); // o celular da prima (evento de infância) já chegou antes
+    B.log(ja ? (who ? `📱 Você instalou o ZapZap no celular da tela trincada. ${who} já te adicionou no grupo da família. Começou.` : '📱 Você instalou o ZapZap no celular da tela trincada. Ninguém te mandou nada ainda. Paz.')
+      : who ? `📱 Você ganhou seu primeiro celular! ${who} já te adicionou no grupo da família do ZapZap. Começou.` : '📱 Você ganhou seu primeiro celular e instalou o ZapZap. Ninguém te mandou nada ainda. Paz.');
   }
 };
 const ensure = () => {

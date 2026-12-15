@@ -9,12 +9,68 @@ const deve = k => !!(K2() && K2().owes(k));
 // pedido de dinheiro de filho: no máximo um a cada 5 anos somando todos os eventos (o empréstimo do kids2 também conta)
 const pedidoLivre = G => { const y = G.flags.fil_pede_y; if (typeof y === 'number' && G.year - y < 5) return false; return !B.kids().some(k => k.kd && k.kd.m && k.kd.m.emprestimo != null && G.year - k.kd.m.emprestimo < 5); };
 
-// manchete do ano
+// ---------- ritmo: cooldown e teto por vida dos eventos repetíveis, popups do ano ----------
+// B.evCap(def, { cd, max, tema, tcd }): cd = anos entre disparos; max = disparos na vida; tema = família de eventos
+// parecidos (obra, bingo...) que dividem um cooldown de tcd anos. Guarda o ano/contagem em G.flags (save antigo começa do zero).
+B.evCap = (d, o = {}) => {
+  if (!d || d._cap) return d;
+  const c0 = d.cond, s0 = d.setup, kc = d.id + '_cd', kn = d.id + '_n', kt = o.tema ? 'tema_' + o.tema : null, tcd = o.tcd || o.cd || 1;
+  d.once = false; d._cap = true;
+  d.cond = G => {
+    const f = G.flags;
+    if (o.cd && f[kc] != null && G.year - f[kc] < o.cd) return false;
+    if (o.max && (f[kn] || 0) >= o.max) return false;
+    if (kt && f[kt] != null && G.year - f[kt] < tcd) return false;
+    return !c0 || c0(G);
+  };
+  d.setup = G => {
+    const c = s0 ? s0(G) : {};
+    if (c) { const f = G.flags; f[kc] = G.year; f[kn] = (f[kn] || 0) + 1; if (kt) f[kt] = G.year; }
+    return c;
+  };
+  return d;
+};
+B.evCapId = (id, o) => B.evCap(B.EVENTS.find(e => e.id === id), o);
+// frase ainda não usada nesta vida (recomeça quando acabam): G.wtx = { chave: [índices usados] }
+B.freshPick = (k, arr) => {
+  const G = B.G; if (!G || !arr.length) return B.pick(arr);
+  const s = G.wtx && typeof G.wtx === 'object' ? G.wtx : (G.wtx = {});
+  const u = Array.isArray(s[k]) ? s[k] : (s[k] = []);
+  let idx = arr.map((_, i) => i).filter(i => !u.includes(i));
+  if (!idx.length) { u.length = 0; idx = arr.map((_, i) => i); }
+  const i = B.pick(idx); u.push(i); return arr[i];
+};
+// ---------- gênero ----------
+// plural de "você + pessoa": feminino só quando as duas são mulheres (juntas, as duas, noivas); senão, masculino
+if (!B.gpar) B.gpar = (p, m, f) => (B.G && B.G.me && B.G.me.g === 'f' && p && p.g === 'f' ? f : m);
+// dupla de NPCs (a e b): feminino só se as duas forem mulheres
+if (!B.gpar2) B.gpar2 = (a, b, m, f) => (a && b && a.g === 'f' && b.g === 'f' ? f : m);
+// resolve "(a)", "(ã)", "(a)" de -ês/-r e "Papai/Mamãe" pelo gênero do jogador (para conquistas e títulos da vida atual)
+if (!B.gx) B.gx = s => String(s == null ? '' : s)
+  .replace(/(\p{L}+)ão\(ã\)/gu, (m0, r) => r + B.g('ão', 'ã'))
+  .replace(/(\p{L}+)ês\(a\)/gu, (m0, r) => r + B.g('ês', 'esa'))
+  .replace(/(\p{L}+)o\(a\)/gu, (m0, r) => r + B.g('o', 'a'))
+  .replace(/(\p{L}+)r\(a\)/gu, (m0, r) => r + B.g('r', 'ra'))
+  .replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, (m0, a, b) => B.g(a, b));
+// conta os popups do ano (eventos, sistemas e retrospectiva) para os sistemas opcionais não empilharem
+const pop0 = B.popup;
+B.popup = def => { const G = B.G; if (G && G.yr && !G.dead) G.yr.npop = (G.yr.npop || 0) + 1; return pop0(def); };
+W.retroYear = (G = B.G) => !!(G && G.me && G.me.age >= 10 && G.me.age % 10 === 0 && !(B.meta && B.meta.settings && B.meta.settings.fast));
+W.popsYear = (G = B.G) => (G && G.yr && G.yr.npop) || 0;
+// metas e ZapZap urgente desistem quando o ano já tem retrospectiva e 2 popups, ou já tem 3 popups
+B.anoCheio = (G = B.G) => { const n = W.popsYear(G); return n >= 3 || (n >= 2 && W.retroYear(G)); };
+
+// manchete do ano (as sem efeito não se repetem na mesma vida)
+const newsKey = n => String(n.t || '').slice(0, 40);
 B.on('year', G => {
-  const pool = B.NEWS.filter(n => { try { return !n.cond || n.cond(G); } catch (e) { return false; } });
+  const seen = new Set(Array.isArray(G.newsSeen) ? G.newsSeen : []);
+  let pool = B.NEWS.filter(n => { try { return !n.cond || n.cond(G); } catch (e) { return false; } });
   if (!pool.length) return;
+  const nova = pool.filter(n => n.fx || !seen.has(newsKey(n)));
+  if (nova.length) pool = nova; else G.newsSeen = [];
   const n = B.pickW(pool, x => x.p ?? 1);
   G.news = { year: G.year, t: n.t };
+  if (!n.fx) { G.newsSeen = (Array.isArray(G.newsSeen) ? G.newsSeen : []).concat(newsKey(n)).slice(-150); }
   if (n.fx) { try { n.fx(G); } catch (e) { console.error(e); } }
   if (G.me.age >= 8) B.log('📰 ' + n.t);
 }, 3);
@@ -44,21 +100,49 @@ B.on('year', G => {
   const a = G.me.age;
   const longe = !!G.prison || B.away(); // preso ou em Marte: sem telão da padaria nem santinho
   const SPx = B.sys.special, se = SPx && SPx.selecao ? SPx.selecao(G) : { br: true };
+  // quem grita com a TV: o tio (se existe um vivo, ou ainda é jovem), senão o cunhado ou o vizinho
+  const tioV = B.npcs('tio').some(p => !p.away), gritao = tioV || a < 50 ? 'seu tio' : B.npcs('sogro').length || B.spouse() ? 'seu cunhado' : 'o vizinho';
   if (G.year % 4 === 2 && a >= 18 && !longe && !se.br) {
     if (G.flags.selCopa !== G.year && G.flags.selFora !== G.year) {
       if (G.flags.w_copa !== G.year && B.chance(0.15)) { G.flags.selCopa = G.year; G.flags.quiz_copa_fora = G.year; B.stat('hap', 8); B.log(`🏆 A ${se.n.toUpperCase()} É CAMPEÃ DA COPA DO MUNDO! ${se.flag} Você comemorou até as 4 da manhã.`, 'good'); }
-      else if (G.flags.w_copa === G.year || B.chance(0.5)) { G.flags.selFora = G.year; B.log(B.pick([`A ${se.n} ${se.flag} caiu nas quartas de final da Copa. Luto nacional por 3 dias.`, `A ${se.n} ${se.flag} perdeu nos pênaltis na Copa. Seu tio culpou o técnico.`, `A ${se.n} ${se.flag} se despediu da Copa na fase de grupos. Você jura que foi o juiz.`])); }
+      else if (G.flags.w_copa === G.year || B.chance(0.5)) { G.flags.selFora = G.year; B.log(B.pick([`A ${se.n} ${se.flag} caiu nas quartas de final da Copa. Luto nacional por 3 dias.`, `A ${se.n} ${se.flag} perdeu nos pênaltis na Copa. ${B.cap(gritao)} culpou o técnico.`, `A ${se.n} ${se.flag} se despediu da Copa na fase de grupos. Você jura que foi o juiz.`])); }
     }
   }
   if (G.year % 4 === 2 && a >= 18 && !longe && se.br) {
     if (G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year) {
-      if (B.chance(0.18)) { G.flags.w_copa = G.year; B.stat('hap', 8); B.log('🏆 O BRASIL É CAMPEÃO DA COPA DO MUNDO! Buzinaço na rua até as 4 da manhã!', 'good'); }
-      else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.log(B.pick(['A Seleção caiu nas quartas de final da Copa. O país inteiro de luto por 3 dias.', 'O Brasil perdeu nos pênaltis na Copa. Seu tio culpou o técnico.', 'Copa do Mundo! O bairro inteiro parou pra ver o jogo no telão da padaria.'])); }
+      if (B.chance(0.18)) { G.flags.w_copa = G.year; B.stat('hap', 8); B.log(B.freshPick('copa_win', [
+        '🏆 O BRASIL É CAMPEÃO DA COPA DO MUNDO! Buzinaço na rua até as 4 da manhã!',
+        '🏆 É CAMPEÃO! O Brasil levantou a taça e o bairro inteiro saiu de pijama pra rua, batendo panela de alegria.',
+        '🏆 O BRASIL É CAMPEÃO DO MUNDO! Você abraçou três desconhecidos, um poste e o dono da padaria, nessa ordem.',
+        '🏆 TAÇA NA MÃO! A final foi nos pênaltis, você assistiu de olho fechado e só abriu com o grito da rua inteira.',
+        '🏆 O Brasil é campeão da Copa! A carreata passou na sua rua três vezes, e nas três você estava em cima do carro.'
+      ]), 'good'); }
+      else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.log(B.freshPick('copa_out', [
+        'A Seleção caiu nas quartas de final da Copa. O país inteiro de luto por 3 dias.',
+        `O Brasil perdeu nos pênaltis na Copa. ${B.cap(gritao)} culpou o técnico.`,
+        'Copa do Mundo! O bairro inteiro parou pra ver o jogo no telão da padaria.',
+        'O Brasil caiu na semifinal. A rua pintada de verde e amarelo ficou lá, desbotando em silêncio, até o fim do ano.',
+        'Eliminação na Copa com gol no último minuto. Você desligou a TV e ficou olhando pra parede como quem perdeu um parente.',
+        'A Seleção caiu cedo na Copa e o álbum de figurinhas ficou com três páginas vazias. Você completou mesmo assim, por honra.'
+      ])); }
     }
   }
   const eleitor = G.country === 'BR' && !longe; // calendário eleitoral brasileiro: só quem está aqui e solto
-  if (eleitor && G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.log(B.pick(['Ano de eleição: seu grupo da família virou um campo de batalha.', 'Você votou e ganhou um adesivo "Eu votei". Cidadania!', 'Teve debate na TV e seu tio gritou com a televisão.']));
-  if (eleitor && a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.log('Eleições municipais: um candidato a vereador te deu um santinho com a cara dele de terno.');
+  if (eleitor && G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.log(B.freshPick('eleicao', [
+    'Ano de eleição: seu grupo da família virou um campo de batalha.',
+    'Você votou e ganhou um adesivo "Eu votei". Cidadania!',
+    `Teve debate na TV e ${gritao} gritou com a televisão.`,
+    'Ano de eleição: o horário eleitoral interrompeu a novela bem no capítulo do casamento. A rua inteira reclamou junto.',
+    'Você foi votar e encontrou metade da sua turma de escola na fila da seção. Ninguém mudou nada, só o cabelo.',
+    'Eleição presidencial: a apuração virou programa de família, com pipoca, palpite e uma tia que torcia pelos dois lados.',
+    'Ano eleitoral: um santinho grudou no seu sapato e foi com você até em casa. Você ainda não sabe quem era o candidato.'
+  ]));
+  if (eleitor && a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.log(B.freshPick('eleicao_mun', [
+    'Eleições municipais: um candidato a vereador te deu um santinho com a cara dele de terno.',
+    'Eleições municipais: o candidato a prefeito tomou café na padaria da esquina só pra tirar foto. Nem pagou o pão.',
+    'Eleições municipais: um carro de som com o jingle de um vereador passou tantas vezes que você aprendeu a letra sem querer.',
+    'Eleições municipais: o candidato a vereador da sua rua prometeu consertar o buraco da esquina. O buraco já virou ponto de referência.'
+  ]));
 }, 4);
 
 // eventos centrais do motor
@@ -82,10 +166,16 @@ B.ev({
     { t: 'Pintar o cabelo de azul', fx: () => { B.stat('look', B.rand(-5, 5)); B.stat('hap', 8); return `Você pintou o cabelo de azul. ${B.kids().length ? 'Seus filhos' : 'Seus amigos'} fingem que não te conhecem.`; } }
   ]
 });
-B.ev({
-  id: 'w_presente_avo', min: 4, max: 17, p: 0.15, once: false, setup: () => { const a = B.npcs('avo').filter(p => p.bond > 40); return a.length ? { a: B.pick(a) } : null; }, icon: '👵',
-  fx: (G, c) => { const v = B.price(B.rand(20, 200)); B.money(v); B.bond(c.a, 2); return { t: `${B.gp(c.a, 'Seu avô', 'Sua avó')} ${B.first(c.a)} te deu ${B.fmt(v)} escondido e disse "não conta pros seus pais".`, c: 'good' }; }
-});
+// "não conta pros seus pais": só para quem está presente (pai ausente não conta)
+const praPais = () => { const ps = B.parents().filter(p => !p.away), m = ps.some(p => p.rel === 'mae'), pa = ps.some(p => p.rel === 'pai'); return m && pa ? 'pros seus pais' : m ? 'pra sua mãe' : pa ? 'pro seu pai' : 'pra ninguém da casa'; };
+B.evCap(B.ev({
+  id: 'w_presente_avo', min: 4, max: 17, p: 0.07, once: false, setup: () => { const a = B.npcs('avo').filter(p => p.bond > 40); return a.length ? { a: B.pick(a) } : null; }, icon: '👵',
+  fx: (G, c) => { const v = B.price(B.rand(20, 200)); B.money(v); B.bond(c.a, 2); const q = `${B.gp(c.a, 'Seu avô', 'Sua avó')} ${B.first(c.a)}`; return { t: B.pick([
+    `${q} te deu ${B.fmt(v)} escondido e disse "não conta ${praPais()}".`,
+    `${q} enfiou ${B.fmt(v)} dobradinho no seu bolso na hora da despedida, com uma piscadela de agente secreto.`,
+    `${q} te deu ${B.fmt(v)} "pra comprar um docinho". Dava pra comprar a doceria.`
+  ]), c: 'good' }; }
+}), { max: 4, cd: 2 });
 B.ev({
   id: 'w_namoro_pede_morar', min: 20, max: 60, p: 0.12, setup: () => { const p = B.partner(); return p && p.rel === 'namorado' && p.together >= 1 && p.bond > 60 ? { p } : null; }, icon: '📦', title: 'Morar junto?',
   text: (G, c) => `${B.first(c.p)} perguntou se vocês não deveriam morar ${B.g('juntos', c.p.g === 'f' ? 'juntas' : 'juntos')}.`,
@@ -120,8 +210,8 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_idoso_tecnologia', min: 70, max: 120, p: 0.12, once: false, icon: '📱',
-  fx: () => B.pick(['Você mandou "bom dia" com uma imagem de flores para 47 grupos.', 'Você fez uma chamada de vídeo só pra perguntar como se liga a câmera do celular.', 'Você compartilhou uma notícia falsa sobre limão curar tudo.', 'Você aprendeu a mandar figurinha e não parou mais.', 'Você digitou "COMO FAZ PRA PESQUISAR" no Bobogle.'])
+  id: 'w_idoso_tecnologia', min: 70, max: 120, p: 0.05, once: false, icon: '📱',
+  fx: () => B.pick([`Você mandou "bom dia" com uma imagem de flores para ${B.rand(9, 31)} grupos.`, 'Você fez uma chamada de vídeo só pra perguntar como se liga a câmera do celular.', 'Você compartilhou uma notícia falsa sobre limão curar tudo.', 'Você aprendeu a mandar figurinha e não parou mais.', 'Você digitou "COMO FAZ PRA PESQUISAR" no Bobogle.'])
 });
 B.ev({
   id: 'w_pais_idosos', min: 30, max: 70, p: 0.08, once: false, setup: () => { const p = B.parents().filter(x => x.age >= 75 && !x.away); return p.length ? { p: B.pick(p) } : null; }, icon: '👴', title: 'Pais idosos',
@@ -133,7 +223,7 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: () => !B.flag('dropout') && B.eduLevel() >= 2, icon: '🎓', title: 'Reencontro da turma',
+  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.a_reencontro_turma == null && G.evDone.rl_reencontro_turma == null, icon: '🎓', title: 'Reencontro da turma',
   text: () => `Seus colegas de escola organizaram um reencontro de ${Math.max(15, Math.round((B.age() - 18) / 5) * 5)} anos de formatura.`,
   choices: [
     { t: 'Ir e se exibir', fx: G => { const rich = B.netWorth() > B.price(2e6); B.stat('hap', rich ? 10 : -4); return rich ? { t: 'Você chegou de carro importado e todo mundo quis seu contato. Vingança servida fria.', c: 'good' } : { t: 'Todo mundo estava mais bem-sucedido que você. Até o que comia cola.', c: 'bad' }; } },
@@ -158,15 +248,17 @@ B.ev({
   text: 'Um advogado ligou: um parente distante que você nunca conheceu deixou algo para você.',
   choices: [{ t: 'Ver o que é', fx: () => { const r = Math.random(); if (r < 0.3) { const v = B.price(B.rand(50000, 2000000)); B.money(v); B.memory('Herdou de um parente distante', '📜'); return { t: `Você herdou ${B.fmt(v)} do tio-avô Euclides!`, c: 'good big' }; } if (r < 0.6) { B.addItem({ kind: 'item', name: 'Coleção de selos do tio-avô', icon: '📮', value: B.price(B.rand(500, 30000)) }); return 'Você herdou uma coleção de selos. Pode valer algo. Ou não.'; } if (r < 0.8) { B.addPet({ species: 'Papagaio', name: 'Seu Lourival', age: 40 }); return 'Você herdou um papagaio de 40 anos que só fala palavrão.'; } B.money(-B.price(5000)); return { t: 'Você herdou... as dívidas dele. Que maravilha.', c: 'bad' }; } }]
 });
-B.ev({
+B.evCap(B.ev({
   id: 'w_golpe_ligacao', min: 60, max: 110, p: 0.1, once: false, icon: '☎️', title: 'Ligação estranha',
+  setup: () => ({ n: B.npcs('neto').length > 0 }),
   text: () => `"Alô, ${B.g('vô', 'vó')}? Sou eu, seu neto! Estou preso e preciso de um Pix urgente!"`,
   choices: [
-    { t: 'Fazer o Pix', fx: () => { const v = B.price(B.rand(1000, 8000)); B.money(-v); return { t: `Era golpe. Você perdeu ${B.fmt(v)}.`, c: 'bad' }; } },
+    { t: 'Fazer o Pix', cond: (G, c) => !c || c.n, fx: () => { const v = B.price(B.rand(1000, 8000)); B.money(-v); return { t: `Era golpe. Você perdeu ${B.fmt(v)}.`, c: 'bad' }; } },
+    { t: '"Neto? Eu nem tenho neto!"', cond: (G, c) => !!c && !c.n, fx: () => { B.stat('hap', 4); return 'Silêncio do outro lado. O golpista pediu desculpas pelo engano, desejou boa tarde e desligou. Você contou a história pra rua inteira.'; } },
     { t: 'Desligar na cara', fx: () => 'Você desligou e ainda deu uma bronca no golpista. Malandragem de quem já viveu muito.' },
     { t: 'Enrolar o golpista por 1 hora', fx: () => { B.stat('hap', 5); return 'Você contou a história da sua vida inteira pro golpista até ele desligar chorando.'; } }
   ]
-});
+}), { cd: 5, max: 3 });
 })();
 
 /* falas para anos sem acontecimentos */

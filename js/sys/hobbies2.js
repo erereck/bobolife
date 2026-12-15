@@ -429,10 +429,13 @@ const compete = async (k, L, o = {}) => {
   if (!o.wild && L > unlocked(k)) return { t: `Para entrar ${em(tn(k, L))} você precisa de um pódio ${em(tn(k, L - 1))} antes.`, icon: icon(k) };
   const need = REQ[cat][L];
   if (B.skill(k) < need) return { t: `${pa(tn(k, L))} exige ${skName(k)} ${need}. Você tem ${B.skill(k)}. Treine mais em Hobbies!`, icon: icon(k) };
+  // torneio do nível municipal para cima conta no teto anual de ações grandes (o do bairro, não)
+  if (L >= 1 && B.bigFull) { const cheio = B.bigFull(); if (cheio) return cheio; }
   const fee = a >= 18 ? B.price(FEE[L]) : 0;
   if (fee && !B.canPay(fee)) return { t: `A inscrição ${de(tn(k, L))} custa ${B.fmt(fee)}. Fica para o ano que vem.`, icon: '💸' };
   if (fee) B.money(-fee);
   consume(k);
+  if (L >= 1 && B.bigUse) B.bigUse();
   // rival presente? (ou um novo pode surgir)
   let rival = h.rv[k] && rvHere(h.rv[k], L) ? h.rv[k] : null;
   const ctx = { rival, newRival: null };
@@ -728,7 +731,7 @@ B.ev({
   icon: '👣', title: 'Seguindo seus passos',
   text: (G, c) => `${B.first(c.kid)}, ${B.gp(c.kid, 'seu filho', 'sua filha')} de ${c.kid.age} anos, passou a tarde olhando sua estante de troféus e anunciou: "Quero ser ${B.gp(c.kid, 'campeão', 'campeã')} de ${TOUR[c.k].nm} igual ${B.g('ao papai', 'à mamãe')}!"`,
   choices: [
-    { t: 'Treinar junto todo fim de semana', fx: (G, c) => { B.bond(c.kid, 8); B.stat('hap', 5); if (TOUR[c.k].sport) B.stat('hea', 2); return { t: `Vocês treinaram juntos o ano todo. ${B.first(c.kid)} já imita até a sua cara de concentração.`, c: 'good' }; } },
+    { t: 'Treinar junto todo fim de semana', fx: (G, c) => { B.bond(c.kid, 8); B.stat('hap', 5); if (TOUR[c.k].sport) B.stat('hea', 2); return { t: `Vocês treinaram ${B.gpar(c.kid, 'juntos', 'juntas')} o ano todo. ${B.first(c.kid)} já imita até a sua cara de concentração.`, c: 'good' }; } },
     { t: 'Inscrever no torneio infantil', fx: (G, c) => {
       const name = tn(c.k, 0);
       if (B.chance(0.3 + B.skill(c.k) / 400)) { B.bond(c.kid, 6); B.stat('hap', 8); B.memory(`${B.first(c.kid)} ganhou o primeiro troféu`, '🏆', c.kid.id); return { t: `${B.first(c.kid)} venceu ${pa(name)} (categoria infantil)! Você chorou mais do que no seu próprio título.`, c: 'good' }; }

@@ -496,7 +496,7 @@ B.ev({
   text: 'Um apagão deixou o bairro no escuro por dois dias: geladeira descongelando, celular morrendo e vizinhos perdidos no corredor.',
   choices: [
     { t: 'Organizar a vizinhança', fx: () => {
-      if (B.chance(B.trait('timido') ? 0.45 : 0.7)) { B.stat('hap', 6); B.stat('karma', 2); return okc(`Você juntou todo mundo, fez um churrasco com a carne que ia estragar e virou ${B.g('o síndico honorário', 'a síndica honorária')}.${sp(GR.gain('carismatico', 'Liderou no apagão'))}`); }
+      if (B.chance(B.trait('timido') ? 0.45 : 0.7)) { B.stat('hap', 6); B.stat('karma', 2); return okc(`Você juntou todo mundo, fez um churrasco com a carne que ia estragar e virou ${B.sys.home && B.sys.home.predio && B.sys.home.predio(B.G) ? B.g('o síndico honorário', 'a síndica honorária') : B.g('o xerife honorário da rua', 'a xerife honorária da rua')}.${sp(GR.gain('carismatico', 'Liderou no apagão'))}`); }
       B.stat('hap', 1); return 'Você tentou organizar, mas ninguém ouviu: estavam todos procurando sinal no telhado.';
     } },
     { t: 'Ficar no quarto com uma lanterna', fx: () => { B.stat('int', 1); return 'Você leu um livro inteiro à luz de lanterna. Nada mal, na verdade.'; } }

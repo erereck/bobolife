@@ -804,7 +804,7 @@ AB({
 AB({
   id: 'tr_banco', p: 0.06, icon: '🏦', title: 'O looping burocrático',
   cond: G => hereYrs(G) <= 3,
-  text: 'Para abrir conta no banco, você precisa de um comprovante de endereço. Para alugar um lugar e ter endereço, precisa de conta no banco. Você está preso num looping digno de filme de terror.',
+  text: () => `Para abrir conta no banco, você precisa de um comprovante de endereço. Para alugar um lugar e ter endereço, precisa de conta no banco. Você está pres${B.o()} num looping digno de filme de terror.`,
   choices: [
     { t: 'Implorar ao gerente', fx: () => { if (B.trait('carismatico') || B.chance(0.4)) { B.stat('hap', 4); return { t: 'Você contou sua história com tanto drama que o gerente abriu a conta "só desta vez". Você saiu com um cartão e um amigo.', c: 'good' }; } B.stat('hap', -3); return { t: 'O gerente foi gentil, sorriu muito e disse não. Em três idiomas.', c: 'bad' }; } },
     { t: 'Usar o endereço de um amigo', fx: () => { const f = B.pick(B.friends()); if (f) B.bond(f, 4); return f ? `${B.first(f)} deixou você usar o endereço. Agora suas cartas do banco chegam lá, e ${B.gp(f, 'ele', 'ela')} cobra em forma de jantar.` : 'Um colega de trabalho deixou você usar o endereço dele. Problema resolvido, amizade criada.'; } },
@@ -1145,7 +1145,7 @@ TV({
   choices: [
     { t: 'Mostrar a cidade toda', fx: (G, c) => { B.bond(c.f, 10); B.stat('hap', 6); B.money(-P(800)); return { t: `${B.first(c.f)} amou tudo, provou todas as comidas e aprendeu três palavrões na sua língua. Missão cumprida.`, c: 'good' }; } },
     { t: 'Levar para um almoço de família', fx: (G, c) => { B.bond(c.f, 8); famHome().forEach(p => B.bond(p, 1)); return `Sua família adotou ${B.first(c.f)} na hora. ${B.gp(c.f, 'Ele', 'Ela')} saiu do almoço com marmita e o apelido de "${B.gp(c.f, 'gringo', 'gringa')} da família".`; } },
-    { t: 'Esconder que mora num quartinho apertado', fx: (G, c) => { B.bond(c.f, 2); B.stat('hap', -1); return `Você disse que estava "reformando a casa" e hospedou ${B.first(c.f)} num hotel. Ficou caro e ${B.gp(c.f, 'ele', 'ela')} percebeu tudo. Riram juntos.`; } }
+    { t: 'Esconder que mora num quartinho apertado', fx: (G, c) => { B.bond(c.f, 2); B.stat('hap', -1); return `Você disse que estava "reformando a casa" e hospedou ${B.first(c.f)} num hotel. Ficou caro e ${B.gp(c.f, 'ele', 'ela')} percebeu tudo. Riram ${B.gpar(c.f, 'juntos', 'juntas')}.`; } }
   ]
 });
 

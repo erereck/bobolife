@@ -836,7 +836,7 @@ B.job({
 B.job({
   id: 'advogado', name: 'Advogado', icon: '💼', cat: 'Jurídico',
   req: { edu: 4, major: ['direito'], int: 55, look: 10, minAge: 22 },
-  ladder: [['Estagiário de direito', 18000], ['Advogado júnior', 50000], ['Advogado pleno', 90000], ['Advogado sênior', 160000], ['Sócio do escritório', 450000]],
+  ladder: [['Advogado júnior', 48000], ['Advogado pleno', 85000], ['Advogado sênior', 150000], ['Advogado coordenador', 240000], ['Sócio do escritório', 450000]], // estágio de verdade é o 'estagiario' (meio período, para estudante)
   stress: 3, pt: false, concurso: false,
   desc: 'Cobrar 500 reais para responder "depende".'
 });

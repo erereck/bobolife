@@ -635,16 +635,17 @@ ev({
 // ======================================================================
 // LAZER: BINGO, BAILE, EXCURSÕES, NOVELA, PLANTAS
 // ======================================================================
-ev({
+// bingo divide o "tema" com o rz_bingo (raiz.js): nunca os dois no mesmo ano
+B.evCap(ev({
   id: 'ol_bingo', min: 60, max: 105, p: 0.045, cd: 3,
   icon: '🎱', title: 'Noite de bingo',
   text: 'Noite de bingo no salão da paróquia! Prêmios: um liquidificador, uma cesta de café da manhã e o grande prêmio, um carneiro (vivo).',
   choices: [
-    { t: 'Jogar uma cartela só, com calma', fx: () => { if (L(0.2)) { S('hap', 6); return ok('Você completou a cartela no último número e ganhou a cesta de café da manhã. Gritou "BINGO!" tão alto que o padre derrubou as bolinhas.'); } S('hap', -1); return 'Faltou um número. UM. O 47. Você vai pensar no 47 por semanas.'; } },
+    { t: 'Jogar uma cartela só, com calma', fx: () => { if (L(0.2)) { S('hap', 6); return ok('Você completou a cartela no último número e ganhou a cesta de café da manhã. Gritou "BINGO!" tão alto que o padre derrubou as bolinhas.'); } S('hap', -1); const n = B.rand(2, 75); return `Faltou um número. UM. O ${n}. Você vai pensar no ${n} por semanas.`; } },
     { t: 'Jogar seis cartelas ao mesmo tempo', fx: () => { if (esperto(-0.2)) { if (B.chance(0.5) && !B.npcs('pet').some(p => p.species === 'Carneiro')) { B.addPet({ species: 'Carneiro', name: 'Bingo', icon: '🐑', maxAge: 12, age: 1 }); S('hap', 8); return ok('BINGO! Você ganhou o grande prêmio: o carneiro. Deu o nome de Bingo. Ele mora no quintal e come as suas plantas.'); } const v = P(800); B.money(v); S('hap', 6); return ok(`BINGO duplo! Você levou o liquidificador e ${R$(v)} da rodada extra. A mesa do lado pediu pra ver seus óculos.`); } S('hap', -2); return 'Com seis cartelas, você se perdeu no B-12, marcou o número errado e gritou "BINGO!" sem ter. Vaias carinhosas da plateia.'; } },
     { t: () => `Ser ${B.g('o cantador', 'a cantadora')} das pedras`, fx: () => { if (charme(0.5)) { S('hap', 6); return ok(`Você cantou as pedras com rima: "Dois patinhos na lagoa, 22!". Foi convidad${o()} pra todos os bingos da cidade.`); } S('hap', 2); return 'Você leu 69 como 96 três vezes e quase começou uma briga. Mas foi divertido.'; } }
   ]
-});
+}), { tema: 'bingo', tcd: 8 });
 
 const SG_BR = saga('rivalbingo');
 const rivBingo = () => seu(SG_BR.get('g'), SG_BR.get('n') || 'Zuleide');
@@ -858,7 +859,7 @@ ev({
   icon: '📓', title: 'Minhas memórias',
   text: 'Você decidiu escrever suas memórias. Comprou um caderno grosso, uma caneta boa e escreveu na primeira página: "Capítulo 1: Como Tudo Começou".',
   choices: [
-    { t: 'Contar tudo, inclusive os podres', fx: () => { SG_LIV.go('verdade'); B.skill('escrita', 5); return 'Você escreveu sobre a cola na prova, o namoro escondido e quem quebrou o vaso da sua mãe (foi você). Está ficando ótimo. E perigoso.'; } },
+    { t: 'Contar tudo, inclusive os podres', fx: () => { SG_LIV.go('verdade'); B.skill('escrita', 5); return `Você escreveu sobre a cola na prova, o namoro escondido e quem quebrou ${B.allNpcs('mae').length ? 'o vaso da sua mãe' : 'o vaso lá de casa'} (foi você). Está ficando ótimo. E perigoso.`; } },
     { t: 'Florear um pouquinho (muito)', fx: () => { SG_LIV.go('florear'); B.skill('escrita', 5); S('hap', 2); return 'No livro, você salvou uma criança de uma enchente, conheceu um presidente e quase foi pro espaço. Tecnicamente, nada disso aconteceu. Literariamente, tudo.'; } },
     { t: 'Escrever só pra família', fx: () => { SG_LIV.go('familia'); B.skill('escrita', 4); S('hap', 3); return ok('Cada capítulo tem uma receita, uma história e uma foto colada com fita. É pra ficar na família, passando de mão em mão.'); } }
   ]
@@ -984,7 +985,7 @@ ev({
   choices: [
     { t: 'Dar um conselho sábio e curto', fx: (G, c) => { S('karma', 3); if (L(0.45)) { if (c.n) B.bond(c.n, 4); return ok(`${c.curto} ouviu, pensou e desistiu. Daqui a dez anos vai te agradecer. Hoje está emburrad${gg(c.g, 'o', 'a')}.`); } return `${c.curto} ouviu, concordou com tudo e fez mesmo assim. Juventude.`; } },
     { t: 'Contar uma história parecida da sua juventude', fx: (G, c) => { S('hap', 3); return `A história durou 40 minutos, teve três finais diferentes e uma moral que nem você entendeu. ${c.curto} ficou tão confus${gg(c.g, 'o', 'a')} que desistiu da ideia.`; } },
-    { t: 'Só fazer "a cara"', fx: (G, c) => { if (L(0.6)) { S('hap', 3); return ok(`Você não disse nada. Só levantou a sobrancelha. Foi o suficiente: ${c.curto} desistiu na hora. Décadas de prática.`); } return `Você fez a cara, mas ${c.curto} estava olhando o celular. Não funcionou.`; } }
+    { t: 'Só fazer "a cara"', fx: (G, c) => { if (L(0.6)) { S('hap', 3); return ok(`Você não disse nada. Só levantou a sobrancelha. Foi o suficiente: ${c.curto.charAt(0).toLowerCase() + c.curto.slice(1)} desistiu na hora. Décadas de prática.`); } return `Você fez a cara, mas ${c.curto} estava olhando o celular. Não funcionou.`; } }
   ]
 });
 
@@ -1021,8 +1022,8 @@ ev({
   icon: '☕', title: 'Paquera na fila da vacina',
   text: (G, c) => `Na fila da vacina, ${seu(c.g, c.n)} puxou conversa sobre o tempo, depois sobre a novela e, por fim, perguntou se você "aceitaria um cafezinho na padaria da esquina".`,
   choices: [
-    { t: 'Aceitar o café', fx: (G, c) => { if (charme(0.5)) { novoAmor({ g: c.g, first: c.n }); S('hap', 10); return ok('O café virou almoço, e o almoço virou cinema com meia-entrada. Vocês estão namorando, e já combinaram de tomar a vacina juntos todo ano.'); } novoAmigo(c.g, c.n, 55); S('hap', 2); return `O café foi ótimo, mas ${gg(c.g, 'ele', 'ela')} passou duas horas falando d${gg(c.g, 'a ex', 'o ex')}. Você saiu de lá com uma amizade e o resumo completo da vida alheia.`; } },
-    { t: 'Dar o telefone e fazer charme', fx: (G, c) => { if (charme(0.35)) { novoAmor({ g: c.g, first: c.n }); S('hap', 10); return ok(`${gg(c.g, 'Ele', 'Ela')} ligou no dia seguinte, às 7h da manhã, porque quem é da terceira idade acorda cedo. Vocês estão juntos.`); } S('hap', -1); return `${gg(c.g, 'Ele', 'Ela')} anotou o número na mão... e lavou a mão no posto. Coisas do destino.`; } },
+    { t: 'Aceitar o café', fx: (G, c) => { if (charme(0.5)) { novoAmor({ g: c.g, first: c.n }); S('hap', 10); return ok('O café virou almoço, e o almoço virou cinema com meia-entrada. Vocês estão namorando, e já combinaram de tomar a vacina ' + B.g('juntos', gg(c.g, 'juntos', 'juntas')) + ' todo ano.'); } novoAmigo(c.g, c.n, 55); S('hap', 2); return `O café foi ótimo, mas ${gg(c.g, 'ele', 'ela')} passou duas horas falando d${gg(c.g, 'a ex', 'o ex')}. Você saiu de lá com uma amizade e o resumo completo da vida alheia.`; } },
+    { t: 'Dar o telefone e fazer charme', fx: (G, c) => { if (charme(0.35)) { novoAmor({ g: c.g, first: c.n }); S('hap', 10); return ok(`${gg(c.g, 'Ele', 'Ela')} ligou no dia seguinte, às 7h da manhã, porque quem é da terceira idade acorda cedo. Vocês estão ${B.g('juntos', gg(c.g, 'juntos', 'juntas'))}.`); } S('hap', -1); return `${gg(c.g, 'Ele', 'Ela')} anotou o número na mão... e lavou a mão no posto. Coisas do destino.`; } },
     { t: 'Dizer que seu coração pertence à novela', fx: (G, c) => { S('hap', 2); return `${seu(c.g, c.n)} riu e disse que respeita. Na semana seguinte, mandou o resumo do capítulo pelo ZapZap. Estratégia inteligente.`; } }
   ]
 });
@@ -1045,7 +1046,7 @@ ev({
   cond: () => { const p = B.partner(); return !!p && p.rel !== 'conjuge'; },
   setup: () => { const p = B.partner(); return p ? { p } : null; },
   icon: '🏡', title: 'Morar junto?',
-  text: (G, c) => `${nm(c.p)} sugeriu que vocês morem juntos. Mas você tem a sua casa, as suas manias e o seu controle remoto.`,
+  text: (G, c) => `${nm(c.p)} sugeriu que vocês morem ${B.gpar(c.p, 'juntos', 'juntas')}. Mas você tem a sua casa, as suas manias e o seu controle remoto.`,
   choices: [
     { t: 'Morar junto', fx: (G, c) => { B.bond(c.p, 8); S('hap', 4); return B.chance(0.6) ? ok('Vocês juntaram as tralhas: duas TVs, três rádios e 11 vasos de planta. Brigam pelo controle e fazem as pazes no café da manhã.') : 'Na primeira semana, já discutiram a temperatura do chuveiro e o volume da novela. Mas dormem de mãos dadas.'; } },
     { t: 'Cada um na sua casa, namoro de portão', fx: (G, c) => { B.bond(c.p, 3); S('hap', 6); return ok('Vocês decidiram namorar como antigamente: visita às quartas e aos domingos, tchauzinho no portão. A vizinhança acompanha como novela.'); } },
@@ -1074,7 +1075,7 @@ ev({
   icon: '💞', title: 'O reencontro',
   text: () => `O reencontro com ${reeN()}! A mesma risada, o mesmo jeito de mexer no cabelo... e um joelho de titânio pra cada um. Vocês passaram a tarde lembrando de tudo.`,
   choices: [
-    { t: 'Reacender a chama', cond: () => !B.partner(), fx: () => { if (charme(0.55)) { const p = novoAmor({ g: SG_REE.get('g'), first: reeN(), bond: 85 }); S('hap', 15); B.memory(`Reencontrou o amor de juventude: ${nm(p)}`, '💞'); return ok('Décadas depois, vocês estão juntos de novo. Dizem que o primeiro amor a gente nunca esquece; vocês provaram que dá pra continuar de onde parou.'); } novoAmigo(SG_REE.get('g'), reeN(), 75); S('hap', 4); return 'Foi lindo, mas a mágica ficou no passado. Vocês viraram grandes amigos, desses que ligam pra comentar a novela.'; } },
+    { t: 'Reacender a chama', cond: () => !B.partner(), fx: () => { if (charme(0.55)) { const p = novoAmor({ g: SG_REE.get('g'), first: reeN(), bond: 85 }); S('hap', 15); B.memory(`Reencontrou o amor de juventude: ${nm(p)}`, '💞'); return ok(`Décadas depois, vocês estão ${B.gpar(p, 'juntos', 'juntas')} de novo. Dizem que o primeiro amor a gente nunca esquece; vocês provaram que dá pra continuar de onde parou.`); } novoAmigo(SG_REE.get('g'), reeN(), 75); S('hap', 4); return 'Foi lindo, mas a mágica ficou no passado. Vocês viraram grandes amigos, desses que ligam pra comentar a novela.'; } },
     { t: 'Virar amigos de longa data', fx: () => { novoAmigo(SG_REE.get('g'), reeN(), 80); S('hap', 6); return ok('Vocês combinaram um café por mês. Tem história suficiente pra mais cinquenta anos.'); } },
     { t: (G, c) => `Apresentar ${c.sp ? nm(c.sp) : 'seu par'} pra ${reeN()}`, cond: (G, c) => !!c.sp, fx: (G, c) => { B.bond(c.sp, 2); novoAmigo(SG_REE.get('g'), reeN(), 65); S('hap', 4); return `${nm(c.sp)} ficou com um ciuminho no começo, mas no fim do café os dois estavam trocando receita. Agora são três amigos.`; } },
     { t: 'Se despedir com um abraço demorado', fx: () => { S('hap', 3); return `Vocês se abraçaram por um tempo que pareceu cinquenta anos. "Obrigad${o()} por aquele baile", você disse. E foi embora sorrindo.`; } }
@@ -1122,8 +1123,8 @@ ev({
   setup: () => { const p = B.spouse(); return p ? { p } : null; },
   icon: '👵', title: 'Coisas de casal',
   fx: (G, c) => { B.bond(c.p, 2); S('hap', 2); return B.pick([
-    `Você e ${nm(c.p)} discutiram 40 minutos se a novela começa às 21h ou às 21h10. Começava às 21h20. Os dois perderam o começo.`,
-    `Você e ${nm(c.p)} completaram mais um ano juntos discutindo quem deixou a luz da cozinha acesa. Foram os dois. De novo.`,
+    `Você e ${nm(c.p)} discutiram 40 minutos se a novela começa às 21h ou às 21h10. Começava às 21h20. ${B.gpar(c.p, 'Os dois', 'As duas')} perderam o começo.`,
+    `Você e ${nm(c.p)} completaram mais um ano ${B.gpar(c.p, 'juntos', 'juntas')} discutindo quem deixou a luz da cozinha acesa. ${B.gpar(c.p, 'Foram os dois', 'Foram as duas')}. De novo.`,
     `Você e ${nm(c.p)} terminam as frases um do outro. Também terminam o pudim um do outro, o que gera conflitos diplomáticos.`
   ]); }
 });
@@ -1133,7 +1134,7 @@ ev({
   cond: () => !!B.spouse(),
   setup: () => { const p = B.spouse(); return p ? { p } : null; },
   icon: '💤', title: 'Orquestra noturna',
-  fx: (G, c) => { B.bond(c.p, 1); return `${nm(c.p)} ronca como caminhão; você ronca como moto. Juntos, à noite, vocês são uma oficina mecânica. Os vizinhos já se acostumaram.`; }
+  fx: (G, c) => { B.bond(c.p, 1); return `${nm(c.p)} ronca como caminhão; você ronca como moto. ${B.gpar(c.p, 'Juntos', 'Juntas')}, à noite, vocês são uma oficina mecânica. Os vizinhos já se acostumaram.`; }
 });
 
 // ======================================================================
@@ -1192,9 +1193,10 @@ ev({
   icon: '⚖️', title: 'Briga de herdeiros',
   text: (G, c) => `No almoço de domingo, ${nm(c.a)} e ${nm(c.b)} começaram uma discussão "de brincadeira" sobre quem vai ficar com ${c.item} "quando chegar a hora". Você ainda está aqui, comendo a sobremesa.`,
   choices: [
-    { t: 'Dividir tudo igualmente e encerrar o assunto', fx: (G, c) => { SG_HER.go('igual'); G.flags.heir = null; S('karma', 3); B.bond(c.a, 2); B.bond(c.b, 2); return `Você bateu a colher no copo: "Tudo dividido igualzinho. E ${c.item} vai pra quem lavar a louça hoje." Os dois correram pra pia.`; } },
-    { t: 'Deixar tudo pra quem mais te visita', fx: (G, c) => { const top = c.a.bond >= c.b.bond ? c.a : c.b, out = top === c.a ? c.b : c.a; G.flags.heir = top.id; SG_HER.go('fav'); B.bond(top, 5); B.bond(out, -6); S('hap', 4); return `Você anunciou que o testamento fica pr${B.gp(top, 'o', 'a')} ${nm(top)}, que te visita toda semana. Na semana seguinte, a família inteira apareceu pra te visitar. Com bolo. (Testamento atualizado.)`; } },
-    { t: (G, c) => (c.gt ? `Deixar tudo pr${B.gp(c.gt, 'o', 'a')} ${nm(c.gt)}, ${B.gp(c.gt, 'o gato', 'a gata')}` : 'Deixar tudo pra um gato'), fx: (G, c) => { G.flags.heir = 'gato'; SG_HER.go('gato'); B.kids().forEach(k => B.bond(k, -6)); S('hap', 6); return `Você anunciou: "Vai tudo pro gato." Ninguém sabe se é piada. Você também não. (Testamento atualizado.)`; } },
+    { t: 'Dividir tudo igualmente e encerrar o assunto', fx: (G, c) => { SG_HER.go('igual'); G.flags.heir = null; S('karma', 3); B.bond(c.a, 2); B.bond(c.b, 2); return `Você bateu a colher no copo: "Tudo dividido igualzinho. E ${c.item} vai pra quem lavar a louça hoje." ${B.gpar2(c.a, c.b, 'Os dois', 'As duas')} correram pra pia.`; } },
+    // testamento vale para a parte disponível (metade); a outra metade segue a divisão legal (game.js B.inheritShare)
+    { t: 'Deixar a parte livre da herança pra quem mais te visita', fx: (G, c) => { const top = c.a.bond >= c.b.bond ? c.a : c.b, out = top === c.a ? c.b : c.a; G.flags.heir = top.id; SG_HER.go('fav'); B.bond(top, 5); B.bond(out, -6); S('hap', 4); return `Você anunciou que a parte livre do testamento (metade de tudo; a outra metade é dividida por lei) fica pr${B.gp(top, 'o', 'a')} ${nm(top)}, que te visita toda semana. Na semana seguinte, a família inteira apareceu pra te visitar. Com bolo. (Testamento atualizado.)`; } },
+    { t: (G, c) => (c.gt ? `Deixar a parte livre pr${B.gp(c.gt, 'o', 'a')} ${nm(c.gt)}, ${B.gp(c.gt, 'o gato', 'a gata')}` : 'Deixar a parte livre pra um gato'), fx: (G, c) => { G.flags.heir = 'gato'; SG_HER.go('gato'); B.kids().forEach(k => B.bond(k, -6)); S('hap', 6); return `Você anunciou: "Metade vai pro gato. A outra metade, a lei divide." Ninguém sabe se é piada. Você também não. (Testamento atualizado.)`; } },
     { t: 'Avisar que vai gastar tudo em vida', fx: () => { SG_HER.go('gastar'); S('hap', 6); return 'Você anunciou que a herança vai virar cruzeiro, baile e pudim. Os filhos riram, nervosos. Você não estava brincando.'; } }
   ]
 });

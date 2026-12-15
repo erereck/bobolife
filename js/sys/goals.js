@@ -53,7 +53,7 @@ const D = [
     base: G => ({ b: G.flags.books || 0 }), prog: (G, c) => [Math.max(0, (G.flags.books || 0) - c.b), 3],
     rw: () => B.stat('int', 3), win: () => 'Você até usou a palavra "outrossim" numa conversa.',
     fail: () => B.pick(['Sua meta de leitura parou na página 12 do primeiro livro.', 'O marcador de página continua no capítulo 1, firme como um monumento.']) },
-  { id: 'treino', icon: '🏋️', min: 10, mk: G => G.me.age < 12 ? { k: 2, kid: 1 } : { k: 3 }, n: c => c.kid ? 'Correr no parque 2 vezes' : 'Treinar 3 vezes (academia ou corrida)', how: 'Ações → Mente & corpo',
+  { id: 'treino', icon: '🏋️', min: 10, ok: G => G.me.age < 75 && G.me.hea >= 40, mk: G => G.me.age < 12 ? { k: 2, kid: 1 } : { k: 3 }, n: c => c.kid ? 'Correr no parque 2 vezes' : 'Treinar 3 vezes (academia ou corrida)', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [c.kid ? (A.run || 0) : (A.gym || 0) + (A.run || 0), c.k],
     rw: () => { B.stat('hea', 4); B.stat('look', 2); }, win: () => 'O espelho da academia já te reconhece.',
     fail: c => c.kid ? 'Sua meta de correr no parque perdeu para o videogame. Por WO.' : B.pick(['Sua meta de academia durou até 3 de janeiro.', 'Você pagou a academia o ano inteiro e foi uma vez. Para tirar foto.']) },
@@ -107,7 +107,7 @@ const D = [
     prog: (G, c) => { const m = G.career && G.career.music; return [m ? Math.max(0, (m.singles || 0) + (m.albums || 0) - c.b) : 0, 2]; },
     rw: () => { B.fame(1); B.stat('hap', 2); }, win: () => 'Pelo menos sua mãe ouviu as duas no repeat.',
     fail: () => 'Sua meta de lançar 2 músicas virou um áudio de 14 segundos no celular.' },
-  { id: 'viagem', icon: '✈️', min: 16, ok: G => !!G.job || G.money >= B.price(2000), n: () => 'Viajar', how: 'Ações → Diversão → viagens',
+  { id: 'viagem', icon: '✈️', min: 16, max: 85, ok: G => !!G.job || G.money >= B.price(2000), n: () => 'Viajar', how: 'Ações → Diversão → viagens',
     base: G => ({ b: G.flags.trips || 0 }), prog: (G, c) => [Math.min(1, Math.max(0, (G.flags.trips || 0) - c.b)), 1],
     rw: () => B.stat('hap', 2), win: () => 'Você voltou com 400 fotos e um ímã de geladeira.',
     fail: () => 'Sua viagem dos sonhos ficou no "quem sabe ano que vem". De novo.' },
@@ -245,6 +245,7 @@ B.on('afterYear', G => {
   review(G);
   if (a < 10 || G.prison || B.away() || s.cur) return;
   if (s.off != null && a - s.off <= 3) return; // pelo menos 3 anos de folga entre ofertas
+  if (B.anoCheio && B.anoCheio(G)) return; // ano de retrospectiva (ou já com 3 popups): a meta fica para o ano que vem
   if (!B.chance(P)) return;
   if (offer(G)) s.off = a;
 }, 92);

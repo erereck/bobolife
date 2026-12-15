@@ -559,7 +559,7 @@ ev({
   icon: '🧸', title: (G, c) => `${c.k.first} achou a relíquia`,
   text: (G, c) => `${c.k.first} achou ${the(c.r)} na gaveta. Dois minutos depois, ${ad(c.r, 'ele', 'ela')} ${c.pl}.`,
   choices: [
-    { t: 'Deixar brincar: relíquia também é para usar', fx: live((G, c) => { B.bond(c.k, 6); B.stat('hap', 3); c.r.value = clampV(c.r.value * 0.95); line(c.r, `Virou brinquedo de ${c.k.first} por uma tarde inteira e voltou com um arranhão novo.`); return { t: `Vocês brincaram juntos a tarde toda. ${The(c.r)} voltou com um arranhão novo, e ${c.k.first}, com uma história para contar aos netos.`, c: 'good' }; }) },
+    { t: 'Deixar brincar: relíquia também é para usar', fx: live((G, c) => { B.bond(c.k, 6); B.stat('hap', 3); c.r.value = clampV(c.r.value * 0.95); line(c.r, `Virou brinquedo de ${c.k.first} por uma tarde inteira e voltou com um arranhão novo.`); return { t: `Vocês brincaram ${B.gpar(c.k, 'juntos', 'juntas')} a tarde toda. ${The(c.r)} voltou com um arranhão novo, e ${c.k.first}, com uma história para contar aos netos.`, c: 'good' }; }) },
     { t: (G, c) => `Contar a história ${dele(c.r)}`, fx: live((G, c) => { B.bond(c.k, 4); line(c.r, `${G.me.first} contou a história para ${c.k.first}, que perguntou se dava para jogar no celular.`); return `${c.k.first} ouviu tudo de olhos arregalados e, no final, perguntou: "E dá para jogar no celular?" Quase.`; }) },
     { t: 'Guardar no alto do armário', fx: live((G, c) => { B.bond(c.k, -2); line(c.r, `Foi parar no alto do armário, longe das mãos de ${c.k.first}.`); return `Lá no alto do armário, ${the(c.r)} está a salvo. ${c.k.first} já está planejando como subir.`; }) }
   ]

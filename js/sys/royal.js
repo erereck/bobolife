@@ -255,7 +255,7 @@ R.birth = G => {
   B.log(`Signo: ${me.sign[0]} ${me.sign[1]}. O astrólogo real garante que é um ótimo signo para reinar.`);
   B.log(`${monP.g === 'f' ? 'Sua mãe' : 'Seu pai'} é ${B.gp(monP, 'o', 'a')} ${R.monLabel(r.mon)}, ${B.gp(monP, 'soberano', 'soberana')} da Bobônia há ${B.anos(Math.max(1, G.year - r.mon.since))}.`);
   if (cons) B.log(`${cons.g === 'f' ? 'Sua mãe' : 'Seu pai'} é ${B.gp(cons, 'o Rei consorte', 'a Rainha consorte')} ${B.name(cons)}, ${B.pick(['que coleciona chapéus ridículos', 'que já confundiu o hino nacional com um jingle de margarina', 'que só aceitou o casamento por causa do bolo', 'que fala com os cavalos do estábulo real'])}.`);
-  if (sibs.length) B.log(`À sua frente na linha de sucessão: ${sibs.map(s => `${B.gp(s, 'o príncipe', 'a princesa')} ${s.first}`).join(', ')}. Você está em ${k}º lugar na fila do trono.`);
+  if (sibs.length) B.log(`À sua frente na linha de sucessão: ${(l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]))(sibs.map(s => `${B.gp(s, 'o príncipe', 'a princesa')} ${s.first}`))}. Você está em ${k}º lugar na fila do trono.`);
   else B.log(`Você é ${B.g('o primeiro', 'a primeira')} na linha de sucessão: ${B.g('príncipe herdeiro', 'princesa herdeira')}! Sem pressão.`, 'good');
   B.log('A família real é absurdamente rica: o palácio tem 300 quartos, 40 banheiros e nenhum carregador de celular que funcione.');
   B.log(`Traços de personalidade: ${me.traits.map(t => B.TRAITS[t].icon + ' ' + (B.traitName ? B.traitName(t) : B.TRAITS[t].name)).join(', ')}.`);
@@ -813,7 +813,7 @@ B.ev({
   setup: G => { const sp = B.spouse(); return sp && !B.kids().length ? { sp } : null; },
   text: 'Os jornais contam os dias, o Conselho Real faz planilhas e até os pombos parecem perguntar: cadê o herdeiro do trono?',
   choices: [
-    { t: 'Tentar ter um bebê', fx: (G, c) => { if (B.sys.people && B.sys.people.baby && B.chance(0.55)) { pop(8); const r = B.sys.people.baby(c.sp, true); return { t: 'O reino comemora! ' + (r && r.t ? r.t : 'Nasceu o herdeiro!'), c: 'good big' }; } return 'Vocês tentaram, mas a cegonha está atrasada. O Conselho Real adicionou mais uma aba na planilha.'; } },
+    { t: (G, c) => (c && c.sp && c.sp.g === G.me.g ? 'Adotar um bebê (o reino inteiro vai opinar)' : 'Tentar ter um bebê'), fx: (G, c) => { const mesmo = c.sp.g === G.me.g; if (B.sys.people && B.sys.people.baby && B.chance(mesmo ? 0.75 : 0.55)) { pop(8); const r = B.sys.people.baby(c.sp, true, mesmo); return { t: (mesmo ? 'O reino comemora a adoção! ' : 'O reino comemora! ') + (r && r.t ? r.t : 'Chegou o herdeiro!'), c: 'good big' }; } return mesmo ? 'A fila de adoção anda devagar, até para a realeza. O Conselho Real adicionou mais uma aba na planilha.' : 'Vocês tentaram, mas a cegonha está atrasada. O Conselho Real adicionou mais uma aba na planilha.'; } },
     { t: 'Adotar um cachorro e chamar de herdeiro', fx: () => { B.addPet({ species: 'Cachorro', name: 'Duque Biscoito' }); B.stat('hap', 6); pop(-2); return 'Duque Biscoito foi apresentado ao povo na sacada. Ele latiu para o hino. O Conselho Real não achou graça.'; } },
     { t: '"Eu vou viver para sempre"', fx: () => { pop(-4); return 'Você declarou que pretende viver para sempre, então herdeiro é desnecessário. O médico real tossiu.'; } }
   ]
@@ -831,7 +831,7 @@ B.ev({
   id: 'ry_cachorro', min: 6, max: 80, p: 0.1, cond: K, icon: '🐕', title: 'O cão real',
   text: 'O Canil Real apresentou o novo filhote da família: um salsichinha de pedigree com o nome oficial de Sir Bartolomeu Paçoca Terceiro.',
   choices: [
-    { t: 'Adotar e dar um título de nobreza', fx: () => { B.addPet({ species: 'Cachorro', name: 'Sir Paçoca', age: 0 }); B.stat('hap', 8); pop(3); return { t: 'Sir Paçoca foi nomeado Duque do Tapete Persa. Ele já roeu três tronos.', c: 'good' }; } },
+    { t: 'Adotar e dar um título de nobreza', fx: () => { B.addPet({ species: 'Cachorro', name: 'Sir Paçoca', age: 0, g: 'm' }); B.stat('hap', 8); pop(3); return { t: 'Sir Paçoca foi nomeado Duque do Tapete Persa. Ele já roeu três tronos.', c: 'good' }; } },
     { t: 'Adotar e deixar ser só um cachorro', fx: () => { B.addPet({ species: 'Cachorro', name: 'Paçoca', age: 0 }); B.stat('hap', 8); return { t: 'Paçoca virou só Paçoca. Ele está ótimo com isso.', c: 'good' }; } },
     { t: 'Doar para uma família do povo', fx: () => { B.stat('karma', 3); pop(2); return 'Você doou o filhote para uma família da capital. Eles mandam foto toda semana.'; } }
   ]
@@ -912,7 +912,7 @@ B.ev({
 });
 B.ev({
   id: 'ry_ex_vida', min: 18, max: 100, p: 0.12, once: false, cond: G => !!G.royal && ['deposto', 'emerito', 'renunciou', 'nobre'].includes(G.royal.st), icon: '🏰',
-  fx: G => B.pick([`Você abriu um canal de culinária: "Cozinhando como ${R.fullTitle(G)}". O bordão é "com classe e sem sal".`, 'Você foi a um casamento chique e sentou na mesa das crianças. Ninguém lembrava do protocolo.', 'Você vendeu uma colher de prata da família num brechó. O dono do brechó fez uma reverência.', 'Você virou jurado de um concurso de bolos de festa. Deu nota 10 para todos, com muita pompa.'])
+  fx: G => B.pick([`Você abriu um canal de culinária: "Cozinhando como ${R.fullTitle(G)}". O bordão é "com classe e sem sal".`, 'Você foi a um casamento chique e sentou na mesa das crianças. Ninguém lembrava do protocolo.', 'Você vendeu uma colher de prata da família num brechó. O dono do brechó fez uma reverência.', `Você virou ${B.g('jurado', 'jurada')} de um concurso de bolos de festa. Deu nota 10 para todos, com muita pompa.`])
 });
 // súditos comuns na Bobônia
 B.ev({

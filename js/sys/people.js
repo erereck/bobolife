@@ -45,7 +45,7 @@ B.on('year', G => {
       });
     }
     // renda do cônjuge
-    if (pt.rel === 'conjuge' && pt.job && !/Desempreg|Aposent/.test(pt.job) && pt.age < 67) B.money(B.price(B.rand(6000, 24000)));
+    if (pt.rel === 'conjuge' && pt.job && !/Desempreg|Aposent/.test(pt.job) && pt.age < 67) { const M = B.sys.money, v = M && M.spouseIncome ? M.spouseIncome(pt) : B.price(15000); B.money(v); G.yr.spouse = (G.yr.spouse || 0) + v; } // pela profissão do cônjuge (money.js)
     if (pt.rel === 'conjuge' && B.chance(0.05) && pt.bond < 50 && !G.flags.affairSpouse) { G.flags.affairSpouse = true; pt.cheating = true; }
   }
   // filhos crescem
@@ -59,7 +59,8 @@ B.on('year', G => {
       const sp = K2 && K2.spouseOf(k);
       const ng = B.chance(0.5) ? 'm' : 'f', n = B.newNpc({ rel: 'neto', g: ng, age: 0, first: B.freshName(ng, G.country), last: k.last, av: B.mixAv(k.av, sp ? sp.av : null), bond: B.rand(60, 90) });
       if (K2) K2.tagNeto(n, k); else n.parentId = k.id;
-      B.log(`${sp ? B.first(k) + ' e ' + B.first(sp) + ' tiveram' : B.first(k) + ' teve'} ${B.gp(n, 'um filho', 'uma filha')}! Você ganhou ${B.gp(n, 'um neto', 'uma neta')}: ${n.first}. 👶`, 'good');
+      const mesmo = sp && sp.g === k.g; // casal do mesmo gênero: adoção, inseminação ou barriga solidária
+      B.log(`${mesmo ? `${B.first(k)} e ${B.first(sp)} ${B.gp(n, 'receberam um filho', 'receberam uma filha')} (${B.pick(k.g === 'f' ? ['inseminação', 'adoção'] : ['barriga solidária', 'adoção'])})` : sp ? B.first(k) + ' e ' + B.first(sp) + ' tiveram ' + B.gp(n, 'um filho', 'uma filha') : B.first(k) + ' teve ' + B.gp(n, 'um filho', 'uma filha')}! Você ganhou ${B.gp(n, 'um neto', 'uma neta')}: ${n.first}. 👶`, 'good');
       B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶', n.id);
     }
     k.int = B.clamp(k.int + (k.age < 18 ? B.rand(-1, 2) : 0));
@@ -80,7 +81,7 @@ B.on('year', G => {
   for (const f of B.friends()) if (f.bond < 8 && B.chance(0.5)) { f.rel = 'conhecido'; B.log(`Você e ${B.name(f)} perderam o contato.`); }
   // custo dos filhos
   const deps = B.kids().filter(k => k.age < 18 && !k.away).length;
-  if (deps) { const c = B.price(7000) * deps * (B.trait('economico') ? 0.85 : 1); B.money(-c); }
+  if (deps) { const c = Math.round(B.price(7000) * deps * (B.trait('economico') ? 0.85 : 1)); B.money(-c); G.yr.kids = (G.yr.kids || 0) + c; } // aparece no Resumo do ano
 }, 60);
 
 // ---------- tela principal ----------
@@ -144,6 +145,12 @@ P.actionsFor = p => {
     return out;
   }
   const kid = p.age < 6;
+  // pai que sumiu: não dá colo nem trocado; a partir dos 12 dá para procurar
+  if (r === 'pai' && p.away) {
+    out.push({ h: a < 12 ? `${B.first(p)} não participa da sua vida` : 'Ele sumiu da sua vida' });
+    if (a >= 12) out.push(A('📱', 'Procurar nas redes sociais', () => P.findDad(p)));
+    return out;
+  }
   out.push({ h: 'Interações' });
   if (a < 3) {
     out.push(A('😊', 'Sorrir', () => P.babySmile(p)));
@@ -156,7 +163,7 @@ P.actionsFor = p => {
   if (!kid) { if (a >= 4) out.push(A('🥰', 'Elogiar', () => P.compliment(p))); if (a >= 8) out.push(A('🎁', 'Dar presente', () => P.gift(p))); out.push(A('🤗', 'Abraçar', () => P.hug(p))); }
   if (a >= 6 && (['mae', 'pai', 'avo', 'padrasto'].includes(r) || (r === 'conjuge') || (r === 'filho' && p.age >= 25) || (['amigo', 'melhoramigo', 'irmao'].includes(r) && p.age >= 18))) out.push(A('💸', a < 14 ? 'Pedir um trocado' : 'Pedir dinheiro', () => P.askMoney(p)));
   if (a >= 8 && !kid) out.push(A('😜', 'Pregar uma peça', () => P.prank(p)), A('😤', 'Discutir', () => P.argue(p)), A('🤬', 'Insultar', () => P.insult(p)));
-  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'avo', 'mae', 'pai', 'padrasto'].includes(r) && !isPartner(p) && (a < 18 || p.age >= 18)) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
+  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'avo', 'mae', 'pai', 'padrasto'].includes(r) && !isPartner(p) && a <= 70 && p.age <= 75 && (B.G.me.hea || 0) >= 35 && (a >= 18 ? p.age >= 18 : (p.age < 18 && Math.abs(p.age - a) <= 3))) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
   // específicos
   if (['amigo', 'colega', 'conhecido'].includes(r) && a >= 6) out.push(A('⭐', 'Chamar de melhor amig' + B.gp(p, 'o', 'a'), () => P.bestie(p)));
   if (['amigo', 'melhoramigo', 'colega', 'conhecido', 'ex'].includes(r) && a >= 14 && p.age >= 14 && ((a >= 18 && p.age >= 18 && Math.abs(p.age - a) < 25) || (a < 18 && p.age < 18 && Math.abs(p.age - a) <= 2))) out.push(A('😏', 'Dar em cima', () => P.flirt(p)));
@@ -189,6 +196,7 @@ P.talk = p => {
   if (!lim(p, 'talk', 3)) return busy;
   const kid = B.age() < 12 || p.age < 12, teen = B.age() < 18 || p.age < 18;
   const topics = kid ? ['desenho animado', 'dinossauros', 'por que o céu é azul', 'o recreio'] : p.age > 60 ? ['como as coisas eram na época ' + B.gp(p, 'dele', 'dela'), 'remédios', 'a novela das nove', 'o preço do tomate'] : teen ? ['futebol', 'a última fofoca', 'séries', 'memes', 'a escola', 'videogame', 'o Bobo Brother Brasil', 'o sentido da vida'] : ['futebol', 'a última fofoca', 'séries', 'política (erro!)', 'o sentido da vida', 'memes', 'o Bobo Brother Brasil', 'trabalho'];
+  if (p.age < 3 && p.rel !== 'pet') { B.bond(p, Math.round(B.rand(2, 6) * charm())); return { t: B.pick([`Você conversou com ${B.first(p)} em língua de bebê. A resposta foi "agu" e uma baba no seu ombro.`, `Você fez careta para ${B.first(p)} e ganhou uma gargalhada banguela.`, `Você cantou a música da galinha para ${B.first(p)}, que bateu palminha fora do ritmo.`]), icon: '👶', c: 'good' }; }
   const t = B.pick(topics);
   if (B.chance(0.82)) { B.bond(p, Math.round(B.rand(2, 7) * charm())); return { t: `Você e ${B.first(p)} conversaram sobre ${t}.`, icon: '💬', c: 'good' }; }
   B.bond(p, -B.rand(2, 6)); return { t: `Você e ${B.first(p)} conversaram sobre ${t} e acabaram brigando.`, icon: '💬', c: 'bad' };
@@ -196,7 +204,7 @@ P.talk = p => {
 P.spend = p => {
   if (!lim(p, 'spend', 2)) return busy;
   const kid = B.age() < 12 || p.age < 12, teen = B.age() < 18 || p.age < 18; // criança não vai ao boteco nem à roda de samba
-  const what = p.rel === 'pet' ? 'brincando' : B.pick(kid ? ['no parquinho', 'montando bloquinhos', 'vendo desenho', 'empinando pipa'] : p.age > 65 ? ['jogando dominó', 'tomando café com bolo', 'vendo álbuns de fotos', 'na pracinha'] : teen ? ['no shopping', 'jogando videogame', 'vendo um filme', 'fazendo trilha', 'tomando açaí', 'andando de bicicleta'] : ['no shopping', 'num churrasco', 'jogando videogame', 'vendo um filme', 'numa roda de samba', 'no boteco', 'fazendo trilha']);
+  const what = p.rel === 'pet' ? 'brincando' : p.age < 3 ? B.pick(['no tapetinho de atividades', 'brincando de esconde-esconde (o bebê sempre ganha)', 'empilhando blocos para derrubar']) : B.pick(kid ? ['no parquinho', 'montando bloquinhos', 'vendo desenho', 'empinando pipa'] : p.age > 65 ? ['jogando dominó', 'tomando café com bolo', 'vendo álbuns de fotos', 'na pracinha'] : teen ? ['no shopping', 'jogando videogame', 'vendo um filme', 'fazendo trilha', 'tomando açaí', 'andando de bicicleta'] : ['no shopping', 'num churrasco', 'jogando videogame', 'vendo um filme', 'numa roda de samba', 'no boteco', 'fazendo trilha']);
   B.bond(p, Math.round(B.rand(4, 10) * charm())); B.stat('hap', B.rand(1, 4));
   return { t: `Você passou um tempo com ${B.first(p)} ${what}.`, icon: '⏰', c: 'good' };
 };
@@ -219,7 +227,19 @@ P.gift = async p => {
   const gain = Math.min(30, Math.round(4 + Math.log10(v) * 4));
   B.bond(p, gain); B.stat('karma', 1);
   if (v >= 90000) { B.npcCash(p, cost); B.memory('Deu um carro para ' + B.first(p), '🚗'); }
-  return { t: `Você deu ${what} para ${B.first(p)}. ${B.pick(['Amou!', 'Ficou emocionad' + B.gp(p, 'o', 'a') + '!', 'Postou nos stories agradecendo.'])}`, icon: '🎁', c: 'good' };
+  return { t: `Você deu ${what} para ${B.first(p)}. ${B.first(p)} ${B.pick(['amou!', 'ficou emocionad' + B.gp(p, 'o', 'a') + '!', 'postou nos stories agradecendo.'])}`, icon: '🎁', c: 'good' };
+};
+// pai que sumiu: uma busca por ano; às vezes ele responde e volta (devagar) para a sua vida
+P.findDad = p => {
+  if (!lim(p, 'findDad', 1)) return { t: 'Você já procurou este ano. O perfil continua lá, parado, com a mesma foto de óculos escuros.', icon: '📱' };
+  const n = B.first(p);
+  if (B.chance(0.28)) {
+    p.away = false; p.bond = Math.max(p.bond || 0, 22); B.stat('hap', B.rand(-2, 6));
+    B.memory(`Reencontrou o pai, ${n}`, '📱');
+    return { keep: true, t: `Você achou ${n} numa rede social e mandou mensagem. Ele demorou três dias e respondeu: "Eu pensava em você todo aniversário." Vocês marcaram um café. Foi estranho, foi pouco, mas foi um começo.`, icon: '📱' };
+  }
+  B.stat('hap', -2);
+  return { t: B.pick([`Você achou o perfil de ${n}: foto de pescaria, nenhum post há anos. Mandou mensagem. Visualizou e não respondeu.`, `${n} tem outra família agora, com cachorro e churrasqueira na foto de capa. Você fechou o aplicativo e foi lavar a louça.`, `Nenhum ${n} com esse sobrenome tem cara de pai seu. Ou ele mudou de nome, ou de planeta.`]), icon: '📱' };
 };
 P.hug = p => {
   if (!lim(p, 'hug', 2)) return busy;
@@ -237,7 +257,7 @@ P.askMoney = p => {
     B.money(v); B.bond(p, -2);
     return { t: `${B.first(p)} te deu ${B.fmt(v)}.${B.age() < 12 ? ' "Não conta pra ninguém."' : ''}`, icon: '💸', c: 'good' };
   }
-  B.bond(p, -4); return { t: `${B.first(p)} disse não. ${B.pick(['"Dinheiro não dá em árvore."', '"Vai trabalhar!"', '"Tô mais quebrad' + B.gp(p, 'o', 'a') + ' que você."', 'E ainda te deu um sermão.'])}`, icon: '🙅', c: 'bad' };
+  B.bond(p, -4); return { t: `${B.first(p)} disse não. ${B.pick(['"Dinheiro não dá em árvore."', B.age() >= 65 || B.G.flags.retired ? '"Na sua idade, pedindo dinheiro?"' : '"Vai trabalhar!"', '"Tô mais quebrad' + B.gp(p, 'o', 'a') + ' que você."', 'E ainda te deu um sermão.'])}`, icon: '🙅', c: 'bad' };
 };
 P.prank = p => {
   if (!lim(p, 'prank', 1)) return busy;
@@ -259,6 +279,7 @@ P.insult = p => {
   return { t: `Você chamou ${B.first(p)} de ${ins}.`, icon: '🤬', c: 'bad' };
 };
 P.fight = async p => {
+  if (B.age() > 70 || (B.G.me.hea || 0) < 35 || p.age > 75) return { t: 'Seu corpo vetou a ideia antes de você levantar da cadeira. Fica no bate-boca mesmo.', icon: '🦴' };
   if (!lim(p, 'fight', 1)) return busy;
   const win = await B.mini.fight({ name: B.first(p), foe: p, power: Math.round((p.hea || 60) / 2 + p.age / 3) });
   B.bond(p, -20); B.stat('karma', -3);
@@ -332,7 +353,7 @@ P.night = p => {
   if (fertile && B.chance(p.rel === 'conjuge' ? 0.12 : 0.06)) return P.baby(p, false);
   return { t: `Você e ${B.first(p)} tiveram uma noite romântica. 🌙`, icon: '🌙', c: 'good' };
 };
-P.baby = (other, planned, adopted) => {
+P.baby = (other, planned, adopted, proc) => {
   const me = B.me(), G = B.G;
   const g = B.chance(0.5) ? 'm' : 'f';
   const av = adopted ? B.avGen() : B.mixAv(me.av, other ? other.av : null);
@@ -340,7 +361,7 @@ P.baby = (other, planned, adopted) => {
   if (other) kid.otherParent = other.id;
   B.stat('hap', 15);
   B.incFlag('kids');
-  const txt = adopted ? `Você adotou ${B.gp(kid, 'um menino', 'uma menina')} de ${B.anos(kid.age)}!` : planned ? `Nasceu! ${B.gp(kid, 'É um menino', 'É uma menina')}! 👶` : `Surpresa! ${other ? B.first(other) + ' e você vão' : 'Você vai'} ter um bebê... e ${B.gp(kid, 'é um menino', 'é uma menina')}! 👶`;
+  const txt = adopted ? (kid.age === 0 ? `Você adotou ${B.gp(kid, 'um recém-nascido', 'uma recém-nascida')}!` : `Você adotou ${B.gp(kid, 'um menino', 'uma menina')} de ${B.anos(kid.age)}!`) : planned && proc ? `A ${me.g === 'f' && other && other.g === 'f' ? 'inseminação' : 'barriga solidária'} deu certo! ${B.gp(kid, 'É um menino', 'É uma menina')}! 👶` : planned ? `Nasceu! ${B.gp(kid, 'É um menino', 'É uma menina')}! 👶` : `Surpresa! ${other ? B.first(other) + ' e você vão' : 'Você vai'} ter um bebê... e ${B.gp(kid, 'é um menino', 'é uma menina')}! 👶`;
   B.memory((adopted ? 'Adotou ' : 'Nasceu ') + B.gp(kid, 'o filho ', 'a filha ') + kid.first, '👶', kid.id);
   setTimeout(async () => {
     const nm = await UI().ask('Nome do bebê', `Como vai se chamar ${B.gp(kid, 'seu filho', 'sua filha')}?`, kid.first, { icon: '👶', max: 18 });
@@ -356,10 +377,10 @@ P.propose = async p => {
   const i = await UI().modal({ icon: '💍', title: 'Pedido de casamento', text: `Com que anel você vai pedir ${B.first(p)} em casamento?`, choices: opts.map(o => ({ t: o[0] + (o[1] ? ' · ' + B.fmt(B.price(o[1])) : '') })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
   const cost = B.price(opts[i][1]);
-  if (!B.pay(cost)) return { t: 'Você não tem dinheiro para esse anel.', icon: '💸', c: 'bad' };
+  if (cost > 0 && !B.pay(cost)) return { t: 'Você não tem dinheiro para esse anel.', icon: '💸', c: 'bad' };
   if (cost) B.addItem({ kind: 'joia', name: opts[i][0], icon: '💍', value: Math.round(cost * 0.6) }).given = true;
   const ch = p.bond / 110 + i * 0.05 + ((p.together || 0) >= 2 ? 0.1 : -0.1);
-  if (B.chance(ch)) { p.rel = 'noivo'; B.bond(p, 12); B.stat('hap', 15); B.memory('Ficou noiv' + B.o() + ' de ' + B.first(p), '💍'); return { t: `${B.first(p)} disse SIM! Vocês estão noivos! 💍`, icon: '💍', c: 'good big', confetti: true }; }
+  if (B.chance(ch)) { p.rel = 'noivo'; B.bond(p, 12); B.stat('hap', 15); B.memory('Ficou noiv' + B.o() + ' de ' + B.first(p), '💍'); return { t: `${B.first(p)} disse SIM! Vocês estão noiv${B.gpar(p, 'os', 'as')}! 💍`, icon: '💍', c: 'good big', confetti: true }; }
   B.bond(p, -15); B.stat('hap', -15);
   if (B.chance(0.3)) { p.rel = 'ex'; return { t: `${B.first(p)} disse não... e terminou com você na frente de todo mundo.`, icon: '💔', c: 'bad big' }; }
   return { t: `${B.first(p)} disse que ainda não está pront${B.gp(p, 'o', 'a')}. Que climão.`, icon: '😬', c: 'bad' };
@@ -489,7 +510,8 @@ P.viewApp = () => {
   };
 };
 P.swipe = like => {
-  const G = B.G, st = G.yr.app; const p = st.deck[st.i];
+  const G = B.G, st = G.yr && G.yr.app; if (!st || !st.deck) return null; // o ano virou durante a animação do cartão
+  const p = st.deck[st.i];
   st.i++; if (st.i >= st.deck.length) { st.deck = Array.from({ length: 8 }, () => P.candidate()); st.i = 0; }
   if (!like) return null;
   st.left--;
@@ -529,13 +551,13 @@ P.viewFamilyPlan = () => {
 };
 P.tryBaby = (pt, bio) => {
   if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
-  if (pt && pt.age < 18) return { t: 'Vocês ainda são muito novos para isso.', icon: '✋' };
+  if (pt && pt.age < 18) return { t: `Vocês ainda são muito nov${B.gpar(pt, 'os', 'as')} para isso.`, icon: '✋' };
   if (B.age() < 18) return { t: `Calma, você ainda é muito ${B.g('novo', 'nova')} para isso.`, icon: '✋' };
   if (!B.limit('trybaby', 1)) return { t: 'Vocês já tentaram este ano.', icon: '⏳' };
-  if (!bio) { const c = B.price(25000); if (!B.pay(c)) return { t: `O procedimento custa ${B.fmt(c)}.`, icon: '💸', c: 'bad' }; }
+  if (!bio) { const c = B.price(25000); if (!B.pay(c)) return { t: `A ${pt && pt.g === 'f' && B.me().g === 'f' ? 'inseminação' : 'barriga solidária'} custa ${B.fmt(c)}.`, icon: '💸', c: 'bad' }; }
   if (pt.bond < 40 && B.chance(0.6)) return { t: `${B.first(pt)} não quer ter filhos agora.`, icon: '🙅', c: 'bad' };
   const age = Math.max(B.age(), pt.age);
-  if (B.chance(age > 42 ? 0.25 : 0.65)) return P.baby(pt, true);
+  if (B.chance(age > 42 ? 0.25 : 0.65)) return P.baby(pt, true, false, !bio);
   return { t: 'Vocês tentaram, mas não foi dessa vez.', icon: '🍼' };
 };
 P.adopt = () => {

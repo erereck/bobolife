@@ -805,7 +805,7 @@ EV({
   choices: [
     { t: () => `${B.g('Tio', 'Tia')} legal: sorvete e videogame`, fx: (G, c) => { B.bond(c.k, 12); B.stat('hap', 4); if (B.chance(0.4)) return `${B.first(c.k)} voltou pra casa elétric${B.gp(c.k, 'o', 'a')} às 22h. Você foi proibid${B.o()} de ser babá por um mês. Valeu a pena.`; return ok(`${B.first(c.k)} disse que você é ${B.g('o tio favorito', 'a tia favorita')}. Isso vale mais que qualquer promoção.`); } },
     { t: 'Programa educativo: museu', fx: (G, c) => { B.bond(c.k, 6); B.stat('int', 1); return `${B.first(c.k)} amou os dinossauros e fez 340 perguntas. Você sabia a resposta de quatro.`; } },
-    { t: 'Colocar desenho e cochilar', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', -2); return ruim('Você acordou e a sala estava decorada com canetinha. Inclusive você.'); } B.bond(c.k, 4); B.stat('hap', 3); return 'Os dois cochilaram no sofá vendo desenho. O sábado mais tranquilo da história das babás.'; } }
+    { t: 'Colocar desenho e cochilar', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', -2); return ruim('Você acordou e a sala estava decorada com canetinha. Inclusive você.'); } B.bond(c.k, 4); B.stat('hap', 3); return B.gpar(c.k, 'Os dois', 'As duas') + ' cochilaram no sofá vendo desenho. O sábado mais tranquilo da história das babás.'; } }
   ]
 });
 
@@ -1033,7 +1033,7 @@ EV({
   choices: [
     { t: 'Se esconder atrás dos melões', fx: (G, c) => { if (B.chance(0.5)) { B.stat('hap', 1); return `Funcionou! Você esperou 20 minutos agachad${B.o()} e saiu com cãibra e dignidade.`; } B.stat('hap', -3); return ruim(`${B.first(c.ex)} te viu agachad${B.o()} atrás dos melões e acenou. Você acenou de volta com um melão.`); } },
     { t: 'Cumprimentar com confiança', fx: (G, c) => { if (B.chance(B.trait('carismatico') ? 0.75 : 0.4)) { B.stat('hap', 5); B.bond(c.ex, 5); return ok(`Você disse "oi, sumid${B.gp(c.ex, 'o', 'a')}!" com tanta confiança que o pijama virou look. ${B.first(c.ex)} saiu impressionad${B.gp(c.ex, 'o', 'a')}.`); } B.stat('hap', -2); return 'Você começou confiante e terminou explicando as quatro lasanhas: "são pra uma festa". Não eram.'; } },
-    { t: 'Fingir uma ligação importante', fx: () => { B.stat('hap', -2); return 'Você fingiu uma ligação com "o pessoal de Londres". O celular tocou no meio da encenação. Era sua mãe.'; } },
+    { t: 'Fingir uma ligação importante', fx: () => { B.stat('hap', -2); return `Você fingiu uma ligação com "o pessoal de Londres". O celular tocou no meio da encenação. ${B.npcs('mae').length ? 'Era sua mãe.' : 'Era a operadora oferecendo um plano novo.'}`; } },
     { t: 'Chamar pra um café', cond: () => !B.partner(), fx: (G, c) => { if (B.chance(B.trait('romantico') ? 0.45 : 0.3)) { c.ex.rel = 'namorado'; c.ex.together = 0; B.bond(c.ex, 25); B.stat('hap', 8); return ok(`O café virou almoço, o almoço virou jantar. Você e ${B.first(c.ex)} voltaram. Os amigos já estão revirando os olhos.`); } B.bond(c.ex, 5); return 'O café foi bom, mas lembrou vocês do motivo do término. Ficou uma amizade de "curtir os stories".'; } }
   ]
 });
@@ -1056,12 +1056,13 @@ EV({
   id: 'ya_moveis_casal', min: 20, max: 35, p: 0.04,
   cond: () => !!morandoJunto(),
   icon: '🪑', title: 'Teste de casal',
-  fx: () => { const p = morandoJunto(); if (p) B.bond(p, 2); return 'Vocês montaram juntos um móvel de caixa. O relacionamento sobreviveu. O móvel está torto. Ninguém fala sobre isso.'; }
+  fx: () => { const p = morandoJunto(); if (p) B.bond(p, 2); return 'Vocês montaram ' + B.gpar(p, 'juntos', 'juntas') + ' um móvel de caixa. O relacionamento sobreviveu. O móvel está torto. Ninguém fala sobre isso.'; }
 });
 
 EV({
   id: 'ya_sair_armario', min: 18, max: 35, p: 0.12, cd: 3,
-  cond: G => G.me.orient !== 'h' && !G.flags.out,
+  // quem já namora, noivou ou casou com alguém do mesmo gênero na frente da família já contou
+  cond: G => G.me.orient !== 'h' && !G.flags.out && !G.npcs.some(p => p.alive && ['namorado', 'noivo', 'conjuge'].includes(p.rel) && p.g === G.me.g && (p.rel !== 'namorado' || (p.together || 0) >= 2)),
   icon: '🌈', title: 'Hora de contar?',
   text: () => `Você já se entende, já se aceita e está cansad${B.o()} de desconversar quando a tia pergunta dos "namoradinhos". Talvez seja hora de contar pra família.`,
   choices: [

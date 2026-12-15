@@ -24,7 +24,7 @@ C.check = d => {
   if (me.age < (r.minAge || (d.pt ? 14 : 18))) why.push(`idade mínima ${r.minAge || (d.pt ? 14 : 18)}`);
   if (r.maxAge && me.age > r.maxAge) why.push(`idade máxima ${r.maxAge}`);
   if (r.study && !['facul', 'tecnico', 'pos'].includes(e.stage)) why.push('estar matriculad' + B.o() + ' em faculdade ou técnico');
-  if (d.br && G.country !== 'BR') why.push('vaga que só existe no Brasil');
+  if ((d.br || d.concurso) && G.country !== 'BR') why.push('vaga que só existe no Brasil');
   if (!d.pt && B.inSchool() && !['pos'].includes(e.stage) && me.age < 18) why.push('termine a escola');
   if ((r.edu || 0) > e.level) why.push(B.EDU_NAMES[r.edu]);
   if (r.major && r.major.length && !r.major.some(m => (e.majors || []).includes(m))) why.push('formação em ' + r.major.slice(0, 2).map(m => (B.majorDef(m) || {}).name || m).join(' ou ') + (r.major.length > 2 ? '…' : ''));
@@ -37,21 +37,65 @@ C.check = d => {
   return why;
 };
 
+// idade mínima de cada degrau: ladder[i][2] quando a escada define; senão, a partir da idade de entrada, +5 anos por degrau
+// (meio período não tem: é emprego de estudante)
+C.minAge = (d, i) => { const l = d && d.ladder && d.ladder[i]; if (!l) return 0; if (l[2] != null) return l[2]; if (d.pt || i <= 0) return 0; return Math.max(22, (d.req && d.req.minAge) || 18) + i * 5; };
+// maior degrau já alcançado em cada carreira (a experiência conta quando volta ao mercado)
+C.noteBest = (G, j) => { if (!j || j.custom || !j.id) return; const b = G.flags.bestLvl = G.flags.bestLvl || {}; if ((b[j.id] ?? -1) < (j.lvl || 0)) b[j.id] = j.lvl || 0; };
+// degrau de entrada: mesma carreira, um abaixo do melhor que já teve; outra carreira da mesma área (com exigência de estudo
+// igual ou menor), dois abaixo. Concurso e farda sempre começam do início, e cada degrau respeita a idade mínima
+C.hireLvl = (G, d) => {
+  if (!d || !d.ladder || d.pt || d.concurso || /^ml_/.test(d.id)) return 0;
+  const b = G.flags.bestLvl || {}, ed = (d.req && d.req.edu) || 0;
+  let lvl = 0;
+  if (b[d.id] != null) lvl = b[d.id] - 1;
+  else { let m = -1; for (const id in b) { const o = B.jobDef(id); if (o && o.id !== d.id && !o.pt && o.cat === d.cat && ((o.req && o.req.edu) || 0) >= ed) m = Math.max(m, b[id]); } lvl = m - 2; }
+  lvl = Math.max(0, Math.min(d.ladder.length - 1, lvl));
+  while (lvl > 0 && G.me.age < C.minAge(d, lvl)) lvl--;
+  return lvl;
+};
+// promoção: nunca reduz o salário (paga pelo menos +5% sobre o que já ganhava; o aumento acumulado vira bônus na faixa nova)
+C.promote = (G, d, byTime) => {
+  const j = G.job, old = C.salary(G);
+  j.lvl++; j.yrsLvl = 0;
+  const base = B.price(d.ladder[j.lvl][1]);
+  j.raise = Math.max(0, Math.min(C.RAISE_CAP, old * 1.05 / Math.max(1, base) - 1));
+  C.noteBest(G, j);
+  B.log(`Você foi promovid${B.o()} a ${B.jt(d.ladder[j.lvl][0])}${byTime ? ' por tempo de casa' : ''}! 🎉 Novo salário: ${B.fmt(C.salary(G))}/ano.`, 'good big');
+  B.memory('Promovid' + B.o() + ' a ' + B.jt(d.ladder[j.lvl][0]), '📈');
+  B.stat('hap', byTime ? 5 : 8);
+  if (j.lvl === d.ladder.length - 1) B.setFlag('topCareer');
+};
+// saves antigos somavam salários nominais na média do INSS: converte uma vez para reais de hoje (pela inflação média, ~√cpi)
+C.migrateSal = G => { if (!G || !G.flags || G.flags.salReal) return; if (G.flags.salSum > 0) G.flags.salSum = Math.round(G.flags.salSum / Math.sqrt(G.cpi || 1)); G.flags.salReal = 1; };
+// rescisão de quem é cortado numa reestruturação (aviso prévio + FGTS + multa): proporcional ao salário e ao tempo de casa.
+// Concursado e militar não têm rescisão de firma (devolve 0). Uso nos eventos: const v = B.severance(G) * (k ?? 1)
+B.severance = (G = B.G) => {
+  const j = G && G.job; if (!j) return 0;
+  const d = B.jobDef(j.id); if ((d && d.concurso) || /^ml_/.test(j.id || '')) return 0;
+  return Math.round(C.salary(G) * Math.min(1.5, 0.15 + (j.yrs || 0) * 0.08));
+};
+
 // ---------- ciclo anual ----------
 B.on('year', G => {
+  C.migrateSal(G);
   // bolsa da pós
   if (G.edu.stage === 'pos' && G.flags.posStipend && !G.prison && !(G.space && G.space.away)) { B.money(B.price(G.flags.posStipend)); }
-  // aposentadoria
-  if (G.flags.retired && G.pension) { B.money(B.price(G.pension)); }
-  const j = G.job; if (!j || G.prison) return;
+  // aposentadoria: renda tributável (a tabela do IR isenta até R$ 28 mil, como a reserva militar)
+  if (G.flags.retired && G.pension) { B.earn(B.price(G.pension)); }
+  const j = G.job;
+  if (!j || G.prison) { C.autoRetire(G); return; }
   const d = B.jobDef(j.id);
   if (!d && !j.custom) { G.job = null; return; }
   if (d && d.req && d.req.maxAge && G.me.age > d.req.maxAge) { G.job = null; B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; }); B.log(`Seu contrato de ${B.jt(d.name).toLowerCase()} terminou: aos ${G.me.age} anos, a lei já não te considera tão jovem assim.`); return; }
   j.yrs++; j.yrsLvl = (j.yrsLvl || 0) + 1;
   const sal = C.salary(G);
-  B.money(sal);
+  // salário de emprego entra inteiro, mesmo para menor (jovem aprendiz recebe o que a vaga anuncia)
+  B._kidRelease = true; try { B.money(sal); } finally { B._kidRelease = false; }
+  G.yr.salPaid = (G.yr.salPaid || 0) + sal; // o IR do ano cobra o salário pago, mesmo se o emprego acabar ou mudar de faixa
   G.flags.inssYears = (G.flags.inssYears || 0) + (d && d.pt ? 0.5 : 1);
-  G.flags.salSum = (G.flags.salSum || 0) + sal; G.flags.salN = (G.flags.salN || 0) + 1;
+  G.flags.salSum = (G.flags.salSum || 0) + sal / (G.cpi || 1); G.flags.salN = (G.flags.salN || 0) + 1; // média do INSS em reais de hoje
+  if (d) C.noteBest(G, j);
   // desempenho
   let dp = B.rand(-6, 6) + (G.me.int - 50) / 15;
   if (B.trait('esforcado')) dp += 4; if (B.trait('preguicoso')) dp -= 5;
@@ -65,14 +109,11 @@ B.on('year', G => {
   if (stress >= 3 && B.chance(0.06)) B.disease('burnout');
   if (stress === 0) B.stat('hap', 1);
   if (d && d.skill) B.skill(d.skill, B.rand(1, 3));
-  // promoção
-  if (d && !j.custom && j.lvl < d.ladder.length - 1 && j.perf >= 70 && j.yrsLvl >= 2 && B.chance(0.35 + (j.perf - 70) / 60)) {
-    j.lvl++; j.yrsLvl = 0; j.raise = 0;
-    B.log(`Você foi promovid${B.o()} a ${B.jt(d.ladder[j.lvl][0])}! 🎉 Novo salário: ${B.fmt(C.salary(G))}/ano.`, 'good big');
-    B.memory('Promovid' + B.o() + ' a ' + B.jt(d.ladder[j.lvl][0]), '📈');
-    B.stat('hap', 8);
-    if (j.lvl === d.ladder.length - 1) B.setFlag('topCareer');
-  }
+  // promoção: por mérito (desempenho 70+), com interstício que cresce a cada degrau (2, 3, 4… anos) e idade mínima por degrau
+  const canUp = d && !j.custom && j.lvl < d.ladder.length - 1 && G.me.age >= C.minAge(d, j.lvl + 1);
+  if (canUp && j.perf >= 70 && j.yrsLvl >= 2 + j.lvl && B.chance(0.35 + (j.perf - 70) / 60)) C.promote(G, d);
+  // ou por tempo de casa: no serviço público é a regra (antiguidade); na firma, só até o penúltimo degrau
+  else if (canUp && !/^ml_/.test(j.id) && (d.concurso ? (j.yrsLvl >= 5 + j.lvl && j.perf >= 30) : (j.yrsLvl >= 6 + j.lvl && j.perf >= 40 && j.lvl + 1 < d.ladder.length - 1)) && B.chance(0.3)) C.promote(G, d, true);
   // demissão
   const crise = G.flags.w_crise === G.year;
   if (!(d && d.concurso) && (j.perf < 18 && B.chance(0.45) || (crise && B.chance(0.07)))) {
@@ -81,6 +122,22 @@ B.on('year', G => {
     B.log(crise ? `A crise chegou na empresa e você foi demitid${B.o()}. "Não é você, é a economia."` : `Você foi demitid${B.o()} do cargo de ${t}. Desempenho péssimo.`, 'bad big');
     B.stat('hap', -12); B.incFlag('fired');
     return;
+  }
+  // concursado relapso: 3 anos seguidos com desempenho abaixo de 10 abrem processo administrativo (40% de exoneração)
+  if (d && d.concurso && !/^ml_/.test(j.id)) {
+    j.lowPerf = j.perf < 10 ? (j.lowPerf || 0) + 1 : 0;
+    if (j.lowPerf >= 3) {
+      j.lowPerf = 0;
+      if (B.chance(0.4)) {
+        const t = C.jobTitleOf(d, j.lvl);
+        G.job = null; B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; });
+        B.log(`Depois de um processo administrativo por desempenho insuficiente, você foi exonerad${B.o()} do cargo de ${t}. A estabilidade do serviço público tem limite.`, 'bad big');
+        B.stat('hap', -12); B.incFlag('fired');
+        return;
+      }
+      j.perf = B.clamp(j.perf + 10);
+      B.log('Você respondeu a um processo administrativo por baixo desempenho e escapou da exoneração por pouco, com uma advertência na ficha.', 'bad');
+    }
   }
   // aposentadoria automática na velhice
   if (G.me.age >= 75 && B.chance(0.4)) C.retire(true);
@@ -92,27 +149,50 @@ C.hire = (d, how) => {
   const G = B.G;
   if (G.job && !C.isPartTime()) C.quit(true);
   else if (G.job) G.job = null;
-  G.job = { id: d.id, lvl: 0, perf: 55, yrs: 0, yrsLvl: 0, raise: 0 };
-  G.jobsHad.push(d.id);
+  const lvl = C.hireLvl(G, d), tit = B.jt(d.ladder[lvl][0]);
+  G.job = { id: d.id, lvl, perf: 55, yrs: 0, yrsLvl: 0, raise: 0 };
+  G.jobsHad.push(d.id); C.noteBest(G, G.job);
   // aposentado que volta a trabalhar: o benefício fica suspenso até se aposentar de novo (nada de salário + pensão)
   if (G.flags.retired) { G.flags.retired = false; B.log('Você voltou ao mercado de trabalho. A aposentadoria fica suspensa enquanto durar o emprego.'); }
   if (!((G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) G.career.special = null;
   const boss = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(35, 65) });
   boss.job = 'Chefe';
   B.npcs('chefe').filter(p => p !== boss).forEach(p => p.rel = 'conhecido');
-  B.memory('Contratad' + B.o() + ' como ' + B.jt(d.ladder[0][0]), d.icon);
+  B.memory('Contratad' + B.o() + ' como ' + tit, d.icon);
   if (d.concurso) B.setFlag('servidor');
-  return { t: `Você foi contratad${B.o()} como ${B.jt(d.ladder[0][0])}${how ? ' ' + how : ''}! Salário: ${B.fmt(C.salary(G))}/ano. ${B.gp(boss, 'Seu chefe', 'Sua chefe')} é ${B.name(boss)}.`, icon: d.icon, c: 'good big', confetti: true };
+  return { t: `Você foi contratad${B.o()} como ${tit}${how ? ' ' + how : ''}${lvl > 0 ? ' (a experiência que você já tinha contou)' : ''}! Salário: ${B.fmt(C.salary(G))}/ano. ${B.gp(boss, 'Seu chefe', 'Sua chefe')} é ${B.name(boss)}.`, icon: d.icon, c: 'good big', confetti: true };
 };
 C.quit = silent => {
   const G = B.G; const d = C.def();
   if (!G.job) return;
   const t = d ? C.jobTitleOf(d, G.job.lvl) : 'emprego';
+  C.noteBest(G, G.job);
   G.job = null;
   B.npcs('chefe').forEach(p => p.rel = 'conhecido');
   if (!silent) B.log(`Você pediu demissão do cargo de ${t}.`);
 };
 const mlReserve = G => !!(G.ml && G.ml.st === 'reserva');
+// ---------- aposentadoria pelo INSS ----------
+// 62 anos (mulher) ou 65 (homem) com 15 anos de contribuição; antecipada a partir dos 55 só com 35 anos de contribuição (fator 0,7).
+// Sem os 15 anos: benefício assistencial de um salário mínimo (R$ 18 mil) a partir dos 65, sem emprego e sem patrimônio.
+C.retireAge = (G = B.G) => G.me.g === 'f' ? 62 : 65;
+C.BPC = 18000;
+C.retireRule = (G = B.G) => {
+  const a = G.me.age, y = G.flags.inssYears || 0, ia = C.retireAge(G);
+  if (mlReserve(G)) return { ok: false, kind: null, why: 'militar da reserva recebe os proventos da farda, não o INSS' };
+  if (y >= 15 && a >= ia) return { ok: true, kind: 'inss', f: 1 };
+  if (y >= 35 && a >= 55) return { ok: true, kind: 'antecipada', f: 0.7 };
+  const pobre = B.real(B.netWorth(G), G) < 300000;
+  if (y < 15 && a >= 65 && pobre) return { ok: true, kind: 'bpc' };
+  if (y < 15) return { ok: false, kind: null, why: a >= 65 ? `com ${B.anos(Math.floor(y))} de contribuição (o mínimo é 15) e patrimônio acima do limite, nem o benefício assistencial sai` : `com menos de 15 anos de contribuição, só o benefício assistencial, a partir dos 65 (e para quem não tem patrimônio)` };
+  return { ok: false, kind: null, why: `a idade mínima é ${ia} anos (ou 35 anos de contribuição, a partir dos 55)` };
+};
+// valor (em reais de hoje): média dos salários da carreira, 60% + 1% por ano de contribuição, entre R$ 18 mil e R$ 95 mil
+C.pensionOf = (G = B.G, f = 1) => {
+  C.migrateSal(G);
+  const avg = (G.flags.salSum || 0) / Math.max(1, G.flags.salN || 1), yrs = G.flags.inssYears || 0;
+  return Math.round(Math.max(C.BPC, Math.min(95000, avg * Math.min(1, 0.6 + yrs * 0.01)) * f));
+};
 C.retire = auto => {
   const G = B.G;
   // militar da reserva não se aposenta de novo pelo INSS: só larga o emprego civil e segue com os proventos da reserva
@@ -122,16 +202,31 @@ C.retire = auto => {
     if (auto) B.log(t, 'good');
     return { t, icon: '🎖️', c: 'good' };
   }
-  const avg = (G.flags.salSum || 0) / Math.max(1, G.flags.salN || 1) / G.cpi;
-  const yrs = G.flags.inssYears || 0;
-  G.pension = Math.round(Math.min(95000, Math.max(18000, avg * Math.min(1, 0.6 + yrs * 0.01))));
-  if (yrs < 15) G.pension = 18000;
+  const r = C.retireRule(G);
+  if (!r.ok) {
+    if (G.job) C.quit(true);
+    const t = `Você deixou o emprego, mas ainda não tem direito à aposentadoria do INSS: ${r.why}. Por enquanto, vive do que juntou.`;
+    if (auto) B.log(t);
+    return { t, icon: '🏖️', retired: false };
+  }
+  if (r.kind === 'bpc') { G.pension = C.BPC; G.flags.bpc = true; }
+  else { G.pension = C.pensionOf(G, r.f); delete G.flags.bpc; }
   if (G.job) C.quit(true);
   G.flags.retired = true;
-  B.memory('Aposentou-se', '🏖️');
-  const t = `Você se aposentou${auto ? ' (finalmente)' : ''}! Aposentadoria do INSS: ${B.fmt(B.price(G.pension))}/ano.`;
-  if (auto) B.log(t, 'good big');
-  return { t, icon: '🏖️', c: 'good big', confetti: true };
+  B.memory(r.kind === 'bpc' ? 'Passou a receber o benefício assistencial' : 'Aposentou-se', '🏖️');
+  const t = r.kind === 'bpc' ? `Sem tempo de contribuição para se aposentar, você passou a receber o benefício assistencial do INSS: ${B.fmt(B.price(G.pension))}/ano. Não é muito, mas paga o arroz e o remédio.`
+    : `Você se aposentou${r.kind === 'antecipada' ? ' mais cedo, com desconto no valor' : auto ? ' (finalmente)' : ''}! Aposentadoria do INSS: ${B.fmt(B.price(G.pension))}/ano.`;
+  if (auto) B.log(t, r.kind === 'bpc' ? '' : 'good big');
+  return { t, icon: '🏖️', c: 'good big', confetti: r.kind !== 'bpc', retired: true };
+};
+// sem emprego e já com direito: dá entrada sozinh@ no INSS (aposentadoria pela idade, ou o benefício assistencial aos 65)
+C.autoRetire = G => {
+  if (G.job || G.flags.retired || G.prison || (G.space && G.space.away) || mlReserve(G) || G.dead) return;
+  if (G.career && G.career.special) return; // mandato, contrato de jogador etc.: ainda na ativa
+  if (G.me.age < C.retireAge(G)) return;
+  const r = C.retireRule(G);
+  if (r.ok && r.kind === 'inss') C.retire(true);
+  else if (r.ok && r.kind === 'bpc' && !(G.biz && G.biz.length)) C.retire(true);
 };
 
 // ---------- candidaturas ----------
@@ -177,7 +272,7 @@ C.viewJob = d => {
     top: `<div class="prof"><div class="pa" style="font-size:52px">${d.icon}</div><div><h4>${B.esc(d.name)}</h4><p>${B.esc(d.cat || '')}${d.concurso ? ' · concurso público' : ''}${d.pt ? ' · meio período' : ''}</p></div></div><p class="note">${B.esc(d.desc || '')}</p>`,
     items: [
       { h: 'Plano de carreira' },
-      ...d.ladder.map((l, i) => ({ icon: ['🌱', '🌿', '🌳', '🏆', '👑', '💎'][i] || '⭐', t: B.jt(l[0]), r: B.fmt(B.price(l[1])) + '/ano' })),
+      ...d.ladder.map((l, i) => ({ icon: ['🌱', '🌿', '🌳', '🏆', '👑', '💎'][i] || '⭐', t: B.jt(l[0]), s: C.minAge(d, i) ? `a partir dos ${C.minAge(d, i)} anos` : '', r: B.fmt(B.price(l[1])) + '/ano' })),
       { h: 'Requisitos' },
       { icon: '🎓', t: B.EDU_NAMES[d.req?.edu || 0], s: d.req?.major ? d.req.major.map(m => (B.majorDef(m) || {}).name).join(', ') : 'Qualquer formação' },
       { icon: '😰', t: 'Estresse', r: ['Tranquilo', 'Moderado', 'Alto', 'Infernal'][d.stress || 0] },
@@ -209,9 +304,17 @@ C.viewJobs = () => {
 C.items = () => {
   const G = B.G, j = G.job, out = [];
   if (!j) return out;
-  const d = C.def();
-  out.push({ h: 'Emprego', r: B.fmt(C.salary()) + '/ano' });
-  out.push({ icon: d ? d.icon : '💼', t: B.jobTitle(), s: `${d ? B.jt(d.name) : ''} · ${B.anos(j.yrs)} na empresa`, meter: { v: j.perf }, r: `${j.perf}%` });
+  const d = C.def(), ml = /^ml_/.test(j.id || '');
+  out.push({ h: ml ? 'Farda' : 'Emprego', r: B.fmt(C.salary()) + '/ano' });
+  out.push({ icon: d ? d.icon : '💼', t: B.jobTitle(), s: `${d ? B.jt(d.name) : ''} · ${B.anos(j.yrs)} ${ml ? 'de serviço' : 'na empresa'}`, meter: { v: j.perf }, r: `${j.perf}%` });
+  // militar da ativa: nada de hora extra, chefe, RH ou "pedir as contas" (promoção e baixa são pelas Forças Armadas)
+  if (ml) {
+    out.push({ icon: '💪', t: 'Caprichar no serviço', s: 'Conceito ↑, saúde ↓', fn: () => UI().act(C.workHard) });
+    out.push({ icon: '🍲', t: 'Confraternizar no rancho', fn: () => UI().act(C.rancho) });
+    out.push({ icon: '🏝️', t: 'Tirar férias', s: 'Felicidade ↑', fn: () => UI().act(C.vacation) });
+    out.push({ icon: '🪖', t: 'Pedir baixa', s: 'Voltar à vida civil', fn: () => UI().act(async () => { if (!await UI().confirm('Pedir baixa?', 'Você deixa a farda e volta à vida civil.', 'Pedir baixa', 'Ficar', '🪖')) return null; C.quit(true); return { t: 'Você entregou o pedido de baixa ao comando.', icon: '🪖', nolog: true }; }) });
+    return out;
+  }
   out.push({ icon: '💪', t: 'Trabalhar mais duro', s: 'Desempenho ↑, saúde ↓', fn: () => UI().act(C.workHard) });
   out.push({ icon: '🕰️', t: 'Fazer hora extra', s: 'Dinheiro extra, cansaço extra', fn: () => UI().act(C.overtime) });
   out.push({ icon: '🙏', t: 'Pedir aumento', fn: () => UI().act(C.raise) });
@@ -231,7 +334,7 @@ C.workHard = () => {
 C.overtime = () => {
   if (!B.limit('overtime', 2)) return { t: 'O RH limitou suas horas extras. Vá pra casa.', icon: '🏠' };
   const v = Math.round(C.salary() * B.randf(0.03, 0.07));
-  B.money(v); B.stat('hea', -2); B.stat('hap', -2);
+  B.earn(v); B.stat('hea', -2); B.stat('hap', -2); // hora extra é salário: entra no IR do ano
   return { t: `Você fez hora extra e ganhou ${B.fmt(v)}.`, icon: '🕰️', c: 'good' };
 };
 C.RAISE_CAP = 0.5;
@@ -244,7 +347,20 @@ C.raise = () => {
   if (B.chance(p)) { const r = Math.min(B.rand(5, 15) / 100, C.RAISE_CAP - (j.raise || 0)); j.raise = (j.raise || 0) + r; return { t: `Você conseguiu um aumento de ${Math.round(r * 100)}%! Novo salário: ${B.fmt(C.salary())}.`, icon: '💰', c: 'good' }; }
   if (j.perf < 35 && B.chance(0.25)) { C.quit(true); B.stat('hap', -10); return { t: `${B.cap(oChefe(ch))} riu, chamou o RH e você saiu demitid${B.o()}. Ops.`, icon: '🔥', c: 'bad big' }; }
   j.perf = B.clamp(j.perf - 3);
-  return { t: `"Agora não é um bom momento", disse ${oChefe(ch)}, comprando um carro novo.`, icon: '🙅', c: 'bad' };
+  if ((j.raise || 0) >= 0.4) return { t: `"Você já ganha bem acima da faixa do cargo", explicou ${oChefe(ch)}. Agora, só uma promoção mexe no seu salário.`, icon: '🙅', c: 'bad' };
+  return { t: B.pick([
+    `"Agora não é um bom momento", disse ${oChefe(ch)}, comprando um carro novo.`,
+    `${B.cap(oChefe(ch))} disse que vai "levar para a diretoria". A diretoria, pelo visto, mora em outro fuso horário.`,
+    `"O orçamento deste ano já fechou", explicou ${oChefe(ch)}, enquanto aprovava a reforma da própria sala.`,
+    `${B.cap(oChefe(ch))} prometeu rever seu salário "no próximo ciclo". Ninguém na empresa sabe quando começa esse ciclo.`,
+    `Você saiu da conversa com um "vamos ver isso com calma" e um tapinha nas costas. O salário continuou igual.`
+  ]), icon: '🙅', c: 'bad' };
+};
+C.rancho = () => {
+  if (!B.limit('socialize', 2)) return { t: 'Você já confraternizou com a tropa inteira este ano.', icon: '🍲' };
+  B.stat('hap', B.rand(1, 4));
+  if (B.chance(0.45)) { const p = B.newNpc({ rel: 'colega', age: B.clamp(B.age() + B.rand(-6, 8), 18, 60), bond: B.rand(45, 70) }); const dj = C.def(), raw = dj ? dj.ladder[Math.min(B.G.job.lvl, dj.ladder.length - 1)][0] : 'Militar'; p.job = B.gp(p, raw, B.fem(raw)); return { t: `Você fez amizade com ${B.name(p)} na fila do rancho.`, icon: '🍲', c: 'good' }; }
+  return { t: B.pick(['O feijão do rancho estava salgado, mas a resenha compensou.', 'Você ouviu pela décima vez a história de quem dormiu na guarita e acordou com o comandante.', 'Futebol de areia depois do expediente: seu pelotão perdeu, mas ninguém se machucou.']), icon: '🍲' };
 };
 C.socialize = () => {
   if (!B.limit('socialize', 2)) return { t: 'Você já conversou com todo mundo no cafezinho.', icon: '☕' };
@@ -288,7 +404,7 @@ const GIGS = [
   { id: 'cobaia', icon: '🧪', t: 'Cobaia de pesquisa médica', s: 'Paga bem, efeitos colaterais grátis', min: 18, pay: [2000, 6000], fx: () => { if (B.chance(0.25)) { B.stat('hea', -8); return ' Efeito colateral: sua orelha ficou verde por uma semana.'; } } },
   { id: 'fantasia', icon: '🐻', t: 'Animar festa infantil', s: 'Fantasia de urso num calor de 40 graus', min: 16, pay: [200, 700], fx: () => B.stat('hea', -1) }
 ];
-C.viewGigs = () => ({
+C.viewGigs = () => (B.sys.royal && B.sys.royal.active && B.sys.royal.active(B.G) ? { title: 'Bicos', items: [{ note: 'O protocolo real não permite bico: vender milho na praia viraria manchete no mundo inteiro (e o mordomo pediria demissão).' }] } : {
   title: 'Bicos',
   items: [{ note: 'Trabalhos rápidos por dinheiro extra. Até 3 bicos por ano.' }, ...GIGS.map(g => {
     const ok = B.age() >= g.min && (!g.need || g.need());
@@ -297,6 +413,7 @@ C.viewGigs = () => ({
 });
 C.gig = g => {
   if (B.G.prison || (B.away && B.away())) return null;
+  if (B.sys.royal && B.sys.royal.active && B.sys.royal.active(B.G)) return { t: 'O protocolo real não permite bico. O mordomo já desmarcou.', icon: '👑' };
   if (!B.limit('gigs', 3)) return { t: 'Chega de bico por este ano. Seu corpo agradece.', icon: '🥱' };
   const v = B.price(B.rand(g.pay[0], g.pay[1]) * (B.trait('esforcado') ? 1.2 : 1));
   B.money(v);
@@ -317,8 +434,12 @@ C.view = () => {
   }
   if (a >= 10) items.push({ icon: '🧰', t: 'Bicos', s: 'Dinheiro rápido', go: true, fn: () => UI().push(C.viewGigs) });
   if (B.sys.special && a >= 6) items.push(...B.sys.special.items());
-  if (a >= 55 && !G.flags.retired && !mlReserve(G) && (G.flags.inssYears || 0) >= 10) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentar-se', s: `${Math.round(G.flags.inssYears || 0)} anos de contribuição`, fn: () => UI().act(async () => { if (!await UI().confirm('Aposentar?', 'Você vai parar de trabalhar e viver da aposentadoria do INSS.', 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
-  if (G.flags.retired) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentad' + B.o(), s: `Benefício do INSS: ${B.fmt(B.price(G.pension || 0))}/ano` });
+  if (a >= 55 && !G.flags.retired && !mlReserve(G)) {
+    const r = C.retireRule(G), y = Math.floor(G.flags.inssYears || 0);
+    if (r.ok) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: r.kind === 'bpc' ? 'Pedir o benefício assistencial' : 'Aposentar-se', s: r.kind === 'bpc' ? `${B.anos(y)} de contribuição (menos de 15) · ${B.fmt(B.price(C.BPC))}/ano` : `${B.anos(y)} de contribuição · ${B.fmt(B.price(C.pensionOf(G, r.f)))}/ano${r.kind === 'antecipada' ? ' (antecipada: 30% a menos)' : ''}`, fn: () => UI().act(async () => { if (!await UI().confirm(r.kind === 'bpc' ? 'Pedir o benefício?' : 'Aposentar?', r.kind === 'bpc' ? 'Você deixa o emprego (se tiver) e passa a receber um salário mínimo por ano do INSS.' : 'Você vai parar de trabalhar e viver da aposentadoria do INSS.', r.kind === 'bpc' ? 'Pedir' : 'Aposentar', 'Ainda não', '🏖️')) return null; return C.retire(); }) });
+    else if (y >= 5) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentadoria', s: `${B.anos(y)} de contribuição: ${r.why}.`, dis: true });
+  }
+  if (G.flags.retired) items.push({ h: 'Aposentadoria' }, { icon: '🏖️', t: 'Aposentad' + B.o(), s: `${G.flags.bpc ? 'Benefício assistencial' : 'Benefício do INSS'}: ${B.fmt(B.price(G.pension || 0))}/ano` });
   if (a < 3) items.push({ empty: 'Você é um bebê. Sua única carreira é chorar e dormir.' });
   else if (!items.length) items.push({ empty: 'Ainda é cedo para pensar em carreira. Vá brincar!' });
   return { title: 'Carreira', items };

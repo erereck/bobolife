@@ -32,6 +32,11 @@ B.fmt = n => {
   else s = a.toLocaleString('pt-BR');
   return (neg ? '-' : '') + 'R$ ' + s;
 };
+// valor em reais de hoje (o ano em que a família começou: nominal ÷ inflação acumulada)
+B.real = (v, G = B.G) => (v || 0) / ((G && G.cpi) || 1);
+B.fmtReal = (v, G) => B.fmt(B.real(v, G));
+// "≈ R$ X em valores de hoje", só quando a inflação acumulada já distorce o número (senão, string vazia)
+B.hoje = (v, G = B.G) => ((G && G.cpi) || 1) >= 1.1 ? `≈ ${B.fmtReal(v, G)} em valores de hoje` : '';
 B.num = n => Math.round(n).toLocaleString('pt-BR');
 B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e12) return Math.round(n / 1e12).toLocaleString('pt-BR') + 'tri'; if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'bi'; if (a >= 999500) return (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
 B.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -131,6 +136,10 @@ B.renameNpc = (p, name) => {
 B.g = (m, f) => B.G.me.g === 'f' ? f : m;
 B.gp = (p, m, f) => p && p.g === 'f' ? f : m;
 B.o = p => (p || B.G.me).g === 'f' ? 'a' : 'o';
+// plural de 'você + p': feminino só quando as duas são mulheres ("vocês estão noivas", "as duas", "juntas")
+B.gpar = (p, m, f) => (B.G && B.G.me && B.G.me.g === 'f' && p && p.g === 'f') ? f : m;
+// nomes com '(a)', 'ão(ã)', 'ês(a)' e 'Papai/Mamãe' resolvidos pelo gênero do jogador (conquistas na vida atual)
+B.gx = s => String(s || '').replace(/(\p{L}+)ão\(ã\)/gu, (m, a) => a + B.g('ão', 'ã')).replace(/(\p{L}+)ês\(a\)/gu, (m, a) => a + B.g('ês', 'esa')).replace(/(\p{L}+)o\(a\)/gu, (m, a) => a + B.g('o', 'a')).replace(/(\p{L}+)r\(a\)/gu, (m, a) => a + B.g('r', 'ra')).replace(/(\p{L}+)\(a\)/gu, (m, a) => a + B.g('', 'a')).replace(/(\p{L}+)\/(\p{L}+)/gu, (m, a, b) => B.g(a, b));
 B.name = p => p.first + (p.last ? ' ' + p.last : '');
 B.first = p => p.first;
 
@@ -148,7 +157,7 @@ B.relName = p => {
     amigo: g ? 'Amiga' : 'Amigo', melhoramigo: g ? 'Melhor amiga' : 'Melhor amigo', namorado: g ? 'Namorada' : 'Namorado',
     noivo: g ? 'Noiva' : 'Noivo', conjuge: g ? 'Esposa' : 'Marido', ex: g ? 'Ex-namorada' : 'Ex-namorado', filho: g ? 'Filha' : 'Filho',
     neto: g ? 'Neta' : 'Neto', colega: 'Colega', chefe: g ? 'Chefe' : 'Chefe', inimigo: g ? 'Inimiga' : 'Inimigo', amante: 'Amante',
-    pet: p.species || 'Pet', padrasto: g ? 'Madrasta' : 'Padrasto', enteado: g ? 'Enteada' : 'Enteado', conhecido: g ? 'Conhecida' : 'Conhecido',
+    pet: g ? ({ Gato: 'Gata', Cachorro: 'Cachorra', Coelho: 'Coelha', Porco: 'Porca', Macaco: 'Macaca', Pato: 'Pata', Galo: 'Galinha', Bode: 'Cabra', Cavalo: 'Égua', Hamster: 'Hamster', Papagaio: 'Papagaia', Tigre: 'Tigresa', Carneiro: 'Ovelha' }[p.species] || p.species || 'Pet') : (p.species || 'Pet'), padrasto: g ? 'Madrasta' : 'Padrasto', enteado: g ? 'Enteada' : 'Enteado', conhecido: g ? 'Conhecida' : 'Conhecido',
     sogro: g ? 'Sogra' : 'Sogro', excon: g ? 'Ex-esposa' : 'Ex-marido', sobrinho: g ? 'Sobrinha' : 'Sobrinho', cunhado: g ? 'Cunhada' : 'Cunhado'
   };
   return m[p.rel] || p.rel;
@@ -225,9 +234,9 @@ B.addPet = (o = {}) => {
 // ---------- trabalho / escola (consultas) ----------
 B.jobDef = id => B.JOBS.find(j => j.id === id);
 const FEM_EX = new Set('ceo cfo cto cabo modelo sargento ubobo piloto copiloto júnior sênior junior senior maior menor superior todo membro major salva-vidas'.split(' '));
-const FEM_SP = { ator: 'atriz', juiz: 'juíza', 'garçom': 'garçonete', imperador: 'imperatriz', rapaz: 'moça', peão: 'peoa', mordomo: 'governanta', patriarca: 'matriarca' };
+const FEM_SP = { ator: 'atriz', juiz: 'juíza', 'garçom': 'garçonete', imperador: 'imperatriz', rapaz: 'moça', peão: 'peoa', mordomo: 'governanta', patriarca: 'matriarca', rei: 'rainha', mestre: 'mestra' };
 B.femWord = w => { const lw = w.toLowerCase(); if (FEM_EX.has(lw) || w.length < 3) return w; let r = FEM_SP[lw]; if (!r) { if (/ão$/.test(lw)) r = lw.replace(/ão$/, 'ã'); else if (/or$/.test(lw)) r = lw + 'a'; else if (/o$/.test(lw)) r = lw.slice(0, -1) + 'a'; else if (/ês$/.test(lw)) r = lw.replace(/ês$/, 'esa'); else return w; } return w[0] !== w[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r; };
-B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop) return p; if (/^(de|da|do|das|dos|em|no|na|com|e|para|pra|a|ao)$/i.test(p) || /^[("“]/.test(p)) { stop = true; return p; } return p.split('-').map(B.femWord).join('-'); }).join(' '); };
+B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop) return p; if (/^(de|da|do|das|dos|em|no|na|com|e|para|pra|a|ao|que|quem|como|mais)$/i.test(p) || /^[("“]/.test(p)) { stop = true; return p; } return p.split('-').map(B.femWord).join('-'); }).join(' '); };
 B.jt = t => B.G && B.G.me && B.G.me.g === 'f' ? B.fem(t) : t;
 B.hasJob = () => !!B.G.job;
 B.jobTitle = () => { const j = B.G.job; if (!j) return null; if (j.custom) return j.custom; const d = B.jobDef(j.id); return d ? B.jt(d.ladder[Math.min(j.lvl, d.ladder.length - 1)][0]) : '—'; };
@@ -281,7 +290,7 @@ B.die = (cause = 'causas naturais') => {
   const G = B.G; if (G.dead) return;
   G.dead = { cause, age: G.me.age, year: G.year };
   G._queue = []; // nada de popup depois da morte
-  B.log(`Você morreu aos ${G.me.age} anos. Causa: ${cause}.`, 'bad big');
+  B.log(`Você morreu aos ${G.me.age} anos. Causa: ${cause === 'causas naturais' ? 'morte natural' : cause}.`, 'bad big');
 };
 B.jail = (years, crime) => { if (B.sys && B.sys.crime) return B.sys.crime.imprison(years, crime); };
 

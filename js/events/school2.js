@@ -92,7 +92,7 @@ B.on('year', G => {
 // =====================================================================
 
 B.ev({
-  id: 'sc_creche_mordida', min: 3, max: 5, p: 0.12, icon: '🦷', title: 'O coleguinha que morde',
+  id: 'sc_creche_mordida', min: 3, max: 5, p: 0.12, icon: '🦷', title: (G, c) => (c && c.g === 'f' ? 'A coleguinha que morde' : 'O coleguinha que morde'),
   cond: em('creche'),
   setup: () => { const g = cg(); return { g, n: nomeX(g) }; },
   text: (G, c) => `${c.n} anda mordendo a turma inteira. Hoje ${c.g === 'f' ? 'ela' : 'ele'} está olhando pro seu braço com cara de quem viu um pão de queijo.`,
@@ -230,7 +230,7 @@ B.ev({
 
 B.ev({
   id: 'sc_zoologico', min: 6, max: 12, p: 0.07, icon: '🦒', title: 'Excursão ao zoológico',
-  cond: em('fund'),
+  cond: G => em('fund')(G) && G.evDone.k_excursao == null, // uma excursão de escola por infância (k_excursao, kids.js)
   text: 'Excursão ao zoológico! A professora contou as crianças cinco vezes antes de descer do ônibus. Na frente da jaula, um macaco está te encarando fixamente.',
   choices: [
     { t: 'Imitar o macaco', fx: () => {
@@ -361,7 +361,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_substituto', min: 6, max: 15, p: 0.07, icon: '🧑‍🏫', title: 'Aula com substituto',
+  id: 'sc_substituto', min: 6, max: 15, p: 0.07, icon: '🧑‍🏫', title: (G, c) => (c && c.sub && c.sub.g === 'f' ? 'Aula com substituta' : 'Aula com substituto'),
   cond: em('fund'),
   setup: () => ({ pf: prof(), sub: prof() }),
   text: (G, c) => `${c.pf.n} faltou e a escola mandou ${c.sub.g === 'f' ? 'uma professora substituta' : 'um professor substituto'} que não sabe o nome de ninguém. A turma já combinou de trocar todos os nomes na chamada.`,
@@ -543,7 +543,7 @@ B.ev({
   fx: () => { S('hap', 1); return B.pick([
     'No recreio você ganhou uma partida épica de bafo e perdeu tudo na seguinte. Economia volátil.',
     `Você passou o recreio inteiro na fila da cantina e o sinal tocou quando chegou sua vez. Saiu ${B.g('faminto', 'faminta')} e filósof${B.o()}.`,
-    'O recreio virou um campeonato de quem fica mais tempo pendurado no trepa-trepa. Você ficou em terceiro, com bolhas de campeão.',
+    'O recreio virou um campeonato de quem fica mais tempo pendurado no trepa-trepa. Você ficou em terceiro, com bolhas de ' + B.g('campeão', 'campeã') + '.',
     'Alguém trouxe uma bola nova e o pátio virou estádio. Você fez um gol de canela que vai contar para os netos.',
     'Você trocou seu salgadinho por metade de um sanduíche natural. Arrependimento instantâneo.'
   ]); }

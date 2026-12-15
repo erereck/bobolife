@@ -234,7 +234,7 @@ const coral = G => {
   if (fraco()) return { t: 'Você ensaiou sentad' + o() + ', na primeira fila, com uma garrafinha de água e uma almofada. O maestro diz que a sua voz vale por duas.', icon: '🎶', c: 'good' };
   const s = st(), L = [
     'O maestro dividiu as vozes: sopranos, contraltos, tenores e "os que cantam alto". Você ficou no último grupo, com orgulho.',
-    'Você ensaiou "Asa Branca" o ano inteiro. Em casa, até o gato já sabe fazer a segunda voz.',
+    B.npcs('pet').some(p => p.species === 'Gato') ? 'Você ensaiou "Asa Branca" o ano inteiro. Em casa, até o gato já sabe fazer a segunda voz.' : 'Você ensaiou "Asa Branca" o ano inteiro. Em casa, até a chaleira já apita no tom certo.',
     'O coral ganhou camiseta nova, com o seu nome bordado errado. Você usa mesmo assim, toda semana.',
     `${a ? seu(a) + ' entrou' : 'Um vizinho entrou'} no coral só pelo lanche do intervalo. Canta pouco, come muito e é muito querid${a ? oa(a) : 'o'}.`
   ];
@@ -329,7 +329,7 @@ const horta = G => {
   return { t: varia('horta', [
     'Você plantou alface, couve e uma pimenta que ninguém tem coragem de experimentar. A horta comunitária agradece.',
     'Sua abóbora cresceu tanto que precisou de duas pessoas pra carregar. Foi parar na sopa da igreja.',
-    a ? `Você e ${seu(a)} discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.` : 'Você e um vizinho discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.',
+    a ? `Você e ${seu(a)} discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando ${B.gpar(a, 'os dois', 'as duas')}.` : 'Você e um vizinho discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.',
     'As formigas levaram metade das suas mudas. Você declarou guerra com borra de café e muita fé.'
   ]), icon: '🌱', c: 'good' };
 };
@@ -514,7 +514,7 @@ ev({
       B.bond(c.a, 3); S('hap', -1); return `Vocês perderam por um ponto. ${seu(c.a)} jura que a pedra escorregou; você jura que viu ${ele(c.a)} trocar duas pedras. Revanche marcada pro ano que vem.`;
     } },
     { t: 'Jogar na conversa, distraindo os adversários', fx: (G, c) => {
-      if (charme(0.45)) { B.money(P(300)); S('hap', 8); B.bond(c.a, 5); return ok('Você puxou assunto de novela, de neto e do preço do tomate. Os adversários se perderam nas contas e vocês ganharam. Ninguém sabe se foi estratégia ou fofoca.'); }
+      if (charme(0.45)) { B.money(P(300)); S('hap', 8); B.bond(c.a, 5); return ok('Você puxou assunto de novela, ' + (B.npcs('neto').length ? 'de neto' : 'de sobrinho') + ' e do preço do tomate. Os adversários se perderam nas contas e vocês ganharam. Ninguém sabe se foi estratégia ou fofoca.'); }
       S('hap', 2); return 'Os adversários eram meio surdos e não ouviram uma palavra. Ganharam em silêncio absoluto, com um sorrisinho no canto da boca.';
     } },
     { t: 'Dar a vaga a quem quer muito e virar torcida', fx: (G, c) => { S('hap', 5); S('karma', 2); bondTurma(2, 4); return ok('Você fez faixa, levou pipoca e gritou mais que torcida de final de Copa. A dupla que ficou com a vaga ganhou e te dedicou o frango.'); } }

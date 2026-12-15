@@ -35,7 +35,8 @@ const temCachorro = () => one('pet', p => p.species === 'Cachorro');
 const HMx = () => (B.sys && B.sys.home) || null;
 const PRED_RE = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
 const predioFB = G => { const a = G.home ? (G.assets || []).find(x => x.uid === G.home && x.kind === 'casa') : null; if (a) return ['quitinete', 'apto', 'cobertura'].includes(a.cat) || PRED_RE.test(a.name || ''); return !!(G.rent && PRED_RE.test(G.rent.name || '')); };
-const emPredio = G => { if (!(G.home || G.rent)) return false; const h = HMx(); return h && h.predio ? !!h.predio(G) : predioFB(G); };
+// prédio ou casa: o home.js sabe (inclusive a casa dos pais, sorteada uma vez por vida)
+const emPredio = G => { const h = HMx(); if (h && h.predio) return !!h.predio(G); return !!(G.home || G.rent) && predioFB(G); };
 const vizHM = G => { const n = G.hm && G.hm.nb; return n && n.first ? n : null; };
 const vizNome = () => { const h = HMx(); return h && h.nbName ? h.nbName() : null; };
 // cidades a centenas de quilômetros do mar (a promessa de praia só faz graça nelas)
@@ -132,8 +133,8 @@ ev({ id: 'rz_enquete_bairro', min: 18, max: 95, p: 0.025, icon: '📊', title: '
   text: 'O grupo do bairro no ZapZap abriu uma enquete urgente: "Qual vai ser o nome do cachorro comunitário?". Já são 214 mensagens e duas amizades desfeitas.',
   choices: [
     { t: 'Votar em "Caramelo", o clássico', fx: () => { S('hap', 2); return 'Caramelo venceu com 87% dos votos. O cachorro, que já atendia por Caramelo, não entendeu a cerimônia.'; } },
-    { t: 'Sugerir "Doutor Pipoca da Silva"', fx: () => { if (L(0.5)) { S('hap', 5); return ok('"Doutor Pipoca da Silva" ganhou de virada. O cachorro ganhou plaquinha com o nome e você virou gênio do bairro.'); } S('hap', -1); return 'Seu nome perdeu por um voto. O voto decisivo foi do síndico, que você deixou no vácuo anos atrás. Ele não esquece.'; } },
-    { t: 'Silenciar o grupo por um ano', fx: () => { S('hap', 4); return 'Paz. Quando você voltou, a enquete era sobre o horário do sino, o cachorro tinha três nomes e o síndico tinha sido destituído.'; } },
+    { t: 'Sugerir "Doutor Pipoca da Silva"', fx: () => { if (L(0.5)) { S('hap', 5); return ok('"Doutor Pipoca da Silva" ganhou de virada. O cachorro ganhou plaquinha com o nome e você virou gênio do bairro.'); } S('hap', -1); return 'Seu nome perdeu por um voto. O voto decisivo foi do presidente da associação de moradores, que você deixou no vácuo anos atrás. Ele não esquece.'; } },
+    { t: 'Silenciar o grupo por um ano', fx: () => { S('hap', 4); return 'Paz. Quando você voltou, a enquete era sobre o horário do sino, o cachorro tinha três nomes e o presidente da associação tinha sido destituído.'; } },
     { t: 'Questionar as regras da enquete', fx: () => { S('hap', -2); S('karma', -1); return `Você questionou a lisura do processo eleitoral do cachorro. Foi removid${o()} e readicionad${o()} três vezes. Virou lenda.`; } }
   ] });
 
@@ -300,13 +301,14 @@ ev({ id: 'rz_rifa_vizinho', min: 10, max: 95, p: 0.03, cd: 5, icon: '🎟️', t
     { t: 'Não comprar', fx: () => { if (B.chance(0.3)) { S('hap', -2); return 'Você não comprou. Deu exatamente o número que você ia escolher: o do seu aniversário. Você vai pensar nisso por anos.'; } return 'Você recusou com educação. O vizinho fingiu que não ligou, mas te cumprimenta torto há três semanas.'; } }
   ] });
 
-ev({ id: 'rz_bingo', min: 12, max: 110, p: 0.025, cd: 6, icon: '🎱', title: 'Noite de bingo',
+// bingo divide o "tema" com o ol_bingo (old.js): nunca os dois no mesmo ano, e um intervalo entre eles
+B.evCap(ev({ id: 'rz_bingo', min: 12, max: 110, p: 0.025, cd: 6, icon: '🎱', title: 'Noite de bingo',
   text: 'Bingo beneficente no salão do bairro! Prêmio principal: um liquidificador de doze velocidades. O locutor canta as pedras com rima: "Dois patinhos na lagoa: 22!"',
   choices: [
     { t: 'Jogar uma cartela', fx: () => { gasta(P(10)); if (B.chance(sorte(0.1))) { B.addItem({ kind: 'item', name: 'Liquidificador do bingo', icon: '🥤', value: P(150) }); S('hap', 8); return ok('BINGO! Você gritou tão alto que derrubou o quentão da mesa ao lado. O liquidificador é seu.'); } return 'Faltou uma pedra. Só uma. O número 7, que não saiu a noite inteira. Você vai sonhar com ele.'; } },
     { t: 'Cinco cartelas de uma vez', fx: () => { gasta(P(50)); if (B.chance(sorte(0.3))) { B.addItem({ kind: 'item', name: 'Liquidificador do bingo', icon: '🥤', value: P(150) }); S('hap', 8); return ok('BINGO na quarta cartela! Você levou o liquidificador e o respeito das senhoras da mesa 4.'); } if (tem('ansioso') || B.chance(0.3)) { S('hap', -4); return ruim('Com cinco cartelas você se perdeu, gritou "BINGO!" com uma linha errada e devolveu o microfone sob vaias carinhosas.'); } return 'Cinco cartelas, zero prêmios e uma tendinite no dedo de marcar com feijão.'; } },
     { t: 'Ir só pelo pastel e pela fofoca', fx: () => { gasta(P(12)); S('hap', 4); return 'Você não jogou. Comeu pastel, tomou canjica e ficou sabendo da vida do bairro inteiro na mesa 4. Melhor noite do mês.'; } }
-  ] });
+  ] }), { tema: 'bingo', tcd: 8 });
 
 // =====================================================================
 // FESTAS, QUERMESSE, PAGODE E FUTEBOL
@@ -430,7 +432,7 @@ ev({ id: 'rz_carnaval_fora', min: 16, max: 75, p: 0.025, icon: '🎭', title: 'C
     { t: 'Ficar em casa', fx: () => { S('hap', 2); return 'Você ficou em casa. O trio passou três vezes na sua rua. Você dançou na sala do mesmo jeito.'; } }
   ] });
 
-ev({ id: 'rz_praia_lotada', min: 10, max: 85, p: 0.03, cd: 5, icon: '🏖️', title: 'Praia lotada',
+ev({ id: 'rz_praia_lotada', min: 10, max: 85, p: 0.03, cd: 5, icon: '🏖️', title: 'Praia lotada', cond: G => !LONGE_MAR.has(G.city),
   text: 'Domingo de sol. A praia está tão lotada que você achou quarenta centímetros de areia entre um guarda-sol e uma caixa de som tocando três músicas ao mesmo tempo.',
   choices: [
     { t: 'Montar a farofa completa', fx: () => { S('hap', 6); pais(1); return 'Frango assado, farofa, vinagrete e melancia: a família inteira em volta do isopor. Uma gaivota roubou uma coxa e ninguém conseguiu reagir.'; } },
@@ -442,7 +444,7 @@ ev({ id: 'rz_praia_lotada', min: 10, max: 85, p: 0.03, cd: 5, icon: '🏖️', t
 ev({ id: 'rz_reveillon', min: 18, max: 95, p: 0.03, cd: 5, icon: '🎆', title: 'Réveillon das simpatias',
   text: 'Réveillon! Todo mundo de branco, a tia com uma lista de simpatias e alguém gritando "faltam dez minutos!" há meia hora.',
   choices: [
-    { t: 'Pular sete ondas', fx: () => { if (L(0.55)) { S('hap', 6); return 'Você pulou as sete ondas fazendo um pedido em cada uma. Na sétima, perdeu a conta e fez o pedido da quarta de novo. Vale.'; } S('hea', -1); return ruim('Na quinta onda você tomou um caldo, perdeu o chinelo e engoliu meio oceano. Decidiu que as outras duas contam em dobro.'); } },
+    { t: 'Pular sete ondas', cond: G => !LONGE_MAR.has(G.city), fx: () => { if (L(0.55)) { S('hap', 6); return 'Você pulou as sete ondas fazendo um pedido em cada uma. Na sétima, perdeu a conta e fez o pedido da quarta de novo. Vale.'; } S('hea', -1); return ruim('Na quinta onda você tomou um caldo, perdeu o chinelo e engoliu meio oceano. Decidiu que as outras duas contam em dobro.'); } },
     { t: 'Comer doze uvas à meia-noite', fx: () => { S('hap', 4); return 'Você enfiou doze uvas na boca em dez segundos e passou a virada com cara de esquilo, sem conseguir dizer "feliz ano novo". Os desejos foram feitos por mímica.'; } },
     { t: 'Guardar semente de romã na carteira', fx: G => { B.setFlag('rz_roma', G.year); if (L(0.45)) { const v = P(B.rand(100, 800)); B.money(v); return ok(`Em fevereiro você achou ${R$(v)} esquecidos num bolso. A romã nunca falha.`); } return 'Dinheiro não apareceu, mas a semente brotou dentro da carteira. Você agora tem uma horta portátil.'; } },
     { t: 'Usar a cor da sorte', fx: () => { S('hap', 3); if (B.chance(0.5)) { S('look', 1); return 'Você foi de amarelo da cabeça aos pés pra atrair dinheiro. Parecia um canarinho. O dinheiro não veio, mas os elogios sim.'; } return 'Você foi de vermelho pra atrair amor. Atraiu um pernilongo. Mas foi um amor intenso.'; } }
@@ -561,7 +563,7 @@ ev({ id: 'rz_cobra_quintal', min: 6, max: 90, p: 0.02, cond: G => !emPredio(G), 
 ev({ id: 'rz_capivara', min: 8, max: 95, p: 0.02, icon: '🦫', title: 'Capivara na rua',
   text: 'Uma capivara parou no meio da sua rua e travou o trânsito. Ela não tem pressa. Ela nunca teve pressa.',
   choices: [
-    { t: 'Tirar uma selfie', fx: () => { viral(tem('fotogenico') ? 1000 : 100, tem('fotogenico') ? 8000 : 2500); S('hap', 4); return 'Vocês saíram ótimos na foto. Ela com cara de monge zen, você com cara de quem precisa aprender com ela.'; } },
+    { t: 'Tirar uma selfie', fx: () => { viral(tem('fotogenico') ? 1000 : 100, tem('fotogenico') ? 8000 : 2500); S('hap', 4); return B.g('Vocês saíram ótimos na foto', 'Vocês saíram ótimas na foto') + '. Ela com cara de monge zen, você com cara de quem precisa aprender com ela.'; } },
     { t: 'Oferecer capim', fx: () => { if (B.chance(0.4)) { B.setFlag('rz_capivara'); S('hap', 5); return ok('Ela comeu o capim e agora passa na sua porta todo dia às 17h. Você colocou uma vasilha de água pra ela. É uma relação madura.'); } return 'A capivara recusou o capim com desprezo e foi comer a grama do vizinho. É sempre a grama do vizinho.'; } },
     { t: 'Chamar o órgão ambiental', fx: () => { S('karma', 3); return 'Os agentes levaram a capivara de volta pro rio. O trânsito voltou ao normal. A rua ficou mais triste.'; } },
     { t: 'Imitar a calma dela', fx: () => { S('hap', 6); S('hea', 1); return 'Você sentou no meio-fio e ficou olhando o nada com ela por quarenta minutos. A sessão de meditação mais eficaz da sua vida.'; } }
@@ -650,7 +652,7 @@ ev({ id: 'rz_chas', min: 6, max: 95, p: 0.025, icon: '🍵', title: 'Chá pra tu
     { t: 'Tomar todos', fx: () => { if (B.chance(0.5)) { S('hea', 4); return ok(`No dia seguinte você estava cur${o()}, mas com um hálito capaz de derrubar um cavalo.`); } S('hea', -2); return ruim('A combinação de boldo com quebra-pedra causou uma revolução no seu estômago. Você passou o dia em reunião com o banheiro.'); } },
     { t: 'Só o de alho com mel', fx: () => { S('hea', 3); return 'Funcionou. Você melhorou rápido e ninguém chegou perto de você por uma semana, o que também ajudou a não passar o resfriado pra frente.'; } },
     { t: 'Ir ao posto de saúde', fx: () => { S('hea', 5); S('int', 1); return 'A médica receitou repouso, água e "pode tomar o chá também, mal não faz". A família considerou uma vitória dos chás.'; } },
-    { t: 'Pomada mentolada e meia no pé', fx: () => { S('hea', 3); S('hap', 3); return `Você dormiu ${g('besuntado', 'besuntada')} de pomada, de meia e debaixo de três cobertores, a 30 graus. Acordou cur${o()} e desidratad${o()}.`; } }
+    { t: 'Pomada mentolada e meia no pé', fx: () => { S('hea', 3); S('hap', 3); return `Você dormiu ${g('besuntado', 'besuntada')} de pomada, de meia e debaixo de três cobertores, a 30 graus. Acordou curad${o()} e desidratad${o()}.`; } }
   ] });
 
 // =====================================================================
@@ -822,16 +824,17 @@ auto('rz_a_mae_em_casa', 6, 14, 0.04, '😬', () => '"Em casa a gente conversa",
 auto('rz_a_remedio_arde', 4, 11, 0.04, '🩹', () => { S('hap', -1); return 'Você ralou o joelho e passaram o remedinho que arde. Você viu estrelas, planetas e a constelação de Órion inteira.'; });
 auto('rz_a_vo_comida', 3, 40, 0.04, '🍲', (G, c) => { B.bond(c.a, 2); S('hap', 2); return `${Quem(c.a)} perguntou se você está comendo direito e serviu o terceiro prato antes de você responder.`; }, { setup: () => { const a = one('avo'); return a ? { a } : null; } });
 auto('rz_a_pipoqueiro', 6, 11, 0.04, '🍿', () => 'O pipoqueiro da porta da escola te vendeu fiado. Você é a primeira pessoa da família com crédito na praça.', { cond: () => B.inSchool() });
-auto('rz_a_feriado_ponte', 18, 70, 0.04, '📅', () => { S('hap', 3); return 'Feriado na quinta, ponte na sexta. Seu chefe fingiu surpresa quando ninguém apareceu. Ele também não apareceu.'; }, { cond: G => !!G.job });
+auto('rz_a_feriado_ponte', 18, 70, 0.04, '📅', () => { S('hap', 3); const ch = B.npcs('chefe')[0]; return ch ? `Feriado na quinta, ponte na sexta. ${B.gp(ch, 'Seu chefe', 'Sua chefe')} fingiu surpresa quando ninguém apareceu. ${B.gp(ch, 'Ele', 'Ela')} também não apareceu.` : 'Feriado na quinta, ponte na sexta. A chefia fingiu surpresa quando ninguém apareceu. Também não apareceu.'; }, { cond: G => !!G.job });
 auto('rz_a_cachorro_chinelo', 4, 95, 0.04, '🩴', (G, c) => `${B.first(c.d)} roubou um pé do seu chinelo e enterrou no quintal. Agora você tem um chinelo de um pé só e um mistério arqueológico.`, { world: true, setup: () => { const d = temCachorro(); return d ? { d } : null; } });
-auto('rz_a_obra_rua', 20, 95, 0.03, '🚧', () => { S('hap', -2); return B.pick(['A prefeitura abriu um buraco na sua rua "por quinze dias". Já faz um ano. O buraco tem CEP, nome e um cachorro que mora dentro.', 'A obra da sua rua parou porque encontraram outra obra mais antiga embaixo. Chamaram arqueólogos.', 'A placa da obra na sua rua diz "previsão de término" com um ano que já passou faz tempo. Ninguém tem coragem de atualizar.']); }, { cd: 8 });
-auto('rz_a_carro_som', 16, 95, 0.05, '📢', () => { S('hap', -1); return B.pick(['Um carro de som de candidato passou catorze vezes na sua rua tocando um jingle com melodia de funk. Você acordou cantando o número dele.', 'O carro de som do candidato a vereador parou embaixo da sua janela às 7h de um domingo. Você decidiu votar em qualquer outro, por princípio.', LONGE_MAR.has(B.G.city) ? 'Um candidato apertou sua mão, beijou o bebê da vizinha e prometeu praia pra sua cidade, que fica a centenas de quilômetros do mar.' : 'Um candidato apertou sua mão, beijou o bebê da vizinha e prometeu neve pra sua cidade "até o fim do mandato".']); }, { cd: 2, cond: G => G.year % 2 === 0 });
+B.evCap(auto('rz_a_obra_rua', 20, 95, 0.03, '🚧', () => { S('hap', -2); return B.pick(['A prefeitura abriu um buraco na sua rua "por quinze dias". Já faz um ano. O buraco tem CEP, nome e um cachorro que mora dentro.', 'A obra da sua rua parou porque encontraram outra obra mais antiga embaixo. Chamaram arqueólogos.', 'A placa da obra na sua rua diz "previsão de término" com um ano que já passou faz tempo. Ninguém tem coragem de atualizar.']); }, { cd: 8 }), { tema: 'obra', tcd: 6 }); // tema "obra" com a_obra_infinita (adults.js)
+auto('rz_a_carro_som', 16, 95, 0.05, '📢', () => { S('hap', -1); return B.pick(['Um carro de som de candidato passou catorze vezes na sua rua tocando um jingle com melodia de funk. Você acordou cantando o número dele.', 'O carro de som do candidato a vereador parou embaixo da sua janela às 7h de um domingo. Você decidiu votar em qualquer outro, por princípio.', LONGE_MAR.has(B.G.city) ? 'Um candidato apertou sua mão, beijou o bebê da vizinha e prometeu praia pra sua cidade, que fica a centenas de quilômetros do mar.' : 'Um candidato apertou sua mão, beijou o bebê da vizinha e prometeu neve pra sua cidade "até o fim do mandato".']); }, { cd: 6, cond: G => G.year % 2 === 0 });
 auto('rz_a_mecanico', 18, 85, 0.03, '🔧', () => { const v = P(B.rand(400, 1200)); if (B.cash() < v) return 'O mecânico ouviu o barulho do seu carro, coçou o queixo e disse: "Ihhh..." Com a conta no vermelho, você decidiu que o barulho agora faz parte da personalidade do carro.'; B.money(-v); return ruim(`O mecânico ouviu o barulho do seu carro, coçou o queixo e disse: "Ihhh..." Esse "ihhh" custou ${R$(v)}.`); }, { cd: 6, cond: () => temCarro() });
 auto('rz_a_prova_vida', 65, 110, 0.05, '🏦', () => { S('hap', 2); return `Você foi fazer a prova de vida no banco. O atendente olhou o documento, olhou pra você e disse: "Nossa, ${g('vivíssimo', 'vivíssima')}!" Você aceitou como elogio.`; });
 auto('rz_a_pamonha', 10, 95, 0.03, '🌽', () => { gasta(P(10)); S('hap', 2); return 'O carro da pamonha passou anunciando "pamonhas, pamonhas, pamonhas fresquinhas". Você não resistiu. Ninguém resiste.'; });
 auto('rz_a_tv_tapinha', 40, 110, 0.03, '📺', () => 'A TV começou a falhar e você deu dois tapinhas do lado. Voltou na hora. A tecnologia muda, a técnica permanece.');
 auto('rz_a_granizo', 18, 95, 0.025, '🧊', () => 'Choveu granizo e você saiu correndo com uma panela na cabeça pra tirar a roupa do varal. Os vizinhos filmaram. Você salvou as meias.');
-auto('rz_a_jogo_firma', 18, 70, 0.08, '📺', () => { S('hap', 3); return 'Jogo do Brasil às 11h: a firma montou um telão, comprou salgadinho e chamou de "reunião estratégica de integração".'; }, { cd: 4, cond: G => !!G.job && anoCopa(G) });
+// emprego de firma (B.firma, adults.js) ganha o telão com nome de reunião; nos outros, o patrão dá um jeito
+auto('rz_a_jogo_firma', 18, 70, 0.08, '📺', G => { S('hap', 3); if (B.firma ? B.firma(G) : B.officeJob && B.officeJob()) return 'Jogo do Brasil às 11h: a firma montou um telão, comprou salgadinho e chamou de "reunião estratégica de integração".'; return B.pick(['Jogo do Brasil às 11h: o patrão encostou a porta, ligou o radinho no balcão e decretou que freguês, só no intervalo.', 'Jogo do Brasil em horário de serviço: você trabalhou com um olho no cliente e o outro na TV do bar da frente. O gol saiu no meio de um troco.']); }, { cd: 4, cond: G => !!G.job && anoCopa(G) });
 auto('rz_a_meia_entrada', 13, 17, 0.04, '🎟️', () => 'Você mostrou a carteirinha de estudante pra pagar meia no cinema. O atendente olhou a foto, olhou pra você e duvidou da sua existência.');
 auto('rz_a_bebe_ventilador', 1, 3, 0.05, '🌀', () => 'Você descobriu que falar na frente do ventilador deixa a voz de robô. Passou o ano inteiro dizendo "aaaaaa" pro ventilador.', { world: true });
 auto('rz_a_bebe_fitinha', 0, 2, 0.05, '🎀', (G, c) => `${c.a ? Quem(c.a) : 'Sua tia'} amarrou uma fitinha vermelha no seu berço contra mau-olhado. Funcionou: ninguém consegue te olhar sem dizer "que coisa mais fofa".`, { setup: () => ({ a: one('avo', p => p.g === 'f') }) });

@@ -333,7 +333,7 @@ TB.publish = (title, kind, feat, extra) => {
   B.stat('hap', q >= 60 ? 3 : q < 30 ? -3 : 1);
   const qw = q >= 85 ? 'uma obra-prima' : q >= 65 ? 'muito bom' : q >= 45 ? 'ok' : q >= 25 ? 'fraquinho' : 'um desastre';
   let txt = viral
-    ? (capHit && gain < 1000 ? `🚀 VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações. Mas ${CAPTXT}: ${gain > 0 ? sgn(gain) + " inscritos" : "nenhum inscrito novo"}.` : `🚀 VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações e ${ins(gain)}!`)
+    ? (capHit && gain < 1000 ? `VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações. Mas ${CAPTXT}: ${gain > 0 ? sgn(gain) + " inscritos" : "nenhum inscrito novo"}.` : `VIRALIZOU! "${title}" foi parar nos Em Alta do BoboTube: ${B.short(views)} visualizações e ${ins(gain)}!`)
     : `Você postou "${title}". Ficou ${qw}: ${B.short(views)} visualizações e ${ins(gain)}.`;
   if (extra) txt += ' ' + extra;
   if (lines.length) txt += ' ' + lines.join(' ');

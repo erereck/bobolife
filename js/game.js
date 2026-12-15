@@ -102,7 +102,7 @@ B.rollTraits = (n = 2) => {
 
 B.freshState = () => ({
   v: 1, gen: 1, year: 2026, birthYear: 2026, country: 'BR', city: 'São Paulo', money: 0, cpi: 1, karma: 50, fame: 0, followers: 0,
-  flags: {}, skills: {}, npcs: [], assets: [], home: null, dis: [], record: [], prison: null, job: null, jobsHad: [],
+  flags: { salReal: 1 }, skills: {}, npcs: [], assets: [], home: null, dis: [], record: [], prison: null, job: null, jobsHad: [], // salReal: média salarial do INSS já em reais de hoje (saves antigos convertem uma vez, em career.js)
   edu: { stage: 'none', level: 0, year: 0, grade: 60, major: null, school: null, degrees: [], loan: 0, pop: 50 },
   invest: { stocks: {}, crypto: {} }, biz: [], log: [], moments: [], hist: [], evDone: {}, yr: { acts: {} },
   _queue: [], _deltas: {}, dead: null, challenge: null, cls: 'media', lifeEarned: 0, licenses: {}, social: null, career: {}
@@ -158,7 +158,7 @@ B.newLife = (o = {}) => {
   if (single) B.log(`Seu pai, ${B.name(dad)}, sumiu pra "comprar cigarro" antes de você nascer.`, 'bad');
   else B.log(`Seu pai é ${B.name(dad)} (${dad.age} anos, ${dad.job || 'desempregado'}).`);
   B.log(`Sua família é ${cls.name}.`);
-  const sibs = B.npcs('irmao'); if (sibs.length) B.log(`Você tem ${sibs.length === 1 ? '1 irmão(ã)' : sibs.length + ' irmãos'} mais velh${sibs.length === 1 ? 'o(a)' : 'os'}: ${sibs.map(B.first).join(', ')}.`);
+  const sibs = B.npcs('irmao'); if (sibs.length) B.log(sibs.length === 1 ? `Você tem ${B.gp(sibs[0], 'um irmão mais velho', 'uma irmã mais velha')}: ${sibs[0].first}.` : `Você tem ${sibs.length} ${sibs.every(x => x.g === 'f') ? 'irmãs mais velhas' : 'irmãos mais velhos'}: ${sibs.slice(0, -1).map(B.first).join(', ')} e ${sibs[sibs.length - 1].first}.`);
   B.log(`Traços de personalidade: ${G.me.traits.map(t => B.TRAITS[t].icon + ' ' + B.traitName(t)).join(', ')}.`);
   B.memory('Nasceu em ' + G.city, '👶');
   B.run('newLife', false, o);
@@ -368,7 +368,7 @@ B.ageUp = () => {
   G.me.age++;
   G.year++;
   const crise = G.flags.w_crise === G.year - 1;
-  G.infl = B.randf(0.025, crise ? 0.1 : 0.06); // inflação do ano (a renda fixa acompanha)
+  G.infl = B.randf(0.02, crise ? 0.07 : 0.045); // inflação do ano: 2% a 4,5% (média ~3,25%), até 7% depois de uma crise (a renda fixa acompanha)
   G.cpi *= 1 + G.infl;
   G.log.push({ age: G.me.age, year: G.year, items: [] });
   B.run('year');
@@ -389,6 +389,15 @@ B.inheritance = G => {
   const shares = kids.length + (sp ? 1 : 0);
   return { total, perKid: shares ? total / shares : 0, kids, sp };
 };
+// parte de cada um no espólio: sem testamento, divisão igual entre filhos e cônjuge; com testamento, ele só vale
+// para a parte disponível (metade) e a outra metade (a legítima) segue a divisão legal
+B.inheritShare = (G, id, inh = B.inheritance(G), heir = B.heirOf(G)) => {
+  const shares = inh.kids.length + (inh.sp ? 1 : 0);
+  if (!heir) return shares ? inh.total / shares : 0;
+  if (!shares) return heir === id ? inh.total : 0; // sem herdeiros necessários: o testamento vale para tudo
+  const legal = inh.kids.some(k => k.id === id) || (inh.sp && inh.sp.id === id);
+  return (legal ? inh.total * 0.5 / shares : 0) + (heir === id ? inh.total * 0.5 : 0);
+};
 // herdeiro do testamento ainda válido (vivo); 'gato' é o testamento de brincadeira do evento
 B.heirOf = G => { const h = G && G.flags && G.flags.heir; if (!h) return null; if (h === 'gato') return h; const p = G.npcs.find(x => x.id === h); return p && p.alive ? h : null; };
 
@@ -405,7 +414,7 @@ B.legacyTree = (old, G, kid, inh, heir) => {
   };
   const alive = rels => old.npcs.filter(p => p.alive && [].concat(rels).includes(p.rel));
   const sp = inh.sp;
-  const spShare = heir ? (sp && heir === sp.id ? inh.total : 0) : (sp ? inh.perKid : 0);
+  const spShare = sp ? B.inheritShare(old, sp.id, inh, heir) : 0;
   // o outro genitor (vivo ou falecido), registrado no nascimento
   const op = kid.otherParent ? old.npcs.find(p => p.id === kid.otherParent) : null;
   if (op) bring(op, op.g === 'f' ? 'mae' : 'pai', op.alive ? { bond: op === sp ? B.rand(50, 90) : B.rand(35, 80) } : {});
@@ -500,7 +509,7 @@ B.legacyCareer = (G, kid) => {
   const yrs = B.clamp(kid.age - 21, 1, 40);
   G.job = { id: d.id, lvl, perf: 60, yrs: Math.min(yrs, 2 + lvl * 4), yrsLvl: 1, raise: 0 };
   G.jobsHad.push(d.id);
-  G.flags.inssYears = yrs; G.flags.salN = yrs; G.flags.salSum = B.price(d.ladder[lvl][1]) * yrs;
+  G.flags.inssYears = yrs; G.flags.salN = yrs; G.flags.salSum = d.ladder[lvl][1] * yrs; G.flags.salReal = 1; // média do INSS em reais de hoje
   const boss = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(40, 65) }); boss.job = 'Chefe';
 };
 B.continueAs = kidId => {
@@ -512,12 +521,19 @@ B.continueAs = kidId => {
   if (oldProf === '—') oldProf = null;
   const famW = Math.max(0, B.netWorth(old)) / (old.cpi || 1); // riqueza da família em reais de hoje
   const heir = B.heirOf(old); // herdeiro do testamento que já morreu não vale: volta a divisão legal
-  let money = inh.perKid;
-  if (heir) money = heir === kid.id ? inh.total : 0;
+  let money = B.inheritShare(old, kid.id, inh, heir); // testamento só vale para a metade disponível
+  const share0 = money;
   // imóveis herdados vão em espécie e saem da parte em dinheiro (antes eram contados duas vezes: no netWorth e copiados)
-  const homes = (inh.kids.length <= 1 || heir === kid.id) ? old.assets.filter(a => a.kind === 'casa') : [];
-  const homeEq = homes.reduce((s, h) => s + Math.max(0, (h.value || 0) - (B.sys.assets && B.sys.assets.payoff ? B.sys.assets.payoff(h) : (h.loan || 0))), 0) * 0.92;
+  let homes = (inh.kids.length <= 1 || heir === kid.id) ? old.assets.filter(a => a.kind === 'casa') : [];
+  const eqOf = h => Math.max(0, (h.value || 0) - (B.sys.assets && B.sys.assets.payoff ? B.sys.assets.payoff(h) : (h.loan || 0))) * 0.92;
+  // espólio endividado (ou parte menor que os imóveis): vende do mais barato ao mais caro até a parte do herdeiro cobrir o que fica
+  const soldHomes = [];
+  homes = homes.slice().sort((a, b) => eqOf(a) - eqOf(b));
+  while (homes.length && homes.reduce((s, h) => s + eqOf(h), 0) > money + 1) soldHomes.push(homes.shift());
+  const homeEq = homes.reduce((s, h) => s + eqOf(h), 0);
   money = Math.max(0, money - homeEq);
+  // dinheiro dado em vida (B.npcCash guarda na base do cpiAt do filho) continua sendo dele
+  const gift = Math.max(0, Math.round((kid.money || 0) * Math.max(1, (old.cpi || 1) / (kid.cpiAt || 1))));
   const G = B.freshState();
   B.G = G;
   G.gen = (old.gen || 1) + 1;
@@ -525,14 +541,14 @@ B.continueAs = kidId => {
   const CLS_ORD = ['pobre', 'media', 'rica', 'milionaria'], clsW = famW >= 2e7 ? 'milionaria' : famW >= 1.5e6 ? 'rica' : famW >= 1.5e5 ? 'media' : 'pobre';
   if (CLS_ORD.indexOf(clsW) > CLS_ORD.indexOf(G.cls)) G.cls = clsW; // cresceu com o padrão que a família tinha de verdade
   G.dynasty = Object.assign({}, old.dynasty || { name: old.me.last, founder: B.name(old.me), lives: [] });
-  G.dynasty.lives = (old.dynasty?.lives || []).concat([{ name: B.name(old.me), born: old.birthYear, died: old.year, age: old.me.age, title: old._title || '', nw: B.netWorth(old), icon: old._titleIcon || '🪦' }]);
+  G.dynasty.lives = (old.dynasty?.lives || []).concat([{ name: B.name(old.me), born: old.birthYear, died: old.year, age: old.me.age, title: old._title || '', nw: B.netWorth(old), cpi: old.cpi || 1, icon: old._titleIcon || '🪦' }]);
   G.me = {
     id: 'me', first: kid.first, last: kid.last || old.me.last, g: kid.g, age: kid.age, alive: true,
     hap: B.rand(50, 80), hea: B.clamp(kid.hea || 80), int: B.clamp(kid.int), look: B.clamp(kid.look), av: kid.av,
     traits: B.rollTraits(2), orient: B.pickW([{ k: 'h', w: 86 }, { k: 'g', w: 7 }, { k: 'b', w: 7 }]).k, birth: { d: B.rand(1, 28), m: B.rand(1, 12) }
   };
   G.me.sign = B.zodiac(G.me.birth.d, G.me.birth.m);
-  G.money = Math.round(money);
+  G.money = Math.round(money) + gift;
   // menor de idade não gasta a herança: fica com os responsáveis (poupança da infância) e é entregue aos 18
   if (kid.age < 18 && G.money > 0) { const keep = Math.min(G.money, B.price(500)); G.kidSave = G.money - keep; G.money = keep; G.flags.kidSaveHer = true; }
   // árvore: velho jogador vira pai/mãe falecido (com a profissão que teve de verdade)
@@ -545,11 +561,23 @@ B.continueAs = kidId => {
     homes.forEach(h => G.assets.push(Object.assign({}, h, { loan: h.loan || 0 })));
     if (G.me.age >= 18) { const h0 = homes.find(h => !h.tenant) || homes[0]; G.home = h0.uid; const mine = G.assets.find(a => a.uid === h0.uid); if (mine) mine.tenant = false; }
   }
+  // apartamento dado de presente em vida (kids2): era só do filho, fora do espólio, e continua com ele
+  const kh = kid.kdHome && kid.kdHome.value > 0 ? kid.kdHome : null;
+  if (kh) {
+    const it = B.addItem({ kind: 'casa', name: kh.name || 'Apartamento 2 quartos', icon: '🏢', value: Math.round(kh.value * Math.max(1, (old.cpi || 1) / (kh.cpiAt || old.cpi || 1))), price: kh.value, cond: 85, cat: 'apto', addr: kh.addr || '' });
+    if (G.me.age >= 18 && !G.home) G.home = it.uid;
+  }
   if (kid.age >= 18) { G.edu.level = 2; G.edu.stage = 'done'; G.edu.degrees = ['Ensino Fundamental', 'Ensino Médio']; B.legacyStudy(G, kid); B.legacyCareer(G, kid); }
   B.log(`Você é ${B.name(G.me)}, ${B.relName({ g: kid.g, rel: 'filho' }).toLowerCase()} de ${B.name(old.me)}. Geração ${G.gen} da família ${G.dynasty.name}.`, 'big');
-  if (money > 0) B.log(`Você herdou ${B.fmt(money)}.` + (G.kidSave ? ' Como você ainda é menor de idade, a herança fica com seus responsáveis até os 18.' : ''), 'good');
-  else if (heir === 'gato') { const gt = old.npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato'); B.log(`Você foi deixad${B.o()} de fora do testamento: ${inh.total > 0 ? B.fmt(inh.total) + ' foram' : 'tudo foi'} para ${gt ? B.gp(gt, 'o gato ', 'a gata ') + B.first(gt) : 'um gato'}, que agora tem advogado, mordomo e sachê importado. Que climão.`, 'bad'); }
-  else if (heir) B.log('Você foi deixad' + B.o() + ' de fora do testamento. Que climão.', 'bad');
+  const herd = Math.round(money), menor = G.kidSave ? ' Como você ainda é menor de idade, a herança fica com seus responsáveis até os 18.' : '';
+  const what = [herd > 0 ? B.fmt(herd) : '', homes.length ? (homes.length === 1 ? 'o imóvel da família' : `${homes.length} imóveis`) : ''].filter(Boolean).join(' e ');
+  if (heir === 'gato') { const gt = old.npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato'); B.log(`O testamento mandou a parte disponível (metade de tudo${inh.total > 0 ? ', ' + B.fmt(inh.total * 0.5) : ''}) para ${gt ? B.gp(gt, 'o gato ', 'a gata ') + B.first(gt) : 'um gato'}, que agora tem advogado, mordomo e sachê importado. A outra metade seguiu a lei${what ? ': você herdou ' + what : ''}. Que climão.${what ? menor : ''}`, 'bad'); }
+  else if (heir && heir !== kid.id) B.log(`O testamento deixou a parte disponível (metade da herança) para outra pessoa. A outra metade é dos herdeiros por lei${what ? ': você herdou ' + what : ''}. Que climão.${what ? menor : ''}`, 'bad');
+  else if (heir === kid.id && what) B.log(`O testamento te deixou a parte disponível, e a lei garantiu a sua parte do resto: você herdou ${what}.${menor}`, 'good');
+  else if (what) B.log(`Você herdou ${what}.${menor}`, 'good');
+  if (soldHomes.length) B.log(`Para pagar as dívidas do espólio, a família vendeu ${soldHomes.length === 1 ? 'o imóvel (' + soldHomes[0].name + ')' : soldHomes.length + ' imóveis'}. ${share0 > 0 ? 'O que sobrou foi dividido.' : 'Não sobrou nada.'}`, 'bad');
+  if (gift > 0) B.log(`O dinheiro que você recebeu em vida continua seu: ${B.fmt(gift)}.`);
+  if (kh) B.log(`O apartamento que você ganhou de presente continua seu.`);
   // herdeiro em idade escolar de família rica estuda em escola particular (paga com parte da herança, pelo responsável vivo)
   if (kid.age < 18 && ['rica', 'milionaria'].includes(G.cls)) {
     const tut = G.npcs.filter(p => p.alive && !p.away && ['mae', 'pai'].includes(p.rel)).sort((a, b) => (b.money || 0) - (a.money || 0))[0];
@@ -558,6 +586,8 @@ B.continueAs = kidId => {
   B.memory('Assumiu o legado da família ' + G.dynasty.name, '🌳');
   G.mode = old.mode || null;
   B.run('newLife', true, old);
+  // herdeiro que já entra casado (aqui ou pelo cônjuge real copiado no kids2): conta o casamento (tela de morte, obituário, conquistas)
+  { const sp = G.npcs.find(p => p.alive && p.rel === 'conjuge'); if (sp && !(G.flags.marriages > 0)) { G.flags.marriages = 1; if (sp.married != null && G.flags.marriedAge == null) G.flags.marriedAge = sp.married; } }
   B.recordHist();
   B.save();
   return G;

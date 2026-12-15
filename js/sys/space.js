@@ -85,6 +85,7 @@ const winTicket = how => {
 AS.ticket = () => {
   const G = B.G;
   if (G.me.age < 18) return { t: 'O sorteio é só para maiores de 18 anos.', icon: '🎟️' };
+  if (G.me.age > 50) return { t: 'O sorteio "Bobo no Espaço" é para quem tem de 18 a 50 anos: o treinamento é puxado. Você pode torcer pelos sorteados, de pijama.', icon: '🎟️' };
   if (!B.limit('as_ticket', 1)) return { t: 'Um bilhete por ano. É a regra (e o bom senso).', icon: '🎟️' };
   if (!B.pay(B.price(50))) return { t: 'Sem dinheiro nem para o bilhete.', icon: '💸' };
   const p = 0.015 + (B.trait('sortudo') ? 0.015 : 0) - (B.trait('azarado') ? 0.007 : 0);
@@ -261,10 +262,10 @@ AS.callHome = async () => {
 AS.awayAct = kind => {
   const G = B.G, ph = phase();
   if (!B.limit('as_away', 2)) return { t: 'Por hoje chega: o comandante decretou hora do soninho flutuante.', icon: '😴' };
-  if (kind === 'exp') { B.stat('int', B.rand(1, 3)); if (B.chance(0.35)) B.fame(2); return { t: B.pick(ph === 'superficie' ? ['Você coletou amostras de solo marciano. Uma delas parece um pão de queijo fossilizado.', 'Você mediu o vento marciano com um cata-vento de festa junina. A ciência agradece.'] : ['Você testou como a farofa se comporta em gravidade zero. Resultado: farofa em todo lugar, para sempre.', 'Você estudou o efeito da viagem nos seus músculos. Spoiler: eles foram embora antes de você.']), icon: '🔬', c: 'good' }; }
-  if (kind === 'gym') { B.stat('hea', B.rand(2, 5)); return { t: 'Duas horas de esteira presa por elásticos. Você corre, corre e não sai do lugar. Igual à vida na Terra.', icon: '🏋️', c: 'good' }; }
+  if (kind === 'exp') { B.stat('int', B.rand(1, 3)); if (B.chance(0.35)) B.fame(2); return { t: B.pick(ph === 'superficie' ? ['Você coletou amostras de solo marciano. Uma delas parece um pão de queijo fossilizado.', 'Você mediu o vento marciano com um cata-vento de festa junina. A ciência agradece.'] : ['Você testou como a farofa se comporta em gravidade zero. Resultado: farofa em todo lugar, para sempre.', 'Você estudou o efeito da viagem nos seus músculos. Spoiler: eles foram embora antes de você.']), icon: '🔬', c: 'good', keep: true }; } // keep: a missão muda só G.space (sem isso, vira toast e não entra no diário)
+  if (kind === 'gym') { B.stat('hea', B.rand(2, 5)); return { t: 'Duas horas de esteira presa por elásticos. Você corre, corre e não sai do lugar. Igual à vida na Terra.', icon: '🏋️', c: 'good', keep: true }; }
   B.stat('hap', B.rand(2, 5));
-  return { t: ph === 'superficie' ? 'Você viu o pôr do sol azul de Marte. Ninguém na Terra vai acreditar que é azul.' : ph === 'volta' ? 'A Terra vai ficando maior na janela a cada dia. Dá para ver até onde fica a sua cidade (mais ou menos).' : 'Você olhou pela janela e viu a Terra virar um pontinho azul. Deu um aperto no peito e uma vontade danada de comer coxinha.', icon: '🪟', c: 'good' };
+  return { keep: true, t: ph === 'superficie' ? 'Você viu o pôr do sol azul de Marte. Ninguém na Terra vai acreditar que é azul.' : ph === 'volta' ? 'A Terra vai ficando maior na janela a cada dia. Dá para ver até onde fica a sua cidade (mais ou menos).' : 'Você olhou pela janela e viu a Terra virar um pontinho azul. Deu um aperto no peito e uma vontade danada de comer coxinha.', icon: '🪟', c: 'good' };
 };
 
 // ================= aposentadoria e palestras =================
@@ -302,7 +303,7 @@ AS.view = () => {
     items.push({ note: 'O PEB procura gente com formação em Engenharia, Física, Computação ou Aviação (ou brevê de piloto), saúde boa e coragem. Ou muita sorte no sorteio.' });
     if (why.length) items.push({ note: '🚫 Falta: ' + esc(why.join(', ')) });
     items.push({ icon: '📝', t: 'Candidatar-se ao PEB', s: 'Prova de ciências (5 questões) e exame médico', dis: why.length > 0, hot: !why.length, fn: why.length ? null : () => UI().act(AS.apply) });
-    items.push({ icon: '🎟️', t: 'Bilhete "Bobo no Espaço"', s: `${B.fmt(B.price(50))} · sorteia uma vaga por ano`, dis: a < 18, fn: a >= 18 ? () => UI().act(AS.ticket) : null });
+    if (a <= 50) items.push({ icon: '🎟️', t: 'Bilhete "Bobo no Espaço"', s: `${B.fmt(B.price(50))} · sorteia uma vaga por ano`, dis: a < 18, fn: a >= 18 ? () => UI().act(AS.ticket) : null });
   } else if (s.st === 'treino') {
     items.push({ h: 'Treinamento', r: `${Math.min(s.train, NEED)}/${NEED}` });
     items.push({ icon: '🎯', t: 'Progresso do treino', meter: { v: Math.min(100, s.train / NEED * 100) }, r: Math.round(Math.min(100, s.train / NEED * 100)) + '%' });

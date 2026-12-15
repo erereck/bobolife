@@ -66,7 +66,7 @@ B.on('year', G => {
   for (const a of G.assets.slice()) {
     a.yrs = (a.yrs || 0) + 1;
     if (a.kind === 'casa') {
-      a.value = Math.round(a.value * (1 + B.randf(-0.03, 0.09) + (crise ? -0.1 : 0) + (boom ? 0.06 : 0)));
+      a.value = Math.round(a.value * (1 + (G.infl ?? 0.04) + B.randf(-0.04, 0.05) + (crise ? -0.1 : 0) + (boom ? 0.06 : 0))); // acompanha a inflação (+0,5% real em média)
       a.cond = B.clamp((a.cond ?? 90) - B.rand(1, 4));
       if (a.loan > 0) {
         const pay = Math.min(a.loan, a.yearly || 0);
@@ -94,7 +94,12 @@ B.on('year', G => {
     if (a.up) G.money -= Math.round(a.price * a.up * G.cpi / (a.cpiAt || 1));
   }
   if (G.assets.some(a => a.junk)) G.assets = G.assets.filter(a => !a.junk); // carro que virou sucata sai da garagem
-  if (G.rent && !G.prison) { G.money -= B.price(G.rent.cost); }
+  if (G.rent && !G.prison) {
+    const M = B.sys.money;
+    // sem renda e já afundad@: o aluguel deixa de ser pago (a dívida para de crescer) e o despejo vem no ano seguinte (money.js)
+    if (M && (M.broke ? M.broke(G) : M.noIncome(G)) && G.money < -B.price(20000)) { if (!G.flags.aluguelAtraso) G.flags.aluguelAtraso = G.year; }
+    else { const due = M && M.rentDue ? M.rentDue(G) : B.price(G.rent.cost); G.money -= due; G.yr.rent = due; delete G.flags.aluguelAtraso; } // casado com quem trabalha: metade
+  }
   // acidente de carro
   const car = A.cars().find(c => c.cond > 5 && c.cat !== 'bike');
   const lk = car && (car.lic === 'moto' || /moto/i.test(car.name || '')) ? 'moto' : 'carro', hasL = !!G.licenses[lk];
@@ -133,7 +138,7 @@ A.view = () => {
   if (G.prison) return { title: 'Bens', items: [{ empty: 'Seus bens estão lá fora esperando você. A não ser que alguém tenha roubado.' }] };
   const owned = G.assets;
   const items = [];
-  items.push({ html: `<div class="prof"><div class="pa" style="font-size:44px">💰</div><div><h4>${B.fmt(B.netWorth())}</h4><p>Patrimônio líquido · ${B.fmt(G.money)} em conta</p>${G.home ? `<p>🏠 Mora em: ${B.esc((owned.find(x => x.uid === G.home) || {}).name || '')}</p>` : G.rent ? `<p>🏠 Aluga: ${B.esc(G.rent.name)}</p>` : a >= 18 ? '<p>🏠 Mora com os pais</p>' : ''}</div></div>` });
+  items.push({ html: `<div class="prof"><div class="pa" style="font-size:44px">💰</div><div><h4>${B.fmt(B.netWorth())}</h4><p>Patrimônio líquido · ${B.fmt(G.money)} em conta</p>${B.hoje(B.netWorth()) ? `<p>${B.hoje(B.netWorth())}</p>` : ''}${G.home ? `<p>🏠 Mora em: ${B.esc((owned.find(x => x.uid === G.home) || {}).name || '')}</p>` : G.rent ? `<p>🏠 Aluga: ${B.esc(G.rent.name)}</p>` : a >= 18 ? `<p>${A.moraTxt(G)}</p>` : ''}</div></div>` });
   if (a < 12) {
     items.push({ tiles: [
       { icon: '🐷', t: 'Cofrinho', s: B.fmt(G.money), fn: () => UI().info('Cofrinho', a < 6 ? 'Você ainda não sabe contar até dez, mas o porquinho está guardando tudo.' : 'Banco de verdade só a partir dos 12. Por enquanto, o porquinho cuida do seu dinheiro.', '🐷') },
@@ -154,6 +159,8 @@ A.view = () => {
   return { title: 'Bens', items };
 };
 
+// onde mora quem não tem casa nem aluguel (a mesma regra da tela Minha casa)
+A.moraTxt = G => { const HMs = B.sys.home, w = HMs && HMs.where ? HMs.where(G) : 'pais'; if (w === 'pais') return '🏠 Mora com os pais'; if (w === 'palacio') return '🏰 Mora no Palácio Real'; const hf = HMs && HMs.comFilho ? HMs.comFilho(G) : null; if (hf) return `🏡 Mora com ${B.gp(hf, 'o filho', 'a filha')} ${B.esc(B.first(hf))}`; if (G.flags && G.flags.despejoY) return '📦 De favor na casa de um parente'; return '🎒 Sem endereço fixo'; };
 A.viewHouses = () => {
   const G = B.G;
   const L = A.listings();
@@ -161,7 +168,7 @@ A.viewHouses = () => {
     title: 'Imóveis',
     items: [
       { h: 'Alugar' },
-      { icon: '🔑', t: G.rent ? `Você aluga: ${G.rent.name}` : 'Alugar um apartamento', s: G.rent ? `${B.fmt(B.price(G.rent.cost))}/ano · toque para sair` : 'Sair da casa dos pais sem comprar', fn: () => UI().act(A.toggleRent) },
+      { icon: '🔑', t: G.rent ? `Você aluga: ${G.rent.name}` : 'Alugar um lugar para morar', s: G.rent ? `${B.fmt(B.price(G.rent.cost))}/ano · toque para entregar as chaves` : 'O que cabe na sua renda, com caução', fn: () => UI().act(A.toggleRent) },
       { h: 'À venda este ano', r: 'preço' },
       ...L.map((h, i) => ({ icon: h.icon, t: h.name, s: `${h.addr} · estado ${h.cond}%`, r: B.fmt(h.price), meter: { v: h.cond }, fn: () => UI().act(() => A.buyHouse(i)) }))
     ]
@@ -170,8 +177,16 @@ A.viewHouses = () => {
 A.toggleRent = async () => {
   const G = B.G;
   if (G.me.age < 18) return { t: 'Nenhum proprietário aluga para menor de idade.', icon: '🙅' };
-  if (G.rent) { G.rent = null; return { t: 'Você entregou o apartamento alugado.', icon: '🔑' }; }
-  const opts = [['Quarto em república', 7000], ['Quitinete no centro', 14000], ['Apartamento 2 quartos', 26000], ['Apartamento de alto padrão', 90000]];
+  if (G.rent) {
+    const pais = B.parents().some(p => !p.away && p.alive), nm = G.rent.name;
+    if (!await UI().confirm('Entregar o aluguel?', `Você devolve as chaves (${nm}) e vai ${pais ? 'voltar para a casa dos seus pais' : 'ficar sem endereço fixo: sofá de amigo, quarto de parente'}.`, 'Entregar', 'Ficar', '🔑')) return null;
+    G.rent = null; if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G);
+    return { t: `Você entregou as chaves (${nm}).${pais ? ' De volta ao quarto de infância.' : ' Por enquanto, sem endereço fixo.'}`, icon: '🔑' };
+  }
+  // uma regra só para alugar: a da tela Minha casa (cabe na renda, caução e mudança, cidade, vizinho)
+  if (G.home && G.assets.some(x => x.uid === G.home)) return { t: 'Você mora no seu próprio imóvel. Para se mudar, coloque-o para alugar ou venda primeiro.', icon: '🏠' };
+  if (B.sys.home && B.sys.home.moveOut) return B.sys.home.moveOut();
+  const opts = [['Quarto em república', 7000], ['Quitinete no centro', 9000], ['Apartamento 2 quartos', 18000], ['Apartamento de alto padrão', 90000]];
   const i = await UI().modal({ icon: '🔑', title: 'Alugar', text: 'Escolha onde morar (valor anual):', choices: opts.map(o => ({ t: `${o[0]} · ${B.fmt(B.price(o[1]))}/ano` })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
   G.rent = { name: opts[i][0], cost: opts[i][1] }; G.home = null;

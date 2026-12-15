@@ -143,8 +143,8 @@ B.ev({ id: 'wk_greve', min: 18, max: 70, p: 0.015, once: false, cond: G => firma
     { t: 'Ficar em casa e ver no que dá', fx: () => { B.stat('hap', 2); return 'Você acompanhou a greve pelo grupo do zap, deitad' + B.o() + ' no sofá. Ativismo de controle remoto.'; } }
   ] });
 
-B.ev({ id: 'wk_reajuste', min: 16, max: 80, p: 0.06, once: false, cond: firma, icon: '📈',
-  fx: () => { const r = B.rand(2, 6) / 100; aumento(r); return { t: B.pick([`Saiu o reajuste do dissídio: ${pct(r)}%. A inflação leu a notícia e deu risada.`, `Seu salário foi reajustado em ${pct(r)}%. Já tem boleto de olho nesse dinheiro.`, `Reajuste anual de ${pct(r)}%! Dá pra trocar o café de pacote pelo de grão. Uma vez.`]), c: 'good' }; } });
+B.evCap(B.ev({ id: 'wk_reajuste', min: 16, max: 80, p: 0.06, once: false, cond: firma, icon: '📈',
+  fx: () => { const r = B.rand(2, 6) / 100; aumento(r); return { t: B.pick([`Saiu o reajuste do dissídio: ${pct(r)}%. A inflação leu a notícia e deu risada.`, `Seu salário foi reajustado em ${pct(r)}%. Já tem boleto de olho nesse dinheiro.`, `Reajuste anual de ${pct(r)}%! Dá pra trocar o café de pacote pelo de grão. Uma vez.`]), c: 'good' }; } }), { cd: 5 });
 
 B.ev({ id: 'wk_plr', min: 18, max: 75, p: 0.04, once: false, cond: G => firma(G) && !pt(G) && !concurso(G),
   setup: () => ({ v: Math.max(P(1000), Math.round(sal() * B.randf(0.05, 0.15))) }), icon: '💰', title: 'Caiu a PLR!',
@@ -220,8 +220,8 @@ B.ev({ id: 'wk_estagiario', min: 23, max: 70, p: PG, cond: G => firma(G) && !pt(
     { t: 'Delegar todo o seu trabalho', sub: 'arriscado', fx: (G, c) => { if (B.chance(0.4)) { perf(5); B.stat('hap', 4); return { t: `${c.n} fez tudo melhor que você. Isso é ótimo e assustador ao mesmo tempo.`, c: 'good' }; } perf(-6); return { t: `${c.n} apagou a pasta compartilhada inteira no terceiro dia. Você foi junto na bronca.`, c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_funcionario_mes', min: 16, max: 80, p: 0.05, once: false, cond: G => firma(G) && perfOf() >= 75, icon: '🏅',
-  fx: () => { B.stat('hap', 4); perf(1); return { t: `Você foi eleit${B.o()} funcionári${B.o()} do mês! Ganhou uma foto na parede (tirada de um ângulo terrível) e um vale-pizza.`, c: 'good' }; } });
+B.evCap(B.ev({ id: 'wk_funcionario_mes', min: 16, max: 80, p: 0.05, once: false, cond: G => firma(G) && perfOf() >= 75, icon: '🏅',
+  fx: () => { B.stat('hap', 4); perf(1); return { t: `Você foi eleit${B.o()} funcionári${B.o()} do mês! Ganhou uma foto na parede (tirada de um ângulo terrível) e um vale-pizza.`, c: 'good' }; } }), { max: 2, cd: 4 });
 
 B.ev({ id: 'wk_avaliacao360', min: 20, max: 70, p: PG, cond: office, icon: '🔄', title: 'Avaliação 360°',
   text: () => `Chegou a avaliação 360°: você avalia a chefia, os colegas e a si mesm${B.o()}. "É anônima", garante o RH, com um sorrisinho.`,
@@ -398,10 +398,15 @@ const DESEMP_AUTO = [
   () => 'Você atualizou o currículo no Bobedin pela quinta vez. Agora sua foto tem um anel verde escrito "aberto a oportunidades".',
   () => 'Sua tia perguntou no almoço de domingo: "E o emprego?". Você respondeu "tô vendo umas coisas". Você está vendo série.',
   () => `Na entrevista, perguntaram onde você se vê daqui a cinco anos. "Empregad${B.o()}", você respondeu.`,
-  () => 'Você mandou 47 currículos esta semana. Recebeu duas respostas: um golpe e uma pirâmide.'
+  () => `Você mandou ${B.rand(12, 40)} currículos esta semana. Recebeu duas respostas: um golpe e uma pirâmide.`,
+  () => 'Você foi a uma feira de empregos e voltou com 14 canetas, 9 balas e nenhuma entrevista.',
+  () => 'Você colocou "proatividade" três vezes no currículo. Uma delas no campo do nome.',
+  () => `A entrevista era às 9h. Você chegou às 8h30, de roupa passada. O entrevistador chegou às 11h e disse que a vaga já tinha sido ${B.pick(['preenchida', 'congelada', 'cancelada'])}.`,
+  () => 'Uma vaga pedia "experiência de 5 anos" para um cargo de iniciante. Você riu, chorou e se candidatou mesmo assim.'
 ];
-B.ev({ id: 'wk_desempregado', min: 18, max: 64, p: 0.05, once: false, cond: desemp, icon: '🛋️',
-  fx: () => { B.stat('hap', -1); return B.pick(DESEMP_AUTO)(); } });
+// desemprego: frases sem repetir na vida e com intervalo (era o mesmo bolo de 4 frases todo ano)
+B.evCap(B.ev({ id: 'wk_desempregado', min: 18, max: 64, p: 0.05, once: false, cond: desemp, icon: '🛋️',
+  fx: () => { B.stat('hap', -1); return B.freshPick('wk_desempregado', DESEMP_AUTO)(); } }), { cd: 4 });
 
 B.ev({ id: 'wk_apos_consultoria', min: 58, max: 90, p: 0.05, cond: G => retired(G) && !G.job, icon: '📞', title: 'A firma precisa de você',
   text: 'Sua antiga empresa ligou desesperada: o sistema que só você sabia operar parou. Ninguém lembra a senha, ninguém acha o manual.',

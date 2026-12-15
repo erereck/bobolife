@@ -154,7 +154,7 @@ RL.dr = p => {
     return { t: `A DR começou com "a gente precisa se comunicar melhor" e terminou numa briga sobre ${B.pick(['quem esqueceu de tirar a carne do congelador em março', 'o tom do seu "tá bom"', 'aquele joinha seco que você mandou no zap', 'quem passou a senha do Bobflix pra metade do prédio'])}. Ninguém dormiu bem.`, icon: '🗯️', c: 'bad' };
   }
   B.bond(p, 2);
-  return { t: 'No meio da DR, alguém riu da própria cara séria. Os dois caíram na gargalhada e esqueceram o que estavam discutindo. Problema resolvido? Ninguém sabe. Mas o clima melhorou.', icon: '😂' };
+  return { t: `No meio da DR, alguém riu da própria cara séria. ${B.gpar(p, 'Os dois', 'As duas')} caíram na gargalhada e esqueceram o que estavam discutindo. Problema resolvido? Ninguém sabe. Mas o clima melhorou.`, icon: '😂' };
 };
 RL.serenata = p => {
   if (!lim('serenata', p)) return busy;
@@ -179,7 +179,7 @@ RL.votos = async p => {
   p.rlVows = B.age(); B.bond(p, 10 + i * 4); B.stat('hap', 8 + i * 3);
   B.memory(`Renovou os votos com ${B.first(p)}`, '💒');
   const extra = [`O cachorro levou as alianças até o altar (e quase engoliu uma).`, 'Uma onda levou o sapato do padrinho no meio do "sim".', 'O tio fez um discurso de 40 minutos e a sobrinha dormiu no colo do DJ.'][i];
-  return { t: `Você e ${B.first(p)} renovaram os votos depois de ${B.anos(yrs)} juntos. ${extra} O "sim" saiu ainda mais convicto que da primeira vez.`, icon: '💒', c: 'good big', confetti: true };
+  return { t: `Você e ${B.first(p)} renovaram os votos depois de ${B.anos(yrs)} ${B.gpar(p, 'juntos', 'juntas')}. ${extra} O "sim" saiu ainda mais convicto que da primeira vez.`, icon: '💒', c: 'good big', confetti: true };
 };
 
 // --- criação ---
@@ -307,7 +307,7 @@ RL.segredo = p => {
   if (!lim('segredo', p)) return busy;
   const s = B.pick(['que você chora em comercial de margarina', 'que ainda dorme com a luz do corredor acesa', 'que nunca viu aquele filme que todo mundo cita', 'que canta no chuveiro imitando cantora de sertanejo', 'que já fingiu estar sem sinal pra fugir de ligação', 'que tem um nome secreto pra cada planta da casa']);
   const safe = (p.rel === 'melhoramigo' ? 0.85 : 0.6) + (p.bond - 50) / 200;
-  if (B.chance(safe)) { B.bond(p, B.rand(8, 12)); B.stat('hap', 3); return { t: `Você contou pra ${B.first(p)} ${s}. ${Ele(p)} guardou segredo e ainda te contou um ainda pior. Amizade selada.`, icon: '🤐', c: 'good' }; }
+  if (B.chance(safe)) { B.bond(p, B.rand(8, 12)); B.stat('hap', 3); return { t: `Você contou pra ${B.first(p)} ${s}. ${Ele(p)} guardou segredo e, de quebra, te contou um segredo ainda pior. Amizade selada.`, icon: '🤐', c: 'good' }; }
   B.bond(p, -6); B.stat('hap', -6);
   return { t: `Você contou pra ${B.first(p)} ${s}. Uma semana depois, a turma inteira sabia. ${B.first(p)} jura que "só contou pra uma pessoa". Foram umas quinze.`, icon: '📢', c: 'bad' };
 };
@@ -503,7 +503,7 @@ B.ev({
   id: 'rl_cunhado_folgado', min: 22, max: 75, p: 0.05,
   cond: () => casa(),
   setup: cunhadoSet,
-  icon: '🛋️', title: 'Cunhado folgado',
+  icon: '🛋️', title: (G, c) => (c && c.c ? B.gp(c.c, 'Cunhado folgado', 'Cunhada folgada') : 'Cunhado folgado'),
   text: (G, c) => `${Quem(c.c)} veio "passar o fim de semana" na sua casa. Já faz três semanas. ${Ele(c.c)} come o seu iogurte, usa sua toalha e chama a senha do wi-fi de "nossa senha".`,
   choices: [
     { t: 'Ter uma conversa franca', fx: (G, c) => { if (B.chance(0.5 + (B.trait('carismatico') ? 0.2 : 0))) { B.bond(c.c, -3); B.stat('hap', 5); return { t: `${B.first(c.c)} pediu desculpas, lavou a louça pela primeira vez e foi embora. Deixou um bilhete: "valeu, ${B.g('cunhadão', 'cunhadinha')}!"`, c: 'good' }; } B.bond(c.c, -10); B.stat('hap', -3); return { t: `${B.first(c.c)} ficou ofendid${o(c.c)}, reclamou com a família toda e... continuou morando aí.`, c: 'bad' }; } },
@@ -557,11 +557,11 @@ B.ev({
   id: 'rl_parceiro_esqueceu', min: 16, max: 45, p: 0.04,
   setup: () => { const p = B.partner(); return p && p.rel !== 'conjuge' && (p.together || 0) >= 1 ? { p } : null; },
   icon: '🗓️', title: 'Esqueceu a data',
-  text: (G, c) => `Hoje faz ${B.anos(c.p.together)} que você e ${B.first(c.p)} estão juntos. Você preparou tudo. ${B.first(c.p)} lembrou... às 23h50, quando viu a sua cara.`,
+  text: (G, c) => `Hoje faz ${B.anos(c.p.together)} que você e ${B.first(c.p)} estão ${B.gpar(c.p, 'juntos', 'juntas')}. Você preparou tudo. ${B.first(c.p)} lembrou... às 23h50, quando viu a sua cara.`,
   choices: [
     { t: 'Cobrar com classe', fx: (G, c) => { if (B.chance(0.6)) { B.bond(c.p, 6); return { t: `${B.first(c.p)} pediu desculpas e, no fim de semana, apareceu com um álbum de fotos feito à mão. Valeu a espera.`, c: 'good' }; } B.bond(c.p, -4); return { t: `${B.first(c.p)} saiu correndo e voltou com um bombom de posto de gasolina. Embrulhado em guardanapo.`, c: 'bad' }; } },
     { t: 'Fazer um drama digno de novela', fx: (G, c) => { B.stat('hap', 3); B.bond(c.p, 2); return `Você se jogou no sofá, olhou pela janela e suspirou: "Tudo bem, eu já me acostumei a ser esquecid${B.o()}." ${B.first(c.p)} riu tanto que o clima melhorou. Atuação premiada.`; } },
-    { t: 'Fingir que também esqueceu', fx: (G, c) => { B.bond(c.p, 2); B.stat('karma', -1); return 'Você escondeu o presente embaixo da cama e disse "nossa, eu também esqueci!". Os dois saíram pra comer pastel. Empate técnico.'; } }
+    { t: 'Fingir que também esqueceu', fx: (G, c) => { B.bond(c.p, 2); B.stat('karma', -1); return `Você escondeu o presente embaixo da cama e disse "nossa, eu também esqueci!". ${B.gpar(c.p, 'Os dois', 'As duas')} saíram pra comer pastel. Empate técnico.`; } }
   ]
 });
 
@@ -575,7 +575,7 @@ B.ev({
   choices: [
     { t: 'Aceitar o apelido', fx: (G, c) => { B.bond(c.p, 5); B.stat('hap', 2); c.k.nick = c.ap; return `"${c.ap}" pegou. A creche, a avó e até o pediatra chamam assim. O nome do registro virou só formalidade.`; } },
     { t: 'Vetar com firmeza', fx: (G, c) => { B.bond(c.p, -4); return `Você vetou. ${B.first(c.p)} aceitou... mas, quando ninguém está olhando, sussurra "${c.ap}" pro bebê. E o bebê sorri.`; } },
-    { t: 'Acordo: o apelido vai pro próximo pet', fx: (G, c) => { const pet = B.addPet({ species: B.pick(['Cachorro', 'Gato']), name: c.ap, age: 0 }); B.bond(c.p, 4); B.stat('hap', 5); return { t: `Acordo selado: vocês adotaram ${pet.species === 'Gato' ? 'um gatinho' : 'um cachorrinho'} e deram a ele o nome de ${c.ap}. Todo mundo saiu ganhando, principalmente o pet.`, c: 'good' }; } }
+    { t: 'Acordo: o apelido vai pro próximo pet', fx: (G, c) => { const pet = B.addPet({ species: B.pick(['Cachorro', 'Gato']), name: c.ap, age: 0, g: c.k.g === 'f' ? 'f' : 'm' }); B.bond(c.p, 4); B.stat('hap', 5); return { t: `Acordo selado: vocês adotaram ${pet.species === 'Gato' ? B.gp(pet, 'um gatinho', 'uma gatinha') : B.gp(pet, 'um cachorrinho', 'uma cachorrinha')} e deram a ${B.gp(pet, 'ele', 'ela')} o nome de ${c.ap}. Todo mundo saiu ganhando, principalmente o pet.`, c: 'good' }; } }
   ]
 });
 
@@ -624,7 +624,7 @@ B.ev({
   icon: '🍷', title: 'Encontro duplo',
   text: (G, c) => `Encontro duplo: você, ${B.first(c.p)}, ${quem(c.f)} e o crush novo ${dele(c.f)}, que se apresentou como "empreendedor de si mesmo" e falou de cripto até a sobremesa.`,
   choices: [
-    { t: 'Mudar de assunto com maestria', fx: (G, c) => { B.bond(c.f, 4); B.bond(c.p, 3); return { t: 'Você puxou o assunto "pets" e salvou a noite. Seu par te olhou com admiração e seu amigo mandou "te devo uma" no zap.', c: 'good' }; } },
+    { t: 'Mudar de assunto com maestria', fx: (G, c) => { B.bond(c.f, 4); B.bond(c.p, 3); return { t: `Você puxou o assunto "pets" e salvou a noite. Seu par te olhou com admiração e ${B.gp(c.f, 'seu amigo', 'sua amiga')} mandou "te devo uma" no zap.`, c: 'good' }; } },
     { t: (G, c) => `Trocar olhares de deboche com ${B.first(c.p)}`, fx: (G, c) => { B.bond(c.p, 6); B.bond(c.f, -3); return `Vocês se comunicaram só com sobrancelhas a noite inteira. Nunca se sentiram tão cúmplices. ${B.first(c.f)} percebeu. Um pouquinho.`; } },
     { t: (G, c) => `Ser sincer${B.o()} com ${B.first(c.f)} depois`, fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.f, 8); return { t: `"Ainda bem que você falou! Achei que só eu tinha percebido." A amizade saiu fortalecida.`, c: 'good' }; } B.bond(c.f, -6); return { t: `${B.first(c.f)} defendeu o crush com unhas e dentes. Duas semanas depois, terminaram. Ninguém tocou mais no assunto.`, c: 'bad' }; } }
   ]
@@ -637,7 +637,7 @@ B.ev({
   icon: '🪺', title: 'Ninho vazio',
   text: (G, c) => `Os filhos cresceram e a casa ficou silenciosa demais. Você e ${B.first(c.p)} se olharam no sofá: "E agora, o que a gente faz?"`,
   choices: [
-    { t: 'Aprender dança de salão juntos', fx: (G, c) => { B.bond(c.p, 10); B.stat('hea', 2); B.stat('hap', 6); B.skill('danca', 5); return { t: 'Vocês pisaram no pé um do outro por três meses. No quarto mês, ganharam um concurso de forró no clube. O professor chorou.', c: 'good' }; } },
+    { t: (G, c) => `Aprender dança de salão ${B.gpar(c.p, 'juntos', 'juntas')}`, fx: (G, c) => { B.bond(c.p, 10); B.stat('hea', 2); B.stat('hap', 6); B.skill('danca', 5); return { t: 'Vocês pisaram no pé um do outro por três meses. No quarto mês, ganharam um concurso de forró no clube. O professor chorou.', c: 'good' }; } },
     { t: 'Adotar um pet', fx: (G, c) => { const sp = B.pick(['Cachorro', 'Gato']); const pet = B.addPet({ species: sp, age: B.rand(0, 3) }); B.stat('hap', 8); B.bond(c.p, 4); return { t: `Vocês adotaram ${pet.first}, ${sp === 'Gato' ? B.gp(pet, 'um gato', 'uma gata') : B.gp(pet, 'um cachorro', 'uma cachorra')} de abrigo. Em uma semana, ${pet.first} já tinha mais fotos no celular que os filhos.`, c: 'good' }; } },
     { t: 'Transformar o quarto dos filhos em academia', fx: () => { B.stat('hap', 5); B.stat('hea', 3); B.kids().forEach(k => B.bond(k, -2)); return 'Em 48 horas, o quarto virou academia. Os filhos ficaram ofendidos. A esteira virou cabide em duas semanas.'; } }
   ]
@@ -647,7 +647,7 @@ B.ev({
   id: 'rl_spoiler', min: 16, max: 70, p: 0.04,
   setup: () => { const x = withPartner(); return x ? Object.assign(x, { serie: B.pick(['A Casa dos Bobos', 'Crimes em Bobolândia', 'Amor de Novela 3', 'O Último Pastel']) }) : null; },
   icon: '📺', title: 'Traição de série',
-  text: (G, c) => `Você e ${B.first(c.p)} tinham um pacto sagrado: assistir "${c.serie}" juntos. Ontem à noite, ${B.first(c.p)} te pegou no episódio 7. Sozinh${B.o()}. De fone de ouvido.`,
+  text: (G, c) => `Você e ${B.first(c.p)} tinham um pacto sagrado: assistir "${c.serie}" ${B.gpar(c.p, 'juntos', 'juntas')}. Ontem à noite, ${B.first(c.p)} te pegou no episódio 7. Sozinh${B.o()}. De fone de ouvido.`,
   choices: [
     { t: 'Negar tudo', fx: (G, c) => { if (B.chance(0.3)) { B.stat('hap', 2); return '"Eu só estava testando se o áudio estava bom." Por algum milagre, colou.'; } B.bond(c.p, -6); return { t: `O histórico do Bobflix não mente. Você foi desmascarad${B.o()} com print e data.`, c: 'bad' }; } },
     { t: 'Confessar e reassistir junto', fx: (G, c) => { B.bond(c.p, 3); return 'Você assistiu tudo de novo fingindo surpresa em cada cena. Merecia um prêmio de atuação.'; } },
@@ -720,7 +720,7 @@ B.ev({
     { t: 'Ficar perto da família e dos amigos', fx: (G, c) => { mourn(c); B.stat('hap', 6); B.npcs(['filho', 'neto', 'irmao', 'melhoramigo', 'amigo', 'mae', 'pai']).forEach(p => B.bond(p, 4)); return { t: 'A família e os amigos se revezaram pra não te deixar só — teve até a vizinha do bolo de fubá. A saudade não foi embora, mas ficou mais leve de carregar.', c: 'good' }; } },
     { t: 'Participar de um grupo de apoio', fx: (G, c) => { mourn(c); B.stat('hap', 8); B.stat('int', 1); return { t: 'No grupo de apoio, você conheceu pessoas que entendiam sem precisar de explicação. Teve choro, teve café ralo e, aos poucos, voltou a ter riso.', c: 'good' }; } },
     { t: (G, c) => `Cuidar das plantas que ${B.first(c.p)} amava`, fx: (G, c) => { mourn(c); B.stat('hap', 5); B.skill('jardinagem', 6); return { t: `Você assumiu o jardim de ${B.first(c.p)}. Cada flor que abre parece um recado: "tô por aqui".`, c: 'good' }; } },
-    { t: (G, c) => `Visitar o lugar favorito de vocês (${R$(P$(4000))})`, cond: () => B.cash() >= P$(4000), fx: (G, c) => { mourn(c); B.money(-P$(4000)); B.stat('hap', 10); return { t: `Você voltou ao lugar favorito de vocês dois e deixou um pouco de saudade por lá. Voltou mais em paz, com a certeza de que ${B.first(c.p)} teria adorado.`, c: 'good' }; } }
+    { t: (G, c) => `Visitar o lugar favorito de vocês (${R$(P$(4000))})`, cond: () => B.cash() >= P$(4000), fx: (G, c) => { mourn(c); B.money(-P$(4000)); B.stat('hap', 10); return { t: `Você voltou ao lugar favorito de ${B.gpar(c.p, 'vocês dois', 'vocês duas')} e deixou um pouco de saudade por lá. Voltou mais em paz, com a certeza de que ${B.first(c.p)} teria adorado.`, c: 'good' }; } }
   ]
 });
 function mourn(c) { c.p.rlMourned = true; const S = st(); S.widowYear = B.G.year; S.widowId = c.p.id; B.memory(`Aprendeu a conviver com a saudade de ${B.first(c.p)}`, '🕊️'); }
@@ -814,6 +814,7 @@ B.ev({
 
 B.ev({
   id: 'rl_reencontro_turma', min: 28, max: 70, p: 0.05,
+  cond: G => G.evDone.a_reencontro_turma == null && G.evDone.w_reencontro_turma == null, // um reencontro de turma por vida
   setup: () => ({ n: B.age() - 17 }),
   icon: '🎓', title: 'Reencontro da turma',
   text: (G, c) => `Convite no zap: "Reencontro da turma do colégio — ${c.n} anos de formatura! 🎓" O grupo já tem 47 mensagens sobre quem engordou, quem ficou rico e quem casou com quem.`,
@@ -880,7 +881,7 @@ B.ev({
 B.ev({
   id: 'rl_despedida_solteiro', min: 20, max: 50, p: 0.04,
   setup: () => { const f = friend(x => x.age >= 20); return f ? { f } : null; },
-  icon: '🥳', title: 'Despedida de solteiro',
+  icon: '🥳', title: (G, c) => 'Despedida de solteir' + (c && c.f && c.f.g === 'f' ? 'a' : 'o'),
   text: (G, c) => `${Quem(c.f)} vai casar e você foi escalad${B.o()} pra organizar a despedida de solteir${o(c.f)}. O orçamento do grupo: ${R$(P$(300))}. As expectativas: Las Vegas.`,
   choices: [
     { t: 'Churrasco com karaokê', fx: (G, c) => { B.bond(c.f, 8); B.stat('hap', 5); return { t: `Teve picanha, sofrência no microfone e ${B.first(c.f)} chorando ao cantar "a música do casal". Simples e lendário.`, c: 'good' }; } },
@@ -951,7 +952,7 @@ B.ev({
 B.ev({
   id: 'rl_irmao_sofa', min: 18, max: 60, p: 0.04,
   cond: () => casa(),
-  setup: () => { const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18)); return s ? { s } : null; },
+  setup: () => { const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18 && !x.royal)); return s ? { s } : null; }, // irmão da realeza (que pode ser o monarca) não pede sofá
   icon: '🛋️', title: 'Uns dias no sofá',
   text: (G, c) => `${Quem(c.s)} brigou com ${B.pick(['o senhorio', 'quem dividia o apê', 'a vida'])} e pediu pra ficar "uns dias" no seu sofá. Chegou com uma mochila, um violão e um peixe beta chamado Godofredo.`,
   choices: [
@@ -973,8 +974,8 @@ B.ev({
     const g = B.chance(0.5) ? 'm' : 'f';
     return { dad, h: B.person({ rel: 'irmao', g, age: B.rand(lo, hi), last: dad.last, bond: 45 }) };
   },
-  icon: '🧬', title: 'Meio-irmão?',
-  text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos irmãos. Meu pai também ${c.dad.alive ? 'é' : 'era'} ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
+  icon: '🧬', title: (G, c) => (c && c.h ? B.gp(c.h, 'Meio-irmão?', 'Meia-irmã?') : 'Meio-irmão?'),
+  text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos ${B.gpar(c.h, 'irmãos', 'irmãs')}. Meu pai também ${c.dad.alive ? 'é' : 'era'} ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
   choices: [
     { t: 'Marcar um encontro', fx: (G, c) => { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 5); B.memory(`Descobriu ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}: ${B.first(c.h)}`, '🧬'); if (c.dad.alive) B.bond(c.dad, -5); return { t: `Vocês se encontraram num café. Mesmo jeito de rir, mesma mania de roer a tampa da caneta. Não tinha como negar: você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}.${c.dad.alive ? ` ${B.first(c.dad)} ficou vermelho como pimentão quando soube.` : ''}`, c: 'good' }; } },
     { t: () => `Pedir exame de DNA (${R$(P$(800))})`, cond: () => B.cash() >= P$(800), fx: (G, c) => { B.money(-P$(800)); if (B.chance(0.8)) { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 4); return { t: `O DNA confirmou: 99,9%. Você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}. ${c.h.age >= 18 ? 'Pra comemorar, vocês dividiram o boleto do exame.' : 'Pra comemorar, vocês dividiram um sorvete de dois sabores.'}`, c: 'good' }; } c.h.rel = 'amigo'; B.G.npcs.push(c.h); return 'O exame deu negativo: era só coincidência de nariz. Vocês riram e viraram amigos mesmo assim.'; } },
@@ -1147,13 +1148,13 @@ B.ev({
 
 B.ev({
   id: 'rl_filhos_brigam', min: 25, max: 65, p: 0.05,
-  setup: () => { const ks = B.shuffle(B.kids().filter(k => k.age >= 5 && k.age <= 17)); return ks.length >= 2 ? { a: ks[0], b: ks[1], why: B.pick(['quem senta na janela do carro', 'o último biscoito do pacote', 'quem escolhe o desenho', 'quem olhou pra quem primeiro']) } : null; },
-  icon: '🥊', title: 'Guerra de irmãos',
-  text: (G, c) => `${B.first(c.a)} e ${B.first(c.b)} estão brigando — de novo — por causa de ${c.why}. Os gritos já chegaram ao apartamento do vizinho.`,
+  setup: () => { const ks = B.shuffle(B.kids().filter(k => k.age >= 5 && k.age <= 17)); return ks.length >= 2 ? { a: ks[0], b: ks[1], why: B.pick(['de quem senta na janela do carro', 'do último biscoito do pacote', 'de quem escolhe o desenho', 'de quem olhou pra quem primeiro']) } : null; }, // "por causa de + o" virava "de o"
+  icon: '🥊', title: (G, c) => (c && B.gpar2(c.a, c.b, false, true) ? 'Guerra de irmãs' : 'Guerra de irmãos'),
+  text: (G, c) => `${B.first(c.a)} e ${B.first(c.b)} estão brigando — de novo — por causa ${/^d[eo] /.test(c.why) ? c.why : 'de ' + c.why}. Os gritos já chegaram aos vizinhos.`,
   choices: [
-    { t: 'Dividir tudo exatamente ao meio', fx: (G, c) => { B.bond(c.a, 2); B.bond(c.b, 2); return 'Você usou régua, balança e cronômetro. Justiça perfeita. Os dois reclamaram igualmente — sinal de que foi justo.'; } },
-    { t: 'Castigo pros dois', fx: (G, c) => { B.bond(c.a, -4); B.bond(c.b, -4); return 'Os dois de castigo. Em dez minutos estavam unidos... contra você. Pelo menos pararam de brigar entre si.'; } },
-    { t: 'Deixar que se resolvam', fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.a, 3); B.bond(c.b, 3); B.stat('hap', 2); return { t: 'Você foi tomar um café. Quando voltou, os dois brincavam juntos como se nada tivesse acontecido. Crianças.', c: 'good' }; } B.money(-P$(80)); B.stat('hap', -4); return { t: 'Eles se resolveram... com o vaso da sala no meio. O vaso não sobreviveu.', c: 'bad' }; } }
+    { t: 'Dividir tudo exatamente ao meio', fx: (G, c) => { B.bond(c.a, 2); B.bond(c.b, 2); return `Você usou régua, balança e cronômetro. Justiça perfeita. ${B.gpar2(c.a, c.b, 'Os dois', 'As duas')} reclamaram igualmente — sinal de que foi justo.`; } },
+    { t: (G, c) => `Castigo ${B.gpar2(c.a, c.b, 'pros dois', 'pras duas')}`, fx: (G, c) => { B.bond(c.a, -4); B.bond(c.b, -4); return `${B.gpar2(c.a, c.b, 'Os dois', 'As duas')} de castigo. Em dez minutos estavam ${B.gpar2(c.a, c.b, 'unidos', 'unidas')}... contra você. Pelo menos pararam de brigar entre si.`; } },
+    { t: 'Deixar que se resolvam', fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.a, 3); B.bond(c.b, 3); B.stat('hap', 2); return { t: `Você foi tomar um café. Quando voltou, ${B.gpar2(c.a, c.b, 'os dois brincavam juntos', 'as duas brincavam juntas')} como se nada tivesse acontecido. Crianças.`, c: 'good' }; } B.money(-P$(80)); B.stat('hap', -4); return { t: 'Eles se resolveram... com o vaso da sala no meio. O vaso não sobreviveu.', c: 'bad' }; } }
   ]
 });
 
@@ -1201,14 +1202,14 @@ B.ev({
   id: 'rl_auto_casal_irmaos', min: 40, max: 110, p: 0.06,
   setup: () => { const p = B.spouse(); return p && yrsMarried(p) >= 15 ? { p } : null; },
   icon: '👫',
-  fx: (G, c) => { B.stat('hap', 2); B.bond(c.p, 2); return `Um garçom perguntou se você e ${B.first(c.p)} eram irmãos. Depois de tantos anos juntos, vocês até riem igual.`; }
+  fx: (G, c) => { B.stat('hap', 2); B.bond(c.p, 2); return `Um garçom perguntou se você e ${B.first(c.p)} eram ${B.gpar(c.p, 'irmãos', 'irmãs')}. Depois de tantos anos ${B.gpar(c.p, 'juntos', 'juntas')}, vocês até riem igual.`; }
 });
-B.ev({
+B.evCap(B.ev({
   id: 'rl_auto_mae_liga', min: 18, max: 65, p: 0.04, once: false,
   setup: () => { const m = B.npcs('mae')[0]; return m ? { m } : null; },
   icon: '📞',
-  fx: (G, c) => { B.bond(c.m, 1); return B.pick([`Sua mãe ligou só pra saber se você já comeu, se está agasalhad${B.o()} e se viu a previsão do tempo. Três vezes na mesma semana.`, 'Sua mãe mandou um áudio de cinco minutos que começava com "não é nada urgente".', 'Sua mãe descobriu as figurinhas e agora manda quinze por dia. Todas de gatinho.']); }
-});
+  fx: (G, c) => { B.bond(c.m, 1); return B.freshPick('rl_auto_mae_liga', [`Sua mãe ligou só pra saber se você já comeu, se está agasalhad${B.o()} e se viu a previsão do tempo. Três vezes na mesma semana.`, 'Sua mãe mandou um áudio de cinco minutos que começava com "não é nada urgente".', 'Sua mãe descobriu as figurinhas e agora manda quinze por dia. Todas de gatinho.', 'Sua mãe ligou pra contar a novela inteira e, no fim, perguntou "e você, tudo bem?". Você respondeu em quatro segundos.', 'Sua mãe te mandou a foto de um bolo que ela fez, com a legenda "tá vendo o que você perde não vindo aqui".', 'Sua mãe ligou de vídeo com a câmera no queixo durante 20 minutos. Foi uma ótima conversa com o queixo dela.']); }
+}), { cd: 6, max: 4 });
 B.ev({
   id: 'rl_auto_pai_piada', min: 10, max: 60, p: 0.035, once: false,
   setup: () => { const d = B.npcs('pai').find(p => !p.away); return d ? { d } : null; },

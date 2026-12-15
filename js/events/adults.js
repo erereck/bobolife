@@ -16,7 +16,19 @@ const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
 const HMx = () => (B.sys && B.sys.home) || null;
 const PRED_RE = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
 const predioFB = G => { const a = G.home ? (G.assets || []).find(x => x.uid === G.home && x.kind === 'casa') : null; if (a) return ['quitinete', 'apto', 'cobertura'].includes(a.cat) || PRED_RE.test(a.name || ''); return !!(G.rent && PRED_RE.test(G.rent.name || '')); };
-const emPredio = G => { if (!(G.home || G.rent)) return true; const h = HMx(); return h && h.predio ? !!h.predio(G) : predioFB(G); };
+// quem mora com os pais: o tipo do imóvel da família é sorteado uma vez por vida (capital = mais prédio)
+const CAPS = /São Paulo|Rio de Janeiro|Belo Horizonte|Salvador|Recife|Fortaleza|Porto Alegre|Curitiba|Brasília|Lisboa|Nova York/;
+// a regra mora em home.js (HM.paisPredio, mesmo campo G.paisPredio); a cópia daqui só vale se o home.js faltar
+const paisPredio = G => { const h = HMx(); if (h && h.paisPredio) return h.paisPredio(G); if (typeof G.paisPredio !== 'boolean') G.paisPredio = B.chance(CAPS.test(G.city || '') ? 0.6 : 0.35); return G.paisPredio; };
+const emPredio = G => { const h = HMx(); if (h && h.predio) return !!h.predio(G); return G.home || G.rent ? predioFB(G) : paisPredio(G); };
+// emprego "de firma": tem RH, consultoria, coach e PLR (quartel, concurso, autônomo e famoso ficam de fora)
+const INFORMAL_A = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app', 'feirante', 'vendedor_brigadeiro', 'panfleteiro', 'pescador', 'diarista', 'lavador_carro', 'passeador_caes', 'baba', 'professor_particular', 'recreador_festa', 'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som', 'tatuador']);
+const firmaA = G => { const j = G.job; if (!j || /^ml_/.test(j.id) || INFORMAL_A.has(j.id)) return false; const d = B.jobDef(j.id); if (!d) return !!j.custom; return !d.concurso && !d.pt && !d.special && !/Arte|Esporte|Autônomo|Política|Militar|Forças Armadas|Beleza|Campo/.test(d.cat || ''); };
+B.firma = firmaA; // usado pelos eventos de firma de outros arquivos (feriados, raiz)
+// rescisão proporcional ao salário e ao tempo de casa (aviso + FGTS + multa)
+const rescisao = (G, k = 1) => { if (B.severance) { const v = B.severance(G); if (v > 0) return Math.round(v * k); } const sl = B.sys.career && B.sys.career.salary ? B.sys.career.salary(G) : 0; const v = sl > 0 ? Math.round(sl * Math.min(1.5, 0.15 + ((G.job && G.job.yrs) || 0) * 0.08)) : P(8000); return Math.max(P(3000), Math.round(v * k)); };
+// direito à aposentadoria pela regra do career.js (idade + contribuição); sem a regra, o antigo mínimo de 10 anos
+const temAposent = G => { const C = B.sys.career; if (!C || !C.retire) return false; return C.retireRule ? !!C.retireRule(G).ok : (G.flags.inssYears || 0) >= 10; };
 const temVizHM = G => !!(G.hm && G.hm.nb && G.hm.nb.first);
 const gAmor = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.pick(['m', 'f']); return me.g === 'f' ? 'm' : 'f'; };
 const novoAmor = (rel = 'namorado') => B.newNpc({ rel, g: gAmor(), age: Math.max(18, B.age() + B.rand(-5, 5)), bond: B.rand(55, 75) });
@@ -134,9 +146,9 @@ B.ev({
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_amigo_secreto', min: 18, max: 70, p: 0.05, once: false,
-  cond: G => B.hasJob(),
+  cond: G => firmaA(G),
   setup: () => ({ alvo: B.pick(['o estagiário que só fala de cripto', 'o diretor que ninguém nunca viu', 'a pessoa que esquenta peixe no micro-ondas', 'a moça do RH que fala "gratidão" a cada frase']) }),
   icon: '🎁', title: 'Amigo secreto da firma',
   text: (G, c) => `Amigo secreto da firma! Você tirou ${c.alvo}. Limite de valor: ${R$(P(50))}.`,
@@ -145,7 +157,7 @@ B.ev({
     { t: 'Panetone genérico', fx: () => { B.money(-P(30)); return 'Panetone de frutas cristalizadas. Clássico, seguro e universalmente ignorado.'; } },
     { t: 'Repassar um presente que você ganhou ano passado', sub: 'reciclagem de risco', fx: () => { if (B.chance(0.35)) { B.stat('hap', -6); return { t: 'Era um presente da própria pessoa que você tirou. Ela reconheceu o laço. O silêncio foi ensurdecedor.', c: 'bad' }; } B.stat('hap', 2); return 'Ninguém percebeu. Você é um gênio da economia circular.'; } }
   ]
-});
+}), { cd: 5, max: 3 });
 
 B.ev({
   id: 'a_estagiario_trote', min: 18, max: 24, p: 0.07,
@@ -196,19 +208,19 @@ B.ev({
 
 B.ev({
   id: 'a_demissao_massa', min: 30, max: 65, p: 0.04,
-  cond: G => B.hasJob(),
+  cond: G => firmaA(G),
   icon: '✂️', title: 'Reestruturação',
   text: 'Boatos de "reestruturação" na empresa. Uma consultoria de terno apertado está entrevistando todo mundo com cara de quem já decidiu.',
   choices: [
-    { t: 'Trabalhar dobrado pra se salvar', fx: G => { B.stat('hea', -4); const p = ((G.job.perf || 50) > 60 ? 0.8 : 0.55) + (B.trait('esforcado') ? 0.1 : 0); if (B.chance(p)) { perf(8); return 'Você sobreviveu ao facão! Agora faz o trabalho de três pessoas pelo salário de uma. Parabéns?'; } const v = P(8000); demitir(); B.money(v); B.stat('hap', -10); return { t: `Não adiantou: você foi cortad${B.o()} por e-mail, às 18h de uma sexta. A rescisão veio: ${R$(v)}.`, c: 'bad' }; } },
-    { t: 'Pedir pra entrar no corte, com indenização', fx: () => { const v = P(15000); demitir(); B.money(v); B.stat('hap', 6); return { t: `Você negociou a saída e levou ${R$(v)}. Saiu pela porta da frente com um grampeador de lembrança.`, c: 'good' }; } },
-    { t: 'Ignorar os boatos', fx: () => { if (B.chance(0.5)) return 'Era só boato. A consultoria foi embora e deixou uma apresentação de 300 slides.'; const v = P(6000); demitir(); B.money(v); B.stat('hap', -8); return { t: `Você ignorou a reestruturação, mas ela não te ignorou. Rescisão: ${R$(v)}.`, c: 'bad' }; } }
+    { t: 'Trabalhar dobrado pra se salvar', fx: G => { B.stat('hea', -4); const p = ((G.job.perf || 50) > 60 ? 0.8 : 0.55) + (B.trait('esforcado') ? 0.1 : 0); if (B.chance(p)) { perf(8); return 'Você sobreviveu ao facão! Agora faz o trabalho de três pessoas pelo salário de uma. Parabéns?'; } const v = rescisao(G, 0.6); demitir(); B.money(v); B.stat('hap', -10); return { t: `Não adiantou: você foi cortad${B.o()} por e-mail, às 18h de uma sexta. A rescisão veio: ${R$(v)}.`, c: 'bad' }; } },
+    { t: 'Pedir pra entrar no corte, com indenização', fx: G => { const v = rescisao(G); demitir(); B.money(v); B.stat('hap', 6); return { t: `Você negociou a saída e levou ${R$(v)}. Saiu pela porta da frente com um grampeador de lembrança.`, c: 'good' }; } },
+    { t: 'Ignorar os boatos', fx: G => { if (B.chance(0.5)) return 'Era só boato. A consultoria foi embora e deixou uma apresentação de 300 slides.'; const v = rescisao(G, 0.6); demitir(); B.money(v); B.stat('hap', -8); return { t: `Você ignorou a reestruturação, mas ela não te ignorou. Rescisão: ${R$(v)}.`, c: 'bad' }; } }
   ]
 });
 
 B.ev({
   id: 'a_aumento', min: 30, max: 65, p: 0.05,
-  cond: G => B.hasJob(),
+  cond: G => firmaA(G),
   icon: '📈', title: 'Pedir aumento',
   text: 'Faz anos que seu salário não sobe, mas o preço do cafezinho sobe todo mês. Hora de pedir aumento?',
   choices: [
@@ -220,21 +232,21 @@ B.ev({
 
 B.ev({
   id: 'a_promocao_fake', min: 30, max: 65, p: 0.04,
-  cond: G => B.hasJob(),
+  cond: G => firmaA(G),
   icon: '🏷️', title: 'Promoção sem aumento',
   fx: () => { perf(4); B.stat('hap', -2); return `Você foi "promovid${B.o()}" a coordenador${B.g('', 'a')} de projetos estratégicos. O aumento? Uma plaquinha com seu nome escrito errado.`; }
 });
 
 B.ev({
   id: 'a_coach_corporativo', min: 30, max: 65, p: 0.04,
-  cond: G => B.hasJob(),
+  cond: G => firmaA(G),
   icon: '🦈', title: 'Palestra motivacional',
   fx: () => { B.stat('hap', -1); return 'A empresa contratou um coach que te fez gritar "EU SOU UM TUBARÃO" num auditório de hotel. Você é, no máximo, uma sardinha cansada.'; }
 });
 
 B.ev({
   id: 'a_pelada_firma', min: 30, max: 55, p: 0.05,
-  cond: G => B.hasJob(),
+  cond: G => firmaA(G),
   icon: '⚽', title: 'Pelada de quinta',
   text: 'Pelada da firma: financeiro contra TI. A rivalidade é antiga e ninguém lembra o motivo.',
   choices: [
@@ -250,9 +262,9 @@ B.ev({
   icon: '🏖️', title: 'Hora de pendurar o crachá?',
   text: G => `Depois de ${G.job && G.job.yrs ? B.anos(G.job.yrs) + ' nesse emprego' : 'tanto tempo de batente'}, o RH perguntou se você quer se aposentar. O bolo de despedida já foi encomendado (de ameixa, infelizmente).`,
   choices: [
-    { t: () => `Aposentar e virar ${B.g('o rei', 'a rainha')} do pijama`, fx: G => { const v = P(20000); if (B.sys.career && B.sys.career.retire && (G.flags.inssYears || 0) >= 10) B.sys.career.retire(true); else if (B.sys.career) B.sys.career.quit(true); B.setFlag('a_aposentado', G.year); B.money(v); B.stat('hap', 12); B.memory('Aposentou-se', '🏖️'); return { t: `Você se aposentou! Ganhou uma placa, ${R$(v)} de acerto e um bolo de ameixa. Amanhã, nenhum despertador.`, c: 'good' }; } },
+    { t: () => `Aposentar e virar ${B.g('o rei', 'a rainha')} do pijama`, fx: G => { const v = P(20000); const semInss = !temAposent(G); if (!semInss) B.sys.career.retire(true); else if (B.sys.career) B.sys.career.quit(true); B.setFlag('a_aposentado', G.year); B.money(v); B.stat('hap', semInss ? 6 : 12); B.memory(semInss ? 'Pendurou o crachá' : 'Aposentou-se', '🏖️'); return semInss ? { t: `Você pendurou o crachá, levou ${R$(v)} de acerto e um bolo de ameixa. Só que, com pouco tempo de contribuição, não tem aposentadoria do INSS: daqui pra frente, vive do que juntou.` } : { t: `Você se aposentou! Ganhou uma placa, ${R$(v)} de acerto e um bolo de ameixa. Amanhã, nenhum despertador.`, c: 'good' }; } },
     { t: 'Trabalhar mais uns anos', fx: () => { perf(3); B.stat('hap', -2); return 'Você ficou. Os novatos te chamam de "a enciclopédia" e te pedem ajuda com tudo, inclusive com a impressora.'; } },
-    { t: () => `Virar consultor${B.g('', 'a')} freelancer`, fx: G => { const v = P(30000); if (B.sys.career && B.sys.career.retire && (G.flags.inssYears || 0) >= 10) B.sys.career.retire(true); else if (B.sys.career) B.sys.career.quit(true); B.setFlag('a_aposentado', G.year); B.setFlag('a_consultor'); B.money(v); B.stat('hap', 8); B.memory(`Aposentou-se (mas virou ${B.g('consultor', 'consultora')})`, '🏖️'); return { t: `Você se aposentou e agora cobra o triplo pra resolver os mesmos problemas, de pijama. Já faturou ${R$(v)}.`, c: 'good' }; } }
+    { t: () => `Virar consultor${B.g('', 'a')} freelancer`, fx: G => { const v = P(30000); if (temAposent(G)) B.sys.career.retire(true); else if (B.sys.career) B.sys.career.quit(true); B.setFlag('a_aposentado', G.year); B.setFlag('a_consultor'); B.money(v); B.stat('hap', 8); B.memory(`Aposentou-se (mas virou ${B.g('consultor', 'consultora')})`, '🏖️'); return { t: `Você se aposentou e agora cobra o triplo pra resolver os mesmos problemas, de pijama. Já faturou ${R$(v)}.`, c: 'good' }; } }
   ]
 });
 
@@ -267,7 +279,7 @@ B.ev({
   icon: '🚌', title: 'Clima no ônibus',
   text: (G, c) => `No ônibus lotado, alguém ${c.cena}. Rolou um clima entre o ponto 4 e o ponto 9.`,
   choices: [
-    { t: 'Puxar papo', fx: () => { const p = (B.trait('carismatico') || B.trait('romantico')) ? 0.6 : B.trait('timido') ? 0.25 : 0.4; if (B.chance(p)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês conversaram até perder o ponto juntos. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}!`, c: 'good' }; } B.stat('hap', -4); return { t: 'Você disse "oi" no exato momento em que o motorista freou. Caiu no colo de um senhor. Romance cancelado.', c: 'bad' }; } },
+    { t: 'Puxar papo', fx: () => { const p = (B.trait('carismatico') || B.trait('romantico')) ? 0.6 : B.trait('timido') ? 0.25 : 0.4; if (B.chance(p)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês conversaram até perder o ponto ${B.gpar(n, 'juntos', 'juntas')}. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}!`, c: 'good' }; } B.stat('hap', -4); return { t: 'Você disse "oi" no exato momento em que o motorista freou. Caiu no colo de um senhor. Romance cancelado.', c: 'bad' }; } },
     { t: 'Passar o @ do Bobogram', fx: () => { if (B.chance(0.45)) { B.stat('hap', 5); B.followers(1); B.setFlag('a_crush_bobogram'); return 'Te seguiu de volta e curtiu uma foto sua de oito anos atrás. Isso é praticamente um noivado.'; } B.stat('hap', -2); return 'Vácuo. Seu story de "nada acontece por acaso" ficou meio passivo-agressivo.'; } },
     { t: 'Fingir que está dormindo', fx: () => { B.stat('hap', -1); return 'Você fingiu dormir tão bem que passou do ponto de verdade. Acordou no terminal.'; } }
   ]
@@ -281,7 +293,7 @@ B.ev({
   choices: [
     { t: 'Barzinho clássico', fx: () => { const r = Math.random(); if (r < sorte(0.35)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Química instantânea! ${B.first(n)} ri das suas piadas ruins. É amor ou pena, e você aceita os dois.`, c: 'good' }; } if (r < 0.7) { B.stat('hap', -3); return 'A pessoa era 15 anos mais velha que as fotos e passou a noite falando do ex. Pelo menos a batata frita era boa.'; } const v = P(180); B.money(-v); B.stat('hap', -5); return { t: `Na hora da conta, a pessoa foi ao banheiro e nunca mais voltou. Você pagou ${R$(v)} e ganhou uma história.`, c: 'bad' }; } },
     { t: 'Cinema (pra não precisar conversar)', fx: () => { if (B.chance(sorte(0.4))) { const n = novoAmor(); B.stat('hap', 8); return { t: `No escuro, as mãos se encostaram no balde de pipoca. Clássico. ${B.first(n)} topou um segundo encontro, e um terceiro...`, c: 'good' }; } B.stat('hap', -2); return 'O filme era de terror e você gritou mais que a mocinha. Não rolou segundo encontro.'; } },
-    { t: 'Propor trilha às 5h da manhã', fx: () => { B.stat('hea', 3); if (B.chance(B.trait('aventureiro') ? 0.6 : 0.25)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Quem topa trilha às 5h no primeiro encontro é pra casar. Você e ${B.first(n)} viram o sol nascer juntos.`, c: 'good' }; } return `A pessoa desmarcou às 4h58. Você foi sozinh${B.o()} e viu o sol nascer ao lado de um mico-leão. Foi bonito mesmo assim.`; } }
+    { t: 'Propor trilha às 5h da manhã', fx: () => { B.stat('hea', 3); if (B.chance(B.trait('aventureiro') ? 0.6 : 0.25)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Quem topa trilha às 5h no primeiro encontro é pra casar. Você e ${B.first(n)} viram o sol nascer ${B.gpar(n, 'juntos', 'juntas')}.`, c: 'good' }; } return `A pessoa desmarcou às 4h58. Você foi sozinh${B.o()} e viu o sol nascer ao lado de um mico-leão. Foi bonito mesmo assim.`; } }
   ]
 });
 
@@ -305,7 +317,7 @@ B.ev({
     { t: 'Responder "oi"', fx: (G, c) => { const p = B.partner(); if (p) { if (B.chance(0.5)) { B.bond(p, -15); return { t: `${Quem(p)} viu a notificação. A DR durou mais que o seu namoro com ${B.first(c.ex)}.`, c: 'bad' }; } B.stat('karma', -2); return 'Vocês trocaram três mensagens nostálgicas. Ninguém descobriu. Sua consciência descobriu.'; } if (B.chance(0.35)) { c.ex.rel = 'namorado'; B.bond(c.ex, 25); B.stat('hap', 6); return 'Uma coisa levou à outra e vocês voltaram. Todos os seus amigos suspiraram: "de novo, não".'; } B.stat('hap', -4); return `O "oi" virou "lembra quando a gente..." e terminou com ${ele(c.ex)} pedindo sua senha do Bobflix.`; } },
     { t: 'Deixar no visto', fx: () => { B.stat('hap', 5); return 'Visualizou às 2h01 e não respondeu. O poder que você sentiu deveria ser ilegal.'; } },
     { t: 'Bloquear sem dó', fx: (G, c) => { B.stat('hap', 3); B.bond(c.ex, -20); return 'Bloqueou e foi dormir em paz. Crescimento pessoal desbloqueado.'; } },
-    { t: 'Mostrar pro seu par e rir junto', cond: () => !!B.partner(), fx: (G, c) => { B.bond(B.partner(), 6); B.stat('hap', 4); return { t: `Vocês riram juntos do "oi ${B.g('sumido', 'sumida')}". Nada une mais um casal do que ${B.gp(c.ex, 'um ex inconveniente', 'uma ex inconveniente')}.`, c: 'good' }; } }
+    { t: 'Mostrar pro seu par e rir junto', cond: () => !!B.partner(), fx: (G, c) => { B.bond(B.partner(), 6); B.stat('hap', 4); return { t: `Vocês riram ${B.gpar(B.partner(), 'juntos', 'juntas')} do "oi ${B.g('sumido', 'sumida')}". Nada une mais um casal do que ${B.gp(c.ex, 'um ex inconveniente', 'uma ex inconveniente')}.`, c: 'good' }; } }
   ]
 });
 
@@ -700,7 +712,7 @@ B.ev({
   cond: G => !G.flags.herancaMisteriosa,
   setup: G => { G.flags.herancaMisteriosa = G.year; return { n: B.pick(['Tio Valdemar', 'Tio Belarmino', 'Tia Hermengarda', 'Tio-avô Juvenal']) }; },
   icon: '📜', title: 'Carta do cartório',
-  text: (G, c) => `Carta do cartório: ${c.n}, um parente que você nunca conheceu, faleceu e deixou uma herança pra você. Com "condições especiais".`,
+  text: (G, c) => `Carta do cartório: ${c.n}, ${/^Tia/.test(c.n) ? 'uma parente' : 'um parente'} que você nunca conheceu, faleceu e deixou uma herança pra você. Com "condições especiais".`,
   choices: [
     { t: 'Aceitar a herança', fx: (G, c) => { const r = Math.random(); if (r < sorte(0.35)) { const v = P(80000); B.money(v); B.memory(`Herdou ${R$(v)} de ${c.n}`, '📜'); return { t: `Era um terreno no interior, vendido por ${R$(v)}. Obrigad${B.o()}, ${c.n}, onde quer que esteja!`, c: 'good' }; } if (r < 0.72) { B.addPet({ species: 'Papagaio', name: 'Juvenal', age: 60, maxAge: 80 }); B.stat('hap', 3); return 'A herança era um papagaio de 60 anos que xinga o juiz e canta o hino do time. Agora ele é seu.'; } const v = P(15000); B.money(-v); B.stat('hap', -6); return { t: `A herança veio com as dívidas: ${R$(v)}. ${c.n} tinha 14 cartões de crédito e um carnê de colchão.`, c: 'bad' }; } },
     { t: 'Recusar por precaução', fx: () => 'Você recusou. Nunca vai saber se era um sítio, uma mina de ouro ou um carnê de colchão. Paz e mistério.' }
@@ -797,22 +809,37 @@ B.ev({
   text: 'Seu primo jura que a BoboCoin vai "pra lua". Ele já comprou um Lamborbobo... em miniatura, mas comprou.',
   choices: [
     { t: () => `Investir um pouco (${R$(P(1000))})`, cond: () => B.cash() >= P(1000), fx: () => { const v = P(1000); B.money(-v); if (B.chance(sorte(0.25))) { B.money(v * 4); return { t: `Subiu 400%! Você vendeu na hora certa e embolsou ${R$(v * 4)}. Lobo da Bolsa do Méier.`, c: 'good' }; } if (B.chance(0.5)) { B.money(Math.round(v * 0.3)); return 'Caiu 70%. Você vendeu o que sobrou e comprou um pastel de consolação.'; } return { t: 'A BoboCoin virou pó. O site saiu do ar e o fundador foi visto em Dubai.', c: 'bad' }; } },
-    { t: 'Colocar quase tudo', sub: 'all-in', cond: () => B.cash() >= P(5000), fx: G => { const v = Math.round(B.cash() * 0.8); B.money(-v); if (B.chance(sorte(0.12))) { B.money(v * 5); B.memory('Ficou rico com BoboCoin', '🚀'); return { t: `FOI PRA LUA! Você multiplicou por cinco: ${R$(v * 5)}. Seu primo te chama de "mentor" agora.`, c: 'good' }; } B.money(Math.round(v * 0.1)); B.stat('hap', -12); B.setFlag('a_cripto_quebrado', G.year); return { t: 'Caiu 90% numa terça-feira à tarde. Você agora entende o sentido da palavra "volatilidade".', c: 'bad' }; } },
+    { t: 'Colocar quase tudo', sub: 'all-in', cond: () => B.cash() >= P(5000), fx: G => { const v = Math.round(B.cash() * 0.8); B.money(-v); if (B.chance(sorte(0.12))) { B.money(v * 5); B.memory(B.g('Ficou rico', 'Ficou rica') + ' com BoboCoin', '🚀'); return { t: `FOI PRA LUA! Você multiplicou por cinco: ${R$(v * 5)}. Seu primo te chama de "mentor" agora.`, c: 'good' }; } B.money(Math.round(v * 0.1)); B.stat('hap', -12); B.setFlag('a_cripto_quebrado', G.year); return { t: 'Caiu 90% numa terça-feira à tarde. Você agora entende o sentido da palavra "volatilidade".', c: 'bad' }; } },
     { t: 'Passar', fx: () => { if (B.chance(0.3)) { B.stat('hap', -6); return 'Subiu 2000%. Seu primo comprou um carro de verdade. Você comprou um pastel.'; } B.stat('hap', 2); return 'Caiu 98% na semana seguinte. Seu primo agora vende o Lamborbobo em miniatura.'; } }
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_dinheiro_calca', min: 18, max: 95, p: 0.04, once: false,
   icon: '💵', title: 'Achado no bolso',
-  fx: () => { const v = P(B.pick([20, 50, 100])); B.money(v); B.stat('hap', 3); return { t: `Você achou ${R$(v)} no bolso de uma calça que não usava desde o último Carnaval. Melhor investimento da sua vida.`, c: 'good' }; }
-});
+  fx: () => { const v = P(B.pick([20, 50, 100])); B.money(v); B.stat('hap', 3); return { t: B.freshPick('a_dinheiro_calca', [
+    `Você achou ${R$(v)} no bolso de uma calça que não usava desde o último Carnaval. Melhor investimento da sua vida.`,
+    `Dentro do bolso do casaco de inverno, guardado desde o ano passado, tinha ${R$(v)} e uma bala de hortelã. Você comemorou com a bala.`,
+    `Você abriu um livro que nunca terminou de ler e caiu uma nota: ${R$(v)}, usada como marcador na página 12. Faz sentido.`,
+    `Arrumando a bolsa velha, você achou ${R$(v)} amassados junto com três canetas sem tampa e um recibo de 2 anos atrás.`,
+    `A máquina de lavar devolveu ${R$(v)} limpinhos de dentro de uma bermuda. Dinheiro lavado, mas do jeito honesto.`,
+    `Você achou ${R$(v)} dentro de uma meia, na gaveta. Não lembra de ter escondido ali, mas agradece a si mesm${B.o()} do passado.`
+  ]), c: 'good' }; }
+}), { cd: 8, max: 2 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_conta_luz', min: 30, max: 95, p: 0.05, once: false,
+  cond: G => !!(G.home || G.rent), // quem mora com os pais ou de favor não recebe a conta
   icon: '💡', title: 'Conta de luz',
-  fx: () => { const v = P(B.rand(300, 900)); B.money(-v); B.stat('hap', -2); return { t: `A conta de luz veio ${R$(v)}. Você desconfia que o vizinho puxou um gato. Ou que a geladeira está minerando BoboCoin.`, c: 'bad' }; }
-});
+  fx: () => { const v = P(B.rand(300, 900)); B.money(-v); B.stat('hap', -2); return { t: B.freshPick('a_conta_luz', [
+    `A conta de luz veio ${R$(v)}. Você desconfia que o vizinho puxou um gato. Ou que a geladeira está minerando BoboCoin.`,
+    `A conta de luz chegou: ${R$(v)}. Bandeira vermelha, segundo a companhia. Bandeira branca, segundo o seu saldo.`,
+    `${R$(v)} de conta de luz. Você saiu desligando tomada pela casa como quem procura um culpado.`,
+    `A conta de luz veio ${R$(v)}, e o ventilador ligado a noite inteira foi o principal suspeito. Ele não tem álibi.`,
+    `A conta de luz deste mês, ${R$(v)}, veio com um gráfico de consumo em forma de montanha. Você é o alpinista.`,
+    `Você abriu a conta de luz (${R$(v)}), fechou, abriu de novo pra ver se o número mudava. Não mudou.`
+  ]), c: 'bad' }; }
+}), { cd: 7, max: 3 });
 
 B.ev({
   id: 'a_rifa', min: 30, max: 95, p: 0.03,
@@ -880,15 +907,17 @@ B.ev({
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_madrugada_feed', min: 18, max: 60, p: 0.06, once: false,
   icon: '🌙', title: 'Só mais um vídeo',
   fx: () => { B.stat('hea', -2); if (B.chance(0.08)) B.disease('insonia'); return B.pick([
     'Você foi "só dar uma olhadinha" no celular às 23h. Quando viu, eram 4h e você assistia a um vídeo de restauração de panelas antigas.',
     'Madrugada adentro, você descobriu tudo sobre a vida reprodutiva dos polvos. Dormiu às 5h, sábi' + B.o() + ' e destruíd' + B.o() + '.',
-    'Você rolou o feed até o fim da internet. Lá no fim tinha um anúncio de colchão.'
+    'Você rolou o feed até o fim da internet. Lá no fim tinha um anúncio de colchão.',
+    'Às 2h da manhã você assistia a um tutorial de como fazer um barco com palitos de fósforo. Você nem tem fósforo.',
+    'Você entrou num vídeo de receita e saiu, três horas depois, num documentário sobre o fundo do mar. O almoço ficou pra lá.'
   ]); }
-});
+}), { cd: 8, max: 3 });
 
 B.ev({
   id: 'a_calvicie', min: 30, max: 55, p: 0.05,
@@ -912,7 +941,7 @@ B.ev({
 // VIZINHOS
 // ======================================================================
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_vizinho_festa', min: 18, max: 90, p: 0.05, once: false,
   // o vizinho fixo (home.js) mora em cima; a festa é no de baixo. Em casa, é o da frente
   setup: G => ({ m: B.pick(['funk', 'arrocha', 'sertanejo universitário', 'karaokê de bolero']), pr: emPredio(G), hm: temVizHM(G) }),
@@ -924,17 +953,19 @@ B.ev({
     { t: 'Colocar sua música mais alto', fx: (G, c) => { B.stat('hap', 2); B.stat('hea', -3); B.stat('karma', -2); return `Batalha de caixas de som! Às 4h, ${c && c.pr === false ? 'a rua toda' : 'o prédio todo'} assistia da janela. Ninguém venceu, todo mundo perdeu o sono.`; } },
     { t: 'Tampões de ouvido e paciência', fx: () => { B.stat('hap', -1); return 'Você dormiu de tampão e sonhou que era jurado de programa de calouros.'; } }
   ]
-});
+}), { cd: 6, max: 4 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_obra_infinita', min: 30, max: 90, p: 0.05, once: false,
   icon: '🔨', title: 'A obra do vizinho',
-  fx: () => { B.stat('hap', -3); return B.pick([
+  fx: () => { B.stat('hap', -3); return B.freshPick('a_obra_infinita', [
     'O vizinho começou uma obra "de duas semanas". Já são sete meses de furadeira, sempre aos domingos às 7h.',
     'A obra do vizinho fez um buraco na sua parede. Agora vocês se veem enquanto escovam os dentes.',
-    'A marreta do vizinho bate exatamente no ritmo da sua dor de cabeça. Parece até ensaiado.'
+    'A marreta do vizinho bate exatamente no ritmo da sua dor de cabeça. Parece até ensaiado.',
+    'O pedreiro do vizinho canta pagode o dia inteiro, em cima da laje. Você já sabe o repertório e tem música preferida.',
+    'A obra do vizinho deixou um pó fino em tudo: na mesa, no sofá, no café. Você está comendo reforma.'
   ]); }
-});
+}), { cd: 8, tema: 'obra', tcd: 6 });
 
 B.ev({
   id: 'a_assembleia_condominio', min: 30, max: 95, p: 0.04,
@@ -952,15 +983,21 @@ B.ev({
 // TRÂNSITO E VIAGENS
 // ======================================================================
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_engarrafamento', min: 18, max: 85, p: 0.06, once: false,
+  cond: G => !G.prison && (G.me.age < 65 || !!G.job || B.inSchool()), // quem não tem hora pra chegar foge do horário de pico
   icon: '🚗', title: 'Engarrafamento',
-  fx: () => { B.stat('hap', -2); if (B.chance(0.3)) B.stat('int', 1); return B.pick([
+  fx: G => { B.stat('hap', -2); if (B.chance(0.3)) B.stat('int', 1); const rot = G.job ? 'no trabalho' : B.inSchool() ? 'na aula' : 'no compromisso'; return B.freshPick('a_engarrafamento', [
     'Você ficou três horas parad' + B.o() + ' no trânsito. Ouviu um podcast inteiro sobre a história do parafuso. Agora sabe demais.',
     'O engarrafamento foi tão longo que um vendedor de amendoim virou seu amigo. Vocês trocaram telefone.',
-    'Um caminhão de melancia tombou na pista. Você chegou atrasad' + B.o() + ', mas com uma melancia de brinde.'
+    `Um caminhão de melancia tombou na pista. Você chegou atrasad${B.o()} ${rot}, mas com uma melancia de brinde.`,
+    'Trânsito parado na ponte: você aprendeu a letra inteira de uma música sertaneja que tocava no carro do lado.',
+    'Choveu dez minutos e a cidade travou. Você levou duas horas pra andar três quarteirões e cumprimentou o mesmo pedestre quatro vezes.',
+    `O GPS mandou você por um "atalho". O atalho tinha uma procissão, um caminhão de mudança e uma vaca. Você chegou ${rot} na hora do almoço.`,
+    'Um motoqueiro passou no corredor e levou seu retrovisor de lembrança. Ele acenou. Você acenou de volta, por reflexo.',
+    'No engarrafamento, o carro da frente tinha um adesivo "Se você está lendo isso, está perto demais". Você ficou três horas lendo.'
   ]); }
-});
+}), { cd: 7, max: 3 });
 
 B.ev({
   id: 'a_motorista_app', min: 18, max: 80, p: 0.04,
@@ -1074,18 +1111,19 @@ B.ev({
 // POLÍTICA
 // ======================================================================
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_eleicao', min: 18, max: 95, p: 0.05, once: false,
+  cond: G => G.year % 2 === 0 && G.country === 'BR', // eleição no Brasil: anos pares (gerais e municipais)
   setup: () => ({ c: B.pick(['Zé da Pamonha', 'Professora Cida Raio Laser', 'Dr. Bobo Fofura', 'Tonhão do Gás']) }),
   icon: '🗳️', title: 'Ano de eleição',
-  text: (G, c) => `Ano de eleição! O carro de som passou 47 vezes na sua rua tocando o jingle de ${c.c}.`,
+  text: (G, c) => `Ano de eleição! O carro de som passou ${B.rand(12, 40)} vezes na sua rua tocando o jingle de ${c.c}.`,
   choices: [
     { t: 'Pesquisar e votar consciente', fx: () => { B.stat('int', 2); B.stat('karma', 2); return `Você leu propostas, checou fichas e votou com convicção. Sentiu-se adult${B.o()} por 12 minutos inteiros.`; } },
     { t: 'Votar no jingle mais grudento', fx: (G, c) => { B.stat('hap', 2); return `${c.c} ganhou! Prometeu asfalto na sua rua. O asfalto chega em ${G.year + 40}.`; } },
     { t: () => `Ser mesári${B.o()}`, fx: () => { B.stat('hap', -2); B.stat('int', 1); B.setFlag('a_mesario'); return 'Doze horas de seção eleitoral, um lanche de mortadela e um senhor tentando votar com o cartão fidelidade da farmácia.'; } },
     { t: 'Anular e reclamar o resto do ano', fx: () => { B.stat('hap', -1); return 'Você anulou e passou quatro anos dizendo "eu avisei". Ninguém pediu, mas você disse.'; } }
   ]
-});
+}), { cd: 4 });
 
 B.ev({
   id: 'a_protesto', min: 18, max: 70, p: 0.03,
@@ -1126,21 +1164,27 @@ B.ev({
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_pombo', min: 18, max: 95, p: 0.04, once: false,
   icon: '🐦', title: 'Presente do céu',
-  fx: () => { if (B.chance(sorte(0.3))) { const v = P(B.rand(100, 500)); B.money(v); return { t: `Um pombo acertou sua cabeça em cheio. Dizem que dá sorte, e deu: no mesmo dia você ganhou ${R$(v)} numa raspadinha.`, c: 'good' }; } B.stat('hap', -2); return B.pick(['Um pombo acertou sua cabeça bem no dia da entrevista. Dizem que dá sorte. Não deu.', 'Um pombo fez pontaria certeira no seu ombro, de camisa branca. A sorte deve estar atrasada.']); }
-});
+  fx: G => { if (B.chance(sorte(0.3))) { const v = P(B.rand(100, 500)); B.money(v); return { t: `Um pombo acertou sua cabeça em cheio. Dizem que dá sorte, e deu: no mesmo dia você ganhou ${R$(v)} numa raspadinha.`, c: 'good' }; } B.stat('hap', -2);
+    const L = ['Um pombo fez pontaria certeira no seu ombro, de camisa branca. A sorte deve estar atrasada.', 'Um pombo acertou o seu sorvete. Bem no meio. Você ficou olhando pro céu como quem pede explicação.', 'Na praça, um pombo pousou na sua cabeça e ficou. Tiraram foto. Você virou figurinha no grupo do bairro.'];
+    if (G.me.age < 65 && !G.flags.retired) L.push(G.job ? 'Um pombo acertou sua cabeça bem no dia da reunião com o chefe. Dizem que dá sorte. Não deu.' : 'Um pombo acertou sua cabeça bem no dia da entrevista. Dizem que dá sorte. Não deu.');
+    return B.pick(L); }
+}), { cd: 10, max: 2 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_guarda_chuva', min: 18, max: 95, p: 0.04, once: false,
   icon: '☔', title: 'Lei de Murphy',
-  fx: () => { B.stat('hap', B.trait('azarado') ? -3 : -1); return B.pick([
+  fx: () => { B.stat('hap', B.trait('azarado') ? -3 : -1); return B.freshPick('a_guarda_chuva', [
     'Você saiu sem guarda-chuva pela primeira vez no mês. Caiu o maior temporal do ano.',
     'O pão caiu com a manteiga pra baixo. No tapete novo. Na frente da visita.',
-    'Você trocou de fila no mercado porque a outra andava mais rápido. A sua travou na hora. Sempre trava.'
+    'Você trocou de fila no mercado porque a outra andava mais rápido. A sua travou na hora. Sempre trava.',
+    'Você lavou o carro de manhã. À tarde choveu barro. Barro mesmo, com folha.',
+    'Você achou o controle remoto no último lugar onde procurou. Claro: depois de achar, ninguém continua procurando.',
+    'A sua senha do banco bloqueou bem no dia de pagar o boleto. O atendimento automático te ofereceu "outras opções". Nenhuma era a sua.'
   ]); }
-});
+}), { cd: 8, max: 3 });
 
 // ======================================================================
 // MEIA-IDADE, AMIZADES E VIDA SOCIAL
@@ -1183,7 +1227,8 @@ B.ev({
 
 B.ev({
   id: 'a_reencontro_turma', min: 30, max: 80, p: 0.04,
-  cond: () => !B.flag('dropout') && B.eduLevel() >= 2,
+  // um reencontro de turma por vida (há versões em relations.js e world.js)
+  cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.rl_reencontro_turma == null && G.evDone.w_reencontro_turma == null,
   icon: '📸', title: 'Reencontro da turma',
   text: 'Criaram o grupo "Turma do 3º B — REENCONTRO!!!". Vai ter festa num salão alugado e foto oficial na escadaria.',
   choices: [
@@ -1207,7 +1252,7 @@ B.ev({
   text: (G, c) => `${Quem(c.f)} vai se mudar ${c.l} de vez. A despedida é sábado.`,
   choices: [
     { t: 'Organizar uma despedida épica', fx: (G, c) => { B.money(-P(500)); B.bond(c.f, 10); B.stat('hap', 4); return { t: `Teve faixa, bolo e todo mundo chorando no karaokê. ${B.first(c.f)} levou um pedaço de você na mala. E sua blusa preferida.`, c: 'good' }; } },
-    { t: 'Prometer visitar', fx: (G, c) => { B.bond(c.f, 5); B.setFlag('a_promessa_visita'); return 'Você prometeu visitar "ano que vem". Os dois sabem que esse ano que vem é elástico.'; } },
+    { t: 'Prometer visitar', fx: (G, c) => { B.bond(c.f, 5); B.setFlag('a_promessa_visita'); return `Você prometeu visitar "ano que vem". ${B.gpar(c.f, 'Os dois', 'As duas')} sabem que esse ano que vem é elástico.`; } },
     { t: () => `Ficar chatead${B.o()} e não ir`, fx: (G, c) => { B.bond(c.f, -12); B.stat('hap', -4); return { t: 'Você não foi. Depois viu as fotos da despedida e se arrependeu em 4K.', c: 'bad' }; } }
   ]
 });
@@ -1253,8 +1298,8 @@ B.ev({
   icon: '🔑', title: 'Sair da casa dos pais',
   text: 'Chegou a hora de pensar em sair de casa. Os anúncios chamam de "aconchegante" um apê de 18 m² com o vaso sanitário dentro do box.',
   choices: [
-    { t: () => `Alugar uma quitinete sozinh${B.o()}`, fx: G => { B.money(-P(6000)); B.stat('hap', 10); B.setFlag('a_morou_sozinho', G.year); if (!G.home && !G.rent) { G.rent = { name: 'Quitinete', cost: 14000 }; B.setFlag('movedOut'); } B.memory('Saiu da casa dos pais', '🔑'); return { t: 'Liberdade! Você jantou cereal por três semanas seguidas e foi feliz.', c: 'good' }; } },
-    { t: 'Dividir apê com amigos', fx: G => { B.money(-P(3000)); B.stat('hap', 6); B.setFlag('a_morou_sozinho', G.year); B.setFlag('a_republica'); if (!G.home && !G.rent) { G.rent = { name: 'República', cost: 7000 }; B.setFlag('movedOut'); } return 'Dividir apê é assim: alguém sempre come seu iogurte, mas alguém sempre tem carregador.'; } },
+    { t: () => `Alugar uma quitinete sozinh${B.o()}`, cond: G => !!G.job && !!B.sys.career && B.sys.career.salary(G) >= P(28000), fx: G => { B.money(-P(6000)); B.stat('hap', 10); B.setFlag('a_morou_sozinho', G.year); if (!G.home && !G.rent) { G.rent = { name: 'Quitinete', cost: 9000 }; B.setFlag('movedOut'); } B.memory('Saiu da casa dos pais', '🔑'); return { t: 'Liberdade! Você jantou cereal por três semanas seguidas e foi feliz.', c: 'good' }; } },
+    { t: 'Dividir apê com amigos', cond: G => !!G.job || B.netWorth(G) > P(30000), fx: G => { B.money(-P(3000)); B.stat('hap', 6); B.setFlag('a_morou_sozinho', G.year); B.setFlag('a_republica'); if (!G.home && !G.rent) { G.rent = { name: 'República', cost: 7000 }; B.setFlag('movedOut'); } return 'Dividir apê é assim: alguém sempre come seu iogurte, mas alguém sempre tem carregador.'; } },
     { t: 'Ficar e juntar dinheiro', fx: () => { const v = P(4000); B.money(v); B.stat('hap', -3); B.parents().filter(p => !p.away).forEach(p => B.bond(p, 3)); return `Você economizou ${R$(v)}. Em troca, ainda ouve "vai sair com essa roupa?" toda vez.`; } }
   ]
 });
@@ -1297,15 +1342,15 @@ B.ev({
   ]
 });
 
-B.ev({
-  id: 'a_bom_dia_flores', min: 60, max: 110, p: 0.07, once: false,
+B.evCap(B.ev({
+  id: 'a_bom_dia_flores', min: 60, max: 110, p: 0.03, once: false,
   icon: '🌹', title: 'Bom dia, grupo!',
   fx: () => { B.stat('hap', 2); return B.pick([
     'Você mandou "Bom dia! 🌹 Que Deus abençoe sua quarta-feira" com glitter dourado em 12 grupos. Era sábado.',
     'Você mandou um áudio de 6 minutos no grupo da família só pra dizer "ok". Os primeiros 4 minutos foram você procurando o botão.',
-    'Você compartilhou uma imagem de pôr do sol com a frase "Gratidão" e 47 pessoas responderam "Amém". Ninguém sabe por quê.'
+    `Você compartilhou uma imagem de pôr do sol com a frase "Gratidão" e ${B.rand(15, 60)} pessoas responderam "Amém". Ninguém sabe por quê.`
   ]); }
-});
+}), { cd: 6, max: 2 });
 
 B.ev({
   id: 'a_celular_idoso', min: 60, max: 100, p: 0.05,
@@ -1318,11 +1363,16 @@ B.ev({
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_fila_preferencial', min: 60, max: 110, p: 0.06, once: false,
   icon: '🎫', title: 'Fila preferencial',
-  fx: () => { B.stat('hap', 3); return 'Você usou a fila preferencial do banco com orgulho e ainda explicou pra um jovem de 30 anos que "isso aqui é direito conquistado".'; }
-});
+  fx: () => { B.stat('hap', 3); return B.freshPick('a_fila_preferencial', [
+    'Você usou a fila preferencial do banco com orgulho e ainda explicou pra um jovem de 30 anos que "isso aqui é direito conquistado".',
+    'No mercado, a fila preferencial tinha cinco idosos e você. Vocês conversaram tanto que ninguém lembrou de passar as compras.',
+    'Você pegou a vaga preferencial do estacionamento pela primeira vez e tirou foto do carro estacionado. Mandou pro grupo da família.',
+    'Na lotérica, um rapaz tentou furar a fila preferencial. Você só levantou a sobrancelha. Ele voltou pro fim da fila sem dizer nada.'
+  ]); }
+}), { cd: 10, max: 2 });
 
 B.ev({
   id: 'a_central_falsa', min: 60, max: 100, p: 0.05,
@@ -1370,7 +1420,7 @@ B.ev({
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_oculos_cabeca', min: 60, max: 110, p: 0.06, once: false,
   icon: '👓', title: 'Cadê?',
   fx: () => B.pick([
@@ -1378,7 +1428,7 @@ B.ev({
     'Você procurou o celular pela casa toda enquanto falava nele.',
     'Você foi até a cozinha, parou e esqueceu o que ia fazer. Voltou pra sala e lembrou. Voltou pra cozinha e esqueceu de novo.'
   ])
-});
+}), { cd: 5, max: 3 });
 
 B.ev({
   id: 'a_catarata', min: 62, max: 100, p: 0.04,
@@ -1439,7 +1489,7 @@ B.ev({
   ]
 });
 
-B.ev({
+B.evCap(B.ev({
   id: 'a_novela', min: 60, max: 110, p: 0.06, once: false,
   icon: '📺', title: 'Novela das nove',
   fx: () => { B.stat('hap', 3); return B.pick([
@@ -1447,16 +1497,17 @@ B.ev({
     'Você ligou pra sua comadre às 22h só pra comentar o capítulo. Vocês ficaram duas horas no telefone. O capítulo teve 40 minutos.',
     'A mocinha da novela finalmente descobriu a verdade e você aplaudiu de pé, sozinh' + B.o() + ', na sala.'
   ]); }
-});
+}), { cd: 5, max: 3 });
 
 B.ev({
   id: 'a_horta', min: 60, max: 100, p: 0.05,
+  cond: G => !emPredio(G),
   icon: '🍅', title: 'Horta no quintal',
   text: 'Você decidiu transformar o quintal numa horta. O vizinho diz que nada cresce ali desde a década de 80.',
   choices: [
     { t: 'Plantar tomate e alface', fx: () => { B.skill('jardinagem', 6); if (B.chance(0.6 + B.skill('jardinagem') / 300)) { B.stat('hea', 4); B.stat('hap', 6); return { t: 'A horta bombou! Você distribui alface pra rua inteira e virou referência no bairro.', c: 'good' }; } B.stat('hap', -2); return 'As lagartas comeram tudo. Mas elas ficaram muito felizes.'; } },
     { t: 'Plantar temperos e chás', fx: () => { B.skill('jardinagem', 4); B.stat('hea', 3); return 'Hortelã, manjericão e boldo. Agora você resolve qualquer problema de estômago da vizinhança.'; } },
-    { t: 'Plantar uma árvore pros netos', fx: G => { B.stat('karma', 4); B.stat('hap', 5); B.setFlag('a_jabuticabeira', G.year); return { t: 'Você plantou uma jabuticabeira. Dizem que demora dez anos pra dar fruto. Você vai esperar.', c: 'good' }; } }
+    { t: () => (B.npcs('neto').length || B.kids().length ? 'Plantar uma árvore pros netos' : 'Plantar uma árvore pra quem vier depois'), fx: G => { B.stat('karma', 4); B.stat('hap', 5); B.setFlag('a_jabuticabeira', G.year); return { t: 'Você plantou uma jabuticabeira. Dizem que demora dez anos pra dar fruto. Você vai esperar.', c: 'good' }; } }
   ]
 });
 
@@ -1502,7 +1553,7 @@ B.ev({
   icon: '💞', title: 'Bobinder Sênior',
   text: 'Instalaram o "Bobinder Sênior" no seu celular. Já tem três matches e uma mensagem: "Gosta de bingo?"',
   choices: [
-    { t: 'Marcar um encontro no bingo', fx: () => { if (B.chance(B.trait('romantico') ? 0.65 : 0.45)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês completaram a cartela juntos. Foi um sinal. ${B.first(n)} é seu novo amor.`, c: 'good' }; } B.stat('hap', 2); return 'O encontro foi bom, mas a pessoa roubava no bingo. Inaceitável.'; } },
+    { t: 'Marcar um encontro no bingo', fx: () => { if (B.chance(B.trait('romantico') ? 0.65 : 0.45)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês completaram a cartela ${B.gpar(n, 'juntos', 'juntas')}. Foi um sinal. ${B.first(n)} é seu novo amor.`, c: 'good' }; } B.stat('hap', 2); return 'O encontro foi bom, mas a pessoa roubava no bingo. Inaceitável.'; } },
     { t: 'Responder só com figurinhas de flor', fx: () => { B.stat('hap', 3); return 'Você mandou 47 figurinhas de flor com glitter. Ninguém respondeu, mas você se divertiu.'; } },
     { t: 'Desinstalar: "no meu tempo era no baile"', fx: () => { B.stat('hap', 1); return 'Você desinstalou e voltou pro baile. Romance raiz.'; } }
   ]

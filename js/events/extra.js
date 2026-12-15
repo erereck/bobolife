@@ -116,7 +116,7 @@ B.ev({ id: 'x_fa_obcecado', min: 16, max: 90, p: 0.06, cond: G => G.fame >= 55, 
     { t: 'Chamar a segurança', fx: () => { B.money(-B.price(15000)); return 'Você contratou seguranças. Agora sua vida parece filme de ação.'; } }
   ] });
 B.ev({ id: 'x_escandalo', min: 18, max: 90, p: 0.06, once: false, cond: G => G.fame >= 50, icon: '🗞️', title: 'Escândalo!',
-  text: 'Um site de fofoca publicou que você "foi visto comendo pizza com garfo e faca". O Brasil está chocado.',
+  text: G => `Um site de fofoca publicou que você "foi ${B.g('visto', 'vista')} comendo pizza com garfo e faca". ${G.country === 'BR' ? 'O Brasil' : 'O país inteiro'} está chocado.`,
   choices: [
     { t: 'Pedir desculpas em vídeo', fx: () => { B.fame(1); return 'Seu vídeo de desculpas, com fundo branco e cara triste, teve mais views que seu último trabalho.'; } },
     { t: 'Assumir com orgulho', fx: () => { if (B.chance(0.5)) { B.fame(3); B.followers(B.rand(5000, 50000)); return { t: '"Sou assim mesmo." O público amou sua sinceridade!', c: 'good' }; } B.fame(-4); B.incFlag('canceled'); return { t: 'Você foi cancelad' + B.o() + ' por uma semana. Sobreviveu.', c: 'bad' }; } }
@@ -124,7 +124,7 @@ B.ev({ id: 'x_escandalo', min: 18, max: 90, p: 0.06, once: false, cond: G => G.f
 B.ev({ id: 'x_publi', min: 16, max: 90, p: 0.12, once: false, cond: G => G.fame >= 35 || G.followers >= 100000, icon: '🤝', title: 'Proposta de publicidade',
   text: () => `Uma marca de ${B.pick(['shampoo anticaspa', 'cueca térmica', 'tempero pronto', 'banco digital', 'colchão magnético', 'energético sabor jabuticaba'])} quer você como ${B.g('garoto', 'garota')}-propaganda.`,
   choices: [
-    { t: () => (B.age() < 18 ? 'Fechar contrato (seus pais assinam)' : 'Fechar contrato'), fx: G => { const v = B.price(Math.round(20000 + G.fame * 4000 + G.followers * 0.05)); B.money(v); B.fame(1); return { t: `Você gravou o comercial e faturou ${B.fmt(v)}. Sua família não aguenta mais ver o comercial.${kidNota()}`, c: 'good' }; } },
+    { t: () => (B.age() < 18 ? 'Fechar contrato (seus pais assinam)' : 'Fechar contrato'), fx: G => { const v = B.price(Math.round(20000 + G.fame * 4000 + G.followers * 0.05)); if (B.sys.special && B.sys.special.starEarn) B.sys.special.starEarn(v); else B.earn(v); B.fame(1); return { t: `Você gravou o comercial e faturou ${B.fmt(v)}. Sua família não aguenta mais ver o comercial.${kidNota()}`, c: 'good' }; } },
     { t: 'Recusar, não combina comigo', fx: () => { B.stat('karma', 1); return 'Você recusou. Integridade artística!'; } }
   ] });
 

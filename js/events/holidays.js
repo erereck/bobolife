@@ -42,6 +42,12 @@ const novoAmor = () => { const p = B.newNpc({ rel: 'namorado', g: gAmor(), age: 
 const novoAmigo = country => B.newNpc({ rel: 'amigo', age: B.clamp(B.age() + B.rand(-5, 5), 6, 99), bond: B.rand(50, 70), country });
 const NE = ['Salvador', 'Recife', 'Fortaleza', 'Natal', 'João Pessoa', 'Maceió', 'Teresina', 'São Luís', 'Aracaju', 'Feira de Santana', 'Caruaru', 'Petrolina', 'Sobral', 'Itabuna'];
 const papaiNoel = () => B.g('Papai Noel', 'Mamãe Noel');
+// internação de menor (Centro Socioeducativo): unidade, monitor e alojamento em vez de presídio, carcereiro e cela
+const juv = () => !!B.G.prison && (B.age() < 18 || /Socioeducativo/.test(B.G.prison.name || ''));
+// emprego "de firma" (adults.js expõe B.firma); sem ele, cai no escritório do core
+const firma = G => (B.firma ? B.firma(G) : (B.officeJob ? B.officeJob() : B.hasJob()));
+// arraiá de prédio (condomínio) ou de rua: o home.js sabe onde você mora
+const predio = G => { const h = B.sys && B.sys.home; return !!(h && h.predio && h.predio(G)); };
 
 // ---------- leveza: no máximo 1 evento de feriado por ano, e cada feriado só volta depois de alguns anos ----------
 const PK = 1; // escala global de frequência (calibrada no harness)
@@ -176,7 +182,7 @@ H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, icon: '🎄', ti
 });
 
 H({ ...NATAL, id: 'hol_natal_firma', min: 18, max: 65, p: 0.04, icon: '🥂', title: 'Confraternização da firma',
-  cond: () => B.hasJob(),
+  cond: G => firma(G), // RH, financeiro e sorteio de brinde: só emprego de empresa
   text: 'Confraternização de fim de ano da firma! Tem churrasco, sorteio de brindes, karaokê, e o chefe pegou o microfone antes mesmo do almoço.',
   choices: [
     { t: 'Cantar um dueto com o chefe', fx: () => {
@@ -223,19 +229,22 @@ H({ ...NATAL, id: 'hol_natal_filhos', min: 22, max: 60, p: 0.045, icon: '🎅', 
   ]
 });
 
-H({ ...NATAL, id: 'hol_natal_prisao', min: 12, max: 120, p: 0.12, prison: true, cd: [2, 4], icon: '🎄', title: 'Natal atrás das grades',
+H({ ...NATAL, id: 'hol_natal_prisao', min: 12, max: 120, p: 0.12, prison: true, cd: [2, 4], icon: '🎄', title: () => (juv() ? 'Natal na unidade' : 'Natal atrás das grades'),
   cond: G => !!G.prison,
-  text: 'É Natal e você está cumprindo pena. Alguém pendurou uma meia na grade, o refeitório serviu frango com farofa e o carcereiro apareceu de gorro vermelho.',
+  text: () => juv() ? 'É Natal e você está na unidade socioeducativa. Alguém pendurou uma meia na janela do alojamento, o refeitório serviu frango com farofa e o monitor apareceu de gorro vermelho.'
+    : 'É Natal e você está cumprindo pena. Alguém pendurou uma meia na grade, o refeitório serviu frango com farofa e o carcereiro apareceu de gorro vermelho.',
   choices: [
     { t: 'Cantar no coral natalino', fx: G => { B.stat('karma', 3); S('hap', 5); if (G.prison) G.prison.respect = B.clamp((G.prison.respect || 0) + 3);
       return ok('O coral cantou "Noite Feliz" com uns vozeirões que você nem imaginava. Até o diretor enxugou os olhos.'); } },
     { t: 'Esperar a visita da família', fx: () => { const ps = B.npcs(['mae', 'pai', 'conjuge', 'filho', 'irmao', 'avo']).filter(p => !p.away);
       if (ps.length) { const p = B.pick(ps); B.bond(p, 6); S('hap', 8); return ok(`${B.cap(quem(p))} veio te visitar com um pote de rabanada que passou por três revistas. Foi a melhor rabanada da sua vida.`); }
-      S('hap', 2); return 'Ninguém veio. Seu colega de cela dividiu com você a rabanada que a família dele trouxe. Natal também é isso.'; } },
+      S('hap', 2); return `Ninguém veio. ${B.g('Seu colega', 'Sua colega')} ${juv() ? 'de alojamento' : 'de cela'} dividiu com você a rabanada que a família ${B.g('dele', 'dela')} trouxe. Natal também é isso.`; } },
     { t: 'Fazer um presente na oficina', fx: () => { B.skill('marcenaria', 2); S('hap', 3);
       return 'Você fez um porta-retrato de palitos de picolé com a palavra "SAUDADE". Ficou torto e lindo.'; } },
-    { t: 'Entrar no amigo secreto da cela', fx: () => { S('hap', 3);
-      return 'Você tirou o Tatuzão e deu a ele seu sabonete novo. Ele te deu um desenho seu, "com todo o respeito". Amizade selada.'; } }
+    { t: () => (juv() ? 'Entrar no amigo secreto da ala' : 'Entrar no amigo secreto da cela'), fx: () => { S('hap', 3);
+      const f = B.G.me.g === 'f';
+      return juv() ? (f ? 'Você tirou a Juju, a mais nova da ala, e deu a ela seu caderno de desenho. Ela te deu uma pulseira de linha feita na oficina. Amizade selada.' : 'Você tirou o Juninho, o mais novo da ala, e deu a ele seu caderno de desenho. Ele te deu uma pulseira de linha feita na oficina. Amizade selada.')
+        : f ? 'Você tirou a Tatuzona e deu a ela seu sabonete novo. Ela te deu um desenho seu, "com todo o respeito". Amizade selada.' : 'Você tirou o Tatuzão e deu a ele seu sabonete novo. Ele te deu um desenho seu, "com todo o respeito". Amizade selada.'; } }
   ]
 });
 
@@ -266,7 +275,7 @@ H({ ...NATAL, id: 'hol_natal_enfeite', min: 18, max: 95, p: 0.03, icon: '✨',
     ]); }
 });
 
-H({ ...NATAL, id: 'hol_natal_panetone', min: 8, max: 100, p: 0.03, icon: '🍞',
+B.evCap(H({ ...NATAL, id: 'hol_natal_panetone', min: 8, max: 100, p: 0.03, icon: '🍞',
   fx: G => { S('hap', 1);
     if (G.me.age >= 60 && netos().length && B.chance(0.5)) return 'Você colocou uva-passa em tudo na ceia, até na farofa. Os netos protestaram e você explicou que é "tradição".';
     return B.pick([
@@ -274,7 +283,7 @@ H({ ...NATAL, id: 'hol_natal_panetone', min: 8, max: 100, p: 0.03, icon: '🍞',
       'Você ganhou nove panetones de brinde em dezembro. Em fevereiro, ainda tinha panetone no café da manhã.',
       'Uva-passa no arroz de Natal: você catou todas e montou uma pilha no canto do prato. Protesto silencioso.'
     ]); }
-});
+}), { cd: 8 });
 
 // =====================================================================
 // RÉVEILLON
@@ -317,7 +326,7 @@ H({ ...REV, id: 'hol_rev_copacabana', min: 18, max: 65, p: 0.025, icon: '🎇', 
   ]
 });
 
-H({ ...REV, id: 'hol_rev_contagem', min: 8, max: 115, p: 0.04, icon: '🥂',
+B.evCap(H({ ...REV, id: 'hol_rev_contagem', min: 8, max: 115, p: 0.04, icon: '🥂',
   fx: G => { const a = G.me.age; S('hap', 2);
     if (a <= 17) return B.pick([
       'Na virada, você subiu numa cadeira pra pular pro ano novo com o pé direito e caiu com o esquerdo.',
@@ -334,13 +343,16 @@ H({ ...REV, id: 'hol_rev_contagem', min: 8, max: 115, p: 0.04, icon: '🥂',
     ];
     if (B.npcs('ex').length) l.push(`À meia-noite e um, chegou uma mensagem ${B.gp(B.npcs('ex')[0], 'do seu ex', 'da sua ex')}: "feliz ano novo 🙂". Você deixou no vácuo com muito orgulho.`);
     return B.pick(l); }
-});
+}), { cd: 6 });
 
 H({ ...REV, id: 'hol_rev_prisao', min: 12, max: 120, p: 0.1, prison: true, cd: [2, 4], icon: '🎆',
   cond: G => !!G.prison,
-  fx: () => { S('hap', 2); return B.pick([
+  fx: () => { S('hap', 2); return B.pick(juv() ? [
+    'Réveillon na unidade: os monitores deixaram ver a contagem regressiva na TV do refeitório, com refrigerante e bolo de laranja. Você pulou sete ondinhas imaginárias no pátio.',
+    'Na virada, a ala inteira fez um pedido de ano novo em voz alta. O seu foi "voltar pra casa". ' + B.g('O do colega', 'O da colega') + ' de alojamento foi "mais pudim no almoço".'
+  ] : [
     'Réveillon na prisão: a contagem regressiva foi puxada pelo carcereiro, os "fogos" foram canecas batendo nas grades e você pulou sete ondinhas imaginárias no pátio.',
-    'Na virada, o pavilhão inteiro fez um pedido de ano novo em voz alta. O seu foi "sair logo". O do Tatuzão foi "mais pudim no almoço".'
+    'Na virada, o pavilhão inteiro fez um pedido de ano novo em voz alta. O seu foi "sair logo". ' + B.g('O do Tatuzão', 'O da Tatuzona') + ' foi "mais pudim no almoço".'
   ]); }
 });
 
@@ -512,20 +524,25 @@ H({ ...PASCOA, id: 'hol_pascoa_teen', min: 10, max: 17, p: 0.035, icon: '🍫',
 // =====================================================================
 const JUN = { fam: 'junina', cd: [4, 6] };
 
-H({ ...JUN, id: 'hol_junina_arraia', min: 18, max: 65, p: 0.035, icon: '🌽', title: 'Arraiá do condomínio',
+// prédio: arraiá do condomínio, com síndica; casa: arraiá da rua, com a vizinha que organiza tudo
+H({ ...JUN, id: 'hol_junina_arraia', min: 18, max: 65, p: 0.035, icon: '🌽', title: (G, c) => (c && c.pr ? 'Arraiá do condomínio' : 'Arraiá da rua'),
   cond: BR,
-  text: 'O condomínio vai fazer arraiá e falta gente pra quadrilha. A síndica já colocou seu nome na lista sem perguntar.',
+  setup: G => ({ pr: predio(G) }),
+  text: (G, c) => c.pr ? 'O condomínio vai fazer arraiá e falta gente pra quadrilha. A síndica já colocou seu nome na lista sem perguntar.'
+    : 'A rua vai fechar com cavalete pra fazer arraiá e falta gente pra quadrilha. A vizinha que organiza tudo já colocou seu nome na lista sem perguntar.',
   choices: [
-    { t: 'Dançar a quadrilha', fx: () => { B.skill('danca', 3);
-      if (L(0.45 + B.skill('danca') / 200)) { S('hap', 6); return ok('Anarriê! Balancê! Você não errou um passo e ainda puxou o "olha a chuva!". A síndica te promoveu a marcador oficial.'); }
+    { t: 'Dançar a quadrilha', fx: (G, c) => { B.skill('danca', 3);
+      if (L(0.45 + B.skill('danca') / 200)) { S('hap', 6); return ok(`Anarriê! Balancê! Você não errou um passo e ainda puxou o "olha a chuva!". ${c && c.pr ? 'A síndica' : 'A organizadora'} te promoveu a marcador oficial.`); }
       S('hap', 3); return 'Você foi pro lado errado no "caminho da roça" e derrubou três casais. Foi o momento mais aplaudido da festa.'; } },
-    { t: () => `Ser ${B.g('o noivo', 'a noiva')} do casamento caipira`, fx: () => { S('hap', 5);
-      return `Casamento caipira completo: o padre era o porteiro, o delegado era o síndico e ${B.g('a noiva', 'o noivo')} era alguém do 302 que você nunca tinha visto. Foi lindo.`; } },
+    { t: () => `Ser ${B.g('o noivo', 'a noiva')} do casamento caipira`, fx: (G, c) => { S('hap', 5);
+      return c && c.pr ? `Casamento caipira completo: o padre era o porteiro, o delegado era o síndico e ${B.g('a noiva', 'o noivo')} era alguém do 302 que você nunca tinha visto. Foi lindo.`
+        : `Casamento caipira completo: o padre era o dono da padaria, o delegado era o seu vizinho da frente e ${B.g('a noiva', 'o noivo')} era alguém da casa amarela que você nunca tinha visto. Foi lindo.`; } },
     { t: 'Ficar na barraca do quentão', fx: () => { S('hap', 4); S('hea', -1);
       return 'Você ficou entre o quentão e o caldo verde. Saiu da festa sabendo a vida de todos os vizinhos e com cheiro de canela.'; } },
-    { t: 'Mandar um correio elegante', cond: () => !B.partner() && B.age() <= 55, fx: () => {
-      if (L(0.3)) { const p = novoAmor(); S('hap', 9); return ok(`Você mandou um correio elegante anônimo e ${B.gp(p, 'o vizinho', 'a vizinha')} do 501 respondeu: "Sei que foi você. Aceita um café?". Vocês estão namorando.`); }
-      S('hap', -2); return 'Seu correio elegante foi entregue ao síndico por engano. Ele respondeu: "Agradeço, mas sou comprometido". Que vergonha.'; } }
+    { t: 'Mandar um correio elegante', cond: () => !B.partner() && B.age() <= 55, fx: (G, c) => {
+      const pr = c && c.pr;
+      if (L(0.3)) { const p = novoAmor(); S('hap', 9); return ok(`Você mandou um correio elegante anônimo e ${B.gp(p, 'o vizinho', 'a vizinha')} ${pr ? 'do 501' : 'da casa da esquina'} respondeu: "Sei que foi você. Aceita um café?". Vocês estão namorando.`); }
+      S('hap', -2); return `Seu correio elegante foi entregue ${pr ? 'ao síndico' : 'ao presidente da associação de moradores'} por engano. Ele respondeu: "Agradeço, mas sou comprometido". Que vergonha.`; } }
   ]
 });
 
@@ -603,7 +620,7 @@ H({ ...MAES, id: 'hol_maes_almoco', min: 18, max: 75, p: 0.03, icon: '🍽️',
       `Almoço de Dia das Mães no restaurante: 1h40 de fila, garçom sumido e ${B.first(c.m)} dizendo que "preferia ter cozinhado". Ela cozinharia melhor mesmo.`,
       `${B.first(c.m)} pediu de presente "só que todo mundo venha almoçar". Vieram 19 pessoas, e quem cozinhou foi ela. Como sempre.`
     ];
-    if (B.npcs('irmao').length) l.push(`Você e seus irmãos levaram ${B.first(c.m)} pra almoçar fora no Dia das Mães. A cidade inteira teve a mesma ideia. Vocês comeram às quatro da tarde.`);
+    const irs = B.npcs('irmao'); if (irs.length) l.push(`Você e ${irs.length === 1 ? `${B.gp(irs[0], 'seu irmão', 'sua irmã')} ${B.first(irs[0])}` : irs.every(x => x.g === 'f') ? 'suas irmãs' : 'seus irmãos'} levaram ${B.first(c.m)} pra almoçar fora no Dia das Mães. A cidade inteira teve a mesma ideia. Vocês comeram às quatro da tarde.`);
     return B.pick(l); }
 });
 
@@ -978,7 +995,10 @@ H({ ...REDONDO, id: 'hol_niver_100', min: 100, max: 100, once: true, p: 0.7, ico
 
 H({ ...NIVER, id: 'hol_niver_prisao', min: 12, max: 120, p: 0.1, prison: true, cd: [2, 4], icon: '🎂',
   cond: G => !!G.prison,
-  fx: () => { S('hap', 3); return B.pick([
+  fx: () => { S('hap', 3); return B.pick(juv() ? [
+    'Seu aniversário na unidade: a cozinha mandou um bolo de chocolate pequeno, os colegas de alojamento cantaram parabéns e o monitor deixou você escolher o filme da noite.',
+    'Aniversário na unidade socioeducativa: a técnica trouxe um cartão assinado pela ala inteira e um brigadeiro escondido no bolso do jaleco. Você guardou o cartão.'
+  ] : [
     'Seu aniversário atrás das grades: os colegas de cela fizeram um bolo de pão de forma com recheio de bolacha e cantaram parabéns baixinho pra não chamar o guarda. Foi emocionante.',
     'Aniversário cumprindo pena: você ganhou um sabonete novo e o direito de escolher o canal da TV do pátio por uma noite. Luxo.'
   ]); }
@@ -1131,6 +1151,8 @@ H({ ...COPA, id: 'hol_copa_longe', min: 16, max: 85, p: 0.12, icon: '🇧🇷', 
 H({ ...COPA, id: 'hol_copa_prisao', min: 14, max: 120, p: 0.3, prison: true, icon: '⚽',
   cond: G => copa(G) && !!G.prison,
   fx: G => { S('hap', 4);
+    if (juv()) return campeao(G) ? ok('Copa do Mundo na unidade: quando o Brasil foi campeão, a ala inteira pulou abraçada no refeitório, e até o monitor mais sério gritou "é campeão!".')
+      : 'Copa do Mundo na unidade: a ala inteira em volta da TV do refeitório, cada um com uma escalação diferente. No gol, até o monitor pulou.';
     if (campeao(G)) return ok('Copa do Mundo atrás das grades: quando o Brasil foi campeão, o pavilhão inteiro pulou abraçado, e até o carcereiro deu um gritinho.');
     return 'Copa do Mundo atrás das grades: 200 pessoas em volta de uma TV de tubo no pátio, todas técnicas e todas certas. No gol, até o carcereiro pulou.'; }
 });

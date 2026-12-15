@@ -288,7 +288,7 @@ B.ev({
   setup: need('p', par),
   fx: (G, c) => B.pick([
     `${Seu(c.p)} tentou ter "A Conversa" com você usando abelhas e flores como metáfora. Você saiu sabendo muito sobre apicultura e nada sobre o resto.`,
-    `${Seu(c.p)} sentou na sua cama, respirou fundo, disse "você está crescendo" e foi embora. Fim da conversa. Os dois ficaram aliviados.`,
+    `${Seu(c.p)} sentou na sua cama, respirou fundo, disse "você está crescendo" e foi embora. Fim da conversa. ${B.gpar(c.p, 'Os dois', 'As duas')} ficaram aliviad${B.gpar(c.p, 'os', 'as')}.`,
     `${Seu(c.p)} desenhou um diagrama num guardanapo pra explicar "as mudanças do corpo". Você guardou o guardanapo como arte contemporânea.`
   ])
 });
@@ -383,7 +383,7 @@ B.ev({
     { t: 'Recusar com orgulho', fx: (G, c) => { const a = real(c); B.bond(a, 10); S('karma', 4); S('hap', 2); return ok(`"Quem anda comigo é ${B.first(a)}." ${B.cap(ele(a))} nunca soube do convite, mas a amizade ficou mais forte do mesmo jeito.`); } },
     { t: (G, c) => `Entrar e levar ${B.first(c.a)} junto`, fx: (G, c) => { const a = real(c);
       if (charme(0.35)) { pop(8); B.bond(a, 6); S('hap', 5); return ok(`Você convenceu a panelinha a aceitar ${B.first(a)} também. "${c.n}" ganhou dois membros e muito mais personalidade.`); }
-      pop(-3); B.bond(a, 4); return 'A panelinha recusou os dois. Vocês fundaram "Os Recusados" e já têm mais membros que eles.'; } }
+      pop(-3); B.bond(a, 4); return 'A panelinha recusou ' + B.gpar(a, 'os dois', 'as duas') + '. Vocês fundaram "Os Recusados" e já têm mais membros que eles.'; } }
   ]
 });
 
@@ -412,7 +412,7 @@ B.ev({
     { t: 'Prometer chamada de vídeo toda semana', fx: (G, c) => {
       if (L(0.5)) { B.bond(c.a, 5); return ok('E vocês cumpriram! A amizade sobreviveu à distância e a uma internet que travava a cada três palavras.'); }
       B.bond(c.a, -10); S('hap', -2); return 'Toda semana virou todo mês, que virou "feliz aniversário" no Bobogram. Mas o carinho ficou.'; } },
-    { t: 'Enterrar uma cápsula do tempo juntos', fx: (G, c) => { B.bond(c.a, 6); B.setFlag('tn_capsula', B.G.year); S('hap', 2);
+    { t: (G, c) => `Enterrar uma cápsula do tempo ${B.gpar(c.a, 'juntos', 'juntas')}`, fx: (G, c) => { B.bond(c.a, 6); B.setFlag('tn_capsula', B.G.year); S('hap', 2);
       return 'Vocês enterraram uma caixa com fotos, cartas e um pacote de bolacha recheada. Combinaram abrir daqui a dez anos. A bolacha não vai sobreviver.'; } }
   ]
 });
@@ -733,7 +733,7 @@ B.ev({
     { t: 'Conversar sobre confiança', fx: (G, c) => {
       if (L(0.6)) { B.bond(c.n, 8); S('hap', 3); return ok('Vocês tiveram uma conversa madura sobre confiança e espaço. Seu eu adulto teria orgulho.'); }
       c.n.rel = 'ex'; B.bond(c.n, -15); S('hap', -6); return ruim(`${B.first(c.n)} achou que você estava escondendo algo e terminou. Não estava. Era só um meme de capivara.`); } },
-    { t: () => 'Pedir a senha de volta', fx: (G, c) => { B.bond(c.n, -2); S('hap', 1); return 'Vocês trocaram senhas e passaram a semana espionando um ao outro. Concluíram que os dois são muito chatos. Foi libertador.'; } }
+    { t: () => 'Pedir a senha de volta', fx: (G, c) => { B.bond(c.n, -2); S('hap', 1); return `Vocês trocaram senhas e passaram a semana espionando ${B.gpar(c.n, 'um ao outro', 'uma à outra')}. Concluíram que ${B.gpar(c.n, 'os dois são muito chatos', 'as duas são muito chatas')}. Foi libertador.`; } }
   ]
 });
 
@@ -1138,7 +1138,8 @@ B.ev({
 
 B.ev({
   id: 'tn_madrugada_game', min: 12, max: 17, p: 0.04, icon: '🌙', title: 'Madrugada gamer',
-  fx: () => { S('hea', -1); return 'Você jogou até as 4h da manhã, gritou "NÃÃÃO!" na última partida e acordou a vizinhança inteira. O síndico mandou um comunicado.'; }
+  fx: G => { S('hea', -1); const h = B.sys && B.sys.home, pr = !!(h && h.predio && h.predio(G)); // prédio dos pais ou casa
+    return `Você jogou até as 4h da manhã, gritou "NÃÃÃO!" na última partida e acordou a vizinhança inteira. ${pr ? 'O síndico mandou um comunicado.' : 'A vizinha foi reclamar no portão logo cedo, ainda de bobs.'}`; }
 });
 
 B.ev({

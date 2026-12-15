@@ -270,7 +270,7 @@ UI.status = () => {
   if (G.career.special) return G.career.special;
   if (G.edu.stage === 'facul') return 'Estudante de ' + (B.majorDef(G.edu.major) || {}).name;
   if (G.edu.stage === 'pos') return 'Pós-graduand' + B.o();
-  if (G.edu.stage === 'tecnico') return 'Aluno(a) do técnico';
+  if (G.edu.stage === 'tecnico') return 'Alun' + B.o() + ' do técnico';
   if (G.edu.stage === 'medio') return 'Ensino Médio · ' + (G.edu.year + 1) + 'º ano';
   if (G.edu.stage === 'fund') return 'Fundamental · ' + (G.edu.year + 1) + 'º ano';
   if (G.edu.stage === 'creche') return 'Creche';

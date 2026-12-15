@@ -27,6 +27,8 @@ const menor = () => B.age() < 18;
 const poupanca = (o = 'cuidaram de tudo') => (menor() ? ` Como você ainda é menor de idade, seus pais ${o} e guardaram boa parte na poupança até você fazer 18.` : '');
 // mora fora da casa dos pais (casa própria, aluguel, república, ou casado)
 const moraFora = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || ((f.a_morou_sozinho || f.republica) && !f.ya_voltou_pais) || B.spouse()); };
+// mora em prédio? (home.js sabe, inclusive a casa dos pais): síndico, bloco e "vizinho de porta" só aí
+const emPredio = G => { const h = B.sys && B.sys.home; return !!(h && h.predio && h.predio(G)); };
 
 // ---------- motor das histórias (mesmo de stories.js, com prefixo s2_) ----------
 // G.flags.s2_<k>      = número do capítulo concluído (99 = fim)
@@ -438,12 +440,14 @@ cap(K, 3, {
     const p = petVolta(K);
     if (B.hasJob()) return { p, lugar: 'job', f: B.pick(['O BARCO DELE É UMA LANCHA', 'ELE NÃO LEU O RELATÓRIO', 'ESSA REUNIÃO PODIA SER UM E-MAIL']) };
     if (B.inSchool()) return { p, lugar: 'escola', f: B.pick(['ELE NÃO CORRIGE OS TRABALHOS', 'A PROVA TÁ NA GAVETA DA SALA DOS PROFESSORES', 'ELE ESQUECEU A MATÉRIA']) };
+    if (!emPredio(B.G)) return { p, lugar: 'rua', f: B.pick(['O PRESIDENTE DA ASSOCIAÇÃO GASTOU A VERBA DA FESTA EM CHURRASCO', 'QUEM PARA NA FRENTE DA GARAGEM DOS OUTROS É O PRESIDENTE']) };
     return { p, lugar: 'condo', f: B.pick(['O SÍNDICO GASTOU O FUNDO DE RESERVA EM PISCINA DE BOLINHA', 'QUEM PARA NA VAGA DOS OUTROS É O SÍNDICO']) };
   },
   icon: '🗣️', title: 'Sinceridade em público',
   text: (G, c) => {
     const pre = c.lugar === 'job' ? `Você levou ${nm()} pro trabalho no "Dia do Pet". Na reunião, quando o chefe disse "estamos todos no mesmo barco"`
       : c.lugar === 'escola' ? `Você levou ${nm()} pra uma apresentação de Ciências. Quando o professor disse "isso vai cair na prova"`
+      : c.lugar === 'rua' ? `Você levou ${nm()} pra reunião da associação de moradores. Quando o presidente disse "as contas estão em dia"`
       : `Você levou ${nm()} pra reunião do condomínio. Quando o síndico disse "as contas estão em dia"`;
     return `${pre}, ${nm()} gritou: "${c.f}!" Todos os olhos se viraram pra você.`;
   },
@@ -453,7 +457,7 @@ cap(K, 3, {
       avanca(K, 3);
       if (L(0.5)) { if (c.lugar === 'job') perf(8); S('hap', 5); S('karma', 2); return ok(`Inspirad${B.o()}, você apontou três problemas reais, com calma e educação. Todo mundo concordou. Você virou referência de honestidade, e ${nm()}, ${pg('seu assessor', 'sua assessora')}.`); }
       if (c.lugar === 'job') perf(-6); S('hap', -3);
-      return ruim(`Você se empolgou e chamou ${c.lugar === 'job' ? 'o chefe' : c.lugar === 'escola' ? 'o professor' : 'o síndico'} de "pavão de gravata". ${nm()}, pela primeira vez na vida, ficou ${pg('quieto', 'quieta')}. Até ${pg('ele', 'ela')} achou demais.`);
+      return ruim(`Você se empolgou e chamou ${c.lugar === 'job' ? 'o chefe' : c.lugar === 'escola' ? 'o professor' : c.lugar === 'rua' ? 'o presidente da associação' : 'o síndico'} de "pavão de gravata". ${nm()}, pela primeira vez na vida, ficou ${pg('quieto', 'quieta')}. Até ${pg('ele', 'ela')} achou demais.`);
     } },
     { t: () => `Subornar ${nm()} com um biscoito`, fx: () => { avanca(K, 3); return `${nm()} aceitou o biscoito, ficou ${pg('calado', 'calada')} dez segundos e gritou: "${B.g('ELE', 'ELA')} TENTOU ME SUBORNAR!" Integridade não se compra.`; } }
   ]
@@ -481,9 +485,9 @@ const her = () => vg('o Relâmpago Suburbano', 'a Relâmpago Suburbana');
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); };
 cap(K, 1, {
   min: 18, max: 75, p: 0.025,
-  setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.firstName(g, G.country) }; },
-  icon: '🦸', title: 'O vizinho de óculos',
-  text: (G, c) => `${gg(c.g, 'Seu vizinho', 'Sua vizinha')} de porta, ${gg(c.g, 'Seu', 'Dona')} ${c.n}, é ${gg(c.g, 'contador', 'contadora')}, usa óculos fundo de garrafa e, toda vez que toca uma sirene, "precisa ir ao banheiro". No varal, toda semana: uma capa vermelha com um raio dourado bordado. Lavada com amaciante.`,
+  setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.firstName(g, G.country), pr: emPredio(G) }; },
+  icon: '🦸', title: (G, c) => gg(c && c.g, 'O vizinho', 'A vizinha') + ' de óculos',
+  text: (G, c) => `${gg(c.g, 'Seu vizinho', 'Sua vizinha')} ${c.pr ? 'de porta' : 'da casa ao lado'}, ${gg(c.g, 'Seu', 'Dona')} ${c.n}, é ${gg(c.g, 'contador', 'contadora')}, usa óculos fundo de garrafa e, toda vez que toca uma sirene, "precisa ir ao banheiro". No varal, toda semana: uma capa vermelha com um raio dourado bordado. Lavada com amaciante.`,
   choices: [
     { t: 'Observar discretamente', fx: (G, c) => { avanca(K, 1); guarda(c); return 'Você começou a cronometrar as idas ao banheiro. Média: 4 minutos. Tempo que o herói misterioso do jornal leva pra salvar um gato do telhado: 4 minutos.'; } },
     { t: 'Puxar papo sobre a capa no varal', fx: (G, c) => { avanca(K, 1); guarda(c); return `"É toalha de mesa", respondeu ${viz()}, rápido demais. Toalha de mesa com um raio dourado bordado no meio. Claro.`; } },
@@ -667,7 +671,7 @@ function acusa(x) {
 {
 const K = 'ufo';
 cap(K, 1, {
-  min: 25, max: 80, p: 0.025, icon: '🛸', title: 'Convite do apartamento 101',
+  min: 25, max: 80, p: 0.025, icon: '🛸', title: 'Convite do apartamento 101', cond: G => emPredio(G), // seita do Bloco B: só para quem mora em prédio
   text: 'Apareceu um panfleto embaixo da sua porta: "GRUPO DE ESTUDOS INTERGALÁCTICOS DO BLOCO B. Toda quinta, 21h, na laje. Traga chapéu de alumínio e um prato de salgado." Assinado: Mestre Órion — que você conhece como Seu Gilberto, o contador do 101.',
   choices: [
     { t: 'Ir na reunião (levando coxinha)', fx: () => { avanca(K, 1); return 'Na laje: 12 vizinhos de chapéu de alumínio olhando o céu e comendo coxinha. Mestre Órion apontou uma luz: "Lá estão eles." Era um avião.'; } },

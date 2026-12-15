@@ -148,7 +148,7 @@ S.graduate = G => {
   }
   // próximo passo: lembrar das vagas da área (o diploma tem que levar a algum lugar)
   if (e.stage !== 'pos' && m) {
-    const area = (B.JOBS || []).filter(d => d.req && d.req.major && d.req.major.includes(m.id) && !d.concurso).map(d => d.name);
+    const area = (B.JOBS || []).filter(d => d.req && d.req.major && d.req.major.includes(m.id) && !d.concurso).map(d => (B.jt ? B.jt(d.name) : d.name)); // cargo no gênero de quem se formou
     if (area.length && (!G.job || !(B.jobDef(G.job.id) || {}).req || !((B.jobDef(G.job.id).req.major || []).includes(m.id)))) B.log(`💼 Diploma na mão, vaga na área: ${area.slice(0, 3).join(', ')}. Procure em Carreira → Empregos.`);
   }
   B.stat('hap', 12); B.confetti();
@@ -219,7 +219,7 @@ S.study = () => {
   let g = B.rand(3, 8) + (B.trait('esforcado') ? 3 : 0) - (B.trait('preguicoso') ? 2 : 0);
   e.grade = B.clamp(e.grade + g); B.stat('int', B.rand(1, 3)); B.stat('hap', -B.rand(0, 3));
   G.yr.studied = true;
-  return { t: B.pick(['Você passou horas na biblioteca.', 'Você fez resumos coloridos com marca-texto.', 'Você assistiu videoaulas até tarde.', 'Você estudou com a turma e até aprendeu algo.']) + ` Nota +${g}.`, icon: '📖', c: 'good' };
+  return { t: B.pick(['Você passou horas na biblioteca.', 'Você fez resumos coloridos com marca-texto.', 'Você assistiu videoaulas até tarde.', 'Você estudou com a turma e até aprendeu algo.']) + (g > 0 ? ` Sua nota subiu ${g} ${g === 1 ? 'ponto' : 'pontos'}.` : ' A nota ficou igual.'), icon: '📖', c: 'good' };
 };
 S.exam = async () => {
   const G = B.G, e = G.edu;
@@ -229,7 +229,7 @@ S.exam = async () => {
   const d = Math.round((r.correct / r.total - 0.5) * 24);
   e.grade = B.clamp(e.grade + d); B.stat('int', r.correct);
   if (r.correct === r.total) { B.incFlag('perfectExams'); return { t: `Gabaritou! ${r.correct}/${r.total}. A professora te elogiou na frente da turma.`, icon: '💯', c: 'good' }; }
-  return { t: `Você acertou ${r.correct} de ${r.total}. Nota ${d >= 0 ? '+' : ''}${d}.`, icon: '📝', c: d >= 0 ? 'good' : 'bad' };
+  return { t: `Você acertou ${r.correct} de ${r.total}. ${d > 0 ? `Sua nota subiu ${d} ${d === 1 ? 'ponto' : 'pontos'}.` : d < 0 ? `Sua nota caiu ${-d} ${d === -1 ? 'ponto' : 'pontos'}.` : 'A nota ficou igual.'}`, icon: '📝', c: d >= 0 ? 'good' : 'bad' };
 };
 S.popular = () => {
   const e = B.G.edu;
@@ -341,7 +341,9 @@ S.viewUni = () => {
   return {
     title: 'Faculdade',
     items: [
-      { icon: '📝', t: nota ? `Sua nota no ENEM: ${nota}` : 'Fazer o ENEM deste ano', s: nota ? 'Use para entrar numa federal' : 'Quiz de 6 questões', hot: !nota, fn: nota ? null : () => UI().act(async () => { const n = await S.enem(); return { t: `Você tirou ${n} no ENEM!`, icon: '📝', c: n >= 700 ? 'good' : '' }; }) },
+      // morando fora: a prova é a de admissão da universidade pública local (sem ENEM, ProUni nem FIES)
+      G.country !== 'BR' ? { icon: '📝', t: nota ? `Sua nota na prova de admissão: ${nota}` : 'Fazer a prova de admissão', s: nota ? 'Use para entrar numa universidade pública' : 'Quiz de 6 questões', hot: !nota, fn: nota ? null : () => UI().act(async () => { const n = await S.enem(); return { t: `Você tirou ${n} na prova de admissão!`, icon: '📝', c: n >= 700 ? 'good' : '', nolog: true }; }) } :
+      { icon: '📝', t: nota ? `Sua nota no ENEM: ${nota}` : 'Fazer o ENEM deste ano', s: nota ? 'Use para entrar numa federal' : 'Quiz de 6 questões', hot: !nota, fn: nota ? null : () => UI().act(async () => { const n = await S.enem(); return { t: `Você tirou ${n} no ENEM!`, icon: '📝', c: n >= 700 ? 'good' : '', nolog: true }; }) }, // o S.enem já escreveu a nota no diário
       { h: 'Escolha um curso', r: 'corte · particular/ano' },
       ...B.MAJORS.map(m => ({ icon: m.icon, t: m.name, s: `${m.yrs} anos · corte ${S.cutoff(m)}`, r: B.fmt(B.price(m.cost)), fn: () => S.enroll(m, 'facul') }))
     ]
@@ -374,7 +376,7 @@ S.enrollPos = (m, lvl) => {
   return { t: `Você entrou no ${lvl === 6 ? 'doutorado' : 'mestrado'} em ${m.name}!`, icon: '📜', c: 'good' };
 };
 S.enroll = async (m, kind) => {
-  const G = B.G, e = G.edu, UIx = UI();
+  const G = B.G, e = G.edu, UIx = UI(), fora = G.country !== 'BR';
   if (G.me.age < 17) return UIx.info('Calma!', `Você ainda é muito ${B.g('novo', 'nova')} para isso.`);
   if (['facul', 'tecnico', 'pos'].includes(e.stage)) return UIx.info('Já estudando', 'Termine (ou tranque) o curso atual primeiro.');
   if (mlBusy(G)) return UIx.info(G.ml.esc > 0 ? 'Regime de internato' : 'Vida de quartel', mlBusyTxt(G), '🎒');
@@ -384,18 +386,20 @@ S.enroll = async (m, kind) => {
   if (kind === 'facul') {
     const nota = G.yr.enem || (G.flags.k_enem_ano === G.year ? (G.yr.enem = G.flags.k_enem_nota) : null);
     if (!nota) {
-      const go = await UIx.confirm('Precisa do ENEM', 'Para entrar numa universidade federal, você precisa da nota do ENEM deste ano. Fazer agora?', 'Fazer ENEM', 'Só particular', '📝');
+      const go = fora ? await UIx.confirm('Prova de admissão', 'Para entrar na universidade pública daqui, você precisa passar na prova de admissão deste ano. Fazer agora?', 'Fazer a prova', 'Só particular', '📝')
+        : await UIx.confirm('Precisa do ENEM', 'Para entrar numa universidade federal, você precisa da nota do ENEM deste ano. Fazer agora?', 'Fazer ENEM', 'Só particular', '📝');
       if (go) await S.enem();
     }
     const n2 = G.yr.enem || (G.flags.k_enem_ano === G.year ? G.flags.k_enem_nota : 0) || 0;
-    if (n2 >= S.cutoff(m)) opts.push({ t: `Federal (grátis) — passou com ${n2}!`, k: 'pub' });
-    else if (n2) opts.push({ t: `Federal: nota ${n2} < corte ${S.cutoff(m)}`, k: 'x', cls: '' });
-    if (n2 >= 600 && ['pobre', 'media'].includes(G.cls)) opts.push({ t: 'Particular com bolsa ProUni', k: 'prouni' });
+    const pubN = fora ? 'Universidade pública' : 'Federal';
+    if (n2 >= S.cutoff(m)) opts.push({ t: `${pubN} (grátis) — passou com ${n2}!`, k: 'pub' });
+    else if (n2) opts.push({ t: `${pubN}: nota ${n2} < corte ${S.cutoff(m)}`, k: 'x', cls: '' });
+    if (!fora && n2 >= 600 && ['pobre', 'media'].includes(G.cls)) opts.push({ t: 'Particular com bolsa ProUni', k: 'prouni' });
   }
   const fam = famPays();
   if (fam > cost * 3 && G.me.age < 26) opts.push({ t: `Particular — pais pagam (${B.fmt(cost)}/ano)`, k: 'pais' });
   if (G.money >= cost) opts.push({ t: `Particular — eu pago (${B.fmt(cost)}/ano)`, k: 'eu' });
-  opts.push({ t: `Particular com FIES (empréstimo)`, k: 'fies' });
+  opts.push({ t: fora ? 'Particular com empréstimo estudantil' : `Particular com FIES (empréstimo)`, k: 'fies' });
   opts.push({ t: 'Cancelar', k: 'no' });
   const i = await UIx.modal({ icon: m.icon, title: m.name, text: `Duração: ${B.anos(m.yrs)}. Como você quer estudar?`, choices: opts.map(o => ({ t: o.t, cls: o.k === 'pub' ? 'good' : '' })) });
   const k = opts[i] && opts[i].k;

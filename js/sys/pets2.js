@@ -634,13 +634,14 @@ B.ev({ id: 'pt_capivara', min: 6, max: 95, p: 0.03, cond: G => !(G.petlife && G.
     { t: 'Sentar em silêncio e curtir a paz', fx: () => { st().capi = newCapi(); B.stat('hap', 6); return ok('Vinte minutos de sol, vento e uma capivara do lado. Melhor terapia do ano, e de graça.'); } },
     { t: 'Tentar levar para casa', fx: () => { st().capi = newCapi(); B.stat('karma', -2); if (menor()) return ruim(`Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência, primeiro pra você e depois, com mais detalhes, ${B.parents().some(p => !p.away) ? 'pros seus pais' : 'pra sua família'}. Ela não guardou rancor.`); B.money(-B.price(300)); return ruim('Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência e uma multa educativa. Ela não guardou rancor.'); } }
   ] });
-B.ev({ id: 'pt_capivara_volta', min: 7, max: 110, p: 0.2, once: false, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.last < G.me.age; }, icon: '🦫',
+// p era 0.2: a capivara aparecia quase todo ano
+B.ev({ id: 'pt_capivara_volta', min: 7, max: 110, p: 0.1, once: false, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.last < G.me.age; }, icon: '🦫',
   fx: G => {
-    const cp = G.petlife.capi; cp.visits++; cp.last = G.me.age;
+    const cp = G.petlife.capi, prev = cp.last; cp.visits++; cp.last = G.me.age;
     if (cp.visits >= 10 && B.chance(0.5)) { cp.gone = true; B.stat('hap', 2); return `${capiArt(cp, true)} não apareceu este ano. O pessoal do parque contou que ${cp.g === 'f' ? 'ela' : 'ele'} está velhinh${cp.g === 'f' ? 'a' : 'o'}, curtindo a aposentadoria na beira do rio com a família. Foram ${cp.visits - 1} anos de visitas.`; }
     B.stat('hap', 3);
     if (cp.visits === 5) B.memory(`${cp.visits} anos de amizade com ${capiArt(cp)}, a capivara do parque`, '🦫');
-    if (cp.visits === 2) return `${capiArt(cp, true)} voltou ao parque e te reconheceu! Sentou do seu lado como no ano passado.`;
+    if (cp.visits === 2) return `${capiArt(cp, true)} voltou ao parque e te reconheceu! Sentou do seu lado ${prev === G.me.age - 1 ? 'como no ano passado' : 'como da última vez'}.`;
     return B.pick([`${capiArt(cp, true)} apareceu de novo, pontual como Copa do Mundo. Vocês dividiram uma tarde de sol.`, `${capiArt(cp, true)} voltou com um passarinho nas costas. Turma completa.`, `Você levou uma melancia para o parque e ${capiArt(cp)} surgiu na hora. Coincidência? Jamais.`, `${capiArt(cp, true)} virou celebridade do bairro e agora tem até placa no parque. Mas sempre senta do seu lado.`, `${capiArt(cp, true)} entrou na lagoa, saiu, sacudiu e te molhou inteir${B.o()}. Amizade é isso.`]);
   } });
 B.ev({ id: 'pt_capivara_familia', min: 8, max: 110, p: 0.25, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.visits >= 3; }, icon: '🦫', title: 'A família cresceu',

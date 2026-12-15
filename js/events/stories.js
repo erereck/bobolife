@@ -21,7 +21,8 @@ const HMx = () => (B.sys && B.sys.home) || null;
 const temCanto = G => !!(G.home || G.rent);
 const PRED_RE = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
 const predioFB = G => { const a = G.home ? (G.assets || []).find(x => x.uid === G.home && x.kind === 'casa') : null; if (a) return ['quitinete', 'apto', 'cobertura'].includes(a.cat) || PRED_RE.test(a.name || ''); return !!(G.rent && PRED_RE.test(G.rent.name || '')); };
-const emPredio = G => { if (!temCanto(G)) return false; const h = HMx(); return h && h.predio ? !!h.predio(G) : predioFB(G); };
+// prédio ou casa: o home.js sabe (inclusive a casa dos pais, sorteada uma vez por vida)
+const emPredio = G => { const h = HMx(); if (h && h.predio) return !!h.predio(G); return temCanto(G) && predioFB(G); };
 const vizHM = G => { const n = G.hm && G.hm.nb; return n && n.first ? n : null; };
 const ele = p => B.gp(p, 'ele', 'ela');
 const gAmor = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.pick(['m', 'f']); return me.g === 'f' ? 'm' : 'f'; };
@@ -220,7 +221,7 @@ const viz = () => `${get(K, 'g') === 'f' ? 'Dona' : 'Seu'} ${get(K, 'nome') || '
 const vg = (m, f) => gg(get(K, 'g'), m, f);
 cap(K, 1, {
   min: 18, max: 70, p: 0.03,
-  cond: G => !temCanto(G) || emPredio(G), // história de prédio: elevador, corredor, condomínio
+  cond: G => emPredio(G), // história de prédio: elevador, corredor, condomínio (inclusive o prédio dos pais)
   setup: G => { const g = B.pick(['m', 'f']), v = vizHM(G); let n = B.firstName(g, G.country); if (v && n === v.first) n = B.firstName(g, G.country); return { g, n }; },
   icon: '🕶️', title: (G, c) => gg(c.g, 'O vizinho novo', 'A vizinha nova'),
   text: (G, c) => `Alguém se mudou pro apartamento ao lado do seu: ${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n}. Usa óculos escuros até no elevador, recebe caixas à meia-noite e, quando perguntam o que faz da vida, responde: "Importação." De quê? "Coisas."`,
@@ -371,7 +372,7 @@ cap(K, 2, {
   p: 0.6, icon: '🧺', title: 'Safra demais',
   text: () => `A horta saiu do controle. Você colheu uns 40 quilos de ${pl().n} ${pl().ic} e já não tem pote, geladeira nem vizinho que aguente receber mais.`,
   choices: [
-    { t: 'Distribuir pro bairro todo', fx: () => { avanca(K, 2); put(K, 'comunidade'); S('karma', 4); S('hap', 4); return ok(`Você virou "${B.age() >= 60 ? B.g('o senhor', 'a senhora') : B.g('o moço', 'a moça')} dos ${pl().n}". Ganhou em troca bolo, pão caseiro e uma fofoca de primeira sobre o síndico.`); } },
+    { t: 'Distribuir pro bairro todo', fx: () => { avanca(K, 2); put(K, 'comunidade'); S('karma', 4); S('hap', 4); return ok(`Você virou "${B.age() >= 60 ? B.g('o senhor', 'a senhora') : B.g('o moço', 'a moça')} dos ${pl().n}". Ganhou em troca bolo, pão caseiro e uma fofoca de primeira sobre ${emPredio(B.G) ? 'o síndico' : 'o vizinho da esquina'}.`); } },
     { t: 'Montar uma banquinha na feira de domingo', fx: () => { avanca(K, 2); put(K, 'negocio'); const v = P(1500); B.money(v); return `Banquinha montada, plaquinha escrita à mão: "ORGÂNICO DE VERDADE". Vendeu tudo e faturou ${R$(v)}. O feirante do lado te olhou torto.`; } },
     { t: 'Transformar tudo em conserva e molho caseiro', fx: () => { avanca(K, 2); put(K, 'negocio'); B.skill('culinaria', 6); const v = P(800); B.money(v); return `Você encheu 200 potes, imprimiu etiqueta no computador e vendeu pros conhecidos: ${R$(v)}. A casa ficou cheirando a molho por um mês.`; } }
   ]
@@ -746,7 +747,7 @@ cap(K, 3, {
       const p = B.newNpc({ rel: livre ? 'namorado' : 'amigo', g: c.g, first: c.n, age: idadePar(), bond: livre ? 70 : 60 });
       put(K, 'npc', p.id); S('hap', 8);
       if (livre) return ok(`Você pegou o guarda-chuva, devolveu sorrindo e soltou: "Que calor, né?" Falou do tempo. Mesmo assim, ${c.n} riu. Um café virou um cinema, que virou um namoro.`);
-      return `Você devolveu o guarda-chuva e, claro, falou do tempo. ${c.n} riu e vocês viraram amigos de fila de lotérica — o tipo mais raro de amizade.`;
+      return `Você devolveu o guarda-chuva e, claro, falou do tempo. ${c.n} riu e vocês viraram ${B.g('amigos', gg(c.g, 'amigos', 'amigas'))} de fila de lotérica — o tipo mais raro de amizade.`;
     } },
     { t: 'Ficar em casa: chega de obedecer carta', fx: () => { avanca(K, 3); S('hap', 2); return 'Você ficou em casa, de braços cruzados. Choveu o dia inteiro. Você não tinha guarda-chuva.'; } }
   ]
@@ -944,7 +945,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, setup: () => ({ k: B.pick(Object.keys(PREV)) }),
+  p: 0.6, setup: G => ({ k: B.pick(Object.keys(PREV).filter(k => k !== 'elevador' || emPredio(G))) }), // elevador com síndico: só para quem mora em prédio
   icon: '🃏', title: 'Uma nova previsão',
   text: (G, c) => `Madame Clotilde surgiu do nada, olhou fundo nos seus olhos e sussurrou: "${PREV[c.k].t}"`,
   choices: [
@@ -1052,7 +1053,7 @@ const vg = (m, f) => gg(get(K, 'g'), m, f);
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); put(K, 'pts', 0); };
 cap(K, 1, {
   min: 25, max: 80, p: 0.03,
-  cond: G => !temCanto(G) || !emPredio(G), // vizinho de muro: só fora de prédio
+  cond: G => !emPredio(G), // vizinho de muro: só fora de prédio
   setup: G => { const v = temCanto(G) ? vizHM(G) : null; if (v) return { g: v.g, n: v.first, hm: true }; const g = B.pick(['m', 'f']); return { g, n: B.pick(VELHOS[g]) }; },
   icon: '🥩', title: 'Picanha ofendida',
   text: (G, c) => `No churrasco de domingo, ${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n}, ${gg(c.g, 'seu vizinho', 'sua vizinha')} de muro, provou sua picanha e soltou, alto o bastante pra rua ouvir: "Tá mais pra sola de chinelo que pra picanha." Silêncio. Até o cachorro parou de mastigar.`,
@@ -1064,7 +1065,7 @@ cap(K, 1, {
       const v = c.hm ? vizHM(G) : null, old = v && v.first === c.n && v.friend ? B.npc(v.friend) : null;
       if (old && old.alive) B.bond(old, 8);
       else { const p = B.newNpc({ rel: 'amigo', g: c.g, first: c.n, last: v && v.first === c.n ? v.last : undefined, age: v && v.first === c.n ? v.age : Math.max(30, B.age() + B.rand(0, 15)), bond: 65 }); if (v && v.first === c.n) { p.hmNb = true; v.friend = p.id; } }
-      return ok(`${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n} ficou ${gg(c.g, 'desarmado', 'desarmada')}, ensinou o segredo (sal grosso e paciência) e agora vocês fazem churrasco juntos todo domingo.`); } }
+      return ok(`${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n} ficou ${gg(c.g, 'desarmado', 'desarmada')}, ensinou o segredo (sal grosso e paciência) e agora vocês fazem churrasco ${B.g('juntos', gg(c.g, 'juntos', 'juntas'))} todo domingo.`); } }
   ]
 });
 cap(K, 2, {

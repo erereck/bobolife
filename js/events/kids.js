@@ -212,8 +212,10 @@ B.ev({
 
 B.ev({
   id: 'k_catapora', min: 3, max: 9, p: 0.06, icon: '🔴', title: 'Catapora',
-  fx: () => {
+  cond: G => !G.flags.hadCatapora, // catapora só se pega uma vez (health.js grava o mesmo marcador)
+  fx: G => {
     if (!B.disease('catapora')) return 'Metade da sala pegou catapora. Você escapou e ficou com inveja da semana de folga deles.';
+    G.flags.hadCatapora = true;
     return 'Você ficou parecendo um mapa de pontinhos. Ganhou uma semana em casa, muito talco e a ordem expressa de NÃO coçar.';
   }
 });
@@ -266,7 +268,7 @@ B.ev({
     { t: 'Abacaxi costurado pela avó', fx: () => {
       if (L(0.5)) { S('hap', 6); return ok('A fantasia de abacaxi ganhou o concurso do clube! Prêmio: um balde de confete.'); }
       S('hap', -2); return 'Você passou o Carnaval sendo chamad' + B.o() + ' de "Abacaxi". Até hoje.'; } },
-    { t: 'Pirata com tapa-olho', fx: () => { S('hap', 3); return 'Você trombou em 14 pessoas por causa do tapa-olho, mas foi o pirata mais feliz do salão.'; } }
+    { t: 'Pirata com tapa-olho', fx: () => { S('hap', 3); return `Você trombou em 14 pessoas por causa do tapa-olho, mas foi ${B.g('o pirata mais feliz', 'a pirata mais feliz')} do salão.`; } }
   ]
 });
 
@@ -584,7 +586,8 @@ B.ev({
 B.ev({
   id: 'k_excursao', min: 7, max: 11, p: 0.08, icon: '🚌', title: 'Excursão',
   cond: esc,
-  setup: () => ({ lugar: B.pick(['o zoológico', 'o museu de ciências', 'a fábrica de biscoitos Bobolito', 'o planetário']) }),
+  // quem já foi ao zoológico com a escola (sc_zoologico) vai a outro lugar
+  setup: G => ({ lugar: B.pick(['o museu de ciências', 'a fábrica de biscoitos Bobolito', 'o planetário'].concat(G.evDone.sc_zoologico == null ? ['o zoológico'] : [])) }),
   text: (G, c) => `Excursão da escola para ${c.lugar}! Ônibus fretado, lanche na mochila e autorização assinada.`,
   choices: [
     { t: 'Sentar no fundão e puxar a cantoria', fx: () => { pop(4); S('hap', 5); return '"Motorista, motorista, olha o poste!" Você puxou o coro a viagem inteira. A professora precisou de dois cafés.'; } },

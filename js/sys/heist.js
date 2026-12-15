@@ -516,7 +516,7 @@ B.ev({ id: 'cr_bobao_cartao', min: 19, max: 100, p: 0.04, once: false, icon: '�
 B.ev({ id: 'cr_ex_cela', min: 20, max: 85, p: 0.05, cond: G => free(G) && (G.flags.prisonTimes || 0) >= 1,
   setup: () => ({ v: B.price(10000) }),
   icon: '🍲', title: 'Sabor da Liberdade',
-  text: () => `Seu ex-colega de cela, o Marretinha, abriu um restaurante chamado "Sabor da Liberdade" e quer você de ${B.g('sócio', 'sócia')}: "A comida é igual à da cadeia, só que boa."`,
+  text: () => `${B.g('Seu ex-colega de cela, o Marretinha', 'Sua ex-colega de cela, a Marretinha')}, abriu um restaurante chamado "Sabor da Liberdade" e quer você de ${B.g('sócio', 'sócia')}: "A comida é igual à da cadeia, só que boa."`,
   choices: [
     { t: (G, c) => `Investir ${B.fmt(c.v)}`, cond: (G, c) => G.money >= c.v, fx: (G, c) => { B.money(-c.v); if (B.chance(0.55)) { const v = Math.round(c.v * B.randf(2, 4)); B.money(v); return { t: `O restaurante bombou! A fila dobra o quarteirão pela "lasanha da liberdade". Você já recebeu ${B.fmt(v)}.`, c: 'good' }; } return { t: 'O restaurante fechou em três meses. O Marretinha te devolveu o investimento em marmitas.', c: 'bad' }; } },
     { t: 'Ajudar na divulgação', fx: () => { B.stat('karma', 3); B.stat('hap', 3); B.followers(B.rand(50, 400)); return { t: 'Você postou uma foto do prato do dia. Ele mandou trinta marmitas de agradecimento.', c: 'good' }; } },
@@ -644,7 +644,7 @@ B.ev({ id: 'cr_juri', min: 21, max: 75, p: 0.03, cond: free,
   ] });
 
 B.ev({ id: 'cr_seguranca', min: 14, max: 70, p: 0.03, cond: free,
-  icon: '🛍️', title: 'Suspeito no shopping',
+  icon: '🛍️', title: () => B.g('Suspeito', 'Suspeita') + ' no shopping',
   text: 'O segurança do shopping está te seguindo há três lojas. Você está de moletom com capuz e carregando uma mochila enorme. Na mochila tem... marmita.',
   choices: [
     { t: 'Abrir a mochila na frente dele', fx: () => { B.stat('hap', 3); return 'Ele viu a marmita de arroz, feijão e ovo e ficou com fome. Vocês dividiram o ovo.'; } },
@@ -670,7 +670,7 @@ B.ev({ id: 'cr_livro_sucesso', min: 18, max: 100, p: 0.35, cond: G => free(G) &&
   ] });
 
 // ----- dentro da prisão -----
-B.ev({ id: 'cr_p_colher', min: 16, max: 90, p: 0.12, once: false, prison: true, cond: G => !!G.prison && G.prison.left >= 2,
+B.ev({ id: 'cr_p_colher', min: 16, max: 90, p: 0.12, once: false, prison: true, cond: G => !!G.prison && G.prison.left >= 2 && !juv() && G.me.age < 70, // menor internado não cava túnel
   icon: '🥄', title: 'O túnel de colher',
   text: () => { const s = H.st().spoon || 0; return s <= 0 ? 'Você achou uma colher de sopa esquecida no refeitório. Olhou para a parede da cela. A parede olhou para você. Ali começou um projeto de vida.' : `Seu túnel de colher já tem ${s}% do caminho. Ninguém desconfia: o buraco fica atrás de um pôster de uma dupla sertaneja.`; },
   choices: [
@@ -700,33 +700,33 @@ B.ev({ id: 'cr_p_radio', min: 16, max: 100, p: 0.1, prison: true, cond: G => !!G
   choices: [
     { t: 'Programa de música brega', fx: () => { B.stat('hap', 6); resp(10); return { t: 'Seu programa "Sofrência Atrás das Grades" virou febre. Até o diretor pede música: sempre a mesma, sempre chorando.', c: 'good' }; } },
     { t: 'Programa de conselhos amorosos', fx: () => { resp(6); B.skill('escrita', 3); return { t: juv() ? 'Você deu conselhos amorosos para metade da ala. Três namoros por carta depois, virou cupido oficial da unidade.' : 'Você deu conselhos amorosos para metade do pavilhão. Três casamentos depois, virou cupido oficial do presídio.', c: 'good' }; } },
-    { t: () => (juv() ? 'Fofocas da ala' : 'Fofocas do pavilhão'), fx: () => { if (B.chance(0.5)) { resp(15); return { t: `Seu programa de fofoca é o mais ouvido ${juv() ? 'da unidade' : 'da prisão'}. Você sabe de tudo, de todos.`, c: 'good' }; } if (juv()) { B.stat('hap', -6); resp(-5); return { t: 'Você contou a fofoca errada sobre o grandalhão da ala. Ele passou uma semana sem falar com você, e a direção tirou seu programa do ar.', c: 'bad' }; } B.stat('hea', -8); resp(-5); return { t: 'Você contou a fofoca errada sobre o Armário. Ele não gostou nada da edição de hoje.', c: 'bad' }; } }
+    { t: () => (juv() ? 'Fofocas da ala' : 'Fofocas do pavilhão'), fx: () => { if (B.chance(0.5)) { resp(15); return { t: `Seu programa de fofoca é o mais ouvido ${juv() ? 'da unidade' : 'da prisão'}. Você sabe de tudo, de todos.`, c: 'good' }; } if (juv()) { B.stat('hap', -6); resp(-5); return { t: 'Você contou a fofoca errada sobre o grandalhão da ala. Ele passou uma semana sem falar com você, e a direção tirou seu programa do ar.', c: 'bad' }; } B.stat('hea', -8); resp(-5); return { t: `Você contou a fofoca errada sobre ${B.g('o', 'a')} Armário. ${B.g('Ele', 'Ela')} não gostou nada da edição de hoje.`, c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'cr_p_casamento', min: 18, max: 90, p: 0.12, prison: true, cond: G => !!G.prison && !!B.partner() && B.partner().rel !== 'conjuge',
+B.ev({ id: 'cr_p_casamento', min: 18, max: 90, p: 0.12, prison: true, cond: G => !!G.prison && !juv() && !!B.partner() && B.partner().rel !== 'conjuge',
   setup: () => { const p = B.partner(); return p && p.rel !== 'conjuge' ? { p } : null; },
   icon: '💒', title: 'Casamento na prisão',
   text: (G, c) => `${B.first(c.p)} fez uma surpresa no dia de visita: ajoelhou no pátio, na frente de todo mundo, e pediu: "Casa comigo? Aqui mesmo, sábado que vem!" O pavilhão inteiro prendeu a respiração.`,
   choices: [
-    { t: 'Sim! Casar na prisão', fx: (G, c) => { c.p.rel = 'conjuge'; c.p.married = B.age(); B.bond(c.p, 20); B.stat('hap', 15); resp(10); B.incFlag('marriages'); B.memory('Casou-se com ' + B.first(c.p) + ' na prisão', '💒'); return { t: 'O casamento foi no refeitório. O bolo era da cantina, os padrinhos eram os detentos mais tatuados, e o "sim" foi o mais emocionante que o presídio já viu.', c: 'good' }; } },
+    { t: 'Sim! Casar na prisão', fx: (G, c) => { c.p.rel = 'conjuge'; c.p.married = B.age(); B.bond(c.p, 20); B.stat('hap', 15); resp(10); B.incFlag('marriages'); B.memory('Casou-se com ' + B.first(c.p) + ' na prisão', '💒'); return { t: `O casamento foi no refeitório. O bolo era da cantina, ${B.g('os padrinhos eram os detentos mais tatuados', 'as madrinhas eram as detentas mais tatuadas')}, e o "sim" foi o mais emocionante que o presídio já viu.`, c: 'good' }; } },
     { t: 'Pedir para esperar você sair', fx: (G, c) => { if (B.chance(c.p.bond / 100)) { B.bond(c.p, 5); return `${B.first(c.p)} entendeu e prometeu esperar. Já marcou a data no calendário, com caneta vermelha.`; } B.bond(c.p, -10); return { t: `${B.first(c.p)} ficou chatead${B.gp(c.p, 'o', 'a')} e foi embora sem se despedir.`, c: 'bad' }; } },
     { t: 'Recusar', fx: (G, c) => { B.bond(c.p, -30); if (B.chance(0.5)) { c.p.rel = 'ex'; return { t: `${B.first(c.p)} levantou, sacudiu o joelho e terminou com você ali mesmo.`, c: 'bad' }; } return { t: `O silêncio no pátio foi ensurdecedor. ${B.first(c.p)} ainda te visita, mas agora traz menos bolo.`, c: 'bad' }; } }
   ] });
 
 B.ev({ id: 'cr_p_livro', min: 16, max: 100, p: 0.1, prison: true, cond: G => !!G.prison && G.prison.total >= 2 && !hs(G).book,
-  icon: '✍️', title: 'O livro da cela',
-  text: 'Com tanto tempo livre, você começou a escrever um livro num caderno de brochura, com um toquinho de lápis. Os detentos já disputam pra ler os capítulos.',
+  icon: '✍️', title: () => (juv() ? 'O livro do alojamento' : 'O livro da cela'),
+  text: () => `Com tanto tempo livre, você começou a escrever um livro num caderno de brochura, com um toquinho de lápis. ${juv() ? B.g('Os internos', 'As internas') + ' da ala' : B.g('Os detentos', 'As detentas')} já disputam pra ler os capítulos.`,
   choices: [
-    { t: 'Memórias honestas', fx: () => { B.skill('escrita', 8); H.st().book = 'memorias'; return { t: 'Você escreveu "Memórias de um Bobo Atrás das Grades". O capítulo do refeitório faz todo mundo chorar.', c: 'good' }; } },
+    { t: 'Memórias honestas', fx: () => { B.skill('escrita', 8); H.st().book = 'memorias'; return { t: juv() ? 'Você escreveu "Memórias de um Bobo na Unidade". O capítulo do refeitório faz a ala inteira chorar.' : 'Você escreveu "Memórias de um Bobo Atrás das Grades". O capítulo do refeitório faz todo mundo chorar.', c: 'good' }; } },
     { t: 'Romance policial', fx: () => { B.skill('escrita', 8); H.st().book = 'romance'; return { t: 'Você escreveu um romance policial em que o vilão é um delegado bigodudo e atrapalhado. Qualquer semelhança é mera coincidência.', c: 'good' }; } },
-    { t: 'Livro de poesias', fx: () => { B.skill('escrita', 6); B.stat('hap', 5); H.st().book = 'poesia'; return { t: 'Você escreveu poemas sobre o sol visto da janela. O Armário leu e pediu um autógrafo.', c: 'good' }; } }
+    { t: 'Livro de poesias', fx: () => { B.skill('escrita', 6); B.stat('hap', 5); H.st().book = 'poesia'; return { t: `Você escreveu poemas sobre o sol visto da janela. ${juv() ? 'O monitor mais sério leu' : 'O Armário leu'} e pediu um autógrafo.`, c: 'good' }; } }
   ] });
 
 B.ev({ id: 'cr_p_visita_bobao', min: 18, max: 100, p: 0.1, prison: true, cond: G => !!G.prison && hs(G).n >= 1 && met(G),
   icon: '🍮', title: 'Visita inesperada',
   text: () => `${N().O} ${N().n} veio te visitar com um pudim. Sentou, cruzou as mãos e perguntou: "Agora que acabou, me conta: como você fez aquilo?"`,
   choices: [
-    { t: 'Contar tudo', fx: G => { resp(-10); if (G.prison && G.prison.left > 1) { G.prison.left--; return { t: 'Você contou o plano inteiro. Foi tudo anotado, com emoção. O juiz reduziu sua pena em 1 ano por colaboração, mas os detentos te olham torto.', c: 'good' }; } return 'Você contou o plano inteiro. Foi tudo anotado, com emoção. Os detentos te olham torto.'; } },
+    { t: 'Contar tudo', fx: G => { resp(-10); if (G.prison && G.prison.left > 1) { G.prison.left--; return { t: `Você contou o plano inteiro. Foi tudo anotado, com emoção. O juiz reduziu sua pena em 1 ano por colaboração, mas ${B.g('os detentos', 'as detentas')} te olham torto.`, c: 'good' }; } return `Você contou o plano inteiro. Foi tudo anotado, com emoção. ${B.g('Os detentos', 'As detentas')} te olham torto.`; } },
     { t: 'Inventar uma história absurda', fx: () => { B.stat('hap', 5); return 'Você disse que tudo foi planejado por um papagaio. A palavra "papagaio" foi anotada com muita seriedade.'; } },
     { t: 'Só comer o pudim', fx: () => { B.stat('hap', 4); B.stat('hea', 1); return 'Você comeu o pudim inteiro em silêncio. A visita foi embora satisfeita com o mistério.'; } }
   ] });
@@ -736,24 +736,24 @@ B.ev({ id: 'cr_p_talentos', min: 14, max: 100, p: 0.1, prison: true, cond: G => 
   text: () => `Vai ter show de talentos ${juv() ? 'na unidade' : 'no presídio'}! O prêmio é uma semana sem lavar a louça.`,
   choices: [
     { t: 'Cantar uma balada romântica', fx: () => { if (B.chance(0.3 + B.skill('canto') / 150)) { resp(12); B.stat('hap', 8); return { t: `Você fez até ${juv() ? 'o monitor mais sério' : 'o carcereiro'} chorar. ${B.g('Campeão', 'Campeã')} da semana sem louça!`, c: 'good' }; } return `Você desafinou no refrão. ${juv() ? 'A ala' : 'O pavilhão'} vaiou, mas com carinho.`; } },
-    { t: 'Fazer stand-up', fx: () => { if (B.chance(0.5)) { resp(10); return { t: `Sua piada sobre a comida ${juv() ? 'do refeitório' : 'da cadeia'} derrubou o refeitório de tanto rir.`, c: 'good' }; } resp(-5); return { t: `Ninguém riu. Um ${juv() ? 'interno' : 'detento'} tossiu. Foi o som mais alto da noite.`, c: 'bad' }; } },
+    { t: 'Fazer stand-up', fx: () => { if (B.chance(0.5)) { resp(10); return { t: `Sua piada sobre a comida ${juv() ? 'do refeitório' : 'da cadeia'} derrubou o refeitório de tanto rir.`, c: 'good' }; } resp(-5); return { t: `Ninguém riu. ${juv() ? B.g('Um interno', 'Uma interna') : B.g('Um detento', 'Uma detenta')} tossiu. Foi o som mais alto da noite.`, c: 'bad' }; } },
     { t: 'Número de mágica: fazer algo sumir', fx: () => { resp(8); B.stat('karma', -1); return { t: 'Você fez sumir o relógio do diretor. Devolveu, claro. Ele ainda está tentando entender como.', c: 'good' }; } }
   ] });
 
 B.ev({ id: 'cr_p_xadrez', min: 14, max: 100, p: 0.1, prison: true, cond: G => !!G.prison,
   icon: '♟️', title: 'Xadrez no xadrez',
-  text: () => juv() ? 'Torneio de xadrez na unidade! Na final, você enfrenta o Professor, o educador mais antigo da casa, que jura ter vencido um computador no século passado.' : 'Torneio de xadrez no presídio! Na final, você enfrenta o Professor, chefe do pavilhão, que jura ter vencido um computador no século passado.',
+  text: () => juv() ? 'Torneio de xadrez na unidade! Na final, você enfrenta o Professor, o educador mais antigo da casa, que jura ter vencido um computador no século passado.' : `Torneio de xadrez no presídio! Na final, você enfrenta ${B.g('o Professor, chefe', 'a Professora, chefona')} do pavilhão, que jura ter vencido um computador no século passado.`,
   choices: [
-    { t: 'Jogar pra ganhar', fx: () => { if (B.chance(0.25 + B.skill('xadrez') / 120)) { B.skill('xadrez', 6); resp(15); return { t: `Xeque-mate! O Professor apertou sua mão: "Tem futuro." ${juv() ? 'A ala inteira bateu palmas.' : 'O pavilhão inteiro bateu nas grades.'}`, c: 'good' }; } B.skill('xadrez', 3); return 'O Professor te deu xeque-mate em sete lances e explicou cada um com paciência de vovô.'; } },
-    { t: () => (juv() ? 'Deixar o Professor ganhar' : 'Deixar o chefe ganhar'), fx: () => { resp(8); return juv() ? 'Você perdeu de propósito, mas com estilo. O Professor percebeu, riu e passou a te emprestar os livros de xadrez dele.' : `Você perdeu de propósito, mas com estilo. O Professor percebeu e gostou: agora você é protegid${B.o()} dele.`; } }
+    { t: 'Jogar pra ganhar', fx: () => { if (B.chance(0.25 + B.skill('xadrez') / 120)) { B.skill('xadrez', 6); resp(15); return { t: `Xeque-mate! ${juv() ? 'O Professor' : B.g('O Professor', 'A Professora')} apertou sua mão: "Tem futuro." ${juv() ? 'A ala inteira bateu palmas.' : 'O pavilhão inteiro bateu nas grades.'}`, c: 'good' }; } B.skill('xadrez', 3); return juv() || B.G.me.g !== 'f' ? 'O Professor te deu xeque-mate em sete lances e explicou cada um com paciência de vovô.' : 'A Professora te deu xeque-mate em sete lances e explicou cada um com paciência de vovó.'; } },
+    { t: () => (juv() ? 'Deixar o Professor ganhar' : B.g('Deixar o chefe ganhar', 'Deixar a chefona ganhar')), fx: () => { resp(8); return juv() ? 'Você perdeu de propósito, mas com estilo. O Professor percebeu, riu e passou a te emprestar os livros de xadrez dele.' : `Você perdeu de propósito, mas com estilo. ${B.g('O Professor', 'A Professora')} percebeu e gostou: agora você é protegid${B.o()} ${B.g('dele', 'dela')}.`; } }
   ] });
 
 B.ev({ id: 'cr_p_horta', min: 14, max: 100, p: 0.08, prison: true, cond: G => !!G.prison,
-  icon: '🍅', title: 'A horta do presídio',
+  icon: '🍅', title: () => (juv() ? 'A horta da unidade' : 'A horta do presídio'),
   text: () => `${juv() ? 'A unidade' : 'O presídio'} inaugurou uma horta comunitária. Você ganhou um canteiro e um regador furado.`,
   choices: [
     { t: 'Plantar tomates', fx: () => { B.skill('jardinagem', 6); good(1); return { t: 'Seus tomates ficaram tão bonitos que viraram molho na cantina. A gororoba melhorou 12%.', c: 'good' }; } },
-    { t: 'Plantar girassóis', fx: () => { B.skill('jardinagem', 5); B.stat('hap', 5); return { t: juv() ? 'A ala ficou mais colorida e até o monitor mais sério sorriu.' : 'O pavilhão ficou mais colorido e até o Armário sorriu.', c: 'good' }; } },
+    { t: 'Plantar girassóis', fx: () => { B.skill('jardinagem', 5); B.stat('hap', 5); return { t: juv() ? 'A ala ficou mais colorida e até o monitor mais sério sorriu.' : `O pavilhão ficou mais colorido e até ${B.g('o', 'a')} Armário sorriu.`, c: 'good' }; } },
     { t: 'Esconder chocolate entre as alfaces', fx: () => { if (B.chance(0.5)) { resp(6); return { t: `Seu "hortifrúti de chocolate" virou o comércio mais disputado ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } resp(-5); return { t: `${juv() ? 'O monitor' : 'O guarda'} achou o esconderijo, confiscou o chocolate... e comeu na sua frente.`, c: 'bad' }; } }
   ] });
 })();

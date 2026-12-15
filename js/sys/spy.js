@@ -503,7 +503,7 @@ B.ev({ id: 'ag_vizinha', min: 18, max: 80, p: 0.06, cond: G => active(G), icon: 
     { t: 'Recrutá-la como informante', fx: G => { const s = S2(G); s.informant = true; s.heat = Math.max(0, s.heat - 8); return { t: 'Dona Cleide agora é seus olhos e ouvidos no prédio. Ela nunca esteve tão feliz. O relatório semanal dela tem 9 páginas.', c: 'good' }; } }
   ] });
 
-B.ev({ id: 'ag_condominio', min: 18, max: 90, p: 0.06, cond: G => active(G), fx: () => { B.stat('hap', 2); return '🕶️ Você usou técnicas de interrogatório da ABOBRA na reunião de condomínio e descobriu quem deixa o lixo na escada. Era o síndico.'; } });
+B.ev({ id: 'ag_condominio', min: 18, max: 90, p: 0.06, cond: G => active(G) && !!(B.sys.home && B.sys.home.predio && B.sys.home.predio(G)), fx: () => { B.stat('hap', 2); return '🕶️ Você usou técnicas de interrogatório da ABOBRA na reunião de condomínio e descobriu quem deixa o lixo na escada. Era o síndico.'; } });
 B.ev({ id: 'ag_reembolso', min: 18, max: 90, p: 0.06, cond: G => active(G), fx: () => { B.money(-B.price(45)); return '🧾 A ABOBRA negou o reembolso do seu milkshake de disfarce: "disfarce não precisava ser de tamanho gigante".'; } });
 
 B.ev({ id: 'ag_ferias', min: 20, max: 70, p: 0.05, cond: G => active(G) && G.spy.rank >= 1, icon: '🏖️', title: 'Férias... ou não',

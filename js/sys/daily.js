@@ -147,7 +147,8 @@ const GOALS = DY.GOALS = [
     prog: G => [kidsN(G) ? 0.5 : 0, kidsN(G) ? 'Seus filhos ainda não te deram netos' : 'Primeiro, tenha filhos'] },
   { id: 'aposenta', icon: '🏖️', n: 'Aposente-se até os 60', win: 'Me aposentei aos # (chinelo e novela)', when: 'any',
     check: G => !!(G.flags && G.flags.retired) && G.me.age <= 60, fail: G => G.me.age > 60,
-    prog: G => [Math.min(1, fl(G, 'inssYears') / 10), `${B.anos(Math.round(fl(G, 'inssYears')))} de INSS (precisa de 10 e ter 55+ anos de idade)`] },
+    // regra do INSS (career.js C.retireRule): antes dos 62/65, só a antecipada, com 35 anos de contribuição e 55+ de idade
+    prog: G => [Math.min(1, fl(G, 'inssYears') / 35), `${B.anos(Math.round(fl(G, 'inssYears')))} de contribuição de 35 (antes dos 60, só a aposentadoria antecipada: 35 anos de INSS e 55+ de idade)`] },
   { id: 'sonho', icon: '🌠', n: 'Realize seu sonho de vida', win: 'Realizei meu sonho aos #', when: 'any',
     check: G => !!G.dreamDone, prog: G => [0, G.dream ? 'Seu sonho já está escolhido: vá atrás!' : 'Aos 14 você escolhe um sonho'] },
   { id: 'mestre', icon: '🥋', n: 'Leve uma habilidade a 90+', win: 'Virei {mestre|mestra} numa habilidade aos #', when: 'any',

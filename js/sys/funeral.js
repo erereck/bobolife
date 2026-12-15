@@ -39,12 +39,12 @@ const LINES = {
   mae: (p, x) => x.pick(['Levou o seu lanche favorito da época da escola e deixou do lado das flores.', `Mostrou para todo mundo a sua foto de bebê ${x.g('pelado', 'pelada')} na banheira. Todo mundo mesmo.`, 'Disse que mãe nenhuma devia passar por isso, e passou o velório inteiro arrumando a sua gola.']),
   pai: (p, x) => x.pick(['Ficou firme o velório inteiro e desabou na hora de assinar o livro de presença.', 'Contou pela décima vez a história do seu primeiro tombo de bicicleta. Todo mundo riu na hora certa.', 'Ficou na porta cumprimentando cada um, do jeito que fazia nas suas festas de aniversário.']),
   filho: (p, x) => p.age < 12
-    ? x.pick(['Perguntou se você ia virar estrela. Todo mundo disse que sim.', 'Deixou um desenho seu, de capa de super-herói, em cima do caixão.'])
+    ? x.pick(['Perguntou se você ia virar estrela. Todo mundo disse que sim.', `Deixou um desenho seu, de capa de ${x.g('super-herói', 'super-heroína')}, em cima do caixão.`])
     : p.age < 18 ? `Fingiu que estava tudo bem e foi chorar ${pg(p, 'escondido', 'escondida')} no banheiro.`
     : (p.bond ?? 50) < 35 ? x.pick(['Veio, mas passou boa parte do tempo no estacionamento, atendendo ligação.', 'Chegou no finalzinho, com cara de quem queria ter vindo antes. Muito antes.'])
     : x.pick(['Chegou direto do aeroporto, de mala e tudo, e foi abraçar o caixão.', 'Fez a playlist do velório: abriu com sofrência e fechou com axé, como você pediu.', 'Passou a noite mostrando as suas fotos antigas no celular para quem quisesse (e para quem não quisesse).', `Herdou a sua mania de chegar cedo: foi ${pg(p, 'o primeiro', 'a primeira')} a chegar e ${pg(p, 'o último', 'a última')} a sair.`]),
   neto: (p, x) => p.age < 13
-    ? x.pick(['Desenhou você de super-herói e colocou o desenho em cima do caixão.', 'Perguntou se no céu tem Wi-Fi. Ninguém soube responder.'])
+    ? x.pick([`Desenhou você de ${x.g('super-herói', 'super-heroína')} e colocou o desenho em cima do caixão.`, 'Perguntou se no céu tem Wi-Fi. Ninguém soube responder.'])
     : p.age < 18 ? x.pick(['Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.', `Tirou o fone de ouvido pela primeira vez no ano e ficou ${pg(p, 'quietinho', 'quietinha')} o velório inteiro.`])
     : x.pick(['Contou que aprendeu a dirigir com você, e que até hoje não superou o trauma.', 'Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.']),
   avo: (p, x) => x.pick([`Disse para todo mundo que você era ${x.g('o neto preferido', 'a neta preferida')}. Na frente dos outros netos.`, 'Disse que não era para ser nessa ordem, e ficou segurando a sua foto o tempo todo.']),
@@ -236,7 +236,7 @@ FN.build = (G = B.G) => {
     const W0 = (G.heirTo && typeof G.heirTo === 'object') ? G.heirTo : {};
     const relic = Array.isArray(G.heir) && G.heir.find(r => !W0[r.id]);
     const item = relic ? relic.a + ' ' + relic.nl : (G.assets || []).some(z => z.kind === 'casa') ? 'a casa' : x.pick(['a air fryer', 'a cadeira de balanço', 'o sofá retrátil', 'a coleção de panelas', 'o controle remoto da TV da sala']);
-    notes.push(`⚖️ O caixão nem tinha baixado e ${a.first} e ${b.first} já discutiam quem fica com ${item}. ${c ? `${c.first} sugeriu decidir no par ou ímpar.` : 'O advogado da família pediu um café e uma cadeira.'}${inh && inh.perKid > 0 ? ` Cada um deve receber uns ${B.fmt(inh.perKid)}, mas a briga, pelo visto, é por princípio.` : ''}`);
+    notes.push(`⚖️ O caixão nem tinha baixado e ${a.first} e ${b.first} já discutiam quem fica com ${item}. ${c ? `${c.first} sugeriu decidir no par ou ímpar.` : 'O advogado da família pediu um café e uma cadeira.'}${inh && inh.perKid > 0 ? ` ${a.g === 'f' && b.g === 'f' && (!c || c.g === 'f') ? 'Cada uma' : 'Cada um'} deve receber uns ${B.fmt(inh.perKid)}, mas a briga, pelo visto, é por princípio.` : ''}`);
   } else if (!kidsAll.length && !spouse && nw / cpi >= 50000 && age >= 18) {
     notes.push('🏦 Sem herdeiros diretos, o banco mandou uma coroa de flores enorme, com o logotipo bem visível.');
   }

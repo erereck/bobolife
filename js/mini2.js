@@ -1014,7 +1014,10 @@ const musicFameOf = n => (n < 500 ? 0 : clamp(Math.round(Math.log10(n) * 14 - 36
 const liveShow = async () => {
   const G = B.G, m = G.career && G.career.music;
   if (!m) return null;
+  // show conta no teto anual de ações grandes, como o show da tela de Música (special.js)
+  if (!B.used('m2_show')) { const cheio = B.bigFull && B.bigFull(); if (cheio) return cheio; }
   if (!B.limit('m2_show', 1)) return { t: 'Você já fez seu show ao vivo deste ano. Sua garganta agradece.', icon: '🤐' };
+  if (B.bigUse) B.bigUse();
   const fans = Math.max(0, num(m.fans));
   const venue = fans > 200000 ? 'um estádio lotado' : fans > 20000 ? 'uma casa de shows' : fans > 2000 ? 'um bar com palco' : 'uma festinha de aniversário do seu primo';
   const t0 = Date.now();

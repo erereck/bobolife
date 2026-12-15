@@ -85,7 +85,7 @@ const L = [
   ['cancer', '🎗️', 'Guerreiro(a)', 'Vença o câncer', G => f('beatCancer')],
   ['doador', '🩸', 'Sangue bom', 'Doe sangue 5 vezes', G => (f('bloodDonations') || 0) >= 5],
   ['volunt', '🤲', 'Coração de ouro', 'Faça trabalho voluntário 5 vezes', G => (f('volunteer') || 0) >= 5],
-  ['militar', '🎖️', 'Pronto para servir', 'Sirva o Exército', G => f('militar')],
+  ['militar', '🎖️', 'Pronto(a) para servir', 'Sirva o Exército', G => f('militar')],
   ['dinastia', '🌳', 'Dinastia', 'Jogue 3 gerações da mesma família', G => (G.gen || 1) >= 3],
   ['dinastia5', '🏰', 'Linhagem real', 'Jogue 5 gerações', G => (G.gen || 1) >= 5],
   ['plastica', '💉', 'Bisturi amigo', 'Faça 3 cirurgias plásticas', G => (f('plastic') || 0) >= 3],
@@ -109,7 +109,7 @@ AC.unlock = id => {
   B.meta.ach[id] = { t: Date.now(), who: B.G ? B.name(B.G.me) : '' };
   B.saveMeta();
   if (B.G) { B.G.achLife = B.G.achLife || []; B.G.achLife.push(id); }
-  if (B.ui && B.ui.toast) { B.ui.toast(`Conquista: ${a.n}`, a.icon, 'ach'); B.sfx('ach'); B.confetti(50); }
+  if (B.ui && B.ui.toast) { B.ui.toast(`Conquista: ${B.gx ? B.gx(a.n) : a.n}`, a.icon, 'ach'); B.sfx('ach'); B.confetti(50); }
 };
 AC.check = (death) => {
   const G = B.G; if (!G || G.god) return;
@@ -178,9 +178,9 @@ B.on('afterYear', G => {
   if (c && c.chk(G)) {
     G.flags.challengeDone = true;
     B.meta.challenges = B.meta.challenges || {}; B.meta.challenges[c.id] = Date.now(); B.saveMeta();
-    B.log(`🎯 DESAFIO CONCLUÍDO: ${c.n}!`, 'good big');
-    B.memory('Concluiu o desafio: ' + c.n, '🎯');
-    if (B.ui) { B.ui.toast('Desafio concluído: ' + c.n, '🎯', 'ach'); B.confetti(140); }
+    B.log(`🎯 DESAFIO CONCLUÍDO: ${B.gx ? B.gx(c.n) : c.n}!`, 'good big');
+    B.memory('Concluiu o desafio: ' + (B.gx ? B.gx(c.n) : c.n), '🎯');
+    if (B.ui) { B.ui.toast('Desafio concluído: ' + (B.gx ? B.gx(c.n) : c.n), '🎯', 'ach'); B.confetti(140); }
   }
 }, 98);
 })();

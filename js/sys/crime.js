@@ -10,7 +10,7 @@ K.CRIMES = [
   { id: 'pichar', icon: '🎨', t: 'Pichar um muro', min: 12, catch: 0.2, loot: [0, 0], yrs: [0, 1], karma: -3, sev: 1, txt: 'Você pichou "BOBO ESTEVE AQUI" no muro da prefeitura.' },
   { id: 'furto', icon: '🛒', t: 'Furtar uma loja', min: 12, catch: 0.25, loot: [30, 900], yrs: [0, 1], karma: -5, sev: 1, txt: 'Você saiu da loja com {loot} em mercadorias escondidas no casaco.' },
   { id: 'carteira', icon: '👛', t: 'Bater carteira', min: 12, catch: 0.3, loot: [20, 1500], yrs: [1, 2], karma: -6, sev: 2, txt: 'Você surrupiou uma carteira com {loot} no metrô.' },
-  { id: 'golpe', icon: '📲', t: 'Aplicar golpe do Pix', min: 16, catch: 0.22, loot: [800, 25000], yrs: [1, 4], karma: -10, sev: 2, mal: 1, txt: 'Você fingiu ser o "sobrinho com número novo" e faturou {loot}.' },
+  { id: 'golpe', icon: '📲', t: 'Aplicar golpe do Pix', min: 16, catch: 0.22, loot: [800, 25000], yrs: [1, 4], karma: -10, sev: 2, mal: 1, txt: () => `Você fingiu ser ${B.g('o "sobrinho', 'a "sobrinha')} com número novo" e faturou {loot}.` },
   { id: 'arrombar', icon: '🔓', t: 'Arrombar uma casa', min: 15, catch: 0.3, loot: [1000, 30000], yrs: [2, 5], karma: -10, sev: 3, mini: 'lock', txt: 'Você arrombou uma casa vazia e levou {loot} em objetos.' },
   { id: 'carro', icon: '🚗', t: 'Roubar um carro', min: 16, catch: 0.35, loot: [5000, 45000], yrs: [2, 6], karma: -12, sev: 3, mini: 'lock', txt: 'Você levou um carro e vendeu no desmanche por {loot}.' },
   { id: 'hack', icon: '💻', t: 'Hackear um banco', min: 15, catch: 0.3, loot: [10000, 600000], yrs: [3, 8], karma: -10, sev: 3, need: () => B.skill('programacao') >= 50, needT: 'Programação 50+', mini: 'simon', txt: 'Você invadiu o sistema de um banco e transferiu {loot} pra uma conta laranja.' },
@@ -18,12 +18,18 @@ K.CRIMES = [
   { id: 'banco', icon: '🏦', t: 'Assaltar um banco', min: 18, catch: 0.62, loot: [80000, 2500000], yrs: [8, 20], karma: -20, sev: 4, mini: 'lock', txt: 'VOCÊ ASSALTOU UM BANCO e fugiu com {loot}!' },
   { id: 'sonegar', icon: '🧾', t: 'Sonegar impostos', min: 18, catch: 0.2, loot: [0, 0], yrs: [2, 5], karma: -6, sev: 2, need: () => B.hasJob() || (B.G.biz && B.G.biz.length), needT: 'uma fonte de renda', txt: 'Você "esqueceu" de declarar o imposto e economizou {loot}.' }
 ];
+// internação de menor (Centro Socioeducativo; pode passar dos 18 lá dentro): ações e textos próprios
+const juvP = (G = B.G) => !!(G && G.prison) && (G.me.age < 18 || /Socioeducativo/.test(G.prison.name || ''));
+K.juv = juvP;
+// preso idoso ou muito doente: nada de malhar, brigar ou fugir pelo túnel
+const fragil = (G = B.G) => G.me.age >= 70 || G.me.hea < 30;
 const JAILS = ['Presídio Bobo de Segurança Máxima', 'Penitenciária Estadual de Bobolândia', 'Cadeião Municipal', 'Complexo Penitenciário Papuda dos Bobos', 'Presídio Central'];
 
 K.imprison = (years, crime) => {
   const G = B.G;
   years = Math.max(1, Math.round(years));
   const juv = G.me.age < 18;
+  if (juv) years = Math.min(years, 3); // menor: medida socioeducativa de internação, no máximo 3 anos
   if (G.job) { B.sys.career.quit(true); }
   G.prison = { left: years, total: years, crime, respect: B.rand(10, 30), name: juv ? 'Centro Socioeducativo' : B.pick(JAILS), served: 0, gang: null };
   G.record.push({ crime, age: G.me.age, years });
@@ -32,9 +38,9 @@ K.imprison = (years, crime) => {
   B.stat('hap', -20);
   B.parents().forEach(p => B.bond(p, -15));
   const pt = B.partner(); if (pt) { B.bond(pt, -25); if (B.chance(0.35) && pt.rel !== 'conjuge') { pt.rel = 'ex'; B.log(`${B.first(pt)} terminou com você por carta.`, 'bad'); } }
-  B.log(`Você foi condenad${B.o()} a ${B.anos(years)} de prisão por ${crime}. Destino: ${G.prison.name}.`, 'bad big');
+  B.log(juv ? `A juíza da Vara da Infância aplicou ${B.anos(years)} de medida de internação por ${crime}. Destino: ${G.prison.name}.` : `Você foi condenad${B.o()} a ${B.anos(years)} de prisão por ${crime}. Destino: ${G.prison.name}.`, 'bad big');
   if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G); // mandato, contrato de jogador, gravadora e matrícula acabam aqui
-  B.memory(`Pres${B.o()} por ${crime}`, '⛓️');
+  B.memory(juv ? `Internad${B.o()} por ${crime}` : `Pres${B.o()} por ${crime}`, '⛓️');
   B.incFlag('prisonTimes');
   if (B.ui) B.ui.close && setTimeout(() => B.ui.close(), 50);
 };
@@ -80,19 +86,20 @@ K.commit = async c => {
   if (B.trait('encrenqueiro')) pc -= 0.07; if (c.mal && B.trait('malandro')) pc -= 0.1; if (B.trait('sortudo')) pc -= 0.05; if (B.trait('azarado')) pc += 0.1;
   if (G.mafia) pc -= 0.06 + G.mafia.rank * 0.02;
   if (G.flags.wanted) pc += 0.15;
-  let bonus = '';
-  if (c.mini === 'lock') { const r = await B.mini.timing({ title: c.icon + ' ' + c.t, sub: 'Pare o ponteiro na zona verde para abrir a fechadura!', speed: c.sev >= 4 ? 1.7 : 1.2 }); if (r >= 2) { pc -= 0.18; bonus = 'Fechadura aberta como um profissional! '; } else if (r === 1) pc -= 0.06; else { pc += 0.2; bonus = 'Você fez barulho com a fechadura... '; } }
-  if (c.mini === 'simon') { const r = await B.mini.simon({ title: '💻 Invasão', sub: 'Repita a sequência do firewall', rounds: 5 }); if (r >= 5) { pc -= 0.2; bonus = 'Firewall derrubado! '; } else if (r < 3) { pc += 0.25; bonus = 'O firewall detectou você... '; } }
+  // prefixo do minijogo: um texto para quando dá certo e outro para quando a polícia pega (nada de "fechadura aberta como profissional!" e preso em seguida)
+  let bonus = '', bonusPego = '';
+  if (c.mini === 'lock') { const r = await B.mini.timing({ title: c.icon + ' ' + c.t, sub: 'Pare o ponteiro na zona verde para abrir a fechadura!', speed: c.sev >= 4 ? 1.7 : 1.2 }); if (r >= 2) { pc -= 0.18; bonus = 'Fechadura aberta como um profissional! '; bonusPego = 'Você abriu a fechadura como um profissional, mas alguém viu tudo. '; } else if (r === 1) pc -= 0.06; else { pc += 0.2; bonus = 'Você fez barulho com a fechadura, mas ninguém apareceu. '; bonusPego = 'Você fez barulho com a fechadura... '; } }
+  if (c.mini === 'simon') { const r = await B.mini.simon({ title: '💻 Invasão', sub: 'Repita a sequência do firewall', rounds: 5 }); if (r >= 5) { pc -= 0.2; bonus = 'Firewall derrubado! '; bonusPego = 'Você derrubou o firewall, mas deixou rastro. '; } else if (r < 3) { pc += 0.25; bonus = 'O firewall te detectou, mas ninguém conferiu o alerta. '; bonusPego = 'O firewall detectou você... '; } }
   B.stat('karma', c.karma);
   B.incFlag('crimes');
-  if (B.chance(B.clamp(pc, 0.03, 0.95))) return K.caught(c, bonus);
+  if (B.chance(B.clamp(pc, 0.03, 0.95))) return K.caught(c, bonusPego);
   let loot = B.price(B.rand(c.loot[0], c.loot[1]));
   if (c.id === 'sonegar') loot = Math.round((B.hasJob() ? B.sys.career.salary() : B.price(80000)) * B.randf(0.1, 0.25));
   if (loot) B.money(loot);
   B.stat('hap', B.rand(1, 5));
   if (c.id === 'banco') { B.setFlag('bankRobber'); B.memory('Assaltou um banco', '🏦'); B.fame(5); }
   G.flags.crimeLoot = (G.flags.crimeLoot || 0) + loot;
-  return { t: bonus + c.txt.replace('{loot}', B.fmt(loot)), icon: c.icon, c: 'good' };
+  return { t: bonus + (typeof c.txt === 'function' ? c.txt() : c.txt).replace('{loot}', B.fmt(loot)), icon: c.icon, c: 'good' };
 };
 
 // ---------- ciclo anual ----------
@@ -107,15 +114,16 @@ B.on('year', G => {
   P.left--; P.served++;
   G.flags.prisonYrs = (G.flags.prisonYrs || 0) + 1; // anos efetivamente cumpridos (obituário)
   B.stat('hap', -B.rand(2, 6));
+  const jv = juvP(G);
   if (P.left <= 0) {
     G.prison = null;
-    B.log(`Você cumpriu sua pena e saiu da prisão! O sol parece mais brilhante. ☀️`, 'good big');
-    B.memory('Saiu da prisão', '🔓');
+    B.log(jv ? 'Você cumpriu a medida e saiu da unidade socioeducativa. Na saída, a técnica te deu um abraço e o certificado da oficina. ☀️' : `Você cumpriu sua pena e saiu da prisão! O sol parece mais brilhante. ☀️`, 'good big');
+    B.memory(jv ? 'Saiu da unidade socioeducativa' : 'Saiu da prisão', '🔓');
     B.stat('hap', 15);
     return;
   }
-  if (!P.gang && B.chance(0.15)) B.log(G.me.age < 18 ? B.pick(['Teve confusão na ala C. Você ficou quiet' + B.o() + ' no seu canto.', 'Seu colega de quarto fala dormindo. Sobre futebol.', 'A comida da unidade hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou o campeonato de pingue-pongue da unidade.']) : B.pick(['Teve rebelião no pavilhão B. Você se escondeu debaixo do beliche.', 'Seu colega de cela ronca como um trator.', 'A comida da cadeia hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou um campeonato de dominó na cadeia.']));
-  if (P.respect < 20 && B.chance(0.2)) { B.stat('hea', -B.rand(5, 15)); B.log(G.me.age < 18 ? 'Uns internos mais velhos te encurralaram no pátio até o monitor chegar.' : 'Você apanhou de outros detentos no banho de sol.', 'bad'); }
+  if (!P.gang && B.chance(0.15)) B.log(jv ? B.pick(['Teve confusão na ala C. Você ficou quiet' + B.o() + ' no seu canto.', B.g('Seu colega', 'Sua colega') + ' de quarto fala dormindo. Sobre futebol.', 'A comida da unidade hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou o campeonato de pingue-pongue da unidade.']) : B.pick(['Teve rebelião no pavilhão B. Você se escondeu debaixo do beliche.', B.g('Seu colega', 'Sua colega') + ' de cela ronca como um trator.', 'A comida da cadeia hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou um campeonato de dominó na cadeia.']));
+  if (P.respect < 20 && B.chance(0.2)) { B.stat('hea', -B.rand(5, 15)); B.log(jv ? `${B.g('Uns internos mais velhos', 'Umas internas mais velhas')} te encurralaram no pátio até a monitora chegar.` : `Você apanhou de ${B.g('outros detentos', 'outras detentas')} no banho de sol.`, 'bad'); }
 }, 80);
 
 // ---------- telas ----------
@@ -166,22 +174,52 @@ K.leave = async () => {
 };
 
 // prisão
+// gangues guardadas sem artigo ("a gangue Sem-Sobremesa"); saves antigos podem ter "Os Sem-Sobremesa"
+const GANGS = ['Bobos do Norte', 'Irmandade do Dominó', 'Sem-Sobremesa', 'Cartel do Sabonete'];
+const gangN = g => String(g || '').replace(/^Os /, '');
+// resultados de prisão mudam só G.prison (pena, respeito): keep garante popup e linha no diário, em vez de toast
+const pk = r => (r && typeof r === 'object' ? Object.assign({ keep: true }, r) : r);
+// internação de menor: estudo, oficina, esporte e defensor público (sem gangue, briga, fuga nem advogado pago)
+const juvView = (G, P) => ({
+  title: P.name,
+  top: `<div class="prof"><div class="pa" style="font-size:52px">🏫</div><div><h4>Faltam ${B.anos(P.left)}</h4><p>Medida de internação: ${B.esc(P.crime)} · cumpriu ${P.served}/${P.total}</p><p>Convivência na ala: ${P.respect}%</p></div></div>`,
+  items: [
+    { icon: '🛠️', t: 'Oficina profissionalizante', s: 'Marcenaria, padaria ou informática', fn: () => UI().act(() => { if (!B.limit('pwork', 1)) return null; G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 1; const o = B.pick([['marcenaria', 'Na oficina de marcenaria você fez um banquinho que não balança. O instrutor sentou nele na frente de todo mundo, como prova.'], ['culinaria', 'Na oficina de padaria você aprendeu a sovar pão. O seu saiu torto, mas foi o primeiro a acabar no café da manhã.'], ['programacao', 'Na oficina de informática você montou uma página na internet com a receita do bolo da sua avó. Teve 12 visitas, 11 suas.']]); B.skill(o[0], 4); return pk({ t: o[1], icon: '🛠️', c: 'good' }); }) },
+    { icon: '📖', t: 'Aulas do supletivo', s: 'Inteligência · conta na avaliação', fn: () => UI().act(() => { if (!B.limit('pread', 1)) return null; B.stat('int', B.rand(2, 5)); if (B.chance(0.4)) G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 1; return pk({ t: B.pick(['Você fez as provas do supletivo e tirou a melhor nota de matemática da ala. A professora colou na parede.', 'Você leu três livros da biblioteca da unidade e escreveu uma redação sobre liberdade. A técnica guardou uma cópia na sua pasta.']), icon: '📖', c: 'good' }); }) },
+    { icon: '⚽', t: 'Futebol na quadra', s: 'Saúde e amizades na ala', fn: () => UI().act(() => { if (!B.limit('pgym', 1)) return null; B.stat('hea', B.rand(2, 4)); P.respect = B.clamp(P.respect + B.rand(2, 5)); return pk({ t: B.pick(['Você fez dois gols no futebol da quadra e ganhou apelido novo. Dessa vez, um bom.', 'Pelada na quadra da unidade: você foi pro gol e pegou um pênalti. A ala inteira te carregou até o refeitório.']), icon: '⚽', c: 'good' }); }) },
+    { icon: '🤝', t: 'Bom comportamento', s: 'Ajudar nas tarefas da ala', fn: () => UI().act(() => { if (!B.limit('pgood', 1)) return null; G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 1; B.stat('karma', 1); return pk({ t: 'Você ajudou na limpeza da ala sem ninguém pedir. O monitor anotou no relatório, com caneta azul e um "parabéns" sublinhado.', icon: '🤝', c: 'good' }); }) },
+    { icon: '📝', t: 'Pedir revisão da medida', s: 'Defensor público, sem custo · uma vez por ano', fn: () => UI().act(() => K.review()) }
+  ]
+});
 K.prisonView = () => {
   const G = B.G, P = G.prison;
+  if (juvP(G)) return juvView(G, P);
+  const fr = fragil(G);
+  const items = [
+    fr ? { icon: '🚶', t: 'Caminhar no pátio', s: 'Saúde, no seu ritmo', fn: () => UI().act(() => { if (!B.limit('pgym', 2)) return null; B.stat('hea', B.rand(1, 3)); return { t: 'Você deu voltas no pátio devagar, apoiad' + B.o() + ' na parede da quadra. Os mais novos abriram caminho, por respeito.', icon: '🚶', c: 'good' }; }) }
+      : { icon: '🏋️', t: 'Malhar no pátio', s: 'Saúde e respeito', fn: () => UI().act(() => { if (!B.limit('pgym', 2)) return null; B.stat('hea', B.rand(2, 5)); P.respect = B.clamp(P.respect + B.rand(2, 6)); return { t: 'Você fez flexões até não sentir os braços.', icon: '🏋️', c: 'good' }; }) },
+    { icon: '📚', t: 'Ler na biblioteca', s: 'Inteligência · reduz pena (remição)', fn: () => UI().act(() => { if (!B.limit('pread', 1)) return null; B.stat('int', B.rand(2, 5)); if (B.chance(0.3) && P.left > 1) { P.left--; return pk({ t: 'Você leu 4 livros e ganhou remição de pena! -1 ano.', icon: '📚', c: 'good' }); } return { t: 'Você leu "Memórias Póstumas de Brás Cubas" e se identificou.', icon: '📚' }; }) },
+    { icon: '🍳', t: 'Trabalhar na cozinha', s: 'Bom comportamento', fn: () => UI().act(() => { if (!B.limit('pwork', 1)) return null; G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 1; B.skill('culinaria', 4); return pk({ t: 'Você trabalhou na cozinha. A gororoba ficou 3% melhor.', icon: '🍳', c: 'good' }); }) },
+    { icon: '🤝', t: 'Entrar numa gangue', s: P.gang ? 'Já está em uma' : 'Proteção e respeito', fn: () => UI().act(() => { if (P.gang) return { t: `Você já faz parte da gangue ${gangN(P.gang)}.`, icon: '🤝' }; P.gang = B.pick(GANGS); P.respect = B.clamp(P.respect + 20); B.stat('karma', -3); return pk({ t: `Você entrou para a gangue ${P.gang}. Ninguém mais mexe com você.`, icon: '🤝', c: 'good' }); }) },
+    !fr && { icon: '🥊', t: B.g('Brigar com um detento', 'Brigar com uma detenta'), s: 'Respeito na base do soco', fn: () => UI().act(async () => { if (!B.limit('pfight', 1)) return null; const w = await B.mini.fight({ name: B.pick(B.G.me.g === 'f' ? ['Tatuada', 'Marretinha', 'Neide Marmita', 'Sobrancelha', 'Cabeção'] : ['Tatuado', 'Marretinha', 'Zé Marmita', 'Bigode', 'Cabeção']), power: B.rand(40, 75) }); if (w) { P.respect = B.clamp(P.respect + 15); return pk({ t: 'Você venceu a briga. O pavilhão inteiro te respeita agora.', icon: '🥊', c: 'good' }); } B.stat('hea', -12); P.respect = B.clamp(P.respect - 8); return pk({ t: 'Você apanhou na frente de todo mundo.', icon: '🤕', c: 'bad' }); }) },
+    { icon: '📝', t: 'Pedir liberdade condicional', s: 'Após cumprir 1/3 da pena', fn: () => UI().act(() => K.parole()) },
+    !fr && { icon: '🕳️', t: 'Tentar fugir', s: 'Labirinto · fracasso = +anos', fn: () => UI().act(K.escape) },
+    { icon: '⚖️', t: 'Contratar advogado para recorrer', s: B.fmt(B.price(40000)), fn: () => UI().act(() => { if (!B.limit('appeal', 1)) return null; if (!B.pay(B.price(40000))) return { t: 'Sem dinheiro para o advogado.', icon: '💸' }; if (B.chance(0.3)) { const r = Math.min(P.left, B.rand(1, 3)); P.left -= r; if (P.left <= 0) { G.prison = null; return { t: 'O recurso foi aceito! Você está LIVRE!', icon: '🔓', c: 'good big' }; } return pk({ t: `O recurso reduziu sua pena em ${B.anos(r)}.`, icon: '⚖️', c: 'good' }); } return { t: 'O recurso foi negado.', icon: '⚖️', c: 'bad' }; }) }
+  ].filter(Boolean);
   return {
     title: P.name,
-    top: `<div class="prof"><div class="pa" style="font-size:52px">⛓️</div><div><h4>Faltam ${B.anos(P.left)}</h4><p>Crime: ${B.esc(P.crime)} · cumpriu ${P.served}/${P.total}</p><p>Respeito: ${P.respect}%${P.gang ? ' · Gangue: ' + B.esc(P.gang) : ''}</p></div></div>`,
-    items: [
-      { icon: '🏋️', t: 'Malhar no pátio', s: 'Saúde e respeito', fn: () => UI().act(() => { if (!B.limit('pgym', 2)) return null; B.stat('hea', B.rand(2, 5)); P.respect = B.clamp(P.respect + B.rand(2, 6)); return { t: 'Você fez flexões até não sentir os braços.', icon: '🏋️', c: 'good' }; }) },
-      { icon: '📚', t: 'Ler na biblioteca', s: 'Inteligência · reduz pena (remição)', fn: () => UI().act(() => { if (!B.limit('pread', 1)) return null; B.stat('int', B.rand(2, 5)); if (B.chance(0.3) && P.left > 1) { P.left--; return { t: 'Você leu 4 livros e ganhou remição de pena! -1 ano.', icon: '📚', c: 'good' }; } return { t: 'Você leu "Memórias Póstumas de Brás Cubas" e se identificou.', icon: '📚' }; }) },
-      { icon: '🍳', t: 'Trabalhar na cozinha', s: 'Bom comportamento', fn: () => UI().act(() => { if (!B.limit('pwork', 1)) return null; G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 1; B.skill('culinaria', 4); return { t: 'Você trabalhou na cozinha. A gororoba ficou 3% melhor.', icon: '🍳', c: 'good' }; }) },
-      { icon: '🤝', t: 'Entrar numa gangue', s: P.gang ? 'Já está em uma' : 'Proteção e respeito', fn: () => UI().act(() => { if (P.gang) return { t: 'Você já faz parte dos ' + P.gang + '.', icon: '🤝' }; P.gang = B.pick(['Bobos do Norte', 'Irmandade do Dominó', 'Os Sem-Sobremesa', 'Cartel do Sabonete']); P.respect = B.clamp(P.respect + 20); B.stat('karma', -3); return { t: `Você entrou para os ${P.gang}. Ninguém mais mexe com você.`, icon: '🤝', c: 'good' }; }) },
-      { icon: '🥊', t: 'Brigar com um detento', s: 'Respeito na base do soco', fn: () => UI().act(async () => { if (!B.limit('pfight', 1)) return null; const w = await B.mini.fight({ name: B.pick(['Tatuado', 'Marretinha', 'Zé Marmita', 'Bigode', 'Cabeção']), power: B.rand(40, 75) }); if (w) { P.respect = B.clamp(P.respect + 15); return { t: 'Você venceu a briga. O pavilhão inteiro te respeita agora.', icon: '🥊', c: 'good' }; } B.stat('hea', -12); P.respect = B.clamp(P.respect - 8); return { t: 'Você apanhou na frente de todo mundo.', icon: '🤕', c: 'bad' }; }) },
-      { icon: '📝', t: 'Pedir liberdade condicional', s: 'Após cumprir 1/3 da pena', fn: () => UI().act(() => K.parole()) },
-      { icon: '🕳️', t: 'Tentar fugir', s: 'Labirinto · fracasso = +anos', fn: () => UI().act(K.escape) },
-      { icon: '⚖️', t: 'Contratar advogado para recorrer', s: B.fmt(B.price(40000)), fn: () => UI().act(() => { if (!B.limit('appeal', 1)) return null; if (!B.pay(B.price(40000))) return { t: 'Sem dinheiro para o advogado.', icon: '💸' }; if (B.chance(0.3)) { const r = Math.min(P.left, B.rand(1, 3)); P.left -= r; if (P.left <= 0) { G.prison = null; return { t: 'O recurso foi aceito! Você está LIVRE!', icon: '🔓', c: 'good big' }; } return { t: `O recurso reduziu sua pena em ${B.anos(r)}.`, icon: '⚖️', c: 'good' }; } return { t: 'O recurso foi negado.', icon: '⚖️', c: 'bad' }; }) }
-    ]
+    top: `<div class="prof"><div class="pa" style="font-size:52px">⛓️</div><div><h4>Faltam ${B.anos(P.left)}</h4><p>Crime: ${B.esc(P.crime)} · cumpriu ${P.served}/${P.total}</p><p>Respeito: ${P.respect}%${P.gang ? ' · Gangue: ' + B.esc(gangN(P.gang)) : ''}</p></div></div>`,
+    items
   };
+};
+// revisão da medida socioeducativa (menor): defensor público, sem custo; pesa a avaliação da equipe técnica
+K.review = () => {
+  const G = B.G, P = G.prison;
+  if (!P) return null;
+  if (!B.limit('parole', 1)) return { t: 'A revisão já foi pedida este ano. A próxima avaliação da equipe técnica é no ano que vem.', icon: '📝' };
+  const ch = Math.min(0.75, 0.2 + (G.flags.goodBehavior || 0) * 0.08 + (P.served >= 1 ? 0.1 : 0));
+  if (B.chance(ch)) { G.prison = null; B.stat('hap', 15); B.memory('Saiu da unidade socioeducativa', '🔓'); return { t: 'A equipe técnica deu parecer favorável e a juíza encerrou a internação. O resto da medida vai ser em liberdade assistida, com visita da assistente social uma vez por mês.', icon: '🔓', c: 'good big' }; }
+  return pk({ t: 'O defensor público levou o pedido, mas a juíza manteve a internação por mais um tempo. "Continue assim", disse a técnica, e pôs seu nome na lista da oficina nova.', icon: '📝' });
 };
 K.prisonPeople = () => {
   const fam = B.G.npcs.filter(p => p.alive && ['mae', 'pai', 'irmao', 'conjuge', 'namorado', 'noivo', 'filho', 'melhoramigo', 'avo'].includes(p.rel));
@@ -202,7 +240,7 @@ K.escape = async () => {
   if (!G.prison) return null;
   if (ok) { G.prison = null; G.flags.wanted = true; B.stat('hap', 12); B.setFlag('escaped'); B.memory('Fugiu da prisão', '🏃'); return { t: 'VOCÊ FUGIU DA PRISÃO! Mas agora é procurad' + B.o() + ' pela polícia.', icon: '🏃', c: 'good big' }; }
   G.prison.left += 2; G.prison.total += 2; G.prison.respect = B.clamp(G.prison.respect + 5);
-  return { t: 'Os guardas te pegaram. +2 anos de pena. Mas os detentos te respeitam mais.', icon: '👮', c: 'bad' };
+  return { keep: true, t: `Os guardas te pegaram. +2 anos de pena. Mas ${B.g('os detentos', 'as detentas')} te respeitam mais.`, icon: '👮', c: 'bad' };
 };
 })();
 
@@ -213,21 +251,21 @@ const P = () => B.G.prison || { left: 0, total: 0, respect: 0 };
 // menor (ou quem cumpre medida no Centro Socioeducativo): internos e unidade em vez de detentos e presídio
 const juv = () => B.age() < 18 || /Socioeducativo/.test((B.G.prison && B.G.prison.name) || '');
 B.ev({ id: 'p_rebeliao', min: 12, max: 120, p: 0.12, once: false, prison: true, cond: G => !!G.prison, icon: '🔥', title: 'Rebelião!',
-  text: () => `Os ${juv() ? 'internos da ala' : 'detentos do pavilhão'} começaram uma rebelião. Colchões pegando fogo, gritaria e um cara de cueca no telhado.`,
+  text: () => `${juv() ? B.g('Os internos', 'As internas') + ' da ala' : B.g('Os detentos', 'As detentas') + ' do pavilhão'} começaram uma rebelião. Colchões pegando fogo, gritaria e ${B.g('um cara de cueca', 'uma moça de pijama')} no telhado.`,
   choices: [
     { t: 'Liderar a rebelião', fx: () => { if (B.chance(0.4)) { P().respect = B.clamp(P().respect + 25); B.fame(2); return { t: `Você virou o porta-voz da rebelião e conseguiu melhorias na comida. Lenda ${juv() ? 'da unidade' : 'do presídio'}!`, c: 'good' }; } P().left += 2; P().total += 2; return { t: 'A rebelião foi contida e você foi identificad' + B.o() + ' como líder. +2 anos.', c: 'bad' }; } },
     { t: 'Se esconder debaixo do beliche', fx: () => { P().respect = B.clamp(P().respect - 5); return 'Você passou 9 horas debaixo do beliche comendo bolacha. Sobreviveu.'; } },
-    { t: () => (juv() ? 'Ajudar os monitores' : 'Ajudar os guardas'), fx: () => { B.stat('karma', 4); P().respect = B.clamp(P().respect - 20); B.G.flags.goodBehavior = (B.G.flags.goodBehavior || 0) + 2; return { t: `${juv() ? 'Os monitores' : 'Os guardas'} anotaram sua colaboração. Os ${juv() ? 'internos' : 'detentos'} também. Durma de olho aberto.`, c: 'bad' }; } }
+    { t: () => (juv() ? 'Ajudar os monitores' : 'Ajudar os guardas'), fx: () => { B.stat('karma', 4); P().respect = B.clamp(P().respect - 20); B.G.flags.goodBehavior = (B.G.flags.goodBehavior || 0) + 2; return { t: `${juv() ? 'Os monitores' : 'Os guardas'} anotaram sua colaboração. ${juv() ? B.g('Os internos', 'As internas') : B.g('Os detentos', 'As detentas')} também. Durma de olho aberto.`, c: 'bad' }; } }
   ] });
-B.ev({ id: 'p_tunel', min: 14, max: 90, p: 0.08, once: false, prison: true, cond: G => !!G.prison && P().left > 1, icon: '🥄', title: 'O túnel',
-  text: 'Seu colega de cela está cavando um túnel com uma colher há 3 anos. Ele te convida para a fuga.',
+B.ev({ id: 'p_tunel', min: 14, max: 90, p: 0.08, once: false, prison: true, cond: G => !!G.prison && P().left > 1 && !juv() && G.me.age < 70 && G.me.hea >= 30, icon: '🥄', title: 'O túnel',
+  text: () => `${B.g('Seu colega', 'Sua colega')} de cela está cavando um túnel com uma colher há 3 anos. ${B.g('Ele', 'Ela')} te convida para a fuga.`,
   choices: [
     { t: 'Fugir junto', fx: G => { if (B.chance(0.35)) { G.prison = null; G.flags.wanted = true; B.setFlag('escaped'); B.memory('Fugiu da prisão por um túnel', '🕳️'); return { t: 'Vocês saíram num bueiro do outro lado da rua. LIBERDADE! (Procurad' + B.o() + ', mas livre.)', c: 'good big' }; } P().left += 3; P().total += 3; return { t: 'O túnel foi dar direto na sala do diretor. +3 anos.', c: 'bad' }; } },
     { t: 'Dedurar o túnel', fx: G => { G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 3; P().respect = B.clamp(P().respect - 30); B.stat('karma', -2); return { t: 'Você ganhou pontos com a direção e um inimigo mortal na cela.', c: 'bad' }; } },
     { t: 'Fingir que não viu', fx: () => 'Você virou para o lado e continuou dormindo. Ele continua cavando.' }
   ] });
 B.ev({ id: 'p_carta', min: 12, max: 120, p: 0.15, once: false, prison: true, cond: G => !!G.prison, setup: () => { const p = B.pick(B.npcs(['mae', 'pai', 'filho', 'conjuge', 'melhoramigo', 'irmao', 'avo'])); return p ? { p } : null; }, icon: '✉️',
-  fx: (G, c) => { B.stat('hap', 6); B.bond(c.p, 4); return { t: `Você recebeu uma carta ${B.gp(c.p, 'do seu', 'da sua')} ${B.relName(c.p).toLowerCase()}, ${B.first(c.p)}: "${B.pick(['Estamos te esperando aqui fora.', 'Mandei um bolo, mas os guardas comeram.', 'Se comporta, viu?', 'O cachorro sente sua falta.'])}"`, c: 'good' }; } });
+  fx: (G, c) => { B.stat('hap', 6); B.bond(c.p, 4); return { t: `Você recebeu uma carta ${B.gp(c.p, 'do seu', 'da sua')} ${B.relName(c.p).toLowerCase()}, ${B.first(c.p)}: "${B.pick(['Estamos te esperando aqui fora.', juv() ? 'Mandei um bolo, mas os monitores comeram.' : 'Mandei um bolo, mas os guardas comeram.', 'Se comporta, viu?', 'O cachorro sente sua falta.'])}"`, c: 'good' }; } });
 B.ev({ id: 'p_artesanato', min: 12, max: 120, p: 0.12, once: false, prison: true, cond: G => !!G.prison, icon: '🧺', title: 'Oficina de artesanato',
   text: 'A prisão abriu uma oficina de artesanato. Dizem que ajuda na remição de pena.',
   choices: [
@@ -235,16 +273,16 @@ B.ev({ id: 'p_artesanato', min: 12, max: 120, p: 0.12, once: false, prison: true
     { t: 'Esculpir sabonetes', fx: () => { B.skill('desenho', 4); B.stat('hap', 3); return 'Você esculpiu um sabonete em formato de pato. Obra-prima.'; } }
   ] });
 B.ev({ id: 'p_protecao', min: 15, max: 90, p: 0.1, prison: true, cond: G => !!G.prison && !G.prison.gang, icon: '💪', title: 'Proteção',
-  text: () => juv() ? 'Um interno mais velho e enorme, apelidado de Armário, oferece proteção em troca de umas tarefas: lavar a roupa dele e ouvir os poemas que ele escreve.' : 'Um detento enorme chamado Armário oferece proteção em troca de "favores" (lavar a roupa dele e ouvir os poemas que ele escreve).',
+  text: () => { const f = B.G.me.g === 'f', d = f ? 'dela' : 'dele', e = f ? 'ela' : 'ele'; return juv() ? `${f ? 'Uma interna mais velha e enorme' : 'Um interno mais velho e enorme'}, apelidad${f ? 'a' : 'o'} de Armário, oferece proteção em troca de umas tarefas: lavar a roupa ${d} e ouvir os poemas que ${e} escreve.` : `${f ? 'Uma detenta enorme apelidada' : 'Um detento enorme chamado'} de Armário oferece proteção em troca de "favores" (lavar a roupa ${d} e ouvir os poemas que ${e} escreve).`; },
   choices: [
-    { t: 'Aceitar', fx: G => { P().respect = B.clamp(P().respect + 20); B.skill('escrita', 3); return { t: 'Agora ninguém mexe com você. Os poemas do Armário são surpreendentemente bons.', c: 'good' }; } },
-    { t: 'Recusar', fx: G => { if (B.chance(0.5)) { if (juv()) { B.stat('hap', -6); B.stat('hea', -3); return { t: 'O Armário não gostou da recusa e passou a te dar encontrões no pátio até um monitor intervir.', c: 'bad' }; } B.stat('hea', -10); return { t: 'O Armário não gostou da recusa. Você levou uma surra no banho de sol.', c: 'bad' }; } P().respect = B.clamp(P().respect + 10); return { t: `Você recusou com firmeza e ganhou o respeito ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } }
+    { t: 'Aceitar', fx: G => { P().respect = B.clamp(P().respect + 20); B.skill('escrita', 3); return { t: `Agora ninguém mexe com você. Os poemas ${B.g('do', 'da')} Armário são surpreendentemente bons.`, c: 'good' }; } },
+    { t: 'Recusar', fx: G => { if (B.chance(0.5)) { if (juv()) { B.stat('hap', -6); B.stat('hea', -3); return { t: `${B.g('O', 'A')} Armário não gostou da recusa e passou a te dar encontrões no pátio até ${B.g('um monitor', 'uma monitora')} intervir.`, c: 'bad' }; } B.stat('hea', -10); return { t: `${B.g('O', 'A')} Armário não gostou da recusa. Você levou uma surra no banho de sol.`, c: 'bad' }; } P().respect = B.clamp(P().respect + 10); return { t: `Você recusou com firmeza e ganhou o respeito ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } }
   ] });
 B.on('afterYear', G => {
   if (!G.prison || G.dead) return;
   const blk = G.log[G.log.length - 1];
   if (blk && blk.items.length) return;
   if (G.me.age < 18) { B.log(B.pick(['Mais um ano na unidade socioeducativa. Você fez supletivo, oficina de marcenaria e muita reflexão.', 'Você virou ' + B.g('o rei', 'a rainha') + ' do pingue-pongue da unidade.', 'A assistente social disse que você está "evoluindo". Você achou bonito.', 'Você aprendeu a fazer pão na oficina. É o melhor pão da unidade (o único).'])); return; }
-  B.log(B.pick(['Mais um ano atrás das grades. Você riscou mais 365 tracinhos na parede.', 'Você virou ' + B.g('o rei', 'a rainha') + ' do truco no pavilhão.', 'A comida continua horrível. Você já inventou 14 receitas com macarrão instantâneo.', 'Você leu a Bíblia, o dicionário e um manual de geladeira.', 'Seu colega de cela decidiu aprender gaita. Foi um ano longo.']));
+  B.log(B.pick(['Mais um ano atrás das grades. Você riscou mais 365 tracinhos na parede.', 'Você virou ' + B.g('o rei', 'a rainha') + ' do truco no pavilhão.', 'A comida continua horrível. Você já inventou 14 receitas com macarrão instantâneo.', 'Você leu a Bíblia, o dicionário e um manual de geladeira.', B.g('Seu colega', 'Sua colega') + ' de cela decidiu aprender gaita. Foi um ano longo.']));
 }, 96);
 })();

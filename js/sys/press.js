@@ -33,6 +33,8 @@ const money = n => {
   return neg + 'R$ ' + s;
 };
 P.money = money;
+// fortuna nominal de décadas de inflação: acrescenta o valor em reais de hoje (core: B.hoje), quando já distorce
+const hoje = (v, G = B.G) => { const h = B.hoje ? B.hoje(v, G) : ''; return h ? ` (${h})` : ''; };
 const st = (G = B.G) => {
   if (!G.press || typeof G.press !== 'object') G.press = {};
   const s = G.press;
@@ -76,7 +78,8 @@ P.facts = (G = B.G) => {
     kidsN: Math.max(f.kids || 0, kidsAll.length), kidsAlive, grand, petsAll, petsAlive,
     petsN: Math.max(f.pets || 0, petsAll.length),
     partnersN: Math.max(f.partners || 0, npcs.filter(p => ['namorado', 'noivo', 'conjuge', 'ex', 'excon'].includes(p.rel)).length),
-    mar: f.marriages || 0, div: f.divorces || 0, spouse, lateSpouse,
+    // herdeiro que já entra casado (legado) não tem o contador: cônjuge, viuvez ou ex-cônjuge contam como casamento
+    mar: Math.max(f.marriages || 0, spouse || lateSpouse || npcs.some(p => p.rel === 'excon') ? 1 : 0), div: f.divorces || 0, spouse, lateSpouse,
     people: npcs.filter(p => p.rel !== 'pet').length,
     peopleAlive: npcs.filter(p => p.rel !== 'pet' && p.alive).length,
     friendsNow: npcs.filter(p => p.alive && (p.rel === 'amigo' || p.rel === 'melhoramigo')).length,
@@ -211,7 +214,7 @@ P.obit = (G = B.G) => {
   const dream = dreamDef ? lc1(ga(G, dreamDef.n)) : '';
   const c = { N, F, g, o, age, fx, city, dream, t: main.n };
   const nw = fx.nw, prof = profOf(G);
-  const kidTxt = k => k.length === 1 ? B.gp(k[0], 'um filho', 'uma filha') : `${k.length} filhos`;
+  const kidTxt = k => k.length === 1 ? B.gp(k[0], 'um filho', 'uma filha') : `${k.length} ${k.every(x => x.g === 'f') ? 'filhas' : 'filhos'}`;
 
   // data e cabeçalho
   const dd = 1 + Math.floor(R() * 28), mm = Math.floor(R() * 12);
@@ -309,7 +312,7 @@ P.obit = (G = B.G) => {
     if (fx.partnersN >= 5) s3.push(`Teve ${fx.partnersN} namoros documentados (e outros que a família prefere esquecer).`);
     if (fx.kidsN) {
       const kAll = (G.npcs || []).filter(p => p.rel === 'filho'), gk = fx.grand;
-      const k = fx.kidsN === 1 ? (kAll[0] ? B.gp(kAll[0], 'um filho', 'uma filha') : 'um filho') : `${fx.kidsN} filhos`;
+      const k = fx.kidsN === 1 ? (kAll[0] ? B.gp(kAll[0], 'um filho', 'uma filha') : 'um filho') : `${fx.kidsN} ${kAll.length === fx.kidsN && kAll.every(x => x.g === 'f') ? 'filhas' : 'filhos'}`;
       const gt = gk.length ? (gk.length === 1 ? B.gp(gk[0], ' e um neto', ' e uma neta') : ` e ${gk.length} netos`) : '';
       s3.push(fx.kidsAlive.length ? `Teve ${k}${gt}, ` + pick(['que já disputam quem fica com a casa de praia (que não existe).', 'que já criaram um grupo no zap só para discutir a herança.', 'que prometem não brigar no inventário (ninguém acredita).']) : `Teve ${k}${gt}.`);
     } else if (fx.kidsN === 0 && age >= 35) s3.push(pick(['Não teve filhos, mas tinha opiniões firmes sobre como criar os dos outros.', 'Não teve filhos: "Meus filhos são minhas plantas", dizia, enquanto elas morriam.']));
@@ -330,8 +333,8 @@ P.obit = (G = B.G) => {
     const bestClips = clips.filter(x => x.k === 'm').length ? clips.filter(x => x.k === 'm') : clips;
     s4.push(clips.length ? `${fol}foi manchete ${vezes(clips.length)}. A mais lembrada: "${pick(bestClips).t}".` : `${fol}era reconhecid${o} até na fila do pão.`);
   }
-  if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}, que os herdeiros prometem dividir "sem briga" (o advogado riu).`);
-  else if (nw < -1000) s4.push(`Deixa dívidas de ${money(-nw)} e um carnê das Casas Bobo em aberto.`);
+  if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}${hoje(nw, G)}, que os herdeiros prometem dividir "sem briga" (o advogado riu).`);
+  else if (nw < -1000) s4.push(`Deixa dívidas de ${money(-nw)}${hoje(-nw, G)} e um carnê das Casas Bobo em aberto.`);
   const fw = m => String(m.tg).split(' ')[0], np = t => String(t).replace(/\s*\([^)]*\)\s*$/, '');
   const fts = feats.filter(m => !['⛓️', '🌠'].includes(m.icon) && (ICW[m.icon] ?? 3) >= 6 && !YOU.test(m.tg)).filter((m, i, a) => a.findIndex(x => fw(x) === fw(m)) === i).slice(0, 2);
   if (s4.length < 2 && fts.length === 2 && age >= 14) s4.push(`Entre os grandes momentos: ${lcM(np(fts[0].tg))} (aos ${fts[0].age}) e ${lcM(np(fts[1].tg))} (aos ${fts[1].age}).`);
@@ -687,7 +690,7 @@ P.lifeHead = (G = B.G) => {
   if (G.prison) C.push({ t: `${N} completa mais um ano atrás das grades e diz que a comida "já foi pior"`, k: 's' });
   const hist = G.hist || [], prev = hist[Math.max(0, hist.length - 4)], nw = B.netWorth(G);
   if (prev && prev.nw > 50000 && nw > prev.nw * 1.6) C.push({ t: `Fortuna de ${N} dispara e primos distantes voltam a ligar`, k: 's' });
-  if (prev && prev.nw > 50000 && nw < prev.nw * 0.6) C.push({ t: `${N} perde ${money(prev.nw - nw)} e especialistas recomendam "parar de gastar"`, k: 's' });
+  if (prev && prev.nw > 50000 && nw < prev.nw * 0.6) C.push({ t: `${N} perde ${money(prev.nw - nw)}${hoje(prev.nw - nw, G)} e especialistas recomendam "parar de gastar"`, k: 's' });
   // 4) fofoca
   const pt = B.partner && B.partner();
   const pool = [
@@ -779,7 +782,7 @@ P.viewStats = () => {
       row('💸', 'Dinheiro ganho na vida', money(fx.earned), fx.earned > 0 ? `≈ ${B.num(cox)} coxinhas` : 'por enquanto, só mesada imaginária'),
       row('💼', 'Empregos', B.num(fx.jobsN), fx.fired ? `demitid${B.o()} ${vezes(fx.fired)}` : fx.jobsN ? 'nenhuma demissão (ainda)' : 'o mercado não sabe o que está perdendo'),
       fx.maxSal ? row('🤑', 'Maior salário', money(fx.maxSal) + '/ano', 'em dinheiro de hoje' + (fx.maxSalAge ? ` · aos ${B.anos(fx.maxSalAge)}` : '')) : null,
-      row('📈', 'Maior patrimônio', money(fx.maxNw.v), `aos ${B.anos(fx.maxNw.a)}`),
+      row('📈', 'Maior patrimônio', money(fx.maxNw.v), `aos ${B.anos(fx.maxNw.a)}${B.hoje && B.hoje(fx.maxNw.v, G) ? ' · ' + B.hoje(fx.maxNw.v, G) : ''}`),
       opt(f.housesBought || 0, '🔑', 'Imóveis comprados', 'corretores te mandam cartão de Natal'),
       opt(f.bizOpened || 0, '🏪', 'Negócios abertos', (f.bankrupt || 0) ? `${B.num(f.bankrupt)} falência(s) no caminho` : 'empreender é viver perigosamente'),
       opt(f.trades || 0, '📊', 'Operações na bolsa', 'compra na alta, vende na baixa'),
