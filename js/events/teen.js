@@ -578,7 +578,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_titulo', min: 16, max: 17, p: 0.06, icon: '🗳️', title: 'Título de eleitor',
+  id: 'tn_titulo', min: 16, max: 17, p: 0.06, cond: G => G.country === 'BR', icon: '🗳️', title: 'Título de eleitor',
   text: 'Aos 16, o voto é opcional, mas a família inteira já tem opinião sobre em quem você deve votar. Uma opinião diferente pra cada parente.',
   choices: [
     { t: 'Tirar o título e pesquisar tudo', fx: () => { S('int', 3); S('karma', 1); B.setFlag('tn_eleitor', true); B.memory('Tirou o título de eleitor', '🗳️');

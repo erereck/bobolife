@@ -382,7 +382,7 @@ H({ ...REV, id: 'hol_rev_plantao', min: 18, max: 65, p: 0.03, icon: '⏰', title
 // =====================================================================
 const CARN = { fam: 'carnaval', cd: [4, 6] };
 
-H({ ...CARN, id: 'hol_carn_fantasia', min: 30, max: 60, p: 0.035, icon: '🎭', title: 'A fantasia do bloco',
+H({ ...CARN, id: 'hol_carn_fantasia', min: 30, max: 60, p: 0.035, cond: BR, icon: '🎭', title: 'A fantasia do bloco',
   text: 'O bloco "Acadêmicos do Sofá" sai no sábado e o grupo exigiu: todo mundo fantasiado. Você tem dois dias e um rolo de papel-alumínio.',
   choices: [
     { t: 'Fantasia de meme do ano', fx: () => {
@@ -416,7 +416,7 @@ H({ ...CARN, id: 'hol_carn_escola', min: 16, max: 75, p: 0.025, icon: '🥁', ti
   ]
 });
 
-H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 25, p: 0.025, icon: '⛪', title: 'Retiro de Carnaval',
+H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 25, p: 0.025, cond: BR, icon: '⛪', title: 'Retiro de Carnaval',
   text: 'O grupo de jovens da igreja vai fazer um retiro de Carnaval num sítio: quatro dias de reflexão, violão e comida de cozinha comunitária.',
   choices: [
     { t: 'Ir pro retiro', fx: () => { S('hap', 6); B.stat('karma', 3);
@@ -431,7 +431,7 @@ H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 25, p: 0.025, icon: '⛪', tit
 });
 
 H({ ...CARN, id: 'hol_carn_quarta', min: 18, max: 65, p: 0.03, icon: '🎊',
-  cond: () => B.hasJob(),
+  cond: G => BR(G) && B.hasJob(),
   fx: () => { S('hap', 1); return B.pick([
     'Quarta-feira de Cinzas: você chegou ao trabalho ao meio-dia com purpurina na orelha e jurou que "foi um Carnaval tranquilo".',
     'Na reunião de Quarta-feira de Cinzas, metade da equipe estava sem voz e a outra metade ainda estava no bloco, espiritualmente.',
@@ -439,7 +439,7 @@ H({ ...CARN, id: 'hol_carn_quarta', min: 18, max: 65, p: 0.03, icon: '🎊',
   ]); }
 });
 
-H({ ...CARN, id: 'hol_carn_baile', min: 60, max: 110, p: 0.03, icon: '🎺',
+H({ ...CARN, id: 'hol_carn_baile', min: 60, max: 110, p: 0.03, cond: BR, icon: '🎺',
   fx: () => { S('hap', 4); return B.pick([
     'Baile de Carnaval da terceira idade no clube: você dançou marchinha com a turma da hidroginástica até as dez da noite. Um escândalo!',
     `Você tirou do armário a fantasia de ${B.g('pierrô', 'colombina')} de décadas atrás (ainda serve, mais ou menos) e fez sucesso no baile do clube.`,

@@ -280,7 +280,7 @@ B.ev({
 
 B.ev({
   id: 'sc_quadrilha_par', min: 6, max: 14, p: 0.07, icon: '🤠', title: 'O par da quadrilha',
-  cond: em('fund'),
+  cond: G => G.edu.stage === 'fund' && G.country === 'BR',
   setup: () => { const g = cg(); return { g, n: nomeX(g), d: B.pick(['pisa no pé de todo mundo', 'só fala de dinossauro', 'nunca dançou na vida', 'é a criança mais competitiva da escola']) }; },
   text: (G, c) => `A professora sorteou os pares da quadrilha e você caiu com ${c.n}, que ${c.d}. A festa junina é no sábado.`,
   choices: [
@@ -820,7 +820,7 @@ B.ev({
 
 B.ev({
   id: 'sc_simulado', min: 15, max: 20, p: 0.09, icon: '📝', title: 'Simulado do ENEM',
-  cond: G => G.edu.stage === 'medio' && (G.edu.year || 0) >= 1,
+  cond: G => G.country === 'BR' && G.edu.stage === 'medio' && (G.edu.year || 0) >= 1,
   text: 'A escola aplicou um simulado do ENEM num sábado de manhã. Cinco horas de prova, um lanche de bolacha e o barulho do ventilador.',
   choices: [
     { t: 'Fazer a sério, do começo ao fim', fx: () => { S('int', 2); nota(3); S('hap', -2);
@@ -1336,7 +1336,7 @@ B.ev({
   cond: G => G.edu.stage === 'facul' && !ultimoAno(G) && !G.flags.exchange && !G.flags.sc_inter && (G.edu.year || 0) >= 1 && INTER.every(k => B.COUNTRIES[k]),
   text: 'Saiu o edital de intercâmbio com bolsa parcial! São três destinos possíveis, e a seleção considera a nota e uma carta de motivação. Para onde você se inscreve?',
   choices: [
-    ...INTER.map(k => ({ t: () => `${B.COUNTRIES[k].flag} ${B.COUNTRIES[k].name}`, fx: () => inter(k) })),
+    ...INTER.map(k => ({ t: () => `${B.COUNTRIES[k].flag} ${B.COUNTRIES[k].name}`, cond: () => B.G.country !== k, fx: () => inter(k) })),
     { t: 'Não me inscrever', fx: () => 'Você decidiu ficar. Alguém precisa regar as plantas e alimentar o gato do vizinho.' }
   ]
 });

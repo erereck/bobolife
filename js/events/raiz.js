@@ -423,7 +423,7 @@ ev({ id: 'rz_cha_revelacao', min: 20, max: 70, p: 0.02, icon: '🎈', title: 'Ch
     { t: 'Ler o exame em voz alta', fx: () => { S('hap', 3); return 'Você pegou o envelope do exame e leu em voz alta, como apresentador de premiação. O chá revelação mais sincero da história. Os avós aplaudiram de pé.'; } }
   ] });
 
-ev({ id: 'rz_carnaval_fora', min: 16, max: 75, p: 0.025, icon: '🎭', title: 'Carnaval fora de época',
+ev({ id: 'rz_carnaval_fora', min: 16, max: 75, p: 0.025, cond: G => G.country === 'BR', icon: '🎭', title: 'Carnaval fora de época',
   text: 'Em pleno julho, a cidade anunciou um Carnaval fora de época: trio elétrico, abadá e o mesmo sucesso tocando quarenta vezes.',
   choices: [
     { t: 'Comprar abadá', fx: () => { const v = P(B.rand(200, 500)); if (!B.pay(v)) { S('hap', 4); return 'O abadá estava fora do orçamento. Você foi de pipoca e se divertiu igual.'; } S('hap', 8); return ok(B.chance(0.5) ? 'Você perdeu um tênis, reencontrou um amigo de infância e voltou pra casa com um colar havaiano. Melhor festa do ano.' : `Você pulou atrás do trio por seis horas e voltou sem voz, sem um brinco e absolutamente realizad${o()}.`); } },

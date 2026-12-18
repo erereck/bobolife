@@ -31,6 +31,9 @@ const esperto = (b = 0) => L(0.5 + b + ((B.me().int || 50) - 50) / 120 + (B.trai
 const charme = (b = 0.5) => L(b + (B.trait('carismatico') ? 0.2 : 0) + (B.trait('malandro') ? 0.1 : 0) - (B.trait('timido') ? 0.15 : 0) + ((B.me().look || 50) - 50) / 250);
 const brabo = (b = 0.5) => L(b + (B.trait('atleta') ? 0.15 : 0) + (B.trait('encrenqueiro') ? 0.2 : 0));
 const esc = () => B.inSchool();
+// escola no Brasil: festa junina, olimpíada "Bobileira" e ENEM não existem na escola de Lisboa ou de Tóquio
+const br = () => !B.G || B.G.country === 'BR';
+const escBR = () => esc() && br();
 const nota = d => { const e = B.G.edu; if (e) e.grade = B.clamp((e.grade ?? 50) + d); };
 const pop = d => { const e = B.G.edu; if (e) e.pop = B.clamp((e.pop ?? 50) + d); };
 const paisBond = d => pais().forEach(p => B.bond(p, d));
@@ -261,7 +264,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_carnaval_fantasia', min: 5, max: 10, p: 0.08, icon: '🎭', title: 'Baile de Carnaval infantil',
+  id: 'k_carnaval_fantasia', min: 5, max: 10, p: 0.08, cond: G => G.country === 'BR', icon: '🎭', title: 'Baile de Carnaval infantil',
   text: 'Matinê de Carnaval no clube! Hora de escolher a fantasia.',
   choices: [
     { t: 'Super-herói', fx: () => { S('hap', 4); return 'Você passou o baile inteiro tentando voar do palco. Os seguranças não deixaram.'; } },
@@ -288,7 +291,7 @@ B.ev({
 
 B.ev({
   id: 'k_festa_junina', min: 5, max: 11, p: 0.09, icon: '🌽', title: 'Festa Junina',
-  cond: esc,
+  cond: escBR,
   text: 'Festa Junina da escola! Chapéu de palha, bigode pintado e quadrilha ensaiada há dois meses.',
   choices: [
     { t: 'Arrasar na quadrilha', fx: () => { B.skill('danca', 3); S('hap', 4); return ok('"Olha a cobra! É mentira!" Você não errou um passo. A professora chorou.'); } },
@@ -748,7 +751,7 @@ B.ev({
 
 B.ev({
   id: 'k_olimpiada_mat', min: 9, max: 13, p: 0.08, icon: '🥇', title: 'Olimpíada de Matemática',
-  cond: esc,
+  cond: escBR,
   text: 'Sua escola vai participar da OBOMAT, a Olimpíada Bobileira de Matemática.',
   choices: [
     { t: 'Estudar pesado', fx: () => { S('int', 3);
@@ -955,7 +958,7 @@ B.ev({
 
 B.ev({
   id: 'k_festa_junina_teen', min: 12, max: 16, p: 0.08, icon: '💌', title: 'Correio elegante',
-  cond: esc,
+  cond: escBR,
   text: 'Arraiá da escola com correio elegante! Bilhetinhos anônimos voando pra todo lado.',
   choices: [
     { t: 'Mandar um correio pro crush', fx: () => {
@@ -1309,7 +1312,7 @@ B.ev({
 
 B.ev({
   id: 'k_cursinho', min: 15, max: 17, p: 0.1, icon: '📖', title: 'Preparação pro ENEM',
-  cond: () => !!B.G.edu && B.G.edu.stage === 'medio',
+  cond: () => br() && !!B.G.edu && B.G.edu.stage === 'medio',
   text: 'O ENEM está chegando. Todo mundo fala em cursinho, redação nota mil e "foco".',
   choices: [
     { t: 'Cursinho popular à noite', fx: () => { B.setFlag('k_enem_estudo', 2); S('int', 4); S('hap', -3); S('hea', -1);
@@ -1322,7 +1325,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_carteira', min: 16, max: 17, p: 0.12, icon: '🪪', title: 'Carteira de trabalho',
+  id: 'k_carteira', min: 16, max: 17, p: 0.12, cond: G => G.country === 'BR', icon: '🪪', title: 'Carteira de trabalho',
   fx: () => { B.setFlag('k_carteira', true); B.memory('Tirou a carteira de trabalho', '🪪');
     return `Você tirou a carteira de trabalho. A foto 3x4 parece ficha policial, mas agora você é ${B.g('um trabalhador', 'uma trabalhadora')} em potencial.`; }
 });
@@ -1337,7 +1340,7 @@ const enemNota = (bonus = 0) => Math.round(B.clamp(320 + (B.me().int || 50) * 4.
 
 B.ev({
   id: 'k_enem', min: 16, max: 17, p: 0.15, icon: '✏️', title: 'Dia de ENEM',
-  cond: () => B.G.edu && B.G.edu.stage === 'medio' && !B.flag('k_enem_nota'),
+  cond: () => br() && B.G.edu && B.G.edu.stage === 'medio' && !B.flag('k_enem_nota'),
   text: 'Dia de ENEM! Caneta preta de tubo transparente, documento com foto, chocolate e fé.',
   choices: [
     { t: 'Chegar duas horas antes', fx: () => fimEnem(enemNota(10), 'Você chegou tão cedo que ajudou o fiscal a abrir o portão.') },

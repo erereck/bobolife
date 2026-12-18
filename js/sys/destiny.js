@@ -262,7 +262,7 @@ B.ev({
     if (!free(G) || !budget(G) || (G.dst && G.dst.v) || (G.hol && G.hol.y === G.year)) return null; // um feriado por ano (mesma regra do pacote de feriados)
     spend(G);
     if (G.hol) { G.hol.y = G.year; G.hol.lf = G.hol.lf || {}; G.hol.lf.junina = G.year; }
-    return { pr: B.price(20) };
+    { const pr = B.price(20); return { pr, rico: B.canPay(pr) }; }
   },
   text: (G, c) => {
     const s = G.dst || {}, pv = s.pv;
@@ -272,9 +272,9 @@ B.ev({
     return t;
   },
   choices: [
-    { t: (G, c) => `Pagar ${B.fmt(c.pr)} pela leitura`, cond: (G, c) => B.canPay(c.pr),
+    { t: (G, c) => `Pagar ${B.fmt(c.pr)} pela leitura`, cond: (G, c) => (c.rico != null ? c.rico : B.canPay(c.pr)),
       fx: (G, c) => { if (!B.pay(c.pr)) return readOut(G, 2, 'Na hora de pagar, o dinheiro não estava mais no bolso. Ela leu assim mesmo, de cara feia:'); B.stat('hap', 2); return readOut(G, 0, `A ${VID} guardou o dinheiro no sutiã, apertou a sua mão, revirou os olhos e anunciou, com voz de rádio AM:`); } },
-    { t: 'Pagar com três fichas da pescaria', cond: (G, c) => !B.canPay(c.pr),
+    { t: 'Pagar com três fichas da pescaria', cond: (G, c) => (c.rico != null ? !c.rico : !B.canPay(c.pr)),
       fx: G => { B.stat('hap', 2); return readOut(G, 0, 'Ela olhou as três fichas da pescaria, suspirou fundo e aceitou. Depois apertou a sua mão, revirou os olhos e anunciou:'); } },
     { t: 'Pechinchar', sub: 'Vidente também dá desconto?',
       fx: (G, c) => {
@@ -497,6 +497,8 @@ const capText = (G, cap) => {
   if (G.prison) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0}. Como você estava pres${oo(G)}, mandaram as fotos por carta, com um bilhete: "Guardamos a sua parte."`;
   else if (B.away()) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0} e mandou o vídeo pra sua nave. Chegou com vinte minutos de atraso, mas chegou.`;
   else if (abroad(G)) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0}. Você estava morando fora e acompanhou tudo por chamada de vídeo, às quatro da manhã.`;
+  // o juramento era de 25 anos: se abriu depois, a turma assume o atraso
+  if (yrs > 25) intro += ' O combinado era abrir em 25 anos, mas turma de escola nunca chega no horário.';
   let obj = ''; try { obj = ITEMS[cap.i] ? ITEMS[cap.i].op(G, cap) : ''; } catch (e) { obj = ''; }
   const w = wantNow(G, cap);
   return { t: [intro, obj, w.t, friendNow(G, cap)].filter(Boolean).join(' '), d: w.d };

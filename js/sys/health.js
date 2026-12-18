@@ -56,7 +56,7 @@ B.on('year', G => {
     // curas espontâneas: pais levam a criança ao médico, adultos se automedicam
     const pc = { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
     // gripe e resfriado passam sem linha no diário (eram dezenas de "você se recuperou" iguais por vida)
-    if (pc && B.chance(pc)) { B.cure(d.id); if ((def.hit > 0 || def.look) && !LEVE[d.id]) B.log(a < 18 && def.cure !== 'auto' && levou() ? `${levou()} te levou ao médico e você se curou de ${def.name}.` : `Você se recuperou de ${def.name}.`, 'good'); continue; }
+    if (pc && B.chance(pc)) { B.cure(d.id); if ((def.hit > 0 || def.look) && !LEVE[d.id]) B.log(a < 18 && def.cure !== 'auto' && levou() ? `${levou()} ${levou() === 'Seus pais' ? 'te levaram' : 'te levou'} ao médico e você se curou de ${def.name}.` : `Você se recuperou de ${def.name}.`, 'good'); continue; }
     if (def.lethal && !d.treated && B.chance(def.lethal * (1 + d.yrs * 0.5))) { B.die(def.name); return; }
     if (d.id === 'acne' && a > 20) B.cure('acne');
   }

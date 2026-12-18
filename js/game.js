@@ -462,7 +462,8 @@ B.legacyStudy = (G, kid) => {
   if (!m) return;
   e.majors = e.majors || [];
   const pub = f.pay === 'pub', Sc = B.sys.school;
-  const uni = f.tech ? `${B.pick(['SENAI', 'SENAC', 'Instituto Federal', 'ETEC Bobo'])} ${G.city}` : pub ? `Universidade Federal de ${G.city}` : (Sc && Sc.schoolName ? Sc.schoolName('facul', true) : 'Universidade Bobo-Paulista');
+  const fora = G.country !== 'BR';
+  const uni = f.tech ? (fora ? `Escola Técnica de ${G.city}` : `${B.pick(['SENAI', 'SENAC', 'Instituto Federal', 'ETEC Bobo'])} ${G.city}`) : pub ? (fora ? `Universidade de ${G.city}` : `Universidade Federal de ${G.city}`) : (Sc && Sc.schoolName ? Sc.schoolName('facul', true) : 'Universidade Bobo-Paulista');
   if (d.formou) {
     e.level = Math.max(e.level || 0, f.tech ? 3 : 4);
     if (!e.majors.includes(m.id)) e.majors.push(m.id);
