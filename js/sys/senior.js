@@ -275,12 +275,19 @@ const INFO = [
   'Aula de videochamada: pela primeira vez, a família viu o seu rosto inteiro, e não só a sua testa e o teto da sala.',
   'Aula de segurança: você aprendeu a desconfiar de link, de prêmio e de "parente com número novo". A professora te deu estrelinha no caderno.'
 ];
+// os cursos 60+ moram aqui (Melhor idade); o certificado também aparece em Cursos → Certificados (cursos.js, G.cs)
+// e libera os "usos reais" de lá (ex.: o golpe evitado do cs_ev_golpe_vovo)
+const certCurso = (G, id, n) => {
+  G.cs = G.cs || {}; G.cs.certs = Array.isArray(G.cs.certs) ? G.cs.certs : [];
+  if (!G.cs.certs.some(x => x.id === id)) G.cs.certs.push({ id, n, y: G.year });
+};
 const info = G => {
   const s = st(), k = (s.n.info || 1) - 1; // já incrementado
   S('int', B.rand(2, 4)); S('hap', 2);
   if (k < INFO.length - 1) return { t: INFO[k], icon: '💻', c: 'good' };
   if (k === INFO.length - 1) {
     B.setFlag('sn_digital', G.year);
+    certCurso(G, 'cs_idoso_info', 'Informática para 60+');
     B.memory('Formou-se no curso de informática para idosos', '💻');
     return { t: INFO[k] + ` Com isso, você se formou no curso! Ganhou certificado, foto com a turma e o título de suporte técnico oficial da praça.`, icon: '🎓', c: 'good' };
   }
@@ -310,8 +317,19 @@ const UNATI = [
 const unati = G => {
   const c0 = varia('unati', UNATI.map(u => u[0])), [c, sk, tx] = UNATI.find(u => u[0] === c0) || B.pick(UNATI);
   S('int', B.rand(3, 5)); S('hap', B.rand(2, 4)); if (sk) B.skill(sk, 4);
-  return { t: `Semestre de ${c} na Universidade Aberta da Terceira Idade, com caderno novo e lanche na cantina. ${tx}`, icon: '🎓', c: 'good' };
+  // a UATI não acaba (cada ano tem oficina nova), mas o certificado sai no 4º semestre
+  const n = st().n.unati || 1, tem = !!(G.cs && (G.cs.certs || []).some(x => x.id === 'cs_uati'));
+  if (n >= UATI_CERT && !tem) {
+    certCurso(G, 'cs_uati', 'UATI (Universidade Aberta da Terceira Idade)');
+    B.memory('Se formou na Universidade Aberta da Terceira Idade', '🏛️');
+    S('hap', 4);
+    return { t: `${n === UATI_CERT ? 'Quarto semestre' : 'Mais um semestre'} na Universidade Aberta da Terceira Idade, agora de ${c}. ${tx} Com ele veio o certificado, entregue numa cerimônia com bolo, discurso da coordenadora e a turma inteira de beca emprestada.`, icon: '🎓', c: 'good' };
+  }
+  const abre = n < UATI_CERT && !tem ? `Semestre ${n} de ${UATI_CERT} na Universidade Aberta da Terceira Idade: ${c}, com caderno novo e lanche na cantina.`
+    : varia('unatiAbre', [`Mais um semestre na Universidade Aberta da Terceira Idade, agora de ${c}. Certificado você já tem; o que te leva lá é a turma.`, `Matrícula renovada na Universidade Aberta da Terceira Idade: este ano, ${c}. A coordenadora já te chama de "${B.g('veterano', 'veterana')} de honra".`, `De volta à Universidade Aberta da Terceira Idade, com ${c} na grade e a mesma carteira perto da janela.`]);
+  return { t: `${abre} ${tx}`, icon: '🎓', c: 'good' };
 };
+const UATI_CERT = 4;
 const horta = G => {
   B.skill('jardinagem', B.rand(3, 5)); S('hap', B.rand(2, 4));
   if (fraco()) { S('hea', 1); return { t: `Você cuidou da horta comunitária sentad${o()} num banquinho: regou o que alcançava e deu opinião sobre o resto. A couve cresceu bonita mesmo assim.`, icon: '🌱', c: 'good' }; }
@@ -359,15 +377,23 @@ const excursao = (G, pay) => {
     'O motorista pôs um DVD de seresta e o ônibus virou um baile sobre rodas, com bolero no corredor.',
     a ? `${seu(a)} levou farofa, frango assado e um isopor que pesava mais que a mala.` : 'Uma senhora levou farofa, frango assado e um isopor que pesava mais que a mala.',
     'O guia contou a mesma piada em todas as paradas. Vocês riram em todas, por educação e por costume.',
-    'No meio da estrada, o ônibus inteiro cantou parabéns pro motorista, que nem fazia aniversário.'
+    'No meio da estrada, o ônibus inteiro cantou parabéns pro motorista, que nem fazia aniversário.',
+    'Teve bingo no corredor do ônibus, com cartela xerocada e prêmio de pano de prato. A disputa foi mais acirrada que final de campeonato.',
+    'A coordenadora da excursão fez chamada três vezes antes de sair e, mesmo assim, voltou pra buscar um senhor que tinha ido ao banheiro.',
+    'O ar-condicionado do ônibus tinha duas opções: Polo Norte e desligado. A turma votou e venceu o casaco.',
+    'Na primeira curva da serra, alguém puxou uma moda de viola, e a turma cantou até o motorista pedir trégua.'
   ]);
   const parada = varia('excParada', [
     'Na parada do restaurante de beira de estrada, você comprou pamonha, doce de leite e um chapéu de palha de que não precisava.',
     'Na parada da estrada, a fila do banheiro deu volta no posto; a do pastel, também.',
     'No restaurante de beira de estrada, o bufê a quilo foi atacado com tanta vontade que o dono veio cumprimentar a excursão.',
-    'Na volta, metade do ônibus dormiu de boca aberta. A outra metade tirou foto.'
+    'Na volta, metade do ônibus dormiu de boca aberta. A outra metade tirou foto.',
+    'Na volta, você trouxe uma sacola de lembrancinhas: chaveiro pra família inteira e um ímã de geladeira pra você mesm' + o() + '.',
+    'No ponto turístico, a turma tirou a mesma foto quinze vezes, porque sempre alguém piscava. Ficou a primeira.',
+    'Na hora do almoço, a turma juntou três mesas, pediu "o prato que serve dois" pra cada um e ainda levou marmita pra viagem.'
   ]);
-  return { t: `Excursão da turma para ${dest}! ${ida} ${parada}`, icon: '🚌', c: 'good' };
+  const abre = varia('excAbre', [`Excursão da turma para ${dest}!`, `Destino da excursão deste ano: ${dest}.`, `Lá foi a turma pra ${dest}!`, `A turma da excursão escolheu ${dest}, e você foi junto.`], 2);
+  return { t: `${abre} ${ida} ${parada}`, icon: '🚌', c: 'good' };
 };
 const cuidarNetos = G => {
   const n = one(netos(0, 12));

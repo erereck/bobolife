@@ -175,7 +175,21 @@ const climaArr = (f, c) => {
   }[f.cl] || [];
   return f.cx ? L.concat([f.cx]) : L;
 };
-const comidaPrimeira = (f, c) => B.pick([`Você descobriu que ${f.co[0]} é coisa séria ${em(c)}, e aprendeu a pedir ${f.co[1]} sem apontar.`, `Logo no segundo dia, um vizinho apareceu com ${f.co[B.rand(0, 2)]} "para dar as boas-vindas". Funcionou.`].concat(f.bb ? [`Você descobriu que ${f.bb} ${em(c)} não é bebida, é ritual.`] : []));
+// chegada: as frases mudam a cada mudança (fresh), para quem troca de cidade três ou quatro vezes na vida
+const comidaPrimeira = (f, c) => fresh('cd_comida1', [
+  () => `Você descobriu que ${f.co[0]} é coisa séria ${em(c)}, e aprendeu a pedir ${f.co[1]} sem apontar.`,
+  () => `Logo no segundo dia, um vizinho apareceu com ${f.co[B.rand(0, 2)]} "para dar as boas-vindas". Você aceitou, e a vizinhança aprovou.`,
+  () => `A primeira refeição na cidade nova foi ${f.co[1]}, comprado na esquina. Você voltou no dia seguinte, e no outro também.`,
+  () => `No primeiro fim de semana, você foi atrás de ${f.co[0]} e descobriu que cada morador tem o seu lugar preferido, e uma opinião forte sobre os outros.`,
+  () => `Você pediu ${f.co[2] || f.co[0]} do jeito errado e o atendente corrigiu com toda a paciência do mundo. Na segunda vez, já saiu certo.`
+].concat(f.bb ? [() => `Você descobriu que ${f.bb} ${em(c)} não é bebida, é ritual.`] : []))();
+// a gíria da cidade (f.so, f.sx): a abertura varia; a explicação é da ficha da cidade
+const licao = (f, c) => fresh('cd_licao', [
+  () => `Primeira lição ${de(c)}: "${f.so}". ${f.sx}`,
+  () => `Palavra mais ouvida na primeira semana ${em(c)}: "${f.so}". ${f.sx}`,
+  () => `Você ainda não sabe onde fica o mercado, mas já entendeu o "${f.so}". ${f.sx}`,
+  () => `O vocabulário ${de(c)} começou por "${f.so}". ${f.sx}`
+])();
 
 // filhos menores que vão junto: o texto acompanha a idade
 const kidLine = ks => {
@@ -254,7 +268,7 @@ const mudar = async city => {
   if (volta) B.log(`🏡 De volta ${ao(city)}, a terra natal. Você reconheceu tudo e, ao mesmo tempo, nada. O cheiro de ${f.co[0]} na rua continua o mesmo.`, 'good');
   else {
     B.log(`🧭 Primeira semana ${em(city)}. ${fresh('cd_clima', climaArr(f, city))} ${comidaPrimeira(f, city)}`);
-    B.log(`Primeira lição ${de(city)}: "${f.so}". ${f.sx}`);
+    B.log(licao(f, city));
     if (natal && natal !== city) B.log(`Saudade ${de(natal)}: ${B.pick([`você já sente falta de ${FICHA[natal].co[0]} e do jeito de falar de lá.`, `a primeira coisa que você procurou foi um lugar que fizesse ${FICHA[natal].co[0]} do jeito de casa. Não achou.`])}`);
   }
   if (G.job) B.log(B.pick(['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']));

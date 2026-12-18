@@ -6,6 +6,36 @@ const S = B.sys.school = {};
 const UI = () => B.ui;
 
 const PROF = ['Dona Cida', 'Professor Juvenal', 'Tia Marlene', 'Professora Kátia', 'Seu Valdemar', 'Professor Ricardão', 'Professora Iolanda', 'Tio Jailson'];
+// morando fora, a professora do 1º ano tem nome do país (nada de "Seu Valdemar" em Houston)
+const profDia1 = G => {
+  if (!G || !G.country || G.country === 'BR' || !B.firstName) return B.pick(PROF);
+  const gn = B.chance(0.7) ? 'f' : 'm';
+  return `${gn === 'f' ? 'Professora' : 'Professor'} ${B.firstName(gn, G.country)}`;
+};
+// média do boletim (0 a 10, com vírgula) a partir da nota geral (0 a 100)
+const mediaTxt = g => ((g || 0) / 10).toFixed(1).replace('.', ',');
+// aprovação no fundamental e no médio: decide pela nota do ano (a mesma que vira a média do boletim)
+//  · 1º e 2º ano: ciclo de alfabetização, sem reprovação
+//  · dois anos atrás da idade certa: segue com a turma (correção de fluxo); ninguém fica no fundamental aos 18
+//  · nota 40+ passa; 30 a 39, quase sempre (recuperação); 20 a 29, às vezes (conselho de classe); abaixo de 20, repete
+// devolve o motivo: 'nota' | 'rec' | 'cc' | 'ciclo' | 'fluxo' | null (repetiu)
+S.passa = (G, e, a) => {
+  const g = e.grade ?? 50;
+  const idx = e.stage === 'medio' ? 9 + (e.year || 0) : (e.year || 0);
+  const atraso = (a - 7) - idx;
+  if (g >= 40) return 'nota';
+  if (e.stage === 'fund' && (e.year || 0) <= 1) return 'ciclo';
+  if (atraso >= 2 || (e.stage === 'fund' && a >= 16) || (e.stage === 'medio' && a >= 19)) return 'fluxo';
+  if (g >= 30) return B.chance(0.8) ? 'rec' : null;
+  if (g >= 20) return B.chance(0.35) ? 'cc' : null;
+  return null;
+};
+const REPETIU = [
+  (s, m) => `Você repetiu o ${s}.${m} Que vergonha na reunião de pais...`,
+  (s, m) => `Você vai repetir o ${s}.${m} A mochila é a mesma; a turma, não.`,
+  (s, m) => `Reprovação: ano que vem tem ${s} de novo.${m} Em casa, o assunto virou "aquilo que aconteceu".`,
+  (s, m) => `Você repetiu o ${s}.${m} Pelo menos você já sabe onde fica o banheiro da sala.`
+];
 S.schoolName = (stage, priv) => {
   const G = B.G;
   if (stage === 'creche') return B.pick(['Creche Pinguinho de Gente', 'Escolinha Pequeno Bobo', 'Creche Arco-Íris', 'Berçário Sonho Meu']);
@@ -59,28 +89,42 @@ B.on('year', G => {
   if (a === 3 && e.stage === 'none') { e.stage = 'creche'; e.school = S.schoolName('creche'); B.log(`Você começou a frequentar ${S.a(e.school)}.`); return; }
   if (a === 6 && (e.stage === 'creche' || e.stage === 'none')) {
     e.stage = 'fund'; e.year = 0; e.grade = B.clamp(Math.round(45 + (G.me.int - 50) / 2 + B.rand(-10, 10))); e.school = S.schoolName('fund', e.private);
-    B.log(`Primeiro dia de aula ${S.na(e.school)}! Quem vai te dar aula é ${B.pick(PROF)}.`, 'big'); B.memory('Primeiro dia de aula', '🎒');
+    B.log(`Primeiro dia de aula ${S.na(e.school)}! Quem vai te dar aula é ${profDia1(G)}.`, 'big'); B.memory('Primeiro dia de aula', '🎒');
     return;
   }
   if (!['fund', 'medio', 'facul', 'tecnico', 'pos'].includes(e.stage)) { if (e.loan > 0) S.repayLoan(G); return; }
   // desempenho
+  if (e.rb) { e.grade = B.clamp((e.grade ?? 50) + e.rb); delete e.rb; }
   let dg = (G.me.int - 50) / 9 + B.rand(-8, 6);
   if (B.trait('esforcado')) dg += 4; if (B.trait('preguicoso')) dg -= 4; if (B.trait('ansioso')) dg += 1;
   if (e.private) dg += 2;
   if (G.yr.studied) dg += 0; // já aplicado na ação
   e.grade = B.clamp(Math.round(e.grade * 0.75 + (50 + dg * 3) * 0.25 + dg));
+  // na escola, ninguém zera o ano (média 0,0 não existe nem pra quem dorme na aula)
+  if ((e.stage === 'fund' || e.stage === 'medio') && e.grade < 5) e.grade = 5;
   B.stat('int', B.rand(0, 2) + (e.grade > 70 ? 1 : 0));
-  // mensalidades
-  if (e.stage === 'facul' || e.stage === 'tecnico' || e.stage === 'pos') S.charge(G);
+  // mensalidades (sem como pagar nem FIES: a matrícula tranca e o ano não conta)
+  if (e.stage === 'facul' || e.stage === 'tecnico' || e.stage === 'pos') {
+    if (S.charge(G) === false) return;
+    // FIES de um curso anterior: a cobrança corre mesmo durante outro curso (só o contrato em uso tem carência)
+    if (e.loan > 0 && e.payer !== 'fies') S.repayLoan(G);
+  }
   if (e.private && (e.stage === 'fund' || e.stage === 'medio')) {
     const cost = B.price(e.stage === 'medio' ? 22000 : 16000);
     if (!chargeParents(cost)) { e.private = false; e.school = S.schoolName(e.stage, false); B.log('Seus pais não conseguiram mais pagar a escola particular. Você foi transferid' + B.o() + ' para a escola pública.', 'bad'); }
   }
-  // aprovação
-  // progressão: quem já está muito atrasado passa (ninguém fica no fundamental aos 25)
-  const passed = e.grade >= 32 || B.chance(0.55) || (e.stage === 'fund' && a >= 16) || (e.stage === 'medio' && a >= 19);
+  // aprovação: pela nota do ano (S.passa); o boletim (boletim.js) só narra o que foi decidido aqui
   if (e.stage === 'fund' || e.stage === 'medio') {
-    if (!passed) { B.log(`Você repetiu o ${e.year + 1}º ano${e.stage === 'medio' ? ' do Ensino Médio' : ''}. Nota final: ${e.grade}. Que vergonha na reunião de pais...`, 'bad'); B.stat('hap', -8); B.incFlag('repetiu'); B.parents().forEach(p => B.bond(p, -5)); return; }
+    const why = S.passa(G, e, a);
+    G.yr.passWhy = why;
+    if (!why) {
+      const serie = `${e.year + 1}º ano${e.stage === 'medio' ? ' do Ensino Médio' : ''}`;
+      B.log((B.freshPick ? B.freshPick('sc_repetiu', REPETIU) : REPETIU[0])(serie, B.sys.boletim ? '' : ` Média final: ${mediaTxt(e.grade)}.`), 'bad');
+      B.stat('hap', -8); B.incFlag('repetiu'); B.parents().forEach(p => B.bond(p, -5));
+      // refazer a série ajuda: a matéria já não é novidade (o bônus entra no ano que vem, depois do boletim deste)
+      e.rb = B.rand(6, 12);
+      return;
+    }
     e.year++;
     if (e.stage === 'fund' && e.year >= 9) {
       e.level = Math.max(e.level, 1); e.degrees.push('Ensino Fundamental');
@@ -89,7 +133,7 @@ B.on('year', G => {
     } else if (e.stage === 'medio' && e.year >= 3) {
       e.level = Math.max(e.level, 2); e.degrees.push('Ensino Médio');
       e.stage = 'done';
-      B.log(`Você se formou no Ensino Médio! 🎓🎉 Nota final: ${e.grade}.`, 'good big');
+      B.log(`Você se formou no Ensino Médio! 🎓🎉${B.sys.boletim ? '' : ` Média final: ${mediaTxt(e.grade)}.`}`, 'good big');
       B.memory('Formou-se no Ensino Médio', '🎓');
       B.stat('hap', 8); B.confetti();
       S.afterHS();
@@ -140,21 +184,55 @@ S.afterHS = () => {
   });
 };
 
+// FIES (fora do Brasil, o empréstimo estudantil): como o de verdade, só financia a primeira graduação e não abre
+// contrato novo enquanto o antigo tiver saldo. Tem teto anual (o que passa dele é coparticipação), o saldo só é
+// corrigido pela inflação (sem juros sobre juros) e quem fica 3 anos sem pagar ganha uma renegociação (uma por vida).
+const FIES_TETO = 86000;
+const temGraduacao = G => (G.edu.majors || []).some(id => (B.MAJORS || []).some(m => m.id === id));
+S.fiesWhy = (G = B.G) => (G.edu.loan > 0 ? 'o contrato antigo ainda tem saldo em aberto' : temGraduacao(G) ? 'ele só financia a primeira graduação' : '');
+S.fiesOk = (G = B.G) => !S.fiesWhy(G);
 S.charge = G => {
   const e = G.edu;
-  if (!e.cost || e.public) return;
+  if (!e.cost || e.public) return true;
   const cost = B.price(e.cost) * (e.scholar ? 0 : 1);
-  if (!cost) return;
-  if (e.payer === 'pais') { if (chargeParents(cost)) return; B.log(`Seus pais não conseguem mais pagar sua mensalidade. Você passou a usar ${S.fies()}.`, 'bad'); e.payer = 'fies'; }
-  if (e.payer === 'eu') { if (B.pay(cost)) return; B.log(`Você não teve dinheiro para a mensalidade e entrou ${G.country !== 'BR' ? 'num empréstimo estudantil' : 'no FIES'}.`, 'bad'); e.payer = 'fies'; }
-  e.loan = (e.loan || 0) + cost;
+  if (!cost) return true;
+  // o que passa do teto (só Medicina, hoje) é coparticipação: os pais pagam se puderem; senão, sai da sua conta
+  const fin = v => { const f = Math.min(v, B.price(FIES_TETO)), x = v - f; e.loan = (e.loan || 0) + f; if (x > 0 && !(G.me.age < 26 && chargeParents(x))) B.money(-x); };
+  // contrato que já existe neste curso segue até o fim
+  if (e.payer === 'fies') { fin(cost); return true; }
+  const pode = S.fiesOk(G);
+  if (!e.payer) e.payer = pode ? 'fies' : 'eu';
+  if (e.payer === 'fies') { fin(cost); return true; }
+  if (e.payer === 'pais') {
+    if (chargeParents(cost)) return true;
+    if (pode) { B.log(`Seus pais não conseguem mais pagar sua mensalidade. Você passou a usar ${S.fies()}.`, 'bad'); e.payer = 'fies'; fin(cost); return true; }
+    e.payer = 'eu';
+  }
+  if (B.pay(cost)) return true;
+  if (pode) { B.log(`Você não teve dinheiro para a mensalidade e entrou ${G.country !== 'BR' ? 'num empréstimo estudantil' : 'no FIES'}.`, 'bad'); e.payer = 'fies'; fin(cost); return true; }
+  // sem dinheiro e sem direito a outro financiamento: a matrícula tranca (o facul.js guarda o curso para voltar)
+  const m = B.majorDef(e.major);
+  B.log(`Sem dinheiro para a mensalidade e sem direito a outro ${G.country !== 'BR' ? 'empréstimo estudantil' : 'FIES'} (${S.fiesWhy(G)}), você teve que trancar ${e.stage === 'tecnico' ? 'o curso técnico' : e.stage === 'pos' ? 'a pós' : 'a faculdade'}${m ? ` de ${m.name}` : ''}.`, 'bad');
+  e.stage = 'done'; e.cost = 0; e.year = 0;
+  B.stat('hap', -6);
+  return false;
 };
 S.repayLoan = G => {
   const e = G.edu; if (!(e.loan > 0)) return;
   const inc = G.job && B.sys.career && B.sys.career.salary ? (B.sys.career.salary() || 0) : 0;
   const pay = Math.min(e.loan, Math.max(B.price(1500), inc * 0.12));
-  if (G.money >= pay) { B.money(-pay); e.loan -= pay; if (e.loan <= 0) { e.loan = 0; B.log(`Você quitou ${S.fies()}! Liberdade financeira (quase). 🎉`, 'good'); } }
-  else { e.loan = Math.round(e.loan * 1.06); if (B.chance(0.4)) B.log(`Você atrasou a parcela d${G.country !== 'BR' ? 'o empréstimo estudantil' : 'o FIES'}. Os juros agradecem.`, 'bad'); }
+  if (G.money >= pay) { B.money(-pay); e.loan -= pay; e.atr = 0; if (e.loan <= 0) { e.loan = 0; B.log(`Você quitou ${S.fies()}! Liberdade financeira (quase). 🎉`, 'good'); } return; }
+  // atrasou: só a correção da inflação (o FIES não cobra juros sobre juros)
+  e.loan = Math.round(e.loan * (1 + (G.infl || 0.03)));
+  e.atr = (e.atr || 0) + 1;
+  const fora = G.country !== 'BR';
+  if (e.atr >= 3 && !G.flags.fiesReneg) {
+    const v0 = e.loan, d = inc > 0 ? 0.7 : 0.9;
+    e.loan = Math.round(v0 * (1 - d)); e.atr = 0; G.flags.fiesReneg = G.year;
+    B.log(`${fora ? 'O governo abriu uma renegociação das dívidas estudantis' : 'Saiu o programa de renegociação do FIES'}: quem estava em atraso ganhou ${Math.round(d * 100)}% de desconto. A sua dívida caiu de ${B.fmt(v0)} para ${B.fmt(e.loan)}, em parcelas que cabem no ${inc > 0 ? 'salário' : 'bolso, quando entrar algum dinheiro'}.`, 'good');
+    return;
+  }
+  if (e.atr === 1 || B.chance(0.3)) B.log(`Você atrasou a parcela d${fora ? 'o empréstimo estudantil' : 'o FIES'}. O saldo (${B.fmt(e.loan)}) fica corrigido pela inflação até você voltar a pagar.`, 'bad');
 };
 // fora do Brasil não existe FIES: é o empréstimo estudantil do país
 S.fies = () => (B.G.country !== 'BR' ? 'o empréstimo estudantil' : 'o FIES');
@@ -175,7 +253,8 @@ S.graduate = G => {
   } else {
     e.level = Math.max(e.level, 4); e.majors.push(e.major);
     e.degrees.push(`${m.name} (${e.school})`);
-    B.log(`Você se formou em ${m.name}! Jogou o capelo pro alto e tudo. 🎓🎉`, 'good big');
+    // a cerimônia (beca, capelo, juramento) é narrada pelo facul.js ou pelo evento da colação: aqui só o diploma
+    B.log(`Você se formou em ${m.name}! Seu nome saiu na lista de formandos, e a família já avisou o grupo inteiro. 🎓🎉`, 'good big');
     B.memory('Formou-se em ' + m.name, '🎓');
     if (e.grade >= 90) { B.log('Você se formou com honras: summa cum laude!', 'good'); B.setFlag('honors'); }
   }
@@ -247,13 +326,23 @@ S.items = () => {
 };
 S.popName = v => v > 85 ? 'a lenda da escola' : v > 65 ? 'popular' : v > 40 ? 'mais um rosto na multidão' : v > 20 ? 'meio invisível' : 'o alvo das zoeiras';
 
+// frases do "Estudar mais" por etapa, sem repetir na mesma vida até esgotar (B.freshPick, world.js)
+const ESTUDO = {
+  kid: ['Você fez a lição de casa na mesa da cozinha, com a tabuada colada na porta da geladeira.', 'Você leu o livro da escola inteirinho e ainda desenhou uma capa nova pra ele.', 'Você treinou a letra cursiva até o caderno de caligrafia pedir arrego.', 'Você brincou de escolinha com os bichos de pelúcia: deu aula, passou dever e corrigiu as provas. A turma inteira tirou dez.', 'Você estudou com a turma e até aprendeu algo.', 'Você explicou a matéria inteira em voz alta pro espelho, como se desse aula. O espelho não aprendeu, você sim.', 'Você passou a tarde na biblioteca da escola e voltou com três livros e uma carteirinha nova.'],
+  teen: ['Você passou horas na biblioteca.', 'Você fez resumos coloridos com marca-texto.', 'Você assistiu videoaulas até tarde.', 'Você estudou com a turma e até aprendeu algo.', 'Você explicou a matéria inteira em voz alta pro espelho, como se desse aula. O espelho não aprendeu, você sim.', 'Você desligou o celular por uma tarde inteira. Foi estranho, mas rendeu.', 'Você encheu o quarto de post-it com fórmula. Até o espelho do banheiro virou cola.', 'Você refez a lista de exercícios até acertar sem espiar o gabarito.', 'Você montou um cronograma de estudos colorido e, pela primeira vez na vida, cumpriu metade.', 'Você trocou a série da noite por uma pilha de exercícios. A série espera.', 'Você fez mapa mental com setinha, nuvenzinha e três cores de caneta. Ficou lindo e, surpreendentemente, útil.'],
+  facul: ['Você virou a noite na biblioteca da faculdade, à base de café de máquina.', 'Você fez resumos coloridos com marca-texto.', 'Você montou um grupo de estudos que, contra todas as expectativas, estudou.', 'Você leu os textos da xerox inteiros, inclusive as notas de rodapé.', 'Você assistiu videoaulas até tarde e entendeu mais que na aula presencial.', 'Você desligou o celular por uma tarde inteira. Foi estranho, mas rendeu.', 'Você refez as listas de exercícios do semestre passado só pra garantir.', 'Você foi ao plantão de dúvidas do monitor. Era só você e ele, e foi a melhor aula do semestre.']
+};
+const estudoTxt = G => {
+  const e = G.edu, k = ['facul', 'tecnico', 'pos'].includes(e.stage) ? 'facul' : G.me.age < 11 ? 'kid' : 'teen';
+  return B.freshPick ? B.freshPick('sc_estudo_' + k, ESTUDO[k]) : B.pick(ESTUDO[k]);
+};
 S.study = () => {
   const G = B.G, e = G.edu;
   if (!B.limit('study', 2)) return { t: 'Você já estudou demais este ano. Seu cérebro pediu férias.', icon: '🥵' };
   let g = B.rand(3, 8) + (B.trait('esforcado') ? 3 : 0) - (B.trait('preguicoso') ? 2 : 0);
   const g0 = e.grade; e.grade = B.clamp(Math.round(e.grade + g)); g = e.grade - g0; B.stat('int', B.rand(1, 3)); B.stat('hap', -B.rand(0, 3));
   G.yr.studied = true;
-  return { t: B.pick(['Você passou horas na biblioteca.', 'Você fez resumos coloridos com marca-texto.', 'Você assistiu videoaulas até tarde.', 'Você estudou com a turma e até aprendeu algo.', 'Você explicou a matéria inteira em voz alta pro espelho, como se desse aula. O espelho não aprendeu, você sim.', 'Você desligou o celular por uma tarde inteira. Foi estranho, mas rendeu.', 'Você encheu o quarto de post-it com fórmula. Até o espelho do banheiro virou cola.']) + (g > 0 ? ` Sua nota subiu ${g} ${g === 1 ? 'ponto' : 'pontos'}.` : ' Sua nota já está no teto. Estudou pelo prazer, acredite.'), icon: '📖', c: 'good' };
+  return { t: estudoTxt(G) + (g > 0 ? ` Sua nota subiu ${g} ${g === 1 ? 'ponto' : 'pontos'}.` : ' Sua nota já está no teto. Estudou pelo prazer, acredite.'), icon: '📖', c: 'good' };
 };
 S.exam = async () => {
   const G = B.G, e = G.edu;
@@ -454,12 +543,14 @@ S.enroll = async (m, kind) => {
     const pubN = fora ? 'Universidade pública' : 'Federal';
     if (n2 >= S.cutoff(m)) opts.push({ t: `${pubN} (grátis) — passou com ${n2}!`, k: 'pub' });
     else if (n2) falta = `Sua nota (${n2}) não alcançou o corte ${fora ? 'da universidade pública' : 'da federal'} (${S.cutoff(m)}). `;
-    if (!fora && n2 >= 600 && ['pobre', 'media'].includes(G.cls)) opts.push({ t: 'Particular com bolsa ProUni', k: 'prouni' });
+    // ProUni, como o FIES, é para quem ainda não tem diploma de graduação
+    if (!fora && n2 >= 600 && ['pobre', 'media'].includes(G.cls) && !temGraduacao(G)) opts.push({ t: 'Particular com bolsa ProUni', k: 'prouni' });
   }
   const fam = famPays();
   if (fam > cost * 3 && G.me.age < 26) opts.push({ t: `Particular — pais pagam (${B.fmt(cost)}/ano)`, k: 'pais' });
   if (G.money >= cost) opts.push({ t: `Particular — eu pago (${B.fmt(cost)}/ano)`, k: 'eu' });
-  opts.push({ t: fora ? 'Particular com empréstimo estudantil' : `Particular com FIES (empréstimo)`, k: 'fies' });
+  if (S.fiesOk(G)) opts.push({ t: fora ? 'Particular com empréstimo estudantil' : `Particular com FIES (empréstimo)`, k: 'fies' });
+  else falta += `${fora ? 'Empréstimo estudantil' : 'FIES'}: não dá, porque ${S.fiesWhy(G)}. `;
   opts.push({ t: 'Cancelar', k: 'no' });
   const i = await UIx.modal({ icon: m.icon, title: m.name, text: `Duração: ${B.anos(m.yrs)}. ${falta}Como você quer estudar?`, choices: opts.map(o => ({ t: o.t, cls: o.k === 'pub' ? 'good' : '' })) });
   const k = opts[i] && opts[i].k;

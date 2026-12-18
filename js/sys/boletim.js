@@ -208,9 +208,9 @@ const ctxTxt = (G, b, stage) => {
   const fav = favK(G, stage), hat = hatK(G, stage), iF = ks.indexOf(fav), iH = ks.indexOf(hat);
   const best = idx.slice().sort((x, y) => n[y] - n[x] || (y === iF) - (x === iF))[0];
   const worst = idx.slice().sort((x, y) => n[x] - n[y] || (y === iH) - (x === iH))[0];
-  const ult = b.ult, bolN = ult ? 'o último boletim da escola' : `o boletim do ${serie(b.c)}`;
+  const ult = b.ult, bis = b.bis ? ', segunda tentativa' : '', bolN = ult ? 'o último boletim da escola' : `o boletim do ${serie(b.c)}${bis}`;
   return {
-    ks, m: nf(b.m), BOL: B.cap(ult ? 'último boletim da escola' : `boletim do ${serie(b.c)}`), bol: bolN, ser: serie(b.c),
+    ks, m: nf(b.m), BOL: B.cap(ult ? 'último boletim da escola' : `boletim do ${serie(b.c)}${bis}`), bol: bolN, ser: serie(b.c),
     best: nome(ks[best]), bestN: nf(n[best]), worst: nome(ks[worst]), worstN: nf(n[worst]), minN: nf(n[worst]),
     fav: iF >= 0 ? nome(fav) : '', favN: iF >= 0 ? nf(n[iF]) : '', hat: iH >= 0 ? nome(hat) : '', hatN: iH >= 0 ? nf(n[iH]) : '',
     favIn: iF >= 0, hatIn: iH >= 0, iF, iH, hatV: iH >= 0 ? n[iH] : 0, favV: iF >= 0 ? n[iF] : 0, um: b.r.length === 1,
@@ -274,6 +274,20 @@ const T_CC_PARC = [
   c => `${c.BOL}: recuperação em ${lista(c.red)}. Você passou em ${lista(c.ok)}, mas não em ${lista(c.nok)}. O conselho de classe arredondou o resto.`,
   c => `${c.BOL}: média ${c.m}. Na recuperação, ${lista(c.ok)} ${c.ok.length > 1 ? 'foram' : 'foi'}; ${lista(c.nok)}, não. O conselho de classe teve pena e te aprovou.`
 ];
+// aprovado sem nota: 1º e 2º ano (ciclo de alfabetização, ninguém repete) e quem já está dois anos atrasado (school.js, S.passa)
+const T_CICLO = [
+  c => `${c.BOL}: muita nota vermelha pra pouca idade. Mas no ${c.ser} ninguém repete: é a fase de alfabetização, e a professora prometeu reforço desde o primeiro dia do ano que vem.`,
+  c => `${c.BOL}: a professora escreveu "precisa de reforço" em quase tudo. Como o ${c.ser} ainda é fase de alfabetização, você seguiu com a turma, levando um caderno de atividades de férias e um adesivo de estrelinha.`,
+  c => `${c.BOL}: a escola chamou de "fase de alfabetização" e você seguiu com a turma. Em casa, chamaram de "preocupante" e compraram um alfabeto de ímã pra porta da geladeira.`
+];
+const T_FLUXO = [
+  c => `${c.BOL}: média ${c.m}, de novo no vermelho. Como você já está dois anos atrás da sua idade, a escola te mandou para a turma de aceleração, com reforço todo dia e a promessa de não deixar ninguém para trás.`,
+  c => `${c.BOL}: média ${c.m}. Mais um ano no vermelho, mas com dois anos de atraso a regra é seguir: você passou para a série seguinte com um plano de estudos assinado pela coordenação, por você e por quem te leva na escola.`,
+  c => `${c.BOL}: vermelho em ${listaMais(c.red)}. A escola não te segurou de novo: você segue com a turma da sua idade, e a professora de reforço já reservou a sua carteira no contraturno.`,
+  c => `${c.BOL}: vermelho em ${c.nRed}. A coordenação decidiu que repetir de novo não ia ajudar: você segue com a turma, com reforço no contraturno e uma pasta de atividades com o seu nome na capa.`,
+  c => `${c.BOL}: média ${c.m}. Repetir mais uma vez não estava nos planos de ninguém. Você foi para a turma de correção de fluxo, onde todo mundo tem a sua idade e a mesma vontade de terminar a escola.`,
+  c => `${c.BOL}: as notas não ajudaram, mas a idade pesou: com dois anos de atraso, você segue em frente com plano de recuperação e uma professora de reforço que não desiste de ninguém.`
+];
 const T_REP = [
   c => `No boletim, vermelho em ${listaMais(c.red)}. Nem a recuperação nem o conselho de classe deram jeito.`,
   c => `O boletim tinha ${c.red.length} notas vermelhas e média ${c.m}. O conselho de classe até tentou, mas a conta não fechou.`,
@@ -293,17 +307,34 @@ const T_PAL = {
   a: [
     c => `${c.BOL}, assinado pelos preceptores do palácio: média ${c.m}. O mordomo leu em voz alta no jantar, com pausas dramáticas.`,
     c => `${c.BOL} chegou numa bandeja de prata, com lacre real: média ${c.m}, com ${c.bestN} em ${c.best}.`,
-    c => `${c.BOL}: média ${c.m}. Sem colegas na sala, você é ao mesmo tempo ${gg('o melhor e o pior aluno', 'a melhor e a pior aluna')} da turma.`
+    c => `${c.BOL}: média ${c.m}. Sem colegas na sala, você é ao mesmo tempo ${gg('o melhor e o pior aluno', 'a melhor e a pior aluna')} da turma.`,
+    c => `${c.BOL} veio escrito à mão, com caligrafia de convite de casamento: média ${c.m}. O destaque foi ${c.best} (${c.bestN}), anunciado pelo mordomo como se fosse um título de nobreza.`,
+    c => `${c.BOL}: média ${c.m}. O preceptor de etiqueta reclamou que você segura o garfo de sobremesa como quem segura uma caneta. Nas outras matérias, nenhuma queixa.`
   ],
   r: [
     c => `${c.BOL}: ${lista(c.red)} ${c.fic} abaixo de 5. O preceptor deu aula extra no jardim de inverno durante as férias, e você passou.`,
-    c => `${c.BOL}: média ${c.m}, com ${lista(c.red)} no vermelho. Teve prova de recuperação na biblioteca do palácio, fiscalizada por dois guardas e um papagaio. Passou.`
+    c => `${c.BOL}: média ${c.m}, com ${lista(c.red)} no vermelho. Teve prova de recuperação na biblioteca do palácio, fiscalizada por dois guardas e um papagaio. Passou.`,
+    c => `${c.BOL}: vermelho em ${lista(c.red)}. As férias de verão no castelo de campo viraram férias de apostila, com aula à beira do lago. Na prova, você passou.`
   ],
   c: [
     c => `${c.BOL}: média ${c.m}. O Conselho Real se reuniu e decretou que, tecnicamente, você foi ${gg('aprovado', 'aprovada')}. Ninguém ousou discordar.`,
-    c => `${c.BOL}: média ${c.m}. Os preceptores sugeriram repetir o ano; o protocolo sugeriu que não. O protocolo venceu.`
+    c => `${c.BOL}: média ${c.m}. Os preceptores sugeriram repetir o ano; o protocolo sugeriu que não. O protocolo venceu.`,
+    c => `${c.BOL}: média ${c.m} e ${c.nRed} no vermelho. O preceptor-chefe foi chamado ao gabinete do mordomo-mor e saiu de lá com um novo plano de estudos e você, com a série seguinte garantida.`,
+    c => `${c.BOL}: média ${c.m}. A ata da reunião dos preceptores registrou "progresso notável na arte de cumprimentar embaixadores". Foi o bastante para seguir em frente.`,
+    c => `${c.BOL}: média ${c.m}. O decreto de aprovação saiu com selo de cera e tudo, e ninguém na corte comentou o assunto em voz alta.`
   ],
-  x: [c => `No boletim dos preceptores, vermelho em ${listaMais(c.red)}. Nem o Conselho Real conseguiu abafar.`]
+  // ciclo de alfabetização (1º e 2º ano) e correção de fluxo no palácio: sem média na frase (school.js, S.passa)
+  k: [
+    c => `${c.BOL}: os preceptores escreveram "precisa de reforço" em quase tudo, mas o ${c.ser} ainda é fase de alfabetização, e o protocolo manda seguir em frente, com aula extra no jardim de inverno.`,
+    c => `${c.BOL}: muita nota vermelha para alguém tão novo. O preceptor-chefe chamou de "fase de alfabetização", e o protocolo concordou.`
+  ],
+  f: [
+    c => `${c.BOL}: com dois anos de atraso, o protocolo decidiu que ninguém da família real repete de novo. Você segue para a série seguinte, com um preceptor a mais.`
+  ],
+  x: [
+    c => `No boletim dos preceptores, vermelho em ${listaMais(c.red)}. Nem o Conselho Real conseguiu abafar.`,
+    c => `O boletim dos preceptores trouxe média ${c.m} e uma recomendação por escrito: refazer a série. A família real aceitou, desde que a notícia não saísse no jornal.`
+  ]
 };
 const R_PAL_BOM = [
   P => `${P.Q} ${P.v('mandou', 'mandaram')} emoldurar o boletim e pendurar na galeria, entre dois retratos de antepassados com cara de poucos amigos.`,
@@ -348,6 +379,8 @@ const R_CC = [
   (P, c, a) => (a >= 12 ? `${P.Q} ${P.v('decretou', 'decretaram')}: férias sem celular e com uma hora de estudo por dia. Você negociou pra 50 minutos.` : `${P.Q} ${P.v('decretou', 'decretaram')}: férias com caderno de caligrafia e tabuada na porta da geladeira.`),
   (P, c, a) => (a >= 12 ? `${P.Q} ${P.v('pregou', 'pregaram')} um quadro de horários de estudo na porta da geladeira. Tem até coluna de "intervalo de 5 minutos (fiscalizado)".` : `${P.Q} ${P.v('comprou', 'compraram')} um caderno de caligrafia, um de tabuada e um de "atividades divertidas". Nenhum era divertido.`)
 ];
+// ciclo de alfabetização e correção de fluxo: reação de conselho, sem falar em "misericórdia do conselho"
+const R_CCX = R_CC.filter((f, i) => i !== 4);
 const R_REP = [
   (P, c, a) => `${P.Q} não ${P.v('brigou', 'brigaram')}. ${P.v('Ficou', 'Ficaram')} em silêncio, o que foi muito pior.`,
   (P, c, a) => `${P.Q} ${P.v('prometeu', 'prometeram')} conferir o dever de casa todo santo dia no ano que vem. Você sentiu um frio na espinha.`,
@@ -371,10 +404,10 @@ const R_CAIU = [
 const falaPais = (G, b, c, kind) => {
   const P = PAIS(); if (!P) return;
   const a = G.me.age;
-  const arr = { top: R_TOP, bom: R_BOM, ok: R_OK, rec: R_REC, cc: R_CC, rep: R_REP, first: R_FIRST, subiu: R_SUBIU, caiu: R_CAIU }[kind];
+  const arr = { top: R_TOP, bom: R_BOM, ok: R_OK, rec: R_REC, cc: R_CC, ccx: R_CCX, rep: R_REP, first: R_FIRST, subiu: R_SUBIU, caiu: R_CAIU }[kind];
   if (!arr) return;
   const t = B.freshPick('bl_r_' + kind, arr)(P, c, a);
-  if (t) B.log(t, kind === 'top' || kind === 'first' || kind === 'subiu' ? 'good' : kind === 'rep' || kind === 'cc' ? 'bad' : '');
+  if (t) B.log(t, kind === 'top' || kind === 'first' || kind === 'subiu' ? 'good' : kind === 'rep' || kind === 'cc' || kind === 'ccx' ? 'bad' : '');
 };
 
 // ======================================================================
@@ -430,8 +463,14 @@ B.on('year', G => {
   const b = { y: G.year, c: code(pre.st, pre.y), n, m, x: 'a', r: red, rc: [], e: eff, yy: e.year || 0, cr: 0 };
   if (ult) b.ult = 1;
   b.cr = (!trans && !(pre.st === 'fund' && a >= 16) && !(pre.st === 'medio' && a >= 19) && !(s.rp >= 1)) ? 1 : 0;
+  // por que o school.js aprovou (S.passa): no ciclo de alfabetização e na correção de fluxo, a nota não decide
+  const why = G.yr && G.yr.passWhy;
+  // a mesma série pela segunda vez (repetiu no ano passado): o título avisa
+  const hl = s.h[s.h.length - 1];
+  if (hl && hl[1] === code(pre.st, pre.y) && hl[3] === 'x') b.bis = 1;
   let kind = 'ok';
   if (rep) { b.x = 'x'; kind = 'rep'; }
+  else if ((why === 'ciclo' || why === 'fluxo') && (red.length >= 5 || m < 40)) { b.x = 'c'; kind = 'cc'; b.k2 = why; }
   else if (!red.length) { b.x = 'a'; kind = m >= 85 ? 'top' : m >= 70 ? 'bom' : 'ok'; }
   else if (red.length >= 5 || m < 40) { b.x = 'c'; kind = 'cc'; }
   else if (!trans && !pal && a >= 10 && red.length <= 3 && G.year - (s.pp ?? -99) >= 3 && B.chance(0.6)) { b.x = 'p'; kind = 'pend'; }
@@ -451,10 +490,12 @@ B.on('year', G => {
   if (b.x === 'a' && n.every(v => v >= 100)) { t = B.freshPick('bl_perf', T_PERF)(c); B.memory('Boletim só com nota 10', '💯'); }
   else if (b.x === 'a') t = B.freshPick('bl_' + kind, kind === 'top' ? T_TOP : kind === 'bom' ? T_BOM : T_OK)(c);
   else if (b.x === 'r') t = a <= 9 ? B.freshPick('bl_reck', T_REC_KID)(c) : B.freshPick('bl_rec', T_REC)(c);
+  else if (b.x === 'c' && b.k2) t = b.k2 === 'ciclo' ? B.freshPick('bl_ciclo', T_CICLO)(c) : B.freshPick('bl_fluxo', T_FLUXO)(c);
   else if (b.x === 'c') t = a <= 9 ? (b.rec ? B.freshPick('bl_cckr', T_CC_KREC)(c) : B.freshPick('bl_cck', T_CC_KID)(c)) : c.ok.length && c.nok.length ? B.freshPick('bl_ccp', T_CC_PARC)(c) : b.rec ? B.freshPick('bl_ccr', T_CC_REC)(c) : B.freshPick('bl_cc', T_CC)(c);
   else if (b.x === 'x') t = B.freshPick('bl_rep', T_REP)(c);
   else t = B.freshPick('bl_pend', T_PEND)(c);
-  if (pal && T_PAL[b.x]) t = B.freshPick('bl_pal_' + b.x, T_PAL[b.x])(c);
+  if (pal && b.k2) t = B.freshPick('bl_pal_' + b.k2, b.k2 === 'ciclo' ? T_PAL.k : T_PAL.f)(c);
+  else if (pal && T_PAL[b.x]) t = B.freshPick('bl_pal_' + b.x, T_PAL[b.x])(c);
   const cls = b.x === 'x' || b.x === 'c' ? 'bad' : kind === 'top' || kind === 'bom' ? 'good' : '';
   if (trans) logAntes('📋 ' + t, cls, /concluiu o Ensino Fundamental|se formou no Ensino Médio|Ensino Médio pela escola da unidade/); else B.log('📋 ' + t, cls);
   // primeira vez: matéria favorita e odiada
@@ -476,6 +517,7 @@ B.on('year', G => {
     let pk = first && (b.x === 'a' || b.x === 'r') && a <= 9 ? 'first' : kind;
     if (pk !== 'first' && (b.x === 'a' || b.x === 'r') && dm >= 15) pk = 'subiu';
     else if (pk !== 'first' && (b.x === 'a' || b.x === 'r') && dm <= -15) pk = 'caiu';
+    if (b.k2 && pk === 'cc') pk = 'ccx';
     c.prev = prevM == null ? '' : nf(prevM);
     const sempre = pk === 'first' || pk === 'subiu' || pk === 'caiu' || kind === 'rep';
     if (pal) { const P = PAIS(); if (P && (b.x !== 'a' || kind === 'top') && B.chance(0.5)) B.log(B.freshPick(b.x === 'a' ? 'bl_rpal_b' : 'bl_rpal_m', b.x === 'a' ? R_PAL_BOM : R_PAL_MAU)(P), b.x === 'a' ? 'good' : 'bad'); }
@@ -536,8 +578,9 @@ const fimRec = (G, c, ok, notaMin, notaMax, ruim) => {
     b.rc = b.r.map(i => [i, rnd5(notaMin, notaMax)]); b.x = 'r'; setHist(st(), b);
     return { ok: true, n: notasTxt(b.rc) };
   }
+  // a aprovação já foi decidida pela nota no school.js (S.passa): recuperação perdida vira conselho de classe,
+  // nunca uma segunda reprovação sorteada aqui (ruim e reprova() ficam só por compatibilidade)
   b.rc = [];
-  if (B.chance(ruim) && reprova(G, b)) return { rep: true };
   b.x = 'c'; setHist(st(), b);
   return { cc: true };
 };

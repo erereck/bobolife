@@ -329,7 +329,26 @@ C.workHard = () => {
   if (!B.limit('workhard', 1)) return { t: 'Você já está se matando de trabalhar este ano.', icon: '😵' };
   const j = B.G.job; j.perf = B.clamp(j.perf + B.rand(6, 12)); B.G.yr.workHard = true;
   B.stat('hea', -B.rand(1, 4)); B.stat('hap', -B.rand(1, 4));
-  return { t: B.pick(B.officeJob() ? ['Você chegou cedo e saiu tarde a semana toda.', 'Você respondeu e-mails até de madrugada.', `Você entregou o relatório antes do prazo. ${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`] : ['Você chegou cedo e saiu tarde a semana toda.', 'Você fez o serviço de dois e ainda cobriu a folga de um colega.', `Você terminou tudo antes do prazo. ${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`]), icon: '💪', c: 'good' };
+  // frases sem repetir na mesma vida até esgotar (B.freshPick, world.js): é uma ação que muita gente clica todo ano
+  const desconf = `${B.cap(oChefe())} ficou ${B.gp(chefe(), 'desconfiado', 'desconfiada')}.`;
+  const L = B.officeJob() ? [
+    'Você chegou cedo e saiu tarde a semana toda.',
+    'Você respondeu e-mails até de madrugada.',
+    `Você entregou o relatório antes do prazo. ${desconf}`,
+    'Você zerou a caixa de entrada pela primeira vez desde a contratação. Durou quarenta minutos, mas foi lindo.',
+    'Você almoçou na mesa, entre uma planilha e outra, e derrubou farofa no teclado. A planilha ficou pronta.',
+    'Você ficou até o segurança apagar as luzes do andar. Ele te deu boa-noite com pena.',
+    'Você organizou a pasta compartilhada que ninguém organizava desde 2019. O time te olha diferente agora.'
+  ] : [
+    'Você chegou cedo e saiu tarde a semana toda.',
+    'Você fez o serviço de dois e ainda cobriu a folga de um colega.',
+    `Você terminou tudo antes do prazo. ${desconf}`,
+    'Você pegou o turno mais puxado da escala sem reclamar (muito).',
+    'Você aprendeu o serviço do colega que saiu de férias e fez os dois sem ninguém pedir.',
+    'Você foi a primeira pessoa a chegar e a última a sair em todos os dias do mês.',
+    'Você resolveu aquele problema que estava parado havia semanas. Ninguém sabe como; nem você.'
+  ];
+  return { t: B.freshPick ? B.freshPick(B.officeJob() ? 'cr_duro_of' : 'cr_duro_op', L) : B.pick(L), icon: '💪', c: 'good' };
 };
 C.overtime = () => {
   if (!B.limit('overtime', 2)) return { t: 'O RH limitou suas horas extras. Vá pra casa.', icon: '🏠' };

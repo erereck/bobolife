@@ -197,7 +197,7 @@ B.killNpc = (p, cause = 'causas naturais') => {
   p.alive = false; p.deathAge = p.age; p.deathYear = B.G && B.G.year; p.cause = cause;
   const close = ['mae', 'pai', 'irmao', 'conjuge', 'filho', 'melhoramigo', 'namorado', 'noivo', 'pet', 'avo'].includes(p.rel);
   if (close) { B.stat('hap', -B.rand(10, 25)); B.memory(`${B.relName(p)} ${B.first(p)} faleceu`, '🕯️'); }
-  B.log(`${B.relName(p)} ${B.name(p)} faleceu aos ${p.age} anos (${cause}).`, 'bad');
+  B.log(`${B.relName(p)} ${B.name(p)} faleceu aos ${B.anos(p.age)} (${cause}).`, 'bad');
   if (B.onNpcDeath) B.onNpcDeath(p, cause);
 };
 
@@ -290,7 +290,7 @@ B.die = (cause = 'causas naturais') => {
   const G = B.G; if (G.dead) return;
   G.dead = { cause, age: G.me.age, year: G.year };
   G._queue = []; // nada de popup depois da morte
-  B.log(`Você morreu aos ${G.me.age} anos. Causa: ${cause === 'causas naturais' ? 'morte natural' : cause}.`, 'bad big');
+  B.log(`Você morreu aos ${B.anos(G.me.age)}. Causa: ${cause === 'causas naturais' ? 'morte natural' : cause}.`, 'bad big');
 };
 B.jail = (years, crime) => { if (B.sys && B.sys.crime) return B.sys.crime.imprison(years, crime); };
 

@@ -15,6 +15,9 @@ const pick = a => (a && a.length ? B.pick(a) : null);
 const comPais = () => { const G = B.G; return !G.home && !G.rent && B.parents().some(p => !p.away); };
 // mora por conta própria (aluguel/casa do sistema de imóveis, ou a mudança narrada pelos eventos a_/x_)
 const sozinho = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || (f.a_morou_sozinho && !f.ya_voltou_pais) || (f.republica && !f.ya_voltou_pais)); };
+// aluguel (e financiamento) só entra nas escolhas se cabe: quem tem renda, ou guardou o bastante (sem renda, a dívida crescia sem fim no cheque especial)
+const cabe = cost => { const M = B.sys.money, G = B.G; return !(M && M.noIncome && M.noIncome(G)) || (G.money || 0) >= P(cost); };
+const temRenda = () => { const M = B.sys.money; return !(M && M.noIncome && M.noIncome(B.G)); };
 const alugar = (name, cost) => { const G = B.G; G.rent = { name, cost }; G.home = null; G.flags.ya_voltou_pais = false; B.setFlag('movedOut'); };
 const carro = () => (B.G.assets || []).find(a => a && a.kind === 'carro' && a.cat !== 'bike' && (a.cond == null || a.cond > 5));
 const amigo = f => pick(B.friends().filter(f || (() => true)));
@@ -61,8 +64,9 @@ EV({
   icon: '📏', title: 'Indireta direta',
   text: (G, c) => `${B.cap(B.gp(c.m, 'seu pai', 'sua mãe'))} começou a medir o seu quarto com uma trena. "É só pra ver se cabe uma esteira", ${ele(c.m)} disse, sem te olhar nos olhos.`,
   choices: [
-    { t: () => `Alugar uma quitinete (${R$(P(14000))}/ano)`, fx: (G, c) => { alugar('Quitinete no centro', 14000); B.stat('hap', 6); B.memory('Saiu da casa dos pais', '📦'); return ok('Você alugou uma quitinete. No dia da mudança, a esteira já estava no seu quarto. Ninguém perdeu tempo.'); } },
-    { t: () => `Dividir uma república (${R$(P(7000))}/ano)`, fx: () => { alugar('Quarto em república', 7000); B.stat('hap', 4); B.memory('Saiu da casa dos pais', '📦'); return 'Você foi morar numa república com quatro desconhecidos e um gato que ninguém sabe de quem é.'; } },
+    { cond: () => cabe(14000), t: () => `Alugar uma quitinete (${R$(P(14000))}/ano)`, fx: (G, c) => { alugar('Quitinete no centro', 14000); B.stat('hap', 6); B.memory('Saiu da casa dos pais', '📦'); return ok('Você alugou uma quitinete. No dia da mudança, a esteira já estava no seu quarto. Ninguém perdeu tempo.'); } },
+    { cond: () => cabe(7000), t: () => `Dividir uma república (${R$(P(7000))}/ano)`, fx: () => { alugar('Quarto em república', 7000); B.stat('hap', 4); B.memory('Saiu da casa dos pais', '📦'); return 'Você foi morar numa república com quatro desconhecidos e um gato que ninguém sabe de quem é.'; } },
+    { t: 'Prometer sair de casa no primeiro salário', cond: () => !cabe(7000), fx: (G, c) => { B.bond(c.m, 2); B.stat('hap', -1); return 'Sem renda, aluguel nenhum fecha a conta. Você prometeu sair no primeiro salário, e a trena voltou pra gaveta. Por enquanto.'; } },
     { t: 'Fingir que não entendeu', fx: (G, c) => { B.bond(c.m, -3); B.stat('hap', 1); return 'Você elogiou a ideia da esteira e se ofereceu pra ajudar a montar. No seu quarto. Com você dentro. A guerra fria continua.'; } }
   ]
 });
@@ -517,7 +521,7 @@ EV({
   choices: [
     { t: 'Comprar à vista', cond: () => B.cash() >= P(11000), fx: () => { B.money(-P(11000)); carroVelho(P(11000)); B.stat('hap', 8); return ok('O carro é seu! A chave vem num chaveiro de pelúcia. O "barulhinho" é um gemido metálico em toda curva.'); } },
     { t: 'Chorar o preço', cond: () => B.cash() >= P(8000), fx: () => { if (B.chance(B.trait('malandro') || B.trait('carismatico') ? 0.7 : 0.4)) { B.money(-P(8000)); carroVelho(P(8000)); B.stat('hap', 8); return ok(`Você chorou tanto que o tio baixou pra ${R$(P(8000))} e ainda deixou o tapete de bolinha.`); } return ruim('O tio se ofendeu: "esse carro é da família!". Vendeu pra outra pessoa no dia seguinte.'); } },
-    { t: 'Financiar em 48x', fx: () => { B.money(-P(14000)); carroVelho(P(11000)); B.stat('hap', 5); return 'Financiou em 48x. Vai pagar o preço de quase dois carros, mas tem um. Mais ou menos.'; } },
+    { t: 'Financiar em 48x', cond: () => temRenda(), fx: () => { B.money(-P(14000)); carroVelho(P(11000)); B.stat('hap', 5); return 'Financiou em 48x. Vai pagar o preço de quase dois carros, mas tem um. Mais ou menos.'; } },
     { t: 'Continuar de ônibus', fx: () => 'Você seguiu de ônibus. Já sabe o nome do motorista e quem desce em cada ponto.' }
   ]
 });

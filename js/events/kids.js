@@ -573,7 +573,8 @@ B.ev({
 B.ev({
   id: 'k_professora_brava', min: 7, max: 11, p: 0.08, icon: '👩‍🏫', title: 'Professora brava',
   cond: esc,
-  setup: () => ({ n: B.pick(['Dona Cleide', 'Dona Marlene', 'a professora Zuleide', 'Dona Neusa']) }),
+  // morando fora, a professora tem nome do país (nada de "Dona Marlene" em Houston)
+  setup: G => ({ n: G.country && G.country !== 'BR' && B.firstName ? 'a professora ' + B.firstName('f', G.country) : B.pick(['Dona Cleide', 'Dona Marlene', 'a professora Zuleide', 'Dona Neusa']) }),
   text: (G, c) => `${B.cap(c.n)} te pegou conversando no meio da explicação. Ela abaixou os óculos, devagar.`,
   choices: [
     { t: 'Pedir desculpas', fx: () => { S('karma', 1); nota(1); return 'Ela aceitou, mas anotou seu nome num caderninho misterioso.'; } },

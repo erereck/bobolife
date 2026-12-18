@@ -98,9 +98,17 @@ const knowOf = (code, G = B.G) => {
 const lvOf = (code, G = B.G) => Math.max(lvCourse(code, G), Math.min(3, Math.floor(knowOf(code, G) / 25)));
 CS.lvOf = lvOf;
 
+// ---------- cursos 60+: o dono é a Melhor idade (senior.js) ----------
+// Informática para 60+ e a UATI existiam nos dois menus, com regras diferentes. Com o senior.js no jogo, a matrícula
+// é lá (Atividades → Melhor idade) e o certificado de lá entra na lista daqui (G.cs.certs); sem ele, valem os daqui.
+const SN_DONO = { cs_idoso_info: 'info', cs_uati: 'unati' };
+const snTem = () => { const SN = B.sys.senior; return !!(SN && Array.isArray(SN.acts) && typeof SN.view === 'function'); };
+const noSenior = c => !!(SN_DONO[c.id] && snTem());
+
 // ---------- regras de matrícula: devolve o motivo de bloqueio ou null ----------
 CS.why = (c, G = B.G) => {
   const s = st(G), a = G.me.age;
+  if (noSenior(c)) return 'Fica em Atividades → Melhor idade.';
   if (G.prison || B.away() || royalOn(G)) return 'Não dá para se matricular agora.';
   if (s.cur && s.cur.id === c.id) return 'Você já está matriculad' + B.o() + ' nele.';
   if (s.cur) return 'Um curso por vez: termine (ou tranque) o atual antes.';
@@ -250,7 +258,9 @@ B.on('year', G => {
 // ---------- telas ----------
 const row = (c, G = B.G) => {
   const why = CS.why(c, G);
-  return { icon: c.i, t: c.n, s: why || `${durTxt(c)} · ${priceTxt(c, G)}`, dis: !!why, fn: CS.enroll(c) };
+  // adulto sem dinheiro para a primeira parcela: o item já avisa quanto falta (antes, só o toast depois do clique)
+  const p = !why && G.me.age >= 18 ? parcelOf(c) : 0, falta = p > 0 && (G.money || 0) < p ? ` · faltam ${B.fmt(p - Math.max(0, G.money || 0))}` : '';
+  return { icon: c.i, t: c.n, s: why || `${durTxt(c)} · ${priceTxt(c, G)}${falta}`, dis: !!why, fn: CS.enroll(c) };
 };
 
 CS.langView = code => () => {
@@ -321,7 +331,16 @@ CS.view = () => {
   if (br && a >= 15) { items.push({ h: 'Concurso' }); byCat('concurso').forEach(c => items.push(row(c, G))); }
   items.push({ h: 'Cursos online' });
   byCat('online').forEach(c => items.push(row(c, G)));
-  if (a >= 50) { items.push({ h: 'Terceira idade' }); byCat('idoso').filter(c => br || !c.br).forEach(c => items.push(row(c, G))); }
+  if (a >= 50) {
+    items.push({ h: 'Terceira idade' });
+    const idoso = byCat('idoso').filter(c => br || !c.br);
+    idoso.filter(c => !noSenior(c)).forEach(c => items.push(row(c, G)));
+    // os da Melhor idade: um atalho para lá (a partir dos 60), em vez de uma segunda matrícula com regra diferente
+    const deLa = idoso.filter(noSenior);
+    if (deLa.length) items.push(a >= 60 && !G.prison && !B.away()
+      ? { icon: B.g('👴', '👵'), t: 'Informática e UATI', s: 'Ficam em Melhor idade: um módulo ou semestre por ano, com certificado', go: true, fn: () => UI().push(B.sys.senior.view) }
+      : { icon: '🏛️', t: 'Informática e UATI', s: 'A partir dos 60, em Atividades → Melhor idade', dis: true });
+  }
   items.push({ h: 'Certificados', r: `${s.certs.length}` });
   items.push({ icon: '📜', t: 'Ver certificados', s: s.certs.length ? 'Sua lista de conquistas' : 'Nenhum ainda', go: true, fn: () => UI().push(CS.certView) });
   return { title: 'Cursos', items };
@@ -378,7 +397,8 @@ const uses = [
       `${nm} mandou print de uma mensagem de erro com cinco pontos de exclamação. Você explicou o que era num áudio de um minuto, e ${ele} ficou ${B.gp(c.a, 'impressionado', 'impressionada')}.`,
       `A impressora da casa de ${nm} parou pela terceira vez. Você desligou e ligou de novo, e agora ${ele} jura que você é ${B.g('técnico', 'técnica')} de informática.`
     ]), c: 'good' }; } },
-  { id: 'cs_ev_golpe_vovo', min: 60, p: 0.12, cond: G => okG(G) && hasCert('cs_idoso_info', G), cd: 3, max: 3,
+  // vale o certificado daqui ou o da Melhor idade (senior.js grava o mesmo id; saves antigos só têm a flag sn_digital)
+  { id: 'cs_ev_golpe_vovo', min: 60, p: 0.12, cond: G => okG(G) && (hasCert('cs_idoso_info', G) || !!(G.flags && G.flags.sn_digital)), cd: 3, max: 3,
     fx: G => { B.stat('hap', 2); return B.freshPick('cs_golpe', [
       `Chegou mensagem: "${B.g('Vô', 'Vó')}, troquei de número, me faz um ${pixW(G)} urgente?" Você lembrou da aula: golpe sempre tem pressa. Nada saiu da conta.`,
       'Uma ligação dizia que sua conta seria bloqueada. Você desligou e ligou para o banco pelo número do cartão. Era golpe.',
@@ -398,8 +418,9 @@ const uses = [
 // rolagem própria (não disputa as 3 vagas automáticas do sorteio de eventos): no máximo 1 uso por ano,
 // cada um com cooldown (cd) e teto por vida (max); tudo vai para o diário
 B.on('year', G => {
-  if (!okG(G) || !G.cs) return;
-  const s = G.cs;
+  // save antigo com o curso da Melhor idade (só a flag sn_digital): cria o estado daqui para o golpe evitado
+  if (!okG(G) || !(G.cs || (G.flags && G.flags.sn_digital))) return;
+  const s = st(G);
   s.u = s.u || {};
   for (const u of B.shuffle(uses.slice())) {
     if (G.me.age < u.min) continue;

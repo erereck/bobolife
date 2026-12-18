@@ -75,7 +75,7 @@ const cnhFlow = async () => {
   if (B.age() < 18) return { t: 'Idade mínima: 18.', icon: '🙅' };
   if (lic(G).carro) return { t: 'Você já tem habilitação de carro.', icon: '🪪' };
   const novo = !st.aulas, custo = B.price(novo ? 3200 : REEX);
-  if (G.money < custo) return { t: `${novo ? 'O curso da autoescola, com as taxas do exame, custa' : 'O reexame, com duas aulas de reforço, custa'} ${R(custo)}.`, icon: '💸', c: 'bad' };
+  if (G.money < custo) return { t: `${novo ? 'O curso da autoescola, com as taxas do exame, custa' : 'O reexame, com duas aulas de reforço, custa'} ${R(custo)}, e faltam ${R(custo - Math.max(0, G.money))} na sua conta. Dá para juntar e voltar depois.`, icon: '💸', c: 'bad' };
   if (!B.limit('vl_ins', 2)) return { t: 'Você já fez duas provas este ano. A autoescola pediu para voltar no ano que vem, com calma.', icon: '⏳' };
   B.pay(custo);
   st.aulas = true;
@@ -113,7 +113,7 @@ const renova = () => UI().act(() => {
   if (!st.venc) return null;
   if (!B.limit('vl_ren', 1)) return { t: 'O exame já foi feito este ano. A clínica pediu para voltar no ano que vem.', icon: '🩺' };
   const c = B.price(260);
-  if (!B.pay(c)) return { t: `O exame médico custa ${R(c)}.`, icon: '💸', c: 'bad' };
+  if (!B.pay(c)) return { t: `O exame médico custa ${R(c)}, e faltam ${R(c - Math.max(0, G.money))} na sua conta.`, icon: '💸', c: 'bad' };
   if (G.me.hea < 20 || !B.chance(B.clamp(0.55 + G.me.hea / 150, 0.55, 0.95))) return { t: pick('vl_ren_nao', ['O médico pediu óculos novos antes de qualquer volante. Você saiu do consultório lendo placa de longe, para treinar.', 'A pressão estava alta demais para o exame. O médico pediu para voltar com calma e sem cafezinho.', `Reprovad${B.o()} no teste de visão. Em sua defesa, a última linha da tabela era minúscula.`]) + ' Nova tentativa no ano que vem.', icon: '🩺', c: 'bad' };
   st.venc = false; st.renY = G.year + 3;
   return { t: pick('vl_ren_ok', ['Exame médico aprovado: vista, reflexo e pressão em ordem. Carteira renovada por mais três anos.', 'O médico mandou ler a última linha da tabela e você leu até o nome da gráfica. Carteira renovada por três anos.']), icon: '🪪', c: 'good' };

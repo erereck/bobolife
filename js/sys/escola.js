@@ -638,8 +638,9 @@ const viewTurma = () => {
   }
   return { title: pal ? 'Aulas no palácio' : 'Minha turma', items };
 };
+// quem repetiu ainda está na escola aos 18 ou 19: o menu segue enquanto houver escola (cond), como o boletim
 B.addMenu('career', {
-  id: 'es_turma', order: 5, top: true, min: 6, max: 17,
+  id: 'es_turma', order: 5, top: true, min: 6, max: 21,
   cond: () => emEscola(),
   item: () => (palacio()
     ? { icon: '🏰', t: 'Aulas no palácio', s: 'Preceptores, etiqueta e esgrima', go: true, fn: () => B.ui.push(viewTurma) }

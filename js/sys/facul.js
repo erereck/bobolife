@@ -421,8 +421,17 @@ const formatura = (G, c) => {
   // a colação do evento sc_formatura_facul já aconteceu neste ano: nada de segunda beca
   if (evAge('sc_formatura_facul') === G.me.age) return;
   const n = (G.edu.majors || []).length;
-  if (n > 1) { B.log(`${n === 2 ? 'Segunda' : n === 3 ? 'Terceira' : 'Mais uma'} colação de grau da vida, agora em ${nomeCurso(c.major)}. Desta vez você já sabia prender o capelo com grampo.`, 'good'); return; }
-  B.log(B.pick(BECA)(), 'good');
+  if (n > 1) {
+    const qual = n === 2 ? 'Segunda' : n === 3 ? 'Terceira' : 'Mais uma', cur = nomeCurso(c.major);
+    B.log(fresh('uv_colacao_n', [
+      () => `${qual} colação de grau da vida, agora em ${cur}. Desta vez você já sabia prender o capelo com grampo.`,
+      () => `${qual} colação de grau, agora em ${cur}. A família já trouxe almofada, garrafa d'água e paciência para os trezentos nomes antes do seu.`,
+      () => `${qual} colação de grau da vida, em ${cur}. Na hora do juramento, você recitou o do curso anterior por engano, e só o reitor percebeu.`,
+      () => `${qual} formatura, agora em ${cur}. Você alugou a mesma beca da última vez, e a loja te deu desconto de cliente fiel.`
+    ])(), 'good');
+    return;
+  }
+  B.log(fresh('uv_beca', BECA)(), 'good');
 };
 const RES_POS = [
   () => `Aprovad${B.o()} depois de três horas de perguntas, duas crises de tosse e um café que esfriou intocado no copo.`,

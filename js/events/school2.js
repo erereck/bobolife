@@ -29,7 +29,8 @@ const polXP = d => { B.G.flags.politicalXP = (B.G.flags.politicalXP || 0) + d; }
 // pessoas
 const paisBond = d => B.parents().forEach(p => B.bond(p, d));
 const par = () => one(B.parents().filter(p => !p.away));
-const mae = () => one(B.npcs('mae'));
+// mãe ausente (p.away) não aparece na plateia nem na cozinha: só quem está presente
+const mae = () => one(B.npcs('mae').filter(p => !p.away));
 const amigo = () => one(B.friends());
 const bff = () => one(B.npcs('melhoramigo')) || amigo();
 const rel = p => B.relName(p).toLowerCase();
@@ -299,7 +300,7 @@ B.ev({
 B.ev({
   id: 'sc_dia_maes_palco', min: 6, max: 10, p: 0.07, icon: '🌷', title: 'Homenagem no pátio',
   cond: fundI,
-  setup: () => { const p = mae() || par() || one(B.npcs('avo')); return p ? { p } : null; },
+  setup: () => { const p = mae() || par() || one(B.npcs('avo').filter(x => !x.away)); return p ? { p } : null; },
   text: (G, c) => `A escola preparou uma apresentação de dança para o ${c.p.rel === 'mae' ? 'Dia das Mães' : 'Dia da Família'}. Você está na primeira fila e ${seu(c.p)} está na plateia, gravando desde antes de começar.`,
   choices: [
     { t: 'Dançar a coreografia certinha', fx: (G, c) => { B.bond(c.p, 6); B.skill('danca', 2); return ok(`Você não errou um passo. ${Seu(c.p)} chorou tanto que precisou de um lenço emprestado.`); } },
@@ -1375,8 +1376,9 @@ function interMem(c) { B.memory(`Intercâmbio em ${c.v.city}, ${c.C.name}`, c.C.
 B.ev({
   id: 'sc_tcc_1', min: 19, max: 45, p: 0.3, icon: '👻', title: 'Cadê a orientação?',
   cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) >= anosCurso(G) - 2,
-  setup: () => ({ pf: prof(true) }),
-  text: (G, c) => `${B.cap(orient(c.pf))} de TCC, ${c.pf.n}, não responde e-mails há 47 dias. A última mensagem dizia apenas: "vou ver e te falo".`,
+  // o sumiço e a última mensagem variam (o número fica no ctx, para o texto não mudar se o popup for restaurado)
+  setup: () => ({ pf: prof(true), d: B.rand(23, 96), u: B.rand(0, 3) }),
+  text: (G, c) => `${B.cap(orient(c.pf))} de TCC, ${c.pf.n}, não responde e-mails há ${c.d || 47} dias. A última mensagem dizia apenas: "${['vou ver e te falo', 'semana que vem a gente conversa', 'ótimo começo, mas', 'me manda de novo que eu não achei'][c.u || 0]}".`,
   choices: [
     { t: 'Acampar na porta da sala', fx: (G, c) => {
       if (L(0.55)) { B.setFlag('sc_tcc', 2); return ok(`No terceiro dia de plantão, ${pEle(c.pf)} apareceu com um café na mão. Vocês tiveram uma reunião de 12 minutos que salvou o semestre.`); }

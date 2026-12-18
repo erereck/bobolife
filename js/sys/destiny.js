@@ -675,8 +675,27 @@ DS.nickFuneral = nickFuneral;
 // ano ainda tiver espaço. Continuam sendo eventos normais: fila salva, valid() e escolhas revalidadas no clique.
 const MINE = ['ds_capsula', 'ds_apelido', 'ds_vidente'];
 let EVS = null;
+// O pacote roda ANTES do sorteio comum (89) e, quando um dos três dispara, ele ocupa as vagas de popup do sorteio
+// naquele ano (G.yr.dsCap = quantos popups comuns ainda cabem): a cápsula com a ficha já são três telas (cabe 0);
+// a vidente e o apelido são uma tela só (cabe mais 1). Antes, a cápsula vinha por cima de outros dois popups
+// (aos 10 anos, ainda com a retrospectiva da infância). Ano de retrospectiva (10, 20, 30...) fica de fora.
+// Capítulos de história (chain) e eventos forçados passam sempre.
+const fe0 = B.fireEvent;
+if (typeof fe0 === 'function' && !fe0._ds) {
+  B.fireEvent = function (e, force) {
+    const G = B.G, y = G && G.yr;
+    if (force || !e || !e.choices || e.chain || !y || y.dsCap == null || MINE.includes(e.id)) return fe0.apply(this, arguments);
+    if (y.dsCap <= 0) return false;
+    const r = fe0.apply(this, arguments);
+    if (r) y.dsCap--;
+    return r;
+  };
+  B.fireEvent._ds = true;
+}
 B.on('year', G => {
   if (!G || !G.me || G.dead || G.prison || B.away() || !budget(G)) return;
+  const W = B.sys.world;
+  if ((B.anoCheio && B.anoCheio(G)) || (W && W.retroYear && W.retroYear(G))) return;
   if (!EVS) EVS = MINE.map(id => B.EVENTS.find(e => e.id === id)).filter(Boolean);
   const room = B.meta && B.meta.settings && B.meta.settings.fast ? 2 : 3, a = G.me.age;
   for (const e of B.shuffle(EVS)) {
@@ -684,10 +703,14 @@ B.on('year', G => {
     if (a < e.min || a > e.max || (G.evDone && G.evDone[e.id] != null)) continue;
     let ok = false; try { ok = !e.cond || !!e.cond(G); } catch (er) { ok = false; }
     if (!ok || !B.chance(e.yp || 0.05)) continue;
-    B.fireEvent(e);
+    if (B.fireEvent(e) && G.yr) {
+      G.yr.dsCap = e.id === 'ds_capsula' ? 0 : 1;
+      // as duas telas da ficha contam no total do ano (B.anoCheio): metas, ZapZap urgente e afins esperam o ano que vem
+      if (e.id === 'ds_capsula') G.yr.npop = (G.yr.npop || 0) + 2;
+    }
     break;
   }
-}, 91);
+}, 89);
 
 B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;
