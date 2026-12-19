@@ -259,7 +259,15 @@ B.on('year', G => {
   if (w === 'sem' || w === 'palacio') return;
   if (s.astral >= 80) { S('hap', 2); if (B.chance(0.2)) B.log(B.pick(['🏡 Sua casa está um brinco: as visitas tiram foto da sala e perguntam o nome da sua planta.', '🏡 Chegar em casa virou a melhor parte do dia. Até o capacho parece sorrir.', '🏡 Sua casa está tão gostosa que você recusou dois convites só pra ficar nela. Sem culpa.'])); }
   else if (s.astral >= 65) S('hap', 1);
-  else if (s.astral < 20) { S('hap', -3); if (B.chance(0.35)) B.log(B.pick(['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".']), 'bad'); }
+  else if (s.astral < 20) {
+    S('hap', -3);
+    // a casa largada aparece no diário de tempos em tempos (no máximo a cada 3 anos), sem repetir a frase na mesma vida até esgotar
+    if (G.year - (s.lgY || 0) >= 3 && B.chance(0.35)) {
+      s.lgY = G.year;
+      const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou três portas e apagou duas luzes. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e ninguém teve coragem de procurar. A casa está pedindo socorro.'];
+      B.log(B.freshPick ? B.freshPick('hm_largada', L) : B.pick(L), 'bad');
+    }
+  }
   else if (s.astral < 35) S('hap', -1);
 }, 72);
 

@@ -70,7 +70,8 @@ B.on('year', G => {
       a.cond = B.clamp((a.cond ?? 90) - B.rand(1, 4));
       if (a.loan > 0) {
         const pay = Math.min(a.loan, a.yearly || 0);
-        { B.money(-pay); a.loan -= pay; if (a.loan <= 0) { a.loan = 0; B.log(`Financiamento quitado: ${a.name}! O imóvel agora é todo seu. 🏠`, 'good'); B.memory('Quitou a casa própria', '🔑'); } }
+        // contrato do casapropria.js (a.cp com juros): a quitação sai lá (ordem 71), numa linha só
+        { B.money(-pay); a.loan -= pay; if (a.loan <= 0) { a.loan = 0; if (!(a.cp && a.cp.r != null)) { B.log(`Financiamento quitado: ${a.name}! O imóvel agora é todo seu. 🏠`, 'good'); B.memory('Quitou a casa própria', '🔑'); } } }
       }
       const iptu = Math.round(a.value * 0.006); G.money -= iptu;
       if (a.tenant) {

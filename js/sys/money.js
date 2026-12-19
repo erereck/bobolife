@@ -147,15 +147,17 @@ B.on('year', G => {
     } else {
       // falência pessoal de verdade (deve mais do que tem): liquida os bens pela metade e renegocia o resto
       let got = 0;
+      const casas = G.assets.filter(a => a && (a.kind === 'casa' || a.kind === 'planta')).map(a => String(a.name || 'imóvel').replace(/ \(na planta\)$/, '') + (a.uid === G.home ? ' (onde você morava)' : ''));
+      const leilao = casas.length ? ` Na lista do leilão: ${lista(casas.map(n => n[0].toLowerCase() + n.slice(1)))}.` : '';
       for (const a of G.assets.slice()) { got += Math.max(0, Math.round(a.value * 0.5) - (B.sys.assets && B.sys.assets.payoff ? B.sys.assets.payoff(a) : (a.loan || 0))); }
       G.assets = []; G.home = null;
       for (const b of (G.biz || [])) got += Math.round(b.value * 0.4);
       G.biz = [];
       got += Math.round(M.portfolioValue(G)); G.invest.stocks = {}; G.invest.crypto = {}; G.invest.poup = 0; G.invest.tes = 0;
       G.money = Math.max(Math.round(G.money + got), -B.price(60000));
-      G.flags.serasa = true; B.incFlag('personalBankrupt');
+      G.flags.serasa = true; G.flags.falY = G.year; B.incFlag('personalBankrupt');
       B.stat('hap', -20);
-      B.log(G.money >= 0 ? `Você declarou FALÊNCIA PESSOAL. Seus bens foram a leilão pela metade do preço para pagar o banco, e sobraram só ${B.fmt(G.money)}.` : 'Você declarou FALÊNCIA PESSOAL. O banco levou quase tudo, renegociou o resto e te deu um panfleto de educação financeira.', 'bad big');
+      B.log((G.money >= 0 ? `Você declarou FALÊNCIA PESSOAL. Seus bens foram a leilão pela metade do preço para pagar o banco, e sobraram só ${B.fmt(G.money)}.` : 'Você declarou FALÊNCIA PESSOAL. O banco levou quase tudo, renegociou o resto e te deu um panfleto de educação financeira.') + leilao + ' O nome fica no Serasa por cinco anos, mesmo com a conta no azul.', 'bad big');
       B.memory('Declarou falência pessoal', '📉');
     }
   }
@@ -168,7 +170,11 @@ B.on('year', G => {
     if (G.money < -B.price(20000)) B.stat('hap', -2); // dívida grande tira o sono
     if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log('Seu nome foi parar no Serasa. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(M.broke(G) ? 0.35 : 0.2)) M.sellOne(G, 'banco'); // o banco executa a dívida: um bem vai à venda (mais rápido para quem não tem renda)
-  } else if (G.flags.serasa && G.money > 0) { G.flags.serasa = false; B.log('Você limpou seu nome no Serasa! 🧼', 'good'); }
+  } else if (G.flags.serasa && G.money > 0 && !(G.flags.falY && G.year - G.flags.falY < 5)) {
+    // depois de uma falência, o registro fica 5 anos (o mesmo prazo do cadastro de inadimplentes); dívida comum sai quando a conta volta ao azul
+    const fal = !!G.flags.falY; G.flags.serasa = false; G.flags.falY = 0;
+    B.log(fal ? 'Cinco anos depois da falência, seu nome saiu do Serasa. O gerente do banco voltou a te dar bom-dia. 🧼' : 'Você limpou seu nome no Serasa! 🧼', 'good');
+  }
   // fundo fiduciário
   if (a === 18 && G.flags.trustFund) { const tf = B.price(G.flags.trustFund); B.money(tf); B.log(`Você recebeu seu fundo fiduciário da família: ${B.fmt(tf)}! 💰`, 'good big'); G.flags.trustFund = 0; } // valor definido ao nascer, em reais de hoje
 }, 50);

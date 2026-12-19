@@ -762,7 +762,10 @@ const resJogo = (s, x, j, kid) => {
       () => `${T} ${pl} ${O}. Você cantou os noventa minutos e voltou pra casa sem voz e com um pastel de vento no estômago.`,
       () => `Golaço no fim e vitória por ${pl}! A arquibancada tremeu, e você jura que sentiu o concreto pular.`,
       () => `${T} ${pl} ${O}, com a torcida cantando até depois do apito. Você saiu do estádio leve, como quem pagou um boleto.`,
-      () => `Vitória por ${pl} e uma chuva de papel picado no segundo gol. Você chegou em casa ainda tirando confete do cabelo.`];
+      () => `Vitória por ${pl} e uma chuva de papel picado no segundo gol. Você chegou em casa ainda tirando confete do cabelo.`,
+      () => `${T} ${pl} ${O}! Você gritou o gol tão alto que o senhor da cadeira da frente virou e pediu calma. Calma não veio.`,
+      () => `Vitória por ${pl}. Na saída, a torcida cantou até o ponto de ônibus, e você descobriu que sabe o hino inteiro, até a estrofe que ninguém sabe.`,
+      () => `${T} ${pl} ${O}. Você dividiu o amendoim com a fileira inteira e voltou pra casa com cinco amigos novos e nenhum telefone anotado.`];
   const E = kid
     ? [() => `Deu ${pl}. Você passou o segundo tempo contando as bandeiras da arquibancada. Deu 214.`,
       () => `Empate em ${pl}. O melhor momento foi quando a câmera do telão te mostrou e você acenou feito doid${x.o}.`]
@@ -820,13 +823,20 @@ const CAMT = [
   (x, v) => `Camisa nova do ${x.T} (${R$(v)}). A antiga, transparente de tanto lavar, ganhou lugar de honra na gaveta.`,
   (x, v) => `Você pagou ${R$(v)} na camisa nova do ${x.T} e descobriu, em casa, que o tamanho "G" do clube é o "P" do resto do mundo. Vai usar assim mesmo.`,
   x => `Camisa nova do ${x.T}, modelo "retrô": igualzinha à de trinta anos atrás, só que três vezes mais cara. Você comprou com lágrima nos olhos.`,
-  x => `A camisa nova do ${x.T} veio com tecnologia "respirável". Você não sabe o que respira, mas sabe que ficou bonit${x.o}.`
+  x => `A camisa nova do ${x.T} veio com tecnologia "respirável". Você não sabe o que respira, mas sabe que ficou bonit${x.o}.`,
+  (x, v) => `Camisa nova do ${x.T} (${R$(v)}): você tirou a etiqueta, lavou do avesso e pendurou na sombra, com mais cuidado do que tem com a própria roupa social.`,
+  x => `Você comprou a camisa nova do ${x.T} no primeiro dia de venda e passou a semana perguntando "reparou na camisa?" pra quem não tinha reparado.`,
+  (x, v) => `Camisa nova do ${x.T}, a de goleiro, porque a de linha esgotou. ${R$(v)} e uma explicação pronta pra quem perguntar.`,
+  x => `A gaveta de camisas do ${x.T} não fecha mais. Você comprou a nova mesmo assim e prometeu doar uma antiga. Não doou.`,
+  x => x.n < 0 ? '' : `Camisa nova do ${x.T} com o patch do último título na manga. ${x.n >= 8 ? 'O título é tão antigo que o patch parece peça de museu.' : 'Você passou o dedo no patch o caminho inteiro de volta pra casa.'}`
 ];
 const KCAM = [
   (p, t) => `${cap(quem(p))} te deu a camisa nova do ${t} de presente. Você dormiu com ela três noites seguidas.`,
   (p, t) => `Camisa nova do ${t}, presente ${doQ(p)}. Você quis usar até na aula de natação, e só desistiu quando explicaram que ela ia desbotar no cloro.`,
   (p, t) => `${cap(quem(p))} apareceu com a camisa nova do ${t}, dois números maior "pra durar". Vai durar até a faculdade.`,
-  (p, t) => `Você ganhou a camisa nova do ${t} e pediu pra escreverem seu nome nas costas. ${cap(quem(p))} escreveu com caneta de tecido, em letra de forma, com todo o carinho.`
+  (p, t) => `Você ganhou a camisa nova do ${t} e pediu pra escreverem seu nome nas costas. ${cap(quem(p))} escreveu com caneta de tecido, em letra de forma, com todo o carinho.`,
+  (p, t) => `${cap(quem(p))} trouxe a camisa nova do ${t} embrulhada em jornal de domingo. Você vestiu por cima do pijama e foi assim pro café da manhã.`,
+  (p, t) => `Presente ${doQ(p)}: a camisa nova do ${t}, com o número do seu jogador preferido. Você treinou a comemoração dele no corredor a tarde inteira.`
 ];
 const camCost = (G, s) => Math.round(P(CAM[TEAMS[s.t].sz]) * (fora(G) ? 1.4 : 1));
 A.camisa = () => {
@@ -854,8 +864,8 @@ A.camisa = () => {
 A.socio = () => {
   const G = B.G; if (!G || G.dead || G.prison) return null;
   const s = st(G), k = s.t; if (!isT(k)) return null;
-  if (G.me.age < 18) return { t: 'Sócio-torcedor é a partir dos 18. Até lá, você é sócio de coração.', icon: '🎫' };
-  if (s.so) return { t: 'Você já é sócio. A carteirinha está na carteira, do lado da foto da família.', icon: '🎫' };
+  if (G.me.age < 18) return { t: `Sócio-torcedor é a partir dos 18. Até lá, você é ${g('sócio', 'sócia')} de coração.`, icon: '🎫' };
+  if (s.so) return { t: `Você já é ${g('sócio', 'sócia')}. A carteirinha está na carteira, do lado da foto da família.`, icon: '🎫' };
   const fee = socioFee(k);
   if (!B.pay(fee)) return { t: `A anuidade é ${R$(fee)} e o dinheiro não chega. Fica pra quando o time (e o seu bolso) melhorar.`, icon: '🎫' };
   s.so = G.year; s.fv = B.clamp(s.fv + 3); s.act = G.year; S('hap', 2);
@@ -1037,7 +1047,7 @@ TC.view = () => {
   items.push({ icon: '⚔️', t: `${clName(k)} (contra o ${nm(t.rv)})`, s: `${cl[0]} vitórias, ${cl[1]} empates, ${cl[2]} derrotas${cy}` });
   items.push({ icon: '🏟️', t: 'Jogos no estádio', r: String(s.jg || 0), s: s.jg ? `Com você lá: ${s.jv || 0} vitórias e ${s.jd || 0} derrotas` : 'Nenhum ainda' });
   if (s.cam) items.push({ icon: '👕', t: 'Camisas', r: String(s.cam) });
-  items.push({ icon: '🎫', t: roy ? 'Sócio honorário' : 'Sócio-torcedor', s: roy ? 'Camarote real, cortesia da Coroa' : s.so ? `Desde ${s.so} · ${R$(socioFee(k))}/ano · meia-entrada` : 'Não é sócio' });
+  items.push({ icon: '🎫', t: roy ? g('Sócio honorário', 'Sócia honorária') : g('Sócio-torcedor', 'Sócia-torcedora'), s: roy ? 'Camarote real, cortesia da Coroa' : s.so ? `Desde ${s.so} · ${R$(socioFee(k))}/ano · meia-entrada` : g('Não é sócio', 'Não é sócia') });
   // família
   const famL = G.npcs.filter(p => p.alive && !p.away && p.age >= 4 && (isT(p.tc) || p.tc === '-') && ['pai', 'mae', 'padrasto', 'avo', 'irmao', 'conjuge', 'namorado', 'noivo', 'filho', 'neto'].includes(p.rel)).slice(0, 10);
   const gone = s.by && !byNpc(G, s) && s.by.id && B.npc(s.by.id) && !B.npc(s.by.id).alive;
@@ -1064,7 +1074,7 @@ const acoes = (G, s, k) => {
   else if (a >= 8) out.push({ icon: '🏟️', t: roy ? 'Ir ao camarote real' : 'Ir ao estádio', s: B.used('tc_est') ? 'Já foi este ano' : roy ? 'Cortesia da Coroa' : a < 18 ? 'Com um adulto da família' : R$(ticket(s)) + (s.so ? ' (meia de sócio)' : ''), fn: act(A.estadio) });
   else out.push({ icon: '🏟️', t: 'Ir ao estádio', s: 'A partir dos 8 anos', dis: true });
   out.push({ icon: '👕', t: roy ? 'Receber a camisa nova' : a < 18 ? 'Pedir a camisa nova de presente' : ab ? 'Encomendar a camisa nova' : 'Comprar a camisa nova', s: B.used('tc_cam') ? 'Já este ano' : roy ? 'Cortesia do clube' : a < 18 ? 'Quem paga são os adultos' : R$(camCost(G, s)) + (ab ? ' com frete e taxa' : ''), fn: act(A.camisa) });
-  if (a >= 18 && !roy) out.push(s.so ? { icon: '🎫', t: 'Cancelar o sócio-torcedor', s: `Sócio desde ${s.so}`, fn: act(A.socioOff) } : { icon: '🎫', t: 'Virar sócio-torcedor', s: `${R$(socioFee(k))}/ano · meia-entrada no estádio`, fn: act(A.socio) });
+  if (a >= 18 && !roy) out.push(s.so ? { icon: '🎫', t: `Deixar de ser ${g('sócio-torcedor', 'sócia-torcedora')}`, s: `${g('Sócio', 'Sócia')} desde ${s.so}`, fn: act(A.socioOff) } : { icon: '🎫', t: `Virar ${g('sócio-torcedor', 'sócia-torcedora')}`, s: `${R$(socioFee(k))}/ano · meia-entrada no estádio`, fn: act(A.socio) });
   const bt = roy ? 'Ver o clássico no salão do palácio' : a >= 18 ? (ab ? 'Ver o clássico num bar de brasileiros' : 'Ver o clássico no bar com os amigos') : a >= 12 ? 'Ver o clássico na casa de um amigo' : 'Ver o clássico com a família';
   out.push({ icon: '📺', t: bt, s: B.used('tc_bar') ? 'Já viu o clássico deste ano' : clName(k) + (a >= 18 && !roy ? ' · ' + R$(barCost(G)) : ''), fn: act(A.bar) });
   if (a >= 10) {
@@ -1085,7 +1095,7 @@ B.addMenu('acts', {
     const k = myT(G);
     if (!k) return { icon: '⚽', t: 'Escolher um time do coração', s: 'Nunca é tarde pra arrumar um sofrimento', go: true, fn: () => UI().push(TC.view) };
     const s = G.tc, t = TEAMS[k], hot = !!(s.yk && s.yk.y === G.year && ['tit', 'lib', 'copa', 'ace'].includes(s.yk.k));
-    return { icon: t.i, t: 'Meu time', s: `${t.s} · ${divN(k, s.d)}${hot ? ' · ' + YK[s.yk.k] : ''}${s.so ? ' · sócio' : ''}`, hot, go: true, fn: () => UI().push(TC.view) };
+    return { icon: t.i, t: 'Meu time', s: `${t.s} · ${divN(k, s.d)}${hot ? ' · ' + YK[s.yk.k] : ''}${s.so ? ' · ' + g('sócio', 'sócia') : ''}`, hot, go: true, fn: () => UI().push(TC.view) };
   }
 });
 B.addMenu('me', {

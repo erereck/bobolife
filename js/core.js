@@ -167,9 +167,16 @@ B.relName = p => {
 const ROMANCE = ['namorado', 'noivo', 'conjuge', 'amante'];
 B.romanceAge = (want) => { const a = B.G && B.G.me ? B.G.me.age : 18; const v = want == null ? a : want; return a >= 18 ? Math.max(18, v) : B.clamp(v, Math.max(13, a - 2), Math.min(17, a + 2)); };
 B.away = () => !!(B.G && B.G.space && B.G.space.away);
-// nomes já usados na família (vivos e falecidos) e o seu: parente novo não repete
+// nomes já usados na família (vivos e falecidos), o seu, os amigos vivos e a turma de amigos (G.am): gente nova não repete
 const FAM_RELS = new Set(['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'sobrinho', 'conjuge', 'noivo', 'namorado', 'padrasto', 'enteado', 'sogro', 'cunhado', 'genro', 'excon']);
-B.takenNames = () => { const G = B.G, s = new Set(); if (!G) return s; if (G.me) s.add(G.me.first); for (const p of G.npcs || []) if (p.rel !== 'pet' && FAM_RELS.has(p.rel)) s.add(p.first); return s; };
+const FRIEND_RELS = new Set(['amigo', 'melhoramigo']);
+B.takenNames = () => {
+  const G = B.G, s = new Set(); if (!G) return s;
+  if (G.me) s.add(G.me.first);
+  const turma = new Set(G.am && Array.isArray(G.am.ids) ? G.am.ids : []);
+  for (const p of G.npcs || []) if (p && p.rel !== 'pet' && (FAM_RELS.has(p.rel) || (p.alive && FRIEND_RELS.has(p.rel)) || turma.has(p.id))) s.add(p.first);
+  return s;
+};
 B.freshName = (g, c) => { const t = B.takenNames(); let n; for (let i = 0; i < 8; i++) { n = B.firstName(g, c); if (!t.has(n)) break; } return n; };
 B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });

@@ -95,6 +95,18 @@ const conjTrab = G => { const sp = B.spouse && B.spouse(); return sp && MO().spo
 const rendaConj = sp => (sp && MO().spouseIncome ? MO().spouseIncome(sp) : 0);
 // composição de renda: o banco soma a renda do cônjuge que trabalha
 const renda = G => salario(G) + rendaConj(conjTrab(G));
+// renda que o banco aceita comprovar além do holerite: rendimento das aplicações (uns 6% ao ano do que está investido)
+// e aluguéis recebidos (o mesmo cálculo do assets.js). O patrimônio parado não paga parcela: só entra o que ele rende.
+const rendaBens = (G, skip) => {
+  let v = 0;
+  try { if (MO().portfolioValue && G.invest) v += Math.max(0, MO().portfolioValue(G)) * 0.06; } catch (e) { console.error('cp rendaBens', e); }
+  for (const a of G.assets || []) if (a && a !== skip && a.kind === 'casa' && a.tenant) v += (a.value || 0) * 0.05 * ((a.cond ?? 90) / 100) * 0.9;
+  return Math.round(v);
+};
+const rendaBanco = (G, skip) => renda(G) + rendaBens(G, skip);
+// nome marcado pela falência (money.js: 5 anos)
+const falAte = G => (G.flags && G.flags.falY ? G.flags.falY + 5 : 0);
+const serasaTxt = G => (falAte(G) > G.year ? `Depois da falência, o nome fica marcado no Serasa por cinco anos: financiamento, só a partir de ${falAte(G)}.` : 'Com o nome no Serasa, o banco nem abriu a pasta.');
 const parcelaDe = a => (a.cp && a.cp.am ? Math.round(Math.min(a.cp.s, a.cp.am) + a.cp.r * a.cp.s) : (a.yearly || 0));
 const comprometido = (G, skip) => (G.assets || []).reduce((t, a) => t + (a !== skip && a.loan > 0 ? parcelaDe(a) : 0), 0) + (G.loan && G.loan.left > 0 ? (G.loan.yearly || 0) : 0);
 const maxPrazo = G => PRAZOS.filter(n => G.me.age + n <= 80).pop() || 0;
@@ -221,7 +233,7 @@ const orcamento = G => {
   const cur = myHouse(G), vend = cur && !cur.fam ? Math.max(0, venda(cur)) : 0;
   const C = Math.max(0, G.money) + vend + fgSaldo(G), tx = 0.045;
   let bud = C / (1 + tx);
-  const n = maxPrazo(G), lim = renda(G) * COMPROMETE - comprometido(G, cur);
+  const n = maxPrazo(G), lim = rendaBanco(G, cur) * COMPROMETE - comprometido(G, cur);
   if (n && lim > 0 && !G.flags.serasa) { const Lm = lim / (1 / n + TAXA_BANCO); bud = Math.max(bud, Math.min(C / (ENTRADA + tx), (Lm + C) / (1 + tx))); }
   return Math.round(Math.max(P(60000), bud) / 1000) * 1000;
 };
@@ -240,9 +252,12 @@ const gerar = (G, f, bud) => {
     for (const k of cats) { const [lo, hi] = rng(k); const d = t < lo ? lo - t : t > hi ? t - hi : 0; if (d < bd - 1) { bd = d; best = k; } }
     const [lo, hi] = rng(best);
     let pr = B.clamp(t * B.randf(0.92, 1.08), lo, hi);
-    if (pr <= lo * 1.001) pr = lo * B.randf(1, 1.15);
+    if (pr <= lo * 1.001) pr = lo * B.randf(1, bud < lo ? 1.06 : 1.15);
     const est = f.e, cond = est === 'usado' ? B.rand(45, 92) : 100;
-    pr *= est === 'usado' ? (0.7 + cond / 330) : est === 'planta' ? 0.88 : 1;
+    const fe = est === 'usado' ? (0.7 + cond / 330) : est === 'planta' ? 0.88 : 1;
+    pr *= fe;
+    // "na faixa de até": se o orçamento alcança o piso da categoria, o preço não passa dele
+    if (pr > bud && bud >= lo * fe) pr = Math.max(lo * fe, bud * B.randf(0.94, 1));
     const nm = B.pick(NOMES[best] || NOMES.apto);
     const ed = f.t === 'apto' ? B.pick(EDIF) : null;
     const kp = f.t, pool = k => (PRO[k] || []).filter(x => !used.has(x) && okCidade(G, x)), poolC = k => (CON[k] || []).filter(x => !used.has(x));
@@ -267,13 +282,20 @@ const visitar = () => {
   const c = corretor(G), Cn = B.cap(corN(G)), ele = corG(G, 'Ele', 'Ela');
   const oque = f.t === 'apto' ? (f.e === 'planta' ? 'três apartamentos na planta' : `três apartamentos ${f.e === 'novo' ? 'novos' : 'usados'}`) : `três casas ${f.e === 'novo' ? 'novas' : 'usadas'}`;
   const fim = fresh('cp_vis', [
-    `${ele} chamou todos de "oportunidade única", e o terceiro de "oportunidade única mesmo".`,
-    `${ele} falou "esse aqui não dura uma semana" em todos os três.`,
+    f.t === 'casa' ? `${ele} chamou todas de "oportunidade única", e a terceira de "oportunidade única mesmo".` : `${ele} chamou todos de "oportunidade única", e o terceiro de "oportunidade única mesmo".`,
+    f.t === 'casa' ? `${ele} falou "essa aqui não dura uma semana" em todas as três.` : `${ele} falou "esse aqui não dura uma semana" em todos os três.`,
     `No carro, ${c.n} contou a vida inteira e ainda vendeu uma rifa.`,
-    `Em cada um, ${c.n} abriu a janela e disse "sente essa ventilação" com os olhos fechados.`,
+    `Em ${f.t === 'casa' ? 'cada uma' : 'cada um'}, ${c.n} abriu a janela e disse "sente essa ventilação" com os olhos fechados.`,
     f.e === 'planta' ? `${ele} mostrou a maquete com uma caneta laser e a voz de quem narra final de campeonato.` : `${ele} pediu para você "imaginar com os seus móveis". Você imaginou com os móveis do dono.`
   ]);
-  return { t: piso ? `🚗 ${Cn} olhou o seu extrato, respirou fundo e mostrou ${oque} ${em(G.city)}, os mais em conta que tinha. ${fim}` : `🚗 ${Cn} te levou para ver ${oque} ${em(G.city)}, na faixa de até ${R$(bud)}. ${fim}`, icon: '🚗', keep: true };
+  // o que passou do orçamento (só acontece quando nem o mais barato daquele tipo cabe): o texto não promete o que não mostra
+  const acima = s.v.l.filter(h => h.price > bud), menor = Math.min(...s.v.l.map(h => h.price));
+  let t;
+  if (piso) t = `🚗 ${Cn} olhou o seu extrato, respirou fundo e mostrou ${oque} ${em(G.city)}, os mais em conta que tinha. ${fim}`;
+  else if (acima.length === s.v.l.length) t = `🚗 ${Cn} procurou ${oque} ${em(G.city)} na faixa de até ${R$(bud)} e não achou: ${f.t === 'casa' ? 'a mais em conta' : 'o mais em conta'} começa em uns ${R$(menor)}. Mostrou ${f.t === 'casa' ? 'essas' : 'esses'} mesmo, "para você ir sonhando".${f.t === 'casa' ? ' Apartamento sai mais barato.' : ''} ${fim}`;
+  else if (acima.length) t = `🚗 ${Cn} te levou para ver ${oque} ${em(G.city)}, na faixa de até ${R$(bud)}. ${f.t === 'casa' ? (acima.length === 1 ? 'Uma delas passa' : 'Duas delas passam') : (acima.length === 1 ? 'Um deles passa' : 'Dois deles passam')} do orçamento: desse tipo, não tinha nada mais barato. ${fim}`;
+  else t = `🚗 ${Cn} te levou para ver ${oque} ${em(G.city)}, na faixa de até ${R$(bud)}. ${fim}`;
+  return { t, icon: '🚗', keep: true };
 };
 
 // ======================================================================
@@ -319,15 +341,15 @@ const progs = (G, h, vendendo) => {
 };
 // planos por prazo: devolve { ok: [...], why } (why = o motivo mais útil quando nada cabe)
 const planos = (G, h, pg, vendendo, cash, fgAv, tx) => {
-  if (G.flags.serasa) return { ok: [], why: 'Com o nome no Serasa, o banco nem abriu a pasta.' };
-  const R = renda(G), lim = R * COMPROMETE - comprometido(G, vendendo);
-  const patr = pg.k !== 'mcb' && B.netWorth(G) >= h.price * 1.2;
+  if (G.flags.serasa) return { ok: [], why: serasaTxt(G) };
+  // Minha Casa Bobo olha a renda familiar; o banco também aceita o que as aplicações e os aluguéis rendem
+  const R = pg.k === 'mcb' ? renda(G) : rendaBanco(G, vendendo), lim = R * COMPROMETE - comprometido(G, vendendo);
   const ns = PRAZOS.filter(n => G.me.age + n <= 80);
   if (!ns.length) return { ok: [], why: 'Pela regra do seguro habitacional, a sua idade mais o prazo não pode passar de 80 anos. Financiamento, agora, só para os netos.' };
-  if (!(lim > 0) && !patr) return { ok: [], why: R > 0 ? `As parcelas que você já paga comem os 30% da renda que o banco aceita comprometer.` : 'Sem renda comprovada, o banco não financia. Ele pediu holerite; você mostrou um meme.' };
+  if (!(lim > 0)) return { ok: [], why: R > 0 ? `As parcelas que você já paga comem os 30% da renda que o banco aceita comprometer.` : 'Sem renda comprovada, o banco não financia. Ele pediu holerite; você mostrou um meme.' };
   const ok = []; let falta = null, pouco = null;
   for (const n of ns) {
-    const maxL = patr ? Infinity : Math.floor(lim / (1 / n + pg.r));
+    const maxL = Math.floor(lim / (1 / n + pg.r));
     const L = Math.min(Math.round(h.price * (1 - ENTRADA)), maxL);
     if (L < h.price * 0.1 || L < P(10000)) { pouco = pouco || { n, L: Math.max(0, L) }; continue; }
     const en = h.price - L, fgU = Math.min(fgAv, en), need = en - fgU + tx.tot;
@@ -335,10 +357,10 @@ const planos = (G, h, pg, vendendo, cash, fgAv, tx) => {
     const am = L / n;
     ok.push({ n, L, en, fgU, need, am, p1: Math.round(am + L * pg.r), pn: Math.round(am * (1 + pg.r)), tot: Math.round(L * (1 + pg.r * (n + 1) / 2)) });
   }
-  if (ok.length) return { ok, patr: patr && ok.some(x => x.p1 > lim + 1) };
+  if (ok.length) return { ok, lim, R };
   if (falta) {
     const lim80 = falta.L >= Math.round(h.price * (1 - ENTRADA)) - 1;
-    return { ok: [], why: `Falta entrada: em ${falta.n} anos, o banco empresta até ${R$(falta.L)} (${lim80 ? '80% do valor' : 'o que cabe em 30% da renda'}), então a entrada fica em ${R$(falta.en)}${fgAv ? `, com ${R$(Math.min(fgAv, falta.en))} do FGTS` : ''}, mais ${R$(tx.tot)} de impostos e cartório. Você tem ${R$(Math.max(0, cash))}.` };
+    return { ok: [], why: `Falta entrada: em ${falta.n} anos, ${pg.k === 'mcb' ? 'pelo Minha Casa Bobo, o banco empresta' : 'o banco empresta'} até ${R$(falta.L)} (${lim80 ? '80% do valor' : 'o que cabe em 30% da renda'}), então a entrada fica em ${R$(falta.en)}${fgAv ? `, com ${R$(Math.min(fgAv, falta.en))} do FGTS` : ''}, mais ${R$(tx.tot)} de impostos e cartório. Você tem ${R$(Math.max(0, cash))}.` };
   }
   const p1 = Math.round(h.price * (1 - ENTRADA) * (1 / ns[ns.length - 1] + pg.r));
   return { ok: [], why: `A parcela não cabe: o banco aceita comprometer até 30% da renda (${R$(Math.max(0, lim))} por ano) e, mesmo em ${ns[ns.length - 1]} anos, a primeira parcela deste imóvel seria de ${R$(p1)}.` };
@@ -412,7 +434,7 @@ const comprar = async (h, src) => {
     const pl = planos(G, h, pg, vd, cash, fgAv, txF);
     if (pl.ok.length) {
       const enMin = Math.min(...pl.ok.map(x => x.en));
-      opts.push({ k: pg.k, pg, pl: pl.ok, patr: pl.patr, t: pg.k === 'mcb' ? `Minha Casa Bobo · faixa ${pg.fx.n} · juros de ${pct(pg.r)} ao ano · entrada a partir de ${R$(enMin)}` : `Financiar ${br ? 'no banco' : 'no banco local'} · juros de ${pct(pg.r)} ao ano · entrada a partir de ${R$(enMin)}` });
+      opts.push({ k: pg.k, pg, pl: pl.ok, lim: pl.lim, R: pl.R, t: pg.k === 'mcb' ? `Minha Casa Bobo · faixa ${pg.fx.n} · juros de ${pct(pg.r)} ao ano · entrada a partir de ${R$(enMin)}` : `Financiar ${br ? 'no banco' : 'no banco local'} · juros de ${pct(pg.r)} ao ano · entrada a partir de ${R$(enMin)}` });
     } else if (pl.why) whys.push(pl.why);
   }
   if (!opts.length) {
@@ -423,7 +445,7 @@ const comprar = async (h, src) => {
   const cAp = predio({ cat: h.k, name: h.name }) ? `Condomínio: uns ${R$(condoAno({ value: h.price }))} por ano. ` : '';
   const iptu = Math.round(h.price * 0.006);
   const det = [h.addr, planta ? `Na planta: entrega prevista para ${h.ent || G.year + 2}.` : est === 'novo' ? 'Novo, nunca habitado.' : `Usado, estado de conservação ${h.cond}%.`,
-    h.pro ? `✅ ${h.pro} · ⚠️ ${h.con}` : '', `IPTU: uns ${R$(iptu)} por ano. ${cAp}`,
+    h.pro ? `✅ ${h.pro} · ⚠️ ${h.con}` : '', `${br ? 'IPTU' : 'Imposto anual do imóvel'}: uns ${R$(iptu)} por ano. ${cAp}`,
     fgN && fgSaldo(G) >= P(500) && FG_WHY[fgN] ? `FGTS: não dá para usar aqui (${FG_WHY[fgN]}).` : fgAv ? `FGTS disponível: ${R$(fgAv)}.` : ''].filter(Boolean).join('\n');
   const i = await UI().modal({ icon: planta ? '🏗️' : h.icon, title: `${h.name} · ${R$(h.price)}`, text: det, choices: opts.map(x => ({ t: x.t })) });
   const op = opts[i];
@@ -431,9 +453,8 @@ const comprar = async (h, src) => {
   let plan = null;
   const sp = conjTrab(G);
   if (op.k !== 'vista') {
-    const R = renda(G);
     const j = await UI().modal({ icon: '🏦', title: op.k === 'mcb' ? 'Minha Casa Bobo: simulação' : 'Simulação do financiamento',
-      text: `${br ? 'Tabela SAC' : 'Parcelas decrescentes'}: a parcela começa mais alta e cai um pouco todo ano. ${op.patr ? `${R > 0 ? `A parcela passa dos 30% da renda (${R$(R)} por ano), mas o` : 'Sem renda comprovada, mas o'} banco aprovou pela análise de patrimônio: o que você tem guardado serve de garantia.` : `O banco aceita comprometer até 30% da renda${sp ? ` de ${voc2(sp)} (você e ${B.first(sp)})` : ''}: ${R$(R)} por ano.`} Escolha o prazo:`,
+      text: `${br ? 'Tabela SAC' : 'Parcelas decrescentes'}: a parcela começa mais alta e cai um pouco todo ano. O banco aceita comprometer até 30% da renda${sp ? ` de ${voc2(sp)} (você e ${B.first(sp)})` : ''}${op.k !== 'mcb' && rendaBens(G, vd) > 0 ? ', contando o que as aplicações e os aluguéis rendem' : ''}: parcela de até ${R$(Math.max(0, op.lim))} por ano${op.lim < op.R * COMPROMETE - 1 ? ', já descontadas as parcelas que você paga' : ''}. Escolha o prazo:`,
       choices: op.pl.map(p => ({ t: `${p.n} anos · entrada ${R$(p.en)} · 1ª parcela ${R$(p.p1)}/ano, a última ${R$(p.pn)}` })).concat([{ t: 'Cancelar' }]) });
     plan = op.pl[j]; if (!plan) return null;
   }
@@ -477,12 +498,12 @@ const comprar = async (h, src) => {
   // 5) marcos e diário: o resumo primeiro, depois escritura, vistoria e chaves
   const city = cityOfAddr(h) || G.city;
   S('hap', primeiro ? 12 : 6); B.incFlag('housesBought');
-  B.memory(primeiro ? `Comprou a casa própria: ${h.name}` : `Comprou um imóvel: ${h.name}`, planta ? '🏗️' : h.icon);
-  const como = plan ? `entrada de ${R$(plan.en)}${fgOut ? ` (${R$(fgOut)} do FGTS)` : ''} e ${plan.n} anos de financiamento ${op.k === 'mcb' ? `pelo Minha Casa Bobo, a ${pct(op.pg.r)} ao ano` : `${br ? 'no banco' : 'no banco local'}, a ${pct(op.pg.r)} ao ano`}${a.cp.co && sp ? `, no nome de ${voc2(sp)}` : ''}. Primeira parcela: ${R$(a.yearly && !planta ? a.yearly : plan.p1)} por ano`
+  B.memory(planta ? `Comprou na planta: ${h.name}` : primeiro ? `Comprou a casa própria: ${h.name}` : `Comprou um imóvel: ${h.name}`, planta ? '🏗️' : h.icon);
+  const como = plan ? `entrada de ${R$(plan.en)}${fgOut ? ` (${R$(fgOut)} do FGTS)` : ''} e ${plan.n} anos de financiamento ${op.k === 'mcb' ? `pelo Minha Casa Bobo, a ${pct(op.pg.r)} ao ano` : `${br ? 'no banco' : 'no banco local'}, a ${pct(op.pg.r)} ao ano`}${a.cp.co && sp ? `, no nome de ${voc2(sp)}` : ''}. ${planta ? 'Parcela depois da entrega' : 'Primeira parcela'}: ${R$(a.yearly && !planta ? a.yearly : plan.p1)} por ano`
     : `à vista${fgOut ? `, ${R$(fgOut)} do FGTS` : ''}`;
   const head = planta ? `🏗️ Você comprou ${umN(h)} na planta${h.ed ? ` no ${h.ed}` : ''}, ${em(city)}, por ${R$(h.price)}: ${como}.`
     : `🔑 ${primeiro ? 'Casa própria! ' : ''}Você comprou ${umN(h)} ${em(city)} por ${R$(h.price)}: ${como}.`;
-  const tail = planta ? ` A entrega está prevista para ${a.cp.ob}.${plan ? ' Até lá, o banco cobra só os juros da obra.' : ''}` : mudou ? '' : ' Por enquanto, o imóvel fica vazio: dá para se mudar, alugar ou reformar em Bens.';
+  const tail = planta ? ` A entrega está prevista para ${a.cp.ob}.${plan ? ` Até lá, o banco cobra só os juros da obra, uns ${R$(Math.round(plan.L * op.pg.r * 0.5))} por ano.` : ''}` : mudou ? '' : ' Por enquanto, o imóvel fica vazio: dá para se mudar, alugar ou reformar em Bens.';
   const t = vendT + head + tail;
   B.log(t, 'good');
   B.log(`📜 ${br ? 'Escritura' : 'Papelada'}: ${txTxt(G, tx)}.${tx.desc ? ' Por ser o primeiro imóvel residencial financiado, o registro saiu pela metade.' : ''}${br && plan ? ' O contrato do banco vale como escritura.' : ''} ${br ? fresh('cp_cart', CART) : fresh('cp_cartf', CART_FORA)}`);
@@ -544,7 +565,8 @@ B.on('year', G => {
         }
         if (!(a.loan > 0) && c.q == null && c.pgY === G.year) {
           c.q = G.year; c.s = 0;
-          B.log(`🧾 ${fresh('cp_quit', ['Você levou o termo de quitação ao cartório e deu baixa na alienação: a matrícula agora só tem o seu nome. Você leu três vezes.', 'Para comemorar a quitação, você fez um churrasco e mostrou o termo do banco para cada convidado.', 'Você imprimiu o termo de quitação e pendurou na geladeira, do lado do ímã da pizzaria.', `Último boleto pago. Você ficou uns minutos olhando para o comprovante, como quem olha ${B.g('um filho', 'uma filha')} que se formou.`])}`, 'good');
+          B.memory('Quitou a casa própria', '🔑');
+          B.log(`🔑 Financiamento quitado: ${a.name}! ${fresh('cp_quit', ['Você levou o termo de quitação ao cartório e deu baixa na alienação: a matrícula agora só tem o seu nome. Você leu três vezes.', 'Para comemorar a quitação, você fez um churrasco e mostrou o termo do banco para cada convidado.', 'Você imprimiu o termo de quitação e pendurou na geladeira, do lado do ímã da pizzaria.', `Último boleto pago. Você ficou uns minutos olhando para o comprovante, como quem olha ${B.g('um filho', 'uma filha')} que se formou.`])}`, 'good');
         }
       }
       // condomínio: quem mora paga; vazio, o dono paga; alugado, o inquilino paga. Casado com quem trabalha: metade
@@ -675,7 +697,7 @@ const viewImovel = uid => {
   items.push({ h: 'O imóvel' });
   items.push({ icon: '📍', t: situ(G, a), s: a.addr || '' });
   if (real != null && G.year > c.y0) items.push({ icon: real >= 0 ? '📈' : '📉', t: 'Valorização', s: `Comprado por ${R$(c.p0)} em ${c.y0}. Descontada a inflação: ${real >= 0 ? '+' : ''}${pct(real)}`, r: `${nom >= 0 ? '+' : ''}${pct(nom)}` });
-  if (a.kind === 'casa') items.push({ icon: '🧾', t: 'IPTU', s: 'Sai da conta todo ano, com as contas da casa', r: `~${R$(Math.round(a.value * 0.006))}` });
+  if (a.kind === 'casa') items.push({ icon: '🧾', t: br ? 'IPTU' : 'Imposto anual do imóvel', s: 'Sai da conta todo ano, com as contas da casa', r: `~${R$(Math.round(a.value * 0.006))}` });
   if (a.cp && a.kind === 'casa' && predio(a)) items.push({ icon: '🏢', t: 'Condomínio', s: a.tenant ? 'Com inquilino, quem paga é ele' : G.home === a.uid && MO().spouseWorks && MO().spouseWorks(G) ? 'Dividido com quem mora com você' : 'Portaria, limpeza e as áreas comuns', r: `~${R$(condoAno(a))}/ano` });
   if (a.kind === 'planta') items.push({ icon: '🏗️', t: 'Obra', s: `${c.ed ? c.ed + ' · ' : ''}entrega prevista para ${c.ob}${c.atr ? ` (já atrasou ${B.anos(c.atr)})` : ''}` });
   if (a.cp) {
@@ -724,11 +746,11 @@ const viewBuscar = () => {
   if (G.prison) return { title: 'Comprar a casa própria', items: [{ empty: 'Atrás das grades, o corretor não te atende.' }] };
   if (G.me.age < 18) return { title: 'Comprar a casa própria', items: [{ empty: 'Imóvel só depois dos 18. Por enquanto, o seu patrimônio é o quarto (e olhe lá).' }] };
   if (royalNow(G)) return { title: 'Comprar a casa própria', items: [{ note: 'Você mora no palácio. A Casa Real não financia nada: se quiser um imóvel, os classificados aceitam à vista.' }, { icon: '📰', t: 'Classificados', go: true, fn: () => UI().push(A.viewHouses) }] };
-  const R = renda(G), cur = myHouse(G), lim = Math.max(0, R * COMPROMETE - comprometido(G, cur)), fg = fgSaldo(G), sp = conjTrab(G);
+  const cur = myHouse(G), R = rendaBanco(G, cur), lim = Math.max(0, R * COMPROMETE - comprometido(G, cur)), fg = fgSaldo(G), sp = conjTrab(G), rb = rendaBens(G, cur);
   const bits = [];
-  bits.push(R > 0 ? `Renda ${sp ? `de ${voc2(sp)}` : 'comprovada'}: ${R$(R)} por ano. O banco aceita parcela de até ${R$(lim)} por ano (30%).` : 'Sem renda comprovada: o banco só financia com patrimônio de garantia.');
+  bits.push(R > 0 ? `Renda ${sp ? `de ${voc2(sp)}` : 'comprovada'}${rb > 0 ? ', com o que as aplicações e os aluguéis rendem' : ''}: ${R$(R)} por ano. O banco aceita parcela de até ${R$(lim)} por ano (30%).` : 'Sem renda comprovada (salário, aposentadoria, aplicação ou aluguel), o banco não financia.');
   bits.push(`Na conta: ${R$(Math.max(0, G.money))}${fg ? ` · FGTS: ${R$(fg)}` : ''}${cur && !cur.fam ? ` · o imóvel onde você mora pode entrar na troca` : ''}.`);
-  if (G.flags.serasa) bits.push('Nome no Serasa: financiamento, só depois de limpar o nome.');
+  if (G.flags.serasa) bits.push(falAte(G) > G.year ? `Nome marcado pela falência: financiamento, só a partir de ${falAte(G)}.` : 'Nome no Serasa: financiamento, só depois de limpar o nome.');
   if (br) {
     const m = faixaMCB(G, { k: 'apto', price: 0, addr: G.city }, cur && !cur.fam ? cur : null);
     if (m.fx) bits.push(`Minha Casa Bobo: você se encaixa na faixa ${m.fx.n} (juros de ${pct(m.fx.r)} ao ano, imóvel de até ${R$(P(m.fx.teto) * cityF(G))}).`);
@@ -873,8 +895,8 @@ B.evCap(B.ev({ id: 'cp_valoriza', min: 20, max: 100, p: 0.1,
   fx: (G, c) => {
     const a = c.a, cn = corN(G), cc = corretor(G);
     if (c.r > 0) return fresh('cp_val', [
-      `📈 ${B.cap(cn)}, que te vendeu ${oN(a)}, ligou do nada: "imóveis como o seu estão saindo por uns ${R$(a.value)}". Você pagou ${R$(a.cp.p0)}. ${cc.g === 'f' ? 'Ela' : 'Ele'} já tinha um comprador "muito interessado". Você desligou se sentindo ${B.g('rico', 'rica')} sem um real a mais na conta.`,
-      `📈 O bairro ${doN(a)} virou "tendência": abriram uma cafeteria com nome em inglês e uma hamburgueria artesanal. Os vizinhos comemoraram, o IPTU também. Valor estimado: ${R$(a.value)}.`,
+      `📈 ${B.cap(cn)}, que te vendeu ${oN(a)}, ligou do nada: "imóveis como o seu estão saindo por uns ${R$(a.value)}". Você pagou ${R$(a.cp.p0)} em ${a.cp.y0}${(G.cpi || 1) / (a.cp.c0 || 1) > 1.1 ? `; descontada a inflação, valorizou ${pct(c.r)}` : ''}. ${cc.g === 'f' ? 'Ela' : 'Ele'} já tinha um comprador "muito interessado". Você desligou se sentindo ${B.g('rico', 'rica')} sem um real a mais na conta.`,
+      `📈 O bairro ${doN(a)} virou "tendência": abriram uma cafeteria com nome em inglês e uma hamburgueria artesanal. Os vizinhos comemoraram, ${isBR(G) ? 'o IPTU' : 'o imposto do imóvel'} também. Valor estimado: ${R$(a.value)}.`,
       `📈 Você viu no aplicativo que um imóvel igual ao seu foi vendido por ${R$(a.value)}. Contou para três pessoas e para o grupo da família.`
     ]);
     return fresh('cp_desv', [
