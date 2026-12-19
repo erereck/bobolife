@@ -1620,7 +1620,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, icon: '🎵', title: 'O jingle da campanha',
-  text: () => `Campanha na rua! Toda candidatura precisa de um jingle. O primo que "mexe com música" ofereceu um pagode de graça, e uma agência ofereceu um jingle profissional por ${R$(P(15000))}.`,
+  text: G => `${G.year % 4 === 0 ? "Campanha na rua!" : `Pré-campanha: a eleição municipal é só em ${G.year + 4 - (G.year % 4)}, mas quem quer ser lembrado começa cedo.`} Toda candidatura precisa de um jingle. O primo que "mexe com música" ofereceu um pagode de graça, e uma agência ofereceu um jingle profissional por ${R$(P(15000))}.`,
   choices: [
     { t: 'Jingle do primo (grátis)', fx: () => { avanca(K, 2); if (L(0.5)) { soma(K, 'pts', 2); return ok(`O jingle "Vota ${get(K, 'num')}, que o buraco some" grudou na cabeça da cidade. Até criança canta.`); } return ruim(`O primo rimou "${B.me().first}" com "pudim" e "jardim". Ficou ruim de um jeito que dá até carinho.`); } },
     { t: () => `Jingle profissional (${R$(P(15000))})`, cond: () => B.cash() >= P(15000), fx: () => { B.money(-P(15000)); avanca(K, 2); soma(K, 'pts', 1); return 'Jingle de qualidade, com coral e sanfona. Ninguém lembra a letra, mas parece campanha de gente séria.'; } },
@@ -1630,7 +1630,7 @@ cap(K, 2, {
 cap(K, 3, {
   p: 0.6, setup: () => ({ r1: B.pick(['Doutor Juvêncio', 'Professora Rosângela', 'Pastor Edmilson']), r2: B.pick(['Zé do Gol', 'Nenzinho da Van', 'Cida do Salão']) }),
   icon: '📻', title: 'O debate na rádio',
-  text: (G, c) => `Debate na rádio comunitária com os outros candidatos: ${c.r1}, que promete "um viaduto em cada esquina", e ${c.r2}, que só fala do tempo em que jogava na várzea.`,
+  text: (G, c) => `Debate na rádio comunitária com os outros ${G.year % 4 === 0 ? "candidatos" : `pré-candidatos da eleição de ${G.year + 4 - (G.year % 4)}`}: ${c.r1}, que promete "um viaduto em cada esquina", e ${c.r2}, que só fala do tempo em que jogava na várzea.`,
   choices: [
     { t: 'Falar só a verdade: tapar buraco e consertar a pracinha', fx: () => { avanca(K, 3); if (esperto()) { soma(K, 'pts', 2); return ok('Propostas simples, números certos e uma piada boa sobre a Cratera. Os ouvintes ligaram pra rádio elogiando.'); } soma(K, 'pts', 1); return `Você foi honest${B.o()}, mas gaguejou nos números. Ainda assim, passou confiança.`; } },
     { t: 'Prometer pão de queijo grátis no posto de saúde', sub: 'populismo', fx: () => { avanca(K, 3); S('karma', -2); if (charme(0.5)) { soma(K, 'pts', 2); return ok('A proposta do pão de queijo dominou as conversas da cidade. Ninguém sabe como pagar. Todo mundo quer.'); } return ruim('O apresentador perguntou como você ia pagar o pão de queijo. Você respondeu "com amor". Pegou mal.'); } },

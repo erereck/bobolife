@@ -345,7 +345,8 @@ CZ.cookRec = id => {
   if (p0 >= 100) {
     B.skill('culinaria', B.rand(1, 2)); B.stat('hap', 3);
     const panela = !['bolo', 'doce', 'frito'].includes(d[3]);
-    bits.push(`Você fez ${longe(G, r) ? dA(r) : the(r)} de olhos fechados. ${fresh('cz_sabe', ['A casa ficou com cheiro de domingo o dia inteiro.', 'Era para sobrar para o jantar. Não sobrou.', 'Alguém perguntou se era encomenda.', 'Você nem olhou a receita: ela mora nas suas mãos.', panela ? 'Teve gente raspando a panela com pão.' : 'Sumiu da travessa antes de esfriar.'])}`);
+    const nm = longe(G, r) ? dA(r) : the(r);
+    bits.push(`${fresh('cz_sabe0', [`Você fez ${nm} de olhos fechados.`, `Você fez ${nm} sem abrir o caderno.`, `${cap(nm)} saiu do seu fogão como sempre sai: certinh${dish(r)[1] === 'a' ? 'a' : 'o'}.`, `Você fez ${nm} conversando, olhando o celular e cantando ao mesmo tempo.`, `Mais uma vez, ${nm}, do jeito que a família gosta.`])} ${fresh('cz_sabe', ['A casa ficou com cheiro de domingo o dia inteiro.', 'Era para sobrar para o jantar. Não sobrou.', 'Alguém perguntou se era encomenda.', 'Você nem olhou a receita: ela mora nas suas mãos.', panela ? 'Teve gente raspando a panela com pão.' : 'Sumiu da travessa antes de esfriar.'])}`);
   } else if (ok) {
     r.p = Math.min(100, p0 + B.rand(8, 14) + (here ? 5 : 0));
     B.skill('culinaria', B.rand(2, 4)); B.stat('hap', 3);
@@ -409,7 +410,7 @@ CZ.cookFam = () => {
   let extra = '';
   if (fam && good) {
     const O = own(fam);
-    if (O.alive && L.includes(O.n)) extra = ` ${Quem(O)} provou, fechou os olhos e não disse nada. Nem precisava.`;
+    if (O.alive && L.includes(O.n)) extra = ' ' + fresh('cz_fam_dono', [`${Quem(O)} provou, fechou os olhos e não disse nada. Nem precisava.`, `${Quem(O)} repetiu o prato e fingiu que era só para conferir.`, `${Quem(O)} provou e disse "tá bom", que, vindo ${dele(O)}, é o maior elogio que existe.`, `${Quem(O)} provou e deu uma única dica, baixinho, para ninguém ouvir. Você anotou.`, `${Quem(O)} provou e contou para a mesa inteira quem tinha ensinado. Era ${ele(O)}, claro.`]);
     else if (B.chance(0.5)) extra = ' ' + fresh('cz_fam_x', ['Alguém comentou que estava com gosto de casa de vó.', `Alguém lembrou ${O.k === 'ant' ? 'dos mais velhos da família' : quem(O)} em voz alta, e a mesa ficou quieta por um instante.`, 'Ninguém disse nada, mas o prato voltou limpo.']);
   }
   return done(`${pre} ${post}${extra}${count(G, key)}`, pal ? '👑' : '🍽️', good ? 'good' : '');
@@ -449,7 +450,18 @@ CZ.bolo = () => {
   if (cost) B.pay(cost);
   const doce = s.rec.find(r => (r.p || 0) >= 70 && ['bolo', 'doce'].includes(dish(r)[3]));
   B.skill('culinaria', B.rand(1, 3));
-  if (pal) { B.stat('karma', 3); B.stat('hap', 2); return done(`Você fez ${doce ? the(doce) : 'bolo'} para o bazar beneficente da Coroa. A nobreza comprou tudo, com cara de quem nunca tinha visto bolo de pote, e o dinheiro foi inteiro para a caridade.`, '👑', 'good'); }
+  if (pal) {
+    B.stat('karma', 3); B.stat('hap', 2);
+    const nm = doce ? the(doce) : 'bolo', dNm = doce ? de(doce) : 'de bolo', feito = doce && dish(doce)[1] === 'a' ? 'feita' : 'feito';
+    const pote = !doce || /^bolo/.test(dish(doce)[0]) ? 'bolo de pote' : 'doce caseiro';
+    return done(fresh('cz_bazar', [
+      `Você fez ${nm} para o bazar beneficente da Coroa. A nobreza comprou tudo, com cara de quem nunca tinha visto ${pote}, e o dinheiro foi inteiro para a caridade.`,
+      `No bazar beneficente da Coroa, ${nm} ${feito} por você esgotou antes do discurso de abertura. Um duque pediu a receita; o protocolo proibiu.`,
+      `Você passou a madrugada na cozinha do palácio fazendo ${nm} para o bazar da Coroa. Vendeu tudo, e uma condessa levou três porções para "provar em casa".`,
+      `${cap(nm)} foi a estrela do bazar beneficente: a fila dava volta no salão de baile. Toda a renda foi para a caridade, e as migalhas, para os cães do palácio.`,
+      `O bazar da Coroa teve leilão de joia, de quadro e ${dNm} ${feito} por você. Adivinha qual foi o lance mais disputado.`
+    ]), '👑', 'good');
+  }
   const ok = B.chance(B.clamp(0.45 + sk() / 200 + (doce ? 0.2 : 0), 0.2, 0.95));
   const onde = fora(G) && bornBR(G) ? `para a comunidade brasileira de ${G.city}` : teen ? 'para os vizinhos' : 'na vizinhança';
   if (!ok) {
@@ -548,7 +560,8 @@ CZ.ajuda = () => {
 const nivel = v => v >= 85 ? 'Chef da família' : v >= 60 ? B.g('Cozinheiro de mão cheia', 'Cozinheira de mão cheia') : v >= 35 ? 'Mão boa' : v >= 15 ? B.g('Cozinheiro de fim de semana', 'Cozinheira de fim de semana') : v > 0 ? 'Sobrevive de miojo' : 'Nunca fritou um ovo';
 const subRec = (G, r) => {
   const O = own(r), p = r.p || 0, bits = [];
-  if (O.alive) bits.push(`${quem(O)} faz até hoje`);
+  if (O.alive && !O.away) bits.push(`${quem(O)} faz até hoje`);
+  else if (O.alive) bits.push(`${quem(O)} faz, longe daqui`);
   else bits.push(r.m ? `lembrança desde ${r.m}` : 'receita antiga da família');
   const v = viaTxt(r); if (v) bits.push(v);
   bits.push(p >= 100 ? 'você sabe fazer' : p > 0 ? `você: ${stage(p)}` : 'você nunca fez');
@@ -581,7 +594,7 @@ CZ.view = () => {
     const tt = a < 12 ? (kidHelp ? `Ajudar ${quem(O)}: ${d[0]}` : title(r)) : title(r);
     items.push({ icon: d[2], t: tt, s: subRec(G, r) + (feito ? ' · já fez este ano' : ''), r: (r.p || 0) >= 100 ? '✓' : (r.p ? Math.min(99, r.p) + '%' : ''), dis: feito, fn: () => B.ui.act(() => CZ.cookRec(r.id)) });
   }
-  if (s.lost.length) { items.push({ h: 'Receitas que se perderam' }); s.lost.slice(-4).reverse().forEach(x => items.push({ icon: '🕯️', t: x.n, s: `Ninguém da família sabe mais fazer, desde ${x.y}`, dis: true })); }
+  if (s.lost.length) { items.push({ h: 'Receitas que se perderam' }); s.lost.slice(-4).reverse().forEach(x => items.push({ icon: '🕯️', t: x.n, s: x.cx ? `Não coube no caderno da família, desde ${x.y}` : `Ninguém da família sabe mais fazer, desde ${x.y}`, dis: true })); }
   items.push({ h: a < 12 ? 'Na cozinha' : 'Cozinhar' });
   const use = k => B.used(k) > 0;
   if (a < 12) items.push({ icon: '🧁', t: 'Ajudar na cozinha', s: use('cz_aj') ? 'Já ajudou este ano' : pal ? 'Com o Chef Real' : 'Com um adulto do lado', dis: use('cz_aj'), fn: () => B.ui.act(CZ.ajuda) });
@@ -589,7 +602,8 @@ CZ.view = () => {
     items.push({ icon: '🍽️', t: pal ? 'Invadir a cozinha do palácio' : 'Cozinhar para a família ou os amigos', s: use('cz_fam') ? 'Já cozinhou este ano' : a < 18 ? 'O mercado é por conta ' + quemPaga() : pal ? 'O Chef Real vai odiar' : 'Mercado ~' + R$(P(120)) + ' · vínculo ↑', dis: use('cz_fam'), fn: () => B.ui.act(CZ.cookFam) });
     if (a >= 18 && !pal && (G.job || B.inSchool())) items.push({ icon: '🍱', t: 'Fazer marmita', s: use('cz_marm') ? 'Já está tudo no congelador' : 'Para o ano todo · economia pequena', dis: use('cz_marm'), fn: () => B.ui.act(CZ.marmita) });
     if (a >= 14) items.push({ icon: '🎂', t: pal ? 'Bolo para o bazar beneficente' : 'Fazer bolo para vender', s: use('cz_bolo') ? 'Já vendeu este ano' : pal ? 'Para a caridade da Coroa' : a < 18 ? 'Ingredientes por conta ' + quemPaga() : `Ingredientes ${R$(P(60))} · bico pequeno`, dis: use('cz_bolo'), fn: () => B.ui.act(CZ.bolo) });
-    items.push({ icon: '📱', t: 'Testar uma receita da internet', s: use('cz_net') ? 'Já testou este ano' : 'Pode dar muito certo. Ou não.', dis: use('cz_net'), fn: () => B.ui.act(CZ.net) });
+    const netC = a < 18 || pal ? 0 : P(40), semNet = !use('cz_net') && netC > 0 && B.cash() < netC;
+    items.push({ icon: '📱', t: 'Testar uma receita da internet', s: use('cz_net') ? 'Já testou este ano' : semNet ? `Ingredientes ${R$(netC)} · sem saldo agora` : `${netC ? `Ingredientes ${R$(netC)} · ` : ''}Pode dar muito certo. Ou não.`, dis: use('cz_net') || semNet, fn: () => B.ui.act(CZ.net) });
   }
   if (s.rep.length) items.push({ note: esc('Do seu caderno: ' + s.rep.map(k => D[k] ? D[k][0] : '').filter(Boolean).join(', ') + '.') });
   return { title: pal ? 'Cozinha do palácio' : 'Cozinha', top, items };
@@ -682,7 +696,7 @@ const herda = (G, old) => {
   const score = r => (r.p || 0) + (r.o && G.npcs.some(p => p.id === r.o && p.alive) ? 50 : 0) + (r.nova ? 40 : 0) - (r.gen || 0) * 5;
   out.sort((x, y) => score(y) - score(x));
   const keep = out.slice(0, MAX_REC);
-  for (const r of out.slice(MAX_REC)) lost.push({ n: title(r), t: the(r), y: old.year });
+  for (const r of out.slice(MAX_REC)) lost.push({ n: title(r), t: the(r), y: old.year, cx: 1 });
   keep.forEach(r => { delete r.nova; });
   s.rec = keep.slice();
   s.lost = lost.slice(-4);
@@ -698,9 +712,12 @@ const herda = (G, old) => {
     if (nv) B.log(`${The(nv)} entrou para o caderno da família. Era o prato que ${old.me.g === 'f' ? 'ela' : 'ele'} mais fazia.`);
   }
   if (nova) B.log(keep.length ? `🍲 E tem ${the(nova)}, que ${quem(own(nova))} faz até hoje.` : `🍲 Receita de família, por enquanto: ${the(nova)}, que ${quem(own(nova))} faz até hoje.`);
-  const perd = lost.filter(x => x.y === old.year);
   const tt = x => x.t || x.n;
+  const perd = lost.filter(x => x.y === old.year && !x.cx), corte = lost.filter(x => x.y === old.year && x.cx);
   if (perd.length) B.log(`🕯️ ${perd.length === 1 ? `${cap(tt(perd[0]))} se perdeu: ninguém da família sabe mais fazer.` : `${cap(joinE(perd.map(tt)))} se perderam: ninguém da família sabe mais fazer.`}`);
+  if (corte.length) B.log(corte.length === 1
+    ? `🕯️ ${cap(tt(corte[0]))} ficou pelo caminho: no caderno da família só cabem três receitas, e essa ficou só na lembrança de quem provou.`
+    : `🕯️ ${cap(joinE(corte.map(tt)))} ficaram pelo caminho: no caderno da família só cabem três receitas, e essas ficaram só na lembrança de quem provou.`);
 };
 
 // ======================================================================
@@ -714,17 +731,45 @@ const wrapKid = () => {
   e.fx = function (G, c) {
     const r0 = f0.apply(this, arguments);
     try {
-      const p = c && c.p, s = G && G.cz, r = p && s && Array.isArray(s.rec) ? s.rec.find(x => x.o === p.id && (x.p || 0) < 100) : null;
+      const p = c && c.p, s = G && G.cz;
+      if (!p || !s || !Array.isArray(s.rec)) return r0;
+      const segredo = O => fresh('cz_segredo', ['O segredo é fogo baixo e paciência, coisas que você ainda não tem.', 'O segredo é não abrir a panela antes da hora. Você abriu duas vezes.', 'O segredo, segundo ' + ele(O) + ', é "o olho". Você ainda não tem o olho.']);
+      const r = s.rec.find(x => x.o === p.id && (x.p || 0) < 100);
       if (r) {
         r.p = Math.min(90, (r.p || 0) + B.rand(15, 25)); r.lw = 1;
-        return { t: `${Quem(own(r))} te chamou para a cozinha e ensinou, passo a passo, ${dA(r)} ${dele(own(r))}. ${fresh('cz_segredo', ['O segredo é fogo baixo e paciência, coisas que você ainda não tem.', 'O segredo é não abrir a panela antes da hora. Você abriu duas vezes.', 'O segredo, segundo ' + ele(own(r)) + ', é "o olho". Você ainda não tem o olho.'])}`, c: 'good' };
+        return { t: `${Quem(own(r))} te chamou para a cozinha e ensinou, passo a passo, ${dA(r)} ${dele(own(r))}. ${segredo(own(r))}`, c: 'good' };
       }
+      // a receita dela você já sabe: a tarde na cozinha vira conversa
+      const r1 = s.rec.find(x => x.o === p.id);
+      if (r1) {
+        const O = own(r1);
+        return { t: `${Quem(O)} te chamou para fazer ${dA(r1)} junto. Você já sabe de cor, e ${ele(O)} sabe que você sabe, mas fingiu que precisava de ajuda. Vocês passaram a tarde conversando, e a panela quase passou do ponto.`, c: 'good' };
+      }
+      // quem ensina ainda não tinha receita no caderno da família: passa a ter
+      const used = new Set(s.rec.map(x => x.d));
+      const dk = !used.has('bolo_fuba') && !G.royal && G.country === 'BR' ? 'bolo_fuba' : pickDish(G, used, s.rec.length);
+      if (!dk || !D[dk]) return r0;
+      if (s.rec.length < MAX_REC) {
+        const nr = { id: 'cz' + B.uid().slice(0, 6), d: dk, o: p.id, ok: 'vo', og: p.g, on: p.first, k: G.country || 'BR', p: B.rand(15, 25), lw: 1, y0: G.year - Math.max(1, (p.age || 60) - B.rand(20, 32)) };
+        s.rec.push(nr);
+        const O = own(nr);
+        return { t: `${Quem(O)} te chamou para a cozinha e ensinou ${dA(nr)} ${dele(O)}, uma receita que nunca tinha ido para o papel. ${segredo(O)} Agora é receita de família, e está na sua Cozinha.`, c: 'good' };
+      }
+      // caderno da família cheio: vai para o seu caderno
+      if (!s.rep.includes(dk)) { s.rep.push(dk); if (s.rep.length > 6) s.rep.shift(); }
+      const Q = cap(rotulo(p)), d = D[dk];
+      return { t: `${Q} te ensinou o jeito ${gp(p, 'dele', 'dela')} de fazer ${d[1]} ${d[0]}. ${fresh('cz_avo_cad', ['Você anotou no seu caderno de receitas, com as medidas "a olho" e tudo.', 'Foi direto para o seu caderno de receitas, numa página com mancha de gordura de verdade.', 'Você anotou tudo no seu caderno, inclusive o "até ficar bonito", que é a parte mais difícil.'])}`, c: 'good' };
     } catch (er) { console.error('cozinha k_avo_receita', er); }
     return r0;
   };
   e._cz = true;
 };
 wrapKid();
+// phases.js: "almoço de domingo na casa da sua mãe" não combina com o almoço de domingo que já é na sua casa
+{
+  const e = B.EVENTS.find(x => x.id === 'ph_26_domingo');
+  if (e && !e._cz) { const c0 = e.cond; e._cz = true; e.cond = G => !(G.cz && typeof G.cz.dom === 'number') && (!c0 || c0(G)); }
+}
 
 // ======================================================================
 // eventos: quase todos automáticos e raros (só diário); um único popup na vida (o avental da família)

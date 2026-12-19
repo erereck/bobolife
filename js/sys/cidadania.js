@@ -331,7 +331,8 @@ const autoResolve = (G, el) => {
   if (first || B.chance(0.75)) log(`Nas eleições de ${y}, você votou em ${c.n} pra ${cargo(el.k, c)}. ${resTxt(c, r, Ele(c))}`, r === 1 ? 'good' : '');
 };
 
-// o diário já disse que você votou (linhas antigas do world.js, holidays.js e phases.js): a tela respeita
+// o diário já disse que você votou (linhas antigas do world.js, holidays.js e phases.js): a tela respeita.
+// Com o voto em aberto, o embrulho do B.log (mais abaixo) já troca essas linhas por texto neutro; isto fica para saves antigos.
 const JA_VOTOU = /^Você votou e ganhou um adesivo|^Você foi votar e encontrou|foi votar mesmo assim|explicou pra fila inteira como funciona a seção/;
 const MES_ECO = /convocad[oa] de novo pra ser mesári/;
 const blocoDo = (G, y) => (G.log || []).filter(b => b && b.year === y);
@@ -500,12 +501,21 @@ const justifica = () => {
   if (!el || !podeVotarAgora(G)) return { t: 'Não tem eleição esperando agora.', icon: '🗳️' };
   fecha(G, el, 'j'); st(G).hab = 'j';
   if (!noBrasil(G)) return fim(semAno(B.freshPick('ci_ajx', AUTO_JX)(el.y, cidadeTxt(G))), '', '📱');
-  return fim(B.pick([
+  return fim(B.freshPick('ci_just', [
     'Você passou o domingo da eleição fora da cidade e justificou a ausência pelo aplicativo do título. Levou 40 segundos e um pouco de culpa.',
     'Você marcou a viagem justo pro domingo da eleição e justificou pelo celular, na estrada. Fora do domicílio eleitoral, vale.',
-    'Você foi visitar parentes em outra cidade no domingo da votação e justificou numa seção de lá. A fila de justificativa era maior que a de voto.'
+    'Você foi visitar parentes em outra cidade no domingo da votação e justificou numa seção de lá. A fila de justificativa era maior que a de voto.',
+    'Domingo de eleição, você numa rodoviária a 300 km de casa. O aplicativo pediu a localização, aceitou a justificativa e ainda desejou "boa viagem".',
+    'Você estava num casamento no interior, de roupa emprestada, quando lembrou da eleição. Justificou pelo celular no meio da valsa.',
+    'Você justificou a ausência pelo aplicativo, do quarto de hotel, e mandou o print pro grupo da família antes que alguém perguntasse.'
   ]), '', '📱');
 };
+const FALTA_T = [
+  m => `Você ficou em casa no domingo da eleição. Sem voto e sem justificativa, o título ganhou uma pendência e você ganhou uma multa de ${m}.`,
+  m => `O domingo da eleição passou e você nem saiu do sofá. Sem voto e sem justificativa, a Justiça Eleitoral anotou: multa de ${m} e uma pendência no título.`,
+  m => `Você dormiu até o meio-dia do domingo da eleição e decidiu que a democracia ia sobreviver sem você. Ela sobreviveu; o seu título ganhou uma multa de ${m}.`,
+  m => `Nem voto, nem justificativa: você passou o domingo da eleição no churrasco do vizinho. A conta veio depois, ${m} de multa e o título com pendência.`
+];
 const naoVai = () => {
   const G = B.G, el = elAberta(G), sit = podeVotarAgora(G);
   if (!el || !sit) return { t: 'Não tem eleição esperando agora.', icon: '🗳️' };
@@ -516,7 +526,7 @@ const naoVai = () => {
   }
   const ex = fecha(G, el, 'f'); s.hab = 'f';
   const m = R$(multa() * (el.t2 ? 2 : 1));
-  return fim(`Você ficou em casa no domingo da eleição. Sem voto e sem justificativa, o título ganhou uma pendência e você ganhou uma multa de ${m}.${ex.length ? ' ' + ex.join(' ') : ''}`, 'bad', '🛋️');
+  return fim(`${B.freshPick('ci_falta', FALTA_T)(m)}${ex.length ? ' ' + ex.join(' ') : ''}`, 'bad', '🛋️');
 };
 const regulariza = () => {
   const G = B.G, s = st(G);
@@ -725,12 +735,14 @@ B.ev({
       if (L(forte ? 0.85 : 0.4)) { S('hap', 2); if (forte) registra(G, 'v', B.pick(st(G).el ? st(G).el.c : [0]), rolaRes()); return forte ? `O juiz eleitoral aceitou a dispensa${bebe ? ': bebê pequeno em casa é motivo de sobra' : ''}. No domingo, você foi só votar, como ${g('eleitor', 'eleitora')} comum.` : 'O juiz eleitoral aceitou sua justificativa. Você jurou nunca contar a ninguém qual foi.'; }
       mesarioVai(G, st(G).el); S('hap', -2); S('int', 1);
       return ruim(`Dispensa negada. Você foi de cara amarrada e saiu com uma história: ${B.freshPick('ci_fila', FILA).replace(/^./, m => m.toLowerCase())}`); } },
-    { t: 'Fingir que a carta não chegou', sub: 'arriscado', fx: G => {
-      const s = st(G), v = P(B.rand(750, 1500));
+    { t: 'Fingir que a carta não chegou', sub: 'arriscado', fx: (G, c) => {
+      // Código Eleitoral, art. 124: mesário faltoso sem justa causa paga de 50% a 100% do valor-base das multas eleitorais
+      // (R$ 35,13), por turno; o pior é a fama na seção e o nome na lista do juiz, não o valor
+      const s = st(G), v = Math.max(1, P(B.pick([17.57, 26.35, 35.13]) * (c && c.t2 ? 2 : 1)));
       S('karma', -3);
-      if (B.pay(v)) return ruim(`A carta tinha chegado, sim, com aviso de recebimento. Faltar ao serviço eleitoral sem justificativa rendeu uma multa de ${R$(v)}, paga no cartório com cara de paisagem.`);
+      if (B.pay(v)) return ruim(`A carta tinha chegado, sim, com aviso de recebimento. Faltar ao serviço eleitoral sem justificativa rendeu uma multa de ${R$(v)}, paga no cartório com cara de paisagem, e o seu nome na lista de faltosos que o juiz eleitoral confere na próxima convocação.`);
       s.mx = (s.mx || 0) + v;
-      return ruim(`A carta tinha chegado, sim, com aviso de recebimento. Faltar ao serviço eleitoral rendeu uma multa de ${R$(v)}, que ficou pendurada no seu título.`); } }
+      return ruim(`A carta tinha chegado, sim, com aviso de recebimento. Faltar ao serviço eleitoral rendeu uma multa de ${R$(v)}, que ficou pendurada no seu título até você passar no cartório.`); } }
   ]
 });
 
@@ -913,8 +925,9 @@ const registra = (G, code, cand, r) => { const s = st(G), el = s.el; if (!el || 
     });
   }
 }
-// linhas antigas que afirmam "você votou" (world.js, holidays.js, phases.js): se você não pode votar, ou se o seu
-// costume é não ir, a linha vira um comentário neutro de ano eleitoral (quem decide o voto é a Cidadania)
+// linhas antigas que afirmam "você votou" (world.js, holidays.js, phases.js): enquanto o voto do ano estiver em aberto
+// (ou se você não pode votar), a linha vira um comentário neutro de ano eleitoral. Quem decide o voto é a tela Cidadania
+// ou, no fim do ano, o seu costume; a linha antiga só fica como está se você já votou de verdade.
 const NEUTRO = [
   'Ano de eleição: sua timeline virou horário eleitoral, com especialista em tudo comentando cada pesquisa.',
   'Ano de eleição: na padaria, a discussão sobre pesquisa eleitoral ficou mais quente que o pão de sal.',
@@ -923,15 +936,17 @@ const NEUTRO = [
 const trocaVotou = (G, t) => {
   if (!brasileiro(G)) return 'Ano de eleição no Brasil: sem título brasileiro, você acompanhou a apuração como quem assiste a jogo dos outros, palpitando em tudo.';
   const s = st(G), a = G.me.age, sit = situ(G, G.year, a);
+  if (sit === 'ry') return 'Ano de eleição no Brasil: a Coroa não vota, e você acompanhou a apuração pelo jornal do palácio, com a cara mais neutra do mundo.';
   if (sit === 'sus') return 'Ano de eleição: sem direitos políticos por enquanto, você acompanhou a apuração pelo jornal e palpitou mesmo assim.';
   if (sit === 'can') return 'Ano de eleição: todo mundo postou foto com o adesivo "Eu votei". Com o título cancelado, você só curtiu as fotos.';
   const el = s.el && s.el.y === G.year ? s.el : null;
-  if (el && el.st != null && !['v', 'c', 'x', 'n'].includes(el.st)) return B.freshPick('ci_neutro', NEUTRO);
-  if (el && el.st == null && ['f', 'o', 'j'].includes(s.hab)) {
-    if (/foi votar mesmo assim/.test(t)) return 'A partir dos 70 o voto é facultativo, e você aproveitou: acompanhou a apuração de pijama, com café e bolo de fubá.';
-    return B.freshPick('ci_neutro', NEUTRO);
-  }
-  return null;
+  if (el && el.st != null && ['v', 'c', 'x', 'n'].includes(el.st)) return null;
+  // voto ainda em aberto (ou eleição nem aberta): quem decide é a tela Cidadania, então a linha antiga não vota por você
+  if (/foi votar mesmo assim/.test(t)) return (el && el.st != null) || ['f', 'o', 'j'].includes(s.hab)
+    ? 'A partir dos 70 o voto é facultativo, e você aproveitou: acompanhou a apuração de pijama, com café e bolo de fubá.'
+    : 'Depois dos 70 o voto é facultativo, e a família inteira já deu palpite se você deve ir ou não. A decisão é sua, como sempre foi.';
+  if (/explicou pra fila inteira/.test(t)) return 'Ano de eleição: você explica pra quem quiser ouvir como funciona a seção eleitoral, com a autoridade de quem já passou doze horas lá dentro.';
+  return B.freshPick('ci_neutro', NEUTRO);
 };
 {
   const L0 = B.log;
@@ -961,8 +976,24 @@ wrapCond('ph_eco_mesario', G => brasileiro(G) && noBrasil(G) && !impedido(G) && 
   const e = wrapCond('a_vereador', G => G.year % 4 === 0 && noBrasil(G) && !pol(G));
   if (e && e.choices && e.choices[0] && e.choices[0].fx) { const f0 = e.choices[0].fx; e.choices[0].fx = (G, c) => { const r = f0(G, c); if (G.ci || brasileiro(G)) registra(G, 'c'); return r; }; }
 }
-// história do vereador (stories.js): o dia da eleição só em ano de eleição municipal
+// história do vereador (stories.js): o dia da eleição só em ano de eleição municipal; o jingle e o debate são da
+// pré-campanha, nos anos antes dela (num ano municipal, a eleição daquele ano passaria sem você na urna)
 wrapCond('s_vereador_1', G => !pol(G));
+wrapCond('s_vereador_2', G => G.year % 4 !== 0);
+wrapCond('s_vereador_3', G => G.year % 4 !== 0);
+// horário eleitoral (holidays.js): deputado só em eleição geral, vereador só em municipal
+{
+  const e = evById('hol_elei_horario');
+  if (e && typeof e.fx === 'function' && !e._ciH) {
+    const f0 = e.fx; e._ciH = true;
+    e.fx = function (G) {
+      const r = f0.apply(this, arguments);
+      if (typeof r !== 'string' || !G) return r;
+      if (G.year % 4 === 0) return r.replace('um candidato a deputado', 'um candidato a vereador');
+      return r.replace('se candidatou a vereador', 'se candidatou a deputado estadual');
+    };
+  }
+}
 {
   const e = wrapCond('s_vereador_4', G => G.year % 4 === 0);
   if (e) {
