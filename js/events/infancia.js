@@ -699,29 +699,40 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     let ab;
     if (ry(G)) ab = fresh('f_ry', [
       `Sua festa de ${anos} foi no salão de baile do palácio, com a banda da Guarda Real tocando o parabéns e um bolo de cinco andares com o brasão da família.`,
-      `Festa de ${anos} no jardim do palácio: duzentos convidados, sessenta deles com título de nobreza, e você só queria brincar com a caixa do presente do embaixador.`
+      `Festa de ${anos} no jardim do palácio: duzentos convidados, sessenta deles com título de nobreza, e você só queria brincar com a caixa do presente do embaixador.`,
+      `Sua festa de ${anos} teve teatro de fantoches no salão dos espelhos. O fantoche do rei era a cara do seu avô, e ninguém teve coragem de comentar.`,
+      `Festa de ${anos} no palácio, com pônei de verdade no jardim e lembrancinha com o brasão da família. O pônei comeu metade da decoração.`
     ]);
     else if (abrigo(G)) ab = fresh('f_abrigo', [
       `Sua festa de ${anos} foi a festa coletiva dos aniversariantes do mês, no abrigo: bolo de chocolate, um voluntário fantasiado de palhaço e vinte crianças cantando o parabéns ao mesmo tempo, cada uma num tom.`,
-      `No abrigo, a festa de ${anos} foi dividida com mais três aniversariantes do mês. Teve bolo, bexiga e uma cuidadora que guardou o primeiro pedaço pra você, escondido.`
+      `No abrigo, a festa de ${anos} foi dividida com mais três aniversariantes do mês. Teve bolo, bexiga e uma cuidadora que guardou o primeiro pedaço pra você, escondido.`,
+      `Festa de ${anos} no refeitório do abrigo: as cuidadoras penduraram bandeirinhas de papel e cada criança fez um desenho de presente pra você.`,
+      `No abrigo, um grupo de voluntários trouxe bolo de cenoura com cobertura e um mágico que errava todos os truques. Sua festa de ${anos} foi a mais animada do mês.`
     ]);
     else if (!BRs) ab = fresh('f_fora', [
       `Sua festa de ${anos} foi ${moda(G)}: ${parabens(G)}, docinhos da confeitaria da esquina e meia dúzia de crianças falando ao mesmo tempo.`,
-      `Festa de ${anos} na sala de casa, com balões, chapéu de cone e ${parabens(G).replace('o parabéns', 'o parabéns cantado')} por uma família que desafina em qualquer língua.`
+      `Festa de ${anos} na sala de casa, com balões, chapéu de cone e ${parabens(G).replace('o parabéns', 'o parabéns cantado')} por uma família que desafina em qualquer língua.`,
+      `Sua festa de ${anos} foi num parquinho da cidade, com piquenique na grama, bolo de padaria e os vizinhos de prédio como convidados.`,
+      `Festa de ${anos} ${moda(G)}, no quintal de um vizinho: bexigas, suco de caixinha e crianças que você só conhecia de vista e que viraram amigas na mesma tarde.`
     ]);
     else if (pobre(G)) ab = fresh('f_pobre', [
       `Sua festa de ${anos} foi no quintal, com mesa de plástico emprestada do bar da esquina e bexiga soprada até alguém ficar tonto.`,
       `Festa de ${anos} no quintal: ${quemOu(G, r)} fez o bolo de madrugada, a vizinha emprestou as cadeiras e o varal virou decoração com bandeirinha.`,
-      `Sua festa de ${anos} teve cachorro-quente, refrigerante de dois litros e um bolo que ${quemOu(G, r)} decorou com confeito colorido e muita fé.`
+      `Sua festa de ${anos} teve cachorro-quente, refrigerante de dois litros e um bolo que ${quemOu(G, r)} decorou com confeito colorido e muita fé.`,
+      `Festa de ${anos} na laje, com caixa de som emprestada, pipoca no saco de papel e a criançada da rua inteira, convidada ou não.`
     ]);
     else if (rico(G)) ab = fresh('f_rico', [
       `Sua festa de ${anos} foi num buffet infantil com cama elástica, piscina de bolinhas e monitores que sabiam o nome de todas as crianças.`,
-      `Festa de ${anos} em buffet: mágico, pula-pula, lembrancinha personalizada com a sua cara e um bolo cenográfico que ninguém podia comer.`
+      `Festa de ${anos} em buffet: mágico, pula-pula, lembrancinha personalizada com a sua cara e um bolo cenográfico que ninguém podia comer.`,
+      `Sua festa de ${anos} foi num espaço de festas com tobogã inflável e uma tia da recreação que tinha mais energia que as quarenta crianças juntas.`,
+      `Festa de ${anos} com decoradora, painel de balões e um personagem fantasiado que derreteu de calor na hora do parabéns. As fotos ficaram lindas; o personagem, nem tanto.`,
+      `Sua festa de ${anos} foi num salão com oficina de cupcake: cada criança decorou o seu, e o seu ficou parecendo um vulcão de granulado.`
     ]);
     else ab = fresh('f_media', [
       `Sua festa de ${anos} foi no salão de festas alugado do bairro, com brigadeiro enrolado na véspera pela família inteira.`,
       c.v ? `Sua festa de ${anos} foi no quintal ${gp(c.v, 'do seu avô', 'da sua avó')} ${F(c.v)}, com bolo de brigadeiro, cachorro-quente e a vizinhança inteira pulando o muro.` : null,
-      `Festa de ${anos} na sala de casa, com os móveis encostados na parede, docinhos em forminha e trinta pessoas onde cabem doze.`
+      `Festa de ${anos} na sala de casa, com os móveis encostados na parede, docinhos em forminha e trinta pessoas onde cabem doze.`,
+      `Sua festa de ${anos} foi no salão do prédio, com bolo de padaria, refrigerante quente e uma piñata que resistiu a quinze crianças e um adulto.`
     ]);
     const tm = tema.startsWith('“') ? ` Tema: ${tema}, o seu desenho favorito, claro.` : ` O tema foi ${tema}.`;
     // o momento da festa, pela idade
@@ -753,7 +764,12 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
       const real = /^sua tia/.test(t);
       ti = (s.tiaN || 0) >= 1
         ? ` ${cap(t)} ${real ? 'apareceu de novo' : 'voltou'}, apertou as mesmas bochechas e garantiu que no ano passado você era “deste tamanhinho”.`
-        : ` ${cap(t)}${real ? '' : ', que ninguém sabe direito de que lado da família é,'} apertou suas bochechas e decretou: ${caraDe(G)}`;
+        : real ? ` ${cap(t)} apertou suas bochechas e decretou: ${caraDe(G)}` : fresh('tiab', [
+          ` ${cap(t)}, que ninguém sabe direito de que lado da família é, apertou suas bochechas e decretou: ${caraDe(G)}`,
+          ` ${cap(t)}, prima de alguém da família (ninguém lembra de quem), chegou com um beijo de batom e decretou: ${caraDe(G)}`,
+          ` ${cap(t)} apareceu sem ser convidada, levou dois pratinhos de salgado pra casa e, na saída, apertou suas bochechas: ${caraDe(G)}`,
+          ` ${cap(t)} passou a festa inteira dizendo que te pegou no colo quando você era "deste tamanhinho". Antes de ir, decretou: ${caraDe(G)}`
+        ]);
       s.tiaN = (s.tiaN || 0) + 1;
     }
     if (a === 1) B.memory(`Festa de 1 ano: tema ${tema.replace(/[“”]/g, '')}`, '🎂');
@@ -794,10 +810,11 @@ popup({ id: 'if_dividir', min: 2, max: 3, p: 0.3, icon: '🧸', title: 'É meu!'
 popup({ id: 'if_vacina', min: 4, max: 5, p: 0.28, icon: '💉', title: 'Dia de vacina',
   setup: G => ({ r: one(cuid(G)) || umResp(G) }),
   text: G => {
-    if (ry(G)) return 'O médico real veio ao palácio com a maleta e o reforço das vacinas dos quatro anos. Até a babá real ficou nervosa.';
+    const dq = idade(G) === 4 ? ' dos quatro anos' : ', que tinha ficado para depois do aniversário';
+    if (ry(G)) return `O médico real veio ao palácio com a maleta e o reforço das vacinas${dq}. Até a babá real ficou nervosa.`;
     if (!br(G)) return 'Dia do reforço das vacinas no pediatra. Da sala de espera dá pra ouvir o choro de outra criança, e o seu coração dispara.';
-    if (rico(G)) return 'Dia do reforço das vacinas dos quatro anos, na clínica. A sala tem aquário e parede colorida, mas você sabe muito bem o que te espera.';
-    return 'Dia do reforço das vacinas dos quatro anos no posto de saúde. Da fila, dá pra ouvir o choro das crianças que entraram antes.';
+    if (rico(G)) return `Dia do reforço das vacinas${dq}, na clínica. A sala tem aquário e parede colorida, mas você sabe muito bem o que te espera.`;
+    return `Dia do reforço das vacinas${dq}, no posto de saúde. Da fila, dá pra ouvir o choro das crianças que entraram antes.`;
   },
   choices: [
     { t: () => `Ser ${g('corajoso', 'corajosa')} pelo adesivo`, fx: G => { S('hea', 2);
@@ -851,7 +868,9 @@ auto({ id: 'if_dente_leite_b', min: 7, max: 8, icon: '🦷',
     const f = fadaNome(G);
     return fresh('dlb', [
       `Seu primeiro dente de leite caiu ${c.onde}. ${QuemOu(G, c.r)} fez o papel de ${fadaSem(G)}: ${R$(v)} debaixo do travesseiro e um bilhetinho com a letra disfarçada.`,
-      `Caiu o primeiro dente de leite, ${c.onde}. ${cap(f)} deixou ${R$(v)}, mas esqueceu de levar o dente. Você achou estranho e preferiu não perguntar.`
+      `Caiu o primeiro dente de leite, ${c.onde}. ${cap(f)} deixou ${R$(v)}, mas esqueceu de levar o dente. Você achou estranho e preferiu não perguntar.`,
+      `Seu primeiro dente de leite caiu ${c.onde}. Você deixou debaixo do travesseiro e acordou com ${R$(v)} e o dente ainda lá, embrulhado num guardanapo. Pelo visto, ${f} anda muito ocupad${fadaNome(G).startsWith('o ') ? 'o' : 'a'}.`,
+      `O primeiro dente de leite caiu ${c.onde}, e você passou o dia mostrando a janelinha pra todo mundo. À noite, ${f} deixou ${R$(v)} e um bilhete com a letra igualzinha à de casa.`
     ]);
   }
 });
@@ -1047,4 +1066,48 @@ for (const id in VETOS) veto(id, VETOS[id]);
   }
 }
 IF.ids = IDS;
+
+// ======================================================================
+// HERANÇA DE PARENTE PARA MENOR DE IDADE (wrapper de B.onNpcDeath, de world.js e home.js)
+// A conta é a mesma do world.js, mas o dinheiro vai inteiro para a poupança da infância (G.kidSave, entregue aos 18)
+// e o diário não diz "Você herdou" para um bebê como se ele mexesse no dinheiro.
+// ======================================================================
+{
+  const d0 = B.onNpcDeath;
+  const HER = ['mae', 'pai', 'avo', 'conjuge', 'tio'];
+  const guarda = (G, morto) => {
+    const ps = G.npcs.filter(p => p && p.alive && p !== morto && !p.away && (p.rel === 'mae' || p.rel === 'pai'));
+    if (ry(G)) return 'com a tesouraria do palácio';
+    if (ps.length >= 2) return ps.every(p => p.rel === 'mae') ? 'com suas mães' : 'com seus pais';
+    if (ps.length === 1) return ps[0].rel === 'mae' ? 'com sua mãe' : 'com seu pai';
+    const av = G.npcs.filter(p => p && p.alive && p !== morto && p.rel === 'avo');
+    if (av.length) return av.length > 1 ? (av.every(p => p.g === 'f') ? 'com suas avós' : 'com seus avós') : (av[0].g === 'f' ? 'com sua avó' : 'com seu avô');
+    return 'com um tutor nomeado pelo juiz';
+  };
+  if (d0 && !d0._ifHer) {
+    const w = function (p, cause) {
+      const G = B.G;
+      if (!G || !G.me || G.me.age >= 18 || !p || !HER.includes(p.rel) || !((p.money || 0) > 0)) return d0.apply(this, arguments);
+      let share = p.rel === 'conjuge' ? 1 : p.rel === 'avo' ? 0.15 : p.rel === 'tio' ? (B.chance(0.2) ? 0.3 : 0) : 1 / Math.max(1, B.npcs('irmao').length + 1 + (p.rel === 'pai' || p.rel === 'mae' ? (B.parents().length ? 1 : 0) : 0));
+      if (p.bond < 20 && p.rel !== 'conjuge') share *= 0.2;
+      const v = Math.round(p.money * share * 0.92 * Math.max(1, (G.cpi || 1) / (p.cpiAt || 1)));
+      // o resto do que acontece na morte (casa da família, viuvez) segue igual, sem o dinheiro
+      const m0 = p.money; p.money = 0;
+      try { d0.apply(this, arguments); } finally { p.money = m0; }
+      if (v <= 0) return;
+      G.kidSave = (G.kidSave || 0) + v; G.flags.kidSaveHer = true;
+      G.lifeEarned = (G.lifeEarned || 0) + v;
+      const a = G.me.age, quemM = `${seuRel(p)} ${F(p)}`, com = guarda(G, p), x = R$(v);
+      const fase = a < 4 ? 'você ainda é bebê' : a < 12 ? 'você ainda é criança' : `você ainda é menor de idade`;
+      const t = B.freshPick('if_her', [
+        `${cap(quemM)} deixou ${x} de herança em seu nome. Como ${fase}, o dinheiro fica guardado ${com} até os seus 18 anos.`,
+        `O inventário ${gp(p, 'do seu', 'da sua')} ${B.relName(p).toLowerCase()} ${F(p)} separou ${x} para você. ${a < 12 ? 'Você não entendeu nada da conversa dos adultos' : 'Você só vai poder mexer nisso aos 18'}: a herança fica ${com}, numa conta no seu nome.`,
+        `Na partilha, ${quemM} deixou ${x} para você. ${cap(fase)}, então a herança fica guardada ${com} e só vira sua aos 18.`
+      ]);
+      B.log(t, 'good');
+      if (v > B.price(1e6)) B.memory(`Ganhou uma herança de ${x}, guardada até os 18`, '💰');
+    };
+    w._ifHer = true; B.onNpcDeath = w;
+  }
+}
 })();

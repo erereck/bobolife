@@ -118,8 +118,12 @@ B.on('year', G => {
   const crise = G.flags.w_crise === G.year;
   if (!(d && d.concurso) && (j.perf < 18 && B.chance(0.45) || (crise && B.chance(0.07)))) {
     const t = d ? C.jobTitleOf(d, j.lvl) : 'trabalho';
+    // quem trabalha por conta própria não é "demitido" nem tem empresa: os clientes é que somem
+    const Ep = B.sys.emprego, aut = !!(j.custom || (Ep && Ep.aut ? Ep.aut(G) : Ep && Ep.reg && Ep.reg(G) === 'aut'));
+    const oq = d ? `o trabalho de ${t.charAt(0).toLowerCase() + t.slice(1)}` : 'o seu trabalho por conta própria';
     G.job = null; B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; });
-    B.log(crise ? `A crise chegou na empresa e você foi demitid${B.o()}. "Não é você, é a economia."` : `Você foi demitid${B.o()} do cargo de ${t}. Desempenho péssimo.`, 'bad big');
+    if (aut) B.log(crise ? B.freshPick('cr_aut_crise', [`A crise chegou e os clientes sumiram: ${oq} parou de render. Por enquanto, você está sem renda.`, `Com a crise, ninguém mais quis pagar pelo seu serviço, e ${oq} acabou. "Não é você, é a economia."`]) : B.freshPick('cr_aut_fim', [`Os clientes foram sumindo e ${oq} acabou. Nem quem é patrão de si mesmo escapa de um ano ruim.`, `Sem cliente e sem pedido, ${oq} parou de dar dinheiro. Você guardou as coisas e foi procurar outra coisa.`, `As avaliações caíram, os chamados pararam e ${oq} chegou ao fim. Hora de recomeçar.`]), 'bad big');
+    else B.log(crise ? `A crise chegou na empresa e você foi demitid${B.o()}. "Não é você, é a economia."` : `Você foi demitid${B.o()} do cargo de ${t}. Desempenho péssimo.`, 'bad big');
     B.stat('hap', -12); B.incFlag('fired');
     return;
   }
@@ -398,7 +402,7 @@ C.vacation = () => {
   if (!B.limit('vacation', 1)) return { t: 'Você já tirou férias este ano.', icon: '📅' };
   B.stat('hap', B.rand(6, 12)); B.stat('hea', B.rand(1, 4));
   const j = B.G.job; j.perf = B.clamp(j.perf - B.rand(0, 4));
-  return { t: B.pick(['Você tirou 30 dias de férias e desligou o celular. Paz.', 'Férias! Você passou 20 dias dormindo e 10 maratonando série.', 'Você foi pra praia nas férias e voltou vermelh' + B.o() + ' como um camarão.']), icon: '🏝️', c: 'good' };
+  return { t: B.freshPick('cr_ferias', ['Você tirou 30 dias de férias e desligou o celular. Paz.', 'Férias! Você passou 20 dias dormindo e 10 maratonando série.', 'Você foi pra praia nas férias e voltou vermelh' + B.o() + ' como um camarão.', 'Férias na casa de parentes no interior: rede, café passado na hora e nenhum sinal de celular.', 'Nas férias, você arrumou o armário, foi ao dentista e descobriu que descansar também cansa.', 'Você passou as férias viajando de ônibus e voltou com mais histórias do que fotos.']), icon: '🏝️', c: 'good' };
 };
 C.steal = () => {
   if (!B.limit('steal', 1)) return null;

@@ -96,7 +96,7 @@ B.ev({
   id: 'sc_creche_mordida', min: 3, max: 5, p: 0.12, icon: '🦷', title: (G, c) => (c && c.g === 'f' ? 'A coleguinha que morde' : 'O coleguinha que morde'),
   cond: em('creche'),
   setup: () => { const g = cg(); return { g, n: nomeX(g) }; },
-  text: (G, c) => `${c.n} anda mordendo a turma inteira. Hoje ${c.g === 'f' ? 'ela' : 'ele'} está olhando pro seu braço com cara de quem viu um pão de queijo.`,
+  text: (G, c) => `${c.n} anda mordendo a turma inteira. Hoje ${c.g === 'f' ? 'ela' : 'ele'} está olhando pro seu braço com cara de quem viu ${B.G.country === 'BR' ? 'um pão de queijo' : 'um pãozinho quente'}.`,
   choices: [
     { t: 'Oferecer seu biscoito no lugar', fx: (G, c) => {
       if (L(0.6)) { amizade(c.g, c.n); S('hap', 4); S('karma', 2); return ok(`${c.n} trocou seu braço pelo biscoito e virou ${c.g === 'f' ? 'sua amiga inseparável' : 'seu amigo inseparável'}. A tia chamou isso de diplomacia.`); }
@@ -568,7 +568,7 @@ B.ev({
   text: (G, c) => `É aniversário de ${c.pf.n}! A turma quer fazer uma surpresa: bolo, balões e todo mundo escondido quando ${pEle(c.pf)} abrir a porta.`,
   choices: [
     { t: 'Organizar a vaquinha do bolo', fx: () => {
-      if (charme(0.45)) { pop(4); nota(2); S('hap', 4); return ok('Você juntou as moedinhas da turma inteira e comprou um bolo de brigadeiro. Teve choro, foto e um "vocês são a melhor turma".'); }
+      if (charme(0.45)) { pop(4); nota(2); S('hap', 4); return ok(`Você juntou as moedinhas da turma inteira e comprou um bolo de ${B.G.country === 'BR' ? 'brigadeiro' : 'chocolate'}. Teve choro, foto e um "vocês são a melhor turma".`); }
       pop(-1); return 'A vaquinha arrecadou o suficiente para um pacote de bolacha. Vocês colocaram uma vela em cima mesmo assim. Foi emocionante.'; } },
     { t: 'Ficar de vigia na porta', fx: (G, c) => {
       if (L(0.6)) { S('hap', 3); return 'Você deu o sinal na hora certa e a surpresa foi perfeita. Profissional do disfarce.'; }

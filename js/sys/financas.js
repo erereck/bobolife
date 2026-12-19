@@ -83,7 +83,7 @@ FZ.pedir = (G = B.G) => {
   const no = FZ.canAsk(G);
   if (no) return { t: no + (/renda/.test(no) ? ' O gerente ofereceu um cartão pré-pago e um folheto.' : ''), icon: '🚫' };
   if (!B.limit('fz_pedir', 1)) return { t: 'Você já pediu um cartão este ano.', icon: '💳' };
-  s.cc = { L: 0, since: G.year, y: 0, ruim: 0, pts: 0, fat: null };
+  s.cc = { L: 0, since: G.year, y: 0, ruim: 0, pts: 0, fat: null }; s.tc = 1;
   s.cc.L = limReal(G, s.cc); s.cc.Llog = s.cc.L;
   return { t: `Cartão de crédito aprovado! Limite de ${limTxt(s.cc.L)}, sem anuidade. O app soltou confete e já sugeriu parcelar um celular em 12x sem juros.`, icon: '💳', c: 'good', keep: true };
 };
@@ -347,6 +347,8 @@ const golpeOk = G => free(G) && isBR(G) && adult(G) && popOk(G);
 // Pix e débito só passam com saldo: o golpe leva no máximo o que há na conta (quem está no vermelho escapa)
 const leva = v => Math.max(0, Math.min(v, Math.floor(B.cash())));
 const SEM_SALDO = ['Pela primeira vez na vida, o vermelho da conta te protegeu.', 'Quem não tem saldo não cai em golpe: a vida tem suas ironias.', 'O golpista ficou esperando, e você ficou rindo de nervoso.'];
+const CONFERE = ['Desde então você confere até o troco da bala.', 'Desde então, maquininha rachada só com a máquina na sua mão.', 'Agora você lê cada número da maquininha como quem lê contrato.', 'Desde aquele dia, você paga no Pix e confere o nome do recebedor duas vezes.'];
+const confere = () => fresh('fz_confere', CONFERE);
 const aulaCh = (txt) => ({ t: 'Lembrar da aula do curso de informática', cond: G => curso60(G), fx: G => { golpe(G, false); B.stat('hap', 3); B.stat('int', 1); return ok(txt(G)); } });
 
 B.ev({
@@ -357,7 +359,7 @@ B.ev({
   text: (G, c) => `Caiu um Pix de ${R$(c.v)} na sua conta, de ${c.g === 'm' ? 'um tal' : 'uma tal'} ${c.n}. Dez minutos depois chega a mensagem: "Oi, mandei errado!! 😭 Era o dinheiro ${c.q}. Devolve nessa outra chave aqui, por favor? Deus te abençoe!"`,
   choices: [
     { t: 'Devolver na chave nova que mandaram', fx: (G, c) => { const v = leva(c.v);
-      if (!v) { golpe(G, false); return `Você devolveu na chave nova. No dia seguinte, o banco quis estornar o Pix original, que tinha saído da conta de uma vítima de golpe, mas a sua conta já estava no vermelho e não tinha de onde tirar. ${B.pick(SEM_SALDO)}`; }
+      if (!v) { golpe(G, true, 0); return `Você devolveu na chave nova. No dia seguinte, o banco quis estornar o Pix original, que tinha saído da conta de uma vítima de golpe, mas a sua conta já estava no vermelho e não tinha de onde tirar. ${B.pick(SEM_SALDO)}`; }
       B.money(-v); B.stat('hap', -6); golpe(G, true, v); return ruim(`Você devolveu na chave nova. No dia seguinte, o banco estornou o Pix original: ele tinha saído da conta de uma vítima de golpe. Resultado: ${R$(v)} a menos e uma lição. Pix errado se devolve pelo botão "devolver", para a mesma conta.`); } },
     { t: 'Usar o botão "Devolver" do app', fx: (G, c) => { golpe(G, false); B.stat('int', 1); return ok(`Você devolveu pelo próprio Pix, para a conta de origem. ${c.n} sumiu do mapa: o golpe só funcionava se você mandasse para outra chave.`); } },
     { t: 'Não mexer e avisar o banco', fx: G => { golpe(G, false); B.stat('hap', 1); return ok('O banco analisou, achou cheiro de golpe e devolveu o valor à conta de origem. Sua conta voltou ao normal, e seu coração também.'); } },
@@ -373,11 +375,11 @@ B.ev({
   text: (G, c) => `A maquininha de cartão ${c.lugar} estava com o visor rachado, bem em cima dos números. "Pode passar, deu ${R$(c.v)}!", disse o vendedor, já virando a máquina pra você.`,
   choices: [
     { t: 'Passar o cartão sem conferir', fx: (G, c) => {
-      if (temCartao(G)) { golpe(G, true, 0); B.stat('hap', -3); return ruim(`A compra veio de ${R$(c.big)}: um "zero" a mais escondido na rachadura. Como foi no crédito, você contestou no app e, depois de 40 dias e três protocolos, o banco estornou. Desde então você confere até o troco da bala.`); }
+      if (temCartao(G)) { golpe(G, true, 0); B.stat('hap', -3); return ruim(`A compra veio de ${R$(c.big)}: dois zeros a mais escondidos na rachadura. Como foi no crédito, você contestou no app e, depois de 40 dias e três protocolos, o banco estornou. ${confere()}`); }
       const v = leva(c.big);
-      if (!v) { golpe(G, false); return `Foi no débito e a máquina tentou cobrar ${R$(c.big)}: um "zero" a mais escondido na rachadura. Recusada por saldo insuficiente. ${B.pick(SEM_SALDO)}`; }
+      if (!v) { golpe(G, false); return `Foi no débito e a máquina tentou cobrar ${R$(c.big)}: dois zeros a mais escondidos na rachadura. Recusada por saldo insuficiente. ${B.pick(SEM_SALDO)}`; }
       B.money(-v); golpe(G, true, v); B.stat('hap', -5);
-      return ruim(v < c.big ? `Foi no débito e a máquina cobrou ${R$(c.big)}: um "zero" a mais escondido na rachadura. Só passaram ${R$(v)}, tudo o que havia na conta. Desde então você confere até o troco da bala.` : `Foi no débito, e a compra saiu ${R$(v)}: um "zero" a mais escondido na rachadura. Boletim de ocorrência feito, dinheiro perdido. Desde então você confere até o troco da bala.`); } },
+      return ruim(v < c.big ? `Foi no débito e a máquina cobrou ${R$(c.big)}: dois zeros a mais escondidos na rachadura. Só passaram ${R$(v)}, tudo o que havia na conta. ${confere()}` : `Foi no débito, e a compra saiu ${R$(v)}: dois zeros a mais escondidos na rachadura. Boletim de ocorrência feito, dinheiro perdido. ${confere()}`); } },
     { t: 'Pedir pra ver o valor antes da senha', fx: (G, c) => { golpe(G, false); B.stat('hap', 2); return ok(`Você inclinou a máquina contra o sol e leu: ${R$(c.big)}. O vendedor "se enganou", cancelou e cobrou ${R$(c.v)}. Seus olhos de águia salvaram o mês.`); } },
     { t: 'Pagar no Pix, pelo QR code', fx: G => { golpe(G, false); return ok('Você pagou no Pix e conferiu o valor e o nome do recebedor antes de confirmar. A maquininha rachada ficou só olhando.'); } },
     aulaCh(() => 'A professora do curso tinha avisado: "máquina rachada, olho dobrado". Você pediu a máquina na mão, leu cada número e pagou o valor certo.')
@@ -511,7 +513,7 @@ B.on('year', G => {
     const base = (G.yr.salPaid || 0) + (G.txAcc || 0);
     if (base > 0) {
       const x = Math.round(base * pv.pct / 100);
-      if (B.pay(x)) { const first = pv.y0 == null; pvIn(G, pv, x); if (first) B.log(`🏦 Primeiro aporte na previdência: ${R$(x)}. Seu eu de 70 anos agradece.`); }
+      if (B.pay(x)) { const first = pv.y0 == null; pvIn(G, pv, x); if (first) B.log(`🏦 Primeiro aporte na previdência: ${R$(x)}. ` + fresh('fz_pv1', ['O extrato do plano saiu do zero, e o gerente mandou um e-mail de parabéns com fonte de convite de casamento.', 'Pouco agora, bastante lá na frente: é a matemática dos juros trabalhando enquanto você dorme.', 'O app mostrou um gráfico subindo, bem pouquinho. Você tirou print mesmo assim.'])); }
       else if (G.year - (pv.miss || 0) >= 5) { pv.miss = G.year; B.log('🏦 Sem saldo na conta, o aporte da previdência deste ano não saiu. O plano esperou, paciente.'); }
     }
   }
@@ -543,13 +545,41 @@ if (!B.netWorth._fz) {
   }
 }
 // eventos que duplicariam o pacote: a declaração do IR e a fatura real ficam aqui (e a realeza não declara IR comum)
+// - IR: o pacote declara para todo adulto no Brasil; quem mora fora não declara o IR brasileiro e a realeza não declara
+//   (antes, "!declara" deixava o Leão antigo só para quem mora fora: o contrário do certo)
+// - fatura antiga: só para quem tem o cartão antigo (aceitou o pré-aprovado num save antigo) e nunca teve o do pacote
+//   (antes, "!temCartao" cobrava fatura justamente de quem não tem cartão)
+// - pré-aprovado: só no Brasil, sem nome sujo, fora da realeza; aceitar cria o cartão do pacote (aparece em Minhas finanças)
+const cartaoVelho = G => isBR(G) && !temCartao(G) && !st(G).tc && G.flags.ya_cartao != null && !G.flags.serasa;
 const SUPR = {
-  a_leao: G => !declara(G) && !G.royal,
-  x_imposto_malha: G => !declara(G) && !G.royal,
-  a_fatura: G => !temCartao(G),
-  md_cartao_1: G => !temCartao(G),
-  ya_cartao_1: G => !temCartao(G),
-  ya_cartao_2: G => !temCartao(G)
+  a_leao: () => false,
+  x_imposto_malha: () => false,
+  a_fatura: cartaoVelho,
+  md_cartao_1: cartaoVelho,
+  ya_cartao_1: G => isBR(G) && adult(G) && !temCartao(G) && !G.flags.serasa && !G.royal,
+  ya_cartao_2: cartaoVelho
+};
+// aceitou o pré-aprovado do young.js: o cartão passa a existir de verdade no pacote
+const wrapPreAprov = fx => {
+  const w = function (G) {
+    const G0 = B.G, f0 = G0 && G0.flags ? G0.flags.ya_cartao : null;
+    const r = fx.apply(this, arguments);
+    try {
+      const G1 = B.G;
+      if (G1 && G1 === G0 && G1.flags.ya_cartao != null && G1.flags.ya_cartao !== f0) {
+        const s = st(G1);
+        if (!s.cc) {
+          s.cc = { L: 0, since: G1.year, y: 0, ruim: 0, pts: 0, fat: null }; s.tc = 1;
+          s.cc.L = 800; s.cc.Llog = 800;
+          const extra = ' O cartão já aparece no app do banco, em Minhas finanças.';
+          if (typeof r === 'string') return r + extra;
+          if (r && typeof r.t === 'string') return Object.assign({}, r, { t: r.t + extra });
+        }
+      }
+    } catch (e) { console.error('fz pre-aprovado', e); }
+    return r;
+  };
+  w._fz = true; return w;
 };
 // golpes que já existem: contam no placar de "golpes evitados" (caiu = marcou golpe ou perdeu dinheiro)
 const GOLPES = ['a_golpe_pix', 'a_golpe_link', 'a_falso_sequestro', 'a_central_falsa', 'a_piramide', 'ol_golpe_parente', 'ol_falso_inss', 'ol_bilhete_premiado', 'rz_golpe_boleto', 'ya_vaga_falsa', 'ya_kit_canetas'];
@@ -578,6 +608,7 @@ FZ.integrar = () => {
       const c0 = e.cond, f = SUPR[e.id]; e.cond = G => f(G) && (!c0 || c0(G));
       // o game.js lê o texto da condição para invalidar popups (emprego/par que sumiu): preserva o original
       e.cond.toString = () => (c0 ? String(c0) : '');
+      if (e.id === 'ya_cartao_1' && e.choices) for (const ch of e.choices) { if (ch && ch.fx && !ch.fx._fz) ch.fx = wrapPreAprov(ch.fx); }
       e._fz = true; continue;
     }
     if (GOLPES.includes(e.id)) {
@@ -632,10 +663,10 @@ FZ.viewIR = G => {
     if (L.malha && L.malha !== 'pend') items.push({ icon: L.malha === 'multa' ? '🧾' : '✅', t: 'Malha fina', s: L.malha === 'multa' ? 'Resolvida com multa' : L.malha === 'ret' ? 'Resolvida com retificadora' : 'Pendência derrubada' });
   } else if (declara(G)) items.push({ icon: '🦁', t: 'Nenhuma declaração ainda', s: 'Quem passa da faixa de isenção declara todo ano, em abril' });
   if (declara(G)) {
-    const sal = G.yr.salPaid || 0, v = G.txAcc || 0;
+    const sal = G.yr.salPaid || 0, v = G.txAcc || 0, abr = s.ir && s.ir.paid && s.ir.paid.y === G.year ? s.ir.paid.v : 0;
     if (sal + v > 0) {
       const isento = MO().tax(sal + v) <= 0;
-      items.push({ icon: '📊', t: isento ? 'Este ano: isento' : `Este ano (declara em abril de ${G.year + 1})`, s: `Salário ${R$(sal)}${v ? ` · outras rendas ${R$(v)}` : ''}${isento ? ' · abaixo da faixa de isenção, não precisa declarar' : ` · descontado na fonte ${R$(G.yr.tax || 0)}`}` });
+      items.push({ icon: '📊', t: isento ? 'Este ano: isento' : `Este ano (declara em abril de ${G.year + 1})`, s: `Salário ${R$(sal)}${v ? ` · outras rendas ${R$(v)}` : ''}${isento ? ' · abaixo da faixa de isenção, não precisa declarar' : ` · descontado na fonte ${R$(Math.max(0, (G.yr.tax || 0) - abr))}${abr ? ` · mais ${R$(abr)} pagos na declaração de abril` : ''}`}` });
     }
   }
   return items;

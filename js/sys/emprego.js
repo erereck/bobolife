@@ -298,7 +298,7 @@ C.hire = function (d) {
       e.nf = 0;
       if (nx && nx.note && r && typeof r.t === 'string') {
         const sal = C.salary(G);
-        if (c.reg === 'pj') r.t += ` Como PJ, você fatura ${R$(Math.round(sal * (1 + PJ_EXTRA)))} por ano na nota fiscal, sem FGTS, férias nem 13º.`;
+        if (c.reg === 'pj') r.t = r.t.replace('Salário:', 'Faixa do cargo:') + ` Como PJ, você fatura ${R$(Math.round(sal * (1 + PJ_EXTRA)))} por ano na nota fiscal, sem FGTS, férias nem 13º.`;
         else if (c.reg === 'clt') r.t += ` Carteira assinada${nx.K ? nx.K.em() : c.co ? ' ' + emCo(c.co) : ''}${c.exp ? ', com 90 dias de experiência' : ''}.`;
       }
     }
@@ -353,7 +353,9 @@ if (typeof B.wrapChoices === 'function' && !B.wrapChoices._ep) {
 // o seguro-desemprego avulso do work.js (uma bolada só) fica para quem mora fora; no Brasil, quem paga é este pacote
 {
   const ws = (B.EVENTS || []).find(x => x.id === 'wk_seguro_desemprego');
-  if (ws && !ws._ep) { const c0 = ws.cond; ws.cond = G => G.country !== 'BR' && (!c0 || c0(G)); ws._ep = true; }
+  if (ws && !ws._ep) { const c0 = ws.cond; ws.cond = G => G.country !== 'BR' && !(G.flags.wk_ultEmp && G.flags.wk_ultEmp.aut) && (!c0 || c0(G)); ws._ep = true; }
+  // marca se o último emprego do ano era por conta própria (o work.js grava o ano e o meio período na ordem 39)
+  B.on('year', G => { const u = G && G.flags && G.flags.wk_ultEmp; if (u && G.job && u.y === G.year) u.aut = !!(G.job.custom || AUTONOMO.has(G.job.id) || regOf(G, defOf(G)) === 'aut'); }, 40);
 }
 // home office dos outros pacotes conversa com a modalidade daqui: "Home office liberado" (adults.js) muda a modalidade,
 // e o "trabalhei de pijama a semana inteira" (extra.js) não aparece para quem está no presencial
@@ -585,9 +587,20 @@ const FER_PJ = [
   'Você desligou o notebook por 15 dias. O cliente ligou no segundo.',
   'Quinze dias de folga como PJ: deu para descansar, mas a cada pôr do sol você fazia a conta de quanto deixou de faturar.'
 ];
+const FER_AUT = [
+  'Você deu uma pausa nos bicos por uns dias. Descansou, mas o celular de trabalho ficou ligado, só por garantia.',
+  'Folga por conta própria: ninguém pra pedir licença e ninguém pra pagar os dias parados. Mesmo assim, valeu o descanso.',
+  'Você pendurou a plaquinha de "volto já" e sumiu por uma semana. Na volta, os clientes fiéis ainda estavam lá.',
+  'Uma semana sem trabalho, sem cliente e sem pressa. No terceiro dia, você já estava fazendo conta do que deixou de ganhar.'
+];
 const v0 = C.vacation;
 C.vacation = async function () {
   const G = B.G, c = curOf(G);
+  if (G.job && (G.job.custom || AUTONOMO.has(G.job.id) || (c ? c.reg === 'aut' : regOf(G, defOf(G)) === 'aut'))) {
+    if (!B.limit('vacation', 1)) return { t: 'Você já tirou uns dias de folga este ano.', icon: '📅' };
+    B.stat('hap', B.rand(4, 8)); B.stat('hea', B.rand(1, 3));
+    return { t: B.freshPick('ep_fer_aut', FER_AUT), icon: '🏝️', c: 'good' };
+  }
   if (!c || !['clt', 'apr', 'pj'].includes(c.reg) || G.country !== 'BR') return v0.apply(this, arguments);
   if (B.used('vacation')) return { t: 'Você já tirou férias este ano.', icon: '📅' };
   const sal = C.salary(G), j = G.job;
@@ -733,7 +746,7 @@ const resolvePend = G => {
     const lv = C.hireLvl(G, d), cargo = low(B.jt(d.ladder[lv][0])), salN = Math.round(B.price(d.ladder[lv][1])), sal = R$(salN);
     if (salN <= C.salary(G)) { B.log(`${OCo(x.co)} ligou: você tinha passado no processo seletivo! Como a troca não compensava, você agradeceu e recusou com toda a educação.`, ''); continue; }
     if (B.softPop({ icon: '📱', title: `${OCo(x.co)} ligou`,
-      text: `${OCo(x.co)} ligou com a resposta do processo seletivo${x.n ? '' : ' do ano passado'}: você passou para a vaga de ${cargo}, com salário de ${sal} por ano. Só que agora você já trabalha como ${low(B.jobTitle())}.`,
+      text: `Chegou a resposta do processo seletivo${x.n ? '' : ' do ano passado'}: você passou para a vaga de ${cargo}, com salário de ${sal} por ano. Só que agora você já trabalha como ${low(B.jobTitle())}.`,
       choices: [
         { t: 'Aceitar a vaga nova', fx: () => { const G2 = B.G; if (!G2 || G2.prison || C.check(d).length || (G2.job && G2.job.id === d.id)) return 'Quando você ligou de volta, a vaga já tinha sido preenchida.'; NEXT = { co: x.co, note: true }; let r; try { r = C.hire(d, 'depois da ligação do RH'); } finally { NEXT = null; } return { t: r.t, c: 'good' }; } },
         { t: 'Ficar onde está', fx: () => B.freshPick('ep_fica', FICA)(x.co) }
@@ -829,7 +842,7 @@ B.ev({ id: 'ep_pejota', min: 22, max: 60, p: 0.025,
       const e = EP(G), fj = Math.min(c.fj || 0, e.fg), v = fgNom(G, fj * 0.8), m = fgNom(G, fj * 0.2);
       if (v >= 1) { e.fg = Math.max(0, e.fg - fj * 0.8); B.money(v + m); ST.saque += fj * 0.8; ST.multa += fj * 0.2; }
       c.fj = 0; c.reg = 'pj'; c.exp = 0; B.stat('hap', 2);
-      return { t: `Você virou PJ: agora é uma empresa de uma pessoa só, com CNPJ, contador e guia de imposto.${v >= 1 ? ` No acordo para sair da carteira, sacou 80% do FGTS (${R$(v)}) e levou uma multa de 20% (${R$(m)}).` : ''}`, c: 'good' };
+      return { t: `Você virou PJ: agora é uma empresa de uma pessoa só, com CNPJ, contador e guia de imposto.${v >= 1 ? ` No acordo para sair da carteira, você sacou 80% do FGTS deste emprego (${R$(v)}; os outros 20% continuam na conta) e recebeu da firma a multa de 20% (${R$(m)}).` : ''}`, c: 'good' };
     } },
     { t: 'Ficar na carteira assinada', fx: G => {
       if (B.chance(0.65)) return 'O RH disse "sem problemas" com cara de planilha. Você continua CLT, com FGTS e com a pulga atrás da orelha.';
@@ -925,13 +938,13 @@ const viewMeu = () => {
     }
   } else if (j) items.push({ note: 'Este trabalho não passa pela carteira de trabalho.' });
   else items.push({ note: G.flags.retired ? `Aposentad${o()}: a carteira de trabalho agora é só lembrança.` : 'Sem emprego no momento.' });
-  if (e.fg > 0.5 || G.country === 'BR') {
+  if (e.fg > 0.5 || (clt(c) && G.country === 'BR')) {
     const tot = fgNom(G), h = casaFin(G), cedo = e.fcY != null && G.year - e.fcY < 2;
     items.push({ h: 'FGTS', r: R$(tot) });
     items.push({ icon: '🏦', t: 'Saldo total', s: 'Sai na demissão sem justa causa, na aposentadoria, depois de 3 anos sem carteira ou para a casa própria', r: R$(tot) });
     if (h && tot >= P(500)) items.push({ icon: '🏠', t: 'Usar o FGTS no financiamento', s: cedo ? 'Só dá para usar a cada dois anos' : `Abate o saldo devedor de ${h.name}`, dis: cedo, fn: cedo ? null : () => UI().act(async () => { if (!await UI().confirm('Usar o FGTS?', `O saldo do FGTS (${R$(tot)}) vai abater o financiamento de ${h.name}.`, 'Usar', 'Agora não', '🏠')) return null; return usarFgtsCasa(); }) });
   }
-  if (e.sd) items.push({ h: 'Seguro-desemprego' }, { icon: '📄', t: `${e.sd.n} parcelas de ${R$(P(e.sd.v))}`, s: 'Pagas ao longo do próximo ano, se você continuar sem emprego' });
+  if (e.sd && !G.job) items.push({ h: 'Seguro-desemprego' }, { icon: '📄', t: `${e.sd.n} parcelas de ${R$(P(e.sd.v))}`, s: 'Pagas ao longo do próximo ano, se você continuar sem emprego' });
   if (e.pend.length) items.push({ h: 'Esperando resposta' }, ...e.pend.map(x => { const dd = B.jobDef(x.id); return { icon: '📱', t: dd ? dd.name : 'Vaga', s: `${x.co ? x.co.n + ' · ' : ''}"a gente te liga"` }; }));
   const tp = c ? tpRow(G) : null; if (tp) items.push({ h: 'Gente da firma' }, tp);
   if (e.h.length) {
@@ -981,6 +994,6 @@ B.addMenu('bank', { id: 'ep_fgts_banco', order: 70, min: 14, cond: G => !!G.ep &
 B.addMenu('assets', { id: 'ep_fgts_bens', order: 70, min: 14, cond: G => !!G.ep && G.ep.fg > 0.5, item: fgRow });
 
 // API: saldo do FGTS (nominal), a tela e os totais de QA
-B.sys.emprego = { fgts: G => fgNom(G || B.G), view: viewMeu, st: ST };
+B.sys.emprego = { fgts: G => fgNom(G || B.G), view: viewMeu, st: ST, reg: G => { try { G = G || B.G; return G && G.job ? regOf(G, defOf(G)) : null; } catch (er) { return null; } }, aut: G => { try { G = G || B.G; return !!(G && G.job && (G.job.custom || AUTONOMO.has(G.job.id) || regOf(G, defOf(G)) === 'aut')); } catch (er) { return false; } } };
 
 })();

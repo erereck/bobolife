@@ -38,7 +38,12 @@ const REPETIU = [
 ];
 S.schoolName = (stage, priv) => {
   const G = B.G;
-  if (stage === 'creche') return B.pick(['Creche Pinguinho de Gente', 'Escolinha Pequeno Bobo', 'Creche Arco-Íris', 'Berçário Sonho Meu']);
+  if (stage === 'creche') {
+    // realeza: escolinha dentro do palácio, com a babá real; fora do Brasil: creche com cara de lá (nada de "Pinguinho de Gente")
+    if (G && G.royal) return B.pick(['Escolinha Real do Palácio', 'Brinquedoteca do Palácio']);
+    if (G && G.country && G.country !== 'BR') return B.pick([`Creche Municipal de ${G.city}`, `Escolinha Bilíngue de ${G.city}`, 'Creche Internacional Bobo', `Pré-escola Comunitária de ${G.city}`]);
+    return B.pick(['Creche Pinguinho de Gente', 'Escolinha Pequeno Bobo', 'Creche Arco-Íris', 'Berçário Sonho Meu']);
+  }
   // morando fora: nada de "Universidade Federal", Escola Estadual Tiradentes nem rede de colégio brasileira
   if (G && G.country && G.country !== 'BR') {
     if (stage === 'facul') return priv ? B.pick(['Universidade Bobo Internacional', `Universidade Particular de ${G.city}`]) : `Universidade Pública de ${G.city}`;

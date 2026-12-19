@@ -7,6 +7,8 @@ const UI = () => B.ui;
 const HL = () => B.sys.health;
 const P = x => B.price(x);
 const R$ = v => B.fmt(v);
+// "≈ R$ 18.000 de hoje" ao lado de valores nominais, quando a inflação acumulada já pesa
+const hj = v => (B.G && (B.G.cpi || 1) >= 1.1 ? ` (≈ ${B.fmtReal(v)} de hoje)` : '');
 const fp = (k, arr) => B.freshPick('sd_' + k, arr);
 const o = () => B.o();
 const g = (m, f) => B.g(m, f);
@@ -49,7 +51,7 @@ const MEDS = {
 const fora = (G = B.G) => !G || G.country !== 'BR';
 const royal = () => !!(B.sys.royal && B.sys.royal.active && B.sys.royal.active());
 const ago = y => { if (y == null) return 'nunca'; const n = B.G.year - y; return n <= 0 ? 'este ano' : n === 1 ? 'ano passado' : `há ${n} anos`; };
-const grauTxt = v => { const r = Math.round((v || 0) * 4) / 4; return `${r.toFixed(2).replace('.', ',')} ${r === 1 ? 'grau' : 'graus'}`; };
+const grauTxt = v => { const r = Math.round((v || 0) * 4) / 4; return `${r.toFixed(2).replace('.', ',')} ${r < 2 ? 'grau' : 'graus'}`; };
 const nCar = n => ['nenhuma cárie', 'uma cárie', 'duas cáries', 'três cáries'][Math.max(0, Math.min(3, n))];
 const planoN = () => (fora() ? 'seguro saúde' : 'plano de saúde');
 // quem leva a criança: só quem está presente na vida dela (pai que sumiu não leva)
@@ -407,7 +409,7 @@ FAZ.den = (G, s, via, viaFila) => {
   s.dt = y; s.cr = 0;
   B.stat('hea', B.rand(0, 1));
   if (B.chance(0.5)) B.stat('look', 1);
-  const longe = gap >= 5 && a >= 18 ? 'Depois de anos sem aparecer por lá, ' : '';
+  const longe = gap >= 5 && a >= 18 ? fp('longe', ['Depois de anos sem aparecer por lá, ', 'Depois de um sumiço longo da cadeira do dentista, ', `Na primeira consulta em ${gap >= 10 ? 'mais de uma década' : 'muitos anos'}, `, 'Com a ficha de paciente já amarelada, ']) : '';
   if (a < 6) t = fp('den0', ['Na consulta, o dentista contou seus dentinhos em voz alta e você corrigiu a conta. Tudo limpinho.', 'Você abriu a boca, fechou, abriu de novo e mordeu o espelhinho. Fora isso, dentes de leite em ótimo estado.']);
   else if (n) t = longe + fp('dencar', [
     `${nCar(n)} no raio-X. Saiu tudo com obturação da cor do dente e uma anestesia que durou até a janta.`,
@@ -609,7 +611,7 @@ SD.lente = async () => {
   const G = B.G, s = st(G), a = G.me.age;
   if ((s.oc !== 'oculos' && s.oc !== 'lente') || a < 13) return null;
   if (!B.limit('sd_lente', 1)) return { t: 'Já trocou este ano. Os olhos pedem um tempo.', icon: '👓' };
-  if (s.oc === 'lente') { s.oc = 'oculos'; return { t: 'Você aposentou as lentes e voltou para os óculos. Os olhos agradeceram; o nariz, nem tanto.', icon: '👓', keep: true }; }
+  if (s.oc === 'lente') { s.oc = 'oculos'; return { t: fp('vlente', ['Você aposentou as lentes e voltou para os óculos. Os olhos agradeceram; o nariz, nem tanto.', 'De volta aos óculos: acabou a ginástica de pôr lente no espelho do banheiro e voltou a de achar os óculos pela casa.', 'Você trocou as lentes pelos óculos de novo. Agora embaça na hora do café, mas pelo menos não precisa de soro.']), icon: '👓', keep: true }; }
   const c = P(1000);
   if (!(royal() || paga(c))) return { t: semGrana(c), icon: '💸', c: 'bad' };
   s.oc = 'lente';
@@ -653,7 +655,7 @@ SD.planoAssinar = async () => {
   const c = i === 0 ? cheio : cop;
   if (!B.pay(c)) return { t: `A primeira anuidade (${R$(c)}) é paga na assinatura. Não deu.`, icon: '💸', c: 'bad' };
   G.flags.plan = true; s.cop = i === 1; s.pY = G.year;
-  return { t: `Você assinou o ${planoN()}${s.cop ? ' com coparticipação' : ''} e pagou a primeira anuidade (${R$(c)}). Ganhou uma carteirinha e o novo hobby de ler a lista de médicos credenciados. Cirurgia só depois da carência.`, icon: '🩺', c: 'good', keep: true };
+  return { t: `Você assinou o ${planoN()}${s.cop ? ' com coparticipação' : ''} e pagou a primeira anuidade (${R$(c)}). ` + fp('plass', ['Ganhou uma carteirinha e o novo hobby de ler a lista de médicos credenciados.', 'A carteirinha chegou pelo correio e foi direto para a capinha do celular.', 'O corretor mandou mensagem de parabéns e um adesivo de coraçãozinho.']) + ' Cirurgia só depois da carência.', icon: '🩺', c: 'good', keep: true };
 };
 SD.planoCancelar = async () => {
   const G = B.G, s = st(G);
@@ -661,16 +663,16 @@ SD.planoCancelar = async () => {
   const ok = await UI().confirm(`Cancelar o ${planoN()}?`, `Você volta para ${fora() ? 'a rede pública' : 'o SUS'}. Se quiser outro plano depois, a carência começa do zero.`, 'Cancelar o plano', 'Manter', '🩺');
   if (!ok) return null;
   G.flags.plan = false; s.cop = false; s.pY = null;
-  return { t: `Você cancelou o ${planoN()}. A carteirinha foi para a gaveta, junto com os ímãs de geladeira de pizzaria.`, icon: '🩺', keep: true };
+  return { t: `Você cancelou o ${planoN()}. ` + fp('plcan', ['A carteirinha foi para a gaveta, junto com os ímãs de geladeira de pizzaria.', 'A operadora ligou três vezes oferecendo desconto. Você resistiu às três.', 'Na hora de cancelar, o atendente transferiu a ligação quatro vezes. No fim, deu certo.']), icon: '🩺', keep: true };
 };
 SD.odonto = async () => {
   const G = B.G, s = st(G);
   if (G.me.age < 18 || royal()) return null;
-  if (s.od) { s.od = false; return { t: 'Você cancelou o plano odontológico. Agora cada limpeza volta a ser uma decisão financeira.', icon: '🦷', keep: true }; }
+  if (s.od) { s.od = false; return { t: fp('odcan', ['Você cancelou o plano odontológico. Agora cada limpeza volta a ser uma decisão financeira.', 'Plano odontológico cancelado. O fio dental virou, oficialmente, o seu plano de saúde bucal.', 'Você cancelou o plano do dentista e prometeu escovar com mais carinho. Os dentes ouviram, desconfiados.']), icon: '🦷', keep: true }; }
   const c = P(ODONTO);
   if (!B.pay(c)) return { t: semGrana(c), icon: '💸', c: 'bad' };
   s.od = true;
-  return { t: `Você assinou um plano odontológico: ${R$(c)} por ano, com limpeza, obturação, canal e siso. Aparelho e clareamento ficam de fora, porque alegria tem limite.`, icon: '🦷', c: 'good', keep: true };
+  return { t: `Você assinou um plano odontológico: ${R$(c)} por ano, com limpeza, obturação, canal e siso. ` + fp('odass', ['Aparelho e clareamento ficam de fora, porque alegria tem limite.', 'Clareamento não entra: o plano cuida do dente, não da vaidade.', 'O dentista credenciado fica a duas quadras, e a sala de espera tem revista de 2009.']), icon: '🦷', c: 'good', keep: true };
 };
 SD.farmaciaPop = () => {
   const s = st();
@@ -685,7 +687,7 @@ SD.farmaciaPop = () => {
 const cobertura = G => {
   const s = st(G), a = G.me.age;
   if (royal()) return { icon: '👑', t: 'Médicos da Casa Real', s: 'Consulta, dentista e cirurgia por conta da Coroa', curto: 'Casa Real' };
-  if (G.flags.plan) return { icon: '🩺', t: `${fora() ? 'Seguro' : 'Plano'} Bobo Saúde${s.cop ? ' (coparticipação)' : ''}`, s: `${R$(P(HL().planCost()))}/ano${fora() ? '' : ` · faixa de ${faixa(a)[2]}`} · consulta rápida, cirurgia sem fila`, curto: s.cop ? 'Plano com coparticipação' : 'Plano de saúde' };
+  if (G.flags.plan) return { icon: '🩺', t: `${fora() ? 'Seguro' : 'Plano'} Bobo Saúde${s.cop ? ' (coparticipação)' : ''}`, s: `${R$(P(HL().planCost()))}/ano${hj(P(HL().planCost()))}${fora() ? '' : ` · faixa de ${faixa(a)[2]}`} · consulta rápida, cirurgia sem fila`, curto: s.cop ? 'Plano com coparticipação' : 'Plano de saúde' };
   if (s.pp && a < 24) return { icon: '👨‍👩‍👧', t: `${cap(planoN())} dos seus pais`, s: a < 18 ? `Você é dependente no ${fora() ? 'seguro' : 'plano'} da família` : 'Dependente até os 24 anos', curto: 'Plano dos pais' };
   if (fora()) return { icon: '🏥', t: 'Rede pública local', s: 'Atendimento público do país, com espera', curto: 'Rede pública' };
   return { icon: '🏥', t: 'SUS', s: 'Grátis, com fila: às vezes demora, mas funciona', curto: 'SUS' };
@@ -726,8 +728,8 @@ SD.view = () => {
   if (a >= 18 && !royal()) {
     items.push(G.flags.plan
       ? { icon: '✂️', t: `Cancelar o ${planoN()}`, s: 'Voltar para ' + (fora() ? 'a rede pública' : 'o SUS'), fn: act(SD.planoCancelar) }
-      : { icon: '🩺', t: `Assinar ${planoN()}`, s: `${R$(P(SD.planoAno(a, false)))}/ano${fora() ? '' : ` na faixa de ${faixa(a)[2]}`}`, fn: act(SD.planoAssinar) });
-    items.push({ icon: '🦷', t: s.od ? 'Cancelar o plano odontológico' : 'Plano odontológico', s: s.od ? `Ativo · ${R$(P(ODONTO))}/ano` : `${R$(P(ODONTO))}/ano · limpeza, obturação, canal e siso`, fn: act(SD.odonto) });
+      : { icon: '🩺', t: `Assinar ${planoN()}`, s: `${R$(P(SD.planoAno(a, false)))}/ano${hj(P(SD.planoAno(a, false)))}${fora() ? '' : ` na faixa de ${faixa(a)[2]}`}`, fn: act(SD.planoAssinar) });
+    items.push({ icon: '🦷', t: s.od ? 'Cancelar o plano odontológico' : 'Plano odontológico', s: s.od ? `Ativo · ${R$(P(ODONTO))}/ano${hj(P(ODONTO))}` : `${R$(P(ODONTO))}/ano${hj(P(ODONTO))} · limpeza, obturação, canal e siso`, fn: act(SD.odonto) });
   }
   // consultas
   items.push({ h: 'Consultas' });

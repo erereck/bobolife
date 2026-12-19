@@ -614,12 +614,23 @@ B.continueAs = kidId => {
 // ---------- poupança da infância: avisos e entrega aos 18 ----------
 (function () {
   const B = window.B;
+  // quem guarda a poupança: os pais presentes; sem eles, os avós; sem ninguém, os responsáveis (órfão não tem "seus pais")
+  const guardioes = G => {
+    if (G.royal) return { t: 'A tesouraria do palácio', pl: false };
+    const ps = G.npcs.filter(p => p && p.alive && !p.away && (p.rel === 'mae' || p.rel === 'pai'));
+    if (ps.length >= 2) return { t: ps.every(p => p.rel === 'mae') ? 'Suas mães' : 'Seus pais', pl: true };
+    if (ps.length === 1) return { t: ps[0].rel === 'mae' ? 'Sua mãe' : 'Seu pai', pl: false };
+    const av = G.npcs.filter(p => p && p.alive && p.rel === 'avo');
+    if (av.length >= 2) return { t: av.every(p => p.g === 'f') ? 'Suas avós' : 'Seus avós', pl: true };
+    if (av.length === 1) return { t: av[0].g === 'f' ? 'Sua avó' : 'Seu avô', pl: false };
+    return { t: 'Seus responsáveis', pl: true };
+  };
   B.on('afterYear', G => {
-    if (G.kidSaveY > 0) { B.log(`Seus pais guardaram ${B.fmt(G.kidSaveY)} na sua poupança. Você recebe tudo aos 18.`); G.kidSaveY = 0; }
+    if (G.kidSaveY > 0) { const q = guardioes(G); B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança. Você recebe tudo aos 18.`); G.kidSaveY = 0; }
     if (G.me.age >= 18 && G.kidSave > 0) {
       const v = G.kidSave; G.kidSave = 0; B._kidRelease = true; try { B.money(v); } finally { B._kidRelease = false; }
       if (G.flags.kidSaveHer) { delete G.flags.kidSaveHer; B.log(`Você fez 18 e a herança que estava com seus responsáveis finalmente é sua: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good'); }
-      else B.log(`Seus pais te entregaram a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good');
+      else { const q = guardioes(G); B.log(q.t === 'Seus responsáveis' ? `Você fez 18 e recebeu a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).` : `${q.t} te ${q.pl ? 'entregaram' : 'entregou'} a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good'); }
       if (v > B.price(50000)) B.memory('Recebeu a poupança da infância: ' + B.fmt(v), '🐷');
     }
     // objetos raros ganhos na infância: aos 18 passam a valer o preço de adulto (antes, vender era coisa dos pais)

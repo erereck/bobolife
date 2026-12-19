@@ -78,8 +78,9 @@ B.stat = (k, d) => {
 };
 B.setStat = (k, v) => { B.G.me[k] = B.clamp(v); };
 // menor de idade não recebe bolada: a maior parte vai pra poupança da infância (entregue aos 18)
+// o que fica na mão tem teto (antes, 25% de qualquer valor: herança de milhões deixava R$ 2,7 mi no bolso de um bebê)
 B.money = d => { const G = B.G; d = Math.round(d);
-  if (d > 0 && G.me && G.me.age < 18 && !B._kidRelease) { const th = B.price(G.me.age < 16 ? 500 : 5000); if (d > th) { const keep = Math.round(th + (d - th) * (G.me.age < 16 ? 0.25 : 0.5)); G.kidSave = (G.kidSave || 0) + (d - keep); G.kidSaveY = (G.kidSaveY || 0) + (d - keep); G.lifeEarned = (G.lifeEarned || 0) + (d - keep); d = keep; } } G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
+  if (d > 0 && G.me && G.me.age < 18 && !B._kidRelease) { const th = B.price(G.me.age < 16 ? 500 : 5000); if (d > th) { const keep = Math.round(th + Math.min((d - th) * (G.me.age < 16 ? 0.25 : 0.5), B.price(G.me.age < 16 ? 2000 : 20000))); G.kidSave = (G.kidSave || 0) + (d - keep); G.kidSaveY = (G.kidSaveY || 0) + (d - keep); G.lifeEarned = (G.lifeEarned || 0) + (d - keep); d = keep; } } G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
 B.canPay = x => B.G.money >= x;
 B.pay = x => { if (B.G.money < x) return false; B.money(-x); return true; };
 B.karma = d => B.stat('karma', d);

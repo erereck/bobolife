@@ -436,7 +436,7 @@ const capDone = (G, cap, o) => {
 
 B.ev({
   id: 'ds_capsula', min: 9, max: 14, p: 0, yp: 0.15, icon: '📦', title: 'A cápsula do tempo',
-  cond: G => free(G) && budget(G) && !(G.dst && G.dst.c) && !!G.edu && G.edu.stage === 'fund',
+  cond: G => free(G) && budget(G) && !(G.dst && G.dst.c) && !!G.edu && G.edu.stage === 'fund' && !(G.royal && !(G.es && G.es.pub)), // realeza no palácio não tem turma
   setup: G => {
     if (!free(G) || !budget(G) || (G.dst && G.dst.c)) return null;
     const its = B.shuffle(Object.keys(ITEMS).filter(k => !ITEMS[k].need || ITEMS[k].need(G))).slice(0, 4);

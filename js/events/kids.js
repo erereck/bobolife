@@ -121,8 +121,8 @@ B.ev({
 B.ev({
   id: 'k_bebe_fofo', min: 0, max: 2, p: 0.04, icon: '👶', title: 'Concurso de fofura',
   fx: () => {
-    if (L(0.3 + ((B.me().look || 50) - 50) / 200)) { const v = ganha(300); S('hap', 4); return ok(`Você venceu o Concurso Bebê Mais Fofo da Padaria Pão Nosso. Prêmio: ${v} e um ano de pão francês.`); }
-    return 'Você ficou em 2º lugar no Concurso Bebê Mais Fofo da Padaria. Perdeu para um bebê fantasiado de coxinha.';
+    if (L(0.3 + ((B.me().look || 50) - 50) / 200)) { const v = ganha(300); S('hap', 4); return ok(br() ? `Você venceu o Concurso Bebê Mais Fofo da Padaria Pão Nosso. Prêmio: ${v} e um ano de pão francês.` : `Você venceu o Concurso Bebê Mais Fofo do mercadinho do bairro. Prêmio: ${v} e uma cesta de papinhas.`); }
+    return br() ? 'Você ficou em 2º lugar no Concurso Bebê Mais Fofo da Padaria. Perdeu para um bebê fantasiado de coxinha.' : 'Você ficou em 2º lugar no Concurso Bebê Mais Fofo do bairro. Perdeu para um bebê fantasiado de abóbora.';
   }
 });
 
@@ -182,7 +182,7 @@ B.ev({
 B.ev({
   id: 'k_avo_doce', min: 1, max: 4, p: 0.07, icon: '🍬', title: 'Segredo de vó',
   setup: need('p', avo),
-  fx: (G, c) => { B.bond(c.p, 6); S('hap', 3); return ok(`${Seu(c.p)} ${B.first(c.p)} te deu brigadeiro escondido "pra sua mãe não ver". O primeiro de muitos segredos entre vocês.`); }
+  fx: (G, c) => { B.bond(c.p, 6); S('hap', 3); return ok(`${Seu(c.p)} ${B.first(c.p)} te deu ${br() ? 'brigadeiro' : 'biscoito de chocolate'} escondido "pra sua mãe não ver". O primeiro de muitos segredos entre vocês.`); }
 });
 
 B.ev({
@@ -396,7 +396,7 @@ B.ev({
   fx: () => { S('hap', 2); return B.pick([
     'Dia de macarrão com salsicha na merenda. Você repetiu três vezes.',
     'A merenda hoje foi sopa de letrinhas. Você tentou escrever seu nome, mas só tinha a letra Q.',
-    `A tia da cantina te deu um pão de queijo a mais "porque você é educad${B.o()}". Melhor dia do mês.`,
+    `A tia da cantina te deu ${br() ? 'um pão de queijo' : 'um biscoito'} a mais "porque você é educad${B.o()}". Melhor dia do mês.`,
     'Teve bolo de chocolate na merenda e a escola inteira formou uma fila digna de show internacional.'
   ]); }
 });

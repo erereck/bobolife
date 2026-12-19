@@ -85,6 +85,7 @@ B.on('year', G => {
   // renda fixa (acompanha a inflação do ano): poupança ~inflação + 0,5% (isenta); Tesouro inflação + 3–5%, com 15% de IR sobre o rendimento
   const inf = G.infl ?? 0.04;
   if (G.invest.poup > 0) G.invest.poup = Math.round(G.invest.poup * (1 + inf + 0.005));
+  if (G.kidSave > 0) G.kidSave = Math.round(G.kidSave * (1 + inf + 0.005)); // poupança da infância rende como a poupança
   if (G.invest.tes > 0) G.invest.tes = Math.round(G.invest.tes * (1 + (inf + B.randf(0.03, 0.05)) * 0.85));
   const a = G.me.age;
   // imposto de renda sobre o salário que entrou no ano (vale também no ano da demissão; na promoção, sobre a faixa que pagou)

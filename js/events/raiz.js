@@ -801,7 +801,7 @@ ev({ id: 'rz_v_comissao_obra', min: 60, max: 110, p: 0.04, icon: '👷', title: 
 // =====================================================================
 const auto = (id, min, max, p, icon, fx, extra) => ev(Object.assign({ id, min, max, p, icon, fx }, extra || {}));
 
-auto('rz_a_pombo_coxinha', 6, 95, 0.03, '🐦', () => { S('hap', -1); return 'Um pombo roubou sua coxinha e voltou pra buscar o guardanapo.'; }, { world: true });
+auto('rz_a_pombo_coxinha', 6, 95, 0.03, '🐦', G => { S('hap', -1); return `Um pombo roubou ${G.country === 'BR' ? 'sua coxinha' : 'seu sanduíche'} e voltou pra buscar o guardanapo.`; }, { world: true });
 auto('rz_a_pastel_vento', 10, 95, 0.03, '🥟', () => 'Você pediu um pastel de pizza na feira. Veio um envelope de ar com um único cubinho de tomate perdido lá dentro, feito náufrago. Você comeu com respeito.');
 auto('rz_a_pave', 8, 95, 0.03, '🍮', () => { S('hap', 1); const t = one('tio', x => x.g === 'm'); if (!t && B.age() >= 40) return `Na ceia de Natal, você perguntou se a sobremesa era "pavê ou pacomê" pela 38ª vez. A família riu pela 38ª vez. Agora ${B.g('o tio', 'a tia')} do pavê é você. Tradição é tradição.`; return `Na ceia de Natal, ${t ? `seu tio ${B.first(t)}` : 'seu tio'} perguntou se a sobremesa era "pavê ou pacomê" pela 38ª vez. A família riu pela 38ª vez. Tradição é tradição.`; });
 auto('rz_a_varal', 14, 95, 0.03, '👕', () => 'Você estendeu a roupa e choveu. Recolheu e parou. Estendeu de novo e choveu de novo. Isso durou o dia inteiro. A chuva estava claramente de brincadeira com a sua cara.');

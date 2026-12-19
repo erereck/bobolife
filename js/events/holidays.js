@@ -750,7 +750,7 @@ H({ ...NAMOR, id: 'hol_namor_maduro', min: 60, max: 110, p: 0.04, icon: '🌹',
 // =====================================================================
 const CRI = { fam: 'criancas', cd: [3, 5] };
 
-H({ ...CRI, id: 'hol_criancas_pedido', min: 4, max: 11, p: 0.045, icon: '🧸', title: 'Dia das Crianças',
+H({ ...CRI, id: 'hol_criancas_pedido', min: 4, max: 11, p: 0.045, icon: '🧸', title: 'Dia das Crianças', cond: BR,
   text: 'Dia das Crianças! Você passou o mês inteiro vendo a propaganda do Robô Bobotron Turbo X na TV.',
   choices: [
     { t: 'Pedir o Robô Bobotron Turbo X', fx: G => {
@@ -765,7 +765,7 @@ H({ ...CRI, id: 'hol_criancas_pedido', min: 4, max: 11, p: 0.045, icon: '🧸', 
   ]
 });
 
-H({ ...CRI, id: 'hol_criancas_pais', min: 22, max: 55, p: 0.04, icon: '🎁', title: 'O brinquedo do momento',
+H({ ...CRI, id: 'hol_criancas_pais', min: 22, max: 55, p: 0.04, icon: '🎁', title: 'O brinquedo do momento', cond: BR,
   setup: () => { const k = filhoEntre(3, 11); return k ? { k } : null; },
   text: (G, c) => `Dia das Crianças: ${B.first(c.k)} quer o BoboBlaster 3000, que custa ${R$(P(700))} e faz barulho de nave espacial. Muito barulho.`,
   choices: [
@@ -780,7 +780,7 @@ H({ ...CRI, id: 'hol_criancas_pais', min: 22, max: 55, p: 0.04, icon: '🎁', ti
   ]
 });
 
-H({ ...CRI, id: 'hol_criancas_adulto', min: 18, max: 45, p: 0.03, icon: '🪀',
+H({ ...CRI, id: 'hol_criancas_adulto', min: 18, max: 45, p: 0.03, icon: '🪀', cond: BR,
   fx: () => { S('hap', 3);
     if (B.cash() >= P(200) && B.chance(0.4)) { B.money(-P(200)); return `No Dia das Crianças, você comprou pra si mesm${o()} o brinquedo que nunca teve na infância. Está na estante, na caixa, e ninguém pode tocar.`; }
     return B.pick([
@@ -1021,7 +1021,7 @@ H({ fam: 'trabalho', id: 'hol_trabalho', min: 18, max: 70, p: 0.03, icon: '🛠�
   ]
 });
 
-H({ fam: 'finados', cd: [5, 7], id: 'hol_finados', min: 10, max: 105, p: 0.03, icon: '🕯️',
+H({ fam: 'finados', cd: [5, 7], id: 'hol_finados', min: 10, max: 105, p: 0.03, icon: '🕯️', cond: G => BR(G) || ['PT', 'AO'].includes(G.country),
   setup: () => { const ps = B.G.npcs.filter(p => !p.alive && ['mae', 'pai', 'avo', 'tio', 'irmao', 'conjuge', 'melhoramigo'].includes(p.rel)); return ps.length ? { p: B.pick(ps) } : null; },
   fx: (G, c) => { S('hap', 1); const p = c.p; return B.pick([
     `No Dia de Finados, você levou flores ${pra(p)} e contou pra ${ele(p)} as novidades da família. Teve a impressão de ouvir uma risada na parte do primo.`,
@@ -1240,8 +1240,12 @@ const PROFS = [{ n: 'a professora Cida, de Português', g: 'f' }, { n: 'o profes
 
 H({ fam: 'professor', id: 'hol_prof_aluno', min: 6, max: 17, p: 0.035, icon: '🍎', title: 'Dia do Professor',
   cond: () => B.inSchool(),
-  setup: () => ({ pr: B.pick(PROFS) }),
-  text: (G, c) => `15 de outubro, Dia do Professor! A turma quer homenagear ${c.pr.n}.`,
+  setup: G => {
+    if (BR(G)) return { pr: B.pick(PROFS) };
+    const gn = B.chance(0.5) ? 'f' : 'm', nm = B.firstName(gn, G.country === 'BO' ? 'BR' : G.country);
+    return { pr: { n: `${gn === 'f' ? 'a professora' : 'o professor'} ${nm}, de ${B.pick(['Matemática', 'Ciências', 'História', 'Artes'])}`, g: gn } };
+  },
+  text: (G, c) => `${BR(G) ? '15 de outubro, Dia do Professor!' : 'Dia do Professor na escola!'} A turma quer homenagear ${c.pr.n}.`,
   choices: [
     { t: 'Levar uma maçã (clássico)', fx: () => { S('hap', 2);
       return 'Você levou uma maçã polida na camiseta. Ganhou um sorriso e a sensação de estar num filme americano.'; } },

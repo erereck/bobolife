@@ -369,7 +369,10 @@ B.on('year', G => { if (G && G.job && G.flags) { const d = B.jobDef(G.job.id); G
 const empFormalRecente = G => { const u = G.flags.wk_ultEmp; return !!u && !u.pt && G.year - u.y <= 1; };
 B.ev({ id: 'wk_seguro_desemprego', min: 18, max: 64, p: 0.6, once: false,
   cond: G => desemp(G) && !!(G.flags.fired || G.flags.a_demitido || G.flags.wk_demitido) && G.flags.wk_seguro !== seguroKey(G) && empFormalRecente(G), icon: '📄',
-  fx: G => { G.flags.wk_seguro = seguroKey(G); const v = P(B.rand(5000, 8000)); B.money(v); return { t: `Depois de três tentativas no site do governo (que caiu duas vezes), você conseguiu o seguro-desemprego: ${R$(v)}. Respira.`, c: 'good' }; } });
+  fx: G => { G.flags.wk_seguro = seguroKey(G); const v = P(B.rand(5000, 8000)); B.money(v);
+    // fora do Brasil o benefício é o do país, com outro nome e outra burocracia
+    if (G.country !== 'BR') return { t: B.freshPick('wk_seg_fora', [`Você deu entrada no auxílio-desemprego daqui: dois formulários, uma fila e um atendente que falava rápido demais. Saiu o benefício: ${R$(v)}. Respira.`, `O seguro-desemprego do país aprovou o seu pedido depois de três cartas escritas em linguagem de repartição. Entraram ${R$(v)} para segurar as pontas.`, `Benefício de desemprego aprovado: ${R$(v)}. A agência de emprego ainda te inscreveu num curso de "como fazer currículo", obrigatório.`]), c: 'good' };
+    return { t: `Depois de três tentativas no site do governo (que caiu duas vezes), você conseguiu o seguro-desemprego: ${R$(v)}. Respira.`, c: 'good' }; } });
 
 B.ev({ id: 'wk_ex_chefe', min: 20, max: 64, p: 0.03, cond: G => desemp(G) && (G.jobsHad || []).length > 0,
   setup: G => { const d = B.jobDef(G.jobsHad[G.jobsHad.length - 1]); if (!d || !B.sys.career || B.sys.career.check(d).length) return null; return { d }; }, icon: '📱', title: 'Ligação do antigo emprego',
