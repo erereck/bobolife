@@ -20,7 +20,7 @@ const wrapV = (obj, key, where) => {
       if (v && Array.isArray(v.items)) {
         const ex = B.menuItems(where, a[0]); if (ex.length) v.items.push(...ex);
         const top = B.menuItems(where, a[0], 'top');
-        if (top.length) { let i = v.items.findIndex((it, k) => k > 0 && it && it.h); if (i < 0) i = v.items.length; v.items.splice(i, 0, ...top); }
+        if (top.length) { let i = v.items.findIndex((it, k) => k > 0 && it && it.h && !it.fixo); if (i < 0) i = v.items.length; v.items.splice(i, 0, ...top); }
       }
     } catch (e) { console.error('ext', where, e); }
     return arruma(where, v, a[0]);
@@ -39,6 +39,11 @@ const wrapA = (obj, key, where) => {
   w._ext = true; obj[key] = w;
 };
 
+// tela de morte: o que fica à vista e o que abre ao toque. Pacote novo sem lugar aqui cai em "O que você construiu".
+const SECOES = [['retratos', '📸', 'Os retratos'], ['feitos', '🏆', 'O que você construiu'], ['fios', '🧵', 'Os fios da vida'], ['adeus', '🕯️', 'A despedida'], ['gente', '👪', 'Quem ficou']];
+const LUGAR = { vs_tira: 'retratos', album: 'retratos', lg: 'gente', lgf: 'feitos', dc: 'retratos', filme: 'topo', vi_janelas: 'topo', daily: 'topo', cv: 'topo', ln: 'topo', funeral: 'adeus', press: 'adeus', pq: 'fios', destino: 'fios', rival: 'fios', misterio: 'fios', futuro: 'fios', cr_heist: 'fios', cu: 'gente', am: 'gente', zap: 'gente', ar: 'gente', vb: 'gente' };
+const NOMES = { vs_tira: 'o seu rosto em cada idade', album: 'as fotos', funeral: 'o velório', press: 'a capa do jornal', pq: 'como tudo começou', destino: 'o destino', rival: 'o rival', misterio: 'o mistério', futuro: 'o futuro que veio', cr_heist: 'o grande golpe', cu: 'os pais', am: 'a turma', zap: 'o ZapZap', ar: 'a árvore', royal: 'o reino', politica: 'a política', sitio: 'o sítio', ciencia: 'as patentes', tube: 'o canal', ag_arquivo: 'o arquivo secreto', as_registro: 'o espaço', ml_ficha: 'a farda', mu: 'a música', hb_titles: 'os hobbies', cn: 'os cartazes', tc_time: 'o time', em: 'o negócio', vo_vida: 'o voluntariado', ob: 'o esporte', ft: 'o futebol', oficio: 'o ofício', dc: 'a casa década a década', lg: 'o caderno', lgf: 'a estrada' };
+const secaoDe = id => LUGAR[id] || 'feitos';
 B.extApply = () => {
   const s = B.sys || {};
   wrapV(s.acts, 'view', 'acts');
@@ -77,6 +82,7 @@ B.extApply = () => {
       S.title._ext = true;
     }
     // tela de morte: blocos extras antes dos botões finais
+    const FIM = { daily: 5, vs_tira: 11, album: 12, press: 20, funeral: 25, cu: 26, rival: 27, destino: 28, misterio: 29, sitio: 31, royal: 32, politica: 33, futuro: 39, hb_titles: 80, tc_time: 81, vo_vida: 82, am: 83, vb: 84, zap: 85, ar: 90 };
     if (S.death && !S.death._ext) {
       const d0 = S.death;
       S.death = function (...a) {
@@ -86,17 +92,25 @@ B.extApply = () => {
           const slot = root && root.querySelector('#dExtra');
           const anchor = root && (root.querySelector('#dBio') || root.querySelector('#dNew'));
           if (G && G.dead && anchor && B.DEATH.length) {
-            const list = B.DEATH.slice().sort((x, y) => (x.order ?? 50) - (y.order ?? 50));
+            const nota = d => FIM[d.id] ?? d.order ?? 50, list = B.DEATH.slice().sort((x, y) => nota(x) - nota(y));
+            const por = {};
             for (const d of list) {
-              try {
-                const html = d.html ? d.html(G) : '';
-                if (!html) continue;
-                const box = document.createElement('div');
-                box.className = 'dx dx-' + d.id;
-                box.innerHTML = html;
-                if (slot) slot.appendChild(box); else anchor.parentNode.insertBefore(box, anchor);
-                if (d.mount) d.mount(box, G);
-              } catch (e) { console.error('ext death', d.id, e); }
+              try { const html = d.html ? d.html(G) : ''; if (html) (por[secaoDe(d.id)] = por[secaoDe(d.id)] || []).push({ d, html }); } catch (e) { console.error('ext death', d.id, e); }
+            }
+            const poe = (it, onde) => {
+              try { const box = document.createElement('div'); box.className = 'dx dx-' + it.d.id; box.innerHTML = it.html; onde(box); if (it.d.mount) it.d.mount(box, G); } catch (e) { console.error('ext death', it.d.id, e); }
+            };
+            const topo = root.querySelector('#dTop');
+            (por.topo || []).forEach(it => poe(it, x => topo ? topo.appendChild(x) : anchor.parentNode.insertBefore(x, anchor)));
+            for (const [id, icon, t] of SECOES) {
+              const its = por[id]; if (!its || !slot) continue;
+              const nomes = its.map(it => NOMES[it.d.id]).filter(Boolean), resto = nomes.length - 3;
+              const s1 = nomes.slice(0, resto > 0 ? 3 : 4), sub = s1.length ? (resto > 0 ? s1.join(', ') + ' e mais ' + resto : s1.length > 1 ? s1.slice(0, -1).join(', ') + ' e ' + s1[s1.length - 1] : s1[0]) : '';
+              const sec = document.createElement('details'); sec.className = 'dsec'; sec.dataset.sec = id;
+              sec.innerHTML = `<summary><i>${icon}</i><span><b>${t}</b><small>${B.esc(sub.charAt(0).toUpperCase() + sub.slice(1))}</small></span></summary><div class="dsec-c"></div>`;
+              let feito = false;
+              sec.addEventListener('toggle', () => { if (feito || !sec.open) return; feito = true; const c = sec.querySelector('.dsec-c'); its.forEach(it => poe(it, x => c.appendChild(x))); });
+              slot.appendChild(sec);
             }
           }
         } catch (e) { console.error('ext death', e); }
@@ -107,4 +121,15 @@ B.extApply = () => {
   }
 };
 B.extApply();
+B.css(`
+.dx-mais{width:100%;max-width:420px;margin:4px 0 14px;background:rgba(255,255,255,.07);border-radius:16px;text-align:left}
+.dx-mais>summary{list-style:none;cursor:pointer;min-height:48px;padding:10px 40px 10px 14px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.dx-mais>summary::-webkit-details-marker{display:none}
+.dx-mais>summary b{font:600 16px var(--f-t);color:var(--sun)}
+.dx-mais>summary small{opacity:.75;font-weight:700;font-size:12.5px}
+.dx-mais>summary::after{content:'';position:absolute;right:18px;top:50%;width:8px;height:8px;border:solid var(--sun);border-width:0 2.5px 2.5px 0;transform:translateY(-70%) rotate(45deg)}
+.dx-mais[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
+.dx-mais>.dx{padding:0 12px;max-width:none}
+.dx-mais>.dx:last-child{padding-bottom:8px}
+`);
 })();

@@ -89,7 +89,7 @@ D.tutorial = () => {
   if (B.meta.tut) return;
   B.meta.tut = true; B.saveMeta();
   B.ui.modal({
-    icon: '👋', title: 'Bem-vind' + B.o() + ' ao BoboLife!',
+    icon: '👋', title: 'Como se joga',
     html: '<b>➕ +1 ANO</b> faz você envelhecer. Eventos vão aparecer e você decide.<br><br><b>💼 Carreira · 🏠 Bens · 👥 Pessoas · ⚡ Ações</b> têm centenas de coisas para fazer a cada ano.<br><br>Toque no seu <b>avatar</b> para ver sua ficha. Ao morrer, continue como um dos seus <b>filhos</b>.',
     choices: [{ t: 'Bora viver! 🎉', cls: 'primary' }]
   });

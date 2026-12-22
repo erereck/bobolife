@@ -708,11 +708,16 @@ const DIR_13 = [
 const DIR_FER = [
   'O RH avisou que as suas férias iam vencer e te mandou para casa por 30 dias. Você passou a primeira semana acordando às 6h por puro hábito.',
   'Férias de 30 dias: dez para descansar, dez para arrumar a casa e dez para pensar no trabalho sem querer.',
-  'Você tirou as férias vencidas. O terço de férias já vinha contado no salário, mas o descanso veio inteirinho.'
+  'Você tirou as férias vencidas. O terço de férias já vinha contado no salário, mas o descanso veio inteirinho.',
+  'Trinta dias de férias em casa: você descobriu que o vizinho toca trompete às três da tarde e que a sua janela pega sol de manhã.',
+  'Você saiu de férias e deixou uma mensagem automática no e-mail. Ficou tão boa que ninguém reparou quando você voltou.',
+  'Nas férias, você arrumou uma gaveta. A gaveta levou nove dias. As outras seguem no aguardo.'
 ];
 const DIR_FG = [
   v => `Chegou o extrato do FGTS: ${R$(v)} guardados. Rendeu menos que a poupança, mas rendeu.`,
-  v => `Você conferiu o FGTS no aplicativo: ${R$(v)}. É o único dinheiro que você não consegue gastar.`
+  v => `Você conferiu o FGTS no aplicativo: ${R$(v)}. É o único dinheiro que você não consegue gastar.`,
+  v => `Entre a senha, a contrassenha e a foto do rosto, você levou quarenta minutos para ver o saldo do FGTS: ${R$(v)}. Continua lá, do outro lado do vidro.`,
+  v => `Alguém no almoço perguntou quanto cada um tinha de FGTS. Você tinha ${R$(v)}. Ninguém disse mais nada até a sobremesa.`
 ];
 const DIR_PJ = [
   'Mês de emitir nota fiscal: você descobriu que o contador cobra mais do que o seu cafezinho do ano inteiro.',

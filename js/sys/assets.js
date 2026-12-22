@@ -71,7 +71,7 @@ B.on('year', G => {
       if (a.loan > 0) {
         const pay = Math.min(a.loan, a.yearly || 0);
         // contrato do casapropria.js (a.cp com juros): a quitação sai lá (ordem 71), numa linha só
-        { B.money(-pay); a.loan -= pay; if (a.loan <= 0) { a.loan = 0; if (!(a.cp && a.cp.r != null)) { B.log(`Financiamento quitado: ${a.name}! O imóvel agora é todo seu. 🏠`, 'good'); B.memory('Quitou a casa própria', '🔑'); } } }
+        { B.money(-pay); a.loan -= pay; if (a.loan <= 0) { a.loan = 0; if (!(a.cp && a.cp.r != null)) { B.log(`Financiamento quitado: ${a.name}! O imóvel agora é todo seu. 🏠`, 'good'); B.memory(a.cat === 'sitio' ? `Quitou o ${a.name}` : 'Quitou a casa própria', a.cat === 'sitio' ? '🌳' : '🔑'); } } }
       }
       const iptu = Math.round(a.value * 0.006); G.money -= iptu;
       if (a.tenant) {
@@ -155,7 +155,7 @@ A.view = () => {
   ] });
   if (owned.length) {
     items.push({ h: 'Seus bens', r: owned.length + '' });
-    owned.forEach(x => items.push({ icon: x.icon, t: x.name, s: [x.kind === 'casa' ? (G.home === x.uid ? 'Sua casa' : x.tenant ? 'Alugada' : 'Vazia') : null, x.cond != null && ['casa', 'carro'].includes(x.kind) ? `Estado ${x.cond}%` : null, x.loan ? `Deve ${B.fmt(x.loan)}` : null].filter(Boolean).join(' · ') || (x.kind || ''), r: B.fmt(x.value), meter: ['casa', 'carro'].includes(x.kind) ? { v: x.cond ?? 100 } : null, fn: () => UI().push(() => A.viewOwned(x.uid)) }));
+    owned.forEach(x => items.push({ icon: x.icon, t: x.name, s: [x.kind === 'casa' ? (G.home === x.uid ? 'Sua casa' : x.tenant ? 'Alugada' : x.si ? 'A sua terra' : 'Vazia') : null, x.cond != null && !x.si && ['casa', 'carro'].includes(x.kind) ? `Estado ${x.cond}%` : null, x.loan ? `Deve ${B.fmt(x.loan)}` : null].filter(Boolean).join(' · ') || (x.kind || ''), r: B.fmt(x.value), meter: !x.si && ['casa', 'carro'].includes(x.kind) ? { v: x.cond ?? 100 } : null, fn: () => UI().push(() => A.viewOwned(x.uid)) }));
   } else items.push({ empty: a < 18 ? 'Você ainda não tem bens. Seu maior patrimônio é a coleção de figurinhas.' : 'Você ainda não tem nenhum bem.' });
   return { title: 'Bens', items };
 };
@@ -218,7 +218,7 @@ A.buyHouse = async i => {
   let txt = `Você comprou um imóvel (${h.name}) ${k === 'fin' ? 'financiado' : 'à vista'}!`;
   if (!G.home) {
     const move = await UI().confirm('Mudar para cá?', 'Quer morar neste imóvel?', 'Mudar', 'Deixar vazio', '📦');
-    if (move) { G.home = it.uid; G.rent = null; txt += ' E já se mudou.'; B.setFlag('movedOut'); }
+    if (move) { G.home = it.uid; G.rent = null; txt += ' E já se mudou.'; B.setFlag('movedOut'); if (B.sys.cidades && B.sys.cidades.segue) B.sys.cidades.segue(it); }
   }
   B.stat('hap', 10); B.incFlag('housesBought');
   B.memory('Comprou um imóvel: ' + h.name, h.icon);
@@ -230,7 +230,7 @@ A.viewOwned = uid => {
   const items = [];
   const sellV = Math.round(x.value * (x.kind === 'casa' ? 0.95 : x.kind === 'carro' ? 0.85 : 0.8)) - A.payoff(x);
   if (x.kind === 'casa') {
-    if (G.home !== x.uid) items.push({ icon: '📦', t: 'Mudar para cá', fn: () => UI().act(() => { G.home = x.uid; G.rent = null; x.tenant = false; B.setFlag('movedOut'); return { t: `Você se mudou! Novo lar: ${x.name}.`, icon: '📦' }; }) });
+    if (G.home !== x.uid) items.push({ icon: '📦', t: 'Mudar para cá', fn: () => UI().act(() => { G.home = x.uid; G.rent = null; x.tenant = false; B.setFlag('movedOut'); if (B.sys.cidades && B.sys.cidades.segue) B.sys.cidades.segue(x); return { t: `Você se mudou! Novo lar: ${x.name}.`, icon: '📦' }; }) });
     if (G.home !== x.uid) items.push({ icon: '🧑‍🤝‍🧑', t: x.tenant ? 'Despejar inquilino' : 'Alugar para inquilinos', s: x.tenant ? '' : `Renda aprox. ${B.fmt(x.value * 0.05)}/ano`, fn: () => UI().act(() => { x.tenant = !x.tenant; return { t: x.tenant ? `Você colocou o imóvel (${x.name}) para alugar.` : 'Você despejou o inquilino. Ele levou até as lâmpadas.', icon: '🔑' }; }) });
     items.push({ icon: '🛠️', t: 'Reformar', s: `${B.fmt(x.value * 0.08)} · estado → 100%`, fn: () => UI().act(() => { const c = Math.round(x.value * 0.08); if (!B.pay(c)) return { t: 'Sem dinheiro para a reforma.', icon: '💸' }; x.cond = 100; x.value = Math.round(x.value * 1.06); return { t: `Reforma concluída! O pedreiro só atrasou 4 meses.`, icon: '🛠️', c: 'good' }; }) });
     items.push({ icon: '🎉', t: 'Dar uma festa', fn: () => UI().act(() => { if (!B.limit('houseparty', 1)) return { t: 'Os vizinhos ainda estão se recuperando da última.', icon: '🙉' }; B.stat('hap', 8); B.friends().forEach(f => B.bond(f, 5)); if (B.chance(0.25)) { x.cond = B.clamp(x.cond - 10); return { t: 'A festa foi épica, mas quebraram a mesa de vidro.', icon: '🎉' }; } return { t: 'Você deu uma festa em casa e todo mundo amou!', icon: '🎉', c: 'good' }; }) });
@@ -248,7 +248,7 @@ A.viewOwned = uid => {
   }) });
   return {
     title: x.name,
-    top: `<div class="prof"><div class="pa" style="font-size:52px">${x.icon}</div><div><h4>${B.esc(x.name)}</h4><p>Valor: ${B.fmt(x.value)}${x.cond != null && ['casa', 'carro'].includes(x.kind) ? ' · estado ' + x.cond + '%' : ''}</p>${x.addr ? `<p>${B.esc(x.addr)}</p>` : ''}${x.loan ? `<p>Financiamento: ${B.fmt(x.loan)} restantes</p>` : ''}</div></div>`,
+    top: `<div class="prof"><div class="pa" style="font-size:52px">${x.icon}</div><div><h4>${B.esc(x.name)}</h4><p>Valor: ${B.fmt(x.value)}${x.cond != null && !x.si && ['casa', 'carro'].includes(x.kind) ? ' · estado ' + x.cond + '%' : ''}</p>${x.addr ? `<p>${B.esc(x.addr)}</p>` : ''}${x.loan ? `<p>Financiamento: ${B.fmt(x.loan)} restantes</p>` : ''}</div></div>`,
     items
   };
 };

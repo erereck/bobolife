@@ -164,7 +164,7 @@ const HEADS = [
   [/^Jogador/, c => [`Morre ${c.N}, que pendurou as chuteiras de vez`, 'Ex-companheiros lembram: "Passar a bola, não passava. Mas era gente boa."']],
   [/Estrela da música/, c => [`Silêncio no palco: morre ${c.N}, estrela da música`, 'Rádios tocam os sucessos em loop; vizinhos pedem trégua.']],
   [/hit só/, c => [`Morre ${c.N}, ${c.g('dono', 'dona')} daquele hit que você cantou sem querer`, 'O refrão segue grudado na cabeça do país. Especialistas dizem que é para sempre.']],
-  [/Hollywood/, c => [`Fim do filme: morre ${c.N}, estrela de Hollywood`, 'A cena final foi gravada sem dublê e sem direito a segunda tomada.']],
+  [/Hollywood|Boboywood/, c => [`Fim do filme: morre ${c.N}, estrela de Boboywood`, 'A cena final foi gravada sem dublê e sem direito a segunda tomada.']],
   [/Estrela da TV/, c => [`Morre ${c.N}, protagonista da novela das nove`, 'O último capítulo teve audiência recorde e um final aberto que ninguém pediu.']],
   [/BBB/, c => [`Morre ${c.N}, ${c.g('campeão', 'campeã')} do Bobo Brother Brasil`, 'O paredão final foi definitivo. A produção não divulgou a porcentagem.']],
   [/^Celebridade/, c => [`Morre ${c.N}; internet decreta luto de 15 minutos`, 'Fãs trocam a foto de perfil e voltam aos memes logo depois do almoço.']],
@@ -258,7 +258,7 @@ P.obit = (G = B.G) => {
   const paras = [];
   // 1) origem
   const born = (G.moments || []).find(m => /^Nasceu em /.test(m.t || ''));
-  const bornCity = born ? born.t.replace(/^Nasceu em /, '') : city;
+  const bornCity = born ? born.t.replace(/^Nasceu em /, '') : (G.cd && G.cd.natal) || city;
   const mae = (G.npcs || []).find(p => p.rel === 'mae'), pai = (G.npcs || []).find(p => p.rel === 'pai' && !p.away);
   const adjs = (me.traits || []).map(t => TRAIT_ADJ[t] && TRAIT_ADJ[t][fem ? 1 : 0]).filter(Boolean);
   const adjTxt = adjs.length ? joinE(adjs.slice(0, 2)) : g('cheio de opinião', 'cheia de opinião');
@@ -290,9 +290,11 @@ P.obit = (G = B.G) => {
       ['Fez mestrado e mencionava isso em toda conversa, mesmo quando ninguém perguntava.', 'Tinha mestrado e citava a própria dissertação até em fila de banco.'],
       [`${g('Doutor', 'Doutora')} de verdade, fazia questão de ser chamad${o} assim até na fila da padaria.`, 'Fez doutorado e passou anos explicando à família o que pesquisava. Ninguém entendeu, mas todos se orgulhavam.']
     ][Math.min(6, Math.max(0, e.level || 0))]);
-    const js = fx.jobs.map(d => lc1(B.jt(d.name)));
+    const js = fx.jobs.map(d => lc1(B.jt(d.name))), topo = d => { const n = (G.flags.bestLvl || {})[d.id] || 0, l = d.ladder && d.ladder[Math.min(n, d.ladder.length - 1)]; return n > 0 && l ? lc1(B.jt(l[0])) : ''; }; // o cargo mais alto daquele emprego
+    const t1 = js.length ? topo(fx.jobs[fx.jobs.length - 1]) : '';
+    if (js.length > 1 && t1) js[js.length - 1] = t1;
     let jobS = '';
-    if (js.length === 1) jobS = `Trabalhou como ${js[0]}${fx.fired ? ' e foi demitid' + o + ' ' + vezes(fx.fired) : ''}.`;
+    if (js.length === 1) jobS = `${t1 && t1 !== js[0] ? `Começou como ${js[0]} e chegou a ${t1}` : `Trabalhou como ${js[0]}`}${fx.fired ? ' e foi demitid' + o + ' ' + vezes(fx.fired) : ''}.`;
     else if (js.length === 2) jobS = `Trabalhou como ${js[0]} e como ${js[1]}${fx.fired ? ', e foi demitid' + o + ' ' + vezes(fx.fired) : ''}.`;
     else if (js.length > 2) jobS = `Passou por ${js.length} empregos — de ${js[0]} a ${js[js.length - 1]} — e ${fx.fired ? 'foi demitid' + o + ' ' + vezes(fx.fired) : 'nunca foi demitid' + o + ' (diz a lenda)'}.`;
     const tails = [];
@@ -311,7 +313,9 @@ P.obit = (G = B.G) => {
   // 3) amor e família
   if (age >= 16) {
     const s3 = [];
-    if (fx.mar === 0 && age >= 30) s3.push(pick(['Nunca se casou: "Compromisso, só com a cama", repetia.', 'Nunca se casou e dizia que era por opção — da outra parte também.']));
+    const longo = fx.mar === 0 && (G.npcs || []).filter(p => ['noivo', 'namorado'].includes(p.rel) && (p.together || 0) >= 6).sort((x, y) => y.together - x.together)[0];
+    if (longo) s3.push(longo.rel === 'noivo' ? `Nunca marcou a data do casamento: foram ${B.anos(longo.together)} com ${B.first(longo)}, e a aliança de noivado nunca saiu do dedo.` : `Nunca se casou no papel. Foram ${B.anos(longo.together)} de namoro com ${B.first(longo)}, e o convite "sai ano que vem".`);
+    else if (fx.mar === 0 && age >= 30) s3.push(pick(['Nunca se casou: "Compromisso, só com a cama", repetia.', 'Nunca se casou e dizia que era por opção — da outra parte também.']));
     else if (fx.mar === 1 && fx.spouse) s3.push(`Foi casad${o} com ${B.first(fx.spouse)}, que agora herda a senha do Bobflix.`);
     else if (fx.mar >= 2) s3.push(`Casou-se ${vezes(fx.mar)}${fx.div ? ' e se divorciou ' + vezes(fx.div) : ''} — "otimismo", segundo os amigos.`);
     else if (fx.mar === 1 && fx.div >= 1) s3.push('Casou-se uma vez, divorciou-se uma vez e jurou "nunca mais" — por escrito, com firma reconhecida.');
@@ -395,7 +399,7 @@ P.obit = (G = B.G) => {
   const car = (G.assets || []).find(a => a.kind === 'carro');
   if (car) ad(2, `Vende-se: ${car.name}. ${g('Dono cuidadoso', 'Dona cuidadosa')}: nunca passou dos 80 km/h (o radar discorda).`);
   const house = (G.assets || []).find(a => a.kind === 'casa');
-  if (house) ad(2, `Aluga-se: ${lc1(house.name)} ${emC(city)}. Acompanha o fantasma de ${F}, que não paga condomínio, mas rega as plantas.`);
+  if (house) ad(2, `Aluga-se: ${lc1(house.name)}${house.si ? '' : ' ' + emC(city)}. Acompanha o fantasma de ${F}, que não paga condomínio, mas rega as plantas.`);
   const pet = fx.petsAlive[0];
   if (pet) ad(2.5, `Procura-se: lar para ${pet.first}, que era de ${F}. Acostumad${pet.g === 'f' ? 'a' : 'o'} a dormir na cama e a comer picanha.`);
   if ((sk.violao || 0) >= 30) ad(2, `Vende-se: violão de ${F}. Só toca três acordes, mas toca com emoção.`);
@@ -650,11 +654,16 @@ P.momentHead = (N, t) => {
   if ((m = /^Nasceu (o neto|a neta) (.+)$/.exec(t))) return `${N} ganha ${m[1] === 'o neto' ? 'um neto' : 'uma neta'}: ${m[2]}`;
   if (PART.test(t)) return `${N} é ` + lc1(t).replace(/^((?:promovid|contratad)[oa] (?:a|como) )(.+)$/, (x, a, r) => a + lc1(r));
   const w = t.split(' ')[0].replace(/[,.:;!]+$/, '');
+  if ((m = /^Tornou-se (.+)$/.exec(t))) return `${N} agora é ${m[1]}`;
+  if (/^[A-Z][a-zà-ÿ]+( e um)? anos da turma/.test(t)) return `${N} comemora ${lc1(t)}`;
+  if (/^Foi [a-zà-ÿ]+r /.test(t)) return `${N} vai${t.slice(3)}`;
   if (PRES[w]) return `${N} ${PRES[w]}${t.slice(w.length)}`;
   if (OU.test(w)) return `${N} ${w.toLowerCase().slice(0, -2)}a${t.slice(w.length)}`;
-  return `${N} vira notícia — ${lcM(t)}`;
+  if (/^CAMPE/.test(t)) return `${N} é ${t.toLowerCase()}`;
+  if (/^Campe(ão|ã) /.test(t)) return `${N} é ${lc1(t)}`;
+  return `${N} vira notícia: ${lcM(t)}`;
 };
-const TAILS = ['; vizinhos dizem que sempre souberam', '; a internet tem opiniões', '; tia do zap já compartilhou', ' — e a gente acha justo', '; especialistas não sabem explicar', '; fãs vão à loucura', '; assessoria não comenta', ''];
+const TAILS = ['; vizinhos dizem que sempre souberam', '; a internet tem opiniões', '; tia do zap já compartilhou', '; a gente acha justo', '; especialistas não sabem explicar', '; fãs vão à loucura', '; assessoria não comenta', ''];
 const LIGHT_DIS = /^(gripe|resfriado|catapora|caxumba|conjuntivite|dengue|Bobovírus)$/;
 // devolve { t, k } — k: 'm' momento, 'l' diário, 's' estado, 'g' fofoca
 P.lifeHead = (G = B.G) => {
@@ -673,15 +682,15 @@ P.lifeHead = (G = B.G) => {
   const txt = lines.join(' | ');
   const dis = lines.map(l => (/diagnosticad[oa] com (.+?)\.$/.exec(l) || [])[1]).filter(Boolean);
   const LP = [
-    [/demitid[oa]/i, () => `${N} é demitid${o} e jura que "foi decisão mútua"`],
+    [/Você foi demitid[oa]|te demitiu por/i, () => `${N} é demitid${o} e jura que "foi decisão mútua"`],
     [/pediu o divórcio/i, () => `Fim do conto de fadas: ${N} se separa e o país escolhe um lado`],
     [/Você herdou R\$ (\d{2,3}\.\d{3}|[\d.,]+ ?(mi|bi))/i, () => `${N} recebe herança e descobre parentes que nem conhecia`],
     [/faturou .* publis/i, () => `${N} fatura alto com publis; seguidores ganham cupom de 5%`],
     [/paparazzo/i, () => `Flagra: ${N} é ${o === 'a' ? 'vista' : 'visto'} comendo coxinha como um mortal qualquer`],
     [/meme com a sua cara|figurinha de zap/i, () => `${N} vira figurinha de zap e não sabe se ri ou se processa`],
     [/assuntos do momento|viralizou/i, () => `${N} domina os assuntos do momento; ninguém sabe exatamente por quê`],
-    [/promovid[oa]/i, () => `${N} é promovid${o}; colegas fingem felicidade`],
-    [/se casou com/i, () => `${N} se casa e a fila de convidados dobra o quarteirão`],
+    [/Você foi promovid[oa]/i, () => `${N} é promovid${o}; colegas fingem felicidade`],
+    [/Você se casou com/i, () => `${N} se casa e a fila de convidados dobra o quarteirão`],
     [/Nasceu!|vão ter um bebê/i, () => `É oficial: ${N} vai trocar fralda; fãs enviam 3 mil bodies de presente`]
   ];
   for (const [re, fn] of LP) if (re.test(txt)) C.push({ t: fn(), k: 'l' });
@@ -714,8 +723,9 @@ P.lifeHead = (G = B.G) => {
     `Pesquisa revela: ${F} é ${o === 'a' ? 'a famosa' : 'o famoso'} que mais deixa mensagem no vácuo`,
     `${N} tenta passar despercebid${o} de boné e óculos escuros; não funciona`
   ];
-  if (pt) pool.push(`${N} e ${B.first(pt)} são ${pt.g === 'f' && isF(G) ? 'flagradas' : 'flagrados'} de mãos dadas na feira`);
-  if (B.kids && B.kids().length) pool.push(`${N} leva os filhos ao parque e é ${o === 'a' ? 'cercada' : 'cercado'} por fãs (e por pombos)`);
+  if (G.prison) pool.length = 0; // ninguém é flagrado na feira de dentro da cela
+  if (pt && !G.prison) pool.push(`${N} e ${B.first(pt)} são ${pt.g === 'f' && isF(G) ? 'flagradas' : 'flagrados'} de mãos dadas na feira`);
+  if (B.kids && B.kids().length && !G.prison) pool.push(`${N} leva os filhos ao parque e é ${o === 'a' ? 'cercada' : 'cercado'} por fãs (e por pombos)`);
   if (G.job) pool.push(`${N} chega atrasad${o} ao trabalho e culpa o trânsito; chefe finge acreditar`);
   if (me.age >= 65) pool.push(`${N} aprende a mandar áudio e não para mais; grupo da família pede socorro`);
   B.shuffle(pool).forEach(t => C.push({ t, k: 'g' }));
@@ -743,7 +753,7 @@ B.on('afterYear', G => {
   const paper = P.paper(G).n;
   s.clips.push({ y: G.year, a: age, t: h.t, p: paper, k: h.k });
   if (s.clips.length > 30) s.clips = s.clips.slice(-30);
-  B.log(`📰 ${paper}: "${h.t}"`);
+  B.log(`📰 ${paper}: "${h.t.replace(/"([^"]*)"/g, '‘$1’')}"`); // aspas dentro de aspas viram simples
 }, 60);
 
 // ======================================================================
@@ -790,7 +800,7 @@ P.viewStats = () => {
       row('💼', 'Empregos', B.num(fx.jobsN), fx.fired ? `demitid${B.o()} ${vezes(fx.fired)}` : fx.jobsN ? 'nenhuma demissão (ainda)' : 'o mercado não sabe o que está perdendo'),
       fx.maxSal ? row('🤑', 'Maior salário', money(fx.maxSal) + '/ano', 'em dinheiro de hoje' + (fx.maxSalAge ? ` · aos ${B.anos(fx.maxSalAge)}` : '')) : null,
       row('📈', 'Maior patrimônio', money(fx.maxNw.v), `aos ${B.anos(fx.maxNw.a)}${B.hoje && B.hoje(fx.maxNw.v, G) ? ' · ' + B.hoje(fx.maxNw.v, G) : ''}`),
-      opt(f.housesBought || 0, '🔑', 'Imóveis comprados', 'corretores te mandam cartão de Natal'),
+      opt((f.housesBought || 0) + (f.sitiosBought || 0), '🔑', 'Imóveis comprados', 'corretores te mandam cartão de Natal'),
       opt(f.bizOpened || 0, '🏪', 'Negócios abertos', (f.bankrupt || 0) ? `${B.num(f.bankrupt)} falência(s) no caminho` : 'empreender é viver perigosamente'),
       opt(f.trades || 0, '📊', 'Operações na bolsa', 'compra na alta, vende na baixa'),
       opt(f.bets || 0, '🎰', 'Apostas', 'a casa sempre agradece'),

@@ -173,7 +173,7 @@ const MEM_BOD = { 25:['Bodas de prata com ', '🥈'], 40: ['Bodas de esmeralda c
 // preso ou em Marte: carta, dia de visita ou videochamada (nada de visita íntima)
 const longe = (G, p, n, bod, x) => G.prison
   ? (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados no dia de visita. ${F(p)} trouxe um bolo que passou por três revistas e chegou amassado, mas chegou.`
-    : `Aniversário de ${anos(n)} de ${x} na prisão: você mandou uma carta para ${F(p)} com um coração desenhado a caneta. ${Ele(p)} respondeu no dia de visita: "Ano que vem, a gente comemora em casa."`)
+    : B.freshPick('vd_cela', [`Aniversário de ${anos(n)} de ${x} na prisão: você mandou uma carta para ${F(p)} com um coração desenhado a caneta. ${Ele(p)} respondeu no dia de visita: "Ano que vem, a gente comemora em casa."`, `${B.cap(anos(n))} de ${x} com ${F(p)}, e a festa foi na mesa 4, no dia de visita: um bombom partido ao meio. ${Ele(p)} ficou com a metade menor e jurou que era a maior.`, `Pelos ${anos(n)} de ${x}, ${F(p)} levou uma foto antiga de vocês no dia de visita. Ela ficou na parede da cela, colada com pasta de dente.`]))
   : (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados por videochamada com Marte, com vinte minutos de atraso em cada "te amo". ${F(p)} guardou uma fatia do bolo no congelador "pra quando você voltar".`
     : `Aniversário de ${anos(n)} de ${x} a milhões de quilômetros: você mandou um vídeo de Marte que chegou com vinte minutos de atraso. ${F(p)} respondeu com uma foto segurando um cartaz: "volta logo".`);
 const bodas = (G, p, r, n) => {
@@ -776,7 +776,9 @@ const viewHist = id => {
   const r = fill(p, G), vivo = p.alive, items = [];
   const ida = y => { const a = yAge(G, y); return a >= 0 ? ` · você tinha ${anos(a)}` : ''; };
   items.push({ h: 'Os capítulos' });
-  if (typeof p.met === 'number' && p.met >= 4 && p.met < yAge(G, r.n)) { const y = G.year - (G.me.age - p.met); items.push({ icon: '👋', t: 'Se conheceram', s: `${y}${ida(y)}` }); }
+  const cq = B.sys.encontro && B.sys.encontro.capitulo && B.sys.encontro.capitulo(G, p); // o primeiro encontro que foi jogado
+  if (cq) items.push(cq);
+  else if (typeof p.met === 'number' && p.met >= 4 && p.met < yAge(G, r.n)) { const y = G.year - (G.me.age - p.met); items.push({ icon: '👋', t: 'Se conheceram', s: `${y}${ida(y)}` }); }
   items.push({ icon: '💘', t: 'Começaram a namorar', s: `${r.n}${ida(r.n)}` });
   const mN = momOf(G, new RegExp('^Ficou noiv[oa] de ' + escRe(p.first) + '$'));
   if (mN && typeof mN.year === 'number' && mN.year >= r.n) items.push({ icon: '💍', t: 'Noivado', s: `${mN.year}` });

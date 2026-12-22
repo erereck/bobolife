@@ -68,6 +68,9 @@ B.lang = c => (B.COUNTRIES[c] || B.COUNTRIES.BR).lang;
 const NL = c => N[B.lang(c)] || N.pt || N[Object.keys(N)[0]];
 B.firstName = (g, c) => B.pick(NL(c)[g === 'f' ? 'f' : 'm']);
 B.lastName = c => B.pick(NL(c).l);
+// nome e sobrenome sorteados que, juntos, são de gente conhecida de verdade: quem sorteia tenta outro
+const HOM = new Set('Eduardo Cunha,Eduardo Campos,Eduardo Costa,Fernanda Lima,Fernanda Souza,Gustavo Lima,Camila Queiroz,Carlos Nascimento,Carla Dias,Rafael Cardoso,Rafaela Silva,Rebeca Andrade,Bruno Fernandes,Daniel Alves,Thiago Silva,Gabriel Barbosa,Cristiano Araújo,Cláudia Leite,Marta Vieira,Marta Silva,Ricardo Teixeira,Ricardo Sales,Sérgio Reis,Fernando Pimentel,João Campos,João Gomes,Raquel Queiroz,Lucas Lima,Aline Barros,Caio Castro,Anderson Silva,Simone Mendes,Débora Nascimento,Adriana Lima,Adriana Araújo,Gilberto Barros,Paulo Barros,Paulo Vieira,Pedro Barros,Matheus Cunha,Diego Souza,Beatriz Souza,Vinícius Moraes,Edson Nascimento,Amanda Nunes,Jaqueline Carvalho,Carlos Brito,Luiz Silva,Michael Jackson,Emma Thompson,Taylor Swift,Emily Williams,James Brown,Chris Brown'.split(','));
+B.homonimo = (f, l) => HOM.has(f + ' ' + l);
 
 // cursos: lvl 4 = faculdade, lvl 3 = técnico
 B.MAJORS = [

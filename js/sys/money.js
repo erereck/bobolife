@@ -72,8 +72,9 @@ M.tax = sal => {
 // B.earn credita como B.money e acumula; o IR sai uma vez por ano (afterYear), pela mesma tabela do salário, empilhado sobre ele
 B.earn = d => { const G = B.G; d = Math.round(d); if (G && d > 0 && G.me && G.me.age >= 18) G.txAcc = (G.txAcc || 0) + d; return B.money(d); };
 // notícia só na primeira vez e quando o valor muda muito; nos outros anos, só se sobrar espaço no diário
+const LEAO = [v => `🦁 O Leão levou ${v} de imposto de renda sobre cachês, lucros e outras rendas.`, v => `🦁 Imposto de renda sobre o que entrou fora do salário: ${v}. O Leão jantou bem.`, v => `🦁 Você juntou os recibos, somou os lucros e pagou ${v} de imposto de renda. O Leão respondeu com um protocolo.`, v => `🦁 Deu ${v} de imposto de renda sobre as suas outras rendas. A contadora disse que podia ser pior, e explicou como.`, v => `🦁 O imposto de renda sobre lucros e cachês deu ${v}. Você leu o número duas vezes, para dar tempo de ele diminuir.`];
 M.leao = t => {
-  const G = B.G, tx = `🦁 O Leão levou ${B.fmt(t)} de imposto de renda sobre cachês, lucros e outras rendas.`, real = t / (G.cpi || 1);
+  const G = B.G, tx = (B.freshPick ? B.freshPick('leao', LEAO) : LEAO[0])(B.fmt(t)), real = t / (G.cpi || 1);
   if (!G.txLog || Math.abs(real / G.txLog - 1) > 0.5) { G.txLog = Math.round(real); B.log(tx); } else B.cor({ k: 'leao', p: 1, fn: () => tx });
 };
 B.on('afterYear', G => {
@@ -83,6 +84,8 @@ B.on('afterYear', G => {
   const t = M.tax(sal + v) - M.tax(sal);
   if (t > 0) { B.money(-t); G.yr.tax = (G.yr.tax || 0) + t; if (t >= B.price(5000)) M.leao(t); }
 }, 20);
+// as contas que chegam depois do balanço (aluguel, cuidados, obra): quem tem dinheiro aplicado não atravessa o ano no cheque especial
+B.on('afterYear', G => { if (!G.dead && G.money < 0 && G.me.age >= 18) M.cover(G); }, 95);
 
 B.on('year', G => {
   if (!G.market) initMarket(G);
@@ -101,12 +104,13 @@ B.on('year', G => {
   if (a >= 18 && !G.prison && !B.away()) {
     const sp = B.spouse && B.spouse();
     // casal sem teto aluga um apartamento, mas só com as contas no azul (endividado, segue de favor até se acertar)
-    if (sp && !G.home && !G.rent && G.money >= 0 && !(B.sys.home && B.sys.home.comFilho && B.sys.home.comFilho(G))) {
+    const pj = B.partner && B.partner(), par = sp || (pj && pj.livesWith && pj.alive !== false ? pj : null);
+    if (par && !G.home && !G.rent && G.money >= 0 && !(B.sys.home && B.sys.home.comFilho && B.sys.home.comFilho(G))) {
       G.rent = { name: 'Apartamento do casal', cost: 12000 }; B.setFlag('movedOut'); // dividido com o cônjuge que trabalha (M.rentDue)
-      const recem = sp.married != null ? a - sp.married <= 1 : !G.flags.casalApt;
-      if (G.flags.despejoY) B.log(`Com as contas de volta ao azul, você e ${B.first(sp)} alugaram um apartamento de novo. Adeus, colchão inflável e caixas no corredor.`, 'good');
+      const recem = !!sp && (sp.married != null ? a - sp.married <= 1 : !G.flags.casalApt);
+      if (G.flags.despejoY) B.log(`Com as contas de volta ao azul, você e ${B.first(par)} alugaram um apartamento de novo. Adeus, colchão inflável e caixas no corredor.`, 'good');
       else if (recem) B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar junt${B.gpar(sp, 'os', 'as')} num apartamento alugado. Dividir o controle remoto é o novo desafio.`);
-      else B.log(`Você e ${B.first(sp)} alugaram um apartamento para chamar de lar. A primeira briga foi sobre onde fica o sofá.`);
+      else B.log(`Você e ${B.first(par)} alugaram um apartamento para chamar de lar. A primeira briga foi sobre onde fica o sofá.`);
       G.flags.casalApt = G.flags.casalApt || G.year; delete G.flags.despejoY;
     }
     // despejo: aluguel atrasado demais e conta no vermelho; sem renda e afundad@ (o aluguel já ficou sem pagar no ano passado), é certo
@@ -114,7 +118,7 @@ B.on('year', G => {
     if (G.rent && (atraso || (G.money < -B.price(40000) && B.chance(0.5)))) {
       const pais = B.parents().some(p => !p.away && p.alive);
       G.rent = null; delete G.flags.aluguelAtraso;
-      B.log(pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? 'dos seus pais' : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
+      B.log(pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? (ps => ps.length > 1 ? 'dos seus pais' : ps[0].g === 'f' ? 'da sua mãe' : 'do seu pai')(B.parents().filter(p => !p.away && p.alive)) : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
       if (!(pais && !sp)) G.flags.despejoY = G.year;
       B.stat('hap', -8); B.memory('Foi despejad' + B.o(), '📦');
     }
@@ -208,7 +212,12 @@ M.cover = G => {
   }
   if (got <= 0) return 0;
   B.money(got);
-  B.log(`Sua conta ficou no vermelho e você resgatou ${B.fmt(got)} ${lista(from)} para cobrir o rombo.`);
+  const f = G.flags, zero = M.portfolioValue && M.portfolioValue() < 1;
+  if (zero && G.money < 0) { B.log(`A última reserva foi embora: ${B.fmt(got)} ${lista(from)}, e a conta ainda ficou no vermelho.`, 'bad'); f.covY = G.year; }
+  else if (f.covY == null || G.year - f.covY >= 5) {
+    B.log(f.covY == null ? `Sua conta ficou no vermelho e você resgatou ${B.fmt(got)} ${lista(from)} para cobrir o rombo.` : `A conta segue fechando no vermelho, e as aplicações vão tapando o buraco: mais ${B.fmt(got)} ${lista(from)} este ano.`);
+    f.covY = G.year;
+  }
   return got;
 };
 // vende UM bem para cobrir a conta: veículos e luxo (70% do valor), depois outros imóveis, negócios e, por último, a casa onde mora (85%)
@@ -253,7 +262,8 @@ M.spouseIncome = pt => {
   return B.price(Math.max(15000, Math.round(sal * 0.6)));
 };
 // parte do aluguel que sai da sua conta: casado com quem trabalha, metade
-M.rentDue = (G = B.G) => G.rent ? Math.round(B.price(G.rent.cost || 0) * (M.spouseWorks(G) ? 0.5 : 1)) : 0;
+const parTrabalha = G => { const p = B.partner && B.partner(); return !!(p && p.livesWith && p.alive !== false && p.job && !/Desempreg|Aposent/.test(p.job) && p.age < 67); };
+M.rentDue = (G = B.G) => G.rent ? Math.round(B.price(G.rent.cost || 0) * (M.spouseWorks(G) || parTrabalha(G) ? 0.5 : 1)) : 0;
 
 // ---------- telas ----------
 const pct = (a, b) => b ? ((a / b - 1) * 100) : 0;
@@ -275,7 +285,7 @@ M.view = () => {
       { h: 'Resumo do ano' },
       { icon: '🧾', t: 'Imposto de renda', r: B.fmt(G.yr.tax || 0) },
       ...(G.me.age >= 18 ? [{ icon: '🛒', t: 'Custo de vida', r: B.fmt(G.yr.living || 0), fn: () => UI().push(M.viewLife) }] : []),
-      ...(G.yr.rent ? [{ icon: '🔑', t: 'Aluguel', s: M.spouseWorks(G) ? 'Sua metade (o resto é do cônjuge)' : '', r: B.fmt(G.yr.rent) }] : []),
+      ...(G.yr.rent ? [{ icon: '🔑', t: 'Aluguel', s: M.spouseWorks(G) ? 'Sua metade (o resto é do cônjuge)' : parTrabalha(G) ? 'Sua metade (o resto é de quem mora com você)' : '', r: B.fmt(G.yr.rent) }] : []),
       ...(G.yr.kids ? [{ icon: '🧸', t: 'Filhos', s: 'Comida, escola, roupa e remédio', r: B.fmt(G.yr.kids) }] : []),
       ...(G.yr.spouse ? [{ icon: '💑', t: 'Renda do cônjuge', s: 'O que entrou em casa', r: '+' + B.fmt(G.yr.spouse) }] : []),
       { icon: '📊', t: 'Investimentos totais', r: B.fmt(pv) }

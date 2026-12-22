@@ -42,19 +42,26 @@ B.ev({ id: 'x_aluno', min: 21, max: 75, p: 0.16, once: false, cond: G => cat(G) 
     { t: 'Mandar para a coordenação', fx: () => { perf(-1); return 'A coordenadora devolveu o aluno com um bilhete: "boa sorte".'; } }
   ] });
 B.ev({ id: 'x_cliente_chato', min: 16, max: 75, p: 0.15, once: false, cond: G => ['Comércio', 'Gastronomia', 'Meio período', 'Beleza'].includes(cat(G)), icon: '😤', title: 'Cliente difícil',
-  text: '"Eu quero falar com o gerente!" — gritou um cliente porque o café estava "molhado demais".',
+  setup: G => { const id = (G.job || {}).id, k = id === 'professor_particular' ? 'aula' : cat(G) === 'Beleza' ? 'beleza' : cat(G) === 'Gastronomia' || /barista|sorveteria|mcbobos|buffet/.test(id || '') ? 'cafe' : cat(G) === 'Comércio' || /empacotador|repositor/.test(id || '') ? 'loja' : 'rua'; return { k }; },
+  text: (G, c) => ({
+    aula: '"Eu quero falar com o gerente!", disse a mãe de um aluno. O menino tirou 9,5, e ela quer saber onde foi parar o meio ponto.',
+    beleza: '"Eu quero falar com o gerente!", gritou alguém na cadeira. O cabelo ficou curto. Curto era o pedido.',
+    cafe: '"Eu quero falar com o gerente!", gritou um cliente, porque o café estava "molhado demais".',
+    loja: '"Eu quero falar com o gerente!", gritou um cliente. A promoção de ontem acabou ontem, e ele considera isso pessoal.',
+    rua: '"Eu quero falar com o gerente!", gritou um cliente. Você olhou em volta. Não tem gerente. Nunca teve.'
+  }[c.k]),
   choices: [
-    { t: 'Sorrir e resolver', fx: () => { perf(5); B.stat('hap', -2); return { t: 'Você trocou o café, deu um biscoito e ele saiu elogiando você no Bobogram.', c: 'good' }; } },
-    { t: 'Chamar o gerente de verdade', fx: () => 'O gerente apareceu, ouviu tudo e disse: "o café é molhado mesmo, senhor".' },
+    { t: 'Sorrir e resolver', fx: (G, c) => { perf(5); B.stat('hap', -2); return { t: { aula: 'Você mostrou a prova: o meio ponto era de uma vírgula. Ela pediu desculpa e uma aula extra de vírgula.', beleza: 'Você ofereceu um cafezinho e um espelho melhor. No espelho melhor, ficou ótimo.', cafe: 'Você trocou o café, deu um biscoito e ele saiu elogiando você no Bobogram.', loja: 'Você achou um cupom vencido no mesmo dia que ele. Os dois se deram bem, e o cliente voltou na outra semana.', rua: 'Você pediu licença, virou de costas, virou de novo e disse "pois não?" com voz de gerente. Funcionou.' }[c.k], c: 'good' }; } },
+    { t: (G, c) => c.k === 'rua' || c.k === 'aula' ? 'Dizer que o gerente está em reunião' : 'Chamar o gerente de verdade', fx: (G, c) => ({ aula: 'A mãe esperou vinte minutos pelo gerente da sua sala de jantar. Depois elogiou o sofá e foi embora.', beleza: 'O gerente apareceu, olhou o cabelo, olhou a foto que veio de modelo e disse: "a foto é de um cachorro".', cafe: 'O gerente apareceu, ouviu tudo e disse: "o café é molhado mesmo, senhor".', loja: 'O gerente apareceu, ouviu tudo e ofereceu a promoção de amanhã. O cliente voltou para casa para esperar.', rua: 'O cliente disse que esperava. Esperou quarenta minutos. Vocês acabaram conversando sobre o time.' })[c.k] },
     { t: 'Responder à altura', fx: () => { perf(-7); B.stat('hap', 5); return { t: 'Você lavou a alma, mas levou uma advertência.', c: 'bad' }; } }
   ] });
 B.ev({ id: 'x_reuniao', min: 18, max: 75, p: 0.12, once: false, cond: G => ['Escritório', 'Finanças', 'Tecnologia', 'Comunicação', 'Engenharia'].includes(cat(G)), icon: '📊',
   fx: () => { perf(B.rand(-2, 2)); return B.pick(['Você participou de uma reunião de 3 horas para decidir a data da próxima reunião.', 'Seu chefe falou "sinergia" 14 vezes numa única apresentação. Você contou.', 'Você deixou o microfone aberto na call e todos ouviram você cantando pagode.', 'O ar-condicionado do escritório foi ajustado para "Polo Norte". Você trabalhou de cachecol.']); } });
 B.ev({ id: 'x_obra', min: 16, max: 70, p: 0.14, once: false, cond: G => ['Construção', 'Serviços gerais', 'Indústria', 'Campo'].includes(cat(G)), icon: '🧱', title: 'Dia puxado',
-  text: 'Sol de 40 graus e o mestre de obras quer a laje pronta hoje.',
+  text: G => ({ 'Construção': 'Sol de 40 graus e o cliente quer o serviço pronto hoje. Ele diz isso da sombra.', 'Campo': 'Sol de 40 graus, chuva marcada para a tarde e trabalho para três dias. Você tem até o almoço.', 'Indústria': 'Pedido urgente: a meta do mês virou a meta de hoje, e a máquina mais velha escolheu a data para fazer barulho.' }[cat(G)] || 'Faltou metade da equipe, e o serviço dos dois lados ficou com você. Está fazendo 40 graus.'),
   choices: [
-    { t: 'Dar o sangue', fx: () => { perf(6); B.stat('hea', -3); B.money(B.price(500)); return { t: 'Laje pronta! O mestre pagou um extra e um churrasco no fim do dia.', c: 'good' }; } },
-    { t: 'Ir no seu ritmo', fx: () => 'Você foi devagar e sempre. A laje fica pronta amanhã. Ou depois.' }
+    { t: 'Dar o sangue', fx: G => { perf(6); B.stat('hea', -3); B.money(B.price(500)); return { t: ({ 'Construção': 'Serviço entregue! O cliente pagou um extra e um churrasco no fim do dia.', 'Campo': 'A última caixa entrou no galpão junto com o primeiro pingo. Teve um extra e um café que ninguém quis largar.', 'Indústria': 'A meta saiu às seis em ponto. Teve um extra, e a máquina ganhou um nome: Dona Neide.' }[cat(G)] || 'Você fez o serviço de dois e ainda sobrou bom humor. Teve um extra e um pedido de desculpas em forma de marmita.'), c: 'good' }; } },
+    { t: 'Ir no seu ritmo', fx: () => B.freshPick('x_obra_r', ['Você foi devagar e sempre. O que faltou fica para amanhã. Ou depois.', 'Você fez o que dava, com água e sombra de hora em hora. O mundo não acabou.', 'Você parou para o almoço na hora do almoço. Acharam ousado.']) }
   ] });
 B.ev({ id: 'x_homeoffice', min: 20, max: 70, p: 0.08, once: false, cond: G => !!G.job && B.officeJob(G), icon: '🏠',
   fx: () => B.pick(['Você trabalhou de pijama a semana inteira. Produtividade: discutível. Conforto: máximo.', 'Um gato entrou pela janela, pisou no teclado e mandou um e-mail para a diretoria. Ninguém entendeu, mas acharam inovador.', 'Seu vizinho começou uma reforma bem na hora da sua apresentação.']) });
@@ -88,7 +95,7 @@ B.ev({ id: 'x_calourada', min: 17, max: 30, p: 0.25, once: false, cond: G => G.e
 // ---------- pets ----------
 B.ev({ id: 'x_pet_arte', min: 5, max: 110, p: 0.1, once: false, setup: () => { const p = B.npcs('pet').find(x => ['Cachorro', 'Gato'].includes(x.species)); return p ? { p } : null; }, icon: '🐾',
   fx: (G, c) => B.pick([`${c.p.first} comeu o controle remoto. E a meia. E um pouco do sofá.`, `${c.p.first} trouxe um "presente" para você: uma lagartixa viva.`, `${c.p.first} ${c.p.species === 'Gato' ? 'miou' : 'latiu'} para o próprio reflexo por 40 minutos.`, `${c.p.first} dormiu na sua cara a noite inteira.`, `${c.p.first} roubou o frango do almoço de domingo. Ninguém viu, mas todo mundo sabe.`]) });
-B.ev({ id: 'x_pet_fugiu', min: 6, max: 100, p: 0.05, once: false, setup: () => { const p = B.npcs('pet').find(x => ['Cachorro', 'Gato', 'Papagaio', 'Coelho'].includes(x.species)); return p ? { p } : null; }, icon: '😿', title: 'Sumiu!',
+B.ev({ id: 'x_pet_fugiu', min: 6, max: 100, p: 0.05, once: false, setup: G => { const n = G.flags.s_viralata, hist = n >= 1 && n < 99 ? G.flags.s_viralata_npc : null, p = B.npcs('pet').find(x => x.id !== hist && ['Cachorro', 'Gato', 'Papagaio', 'Coelho'].includes(x.species)); return p ? { p } : null; }, icon: '😿', title: 'Sumiu!',
   text: (G, c) => `${c.p.first} fugiu de casa!`,
   choices: [
     { t: 'Colar cartazes no bairro todo', fx: (G, c) => { if (B.chance(0.75)) { B.bond(c.p, 10); return { t: `Uma vizinha achou ${c.p.first} dormindo na padaria. Final feliz!`, c: 'good' }; } c.p.alive = false; c.p.cause = 'fugiu'; B.stat('hap', -12); return { t: `${c.p.first} nunca mais apareceu. Você ainda deixa a porta encostada.`, c: 'bad' }; } },
@@ -129,33 +136,22 @@ B.ev({ id: 'x_publi', min: 16, max: 90, p: 0.12, once: false, cond: G => G.fame 
   ] });
 
 // ---------- carreiras especiais ----------
-B.ev({ id: 'x_show_lotado', min: 14, max: 90, p: 0.2, once: false, cond: () => C().music && C().music.fans > 50000, icon: '🎤', title: 'Show lotado',
-  text: 'Seu show esgotou em 4 minutos! Mas, na hora H, o som falhou no meio do seu maior hit.',
+// o som falha três vezes na vida, e cada vez o público conhece melhor a música
+const LOT = a => a[Math.min(a.length, Math.max(1, B.G.flags.x_show_lotado_n || 1)) - 1];
+B.ev((B.evCap || (d => d))({ id: 'x_show_lotado', min: 14, max: 90, p: 0.2, once: false, cond: () => C().music && C().music.fans > 50000, icon: '🎤', title: 'Show lotado',
+  text: () => { const t = B.sys.musica && B.sys.musica.nome ? B.sys.musica.nome() : '', d = t ? `de “${t}”` : 'do seu maior hit'; return LOT([`Seu show esgotou em 4 minutos! Mas, na hora H, o som falhou no meio ${d}.`, `Casa cheia outra vez, e outra vez o som falhou no meio ${d}. No mesmo verso.`, `O som falhou no meio ${d}. Nem deu tempo de ficar quieto: já estavam cantando, como se fosse parte do show.`]); },
   choices: [
-    { t: 'Cantar à capela com o público', fx: () => { B.sys.special.addFans(C().music, B.rand(2000, 20000)); B.fame(2); return { t: 'O estádio inteiro cantou com você. Momento histórico, virou documentário.', c: 'good' }; } },
-    { t: () => 'Sair do palco irritad' + B.o(), fx: () => { C().music.fans = Math.round(C().music.fans * 0.9); return { t: 'O público vaiou. Você saiu com fama de estrela temperamental.', c: 'bad' }; } }
-  ] });
-B.ev({ id: 'x_feat', min: 15, max: 80, p: 0.1, cond: () => C().music && C().music.fans > 10000, icon: '🎶', title: 'Feat!',
-  text: () => `${B.pick(['Uma dupla sertaneja famosa', 'Um MC estourado', 'Uma diva do pop', 'Uma banda de forró das antigas'])} te chamou para um feat.`,
+    { t: 'Cantar à capela com o público', fx: () => { B.sys.special.addFans(C().music, B.rand(2000, 20000)); B.fame(2); return { t: LOT(['O estádio inteiro cantou com você. Momento histórico, virou documentário.', 'Cantaram mais afinado do que da outra vez. Alguém andou ensaiando.', 'Você ficou só regendo. O técnico achou o defeito na segunda estrofe e teve a delicadeza de não consertar.']), c: 'good' }; } },
+    { t: () => 'Sair do palco irritad' + B.o(), fx: () => { C().music.fans = Math.round(C().music.fans * 0.9); return { t: LOT(['O público vaiou. Você saiu com fama de estrela temperamental.', 'Vaiaram no tom. Foi a vaia mais afinada da sua carreira.', 'Você saiu, e eles foram até o fim da música sem você. Você ouviu da lateral, atrás de uma caixa.']), c: 'bad' }; } }
+  ] }, { cd: 9, max: 3 }));
+B.ev({ id: 'x_feat', min: 15, max: 80, p: 0.1, cond: () => C().music && C().music.fans > 10000, icon: '🎶', title: 'Feat!', setup: () => ({ a: B.sys.musica && B.sys.musica.convite ? B.sys.musica.convite() : null }),
+  text: (G, c) => c && c.a ? `${c.a.n} ${B.sys.musica.varios(c.a) ? 'chamaram' : 'chamou'} você para um feat.` : `${B.pick(['Uma dupla sertaneja famosa', 'Um MC estourado', 'Uma diva do pop', 'Uma banda de forró das antigas'])} te chamou para um feat.`,
   choices: [
-    { t: 'Aceitar na hora', fx: () => { const g = B.sys.special.addFans(C().music, B.rand(10000, 120000)); B.fame(3); B.memory('Gravou um feat histórico', '🎶'); return { t: g >= 1 ? `O feat estourou! +${B.short(g)} fãs.` : 'O feat ficou ótimo, mas seu público já está no teto: quem tinha que virar fã já virou.', c: 'good' }; } },
+    { t: 'Aceitar na hora', fx: (G, c) => { const g = B.sys.special.addFans(C().music, B.rand(10000, 120000)); B.fame(3); const n = c && c.a ? B.sys.musica.gravaFeat(c.a) : ''; B.memory(n ? `Gravou “${n}” com ${c.a.n}` : 'Gravou um feat histórico', '🎶'); return { t: g >= 1 ? `${n ? `“${n}”` : 'O feat'} estourou! +${B.short(g)} fãs.` : 'O feat ficou ótimo, mas seu público já está no teto: quem tinha que virar fã já virou.', c: 'good' }; } },
     { t: 'Recusar, meu som é único', fx: () => 'Você recusou. Seus fãs raiz aplaudiram.' }
   ] });
-B.ev({ id: 'x_classico', min: 17, max: 40, p: 0.25, once: false, cond: () => C().fb && C().fb.stage === 'pro', icon: '⚽', title: 'Clássico decisivo',
-  text: 'Final do campeonato, 0 a 0, último minuto. A bola sobra pra você na entrada da área!',
-  choices: [
-    { t: 'Chutar de primeira', fx: () => { if (B.chance(0.35 + B.skill('futebol') / 250)) { C().fb.titles++; B.fame(4); B.memory('Gol do título no último minuto', '⚽'); return { t: `GOLAÇO! Você é ${B.g('o herói', 'a heroína')} do título. A torcida canta seu nome.`, c: 'good big' }; } return { t: 'Por cima do travessão. Vai passar no "Falha da Semana".', c: 'bad' }; } },
-    { t: 'Tocar para o companheiro', fx: () => { if (B.chance(0.45)) { C().fb.titles++; return { t: 'Assistência perfeita! Gol e título. Humildade de craque.', c: 'good' }; } return 'O companheiro errou. Pelo menos não foi você.'; } },
-    { t: 'Cavar um pênalti', fx: () => { if (B.chance(0.4)) { C().fb.titles++; B.stat('karma', -2); return { t: 'O juiz deu! Você converteu. Título com polêmica, mas título.', c: 'good' }; } return { t: 'Cartão amarelo por simulação e vaia geral.', c: 'bad' }; } }
-  ] });
-B.ev({ id: 'x_lesao_craque', min: 20, max: 38, p: 0.06, cond: () => C().fb && C().fb.stage === 'pro', icon: '🩼', title: 'Lesão grave',
-  text: 'Você sentiu o joelho numa dividida. O médico do clube está preocupado.',
-  choices: [
-    { t: 'Operar e fazer reabilitação', fx: () => { B.stat('hea', -5); B.skill('futebol', -3); return 'Seis meses de fisioterapia. Você voltou mais forte (de cabeça).'; } },
-    { t: 'Jogar no sacrifício', fx: () => { if (B.chance(0.5)) { B.fame(2); return { t: 'Você jogou mancando e ainda fez gol. Ídolo!', c: 'good' }; } B.stat('hea', -15); B.skill('futebol', -10); return { t: 'A lesão piorou muito. Sua carreira nunca mais foi a mesma.', c: 'bad' }; } }
-  ] });
 // só quem já foi candidato de verdade (SP.run grava pol.ran) é chamado para o debate dos pré-candidatos
-B.ev({ id: 'x_debate', min: 18, max: 90, p: 0.35, once: false, cond: G => C().pol && !C().pol.office && C().pol.ran && G.year - C().pol.ran <= 8 && SPElection(G), icon: '🎙️', title: 'Debate na TV',
+B.ev({ id: 'x_debate', min: 18, max: 90, p: 0.35, once: false, cond: G => C().pol && !C().pol.office && C().pol.ran && C().pol.ran < G.year && G.year - C().pol.ran <= 8 && SPElection(G) && !(G.pl && G.pl.cp), icon: '🎙️', title: 'Debate na TV',
   text: () => 'Como ex-candidat' + B.o() + ', você foi convidad' + B.o() + ' para o debate dos pré-candidatos. O adversário te provoca ao vivo.',
   choices: [
     { t: 'Responder com dados', fx: G => { G.flags.politicalXP = (G.flags.politicalXP || 0) + (B.me().int > 60 ? 10 : 3); return { t: B.me().int > 60 ? 'Você destruiu o argumento dele com números. Virou o assunto da noite.' : 'Você tentou citar dados e errou todos. Mas falou com convicção.', c: B.me().int > 60 ? 'good' : '' }; } },
@@ -167,7 +163,7 @@ B.ev({ id: 'x_mandato', min: 18, max: 95, p: 0.2, once: false, cond: () => C().p
   text: 'Um empresário te oferece um "presente" em troca de um voto favorável num projeto.',
   choices: [
     { t: 'Recusar e denunciar', fx: () => { C().pol.pop = B.clamp(C().pol.pop + 8); B.stat('karma', 8); B.fame(2); return { t: 'Você denunciou o esquema e virou símbolo de honestidade. Aprovação nas alturas!', c: 'good' }; } },
-    { t: 'Aceitar o "presente"', fx: () => { const v = B.price(B.rand(100000, 900000)); B.money(v); B.stat('karma', -12); C().pol.corrupt = (C().pol.corrupt || 0) + 1; return { t: `Você recebeu ${B.fmt(v)} numa mala de rodinhas. Cuidado com as câmeras...`, c: 'bad' }; } },
+    { t: 'Aceitar o "presente"', fx: () => { const v = B.price(B.rand(100000, 900000)); B.money(v); B.stat('karma', -12); C().pol.corrupt = (C().pol.corrupt || 0) + 1; if (B.sys.politica) B.sys.politica.propina(v); return { t: `Você recebeu ${B.fmt(v)} dentro de um urso de pelúcia. O urso nunca mais fechou o zíper.`, c: 'bad' }; } },
     { t: 'Fingir que não entendeu', fx: () => 'Você disse "como assim?" até o empresário desistir. Técnica milenar.' }
   ] });
 B.ev({ id: 'x_novela_cena', min: 10, max: 90, p: 0.18, once: false, cond: () => C().act && C().act.lvl >= 2, icon: '🎬', title: 'Cena polêmica',

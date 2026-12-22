@@ -66,7 +66,7 @@ Object.keys(LANG).forEach(code => {
   { id: 'cs_online_pao', n: 'Pão caseiro em vídeo', i: '🥖', cat: 'online', sem: 2, cost: 300, min: 14, skill: 'culinaria', gain: 6, cert: 'Pão caseiro (online)', desc: 'O fermento é o protagonista.' },
   { id: 'cs_online_ioga', n: 'Ioga em 30 dias', i: '🧘', cat: 'online', sem: 2, cost: 350, min: 14, hap: 2, cert: 'Ioga em 30 dias (online)', desc: 'Dia 1: postura da árvore. Dia 2: você desistiu da árvore.' },
   { id: 'cs_idoso_info', n: 'Informática para 60+', i: '🖱️', cat: 'idoso', sem: 2, cost: 600, min: 60, cert: 'Informática para 60+', desc: 'Mandar figurinha, criar senha forte e não cair em golpe.' },
-  { id: 'cs_uati', n: 'Universidade Aberta da Terceira Idade', i: '🏛️', cat: 'idoso', sem: 4, cost: 0, min: 60, br: true, hap: 6, int: 3, cert: 'UATI (Universidade Aberta da Terceira Idade)', memo: 'Se formou na Universidade Aberta da Terceira Idade', desc: 'Pública, de graça e com turma de WhatsApp.' }
+  { id: 'cs_uati', n: 'Universidade Aberta da Terceira Idade', i: '🏛️', cat: 'idoso', sem: 4, cost: 0, min: 60, br: true, hap: 6, int: 3, cert: 'UATI (Universidade Aberta da Terceira Idade)', memo: 'Se formou na Universidade Aberta da Terceira Idade', desc: 'Pública, de graça e com turma no ZapZap.' }
 ].forEach(d => add(Object.assign({ certId: d.id, certN: d.cert }, d)));
 
 CS.CAT = CAT;

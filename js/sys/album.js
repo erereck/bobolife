@@ -23,13 +23,16 @@ const oo = g => (g === 'f' ? 'a' : 'o');
 const avCode = av => {
   if (!av || typeof av !== 'object') return '';
   const c = n => (B.clamp(n | 0, 0, 35)).toString(36);
-  return c(av.skin) + c(av.hair) + c(av.style) + c(av.eye) + (av.glasses ? 1 : 0) + (av.beard ? 1 : 0) + (av.freckles ? 1 : 0);
+  return c(av.skin) + c(av.hair) + c(av.style) + c(av.eye) + (av.glasses ? 1 : 0) + (av.beard ? 1 : 0) + (av.freckles ? 1 : 0)
+    + (av.tx == null ? '' : c(av.tx) + c((av.cs | 0) / 36) + c((av.cs | 0) % 36) + (av.ct || '')); // textura, semente do corte e corte escolhido (js/avatar.js)
 };
 const avDec = s => {
   s = String(s || '');
   if (s.length < 7) return null;
   const n = i => parseInt(s[i], 36) || 0;
-  return { skin: n(0), hair: n(1), style: n(2), eye: n(3), glasses: s[4] === '1', beard: s[5] === '1', freckles: s[6] === '1' };
+  const av = { skin: n(0), hair: n(1), style: n(2), eye: n(3), glasses: s[4] === '1', beard: s[5] === '1', freckles: s[6] === '1' };
+  if (s.length > 9) { av.tx = n(7); av.cs = n(8) * 36 + n(9); if (s.length > 10) av.ct = s.slice(10); }
+  return av;
 };
 const trim = ph => { while (ph.length > 4 && !ph[ph.length - 1]) ph.pop(); return ph; };
 
@@ -445,6 +448,8 @@ const svgSelf = (ph, own) => {
   const k = ph[0], age = ph[1] | 0, c = pctx(ph[3]), fl = c.f, f = own.g === 'f';
   const roy = fl.includes('c');
   const p = { id: 'me', first: own.n || '', g: f ? 'f' : 'm', age, av: avDec(ph[7] || own.v) || undefined, hap: c.mood, traits: [] };
+  const vis = p.av && B.sys.espelho && B.sys.espelho.naFoto && B.sys.espelho.naFoto(ph, own); // cabelo, roupa e tatuagem que a pessoa usava naquela idade
+  if (vis) p.av.x = vis;
   if (!p.av) delete p.av;
   if (fl.includes('h')) p.traits.push('artista');
   if (fl.includes('m')) p.traits.push('encrenqueiro');
@@ -509,9 +514,9 @@ const polaroid = (ph, own, o = {}) => {
   return `<button type="button" class="al-pol${o.cls ? ' ' + o.cls : ''}" style="--rot:${rotOf(ph).toFixed(1)}deg"${o.key != null ? ` data-al="${o.key}"` : ''} aria-label="${esc(lbl)}">${photoBox(ph, own, o.sepia)}<span class="al-cap">${esc(c.t)}</span><span class="al-dt">${esc(dateTxt(ph, own))}</span></button>`;
 };
 AL.polaroid = polaroid;
-const ownerOf = G => ({ n: G.me.first, l: G.me.last, g: G.me.g, v: (G.album && G.album.v) || avCode(G.me.av), b: (G.album && G.album.b) || 'BR' });
+const ownerOf = G => ({ vs: B.sys.espelho && B.sys.espelho.dono ? B.sys.espelho.dono(G) : null, n: G.me.first, l: G.me.last, g: G.me.g, v: (G.album && G.album.v) || avCode(G.me.av), b: (G.album && G.album.b) || 'BR' });
 const ownerAnc = x => ({ n: x.n, l: x.l, g: x.g, v: x.v, b: x.c || 'BR' });
-AL.ownerOf = ownerOf;
+AL.ownerOf = ownerOf; AL.avCode = avCode;
 
 // foto ampliada
 const zoom = e => {
@@ -614,6 +619,8 @@ const archive = old => {
       if (p && p.first) o[2] = p.first;
       c[5] = o;
     }
+    const vis = B.sys.espelho && B.sys.espelho.codigo && B.sys.espelho.codigo(old, c[1] | 0);
+    if (vis) { while (c.length < 8) c.push(0); c[8] = vis; }
     return c;
   });
   if (!ps.length && old.me) ps = [trim(['ret', old.me.age | 0, old.year | 0, ctxOf(old, 'ret', old.me.age | 0, false)])];

@@ -61,7 +61,7 @@ B.on('year', G => {
       if (K2) K2.tagNeto(n, k); else n.parentId = k.id;
       const mesmo = sp && sp.g === k.g; // casal do mesmo gênero: adoção, inseminação ou barriga solidária
       B.log(`${mesmo ? `${B.first(k)} e ${B.first(sp)} ${B.gp(n, 'receberam um filho', 'receberam uma filha')} (${B.pick(k.g === 'f' ? ['inseminação', 'adoção'] : ['barriga solidária', 'adoção'])})` : sp ? B.first(k) + ' e ' + B.first(sp) + ' tiveram ' + B.gp(n, 'um filho', 'uma filha') : B.first(k) + ' teve ' + B.gp(n, 'um filho', 'uma filha')}! Você ganhou ${B.gp(n, 'um neto', 'uma neta')}: ${n.first}. 👶`, 'good');
-      B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶', n.id);
+      B.memory(`${mesmo ? 'Chegou' : 'Nasceu'} ${B.gp(n, 'o neto', 'a neta')} ${n.first}`, '👶', n.id);
     }
     k.int = B.clamp(k.int + (k.age < 18 ? B.rand(-1, 2) : 0));
   }
@@ -87,7 +87,7 @@ B.on('year', G => {
 // ---------- tela principal ----------
 const row = p => {
   const dead = !p.alive;
-  return { av: p, t: B.name(p), s: `${B.relName(p)} · ${dead ? '✝ ' + B.anos(p.deathAge ?? p.age) : B.anos(p.age)}${p.job && !dead && p.rel !== 'pet' ? ' · ' + p.job : ''}`, meter: dead ? null : { v: p.bond }, go: true, fn: () => UI().push(() => P.viewPerson(p.id)) };
+  return { av: p, t: B.name(p), s: `${B.relName(p)} · ${dead ? '✝ ' + B.anos(p.deathAge ?? p.age) : B.anos(p.age)}${p.job && !dead && p.rel !== 'pet' && p.job !== B.relName(p) ? ' · ' + p.job : ''}`, meter: dead ? null : { v: p.bond }, go: true, fn: () => UI().push(() => P.viewPerson(p.id)) };
 };
 P.view = () => {
   const G = B.G, a = G.me.age;
@@ -127,7 +127,8 @@ P.viewPerson = id => {
     <div class="meter"><span>Relação</span><span class="tr"><i style="width:${p.bond}%;background:${UI().barColor(p.bond)}"></i></span><span>${p.bond}%</span></div>
     ${p.rel !== 'pet' ? `<div class="meter"><span>Aparência</span><span class="tr"><i style="width:${p.look}%;background:#f2709c"></i></span><span>${p.look}%</span></div>
     <div class="meter"><span>Inteligência</span><span class="tr"><i style="width:${p.int}%;background:#4d7cfe"></i></span><span>${p.int}%</span></div>` : ''}</div>`;
-  const top = `<div class="prof"><div class="pa">${B.avatar(p)}</div><div><h4>${B.esc(B.name(p))}</h4><p>${B.esc(B.relName(p))} · ${dead ? 'faleceu aos ' + B.anos(p.deathAge ?? p.age) : B.anos(p.age)}${p.rel === 'pet' ? '' : ' · ' + B.esc(p.job || (p.age < 6 ? 'Criança' : p.age < 18 ? 'Estudante' : 'Sem emprego'))}</p>${dead ? `<p>Causa: ${B.esc(p.cause || 'desconhecida')}</p>` : `<p>Vocês são: ${bondWord(p.bond, p)}</p>`}</div></div>${meters}`;
+  const top = `<div class="prof"><div class="pa">${B.avatar(p)}</div><div><h4>${B.esc(B.name(p))}</h4><p>${B.esc(B.relName(p))} · ${dead ? (p.cause === 'fugiu' ? 'sumiu de casa' : 'faleceu aos ' + B.anos(p.deathAge ?? p.age)) : B.anos(p.age)}${p.rel === 'pet' ? '' : ' · ' + B.esc(p.job || (p.age < 6 ? 'Criança' : p.age < 18 ? 'Estudante' : 'Sem emprego'))}</p>${dead ? (p.cause === 'fugiu' ? '<p>Ninguém nunca soube para onde foi.</p>' : `<p>Causa: ${B.esc(p.cause || 'desconhecida')}</p>`) : `<p>Vocês são: ${bondWord(p.bond, p)}</p>`}</div></div>${meters}`;
+  if (dead && p.cause === 'fugiu') return { title: B.first(p), top, items: [{ icon: '🚪', t: 'Deixar a porta encostada', s: 'Vai que', fn: () => UI().act(() => { if (!B.limit('grave_' + p.id, 1)) return { t: 'A porta já está encostada.', icon: '🚪' }; B.stat('hap', 2); return { t: B.freshPick('pet_porta', [`Você deixou a porta encostada e a ração de ${B.first(p)} no pote. De manhã, o pote estava vazio. Podia ser qualquer um.`, `Você chamou ${B.first(p)} do portão, baixinho, para os vizinhos não ouvirem. Um vizinho chamou junto.`, `Você passou na rua de sempre olhando embaixo dos carros. Achou três gatos, um tênis e nenhum sinal de ${B.first(p)}.`]), icon: '🚪' }; }) }] };
   if (dead) return { title: B.first(p), top, items: [{ icon: '💐', t: 'Visitar o túmulo', s: 'Levar flores', fn: () => UI().act(() => { if (!B.limit('grave_' + p.id, 1)) return { t: 'Você já visitou este ano.', icon: '💐' }; B.stat('hap', 3); B.stat('karma', 1); return { t: `Você levou flores ao túmulo de ${B.first(p)} e lembrou dos bons tempos.`, icon: '💐' }; }) }] };
   return { title: B.first(p), top, items: P.actionsFor(p) };
 };
@@ -439,7 +440,7 @@ P.textEx = p => {
 P.candidate = (o = {}) => {
   const me = B.me();
   const a = me.age;
-  const age = B.clamp(a + B.rand(a < 18 ? -1 : -6, a < 18 ? 1 : 8), a < 18 ? 13 : 18, 95);
+  const age = B.romanceAge(B.clamp(a + B.rand(a < 18 ? -1 : -6, a < 18 ? 1 : 8), a < 18 ? 13 : 18, 95)); // menor só conhece menor, adulto só conhece adulto
   const p = B.person({ rel: 'conhecido', g: o.g || P.prefG(), age, bond: B.rand(30, 60) });
   p.city = B.pick(B.COUNTRIES[B.G.country].cities);
   p.bio = B.pick(['Ama pagode e açaí', 'Viciad' + B.gp(p, 'o', 'a') + ' em academia', 'Procuro alguém pra dividir a pizza', 'Signo: ' + B.pick(['Leão', 'Escorpião', 'Gêmeos', 'Peixes']) + ' (cuidado)', B.gp(p, 'Pai', 'Mãe') + ' de pet', 'Só quero um amor tranquilo', 'Não respondo "oi sumido"', 'Mochileir' + B.gp(p, 'o', 'a') + ' raiz', B.gp(p, 'Dono', 'Dona') + ' de um bar de karaokê', 'Faço o melhor brigadeiro da cidade', 'Corro maratonas (de série)', 'Procuro alguém pra ir no show do Bobo Jovem']);
@@ -477,7 +478,7 @@ P.makeFriend = () => {
 P.askPet = () => {
   if (!B.limit('askpet', 1)) return { t: 'Seus pais já disseram não. Insistir só piora.', icon: '🙅' };
   const ps = B.parents(); const bond = ps.reduce((s, p) => s + p.bond, 0) / (ps.length || 1);
-  if (B.chance(bond / 180)) { const sp = B.pick(['Cachorro', 'Gato', 'Hamster', 'Peixe', 'Coelho', 'Tartaruga']); const p = B.addPet({ species: sp, age: 0 }); return { t: `Seus pais deixaram! Você ganhou ${sp === 'Tartaruga' ? 'uma tartaruga chamada' : 'um ' + sp.toLowerCase() + ' chamado'} ${p.first}! 🐾`, icon: p.icon, c: 'good' }; }
+  if (B.chance(bond / 180)) { const sp = B.pick(['Cachorro', 'Gato', 'Hamster', 'Peixe', 'Coelho', 'Tartaruga']); const p = B.addPet({ species: sp, age: 0 }); return { t: `Seus pais deixaram! Você ganhou ${sp === 'Tartaruga' ? 'uma tartaruga chamada' : p.g === 'f' && (sp === 'Cachorro' || sp === 'Gato') ? (sp === 'Gato' ? 'uma gata' : 'uma cachorra') + ' chamada' : 'um ' + sp.toLowerCase() + ' chamado'} ${p.first}! 🐾`, icon: p.icon, c: 'good' }; }
   return { t: '"Quem vai cuidar? Eu que não!", disse ' + (ps.some(p => p.rel === 'mae') ? 'sua mãe' : ps.length ? 'seu pai' : 'quem cuida de você') + '.', icon: '🙅' };
 };
 
@@ -588,7 +589,8 @@ P.buyPet = x => {
   if (x.from === 'Abrigo') B.stat('karma', 4);
   B.stat('hap', 8); B.incFlag('pets');
   if (x.illegal) { B.stat('karma', -5); if (B.chance(0.25)) { p.alive = false; p.rel = 'conhecido'; p.cause = 'apreendido pelo IBAMA'; B.stat('hap', -6); B.money(-B.price(15000)); return { t: `O IBAMA apreendeu ${x.sp === 'Cobra' ? 'sua cobra' : 'seu ' + x.sp.toLowerCase()} e você levou uma multa de ${B.fmt(B.price(15000))}.`, icon: '🚔', c: 'bad' }; } }
-  return { t: `Você adotou ${x.sp === 'Cobra' || x.sp === 'Tartaruga' ? 'uma ' : 'um '}${x.sp.toLowerCase()} e deu o nome de ${p.first}! ${x.icon}`, icon: x.icon, c: 'good' };
+  const femea = p.g === 'f' && { Cachorro: 'cadela', Gato: 'gata', Coelho: 'coelha', Porco: 'porquinha', Cavalo: 'égua', Tigre: 'tigresa', Macaco: 'macaca' }[x.sp];
+  return { t: `Você adotou ${femea || x.sp === 'Cobra' || x.sp === 'Tartaruga' ? 'uma ' : 'um '}${femea || x.sp.toLowerCase()} e deu o nome de ${p.first}! ${x.icon}`, icon: x.icon, c: 'good' };
 };
 P.petPlay = p => { if (!lim(p, 'pplay', 2)) return busy; B.bond(p, B.rand(5, 10)); B.stat('hap', B.rand(3, 6)); return { t: `Você brincou com ${p.first}. ${p.species === 'Gato' ? B.gp(p, 'Ele', 'Ela') + ' te ignorou e depois derrubou um copo.' : p.species === 'Peixe' ? B.gp(p, 'Ele', 'Ela') + ' nadou em círculos. Emocionante.' : 'Muita festa e rabo abanando!'}`, icon: p.icon, c: 'good' }; };
 P.petWalk = p => { if (!lim(p, 'pwalk', 2)) return busy; B.bond(p, B.rand(4, 8)); B.stat('hea', 2); return { t: `Você levou ${p.first} para passear. ${B.pick([B.gp(p, 'Ele', 'Ela') + ' deu um susto num carteiro.', 'Fizeram amizade com outro pet.', B.gp(p, 'Ele', 'Ela') + ' tentou comer um chinelo.', 'Foi tranquilo.'])}`, icon: '🦮', c: 'good' }; };

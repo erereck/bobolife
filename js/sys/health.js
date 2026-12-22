@@ -141,7 +141,7 @@ H.checkup = priv => {
   if (!G.dis.length) return { t: B.pick([`O médico disse que você está ótim${B.o()} e mandou beber mais água.`, 'Exames normais! O médico recomendou "menos sal, mais caminhada".', 'Tudo certo. O médico olhou mais para o computador do que para você.']), icon: '👨‍⚕️', c: 'good' };
   const easy = G.dis.filter(d => ['auto', 'med'].includes(B.DISEASES[d.id]?.cure));
   if (easy.length && B.chance(priv ? 0.85 : 0.5)) { const d = B.pick(easy); B.cure(d.id); return { t: `O médico acertou o remédio e você se curou de ${B.DISEASES[d.id].name}!`, icon: '💊', c: 'good' }; }
-  const dr = `${B.chance(0.5) ? 'A doutora' : 'O doutor'} ${B.pick(['Marisa', 'Ivo', 'Celeste', 'Haroldo', 'Telma', 'Quirino', 'Rosângela', 'Wilson'])}`;
+  const dr = B.chance(0.5) ? `A doutora ${B.pick(['Marisa', 'Celeste', 'Telma', 'Rosângela'])}` : `O doutor ${B.pick(['Ivo', 'Haroldo', 'Quirino', 'Wilson'])}`;
   return { t: B.freshPick('hl_checkup', [
     'O médico passou uns exames e mandou voltar daqui a 6 meses.',
     `${dr} pediu exame de sangue, de urina e "um de imagem, por garantia". O resultado sai em 40 dias úteis.`,

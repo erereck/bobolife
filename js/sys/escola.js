@@ -479,8 +479,8 @@ B.ev({
   fx: (G, c) => {
     const p = c.p;
     if (!p) {
-      if (!c.co) return 'Sem ninguém da família por perto, você convidou a tia da cantina pra ser sua madrinha de formatura. Ela chorou mais que você no ensaio.';
-      return `Sem ninguém da família por perto, você convidou ${oN(c.co)} pra ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'} de formatura. ${Ele(c.co)} chorou no ensaio e negou depois.`;
+      if (!c.co) return 'Sem tio, avó nem primo por perto, você convidou a tia da cantina pra ser sua madrinha de formatura. Ela chorou mais que você no ensaio.';
+      return `Sem tio, avó nem primo por perto, você convidou ${oN(c.co)} pra ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'} de formatura. ${Ele(c.co)} chorou no ensaio e negou depois.`;
     }
     B.bond(p, 5); st().pad = p.id;
     return fresh('es_padrinho3', [

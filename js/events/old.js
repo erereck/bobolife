@@ -1030,7 +1030,7 @@ ev({
 
 ev({
   id: 'ol_apresentar_amor', min: 60, max: 100, p: 0.04,
-  cond: () => { const p = B.partner(); return !!p && p.rel !== 'conjuge' && filhos(25).length > 0; },
+  cond: () => { const p = B.partner(); return !!p && p.rel !== 'conjuge' && (p.together || 0) <= 3 && filhos(25).length > 0; },
   setup: () => { const p = B.partner(); const k = one(filhos(25)); return p && k ? { p, k } : null; },
   icon: '🍝', title: 'Conhecendo a família',
   text: (G, c) => `Chegou a hora de apresentar ${nm(c.p)} pros seus filhos no almoço de domingo. ${B.cap(filhoW(c.k))} chegou de braços cruzados, perguntando "e quais são as intenções?"`,

@@ -61,6 +61,7 @@ B.person = (o = {}) => {
     rel: o.rel || 'conhecido', bond: o.bond ?? B.rand(45, 85), look: o.look ?? B.rand(15, 95), int: o.int ?? B.rand(15, 95),
     hea: o.hea ?? B.rand(60, 100), money: o.money ?? 0, job: o.job, av: o.av || B.avGen(), met: B.G && B.G.me ? B.G.me.age : 0
   };
+  if (B.homonimo(p.first, p.last)) { if (o.last == null) p.last = B.lastName(c); else if (!o.first) p.first = B.firstName(g, c); }
   if (p.job === undefined) p.job = B.npcJob(p);
   if (o.extra) Object.assign(p, o.extra);
   return p;
@@ -267,7 +268,7 @@ B.fireEvent = (e, force) => {
   const G = B.G;
   let c = {};
   if (e.setup) { try { c = e.setup(G); } catch (er) { console.error(er); c = null; } if (!c) return false; }
-  if (e.once !== false) G.evDone[e.id] = G.me.age;
+  G.evDone[e.id] = G.me.age;
   try {
     if (e.choices) {
       B.popup({ icon: e.icon, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c) });
@@ -278,9 +279,11 @@ B.fireEvent = (e, force) => {
   } catch (er) { console.error('evento', e.id, er); }
   return true;
 };
+// cenas avulsas do dia a dia (assalto, corrente da tia, feriadão) voltam, mas só depois de 9 anos
+const descansa = (e, G) => !!e.choices && /^(a|md|wk|p)_|^x_(plantao|bug_producao|caso_famoso|perseguicao|aluno|cliente_chato|obra)$/.test(e.id) && G.evDone[e.id] != null && G.me.age - G.evDone[e.id] < (/^p_/.test(e.id) ? 4 : 9);
 B.on('year', G => {
   const age = G.me.age;
-  let elig = B.shuffle(B.EVENTS.filter(e => age >= (e.min ?? 0) && age <= (e.max ?? 130) && (e.once === false || G.evDone[e.id] == null) && (!G.prison || e.prison) && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })())));
+  let elig = B.shuffle(B.EVENTS.filter(e => age >= (e.min ?? 0) && age <= (e.max ?? 130) && (e.once === false ? !descansa(e, G) : G.evDone[e.id] == null) && (!G.prison || e.prison) && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })())));
   const ch = elig.find(e => e.chain); if (ch) elig = [ch].concat(elig.filter(e => e !== ch)); // capítulo seguinte de uma história vem antes dos avulsos
   const D = B.enxuto() ? B.diario : null; // diário enxuto: enchimento vira candidato (sai no fim do ano, se couber) e a notícia respeita o peso do ano
   if (D) elig = D.ordena(elig);
@@ -575,7 +578,7 @@ B.continueAs = kidId => {
   if (kid.age >= 18) { G.edu.level = 2; G.edu.stage = 'done'; G.edu.degrees = ['Ensino Fundamental', 'Ensino Médio']; B.legacyStudy(G, kid); B.legacyCareer(G, kid); }
   B.log(`Você é ${B.name(G.me)}, ${B.relName({ g: kid.g, rel: 'filho' }).toLowerCase()} de ${B.name(old.me)}. Geração ${G.gen} da família ${G.dynasty.name}.`, 'big');
   const herd = Math.round(money), menor = G.kidSave ? ' Como você ainda é menor de idade, a herança fica com seus responsáveis até os 18.' : '';
-  const what = [herd > 0 ? B.fmt(herd) : '', homes.length ? (homes.length === 1 ? 'o imóvel da família' : `${homes.length} imóveis`) : ''].filter(Boolean).join(' e ');
+  const what = [herd > 0 ? B.fmt(herd) : '', homes.length ? (homes.length === 1 ? (homes[0].si ? 'o sítio da família' : 'o imóvel da família') : `${homes.length} imóveis`) : ''].filter(Boolean).join(' e ');
   if (heir === 'gato') { const gt = old.npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato'); B.log(`O testamento mandou a parte disponível (metade de tudo${inh.total > 0 ? ', ' + B.fmt(inh.total * 0.5) : ''}) para ${gt ? B.gp(gt, 'o gato ', 'a gata ') + B.first(gt) : 'um gato'}, que agora tem advogado, mordomo e sachê importado. A outra metade seguiu a lei${what ? ': você herdou ' + what : ''}. Que climão.${what ? menor : ''}`, 'bad'); }
   else if (heir && heir !== kid.id) B.log(`O testamento deixou a parte disponível (metade da herança) para outra pessoa. A outra metade é dos herdeiros por lei${what ? ': você herdou ' + what : ''}. Que climão.${what ? menor : ''}`, 'bad');
   else if (heir === kid.id && what) B.log(`O testamento te deixou a parte disponível, e a lei garantiu a sua parte do resto: você herdou ${what}.${menor}`, 'good');
@@ -592,7 +595,9 @@ B.continueAs = kidId => {
   G.mode = old.mode || null;
   B.run('newLife', true, old);
   // herdeiro que já entra casado (aqui ou pelo cônjuge real copiado no kids2): conta o casamento (tela de morte, obituário, conquistas)
-  { const sp = G.npcs.find(p => p.alive && p.rel === 'conjuge'); if (sp && !(G.flags.marriages > 0)) { G.flags.marriages = 1; if (sp.married != null && G.flags.marriedAge == null) G.flags.marriedAge = sp.married; } }
+  { const sp = G.npcs.find(p => p.alive && p.rel === 'conjuge'); if (sp && !(G.flags.marriages > 0)) { G.flags.marriages = 1; if (sp.married != null && G.flags.marriedAge == null) G.flags.marriedAge = sp.married; }
+    // com quem já entrou de aliança no dedo não pode discordar da orientação sorteada
+    const am = sp || G.npcs.find(p => p.alive && ['noivo', 'namorado'].includes(p.rel)); if (am && am.g === G.me.g && G.me.orient === 'h') G.me.orient = 'g'; else if (am && am.g !== G.me.g && G.me.orient === 'g') G.me.orient = 'b'; }
   B.recordHist();
   B.save();
   return G;

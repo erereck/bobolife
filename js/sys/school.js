@@ -57,12 +57,13 @@ S.schoolName = (stage, priv) => {
 const famPays = () => { const p = B.parents().filter(x => !x.away); return p.reduce((s, x) => s + (x.money || 0), 0); };
 S.famPays = famPays;
 const chargeParents = amt => {
-  const ps = B.parents().filter(x => !x.away && x.money > 0).sort((a, b) => b.money - a.money);
+  const ps = B.parents().filter(x => !x.away);
   let left = amt;
-  for (const p of ps) { const take = Math.min(p.money, left); p.money -= take; left -= take; if (left <= 0) break; }
+  for (const p of ps.filter(x => x.money > 0).sort((a, b) => b.money - a.money)) { const take = Math.min(p.money, left); p.money -= take; left -= take; if (left <= 0) break; }
   // órfão (ou pais sem dinheiro) com herança guardada: os responsáveis pagam com a poupança da criança
   const G = B.G;
-  if (left > 0 && G && G.me && G.me.age < 18 && (G.kidSave || 0) > 0) { const take = Math.min(G.kidSave, left); G.kidSave -= take; left -= take; }
+  if (left > 0 && G && G.me && G.me.age < 18 && (G.kidSave || 0) > 0) { const take = Math.min(G.kidSave, left); G.kidSave -= take; left -= take;
+    if (ps.length && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`O dinheiro da escola apertou, e ${ps.length > 1 ? 'seus pais usaram' : ps[0].g === 'f' ? 'sua mãe usou' : 'seu pai usou'} ${B.fmt(take)} da sua poupança para pagar a mensalidade. Avisaram você na mesa da cozinha, com cara de quem preferia não avisar.`); } }
   return left <= 0;
 };
 

@@ -561,7 +561,7 @@ ev({
 const CARTA = [
   c => c.b && `A turma ${NM()} mandou uma carta, com a letra ${de(c.a)} e desenhos ${de(c.b)}. Dizia: "a gente guardou o seu lugar no churrasco". Você leu umas quarenta vezes.`,
   c => `No dia de visita, ${F(c.a)} apareceu com bolo de pote e as notícias da turma. O agente revistou o bolo. O bolo sobreviveu.`,
-  c => `Chegou um pacote da turma: meias, biscoito e uma foto de todo mundo segurando um cartaz "AGUENTA FIRME". Seu colega de cela pediu pra ser adotado pelo grupo.`,
+  c => `Chegou um pacote da turma: meias, biscoito e uma foto de todo mundo segurando um cartaz "AGUENTA FIRME". ${B.g('Seu colega de cela pediu pra ser adotado', 'Sua colega de cela pediu pra ser adotada')} pelo grupo.`,
   c => `A turma escreveu uma carta coletiva, cada um com uma cor de caneta. ${F(c.a)} escreveu a piada interna (${piada()}) e você riu alto no pátio.`
 ];
 ev({
@@ -1217,7 +1217,7 @@ B.on('newLife', (G, legacy, old) => {
       const vivos = so.ids.map(look).filter(p => p && p.alive && AMIG.includes(p.rel));
       const quem = old.me.g === 'f' ? 'sua mãe' : 'seu pai', dq = old.me.g === 'f' ? 'da sua mãe' : 'do seu pai';
       if (vivos.length) B.log(`Da turma “${so.nm}”, ${nomes(vivos)} ${vieram(vivos)} ao velório ${dq}. Contaram histórias que você nunca tinha ouvido, e uma delas envolvia ${piadaDe(so, look)}.${G.me.age < 10 ? ' E ainda te deram um pacote de bala escondido.' : ''}`);
-      else if (so.ids.length >= 3) B.log(`No velório ${dq} chegou uma coroa de flores com a faixa: "Da turma ${so.nm}". Ninguém sabe quem mandou: a turma inteira já tinha ido antes. Você prefere acreditar que ${quem} deixou encomendada, só pra ter a última palavra.`);
+      else if (so.ids.length >= 3) B.log(`No velório ${dq} chegou uma coroa de flores com a faixa: "Da turma ${so.nm}". Ninguém sabe quem mandou: ${so.ids.some(id => (look(id) || {}).alive) ? 'fazia anos que a turma tinha perdido o contato' : 'a turma inteira já tinha ido antes'}. Você prefere acreditar que ${quem} deixou encomendada, só pra ter a última palavra.`);
     }
     // herdeiro adulto: a turma dele já existe
     if (G.me.age >= 20 && G.me.age <= 80 && !temTurma(G)) {

@@ -791,7 +791,7 @@ const licenca = (G, kind, p, x) => {
     const eu = !x || !x.job || /Desempreg|Aposent|Estudante/.test(x.job) || B.chance(0.5);
     if (['clt', 'pub', 'ml'].includes(r)) {
       if (eu) { perf(-B.rand(0, 2)); return `Licença de ${r === 'clt' && !ec ? 120 : 180} dias pela adoção: é o mesmo direito de quem dá à luz, e serve pra adaptar a rotina, conhecer manias e aprender o nome de todos os bichos de pelúcia. ${voltaGeral()}`; }
-      return `${F(x)} ficou com a licença de 120 dias da adoção; você, com os ${r === 'clt' && !ec ? 'cinco' : 'vinte'} dias da licença-paternidade. ${patExtra()}`;
+      return `${F(x)} ficou com a licença de 120 dias da adoção; você, com os ${r === 'clt' && !ec ? 'cinco' : 'vinte'} dias ${B.g('da licença-paternidade', 'que a lei dá para o outro lado do casal')}. ${patExtra()}`;
     }
     if (r === 'pj') { perf(-1); return 'Como PJ, a licença foi o intervalo entre uma entrega e outra. Mas você bloqueou a agenda das 17h às 19h, que é a hora do lanche, do banho e da história.'; }
     if (r === 'aut') return 'Sem carteira assinada, você parou o quanto o bolso deixou: duas semanas de adaptação, e depois a rotina se ajeitou do jeito que deu.';

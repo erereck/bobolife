@@ -1021,9 +1021,11 @@ const casaDestino = (G, iv, p) => {
   const h = iv.pl === 'irm' && iv.ih ? B.npc(iv.ih) : null;
   const pobre = iv.est < P(20000) || (G.cls === 'pobre' && iv.est < P(200000));
   if (iv.pl === 'casa' || iv.j) {
-    if (pobre) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, era alugad${K.o}. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
-    if (iv.est >= P(150000)) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, foi vendid${K.o} antes da partilha. O dinheiro entrou ${iv.n === 1 ? 'nas economias' : 'nas economias divididas'}, e a samambaia da varanda foi morar com você.`;
-    return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, foi vendid${K.o} para pagar as contas do fim. O que sobrou entrou nas economias, e a samambaia da varanda foi morar com você.`;
+    const favor = iv.pl !== 'casa' && (G.flags || {}).despejoY, sp = B.spouse && B.spouse();
+    const fc = favor ? `onde ${sp ? 'vocês estavam' : 'você estava'} de favor desde o despejo` : `fechad${K.o} desde que ${ele(p)} foi morar com você`;
+    if (pobre) return `${K.A} ${dele(p)}, ${fc}, era alugad${K.o}. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
+    if (iv.est >= P(150000)) return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} antes da partilha. O dinheiro entrou ${iv.n === 1 ? 'nas economias' : 'nas economias divididas'}, e a samambaia da varanda foi morar com você.`;
+    return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} para pagar as contas do fim. O que sobrou entrou nas economias, e a samambaia da varanda foi morar com você.`;
   }
   if (h && h.alive) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com ${irm(h)}, ficou com ${gp(h, 'ele', 'ela')}, por acordo de todo mundo. Quase todo mundo.`;
   if (pobre) return `${K.A} era alugad${K.o} havia ${B.rand(20, 40)} anos. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
@@ -1081,7 +1083,7 @@ const inventario = (G, iv) => {
   if (real(G)) return `📜 O testamento ${doP(p)} foi lido no salão nobre, com trombeta e tabelião de peruca. Os bens pessoais foram divididos sem briga, a não ser pela coleção de chapéus, que segue em disputa.`;
   let din = '';
   if (iv.est > 0) {
-    if (iv.n === 1) din = ` As economias (${R$(iv.est)}) ficaram para você, ${g('filho único', 'filha única')}; uns 8% ficaram entre imposto e cartório.`;
+    if (iv.n === 1) din = ` As economias (${R$(iv.est)}) ficaram para você${(G.npcs || []).some(x => x.rel === 'irmao') ? '' : `, ${g('filho único', 'filha única')}`}; uns 8% ficaram entre imposto e cartório.`;
     else din = ` As economias (${R$(iv.est)}) foram divididas${iv.n > 1 ? ' em ' + iv.n + ' partes' : ''}; uns 8% ficaram entre imposto e cartório.`;
     if (iv.low) din += ` A sua parte veio menor: no testamento, ${quem(p)} deixou a parte livre para quem esteve por perto.`;
   } else din = ' Economia, não tinha: o que sobrou foram as coisas e as histórias.';

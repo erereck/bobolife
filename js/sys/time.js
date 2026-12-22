@@ -324,7 +324,9 @@ const L = {
       x => `🏆🌎 O ${x.T} conquistou a América! Você mandou "É CAMPEÃO" em todos os grupos do ZapZap, inclusive o do condomínio e um que nem lembrava que existia.`,
       () => '🏆🌎 Campeão da Libertabobos! A cidade parou, a festa durou seis horas e você só voltou pra casa quando o sol nasceu.'
     ],
-    kid: [x => `🏆🌎 O ${x.T} ganhou a Libertabobos! Você não entendeu direito o que era, mas viu adulto chorando de alegria pela primeira vez.`] },
+    kid: [x => `🏆🌎 O ${x.T} ganhou a Libertabobos! Você não entendeu direito o que era, mas viu adulto chorando de alegria pela primeira vez.`,
+      x => `🏆🌎 O ${x.T} é campeão da Libertabobos! Deixaram você ficar acordad${x.o} até o fim, e no fim você ganhou guaraná à meia-noite. Foi a noite mais comprida da infância.`,
+      x => `🏆🌎 O ${x.T} ganhou a América! Você perguntou onde ela ia ficar guardada. Riram, te abraçaram e ninguém respondeu.`] },
   copa: { c: 'good', core: x => `o ${x.T} é campeão da ${x.cpN}`,
     full: [
       x => `🏆 O ${x.T} é campeão da ${x.cpN}! Taça na mão, você foi dormir abraçad${x.o} no travesseiro como se fosse ela.`,
@@ -342,7 +344,10 @@ const L = {
       x => `🕯️ O ${x.T} foi rebaixado. Na última rodada, bastava um empate. Você desligou a TV aos 40 do segundo tempo e foi lavar louça pra não ver o resto.`,
       x => `🕯️ Rebaixamento. Ano que vem o ${x.T} joga a ${x.dn}, e você vai decorar o nome de times que nem sabia que existiam. Amor não escolhe divisão.`,
       x => `🕯️ O ${x.T} caiu e a torcida do ${x.R} soltou mais rojão do que no próprio título. Você desligou o celular por três dias.`,
-      x => `🕯️ Ano de luto: ${x.M} chorou no gramado, o técnico caiu pela quarta vez no ano e você jurou nunca mais assistir. Durou até a estreia na ${x.dn}.`
+      x => `🕯️ Ano de luto: ${x.M} chorou no gramado, o técnico caiu pela quarta vez no ano e você jurou nunca mais assistir. Durou até a estreia na ${x.dn}.`,
+      x => `🕯️ O ${x.T} caiu pra ${x.dn} com três rodadas de antecedência, para ninguém passar nervoso. O clube chamou de planejamento.`,
+      x => `🕯️ O ${x.T} foi rebaixado. No dia seguinte, um menino passou na sua rua com a camisa do time, de cabeça erguida. Você foi buscar a sua no armário.`,
+      x => `🕯️ Queda do ${x.T}: a calculadora dizia que dava, a tabela dizia que dava, o time disse que não. ${x.dn}, lá vamos nós.`
     ],
     kid: [
       x => `🕯️ O ${x.T} caiu pra ${x.dn}. Você não entendeu muito bem, mas ${x.by ? x.byq : 'a família inteira'} passou o domingo olhando pro nada e ninguém pôde ligar a TV.`,
@@ -355,9 +360,14 @@ const L = {
       x => `🎉 O ${x.T} subiu pra ${x.dn}! A festa no ${x.st} terminou com a torcida no gramado e ${x.M} carregad${x.mg} nos ombros.`,
       x => `🎉 Acesso do ${x.T} garantido na última rodada! Você chorou mais do que em casamento de parente.`,
       x => (x.d0 === 'C' ? `🎉 O ${x.T} saiu da Série C! Teve carreata de doze carros, três motos e um cavalo. Você foi no cavalo.` : ''),
-      x => `🎉 O ${x.T} subiu pra ${x.dn}. Agora você pode dizer em que divisão seu time joga sem baixar a voz.`
+      x => `🎉 O ${x.T} subiu pra ${x.dn}. Agora você pode dizer em que divisão seu time joga sem baixar a voz.`,
+      x => `🎉 Subiu! O ${x.T} volta pra ${x.dn} com um gol de barriga que o centroavante jura que foi de peito. Você também jura.`,
+      x => `🎉 O ${x.T} garantiu o acesso com um empate feio, na chuva, fora de casa. Você nunca viu jogo tão bonito.`,
+      x => `🎉 O ${x.T} é da ${x.dn} de novo! O ônibus do time parou no posto da entrada da cidade e não conseguiu mais sair, de tanta gente.`
     ],
-    kid: [x => `🎉 O ${x.T} subiu de divisão! Você não sabia que time podia subir, mas pulou junto com todo mundo.`] },
+    kid: [x => `🎉 O ${x.T} subiu de divisão! Você não sabia que time podia subir, mas pulou junto com todo mundo.`,
+      x => `🎉 O ${x.T} subiu outra vez pra ${x.dn}! Você desenhou uma escada com o escudo no último degrau e colaram na geladeira.`,
+      x => `🎉 Acesso do ${x.T}! Buzinaço na rua, e deixaram você apertar a buzina. Apertou até pedirem para parar.`] },
   vice: { c: 'bad', core: x => `o ${x.T} foi vice ${x.lgC}`,
     full: [
       x => `🥈 O ${x.T} foi vice ${x.lgC}, com gol sofrido no último minuto. Você passou a semana dizendo "foi roubado" pra quem quisesse ouvir (ninguém quis).`,
@@ -481,6 +491,8 @@ const render = (G, s, kind, x) => {
 const HAP = { tit: 5, lib: 8, copa: 4, ace: 4, reb: -5, vice: -2, est: 2, zeb: 2, quase: 1, clv: 1, cld: -1 };
 const sente = (G, s, kind) => { const v = HAP[kind]; if (!v || G.me.age < 5) return; const m = (0.5 + (s.fv || 50) / 100) * (G.me.age < 12 ? 0.6 : 1); const d = Math.round(v * m); if (d) S('hap', d); };
 
+// quem acabou de subir ou cair costuma ficar um pouco onde está (sem gangorra todo ano)
+const calma = (s, y) => { const u = Math.max(...[s.reb, s.ace].map(l => (Array.isArray(l) && l.length ? l[l.length - 1][0] : -99))); return y - u <= 2 ? 0.4 : y - u <= 5 ? 0.75 : 1; };
 const sim = (G, s) => {
   const k = s.t, t = TEAMS[k], y = G.year, bo = !!t.bo, z = t.sz;
   s.fm = B.clamp(Math.round((s.fm || 0) * 0.6 + B.gauss(0, 8)), -20, 20);
@@ -495,11 +507,11 @@ const sim = (G, s) => {
       e.vice = !e.tit && B.chance(PV[z] * f);
       e.lib = !bo && z !== 'p' && B.chance((z === 'g' ? 0.015 : 0.005) * f * (s.top === y - 1 ? 1.6 : 1));
       e.copa = B.chance(PC[z] * f);
-      e.reb = !e.tit && !e.vice && !e.lib && B.chance(PR[z] * f2);
+      e.reb = !e.tit && !e.vice && !e.lib && B.chance(PR[z] * f2 * calma(s, y));
       e.quase = !e.reb && z !== 'g' && B.chance(0.07);
     } else {
-      e.ace = B.chance((PA[s.d] || PA.B)[z] * f);
-      e.reb = !bo && s.d === 'B' && !e.ace && B.chance(PR2[z] * f2);
+      e.ace = B.chance((PA[s.d] || PA.B)[z] * f * (z === 'g' ? 1 : calma(s, y)));
+      e.reb = !bo && s.d === 'B' && !e.ace && B.chance(PR2[z] * f2 * calma(s, y));
       e.copa = !bo && B.chance(PC[z] * 0.5 * f);
     }
     e.est = !bo && B.chance(PE[z] * f * (SZV[z] < SZV[TEAMS[t.rv].sz] ? 0.7 : 1));
@@ -571,7 +583,7 @@ const proYear = (G, s, x) => {
     if (say(G, s, t)) { s.pc = key; if (rel === 'mine' && f.stage === 'pro' && !s.mp) { s.mp = 1; B.memory(`Vestiu a camisa do ${x.T}, o time do coração`, '⚽'); } }
     return;
   }
-  if (f.stage !== 'pro') return;
+  if (f.stage !== 'pro' || G.ft) return; // quem joga já tem a linha da temporada, escrita em futebol.js
   if (rel === 'mine' && B.chance(0.3)) say(G, s, `⚽ Mais um ano vestindo a camisa do ${x.T}. ${by ? cap(x.byq) + ' vai a todos os jogos e grita mais alto que a torcida organizada.' : s.by ? 'Depois de cada gol, você aponta pro céu.' : 'Depois de cada gol, você beija o escudo, e é de verdade.'}`);
   else if (rel === 'rival' && B.chance(0.4)) say(G, s, `⚽ No ${x.cn}, você entrou em campo pelo ${nm(rv(s.t))} contra o ${x.T}, seu time do coração. ${B.chance(0.5) ? `Fez gol e não comemorou: ficou parad${x.o}, com a mão no peito. As duas torcidas vaiaram.` : 'Perdeu um gol feito, e as duas torcidas desconfiaram de você.'}`);
 };
@@ -624,7 +636,7 @@ const people = (G, s, x) => {
   if (pt && pt.tc == null && pt.age >= 12 && (my || elig(G))) { const r = Math.random(); pt.tc = my ? (r < 0.45 ? my : r < 0.65 ? rv(my) : r < 0.9 ? (pickTeam(G, [my]) || my) : '-') : (pickTeam(G) || '-'); }
   if (my && x && pt && !pt.tcL && G.me.age >= 15) {
     const rel = pt.rel === 'conjuge' ? 'O casamento' : pt.rel === 'noivo' ? 'O noivado' : 'O namoro';
-    if (pt.tc === rv(my)) { if (say(G, s, `💔 Você descobriu que ${quem(pt)} torce pro ${x.R}. ${rel} sobreviveu; o domingo de clássico, nem sempre.`)) pt.tcL = 1; }
+    if (pt.tc === rv(my)) { if (say(G, s, `💔 ${pt.married != null && G.me.age - pt.married > 3 ? `${cap(quem(pt))} torce pro ${x.R} e nunca escondeu.` : `Você descobriu que ${quem(pt)} torce pro ${x.R}.`} ${rel} sobreviveu; o domingo de clássico, nem sempre.`)) pt.tcL = 1; }
     else if (pt.tc === my && B.chance(0.3)) { if (say(G, s, `💚 ${cap(quem(pt))} também é do ${x.T}! Vocês já combinaram o nome do próximo bicho de estimação: vai ser o do artilheiro.`)) pt.tcL = 1; }
     else pt.tcL = 1;
   }
@@ -636,7 +648,7 @@ const people = (G, s, x) => {
       if (k.age > 2) k.tcB = 1;
     }
     if (!k.tcB) {
-      if (my && k.tc === my && x) { if (sayP(G, s, 'kbat', KBAT, [k, x])) k.tcB = 1; }
+      if (my && k.tc === my && x) { if (sayP(G, s, 'kbat', k.age < 1 ? [KBAT[0], KBAT[1], KBAT[3]] : k.age < 2 ? [KBAT[1], KBAT[2]] : [KBAT[0], KBAT[1]], [k, x])) k.tcB = 1; }
       if (k.age >= 2) k.tcB = 1;
     }
     if (k.tcK || k.age < 7) continue;
@@ -900,7 +912,7 @@ A.bar = () => {
       e: ['Empate: todo mundo foi dormir sem saber se ficava feliz.', 'Empate. Você perguntou se dava pra jogar de novo amanhã. Não dava.'] };
     return { t: `${x.cn} no sofá com a família: ${res}. ${pickT(s, 'bark' + cr, K[cr].map(t => () => t), [])}`, icon: '📺', keep: true };
   }
-  const fr = B.friends().filter(p => !p.away && p.age >= Math.min(16, a - 2) && p.tc !== rv(k)).slice(0, 3);
+  const fr = B.friends().filter(p => B.perto(p) && p.age >= Math.min(16, a - 2) && p.tc !== rv(k)).slice(0, 3);
   fr.forEach(p => B.bond(p, 2));
   if (a < 18) {
     const f = fr[0];

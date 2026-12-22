@@ -223,7 +223,7 @@ const qSample = (G, k) => {
   return B.clamp(Math.round(q), 0, 100);
 };
 const qWord = (q, n) => (!n ? 'só o título, por enquanto' : q < 35 ? 'texto ainda cru' : q < 55 ? 'texto honesto' : q < 75 ? 'texto bom' : 'texto muito bom');
-const QFIM = q => q < 35 ? 'Ficou... digamos, honesto. Tem frase que nem você entende.' : q < 55 ? 'Ficou bom. Com umas vírgulas fora do lugar, mas bom.' : q < 75 ? 'Ficou muito bom: você releu e se emocionou em duas partes.' : 'Ficou excelente. Você releu e não mudaria uma vírgula (mudou três).';
+const QFIM = q => q < 35 ? 'Ficou... digamos, honesto. Tem frase que nem você entende.' : q < 55 ? 'Ficou bom. Com umas vírgulas fora do lugar, mas bom.' : q < 75 ? fresh('qf2', ['Ficou muito bom: você releu e se emocionou em duas partes.', 'Ficou muito bom. O capítulo do meio cochila um pouco, mas acorda.', 'Ficou muito bom. Você só pularia a página 80, e por isso avisou todo mundo da página 80.']) : fresh('qf3', ['Ficou excelente. Você releu e não mudaria uma vírgula (mudou três).', 'Ficou excelente. Você procurou defeito por uma semana e achou um, na dedicatória.', 'Ficou excelente. Você fechou o arquivo devagar, para não acordar ninguém lá dentro.', 'Ficou excelente. O último parágrafo você leu em pé.', 'Ficou excelente. Você imprimiu, cheirou e guardou a primeira cópia longe do café.', 'Ficou excelente, e agora você não sabe o que fazer com as terças-feiras.']);
 // fama vende livro: público potencial de quem tem fama (fama 30 ≈ ×1,4 · 50 ≈ ×3,5 · 70 ≈ ×17; teto ×41).
 // O empurrão da fama cai a cada livro já lançado: o público compra a primeira biografia, não a décima.
 const fameMult = (G, k = 0) => 1 + Math.min(40, Math.max(0, (B.fameAudience ? B.fameAudience(G.fame || 0) : 1000) - 1000) / 40000) / (1 + 0.6 * k);
@@ -267,14 +267,27 @@ const ESC_T = w => {
     biografia: dono ? [`Você escreveu o capítulo sobre a juventude ${dono} e descobriu, numa foto, que o penteado era de propósito.`, `Você tentou contar uma história ${dono} com as palavras ${w.cg === 'f' ? 'dela' : 'dele'}. Na terceira tentativa, ouviu a voz.`]
       : [`Você escreveu ${M ? `o capítulo de quando tinha ${M.age} anos` : 'sobre a infância'} e ${fm ? 'ligou pra família pra confirmar a data. Cada um lembrava de um jeito.' : 'foi conferir a data nas fotos antigas. Cada foto lembrava de um jeito.'}`, `Você chegou no capítulo da adolescência e decidiu pular uns detalhes. Pelo bem ${fm ? 'da família' : 'de todos os envolvidos'}.`]
   }[k] || [];
-  const narr = !['poesia', 'receitas', 'autoajuda', 'biografia'].includes(k), teen = G.me.age < 18, pal = royalOn(G);
-  return fresh('esc', esp.concat([
+  const narr = !['poesia', 'receitas', 'autoajuda', 'biografia'].includes(k), teen = G.me.age < 18, pal = royalOn(G), LG = B.sys.longas || {};
+  const cp = LG.capitulo && LG.capitulo(G, w); if (cp) return cp; // o primo, a mesa e a idade (longas_fases.js)
+  const n = (s => (s && s.b || []).length)(G.lv);
+  const PRI = 'Você passou a tarde escolhendo o nome de um personagem. Escolheu o do seu primo. Ele vai descobrir.';
+  const r = fresh('esc', esp.concat([
     'Você escreveu doze páginas, apagou dez e ficou com a melhor frase da semana.',
     teen ? 'Você escreveu no fundo do caderno, durante a aula. A professora confiscou, leu e devolveu no fim da aula pedindo a continuação.' : 'Escrito de madrugada, com café frio e a certeza de que você é gênio. De manhã, achou só bom.',
-    narr ? 'Você passou a tarde escolhendo o nome de um personagem. Escolheu o do seu primo. Ele vai descobrir.' : null,
+    narr && (!LG.primoSolto || LG.primoSolto(G)) ? PRI : null,
+    narr ? 'Um personagem que só ia abrir a porta ficou para o jantar. Agora ele tem opinião.' : 'Você cortou a parte de que mais gostava. O texto melhorou e você ficou de mal com ele.',
+    narr ? `O capítulo ${c} acabou dois parágrafos antes do que você queria. Você insistiu. Ele estava certo.` : 'Você leu em voz alta para o espelho do banheiro. O espelho embaçou, e você aceitou como elogio.',
+    !teen ? 'O vizinho furou a parede o dia inteiro. Tem uma obra no seu capítulo, e ficou ótima.' : null,
+    !teen ? 'Você saiu para comprar pão, voltou com um diálogo inteiro e sem pão.' : null,
+    n >= 2 ? 'Você achou uma palavra repetida onze vezes. Trocou dez. A décima primeira era a certa.' : null,
+    n >= 2 ? 'Você jurou que este seria mais curto que o anterior. O capítulo de hoje não foi avisado.' : null,
+    n >= 3 ? 'Perguntaram em que parte você está. Você respondeu “no meio”, como responde desde o primeiro livro.' : null,
+    n >= 4 ? 'A cadeira de escrever já tem a sua forma. Quem senta nela por engano levanta com uma ideia.' : null,
     teen ? 'Você escreveu no recreio, no ônibus da escola e debaixo do cobertor com a lanterna do celular.' : pal ? 'Você escreveu na biblioteca do palácio, entre um retrato a óleo do tataravô e um mordomo que tossia de cinco em cinco minutos.' : 'Você escreveu no ônibus, no intervalo e na fila do banco. O livro andou; a fila, não.',
     k === 'poesia' ? 'Rendeu: oito poemas numa tarde, sem olhar o celular. Bom, olhou duas vezes.' : 'Rendeu: um capítulo inteiro sem olhar o celular. Bom, olhou duas vezes.'
   ]));
+  if (r === PRI && LG.primo) LG.primo(G);
+  return r;
 };
 const BLK_ON = t => fresh('blk', [
   `🧱 Bloqueio criativo: você olhou para a página em branco de "${t}" e a página olhou de volta. Ganhou ela.`,
@@ -322,13 +335,15 @@ const LANCA = (G, b) => {
   if (royalOn(G)) return 'O lançamento foi no salão nobre do palácio, com a Guarda Real organizando a fila e um mordomo carimbando "Exemplar Real" em cada livro.';
   const onde = langOf(G) === 'pt' && G.country === 'BR' ? B.pick(['na livraria do centro', 'na biblioteca do bairro', 'no café da esquina que também vende livro']) : `numa livraria de ${G.city || 'lá'}`;
   if ((G.fame || 0) >= 50) return `A noite de autógrafos ${onde} teve fila dobrando o quarteirão. Você assinou até a mão travar, e a mão travou antes do quarteirão acabar.`;
-  const q = quemFoi(G);
-  return fresh('lanca', [
+  const LG = B.sys.longas || {}, gs = LG.gesso && LG.gesso(G, onde); if (gs) return gs;
+  const q = quemFoi(G), r = fresh('lanca', [
     `Noite de autógrafos ${onde}: ${q} na fila, mais duas pessoas que entraram por engano procurando o banheiro. Uma delas comprou o livro.`,
     `Na noite de autógrafos ${onde}, a fila era ${q}. Você autografou 30 livros, 4 guardanapos e o gesso do braço de um menino que só estava passando.`,
     `O lançamento ${onde} teve vinho de caixinha, ${G.country === 'BR' || bornOf(G) === 'BR' ? 'pão de queijo' : 'biscoito de padaria'} e ${q}. Quem cuida do lugar chamou de "sucesso de público", olhando pras cadeiras vazias.`,
     `O lançamento ${onde} reuniu ${q}. Cada um comprou três livros "pra dar de presente". Você sabe em que estante eles vão morar pra sempre.`
   ]);
+  if (LG.gessou && r.includes('gesso do braço')) LG.gessou(G);
+  return r;
 };
 // a crítica: jornais e revistas daqui; lá fora, o jornal da cidade (o mesmo nome que o obituário usa)
 const CRIT = (q, G) => {
@@ -374,7 +389,14 @@ const startBook = async () => {
     receitas: rec ? `Você abriu o caderno de receitas da família e decidiu: vai virar livro. Título: "${t}". Primeira tarefa: decifrar a letra de quem escreveu.` : `Você começou "${t}": um livro de receitas sem medida certa, do jeito que a família sempre cozinhou.`,
     biografia: royal(G) ? `Você começou a escrever as suas memórias reais: "${t}". O secretário da Casa Real já pediu pra ler antes.` : `Você começou a escrever a sua própria história: "${t}". O capítulo 1 começa no dia em que você nasceu, e você já discorda da versão da sua mãe.`
   }[k];
-  return { t: abre || `Você abriu um caderno novo e escreveu na primeira página: "${t}", ${UM[k] || 'um livro'} de ${G.me.first} ${G.me.last}. Agora só falta o resto.`, icon: genI(k), c: 'good', keep: true };
+  const nb = pubsOf(st(G)).length, um = UM[k] || 'um livro', outra = nb >= 2 ? fresh('abre', [
+    `“${t}”: ${um}. Você comprou o mesmo caderno de sempre, na mesma papelaria, e a moça já nem perguntou.`,
+    `Você começou “${t}”, ${um}. Tinha prometido descansar um ano. Descansou uma quinta-feira.`,
+    `Mais um: “${t}”, ${um}. A primeira página ficou pronta. Ela sempre fica pronta.`,
+    `Você escreveu “${t}” no alto da folha, sublinhou e foi fazer café. É ${um}, e o café ajudou.`,
+    `“${t}” começou numa nota fiscal, no balcão da farmácia. Vai ser ${um}, se você achar a nota.`
+  ]) : '';
+  return { t: abre || outra || `Você abriu um caderno novo e escreveu na primeira página: "${t}", ${UM[k] || 'um livro'} de ${G.me.first} ${G.me.last}. Agora só falta o resto.`, icon: genI(k), c: 'good', keep: true };
 };
 const fimW = (G, s) => {
   const w = s.w; if (!w) return '';
@@ -414,7 +436,10 @@ const session = () => {
     txt = ESC_T(w);
   }
   if (w.p >= 100) return { t: `${txt} ${fimW(G, s)}`, icon: '✍️', c: 'good', keep: true };
-  return { t: `${txt} ("${w.t}" está em ${w.p}%.)`, icon: genI(w.g), c: 'good', keep: true };
+  // o segundo capítulo do ano só acerta a conta da linha do primeiro
+  const fim = `("${w.t}" está em `, blk = (G.log[G.log.length - 1] || {}).items || [], ant = blk.find(x => x && typeof x.t === 'string' && x.t.includes(fim) && /%\.\)$/.test(x.t));
+  if (ant) ant.t = ant.t.slice(0, ant.t.lastIndexOf(fim)) + `${fim}${w.p}%.)`;
+  return { t: `${txt} ("${w.t}" está em ${w.p}%.)`, icon: genI(w.g), c: 'good', keep: true, nolog: !!ant };
 };
 const drawer = async () => {
   const G = B.G, s = st(G), w = s.w; if (!w) return null;
@@ -755,6 +780,11 @@ const vendasDoAno = (G, s) => {
     return;
   }
   // e-book não tem editora: quem manda o extrato é a loja
+  const ct = B.sys.longas && B.sys.longas.carta && B.sys.longas.carta(G, b);
+  if (ct) { B.log(`💌 ${ct} Os direitos do ano deram ${R$(tot)}.`); return; }
+  // extrato pequeno não é notícia todo ano: o dinheiro entra calado
+  if (tot < P(8000) && s.ry && G.year - s.ry < 4) return;
+  s.ry = G.year;
   const ed = b.st === 'ebook' ? 'A loja de e-books' : 'A editora', edd = b.st === 'ebook' ? 'da loja de e-books' : 'da editora';
   B.log(tot >= P(8000) ? fresh('royb', [
     `💸 "${b.t}" continua vendendo: ${exs(best.n)} este ano e ${R$(tot)} em direitos autorais.`,

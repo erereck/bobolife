@@ -398,7 +398,7 @@ B.on('year', G => {
         if (v >= B.price(150)) B.log(`${d.ig} faturou ${B.fmt(v)} com publis de ${B.pick(['ração', 'petiscos', 'caminhas', 'xampu pet', 'roupinhas', 'arranhadores'])}. ${p.first} paga as próprias contas.`, 'good');
       }
     }
-    if (d.rich) { const v = B.price(12000); B.money(v); B.log(`A mesada de ${p.first} caiu na conta: ${B.fmt(v)}. Ração de salmão garantida.`, 'good'); }
+    if (d.rich) { const v = B.price(12000); B.money(v); if (!d.richY || G.year - d.richY >= 5) { d.richY = G.year; B.log(B.freshPick('p2_rich', [`A mesada de ${p.first} caiu na conta: ${B.fmt(v)}. Ração de salmão garantida.`, `${p.first} recebeu ${B.fmt(v)} de mesada e comprou, por seu intermédio, um tapete que só ${B.gp(p, 'ele', 'ela')} pode pisar.`, `O gerente do banco ligou para falar com ${p.first} sobre a mesada (${B.fmt(v)}). Você atendeu. Ele insistiu.`]), 'good'); } }
   }
 }, 55);
 
@@ -653,12 +653,14 @@ B.ev({ id: 'pt_capivara_familia', min: 8, max: 110, p: 0.25, cond: G => { const 
   ] });
 
 // 27-28. cavalo
+// cada geração da família conhece um cavalo diferente
+const CAV = () => ['Trovão', 'Baio', 'Cometa', 'Jagunço', 'Sabiá'][((B.G.gen || 1) - 1) % 5];
 B.ev({ id: 'pt_cavalo_sitio', min: 18, max: 90, p: 0.12, cond: G => farm(G), icon: '🐴', title: 'Um cavalo para o sítio',
-  text: 'O vizinho do sítio está se mudando para a cidade e não tem como levar o Trovão, um cavalo velho, manso e viciado em cenoura.',
+  text: () => `Um vizinho do sítio está se mudando para a cidade e não tem como levar o ${CAV()}, um cavalo velho, manso e viciado em cenoura.`,
   choices: [
-    { t: 'Ficar com o Trovão', fx: () => { B.addPet({ species: 'Cavalo', name: 'Trovão', g: 'm', age: 18, maxAge: 28, bond: 65 }); B.stat('karma', 4); B.stat('hap', 6); return ok('Agora você tem um cavalo, um chapéu de palha e zero ideia do que está fazendo. O Trovão vai te ensinar.'); } },
-    { t: 'Comprar também um potro num leilão', fx: () => { const v = B.price(30000); if (!B.pay(v)) { B.addPet({ species: 'Cavalo', name: 'Trovão', g: 'm', age: 18, maxAge: 28, bond: 65 }); B.stat('karma', 4); return 'O potro ficou caro demais, mas você ficou com o Trovão. Ele não liga para pedigree.'; } B.addPet({ species: 'Cavalo', name: 'Trovão', g: 'm', age: 18, maxAge: 28, bond: 65 }); const k = B.addPet({ species: 'Cavalo', name: B.pick(['Relâmpago', 'Estrela', 'Pé de Pano', 'Faísca']), age: 1, maxAge: 28 }); B.stat('hap', 8); return ok(`Por ${B.fmt(v)} você comprou ${k.first}, e o Trovão virou professor de potro. O sítio agora tem estábulo.`); } },
-    { t: 'Recusar, mas indicar um haras-escola', fx: () => { B.stat('karma', 1); return 'O Trovão foi para um haras-escola, onde dá voltinhas com crianças e ganha cenoura de hora em hora. Aposentadoria dos sonhos.'; } }
+    { t: () => `Ficar com o ${CAV()}`, fx: () => { B.addPet({ species: 'Cavalo', name: CAV(), g: 'm', age: 18, maxAge: 28, bond: 65 }); B.stat('karma', 4); B.stat('hap', 6); return ok(`Agora você tem um cavalo, um chapéu de palha e zero ideia do que está fazendo. O ${CAV()} vai te ensinar.`); } },
+    { t: 'Comprar também um potro num leilão', fx: () => { const v = B.price(30000); if (!B.pay(v)) { B.addPet({ species: 'Cavalo', name: CAV(), g: 'm', age: 18, maxAge: 28, bond: 65 }); B.stat('karma', 4); return `O potro ficou caro demais, mas você ficou com o ${CAV()}. Ele não liga para pedigree.`; } B.addPet({ species: 'Cavalo', name: CAV(), g: 'm', age: 18, maxAge: 28, bond: 65 }); const k = B.addPet({ species: 'Cavalo', name: B.pick(['Relâmpago', 'Estrela', 'Pé de Pano', 'Faísca']), age: 1, maxAge: 28 }); B.stat('hap', 8); return ok(`Por ${B.fmt(v)} você comprou ${k.first}, e o ${CAV()} virou professor de potro. O sítio agora tem estábulo.`); } },
+    { t: 'Recusar, mas indicar um haras-escola', fx: () => { B.stat('karma', 1); return `O ${CAV()} foi para um haras-escola, onde dá voltinhas com crianças e ganha cenoura de hora em hora. Aposentadoria dos sonhos.`; } }
   ] });
 B.ev({ id: 'pt_cavalgada', min: 10, max: 90, p: 0.07, once: false, setup: need('Cavalo', p => p.age >= 3), icon: '🤠', title: 'Cavalgada!',
   text: (G, c) => `Vai ter cavalgada e festa do peão na cidade! ${c.p.first} está de crina escovada e casco engraxado.`,

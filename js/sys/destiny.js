@@ -38,6 +38,7 @@ const kidsN = G => Math.max(fl(G, 'kids'), (G.npcs || []).filter(p => p.rel === 
 const netosN = G => (G.npcs || []).filter(p => p.rel === 'neto').length;
 const peakFame = G => Math.max(G.fame || 0, ...((G.hist || []).map(h => h.fame || 0)));
 const bornC = G => fl(G, 'tr_born') || G.country;
+const paisesN = G => fl(G, 'countries') + (B.sys.travel && B.sys.travel.vistos ? B.sys.travel.vistos(G) : 0); // onde morou + onde passeou
 const abroad = G => !!(G.country && G.country !== bornC(G));
 const jobsN = G => new Set(G.jobsHad || []).size;
 const firedN = G => fl(G, 'fired') + (fl(G, 'a_demitido') ? 1 : 0) + (fl(G, 'wk_demitido') ? 1 : 0);
@@ -122,14 +123,14 @@ const P = [
     no: () => 'Nunca morou fora. O mais longe que se mudou foi pro outro lado da cidade.' },
   { id: 'paises', tg: ['lugar'], m: 'g',
     say: () => 'Vejo carimbos, muitos carimbos num passaporte: você vai conhecer outros países!',
-    lb: () => 'Conhecer outros países', can: G => fl(G, 'countries') < 2, now: G => fl(G, 'countries') >= 2,
-    ok: G => `Conheceu ${fl(G, 'countries') + 1} países. O passaporte voltou mais carimbado que boletim de escola.`,
-    no: G => fl(G, 'countries') === 1 ? 'Conheceu só um país além do seu. Já é alguma coisa!' : 'Nunca saiu do país. O passaporte ficou na gaveta, com a foto da franja de 12 anos atrás.' },
+    lb: () => 'Conhecer outros países', can: G => paisesN(G) < 2, now: G => paisesN(G) >= 2,
+    ok: G => `Conheceu ${paisesN(G) + 1} países. O passaporte voltou mais carimbado que boletim de escola.`,
+    no: G => paisesN(G) === 1 ? 'Conheceu só um país além do seu. Já é alguma coisa!' : 'Nunca saiu do país. O passaporte ficou na gaveta, com a foto da franja de 12 anos atrás.' },
   { id: 'milionario', tg: ['grana'], m: 'g', w: 1.2,
     say: G => `Vejo dinheiro, muito dinheiro... São notas de verdade? São! Você vai ficar milionári${oo(G)}!`,
     lb: G => `Ficar milionári${oo(G)}`, can: G => realNW(G) < 3e5, now: G => realNW(G) >= 1e6,
     ok: () => 'Passou de R$ 1 milhão de patrimônio. A Madame ligou pedindo um empréstimo.',
-    no: () => 'O milhão nunca veio. O dinheiro que ela viu era daquele de brinquedo, de jogo de tabuleiro.' },
+    no: G => B.netWorth(G) >= 1e6 ? 'O milhão até veio, mas chegou tarde: com o preço que anda o pão, já não é aquele milhão que ela viu.' : 'O milhão nunca veio. O dinheiro que ela viu era daquele de brinquedo, de jogo de tabuleiro.' },
   { id: 'serasa', tg: ['grana2'], m: 'b',
     say: () => 'Vejo o seu nome numa lista... uma lista comprida... ih, é a do Serasa.',
     lb: () => 'Ir parar no Serasa', can: G => !fl(G, 'serasa'), now: G => !!fl(G, 'serasa'),
@@ -202,7 +203,7 @@ const P = [
     no: () => 'Nunca foi pro espaço. O mais alto que chegou foi o último andar do shopping.' },
   { id: 'casa', tg: ['casa'], m: 'g', w: 1.3,
     say: () => 'Vejo uma chave, um portão e um boleto de financiamento de trinta anos: você vai ter casa própria!',
-    lb: () => 'Ter casa própria', can: G => !(G.assets || []).some(a => a.kind === 'casa'), now: G => (G.assets || []).some(a => a.kind === 'casa'),
+    lb: () => 'Ter casa própria', can: G => !(G.assets || []).some(a => a.kind === 'casa' && a.cat !== 'sitio'), now: G => (G.assets || []).some(a => a.kind === 'casa' && a.cat !== 'sitio'),
     ok: () => 'Teve casa própria. O boleto do financiamento também, mas isso ela já tinha avisado.',
     no: () => 'Nunca teve casa própria. Morou de aluguel e de esperança.' }
 ];

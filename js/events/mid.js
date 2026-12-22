@@ -910,7 +910,7 @@ B.ev({
 B.ev({
   id: 'md_pescaria', min: 36, max: 60, p: 0.035, once: false,
   cond: () => livre('md_pescaria_y', 4),
-  setup: () => { marca('md_pescaria_y'); return { f: one(B.friends()) }; },
+  setup: () => { marca('md_pescaria_y'); return { f: one(B.friends().filter(B.perto)) }; },
   icon: '🎣', title: 'Pescaria',
   text: (G, c) => `${c.f ? `${Quem(c.f)} te chamou` : 'A turma te chamou'} pra uma pescaria no fim de semana: barco alugado, isopor cheio e protetor solar fator 70.`,
   choices: [

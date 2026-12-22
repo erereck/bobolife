@@ -255,7 +255,7 @@ cap(K, 1, {
 cap(K, 2, {
   p: 0.65, icon: '🕶️', title: 'Codinome secreto',
   text: () => (viva()
-    ? `${Vo()} te chamou na cozinha, fechou as cortinas e ligou o liquidificador pra abafar a conversa: "No fim da Guerra Fria, eu era ${vg('o agente', 'a agente')} '${cod()}'. Nunca contei pra ninguém. Nem pro padre."`
+    ? `${Vo()} te chamou na cozinha, fechou as cortinas e ligou o liquidificador pra abafar a conversa: "${B.G.year < 2040 ? 'No fim da Guerra Fria' : `Quando eu era ${vg('novo', 'nova')}`}, eu era ${vg('o agente', 'a agente')} '${cod()}'. Nunca contei pra ninguém. Nem pro padre."`
     : `Arrumando a caixa de lembranças d${vg('o', 'a')} ${vo()}, você achou um passaporte com outro nome e uma foto d${ela()} jovem, de óculos escuros e casaco de couro. No verso, escrito à mão: "Agente ${cod()}".`),
   choices: [
     { t: 'Aprender os truques', fx: () => { avanca(K, 2); S('int', 2); B.skill('luta', 4); return viva() ? 'Toda quarta, aula secreta: código Morse com colher, como desatar qualquer nó e como pegar mentiroso pela sobrancelha. Sua vida social nunca mais foi a mesma.' : 'No fundo da caixa havia um caderninho de truques: código Morse com colher, como desatar qualquer nó e como pegar mentiroso pela sobrancelha. Você decorou tudo.'; } },

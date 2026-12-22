@@ -1129,7 +1129,7 @@ TV({
   setup: G => { const ks = otherCountries(G.country); if (!ks.length) return null; const k = B.pick(ks); return { k, ci: cityOf(k) }; },
   text: (G, c) => `3h da manhã, insônia, e um alerta no celular: passagem para ${c.ci ? c.ci + ', ' : ''}${cname(c.k)} ${cflag(c.k)}, ida e volta, por ${R$(P(2500))}. Só hoje.`,
   choices: [
-    { t: 'Comprar sem pensar', fx: (G, c) => { B.money(-P(2500)); B.incFlag('trips'); B.stat('hap', B.trait('aventureiro') ? 14 : 9); learn(2, G, c.k); B.memory(`Viajou ${praP(c.k)}`, cflag(c.k)); if (B.chance(0.3)) { const p = mkNpc(c.k, { rel: 'amigo', age: ageNear(-8, 8), bond: B.rand(50, 66), extra: { tr_trip: 1 } }); return { t: `Melhor compra impulsiva da vida! Você conheceu ${B.name(p)} por lá e voltou com amizade nova e 600 fotos.`, c: 'good' }; } return { t: `Melhor compra impulsiva da vida! ${c.ci ? 'Em ' + c.ci : B.cap(noP(c.k))}, você comeu de tudo, andou até os pés pedirem arrego e voltou com 600 fotos.`, c: 'good' }; } },
+    { t: 'Comprar sem pensar', fx: (G, c) => { B.money(-P(2500)); B.incFlag('trips'); B.stat('hap', B.trait('aventureiro') ? 14 : 9); learn(2, G, c.k); TR.foi(c.k); B.memory(`Viajou ${praP(c.k)}`, cflag(c.k)); if (B.chance(0.3)) { const p = mkNpc(c.k, { rel: 'amigo', age: ageNear(-8, 8), bond: B.rand(50, 66), extra: { tr_trip: 1 } }); return { t: `Melhor compra impulsiva da vida! Você conheceu ${B.name(p)} por lá e voltou com amizade nova e 600 fotos.`, c: 'good' }; } return { t: `Melhor compra impulsiva da vida! ${c.ci ? 'Em ' + c.ci : B.cap(noP(c.k))}, você comeu de tudo, andou até os pés pedirem arrego e voltou com 600 fotos.`, c: 'good' }; } },
     { t: 'Dormir e pensar amanhã', fx: () => 'Você acordou decidid' + o() + ' a comprar. A promoção tinha acabado às 3h07.' }
   ]
 });
@@ -1181,6 +1181,9 @@ const MISHAP = [
   () => { B.stat('hap', -2); return 'Você perdeu o último trem e dormiu numa estação, abraçad' + o() + ' na mochila.'; },
   () => 'Seu cartão foi bloqueado por "atividade suspeita": você. Foram dois dias vivendo de bolacha.'
 ];
+// países em que você pisou (viagem não é mudança: 'countries' conta só onde morou)
+TR.foi = k => { const f = B.G.flags, L = String(f.pvs || '').split(',').filter(Boolean); if (k && k !== B.G.country && !L.includes(k)) { L.push(k); f.pvs = L.join(','); } };
+TR.vistos = G => String((G.flags || {}).pvs || '').split(',').filter(Boolean).length;
 TR.mochilao = i => {
   const G = B.G, m = MOCH[i] || MOCH[0];
   if (B.used('tr_mochilao') >= 1) return { t: 'Um mochilão por ano. Suas costas (e seu cartão) agradecem.', icon: '🎒' };
@@ -1199,7 +1202,7 @@ TR.mochilao = i => {
   });
   B.stat('hap', Math.round(B.rand(10, 18) * (B.trait('aventureiro') ? 1.5 : 1)));
   B.stat('hea', m.n === 'Raiz' ? B.rand(-3, 2) : 2);
-  B.incFlag('trips'); B.incFlag('tr_mochila');
+  B.incFlag('trips'); B.incFlag('tr_mochila'); route.forEach(TR.foi);
   // idiomas
   const langs = [];
   route.forEach(k => { const lg = clang(k), sk = LSK[lg]; if (sk && !native(G, k)) { B.skill(sk, B.rand(2, 4)); if (!langs.includes(lname(lg))) langs.push(lname(lg)); } else if (!native(G, k) && G.country !== k) learn(B.rand(2, 4), G, k); });

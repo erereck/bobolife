@@ -157,6 +157,7 @@ X.trip = (n, c, i) => {
   const cost = B.price(c); if (!B.pay(cost)) return { t: `A viagem custa ${B.fmt(cost)}.`, icon: '💸', c: 'bad' };
   const m = B.trait('aventureiro') ? 2 : 1;
   B.stat('hap', B.rand(8, 16) * m); B.stat('hea', 2); B.incFlag('trips');
+  { const k = { 'Nova York': 'US', 'Parques em Orlando': 'US', Paris: 'FR', 'Japão': 'JP', Roma: 'IT', 'Buenos Aires': 'AR', 'Safári na África': 'ZZ', Maldivas: 'MV' }[n]; if (k && B.sys.travel && B.sys.travel.foi) B.sys.travel.foi(k); }
   if (n === 'Turismo espacial') { B.memory('Foi ao espaço!', '🚀'); B.setFlag('space'); return { t: 'VOCÊ FOI AO ESPAÇO! Viu a Terra lá de cima e chorou dentro do capacete.', icon: '🚀', c: 'good big', confetti: true }; }
   const r = Math.random();
   if (r < 0.1) return { t: `Você foi ${X.para(n)}, mas a companhia aérea perdeu sua mala. Passou a viagem de pijama.`, icon: '🧳' };
@@ -329,8 +330,9 @@ X.pepper = () => { if (!B.limit('pepper', 1)) return null; if (B.chance(0.5)) { 
 X.bull = () => { if (!B.limit('bull', 1)) return null; if (B.chance(0.35 + (B.trait('atleta') ? 0.2 : 0))) { B.stat('hap', 6); return { t: 'Você ficou 8 segundos no touro mecânico! Peão de rodeio raiz!', icon: '🐂', c: 'good' }; } B.stat('hea', -3); return { t: 'O touro te arremessou em 1,2 segundos. Plateia em êxtase.', icon: '🤕', c: 'bad' }; };
 
 // ---------- tatuagem ----------
-X.viewTattoo = () => ({ title: 'Tatuagem & piercing', items: [['🌹', 'Tatuagem de rosa', 600], ['🐉', 'Dragão nas costas', 3500], ['💖', 'Nome do amor em um coração', 400], ['🔤', 'Frase em chinês (você não sabe o que significa)', 300], ['🦋', 'Borboleta delicada', 350], ['💀', 'Caveira no braço inteiro', 4000], ['💍', 'Piercing no nariz', 150], ['👂', 'Alargador', 100]].map(([i, n, c]) => ({ icon: i, t: n, r: B.fmt(B.price(c)), fn: act(() => X.tattoo(n, c, i)) })) });
+X.viewTattoo = () => (B.sys.espelho && B.sys.espelho.estudio) ? B.sys.espelho.estudio() : ({ title: 'Tatuagem & piercing', items: [['🌹', 'Tatuagem de rosa', 600], ['🐉', 'Dragão nas costas', 3500], ['💖', 'Nome do amor em um coração', 400], ['🔤', 'Frase em chinês (você não sabe o que significa)', 300], ['🦋', 'Borboleta delicada', 350], ['💀', 'Caveira no braço inteiro', 4000], ['💍', 'Piercing no nariz', 150], ['👂', 'Alargador', 100]].map(([i, n, c]) => ({ icon: i, t: n, r: B.fmt(B.price(c)), fn: act(() => X.tattoo(n, c, i)) })) });
 X.tattoo = (n, c, i) => {
+  if (B.sys.espelho && B.sys.espelho.tatuar) return B.sys.espelho.tatuar(n, c, i); // desenho, lugar e cobertura: js/sys/espelho.js
   if (!B.limit('tattoo', 2)) return { t: 'O tatuador mandou cicatrizar antes de fazer outra.', icon: '🩹' };
   if (!B.pay(B.price(c))) return { t: 'Sem dinheiro.', icon: '💸' };
   B.incFlag('tattoos');

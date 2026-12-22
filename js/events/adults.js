@@ -60,7 +60,7 @@ const paiVelho = min => { const ps = B.parents().filter(p => !p.away && p.age >=
 const amigo = f => { const fs = B.friends().filter(f || (() => true)); return fs.length ? B.pick(fs) : null; };
 const netoEntre = (a, b) => { const ns = B.npcs('neto').filter(n => n.age >= a && n.age <= b); return ns.length ? B.pick(ns) : null; };
 const vovo = () => B.g('vovô', 'vovó');
-const comPar = () => { const p = B.partner(); return p ? { p } : null; };
+const comPar = () => { const p = B.partner(); return p && p.cdLonge == null ? { p } : null; }; // namoro de videochamada não tem cena na mesma sala
 // chefe atual (só para concordar o gênero nos textos; sem chefe = masculino genérico)
 const chefe = () => B.npcs('chefe')[0] || null;
 const oChefe = () => B.gp(chefe(), 'o chefe', 'a chefe');
@@ -622,9 +622,10 @@ B.ev({
     const n = B.newNpc({ rel: 'neto', age: 0, g, first: B.freshName(g, G.country), last: c.k.last, av: B.mixAv(c.k.av, sp ? sp.av : null), bond: 70 });
     n.parentId = c.k.id; if (K2()) K2().tagNeto(n, c.k);
     B.stat('hap', 12); B.setFlag('a_avo', true);
-    B.memory(`Nasceu ${B.gp(n, 'o neto', 'a neta')} ${B.first(n)}, ${B.gp(n, 'filho', 'filha')} de ${B.first(c.k)}`, '👶', c.k.id);
+    const mesmo = sp && sp.g === c.k.g, veio = mesmo ? `${B.first(c.k)} e ${B.first(sp)} adotaram` : `${B.first(c.k)} teve`;
+    B.memory(`${mesmo ? 'Chegou' : 'Nasceu'} ${B.gp(n, 'o neto', 'a neta')} ${B.first(n)}, ${B.gp(n, 'filho', 'filha')} de ${B.first(c.k)}`, '👶', c.k.id);
     const mimo = B.pick(['um macacão de time', 'um chocalho barulhento demais', 'um enxoval inteiro']);
-    return { t: c.ja ? `${B.first(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Mais ${B.gp(n, 'um neto', 'uma neta')} pra coleção, e você já comprou ${mimo}.` : `${B.first(c.k)} teve ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Você virou ${vovo()} e já comprou ${mimo}.`, c: 'good' };
+    return { t: c.ja ? `${veio} ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Mais ${B.gp(n, 'um neto', 'uma neta')} pra coleção, e você já comprou ${mimo}.` : `${veio} ${B.gp(n, 'um menino', 'uma menina')}: ${B.first(n)}! Você virou ${vovo()} e já comprou ${mimo}.`, c: 'good' };
   }
 });
 

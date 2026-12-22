@@ -13,7 +13,10 @@ S.title = () => {
   UI.show('title');
   const tg = document.querySelector('#scr-title .tag'); if (tg) tg.textContent = B.pick(TAGS);
   const save = B.loadSave();
-  $('btnContinue').hidden = !(save && !save.dead);
+  const fim = save && save.dead && save.me, prole = fim && (save.npcs || []).some(x => x && x.alive && x.rel === 'filho');
+  $('btnContinue').hidden = !(save && (!save.dead || fim)); // quem fechou o jogo na despedida ainda pode seguir como o filho
+  $('btnContinue').textContent = prole ? `Continuar a família ${save.me.last}` : fim ? `A despedida de ${save.me.first}` : 'Continuar vida';
+  $('btnContinue').classList.toggle('primary', !fim || !!prole); $('btnNew').classList.toggle('primary', !!fim && !prole);
   const demo = save && !save.dead && save.me ? Object.assign({}, save.me) : B.person({ age: B.rand(5, 70), g: B.chance(0.5) ? 'm' : 'f' }); demo.id = 'demo'; demo.bond = 95;
   $('titleAv').innerHTML = B.avatar(demo);
   const nAch = Object.keys(B.meta.ach).length;
@@ -36,9 +39,10 @@ S.create = () => {
 const trNameG = (k, g) => { const G0 = B.G; try { B.G = { me: { g } }; return B.traitName(k); } catch (e) { return (B.TRAITS[k] || {}).name || k; } finally { B.G = G0; } };
 const drawCreate = () => {
   const d = draft, C = B.COUNTRIES;
+  if (!d.fU && !d.lU && B.homonimo(d.first, d.last)) d.last = B.lastName(d.country);
   const prev = B.person({ age: 25, g: d.g, first: d.first, last: d.last }); prev.id = 'prev'; prev.bond = 90; prev.av = d.av || (d.av = B.avGen());
   $('createBody').innerHTML = `
-  <div class="cr-av"><div class="pa">${B.avatar(prev)}</div><button class="btn sm" id="crRoll">🎲 Tudo aleatório</button></div>
+  <div class="cr-av"><div class="pa">${B.avatar(prev)}</div><div class="cr-face"><button class="btn sm" id="crFace">🪞 Mudar a cara</button><button class="btn sm" id="crRoll">🎲 Tudo aleatório</button></div></div>
   <div class="two"><div class="fld"><label for="crFirst">Nome</label><input id="crFirst" maxlength="18" value="${esc(d.first)}"></div><div class="fld"><label for="crLast">Sobrenome</label><input id="crLast" maxlength="18" value="${esc(d.last)}"></div></div>
   <div class="fld"><label>Gênero</label><div class="seg" id="crG"><button data-v="m" class="${d.gMode === 'm' ? 'on' : ''}">Menino</button><button data-v="f" class="${d.gMode === 'f' ? 'on' : ''}">Menina</button><button data-v="r" class="${d.gMode === 'r' ? 'on' : ''}">🎲 Sortear</button></div></div>
   <div class="two"><div class="fld"><label for="crCountry">País</label><select id="crCountry">${Object.entries(C).map(([k, c]) => `<option value="${k}" ${k === d.country ? 'selected' : ''}>${c.flag} ${c.name}</option>`).join('')}</select></div>
@@ -49,9 +53,10 @@ const drawCreate = () => {
   ${B.MODES.length ? `<div class="fld"><label for="crMode">Modo de vida</label><select id="crMode"><option value="">🙂 Vida normal</option>${B.MODES.map(m => `<option value="${m.id}" ${d.mode === m.id ? 'selected' : ''}>${m.icon} ${esc(m.n)}</option>`).join('')}</select>${d.mode ? `<p class="tiny" style="margin:4px 2px 0;opacity:.75">${esc((B.MODES.find(m => m.id === d.mode) || {}).d || '')}</p>` : ''}</div>` : ''}
   <button class="btn primary big" id="crGo" style="width:100%;margin-top:8px">Nascer! 👶</button>`;
   $('crRoll').onclick = () => { B.sfx('pop'); rollDraft(); drawCreate(); };
+  $('crFace').onclick = () => { if (B.sys.espelho && B.sys.espelho.criar) B.sys.espelho.criar(d, drawCreate); };
   // nome digitado à mão fica: trocar gênero ou país só sorteia de novo o que a pessoa não escreveu
   $('crFirst').oninput = e => { d.first = e.target.value; d.fU = !!d.first.trim(); }; $('crLast').oninput = e => { d.last = e.target.value; d.lU = !!d.last.trim(); };
-  $('crG').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.gMode = b.dataset.v; d.g = d.gMode === 'r' ? (B.chance(0.5) ? 'm' : 'f') : d.gMode; if (!d.fU) d.first = B.firstName(d.g, d.country); d.av = null; drawCreate(); };
+  $('crG').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.gMode = b.dataset.v; d.g = d.gMode === 'r' ? (B.chance(0.5) ? 'm' : 'f') : d.gMode; if (!d.fU) d.first = B.firstName(d.g, d.country); if (d.avU && d.av) { delete d.av.ct; if (d.g === 'f') d.av.beard = false; } else d.av = null; drawCreate(); };
   $('crCountry').onchange = e => { d.country = e.target.value; d.city = B.pick(C[d.country].cities); if (!d.fU) d.first = B.firstName(d.g, d.country); if (!d.lU) d.last = B.lastName(d.country); drawCreate(); };
   $('crCity').onchange = e => d.city = e.target.value;
   $('crCls').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.cls = b.dataset.v; drawCreate(); };
@@ -66,8 +71,8 @@ S.startLife = (opts) => {
   const first = (d.first || '').trim().replace(/[<>]/g, '') || B.firstName(g, d.country);
   let traits = d.traits && d.traits.length ? d.traits.slice() : null;
   if (traits && traits.length === 1) { const more = B.rollTraits(3).filter(t => t !== traits[0]); traits.push(more[0]); }
-  B.newLife({ g, first, last: (d.last || '').trim().replace(/[<>]/g, '') || undefined, country: d.country, city: d.city, cls: d.cls || undefined, traits, challenge: d.challenge || null, mode: d.mode || null });
-  if (d.av) B.G.me.av = Object.assign({}, d.av);
+  B.newLife({ g, first, last: (opts && B.homonimo(first, d.last) ? '' : d.last || '').trim().replace(/[<>]/g, '') || undefined, country: d.country, city: d.city, cls: d.cls || undefined, traits, challenge: d.challenge || null, mode: d.mode || null });
+  if (d.av) { B.G.me.av = Object.assign({}, d.av); if (B.sys.espelho && B.sys.espelho.nascer) B.sys.espelho.nascer(B.G); } // a família nasce parecida com a cara escolhida
   draft = null;
   S.game();
   B.sfx('good');
@@ -87,7 +92,7 @@ const epitaph = (G, t) => {
   const n = G.me.first, o = G.me.g === 'f' ? 'a' : 'o';
   let nw = G.money || 0; try { nw = B.netWorth(G); } catch (e) { }
   const list = {
-    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu alguns.', 'Sant': nw < 0 ? 'O céu ganhou mais um anjo (que deixou umas continhas por aqui).' : 'O céu ganhou mais um anjo (que pagava as contas em dia).',
+    'Bilionário': 'Levou tudo, menos o dinheiro.', 'Presidente': 'Prometeu muito. Cumpriu o que deu.', 'Sant': nw < 0 || G.money < 0 ? 'O céu ganhou mais um anjo (que deixou umas continhas por aqui).' : 'O céu ganhou mais um anjo (que pagava as contas em dia).',
     'Vilã': 'Ninguém foi ao velório. Só por garantia.', 'Celebridade': 'Saiu de cena, mas não dos stories.', 'Partiu cedo demais': 'Uma vela que queimou rápido e brilhou forte.'
   };
   for (const k in list) if (t.n.startsWith(k.slice(0, 6))) return list[k];
@@ -100,11 +105,12 @@ S.lastProfession = G => {
   if (c.pol && c.pol.office && B.sys.special) return B.jt(String(B.sys.special.office(c.pol.office).n).replace(/\(a\)/g, ''));
   if (G.royal && G.royal.st === 'monarch') return g('Rei', 'Rainha');
   const exAct = c.act && c.act.lvl >= 3 && c.act.last && G.year - c.act.last > 5; // sem papel há mais de 5 anos: ex-estrela
-  if (c.act && c.act.lvl >= 3 && !exAct) return c.act.lvl >= 5 ? g('Astro de Hollywood', 'Estrela de Hollywood') : g('Ator', 'Atriz');
+  if (c.act && c.act.lvl >= 3 && !exAct) return c.act.lvl >= 5 ? g('Astro de Boboywood', 'Estrela de Boboywood') : g('Ator', 'Atriz');
   if (c.music && c.music.fans >= 1e5) return g('Cantor', 'Cantora');
   if (c.fb && c.fb.stage === 'pro') return g('Jogador de futebol', 'Jogadora de futebol');
   if (G.tube && G.tube.subs >= 1000) return 'BoboTuber';
-  if (exAct) return c.act.lvl >= 5 ? g('Ex-astro de Hollywood', 'Ex-estrela de Hollywood') : g('Ator aposentado', 'Atriz aposentada');
+  if (exAct) return c.act.lvl >= 5 ? g('Ex-astro de Boboywood', 'Ex-estrela de Boboywood') : g('Ator aposentado', 'Atriz aposentada');
+  if (c.pol && c.pol.endOff && B.sys.special && B.sys.special.office(c.pol.endOff)) return 'Ex-' + B.sys.special.offN(B.sys.special.office(c.pol.endOff)).toLowerCase().replace('república', 'República');
   if (G.flags && G.flags.retired) return g('Aposentado', 'Aposentada');
   if (c.fb && c.fb.stage === 'aposentado') return g('Ex-jogador de futebol', 'Ex-jogadora de futebol');
   if (G.jobsHad.length) return B.jt((B.jobDef(G.jobsHad[G.jobsHad.length - 1]) || {}).name || '—');
@@ -139,7 +145,8 @@ S.death = () => {
   const nw = B.netWorth();
   const lifeAch = (G.achLife || []).length;
   const deg = G.edu.degrees.length ? G.edu.degrees[G.edu.degrees.length - 1] : 'Sem estudo';
-  const prof = S.lastProfession(G);
+  const prof0 = S.lastProfession(G), ult = !G.job && /^Aposentad/.test(prof0 || '') && (G.jobsHad || []).length ? B.jobDef(G.jobsHad[G.jobsHad.length - 1]) : null;
+  const prof = ult ? B.jt((ult.ladder[Math.min((G.flags.bestLvl || {})[ult.id] || 0, ult.ladder.length - 1)] || [ult.name])[0]) : prof0;
   const karmaW = G.karma >= 80 ? 'Iluminado' : G.karma >= 60 ? 'Do bem' : G.karma >= 40 ? 'Neutro' : G.karma >= 20 ? 'Duvidoso' : 'Péssimo';
   const me = Object.assign({}, G.me, { alive: false });
   $('scr-death').innerHTML = `<div class="dz">
@@ -148,6 +155,7 @@ S.death = () => {
     <p class="dcause">Morreu aos ${B.anos(G.me.age)} · ${esc(G.dead.cause)}</p>
     ${G.dream ? `<p class="dcause">🌠 Sonho: ${esc(B.sys.dreams.def(G.dream).n)} — ${G.dreamDone ? 'realizado aos ' + G.dreamDone + ' anos ✅' : 'não realizado 💭'}</p>` : ''}
     <div class="ribbons">${titles.slice(0, 4).map((t, i) => `<span class="ribbon${i === 0 ? ' main' : ''}">${t.icon} ${esc(t.n)}</span>`).join('')}</div>
+    <div id="dTop"></div>
     <div class="dstats">
       <div><b>${B.fmt(nw)}</b><small>Patrimônio final${B.hoje(nw) ? '<br>' + esc(B.hoje(nw)) : ''}</small></div>
       <div><b>${B.fmt(G.lifeEarned || 0)}</b><small>Ganhou na vida</small></div>
@@ -160,21 +168,23 @@ S.death = () => {
       <div><b>${lifeAch}</b><small>Conquistas nesta vida</small></div>
       <div><b>${G.record.length}</b><small>Condenações</small></div>
     </div>
+    <details class="dsec" data-sec="linha"><summary><i>🗓️</i><span><b>Linha do tempo</b><small>Os momentos marcantes e os gráficos da vida</small></span></summary><div class="dsec-c">
     <div class="chart">${UI.chart(G.hist, [{ name: 'Felicidade', c: '#ffc83d', get: h => h.hap, min: 0, max: 100 }, { name: 'Saúde', c: '#ff5a4e', get: h => h.hea, min: 0, max: 100 }])}</div>
     <div class="chart">${UI.chart(G.hist, [{ name: 'Patrimônio ao longo da vida', c: '#45d6a2', get: h => h.nw / 1, fill: 1 }])}</div>
-    <h3 class="epi" style="font-size:18px">Momentos marcantes</h3>
     <div class="tl">${(B.sys.press && B.sys.press.momentosDe ? B.sys.press.momentosDe(G.moments, 18) : G.moments.slice(-18)).map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('') || '<div>Uma vida discreta.</div>'}</div>
+    </div></details>
     <div class="bio" id="bio" hidden></div>
     <div id="dExtra"></div>
-    ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">${heirLine(G, inh, kids)}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
+    ${kids.length ? `<h3 class="epi" id="dFam" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">${heirLine(G, inh, kids)}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
     <button class="btn" id="dBio" hidden>✨ Biografia escrita por IA</button>
     <button class="btn" id="dCopy">📋 Copiar obituário</button>
-    <button class="btn primary big" id="dNew">Nova vida</button>
     <button class="btn" id="dMenu" style="background:transparent;color:#fff;border:2px solid #fff3">Menu principal</button>
+    <div class="dbar">${kids.length ? `<button class="btn primary" id="dSeg">${kids.length === 1 ? 'Jogar como ' + esc(kids[0].first) : 'Continuar a família'}</button>` : ''}<button class="btn${kids.length ? '' : ' primary'}" id="dNew">Nova vida</button></div>
   </div>`;
   UI.show('death');
   $('scr-death').scrollTop = 0;
   $('scr-death').querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { B.sfx('good'); B.continueAs(b.dataset.kid); S.game(); });
+  if ($('dSeg')) $('dSeg').onclick = () => { const b = $('scr-death').querySelectorAll('[data-kid]'); if (b.length === 1) return b[0].click(); B.sfx('tap'); $('dFam').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('dNew').onclick = () => { B.sfx('tap'); B.clearSave(); B.G = null; S.create(); };
   $('dMenu').onclick = () => { B.sfx('tap'); S.title(); };
   $('dCopy').onclick = async () => {
@@ -300,6 +310,31 @@ S.viewHelp = () => ({
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalho', s: 'No computador, aperte espaço para envelhecer.' },
     { h: 'Novidades' },
+    { icon: '⚽', t: 'Futebol', s: 'Faça a peneira entre 10 e 17 anos, em Carreira. Depois jogue a temporada por lá ou só passe o ano, que ela se resolve sozinha.' },
+    { icon: '🏅', t: 'Atleta', s: 'Carreira → Atleta: escolha um esporte, treine todo ano e chegue forte ao ano da seletiva, que vem de quatro em quatro.' },
+    { icon: '🪟', t: 'A janela da vida', s: 'A faixa no topo mostra onde você mora neste ano. Toque nas coisas e nas pessoas; para esconder, use a setinha ou Ajustes.' },
+    { icon: '🎤', t: 'Música', s: 'Carreira → Música: componha, lance e ouça. Treine Canto em Ações → Hobbies para gravar mais afinado.' },
+    { icon: '🎬', t: 'Atuação', s: 'Escolha um roteiro e faça o teste. Cada direção gosta de um jeito, e o caderninho lembra qual. Todo trabalho vira cartaz na sua parede.' },
+    { icon: '🗳️', t: 'Política', s: 'Carreira → Política: entre num partido e, em ano de eleição, lance a candidatura. Eleito, abra Ações → Gabinete: o que você não decidir, a equipe decide.' },
+    { icon: '🏪', t: 'Meu negócio', s: 'Carreira → Começar algo novo → Empreender: desenhe a loja, resolva 2 ou 3 casos por ano e combine quem fica com a chave.' },
+    { icon: '🧰', t: 'Um dia de serviço', s: 'Em Carreira: um caso por ano, com decisões da sua profissão. Quem passar por você fica em Gente do serviço e pode reaparecer anos depois, até na sua aposentadoria.' },
+    { icon: '🎭', t: 'Escola de samba', s: 'Ações → Gente e comunidade: entre em uma das seis, escolha o enredo, resolva dois problemas do barracão e desfile. Se você não abrir a tela, a escola desfila do mesmo jeito.' },
+    { icon: '🪞', t: 'Espelho', s: 'Toque no seu avatar na Ficha. Prender o cabelo e trocar de roupa é de graça; corte e tinta são no salão, e corte errado só sai no ano que vem.' },
+    { icon: '🌳', t: 'Árvore da família', s: 'Em Pessoas: toque em alguém para ver a história, abra a caixa de fotos uma vez por ano e marque um encontrão a cada quatro.' },
+    { icon: '🔎', t: 'O mistério da sua vida', s: 'Quando algo estranho acontecer na rua, abra Ações e toque no mistério. Toque num bilhete e depois nas fotos de quem combina. Se ninguém combinar, desconfie de você.' },
+    { icon: '🌙', t: 'Encontros', s: 'Em Pessoas: conheça alguém e jogue o encontro em um minuto. As pistas estão no que a pessoa faz, e "Resolver no automático" joga por você.' },
+    { icon: '🐔', t: 'Sítio', s: 'Em Bens: toque num canteiro para plantar ou siga o palpite do vizinho. Árvores demoram anos e ficam para os herdeiros.' },
+    { icon: '🛋️', t: 'Sua casa por dentro', s: 'Em Bens → Minha casa (ou Seu quarto): toque nos objetos para ouvir a história, troque as peças em Decorar e abra Década a década para ver a vida inteira.' },
+    { icon: '⚖️', t: 'Tribunal e recomeço', s: 'Preso? Ações → A cela: escolha uma rotina para sair antes, ouça os colegas e escreva a sua lista. Depois de solto, Ações → Recomeço.' },
+    { icon: '🚀', t: 'O mundo de hoje', s: 'Em Ações, ou tocando na faixa de notícias: leia o jornal, veja o que mudou desde que você nasceu e decida se adota ou resiste a cada novidade.' },
+    { icon: '🧪', t: 'Laboratório', s: 'Em Ações, a partir dos 12 anos: gire os três rolos, escolha onde trabalhar e acompanhe por alguns anos. As folhas ficam em Patentes, no seu perfil.' },
+    { icon: '✨', t: 'Álbum de lendas', s: 'Momentos raros, no menu inicial ou em Ficha → Lembranças. Toque numa figurinha que falta para ler a pista; ela clareia a cada vida.' },
+    { icon: '🎬', t: 'Vidas prontas', s: 'Na tela inicial: escolha um começo já montado. Na vida, toque na etiqueta amarela para ver as ações e as três estrelas dele.' },
+    { icon: '🎞️', t: 'O filme da sua vida', s: 'Aparece quando a vida acaba, na sua Ficha a partir dos 80 e no cemitério. Toque à direita para avançar, à esquerda para voltar.' },
+    { icon: '📓', t: 'Várias carreiras e o caderno', s: 'Com três compromissos de carreira no mesmo ano, você ganha quem cuide da agenda. Em Carreira → Caderno dá para refazer uma falta por ano, gastar com o que importa ou tirar um ano sem nada.' },
+    { icon: '🧭', t: 'Menus mais curtos', s: 'A linha do diário com borda tracejada é um convite: toque para abrir uma coisa que você ainda não conhece. Se não quiser, é só seguir a vida.' },
+    { icon: '🐕', t: 'Ser caramelo', s: 'Na tela inicial: o botão vermelho passa uma estação; em Faro dá para fazer até duas coisas antes de ela virar. As suas vidas de gente não mudam.' },
+    { h: 'Das versões anteriores' },
     { icon: '🔎', t: 'Buscar', s: 'Em Ações ou no menu ☰: escreva o que quer fazer ou o nome de alguém.' },
     { icon: '📌', t: 'Pra resolver', s: 'No topo de Ações: o que está pendente neste ano.' },
     { icon: '📖', t: 'Diário', s: 'O mais importante do ano vem primeiro. Em Ajustes você escolhe Enxuto ou Completo.' },

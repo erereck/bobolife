@@ -63,7 +63,7 @@ const st = (G = B.G) => {
 const isBR = G => (G.country || 'BR') === 'BR';
 const royalNow = G => !!(G.royal && B.sys.royal && B.sys.royal.active && B.sys.royal.active(G));
 const myHouse = G => (G.home ? (G.assets || []).find(a => a.uid === G.home && a.kind === 'casa') || null : null);
-const imoveis = G => (G.assets || []).filter(a => a && (a.kind === 'casa' || a.kind === 'planta'));
+const imoveis = G => (G.assets || []).filter(a => a && ((a.kind === 'casa' && a.cat !== 'sitio') || a.kind === 'planta')); // o sítio tem tela própria (sitio.js)
 const cityOfAddr = a => { const m = String((a && a.addr) || '').match(/[—-]\s*([^—-]+)$/); return m ? m[1].trim() : String((a && a.addr) || '').trim(); };
 const casaEm = (h, city) => { const a = String(h.addr || ''); return a === city || a.endsWith('— ' + city) || a.endsWith('- ' + city); };
 const em = c => (CDo().em ? CDo().em(c) : 'em ' + c);
@@ -492,7 +492,7 @@ const comprar = async (h, src) => {
     const w = HMo().where ? HMo().where(G) : (G.home ? 'casa' : 'x');
     if (vende) mudou = true;
     else if (w !== 'casa' && w !== 'palacio') mudou = await UI().confirm('Mudar para cá?', `Quer morar ${a.name.startsWith('Casa') ? 'nesta casa' : 'neste imóvel'}?`, 'Mudar', 'Deixar vazio', '📦');
-    if (mudou && G.assets.includes(a)) { G.home = a.uid; G.rent = null; a.tenant = false; B.setFlag('movedOut'); if (HMo().sync) HMo().sync(G); }
+    if (mudou && G.assets.includes(a)) { G.home = a.uid; G.rent = null; a.tenant = false; B.setFlag('movedOut'); if (CDo().segue) CDo().segue(a); if (HMo().sync) HMo().sync(G); }
     else mudou = false;
   }
   // 5) marcos e diário: o resumo primeiro, depois escritura, vistoria e chaves
@@ -723,13 +723,13 @@ const viewImovel = uid => {
   items.push({ icon: '🏷️', t: a.kind === 'planta' ? 'Repassar o contrato' : 'Vender, alugar ou reformar', s: 'Na tela do bem', go: true, fn: () => UI().push(() => A.viewOwned(uid)) });
   if (!royalNow(G)) items.push({ icon: '🔎', t: 'Procurar outro imóvel', s: 'Dá para vender este e usar na entrada', go: true, fn: () => UI().push(viewBuscar) });
   const top = `<div class="prof"><div class="pa" style="font-size:48px">${a.icon || '🏠'}</div><div><h4>${esc(a.name)}</h4><p>Valor de mercado: ${R$(a.value)}${a.kind === 'casa' && a.cond != null ? ` · estado ${a.cond}%` : ''}</p>${B.hoje(a.value) ? `<p>${esc(B.hoje(a.value))}</p>` : ''}</div></div>`;
-  return { title: 'Minha casa própria', top, items };
+  return { title: 'Papéis da casa', top, items };
 };
 CP.viewImovel = viewImovel;
 
 const viewMinha = () => {
   const G = B.G, list = imoveis(G), items = [];
-  if (G.prison) return { title: 'Minha casa própria', items: [{ empty: 'Seus imóveis estão lá fora esperando você.' }] };
+  if (G.prison) return { title: 'Papéis da casa', items: [{ empty: 'Seus imóveis estão lá fora esperando você.' }] };
   if (!list.length) items.push({ empty: 'Você ainda não tem imóvel. O corretor está esperando a sua ligação.' });
   else {
     items.push({ h: 'Seus imóveis', r: String(list.length) });
@@ -737,7 +737,7 @@ const viewMinha = () => {
     for (const a of ord) items.push({ icon: a.icon || '🏠', t: a.name, s: `${situ(G, a)} · ${subFin(a)}`, r: R$(a.value), go: true, fn: () => UI().push(() => viewImovel(a.uid)) });
   }
   if (!royalNow(G)) items.push({ h: 'Comprar' }, { icon: '🔎', t: list.length ? 'Procurar outro imóvel' : 'Comprar a casa própria', s: 'Visitas com o corretor, simulação e financiamento', go: true, fn: () => UI().push(viewBuscar) });
-  return { title: 'Minha casa própria', items };
+  return { title: 'Papéis da casa', items };
 };
 CP.viewMinha = viewMinha;
 
@@ -771,7 +771,7 @@ const viewBuscar = () => {
   }
   items.push({ h: 'Também' });
   items.push({ icon: '📰', t: 'Classificados', s: 'Imóveis à venda em outras cidades, casas de praia e sítios', go: true, fn: () => UI().push(A.viewHouses) });
-  if (imoveis(G).length) items.push({ icon: '📑', t: 'Minha casa própria', s: 'Financiamento, saldo, FGTS e valorização', go: true, fn: () => UI().push(viewMinha) });
+  if (imoveis(G).length) items.push({ icon: '📑', t: 'Papéis da casa', s: 'Financiamento, saldo, FGTS e valorização', go: true, fn: () => UI().push(viewMinha) });
   return { title: 'Comprar a casa própria', items };
 };
 CP.viewBuscar = viewBuscar;
@@ -846,7 +846,7 @@ B.addMenu('assets', { id: 'cp_casa', order: 6, min: 18, top: true, item: G => {
   const list = imoveis(G);
   if (list.length) {
     const h = myHouse(G) || list[0];
-    return { icon: '📑', t: 'Minha casa própria', s: `${h.name} · ${subFin(h)}`, go: true, fn: () => UI().push(viewMinha) };
+    return { icon: '📑', t: 'Papéis da casa', s: `${h.name} · ${subFin(h)}`, go: true, fn: () => UI().push(viewMinha) };
   }
   if (royalNow(G)) return null;
   return { icon: '🔑', t: 'Comprar a casa própria', s: `Visitas com ${corN(G)}, financiamento e ${isBR(G) ? 'FGTS' : 'banco local'}`, go: true, fn: () => UI().push(viewBuscar) };

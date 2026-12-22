@@ -971,7 +971,7 @@ B.ev({
   cond: G => livre(G) && naCausa(G, 'sopao') && !G.vo.mr,
   setup: G => { const gg = B.chance(0.65) ? 'm' : 'f'; const m = { n: br(G) ? B.pick(gg === 'f' ? MR_F : MR_M) : B.firstName(gg, G.country), g: gg, pr: B.pick(MR_PROF[gg]), y: G.year, st: 1, br: br(G) ? 1 : 0, k: G.country }; st(G).mr = m; return { m }; },
   icon: '🍞', title: 'O crítico de pão',
-  fx: (G, c) => { const m = c.m, n = mrN(m); hist('🍞', `${n}, ${m.pr} e crítico${m.g === 'f' ? 'a' : ''} de pão do sopão`); return `Na fila ${daO(org('sopao', G))} tem ${m.g === 'f' ? 'a' : 'o'} ${n}, ${m.pr}, que dá nota de 0 a 10 pro pão de todo dia. A maior nota até hoje foi 6, "por educação".`; }
+  fx: (G, c) => { const m = c.m, n = mrN(m); hist('🍞', `${n}, ${m.pr} e crític${m.g === 'f' ? 'a' : 'o'} de pão do sopão`); return `Na fila ${daO(org('sopao', G))} tem ${m.g === 'f' ? 'a' : 'o'} ${n}, ${m.pr}, que dá nota de 0 a 10 pro pão de todo dia. A maior nota até hoje foi 6, "por educação".`; }
 });
 B.ev({
   id: 'vo_rua_doc', min: 16, max: 99, p: 0.35,

@@ -65,7 +65,7 @@ const sitio = () => { const t = one('tio'); if (t) return { d: doQuem(t), q: B.g
 
 // registro: aplica "só no Brasil" (exceto world:true) e cooldown (cd: anos) com flag do ano
 const ev = d => {
-  const cd = d.cd, world = d.world, cond0 = d.cond, setup0 = d.setup;
+  const cd = d.cd ? d.cd + 7 : 0, world = d.world, cond0 = d.cond, setup0 = d.setup;
   delete d.cd; delete d.world;
   const key = d.id + '_cd';
   d.cond = G => (world || BR(G)) && (!cd || G.flags[key] == null || G.year - G.flags[key] >= cd) && (!cond0 || cond0(G));

@@ -354,7 +354,7 @@ function final(risco) {
 // ======================================================================
 {
 const K = 'horta';
-const PL = { tomate: { n: 'tomates', ic: '🍅', marca: 'Tomatão' }, pimenta: { n: 'pimentas', ic: '🌶️', marca: 'Arde Bobo' }, tempero: { n: 'temperinhos', ic: '🌿', marca: 'Cheirinho' } };
+const PL = { tomate: { n: 'tomates', s: 'seus tomates', ic: '🍅', marca: 'Tomatão' }, pimenta: { n: 'pimentas', f: 1, s: 'suas pimentas', ic: '🌶️', marca: 'Arde Bobo' }, tempero: { n: 'temperinhos', s: 'seus temperinhos', ic: '🌿', marca: 'Cheirinho' } };
 const pl = () => PL[get(K, 'pl')] || PL.tomate;
 const marca = () => `${pl().marca} d${B.o()} ${B.me().first}`;
 const planta = (k, txt) => { avanca(K, 1); put(K, 'pl', k); B.skill('jardinagem', 6); S('hap', 4); return txt; };
@@ -372,14 +372,14 @@ cap(K, 2, {
   p: 0.6, icon: '🧺', title: 'Safra demais',
   text: () => `A horta saiu do controle. Você colheu uns 40 quilos de ${pl().n} ${pl().ic} e já não tem pote, geladeira nem vizinho que aguente receber mais.`,
   choices: [
-    { t: 'Distribuir pro bairro todo', fx: () => { avanca(K, 2); put(K, 'comunidade'); S('karma', 4); S('hap', 4); return ok(`Você virou "${B.age() >= 60 ? B.g('o senhor', 'a senhora') : B.g('o moço', 'a moça')} dos ${pl().n}". Ganhou em troca bolo, pão caseiro e uma fofoca de primeira sobre ${emPredio(B.G) ? 'o síndico' : 'o vizinho da esquina'}.`); } },
+    { t: 'Distribuir pro bairro todo', fx: () => { avanca(K, 2); put(K, 'comunidade'); S('karma', 4); S('hap', 4); return ok(`Você virou "${B.age() >= 60 ? B.g('o senhor', 'a senhora') : B.g('o moço', 'a moça')} ${pl().f ? 'das' : 'dos'} ${pl().n}". Ganhou em troca bolo, pão caseiro e uma fofoca de primeira sobre ${emPredio(B.G) ? 'o síndico' : 'o vizinho da esquina'}.`); } },
     { t: 'Montar uma banquinha na feira de domingo', fx: () => { avanca(K, 2); put(K, 'negocio'); const v = P(1500); B.money(v); return `Banquinha montada, plaquinha escrita à mão: "ORGÂNICO DE VERDADE". Vendeu tudo e faturou ${R$(v)}. O feirante do lado te olhou torto.`; } },
     { t: 'Transformar tudo em conserva e molho caseiro', fx: () => { avanca(K, 2); put(K, 'negocio'); B.skill('culinaria', 6); const v = P(800); B.money(v); return `Você encheu 200 potes, imprimiu etiqueta no computador e vendeu pros conhecidos: ${R$(v)}. A casa ficou cheirando a molho por um mês.`; } }
   ]
 });
 cap(K, 3, {
   p: 0.6, icon: '🐛', title: 'O chef e os pulgões',
-  text: () => `Um chef de restaurante chique provou seus ${pl().n} e quase se ajoelhou: quer entrega toda semana. Só que, no mesmo dia, uma praga de pulgões declarou guerra total à sua horta.`,
+  text: () => `Um chef de restaurante chique provou ${pl().s} e quase se ajoelhou: quer entrega toda semana. Só que, no mesmo dia, uma praga de pulgões declarou guerra total à sua horta.`,
   choices: [
     { t: () => `Investir numa estufa (${R$(P(15000))})`, cond: () => B.cash() >= P(15000), fx: () => { B.money(-P(15000)); avanca(K, 3); put(K, 'estufa'); put(K, 'negocio'); return ok('Estufa montada, pulgões expulsos, chef satisfeito. Você agora usa a palavra "safra" em conversas normais.'); } },
     { t: 'Combater os pulgões com a receita da vó', sub: 'água, sabão e fé', fx: () => { avanca(K, 3); put(K, 'negocio'); if (hab('jardinagem', 0.45)) { B.skill('jardinagem', 5); return ok('A mistura da vó funcionou! Os pulgões fugiram e o chef assinou contrato. A vó exige royalties.'); } return 'Metade da horta se foi, mas o chef aceitou o que sobrou. "Rústico", ele disse. Você decidiu levar como elogio.'; } },
@@ -389,7 +389,7 @@ cap(K, 3, {
 });
 cap(K, 4, {
   p: 0.65, icon: '🏆', title: 'A colheita da vida',
-  text: () => `${get(K, 'comunidade') ? 'A horta virou o coração do bairro.' : 'O nome "' + marca() + '" já circula entre os chefs da cidade.'} E agora chegou a grande oportunidade: a Feira Agropecuária do Estado e uma rede de mercados de olho nos seus ${pl().n}.`,
+  text: () => `${get(K, 'comunidade') ? 'A horta virou o coração do bairro.' : 'O nome "' + marca() + '" já circula entre os chefs da cidade.'} E agora chegou a grande oportunidade: a Feira Agropecuária do Estado e uma rede de mercados de olho n${pl().f ? 'as' : 'os'} ${pl().s}.`,
   choices: [
     { t: () => `Lançar a marca "${marca()}" nos mercados`, cond: () => !!get(K, 'negocio'), fx: () => {
       fim(K);
@@ -397,9 +397,9 @@ cap(K, 4, {
       const v = P(20000); B.money(v); B.memory(`Lançou a marca "${marca()}" (vendeu mais ou menos)`, pl().ic);
       return `As vendas foram mornas — a embalagem parecia de remédio. Mesmo assim, você embolsou ${R$(v)} e uma lição sobre design.`;
     } },
-    { t: () => `Inscrever seus ${pl().n} na Feira Agropecuária`, fx: () => {
+    { t: () => `Inscrever ${pl().s} na Feira Agropecuária`, fx: () => {
       fim(K);
-      if (hab('jardinagem', 0.35)) { B.addItem({ kind: 'item', name: `Troféu de melhores ${pl().n} do Estado`, icon: '🏆', value: P(3000) }); B.fame(3); S('hap', 12); B.memory(`Ganhou o troféu de melhores ${pl().n} do Estado`, '🏆'); return ok(`PRIMEIRO LUGAR! Seus ${pl().n} bateram até os do fazendeiro que ganhava havia 22 anos. Ele chorou. Você também.`); }
+      if (hab('jardinagem', 0.35)) { B.addItem({ kind: 'item', name: `Troféu de melhores ${pl().n} do Estado`, icon: '🏆', value: P(3000) }); B.fame(3); S('hap', 12); B.memory(`Ganhou o troféu de melhores ${pl().n} do Estado`, '🏆'); return ok(`PRIMEIRO LUGAR! ${B.cap(pl().s)} bateram até ${pl().f ? 'as' : 'os'} do fazendeiro que ganhava havia 22 anos. Ele chorou. Você também.`); }
       S('hap', 3); B.memory('Levou menção honrosa na Feira Agropecuária', pl().ic);
       return 'Você ficou em segundo, atrás de uma abóbora de 300 quilos que nem era da mesma categoria. Menção honrosa e um chapéu de palha.';
     } },
@@ -543,7 +543,7 @@ cap(K, 1, {
   choices: [
     { t: 'Perguntar em voz alta: "Tem alguém aí?"', fx: (G, c) => { avanca(K, 1); guarda(c); return 'A luz piscou duas vezes. A TV aumentou o volume. No vapor do espelho, surgiu escrito: "SHHH. TÁ NA HORA DA NOVELA."'; } },
     { t: () => `Chamar uma benzedeira (${R$(P(150))})`, fx: (G, c) => { B.money(-P(150)); avanca(K, 1); guarda(c); return 'Dona Lurdinha benzeu cada canto com arruda, parou no meio da sala e decretou: "Tem espírito aqui, sim. Mas é gente boa. Só é noveleiro."'; } },
-    { t: 'Fazer as malas e sair correndo', fx: () => { fim(K); S('hap', -5); return 'Você se mudou às pressas e dormiu um mês num colchão inflável. O novo morador diz que a louça aparece lavada sozinha. Ele adora.'; } }
+    { t: 'Fazer as malas e sair correndo', fx: () => { fim(K); S('hap', -5); return 'Você passou um mês num colchão inflável, na sala de um parente. Quando voltou, a louça estava lavada, a casa em silêncio e tinha um bilhete na geladeira: "Acabou a novela. Pode ficar com o controle."'; } }
   ]
 });
 cap(K, 2, {
@@ -1279,7 +1279,7 @@ cap(K, 5, {
 // ======================================================================
 {
 const K = 'figurante';
-const TIT = ['O Último Pastel', 'Amor em Tempos de Boleto', 'Cidade dos Bobos 2', 'O Auto da Coxinha', 'Velozes e Endividados'];
+const TIT = ['O Último Pastel', 'Amor em Tempos de Boleto', 'A Volta do Troco', 'A Coxinha Era Testemunha', 'Endividados em Fuga'];
 const tit = () => get(K, 'tit') || 'O Último Pastel';
 cap(K, 1, {
   min: 16, max: 65, p: 0.025, setup: () => ({ tit: B.pick(TIT) }),

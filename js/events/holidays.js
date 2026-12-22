@@ -860,7 +860,7 @@ H({ ...NIVER, id: 'hol_niver_surpresa', min: 25, max: 75, p: 0.035, icon: '🎂'
       S('hap', -2); return 'Era só esquecimento mesmo. No dia seguinte choveram desculpas e um bolo de padaria com a vela de número trocado.'; } },
     { t: () => `Ficar ${B.g('emburrado', 'emburrada')} e dormir cedo`, fx: () => { S('hap', -2);
       if (B.chance(0.5)) return 'A festa surpresa te esperou em vão no salão até as 23h. Quando você descobriu, já tinham comido o bolo inteiro.';
-      return `Você dormiu às 21h, ofendid${o()}. Acordou com 40 mensagens de parabéns atrasadas e um áudio de desculpas de seis minutos da sua tia.`; } },
+      return `Você dormiu às 21h, ofendid${o()}. Acordou com 40 mensagens de parabéns atrasadas e um áudio de desculpas de seis minutos ${B.npcs('tio').some(p => p.g === 'f') ? 'da sua tia' : 'do grupo da família, gravado em coro'}.`; } },
     { t: 'Investigar como detetive', fx: () => {
       if (L(0.6)) { S('hap', 6); return 'Você achou as bexigas escondidas no porta-malas do seu melhor amigo. Estragou a surpresa, mas pelo menos escolheu o sabor do bolo.'; }
       return 'Você investigou todo mundo e descobriu... nada. Era esquecimento mesmo. A investigação, pelo menos, foi divertida.'; } },

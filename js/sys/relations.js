@@ -542,7 +542,7 @@ B.ev({
 B.ev({
   id: 'rl_ciume_colega', min: 20, max: 65, p: 0.05,
   cond: () => B.hasJob(),
-  setup: () => { const x = withPartner(); return x ? Object.assign(x, { col: B.firstName(gAmor(), B.G.country) }) : null; },
+  setup: () => { const x = withPartner(); return x ? Object.assign(x, { col: B.freshName(gAmor(), B.G.country) }) : null; },
   icon: '👀', title: 'Quem é?',
   text: (G, c) => `${Quem(c.p)} viu você rindo de uma mensagem de ${c.col}, do trabalho, e perguntou com uma calma assustadora: "Quem é ${c.col}?"`,
   choices: [
@@ -748,7 +748,7 @@ B.ev({
   cond: () => recentDead(['avo', 'tio', 'mae', 'pai', 'irmao', 'primo']).length > 0,
   setup: () => { const d = pickOf(recentDead(['avo', 'tio', 'mae', 'pai', 'irmao', 'primo'])); return d ? Object.assign({ d }, firstLove()) : null; },
   icon: '🥀', title: 'Reencontro inesperado',
-  text: (G, c) => `No velório de ${quem(c.d)}, entre um café amargo e um abraço apertado, alguém tocou no seu ombro: ${B.first(c.fl)}, seu primeiro amor dos tempos de escola. Os anos passaram, mas o sorriso é o mesmo.`,
+  text: (G, c) => `No velório de ${quem(c.d)}, entre um café amargo e um abraço apertado, alguém tocou no seu ombro: ${B.first(c.fl)}, ${c.fresh ? 'sua maior paixonite dos tempos de escola' : 'seu primeiro amor'}. Os anos passaram, mas o sorriso é o mesmo.`,
   choices: [
     { t: 'Conversar a noite toda', fx: (G, c) => { if (c.fresh) B.G.npcs.push(c.fl); if (!B.partner() && B.chance(0.45)) { c.fl.rel = 'namorado'; c.fl.together = 0; c.fl.bond = 62; B.stat('hap', 8); B.memory(`Reencontrou ${B.first(c.fl)}, o primeiro amor`, '🥀'); return { t: `Vocês conversaram até o fim do velório e continuaram numa padaria. ${B.first(c.d)} sempre dizia que vocês combinavam. Talvez tivesse razão.`, c: 'good' }; } c.fl.rel = 'amigo'; c.fl.bond = Math.max(c.fl.bond || 0, 55); B.stat('hap', 4); return { t: 'Vocês trocaram telefones e prometeram não sumir de novo. Dessa vez, parece que vão cumprir.', c: 'good' }; } },
     { t: 'Só um abraço e um "quanto tempo!"', fx: () => { B.stat('hap', 2); return 'Um abraço, um "você não mudou nada" (mentira gentil dos dois lados) e cada um seguiu seu caminho. Algumas histórias ficam melhores no passado.'; } },
@@ -939,7 +939,7 @@ B.ev({
 
 B.ev({
   id: 'rl_comparacao_irmao', min: 18, max: 60, p: 0.04,
-  setup: () => { const pa = pickOf(B.parents().filter(x => !x.away)); const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18)); return pa && s ? { pa, s, feito: B.pick(['comprou apartamento', `foi promovid${o(s)}`, 'já me deu dois netos', 'faz academia todo dia']) } : null; },
+  setup: () => { const pa = pickOf(B.parents().filter(x => !x.away)); const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18)); return pa && s ? { pa, s, feito: B.pick([...(s.age >= 25 ? ['comprou apartamento', `foi promovid${o(s)}`] : ['passou em tudo na faculdade', 'arrumou o quarto sem ninguém pedir']), 'faz academia todo dia']) } : null; },
   icon: '⚖️', title: 'A comparação',
   text: (G, c) => `Almoço de família. ${B.cap(quemRel(c.pa))} soltou, "sem maldade nenhuma": "Olha só ${B.first(c.s)}, que ${c.feito}. E você, hein?"`,
   choices: [
@@ -972,7 +972,7 @@ B.ev({
     const lo = Math.max(14, since, B.age() - 8), hi = Math.min(95, dadNow - 16, B.age() + 8);
     if (hi < lo) return null;
     const g = B.chance(0.5) ? 'm' : 'f';
-    return { dad, h: B.person({ rel: 'irmao', g, age: B.rand(lo, hi), last: dad.last, bond: 45 }) };
+    return { dad, h: B.person({ rel: 'irmao', g, first: B.freshName(g, 'BR'), age: B.rand(lo, hi), last: dad.last, bond: 45 }) };
   },
   icon: '🧬', title: (G, c) => (c && c.h ? B.gp(c.h, 'Meio-irmão?', 'Meia-irmã?') : 'Meio-irmão?'),
   text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos ${B.gpar(c.h, 'irmãos', 'irmãs')}. Meu pai também ${c.dad.alive ? 'é' : 'era'} ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,

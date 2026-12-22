@@ -561,7 +561,7 @@ kev({
 kev({
   id: 'casamento', ka: 24, kb: 40, q: 0.08, pri: true, prison: true, space: true, min: 40, icon: '💒', title: 'Casamento na família',
   ok: k => !k.married,
-  ctx: k => { const sp = draftSpouse(k); return { sp, desc: sp.teen ? B.gp(sp, 'o namorado da adolescência, que voltou anos depois', 'a namorada da adolescência, que voltou anos depois') : B.pick(['que conheceu no trabalho', 'que conheceu num bloquinho de Carnaval', 'que conheceu no Bobinder, depois de 312 matches', 'que conheceu na fila do pão (literalmente)', 'que conheceu na faculdade']), v1: P$(B.rico() ? 250000 : 30000), v2: P$(8000) }; },
+  ctx: k => { const sp = draftSpouse(k); return { sp, desc: sp.teen ? B.gp(sp, 'o namorado da adolescência, que voltou anos depois', 'a namorada da adolescência, que voltou anos depois') : B.freshPick('k2_conheceu', ['que conheceu no trabalho', 'que conheceu num bloquinho de Carnaval', 'que conheceu no Bobinder, depois de 312 matches', 'que conheceu na fila do pão (literalmente)', 'que conheceu na faculdade']), v1: P$(B.rico() ? 250000 : 30000), v2: P$(8000) }; },
   text: (G, c) => {
     const k = c.k, s = c.sp.first;
     if (preso()) return `Chegou um convite de casamento no presídio: ${k.first} vai se casar com ${s}. Junto, um bilhete: "Vou guardar um bem-casado pra você."`;

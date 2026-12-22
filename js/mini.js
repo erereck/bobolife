@@ -92,7 +92,7 @@ MI.timing = o => new Promise(async resolve => {
 
 // ---------- SIMON ----------
 MI.simon = o => new Promise(async resolve => {
-  const icons = ['🔒', '💾', '📡', '🧬', '⚡', '🛰️', '🔑', '🧱', '👾'];
+  const icons = o.icons || ['🔒', '💾', '📡', '🧬', '⚡', '🛰️', '🔑', '🧱', '👾'];
   const seq = [];
   const rounds = o.rounds || 5;
   open(`${head(o.title || 'Memória', o.sub)}<p class="sub" id="sMsg">Observe...</p><div class="simon">${icons.map((ic, i) => `<button data-i="${i}" disabled>${ic}</button>`).join('')}</div>`);
@@ -114,7 +114,7 @@ MI.simon = o => new Promise(async resolve => {
     if (!ok) break;
     reached = r + 1;
   }
-  await endScreen(o.title || 'Memória', reached >= rounds ? (o.win || 'Sequência completa! Acesso liberado.') : `Você chegou ao nível ${reached}.`, reached >= rounds ? '🔓' : '🚨');
+  await endScreen(o.title || 'Memória', reached >= rounds ? (o.win || 'Sequência completa! Acesso liberado.') : `Você chegou ao nível ${reached}.`, (o.ic || ['🔓', '🚨'])[reached >= rounds ? 0 : 1]);
   resolve(reached);
 });
 

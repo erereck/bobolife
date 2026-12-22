@@ -39,7 +39,8 @@ B.fmtReal = (v, G) => B.fmt(B.real(v, G));
 B.hoje = (v, G = B.G) => ((G && G.cpi) || 1) >= 1.1 ? `≈ ${B.fmtReal(v, G)} em valores de hoje` : '';
 B.num = n => Math.round(n).toLocaleString('pt-BR');
 B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e12) return Math.round(n / 1e12).toLocaleString('pt-BR') + 'tri'; if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'bi'; if (a >= 999500) return (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
-B.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const colaReal = s => (s.indexOf('R$ ') < 0 ? s : s.replace(/R\$ (?=[\d-])(\S+)(?: (mi|bi|tri)\b)?/g, (m, n, u) => 'R$\u00a0' + n + (u ? '\u00a0' + u : ''))); // o valor não quebra no meio da linha
+B.esc = s => colaReal(String(s ?? '')).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 B.anos = n => n === 1 ? '1 ano' : n + ' anos';
 
@@ -181,9 +182,13 @@ B.takenNames = () => {
   if (G.me) s.add(G.me.first);
   const turma = new Set(G.am && Array.isArray(G.am.ids) ? G.am.ids : []);
   for (const p of G.npcs || []) if (p && p.rel !== 'pet' && (FAM_RELS.has(p.rel) || (p.alive && FRIEND_RELS.has(p.rel)) || turma.has(p.id))) s.add(p.first);
+  // quem mora ao lado, na cidade ou no sítio, também já tem dono de nome
+  const hm = G.hm, si = G.si;
+  if (hm && hm.nb && hm.nb.first) s.add(hm.nb.first);
+  if (si) { for (const v of [si.vz, si.ex && si.ex.vz, si.ex && si.ex.nw]) if (v && v.n) s.add(v.n); }
   return s;
 };
-B.freshName = (g, c) => { const t = B.takenNames(); let n; for (let i = 0; i < 8; i++) { n = B.firstName(g, c); if (!t.has(n)) break; } return n; };
+B.freshName = (g, c) => { const t = B.takenNames(); let n; for (let i = 0; i < 8; i++) { n = B.firstName(g, c); if (!t.has(n) && !(B.G && B.G.me && B.homonimo(n, B.G.me.last))) break; } return n; };
 B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
   if (!o.first && o.rel !== 'pet' && B.firstName && B.G) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'); o = Object.assign({}, o, { g, first: B.freshName(g, o.country || B.G.country || 'BR') }); }
@@ -214,6 +219,8 @@ B.moraCom = p => {
 };
 B.kids = () => B.npcs('filho');
 B.friends = () => B.npcs(['amigo', 'melhoramigo']);
+// mora perto? (a turma que ficou na cidade antiga e o amigo que se mudou aparecem por telefone, não na mesa do bar)
+B.perto = p => { const s = B.G.am; return !p.away && !(p.cdOnde && p.cdOnde !== B.G.city) && !(s && s.ids && ((s.lg && s.lg[p.id]) || (s.cid && (s.cid !== B.G.city || (s.ct && s.ct !== B.G.country)) && s.ids.includes(p.id)))); };
 B.bond = (p, d) => { if (!p) return 0; p.bond = B.clamp((p.bond ?? 50) + d); return p.bond; };
 B.killNpc = (p, cause = 'causas naturais') => {
   if (!p || !p.alive) return;
@@ -336,17 +343,43 @@ B.confetti = () => {};
 
 // ---------- persistência ----------
 const SAVE = 'bobolife.save.v1', META = 'bobolife.meta.v1';
+// navegador sem espaço (ou que bloqueia o armazenamento): o que não coube fica aqui, e a vida segue inteira enquanto a página estiver aberta
+const naMemoria = {};
 B.store = {
-  get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+  get(k, def) { try { const v = naMemoria[k] || localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+  set(k, v) { let s; try { s = JSON.stringify(v); localStorage.setItem(k, s); delete naMemoria[k]; return true; } catch (e) { if (s) naMemoria[k] = s; return false; } },
+  del(k) { delete naMemoria[k]; try { localStorage.removeItem(k); } catch (e) { } }
 };
 B.meta = B.store.get(META, null) || { ach: {}, cemetery: [], settings: { sound: true, ai: false, fast: false }, lives: 0, dynasty: null };
 B.meta.settings = Object.assign({ sound: true, ai: false, fast: false, vibrate: true }, B.meta.settings);
-B.saveMeta = () => B.store.set(META, B.meta);
+B.saveMeta = () => { const ok = B.store.set(META, B.meta); if (!ok && !B.semEspaco && B.ui && B.ui.avisaEspaco) B.ui.avisaEspaco('cheio'); return ok; };
 // a fila de popups vai como dados (id do evento + NPCs por id) e é reconstruída ao carregar (B.restoreQueue)
-B.save = () => { if (!B.G) return; const s = Object.assign({}, B.G); s._queue = []; s._pending = B.packQueue && !B.G.dead ? B.packQueue(B.G) : []; B.store.set(SAVE, s); };
+B.save = () => {
+  if (!B.G) return; const s = Object.assign({}, B.G); s._queue = []; s._pending = B.packQueue && !B.G.dead ? B.packQueue(B.G) : [];
+  let como = B.store.set(SAVE, s) ? '' : 'cheio';
+  // não coube: guarda a mesma vida com o diário resumido; nem assim? fica na memória e a tela avisa (js/ui.js)
+  if (como && s.log) {
+    const curto = n => s.log.length > n + 1 && B.store.set(SAVE, Object.assign({}, s, { log: s.log.slice(0, 1).concat(s.log.slice(-n)) }));
+    if (curto(45) || curto(12)) como = 'resumo'; else B.store.set(SAVE, s);
+  }
+  if (como !== B.semEspaco) { const antes = B.semEspaco; B.semEspaco = como; if (B.ui && B.ui.avisaEspaco) B.ui.avisaEspaco(como, antes); }
+};
+B.semEspaco = ''; // '' tudo certo · 'resumo' diário encurtado no aparelho · 'cheio' só na memória
 B.loadSave = () => B.store.get(SAVE, null);
 B.clearSave = () => B.store.del(SAVE);
+
+// ---------- abertura ----------
+// são mais de cem arquivos: enquanto o resto chega, a tela inicial diz que está abrindo, já mostra "Continuar vida" e guarda o toque de quem foi rápido
+if (typeof document !== 'undefined' && document.documentElement) {
+  // as fontes chegam por fora da fila: com o link comum no index.html, a tela ficava em branco esperando o Google
+  const pre = document.querySelector('link[rel=preload][as=style]');
+  if (pre) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = pre.href; document.head.appendChild(l); }
+  const raiz = document.documentElement, ct = document.getElementById('btnContinue'), sv = B.loadSave(); let quer = null;
+  if (ct && sv && !sv.dead) ct.hidden = false;
+  raiz.classList.add('abrindo');
+  const pega = e => { const b = e.target.closest && e.target.closest('.title-btns button'); if (!b) return; if (quer) quer.classList.remove('vez'); quer = b; b.classList.add('vez'); };
+  document.addEventListener('click', pega, true);
+  B.abriu = () => { raiz.classList.remove('abrindo'); document.removeEventListener('click', pega, true); const b = quer; quer = null; if (!b) return; b.classList.remove('vez'); if (!b.hidden) b.click(); };
+}
 
 })();

@@ -6,10 +6,27 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 
 ## O que tem dentro
 
-- **+2.280 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
+- **+2.400 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
-- **Carreiras especiais**: música, futebol, novela, política, negócios, **Bobo Brother Brasil** (reality jogável, com provas, alianças e paredão), **BoboTube**, **agente secreto** e **astronauta** (com missão a Marte)
+- **Futebol**: peneira, posição, os lances decisivos da temporada, a Copa e o álbum com as suas próprias figurinhas
+- **Atleta**: 12 modalidades, do clube do bairro ao pódio, com um rival de outro país que volta a cada quatro anos
+- **Música que toca de verdade**: monte a banda, componha sobre a sua vida e ouça o resultado, gerado na hora no navegador
+- **Cinema e novela**: testes, crítica, bilheteria e uma parede com os cartazes desenhados dos seus trabalhos
+- **Política**: campanha com jingle e debate, noite da apuração e uma cidade que muda conforme você governa
+- **Outras carreiras especiais**: negócios, **Bobo Brother Brasil** (reality jogável, com provas, alianças e paredão), **BoboTube**, **agente secreto** e **astronauta** (com missão a Marte)
+- **Espelho**: mude cabelo, barba, roupa e tatuagem do avatar, que envelhece com você
+- **O mundo muda junto**: cada vida tem o próprio futuro, com jornal, inventos e um robô temperamental
+- **Um mistério por vida**, **tribunal e vida na prisão**, **encontros jogáveis**, **sítio** com galinhas de nome e **árvore da família** com caixa de fotos
+- **A janela da vida**: uma faixa ilustrada mostra a casa, a cidade, a família e o tempo de cada ano; no fim, passam todas
+- **Sua casa por dentro**: decore a sala, toque nos objetos para ouvir a história e veja a mesma casa década a década
+- **Várias carreiras na mesma vida**: o ano vira uma história só, e um caderno guarda tudo a que você faltou
+- **O filme da sua vida**: no fim, cada vida vira um filme de um minuto, com gênero, trilha, cartaz e uma cena depois dos créditos
+- **Vidas prontas**: 26 começos diferentes, do berço no circo ao divórcio com papagaio, e uma vida que anda de trás para a frente
+- **Um dia de serviço**: 277 casos para as 180 profissões, com gente que volta décadas depois
+- **Negócio da família**, **escola de samba** com desfile e apuração, e **laboratório** com 2.016 invenções patenteáveis
+- **Álbum de lendas**: 60 momentos raros para colecionar entre as vidas
+- **Uma vida de caramelo**: viva como vira-lata, do filhote à lenda do bairro
 - **Modo realeza**: nasça no Reino da Bobônia, herde o trono, decrete feriados absurdos e evite a Revolução do Chinelo
 - **O rival da sua vida**: uma briga boba de infância que pode render 60 anos de disputa e acabar em guerra, sociedade, casamento ou almoço de domingo
 - **Dia a dia de verdade**: boletim e turma, cursos, saúde (SUS ou plano), emprego com FGTS, MEI, casa própria, gravidez, cozinha, cuidar dos pais, festas, voluntariado e escrever um livro
@@ -21,7 +38,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serasa e falência
 - **Vida do Dia**: todo mundo nasce com o mesmo personagem e a mesma meta no dia
 - **Na morte**: túmulo com título da vida, gráficos, linha do tempo, primeira página de jornal e cartão para baixar em PNG
-- **205 conquistas**, desafios, cemitério com recordes de todas as gerações
+- **+230 conquistas**, desafios, cemitério com recordes de todas as gerações
 - Música de fundo procedural (opcional) e efeitos sonoros sintetizados
 
 ## Jogar

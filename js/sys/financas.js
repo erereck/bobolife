@@ -274,7 +274,7 @@ B.on('year', G => {
   if (G.dead || !adult(G)) return;
   s.ir.n = (s.ir.n || 0) + 1;
   const net = p.stack - p.rest;
-  const first = s.ir.n === 1;
+  const first = s.ir.n === 1 && !(G.gen > 1 && G.me.age > 28); // herdeiro adulto já declarava
   const last = { y: p.y, baseR: p.baseR, base: p.sal + p.v, pago: p.devido, deps: p.deps, prev: p.prev, net, malha: null };
   s.ir.last = last;
   // malha fina: rara, só com algo para conferir e com espaço para um popup

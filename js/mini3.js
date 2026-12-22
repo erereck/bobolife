@@ -872,12 +872,19 @@ const QM = {
 };
 // Ajustes → Minijogos desligados, ou Modo rápido: nada abre
 M3.off = () => { const s = (B.meta && B.meta.settings) || {}; return !!s.fast || s.minis === false; };
+// os dois antigos do mini.js não têm moldura nem jeito de sair: o botão fica no próprio cartão e quem chama não espera por eles
+const ANTIGO = { timing: 1, simon: 1 };
+const fechaAntigo = () => {
+  const g = byId('tGo'), m = byId('mini'), s = B.sfx; B.sfx = () => { };
+  try { if (g && !g.disabled) g.click(); } finally { B.sfx = s; }
+  if (m) { m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); }
+};
 // botão "resolver no automático" por cima dos minijogos do mini2, que não têm o seu
-const pular = (rep, fn) => {
-  const root = byId('miniCard'), bx = root && root.querySelector ? root.querySelector('.m2') : null, d = doc();
+const pular = (rep, fn, ant) => {
+  const root = byId('miniCard'), bx = root && root.querySelector ? root.querySelector('.m2') || (ant ? root : null) : null, d = doc();
   if (!bx || typeof bx.appendChild !== 'function' || !d.createElement) return;
   const b = d.createElement('button'); b.type = 'button'; b.className = 'm3-auto' + (rep ? ' rep' : ''); b.textContent = AUTO_T[rep ? 2 : 1];
-  b.onclick = () => { sfx('tap'); fn(); M2.closeAll(); };
+  b.onclick = () => { sfx('tap'); if (ant) fechaAntigo(); fn(); M2.closeAll(); };
   bx.appendChild(b);
 };
 // joga valendo: { q: 0..2, auto, quit, l }. auto = pulou (ou está desligado): quem chama usa o resultado médio
@@ -886,11 +893,11 @@ M3.play = async (k, o) => {
   if (typeof f !== 'function' || M3.off()) return { q: 1, auto: true };
   const rep = !!G && B.used('m3_' + k) > 0, t0 = Date.now();
   if (G) B.limit('m3_' + k, 99);
-  let sk = false, r = 0;
+  let sk = false, r = 0, solta = null;
   try {
     const p = f(Object.assign({}, o, NOVO[k] ? { auto: rep ? 2 : 1 } : null));
-    if (!NOVO[k]) pular(rep, () => { sk = true; });
-    r = await p;
+    if (!NOVO[k]) pular(rep, () => { sk = true; if (solta) solta(0); }, ANTIGO[k]);
+    r = await (ANTIGO[k] ? Promise.race([p, new Promise(z => { solta = z; })]) : p);
   } catch (e) { console.error('m3 ' + k, e); return { q: 1, auto: true }; }
   const l = M2.last && M2.last.game === k && M2.last.at >= t0 ? M2.last : null;
   if (sk || (l && l.auto)) return { q: 1, auto: true };

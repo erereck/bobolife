@@ -148,7 +148,7 @@ const nbYear = (G, s) => {
     return vacate(G, s, `🏘️ ${lado} ficou vazi${la}. O capacho de "Bem-vindos" de ${nbN(nb)} continua lá, e ${catN(nb)}, ${catA(nb, 'o gato', 'a gata')} ${dele(nb)}, foi morar com a família.`);
   }
   if (fr) nb.age = fr.age; else nb.age++;
-  if (!fr && B.chance(B.deathChance(nb.age, 70))) {
+  if (!fr && G.year - (nb.since || 0) >= 3 && B.chance(B.deathChance(nb.age, 70))) { // vizinho recém-apresentado não morre antes de virar vizinho
     if (nb.bond >= 60) S('hap', -3);
     return vacate(G, s, `🕊️ ${nbN(nb)}, ${nbG(nb, 'seu vizinho', 'sua vizinha')} desde ${nb.since || G.year}, faleceu aos ${nb.age} anos. ${predio(G) ? 'O prédio inteiro foi' : 'A rua inteira foi'} ao velório, e ${catN(nb)}, ${catA(nb, 'o gato', 'a gata')} ${dele(nb)}, foi morar com a família.`);
   }
@@ -285,8 +285,8 @@ B.on('year', G => {
   else if (s.astral >= 65) S('hap', 1);
   else if (s.astral < 20) {
     S('hap', -3);
-    // a casa largada aparece no diário de tempos em tempos (no máximo a cada 3 anos), sem repetir a frase na mesma vida até esgotar
-    if (G.year - (s.lgY || 0) >= 3 && B.chance(0.35)) {
+    // a casa largada aparece no diário de tempos em tempos (no máximo a cada 7 anos), sem repetir a frase na mesma vida até esgotar
+    if (G.year - (s.lgY || 0) >= 7 && B.chance(0.35)) {
       s.lgY = G.year;
       const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou três portas e apagou duas luzes. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e ninguém teve coragem de procurar. A casa está pedindo socorro.'];
       B.log(B.freshPick ? B.freshPick('hm_largada', L) : B.pick(L), 'bad');

@@ -108,7 +108,7 @@ const tribute = (G, x, sp) => {
   else if (/^Polític/.test(mn)) add(3, 'Prometeu asfaltar a rua e, no fim, asfaltou quase metade. Para quem é da política, isso é muito.');
   if (/^Sant/.test(mn) || G.karma >= 85) add(3, `Nunca deixou ninguém sem ajuda, sem carona ou sem marmita. O céu ganhou ${x.g('um voluntário', 'uma voluntária')} de primeira.`);
   if (/^Vil/.test(mn) || G.karma <= 15) add(3, `Não vou mentir: ${F} não era fácil. Mas era ${x.g('nosso', 'nossa')}.`);
-  if (/Celebridade|Estrela|Hollywood|BBB/.test(mn)) add(3, `Para o mundo, ${F} era uma estrela. Para a gente, era quem sempre esquecia o guarda-chuva na casa dos outros.`);
+  if (/Celebridade|Estrela|Hollywood|Boboywood|BBB/.test(mn)) add(3, `Para o mundo, ${F} era uma estrela. Para a gente, era quem sempre esquecia o guarda-chuva na casa dos outros.`);
   if (/Criminos|Ex-detent|Fugitiv|Chef/.test(mn)) add(3, `${F} errou, pagou e às vezes errou de novo. Mas nunca faltou a um aniversário da família.`);
   if (/do mundo|^Jogador/.test(mn)) add(3, 'Fez o país inteiro gritar gol. Em casa, gritava mesmo era com o juiz da TV.');
   if (/^Gênio/.test(mn)) add(3, 'Era a pessoa mais inteligente que eu conheci, e mesmo assim não conseguia abrir um pote de palmito.');
@@ -223,12 +223,12 @@ FN.build = (G = B.G) => {
   const heir = G.flags && G.flags.heir;
   if (heir === 'gato') {
     const cat = npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato');
-    notes.push(`📜 O testamento foi lido em voz alta: tudo fica para ${cat ? `${cat.first}, ${pg(cat, 'o gato', 'a gata')} da casa` : 'um gato'}. ${kidsBig[0] ? `${kidsBig[0].first} pediu para lerem de novo.` : 'Ninguém pediu para lerem de novo.'} ${cat ? pg(cat, 'O gato', 'A gata') : 'O gato'} bocejou.`);
+    notes.push(`📜 O testamento foi lido em voz alta: ${kidsBig[0] ? 'metade de tudo' : 'tudo'} fica para ${cat ? `${cat.first}, ${pg(cat, 'o gato', 'a gata')} da casa` : 'um gato'}. ${kidsBig[0] ? `${kidsBig[0].first} pediu para lerem de novo.` : 'Ninguém pediu para lerem de novo.'} ${cat ? pg(cat, 'O gato', 'A gata') : 'O gato'} bocejou.`);
   } else if (heir) {
     const h = npcs.find(p => p.id === heir);
     if (h && h.alive) {
       const others = kidsBig.filter(p => p.id !== h.id);
-      notes.push(`📜 O testamento foi lido: ${relTxt(h)} fica com tudo. ${others.length ? `${others[0].first} saiu sem se despedir do caixão.` : 'Ninguém se surpreendeu.'}`);
+      notes.push(`📜 O testamento foi lido: ${relTxt(h)} fica com ${others.length ? 'a metade que a lei deixa escolher, além da própria parte' : 'tudo'}. ${others.length ? `${others[0].first} saiu sem se despedir do caixão.` : 'Ninguém se surpreendeu.'}`);
     } else notes.push('📜 O testamento deixava tudo para alguém que já tinha partido. O advogado coçou a cabeça, pediu mais um café e dividiu tudo como manda a lei.');
   } else if (kidsBig.length >= 2 && nw / cpi >= 400000) {
     const [a, b, c] = B.shuffle(kidsBig);

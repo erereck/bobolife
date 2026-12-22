@@ -294,8 +294,8 @@ B.on('afterYear', G => {
   if (!from) return;
   const me = G.me, nw = B.netWorth();
   const arrow = (x, y) => y > x ? `<b style="color:var(--good)">▲ ${y}</b>` : y < x ? `<b style="color:var(--bad)">▼ ${y}</b>` : `<b>${y}</b>`;
-  const dec = G.moments.filter(m => m.age > a - 10 && m.age <= a), PR = B.sys.press, ms = PR && PR.momentosDe ? PR.momentosDe(dec, 8) : dec.slice(-8);
-  const html = `<div style="text-align:left;font-size:15px">
+  const dec = G.moments.filter(m => m.age > a - 10 && m.age <= a), PR = B.sys.press, ms = PR && PR.momentosDe ? PR.momentosDe(dec, 6) : dec.slice(-6);
+  const html = `<div style="text-align:left;font-size:15px;white-space:normal">
     <div class="kv"><span>😊 Felicidade</span><span>${from.hap} → ${arrow(from.hap, me.hap)}</span></div>
     <div class="kv"><span>❤️ Saúde</span><span>${from.hea} → ${arrow(from.hea, me.hea)}</span></div>
     <div class="kv"><span>🧠 Inteligência</span><span>${from.int} → ${arrow(from.int, me.int)}</span></div>

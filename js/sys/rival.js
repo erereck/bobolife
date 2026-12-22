@@ -462,7 +462,7 @@ if (!B.relName._rv) {
 // RETRATO DA SUA VIDA: o que mudou desde o ano passado
 // ======================================================================
 const retrato = G => ({
-  car: G.assets.filter(a => a.kind === 'carro' && !/bici|patinete/i.test(a.name || '')).length, cas: G.assets.filter(a => a.kind === 'casa').length,
+  car: G.assets.filter(a => a.kind === 'carro' && !/bici|patinete/i.test(a.name || '')).length, cas: G.assets.filter(a => a.kind === 'casa' && a.cat !== 'sitio').length,
   mar: G.flags.marriages || 0, div: G.flags.divorces || 0, kid: G.npcs.filter(p => p.rel === 'filho').length,
   j: G.job ? G.job.id : '', l: G.job ? G.job.lvl : -1, mi: B.netWorth(G) >= 1e6 ? 1 : 0, fa: (G.fame || 0) >= 35 ? 1 : 0, ct: G.country,
   aw: B.away() ? 1 : 0, pr: G.prison ? 1 : 0, ap: G.flags.retired ? 1 : 0, ry: G.royal ? 1 : 0, ma: (G.edu.majors || []).length, st: G.edu.stage, dem: G.flags.fired || 0
@@ -951,7 +951,7 @@ const LIN = [
   { id: 'casou', p: 0.6, c: k => evR(k, 'casou') && k.v.cj && !viveu(k.s, 'casamento'), t: k => (B.spouse() ? `%R se casou com ${k.v.cj.n}. Você foi <convidado|convidada> e ficou na mesa 19, atrás da coluna. O doce estava ótimo. Você não contou para ninguém.` : `%R se casou com ${k.v.cj.n} e te mandou o convite com a opção "acompanhante" já riscada.`) },
   { id: 'sep', p: 0.6, c: k => evR(k, 'sep') && k.s.o !== 'moletom', t: k => `%R e ${k.x.xf || 'a outra pessoa'} se separaram. Você tinha uma piada pronta havia anos. Chegou a digitar. Apagou e mandou: "Já almoçou?"`, fx: k => { B.bond(k.r, 6); } },
   { id: 'rfilho', p: 0.45, c: k => evR(k, 'filho') && !viveu(k.s, 'filho') && k.v.fi.length === 1, t: k => { const f = k.v.fi[0], ks = B.kids().length; return `Nasceu ${fromG(f.g, 'o primeiro filho', 'a primeira filha')} de %R: ${f.n}. ${ks ? `Você mandou um pacote de fralda e um bilhete: "Boa sorte. Aqui ${ks === 1 ? (B.kids()[0].g === 'f' ? 'é uma, e parecem' : 'é um, e parecem') + ' três' : 'são ' + ks}."` : '{Ele|Ela} postou a foto com uma legenda curta: "Um a zero, %N."'}`; } },
-  { id: 'rcasa', p: 0.5, c: k => evR(k, 'casa') && !viveu(k.s, 'casa') && k.G.me.age >= 25, t: k => (k.G.assets.some(a => a.kind === 'casa') ? '%R comprou a casa própria e perguntou, "por curiosidade", quantos metros tem a sua. A {dele|dela} tem dois a mais. Você mediu de novo.' : '%R comprou a casa própria antes de você e te mandou a localização. Só a localização.') },
+  { id: 'rcasa', p: 0.5, c: k => evR(k, 'casa') && !viveu(k.s, 'casa') && k.G.me.age >= 25, t: k => (k.G.assets.some(a => a.kind === 'casa' && a.cat !== 'sitio') ? '%R comprou a casa própria e perguntou, "por curiosidade", quantos metros tem a sua. A {dele|dela} tem dois a mais. Você mediu de novo.' : '%R comprou a casa própria antes de você e te mandou a localização. Só a localização.') },
   { id: 'conta', p: 0.2, c: k => k.G.me.age >= 28 && k.G.me.age <= 60 && !!k.G.job && k.r.age >= 28 && k.r.age < 64 && !caiu(k), t: k => { const d = DIN(k); if ((d.eu || d.ela) && B.chance(0.5)) return d.eu ? `Um amigo em comum deixou escapar quanto %R ganha: uns ${d.B} por ano. Você ganha ${d.A} e, pela primeira vez, não teve vontade de contar.` : `Um amigo em comum deixou escapar quanto %R ganha: uns ${d.B} por ano. Você, que ganha ${d.A}, disse "que bom" com uma voz que nem você reconheceu.`; return d.eu ? `Você fez as contas num papel de pão: ganha ${d.A} por ano, e %R, uns ${d.B}. Você está na frente. Ficou olhando para o papel um tempo e não soube para quem mostrar.` : d.ela ? `Você fez as contas num papel de pão: ganha ${d.A} por ano, e %R, uns ${d.B}. Você amassou o papel. Depois desamassou, para conferir a soma.` : `Você fez as contas num papel de pão: você e %R ganham praticamente a mesma coisa. É pior do que perder.`; } },
   { id: 'idade', p: 0.35, c: k => [50, 60, 70, 80].includes(k.r.age) && k.G.me.age >= 45, t: k => k.r.age >= 60 && B.chance(0.4) ? `%R fez ${k.r.age} anos, e o bolo tinha uma vela só. "Para você não contar em voz alta", explicou {ele|ela}, quando te viu na porta.` : `%R fez ${k.r.age} anos. Você mandou: "Parabéns, {velho|velha}." ${k.r.age < k.G.me.age ? '{Ele|Ela} lembrou que você fez antes.' : k.r.age > k.G.me.age ? '"Experiência conta no placar", respondeu {ele|ela}.' : '"Olha quem fala", respondeu {ele|ela}, que sabe o seu aniversário de cor.'}` },
   // o que ficou das escolhas
@@ -961,7 +961,7 @@ const LIN = [
   { id: 'gemeos', p: 0.5, c: k => { const f = (k.v.fi || []).find(z => z.gm), p = f && B.npc(f.gm); return !!(p && p.alive && p.age >= 7 && p.age <= 13); }, t: k => { const f = k.v.fi.find(z => z.gm), p = B.npc(f.gm); return `${p.first} chegou da escola falando sem parar de ${fromG(f.g, 'um amigo novo', 'uma amiga nova')}: ${f.n}. Você perguntou o sobrenome só para confirmar. Na reunião de pais, você e %R sentaram em pontas opostas da sala. ${p.first} e ${f.n}, na mesma carteira.`; } },
   { id: 'testem', p: 0.4, c: k => k.G.me.age >= 72 && k.r.age >= 70, t: k => `Vocês fizeram as contas: ninguém mais lembra ${({ pastel: 'da tia da cantina, do balcão nem daquele recreio', vulcao: 'da professora, da bancada nem da cor do vulcão', penalti: 'do juiz, da arquibancada nem daquele travessão', caneta: 'da fila, do guichê nem daquela manhã de matrícula', etiqueta: 'da chefia, da sala nem daquela quinta-feira', moletom: 'da foto, do namoro nem da mancha na manga' })[k.s.o] || `de como ${k.s.p.rn} e ${k.s.p.pn} começaram`}. Só você e %R. A história ${base(k).d} agora tem duas testemunhas, e elas não concordam.`, hap: 2 },
   // depois do desfecho
-  { id: 'neto', p: 1, c: k => k.s.fim === 'sogros' && B.npcs('neto').some(n => n.parentId === k.s.sg && n.age <= 2), t: k => { const n = B.npcs('neto').find(z => z.parentId === k.s.sg); return `${n.first} é ${B.gp(n, 'o primeiro neto', 'a primeira neta')} em comum com %R. No berçário, vocês discutiram de quem é o nariz. A enfermeira, que não conhecia ninguém, apontou para {ele|ela}.`; }, hap: 5, cl: 'good' },
+  { id: 'neto', p: 1, c: k => k.s.fim === 'sogros' && (n => !!n && (n.age <= 2 || (n.met != null && B.G.me.age - n.met <= 1)))(B.npcs('neto').find(z => z.parentId === k.s.sg)), t: k => { const n = B.npcs('neto').find(z => z.parentId === k.s.sg); return `${n.first} é ${B.gp(n, 'o primeiro neto', 'a primeira neta')} em comum com %R. ${n.age <= 2 && !n.adopt && B.gp(B.npc(n.parentId) || {}, 1, 0) + B.gp((B.sys.kids2.spouseOf && B.sys.kids2.spouseOf(B.npc(n.parentId))) || {}, 1, 0) === 1 ? 'No berçário, vocês discutiram de quem é o nariz. A enfermeira, que não conhecia ninguém, apontou para {ele|ela}.' : `Na primeira visita, vocês discutiram quem ia dar colo antes. ${n.first} resolveu ${B.gp(n, 'sozinho', 'sozinha')}: esticou os braços para {ele|ela}.`}`; }, hap: 5, cl: 'good' },
   { id: 'firma', p: 0.6, c: k => k.s.fim === 'socio' && (k.G.biz || []).some(b => b.rv && b.yrs >= 2 && b.profit > 0), t: k => { const b = k.G.biz.find(z => z.rv); return `A ${b.name} fechou o ano com ${B.fmt(b.profit)} de lucro na sua parte. %R quis emoldurar a primeira nota. Você quis gastar. Emolduraram o troco.`; }, cl: 'good' },
   { id: 'faliu', p: 1, c: k => k.s.fim === 'socio' && !!k.s.firma && !(k.G.biz || []).some(b => b.rv), t: k => `A sociedade com %R acabou. Dividiram tudo em duas pilhas, sem advogado. No fim sobrou a placa, e [nenhum dos dois|nenhuma das duas] deixou [o outro|a outra] jogar fora.`, fx: k => { k.s.fim = 'clausula'; } },
   { id: 'domingo', p: 0.4, c: k => k.s.fim === 'paz' && k.G.year - k.s.fy >= 3, t: '%R liga todo domingo às dez, para reclamar da semana. Se passa das dez e cinco, quem liga é você.', hap: 3 },
@@ -1028,7 +1028,7 @@ B.on('afterYear', G => {
 const AP = {
   formar: { t: 'quem se forma primeiro', lim: 9 },
   promo: { t: 'quem é promovido primeiro', lim: 6, ok: k => { const d = k.G.job && B.jobDef(k.G.job.id); return !!d && !d.pt && k.G.job.lvl < d.ladder.length - 1 && k.v.lvl >= 1 && k.v.lvl < 3 && !k.v.q && k.r.age < 58; }, ini: k => ({ j: k.G.job.id, l: k.G.job.lvl, r: k.v.lvl }) },
-  casa: { t: 'quem compra a casa própria primeiro', lim: 9, ok: k => k.G.me.age >= 20 && !k.G.assets.some(a => a.kind === 'casa') && !k.v.cas && k.r.age >= 20 },
+  casa: { t: 'quem compra a casa própria primeiro', lim: 9, ok: k => k.G.me.age >= 20 && !k.G.assets.some(a => a.kind === 'casa' && a.cat !== 'sitio') && !k.v.cas && k.r.age >= 20 },
   pat: { t: 'quem junta mais dinheiro em cinco anos', lim: 9, ok: k => k.G.me.age >= 22 && k.r.age >= 22 && k.G.me.age <= 72 && (k.s.apN || 0) < 2, ini: k => ({ a: meuPat(k.G), b: k.v.pat || 0 }) }
 };
 const paga = () => { const v = P$(350); if (B.cash() >= v) B.pay(v); };
@@ -1049,7 +1049,7 @@ const aposta = k => {
     else if (eu) { w = 'm'; t = `Saiu a sua promoção a ${B.jobTitle()} antes da de %R: aposta ganha. {Ele|Ela} pagou o jantar e passou a noite explicando que "cargo não é tudo".`; }
     else if (ela) { w = 'r'; t = `%R foi {promovido|promovida} primeiro e ganhou a aposta. Você pagou o jantar. {Ele|Ela} pediu sobremesa "para comemorar com calma".`; paga(); }
   } else if (a.k === 'casa') {
-    const eu = G.assets.some(z => z.kind === 'casa'), ela = !!v.cas;
+    const eu = G.assets.some(z => z.kind === 'casa' && z.cat !== 'sitio'), ela = !!v.cas;
     if (eu && ela) { w = 'x'; t = 'Você e %R compraram casa no mesmo ano. A aposta deu empate, e [os dois|as duas] juram que assinaram de manhã.'; }
     else if (eu) { w = 'm'; t = 'Você comprou a casa própria antes de %R e ganhou a aposta. {Ele|Ela} pagou com um capacho. Está escrito: "Provisório".'; }
     else if (ela) { w = 'r'; t = '%R comprou a casa própria primeiro e ganhou a aposta. O prêmio era você lavar a calçada {dele|dela}. Você lavou. Com capricho, por orgulho.'; }
@@ -1084,7 +1084,7 @@ const placar = (G = B.G) => {
     if (!r.alive) { /* quem se foi não disputa salário */ }
     else if (B.astro(G)) add('💼', 'Carreira', 'm', 'Você saiu da escala, e {ele|ela} diz que não acompanha televisão');
     else if (a || b) add('💼', 'Carreira', !a && r.age < 66 ? 'r' : Math.abs(a - b) < 3000 ? 'x' : a > b ? 'm' : 'r', `${a ? `Você tira ${B.fmt(P$(a))} por ano` : 'Você está sem renda fixa'}; {ele|ela}, ${B.fmt(P$(b))}`);
-    const mc = G.assets.some(z => z.kind === 'casa');
+    const mc = G.assets.some(z => z.kind === 'casa' && z.cat !== 'sitio');
     add('🏠', 'Teto', mc && v.cas ? 'x' : mc ? 'm' : v.cas ? 'r' : 'x', mc && v.cas ? (vizinho(k) ? 'Uma de frente para a outra' : 'Casa própria dos dois lados') : mc ? 'Casa própria, e a {dele|dela} é alugada' : v.cas ? `{Ele|Ela} tem casa própria desde ${v.cas}` : 'Ninguém tem casa própria. Os dois lados culpam os juros');
     if (![...LOVE, 'ex', 'excon'].includes(r.rel)) {
       const sp = casado(G), nm = sp ? null : B.npcs(['noivo', 'namorado'])[0];
@@ -1133,7 +1133,7 @@ RV.view = viewPlacar;
 const JA = 'Uma por ano: rivalidade também cansa.';
 const age1 = (k, fn) => () => UI().act(() => { if (!B.limit('rv_acao', 1)) return { t: T('Você já mexeu com %R este ano. Deixa {ele|ela} pensar que ganhou.'), icon: '⏳' }; const kk = K(); if (!kk || !kk.r.alive) return null; const r = fn(kk); if (!r) return null; r.t = T(r.t, K()); r.keep = true; return r; });
 const provoca = k => {
-  const { G, v, s } = k, d = DIN(k), mc = G.assets.some(z => z.kind === 'casa'), L = [];
+  const { G, v, s } = k, d = DIN(k), mc = G.assets.some(z => z.kind === 'casa' && z.cat !== 'sitio'), L = [];
   if (!s.u.pv) { s.u.pv = G.year; L.push(val(k.o.prov, k)); }
   else {
     if (mc && !v.cas && k.r.age >= 22) L.push('Você mandou para %R uma foto da sua sala, com a legenda "espaçosa". {Ele|Ela} respondeu com uma foto da pia cheia: "Vem lavar, então, %N."');

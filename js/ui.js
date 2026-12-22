@@ -35,11 +35,12 @@ B.sfx = k => {
 const vib = n => { if (B.meta.settings.vibrate) try { navigator.vibrate && navigator.vibrate(n); } catch (e) { } };
 
 // ---------- confete ----------
-let parts = [], raf = 0;
+let parts = [], raf = 0, fxR = null; // fxR: medida do canvas, guardada para não forçar o desenho da página no meio do ano
+window.addEventListener('resize', () => { fxR = null; });
 B.confetti = UI.confetti = (n = 90, colors) => {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cv = $('fx'), r = cv.getBoundingClientRect();
-  cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
+  const cv = $('fx'), r = fxR || (fxR = cv.getBoundingClientRect()), w = Math.floor(r.width * devicePixelRatio), h = Math.floor(r.height * devicePixelRatio);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const cs = colors || ['#ffc83d', '#ff5a4e', '#14a39a', '#4d7cfe', '#f2709c', '#ffffff'];
   for (let i = 0; i < n; i++) parts.push({ x: r.width / 2 + B.randf(-60, 60), y: r.height * 0.35, vx: B.randf(-7, 7), vy: B.randf(-13, -4), s: B.randf(5, 10), c: B.pick(cs), a: B.randf(0, 6), va: B.randf(-0.3, 0.3), life: 1 });
   if (!raf) loop();
@@ -113,7 +114,9 @@ function drawSheet(anim) {
   const body = $('sheetBody');
   const st = anim ? 0 : body.scrollTop;
   body._fns = [];
-  body.innerHTML = (view.top || '') + UI.items(view.items || [], body._fns) + (view.bottom || '');
+  const html = (view.top || '') + UI.items(view.items || [], body._fns) + (view.bottom || '');
+  body.classList.toggle('leve', !!anim && SH.stack.length < 2 && !/ mark"/.test(html)); // menu principal: as linhas lá de baixo só são desenhadas quando a rolagem chega perto (nas telas de dentro não compensou)
+  body.innerHTML = html;
   body.classList.remove('anim'); if (anim) { void body.offsetWidth; body.classList.add('anim'); }
   body.scrollTop = st;
   if (view.mount) view.mount(body);
@@ -153,7 +156,7 @@ function nextModal() {
       if (c.fx) {
         card.querySelectorAll('button').forEach(x => x.disabled = true);
         let r;
-        try { r = c.fx(); if (r && r.then) { m.classList.remove('on'); mBusy = false; r = await r; while (mBusy) await new Promise(z => setTimeout(z, 50)); mBusy = true; m.classList.add('on'); } } catch (e) { console.error(e); mBusy = true; }
+        try { r = c.fx(); if (r && r.then) { m.classList.remove('on'); mBusy = false; nextModal(); r = await r; while (mBusy) await new Promise(z => setTimeout(z, 50)); mBusy = true; m.classList.add('on'); } } catch (e) { console.error(e); mBusy = true; }
         if (r) {
           const o = typeof r === 'string' ? { t: r } : r;
           if (o.t && !o.nolog) { B.log(o.t, o.c || ''); assunto(d, o.t); }
@@ -181,6 +184,18 @@ UI.ask = (title, text, value = '', o = {}) => UI.modal(Object.assign({ icon: o.i
 UI.confirm = (title, text, yes = 'Sim', no = 'Cancelar', icon = '❓') => UI.modal({ icon, title, text, choices: [{ t: yes, cls: 'primary' }, { t: no }] }).then(i => i === 0);
 UI.info = (title, text, icon = 'ℹ️') => UI.modal({ icon, title, text, choices: [{ t: 'OK' }] });
 
+// o navegador ficou sem espaço para guardar a vida: avisa uma vez e entrega o código, que leva tudo para outro lugar
+let avisouEspaco = false;
+UI.avisaEspaco = (como, antes) => {
+  if (!como) { if (antes) UI.toast('Voltou a salvar neste aparelho.', '💾'); return; }
+  if (como === 'resumo') { UI.toast('Pouco espaço no navegador: a vida foi salva com o diário resumido.', '💾'); return; }
+  if (avisouEspaco) return; avisouEspaco = true;
+  const nuvem = !!(B.cloud && B.cloud.ready && B.cloud.state === 'on');
+  const copia = async () => { try { await navigator.clipboard.writeText('BOBO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(B.loadSave()))))); return { t: 'Código copiado. Cole num bloco de notas ou mande para você mesmo. Para voltar: Ajustes → Colar código de save.', nolog: true }; } catch (e) { return { t: 'Não deu para copiar por aqui. Tente em Ajustes → Copiar código do save.', nolog: true }; } };
+  setTimeout(() => UI.modal({ icon: '💾', title: 'O navegador não está salvando', text: nuvem ? 'Acabou o espaço deste navegador. A sua vida continua sendo guardada na sua conta, mas vale liberar espaço no aparelho.' : 'Acabou o espaço deste navegador, ou ele bloqueia salvar (acontece na aba anônima). Dá para continuar jogando, mas fechar a página perde o que veio depois do último save. Copie o código para não perder nada.', choices: [{ t: 'Copiar o código da vida', cls: 'primary', fx: copia }, { t: 'Agora não' }] }), 0);
+};
+window.addEventListener('beforeunload', e => { if (B.semEspaco === 'cheio' && B.G && !B.G.dead && !(B.cloud && B.cloud.state === 'on')) e.preventDefault(); });
+
 // executar uma ação de menu e mostrar o resultado
 UI.act = async fn => {
   const G = B.G; if (!G || G.dead) return;
@@ -207,8 +222,10 @@ let pumping = false;
 UI.pump = async () => {
   if (pumping) return; pumping = true;
   try {
+    await null; // o ano termina de rodar antes de abrir a primeira pergunta (se você morrer nele, a fila some e nada abre)
     while (B.G && B.G._queue.length) {
       const def = B.G._queue.shift();
+      if (B.G.dead && def && def.ev && !def.afterDeath) continue; // evento não pergunta nada a quem já morreu
       if (def && def.valid) { let ok = false; try { ok = def.valid(); } catch (e) { ok = false; } if (!ok) continue; } // o mundo mudou desde que entrou na fila
       UI.render();
       await UI.modal(def);
@@ -231,7 +248,7 @@ UI.render = () => {
   const me = G.me;
   $('meAv').innerHTML = B.avatar(me);
   $('meName').textContent = B.name(me);
-  $('meSub').textContent = `${B.anos(me.age)} · ${UI.status()}`;
+  $('meSub').textContent = `${B.anos(me.age).replace(" ", "\u00a0")}\u00a0· ${UI.status()}`;
   const mo = $('meMoney'); mo.textContent = B.fmt(G.money); mo.classList.toggle('neg', G.money < 0);
   // atributos
   const st = $('stats');
@@ -241,12 +258,12 @@ UI.render = () => {
   }
   for (const k of Object.keys(B.STATS)) {
     const v = me[k], row = $('st-' + k);
-    row.querySelector('.fl').style.width = v + '%';
+    row.querySelector('.fl').style.transform = `translateX(${(v - 100) / 2}%)`; // desliza em vez de mudar a largura: não refaz a página a cada quadro
     row.querySelector('.fl').style.background = barColor(v);
     row.querySelector('.pc').textContent = v + '%';
   }
   const chips = [];
-  if (G.prison) chips.push(`⛓️ Pres${B.o()} · ${B.anos(G.prison.left)}`);
+  if (G.prison) chips.push(/Socioeducativo/.test(G.prison.name || '') ? `🏫 Na unidade · ${B.anos(G.prison.left)}` : `⛓️ Pres${B.o()} · ${B.anos(G.prison.left)}`);
   if (G.fame > 0) chips.push(`⭐ Fama ${G.fame}%`);
   if (G.followers > 999) chips.push(`📱 ${B.short(G.followers)} seguidores`);
   const doe = G.dis.filter(d => (B.DISEASES[d.id] || {}).hit > 0).length; // miopia, acne e calvície não contam como doença
@@ -274,12 +291,22 @@ UI.render = () => {
   } else { tk.hidden = true; tk._key = null; }
   if (UI.renderSides) UI.renderSides();
 };
+// ofício de quem vive de tela e palco (papel ou disco nos últimos anos); um só, no topo, vira "Estrela de Boboywood"
+const oficios = G => {
+  const c = G.career || {}, a = c.act, m = c.music, L = [];
+  if (a && a.lvl >= 2 && G.year - (a.last || 0) <= 3) L.push(B.g('ator', 'atriz'));
+  if (m && !m.kid && (m.label || m.fans >= 1e5 || (m.fans >= 1e4 && G.year - (m.rel || 0) <= 3))) L.push(B.g('cantor', 'cantora'));
+  if (L.length === 1 && a && a.lvl >= 5 && L[0] === B.g('ator', 'atriz')) L.topo = B.g('Astro de Boboywood', 'Estrela de Boboywood');
+  return L;
+};
 UI.status = () => {
-  const G = B.G, me = G.me;
-  if (G.prison) return 'Presidiári' + B.o();
-  if (G.career && G.career.pol && G.career.pol.office && B.sys.special && B.sys.special.office) { const o = B.sys.special.office(G.career.pol.office); if (o) return B.sys.special.offN(o); }
+  const G = B.G, me = G.me, of = oficios(G), mais = t => (of.length === 1 && me.age >= 16 ? `${t} e ${of[0]}` : t);
+  if (G.prison) return /Socioeducativo/.test(G.prison.name || '') ? 'Centro Socioeducativo' : 'Presidiári' + B.o();
+  if (G.career && G.career.pol && G.career.pol.office && B.sys.special && B.sys.special.office) { const o = B.sys.special.office(G.career.pol.office); if (o) return mais(B.sys.special.offN(o)); }
   const t = B.jobTitle(); if (t) return t;
-  if (G.career.special) return G.career.special;
+  const sp = G.career.special, bola = /^(Jogador|Técnic|Comentarista|Don[oa] d)/.test(sp || '');
+  if (sp && !(of.length > 1 && bola && !/^Jogador/.test(sp))) return bola ? mais(sp) : sp;
+  if (of.length && me.age >= 18) return of.topo || B.cap(of.join(' e '));
   if (G.edu.stage === 'facul') return 'Estudante de ' + (B.majorDef(G.edu.major) || {}).name;
   if (G.edu.stage === 'pos') return 'Pós-graduand' + B.o();
   if (G.edu.stage === 'tecnico') return 'Alun' + B.o() + ' do técnico';
@@ -289,6 +316,8 @@ UI.status = () => {
   if (me.age < 3) return 'Bebê';
   if (me.age < 6) return 'Criança';
   if (G.flags.retired) return 'Aposentad' + B.o();
+  if (me.age >= 18 && G.career.pol && G.career.pol.endOff && B.sys.special) { const o = B.sys.special.office(G.career.pol.endOff); if (o) return 'Ex-' + B.sys.special.offN(o).toLowerCase().replace('república', 'República'); }
+  if (me.age >= 18 && G.career.fb && G.career.fb.stage === 'aposentado') return B.g('Ex-jogador', 'Ex-jogadora');
   if (me.age >= 18) return 'Desempregad' + B.o();
   return 'Criança';
 };
@@ -304,26 +333,40 @@ function floatDelta(row, v) {
 let anoFixo = false;
 const topoDoAno = L => { const y = L.lastElementChild; if (y) L.scrollTop += y.getBoundingClientRect().top - L.getBoundingClientRect().top - 6; };
 const mostraLinha = L => { const u = L.querySelector('.yr:last-child .li:last-child'); if (!u) return; const f = u.getBoundingClientRect().bottom + 10 - L.getBoundingClientRect().bottom; if (f > 0) L.scrollTop += f; };
+// altura provável de um ano, para o navegador pular o que está fora da tela sem a rolagem dar saltos (regra .yr no css)
+const altura = b => b.items.reduce((s, it) => s + 6 + 22 * Math.ceil((String(it.t).length + (it.h ? it.h.length + 2 : 0)) / 42), 28);
+const anoHtml = (b, D, n, novas) => `<div class="yr" style="--h:${altura(b)}px"><div class="yr-h"><b>${b.age === 0 ? 'Nascimento' : B.anos(b.age)}</b><small>${b.year}</small></div>`
+  + b.items.map((it, i) => `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n + i >= novas ? ' new' : ''}">${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(it.t)}</div>`).join('') + '</div>';
+// só redesenha o ano que mudou: refazer a vida inteira a cada linha custava mais que todo o resto do +1 ano
 function renderLog() {
   const D = B.diario;
   if (D && D.noAno()) return; // o ano ainda está sendo escrito: desenha quando fechar
   const G = B.G, L = $('log');
-  let n = 0, html = '';
   const total = G.log.reduce((s, b) => s + b.items.length, 0);
-  const startNew = lastCount === 0 || lastCount > total ? total : lastCount;
-  for (const b of G.log) {
-    html += `<div class="yr"><div class="yr-h"><b>${b.age === 0 ? 'Nascimento' : B.anos(b.age)}</b><small>${b.year}</small></div>`;
-    b.items.forEach((it, i) => { html += `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n >= startNew ? ' new' : ''}">${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(it.t)}</div>`; n++; });
-    html += `</div>`;
-  }
-  const anoNovo = L._len !== G.log.length || !L.innerHTML, changed = total !== lastCount || anoNovo;
+  const novas = lastCount === 0 || lastCount > total ? total : lastCount;
+  const anoNovo = L._len !== G.log.length || !L.firstChild, changed = total !== lastCount || anoNovo;
   lastCount = total; L._len = G.log.length;
   if (!changed) return;
   const y0 = L.scrollTop, rola = anoNovo || anoFixo ? topoDoAno : mostraLinha;
-  L.innerHTML = html; L.scrollTop = y0;
+  const ant = L._anos && L._anos.log === G.log && L.children.length === L._anos.size ? L._anos : null, anos = new Map(), muda = [];
+  anos.log = G.log;
+  let n = 0;
+  for (const b of G.log) {
+    const v = [n + b.items.length > novas]; for (const it of b.items) v.push(it.t, it.c, it.k, it.h);
+    const e = ant && ant.get(b);
+    if (e && !v[0] && v.length === e.v.length && v.every((x, i) => x === e.v[i])) anos.set(b, e);
+    else { const x = { v, el: null }; anos.set(b, x); muda.push([x, anoHtml(b, D, n, novas), e]); }
+    n += b.items.length;
+  }
+  if (!ant) { L.innerHTML = muda.map(m => m[1]).join(''); let el = L.firstElementChild; for (const x of anos.values()) { x.el = el; el = el.nextElementSibling; } }
+  else {
+    for (const [b, e] of ant) if (!anos.has(b)) e.el.remove();
+    for (const [x, html, e] of muda) { if (e) { e.el.insertAdjacentHTML('afterend', html); x.el = e.el.nextElementSibling; e.el.remove(); } else { L.insertAdjacentHTML('beforeend', html); x.el = L.lastElementChild; } }
+  }
+  L._anos = anos; L.scrollTop = y0;
   rola(L); requestAnimationFrame(() => rola(L));
 }
-UI.resetLog = () => { lastCount = 0; $('log').innerHTML = ''; $('log')._len = -1; $('stats').innerHTML = ''; };
+UI.resetLog = () => { lastCount = 0; $('log').innerHTML = ''; $('log')._len = -1; $('log')._anos = null; $('stats').innerHTML = ''; };
 
 // ---------- gráfico de linhas ----------
 UI.chart = (hist, series, h = 120) => {

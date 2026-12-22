@@ -58,7 +58,7 @@ const L = [
   ['hit', '🔥', 'Hitmaker', 'Lance um hit musical', G => C().music && C().music.hits >= 1],
   ['premiomus', '🎶', 'Prêmio Bobo de Música', 'Ganhe um prêmio musical', G => C().music && C().music.awards >= 1],
   ['novela', '📺', 'Protagonista', 'Seja protagonista de novela', G => C().act && C().act.lvl >= 3],
-  ['hollywood', '🎬', 'Hollywood', 'Vire estrela de Hollywood', G => C().act && C().act.lvl >= 5],
+  ['hollywood', '🎬', 'Boboywood', 'Vire estrela de Boboywood', G => C().act && C().act.lvl >= 5],
   ['bbb', '📺', 'Campeão(ã) do BBB', 'Vença o Bobo Brother Brasil', G => f('bbbWin')],
   ['empreend', '🏪', 'Empreendedor(a)', 'Abra um negócio', G => (f('bizOpened') || 0) >= 1],
   ['unicornio', '🦄', 'Unicórnio', 'Sua startup vale bilhões', G => f('unicorn')],
@@ -100,7 +100,7 @@ const L = [
 const DEATH = [
   ['bizarro', '🫒', 'Morte bizarra', 'Morra de um jeito ridículo', G => /azeitona|sabonete|raio|paraquedas|touro/.test(G.dead.cause)],
   ['rapido', '⚡', 'Viveu rápido', 'Morra antes dos 30', G => G.dead.age < 30],
-  ['solteirao', '🧍', 'Solteiro(a) convicto(a)', 'Chegue aos 70 sem nunca casar', G => G.dead.age >= 70 && !(f('marriages') > 0)],
+  ['solteirao', '🧍', 'Solteiro(a) convicto(a)', 'Chegue aos 70 sem nunca casar', G => G.dead.age >= 70 && !(f('marriages') > 0) && !G.npcs.some(p => ['noivo', 'namorado'].includes(p.rel) && (p.together || 0) >= 10)],
   ['herdeiro_gato', '🐈', 'Herança felina', 'Deixe sua fortuna para um gato', G => f('heir') === 'gato' && B.netWorth() > 0]
 ];
 AC.ALL = L.concat(DEATH).map(([id, icon, n, d, chk]) => ({ id, icon, n, d, chk, death: DEATH.some(x => x[0] === id) }));
@@ -130,7 +130,7 @@ AC.titles = G => {
   if (f('president')) add(98, '🇧🇷', 'Presidente'); else if (c.pol && c.pol.terms) add(60, '🏛️', 'Polític' + o);
   if (f('worldCup')) add(97, '🏆', 'Campeã' + (o === 'a' ? '' : 'o') + ' do mundo'); else if (c.fb && c.fb.ballon) add(92, '🥇', 'Melhor do mundo'); else if (c.fb && c.fb.stage !== 'base') add(58, '⚽', 'Jogador' + (o === 'a' ? 'a' : '') + ' de futebol');
   if (c.music && c.music.hits >= 3) add(80, '🎤', 'Estrela da música'); else if (c.music && c.music.hits) add(50, '🎵', 'Artista de um hit só');
-  if (c.act && c.act.lvl >= 5) add(90, '🎬', 'Estrela de Hollywood'); else if (c.act && c.act.lvl >= 3) add(70, '📺', 'Estrela da TV');
+  if (c.act && c.act.lvl >= 5) add(90, '🎬', 'Estrela de Boboywood'); else if (c.act && c.act.lvl >= 3) add(70, '📺', 'Estrela da TV');
   if (f('bbbWin')) add(75, '📺', 'Campeã' + (o === 'a' ? '' : 'o') + ' do BBB');
   if (G.fame >= 80) add(78, '🌟', 'Celebridade'); else if (G.fame >= 50) add(48, '⭐', 'Subcelebridade');
   if (f('godfather')) add(88, '👑', (o === 'a' ? 'Chefona' : 'Chefão') + ' da máfia');
@@ -143,7 +143,7 @@ AC.titles = G => {
   if ((f('marriages') || 0) >= 3) add(52, '💍', 'Romântic' + o + ' incorrigível');
   if ((f('trips') || 0) >= 10) add(46, '✈️', 'Viajante');
   if (f('topCareer')) add(50, '💼', 'Workaholic');
-  if (f('unicorn')) add(86, '🦄', 'Gênio das startups'); else if ((f('bizOpened') || 0) >= 1 && nw >= 5e6) add(60, '🏪', 'Empresári' + o + ' de sucesso');
+  if (f('unicorn')) add(86, '🦄', 'Gênio das startups'); else if ((f('bizOpened') || 0) >= 1 && nw >= 5e6 && (G.biz || []).some(b => B.real(b.value, G) >= 5e5)) add(60, '🏪', 'Empresári' + o + ' de sucesso');
   if (f('lotteryWin')) add(64, '🍀', 'Sortud' + o);
   if (G.me.age >= 100) add(70, '💯', 'Centenári' + o);
   if (G.me.age < 25) add(44, '🕯️', 'Partiu cedo demais');
@@ -166,7 +166,7 @@ AC.CHALLENGES = [
   { id: 'c_fuga', icon: '🏃', n: 'Fugir da prisão', chk: G => f('escaped') },
   { id: 'c_loteria', icon: '🍀', n: 'Ganhar na loteria', chk: G => f('lotteryWin') },
   { id: 'c_3cas', icon: '💍', n: 'Casar 3 vezes', chk: G => (f('marriages') || 0) >= 3 },
-  { id: 'c_hollywood', icon: '🎬', n: 'Chegar a Hollywood', chk: G => G.career.act && G.career.act.lvl >= 5 },
+  { id: 'c_hollywood', icon: '🎬', n: 'Chegar a Boboywood', chk: G => G.career.act && G.career.act.lvl >= 5 },
   { id: 'c_santo', icon: '😇', n: 'Morrer com karma de santo(a)', chk: G => G.karma >= 95 },
   { id: 'c_chefao', icon: '👑', n: 'Virar o Chefão da máfia', chk: G => f('godfather') },
   { id: 'c_doutor', icon: '📜', n: 'Doutorado antes dos 30', chk: G => G.edu.level >= 6 && G.me.age < 30 },

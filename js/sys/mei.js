@@ -330,7 +330,7 @@ const abrir = async (k, opt = {}) => {
     t = `Morando ${emPais(G)}, CNPJ brasileiro não serve: você começou como freelancer de ${low(A.n)} por lá, com o nome ${nomeQ(m)}. Sem DAS e sem INSS daqui; imposto, só o de renda.${kitT} ${ABRE[k]}`;
     B.memory(`Começou a trabalhar como freelancer (${nm})`, A.i);
   } else if (reg === 'me') {
-    t = (A.me ? 'Design gráfico não está na lista de atividades do MEI (é considerado trabalho intelectual), então ' : 'Como você já é dono' + (G.me.g === 'f' ? 'a' : '') + ' de outra empresa, a lei não deixa ser MEI, e ')
+    t = (A.me ? 'Design gráfico não está na lista de atividades do MEI (é considerado trabalho intelectual), então ' : 'Como você já é don' + (G.me.g === 'f' ? 'a' : 'o') + ' de outra empresa, a lei não deixa ser MEI, e ')
       + `${nomeQ(m)} nasceu como microempresa no Simples Nacional: contador, uns ${Math.round((SIMPLES[A.tp] || 0.06) * 100)}% de imposto sobre o faturamento e a sensação de ser CEO de uma firma de uma pessoa só.${kitT} ${ABRE[k]}`;
     B.memory(`Abriu a própria empresa (${nm})`, A.i);
   } else {

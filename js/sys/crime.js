@@ -117,13 +117,13 @@ B.on('year', G => {
   const jv = juvP(G);
   if (P.left <= 0) {
     G.prison = null;
-    B.log(jv ? 'Você cumpriu a medida e saiu da unidade socioeducativa. Na saída, a técnica te deu um abraço e o certificado da oficina. ☀️' : `Você cumpriu sua pena e saiu da prisão! O sol parece mais brilhante. ☀️`, 'good big');
+    B.log(jv ? 'Você cumpriu a medida e saiu da unidade socioeducativa. Na saída, a técnica te deu um abraço e o certificado da oficina. ☀️' : B.freshPick('cr_solto', ['Você cumpriu sua pena e saiu da prisão! O sol parece mais brilhante. ☀️', 'Pena cumprida até o último dia: você saiu da prisão com uma sacola, os documentos e a rua inteira na sua frente. Ela estava muito larga. ☀️', 'Você saiu da prisão e parou na primeira padaria. Demorou dez minutos para escolher: fazia tempo que ninguém perguntava o que você queria. ☀️', 'Você cumpriu a pena e saiu da prisão. O portão fez o mesmo barulho de sempre, só que do lado de lá. ☀️']), 'good big');
     B.memory(jv ? 'Saiu da unidade socioeducativa' : 'Saiu da prisão', '🔓');
     B.stat('hap', 15);
     return;
   }
   if (!P.gang && B.chance(0.15)) B.log(jv ? B.pick(['Teve confusão na ala C. Você ficou quiet' + B.o() + ' no seu canto.', B.g('Seu colega', 'Sua colega') + ' de quarto fala dormindo. Sobre futebol.', 'A comida da unidade hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou o campeonato de pingue-pongue da unidade.']) : B.pick(['Teve rebelião no pavilhão B. Você se escondeu debaixo do beliche.', B.g('Seu colega', 'Sua colega') + ' de cela ronca como um trator.', 'A comida da cadeia hoje foi "surpresa". Ninguém sabe o que era.', 'Você ganhou um campeonato de dominó na cadeia.']));
-  if (P.respect < 20 && B.chance(0.2)) { B.stat('hea', -B.rand(5, 15)); B.log(jv ? `${B.g('Uns internos mais velhos', 'Umas internas mais velhas')} te encurralaram no pátio até a monitora chegar.` : `Você apanhou de ${B.g('outros detentos', 'outras detentas')} no banho de sol.`, 'bad'); }
+  if (P.respect < 20 && B.chance(0.2)) { B.stat('hea', -B.rand(3, 8)); B.log(jv ? `${B.g('Uns internos mais velhos', 'Umas internas mais velhas')} te encurralaram no pátio até a monitora chegar.` : B.freshPick('cr_empurra', ['Teve empurrão na fila do banho de sol, e sobrou para você. Uma semana de joelho roxo e de passo curto.', 'Discutiram por causa do canal da TV do pavilhão, e o cotovelo que sobrou achou as suas costelas. Doeu rir por uns dias, e a ala estava engraçada.', 'Sumiu um rádio na galeria e, por um dia, acharam que era você. O rádio apareceu. O galo na sua testa ficou mais uma semana.', 'Você sentou no banco errado do refeitório. Ninguém explicou com palavras, e agora você sabe de quem é.', 'O jogo do pátio terminou em bolo de gente, e você estava embaixo do bolo. Ninguém lembra do placar.']), 'bad'); }
 }, 80);
 
 // ---------- telas ----------
@@ -251,7 +251,7 @@ const P = () => B.G.prison || { left: 0, total: 0, respect: 0 };
 // menor (ou quem cumpre medida no Centro Socioeducativo): internos e unidade em vez de detentos e presídio
 const juv = () => B.age() < 18 || /Socioeducativo/.test((B.G.prison && B.G.prison.name) || '');
 B.ev({ id: 'p_rebeliao', min: 12, max: 120, p: 0.12, once: false, prison: true, cond: G => !!G.prison, icon: '🔥', title: 'Rebelião!',
-  text: () => `${juv() ? B.g('Os internos', 'As internas') + ' da ala' : B.g('Os detentos', 'As detentas') + ' do pavilhão'} começaram uma rebelião. Colchões pegando fogo, gritaria e ${B.g('um cara de cueca', 'uma moça de pijama')} no telhado.`,
+  text: () => `${juv() ? B.g('Os internos', 'As internas') + ' da ala' : B.g('Os detentos', 'As detentas') + ' do pavilhão'} começaram uma rebelião. ${[`Colchões pegando fogo, gritaria e ${B.g('um cara de cueca', 'uma moça de pijama')} no telhado.`, 'O motivo oficial é a comida. O motivo real é o ventilador, quebrado desde o verão passado.', 'Bateram caneca na grade por uma hora, e alguém começou a cantar. Agora ninguém sabe se é protesto ou festa.'][((P() || {}).served || 0) % 3]}`,
   choices: [
     { t: 'Liderar a rebelião', fx: () => { if (B.chance(0.4)) { P().respect = B.clamp(P().respect + 25); B.fame(2); return { t: `Você virou o porta-voz da rebelião e conseguiu melhorias na comida. Lenda ${juv() ? 'da unidade' : 'do presídio'}!`, c: 'good' }; } P().left += 2; P().total += 2; return { t: 'A rebelião foi contida e você foi identificad' + B.o() + ' como líder. +2 anos.', c: 'bad' }; } },
     { t: 'Se esconder debaixo do beliche', fx: () => { P().respect = B.clamp(P().respect - 5); return 'Você passou 9 horas debaixo do beliche comendo bolacha. Sobreviveu.'; } },
@@ -269,14 +269,14 @@ B.ev({ id: 'p_carta', min: 12, max: 120, p: 0.15, once: false, prison: true, con
 B.ev({ id: 'p_artesanato', min: 12, max: 120, p: 0.12, once: false, prison: true, cond: G => !!G.prison, icon: '🧺', title: 'Oficina de artesanato',
   text: 'A prisão abriu uma oficina de artesanato. Dizem que ajuda na remição de pena.',
   choices: [
-    { t: 'Fazer tapetes de crochê', fx: G => { B.skill('desenho', 3); if (B.chance(0.4) && P().left > 1) { P().left--; return { t: 'Seus tapetes fizeram sucesso na feira da prisão. Remição: -1 ano!', c: 'good' }; } return 'Você fez um tapete torto, mas feito com amor.'; } },
-    { t: 'Esculpir sabonetes', fx: () => { B.skill('desenho', 4); B.stat('hap', 3); return 'Você esculpiu um sabonete em formato de pato. Obra-prima.'; } }
+    { t: 'Fazer tapetes de crochê', fx: G => { B.skill('desenho', 3); if (B.chance(0.4) && P().left > 1) { P().left--; return { t: 'Seus tapetes fizeram sucesso na feira da prisão. Remição: -1 ano!', c: 'good' }; } return B.freshPick('p_tapete', ['Você fez um tapete torto, mas feito com amor.', 'Seu tapete era para ser redondo. Ganhou cantos por conta própria, e ficou melhor.', 'Você errou a conta dos pontos e o tapete virou um gorro. A ala disputou o gorro.']); } },
+    { t: 'Esculpir sabonetes', fx: () => { B.skill('desenho', 4); B.stat('hap', 3); return B.freshPick('p_sabonete', ['Você esculpiu um sabonete em formato de pato. Obra-prima.', 'Você esculpiu um sabonete em formato de casa, com portinha. Ninguém teve coragem de usar.', 'Seu sabonete em formato de barco afundou no primeiro banho. O tema era realismo.', 'Você fez um busto do instrutor em sabonete de coco. O nariz ficou generoso, e ele pediu para levar.']); } }
   ] });
 B.ev({ id: 'p_protecao', min: 15, max: 90, p: 0.1, prison: true, cond: G => !!G.prison && !G.prison.gang, icon: '💪', title: 'Proteção',
   text: () => { const f = B.G.me.g === 'f', d = f ? 'dela' : 'dele', e = f ? 'ela' : 'ele'; return juv() ? `${f ? 'Uma interna mais velha e enorme' : 'Um interno mais velho e enorme'}, apelidad${f ? 'a' : 'o'} de Armário, oferece proteção em troca de umas tarefas: lavar a roupa ${d} e ouvir os poemas que ${e} escreve.` : `${f ? 'Uma detenta enorme apelidada' : 'Um detento enorme chamado'} de Armário oferece proteção em troca de "favores" (lavar a roupa ${d} e ouvir os poemas que ${e} escreve).`; },
   choices: [
     { t: 'Aceitar', fx: G => { P().respect = B.clamp(P().respect + 20); B.skill('escrita', 3); return { t: `Agora ninguém mexe com você. Os poemas ${B.g('do', 'da')} Armário são surpreendentemente bons.`, c: 'good' }; } },
-    { t: 'Recusar', fx: G => { if (B.chance(0.5)) { if (juv()) { B.stat('hap', -6); B.stat('hea', -3); return { t: `${B.g('O', 'A')} Armário não gostou da recusa e passou a te dar encontrões no pátio até ${B.g('um monitor', 'uma monitora')} intervir.`, c: 'bad' }; } B.stat('hea', -10); return { t: `${B.g('O', 'A')} Armário não gostou da recusa. Você levou uma surra no banho de sol.`, c: 'bad' }; } P().respect = B.clamp(P().respect + 10); return { t: `Você recusou com firmeza e ganhou o respeito ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } }
+    { t: 'Recusar', fx: G => { if (B.chance(0.5)) { if (juv()) { B.stat('hap', -6); B.stat('hea', -3); return { t: `${B.g('O', 'A')} Armário não gostou da recusa e passou a te dar encontrões no pátio até ${B.g('um monitor', 'uma monitora')} intervir.`, c: 'bad' }; } B.stat('hea', -5); return { t: `${B.g('O', 'A')} Armário não gostou da recusa e te deu um encontrão no corredor que valeu por três. Depois leu o poema mesmo assim.`, c: 'bad' }; } P().respect = B.clamp(P().respect + 10); return { t: `Você recusou com firmeza e ganhou o respeito ${juv() ? 'da ala' : 'do pavilhão'}.`, c: 'good' }; } }
   ] });
 B.on('afterYear', G => {
   if (!G.prison || G.dead) return;

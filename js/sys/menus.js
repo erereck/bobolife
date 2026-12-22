@@ -9,6 +9,8 @@ const UI = () => B.ui;
 // - ext.js monta a tela como sempre (itens do núcleo + B.addMenu) e entrega aqui; arrange só muda a ordem, os títulos e o que fica dobrado.
 // - Item dobrado continua em view.items, com hide: true: quem lê a lista (busca, robôs, outros pacotes) enxerga tudo.
 // - Só vai para uma dobra o que está nomeado neste arquivo. Item de pacote desconhecido fica sempre à vista, e nada se perde: o que sobrar entra no fim da tela.
+// - O que a pessoa já começou fica à vista; o que ela nunca abriu espera junto, com o nome na linha: COMECOU (Ações) e comecou (Carreira). Aceso (hot) nunca se esconde.
+// - Lugar de cada pacote: A_* em Ações, M_* na Ficha, a lista "casa" em Bens. Vale começo de nome: 'dc_' serve para tudo do pacote.
 const TETO = 12; // até aqui a tela não dobra nada
 
 // ---------- dobras ----------
@@ -61,7 +63,11 @@ const separa = items => {
   return P;
 };
 const tira = (P, f) => { const a = [], b = []; for (const it of P.L) (f(it) ? a : b).push(it); P.L = b; return a; };
-const tiraId = (P, ids) => { const L = tira(P, it => ids.includes(it._m || it.k)); return L.sort((a, b) => ids.indexOf(a._m || a.k) - ids.indexOf(b._m || b.k)); };
+const posId = (ids, k) => k ? ids.findIndex(x => x === k || (x.endsWith('_') && k.startsWith(x))) : -1;
+const tiraId = (P, ids) => { const n = it => posId(ids, it._m || it.k), L = tira(P, it => n(it) >= 0); return L.sort((a, b) => n(a) - n(b)); };
+// linhas mais baixas nas telas compridas (o toque continua com mais de 48px)
+const fino = out => { for (const it of out) if (it.t && !it.campo && !it.av && !/slim/.test(it.cls || '')) it.cls = (it.cls ? it.cls + ' ' : '') + 'slim'; return out; };
+const semVazio = L => L.filter((it, i) => { if (!it || !it.h) return true; const nx = L.slice(i + 1).find(Boolean); return !!nx && !nx.h; });
 const secao = (out, t, L, r) => { if (L.length) out.push(r ? { h: t, r } : { h: t }, ...L); };
 const real = G => !!(G.royal && G.royal.st !== 'deposto');
 const menuDe = (onde, id) => { // item pronto de outro pacote (com as condições dele), sem abrir a tela
@@ -134,23 +140,37 @@ MN.pendencias = (G = B.G) => pendencias(G).sort((a, b) => b.w - a.w).slice(0, 3)
 const campoBusca = () => ({ campo: 1, cls: 'find', icon: '🔎', t: 'Buscar em todos os menus', fn: () => UI().push(MN.viewBusca) });
 
 // ---------- Ações ----------
-const A_GENTE = ['zap', 'fe_festa', 'tr_ligar', 'sn_menu', 'redes', 'vo_menu', 'doar'];
-const A_PASSA = ['tc_menu', 'cz_menu', 'cs_cursos', 'lv_menu', 'hb_comp'];
+const A_GENTE = ['mq_quadro', 'zap', 'fe_festa', 'tr_ligar', 'sn_menu', 'redes', 'vo_menu', 'cv_menu', 'doar'];
+const A_PASSA = ['dc_', 'si_menu', 'tc_menu', 'cz_menu', 'cs_cursos', 'lv_menu', 'ce_lab', 'vs_espelho', 'fu_mundo', 'hb_comp'];
 const A_PAPEL = ['ci_top', 'licencas', 'ci_menu', 'testamento', 'nome', 'processar', 'emigrar'];
 const A_LADOB = ['crimes', 'apostas', 'loucuras', 'tattoo'];
 const GRUPO = { gente: 'gente', passa: 'passa', papel: 'papel', ladob: 'ladob' };
 // pacote novo: usa o grupo que ele declarou; sem isso, o texto decide (e na dúvida é passatempo)
 const palpite = it => GRUPO[it._g] || (x => /crime|golpe|aposta|cassino|rival|vinganca/.test(x) ? 'ladob' : /documento|cartorio|processo|imposto|titulo|visto|passaporte/.test(x) ? 'papel' : /amig|gente|famil|turma|vizinh|festa|mensagem|grupo|comunidade/.test(x) ? 'gente' : 'passa')(norm(it.t + ' ' + (it.s || '')));
+// já faz parte desta vida? O que ainda não faz vai para "Experimentar algo novo" (e a descoberta.js convida na hora certa)
+const COMECOU = {
+  mq_quadro: G => { const c = G.mq && G.mq.c; return !!c && (!!c.vi || G.year - (c.ua || 0) <= 2); },
+  cv_menu: G => !!(G.cv && G.cv.on),
+  ce_lab: G => !!(G.ce && (G.ce.p || (G.ce.l || []).some(I => !I.au))),
+  vs_espelho: G => !!(G.vs && G.vs.u),
+  fu_mundo: G => !!(G.fu && (G.fu.l || []).some(x => x && x[3])),
+  lv_menu: G => !!(G.lv && (G.lv.w || (G.lv.b || []).length)),
+  vo_menu: G => real(G) || !!(G.vo && (G.vo.c || G.vo.sg || (G.vo.hi || []).length)),
+  doar: G => !!(G.flags && G.flags.donated)
+};
+const usa = (G, it) => { const f = COMECOU[it._m || it.k]; if (it.hot || !f) return true; try { return !!f(G); } catch (e) { return true; } };
 const arrActs = (G, items) => {
   const P = separa(items), a = G.me.age, out = [];
   if (a >= 6) out.push(campoBusca());
   // pendências; a eleição e a festa do ano são itens de pacote: sobem em vez de aparecer duas vezes
   const pd = pendencias(G);
-  for (const it of P.L) if (it._m === 'ci_top') pd.push({ w: 90, it }); else if (it._m === 'fe_festa') pd.push({ w: 70, it });
+  for (const it of P.L) if (it._m === 'ci_top') pd.push({ w: a >= 70 ? 15 : 90, it }); else if (it._m === 'fe_festa') pd.push({ w: 70, it });
   const topo = pd.sort((x, y) => y.w - x.w).slice(0, 3).map(x => x.it);
   if (topo.length) { P.L = P.L.filter(it => !topo.includes(it)); topo.forEach(it => { it.cls = 'slim'; it.hot = true; }); secao(out, 'Pra resolver', topo); }
   out.push(...P.grade);
-  if (a < 12) { secao(out, 'Brincar e aprender', tiraId(P, ['desenho', 'tc_menu', 'cz_menu', 'cs_cursos', 'zap', 'vo_menu', 'loucuras', 'birra']).concat(tira(P, () => true))); return out; }
+  const novo = P.tot > TETO ? tira(P, it => !usa(G, it)) : []; // o que esta vida ainda não abriu
+  const novidade = () => { const D = []; dobra(D, 'a_novo', '🧭', 'Experimentar algo novo', novo); return D; };
+  if (a < 12) { secao(out, 'Brincar e aprender', tiraId(P, ['mq_quadro', 'desenho', 'si_menu', 'tc_menu', 'cz_menu', 'cs_cursos', 'zap', 'vo_menu', 'cv_menu', 'vs_espelho', 'fu_mundo', 'loucuras', 'birra']).concat(tira(P, () => true), novidade())); return P.tot > TETO ? fino(out) : out; }
   const novos = { gente: [], passa: [], papel: [], ladob: [] };
   const g = tiraId(P, A_GENTE), p = tiraId(P, A_PASSA), d = tiraId(P, A_PAPEL), l = tiraId(P, A_LADOB);
   tira(P, util).forEach(it => novos[palpite(it)].push(it));
@@ -158,10 +178,25 @@ const arrActs = (G, items) => {
   secao(out, 'Passatempos e estudo', p.concat(novos.passa));
   if (P.tot > TETO) {
     // o que chegou de pacote novo fica fora da dobra
-    const D = novos.papel.concat(novos.ladob); dobra(D, 'papelada', '🗂️', 'Papelada', d); dobra(D, 'ladob', '🌚', 'Lado B', l); comTitulo(out, 'De vez em quando', D);
+    const D = novos.papel.concat(novos.ladob, novidade()); dobra(D, 'papelada', '🗂️', 'Papelada', d); dobra(D, 'ladob', '🌚', 'Lado B', l); comTitulo(out, 'De vez em quando', D);
   } else { secao(out, 'Papelada', d.concat(novos.papel)); secao(out, 'Lado B', l.concat(novos.ladob)); }
-  out.forEach(it => { if (it.t && !it.campo && !/slim/.test(it.cls || '')) it.cls = (it.cls ? it.cls + ' ' : '') + 'slim'; });
-  return out;
+  return fino(out);
+};
+
+// ---------- preso ou fora da Terra ----------
+// a tela já vem curta e na ordem dela; aqui os itens de pacote que chegam soltos no fim ganham título e dobra, e título sem nada embaixo sai
+const arrLonge = (G, onde, items) => {
+  const L = items.filter(Boolean); let i = L.length; while (i > 0 && L[i - 1]._m && !L[i - 1].h) i--;
+  const fim = i > 0 && G.prison ? L.splice(i) : [], perto = fim.filter(it => it._m && it._m.startsWith('dc_')), resto = fim.filter(it => !perto.includes(it));
+  if (fim.length) {
+    let k = L.findIndex(it => it.h === 'Na unidade'); if (k < 0) k = L.push({ h: 'Na unidade' }) - 1;
+    let f = k + 1; while (f < L.length && !L[f].h) f++;
+    const ja = L.splice(k + 1, f - k - 1), T = ja.concat(resto), D = perto.concat(T.filter(it => !it.dis)), out = [];
+    primeiros(out, D.concat(T.filter(it => it.dis)), 4, 'x_uni', '⏳', 'Mais para passar o tempo');
+    L.splice(k + 1, 0, ...out);
+  }
+  const r = semVazio(L); if (onde === 'acts' && G.me.age >= 6) r.unshift(campoBusca());
+  return quantos(r) > 8 ? fino(r) : r;
 };
 
 // ---------- Diversão ----------
@@ -187,12 +222,17 @@ const arrPeople = (G, items) => {
   const sec = h => tira(P, it => !it._m && it._h === h);
   const amor = sec('Amor').sort(porLaco(p => PAR[p.rel] ?? 9)), fam = sec('Família').sort(porLaco(p => PERTO[p.rel] ?? 5)), ami = sec('Amigos').sort(porLaco(p => p.rel === 'melhoramigo' ? 0 : 1));
   const trab = sec('Trabalho').sort(porLaco(p => p.rel === 'chefe' ? 0 : 1)), pets = sec('Pets').sort(porLaco(() => 0)), outros = sec('Outros'), saud = sec('Saudades');
-  out.push(...tiraId(P, ['gv', 'zap', 'am', 'cu']), ...tira(P, () => true)); // atalhos de pacote (inclusive os novos) logo abaixo da grade
+  const enc = tiraId(P, ['pq']);
+  // com muita gente na lista, cada atalho vai para junto dos seus, e os rostos chegam antes; o que pede atenção fica em cima
+  const calmo = ids => muitos ? tira(P, it => !it.hot && posId(ids, it._m) >= 0) : [];
+  const dosPais = calmo(['cu']), arv = calmo(['ar']), turma = calmo(['am']), riv = calmo(['rv']);
+  out.push(...tiraId(P, ['gv', 'cu', 'zap', 'am', 'rv', 'ar']), ...tira(P, () => true)); // atalhos de pacote (inclusive os novos) logo abaixo da grade
+  if (muitos) fino(out);
   const n = L => L.length > 1 ? L.length + '' : '';
-  secao(out, 'Amor', amor);
+  secao(out, 'Amor', amor.concat(enc));
   if (!muitos) { secao(out, 'Família', fam, n(fam)); secao(out, 'Amigos', ami, n(ami)); secao(out, 'Trabalho', trab); secao(out, 'Pets', pets); secao(out, 'Outros', outros); secao(out, 'Saudades', saud, n(saud)); return out; }
-  if (fam.length) { out.push({ h: 'Família', r: n(fam) }); primeiros(out, fam, 5, 'p_fam', '👪', 'Mais família'); }
-  if (ami.length) { out.push({ h: 'Amigos', r: n(ami) }); primeiros(out, ami, 3, 'p_ami', '🫂', 'Mais amigos'); }
+  if (fam.length || dosPais.length || arv.length) { out.push({ h: 'Família', r: n(fam) }, ...fino(dosPais)); primeiros(out, fam, 5, 'p_fam', '👪', 'Mais família'); out.push(...fino(arv)); }
+  if (ami.length || turma.length || riv.length) { out.push({ h: 'Amigos', r: n(ami) }, ...fino(turma)); primeiros(out, ami, 3, 'p_ami', '🫂', 'Mais amigos'); out.push(...riv); }
   if (pets.length) { out.push({ h: 'Pets', r: n(pets) }); primeiros(out, pets, 2, 'p_pet', '🐾', 'Mais bichos'); }
   const resto = [];
   dobra(resto, 'p_trab', '💼', 'Do trabalho', trab); dobra(resto, 'p_out', '💔', 'Ex e desafetos', outros); dobra(resto, 'p_sau', '🕊️', 'Saudades', saud);
@@ -230,6 +270,7 @@ const comecou = (G, it) => {
   switch (it._m || it.icon) {
     case '🎤': case 'm2_career': return !!c.music;
     case '⚽': return !!c.fb;
+    case '🏅': return !!(G.ob && (G.ob.c || G.ob.pos || G.ob.pd || G.ob.hr || (G.ob.jg || []).length));
     case '🎬': return !!c.act;
     case '🏛️': return !!c.pol;
     case '🏪': return !!(G.biz && G.biz.length);
@@ -247,12 +288,13 @@ const arrCareer = (G, items) => {
   const esc = hE ? tira(P, it => (!it._m && !it.k && it._h === hE) || ['bl_boletim', 'es_turma', 'uv_faculdade'].includes(it._m)) : [];
   const est = tira(P, it => (!it._m && !it.k && it._h === 'Estudos') || it._m === 'uv_faculdade');
   const hJ = P.L.some(it => !it._m && it._h === 'Farda') ? 'Farda' : 'Emprego';
-  const emp = tira(P, it => !it._m && !it.k && it._h === hJ).concat(tiraId(P, ['tp_firma', 'wk_acoes']));
+  const emp = tira(P, it => !it._m && !it.k && it._h === hJ).concat(tiraId(P, G.job ? ['tp_firma', 'oc_dia', 'wk_acoes'] : ['tp_firma', 'wk_acoes']), G.job ? tira(P, it => it._m === 'm2_career' && it.icon === '⌨️') : []);
   const farda = hJ === 'Farda' && G.job ? tiraId(P, ['ml_forcas']) : [];
-  const trab = tiraId(P, ['vagas', 'mi_menu', 'bicos', 'ep_carteira']);
+  const trab = tiraId(P, ['vagas', 'mi_menu', 'bicos', 'ep_carteira', 'oc_dia']);
   const apos = tira(P, it => !it._m && !it.k && it._h === 'Aposentadoria');
   const notas = tira(P, it => it._h === 'Carreiras especiais' && !!it.note), vazio = tira(P, it => !!it.empty);
-  const esp = tira(P, util).concat(tira(P, () => true));
+  const show = tira(P, it => it._m === 'm2_career'), esp = tira(P, util).concat(tira(P, () => true)), im = esp.findIndex(it => it.icon === '🎤');
+  esp.splice(im + 1, 0, ...show); // o show anda junto da música
 
   const B1 = { // cada bloco escreve a sua seção
     coroa: () => secao(out, 'Realeza', coroa),
@@ -269,7 +311,7 @@ const arrCareer = (G, items) => {
       if (!emp.length) return;
       out.push({ h: hJ, r: P.h[hJ] });
       if (!muitos) return void out.push(...emp);
-      const um = emp.filter((it, i) => i < 1 || /^Meu emprego/.test(it.t) || EMP1.test(it.t) || it._m === 'tp_firma'), dois = emp.filter(it => !um.includes(it));
+      const um = emp.filter((it, i) => i < 1 || /^Meu emprego/.test(it.t) || EMP1.test(it.t) || it._m === 'tp_firma' || it._m === 'oc_dia'), dois = emp.filter(it => !um.includes(it));
       out.push(...um, ...farda); dobra(out, 'c_emp', '🏢', hJ === 'Farda' ? 'Mais no quartel' : 'Mais na firma', dois, 3);
     },
     trabalho: () => secao(out, G.job ? 'Outros trabalhos' : 'Trabalho', trab),
@@ -295,39 +337,42 @@ const arrCareer = (G, items) => {
   if (farda.length && !muitos) emp.push(...farda.splice(0));
   ordem.forEach(k => B1[k]());
   if (vazio.length) out.push(...vazio);
-  return out;
+  return muitos ? fino(out) : out;
 };
 
 // ---------- Bens ----------
 const arrAssets = (G, items) => {
   const P = separa(items), out = [], muitos = P.tot > TETO;
   out.push(...tira(P, it => !!it.html && !it._m), ...P.grade);
-  const casa = tiraId(P, ['hm_casa', 'cp_casa']), bens = tira(P, it => !it._m && it._h === 'Seus bens'), vazio = tira(P, it => !!it.empty), guard = tiraId(P, ['vl_carteira', 'ep_fgts_bens', 'hl_assets']);
-  secao(out, 'Onde você mora', casa);
+  const casa = tiraId(P, ['hm_casa', 'dc_', 'cp_casa', 'si_bens']), raro = tiraId(P, ['fu_bens']), bens = tira(P, it => !it._m && it._h === 'Seus bens'), vazio = tira(P, it => !!it.empty), guard = tiraId(P, ['vl_carteira', 'ep_fgts_bens', 'hl_assets']);
+  secao(out, casa.some(it => it._m === 'si_bens') ? 'Casa e terra' : 'Onde você mora', casa);
   if (bens.length) {
     // casa e veículos antes das miudezas, na ordem em que foram comprados
     const nv = it => it.meter ? 0 : 1, L = bens.map((it, i) => [nv(it), i, it]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]);
     out.push({ h: 'Seus bens', r: P.h['Seus bens'] });
     if (muitos) primeiros(out, L, 4, 'b_bens', '📦', 'Mais bens', 3); else out.push(...L);
   } else out.push(...vazio);
+  secao(out, 'Que não têm preço', raro);
   secao(out, 'Documentos e guardados', guard.concat(tira(P, () => true)));
-  return out;
+  return muitos ? fino(out) : out;
 };
 
 // ---------- Ficha ----------
-const M_AGORA = ['royal', 'gl_ficha', 'gr_ficha', 'ds_ficha'], M_LEMB = ['momentos', 'album', 'arvore', 'if_livro', 'bl_hist', 'hl_me', 'fe_minhas'], M_MARCA = ['daily', 'uv_dr', 'hb_shelf', 'cd_me', 'tc_me', 'px_stats', 'px_clips', 'lv_me', 'tr_origem', 'fn_epi'];
+const M_AGORA = ['royal', 'gl_ficha', 'gr_ficha', 'ds_ficha', 'vs_espelho'], M_LEMB = ['momentos', 'el', 'album', 'ln', 'arvore', 'mq_arq', 'oc_gente', 'if_livro', 'bl_hist', 'hl_me', 'fe_minhas'], M_MARCA = ['daily', 'uv_dr', 'ce_me', 'cn_me', 'mu_ouvir', 'pl_cid', 'lv_me', 'hb_shelf', 'cd_me', 'tc_me', 'px_stats', 'px_clips', 'tr_origem', 'fn_epi'];
 const arrMe = (G, items) => {
   const P = separa(items), out = [...P.grade], muitos = P.tot > TETO;
   const hab = tira(P, it => !it._m && it._h === 'Habilidades'), deus = tira(P, it => !it._m && it._h === 'Modo Deus'), sonho = tira(P, it => !it._m && it._h === 'Sonho de vida');
+  const vida = tira(P, it => it._m === 'ql'), tiraR = tira(P, it => it._m === 'vs_espelho' && !!it.html); // a fila de retratos abre as lembranças
   const agora = tiraId(P, M_AGORA), lemb = tiraId(P, M_LEMB), marca = tiraId(P, M_MARCA), novos = tira(P, () => true);
+  secao(out, 'Vida pronta', vida);
   secao(out, 'Sonho de vida', sonho);
   secao(out, 'Sua fase', agora.concat(novos));
-  const parte = (t, L, n, key, icon, tm) => { if (!L.length) return; out.push({ h: t }); if (muitos) primeiros(out, L, n, key, icon, tm, 2); else out.push(...L); };
-  parte('Lembranças', lemb, 3, 'm_lemb', '🗃️', 'Mais lembranças');
+  const parte = (t, L, n, key, icon, tm, antes = []) => { if (!L.length && !antes.length) return; out.push({ h: t }, ...antes); if (muitos) primeiros(out, L, n, key, icon, tm, 2); else out.push(...L); };
+  parte('Lembranças', lemb, 3, 'm_lemb', '🗃️', 'Mais lembranças', tiraR);
   parte('Suas marcas', marca, 3, 'm_marca', '🎖️', 'Mais sobre você');
   parte('Habilidades', hab, 3, 'm_hab', '💪', 'Mais habilidades');
   secao(out, 'Modo Deus', deus);
-  return out;
+  return muitos ? fino(out) : out;
 };
 
 const TELA = { acts: arrActs, fun: arrFun, people: arrPeople, person: arrPerson, career: arrCareer, assets: arrAssets, me: arrMe };
@@ -338,7 +383,7 @@ MN.arrange = (onde, v, arg) => {
   let novo = null;
   if (onde === 'menu') novo = confinado() ? lista : [campoBusca(), ...lista];
   else if (G.me.age < 3 || G.dead) return v;
-  else if ((G.prison || B.away()) && onde !== 'me' && onde !== 'person') novo = onde === 'acts' && G.me.age >= 6 ? [campoBusca(), ...lista] : null; // preso ou fora da Terra: a tela já é curta e tem ordem própria
+  else if ((G.prison || B.away()) && onde !== 'me' && onde !== 'person') novo = arrLonge(G, onde, lista);
   else if (TELA[onde]) novo = TELA[onde](G, lista, arg);
   if (!novo) return v;
   const S = new Set(novo), falta = lista.filter(it => it && (util(it) || it.html || it.note || it.empty) && !S.has(it));
@@ -415,7 +460,7 @@ const SIN = [
   [/^imposto/, 'ir leao receita declaracao taxa'], [/cartao/, 'credito fatura limite'], [/previdencia/, 'aposentadoria guardar'],
   [/emprestimo/, 'dinheiro divida credito banco'], [/^poupanca|^tesouro/, 'investir guardar dinheiro render renda fixa'],
   [/^imoveis/, 'casa apartamento comprar alugar aluguel morar mudar'], [/^alugar|^voce aluga/, 'aluguel casa apartamento morar'],
-  [/^comprar a casa|^minha casa propria/, 'financiamento imovel apartamento fgts corretor'],
+  [/^comprar a casa|^papeis da casa/, 'financiamento imovel apartamento fgts corretor casa propria escritura parcela'],
   [/^minha casa$/, 'morar reforma decorar mudanca mudar sair vizinho quarto faxina'],
   [/^veiculos/, 'carro moto bicicleta comprar concessionaria automovel'], [/^luxo/, 'joia relogio iate jatinho barco helicoptero caro'],
   [/^shopping/, 'comprar compras loja roupa celular videogame presente notebook'], [/^negocios|^empreender/, 'empresa abrir negocio loja franquia dono socio empresario'],
@@ -428,10 +473,10 @@ const SIN = [
   [/^faculdade/, 'enem vestibular universidade curso superior diploma medicina direito engenharia fies prouni estudar'],
   [/^curso tecnico/, 'profissionalizante estudar'], [/^pos graduacao/, 'mestrado doutorado estudar'], [/^supletivo/, 'eja escola terminar ensino medio diploma'],
   [/^estudar mais/, 'nota escola prova aprender'], [/^boletim|^historico escolar/, 'nota notas escola materia recuperacao'], [/^atividades extra/, 'clube esporte gremio teatro'],
-  [/^musica|^carreira musical|show ao vivo/, 'cantar cantor cantora banda show disco artista'], [/^atuacao/, 'ator atriz novela filme teatro hollywood artista'],
+  [/^musica|^carreira musical|^fazer um show|^sua musica/, 'cantar cantor cantora banda show disco artista compor gravar'], [/^atleta/, 'esporte olimpiadas medalha treinar judo natacao skate xadrez ginastica atletismo volei professor'], [/^atuacao/, 'ator atriz novela filme teatro hollywood artista'],
   [/^politica/, 'vereador prefeito presidente candidato partido eleicao deputado'], [/^futebol|jogador.* de futebol/, 'jogar bola peneira clube atleta profissional'],
   [/^bobo brother/, 'bbb reality big brother programa tv'], [/^forcas armadas/, 'exercito militar quartel soldado marinha aeronautica'], [/^programa espacial/, 'astronauta marte foguete espaco nasa'],
-  [/^momentos/, 'historia linha do tempo lembranca'], [/^album/, 'foto fotos lembranca'], [/^arvore/, 'parentes genealogia familia'], [/epitafio/, 'tumulo lapide morte frase'],
+  [/^momentos/, 'historia linha do tempo lembranca'], [/^experimentar/, 'novidade novo descobrir'], [/^visitas/, 'carta familia prisao'], [/^album/, 'foto fotos lembranca'], [/^arvore/, 'parentes genealogia familia'], [/epitafio/, 'tumulo lapide morte frase'],
   [/casamento|^marcar o casa|^renovar os votos/, 'casar noivado noivar alianca'], [/divorcio|^terminar$/, 'separar separacao largar fim'], [/^conversar/, 'falar papo bater papo ligar'], [/^passar tempo/, 'sair passear juntos'], [/^dar presente/, 'presentear aniversario'],
   [/^abracar/, 'abraco carinho beijo'], [/^dar em cima|^encontro romantico|^noite romantica/, 'beijar beijo namorar flertar paquerar jantar'], [/^discutir|^insultar|^sair na mao/, 'brigar briga xingar bater'], [/^contratar um|^casa de repouso/, 'cuidadora enfermeira asilo idoso'], [/^dar mesada/, 'dinheiro filho'],
   [/^estatisticas/, 'numeros dados resumo'], [/^sua personalidade/, 'tracos jeito'], [/^metas/, 'objetivo ano novo'], [/^destino/, 'vidente capsula do tempo futuro previsao apelido'],

@@ -144,10 +144,11 @@ const own = r => {
 };
 const word = O => { const f = O.g === 'f' ? 1 : 0; if (O.k === 'ant') return ''; if (B.G && B.G.royal && RW[O.k]) return RW[O.k][f]; return (KW[O.k] || KW.vo)[f]; };
 const named = O => O.k !== 'mae' && O.k !== 'pai' && O.k !== 'ant' && !!O.f;
+const nm2 = O => (O.f && (O.k === 'mae' || O.k === 'pai') && B.G && (B.G.npcs || []).filter(p => p && p.rel === O.k).length > 1 ? ' ' + O.f : ''); // duas mães ou dois pais: diz qual
 // "da vó Nair", "da sua mãe", "do seu pai", "da família"
-const deQ = O => O.k === 'ant' ? 'da família' : named(O) ? `d${O.g === 'f' ? 'a' : 'o'} ${word(O)} ${O.f}` : `d${O.g === 'f' ? 'a sua' : 'o seu'} ${word(O)}`;
+const deQ = O => O.k === 'ant' ? 'da família' : named(O) ? `d${O.g === 'f' ? 'a' : 'o'} ${word(O)} ${O.f}` : `d${O.g === 'f' ? 'a sua' : 'o seu'} ${word(O)}${nm2(O)}`;
 // sujeito: "a vó Nair", "sua mãe"
-const quem = O => O.k === 'ant' ? 'alguém da família' : named(O) ? `${O.g === 'f' ? 'a' : 'o'} ${word(O)} ${O.f}` : `${O.g === 'f' ? 'sua' : 'seu'} ${word(O)}`;
+const quem = O => O.k === 'ant' ? 'alguém da família' : named(O) ? `${O.g === 'f' ? 'a' : 'o'} ${word(O)} ${O.f}` : `${O.g === 'f' ? 'sua' : 'seu'} ${word(O)}${nm2(O)}`;
 const Quem = O => cap(quem(O));
 const dele = O => (O.g === 'f' ? 'dela' : 'dele');
 const ele = O => (O.g === 'f' ? 'ela' : 'ele');
@@ -635,7 +636,8 @@ const deathLine = (G, r) => {
   if (p >= 100 && !free(G)) return `🕯️ ${Quem(O)} se foi, e ${dA(r)} ficou com você. Por enquanto, só na memória: cada passo, cada pitada, guardados até você voltar para uma cozinha.`;
   if (p >= 100) return `🕯️ ${Quem(O)} se foi, e ${dA(r)} ficou com você. No primeiro domingo sem ${ele(O)}, você fez do jeitinho ${dele(O)}, e a casa inteira ficou em silêncio.`;
   if (p >= 35) return `🕯️ Com a partida ${deQ(O)}, ${dA(r)} virou lembrança. Ninguém anotou as medidas. Você sabe mais ou menos, e vai ter que acertar o resto de memória.`;
-  return `🕯️ Com a partida ${deQ(O)}, ${dA(r)} ${dele(O)} virou lembrança. Ninguém anotou a receita. Fica o cheiro, na memória da família.`;
+  if (p >= 10 && typeof st(G).dom === 'number' && free(G)) return `🕯️ ${Quem(O)} se foi, e o avental ficou com você. ${cap(dA(r))} ainda não sai igual. Ninguém comenta, e todo mundo repete o prato.`;
+  return B.freshPick('cz_luto', [`🕯️ Com a partida ${deQ(O)}, ${dA(r)} ${dele(O)} virou lembrança. Ninguém anotou a receita. Fica o cheiro, na memória da família.`, `🕯️ Depois que ${quem(O)} se foi, a família tentou fazer ${dA(r)} três vezes. Falta alguma coisa, e todo mundo sabe o que é.`, `🕯️ Ninguém lembrou de pedir a receita a tempo: ${quem(O)} se foi e levou ${dA(r)} junto. No primeiro Natal, a travessa ficou vazia no lugar de sempre.`]);
 };
 B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;
@@ -946,7 +948,7 @@ B.ev(B.evCap({ id: 'cz_prisao', min: 16, max: 100, p: 0.05, prison: true,
     const r = recById(G, c.rid); if (!r) return null;
     return fresh('cz_pris', [
       `Na fila do bandejão, você fechou os olhos e tentou lembrar do cheiro ${de(r)}. Quase deu certo, até chegar a sua vez.`,
-      `Um colega de cela passou a noite contando da comida da avó dele. Você contou ${the(r)}. Ninguém dormiu, de fome.`,
+      `${B.g('Um colega de cela passou a noite contando da comida da avó dele', 'Uma colega de cela passou a noite contando da comida da avó dela')}. Você contou ${the(r)}. Ninguém dormiu, de fome.`,
       `Quinta-feira é dia de feijão na unidade. Não chega aos pés ${de(r)}, mas você come pensando ${dish(r)[1] === 'a' ? 'nela' : 'nele'}.`
     ]);
   } }, CAP({ cd: 4, max: 2 })));

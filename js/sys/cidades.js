@@ -179,7 +179,7 @@ const climaArr = (f, c) => {
 const comidaPrimeira = (f, c) => fresh('cd_comida1', [
   () => `Você descobriu que ${f.co[0]} é coisa séria ${em(c)}, e aprendeu a pedir ${f.co[1]} sem apontar.`,
   () => `Logo no segundo dia, um vizinho apareceu com ${f.co[B.rand(0, 2)]} "para dar as boas-vindas". Você aceitou, e a vizinhança aprovou.`,
-  () => `A primeira refeição na cidade nova foi ${f.co[1]}, comprado na esquina. Você voltou no dia seguinte, e no outro também.`,
+  () => `A primeira refeição na cidade nova foi ${f.co[1]}, direto da esquina. Você voltou no dia seguinte, e no outro também.`,
   () => `No primeiro fim de semana, você foi atrás de ${f.co[0]} e descobriu que cada morador tem o seu lugar preferido, e uma opinião forte sobre os outros.`,
   () => `Você pediu ${f.co[2] || f.co[0]} do jeito errado e o atendente corrigiu com toda a paciência do mundo. Na segunda vez, já saiu certo.`
 ].concat(f.bb ? [() => `Você descobriu que ${f.bb} ${em(c)} não é bebida, é ritual.`] : []))();
@@ -215,7 +215,7 @@ const mudar = async city => {
   const own = (G.assets || []).filter(a => a.kind === 'casa' && a !== cur && casaEm(a, city));
   const rents = RENTS.filter(r => !(fam.n && !r[2])).map(([nm, c]) => { const cost = Math.round(c * f.ca / 100) * 100; return { nm, cost, y: P(cost) }; })
     .filter(r => r.y <= inc * 0.45 || G.money >= r.y * 2);
-  if (!own.length && !rents.length) return { t: `Nenhum proprietário ${em(city)} topou alugar sem renda comprovada e sem fiador. Melhor juntar um dinheiro antes da mudança.`, icon: '🙅' };
+  if (!own.length && !rents.length) return { t: G.job ? `O seu salário não passou na análise de nenhum aluguel ${em(city)}, e a palavra "fiador" esvaziou o grupo da família. Melhor juntar um dinheiro antes da mudança.` : `Nenhum proprietário ${em(city)} topou alugar sem renda comprovada e sem fiador. Melhor juntar um dinheiro antes da mudança.`, icon: '🙅' };
   const opts = (G.money >= mv ? own : []).map(h => ({ h, t: `📦 Morar no seu imóvel: ${h.name}${h.tenant ? ' (o inquilino sai)' : ''} · ${R$(mv)} de frete` }))
     .concat(rents.filter(r => G.money >= mv + caucao(r.y)).map(r => ({ r, t: `🔑 ${r.nm} · ${R$(r.y)}/ano · ${R$(mv + caucao(r.y))} na entrada` })));
   if (!opts.length) { const min = Math.min(...(own.length ? [mv] : []), ...rents.map(r => mv + caucao(r.y))); return { t: `A mudança ${pra(city)} sai pelo menos ${R$(min)} entre frete${rents.length ? ' e caução' : ''}. Seu saldo pediu para ficar mais um pouco.`, icon: '💸' }; }
@@ -260,7 +260,11 @@ const mudar = async city => {
   const famT = [];
   if (fam.par) famT.push(B.pick([`${B.first(fam.par)} foi junto e já escolheu o lado da cama.`, `${B.first(fam.par)} foi junto e passou a primeira semana procurando a caixa das panelas.`, `${B.first(fam.par)} foi junto e já fez amizade com a vizinhança antes de você.`]));
   if (fam.minors.length) famT.push(kidLine(fam.minors));
-  if (fam.adults.length) famT.push(fam.adults.length > 1 ? `${joinE(fam.adults.map(k => B.first(k)))} ficaram ${em(from)} e prometeram visitar no Natal.` : `${B.first(fam.adults[0])} ficou ${em(from)} e prometeu visitar no Natal.`);
+  // cdOnde = cidade onde o filho adulto ficou: na mudança seguinte ele não "fica" de novo num lugar onde nunca morou
+  const fica = fam.adults.filter(k => !k.cdOnde || k.cdOnde === from), perto = fam.adults.filter(k => k.cdOnde === city);
+  fica.forEach(k => { k.cdOnde = from; });
+  if (fica.length) famT.push(fica.length > 1 ? `${joinE(fica.map(k => B.first(k)))} ficaram ${em(from)} e prometeram visitar no Natal.` : `${B.first(fica[0])} ficou ${em(from)} e prometeu visitar no Natal.`);
+  if (perto.length) famT.push(`${joinE(perto.map(k => B.first(k)))} já ${perto.length > 1 ? 'moram' : 'mora'} ${em(city)}: agora o almoço de domingo cabe no domingo.`);
   if (longeT) famT.push(longeT);
   const pet = B.npcs('pet').find(p => p.alive !== false && (p.species === 'Cachorro' || p.species === 'Gato'));
   if (pet) famT.push(`${B.gp(pet, 'O', 'A')} ${B.first(pet)} estranhou a casa nova por uma semana e depois escolheu o melhor canto do sofá.`);
@@ -269,14 +273,25 @@ const mudar = async city => {
   else {
     B.log(`🧭 Primeira semana ${em(city)}. ${fresh('cd_clima', climaArr(f, city))} ${comidaPrimeira(f, city)}`);
     B.log(licao(f, city));
-    if (natal && natal !== city) B.log(`Saudade ${de(natal)}: ${B.pick([`você já sente falta de ${FICHA[natal].co[0]} e do jeito de falar de lá.`, `a primeira coisa que você procurou foi um lugar que fizesse ${FICHA[natal].co[0]} do jeito de casa. Não achou.`])}`);
+    if (natal && natal !== city) B.log(`Saudade ${de(natal)}: ${fresh('cd_saud', [() => `você já sente falta de ${FICHA[natal].co[0]} e do jeito de falar de lá.`, () => `a primeira coisa que você procurou foi um lugar que fizesse ${FICHA[natal].co[0]} do jeito de casa. Não achou.`, () => 'você ainda diz "lá em casa" querendo dizer a cidade inteira.'])()}`);
   }
-  if (G.job) B.log(B.pick(['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']));
+  if (G.job) B.log(fresh('cd_trab', ['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']));
   else if (G.edu && ['facul', 'tecnico', 'pos'].includes(G.edu.stage)) B.log('Você transferiu a matrícula. A secretaria pediu sete documentos e uma foto 3x4 que ninguém tinha.');
   const resumo = volta ? `🚚 Você voltou ${pra(city)}, a terra natal. ${casa}` : `🚚 Vida nova ${em(city)}! ${casa} ${fam.n ? 'A família foi junto, e as caixas' : 'As caixas'} vão ficar no corredor por pelo menos um ano.`;
   return { t: resumo, icon: '🚚', c: 'good', nolog: true };
 };
 CD.mudar = mudar;
+// foi morar num imóvel seu em outra cidade (Bens): a cidade vai junto, com frete e uma linha no diário
+CD.segue = a => {
+  const G = B.G;
+  if (!a || a.si || (G.country || 'BR') !== 'BR' || !FICHA[G.city]) return;
+  const c = Object.keys(FICHA).find(x => x !== G.city && casaEm(a, x));
+  if (!c) return;
+  const de0 = G.city, mv = freteDe(G, c), volta = natalBR(G) === c;
+  B.money(-mv); G.city = c; track(G); B.limit('cd_mudar', 1); B.incFlag('cd_mudancas');
+  B.memory(volta ? `Voltou ${pra(c)}, a terra natal` : `Mudou-se ${pra(c)}`, '🚚');
+  B.log(`🚚 A casa nova fica em outra cidade, e você foi junto: saiu ${de(de0)} ${pra(c)}, com ${R$(mv)} de frete.${G.job ? ' No trabalho, a transferência saiu.' : ''} ${volta ? 'De volta à terra natal.' : `Primeira lição ${de(c)}: "${FICHA[c].so}". ${FICHA[c].sx}`}`, 'good');
+};
 CD.bloqueio = bloqueio;
 CD.ficha = FICHA;
 CD.info = c => FICHA[c] || null;

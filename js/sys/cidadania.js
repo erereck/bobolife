@@ -187,7 +187,7 @@ const fecha = (G, el, code, cand, r) => {
   if (['v', 'c', 'x', 'n'].includes(code) && !s.first) {
     s.first = el.y;
     const a = G.me.age - (G.year - el.y);
-    B.memory(`Votou pela primeira vez, aos ${a} anos`, '🗳️');
+    if (!(G.gen > 1 && a > 25)) B.memory(`Votou pela primeira vez, aos ${a} anos`, '🗳️'); // quem entra na história já adulto votou antes
   }
   return extra;
 };
@@ -251,7 +251,7 @@ const AUTO_V70 = [
 ];
 const AUTO_S = [
   y => `Nas eleições de ${y}, com os direitos políticos suspensos pela condenação, você só acompanhou a apuração pelo rádio do pavilhão.`,
-  y => `Nas eleições de ${y}, condenad${o()}, você ficou sem voto. Um colega de cela fez bolão do resultado valendo maços de bolacha.`,
+  y => `Nas eleições de ${y}, condenad${o()}, você ficou sem voto. ${B.g('Um', 'Uma')} colega de cela fez bolão do resultado valendo maços de bolacha.`,
   y => `Eleições de ${y}: preso provisório vota em seção especial, mas quem já foi condenado fica com os direitos políticos suspensos até o fim da pena. Era o seu caso.`,
   y => `Nas eleições de ${y}, o pavilhão inteiro acompanhou a apuração por um radinho de pilha. Votar, ninguém votou: condenação suspende os direitos políticos.`,
   y => `Nas eleições de ${y}, você descobriu que o carro de som não entra em presídio. Foi a única vantagem de estar sem direitos políticos.`
@@ -1051,4 +1051,6 @@ const quitar = G => { const s = st(G), v = devido(G, s); B.money(-v); s.mul = 0;
 }
 
 CI.situ = situ; CI.brasileiro = brasileiro; CI.pend = pend; CI.autoResolve = autoResolve;
+// a noite da apuração (politica.js) já contou o seu voto: fecha a eleição aberta como voto em si, sem linha no diário
+CI.votouEmSi = (G, t2) => { const el = elAberta(G); if (!el || !podeVotarAgora(G)) return false; el.t2 = t2 ? 1 : 0; fecha(G, el, 'c'); st(G).hab = 'v'; return true; };
 })();
