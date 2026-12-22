@@ -94,7 +94,11 @@ const dorTxt = () => fp('dor', [
   `Você mordeu ${fora() ? 'um caramelo duro' : 'um pé de moleque'} e um dente reclamou com uma dor que subiu até a orelha.`,
   'O dente que você vinha ignorando há meses resolveu se manifestar no meio do almoço de domingo.',
   'Uma dor de dente te fez entender, enfim, por que existem músicas tristes.',
-  'Você tomou um gole de água gelada e sentiu um choque que foi do dente até a alma. Uma cárie antiga veio cobrar os juros.'
+  'Você tomou um gole de água gelada e sentiu um choque que foi do dente até a alma. Uma cárie antiga veio cobrar os juros.',
+  'Seu dente resolveu doer na véspera de feriado, como manda a tradição dos dentes.',
+  'Você passou três dias mastigando só do lado esquerdo, com muita técnica, até o dente do lado direito vencer.',
+  'Um pedaço de dente saiu junto com a torrada. O resto dele não gostou de ficar sozinho e começou a doer.',
+  'Você colocou cravo no dente, bochechou água com sal e seguiu todos os conselhos do grupo da família. O dente continuou doendo.'
 ]);
 const dor = (G, s, a) => {
   const y = G.year;
@@ -113,7 +117,7 @@ const dor = (G, s, a) => {
   let via;
   if (royal()) via = 'real';
   else if (s.od) via = 'od';
-  else if (B.cash() >= P(2500) && B.chance(0.5)) via = 'part';
+  else if (B.cash() >= P(2500) && B.chance(B.cash() >= P(100000) ? 1 : 0.5)) via = 'part';
   else via = fora() ? 'pub' : 'sus';
   const ext = (via === 'sus' || via === 'pub') && B.chance(0.45);
   if (ext) s.dp = Math.min(28, s.dp + 1); else s.cn++;

@@ -136,6 +136,8 @@ const nomeLivre = g => {
     if (p.alive) { vivos.add(p.first); used.add(p.first); continue; }
     if (gone.has(p.id) || p.snTurma || (LUTO.includes(p.rel) && (p.deathYear == null || G.year - p.deathYear <= 15))) used.add(p.first);
   }
+  // fora do Brasil e de Portugal, a turma da praça tem nome do lugar
+  if (B.G && B.G.country && B.G.country !== 'BR' && B.G.country !== 'PT') return B.freshName(g, B.G.country);
   const pool = NOMES[g].filter(n => !used.has(n));
   if (pool.length) return B.pick(pool);
   const pool2 = NOMES[g].filter(n => !vivos.has(n)); // sem saída: pelo menos ninguém vivo com o mesmo nome

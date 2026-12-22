@@ -924,11 +924,11 @@ const arcPlay = async g => {
   if (isRec) { rec[g.k] = pts; B.saveMeta(); }
   B.stat('hap', 1 + Math.floor(Math.random() * 3) + (isRec ? 2 : 0));
   const by = sponsor ? ` (Ficha patrocinada ${sponsor.rel === 'mae' ? 'pela sua mãe' : 'pelo seu pai'}.)` : '';
-  if (l && l.quit) return { t: `Você largou a partida de ${g.n} no meio. A máquina engoliu a ficha.${by}`, icon: g.icon, keep: true };
+  if (l && l.quit) return { t: `Você largou a partida de ${g.n} no meio. A máquina engoliu a ficha.${by}`, icon: g.icon, keep: true, nolog: true };
   const txt = isRec
     ? (old == null ? `${g.n}: ${g.u(pts)}. Primeiro recorde registrado na máquina!` : `${g.n}: ${g.u(pts)}. 🏆 NOVO RECORDE! (antes: ${g.u(old)})`)
     : `${g.n}: ${g.u(pts)}.${old != null ? ` Seu recorde continua ${g.u(old)}${pts === old ? ' (igualou!)' : ''}.` : ' Tente de novo!'}`;
-  return { t: txt + by, icon: isRec ? '🏆' : g.icon, c: isRec ? 'good' : '', confetti: isRec && old != null, keep: true };
+  return { t: txt + by, nolog: !(isRec && old != null && B.limit('m2_arcrec', 1)), icon: isRec ? '🏆' : g.icon, c: isRec ? 'good' : '', confetti: isRec && old != null, keep: true };
 };
 const viewArcade = () => {
   const rec = arcRec(), left = Math.max(0, ARC_MAX - B.used('m2_arcade')), price = B.fmt(B.price(5));

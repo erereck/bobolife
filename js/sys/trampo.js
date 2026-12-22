@@ -127,7 +127,7 @@ const saida = G => {
   B.npcs('colega').forEach(p => { if (p.age >= 18) p.rel = 'conhecido'; });
   t.ex = t.ex.slice(-8);
   t.cast = []; t.firma = false; t.saiuY = G.year;
-  if (nomes.length === 1) B.log(B.freshPick('tp_saida1', [`${nomes[0]} virou ex-colega. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${nomes[0]} ficou só no status: "saudade dessa gente".`, `${nomes[0]} agora é ex-colega. Vocês ainda curtem as fotos um do outro, de longe.`]), '');
+  if (nomes.length === 1) B.log(B.freshPick('tp_saida1', [`${nomes[0]} virou ex-colega. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${nomes[0]} ficou só no status: "saudade dessa gente".`, `${nomes[0]} agora é ex-colega. De longe, vocês ainda trocam curtida em foto de almoço.`]), '');
   else if (nomes.length) B.log(B.freshPick('tp_saidaN', [`${listaNomes(nomes)} viraram ex-colegas. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${listaNomes(nomes)} ficaram só no status: "saudade dessa gente".`, `${listaNomes(nomes)} agora são ex-colegas. Vocês ainda curtem as fotos uns dos outros, de longe.`]), '');
   amigos.forEach(p => B.log(`${nome(p)} não virou ex-colega: virou ${B.gp(p, 'amigo', 'amiga')} sem crachá. O almoço agora é no fim de semana.`, 'good'));
 };
@@ -223,7 +223,7 @@ B.on('year', G => {
   // puxa-saco: rouba a cena (e às vezes a sua ideia) na frente da chefia
   const ps = porK(G, 'puxasaco')[0];
   if (ps && B.chance(0.3)) {
-    if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, 'bad'); }
+    if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
     else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`]), '');
   }
 
@@ -231,7 +231,7 @@ B.on('year', G => {
   const f = fofOf(G);
   if (f && B.chance(0.25)) {
     if (B.chance(0.5)) { B.bond(b, -3); B.log(`${nome(f)} contou no cafezinho que você ${B.pick(COISAS(G))}. A história chegou na sala ${doChefe(b)} antes do seu almoço.`, 'bad'); }
-    else { B.bond(b, 2); B.log(`${nome(f)} espalhou pela firma que você segurou a equipe num prazo impossível. Foi exagero, mas ${oChefe(b)} ficou sabendo.`, 'good'); }
+    else { B.bond(b, 2); B.log(B.freshPick('tp_fofboa', [`${nome(f)} espalhou pela firma que você segurou a equipe num prazo impossível. Foi exagero, mas ${oChefe(b)} ficou sabendo.`, `${nome(f)} contou para três andares que você resolveu sozinh${B.o()} o problema do cliente. Você só reiniciou o computador. ${oChefe(b, true)} mandou um joinha.`, `Segundo ${nome(f)}, uma concorrente anda atrás de você. Não anda. ${oChefe(b, true)} te tratou bem o mês inteiro.`, `${nome(f)} jurou na copa que você nunca errou um relatório. Você lembrou de quatro e ficou em silêncio.`]), 'good'); }
   }
 
   // marmita de peixe: o cheiro é eterno
@@ -276,7 +276,7 @@ B.on('year', G => {
   }
 
   // chefe azedo por anos: é transferido e chega outra pessoa
-  if ((t.azedoYrs || 0) >= 3 && B.chance(0.3)) {
+  if ((t.azedoYrs || 0) >= 3 && !(G.rv && G.rv.id === b.id) && B.chance(0.3)) {
     const velho = b; velho.rel = 'conhecido';
     const novo = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(40, 55) }); novo.job = 'Chefe'; novo.tpH = 0;
     t.bosses.push(novo.id); t.bosses = t.bosses.slice(-12); t.azedoYrs = 0; t.sala = null;

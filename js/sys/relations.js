@@ -1206,7 +1206,7 @@ B.ev({
 });
 B.evCap(B.ev({
   id: 'rl_auto_mae_liga', min: 18, max: 65, p: 0.04, once: false,
-  setup: () => { const m = B.npcs('mae')[0]; return m ? { m } : null; },
+  setup: () => { const m = B.npcs('mae')[0]; return m && !B.moraCom(m) ? { m } : null; },
   icon: '📞',
   fx: (G, c) => { B.bond(c.m, 1); return B.freshPick('rl_auto_mae_liga', [`Sua mãe ligou só pra saber se você já comeu, se está agasalhad${B.o()} e se viu a previsão do tempo. Três vezes na mesma semana.`, 'Sua mãe mandou um áudio de cinco minutos que começava com "não é nada urgente".', 'Sua mãe descobriu as figurinhas e agora manda quinze por dia. Todas de gatinho.', 'Sua mãe ligou pra contar a novela inteira e, no fim, perguntou "e você, tudo bem?". Você respondeu em quatro segundos.', 'Sua mãe te mandou a foto de um bolo que ela fez, com a legenda "tá vendo o que você perde não vindo aqui".', 'Sua mãe ligou de vídeo com a câmera no queixo durante 20 minutos. Foi uma ótima conversa com o queixo dela.']); }
 }), { cd: 6, max: 4 });

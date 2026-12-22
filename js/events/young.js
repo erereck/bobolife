@@ -12,7 +12,7 @@ const sorte = p => Math.max(0.03, Math.min(0.97, p + (B.trait('sortudo') ? 0.15 
 const marca = (k, v) => B.setFlag(k, v === undefined ? B.G.year : v);
 const passou = (k, n = 1) => { const y = B.flag(k); return typeof y === 'number' && B.G.year - y >= n; };
 const pick = a => (a && a.length ? B.pick(a) : null);
-const comPais = () => { const G = B.G; return !G.home && !G.rent && B.parents().some(p => !p.away); };
+const comPais = () => { const G = B.G; return !G.home && !G.rent && (B.sys.home && B.sys.home.where ? B.sys.home.where(G) === 'pais' : B.parents().some(p => !p.away)); };
 // mora por conta própria (aluguel/casa do sistema de imóveis, ou a mudança narrada pelos eventos a_/x_)
 const sozinho = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || (f.a_morou_sozinho && !f.ya_voltou_pais) || (f.republica && !f.ya_voltou_pais)); };
 // aluguel (e financiamento) só entra nas escolhas se cabe: quem tem renda, ou guardou o bastante (sem renda, a dívida crescia sem fim no cheque especial)

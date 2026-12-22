@@ -1125,7 +1125,7 @@ ev({
   fx: (G, c) => { B.bond(c.p, 2); S('hap', 2); return B.pick([
     `Você e ${nm(c.p)} discutiram 40 minutos se a novela começa às 21h ou às 21h10. Começava às 21h20. ${B.gpar(c.p, 'Os dois', 'As duas')} perderam o começo.`,
     `Você e ${nm(c.p)} completaram mais um ano ${B.gpar(c.p, 'juntos', 'juntas')} discutindo quem deixou a luz da cozinha acesa. ${B.gpar(c.p, 'Foram os dois', 'Foram as duas')}. De novo.`,
-    `Você e ${nm(c.p)} terminam as frases um do outro. Também terminam o pudim um do outro, o que gera conflitos diplomáticos.`
+    `Você e ${nm(c.p)} terminam as frases ${B.gpar(c.p, 'um do outro', 'uma da outra')}. Também terminam o pudim ${B.gpar(c.p, 'um do outro', 'uma da outra')}, o que gera conflitos diplomáticos.`
   ]); }
 });
 

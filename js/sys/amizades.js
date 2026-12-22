@@ -479,7 +479,9 @@ const VIAGEM_REAL = [
   c => `A turma ${NM()} foi pro chalé de inverno da família real. ${F(c.a)} confundiu a lareira histórica com churrasqueira. O retrato do bisavô sobreviveu por pouco.`
 ];
 const VIAGEM_SEM = [
-  c => `Era pra ser a viagem da turma ${c.d[0]}, mas o dinheiro só deu pra um bate-volta até a praia mais perto. ${F(c.a)} levou farofa, você levou o guarda-sol, e foi ótimo mesmo assim.`
+  c => `Era pra ser a viagem da turma ${c.d[0]}, mas o dinheiro só deu pra um bate-volta até a praia mais perto. ${F(c.a)} levou farofa, você levou o guarda-sol, e foi ótimo mesmo assim.`,
+  c => `A viagem ${c.d[0]} ficou pra quando alguém enriquecer. No lugar dela, a turma passou o domingo no açude, com melancia gelada e uma boia pra todo mundo. ${F(c.a)} dormiu na boia e foi parar do outro lado.`,
+  c => `A vaquinha da viagem ${c.d[0]} fechou em valor de pastel. Vocês comeram o pastel, planejaram o roteiro inteiro num guardanapo e ${F(c.a)} guardou o guardanapo.`
 ];
 ev({
   id: 'am_viagem', rit: 1, min: 18, max: 80, p: 0.05, once: false, icon: '🏖️',
@@ -802,7 +804,7 @@ ev({
   choices: [
     { t: 'Organizar um rodízio de visitas', fx: (G, c) => { B.bond(c.m, 12); bondTodos(perto().filter(p => p !== c.m), 2, 4); return sara(G, c, 0.8,
       `A turma montou uma escala no grupo: cada dia alguém no hospital, com revista, fofoca e pudim escondido. Semanas depois, ${F(c.m)} saiu de alta com uma lista de piadas novas sobre a comida de lá.`,
-      `A turma se revezou no hospital por semanas, com revista, fofoca e pudim escondido. ${F(c.m)} partiu numa quinta à tarde, com a turma inteira no corredor, segurando a mão um do outro.`); } },
+      `A turma se revezou no hospital por semanas, com revista, fofoca e pudim escondido. ${F(c.m)} partiu numa quinta à tarde, com a turma inteira no corredor, de mãos dadas.`); } },
     { t: () => `Fazer uma vaquinha pro tratamento (${R$(P$(2000))})`, cond: (G, c) => !!c.cash, fx: (G, c) => {
       if (!B.pay(P$(2000))) return { t: 'Você ia mandar o Pix, mas o dinheiro não estava lá. Mandou mensagem todo dia, que também ajuda.', c: 'bad' };
       B.bond(c.m, 10); B.stat('karma', 3); return sara(G, c, 0.85,
@@ -1197,7 +1199,7 @@ B.DEATH.push({ id: 'am', order: 84, html: G => {
   const ms = (s.ids || []).map(id => G.npcs.find(p => p.id === id)).filter(Boolean);
   const vivos = ms.filter(p => p.alive && (AMIG.includes(p.rel) || PAR.includes(p.rel))), mt = ms.filter(p => !p.alive);
   const n = s.n || {}, rit = [n.ch ? `${n.ch} ${n.ch === 1 ? 'churrasco' : 'churrascos'}` : '', n.as ? `${n.as} ${n.as === 1 ? 'amigo secreto' : 'amigos secretos'}` : '', n.vg ? `${n.vg} ${n.vg === 1 ? 'viagem' : 'viagens'}` : ''].filter(Boolean);
-  const anos = (G.dead ? G.dead.year : G.year) - s.y0;
+  const anos = Math.max(0, ((G.dead && G.dead.year) || G.year) - (s.y0 || G.year));
   const t = `🫂 <b>A turma “${esc(s.nm)}”</b>: ${anos < 1 ? 'menos de um ano' : B.anos(anos)} de grupo${rit.length ? ', ' + esc(lista(rit)) : ''}.` +
     (vivos.length ? ` ${vivos.length === 1 ? 'Ficou' : 'Ficaram'}: ${esc(nomes(vivos))}.` : '') + (mt.length ? ` ${mt.length === 1 ? 'Foi' : 'Foram'} antes: ${esc(nomes(mt))}.` : '');
   return `<div class="zap-death">${t}</div>`;

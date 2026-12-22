@@ -51,7 +51,9 @@ const choose = (d, c) => {
     try { t = f(c); } catch (e) { console.error('flavor ' + k, e); t = null; }
     if (t && typeof t === 'string') pool.push([k, t]);
   });
-  return pool.length ? B.pick(pool) : null;
+  if (!pool.length) return null;
+  const k = B.fresco ? B.fresco('fl', pool.map(p => p[0])) : B.pick(pool)[0]; // evita a frase que saiu nas últimas vidas
+  return pool.find(p => p[0] === k);
 };
 const mkCtx = (G, d) => {
   const c = base(G);

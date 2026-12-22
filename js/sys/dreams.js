@@ -57,7 +57,8 @@ B.on('afterYear', G => {
     if (ok) {
       G.dreamDone = a; (G.dreamsDone = G.dreamsDone || []).push(d.id);
       B.stat('hap', 25);
-      B.log(`🌠 SONHO REALIZADO: ${d.n}! Você chorou de felicidade.`, 'good big');
+      const deLuto = G.npcs.some(p => !p.alive && ['mae', 'pai', 'conjuge', 'filho', 'irmao'].includes(p.rel) && p.deathYear === G.year);
+      B.log(`🌠 SONHO REALIZADO: ${d.n}! ${deLuto ? 'Num ano de saudade, você queria ter contado para quem faltou.' : 'Você chorou de felicidade.'}`, 'good big');
       B.memory('Realizou o sonho: ' + d.n, '🌠');
       B.incFlag('dreams');
       if (B.ui) { B.ui.toast('Sonho realizado: ' + d.n, '🌠', 'ach'); B.confetti(160); }

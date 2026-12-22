@@ -40,7 +40,7 @@ B.on('year', G => {
         av: pt, title: 'Pedido de casamento!', text: `${B.first(pt)} se ajoelhou com uma aliança e pediu você em casamento! 💍`,
         choices: [
           { t: 'SIM! 💍', fx: () => { pt.rel = 'noivo'; B.bond(pt, 10); B.stat('hap', 15); B.memory('Ficou noiv' + B.o() + ' de ' + B.first(pt), '💍'); return { t: `Você está noiv${B.o()} de ${B.first(pt)}!`, c: 'good big' }; } },
-          { t: 'Ainda não estou pront' + B.o(), fx: () => { B.bond(pt, -20); B.stat('hap', -3); return { t: `${B.first(pt)} ficou arrasad${B.gp(pt, 'o', 'a')}.`, c: 'bad' }; } }
+          { t: 'Ainda não estou pront' + B.o(), fx: () => { B.bond(pt, -20); B.stat('hap', -3); return { t: `Você disse que ainda não era a hora. ${B.first(pt)} guardou a aliança no bolso, disse "tudo bem" e ficou arrasad${B.gp(pt, 'o', 'a')}.`, c: 'bad' }; } }
         ]
       });
     }
@@ -542,11 +542,11 @@ P.viewFamilyPlan = () => {
   return {
     title: 'Família',
     items: [
-      { note: 'Filhos custam cerca de ' + B.fmt(B.price(7000)) + ' por ano até os 18.' },
-      pt ? { icon: '🍼', t: 'Tentar ter um filho', s: bio ? `Com ${B.first(pt)}` : 'Por inseminação ou barriga solidária', fn: () => UI().act(() => P.tryBaby(pt, bio)) } : { icon: '🍼', t: 'Tentar ter um filho', s: 'Você precisa de alguém ao seu lado', dis: true },
-      { icon: '🏠', t: 'Adotar uma criança', s: B.fmt(B.price(8000)) + ' em processos', fn: () => UI().act(P.adopt) },
+      me.age >= 18 && { note: 'Filhos custam cerca de ' + B.fmt(B.price(7000)) + ' por ano até os 18.' },
+      me.age < 18 ? null : pt ? { icon: '🍼', t: 'Tentar ter um filho', s: bio ? `Com ${B.first(pt)}` : 'Por inseminação ou barriga solidária', fn: () => UI().act(() => P.tryBaby(pt, bio)) } : { icon: '🍼', t: 'Tentar ter um filho', s: 'Você precisa de alguém ao seu lado', dis: true },
+      me.age >= 18 && { icon: '🏠', t: 'Adotar uma criança', s: B.fmt(B.price(8000)) + ' em processos', fn: () => UI().act(P.adopt) },
       { icon: '🐾', t: 'Adotar um pet', s: 'Abrigo, pet shop ou exóticos', go: true, fn: () => UI().push(P.viewPets) }
-    ]
+    ].filter(Boolean)
   };
 };
 P.tryBaby = (pt, bio) => {
@@ -562,7 +562,7 @@ P.tryBaby = (pt, bio) => {
 };
 P.adopt = () => {
   if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
-  if (B.age() < 21) return { t: 'É preciso ter pelo menos 21 anos para adotar.', icon: '✋' };
+  if (B.age() < 18) return { t: 'É preciso ter pelo menos 18 anos para adotar.', icon: '✋' };
   if (!B.limit('adopt', 1)) return { t: 'Um processo de adoção por ano.', icon: '📄' };
   const c = B.price(8000);
   if (!B.pay(c)) return { t: `O processo custa ${B.fmt(c)}.`, icon: '💸', c: 'bad' };

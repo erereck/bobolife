@@ -119,6 +119,13 @@ const topMoments = (G, n, R) => (G.moments || [])
   .map((m, i) => ({ m, s: (ICW[m.icon] ?? 3) + (R ? R() * 0.8 : i / 1000) }))
   .sort((a, b) => b.s - a.s).slice(0, n).map(x => x.m);
 P.topMoments = topMoments;
+// os n momentos que mais pesam, em ordem de idade (tela de morte e retrospectiva): os últimos da lista deixavam de fora o casamento e a taça
+const pesoMom = m => m.icon === '🕯️' ? (/^(Mãe|Pai|Marido|Esposa|Filh[oa]|Namorad[oa]|Noiv[oa]|Irm[ãa]o?) /.test(m.t) ? 7 : 2.5) : /^(Venceu o (Bobo|Master|reality|programa|câncer)|Casou-se|Formou-se em |Nasceu (o|a) filh|Realizou o sonho|Comprou a casa própria|Aposentou-se|Coroad|Eleit|Virou centen)/.test(m.t) ? 9 : BORING.test(m.t) ? 1 : ICW[m.icon] ?? 3;
+P.momentosDe = (lista, n) => {
+  const l = (lista || []).filter(m => m && m.t); if (l.length <= n) return l;
+  const top = new Set(l.map((m, i) => ({ m, s: pesoMom(m) + i / 1000 })).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.m));
+  return l.filter(m => top.has(m));
+};
 
 // ======================================================================
 // a primeira página (obituário-manchete)
@@ -314,7 +321,7 @@ P.obit = (G = B.G) => {
       const kAll = (G.npcs || []).filter(p => p.rel === 'filho'), gk = fx.grand;
       const k = fx.kidsN === 1 ? (kAll[0] ? B.gp(kAll[0], 'um filho', 'uma filha') : 'um filho') : `${fx.kidsN} ${kAll.length === fx.kidsN && kAll.every(x => x.g === 'f') ? 'filhas' : 'filhos'}`;
       const gt = gk.length ? (gk.length === 1 ? B.gp(gk[0], ' e um neto', ' e uma neta') : ` e ${gk.length} netos`) : '';
-      s3.push(fx.kidsAlive.length ? `Teve ${k}${gt}, ` + pick(['que já disputam quem fica com a casa de praia (que não existe).', 'que já criaram um grupo no zap só para discutir a herança.', 'que prometem não brigar no inventário (ninguém acredita).']) : `Teve ${k}${gt}.`);
+      s3.push(fx.kidsN === 1 && !gk.length && fx.kidsAlive.length ? `Teve ${k}, ` + pick(['que já perguntou quem fica com a casa de praia (que não existe).', 'que já saiu do grupo da família para resolver a herança com calma.', 'que promete não brigar no inventário. Nem teria com quem.']) : fx.kidsAlive.length ? `Teve ${k}${gt}, ` + pick(['que já disputam quem fica com a casa de praia (que não existe).', 'que já criaram um grupo no zap só para discutir a herança.', 'que prometem não brigar no inventário (ninguém acredita).']) : `Teve ${k}${gt}.`);
     } else if (fx.kidsN === 0 && age >= 35) s3.push(pick(['Não teve filhos, mas tinha opiniões firmes sobre como criar os dos outros.', 'Não teve filhos: "Meus filhos são minhas plantas", dizia, enquanto elas morriam.']));
     const pet = fx.petsAlive[0];
     if (pet && s3.length < 2) { const sp = String(pet.species || 'pet'); s3.push(`${pet.first}, ${/a$/.test(sp) ? 'a' : 'o'} ${sp.toLowerCase()} da casa, é quem mais vai sentir falta.`); }
@@ -668,7 +675,7 @@ P.lifeHead = (G = B.G) => {
   const LP = [
     [/demitid[oa]/i, () => `${N} é demitid${o} e jura que "foi decisão mútua"`],
     [/pediu o divórcio/i, () => `Fim do conto de fadas: ${N} se separa e o país escolhe um lado`],
-    [/Você herdou/i, () => `${N} recebe herança e descobre parentes que nem conhecia`],
+    [/Você herdou R\$ (\d{2,3}\.\d{3}|[\d.,]+ ?(mi|bi))/i, () => `${N} recebe herança e descobre parentes que nem conhecia`],
     [/faturou .* publis/i, () => `${N} fatura alto com publis; seguidores ganham cupom de 5%`],
     [/paparazzo/i, () => `Flagra: ${N} é ${o === 'a' ? 'vista' : 'visto'} comendo coxinha como um mortal qualquer`],
     [/meme com a sua cara|figurinha de zap/i, () => `${N} vira figurinha de zap e não sabe se ri ou se processa`],

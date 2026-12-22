@@ -217,7 +217,7 @@ B.on('afterYear', G => {
       // no lugar do money.js (ordem 20): na fonte e no carnê-leão sai o imposto de cada renda sozinha; o pulo de faixa fica para abril
       const yEnd = tax(salE) - tax(sal) + tax(out);
       G.txAcc = 0;
-      if (yEnd > 0) { B.money(-yEnd); G.yr.tax = (G.yr.tax || 0) + yEnd; if (yEnd >= P(5000)) B.log(`🦁 O Leão levou ${B.fmt(yEnd)} de imposto de renda sobre cachês, lucros e outras rendas.`); }
+      if (yEnd > 0) { B.money(-yEnd); G.yr.tax = (G.yr.tax || 0) + yEnd; if (yEnd >= P(5000)) MO().leao(yEnd); }
     }
   }
   const kids = dependentes(G);
@@ -296,7 +296,7 @@ B.on('year', G => {
   const pre = G.prison ? 'Mesmo atrás das grades, seu advogado entregou a declaração do Imposto de Renda. ' : B.away() ? 'Lá do espaço, por procuração, você entregou a declaração do Imposto de Renda. A Receita não aceitou "estava em órbita" como desculpa. ' : !isBR(G) ? 'Mesmo morando fora, você acertou o Imposto de Renda do último ano no Brasil. ' : first ? `Sua primeira declaração do Imposto de Renda! Você achou o informe de rendimentos no e-mail, baixou o programa da Receita e entregou em abril. ` : 'Em abril, você entregou a declaração do Imposto de Renda. ';
   // no diário: a primeira, as grandes, as que mudam de sinal e, no resto, uma a cada quatro anos (a tela mostra todas)
   const sg = Math.sign(Math.abs(net) >= P(150) ? net : 0);
-  const notavel = first || G.prison || B.away() || !isBR(G) || Math.abs(net) >= P(3000) || (sg !== 0 && (sg !== s.ir.logS || G.year - (s.ir.logY || 0) >= 4));
+  const notavel = first || G.prison || B.away() || !isBR(G) || (Math.abs(net) >= P(3000) && G.year - (s.ir.logY || 0) >= 3) || (sg !== 0 && (sg !== s.ir.logS || G.year - (s.ir.logY || 0) >= 4));
   if (notavel || B.chance(0.06)) { s.ir.logY = G.year; s.ir.logS = sg; B.log('🦁 ' + pre + irLine(G, p, net), net < 0 ? 'good' : net > 0 ? 'bad' : ''); }
 }, 49);
 // o imposto a pagar de abril entra no "Imposto de renda" do resumo do ano (o money.js escreve o do salário na ordem 50)

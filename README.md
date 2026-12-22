@@ -6,19 +6,22 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 
 ## O que tem dentro
 
-- **+1.700 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
+- **+2.280 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
-- **173 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
-- **Carreiras especiais**: música, futebol, novela, política, negócios, reality show, **BoboTube**, **agente secreto** e **astronauta** (com missão a Marte)
+- **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **Carreiras especiais**: música, futebol, novela, política, negócios, **Bobo Brother Brasil** (reality jogável, com provas, alianças e paredão), **BoboTube**, **agente secreto** e **astronauta** (com missão a Marte)
 - **Modo realeza**: nasça no Reino da Bobônia, herde o trono, decrete feriados absurdos e evite a Revolução do Chinelo
+- **O rival da sua vida**: uma briga boba de infância que pode render 60 anos de disputa e acabar em guerra, sociedade, casamento ou almoço de domingo
+- **Dia a dia de verdade**: boletim e turma, cursos, saúde (SUS ou plano), emprego com FGTS, MEI, casa própria, gravidez, cozinha, cuidar dos pais, festas, voluntariado e escrever um livro
 - **ZapZap**: os grupos da família, amigos e trabalho reagem a tudo que acontece na sua vida
 - **O Grande Golpe**: monte a equipe de comparsas trapalhões e tente o assalto do século
-- **17 minijogos** (quiz, ritmo, memória, pescaria, corrida, pênaltis, blackjack…) e o Fliperama do Bairro com recordes
+- **22 minijogos** (quiz, ritmo, memória, pescaria, pênaltis, baliza, pipa, caça-golpe…) e o Fliperama do Bairro com recordes
+- **Fácil de achar**: menus em seções, "Pra resolver" com o que está pendente e uma busca que entende erro de digitação
 - **Pessoas**: família que cresce, sogros, amigos, app de namoro Bobinder, casamento, filhos, netos e bichos com truques e concursos
 - **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serasa e falência
 - **Vida do Dia**: todo mundo nasce com o mesmo personagem e a mesma meta no dia
 - **Na morte**: túmulo com título da vida, gráficos, linha do tempo, primeira página de jornal e cartão para baixar em PNG
-- **191 conquistas**, desafios, cemitério com recordes de todas as gerações
+- **205 conquistas**, desafios, cemitério com recordes de todas as gerações
 - Música de fundo procedural (opcional) e efeitos sonoros sintetizados
 
 ## Jogar

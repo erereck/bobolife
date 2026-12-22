@@ -12,24 +12,24 @@ X.view = () => {
   if (a < 3) return { title: 'Ações', items: [{ icon: '😭', t: 'Chorar', fn: act(() => { B.parents().forEach(p => B.bond(p, -1)); return { t: B.pick(['Você chorou às 3 da manhã. Seus pais choraram junto.', 'BUÁÁÁÁ! Você ganhou colo.', 'Você chorou até ganhar mamadeira. Estratégia infalível.']), icon: '😭' }; }) }, { icon: '😴', t: 'Dormir', fn: act(() => { B.stat('hea', 1); return { t: 'Você dormiu 16 horas seguidas. Inveja de todos os adultos.', icon: '😴' }; }) }, { icon: '🧸', t: 'Brincar com chocalho', fn: act(() => { B.stat('hap', 3); return { t: 'Você balançou o chocalho e descobriu que o mundo é incrível.', icon: '🧸' }; }) }] };
   const items = [];
   items.push({ tiles: [
-    { icon: '🧘', t: 'Mente & corpo', s: 'Academia, leitura...', fn: () => UI().push(X.viewMind) },
+    { icon: '🧘', t: 'Mente & corpo', s: a < 12 ? 'Correr, ler, biblioteca' : 'Academia, leitura...', fn: () => UI().push(X.viewMind) },
     { icon: '🎨', t: 'Hobbies', s: 'Habilidades', fn: () => UI().push(X.viewHobbies) },
     { icon: '❤️', t: 'Saúde', s: G.dis.length ? (G.dis.length === 1 ? '1 doença' : `${G.dis.length} doenças`) : 'Médicos', fn: () => UI().push(B.sys.health.view) },
-    { icon: '🎉', t: 'Diversão', s: 'Rolês e viagens', fn: () => UI().push(X.viewFun) }
+    { icon: '🎉', t: 'Diversão', s: a < 12 ? 'Cinema, parque, praia' : a < 16 ? 'Rolês e jogos' : 'Rolês e viagens', fn: () => UI().push(X.viewFun) }
   ] });
   items.push({ h: 'Mais' });
-  if (a >= 13) items.push({ icon: '📱', t: 'Redes sociais', s: G.social ? `${B.short(G.followers)} seguidores` : 'Bobogram', go: true, fn: () => UI().push(B.sys.fame.view) });
-  if (a >= 12) items.push({ icon: '🦹', t: 'Crimes', s: 'O lado sombrio', go: true, fn: () => UI().push(B.sys.crime.view) });
-  if (a >= 18) items.push({ icon: '🎰', t: 'Apostas & cassino', s: 'Loteria, blackjack, caça-níquel', go: true, fn: () => UI().push(X.viewBets) });
-  if (a >= 16) items.push({ icon: '🪪', t: 'Licenças', s: 'Habilitação e outras', go: true, fn: () => UI().push(X.viewLic) });
-  if (a >= 18) items.push({ icon: '🌎', t: 'Emigrar', s: 'Morar em outro país', go: true, fn: () => UI().push(X.viewEmigrate) });
-  if (a >= 10) items.push({ icon: '🤪', t: 'Loucuras', s: 'Coisas que você vai contar pros netos', go: true, fn: () => UI().push(X.viewCrazy) });
-  if (a >= 18) items.push({ icon: '💉', t: 'Tatuagem & piercing', go: true, fn: () => UI().push(X.viewTattoo) });
-  if (a >= 18) items.push({ icon: '📝', t: 'Testamento', s: B.heirOf(G) ? 'Herdeiro definido' : G.flags.heir ? 'Seu herdeiro faleceu: vale a divisão legal' : 'Defina quem herda tudo', go: true, fn: () => UI().push(X.viewWill) });
-  if (a >= 18) items.push({ icon: '✏️', t: 'Mudar de nome', s: B.fmt(B.price(1500)) + ' no cartório', fn: act(X.rename) });
-  if (a >= 18) items.push({ icon: '⚖️', t: 'Processar alguém', s: 'Juizado de Pequenas Causas e além', go: true, fn: () => UI().push(X.viewSue) });
-  if (a >= 14) items.push({ icon: '💝', t: 'Doar para caridade', s: 'Karma e consciência tranquila', fn: act(X.donate) });
-  if (a < 12) items.push({ icon: '📺', t: 'Assistir desenho', fn: act(() => { if (!B.limit('cartoon', 2)) return null; B.stat('hap', 3); return { t: `Você ficou 4 horas vendo ${B.pick(['Esponja Bobinha', 'Turma da Bobica', 'Castelo Rá-Tim-Bobo', 'Os Bobosauros', 'Galinha Bobinha Pintadinha'])}.`, icon: '📺' }; }) }, { icon: '😫', t: 'Fazer birra por um brinquedo', fn: act(X.tantrum) });
+  if (a >= 13) items.push({ k: 'redes', icon: '📱', t: 'Redes sociais', s: G.social ? `${B.short(G.followers)} seguidores` : 'Bobogram', go: true, fn: () => UI().push(B.sys.fame.view) });
+  if (a >= 12) items.push({ k: 'crimes', icon: '🦹', t: 'Crimes', s: 'O lado sombrio', go: true, fn: () => UI().push(B.sys.crime.view) });
+  if (a >= 18) items.push({ k: 'apostas', icon: '🎰', t: 'Apostas & cassino', s: 'Loteria, blackjack, caça-níquel', go: true, fn: () => UI().push(X.viewBets) });
+  if (a >= 16) items.push({ k: 'licencas', icon: '🪪', t: 'Licenças', s: 'Habilitação e outras', go: true, fn: () => UI().push(X.viewLic) });
+  if (a >= 18) items.push({ k: 'emigrar', icon: '🌎', t: 'Emigrar', s: 'Morar em outro país', go: true, fn: () => UI().push(X.viewEmigrate) });
+  if (a >= 10) items.push({ k: 'loucuras', icon: '🤪', t: 'Loucuras', s: 'Coisas que você vai contar pros netos', go: true, fn: () => UI().push(X.viewCrazy) });
+  if (a >= 18) items.push({ k: 'tattoo', icon: '💉', t: 'Tatuagem & piercing', go: true, fn: () => UI().push(X.viewTattoo) });
+  if (a >= 18) items.push({ k: 'testamento', icon: '📝', t: 'Testamento', s: B.heirOf(G) ? 'Herdeiro definido' : G.flags.heir ? 'Seu herdeiro faleceu: vale a divisão legal' : 'Defina quem herda tudo', go: true, fn: () => UI().push(X.viewWill) });
+  if (a >= 18) items.push({ k: 'nome', icon: '✏️', t: 'Mudar de nome', s: B.fmt(B.price(1500)) + ' no cartório', fn: act(X.rename) });
+  if (a >= 18) items.push({ k: 'processar', icon: '⚖️', t: 'Processar alguém', s: 'Juizado de Pequenas Causas e além', go: true, fn: () => UI().push(X.viewSue) });
+  if (a >= 14) items.push({ k: 'doar', icon: '💝', t: 'Doar para caridade', s: 'Karma e consciência tranquila', fn: act(X.donate) });
+  if (a < 12) items.push({ k: 'desenho', icon: '📺', t: 'Assistir desenho', fn: act(() => { if (!B.limit('cartoon', 2)) return null; B.stat('hap', 3); return { t: `Você ficou 4 horas vendo ${B.pick(['Esponja Bobinha', 'Turma da Bobica', 'Castelo Rá-Tim-Bobo', 'Os Bobosauros', 'Galinha Bobinha Pintadinha'])}.`, icon: '📺' }; }) }, { k: 'birra', icon: '😫', t: 'Fazer birra por um brinquedo', fn: act(X.tantrum) });
   return { title: 'Ações', items };
 };
 
@@ -387,8 +387,8 @@ X.sue = s => {
 };
 X.donate = async () => {
   const G = B.G;
-  if (!B.limit('donate', 2)) return { t: 'Você já doou este ano. A ONG agradece (e manda boleto ano que vem).', icon: '💝' };
   if (G.money <= 0) return { t: 'Você não tem dinheiro para doar agora. Mas pode fazer trabalho voluntário!', icon: '💝' };
+  if (!B.limit('donate', 2)) return { t: 'Você já doou este ano. A ONG agradece (e manda boleto ano que vem).', icon: '💝' };
   const opts = [10, 100, 1000, 10000, 100000, 1000000].map(v => B.price(v)).filter(v => v <= G.money);
   const causes = ['um abrigo de animais', 'um hospital infantil', 'um banco de alimentos', 'a escola pública do bairro', 'uma ONG ambiental'];
   const cause = B.pick(causes);

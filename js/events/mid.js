@@ -590,7 +590,7 @@ B.ev({
 
 B.ev({
   id: 'md_pais_casa', min: 38, max: 62, p: 0.03,
-  setup: () => { const p = paiVelho(70); return p ? { p, v: P(300000) } : null; },
+  setup: G => { const p = paiVelho(70), r = p && G.cu && G.cu.p && G.cu.p[p.id]; return p && !B.moraCom(p) && !(r && r.pl && r.pl !== 'vis') ? { p, v: P(300000) } : null; },
   icon: '🏚️', title: 'A casa da infância',
   text: (G, c) => `${Quem(c.p)} quer vender a casa onde você cresceu e mudar pra um apartamento "sem escada e sem goteira".`,
   choices: [

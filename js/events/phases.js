@@ -584,7 +584,7 @@ auto({ id: 'ph_80_engano', min: 80, max: 120, p: 0.07, icon: '☎️', t: [
   () => 'Um vendedor de plano de internet ligou e você contou sua vida inteira pra ele. Ele desligou emocionado e sem vender nada.'
 ] });
 auto({ id: 'ph_80_par', min: 80, max: 120, p: 0.1, icon: '💞', ctx: () => { const c = B.spouse() || par(); return c && c.age >= 70 ? { c } : null; }, t: [
-  c => `Você e ${F(c.c)} estão ${pl(c.c, 'juntos', 'juntas')} há tanto tempo que terminam as frases um do outro. Às vezes terminam errado, mas com convicção.`,
+  c => `Você e ${F(c.c)} estão ${pl(c.c, 'juntos', 'juntas')} há tanto tempo que terminam as frases ${pl(c.c, 'um do outro', 'uma da outra')}. Às vezes terminam errado, mas com convicção.`,
   c => `Você e ${F(c.c)} brigaram por causa do volume da TV. Cada um escuta mal de um ouvido diferente, então a TV ficou alta pros dois.`,
   c => `${F(c.c)} ainda guarda a melhor cadeira da mesa pra você, mesmo quando só vocês dois almoçam.`
 ] });
@@ -693,7 +693,7 @@ B.ev({
   ]
 });
 
-const CURSOS = [['culinária', 'A receita desandou, mas a conversa não.'], ['dança de salão', 'Vocês pisaram no pé um do outro catorze vezes e riram em todas.'], ['fotografia', 'As fotos saíram tremidas; as risadas, nítidas.'], ['cerâmica', 'O vaso ficou torto; o clima, nem um pouco.']];
+const CURSOS = [['culinária', 'A receita desandou, mas a conversa não.'], ['dança de salão', 'Vocês trocaram catorze pisões no pé e riram de todos.'], ['fotografia', 'As fotos saíram tremidas; as risadas, nítidas.'], ['cerâmica', 'O vaso ficou torto; o clima, nem um pouco.']];
 const FILAS = ['do pão', 'da lotérica', 'do banco', 'da farmácia', 'do cartório'];
 B.ev({
   id: 'ph_amor', min: 20, max: 45, p: 0.15, once: false, chain: true,

@@ -273,21 +273,21 @@ B.ev({
   },
   choices: [
     { t: (G, c) => `Pagar ${B.fmt(c.pr)} pela leitura`, cond: (G, c) => (c.rico != null ? c.rico : B.canPay(c.pr)),
-      fx: (G, c) => { if (!B.pay(c.pr)) return readOut(G, 2, 'Na hora de pagar, o dinheiro não estava mais no bolso. Ela leu assim mesmo, de cara feia:'); B.stat('hap', 2); return readOut(G, 0, `A ${VID} guardou o dinheiro no sutiã, apertou a sua mão, revirou os olhos e anunciou, com voz de rádio AM:`); } },
+      fx: (G, c) => { if (!B.pay(c.pr)) return readOut(G, 2, `Na hora de pagar, o dinheiro não estava mais no bolso. A ${VID} leu assim mesmo, de cara feia:`); B.stat('hap', 2); return readOut(G, 0, `A ${VID} guardou o dinheiro no sutiã, apertou a sua mão, revirou os olhos e anunciou, com voz de rádio AM:`); } },
     { t: 'Pagar com três fichas da pescaria', cond: (G, c) => (c.rico != null ? !c.rico : !B.canPay(c.pr)),
-      fx: G => { B.stat('hap', 2); return readOut(G, 0, 'Ela olhou as três fichas da pescaria, suspirou fundo e aceitou. Depois apertou a sua mão, revirou os olhos e anunciou:'); } },
+      fx: G => { B.stat('hap', 2); return readOut(G, 0, `A ${VID} olhou as três fichas da pescaria, suspirou fundo e aceitou. Depois apertou a sua mão, revirou os olhos e anunciou:`); } },
     { t: 'Pechinchar', sub: 'Vidente também dá desconto?',
       fx: (G, c) => {
         const ch = 0.5 + (B.trait('carismatico') ? 0.2 : 0) + (B.trait('malandro') ? 0.15 : 0) - (B.trait('timido') ? 0.15 : 0);
         if (B.chance(ch)) {
           const half = Math.round(c.pr / 2), paid = B.canPay(half) && B.pay(half);
-          return readOut(G, 1, `${paid ? `"Tá bom, faço por ${B.fmt(half)}.` : '"Tá bom, faço de graça, que hoje eu tô boazinha.'} Mas desconto é previsão de varejo, hein?" Ela olhou a sua mão por uns dois segundos e mandou:`);
+          return readOut(G, 1, `${paid ? `"Tá bom, faço por ${B.fmt(half)}.` : '"Tá bom, faço de graça, que hoje eu tô boazinha.'} Mas desconto é previsão de varejo, hein?" A ${VID} olhou a sua mão por uns dois segundos e mandou:`);
         }
         B.stat('hap', -1);
-        return readOut(G, 2, '"Pechinchar com vidente?!" Ela ficou vermelha, agarrou a sua mão e gritou pra quermesse inteira ouvir:');
+        return readOut(G, 2, `"Pechinchar com vidente?!" A ${VID} ficou vermelha, agarrou a sua mão e gritou pra quermesse inteira ouvir:`);
       } },
     { t: 'Dispensar e ir comer pastel',
-      fx: G => readOut(G, 2, 'Você agradeceu e foi saindo de fininho. Ela não deixou barato e gritou pra quermesse inteira ouvir: "Então leva de graça, e de praga!"') }
+      fx: G => readOut(G, 2, `Você agradeceu e foi saindo de fininho. A ${VID} não deixou barato e gritou pra quermesse inteira ouvir: "Então leva de graça, e de praga!"`) }
   ]
 });
 
@@ -578,7 +578,7 @@ const NICK = [
   { k: 'mestre', m: 'Mestre', f: 'Mestra', d: ['Mestrinho', 'Mestrinha'], w: 3, ok: G => sk(G, 'xadrez') >= 25, why: () => 'Você ganhou do professor de educação física no xadrez em seis jogadas. Ele pediu revanche e perdeu em cinco.' },
   { k: 'chef', m: 'Chef', f: 'Chef', d: ['Chefinho', 'Chefinha'], w: 3, ok: G => sk(G, 'culinaria') >= 20, why: () => 'Você levou bolo de cenoura pra festa da sala e ele acabou em dois minutos. Ninguém nem viu a calda.' },
   { k: 'hacker', m: 'Hacker', f: 'Hacker', d: ['Hackerzinho', 'Hackerzinha'], w: 3, ok: G => sk(G, 'programacao') >= 20, why: () => 'Você consertou o computador da secretaria desligando e ligando de novo. Virou lenda.' },
-  { k: 'pedevalsa', m: 'Pé de Valsa', f: 'Pé de Valsa', d: ['Pezinho de Valsa', 'Pezinho de Valsa'], w: 3, ok: G => sk(G, 'danca') >= 25, why: () => 'Na quadrilha da festa junina, você dançou tanto que puxou a fila inteira sozinh' + oo(G) + '.' },
+  { k: 'pedevalsa', m: 'Pé de Valsa', f: 'Pé de Valsa', d: ['Pezinho de Valsa', 'Pezinho de Valsa'], w: 3, ok: G => sk(G, 'danca') >= 25, why: G => 'Na quadrilha da festa junina, você dançou tanto que puxou a fila inteira sozinh' + oo(G) + '.' },
   // acontecimentos (qualquer um)
   { k: 'bolacha', m: 'Bolacha', f: 'Bolacha', d: ['Bolachinha', 'Bolachinha'], w: 1, ok: () => true, why: () => 'Na aula de português, você defendeu por quarenta minutos que o certo é "bolacha", e não "biscoito". A turma votou contra. O apelido ficou.' },
   { k: 'pacoca', m: 'Paçoca', f: 'Paçoca', d: ['Paçoquinha', 'Paçoquinha'], w: 1, ok: () => true, why: () => 'Você começou a vender paçoca no recreio pra juntar dinheiro e acabou comendo o estoque inteiro.' },

@@ -1432,7 +1432,7 @@ B.evCap(B.ev({
 
 B.ev({
   id: 'a_catarata', min: 62, max: 100, p: 0.04,
-  cond: () => !B.hasDisease('catarata'),
+  cond: G => !B.hasDisease('catarata') && !(G.dh && G.dh.catarata),
   icon: '🌫️', title: 'Vista embaçada',
   fx: () => { B.disease('catarata'); return 'Você começou a cumprimentar postes e chamou o cabideiro de "doutor". Era hora de ir ao oftalmologista.'; }
 });
@@ -1650,7 +1650,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'a_fossil', min: 30, max: 95, p: 0.02,
+  id: 'a_fossil', min: 30, max: 95, p: 0.02, cond: G => !emPredio(G),
   setup: () => ({ pl: B.pick(['uma bananeira', 'um pé de acerola', 'manjericão']) }),
   icon: '🦖', title: 'Osso no quintal',
   text: (G, c) => `Cavando o quintal pra plantar ${c.pl}, você encontrou um osso enorme. Muito enorme. Tipo dinossauro.`,

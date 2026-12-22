@@ -37,8 +37,9 @@ B.freshPick = (k, arr) => {
   const s = G.wtx && typeof G.wtx === 'object' ? G.wtx : (G.wtx = {});
   const u = Array.isArray(s[k]) ? s[k] : (s[k] = []);
   let idx = arr.map((_, i) => i).filter(i => !u.includes(i));
-  if (!idx.length) { u.length = 0; idx = arr.map((_, i) => i); }
-  const i = B.pick(idx); u.push(i); return arr[i];
+  if (!idx.length) { const ult = u[u.length - 1]; u.length = 0; idx = arr.map((_, i) => i).filter(i => arr.length < 2 || i !== ult); } // ao recomeçar, não repete a que acabou de sair
+  const i = B.fresco ? B.fresco(k, idx) : B.pick(idx); // com o diário (diario.js), evita também o que saiu nas últimas vidas
+  u.push(i); return arr[i];
 };
 // ---------- gênero ----------
 // plural de "você + pessoa": feminino só quando as duas são mulheres (juntas, as duas, noivas); senão, masculino
@@ -72,7 +73,8 @@ B.on('year', G => {
   G.news = { year: G.year, t: n.t };
   if (!n.fx) { G.newsSeen = (Array.isArray(G.newsSeen) ? G.newsSeen : []).concat(newsKey(n)).slice(-150); }
   if (n.fx) { try { n.fx(G); } catch (e) { console.error(e); } }
-  if (G.me.age >= 8) B.log('📰 ' + n.t);
+  // no diário enxuto, manchete sem efeito fica só na faixa do topo (G.news)
+  if (G.me.age >= 8 && (n.fx || !B.enxuto())) B.log('📰 ' + n.t);
 }, 3);
 
 // herança quando parentes morrem
@@ -82,13 +84,11 @@ B.onNpcDeath = (p, cause) => {
     let share = p.rel === 'conjuge' ? 1 : p.rel === 'avo' ? 0.15 : p.rel === 'tio' ? (B.chance(0.2) ? 0.3 : 0) : 1 / Math.max(1, B.npcs('irmao').length + 1 + (p.rel === 'pai' || p.rel === 'mae' ? (B.parents().length ? 1 : 0) : 0));
     if (p.bond < 20 && p.rel !== 'conjuge') share *= 0.2;
     const v = Math.round(p.money * share * 0.92 * Math.max(1, (G.cpi || 1) / (p.cpiAt || 1))); // dinheiro do NPC acompanha a inflação desde que ele surgiu
+    // na mesma hora: a herança sai logo abaixo da morte no diário (antes vinha num setTimeout, depois de tudo)
     if (v > 0) {
-      setTimeout(() => {
-        B.money(v);
-        B.log(`Você herdou ${B.fmt(v)} ${B.gp(p, 'do seu', 'da sua')} ${B.relName(p).toLowerCase()} ${B.first(p)}.`, 'good');
-        if (v > B.price(1e6)) B.memory(`Herdou ${B.fmt(v)}`, '💰');
-        if (B.ui) B.ui.render();
-      }, 0);
+      B.money(v);
+      B.log(`Você herdou ${B.fmt(v)} ${B.gp(p, 'do seu', 'da sua')} ${B.relName(p).toLowerCase()} ${B.first(p)}.`, 'good');
+      if (v > B.price(1e6)) B.memory(`Herdou ${B.fmt(v)}`, '💰');
     }
   }
   if (p.rel === 'conjuge') G.flags.widowed = true;
@@ -105,7 +105,7 @@ B.on('year', G => {
   if (G.year % 4 === 2 && a >= 18 && !longe && !se.br) {
     if (G.flags.selCopa !== G.year && G.flags.selFora !== G.year) {
       if (G.flags.w_copa !== G.year && B.chance(0.15)) { G.flags.selCopa = G.year; G.flags.quiz_copa_fora = G.year; B.stat('hap', 8); B.log(`🏆 A ${se.n.toUpperCase()} É CAMPEÃ DA COPA DO MUNDO! ${se.flag} Você comemorou até as 4 da manhã.`, 'good'); }
-      else if (G.flags.w_copa === G.year || B.chance(0.5)) { G.flags.selFora = G.year; B.log(B.pick([`A ${se.n} ${se.flag} caiu nas quartas de final da Copa. Luto nacional por 3 dias.`, `A ${se.n} ${se.flag} perdeu nos pênaltis na Copa. ${B.cap(gritao)} culpou o técnico.`, `A ${se.n} ${se.flag} se despediu da Copa na fase de grupos. Você jura que foi o juiz.`])); }
+      else if (G.flags.w_copa === G.year || B.chance(0.5)) { G.flags.selFora = G.year; const q = B.cap(gritao); B.cor({ k: 'copa', p: 2, fn: () => B.pick([`A ${se.n} ${se.flag} caiu nas quartas de final da Copa. Luto nacional por 3 dias.`, `A ${se.n} ${se.flag} perdeu nos pênaltis na Copa. ${q} culpou o técnico.`, `A ${se.n} ${se.flag} se despediu da Copa na fase de grupos. Você jura que foi o juiz.`]) }); }
     }
   }
   if (G.year % 4 === 2 && a >= 18 && !longe && se.br) {
@@ -115,20 +115,23 @@ B.on('year', G => {
         '🏆 É CAMPEÃO! O Brasil levantou a taça e o bairro inteiro saiu de pijama pra rua, batendo panela de alegria.',
         '🏆 O BRASIL É CAMPEÃO DO MUNDO! Você abraçou três desconhecidos, um poste e o dono da padaria, nessa ordem.',
         '🏆 TAÇA NA MÃO! A final foi nos pênaltis, você assistiu de olho fechado e só abriu com o grito da rua inteira.',
-        '🏆 O Brasil é campeão da Copa! A carreata passou na sua rua três vezes, e nas três você estava em cima do carro.'
+        '🏆 O Brasil é campeão da Copa! A carreata passou na sua rua três vezes, e nas três você estava em cima do carro.',
+        '🏆 O BRASIL É CAMPEÃO DA COPA! O vizinho que nunca te deu bom-dia te levantou no colo. Na segunda-feira, voltou a não dar bom-dia.',
+        '🏆 O Brasil é campeão da Copa do Mundo! O gol do título saiu no último minuto, e o seu grito chegou na rua de baixo antes do replay.',
+        '🏆 O BRASIL É CAMPEÃO DA COPA! Decretaram ponto facultativo, mas o país já estava facultando desde a semifinal.'
       ]), 'good'); }
-      else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.log(B.freshPick('copa_out', [
+      else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.cor({ k: 'copa', p: 2, fn: () => B.freshPick('copa_out', [
         'A Seleção caiu nas quartas de final da Copa. O país inteiro de luto por 3 dias.',
         `O Brasil perdeu nos pênaltis na Copa. ${B.cap(gritao)} culpou o técnico.`,
         'Copa do Mundo! O bairro inteiro parou pra ver o jogo no telão da padaria.',
         'O Brasil caiu na semifinal. A rua pintada de verde e amarelo ficou lá, desbotando em silêncio, até o fim do ano.',
         'Eliminação na Copa com gol no último minuto. Você desligou a TV e ficou olhando pra parede como quem perdeu um parente.',
         'A Seleção caiu cedo na Copa e o álbum de figurinhas ficou com três páginas vazias. Você completou mesmo assim, por honra.'
-      ])); }
+      ]) }); }
     }
   }
   const eleitor = G.country === 'BR' && !longe; // calendário eleitoral brasileiro: só quem está aqui e solto
-  if (eleitor && G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.log(B.freshPick('eleicao', [
+  if (eleitor && G.year % 4 === 2 && a >= 16 && B.chance(0.6)) B.cor({ k: 'eleicao', p: 1, fn: () => B.freshPick('eleicao', [
     'Ano de eleição: seu grupo da família virou um campo de batalha.',
     'Você votou e ganhou um adesivo "Eu votei". Cidadania!',
     `Teve debate na TV e ${gritao} gritou com a televisão.`,
@@ -136,13 +139,13 @@ B.on('year', G => {
     'Você foi votar e encontrou metade da sua turma de escola na fila da seção. Ninguém mudou nada, só o cabelo.',
     'Eleição presidencial: a apuração virou programa de família, com pipoca, palpite e uma tia que torcia pelos dois lados.',
     'Ano eleitoral: um santinho grudou no seu sapato e foi com você até em casa. Você ainda não sabe quem era o candidato.'
-  ]));
-  if (eleitor && a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.log(B.freshPick('eleicao_mun', [
+  ]) });
+  if (eleitor && a >= 16 && a < 70 && G.year % 4 === 0 && B.chance(0.3)) B.cor({ k: 'eleicao', p: 1, fn: () => B.freshPick('eleicao_mun', [
     'Eleições municipais: um candidato a vereador te deu um santinho com a cara dele de terno.',
     'Eleições municipais: o candidato a prefeito tomou café na padaria da esquina só pra tirar foto. Nem pagou o pão.',
     'Eleições municipais: um carro de som com o jingle de um vereador passou tantas vezes que você aprendeu a letra sem querer.',
     'Eleições municipais: o candidato a vereador da sua rua prometeu consertar o buraco da esquina. O buraco já virou ponto de referência.'
-  ]));
+  ]) });
 }, 4);
 
 // eventos centrais do motor
@@ -291,7 +294,7 @@ B.on('afterYear', G => {
   if (!from) return;
   const me = G.me, nw = B.netWorth();
   const arrow = (x, y) => y > x ? `<b style="color:var(--good)">▲ ${y}</b>` : y < x ? `<b style="color:var(--bad)">▼ ${y}</b>` : `<b>${y}</b>`;
-  const ms = G.moments.filter(m => m.age > a - 10 && m.age <= a).slice(-8);
+  const dec = G.moments.filter(m => m.age > a - 10 && m.age <= a), PR = B.sys.press, ms = PR && PR.momentosDe ? PR.momentosDe(dec, 8) : dec.slice(-8);
   const html = `<div style="text-align:left;font-size:15px">
     <div class="kv"><span>😊 Felicidade</span><span>${from.hap} → ${arrow(from.hap, me.hap)}</span></div>
     <div class="kv"><span>❤️ Saúde</span><span>${from.hea} → ${arrow(from.hea, me.hea)}</span></div>

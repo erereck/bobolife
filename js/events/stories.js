@@ -81,7 +81,7 @@ const K = 'admirador';
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); };
 cap(K, 1, {
   min: 13, max: 22, p: 0.03,
-  setup: G => { const g = gAmor(); return { g, n: B.firstName(g, G.country) }; },
+  setup: G => { const g = gAmor(); return { g, n: B.freshName(g, G.country) }; },
   icon: '💌', title: 'Um bilhete misterioso',
   text: () => `Você abriu ${B.inSchool() ? 'o caderno' : 'a bolsa'} e de dentro caiu um bilhete dobrado em formato de coração: "Seu sorriso ilumina mais que a lâmpada da cantina. — A.S." Mais nada. Nem um emoji.`,
   choices: [
@@ -116,7 +116,7 @@ cap(K, 4, {
     // só um amigo de idade compatível pode ser o admirador (nada de adulto com menor)
     const amigos = B.friends().filter(p => p.g === g && B.romanceAge(p.age) === p.age && Math.abs(p.age - B.age()) <= 5);
     const tw = amigos.length && B.chance(0.35) ? B.pick(amigos) : null;
-    return { g, tw, nome: tw ? B.first(tw) : (get(K, 'nome') || B.firstName(g, G.country)) };
+    return { g, tw, nome: tw ? B.first(tw) : (get(K, 'nome') || B.freshName(g, G.country)) };
   },
   icon: '💘', title: 'A revelação',
   text: (G, c) => {
@@ -222,7 +222,7 @@ const vg = (m, f) => gg(get(K, 'g'), m, f);
 cap(K, 1, {
   min: 18, max: 70, p: 0.03,
   cond: G => emPredio(G), // história de prédio: elevador, corredor, condomínio (inclusive o prédio dos pais)
-  setup: G => { const g = B.pick(['m', 'f']), v = vizHM(G); let n = B.firstName(g, G.country); if (v && n === v.first) n = B.firstName(g, G.country); return { g, n }; },
+  setup: G => { const g = B.pick(['m', 'f']), v = vizHM(G); let n = B.freshName(g, G.country); if (v && n === v.first) n = B.freshName(g, G.country); return { g, n }; },
   icon: '🕶️', title: (G, c) => gg(c.g, 'O vizinho novo', 'A vizinha nova'),
   text: (G, c) => `Alguém se mudou pro apartamento ao lado do seu: ${c.g === 'f' ? 'Dona' : 'Seu'} ${c.n}. Usa óculos escuros até no elevador, recebe caixas à meia-noite e, quando perguntam o que faz da vida, responde: "Importação." De quê? "Coisas."`,
   choices: [
@@ -591,7 +591,7 @@ const fora = () => get(K, 'rota') === 'fora';
 const entra = (c, rota, cotas) => { avanca(K, 1); put(K, 'nome', c.n); put(K, 'g', c.g); put(K, 'rota', rota); put(K, 'cotas', cotas); };
 cap(K, 1, {
   min: 20, max: 65, p: 0.03, cond: () => B.hasJob(),
-  setup: G => { const col = one(B.npcs('colega')); if (col) return { n: B.first(col), g: col.g }; const g = B.pick(['m', 'f']); return { n: B.firstName(g, G.country), g }; },
+  setup: G => { const col = one(B.npcs('colega')); if (col) return { n: B.first(col), g: col.g }; const g = B.pick(['m', 'f']); return { n: B.freshName(g, G.country), g }; },
   icon: '🎰', title: 'O bolão da firma',
   text: (G, c) => `${c.n}, do financeiro, passou de mesa em mesa: "Bolão da Mega-Bobo acumulada! ${R$(P(20))} a cota, 15 cotas, dessa vez vai!" A firma inteira entrou. Só falta você.`,
   choices: [
@@ -737,7 +737,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, setup: G => { const g = gAmor(); return { g, n: B.firstName(g, G.country) }; },
+  p: 0.65, setup: G => { const g = gAmor(); return { g, n: B.freshName(g, G.country) }; },
   icon: '☂️', title: 'A terceira carta',
   text: 'A terceira carta veio escrita às pressas: "URGENTE: amanhã, na fila da lotérica, alguém vai deixar cair um guarda-chuva amarelo. Pegue. NÃO fale do tempo. Repito: NÃO FALE DO TEMPO."',
   choices: [
@@ -836,7 +836,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.firstName(g, G.country) }; },
+  p: 0.65, setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.freshName(g, G.country) }; },
   icon: '🧂', title: 'Sabotagem na semifinal',
   text: (G, c) => `Semifinal. ${c.n}, ${gg(c.g, 'seu rival', 'sua rival')} de bancada, trocou o açúcar pelo sal no seu pote enquanto você buscava ingredientes. Você só percebeu ao provar o creme. Faltam 12 minutos.`,
   choices: [
@@ -897,7 +897,7 @@ cap(K, 2, {
   choices: [
     { t: () => `Aprender a língua de ${pn()}`, fx: () => { avanca(K, 2); B.skill(lingua(), 10); return `Você começou a estudar sozinh${B.o()}, com vídeos e um dicionário de bolso. A próxima carta vai ter pelo menos uma frase certa.`; } },
     { t: 'Mandar uma playlist de música brasileira', fx: () => { avanca(K, 2); S('hap', 3); return `${pn()} respondeu que agora acorda ouvindo pagode e que a família inteira aprendeu a dançar axé na sala.`; } },
-    { t: 'Contar um segredo seu também', fx: () => { avanca(K, 2); put(K, 'segredo'); return 'Você contou que ainda dorme com a luz do corredor acesa. Agora vocês guardam os segredos um do outro, cada um num continente.'; } }
+    { t: 'Contar um segredo seu também', fx: () => { avanca(K, 2); put(K, 'segredo'); const ff = B.me().g === 'f' && get(K, 'g') === 'f'; return `Você contou que ainda dorme com a luz do corredor acesa. Agora vocês guardam os segredos ${ff ? 'uma da outra, cada uma' : 'um do outro, cada um'} num continente.`; } }
   ]
 });
 cap(K, 3, {
@@ -1247,7 +1247,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, setup: G => { const g = gAmor(); return { g, n: B.firstName(g, G.country) }; },
+  p: 0.6, setup: G => { const g = gAmor(); return { g, n: B.freshName(g, G.country) }; },
   icon: '🌵', title: 'Etapa Nordeste',
   text: (G, c) => `Etapa 2: Nordeste. Sol de 40 graus, cuscuz no café da manhã e forró toda noite. Em Pernambuco, você conheceu ${c.n}, que também estava dando a volta no Brasil de bike — só que no sentido contrário.`,
   choices: [

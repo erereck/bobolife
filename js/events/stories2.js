@@ -485,7 +485,7 @@ const her = () => vg('o Relâmpago Suburbano', 'a Relâmpago Suburbana');
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); };
 cap(K, 1, {
   min: 18, max: 75, p: 0.025,
-  setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.firstName(g, G.country), pr: emPredio(G) }; },
+  setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.freshName(g, G.country), pr: emPredio(G) }; },
   icon: '🦸', title: (G, c) => gg(c && c.g, 'O vizinho', 'A vizinha') + ' de óculos',
   text: (G, c) => `${gg(c.g, 'Seu vizinho', 'Sua vizinha')} ${c.pr ? 'de porta' : 'da casa ao lado'}, ${gg(c.g, 'Seu', 'Dona')} ${c.n}, é ${gg(c.g, 'contador', 'contadora')}, usa óculos fundo de garrafa e, toda vez que toca uma sirene, "precisa ir ao banheiro". No varal, toda semana: uma capa vermelha com um raio dourado bordado. Lavada com amaciante.`,
   choices: [
@@ -922,7 +922,7 @@ cap(K, 1, {
     const p = one(B.npcs('primo').filter(x => x.age >= 18));
     const g = p ? p.g : B.pick(['m', 'f']);
     const gp = B.chance(0.85) ? (g === 'f' ? 'm' : 'f') : g;
-    return { id: p ? p.id : null, g, n: p ? B.first(p) : B.firstName(g, G.country), gp, par: B.firstName(gp, G.country) };
+    return { id: p ? p.id : null, g, n: p ? B.first(p) : B.freshName(g, G.country), gp, par: B.firstName(gp, G.country) };
   },
   icon: '💒', title: 'Um convite especial',
   text: (G, c) => `${gg(c.g, 'Seu primo', 'Sua prima')} ${c.n} te ligou aos gritos: vai casar com ${gg(c.gp, 'o', 'a')} ${c.par}! E quer você de ${B.g('padrinho', 'madrinha')}. O casamento é daqui a um ano, o orçamento é "o que der" e o tema já foi escolhido: "Cinderela tropical".`,

@@ -792,7 +792,7 @@ B.on('year', G => {
     const sd = e.sd; e.sd = null;
     if (!G.job && !G.prison && G.country === 'BR' && !(G.flags && G.flags.retired)) {
       const v = P(sd.v); B.money(v * sd.n); ST.seguro += sd.v * sd.n;
-      B.log(B.freshPick('ep_seguro', SEGURO)(sd.n, v), 'good');
+      B.log((B.netWorth() > P(500000) ? SEGURO[1] : B.freshPick('ep_seguro', SEGURO))(sd.n, v), 'good');
     }
   }
   // 6) FGTS parado: aposentadoria ou três anos sem carteira assinada

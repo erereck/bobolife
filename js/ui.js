@@ -66,17 +66,19 @@ UI.toast = (text, icon = '', cls = '') => {
 };
 
 // ---------- listas ----------
+// hide: guardado numa dobra fechada (o item continua na lista, só não aparece) · fold: linha que abre e fecha a dobra
+// cls: classe extra (find, slim, in) · mark: item achado pela busca
 UI.items = (items, fns) => items.map(it => {
-  if (!it) return '';
+  if (!it || it.hide) return '';
   if (it.html) return it.html;
   if (it.note) return `<p class="note">${it.note}</p>`;
   if (it.empty) return `<p class="empty">${esc(it.empty)}</p>`;
   if (it.h) return `<div class="sec"><span>${esc(it.h)}</span>${it.r ? `<span>${esc(it.r)}</span>` : ''}</div>`;
-  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}><span class="te">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
+  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}${x.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}><span class="te">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
   const i = it.fn && (!it.dis || it.peek) ? fns.push(it.fn) - 1 : -1;
   const ic = it.av ? B.avatar(it.av) : (it.icon || '•');
   const meter = it.meter ? `<div class="mb"><i style="width:${B.clamp(it.meter.v)}%;background:${it.meter.c || barColor(it.meter.v)}"></i></div>` : '';
-  return `<button class="row${it.dis ? ' dis' : ''}${it.hot ? ' hot' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}>
+  return `<button class="row${it.dis ? ' dis' : ''}${it.hot ? ' hot' : ''}${it.fold ? ' fold' : ''}${it.cls ? ' ' + it.cls : ''}${it.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}${it.fold ? ` data-fold="${esc(it.fold)}" aria-expanded="${!!it.open}"` : ''}>
     <span class="ri"${it.bg ? ` style="background:${it.bg}"` : ''}>${ic}</span>
     <span class="rt"><b>${esc(it.t)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}${meter}</span>
     ${it.r != null || it.go ? `<span class="rr${it.go ? ' go' : ''}">${esc(it.r ?? '')}</span>` : ''}</button>`;
@@ -105,6 +107,8 @@ function drawSheet(anim) {
   try { view = typeof v === 'function' ? v() : v; } catch (e) { console.error(e); view = { title: 'Ops', items: [{ empty: 'Algo deu errado aqui.' }] }; }
   if (!view) { SH.stack.pop(); if (SH.stack.length) return drawSheet(anim); return UI.close(); }
   $('sheetTitle').textContent = view.title || '';
+  const lupa = SH.stack.length < 2 && !!B.G && UI.cur === 'game' && !!(B.sys.menus && B.sys.menus.lupa && B.sys.menus.lupa(view)); // na primeira tela, a lupa ocupa o lugar do voltar
+  $('sheetBack').hidden = lupa; $('sheetFind').hidden = !lupa;
   $('sheetBack').style.visibility = SH.stack.length > 1 ? 'visible' : 'hidden';
   const body = $('sheetBody');
   const st = anim ? 0 : body.scrollTop;
@@ -152,7 +156,7 @@ function nextModal() {
         try { r = c.fx(); if (r && r.then) { m.classList.remove('on'); mBusy = false; r = await r; while (mBusy) await new Promise(z => setTimeout(z, 50)); mBusy = true; m.classList.add('on'); } } catch (e) { console.error(e); mBusy = true; }
         if (r) {
           const o = typeof r === 'string' ? { t: r } : r;
-          if (o.t && !o.nolog) B.log(o.t, o.c || '');
+          if (o.t && !o.nolog) { B.log(o.t, o.c || ''); assunto(d, o.t); }
           if (o.c && o.c.includes('good')) B.sfx('good'); else if (o.c && o.c.includes('bad')) B.sfx('bad');
           UI.render();
           if (o.next) { draw(o.next, false); return; }
@@ -167,6 +171,12 @@ function nextModal() {
   draw(def, !!def.res);
   m.classList.add('on'); m.setAttribute('aria-hidden', 'false');
 }
+// o resultado de um popup vai para o diário com o assunto na frente, porque lá a pergunta não aparece mais
+const assunto = (d, t) => {
+  const G = B.G, b = G && G.log[G.log.length - 1], it = b && b.items[b.items.length - 1], h = String(d.title || '').replace(/[.:!]+$/, '');
+  if (!it || it.t !== t || it.k === 'm' || !d.ev || !h || h.length > 32 || !/^[A-ZÀ-Ú"]/.test(t) || t.toLowerCase().includes(h.toLowerCase())) return;
+  it.h = h;
+};
 UI.ask = (title, text, value = '', o = {}) => UI.modal(Object.assign({ icon: o.icon || '✏️', title, text, input: true, value, choices: [{ t: o.ok || 'Confirmar' }, { t: 'Cancelar' }] }, o));
 UI.confirm = (title, text, yes = 'Sim', no = 'Cancelar', icon = '❓') => UI.modal({ icon, title, text, choices: [{ t: yes, cls: 'primary' }, { t: no }] }).then(i => i === 0);
 UI.info = (title, text, icon = 'ℹ️') => UI.modal({ icon, title, text, choices: [{ t: 'OK' }] });
@@ -207,6 +217,7 @@ UI.pump = async () => {
     }
   } finally { pumping = false; }
   if (B.G) { B.save(); UI.render(); if (B.G.dead) UI.deathSoon(); }
+  anoFixo = false;
 };
 UI.deathSoon = () => { if (UI._dying) return; UI._dying = true; setTimeout(() => { UI._dying = false; UI.close(); B.screens.death(); }, 500); };
 
@@ -235,10 +246,11 @@ UI.render = () => {
     row.querySelector('.pc').textContent = v + '%';
   }
   const chips = [];
-  if (G.prison) chips.push(`⛓️ Pres${B.o()} · ${G.prison.left} ano(s)`);
+  if (G.prison) chips.push(`⛓️ Pres${B.o()} · ${B.anos(G.prison.left)}`);
   if (G.fame > 0) chips.push(`⭐ Fama ${G.fame}%`);
   if (G.followers > 999) chips.push(`📱 ${B.short(G.followers)} seguidores`);
-  if (G.dis.length) chips.push(`🤒 ${G.dis.length} doença(s)`);
+  const doe = G.dis.filter(d => (B.DISEASES[d.id] || {}).hit > 0).length; // miopia, acne e calvície não contam como doença
+  if (doe) chips.push(`🤒 ${doe === 1 ? '1 doença' : doe + ' doenças'}`);
   if (G.edu.loan > 0) chips.push(`🎓 FIES ${B.fmt(G.edu.loan)}`);
   if (G.flags.wanted) chips.push('🚨 Procurad' + B.o());
   $('chips').innerHTML = chips.map(c => `<span class="chip">${esc(c)}</span>`).join('');
@@ -271,8 +283,8 @@ UI.status = () => {
   if (G.edu.stage === 'facul') return 'Estudante de ' + (B.majorDef(G.edu.major) || {}).name;
   if (G.edu.stage === 'pos') return 'Pós-graduand' + B.o();
   if (G.edu.stage === 'tecnico') return 'Alun' + B.o() + ' do técnico';
-  if (G.edu.stage === 'medio') return 'Ensino Médio · ' + (G.edu.year + 1) + 'º ano';
-  if (G.edu.stage === 'fund') return 'Fundamental · ' + (G.edu.year + 1) + 'º ano';
+  if (G.edu.stage === 'medio') return (G.edu.year + 1) + 'º ano do Médio';
+  if (G.edu.stage === 'fund') return (G.edu.year + 1) + 'º ano da escola';
   if (G.edu.stage === 'creche') return 'Creche';
   if (me.age < 3) return 'Bebê';
   if (me.age < 6) return 'Criança';
@@ -287,19 +299,29 @@ function floatDelta(row, v) {
   s.textContent = (v > 0 ? '+' : '') + v;
   row.appendChild(s); setTimeout(() => s.remove(), 1400);
 }
+// rolagem do diário: ano novo abre pelo cabeçalho (idade e ano à vista) e fica ali enquanto os popups do ano são respondidos;
+// linha nova no mesmo ano só é trazida para a vista, sem pular para o fim
+let anoFixo = false;
+const topoDoAno = L => { const y = L.lastElementChild; if (y) L.scrollTop += y.getBoundingClientRect().top - L.getBoundingClientRect().top - 6; };
+const mostraLinha = L => { const u = L.querySelector('.yr:last-child .li:last-child'); if (!u) return; const f = u.getBoundingClientRect().bottom + 10 - L.getBoundingClientRect().bottom; if (f > 0) L.scrollTop += f; };
 function renderLog() {
+  const D = B.diario;
+  if (D && D.noAno()) return; // o ano ainda está sendo escrito: desenha quando fechar
   const G = B.G, L = $('log');
   let n = 0, html = '';
   const total = G.log.reduce((s, b) => s + b.items.length, 0);
   const startNew = lastCount === 0 || lastCount > total ? total : lastCount;
   for (const b of G.log) {
     html += `<div class="yr"><div class="yr-h"><b>${b.age === 0 ? 'Nascimento' : B.anos(b.age)}</b><small>${b.year}</small></div>`;
-    for (const it of b.items) { html += `<div class="li ${it.c || ''}${n >= startNew ? ' new' : ''}">${esc(it.t)}</div>`; n++; }
+    b.items.forEach((it, i) => { html += `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n >= startNew ? ' new' : ''}">${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(it.t)}</div>`; n++; });
     html += `</div>`;
   }
-  const changed = total !== lastCount || L._len !== G.log.length;
+  const anoNovo = L._len !== G.log.length || !L.innerHTML, changed = total !== lastCount || anoNovo;
   lastCount = total; L._len = G.log.length;
-  if (changed || !L.innerHTML) { L.innerHTML = html; L.scrollTop = L.scrollHeight; requestAnimationFrame(() => { L.scrollTop = L.scrollHeight; }); }
+  if (!changed) return;
+  const y0 = L.scrollTop, rola = anoNovo || anoFixo ? topoDoAno : mostraLinha;
+  L.innerHTML = html; L.scrollTop = y0;
+  rola(L); requestAnimationFrame(() => rola(L));
 }
 UI.resetLog = () => { lastCount = 0; $('log').innerHTML = ''; $('log')._len = -1; $('stats').innerHTML = ''; };
 
@@ -330,6 +352,10 @@ UI.spark = (arr, c) => {
 // ---------- init de eventos ----------
 UI.init = () => {
   bindList($('sheetBody'));
+  const find = document.createElement('button');
+  find.id = 'sheetFind'; find.className = 'ib'; find.hidden = true; find.textContent = '🔎'; find.setAttribute('aria-label', 'Buscar em todos os menus');
+  $('sheetBack').after(find);
+  find.addEventListener('click', () => { B.sfx('tap'); UI.push(B.sys.menus.viewBusca); });
   $('sheetBack').addEventListener('click', () => { B.sfx('tap'); UI.back(); });
   $('sheetClose').addEventListener('click', () => { B.sfx('tap'); UI.close(); });
   document.querySelector('.sheet-scrim').addEventListener('click', UI.close);
@@ -359,6 +385,7 @@ UI.age = async () => {
   if (!G || G.dead || G._queue.length || mBusy || pumping || $('mini').classList.contains('on')) return;
   B.sfx('age'); vib(12);
   const ab = $('btnAge'); ab.classList.remove('pulse');
+  anoFixo = true; // até o último popup do ano (UI.pump desliga)
   B.ageUp();
   UI.render();
   UI.pump();

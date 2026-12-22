@@ -200,6 +200,8 @@ const LEMBROU_N = [
   (p, n) => `Vocês comemoraram ${anos(n)} de namoro com jantar fora e a pergunta de sempre da família: ${p.rel === 'noivo' ? '"E a data do casamento, sai quando?"' : '"E o casamento, sai quando?"'}`
 ];
 const ESQUECI = [
+  (p, n, x) => `Você jurou que o aniversário de ${x} era na semana que vem. ${F(p)} te mostrou o calendário da cozinha, com a data circulada em vermelho. Duas vezes. Você levou o jantar, a sobremesa e o prejuízo.`,
+  (p, n, x) => `No aniversário de ${x}, ${F(p)} passou o dia dando dicas: vestiu a roupa boa, acendeu vela, pôs a música de vocês. Você perguntou se tinha faltado luz. Dormiu no sofá.`,
   (p, n, x) => `Você esqueceu o aniversário de ${x}. ${F(p)} passou o dia respondendo tudo com "tá". Foram três dias de cara feia e um buquê de desculpas.`,
   (p, n, x) => `Você lembrou do aniversário de ${x} às 23h40, quando viu a cara de ${F(p)}. A floricultura 24 horas do posto salvou o ${x}. Por pouco.`,
   (p, n, x) => `Você marcou ${B.hasJob() ? 'hora extra' : 'um churrasco com os amigos'} bem no aniversário de ${x}. ${F(p)} não falou nada. Nem precisava: a cara amarrada durou a semana inteira e só desamarrou com um pudim feito por você.`

@@ -71,12 +71,17 @@ M.tax = sal => {
 // renda tributável fora do emprego (cachês, salários de carreiras especiais, lucro de negócios, aluguéis, publis):
 // B.earn credita como B.money e acumula; o IR sai uma vez por ano (afterYear), pela mesma tabela do salário, empilhado sobre ele
 B.earn = d => { const G = B.G; d = Math.round(d); if (G && d > 0 && G.me && G.me.age >= 18) G.txAcc = (G.txAcc || 0) + d; return B.money(d); };
+// notícia só na primeira vez e quando o valor muda muito; nos outros anos, só se sobrar espaço no diário
+M.leao = t => {
+  const G = B.G, tx = `🦁 O Leão levou ${B.fmt(t)} de imposto de renda sobre cachês, lucros e outras rendas.`, real = t / (G.cpi || 1);
+  if (!G.txLog || Math.abs(real / G.txLog - 1) > 0.5) { G.txLog = Math.round(real); B.log(tx); } else B.cor({ k: 'leao', p: 1, fn: () => tx });
+};
 B.on('afterYear', G => {
   const v = G.txAcc || 0; G.txAcc = 0;
   if (v <= 0 || G.dead || G.me.age < 18) return;
   const sal = G.yr.salPaid || 0; // o salário que de fato entrou no ano (career.js)
   const t = M.tax(sal + v) - M.tax(sal);
-  if (t > 0) { B.money(-t); G.yr.tax = (G.yr.tax || 0) + t; if (t >= B.price(5000)) B.log(`🦁 O Leão levou ${B.fmt(t)} de imposto de renda sobre cachês, lucros e outras rendas.`); }
+  if (t > 0) { B.money(-t); G.yr.tax = (G.yr.tax || 0) + t; if (t >= B.price(5000)) M.leao(t); }
 }, 20);
 
 B.on('year', G => {
@@ -113,7 +118,7 @@ B.on('year', G => {
       if (!(pais && !sp)) G.flags.despejoY = G.year;
       B.stat('hap', -8); B.memory('Foi despejad' + B.o(), '📦');
     }
-    const withParents = !G.home && B.parents().some(p => !p.away) && !G.rent && !sp;
+    const withParents = !G.home && !G.rent && !sp && (B.sys.home && B.sys.home.where ? (B.sys.home.where(G) === 'pais' || (B.sys.home.where(G) === 'palacio' && B.parents().some(p => !p.away))) : B.parents().some(p => !p.away));
     const noIncome = M.noIncome(G);
     // morando por conta própria (casa ou aluguel): R$ 12 mil/ano; de favor com o par: R$ 7 mil; com os pais, a partir dos 25
     // e com renda, ajuda com 30% das contas da casa (antes era de graça até os pais morrerem)

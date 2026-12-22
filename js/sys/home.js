@@ -35,7 +35,10 @@ const st = (G = B.G) => {
 };
 const free = G => !!(G && G.me && !G.dead && !G.prison && !B.away());
 const myHouse = G => G.home ? (G.assets || []).find(a => a.uid === G.home && a.kind === 'casa') || null : null;
-const withParents = G => !G.home && !G.rent && !(G.flags && G.flags.comFilho) && B.parents().some(p => !p.away);
+// os pais ficam no país em que a vida começou (s.pk guarda o país do herdeiro): quem emigrou não mora com eles
+const terraN = G => { try { const T = B.sys.travel; return (T && T.born && T.born(G)) || G.country; } catch (e) { return G.country; } };
+const longeDosPais = G => !!(G && G.country) && G.country !== ((G.hm && G.hm.pk) || ((G.gen || 1) > 1 && !(G.flags && G.flags.countries) ? G.country : terraN(G)));
+const withParents = G => !G.home && !G.rent && !(G.flags && G.flags.comFilho) && !longeDosPais(G) && B.parents().some(p => !p.away);
 // realeza na ativa sem imóvel próprio mora no palácio (nada de "ajudar nas contas" nem "sem endereço fixo")
 const palacio = G => !G.home && !G.rent && !!(B.sys.royal && B.sys.royal.active && B.sys.royal.active(G));
 const where = G => G.home ? (myHouse(G) ? 'casa' : 'sem') : G.rent ? 'aluguel' : palacio(G) ? 'palacio' : withParents(G) ? 'pais' : 'sem';
@@ -52,6 +55,22 @@ const PRED = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
 const CAPS = /São Paulo|Rio de Janeiro|Belo Horizonte|Salvador|Recife|Fortaleza|Porto Alegre|Curitiba|Brasília|Lisboa|Nova York/;
 const paisPredio = G => { if (typeof G.paisPredio !== 'boolean') G.paisPredio = B.chance(CAPS.test(G.city || '') ? 0.6 : 0.35); return G.paisPredio; };
 HM.paisPredio = (G = B.G) => !!(G && paisPredio(G));
+// quem está no mesmo país que você. O par está sempre junto; quem você deixou na terra natal liga por vídeo.
+// Morando fora: os filhos que vieram com você (menores na mudança) ou nasceram lá, quem é de lá e quem você conheceu depois de chegar.
+const PARES = ['conjuge', 'noivo', 'namorado'], AMIGOS = ['amigo', 'melhoramigo', 'colega', 'ficante', 'mentor', 'vizinho'];
+const perto = (G, p) => {
+  if (!p) return false;
+  if (PARES.includes(p.rel)) return true;
+  const T = B.sys.travel, kid = p.rel === 'filho' || p.rel === 'enteado';
+  if (!T || !T.abroad || !T.abroad(G)) return kid || !(p.tr_from && p.tr_from !== G.country);
+  if (p.tr_from === G.country || p.tr_born === G.country) return true;
+  const here = G.flags && G.flags.tr_cur === G.country ? G.flags.tr_here || 0 : 0, veioDepois = x => typeof x.met === 'number' && x.met > G.me.age - here;
+  if (kid) return p.age - here < 18;
+  if (p.rel === 'neto' || p.rel === 'genro') return B.kids().some(k => k.age >= 18 && perto(G, k));
+  if (p.rel === 'sogro' || p.rel === 'cunhado') { const x = B.partner(); return !!x && (x.tr_from === G.country || veioDepois(x)); }
+  return AMIGOS.includes(p.rel) && !p.tr_trip && veioDepois(p);
+};
+HM.perto = perto;
 const predio = G => {
   const h = myHouse(G); if (h) return ['quitinete', 'apto', 'cobertura'].includes(h.cat) || PRED.test(h.name || '');
   if (G.home) return false;
@@ -97,7 +116,7 @@ const kindLine = (G, nb, arr) => cap(kindN(nb, G)) + ({
   prest: ' até demais: apareceu com bolo de fubá, uma caixa de ferramentas e a oferta de "dar uma olhadinha" no seu chuveiro.',
   sindico: predio(G) ? ': te entregou em mãos o regulamento interno, 48 páginas, com marca-texto nas partes que você "certamente vai descumprir".' : ': mediu a sua calçada com trena e anotou tudo numa cadernetinha.'
 })[nb.kind];
-const CATS = [['Frajola', 'm'], ['Mingau', 'm'], ['Nescau', 'm'], ['Tigrão', 'm'], ['Chico', 'm'], ['Paçoca', 'f'], ['Sardinha', 'f'], ['Bolacha', 'f'], ['Princesa', 'f'], ['Pipoca', 'f']];
+const CATS = [['Bigode', 'm'], ['Biscoito', 'm'], ['Cacau', 'm'], ['Tigrado', 'm'], ['Chico', 'm'], ['Paçoca', 'f'], ['Sardinha', 'f'], ['Bolacha', 'f'], ['Princesa', 'f'], ['Pipoca', 'f']];
 const mkNb = G => {
   const gg = B.chance(0.5) ? 'm' : 'f', c = G.country || 'BR';
   const s = st(G);
@@ -174,7 +193,8 @@ const irmaosAdultos = G => (G.npcs || []).filter(p => p.alive && p.rel === 'irma
 const herdaCasa = (G, why) => {
   if (!G || !G.me || G.dead || G.me.age < 18 || G.home || G.rent || comFilho(G) || palacio(G)) return false;
   const f = G.flags || (G.flags = {});
-  if (f.hm_casaFam || f.despejoY) return false;
+  // quem emigrou não morava com eles, e a casa não atravessa a fronteira (as economias seguem no world.js)
+  if (f.hm_casaFam || f.despejoY || longeDosPais(G)) return false;
   const ps = (G.npcs || []).filter(p => p.rel === 'mae' || p.rel === 'pai');
   if (!ps.length || ps.some(p => p.alive && !p.away)) return false;
   const apto = paisPredio(G), fx = CASA_FAM[G.cls] || CASA_FAM.media;
@@ -233,6 +253,8 @@ B.on('year', G => {
   if (!G || !G.me || G.dead || G.me.age < 18 || G.prison || B.away()) return;
   // morava com os pais (ou save antigo de quem nunca saiu de casa) e eles já se foram: a casa da família é sua
   const k0 = G.hm && G.hm.key;
+  // emigrar é sair de casa: na volta, a casa dos pais que já morreram não aparece de herança atrasada
+  if (longeDosPais(G) && G.flags) G.flags.movedOut = true;
   if (k0 === 'p' || (!(G.flags && G.flags.movedOut) && (k0 == null || k0 === 'x'))) herdaCasa(G, 'ano');
   const s = sync(G);
   if (G.flags && G.flags.comFilho && !comFilho(G)) {
@@ -256,6 +278,8 @@ B.on('year', G => {
   // o astral cai devagar; casa caindo aos pedaços cai mais rápido; na casa dos pais, a mãe segura a onda (não passa de 40 para baixo)
   if (w !== 'palacio' && (w !== 'pais' || s.astral > 40)) astral(s, -B.rand(1, 3) - (h && (h.cond ?? 80) < 30 ? 3 : 0));
   if (w === 'pais' && s.astral < 40 && s.astral >= 37) s.astral = 40;
+  // quem tem alguns milhões paga gente para cuidar: a casa fica sem graça, mas não cai aos pedaços
+  if ((w === 'casa' || w === 'aluguel') && s.astral < 45 && B.netWorth() > B.price(4e6)) s.astral = 45;
   if (w === 'sem' || w === 'palacio') return;
   if (s.astral >= 80) { S('hap', 2); if (B.chance(0.2)) B.log(B.pick(['🏡 Sua casa está um brinco: as visitas tiram foto da sala e perguntam o nome da sua planta.', '🏡 Chegar em casa virou a melhor parte do dia. Até o capacho parece sorrir.', '🏡 Sua casa está tão gostosa que você recusou dois convites só pra ficar nela. Sem culpa.'])); }
   else if (s.astral >= 65) S('hap', 1);
@@ -271,6 +295,8 @@ B.on('year', G => {
   else if (s.astral < 35) S('hap', -1);
 }, 72);
 
+// legado: a família do herdeiro mora onde a vida dele começa, mesmo que ele tenha nascido em outro país
+B.on('newLife', (G, isLegacy) => { if (isLegacy && G && G.country) st(G).pk = G.country; }, 59);
 // legado: herdeiro adulto não começa "morando com os pais" (mora num canto seu; se herdou o imóvel, o jogo já o põe lá)
 B.on('newLife', (G, isLegacy) => {
   if (!isLegacy || !G || !G.me || G.home || G.rent || G.royal) return;
@@ -590,6 +616,7 @@ const placeOf = G => {
   if (w === 'palacio') return { icon: '🏰', n: 'Palácio Real', d: 'Ala da família real: criados, protocolo e nenhum boleto', city: G.city };
   const hf = comFilho(G); if (hf) return { icon: '🏡', n: `Casa d${quemCasa(hf)}`, d: 'Um quarto só seu, café passado e palpite de graça na cozinha', city: G.city };
   if (G.flags && G.flags.despejoY) return { icon: '📦', n: 'De favor na casa de um parente', d: 'Com as caixas da mudança no corredor, até as contas voltarem ao azul', city: G.city };
+  if (longeDosPais(G)) return { icon: '🧳', n: 'Quarto provisório', d: 'Colchão no chão, mala meio aberta e um cacto que já se considera da casa', city: G.city };
   return { icon: '🎒', n: 'Sem endereço fixo', d: 'Sofá de amigo, quarto de parente, vida de mochila', city: G.city };
 };
 HM.view = () => {
@@ -607,7 +634,7 @@ HM.view = () => {
     items.push({ note: 'Você mora numa ala do palácio. Reforma, faxina e contas ficam com a Casa Real; a festa fica com você.' });
     items.push({ icon: '🎉', t: 'Dar uma festa', s: B.used('houseparty') ? 'Já teve festa este ano' : 'Com o mordomo de olho', dis: !!B.used('houseparty'), fn: () => UI().act(HM.party) });
   } else if (w === 'sem') {
-    items.push({ note: 'Você está sem endereço fixo. Dá pra alugar um canto ou mudar para um imóvel seu que esteja vazio.' });
+    items.push({ note: `Você está ${longeDosPais(G) && !comFilho(G) ? 'num quarto provisório' : 'sem endereço fixo'}. Dá pra alugar um canto ou mudar para um imóvel seu que esteja vazio.` });
     items.push({ icon: '🔑', t: 'Arranjar um lugar', s: 'Alugar ou mudar para um imóvel seu', go: true, fn: () => UI().act(HM.moveOut) });
   } else {
     const list = refAvail(G, s);
@@ -631,7 +658,7 @@ HM.view = () => {
 };
 B.addMenu('assets', { id: 'hm_casa', order: 5, min: 18, top: true, item: G => {
   const s = sync(G), w = where(G);
-  const sub = w === 'pais' ? 'Com os pais' : w === 'palacio' ? 'Palácio Real' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
+  const sub = w === 'pais' ? 'Com os pais' : w === 'palacio' ? 'Palácio Real' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : longeDosPais(G) ? 'Quarto provisório' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
   return { icon: '🏡', t: 'Minha casa', s: sub, go: true, fn: () => UI().push(HM.view) };
 } });
 
@@ -783,7 +810,7 @@ H({ id: 'hm_nb_vazamento', need: 'nb', cd: 10, p: 0.025, max: 95,
     { t: () => `Chamar um encanador por conta própria (${R$(P(600))})`, fx: G => { B.money(-P(600)); S('hap', 1); astral(sync(G), 1); return 'O encanador resolveu em 15 minutos e cobrou "a visita, o diagnóstico e a experiência".'; } }
   ] });
 
-const catN = nb => nb.cat ? nb.cat[0] : 'Frajola';
+const catN = nb => nb.cat ? nb.cat[0] : 'Bigode';
 const catA = (nb, m, f) => nb.cat && nb.cat[1] === 'f' ? f : m;
 H({ id: 'hm_nb_gato', need: 'nb', p: 0.03, max: 95,
   icon: '🐈', title: (G, c) => { const nb = NB(G, c); return nb ? catA(nb, 'O gato do vizinho', 'A gata do vizinho') : 'Visita felina'; },

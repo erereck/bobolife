@@ -142,7 +142,7 @@ ev({ id: 'rz_galo', min: 6, max: 95, p: 0.025, world: true, icon: '🐓', title:
   text: 'O galo do vizinho resolveu cantar todo dia às 3h da manhã. Ele não tem relógio. Ele tem é rancor.',
   choices: [
     { t: 'Conversar com o vizinho', fx: () => { if (B.chance(0.55)) { S('hap', 4); return ok('O vizinho pediu desculpas e te deu uma dúzia de ovos caipiras. O galo continua cantando, mas agora você ouve com outra cabeça.'); } S('hap', -2); return 'O vizinho explicou que o galo mora na rua há mais tempo que você e, portanto, tem prioridade. Difícil argumentar.'; } },
-    { t: 'Gravar o galo e postar', fx: () => { if (L(0.4)) { viral(2000, 15000); S('hap', 5); return ok('O vídeo do galo das 3h bombou. Ele agora tem mais seguidores que você e até um empresário.'); } return 'O vídeo teve 12 visualizações. Onze foram do vizinho, orgulhoso do galo.'; } },
+    { t: 'Gravar o galo e postar', cond: () => B.age() >= 12, fx: () => { if (L(0.4)) { viral(2000, 15000); S('hap', 5); return ok('O vídeo do galo das 3h bombou. Ele agora tem mais seguidores que você e até um empresário.'); } return 'O vídeo teve 12 visualizações. Onze foram do vizinho, orgulhoso do galo.'; } },
     { t: 'Virar uma pessoa matinal', cond: () => B.age() >= 14, fx: () => { S('int', 2); S('hea', 2); S('hap', -2); return `Você passou a acordar às 3h junto com o galo. Ficou produtiv${o()}, disciplinad${o()} e absolutamente insuportável.`; } },
     { t: 'Dormir com o travesseiro na cabeça', fx: () => { if (B.chance(0.5)) { S('hap', 2); return 'Você dormiu abraçad' + o() + ' no travesseiro como um sanduíche. Funcionou. Acordou com o rosto amassado e a alma descansada.'; } S('hea', -1); return 'O galo é mais forte que qualquer travesseiro. Você passou o ano com olheira e ódio por despertadores com penas.'; } }
   ] });
@@ -203,7 +203,7 @@ ev({ id: 'rz_rodizio', min: 16, max: 85, p: 0.025, icon: '🍕', title: 'Rodízi
     { t: 'Levar umas fatias na bolsa', fx: () => { S('karma', -2); if (L(0.6)) { S('hap', 3); return 'Você saiu com seis fatias embrulhadas em guardanapo. Café da manhã garantido. Só o garçom viu, e ele piscou pra você.'; } S('hap', -3); return ruim('A fatia de calabresa vazou na bolsa no meio do salão. O garçom te olhou com uma decepção que você vai lembrar para sempre.'); } }
   ] });
 
-ev({ id: 'rz_marmita', min: 18, max: 70, p: 0.03, cond: G => !!G.job && !/^ml_/.test(G.job.id), icon: '🍱', title: 'Marmita roubada',
+ev({ id: 'rz_marmita', min: 18, max: 70, p: 0.03, cond: G => B.officeJob(G), icon: '🍱', title: 'Marmita roubada',
   text: 'Alguém comeu sua marmita da geladeira da firma. Era a lasanha que você guardou com amor desde domingo.',
   choices: [
     { t: 'Colar um bilhete passivo-agressivo', fx: () => { S('hap', -1); return 'Você colou: "A quem comeu minha lasanha: espero que tenha valido a pena." No dia seguinte, alguém respondeu no mesmo papel: "Valeu. Tava sem sal." A guerra começou.'; } },

@@ -82,6 +82,11 @@ const terra = (G = B.G) => {
 const SUS = G => (terra(G).k === 'BR' ? 'SUS' : 'sistema público de saúde');
 // "no Brasil", "em Portugal" (preposição do travel.js)
 const noPais = G => { const t = terra(G); try { const T = B.sys.travel; if (T && T.noP) return T.noP(t.k); } catch (e) { } return 'em ' + t.n; };
+// distância até a terra natal: do Brasil para a Argentina não se atravessa oceano nem se troca o dia pela noite
+const CONT = { BR: 'am', AR: 'am', US: 'am', CA: 'am', MX: 'am', PT: 'eu', ES: 'eu', FR: 'eu', IT: 'eu', DE: 'eu', GB: 'eu', AO: 'af', JP: 'as', KR: 'as', AU: 'oc' };
+const UTC = { BR: -3, AR: -3, US: -5, CA: -5, MX: -6, PT: 0, GB: 0, ES: 1, FR: 1, IT: 1, DE: 1, AO: 1, JP: 9, KR: 9, AU: 10 };
+const oceano = G => { const a = CONT[terra(G).k], b = CONT[G.country]; return !!a && !!b && a !== b; };
+const fusoH = G => { const a = UTC[terra(G).k], b = UTC[G.country]; return a == null || b == null ? 0 : Math.abs(a - b); };
 const onde = G => { try { const H = B.sys.home; return H && H.where ? H.where(G) : 'sem'; } catch (e) { return 'sem'; } };
 const livre = G => !!(G && G.me && !G.dead && !G.prison && !B.away());
 // mora com os pais (home.js) e no mesmo país: quem emigrou não mora com ninguém daqui, diga o home.js o que disser
@@ -146,6 +151,8 @@ const papelTxt = (G, x) => { const r = st(G).ir[x.id]; if (!r) return 'Ainda nã
 const cuidW = r => (r.cg === 'f' ? 'cuidadora' : 'cuidador');
 const cuidA = r => (r.cg === 'f' ? 'a ' : 'o ') + cuidW(r);
 const cuidUm = r => (r.cg === 'f' ? 'uma ' : 'um ') + cuidW(r);
+// "de" + artigo: "a cuidadora" → "da cuidadora", "o cuidador" → "do cuidador"
+const deA = s => String(s).replace(/^([ao]s?) /, 'd$1 ');
 const nomeCuid = (G, gg) => {
   const t = B.takenNames ? B.takenNames() : new Set();
   let n = null;
@@ -181,7 +188,7 @@ const linhaMem1 = (G, p) => {
   const perto = moraCom(G, p) || rec(G, p).pl === 'casa';
   return fp('mem1', [
     `🧩 ${Quem(p)} anda esquecendo onde deixou os óculos, o nome do vizinho e o caminho da feira. "Coisa da idade", ${ele(p)} garante. A família não tem tanta certeza.`,
-    `🧩 ${Quem(p)} contou a mesma história três vezes no mesmo almoço e riu nas três. Vocês riram junto e depois trocaram um olhar comprido.`,
+    fora(G) ? `🧩 ${Quem(p)} contou a mesma história três vezes na mesma chamada de vídeo e riu nas três. Você riu junto e, quando desligou, ficou um tempo olhando a tela apagada.` : `🧩 ${Quem(p)} contou a mesma história três vezes no mesmo almoço e riu nas três. A mesa riu junto e depois trocou um olhar comprido.`,
     perto ? `🧩 ${Quem(p)} perguntou o dia do seu aniversário duas vezes na mesma semana. Na segunda, disse que era "para conferir".` : `🧩 ${Quem(p)} ligou para perguntar o seu aniversário. Duas vezes, na mesma semana. Na segunda, disse que era "para conferir".`
   ]);
 };
@@ -242,7 +249,7 @@ const linhaCusto = (G, p, r, pt) => {
     `🧾 Conta do ano: ${R$(pt.me)} saíram da sua conta para ${para} ${doP(p)}${fora0}. Você chama de "boleto do amor" e paga resmungando.`,
     `🧾 ${R$(pt.me)} da sua conta foram para ${para} ${doP(p)} este ano${fora0}. A viagem de férias virou um fim de semana na praia mais perto. Valeu a troca.`,
     `🧾 ${cap(para)} ${doP(p)} levou ${R$(pt.me)} da sua conta este ano${fora0}. Você ajustou o orçamento: menos delivery, mais marmita e nenhum arrependimento.`,
-    `🧾 Mais um ano de ${para} ${doP(p)}: a sua parte foi ${R$(pt.me)}${fora0}. O gerente do banco já reconhece essa transferência de longe.`
+    `🧾 Mais um ano ${deA(para)} ${doP(p)}: a sua parte foi ${R$(pt.me)}${fora0}. O gerente do banco já reconhece essa transferência de longe.`
   ]);
 };
 
@@ -258,7 +265,7 @@ const planoTxt = (G, p, r) => {
     case 'vis': return moraCom(G, p) ? 'Vocês moram juntos' : 'Visitas e rotina';
     case 'cui': return `Com ${cuidW(r)}${r.cn ? ' (' + r.cn + ')' : ''}`;
     case 'casa': return 'Mora com você';
-    case 'irm': { const h = B.npc(r.ih); return h && h.alive ? `Mora com ${irm(h)}` : 'Mora com um irmão'; }
+    case 'irm': { const h = B.npc(r.ih); return h && h.alive ? `Mora com ${irm(h)}` : 'Mora com a família'; }
     case 'fila': return 'Na fila da casa de repouso pública';
     case 'ilpi': return 'Casa de repouso pública';
     case 'ilpp': return 'Casa de repouso particular';
@@ -278,7 +285,12 @@ const quemOlha = (G, p) => {
 const sai = (G, p, r, novo) => {
   const pl = r.pl;
   if (!pl || pl === novo) return '';
-  if (pl === 'cui') return `Você se despediu ${r.cg === 'f' ? 'da' : 'do'} ${r.cn} com bolo e carta de recomendação. `;
+  if (pl === 'cui') return fp('tchau_cui', [
+    `Você se despediu ${r.cg === 'f' ? 'da' : 'do'} ${r.cn} com bolo e carta de recomendação. `,
+    `${r.cn} se despediu com um abraço demorado e uma lista de instruções presa na geladeira. `,
+    `No último dia, ${r.cn} deixou os remédios separados até o fim do mês e o telefone anotado em três lugares. `,
+    `${r.cn} foi embora prometendo passar para um café. ${Quem(p)} já marcou o dia. `
+  ]);
   if (pl === 'ilpi' || pl === 'ilpp') return `${Quem(p)} saiu da casa de repouso com a mala, duas amizades novas e a cartela do bingo de lembrança. `;
   if (pl === 'fila') return 'Você tirou o nome da fila da casa de repouso pública. ';
   if (pl === 'casa') return `${Quem(p)} desocupou o quarto de hóspedes, levando a poltrona e o rádio. `;
@@ -296,9 +308,23 @@ const fazVis = (G, p, via) => {
   B.bond(p, B.rand(4, 7)); S('hap', -1);
   const lon = cidadePais(G, r);
   let t;
-  if (moraCom(G, p)) t = `Você mora com ${quem(p)}, e agora os papéis se inverteram: é você quem confere os remédios, paga as contas pelo celular e manda ${ele(p)} levar casaco.`;
-  else if (fora(G)) t = `Do outro lado do oceano, você montou a rotina possível: chamada de vídeo todo dia no mesmo horário, remédios conferidos pela câmera e a vizinha de plantão no zap.`;
-  else t = `Agora você passa lá ${lon ? 'um fim de semana por mês, pegando a estrada até ' + lon : 'duas vezes por semana'}: confere os remédios, paga as contas pelo celular e ainda leva bronca por estar "magr${o()}".`;
+  const freq = lon ? 'um fim de semana por mês, pegando a estrada até ' + lon : 'duas vezes por semana';
+  if (moraCom(G, p)) t = fp('rotina_junto', [
+    `Você mora com ${quem(p)}, e agora os papéis se inverteram: é você quem confere os remédios, paga as contas pelo celular e manda ${ele(p)} levar casaco.`,
+    `A rotina da casa foi parar num papel na geladeira: remédio às 8h, feira na quarta, banco nunca mais. ${Quem(p)} aprovou tudo, menos o horário da novela.`,
+    `Você separou os remédios ${doP(p)} numa caixinha com os dias da semana. ${Ele(p)} chamou de "exagero de farmácia" e confere atrás de você toda noite.`,
+    `Você assumiu as contas, as consultas e a escada. ${Quem(p)} ficou com o fogão, o controle remoto e a última palavra.`
+  ]);
+  else if (fora(G)) t = fp('rotina_fora', [
+    `${oceano(G) ? 'Do outro lado do oceano' : 'De outro país'}, você montou a rotina possível: chamada de vídeo todo dia no mesmo horário, remédios conferidos pela câmera e a vizinha de plantão no zap.`,
+    `Você montou uma central de cuidado a distância: a farmácia entrega, a vizinha confere e ${quem(p)} jura, por vídeo, que já tomou tudo. A vizinha manda foto da cartela.`,
+    `A rotina agora cabe no celular: alarme dos remédios, lista da feira e uma chamada por dia. ${Quem(p)} atende sempre com o rosto pela metade.`
+  ]);
+  else t = fp('rotina_vis', [
+    `Agora você passa lá ${freq}: confere os remédios, paga as contas pelo celular e ainda leva bronca por estar "magr${o()}".`,
+    `Você combinou de ir ${freq}, com lista de compras e chave reserva. ${Quem(p)} diz que não precisava e deixa o café pronto antes de você chegar.`,
+    `A sua agenda ganhou um compromisso fixo: ${freq} na casa ${doP(p)}, com sacola de feira, caixinha de remédio e uma lâmpada para trocar. Sempre tem uma lâmpada para trocar.`
+  ]);
   return ok(saida + t + (via === 'pop' ? dica(G) : ''));
 };
 // cuidador(a)
@@ -307,7 +333,7 @@ const podeCuid = (G, p) => { const r = rec(G, p), pt = partes(G, p, 'cui', r); r
 const contratar = (G, p, via) => {
   const r = rec(G, p), pt0 = partes(G, p, 'cui', r);
   if (pt0.me > 0 && B.cash() < pt0.me) return { t: `A sua parte ${r.cg === 'f' ? 'na cuidadora' : 'no cuidador'} seria ${R$(pt0.me)} por ano, e o saldo não chega lá. Dá para dividir com os irmãos ou tentar a casa de repouso pública.`, icon: '💸' };
-  const old = r.pl, saida = sai(G, p, r, 'cui');
+  const old = r.pl, saida = sai(G, p, r, 'cui'), volta = !!r.cn; // quem já trabalhou ali não chega como estranho
   if (!r.cn) r.cn = nomeCuid(G, r.cg);
   r.pl = 'cui';
   const x = cobrar(G, p, r);
@@ -315,7 +341,12 @@ const contratar = (G, p, via) => {
   marcaPlano(G, p, r, 'cui');
   B.bond(p, 3);
   const duo = B.gpar2(p, { g: r.cg }, 'os dois', 'as duas');
-  const t = fp('contrata', [
+  const t = volta ? fp('recontrata', [
+    `${r.cn} voltou. ${Quem(p)} nunca tinha deixado ninguém usar a caneca ${r.cg === 'f' ? 'dela' : 'dele'}.`,
+    `${cap(cuidA(r))}, ${r.cn}, voltou numa segunda-feira e retomou a conversa no ponto exato em que tinha parado. ${Quem(p)} fingiu que nem tinha notado a ausência.`,
+    `${r.cn} aceitou voltar, com uma condição: ninguém mexe na planilha dos remédios. ${Quem(p)} concordou em nome da família inteira.`,
+    `${r.cn} mal tocou a campainha e ${quem(p)} já estava contando as novidades da rua, em ordem alfabética. Parecia que ninguém tinha ido embora.`
+  ]) : fp('contrata', [
     `${cap(cuidA(r))}, ${r.cn}, começou numa segunda-feira. Na quarta, já sabia o nome de todos os remédios, de todos os vizinhos e do cachorro da rua.`,
     `${QuemN(p)}, recebeu ${cuidA(r)}, ${r.cn}, de cara fechada. Uma semana depois, ${duo} já tinham uma novela em comum e uma vizinha para comentar.`,
     `${cap(cuidA(r))}, ${r.cn}, chegou com uma pasta de receitas, um caderno de anotações e uma paciência de monge. ${Quem(p)} testou as três no primeiro dia.`
@@ -339,8 +370,18 @@ const trazer = (G, p, via) => {
   const kT = kids.length ? ` ${kids.length > 1 ? 'As crianças ganharam' : F(kids[0]) + ' ganhou'} ${gp(p, 'um avô', 'uma avó')} em tempo integral, com direito a doce escondido.` : '';
   let pred = false; try { pred = !!(B.sys.home && B.sys.home.predio && B.sys.home.predio(G)); } catch (e) { pred = false; }
   B.memory(`${B.relName(p)} ${F(p)} veio morar com você`, '🏠', p.id);
-  const K = CASA(G);
-  return ok(`${saida}${QuemN(p)}, chegou com ${B.rand(9, 17)} caixas, a poltrona preferida e um rádio de pilha que não desliga nunca. ${pred ? 'O porteiro já sabe o nome ' + dele(p) + ' e a senha do wi-fi.' : 'A vizinha já veio dar as boas-vindas com bolo.'} ${K.A} ${dele(p)} ficou fechad${K.o}, com as plantas aos cuidados de uma vizinha.${spT}${kT}${via === 'pop' ? dica(G) : ''}`);
+  const K = CASA(G), deNovo = !!r.jc; r.jc = 1;
+  // a casa só fecha quando fica vazia: o outro, se ainda são um casal e mora lá, fica
+  const casal = p.rel !== 'padrasto' && !(G.flags && G.flags.parentsDivorced);
+  const ficou = paisVivos(G).find(x => x !== p && (casal ? x.rel !== 'padrasto' : p.rel === 'padrasto') && !['casa', 'irm', 'ilpi', 'ilpp'].includes(rec(G, x).pl)) || null;
+  const lonF = ficou ? cidadePais(G, rec(G, ficou)) : null;
+  const casaT = !ficou ? `${K.A} ${dele(p)} ficou fechad${K.o}, com as plantas aos cuidados de uma vizinha.` : fp('ficou', [
+    `${Quem(ficou)} preferiu continuar em casa, com a TV só para ${ele(ficou)}, e liga todo dia para reclamar do silêncio.`,
+    `${Quem(ficou)} não quis sair de casa nem por decreto. Agora ${B.gpar2(ficou, p, 'os dois', 'as duas')} namoram por telefone, como no começo.`,
+    lonF ? `${Quem(ficou)} ficou ${emC(lonF)} "para tomar conta das plantas" e aparece de surpresa a cada feriado, com três malas.` : `${Quem(ficou)} ficou em casa "para tomar conta das plantas" e aparece todo domingo, sem avisar, com marmita.`
+  ]);
+  const chega = deNovo ? `${QuemN(p)}, voltou para a sua casa com as mesmas caixas da última vez. Metade nem tinha sido aberta.` : `${QuemN(p)}, chegou com ${B.rand(9, 17)} caixas, a poltrona preferida e um rádio de pilha que não desliga nunca.`;
+  return ok(`${saida}${chega} ${pred ? 'O porteiro já sabe o nome ' + dele(p) + ' e a senha do wi-fi.' : 'A vizinha já veio dar as boas-vindas com bolo.'} ${casaT}${spT}${kT}${via === 'pop' ? dica(G) : ''}`);
 };
 // casa de repouso
 const ilpiPub = (G, p, via) => {
@@ -359,7 +400,9 @@ const ilpiPriv = (G, p) => {
   marcaPlano(G, p, r, 'ilpp');
   B.bond(p, r.d >= 2 ? -2 : -5);
   const job = trabalhaLa(G) ? ' É a mesma onde você trabalha: agora o seu intervalo do café tem visita.' : '';
-  return { t: `${saida}${QuemN(p)}, se mudou para a ${ILPI_N}: quarto com janela, fisioterapia às terças e baile às sextas. ${Ele(p)} reclamou da comida na primeira semana e, na segunda, já organizava o bingo.${job} ${custoTxt(G, p, x.pt)}`, c: '' };
+  const deNovo = !!r.jr; r.jr = 1;
+  const t = deNovo ? `${QuemN(p)}, voltou para a ${ILPI_N}. O quarto é outro, mas a cadeira do bingo continuava com o nome ${dele(p)} num pedaço de esparadrapo.` : `${QuemN(p)}, se mudou para a ${ILPI_N}: quarto com janela, fisioterapia às terças e baile às sextas. ${Ele(p)} reclamou da comida na primeira semana e, na segunda, já organizava o bingo.`;
+  return { t: `${saida}${t}${job} ${custoTxt(G, p, x.pt)}`, c: '' };
 };
 // um irmão recebe
 const pedirIrmao = (G, p) => {
@@ -424,9 +467,16 @@ const cobrarIrmaos = G => {
     return ok(`Você desabafou no grupo, e ${irm(x)} finalmente apareceu: pediu desculpa, assumiu as consultas e ainda levou bolo. Milagre registrado em print.`);
   }
   const x = B.pick(irs); B.bond(x, -4); S('hap', -2);
-  zap(G, [['me', 'Alguém além de mim vai ajudar este mês?'], [x, 'Nossa, que clima. Eu ajudo do jeito que dá']]);
-  if (irs.length === 1) return ruim(`Você cobrou ${irm(x)} no grupo da família. ${Ele(x)} respondeu "eu ajudo do jeito que dá", e o grupo ficou em silêncio por três dias.`);
-  return ruim(`Você cobrou ${osIrm(irs)} no grupo da família. ${Irm(x)} respondeu "eu ajudo do jeito que dá", e o grupo ficou em silêncio por três dias.`);
+  const um = irs.length === 1, ql = um ? Ele(x) : Irm(x);
+  const [fala, resp, fim] = fp('cobra_nao', [
+    ['Alguém além de mim vai ajudar este mês?', 'Nossa, que clima. Eu ajudo do jeito que dá', `${ql} respondeu "eu ajudo do jeito que dá", e o grupo ficou em silêncio por três dias.`],
+    ['Alguém pode ficar com a consulta de quinta?', 'Quinta eu tenho dentista', `${ql} tem dentista na quinta. Tem dentista toda quinta desde ${G.year - B.rand(2, 6)}. São os dentes mais bem cuidados da família.`],
+    ['Gente, a planilha tá só com o meu nome', 'Não consegui abrir, deve ser o meu celular', `${ql} disse que a planilha não abre no celular ${gp(x, 'dele', 'dela')}. Os vídeos de gato abrem.`],
+    ['Preciso de alguém no sábado', 'Quem mora mais perto não pode ver isso?', `${ql} mandou um texto de quatro parágrafos sobre "respeitar o momento de cada um". A ajuda ficou para o quinto parágrafo, que não veio.`],
+    ['Oi? Tem alguém aí?', '🙏', `${ql} reagiu com mãozinhas juntas. Ninguém sabe se era um pedido de desculpa ou uma oração por você.`]
+  ]);
+  zap(G, [['me', fala], [x, resp]]);
+  return ruim(`Você cobrou ${um ? irm(x) : osIrm(irs)} no grupo da família. ${fim}`);
 };
 
 // ---------- ZapZap: mensagens no grupo da família ----------
@@ -474,13 +524,25 @@ const visitar = p => {
   if (r.pl === 'casa' || moraCom(G, p)) return ok(fp('vis_casa', [
     `Você tirou a tarde para ${quem(p)}: vocês viram reprise de novela, e ${ele(p)} sabia todas as falas e falou junto com os atores.`,
     `Você e ${quem(p)} cortaram as unhas, regaram as plantas e discutiram política. Duas dessas coisas foram tranquilas.`,
-    `Você e ${quem(p)} fizeram bolo de fubá juntos. ${Ele(p)} mandou, você obedeceu, e o bolo saiu igualzinho ao da sua infância.`
+    `Você e ${quem(p)} fizeram bolo de fubá. ${Ele(p)} mandou, você obedeceu, e o bolo saiu igualzinho ao da sua infância.`,
+    `Você tirou a poeira da caixa de fotos, e ${quem(p)} foi dando nome a cada parente. Um primo apareceu em quatro fotos com quatro cabelos diferentes.`,
+    `${Quem(p)} quis te ensinar a costurar um botão. Você já sabia, mas errou de propósito para a aula durar mais.`,
+    `Você e ${quem(p)} passaram a tarde na janela, dando nota para o jeito como os vizinhos estacionam. Ninguém passou de 7.`,
+    `Você pôs para tocar as músicas da juventude ${doP(p)}. ${Ele(p)} dançou uma inteira apoiad${oP(p)} no encosto da cadeira e disse que a cadeira conduz bem.`,
+    `Choveu a tarde toda. Você e ${quem(p)} montaram um quebra-cabeça de mil peças e descobriram, no fim, que eram 999.`
   ]));
   if (r.pl === 'ilpi' || r.pl === 'ilpp') return ok(fp('vis_ilpi', [
     `Você visitou ${quem(p)} na casa de repouso. ${Ele(p)} te mostrou o quarto, a horta e o senhor do 12, "que é muito metido".`,
-    `Visita na casa de repouso: ${quem(p)} te apresentou para as mesmas três amigas da última vez, e elas fingiram que era a primeira. É um teatro bonito.`
+    `Visita na casa de repouso: ${quem(p)} te apresentou para as mesmas três amigas da última vez, e elas fingiram que era a primeira. É um teatro bonito.`,
+    `Você chegou na casa de repouso na hora do bingo. ${Quem(p)} fez sinal para esperar, ganhou um sabonete e só então te deu um abraço.`,
+    `Na casa de repouso, ${quem(p)} guardou para você a sobremesa do almoço, embrulhada num guardanapo. Era gelatina. Você comeu tudo.`,
+    `Você levou ${quem(p)} para dar uma volta no jardim da casa de repouso. ${Ele(p)} cumprimentou todo mundo pelo nome e, a cada esquina, contou um segredo de alguém.`
   ]));
-  if (r.pl === 'irm') { const h = B.npc(r.ih); if (h && h.alive) return ok(`Você foi à casa ${gp(h, 'do seu irmão', 'da sua irmã')} ${F(h)} ver ${quem(p)}. ${Ele(p)} reclamou ${gp(h, 'do', 'da')} ${F(h)} para você e de você para ${gp(h, 'o', 'a')} ${F(h)}. Equilíbrio perfeito.`); }
+  if (r.pl === 'irm') { const h = B.npc(r.ih); if (h && h.alive) return ok(fp('vis_irm', [
+    `Você foi à casa ${gp(h, 'do seu irmão', 'da sua irmã')} ${F(h)} ver ${quem(p)}. ${Ele(p)} reclamou ${gp(h, 'do', 'da')} ${F(h)} para você e de você para ${gp(h, 'o', 'a')} ${F(h)}. Equilíbrio perfeito.`,
+    `Almoço na casa ${gp(h, 'do', 'da')} ${F(h)}: ${quem(p)} sentou na cabeceira e resolveu uma briga sua com ${irm(h)} que começou quando vocês tinham oito anos.`,
+    `Você ficou com ${quem(p)} para ${irm(h)} poder sair. ${F(h)} voltou quatro horas depois, com cara de férias, e trouxe um pudim de agradecimento.`
+  ])); }
   const ida = lon ? `Você pegou a estrada até ${lon}. ` : '';
   return ok(ida + fp('vis', [
     `Você passou a tarde com ${quem(p)}: consertou a descarga e ouviu a história completa da descarga anterior.`,
@@ -505,10 +567,15 @@ const video = p => {
 };
 const viagem = p => {
   const G = B.G, r = rec(G, p), k = 'cu_via_' + p.id, c = P(7000);
-  if (usou(k, 1)) return { t: 'Uma travessia de oceano por ano já está ótimo para o seu bolso e para o seu fuso.', icon: '✈️' };
+  if (usou(k, 1)) return { t: `Uma ${oceano(G) ? 'travessia de oceano' : 'viagem dessas'} por ano já está ótimo para o seu bolso${fusoH(G) >= 3 ? ' e para o seu fuso' : ''}.`, icon: '✈️' };
   if (!B.pay(c)) return { t: `A passagem sai ${R$(c)}, e o saldo não deixou embarcar.`, icon: '💸' };
   B.limit(k, 1); r.vis = G.year; B.bond(p, B.rand(10, 14)); S('hap', 5);
-  return ok(`Você atravessou o oceano para passar duas semanas com ${quem(p)} ${noPais(G)}. Voltou com três quilos a mais, uma mala de doces e o coração no lugar.`);
+  return ok(fp('viagem', [
+    `Você ${oceano(G) ? 'atravessou o oceano' : 'pegou um avião'} para passar duas semanas com ${quem(p)} ${noPais(G)}. Voltou com três quilos a mais, uma mala de doces e o coração no lugar.`,
+    `Duas semanas com ${quem(p)} ${noPais(G)}: você consertou o que dava, ouviu as novidades da rua inteira e, no aeroporto, ninguém quis ser o primeiro a soltar o abraço.`,
+    `Você apareceu ${noPais(G)} sem avisar. ${Quem(p)} abriu a porta, disse "você está magr${o()}" e só chorou depois de pôr a mesa.`,
+    `Nas duas semanas ${noPais(G)}, ${quem(p)} te levou em todas as casas da vizinhança para provar que você existe. Você voltou com sete potes de doce para devolver.`
+  ]));
 };
 const carta = p => {
   const G = B.G, k = 'cu_cart_' + p.id;
@@ -521,31 +588,55 @@ const carta = p => {
 };
 const medico = async p => {
   const G = B.G, r = rec(G, p);
-  if (usou('care_' + p.id, 1)) return { t: `${Quem(p)} já foi ao médico este ano. Mais uma consulta e ${ele(p)} pede música no Fantástico.`, icon: '🩺' };
+  if (usou('care_' + p.id, 1)) return { t: `${Quem(p)} já foi ao médico este ano. Mais uma consulta e ${ele(p)} pede música no Bobástico.`, icon: '🩺' };
   const diag = () => (r.m === 1 ? ' ' + diagnostico(G, p, r).replace(/^🧩 /, '') : '');
   if (real(G)) {
     B.limit('care_' + p.id, 1); p.hea = B.clamp((p.hea ?? 60) + B.rand(5, 10)); B.bond(p, 4);
-    return ok(`O médico da corte examinou ${quem(p)} com um estetoscópio banhado a ouro e receitou caminhada no jardim real. ${Ele(p)} reclamou que o jardim é "grande demais".${diag()}`);
+    return ok(fp('med_real', [
+      `O médico da corte examinou ${quem(p)} com um estetoscópio banhado a ouro e receitou caminhada no jardim real. ${Ele(p)} reclamou que o jardim é "grande demais".`,
+      `O médico da corte mediu a pressão ${doP(p)} três vezes, por protocolo, e anunciou o resultado com trombeta. Doze por oito. Aplausos.`,
+      `Consulta na ala real: ${quem(p)} negociou com o médico da corte e trocou o corte do sal pelo corte de dois discursos por mês.`,
+      `O médico da corte recomendou repouso. ${Quem(p)} respondeu que descansa profissionalmente há décadas e que ninguém no palácio notou.`
+    ]) + diag());
   }
   if (fora(G)) {
     const h = r.pl === 'irm' ? B.npc(r.ih) : null, x = h && h.alive ? h : irmaos(G).find(y => papel(G, y) === 'a');
     const q = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn},` : (r.pl === 'ilpi' || r.pl === 'ilpp') ? 'a enfermeira da casa de repouso' : x ? irm(x) : null;
     if (q) {
       B.limit('care_' + p.id, 1); p.hea = B.clamp((p.hea ?? 60) + B.rand(4, 9)); B.bond(p, 4);
-      return ok(`Você marcou a consulta de longe, e ${q} levou ${quem(p)} ao geriatra. O relatório chegou pelo zap, com foto da receita e da pressão.${diag()}`);
+      return ok(fp('med_longe', [
+        `Você marcou a consulta de longe, e ${q} levou ${quem(p)} ao geriatra. O relatório chegou pelo zap, com foto da receita e da pressão.`,
+        `De longe, você marcou o geriatra, e ${q} foi junto. ${Quem(p)} mandou um áudio do consultório, cochichando, para reclamar do consultório.`,
+        `Consulta marcada pela internet, e ${q} de acompanhante. Você participou por vídeo, apoiad${o()} num porta-lápis, e fez mais perguntas que o médico.`
+      ]) + diag());
     }
     const c = P(600); if (!B.pay(c)) return { t: `A teleconsulta sai ${R$(c)}, e o saldo não deixou.`, icon: '💸' };
     B.limit('care_' + p.id, 1); p.hea = B.clamp((p.hea ?? 60) + B.rand(3, 7)); B.bond(p, 4);
-    return ok(`Teleconsulta com geriatra (${R$(c)}): ${quem(p)} conversou mais com o médico do que com você no mês inteiro. A pressão está ótima.${diag()}`);
+    return ok(fp('med_tele', [
+      `Teleconsulta com geriatra (${R$(c)}): ${quem(p)} conversou mais com o médico do que com você no mês inteiro. A pressão está ótima.`,
+      `Teleconsulta (${R$(c)}): ${quem(p)} mostrou o joelho para a câmera, depois o quintal, depois a vizinha. O médico examinou os três.`,
+      `Na teleconsulta (${R$(c)}), ${quem(p)} se arrumou como para um casamento e respondeu a tudo com "graças a Deus". O médico pediu exames mesmo assim.`
+    ]) + diag());
   }
   const cp = P(1500);
   const i = await UI().modal({ icon: '🩺', title: 'Levar ao médico', text: `Consulta com geriatra para ${quemN(p)}, ${p.age} anos.`, choices: [{ t: `Pelo ${SUS(G)} (grátis, com fila)`, cls: 'primary' }, { t: `Particular (${R$(cp)})` }, { t: 'Agora não' }] });
   if (i !== 0 && i !== 1) return null;
   if (i === 1 && !B.pay(cp)) return { t: `A consulta particular sai ${R$(cp)}, e o saldo não deixou.`, icon: '💸' };
   B.limit('care_' + p.id, 1); B.bond(p, B.rand(5, 9)); S('karma', 2);
-  if (i === 0) { p.hea = B.clamp((p.hea ?? 60) + B.rand(4, 9)); return ok(`Três meses de fila no posto e um geriatra ótimo no fim: ${quem(p)} saiu com receita nova, a pressão no lugar e o telefone da moça da recepção.${diag()}`); }
+  if (i === 0) { p.hea = B.clamp((p.hea ?? 60) + B.rand(4, 9)); return ok(fp('med_sus', [
+    `Três meses de fila no posto e um geriatra ótimo no fim: ${quem(p)} saiu com receita nova, a pressão no lugar e o telefone da moça da recepção.`,
+    `Vocês chegaram ao posto às seis da manhã, e ${quem(p)} já era ${gp(p, 'o quinto', 'a quinta')} da fila. Às nove, tinha feito quatro amizades e sabia o diagnóstico de todas.`,
+    `Consulta no posto: o geriatra cortou dois remédios, manteve um e receitou caminhada. ${Quem(p)} negociou a caminhada até a padaria.`,
+    `A enfermeira do posto chamou ${quem(p)} pelo apelido e pela pressão. Exames em dia, vacina no braço e um pirulito que ${ele(p)} fez questão de pedir.`,
+    `Deu trabalho achar vaga, mas a consulta saiu. ${Quem(p)} levou uma lista com onze perguntas e voltou com doze respostas: a última era "não, não pode".`
+  ]) + diag()); }
   p.hea = B.clamp((p.hea ?? 60) + B.rand(7, 13));
-  return ok(`Consulta particular (${R$(cp)}): uma hora de conversa, exames em dia e ${quem(p)} ${gp(p, 'encantado', 'encantada')} com o médico, que "ouve a gente".${diag()}`);
+  return ok(fp('med_part', [
+    `Consulta particular (${R$(cp)}): uma hora de conversa, exames em dia e ${quem(p)} ${gp(p, 'encantado', 'encantada')} com o médico, que "ouve a gente".`,
+    `Consulta particular (${R$(cp)}): a sala de espera tinha café, revista deste ano e poltrona que reclina. ${Quem(p)} pediu para chegar mais cedo da próxima vez.`,
+    `Consulta particular (${R$(cp)}): o geriatra desenhou o joelho ${doP(p)} num papel para explicar o tratamento. O desenho foi para a porta da geladeira.`,
+    `Consulta particular (${R$(cp)}): remédio ajustado e retorno marcado. No carro, ${quem(p)} perguntou o preço. Você disse que o plano cobriu.`
+  ]) + diag());
 };
 const acCuid = async p => {
   const G = B.G, r = rec(G, p);
@@ -555,7 +646,8 @@ const acCuid = async p => {
     return fazVis(G, p);
   }
   const pt = partes(G, p, 'cui', r);
-  const txt = pt.me > 0 ? `${custoTxt(G, p, pt)} A primeira parcela sai agora.` : custoTxt(G, p, pt);
+  if (pt.me > 0 && B.cash() < pt.me) return contratar(G, p); // sem saldo, a resposta vem antes de prometer parcela
+  const txt = `${custoTxt(G, p, pt)}${pt.me > 0 ? ' A primeira parcela sai agora.' : ''}${r.pl === 'casa' ? ` ${Ele(p)} volta para a casa ${dele(p)}.` : ''}`;
   if (!await UI().confirm(`Contratar ${cuidUm(r)}?`, txt, 'Contratar', 'Agora não', '🧑‍⚕️')) return null;
   return contratar(G, p);
 };
@@ -578,7 +670,7 @@ const acIlpi = async p => {
     return fazVis(G, p);
   }
   const pt = partes(G, p, 'ilpp', r);
-  const i = await UI().modal({ icon: '🏛️', title: 'Casa de repouso', text: `Uma casa de repouso (ILPI) tem gente cuidando o dia todo. A pública é de graça, mas tem fila. A particular custa ${R$(pt.c)} por ano${pt.sav > 0 ? `, pagos pela aposentadoria e pelas economias ${dele(p)}` : `, e a sua parte fica em ${R$(pt.me)}`}.`, choices: [{ t: 'Pública (grátis, com fila)', cls: 'primary' }, { t: `Particular (${pt.sav > 0 ? quem(p) + ' paga' : R$(pt.me) + ' por ano'})` }, { t: 'Agora não' }] });
+  const i = await UI().modal({ icon: '🏛️', title: 'Casa de repouso', text: `Uma casa de repouso (ILPI) tem gente cuidando o dia todo. A pública é de graça, mas tem fila. A particular custa ${R$(pt.c)} por ano${pt.sav > 0 ? `, pagos pela aposentadoria e pelas economias ${dele(p)}` : `, e a sua parte fica em ${R$(pt.me)}`}.`, choices: [{ t: 'Pública (grátis, com fila)', cls: 'primary' }, { t: `Particular (${pt.sav > 0 ? quem(p) + ' paga' : R$(pt.me) + ' por ano' + (B.cash() < pt.me ? '; o saldo não chega' : '')})` }, { t: 'Agora não' }] });
   if (i === 0) return ilpiPub(G, p);
   if (i === 1) return ilpiPriv(G, p);
   return null;
@@ -620,7 +712,7 @@ const view = () => {
   else if (real(G)) nota.push('No palácio, quem cuida é a equipe real: enfermeiras, mordomos e um médico de plantão.');
   else if (fora(G)) nota.push(`Você mora fora: o cuidado é a distância, com chamada de vídeo e com quem está ${esc(noPais(G))}.`);
   if (parte) nota.push(`Sua parte nos cuidados: <b>${esc(R$(parte))}</b> por ano.`);
-  if (s.gt > 0) nota.push(`Já foram ${esc(R$(s.gt))} da sua conta${(G.cpi || 1) >= 1.1 ? ' (' + esc(B.fmtReal(s.gt)) + ' em valores de hoje, mais ou menos)' : ''}.`);
+  if (s.gt > 0) nota.push(`Já foram ${esc(R$(s.gt))} da sua conta${(G.cpi || 1) >= 1.1 ? ' (' + esc(R$(Math.round(s.gr / 100) * 100)) + ' em valores de hoje, mais ou menos)' : ''}.`);
   if (nota.length) items.push({ note: nota.join(' ') });
   for (const p of ps) items.push({ av: p, t: `${B.relName(p)} · ${F(p)}, ${B.anos(p.age)}`, s: status(G, p), go: true, fn: () => UI().push(() => viewPai(p.id)) });
   const irs = irmaos(G);
@@ -651,7 +743,7 @@ const viewPai = id => {
   const items = [];
   const A = (icon, t, s, fn) => items.push({ icon, t, s, fn: () => UI().act(fn) });
   if (G.prison) {
-    A('✉️', 'Escrever uma carta', 'Um por ano, à mão', () => carta(p));
+    A('✉️', 'Escrever uma carta', 'Uma por ano, à mão', () => carta(p));
     items.push({ note: 'Atrás das grades, as decisões de cuidado ficam com a família.' });
     return { title: F(p), top, items };
   }
@@ -666,7 +758,7 @@ const viewPai = id => {
     A('✈️', `Ir até lá visitar`, `${R$(P(7000))} de passagem`, () => viagem(p));
   } else {
     const junto = r.pl === 'casa' || moraCom(G, p);
-    A('🫶', junto ? 'Passar a tarde junto' : 'Visitar', lon ? `${R$(P(500))} de estrada` : junto ? 'Sem sair de casa' : 'Duas vezes por ano, no mínimo', () => visitar(p));
+    A('🫶', junto ? 'Passar a tarde junto' : 'Visitar', lon ? `${R$(P(500))} de estrada` : junto ? 'Sem sair de casa' : 'Até duas vezes por ano', () => visitar(p));
   }
   if (p.age >= 60) A('🩺', 'Levar ao médico', fora(G) ? 'Marcar de longe' : `${SUS(G)} ou particular`, () => medico(p));
   if (p.age >= 65) {
@@ -674,11 +766,12 @@ const viewPai = id => {
     if (r.pl && r.pl !== 'vis') A('🗓️', moraCom(G, p) ? 'Só a rotina de casa' : 'Só visitas e rotina', 'De graça; dá conta enquanto der', () => acVis(p));
     else if (!r.pl) A('🗓️', moraCom(G, p) ? 'Organizar a rotina de casa' : 'Visitas e rotina', 'De graça; dá conta enquanto der', () => acVis(p));
     const ptc = partes(G, p, 'cui', r);
-    A('🧑‍⚕️', r.pl === 'cui' ? `Dispensar ${cuidA(r)}` : `Contratar ${cuidUm(r)}`, r.pl === 'cui' ? `${r.cn} cuida ${doP(p)}` : (ptc.me > 0 ? `${R$(ptc.me)} por ano (a sua parte)` : `${quem(p)} paga`) + (r.pl === 'casa' ? `, na casa ${dele(p)}` : ''), () => acCuid(p));
+    A('🧑‍⚕️', r.pl === 'cui' ? `Dispensar ${cuidA(r)}` : `Contratar ${cuidUm(r)}`, r.pl === 'cui' ? `${r.cn} cuida ${doP(p)}` : (ptc.me > 0 ? `${R$(ptc.me)} por ano (a sua parte)${B.cash() < ptc.me ? ' · o saldo não chega' : ''}` : `${quem(p)} paga`) + (r.pl === 'casa' ? ` · ${ele(p)} volta para a casa ${dele(p)}` : ''), () => acCuid(p));
     if (r.pl === 'casa') A('🏠', `Voltar para a casa ${dele(p)}`, 'Fim da temporada na sua casa', () => acCasa(p));
     else if (hostOk(G)) A('🏠', 'Trazer para morar com você', 'Casa cheia, coração também', () => acCasa(p));
     if (!moraCom(G, p)) A('🏛️', ILPI.includes(r.pl) ? (r.pl === 'fila' ? 'Sair da fila da casa de repouso' : 'Tirar da casa de repouso') : 'Casa de repouso', ILPI.includes(r.pl) ? planoTxt(G, p, r) : 'Pública com fila ou particular', () => acIlpi(p));
-    if (irmaos(G).length && !moraCom(G, p)) A('🧳', r.pl === 'irm' ? 'Trazer de volta da casa do irmão' : 'Pedir para um irmão receber', r.pl === 'irm' ? planoTxt(G, p, r) : 'Quem topa?', () => acIrmao(p));
+    const irsV = irmaos(G), hV = r.pl === 'irm' ? B.npc(r.ih) : null;
+    if (irsV.length && !moraCom(G, p)) A('🧳', r.pl === 'irm' ? `Trazer de volta da casa ${hV ? gp(hV, 'do irmão', 'da irmã') : 'da família'}` : irsV.length === 1 ? `Pedir para ${irm(irsV[0])} receber` : irsV.every(x => x.g === 'f') ? 'Pedir para uma irmã receber' : 'Pedir para um irmão receber', r.pl === 'irm' ? planoTxt(G, p, r) : irsV.length === 1 ? 'Será que topa?' : 'Quem topa?', () => acIrmao(p));
   }
   return { title: F(p), top, items };
 };
@@ -743,9 +836,20 @@ const rodaPlano = (G, p, r) => {
   }
   return null;
 };
+// quem já tem companhia (cuidador, casa de repouso, casa de um irmão) não "ficou sozinho em casa"
+const viuvoCuidado = (G, sv, m) => {
+  const r = rec(G, sv), h = r.pl === 'irm' ? B.npc(r.ih) : null;
+  if (r.pl === 'ilpi' || r.pl === 'ilpp') return fp('soz_ilpi', [
+    `🏛️ Depois que ${quem(m)} se foi, ${quem(sv)} pediu para deixar uma cadeira vazia ao lado ${dele(sv)} no refeitório da casa de repouso. No terceiro dia, uma colega sentou nela sem pedir licença. Foi a melhor coisa.`,
+    `🏛️ Desde que ${quem(m)} se foi, ninguém na casa de repouso deixa ${quem(sv)} tomar café sem companhia. A escala foi feita pelos próprios moradores e está presa no mural.`
+  ]);
+  if (h && h.alive) return `🧳 Depois que ${quem(m)} se foi, ${irm(h)} passou a acordar mais cedo para tomar café com ${quem(sv)}. Naquela casa, ninguém toma café sem companhia.`;
+  if (r.pl === 'cui') return `🧑‍⚕️ Depois que ${quem(m)} se foi, ${cuidA(r)}, ${r.cn}, passou a almoçar na mesa com ${quem(sv)}, no lugar que ficou vago. "É só para não juntar poeira na cadeira", explicou.`;
+  return null;
+};
 const sozinhoTxt = (G, sv, m) => (real(G)
   ? `👑 Depois que ${quem(m)} se foi, ${quem(sv)} ficou sozinh${oP(sv)} na ala real. Pediu ao mordomo para pôr a mesa para dois, "por protocolo", e ninguém teve coragem de discutir.`
-  : fora(G) ? `📱 Depois que ${quem(m)} se foi, ${quem(sv)} ficou sozinh${oP(sv)} em casa. Agora vocês almoçam "${B.gpar(sv, 'juntos', 'juntas')}" aos domingos, por chamada de vídeo, cada um com o seu prato e o fuso no meio.`
+  : fora(G) ? `📱 Depois que ${quem(m)} se foi, ${quem(sv)} ficou sozinh${oP(sv)} em casa. Agora vocês almoçam "${B.gpar(sv, 'juntos', 'juntas')}" aos domingos, por chamada de vídeo, cada um com o seu prato${fusoH(G) >= 3 ? ' e o fuso no meio' : ''}.`
   : fp('soz', [
     `🏠 Depois que ${quem(m)} se foi, ${quem(sv)} ficou sozinh${oP(sv)} em casa. Liga mais vezes, inventa desculpa para visita e aprendeu a mandar áudio, todos de quatro minutos.`,
     `🏠 ${Quem(sv)} ainda põe a mesa para dois por distração. Você passou a almoçar lá aos domingos, para o segundo prato ter dono.`
@@ -775,7 +879,7 @@ B.on('year', G => {
   // quem ficou viúvo(a), no ano seguinte
   if (s.soz && G.year > s.soz.y) {
     const sv = B.npc(s.soz.id), m = B.npc(s.soz.m); delete s.soz;
-    if (sv && sv.alive && m && conta && !G.prison && rec(G, sv).pl !== 'casa' && !moraCom(G, sv)) out.push([5, sozinhoTxt(G, sv, m)]);
+    if (sv && sv.alive && m && conta && !G.prison && rec(G, sv).pl !== 'casa' && !moraCom(G, sv)) out.push([5, (!real(G) && viuvoCuidado(G, sv, m)) || sozinhoTxt(G, sv, m)]);
   }
   // o inventário do último dos pais, no ano seguinte (de Marte, espera a volta)
   if (s.inv && G.year > s.inv.y && !B.away()) { const iv = s.inv; delete s.inv; const t = inventario(G, iv); if (t) out.push([0, t]); }
@@ -786,7 +890,12 @@ B.on('year', G => {
 const AJUDA = ['com os remédios, o banco e a escada', 'para ir ao mercado, ao banco e ao médico', 'com as contas, que agora vêm "num aplicativo que ninguém pediu"', 'com a escada, a feira e a senha do banco'];
 const noticia = (G, p, r, lv) => {
   const a = G.me.age;
-  if (real(G)) return `👑 ${QuemN(p)}, passou a precisar de ${lv >= 2 ? 'cuidados o dia todo' : 'ajuda'}. A corte dobrou a equipe de enfermagem, e o mordomo agora também confere os remédios.`;
+  if (real(G)) return `👑 ${QuemN(p)}, passou a precisar de ${lv >= 2 ? 'cuidados o dia todo' : 'ajuda'}. ${fp('not_real', [
+    'A corte dobrou a equipe de enfermagem, e o mordomo agora também confere os remédios.',
+    `O decreto real de número 412 manda o palácio inteiro andar no ritmo ${dele(p)}. As visitas de Estado ficaram uma hora mais longas.`,
+    `A guarda trocou a lança por um braço oferecido em cada escada. ${Ele(p)} escolhe o guarda pelo assunto.`,
+    'A poltrona real ganhou almofada, apoio de pé e uma sineta. A sineta está em uso constante.'
+  ])}`;
   if (G.prison) return `✉️ Carta da família: ${quem(p)} ${lv >= 2 ? 'agora precisa de alguém por perto o dia todo' : 'passou a precisar de ajuda ' + B.pick(AJUDA)}. Por enquanto, ${quemOlha(G, p)}.`;
   if (a < 18) return `🧓 ${QuemN(p)}, passou a precisar de ajuda ${B.pick(AJUDA)}. Você virou ${g('o encarregado', 'a encarregada')} oficial do controle remoto e das receitas.`;
   const cuida = CUIDA.includes(r.pl) || moraCom(G, p);
@@ -830,7 +939,12 @@ const ultimaConversa = (G, p, pl, r, junto) => {
     `💬 Você e ${quem(p)} se falavam pouco. A última conversa foi um "parabéns" seco no seu aniversário. Você ficou com vontade de ter dito mais coisas, e disse, baixinho, no velório.`,
     `💬 A última conversa com ${quem(p)} foi uma discussão boba no Natal. Hoje você perderia aquela discussão de novo, de propósito, só para ter mais uma.`
   ]);
-  if (real(G)) return `👑 A última audiência ${doP(p)} tinha sido com você, fora da agenda oficial: sem coroa, sem protocolo, só chá e fofoca sobre os duques. O mordomo jura que ouviu risada.`;
+  if (real(G)) return fp('ult_real', [
+    `👑 A última audiência ${doP(p)} tinha sido com você, fora da agenda oficial: sem coroa, sem protocolo, só chá e fofoca sobre os duques. O mordomo jura que ouviu risada.`,
+    `👑 Na última noite, ${quem(p)} dispensou os criados e pediu que você ficasse mais um pouco. Vocês comeram pão com manteiga na cozinha do palácio, como dois fugitivos.`,
+    `👑 A última ordem ${doP(p)} foi para você: "abre essa cortina, que eu quero ver o jardim". A cortina da ala real nunca mais foi fechada.`,
+    `👑 No último passeio, ${quem(p)} parou diante do próprio retrato, achou o nariz errado e riu até a guarda rir junto. O retrato continua lá, com o nariz errado.`
+  ]);
   if (fora(G) && !casa) return alz
     ? `📱 Na última chamada de vídeo, ${quem(p)} já não sabia direito quem estava na tela, mas sorriu o tempo todo e mandou um beijo para "aquela pessoa bonita". Você aceitou o beijo.`
     : `📱 Na última chamada de vídeo, ${quem(p)} passou dez minutos mostrando o teto, porque a câmera estava ao contrário, e no fim disse: "Tô te vendo direitinho, viu?". Foi a última conversa, e você também estava vendo ${ele(p)} direitinho.`;
@@ -898,6 +1012,7 @@ if (!(B.onNpcDeath && B.onNpcDeath._cu)) {
 
 // ---------- o inventário (no ano seguinte à morte do último dos pais): cartório, a casa, a arrumação ----------
 // dinheiro: nenhum. As economias já foram divididas pelo world.js na morte; aqui só se conta como foi.
+const vendeuAntes = iv => iv.est < P(300000) && (iv.pl === 'ilpp' || (iv.pl === 'ilpi' && iv.sv >= 2));
 const casaDestino = (G, iv, p) => {
   const K = CASA(G), irs = irmaos(G);
   const fam = G.flags && G.flags.hm_casaFam != null && G.flags.hm_casaFam >= iv.y;
@@ -907,17 +1022,20 @@ const casaDestino = (G, iv, p) => {
   const pobre = iv.est < P(20000) || (G.cls === 'pobre' && iv.est < P(200000));
   if (iv.pl === 'casa' || iv.j) {
     if (pobre) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, era alugad${K.o}. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
-    if (iv.est >= P(150000)) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, foi vendid${K.o} antes da partilha. O dinheiro entrou nas economias divididas, e a samambaia da varanda foi morar com você.`;
+    if (iv.est >= P(150000)) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, foi vendid${K.o} antes da partilha. O dinheiro entrou ${iv.n === 1 ? 'nas economias' : 'nas economias divididas'}, e a samambaia da varanda foi morar com você.`;
     return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com você, foi vendid${K.o} para pagar as contas do fim. O que sobrou entrou nas economias, e a samambaia da varanda foi morar com você.`;
   }
   if (h && h.alive) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com ${irm(h)}, ficou com ${gp(h, 'ele', 'ela')}, por acordo de todo mundo. Quase todo mundo.`;
   if (pobre) return `${K.A} era alugad${K.o} havia ${B.rand(20, 40)} anos. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
-  if (iv.sv >= 2 || (iv.pl === 'ilpp' && iv.est < P(300000))) return `${K.A} já tinha sido vendid${K.o} para pagar a casa de repouso, e ${ele(p)} dizia que tinha sido o melhor negócio da vida: "troquei escada por bingo".`;
+  // só quem não deixou uma fortuna precisou vender o imóvel para pagar a casa de repouso
+  if (vendeuAntes(iv)) return `${K.A} já tinha sido vendid${K.o} para pagar a casa de repouso, e ${ele(p)} dizia que tinha sido o melhor negócio da vida: "troquei escada por bingo".`;
   const cuidou = irs.find(x => st(G).ir[x.id] === 'a');
-  if (cuidou && B.chance(0.5)) return `${K.A} ficou com ${irm(cuidou)}, que cuidou de perto até o fim: os outros abriram mão da parte deles no cartório. Ninguém discutiu. Quase ninguém.`;
-  if (iv.est >= P(300000)) return `${K.A} foi vendid${K.o} antes da partilha, e o dinheiro entrou nas economias divididas. No dia da entrega das chaves, você passou a mão no batente da porta e foi embora devagar.`;
+  if (cuidou && B.chance(0.5)) return `${K.A} ficou com ${irm(cuidou)}, que cuidou de perto até o fim: ${irs.length > 1 ? 'os outros abriram mão da parte deles no cartório. Ninguém discutiu. Quase ninguém.' : 'você abriu mão da sua parte no cartório e só pediu para ficar com o rádio.'}`;
+  const ecos = iv.n === 1 ? 'nas economias' : 'nas economias divididas';
+  if (iv.est >= P(300000)) return fora(G) ? `${K.A} foi vendid${K.o} antes da partilha, e o dinheiro entrou ${ecos}. Você assinou tudo no consulado, por procuração, e pediu para alguém passar a mão no batente da porta por você.`
+    : `${K.A} foi vendid${K.o} antes da partilha, e o dinheiro entrou ${ecos}. No dia da entrega das chaves, você passou a mão no batente da porta e foi embora devagar.`;
   return fp('casa_v', [
-    `${K.A} foi vendid${K.o} para quitar o que o fim da vida deixou: hospital, farmácia, a cadeira de banho e um carnê de colchão que ninguém sabia que existia. O que sobrou entrou nas economias divididas.`,
+    `${K.A} foi vendid${K.o} para quitar o que o fim da vida deixou: hospital, farmácia, a cadeira de banho e um carnê de colchão que ninguém sabia que existia. O que sobrou entrou ${ecos}.`,
     `${K.A} foi vendid${K.o} para pagar as contas do fim: hospital, remédio, a cama hospitalar alugada e o IPTU atrasado de três anos. Sobrou pouco, e o pouco entrou na partilha.`
   ]);
 };
@@ -926,14 +1044,28 @@ const arrumacao = (G, p, irs, iv) => {
   const md = G.evDone && G.evDone.md_caixa_fotos != null;
   const exterior = terra(G).k !== G.country || (f.tr_fora || 0) > 0;
   const fica = !!(G.flags && G.flags.hm_casaFam != null && G.flags.hm_casaFam >= iv.y);
+  const um = irs.length === 1;
+  // a casa já não era da família: o que ficou para arrumar foi o quarto da casa de repouso
+  if (!fica && !((G.assets || []).some(x => x.kind === 'casa' && /Casa da infância/.test(x.name || ''))) && !(iv.est < P(20000) || (G.cls === 'pobre' && iv.est < P(200000))) && vendeuAntes(iv)) {
+    const q = fp('arruma_ilpi', [
+      `No quarto da casa de repouso, tudo ${dele(p)} coube em quatro caixas: as fotos, o rádio, a cartela da sorte do bingo e todos os seus boletins, inclusive aquele da nota vermelha.`,
+      `Na gaveta do quarto da casa de repouso, a agenda de telefones ainda tinha o número do moço do gás de ${G.year - B.rand(30, 45)}, com uma estrela do lado.`
+    ]);
+    return q + (fora(G) ? ' Uma das enfermeiras te mostrou tudo por vídeo, com calma, uma coisa de cada vez.' : irs.length ? ' Vocês dividiram as caixas no estacionamento, sentados no porta-malas, contando histórias que cada um lembrava de um jeito diferente.' : ` Na saída, uma amiga ${dele(p)} te deu um pote com etiqueta: "${G.me.first}: não mexer". Era pudim.`);
+  }
   const t = fp('arruma', [
     exterior ? 'Na gaveta da cômoda estavam todos os cartões-postais que você mandou do exterior, em ordem de data, com os erros de português corrigidos a caneta.' : 'No armário estavam todos os seus boletins desde o primeiro ano, inclusive aquele da nota vermelha que você jurava ter sumido.',
     'A gaveta da cozinha guardava 312 sacolinhas de mercado dobradas em triângulo. A família dividiu em partes iguais, por respeito.',
     `A agenda de telefones ${dele(p)} ainda tinha o número do moço do gás de ${G.year - B.rand(30, 45)}, com uma estrela do lado.`,
     md ? 'Atrás da porta do guarda-roupa, as marcas de altura de todos os netos, com data e comentário ("cresceu, mas continua respondão").' : 'Num álbum de capa de couro, as fotos tinham legenda escrita a caneta: "praia, aquele dia em que alguém comeu areia". Alguém era você.'
   ]);
+  if (fora(G) && !fica) return t + (irs.length
+    ? ` ${um ? `${Irm(irs[0])} arrumou` : `${cap(osIrm(irs))} arrumaram`} tudo com você na chamada de vídeo, apoiad${o()} numa caixa: "isso fica ou vai?". Ficou quase tudo.`
+    : ` Você voltou por duas semanas para arrumar tudo. No congelador tinha um pote com etiqueta: "${G.me.first}, quando vier". Era feijão.`);
   if (irs.length) return t + ' ' + fp('arruma_irm', [
-    'No fim da arrumação, cada um levou uma muda do quintal. A sua pegou; a outra morreu em uma semana, e ninguém admite de quem era.',
+    ePredio(G)
+      ? `No fim da arrumação, cada um levou um vaso da varanda. O seu está vivo até hoje; ${um ? `o ${gp(irs[0], 'do seu irmão', 'da sua irmã')} morreu em uma semana, e o assunto não é mencionado no almoço` : 'os outros morreram em uma semana, e ninguém admite nada'}.`
+      : `No fim da arrumação, cada um levou uma muda do quintal. A sua pegou; ${um ? `a ${gp(irs[0], 'do seu irmão', 'da sua irmã')} morreu em uma semana, e o assunto não é mencionado no almoço` : 'as outras morreram em uma semana, e ninguém admite nada'}.`,
     fica ? 'Vocês fizeram um lanche no chão da sala, como na infância, contando histórias que cada um lembrava de um jeito diferente.' : `Vocês fizeram um último lanche ${ePredio(G) ? 'no apartamento vazio' : 'na casa vazia'}, sentados no chão, contando histórias que cada um lembrava de um jeito diferente.`
   ]);
   return t + ` Na primeira semana sem ${ele(p)}, você abriu a geladeira por hábito. Tinha um pote escrito "${G.me.first}: não mexer". Era pudim.`;
@@ -1010,7 +1142,9 @@ const rotina = (G, p) => {
   ]);
   if (fora(G) && !['casa'].includes(r.pl)) return fp('rot_fora', [
     `📱 Cuidar de longe: você sabe a pressão ${doP(p)} de cor, pelo zap, e o nome do cachorro da vizinha que manda notícias.`,
-    `📱 Por causa do fuso, ${quem(p)} te deseja boa-noite quando você está acordando. Vocês combinaram que vale para os dois.`,
+    fusoH(G) >= 8 ? `📱 Por causa do fuso, ${quem(p)} te deseja boa-noite quando você está acordando. Vocês combinaram que vale para os dois.`
+      : fusoH(G) >= 3 ? `📱 Por causa do fuso, ${quem(p)} sempre liga na hora errada: ou é cedo demais, ou você está no meio de alguma coisa. Você atende assim mesmo.`
+        : `📱 ${Quem(p)} liga todo domingo e deixa o celular na mesa durante o almoço. Você almoça junto, do outro lado da tela, e às vezes alguém te oferece sobremesa.`,
     `📱 Na chamada de vídeo, ${quem(p)} mostrou a geladeira cheia "para você não se preocupar". Era de potes de margarina, mas você entendeu a intenção.`
   ]);
   if (r.pl === 'cui') return fp('rot_cui', [
@@ -1147,7 +1281,7 @@ B.ev({
   fx: (G, c) => {
     const p = c.p;
     conta1(G);
-    if (G.cls === 'pobre') return `🔑 ${Quem(p)}, aos ${p.age}, aposentou a bicicleta cargueira com que fez feira por quarenta anos. Pendurou na parede da garagem, como troféu, e agora vai à feira de carona com a vizinha, dando palpite no caminho.`;
+    if (G.cls === 'pobre') return `🔑 ${Quem(p)}, aos ${p.age}, aposentou a bicicleta cargueira com que fez feira por quarenta anos. Pendurou na parede da área de serviço, como troféu, e agora vai à feira de carona com a vizinha, dando palpite no caminho.`;
     return fp('chave', [
       `🔑 ${Quem(p)}, aos ${p.age}, aposentou o volante do jeito ${dele(p)}: vendeu o carro para o vizinho e agora comenta, da janela, a baliza de todo mundo da rua.`,
       `🔑 Depois de raspar o carro no portão pela terceira vez, ${quem(p)} te entregou a chave sem você pedir: "Vende, que eu não quero ver ninguém estragando ele." O comprador recebeu duas ligações de acompanhamento.`,

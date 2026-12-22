@@ -50,7 +50,7 @@ SP.items = () => {
   out.push({ icon: '🎬', t: c.act ? `Atuação · ${SP.actN(c.act.lvl)}` : 'Atuação', s: c.act ? pl(c.act.roles, 'papel', 'papéis') : 'Novelas, filmes, Hollywood', go: true, dis: a < 6, fn: a >= 6 ? () => UI().push(SP.viewAct) : null });
   out.push({ icon: '🏛️', t: c.pol && c.pol.office ? SP.offN(SP.office(c.pol.office)) : 'Política', s: c.pol ? (c.pol.office ? `Aprovação ${c.pol.pop}% · ${B.anos(c.pol.termLeft)} de mandato` : c.pol.party) : 'Do vereador ao Planalto', go: true, dis: a < 16, fn: a >= 16 ? () => UI().push(SP.viewPol) : null });
   out.push({ icon: '🏪', t: 'Empreender', s: G.biz.length ? pl(G.biz.length, 'negócio', 'negócios') : 'Seja seu próprio chefe', go: true, dis: a < 18, fn: a >= 18 ? () => UI().push(SP.viewBiz) : null });
-  out.push({ icon: '📺', t: 'Bobo Brother Brasil', s: G.flags.bbbWin ? B.g('Campeão!', 'Campeã!') + ' 🏆' : 'Inscrever-se no reality', go: true, dis: a < 18, fn: a >= 18 ? () => UI().push(SP.viewBBB) : null });
+  out.push({ icon: '📺', t: 'Bobo Brother Brasil', s: G.flags.bbbWin ? B.g('Campeão!', 'Campeã!') + ' 🏆' : B.sys.reality && B.sys.reality.espera(G) ? `Volta possível em ${B.sys.reality.espera(G)}` : G.flags.bbbYear === G.year ? 'Inscrições de novo no ano que vem' : 'Inscrever-se no reality', go: true, dis: a < 18, fn: a >= 18 ? () => UI().push(SP.viewBBB) : null });
   return out;
 };
 const plusF = g => { g = Math.max(0, Math.round(g || 0)); return g >= 1 ? `+${B.short(g)} ${g === 1 ? 'fã' : 'fãs'}` : ''; };
@@ -621,57 +621,24 @@ B.on('year', G => {
 }, 72);
 
 // ================= BOBO BROTHER BRASIL =================
-SP.viewBBB = () => ({
-  title: 'Bobo Brother Brasil',
-  top: `<div class="prof"><div class="pa" style="font-size:50px">📺</div><div><h4>Bobo Brother Brasil</h4><p>O reality mais assistido do país. Prêmio: ${B.fmt(B.price(3000000))}.</p><p>Aparência, fama e carisma ajudam na seleção.</p></div></div>`,
-  items: [{ icon: '📝', t: 'Mandar vídeo de inscrição', s: 'Uma vez por ano', hot: true, fn: () => UI().act(SP.bbb) }]
-});
+// a temporada (casa, provas, paredão, prêmio) fica em js/sys/reality.js; aqui ficam a porta de entrada e os bloqueios
+SP.viewBBB = () => B.sys.reality ? B.sys.reality.view() : { title: 'Bobo Brother Brasil', items: [{ empty: 'As inscrições ainda não abriram.' }] };
 SP.bbb = async () => {
-  const G = B.G, me = G.me;
+  const G = B.G, RB = B.sys.reality;
+  if (!RB) return { t: 'As inscrições ainda não abriram.', icon: '📺' };
+  if (G.prison || B.away()) return { t: 'De onde você está, a produção não consegue nem mandar o contrato.', icon: '📺' };
   if (G.career.fb && G.career.fb.stage === 'pro') return { t: 'Seu clube não libera você por três meses de confinamento.', icon: '⚽' };
   if (G.career.pol && G.career.pol.office) return { t: 'Com mandato não dá: o povo não votou em você pra ver você na piscina do reality.', icon: '🏛️' };
   if (B.sys.royal && B.sys.royal.active ? B.sys.royal.active(G) : (G.royal && G.royal.st === 'monarch')) return { t: 'O protocolo real proíbe confinamento com câmeras 24 horas.', icon: '👑' };
   if (SP.mlAtivo(G)) return { t: 'Militar da ativa não participa de reality. O comandante nem leu o e-mail até o fim.', icon: '🪖' };
   if (G.flags.bbbWin) return { t: B.g('Campeão', 'Campeã') + ' de reality não volta pra casa: a produção quer caras novas.', icon: '📺' };
+  if (G.me.age > 55) return { t: 'A produção agradeceu, mas está buscando "outro perfil".', icon: '📺' };
   if (G.flags.bbbYear === G.year) return { t: 'Você já se inscreveu este ano.', icon: '📺' };
+  const esp = RB.espera(G); if (esp) return { t: `A produção quer deixar o público sentir saudade de você. Só em ${esp}.`, icon: '📺' };
   const cheio = B.bigFull(); if (cheio) return cheio;
   if (!B.limit('bbb', 1)) return { t: 'Você já se inscreveu este ano.', icon: '📺' };
   B.bigUse();
   G.flags.bbbYear = G.year;
-  if (G.me.age > 55) return { t: 'A produção agradeceu, mas está buscando "outro perfil".', icon: '📺' };
-  const sel = 0.05 + me.look / 500 + G.fame / 250 + (B.trait('carismatico') ? 0.06 : 0) + (B.trait('encrenqueiro') ? 0.06 : 0) + Math.min(0.15, G.followers / 3e6);
-  if (!B.chance(sel)) return { t: 'Você mandou um vídeo dançando com um abacaxi na cabeça. Não foi selecionad' + B.o() + '.', icon: '📺', c: 'bad' };
-  if (G.job) B.sys.career.quit(true);
-  await UI().modal({ icon: '📺', title: 'VOCÊ ESTÁ NO BBB!', text: 'Você foi confinad' + B.o() + ' na casa mais vigiada do Brasil. Prepare-se: são 6 semanas até a final!', choices: [{ t: 'Entrar na casa!', cls: 'primary' }] });
-  let pop = 40 + B.rand(-10, 10) + (B.trait('carismatico') ? 8 : 0), allies = 0;
-  for (let w = 1; w <= 6; w++) {
-    const i = await UI().modal({ icon: '🏠', title: `Semana ${w}`, text: `Torcida a seu favor: ${pop}%. O que você vai fazer esta semana?`, choices: [
-      { t: '🏆 Disputar a Prova do Líder' }, { t: '🤝 Formar aliança' }, { t: '🔥 Causar uma treta' }, { t: '💘 Viver um romance na casa' }, { t: '🌵 Ficar na sua (plantar)' }] });
-    let leader = false, msg = '';
-    if (i === 0) { const r = await B.mini.timing({ title: '🏆 Prova do Líder', sub: 'Resistência e reflexo!', speed: 1.4 + w * 0.08 }); if (r >= 2) { leader = true; pop += 6; msg = 'Você venceu a Prova do Líder! Imunidade e festa do líder!'; } else { msg = 'Você foi eliminad' + B.o() + ' da prova logo cedo.'; pop -= 1; } }
-    else if (i === 1) { allies++; pop += B.rand(-2, 5); msg = `Você fechou aliança com ${B.firstName(B.chance(.5) ? 'm' : 'f', 'BR')}. "Vamos juntos até a final!"`; }
-    else if (i === 2) { const d = B.rand(-14, 16); pop += d; msg = d >= 0 ? 'Sua treta virou o assunto do país e o público amou!' : 'Sua treta pegou mal. Você virou ' + B.g('o vilão', 'a vilã') + ' da edição.'; }
-    else if (i === 3) { const d = B.rand(-6, 12); pop += d; msg = d >= 0 ? 'O ship de vocês bombou nas redes!' : 'O público achou o romance forçado.'; }
-    else { pop -= B.rand(3, 9); msg = 'Você passou a semana deitad' + B.o() + ' no edredom. O público te chamou de planta.'; }
-    pop = B.clamp(pop, 1, 99);
-    const wall = !leader && B.chance(0.35 + (w > 3 ? 0.1 : 0) - allies * 0.04);
-    if (wall) {
-      const survive = B.chance(pop / 100 + 0.12);
-      if (!survive) {
-        const f = Math.round(pop * w * B.rand(15000, 40000)); G.social = G.social || { posts: 0, verified: false }; B.followers(f); B.fame(8 + w * 2);
-        await UI().modal({ icon: '🚪', title: 'Eliminad' + B.o() + '!', text: `${msg}\n\nVocê foi para o paredão e foi eliminad${B.o()} com ${B.rand(55, 90)}% dos votos. Ganhou ${B.short(f)} seguidores.`, choices: [{ t: 'Sair da casa' }] });
-        B.memory(`Participou do BBB (eliminad${B.o()} na semana ${w})`, '📺');
-        return { t: `Sua jornada no Bobo Brother Brasil terminou na semana ${w}. Mas a fama ficou!`, icon: '📺', c: 'good' };
-      }
-      msg += ' Você foi pro paredão... e o público te salvou!';
-      pop += 4;
-    }
-    await UI().modal({ icon: leader ? '👑' : '📺', title: `Semana ${w}`, text: msg, choices: [{ t: 'Continuar' }] });
-  }
-  const win = B.chance(pop / 100 + 0.08);
-  const f = Math.round(pop * B.rand(80000, 200000)); G.social = G.social || { posts: 0, verified: false }; B.followers(f);
-  if (win) { const prize = B.price(3000000); B.money(prize); B.fame(30); G.flags.bbbWin = true; B.memory('Venceu o Bobo Brother Brasil', '🏆'); B.confetti(150); return { t: `VOCÊ VENCEU O BOBO BROTHER BRASIL! 🏆 Levou ${B.fmt(prize)} e ${B.short(f)} seguidores!`, icon: '🏆', c: 'good big' }; }
-  B.fame(18); B.memory('Finalista do Bobo Brother Brasil', '🥈');
-  return { t: `Você chegou à final do Bobo Brother Brasil, mas ficou em segundo lugar. Mesmo assim, ganhou ${B.short(f)} seguidores!`, icon: '🥈', c: 'good' };
+  return RB.inscreve();
 };
 })();

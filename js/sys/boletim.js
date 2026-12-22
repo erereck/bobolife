@@ -356,7 +356,7 @@ const R_TOP = [
 const R_BOM = [
   (P, c, a) => `${P.Q} ${P.v('mostrou', 'mostraram')} o boletim pra vizinha "sem querer", três vezes na mesma semana.`,
   (P, c, a) => `${P.Q} ${P.v('assinou', 'assinaram')} o boletim sem nem pôr os óculos. Boletim azul não precisa de investigação.`,
-  (P, c, a) => `"Dá pra melhorar, mas tá bom", ${P.v('disse', 'disseram')} ${P.q}, já de olho no 10 do ano que vem.`,
+  (P, c, a) => `"Dá pra melhorar, mas tá bom", ${P.v('disse', 'disseram')} ${P.q}, ${/^Último/.test(c.BOL) ? 'já perguntando qual é o plano agora' : 'já de olho no 10 do ano que vem'}.`,
   (P, c, a) => `${P.Q} ${P.v('comemorou', 'comemoraram')} com pizza no sábado: meia calabresa, meia orgulho.`
 ];
 const R_OK = [

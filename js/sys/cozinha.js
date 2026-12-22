@@ -157,6 +157,7 @@ const title = r => { const d = dish(r), O = own(r); return cap(d[0]) + ' ' + (na
 const the = r => `${dish(r)[1]} ${dish(r)[0]} ${deQ(own(r))}`;
 const The = r => cap(the(r));
 const dA = r => `${dish(r)[1]} ${dish(r)[0]}`;
+const soDe = r => (dish(r)[1] === 'a' ? 'da ' : 'do ') + dish(r)[0]; // sem repetir de quem é
 const de = r => (dish(r)[1] === 'a' ? 'da ' : 'do ') + dish(r)[0] + ' ' + deQ(own(r));
 // "o dela", "a dele" (o prato de quem fazia); receita antiga sem dono: "o de antigamente"
 const oDele = r => { const O = own(r); return O.k === 'ant' ? (dish(r)[1] === 'a' ? 'a de antigamente' : 'o de antigamente') : `${dish(r)[1]} ${dele(O)}`; };
@@ -439,7 +440,7 @@ CZ.marmita = () => {
 };
 
 // bolo para vender: bico pequeno (renda tributável pequena; menor de idade vende com os ingredientes pagos pelos pais)
-CZ.bolo = () => {
+CZ.bolo = async () => {
   const G = B.G, s = st(G), a = G.me.age;
   if (!free(G) || a < 14) return null;
   if (B.used('cz_bolo')) return { t: 'Você já fez a fornada de bolo para vender este ano. A vizinhança ainda está digerindo.', icon: '🎂' };
@@ -462,19 +463,24 @@ CZ.bolo = () => {
       `O bazar da Coroa teve leilão de joia, de quadro e ${dNm} ${feito} por você. Adivinha qual foi o lance mais disputado.`
     ]), '👑', 'good');
   }
-  const ok = B.chance(B.clamp(0.45 + sk() / 200 + (doce ? 0.2 : 0), 0.2, 0.95));
+  // montar os potes na ordem do pedido (mini3.js): pulou = o sorteio de sempre; fila bem atendida vende mais
+  const mp = B.m3 && B.m3.play ? await B.m3.play('pedidos', { menu: 'bolo', sub: 'A vizinhança fez fila. Monte cada pote na ordem.' }) : { q: 1, auto: true };
+  const ok = mp.auto ? B.chance(B.clamp(0.45 + sk() / 200 + (doce ? 0.2 : 0), 0.2, 0.95)) : mp.q > 0;
+  const fila = mp.auto ? 1 : [0, 1, 1.6][mp.q];
   const onde = fora(G) && bornBR(G) ? `para a comunidade brasileira de ${G.city}` : teen ? 'para os vizinhos' : 'na vizinhança';
   if (!ok) {
     B.stat('hap', -1);
+    if (!mp.auto) return done(fresh('cz_bolo_fila', [`A fila cansou de esperar e foi comprar picolé. O bolo que sobrou alimentou a casa por uma semana.${cost ? ` Prejuízo: ${R$(cost)}.` : ''}`, 'Você trocou tanto recheio que ninguém sabia mais qual pote era de quem. Acabou dando de graça.']), '🎂');
     return done(fresh('cz_bolo_bad', [
       `O bolo solou bem na hora de vender. Saíram duas fatias, por pena, e o resto foi sobremesa da semana.${cost ? ` Prejuízo: ${R$(cost)} e um pouco de orgulho.` : ''}`,
       'Choveu, a rua ficou vazia e o bolo ficou na mesa. Sobrou bolo para a semana inteira.',
       'O bolo ficou lindo na foto e esquisito no garfo. Quem comprou voltou com um sorriso educado e nenhuma encomenda.'
     ]), '🎂');
   }
-  const rev = teen ? P(B.rand(50, 120) + Math.round(sk() / 2)) : P(B.rand(110, 220) + sk());
+  const rev = Math.round((teen ? P(B.rand(50, 120) + Math.round(sk() / 2)) : P(B.rand(110, 220) + sk())) * fila);
   B.earn(rev); B.stat('hap', 3);
   const lucro = rev - cost;
+  if (fila > 1) return done(fresh('cz_bolo_rush', [`A fila dobrou a esquina e você não errou um pote. Lucro: ${R$(lucro)}, e uma vizinha já perguntou do Natal.`, `Você montou pote atrás de pote sem olhar para a mão. Acabou tudo em uma tarde: ${R$(lucro)} de lucro.`, `O bolo acabou antes da fila. Lucro de ${R$(lucro)}, e o último cliente aceitou levar só a colher.`]), '🎂', 'good');
   if (teen) return done(fresh('cz_bolo_teen', [
     `Os ingredientes foram por conta ${quemPaga()}, e você vendeu bolo de pote ${onde}. Lucro: ${R$(lucro)}, que já tem destino certo: lanche.`,
     `Você vendeu fatias de bolo ${onde}, com placa escrita à mão e tudo. Os ingredientes foram por conta ${quemPaga()}, e o lucro, ${R$(lucro)}, foi todo seu.`,
@@ -711,7 +717,7 @@ const herda = (G, old) => {
     const nv = keep.find(r => r.o && parentOld && r.o === parentOld.id);
     if (nv) B.log(`${The(nv)} entrou para o caderno da família. Era o prato que ${old.me.g === 'f' ? 'ela' : 'ele'} mais fazia.`);
   }
-  if (nova) B.log(keep.length ? `🍲 E tem ${the(nova)}, que ${quem(own(nova))} faz até hoje.` : `🍲 Receita de família, por enquanto: ${the(nova)}, que ${quem(own(nova))} faz até hoje.`);
+  if (nova) { const aNova = (dish(nova)[1] === 'a' ? 'a ' : 'o ') + dish(nova)[0]; B.log(keep.length ? `🍲 E tem ${aNova}, que ${quem(own(nova))} faz até hoje.` : `🍲 Receita de família, por enquanto: ${aNova}, que ${quem(own(nova))} faz até hoje.`); }
   const tt = x => x.t || x.n;
   const perd = lost.filter(x => x.y === old.year && !x.cx), corte = lost.filter(x => x.y === old.year && x.cx);
   if (perd.length) B.log(`🕯️ ${perd.length === 1 ? `${cap(tt(perd[0]))} se perdeu: ninguém da família sabe mais fazer.` : `${cap(joinE(perd.map(tt)))} se perderam: ninguém da família sabe mais fazer.`}`);
@@ -874,7 +880,7 @@ B.ev(B.evCap({ id: 'cz_delivery', min: 25, max: 80, p: 0.035,
       `Você pediu "${d[0]} ${adj(r, 'caseir')}" no app. Chegou num pote com a tampa de outro pote e gosto de nada. Nem de longe ${the(r)}.`,
       `Você procurou "${d[0]} igual de vó" no app de delivery. Apareceram catorze restaurantes. Nenhum tinha vó.`,
       `Num domingo, bateu vontade ${de(r)}. Você abriu a geladeira, fechou, abriu o app. O ciclo da vida moderna.`,
-      own(r).alive && !own(r).away ? `O app de comida te deu o selo de cliente fiel. ${Quem(own(r))} ficou sabendo e apareceu com uma panela ${de(r)} e um sermão.` : `O app de comida te deu o selo de cliente fiel. Se ${quem(own(r))} soubesse, ia aparecer com uma panela ${de(r)} e um sermão.`
+      own(r).alive && !own(r).away ? `O app de comida te deu o selo de cliente fiel. ${Quem(own(r))} ficou sabendo e apareceu com uma panela ${soDe(r)} e um sermão.` : `O app de comida te deu o selo de cliente fiel. Se ${quem(own(r))} soubesse, ia aparecer com uma panela ${soDe(r)} e um sermão.`
     ]);
   } }, CAP({ cd: 8, max: 2 })));
 

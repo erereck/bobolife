@@ -116,9 +116,15 @@ B.log = (t, c = '') => {
   const G = B.G; if (!G) return;
   let blk = G.log[G.log.length - 1];
   if (!blk || blk.age !== G.me.age) { blk = { age: G.me.age, year: G.year, items: [] }; G.log.push(blk); }
-  blk.items.push({ t, c });
+  // o relato de uma escolha fatal chega depois do óbito: entra antes dele, para a morte fechar o ano
+  const fim = blk.items[blk.items.length - 1];
+  if (G.dead && fim && /^Você morreu aos /.test(fim.t)) blk.items.splice(-1, 0, { t, c }); else blk.items.push({ t, c });
   if (B.ui && B.ui.onLog) B.ui.onLog(t, c);
 };
+// linha de cor (enchimento): B.cor({ k: assunto, p: peso 1 a 3, fn: G => texto | { t, c } | nada }). Aqui ela sai na hora;
+// no diário enxuto (js/sys/diario.js) espera o fim do ano e só sai se sobrar espaço. O efeito, se houver, vai dentro de fn.
+B.cor = d => { const r = d.fn(B.G); if (r) { if (typeof r === 'string') B.log(r); else B.log(r.t, r.c || ''); } return true; };
+B.enxuto = () => !!(B.diario && B.diario.enxuto());
 // momento marcante; pid liga o momento a uma pessoa (para atualizar se ela for renomeada)
 B.memory = (t, icon = '⭐', pid) => {
   const G = B.G; if (!G || !G.moments) return;
@@ -182,6 +188,7 @@ B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
   if (!o.first && o.rel !== 'pet' && B.firstName && B.G) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'); o = Object.assign({}, o, { g, first: B.freshName(g, o.country || B.G.country || 'BR') }); }
   const p = B.person(o);
+  if (ROMANCE.includes(o.rel) && !o.last && B.lastName && B.G.me) for (let i = 0; i < 4 && p.last === B.G.me.last; i++) p.last = B.lastName(o.country || B.G.country || 'BR'); // par com o seu sobrenome parece parente
   if (p.cpiAt == null) p.cpiAt = B.G.cpi || 1;
   B.G.npcs.push(p);
   return p;
@@ -197,6 +204,14 @@ B.npc = id => B.G.npcs.find(p => p.id === id);
 B.partner = () => B.G.npcs.find(p => p.alive && ['namorado', 'noivo', 'conjuge'].includes(p.rel));
 B.spouse = () => B.G.npcs.find(p => p.alive && p.rel === 'conjuge');
 B.parents = () => B.npcs(['mae', 'pai']);
+// mora na mesma casa que esse pai ou essa mãe (com eles, ou eles com você): nada de ligar, mandar foto "do que você perde" ou se mudar
+B.moraCom = p => {
+  const G = B.G; if (!G || !p || G.prison) return false;
+  try {
+    const H = B.sys && B.sys.home, r = G.cu && G.cu.p && G.cu.p[p.id];
+    return !!((r && r.pl === 'casa') || (H && H.where && H.where(G) === 'pais' && p.rel !== 'padrasto'));
+  } catch (e) { return false; }
+};
 B.kids = () => B.npcs('filho');
 B.friends = () => B.npcs(['amigo', 'melhoramigo']);
 B.bond = (p, d) => { if (!p) return 0; p.bond = B.clamp((p.bond ?? 50) + d); return p.bond; };
@@ -220,7 +235,7 @@ B.disease = id => {
   return true;
 };
 B.hasDisease = id => B.G.dis.some(x => x.id === id);
-B.cure = id => { const G = B.G; const i = G.dis.findIndex(x => x.id === id); if (i < 0) return false; G.dis.splice(i, 1); return true; };
+B.cure = id => { const G = B.G; const i = G.dis.findIndex(x => x.id === id); if (i < 0) return false; G.dis.splice(i, 1); (G.dh = G.dh || {})[id] = G.year; return true; };
 
 // ---------- itens / pets ----------
 B.addItem = o => {
@@ -241,7 +256,7 @@ B.addPet = (o = {}) => {
 
 // ---------- trabalho / escola (consultas) ----------
 B.jobDef = id => B.JOBS.find(j => j.id === id);
-const FEM_EX = new Set('ceo cfo cto cabo modelo sargento ubobo piloto copiloto júnior sênior junior senior maior menor superior todo membro major salva-vidas'.split(' '));
+const FEM_EX = new Set('ceo cfo cto cabo modelo sargento ubobo piloto copiloto júnior sênior junior senior maior menor superior todo membro major salva-vidas construção exército'.split(' '));
 const FEM_SP = { ator: 'atriz', juiz: 'juíza', 'garçom': 'garçonete', imperador: 'imperatriz', rapaz: 'moça', peão: 'peoa', mordomo: 'governanta', patriarca: 'matriarca', rei: 'rainha', mestre: 'mestra' };
 B.femWord = w => { const lw = w.toLowerCase(); if (FEM_EX.has(lw) || w.length < 3) return w; let r = FEM_SP[lw]; if (!r) { if (/ão$/.test(lw)) r = lw.replace(/ão$/, 'ã'); else if (/or$/.test(lw)) r = lw + 'a'; else if (/o$/.test(lw)) r = lw.slice(0, -1) + 'a'; else if (/ês$/.test(lw)) r = lw.replace(/ês$/, 'esa'); else return w; } return w[0] !== w[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r; };
 B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop) return p; if (/^(de|da|do|das|dos|em|no|na|com|e|para|pra|a|ao|que|quem|como|mais)$/i.test(p) || /^[("“]/.test(p)) { stop = true; return p; } return p.split('-').map(B.femWord).join('-'); }).join(' '); };
@@ -263,6 +278,7 @@ B.softPop = def => { const G = B.G; if (!G || G.dead || G._queue.length >= 3) re
 // B.addMenu(onde, { id, order?, min?, max?, prison?, top?, cond?(G, arg), item(G, arg) => item | [items] | null })
 // top: true insere antes do primeiro cabeçalho de seção da tela (em vez de no fim)
 // onde: acts, fun, crazy, mind, bets, career, assets, people, person (arg = NPC), menu, me, cfg, health, crime, social, bank
+// organização (js/sys/menus.js): grupo?: 'gente' | 'passa' | 'papel' | 'ladob' escolhe a seção em Ações; um item pode levar busca: 'palavras extras' para a lupa
 B.MENU = {};
 B.addMenu = (where, def) => { (B.MENU[where] = B.MENU[where] || []).push(def); return def; };
 const AWAY_W = ['acts', 'fun', 'crazy', 'mind', 'bets', 'assets', 'crime', 'career', 'people', 'person'];
@@ -283,7 +299,7 @@ B.menuItems = (where, arg, pos) => {
       if (d.max != null && a > d.max) continue;
       if (d.cond && !d.cond(G, arg)) continue;
       const r = d.item(G, arg);
-      if (r) out.push(...[].concat(r).filter(Boolean));
+      if (r) for (const it of [].concat(r)) if (it) { it._m = d.id; it._g = d.grupo; out.push(it); }
     } catch (e) { console.error('menu', where, d.id, e); }
   }
   return out;

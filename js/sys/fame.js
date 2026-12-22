@@ -37,7 +37,10 @@ B.on('year', G => {
     const f = G.followers, base = Math.min(f, 1e6) * 0.1 + Math.max(0, Math.min(f, 5e7) - 1e6) * 0.03 + Math.max(0, f - 5e7) * 0.01;
     const v = Math.round(B.price(base * (S.verified ? 1.5 : 1)));
     B.earn(v); S.lastPubli = v; // publis: renda tributável
-    if (v > B.price(5000)) B.log(`Você faturou ${B.fmt(v)} com publis no Bobogram este ano.`, 'good');
+    if (v > B.price(5000)) { // notícia no primeiro ano e quando muda muito; no resto, linha de cor
+      const real = v / (G.cpi || 1), novo = !S.pbLog || Math.abs(real / S.pbLog - 1) > 0.35, t = `Você faturou ${B.fmt(v)} com publis no Bobogram este ano.`;
+      if (novo) { S.pbLog = Math.round(real); B.log(t, 'good'); } else B.cor({ k: 'publi', p: 1, fn: () => ({ t, c: 'good' }) });
+    }
   }
   // quem é famoso por outra coisa ganha seguidores naturalmente
   const aud = B.fameAudience(G.fame);

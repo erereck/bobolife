@@ -38,13 +38,20 @@ const SeuP = p => cap(seuP(p));
 const ele = p => gp(p, 'ele', 'ela');
 const Ele = p => gp(p, 'Ele', 'Ela');
 const dele = p => gp(p, 'dele', 'dela');
+const aqui = (G, p) => B.sys.home.perto(G, p); // está no mesmo país que você (home.js)
+const nasceu = G => { try { return B.sys.travel.born(G); } catch (e) { return G.country; } };
+const noP = k => { try { return B.sys.travel.noP(k); } catch (e) { return 'no outro país'; } };
+// personagem das histórias (cachorro, moradora do lar, aluno, seu Orlando) ainda está no país onde você está?
+// k: país em que apareceu; saves antigos só têm br (1 = Brasil)
+const noPais = (G, x) => !!x && (x.k ? x.k === G.country : x.br ? G.country === 'BR' : G.country !== 'BR');
 const lit = G => { try { const C = B.sys.cidades; const f = C && C.info ? C.info(G.city) : null; return !!(br(G) && f && f.lt); } catch (e) { return false; } };
 
 // ======================================================================
 // ESTADO — G.vo (criado sob demanda; saves antigos não têm)
 //   c: causa atual · f: 1 de vez em quando, 2 toda semana · y0: ano em que começou · k: país da causa
 //   h: horas na vida · hy: [ano, horas no ano] · hc: horas por causa · yc: anos por causa · pa: unidades por causa
-//   ex: causas antigas [c, y0, y1] · sg: bolsas de sangue · sa: idade na 1ª doação · sy: [ano, doações no ano]
+//   ex: passagens encerradas [c, y0, y1, horas, [artigo, entidade], país] (saves antigos: só os três primeiros) · hb: horas da causa
+//   e entidade (on) quando a passagem atual começou · p1: {país: ano do 1º dia no hospital} · kk: país da doação do casaco (kc) · sg: bolsas de sangue · sa: idade na 1ª doação · sy: [ano, doações no ano]
 //   sr: doador(a) de rotina · md: ano do cadastro de medula · mu: ano da última atualização · mdd: ano da doação
 //   mdc: carta recebida · tt: ano da última tatuagem · dn/dv: doações em dinheiro (vezes / R$ de hoje) · dc: última causa
 //   nf: amigos feitos · pp: ano do último popup de história · hi: histórias [ano, ícone, texto] · u: frases usadas
@@ -63,6 +70,7 @@ const st = (G = B.G) => {
   if (!(s.h >= 0)) s.h = 0;
   if (!(s.sg >= 0)) s.sg = 0;
   if (typeof s.pp !== 'number') s.pp = -99;
+  if (/Mertiolate/.test(s.pal || '')) s.pal = s.pal.replace('Mertiolate', 'Soprinho');
   return s;
 };
 VO.st = st;
@@ -148,6 +156,8 @@ const addHours = (s, h, G, c) => {
   for (const m of [100, 500, 1000, 2000, 5000]) if (h0 < m && s.h >= m && !s.mk['h' + m]) { s.mk['h' + m] = G.year; return m; }
   return 0;
 };
+// a meta de Ano-Novo "Fazer trabalho voluntário" (goals.js) olha a ação 'volunteer' do ano: qualquer dia de causa conta
+const contaMeta = () => { B.limit('volunteer', 1); };
 const incVol = () => { const G = B.G, s = st(G); B.incFlag('volunteer'); s.b[0] = G.flags.volunteer || 0; };
 const MARCO_H = [
   m => `Você passou das ${num(m)} horas de voluntariado. Se fosse emprego, já tinha direito a férias e a uma caneca com o seu nome.`,
@@ -293,8 +303,8 @@ const efeito = (G, c, k) => {
 // ======================================================================
 // ESCOLHER, LARGAR E TROCAR DE CAUSA
 // ======================================================================
-const PAL_M = ['Dr. Esparadrapo', 'Dr. Pipoca', 'Dr. Bolha de Sabão', 'Dr. Sabugo', 'Dr. Mertiolate'];
-const PAL_F = ['Dra. Gaze', 'Dra. Pipoca', 'Dra. Bolinha', 'Dra. Mertiolate', 'Dra. Algodão-Doce'];
+const PAL_M = ['Dr. Esparadrapo', 'Dr. Pipoca', 'Dr. Bolha de Sabão', 'Dr. Sabugo', 'Dr. Soprinho'];
+const PAL_F = ['Dra. Gaze', 'Dra. Pipoca', 'Dra. Bolinha', 'Dra. Soprinho', 'Dra. Algodão-Doce'];
 const BOAS = {
   abrigo: c => `Primeiro dia ${naO(c.o)}: você aprendeu a abrir o portão sem deixar ninguém fugir (falhou uma vez), a medir ração e a resistir ao olhar pidão do canil inteiro.`,
   sopao: c => (br(c.G) ? `O Seu Zé te recebeu ${naO(c.o)} com touca, avental e uma regra: "aqui ninguém come em pé se tiver cadeira". Em duas horas, ${B.rand(120, 200)} pratos servidos.` : `Primeira noite ${naO(c.o)}: touca, avental e uma concha na mão. Em duas horas, ${B.rand(120, 200)} pratos servidos e uma aula de como cortar pão sem esmagar.`),
@@ -310,6 +320,12 @@ const VOLTA = [
   c => `Você voltou ${proO(c.o)} e foi recebid${o()} como quem volta de viagem: abraço, café requentado e três novidades que todo mundo já sabia.`,
   c => `Retorno ${aoO(c.o)}: mudaram a escala, o grupo do ZapZap e a cor da parede, mas a garrafa de café é a mesma.`
 ];
+// a mesma causa, em outro país: ninguém te conhece, mas o serviço é igual
+const NOVO_PAIS = [
+  c => `Primeiro dia ${naO(c.o)}: você contou que já fazia isso ${noP(c.de)} e, em dez minutos, tinha crachá, tarefa e um apelido que ainda não entendeu.`,
+  c => `Você chegou ${proO(c.o)} já sabendo metade do serviço. A outra metade era onde ficam as coisas, e isso ninguém traz de outro país.`,
+  c => `${cap(naO(c.o))}, você ensinou logo na primeira manhã um truque que trouxe ${c.de === 'BR' ? 'do Brasil' : 'de casa'}. Ninguém entendeu a explicação; todo mundo copiou.`
+];
 const ctxC = (G, c) => ({ o: org(c, G), G, s: st(G), pal: (G.vo && G.vo.pal) || g('Dr. Pipoca', 'Dra. Pipoca') });
 const slots = f => (f === 2 ? 2 : 1);
 const bigLivres = () => B.BIG_MAX - B.used('grande');
@@ -320,9 +336,23 @@ const podeCausa = (G, c) => {
   if (c === 'brigada' && G.me.hea < 50) return 'O teste físico da brigada pede saúde em dia.';
   return null;
 };
+// horas só desta passagem (saves antigos não guardavam o começo: vale o total, se for a única)
+const horasPass = s => (s.hb != null ? Math.max(0, (s.hc[s.c] || 0) - s.hb) : s.ex.some(e => e[0] === s.c) ? null : s.hc[s.c] || 0);
+const lugarK = (G, k) => (!k || k === G.country ? G : { country: k, city: '' });
+const passagem = (G, s) => { const k = s.k || G.country; s.ex.push([s.c, s.y0 || G.year, G.year, horasPass(s), s.on || org(s.c, lugarK(G, k)), k]); if (s.ex.length > 8) s.ex.splice(0, s.ex.length - 8); };
+const ultEx = (s, c) => s.ex.slice().reverse().find(e => e[0] === c) || null;
+// entidade em que você fez a causa: a atual ou a da última passagem
+const orgVida = (G, s, c) => { if (s.c === c) return org(c, G); const e = ultEx(s, c); return e && Array.isArray(e[4]) ? e[4] : org(c, G); };
+const abrePass = (G, s, c) => { s.y0 = G.year; s.k = G.country; s.hb = s.hc[c] || 0; s.on = org(c, G); if (c === 'hospital') pal1(G, s); };
+// ano do primeiro dia no hospital, por país (o reencontro com a criança que cresceu precisa de tempo e do mesmo lugar)
+const pal1 = (G, s) => {
+  if (!s.p1 || typeof s.p1 !== 'object') s.p1 = {};
+  if (s.p1[G.country] == null) { const e = s.ex.find(x => x[0] === 'hospital' && (x[5] || nasceu(G)) === G.country); s.p1[G.country] = e ? e[1] : s.c === 'hospital' && s.k === G.country && s.y0 ? s.y0 : G.year; }
+  return s.p1[G.country];
+};
 const fechaCausa = (G, s) => {
   if (!s.c) return;
-  s.ex.push([s.c, s.y0 || G.year, G.year]); if (s.ex.length > 8) s.ex.splice(0, s.ex.length - 8);
+  passagem(G, s);
   if (s.dog && s.dog.st === 1 && s.c === 'abrigo') s.dog.st = 4;
   s.c = null; s.f = 1;
 };
@@ -337,14 +367,15 @@ VO.escolher = async c => {
   const antes = s.c;
   if (antes) fechaCausa(G, s);
   for (let k = 0; k < slots(f); k++) B.bigUse();
-  s.c = c; s.f = f; s.y0 = G.year; s.k = G.country;
+  const ja = (s.hc[c] || 0) > 0 ? ultEx(s, c) : null, kx = ja && ja[5], deFora = !!kx && !s.ex.some(e => e[0] === c && (e[5] || kx) === G.country);
+  s.c = c; s.f = f; abrePass(G, s, c); contaMeta();
   if (c === 'hospital' && !s.pal) s.pal = B.pick(G.me.g === 'f' ? PAL_F : PAL_M);
-  const cx = ctxC(G, c), volta = (s.hc[c] || 0) > 0;
+  const cx = Object.assign(ctxC(G, c), { de: kx }), volta = (s.hc[c] || 0) > 0 && !deFora;
   const mh = addHours(s, f === 2 ? B.rand(40, 80) : B.rand(8, 16), G, c);
   efeito(G, c, 1);
   if (!s.mk.c1) { s.mk.c1 = G.year; hist(CAUSAS[c].i, `Começou ${naO(cx.o)}`); }
-  else hist(CAUSAS[c].i, volta ? `Voltou ${proO(cx.o)}` : `Trocou de causa: agora ${naO(cx.o)}`);
-  const t = volta ? vary('volta', VOLTA, cx) : BOAS[c](cx);
+  else hist(CAUSAS[c].i, volta ? `Voltou ${proO(cx.o)}` : deFora ? `País novo, mesma causa: ${naO(cx.o)}` : antes ? `Trocou de causa: agora ${naO(cx.o)}` : `Nova causa: ${naO(cx.o)}`);
+  const t = volta ? vary('volta', VOLTA, cx) : deFora ? vary('novop', NOVO_PAIS, cx) : BOAS[c](cx);
   if (mh) setTimeout(() => marcoH(mh), 0);
   return { t, icon: CAUSAS[c].i, c: 'good', keep: true };
 };
@@ -358,16 +389,16 @@ VO.freq = () => {
   return { t: `Agora é toda semana ${naO(org(s.c, G))}. Seu sábado tem dono.`, icon: CAUSAS[s.c].i, keep: true };
 };
 const TCHAU = [
-  c => `Você se despediu ${daO(c.o)} depois de ${c.anos}. Levou ${num(c.h)} horas na conta e uma camiseta da causa que vai virar pijama.`,
-  c => `Fim de ciclo ${naO(c.o)}: ${c.anos}, ${num(c.h)} horas e um grupo no ZapZap que você nunca vai ter coragem de sair.`,
-  c => `Você deu um tempo ${daO(c.o)}. Foram ${c.anos} e ${num(c.h)} horas. Na saída, prometeram guardar o seu crachá na gaveta.`
+  c => `Você se despediu ${daO(c.o)} depois de ${c.anos}. Levou ${c.h} na conta e uma camiseta da causa que vai virar pijama.`,
+  c => `Fim de ciclo ${naO(c.o)}: ${c.anos}, ${c.h} e um grupo no ZapZap que você nunca vai ter coragem de sair.`,
+  c => `Você deu um tempo ${daO(c.o)}. Foram ${c.anos} e ${c.h}. Na saída, prometeram guardar o seu crachá na gaveta.`
 ];
 VO.largar = async () => {
   const G = B.G, s = st(G);
   if (!s.c) return null;
   const ok = await UI().confirm('Dar um tempo?', `Sair ${daO(org(s.c, G))}? Dá pra voltar quando quiser.`, 'Dar um tempo', 'Ficar');
   if (!ok) return null;
-  const c = s.c, y = Math.max(1, G.year - (s.y0 || G.year)), cx = Object.assign(ctxC(G, c), { anos: B.anos(y), h: s.hc[c] || 0 });
+  const c = s.c, y = G.year - (s.y0 || G.year), h = Math.round(horasPass(s) ?? s.hc[c] ?? 0), cx = Object.assign(ctxC(G, c), { anos: y < 1 ? 'uns meses' : B.anos(y), h: h === 1 ? 'uma hora' : `${num(h)} horas` });
   fechaCausa(G, s);
   B.stat('hap', -1);
   return { t: vary('tchau', TCHAU, cx), icon: CAUSAS[c].i, keep: true };
@@ -379,7 +410,7 @@ const dia = (G, semLimite) => {
   if (!B.limit('vo_dia', 1)) return { t: `Você já deu o seu dia a mais este ano. ${cap(aO(org(c, G)))} agradece e manda descansar.`, icon: CAUSAS[c].i };
   const cx = ctxC(G, c);
   const mh = addHours(s, B.rand(5, 8), G, c);
-  efeito(G, c, 0.5); incVol();
+  efeito(G, c, 0.5); incVol(); contaMeta();
   s.pa[c] = (s.pa[c] || 0) + Math.max(1, Math.round(B.rand(CAUSAS[c].oc[0], CAUSAS[c].oc[1]) / 6));
   const t = vary('l_' + c, LINHAS[c], cx);
   if (mh) setTimeout(() => marcoH(mh), 0);
@@ -424,7 +455,7 @@ const DOA = [
   G => `Na sala de espera ${doHemo(G)}, a TV passava programa de culinária. Você doou sangue e saiu com vontade de fazer escondidinho.`,
   G => 'Depois de doar, a recomendação é não pegar peso no resto do dia. Você usou isso como desculpa pra não lavar a louça. Funcionou uma vez.',
   G => 'Na triagem perguntaram se você tinha comido. Tinha: banana e pão com queijo branco, como manda a cartilha. A doação foi tranquila e o lanche de depois virou segundo café da manhã.',
-  G => { const f = B.friends().filter(p => p.age >= 18 && p.age < 60); if (!f.length) return null; const p = B.pick(f); B.bond(p, 3); return `Você levou ${F(p)} pra doar junto. ${Ele(p)} ficou ${gp(p, 'branco', 'branca')} só de ver a agulha e desistiu na triagem; você doou pelos dois e dividiu o biscoito.`; },
+  G => { const f = B.friends().filter(p => p.age >= 18 && p.age < 60 && aqui(G, p)); if (!f.length) return null; const p = B.pick(f); B.bond(p, 3); return `Você levou ${F(p)} pra doar junto. ${Ele(p)} ficou ${gp(p, 'branco', 'branca')} só de ver a agulha e desistiu na triagem; você doou pelos dois e dividiu o biscoito.`; },
   G => (br(G) && clt(G) && G.me.age >= 18 && !(G.vo && G.vo.mk.folga === G.year) ? (G.vo.mk.folga = G.year, 'Doação feita, com direito ao dia de folga que a lei garante a quem doa sangue, uma vez por ano. Você foi pra casa e dormiu à tarde como quem cumpre um dever cívico.') : null)
 ];
 const MARCO_SG = {
@@ -557,6 +588,23 @@ if (H && typeof H.blood === 'function' && !H.blood._vo) {
   if (e && !e._vo) { const c0 = e.cond; e.cond = G => !(G.vo && G.vo.sr) && !sangueNao(G, st(G)) && (!c0 || c0(G)); e._vo = true; }
 }
 
+// meta de Ano-Novo "Fazer trabalho voluntário" (goals.js): quem já tem uma causa não recebe a oferta (seria de graça),
+// e no balanço vale também o ano inteiro de causa ou o "dia a mais"
+{
+  const d = B.sys.goals && B.sys.goals.DEF && B.sys.goals.DEF.volunt;
+  if (d && !d._vo) {
+    const ok0 = d.ok, p0 = d.prog;
+    d.ok = G => !(G.vo && G.vo.c) && !ryOn(G) && (!ok0 || ok0(G));
+    d.prog = (G, c, A, fim) => {
+      const s = G.vo, y = c && c.y;
+      const causa = !!(fim && s && y != null && ((s.c && (s.y0 || 0) <= y) || (Array.isArray(s.ex) && s.ex.some(e => e[1] <= y && e[2] > y))));
+      return causa || (A && A.vo_dia) ? [1, 1] : p0(G, c, A, fim);
+    };
+    d.how = 'Ações → Voluntariado, ou Mente & corpo';
+    d._vo = true;
+  }
+}
+
 // ======================================================================
 // ANO A ANO
 // ======================================================================
@@ -609,7 +657,13 @@ B.on('year', G => {
   if (s.c && !ryOn(G)) {
     const c = s.c, C = CAUSAS[c];
     if (!s.k) s.k = G.country;
-    if (s.k !== G.country) { linhas.push(`País novo, mesma causa: você achou ${aO(org(c, G))} e se apresentou já sabendo o serviço.`); s.k = G.country; }
+    if (s.k !== G.country) {
+      const dg = c === 'abrigo' && s.dog && s.dog.st === 1 ? s.dog : null;
+      linhas.push(`País novo, mesma causa: você achou ${aO(org(c, G))} e se apresentou já sabendo o serviço.${dg ? ` ${dg.n} ficou no canil 7 de lá, promovid${dg.g === 'f' ? 'a' : 'o'} a mascote, e abana o rabo pra sua foto na recepção.` : ''}`);
+      if (dg) dg.st = 4;
+      passagem(G, s); abrePass(G, s, c);
+    }
+    if (c === 'hospital') pal1(G, s);
     if (C.max && a > C.max) { linhas.push(`Aos ${a}, você pendurou o abafador ${daO(org(c, G))}. Virou ${g('conselheiro', 'conselheira')} da turma nova: no fogo, agora, só de longe.`); fechaCausa(G, s); }
     else if (a < C.min) { fechaCausa(G, s); }
     else if (G.me.hea < 25) { if (!(G.year - (s.mk.sf || -99) < 5)) { s.mk.sf = G.year; linhas.push(`Este ano a saúde pediu folga, e ${aO(org(c, G))} mandou um cartão assinado por todo mundo.`); } }
@@ -631,10 +685,11 @@ B.on('year', G => {
       }
       if (!feito && (s.nf || 0) < 2 && B.chance(f === 2 ? 0.06 : 0.025)) { linhas.push(novoAmigo(G, s, c)); feito = true; }
       if (!feito && (s.lv || 0) < 2 && B.chance(0.04)) {
-        const fr = B.friends().filter(p => !p.vo && p.age >= 14 && Math.abs(p.age - a) < 25);
+        const fr = B.friends().filter(p => !p.vo && p.age >= 14 && Math.abs(p.age - a) < 25 && aqui(G, p));
         if (fr.length) { const p = B.pick(fr); p.vo = c; B.bond(p, 6); s.lv = (s.lv || 0) + 1; linhas.push(vary('levou', LEVOU, { p, o: org(c, G) })); feito = true; }
       }
-      const yc = s.yc[c], an = [5, 10, 20, 30, 40].includes(yc) && !s.mk['a' + c + yc];
+      // placa e chave da porta dos fundos são de quem fez os anos todos no mesmo lugar
+      const yc = s.yc[c], an = [5, 10, 20, 30, 40].includes(yc) && !s.mk['a' + c + yc] && !s.ex.some(e => e[0] === c && e[5] && e[5] !== G.country);
       if (!feito && an) { s.mk['a' + c + yc] = G.year; linhas.push(ANIV[yc](org(c, G))); feito = true; }
       // a rotina vira pano de fundo: quanto mais tempo na causa, menos linha no diário
       const pl = (f === 2 ? 0.42 : 0.25) * (yc > 15 ? 0.45 : yc > 6 ? 0.7 : 1);
@@ -756,7 +811,7 @@ B.ev({
     const ok = ORDEM.filter(c => !podeCausa(G, c));
     if (ok.length < 2) return null;
     const cs = B.shuffle(ok.slice()).slice(0, 2);
-    const fr = B.friends().filter(p => Math.abs(p.age - G.me.age) < 15 && p.age >= 14);
+    const fr = B.friends().filter(p => Math.abs(p.age - G.me.age) < 15 && p.age >= 14 && aqui(G, p));
     st(G).pp = G.year;
     return { cs, p: fr.length ? B.pick(fr) : null };
   },
@@ -776,7 +831,7 @@ const convAceita = (G, c, i) => {
   const s = st(G), k = c.cs[i];
   if (s.c) fechaCausa(G, s);
   B.bigUse();
-  s.c = k; s.f = 1; s.y0 = G.year; s.k = G.country;
+  s.c = k; s.f = 1; abrePass(G, s, k); contaMeta();
   if (k === 'hospital' && !s.pal) s.pal = B.pick(G.me.g === 'f' ? PAL_F : PAL_M);
   s.mk.c1 = G.year;
   addHours(s, B.rand(8, 16), G, k);
@@ -794,7 +849,7 @@ B.ev({
     const gg = B.chance(0.5) ? 'm' : 'f', bra = br(G);
     const n = B.pick(bra ? (gg === 'f' ? DOG_BR_F : DOG_BR_M) : (gg === 'f' ? DOG_X_F : DOG_X_M));
     if (G.npcs.some(p => p.alive && p.rel === 'pet' && p.first === n)) return null;
-    const d = { n, g: gg, a: B.rand(3, 7), y: G.year, st: 1, br: bra ? 1 : 0 };
+    const d = { n, g: gg, a: B.rand(3, 7), y: G.year, st: 1, br: bra ? 1 : 0, k: G.country };
     st(G).dog = d;
     return { d };
   },
@@ -807,7 +862,7 @@ B.ev({
 });
 B.ev({
   id: 'vo_cao_casa', min: 14, max: 99, p: 0.35,
-  cond: G => livre(G) && naCausa(G, 'abrigo') && !!G.vo.dog && G.vo.dog.st === 1 && G.year - G.vo.dog.y >= 1 && popOk(G),
+  cond: G => livre(G) && naCausa(G, 'abrigo') && !!G.vo.dog && G.vo.dog.st === 1 && noPais(G, G.vo.dog) && G.year - G.vo.dog.y >= 1 && popOk(G),
   setup: G => { const d = G.vo && G.vo.dog; if (!d || d.st !== 1) return null; st(G).pp = G.year; return { d }; },
   icon: '🐕', title: (G, c) => `${c.d.n} de novo`,
   text: (G, c) => `Mais uma feira de adoção ${daO(org('abrigo', G))}, e ${c.d.n} voltou pro canil sem família. Na saída, ${eleD(c.d)} sentou na sua frente e não quis sair do lugar. A coordenadora olhou pra você com cara de "e aí?".`,
@@ -839,7 +894,7 @@ const vvN = v => (v.br ? 'Dona ' + v.n : v.n);
 B.ev({
   id: 'vo_ilpi', min: 14, max: 99, p: 0.3,
   cond: G => livre(G) && naCausa(G, 'ilpi') && !G.vo.vv,
-  setup: G => { const v = { n: br(G) ? B.pick(VV_BR) : B.firstName('f', G.country), a: B.rand(88, 93), y: G.year, st: 1, k: 0, pr: B.pick(VV_PROF), br: br(G) ? 1 : 0 }; st(G).vv = v; return { v }; },
+  setup: G => { const v = { n: br(G) ? B.pick(VV_BR) : B.firstName('f', G.country), a: B.rand(88, 93), y: G.year, st: 1, k: 0, pr: B.pick(VV_PROF), br: br(G) ? 1 : 0, k: G.country }; st(G).vv = v; return { v }; },
   icon: '🫖', title: 'Uma contadora de causos',
   fx: (G, c) => { const v = c.v; hist('🫖', `Conheceu ${vvN(v)}, ${v.a} anos, contadora de causos`); return `${cap(naO(org('ilpi', G)))}, você conheceu ${vvN(v)}, ${v.a} anos, ex-${v.pr}, que conta uma história nova a cada visita e jura que todas são verdade. Ninguém confere: ninguém quer descobrir.`; }
 });
@@ -854,7 +909,7 @@ const CAUSOS = [
 ];
 B.evCap(B.ev({
   id: 'vo_ilpi_causo', min: 14, max: 99, p: 0.4,
-  cond: G => livre(G) && naCausa(G, 'ilpi') && !!G.vo.vv && G.vo.vv.st === 1 && G.year > G.vo.vv.y,
+  cond: G => livre(G) && naCausa(G, 'ilpi') && !!G.vo.vv && G.vo.vv.st === 1 && noPais(G, G.vo.vv) && G.year > G.vo.vv.y,
   setup: G => { const v = G.vo && G.vo.vv; if (!v) return null; v.k = (v.k || 0) + 1; return { v }; },
   icon: '🫖', title: 'Causo do lar',
   fx: (G, c) => vary('causo', CAUSOS, vvN(c.v))
@@ -862,7 +917,7 @@ B.evCap(B.ev({
 B.ev({
   id: 'vo_ilpi_adeus', min: 14, max: 110, p: 0.3,
   cond: G => livre(G) && !!(G.vo && G.vo.vv && G.vo.vv.st === 1) && (G.year - G.vo.vv.y >= 3 || G.vo.vv.a + G.year - G.vo.vv.y >= 97),
-  setup: G => { const v = G.vo && G.vo.vv; if (!v || v.st !== 1) return null; v.st = 2; return { v, i: B.rand(0, 2), fora: !naCausa(G, 'ilpi') }; },
+  setup: G => { const v = G.vo && G.vo.vv; if (!v || v.st !== 1) return null; v.st = 2; return { v, i: B.rand(0, 2), fora: !naCausa(G, 'ilpi') || !noPais(G, v), cor: !noPais(G, v) }; },
   icon: '🫖', title: 'Até logo',
   fx: (G, c) => {
     const v = c.v, idade = v.a + (G.year - v.y), n = vvN(v);
@@ -870,7 +925,7 @@ B.ev({
     B.stat('hap', -3);
     B.memory(`Guardou ${L[1]} de ${n}`, '🫖');
     hist('🫖', `${n} partiu aos ${idade} e deixou ${L[1]} pra você`);
-    return `${c.fora ? 'A notícia chegou pelo grupo dos voluntários do lar: ' : ''}${n} partiu aos ${idade}, dormindo, depois de ganhar o bingo da tarde. Deixou pra você ${L[0]}.`;
+    return `${c.fora ? 'A notícia chegou pelo grupo dos voluntários do lar: ' : ''}${n} partiu aos ${idade}, dormindo, depois de ganhar o bingo da tarde. Deixou pra você ${L[0]}.${c.cor ? ' Chegou pelo correio, num envelope que cheirava a biscoito.' : ''}`;
   }
 });
 
@@ -879,13 +934,13 @@ const CURSOS = ['Engenharia', 'Matemática', 'Enfermagem', 'Ciência da Computa�
 B.ev({
   id: 'vo_aluno', min: 15, max: 99, p: 0.3,
   cond: G => livre(G) && naCausa(G, 'reforco') && !G.vo.al,
-  setup: G => { const gg = B.chance(0.5) ? 'm' : 'f'; const al = { n: B.firstName(gg, G.country), g: gg, a: B.rand(10, 13), y: G.year, st: 1, br: br(G) ? 1 : 0 }; st(G).al = al; return { al }; },
+  setup: G => { const gg = B.chance(0.5) ? 'm' : 'f'; const al = { n: B.firstName(gg, G.country), g: gg, a: B.rand(10, 13), y: G.year, st: 1, br: br(G) ? 1 : 0, k: G.country }; st(G).al = al; return { al }; },
   icon: '✏️', title: 'A aposta',
   fx: (G, c) => { const al = c.al; hist('✏️', `${al.n}, ${al.g === 'f' ? 'a aluna' : 'o aluno'} que "não nasceu pra matemática"`); return `${cap(naO(org('reforco', G)))}, chegou ${al.g === 'f' ? 'uma aluna' : 'um aluno'} de ${al.a} anos, ${al.n}, que jurava que "não nasceu pra matemática". Você jurou o contrário. Começou a aposta.`; }
 });
 B.ev({
   id: 'vo_aluno_prog', min: 15, max: 99, p: 0.4,
-  cond: G => livre(G) && naCausa(G, 'reforco') && !!G.vo.al && G.vo.al.st === 1 && G.year - G.vo.al.y >= 1,
+  cond: G => livre(G) && naCausa(G, 'reforco') && !!G.vo.al && G.vo.al.st === 1 && noPais(G, G.vo.al) && G.year - G.vo.al.y >= 1,
   setup: G => { const al = G.vo && G.vo.al; if (!al || al.st !== 1) return null; al.st = 2; return { al }; },
   icon: '✏️', title: 'Fração',
   fx: (G, c) => { B.stat('hap', 3); return { t: `${c.al.n} tirou 8,5 na prova de frações e comemorou como gol de final, com dancinha em cima da carteira. A professora da escola mandou bilhete perguntando o que tinha acontecido.`, c: 'good', keep: true }; }
@@ -893,7 +948,7 @@ B.ev({
 B.ev({
   id: 'vo_aluno_volta', min: 18, max: 99, p: 0.3,
   cond: G => livre(G) && !!(G.vo && G.vo.al && G.vo.al.st === 2) && G.year - G.vo.al.y >= 5 && G.vo.al.a + G.year - G.vo.al.y >= 18,
-  setup: G => { const al = G.vo && G.vo.al; if (!al || al.st !== 2) return null; al.st = 3; return { al, cu: B.pick(CURSOS) }; },
+  setup: G => { const al = G.vo && G.vo.al; if (!al || al.st !== 2) return null; al.st = 3; return { al, cu: B.pick(CURSOS), longe: !noPais(G, al) }; },
   icon: '🎓', title: 'A aposta, anos depois',
   fx: (G, c) => {
     const al = c.al, id = al.a + (G.year - al.y), f = al.g === 'f';
@@ -901,6 +956,8 @@ B.ev({
     B.stat('hap', 8); B.stat('karma', 2);
     B.memory(`${al.n}, ${f ? 'a aluna' : 'o aluno'} do reforço, ${passou}`, '🎓');
     hist('🎓', `${al.n} ${passou}`);
+    // quem mudou de país recebe a notícia por mensagem
+    if (c.longe) return { t: `Chegou uma chamada de vídeo de um número que você não conhecia: era ${al.n}, ${f ? 'a aluna' : 'o aluno'} do reforço que "não nasceu pra matemática", hoje com ${id} anos. ${cap(passou)}. "Achei você pela coordenadora. Vim avisar que a aposta é sua." A caixa de bombom, disse, fica pra quando você aparecer por lá.`, c: 'good', keep: true };
     return { t: `Bateu na sua porta ${f ? 'uma moça' : 'um rapaz'} de ${id} anos com uma caixa de bombom: era ${al.n}, ${f ? 'a aluna' : 'o aluno'} que "não nasceu pra matemática". ${cap(passou)}. "Vim avisar que a aposta é sua", disse, e pediu pra você não fazer discurso. Você fez um curto.`, c: 'good', keep: true };
   }
 });
@@ -912,13 +969,13 @@ const mrN = m => (m.br ? (m.g === 'f' ? 'Dona ' : 'Seu ') + m.n : m.n);
 B.ev({
   id: 'vo_rua', min: 16, max: 99, p: 0.3,
   cond: G => livre(G) && naCausa(G, 'sopao') && !G.vo.mr,
-  setup: G => { const gg = B.chance(0.65) ? 'm' : 'f'; const m = { n: br(G) ? B.pick(gg === 'f' ? MR_F : MR_M) : B.firstName(gg, G.country), g: gg, pr: B.pick(MR_PROF[gg]), y: G.year, st: 1, br: br(G) ? 1 : 0 }; st(G).mr = m; return { m }; },
+  setup: G => { const gg = B.chance(0.65) ? 'm' : 'f'; const m = { n: br(G) ? B.pick(gg === 'f' ? MR_F : MR_M) : B.firstName(gg, G.country), g: gg, pr: B.pick(MR_PROF[gg]), y: G.year, st: 1, br: br(G) ? 1 : 0, k: G.country }; st(G).mr = m; return { m }; },
   icon: '🍞', title: 'O crítico de pão',
   fx: (G, c) => { const m = c.m, n = mrN(m); hist('🍞', `${n}, ${m.pr} e crítico${m.g === 'f' ? 'a' : ''} de pão do sopão`); return `Na fila ${daO(org('sopao', G))} tem ${m.g === 'f' ? 'a' : 'o'} ${n}, ${m.pr}, que dá nota de 0 a 10 pro pão de todo dia. A maior nota até hoje foi 6, "por educação".`; }
 });
 B.ev({
   id: 'vo_rua_doc', min: 16, max: 99, p: 0.35,
-  cond: G => livre(G) && naCausa(G, 'sopao') && !!G.vo.mr && G.vo.mr.st === 1 && G.year - G.vo.mr.y >= 1,
+  cond: G => livre(G) && naCausa(G, 'sopao') && !!G.vo.mr && G.vo.mr.st === 1 && noPais(G, G.vo.mr) && G.year - G.vo.mr.y >= 1,
   setup: G => { const m = G.vo && G.vo.mr; if (!m || m.st !== 1) return null; m.st = 2; m.y2 = G.year; return { m }; },
   icon: '🍞', title: 'Segunda via',
   fx: (G, c) => {
@@ -930,7 +987,7 @@ B.ev({
 B.ev({
   id: 'vo_rua_familia', min: 16, max: 110, p: 0.35,
   cond: G => livre(G) && !!(G.vo && G.vo.mr && G.vo.mr.st === 2) && G.year - (G.vo.mr.y2 || G.vo.mr.y) >= 1,
-  setup: G => { const m = G.vo && G.vo.mr; if (!m || m.st !== 2) return null; m.st = 3; return { m, fora: !naCausa(G, 'sopao') }; },
+  setup: G => { const m = G.vo && G.vo.mr; if (!m || m.st !== 2) return null; m.st = 3; return { m, fora: !naCausa(G, 'sopao') || !noPais(G, m) }; },
   icon: '🍞', title: 'Nota 7',
   fx: (G, c) => {
     const m = c.m, n = mrN(m), f = m.g === 'f';
@@ -944,7 +1001,7 @@ B.ev({
 // mutirão: a praia ou a praça que mudou
 B.ev({
   id: 'vo_praca', min: 14, max: 99, p: 0.25,
-  cond: G => livre(G) && naCausa(G, 'mutirao') && anosNa(G.vo, 'mutirao') >= 3,
+  cond: G => livre(G) && naCausa(G, 'mutirao') && anosNa(G.vo, 'mutirao') >= 3 && !G.vo.ex.some(e => e[0] === 'mutirao' && e[5] && e[5] !== G.country && G.year - G.vo.y0 < 3),
   icon: '🌳', title: 'Adotada',
   fx: G => {
     const x = org('mutirao', G);
@@ -973,7 +1030,7 @@ B.ev({
 // agasalho: o casaco que voltou
 B.ev({
   id: 'vo_casaco', min: 16, max: 45, p: 0.1,
-  cond: G => livre(G) && !G.royal && !!G.vo && ((naCausa(G, 'agasalho') && anosNa(G.vo, 'agasalho') >= 2) || (!!G.vo.kc && G.me.age >= 18)),
+  cond: G => livre(G) && !G.royal && !!G.vo && (G.vo.kk || nasceu(G)) === G.country && ((naCausa(G, 'agasalho') && anosNa(G.vo, 'agasalho') >= 2) || (!!G.vo.kc && G.me.age >= 18)),
   icon: '🧥', title: 'O casaco',
   fx: G => {
     const k = G.vo.kc === 'm' ? ['um moletom de dinossauro igualzinho ao que', 'o moletom', 'um moletom'] : G.vo.kc === 'r' ? ['uma blusa igualzinha à que', 'a blusa', 'uma blusa'] : ['um casaco igualzinho ao que', 'o casaco', 'um casaco'];
@@ -985,7 +1042,7 @@ B.ev({
 // palhaço de hospital: a criança que cresceu
 B.ev({
   id: 'vo_palhaco', min: 25, max: 99, p: 0.2,
-  cond: G => livre(G) && !!G.vo && anosNa(G.vo, 'hospital') >= 4 && !!G.vo.pal,
+  cond: G => livre(G) && !!G.vo && anosNa(G.vo, 'hospital') >= 4 && !!G.vo.pal && (!!(G.vo.p1 && G.vo.p1[G.country]) || st(G).ex.some(e => e[0] === 'hospital' && (e[5] || nasceu(G)) === G.country)) && G.year - pal1(G, G.vo) >= 12,
   setup: G => ({ gg: B.chance(0.5) ? 'm' : 'f' }),
   icon: '🤡', title: 'Você é...?',
   fx: (G, c) => {
@@ -1040,7 +1097,7 @@ B.evCap(B.ev({
   cond: G => livre(G) && pais(G).length > 0,
   setup: G => { const p = B.pick(pais(G)); if (!p) return null; return { p, ry: !!G.royal, lit: lit(G), br: br(G) }; },
   icon: '🧤', title: 'Com a família',
-  fx: (G, c) => { const s = st(G); s.kd = (s.kd || 0) + 1; B.stat('karma', 1); B.stat('hap', 2); B.bond(c.p, 2); const t = vary('fam', FAM, c); if (t && /casaco/i.test(t)) s.kc = 'c'; return t; }
+  fx: (G, c) => { const s = st(G); s.kd = (s.kd || 0) + 1; B.stat('karma', 1); B.stat('hap', 2); B.bond(c.p, 2); const t = vary('fam', FAM, c); if (t && /casaco/i.test(t)) { s.kc = 'c'; s.kk = G.country; } return t; }
 }), { cd: 3, max: 3 });
 
 // voluntariado corporativo (só texto)
@@ -1068,7 +1125,7 @@ B.ev({
 // herança: o sobrenome conhecido no hemocentro ou na ONG
 B.ev({
   id: 'vo_heranca', min: 16, max: 35, p: 0.2,
-  cond: G => livre(G) && !!(G.vo && G.vo.her),
+  cond: G => livre(G) && !!(G.vo && G.vo.her) && (!G.vo.her.k || G.vo.her.k === G.country),
   setup: G => { const h = G.vo && G.vo.her; if (!h) return null; G.vo.her = null; return { h }; },
   icon: '🧬', title: 'Sobrenome conhecido',
   fx: (G, c) => {
@@ -1087,7 +1144,9 @@ for (const id in VP) { const e = B.EVENTS.find(x => x.id === id); if (e) { e.p =
 // TELAS
 // ======================================================================
 const fmtH = h => `${num(h)} h`;
-const unidades = (s, G) => ORDEM.filter(c => (s.pa[c] || 0) > 0).map(c => { const v = s.pa[c], U = CAUSAS[c].u; return { icon: CAUSAS[c].i, t: `${num(v)} ${v === 1 ? U[0] : U[1]}`, s: `${cap(aO(org(c, G)))}${s.hc[c] ? ' · ' + fmtH(s.hc[c]) : ''}` }; });
+// horas de cada passagem; saves antigos só sabem o total da causa, que vale quando houve uma passagem só
+const exH = (s, e) => (e[3] != null ? e[3] : s.c !== e[0] && s.ex.filter(x => x[0] === e[0]).length === 1 ? s.hc[e[0]] || 0 : 0);
+const unidades = (s, G) => ORDEM.filter(c => (s.pa[c] || 0) > 0).map(c => { const v = s.pa[c], U = CAUSAS[c].u; return { icon: CAUSAS[c].i, t: `${num(v)} ${v === 1 ? U[0] : U[1]}`, s: `${cap(aO(orgVida(G, s, c)))}${s.hc[c] ? ' · ' + fmtH(s.hc[c]) : ''}` }; });
 const subCausa = (G, c) => { const nao = podeCausa(G, c); return nao || `${cap(aO(org(c, G)))}`; };
 const sangueItem = (G, s) => {
   const nao = sangueNao(G, s), n = sgAno(G, s);
@@ -1121,7 +1180,7 @@ const viewKid = () => {
       'Você doou o tênis que ficou pequeno. Antes, lavou com escova de dente, "pra ir bonito".',
       `Você e ${quem} montaram uma caixa de material escolar pra doação: lápis apontados, caderno com folhas sobrando e uma borracha mordida que você jura que não foi você.`
     ]);
-    if (tk && /moletom/i.test(tk)) s2.kc = 'm'; else if (tk && /blusa/i.test(tk) && !s2.kc) s2.kc = 'r';
+    if (tk && /moletom/i.test(tk)) { s2.kc = 'm'; s2.kk = G2.country; } else if (tk && /blusa/i.test(tk) && !s2.kc) { s2.kc = 'r'; s2.kk = G2.country; }
     return { t: tk, icon: '🧸', c: 'good', keep: true };
   }) });
   if (s.kd) items.push({ h: 'Na ponta do lápis' }, { icon: '🧤', t: `${s.kd === 1 ? '1 vez' : s.kd + ' vezes'} ajudando com a família` });
@@ -1136,7 +1195,7 @@ const viewPreso = () => {
       { icon: '📖', t: 'Ajudar colegas no projeto de leitura', s: 'Karma e cabeça ocupada · uma vez por ano', fn: () => UI().act(() => {
         if (!B.limit('vo_preso', 1)) return { t: 'Você já ajudou no projeto este ano. A fila de resenhas agradece.', icon: '📖' };
         B.stat('karma', 2); B.stat('int', 1); B.stat('hap', 1);
-        const LV = ['Dom Casmurro', 'O Cortiço', 'Memórias Póstumas de Brás Cubas', 'Capitães da Areia Movediça', 'O Auto da Bobecida'];
+        const LV = ['Dom Resmungão', 'O Puxadinho', 'Memórias Póstumas de Brás Bobo', 'Capitães da Areia Movediça', 'O Auto da Bobecida'];
         return { t: vary('preso', [
           `Você ajudou ${g('um colega', 'uma colega')} a terminar a resenha de "${B.pick(LV)}". A frase de abertura foi sua; a opinião sobre o final, toda ${g('dele', 'dela')}.`,
           `No projeto de leitura, você virou ${g('monitor', 'monitora')}: lê em voz alta pra quem está aprendendo e corrige as resenhas a lápis, pra ninguém se ofender.`,
@@ -1168,7 +1227,7 @@ const doacoes = (G, s, items) => {
   items.push(sangueItem(G, s));
   if (G.me.age < 70 && (G.me.age <= 60 || s.sg)) items.push({ icon: '🗓️', t: s.sr ? `${g('Doador', 'Doadora')} de rotina` : `Virar ${g('doador', 'doadora')} de rotina`, s: s.sr ? `Você doa sozinh${o()} até ${maxSg(G)}x por ano · toque para sair` : `${cap(oHemo(G))} lembra e você vai, até ${maxSg(G)}x por ano`, fn: () => UI().act(VO.rotina) });
   if (G.me.age >= 18) items.push({ icon: '🦴', t: 'Cadastro de medula', s: s.mdd ? `Doou em ${s.mdd}` : s.md ? (G.me.age > 60 ? `Cadastro vencido aos 60` : `Na lista desde ${s.md} · toque para atualizar os dados`) : G.me.age > 35 ? 'Cadastro novo só até os 35' : 'Dos 18 aos 35 · fica na lista até os 60', dis: !s.md && G.me.age > 35, fn: () => UI().act(VO.medula) });
-  if (!ryOn(G) && X && typeof X.donate === 'function') items.push({ icon: '💝', t: 'Doar dinheiro', s: s.dn ? `${s.dn === 1 ? '1 doação' : s.dn + ' doações'} · ${B.fmt(Math.round(s.dv || 0))} em valores de hoje` : 'Para uma causa escolhida na hora', fn: () => UI().act(X.donate) });
+  if (!ryOn(G) && X && typeof X.donate === 'function') items.push({ icon: '💝', t: 'Doar dinheiro', s: s.dn ? `${s.dn === 1 ? '1 doação' : s.dn + ' doações'} · ${B.fmt(Math.round(s.dv || 0))} em valores de hoje` : G.money <= 0 ? 'Quando sobrar algum' : 'Para uma causa escolhida na hora', dis: G.money <= 0, fn: () => UI().act(X.donate) });
 };
 VO.view = () => {
   const G = B.G;
@@ -1195,7 +1254,7 @@ VO.view = () => {
   unidades(s, G).forEach(u => items.push(u));
   if (s.sg) items.push({ icon: '🩸', t: `${num(s.sg)} ${s.sg === 1 ? 'bolsa' : 'bolsas'} de sangue`, s: `Cada uma pode ajudar até quatro pessoas: até ${num(s.sg * 4)}` });
   if (s.mdd) items.push({ icon: '🦴', t: 'Doou medula óssea', s: `Em ${s.mdd}${s.mdc ? ' · recebeu uma carta sem nome' : ''}` });
-  if (s.ex.length) { items.push({ h: 'Causas anteriores' }); s.ex.slice().reverse().forEach(e => items.push({ icon: CAUSAS[e[0]] ? CAUSAS[e[0]].i : '🤲', t: CAUSAS[e[0]] ? org(e[0], G)[1] : e[0], s: `${e[1]}–${e[2]}${s.hc[e[0]] ? ' · ' + fmtH(s.hc[e[0]]) : ''}` })); }
+  if (s.ex.length) { items.push({ h: 'Causas anteriores' }); s.ex.slice().reverse().forEach(e => items.push({ icon: CAUSAS[e[0]] ? CAUSAS[e[0]].i : '🤲', t: Array.isArray(e[4]) ? e[4][1] : CAUSAS[e[0]] ? org(e[0], G)[1] : e[0], s: `${e[1] === e[2] ? e[1] : e[1] + '–' + e[2]}${exH(s, e) ? ' · ' + fmtH(exH(s, e)) : ''}` })); }
   if (s.hi.length) { items.push({ h: 'Histórias' }); s.hi.slice().reverse().forEach(h => items.push({ icon: h[1], t: h[2], s: String(h[0]) })); }
   return { title: 'Voluntariado', items };
 };
@@ -1222,7 +1281,7 @@ B.on('newLife', (G, legacy, old) => {
     if (legacy && old && old.vo && old.me) {
       const v = old.vo;
       const hc = v.hc || {}, top = Object.keys(hc).sort((a, b) => hc[b] - hc[a])[0];
-      if ((v.sg || 0) >= 10 || (v.h || 0) >= 300) G.vo.her = { g: old.me.g, n: old.me.first, sg: v.sg || 0, h: Math.round(v.h || 0), c: CAUSAS[top] ? top : null };
+      if ((v.sg || 0) >= 10 || (v.h || 0) >= 300) G.vo.her = { g: old.me.g, n: old.me.first, sg: v.sg || 0, h: Math.round(v.h || 0), c: CAUSAS[top] ? top : null, k: old.country };
     }
   } catch (e) { console.error('vo newLife', e); }
 });
@@ -1242,7 +1301,7 @@ B.DEATH.push({
   html: G => {
     const s = G && G.vo; if (!s || !G.me) return '';
     const bits = [];
-    if (s.h >= 50) { const hc = s.hc || {}, top = Object.keys(hc).filter(k => CAUSAS[k]).sort((a, b) => hc[b] - hc[a])[0]; bits.push(`${num(s.h)} horas de voluntariado${top ? ', a maior parte ' + naO(org(top, G)) : ''}`); }
+    if (s.h >= 50) { const hc = s.hc || {}, top = Object.keys(hc).filter(k => CAUSAS[k]).sort((a, b) => hc[b] - hc[a])[0]; bits.push(`${num(s.h)} horas de voluntariado${top ? ', a maior parte ' + naO(orgVida(G, Array.isArray(s.ex) ? s : { c: s.c, ex: [] }, top)) : ''}`); }
     if (s.ry && s.ry.length) bits.push(`${G.me.g === 'f' ? 'patronesse' : 'patrono'} ${s.ry.map(c => daO(RYN[c])).join(' e ')}`);
     if (s.sg >= 3) bits.push(`${num(s.sg)} bolsas de sangue`);
     if (s.mdd) bits.push(`doou medula em ${s.mdd}`);

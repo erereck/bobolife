@@ -282,15 +282,19 @@ B.on('year', G => {
   const age = G.me.age;
   let elig = B.shuffle(B.EVENTS.filter(e => age >= (e.min ?? 0) && age <= (e.max ?? 130) && (e.once === false || G.evDone[e.id] == null) && (!G.prison || e.prison) && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })())));
   const ch = elig.find(e => e.chain); if (ch) elig = [ch].concat(elig.filter(e => e !== ch)); // capítulo seguinte de uma história vem antes dos avulsos
+  const D = B.enxuto() ? B.diario : null; // diário enxuto: enchimento vira candidato (sai no fim do ano, se couber) e a notícia respeita o peso do ano
+  if (D) elig = D.ordena(elig);
   let pop = 0, auto = 0;
   const maxPop = B.meta.settings.fast ? 1 : (age < 5 ? 1 : 2), maxAuto = 3;
   const mult = G.flags.w_pandemia === G.year ? 1.1 : 1;
   for (const e of elig) {
     if (G.dead) break;
     if (e.choices && pop >= maxPop) continue;
-    if (!e.choices && auto >= maxAuto) continue;
+    const cor = !!D && D.ehCor(e);
+    if (!e.choices && !cor && auto >= (D ? D.vagas(G, e) : maxAuto)) continue;
     if (!B.chance((e.p ?? 0.05) * mult)) continue;
-    if (B.fireEvent(e)) { if (e.choices) pop++; else auto++; }
+    if (cor) { D.guarda(e); continue; }
+    if (B.fireEvent(e)) { if (e.choices) pop++; else { auto++; if (D) D.saiu(e); } }
   }
 }, 90);
 

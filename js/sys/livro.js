@@ -44,6 +44,10 @@ const pickH = (h, a) => a[h % a.length];
 const royal = G => !!(G && G.royal);
 const royalOn = G => { try { return !!(B.sys.royal && B.sys.royal.active && B.sys.royal.active(G)); } catch (e) { return false; } };
 const evById = id => (B.EVENTS || []).find(e => e && e.id === id) || null;
+const aqui = (G, p) => B.sys.home.perto(G, p); // está no mesmo país que você (home.js)
+// onde a tiragem encalhada mora: garagem é para quem tem uma
+const naGar = G => { try { const H = B.sys.home; return H && H.predio && H.predio(G) ? 'na sala' : 'na garagem'; } catch (e) { return 'na garagem'; } };
+const doFd = s => s.replace(/^o /, 'do ').replace(/^a /, 'da ');
 // dinheiro de livro: passa pelo teto de renda de estrela (special.js); sem ele, vira renda tributável comum
 // G.lv.rs guarda o total que os livros renderam, em reais de hoje (a estante mostra)
 const pagar = v => {
@@ -145,19 +149,27 @@ const TIT = {
   poesia: () => ['Versos de Ônibus Lotado', 'Sonetos Para o Wi-Fi', 'Poemas Escritos no Guardanapo', 'Saudade em Caixa Alta', 'Haicais da Fila do Banco', 'Rimas Pobres (Igual a Mim)', 'Sol de Segunda-Feira'],
   fanfic: () => ['Meu Ídolo do K-pop e Eu (Capítulo 47)', 'O Vampiro Que Brilhava em Cuiabá', 'Bobo Ninja: O Amor Proibido', 'Shippando Até o Fim', 'E Se o Vilão Fosse Fofo?', 'A Herdeira do Reino de Gelo (Versão Melhorada)'],
   infantil: () => ['A Capivara Que Queria Voar', 'O Jacaré Banguela', 'Dona Formiga Vai ao Dentista', 'O Pinguim Que Morava na Geladeira', 'Lulu, a Lagartixa Corajosa', 'O Dia em Que o Sol Dormiu Demais', 'O Tatu Que Tinha Medo do Escuro'],
-  receitas: G => { const r = recDaFamilia(G); return r.length ? [`O Caderno ${caderno(G, B.pick(r))}`] : ['Panela Velha Faz Comida Boa', 'Do Fogão a Lenha à Air Fryer', 'Receitas Que Ninguém Me Passou', 'Comida de Vó Sem Vó', 'Arroz, Feijão e Outras Paixões', 'Sal a Gosto: Receitas Sem Medida']; },
+  receitas: G => { const r = recDaFamilia(G), c = r.length ? caderno(G, B.pick(r)) : ''; return c ? [`O Caderno ${c}`, `Segredos da Cozinha ${c}`, `No Fogão ${c}`, `À Mesa: Receitas ${c}`] : ['Panela Velha Faz Comida Boa', 'Do Fogão a Lenha à Air Fryer', 'Receitas Que Ninguém Me Passou', 'Comida de Vó Sem Vó', 'Arroz, Feijão e Outras Paixões', 'Sal a Gosto: Receitas Sem Medida']; },
   autoajuda: () => ['O Poder do Agora Vai', 'Acorde às 5h (ou Não)', 'Desapega, Bobo', 'Como Fazer Amigos no Grupo do Condomínio', 'A Sutil Arte de Ligar o Ventilador', 'Pare de Procrastinar (Amanhã)', 'Seja Feliz, Mas Pague o Boleto'],
   biografia: G => royal(G) ? ['Coroa, Cetro e Chinelo', 'Memórias da Bobônia', 'A Coroa Pesa (e Coça)']
     : famosa(G) && G.me.age < 50 ? [`${G.me.first}: A História Que Ninguém Pediu`, 'Por Trás dos Holofotes (e da Maquiagem)', 'Fama, Boletos e Outras Histórias']
       : ['Minha Vida, Meu Boleto', 'Tudo Que Eu Nunca Contei no Almoço de Domingo', `Eu, ${g('Eu Mesmo', 'Eu Mesma')} e o Pão de Queijo`, `Memórias de ${g('um Bobo', 'uma Boba')}`, 'Do Berço ao Grupo da Família', `Assim Falou ${G.me.first}`]
 };
-const rollTitle = (G, k) => { const a = (TIT[k] || TIT.romance)(G); const used = new Set((G.lv && G.lv.b || []).map(b => b.t)); const ok = a.filter(t => !used.has(t)); return B.pick(ok.length ? ok : a); };
+// quem já gastou todos os títulos da lista escreve a continuação ("..., Volume 2"), nunca dois livros com o mesmo nome
+const usados = G => { const s = G.lv || {}; return new Set((s.b || []).map(b => b.t).concat(s.w ? [s.w.t] : [])); };
+const semRepetir = (G, a, pick) => {
+  const used = usados(G), ok = a.filter(t => !used.has(t));
+  if (ok.length) return pick(ok);
+  const t = pick(a);
+  for (let n = 2; ; n++) if (!used.has(`${t}, Volume ${n}`)) return `${t}, Volume ${n}`;
+};
+const rollTitle = (G, k) => semRepetir(G, (TIT[k] || TIT.romance)(G), B.pick);
 const cleanT = v => { if (typeof v !== 'string') return null; const t = v.replace(/[<>"“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48); return t.length >= 2 ? cap(t) : null; };
 
 // ======================================================================
 // editoras (paródias) e o título lá fora
 // ======================================================================
-const ED_BR = ['Editora Bobo & Cia', 'Companhia das Letrinhas', 'Editora Orelha Dobrada', 'Editora Página 12', 'Editora Boboteca', 'Editora Sebo Novo'];
+const ED_BR = ['Editora Bobo & Cia', 'Companhia das Bobinhas', 'Editora Orelha Dobrada', 'Editora Página Virada', 'Editora Boboteca', 'Editora Sebo Novo'];
 const ED_X = {
   en: ['Bobo House Publishing', 'HarperBobo', 'Little, Bobo & Co.'], es: ['Editorial Bobo y Asociados', 'Editorial El Bobo Ilustrado'],
   fr: ['Maison Bobò', 'Gallimbobo'], it: ['Casa Editrice Bobini'], de: ['Bobo Verlag'], ja: ['Bobokawa Shoten'], ko: ['Bobo Munhak'], pt: ['Editora Bobo Lusitana', 'Editora Além-Mar']
@@ -241,6 +253,8 @@ const ESC_T = w => {
   const G = B.G, kid = B.kids().find(x => x.age >= 3 && x.age <= 9) || B.npcs('neto').find(x => x.age >= 3 && x.age <= 9);
   const mom = (G.moments || []).filter(m => m && m.t && !/^(Nasceu|Fez 18)/.test(m.t) && !/\b(te|você|seu|sua)\b/.test(m.t));
   const M = mom.length ? B.pick(mom) : null;
+  const fm = B.npcs(['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'conjuge']).some(p => !p.away);
+  const dono = w.co ? (w.cg === 'f' ? 'da sua mãe' : 'do seu pai') : '';
   const esp = {
     romance: [`O casal principal de "${t}" finalmente se beijou no capítulo ${c}. Você chorou escrevendo e riu relendo.`, 'Você escreveu uma cena de chuva tão romântica que a janela do quarto embaçou.'],
     policial: [`Você descobriu quem é o assassino de "${t}". Era o personagem de que você mais gostava.`, 'Você pesquisou venenos no Bobogle por duas horas. Seu histórico de busca agora preocupa até você.'],
@@ -248,9 +262,10 @@ const ESC_T = w => {
     poesia: ['Você rimou "amor" com "ventilador". É ousado. É você.', 'Um poema saiu inteiro no chuveiro e você correu pingando pra anotar antes de esquecer.'],
     fanfic: ['Capítulo novo da fanfic! Os seus leitores fiéis comentaram "POSTA MAIS" em caixa alta às 3h da manhã.', 'Você escreveu o reencontro do casal que a história original nunca deixou acontecer. Justiça foi feita (kkkkk).'],
     infantil: [kid ? `Você leu a história em voz alta pra ${F(kid)}, que dormiu na página 3. Você considerou um sucesso.` : 'Você leu a história em voz alta pro espelho, fazendo todas as vozes. A do jacaré ficou ótima.', 'Sua capivara ganhou um amigo: um tatu que tem medo do escuro e dorme de lanterna.'],
-    receitas: ['Você testou a mesma receita três vezes pra acertar a medida. A família engordou dois quilos em nome da literatura.', 'Você escreveu "sal a gosto" e sentiu que traiu a precisão científica.'],
+    receitas: ['Você testou a mesma receita três vezes pra acertar a medida. ' + (fm ? 'A família' : 'A vizinhança') + ' engordou dois quilos em nome da literatura.', 'Você escreveu "sal a gosto" e sentiu que traiu a precisão científica.'],
     autoajuda: ['Você escreveu o capítulo "Acorde às 5h" às 11h da manhã. Ninguém precisa saber.', 'Você inventou uma sigla motivacional de sete letras. Já esqueceu o que era o "R".'],
-    biografia: [M ? `Você escreveu o capítulo de quando tinha ${M.age} anos e ligou pra família pra confirmar a data. Cada um lembrava de um jeito.` :'Você escreveu sobre a infância e ligou pra família pra confirmar as datas. Cada um lembrava de um jeito.', 'Você chegou no capítulo da adolescência e decidiu pular uns detalhes. Pelo bem da família.']
+    biografia: dono ? [`Você escreveu o capítulo sobre a juventude ${dono} e descobriu, numa foto, que o penteado era de propósito.`, `Você tentou contar uma história ${dono} com as palavras ${w.cg === 'f' ? 'dela' : 'dele'}. Na terceira tentativa, ouviu a voz.`]
+      : [`Você escreveu ${M ? `o capítulo de quando tinha ${M.age} anos` : 'sobre a infância'} e ${fm ? 'ligou pra família pra confirmar a data. Cada um lembrava de um jeito.' : 'foi conferir a data nas fotos antigas. Cada foto lembrava de um jeito.'}`, `Você chegou no capítulo da adolescência e decidiu pular uns detalhes. Pelo bem ${fm ? 'da família' : 'de todos os envolvidos'}.`]
   }[k] || [];
   const narr = !['poesia', 'receitas', 'autoajuda', 'biografia'].includes(k), teen = G.me.age < 18, pal = royalOn(G);
   return fresh('esc', esp.concat([
@@ -284,9 +299,9 @@ const GAV_T = t => fresh('gav', [
 ]);
 const NV = { romance: 'romance', policial: 'livro policial', fantasia: 'fantasia', poesia: 'poesia', infantil: 'livro infantil', receitas: 'livro de receitas', autoajuda: 'autoajuda', biografia: 'biografia', relato: 'relato de viagem' };
 const REJ = (ed, b) => fresh('rej', [
-  `A ${ed} respondeu depois de onze meses: "Seu livro não se encaixa na nossa linha editorial." Você foi conferir: a linha editorial deles é livro de colorir.`,
+  `A ${ed} respondeu com toda a educação do mundo: "Seu livro não se encaixa na nossa linha editorial." Você foi conferir: a linha editorial deles é livro de colorir.`,
   `A ${ed} devolveu "${b.t}" com uma mancha de café na página 3 e um bilhete: "Não é você, somos nós." Foi você.`,
-  `Resposta automática da ${ed}: "Responderemos em até 18 meses." Dezoito meses depois, chegou um "não" de uma linha só.`,
+  `Resposta automática da ${ed}: "Responderemos em até 18 meses." O "não" chegou em dez minutos, assinado pelo mesmo robô.`,
   `A ${ed} elogiou "a coragem de usar ponto e vírgula" e recusou mesmo assim.`,
   `A estagiária da ${ed} leu até o capítulo 2 e mandou: "Amei!!! Mas a chefe disse que não. Bjs."`,
   `A ${ed} pediu que você cortasse 300 páginas. Seu livro tem 280.`,
@@ -298,9 +313,10 @@ const ACEITE = (ed, b) => fresh('ok', [
   `Contrato assinado com a ${ed}! Você leu as 14 páginas de letras miúdas, entendeu metade e assinou com a caneta guardada pra ocasião.`
 ]);
 const quemFoi = G => {
-  const fam = (G.npcs || []).filter(p => p.alive && !p.away && p.age >= 5 && ['mae', 'pai', 'conjuge', 'noivo', 'namorado', 'filho', 'irmao', 'avo', 'melhoramigo', 'neto'].includes(p.rel));
-  const ns = B.shuffle(fam).slice(0, 3).map(F);
-  return ns.length ? `${ns.join(', ')} e o resto da família` : 'a família inteira';
+  const fam = (G.npcs || []).filter(p => p.alive && !p.away && p.age >= 5 && aqui(G, p) && ['mae', 'pai', 'conjuge', 'noivo', 'namorado', 'filho', 'irmao', 'avo', 'melhoramigo', 'amigo', 'neto'].includes(p.rel) && (p.rel !== 'amigo' || (p.bond || 0) >= 50));
+  const ns = B.shuffle(fam).sort((a, b) => (a.rel === 'amigo' ? 1 : 0) - (b.rel === 'amigo' ? 1 : 0)).slice(0, 3), resto = fam.filter(p => !ns.includes(p) && !/amigo$/.test(p.rel)).length;
+  if (!ns.length) return fresh('quem', ['dois vizinhos, o carteiro e um senhor que vai a todo lançamento', 'a moça da padaria, um casal de vizinhos e três leitores do Bobogram', 'meia dúzia de conhecidos e um vizinho que nunca tinha dito nem bom dia']);
+  return joinE(ns.map(F).concat(resto >= 2 ? ['o resto da família'] : [fresh('quem2', ['uma dupla de vizinhos', 'três colegas', 'meia dúzia de conhecidos'])]));
 };
 const LANCA = (G, b) => {
   if (royalOn(G)) return 'O lançamento foi no salão nobre do palácio, com a Guarda Real organizando a fila e um mordomo carimbando "Exemplar Real" em cada livro.';
@@ -309,9 +325,9 @@ const LANCA = (G, b) => {
   const q = quemFoi(G);
   return fresh('lanca', [
     `Noite de autógrafos ${onde}: ${q} na fila, mais duas pessoas que entraram por engano procurando o banheiro. Uma delas comprou o livro.`,
-    `Na noite de autógrafos ${onde}, a fila era ${q}. Você autografou 30 livros, 4 guardanapos e o gesso do braço de um primo.`,
-    `O lançamento ${onde} teve vinho de caixinha, pão de queijo e ${q}. O dono da livraria chamou de "sucesso de público", olhando pras cadeiras vazias.`,
-    `O lançamento ${onde} reuniu ${q}. Cada um comprou três livros "pra dar de presente". Você sabe que vão morar na estante deles pra sempre.`
+    `Na noite de autógrafos ${onde}, a fila era ${q}. Você autografou 30 livros, 4 guardanapos e o gesso do braço de um menino que só estava passando.`,
+    `O lançamento ${onde} teve vinho de caixinha, ${G.country === 'BR' || bornOf(G) === 'BR' ? 'pão de queijo' : 'biscoito de padaria'} e ${q}. Quem cuida do lugar chamou de "sucesso de público", olhando pras cadeiras vazias.`,
+    `O lançamento ${onde} reuniu ${q}. Cada um comprou três livros "pra dar de presente". Você sabe em que estante eles vão morar pra sempre.`
   ]);
 };
 // a crítica: jornais e revistas daqui; lá fora, o jornal da cidade (o mesmo nome que o obituário usa)
@@ -436,8 +452,7 @@ const celaTitle = (G, k) => {
     poesia: ['Sol Quadrado', 'Versos de Grade em Grade', 'Poemas do Banho de Sol'],
     romance: ['Cartas Para Quem Ficou Lá Fora', 'Amor em Dia de Visita', 'Te Espero no Portão']
   })[k] || ['O Livro da Cela'];
-  const used = new Set((G.lv && G.lv.b || []).map(b => b.t));
-  return a.find(t => !used.has(t)) || a[0];
+  return semRepetir(G, a, x => x[0]);
 };
 const celaStart = async () => {
   const G = B.G, s = st(G);
@@ -512,7 +527,7 @@ const publish = (G, b, k, ed, opt = {}) => {
     const v = pagar(sold * P(ROY.graf));
     B.stat('hap', 6);
     L.push(`A ${ed} entregou 300 exemplares de "${b.t}" em caixas de papelão. ${LANCA(G, b)}`);
-    L.push(b.enc > 0 ? `Você vendeu ${exs(sold)} de mão em mão (${R$(v)}). Os outros ${b.enc} estão na garagem, servindo de banquinho.` : `Esgotou! Você vendeu os 300 de mão em mão (${R$(v)}) e ainda tem gente pedindo.`);
+    L.push(b.enc > 0 ? `Você vendeu ${exs(sold)} de mão em mão (${R$(v)}). Os outros ${b.enc} estão ${naGar(G)}, servindo de banquinho.` : `Esgotou! Você vendeu os 300 de mão em mão (${R$(v)}) e ainda tem gente pedindo.`);
     B.memory(`Lançou o livro "${b.t}" pela gráfica do bairro`, '📚');
   }
   s.pub = (s.pub || 0) + 1;
@@ -557,7 +572,7 @@ const pubMenu = async b => {
   }
   if (k === 'graf') {
     if (!B.pay(P(2400))) return { t: `A gráfica cobra ${R$(P(2400))} pelos 300 exemplares, adiantado. Fica pra quando sobrar.`, icon: '💸' };
-    return { t: publish(G, b, 'graf', B.pick(['Gráfica Rápida do Seu Zé', 'Gráfica Expressa da Esquina', 'Tipografia Boa Vista'])), icon: '🖨️', c: 'good', keep: true };
+    return { t: publish(G, b, 'graf', B.pick([G.country === 'BR' ? 'Gráfica Rápida do Seu Zé' : 'Gráfica Papel & Pressa', 'Gráfica Expressa da Esquina', 'Tipografia Boa Vista'])), icon: '🖨️', c: 'good', keep: true };
   }
   if (k === 'fam') {
     if (G.me.age < 18) { const fp = B.sys.acts && B.sys.acts.famPay; if (fp && !fp(P(150))) return { t: 'Disseram que a gráfica fica pra depois: o orçamento de casa este ano não deixa.', icon: '💸' }; }
@@ -567,8 +582,20 @@ const pubMenu = async b => {
     fam.forEach(p => B.bond(p, B.rand(3, 6)));
     B.stat('hap', 6);
     B.memory(`Deu à família o livro "${b.t}"`, '🎁');
-    const q = fam.length ? joinE(B.shuffle(fam).slice(0, 3).map(F)) : 'a família';
-    return { t: `Você imprimiu 20 exemplares de "${b.t}" e deu um pra cada pessoa da família, com dedicatória. ${cap(q)} ${fam.length === 1 ? 'leu' : 'leram'} na mesma semana${b.g === 'biografia' ? ' e descobriu muita coisa' : ''}. Um exemplar já virou apoio de vaso.`, icon: '🎁', c: 'good' };
+    // morando fora, o livro vai pelo correio; sem parentes, fica com quem está por perto
+    const longe = fam.filter(p => !aqui(G, p)), alvo = B.shuffle(longe.length ? longe : fam).slice(0, 3), nl = alvo.length, sob = 20 - fam.length;
+    const deu = !fam.length ? 'distribuiu entre os amigos, os vizinhos e a moça da padaria, todos com dedicatória' : longe.length ? `${fam.length === 1 ? 'mandou o primeiro pelo correio, com dedicatória e um selo bonito' : 'mandou pelo correio um pra cada pessoa da família, com dedicatória e um selo bonito'}` : fam.length === 1 ? 'entregou o primeiro em mãos, com dedicatória' : 'deu um pra cada pessoa da família, com dedicatória';
+    const leu = !nl ? 'A moça da padaria leu entre uma fornada e outra e já perguntou do próximo' : `${joinE(alvo.map(F))} ${nl === 1 ? 'leu' : 'leram'} ${longe.length ? 'no dia em que a caixa chegou' : 'na mesma semana'}${b.g === 'biografia' ? ` e ${nl === 1 ? 'descobriu' : 'descobriram'} muita coisa` : ''}`;
+    const crit = alvo.find(p => p.age >= 14);
+    const fim = fresh('famfim', [
+      'Um exemplar já virou apoio de vaso.',
+      'Alguém leu a dedicatória em voz alta e precisou parar no meio.',
+      crit ? `${F(crit)} marcou a lápis os erros de digitação, contou onze e devolveu a lista com um coração no fim.` : null,
+      sob >= 3 ? `Os ${sob} que sobraram moram numa caixa com a etiqueta "NETOS, UM DIA".` : null,
+      'Um deles ficou na mesa de centro, com a capa pra cima, esperando visita.',
+      'O seu ficou na cabeceira. Você relê a página 12 quando o dia é ruim.'
+    ]);
+    return { t: `Você imprimiu 20 exemplares de "${b.t}" e ${deu}. ${leu}. ${fim}`, icon: '🎁', c: 'good' };
   }
   if (k === 'net') {
     let n = Math.round((20 + (b.q || 30) * (b.q || 30) * 0.4) * B.randf(0.3, 3) * (b.g === 'fanfic' ? 2 : 1));
@@ -629,7 +656,7 @@ const howTxt = (G, b) => {
   const lf = b.tr ? ` · lá fora: “${b.tr}”` : '';
   if (b.st === 'pub') return `${b.doa ? 'direitos doados à biblioteca do presídio' : b.gh ? `com ghostwriter · ${b.ed || 'editora'}` : b.ed || 'editora'}${b.n ? ' · ' + exs(b.n) : ''}${lf}`;
   if (b.st === 'ebook') return `e-book · ${exs(b.n || 0)}${lf}`;
-  if (b.st === 'graf') return `gráfica do bairro · ${exs(b.n || 0)}${b.enc ? ` (${b.enc} na garagem)` : ''}`;
+  if (b.st === 'graf') return `gráfica do bairro · ${exs(b.n || 0)}${b.enc ? ` (${b.enc} ${naGar(G)})` : ''}`;
   if (b.st === 'fam') return 'edição da família';
   if (b.st === 'net') return `Bobopad · ${num(b.n || 0)} leituras`;
   return '';
@@ -720,12 +747,25 @@ const vendasDoAno = (G, s) => {
   }
   if (!best || tot < P(300)) return;
   const b = best.b, mais = s.b.filter(x => x !== b && x.ly > 0).length;
-  if (b.st === 'graf') { B.log(`📦 Você vendeu mais ${exs(best.n)} de "${b.t}" na feira do livro do bairro (${R$(tot)}). Na garagem, sobraram ${b.enc}.`); return; }
-  B.log(tot >= P(100000) ? `💸 "${b.t}" continua vendendo: ${exs(best.n)} este ano e ${R$(tot)} em direitos autorais.` : fresh('roy', [
+  if (b.st === 'graf') {
+    const sobra = b.enc > 0 ? `${cap(naGar(G))}, ${b.enc === 1 ? 'sobrou 1' : 'sobraram ' + b.enc}.` : 'A pilha acabou, e o banquinho também.';
+    B.log(G.prison ? `📦 Você não pôde ir, mas alguém levou a caixa de "${b.t}" pra feira do livro e vendeu ${exs(best.n)} (${R$(tot)}). ${sobra}`
+      : B.away() ? `📦 Lá na Terra, ${exs(best.n)} de "${b.t}" foram vendidos na feira do livro do bairro (${R$(tot)}). A plaquinha dizia "escrito por quem está em Marte". ${sobra}`
+        : `📦 Você vendeu mais ${exs(best.n)} de "${b.t}" na feira do livro do bairro (${R$(tot)}). ${sobra}`);
+    return;
+  }
+  // e-book não tem editora: quem manda o extrato é a loja
+  const ed = b.st === 'ebook' ? 'A loja de e-books' : 'A editora', edd = b.st === 'ebook' ? 'da loja de e-books' : 'da editora';
+  B.log(tot >= P(8000) ? fresh('royb', [
+    `💸 "${b.t}" continua vendendo: ${exs(best.n)} este ano e ${R$(tot)} em direitos autorais.`,
+    `💸 ${ed} mandou o extrato: ${exs(best.n)} de "${b.t}" e ${R$(tot)}. Você leu três vezes pra ter certeza de que não tinha um zero a mais. Não tinha.`,
+    `💸 Ano bom de estante: "${b.t}" vendeu ${exs(best.n)}${mais ? ', os outros livros pegaram carona' : ''} e os direitos autorais deram ${R$(tot)}. O gerente do banco passou a te chamar de "${g('escritor', 'escritora')}".`,
+    `💸 ${R$(tot)} de direitos autorais, e o extrato ${edd} veio com um bilhete: "Cadê o próximo?".`
+  ]) : fresh('roy', [
     `💸 Direitos autorais do ano: ${R$(tot)}. "${b.t}" vendeu ${exs(best.n)}${mais ? ', e os outros livros pingaram um pouquinho' : ''}.`,
-    `💸 A editora mandou o extrato: "${b.t}" vendeu ${exs(best.n)}${mais ? ' (somando os outros, ' + R$(tot) + ')' : ' e rendeu ' + R$(tot)}. Dá pra pagar o café da revisão.`,
+    `💸 ${ed} mandou o extrato: "${b.t}" vendeu ${exs(best.n)}${mais ? ' (somando os outros, ' + R$(tot) + ')' : ' e rendeu ' + R$(tot)}. Dá pra pagar o café da revisão.`,
     `💸 ${R$(tot)} de direitos autorais. Pouco, mas é o único dinheiro do ano que veio sem bater ponto.`,
-    `💸 Extrato da editora: ${exs(best.n)} de "${b.t}", ${R$(tot)}. Você leu três vezes pra ter certeza de que não faltava um zero. Não faltava.`
+    `💸 Extrato ${edd}: ${exs(best.n)} de "${b.t}", ${R$(tot)}. Você leu três vezes pra ter certeza de que não faltava um zero. Não faltava.`
   ]));
 };
 const premios = (G, s) => {
@@ -741,6 +781,14 @@ const premios = (G, s) => {
     const v = pagar(P(ano ? 70000 : 8000));
     B.fame(ano ? 6 : 3); B.stat('hap', 12);
     B.memory(ano ? `Ganhou o Prêmio Bobuti de Livro do Ano com "${b.t}"` : `Ganhou o Prêmio Bobuti com "${b.t}"`, '🏆');
+    const cat = ano ? 'foi eleito o Livro do Ano no Prêmio Bobuti' : `ganhou o Prêmio Bobuti de ${catN(b.g)}`;
+    if (G.prison || B.away()) {
+      B.log(G.prison ? fresh('prp', [
+        `🏆 "${b.t}" ${cat}! Na cerimônia, a sua cadeira ficou vazia, com o nome na plaquinha. A editora leu o seu discurso, escrito a lápis numa folha de caderno, e ninguém aplaudiu sentado. Prêmio: ${R$(v)}.`,
+        `🏆 "${b.t}" ${cat}, e você soube pelo rádio de pilha${juv(G) ? ' do monitor' : ' do corredor'}. Quem estava por perto bateu palma nas grades até alguém mandar parar. Mandaram devagar. Prêmio: ${R$(v)}.`
+      ]) : `🏆 "${b.t}" ${cat}! O seu discurso veio de Marte, com vinte minutos de atraso, e o apresentador passou esse tempo contando piada. Prêmio: ${R$(v)}.`, 'good');
+      return;
+    }
     B.log(ano ? `🏆 "${b.t}" foi eleito o Livro do Ano no Prêmio Bobuti! Você subiu ao palco, esqueceu o discurso e agradeceu à professora de português da quinta série, pelo nome. Prêmio: ${R$(v)}.`
       : fresh('pr', [
         `🏆 "${b.t}" ganhou o Prêmio Bobuti na categoria ${catN(b.g)}! No discurso, você agradeceu até ao cachorro do vizinho, que late toda vez que você senta pra escrever. Prêmio: ${R$(v)}.`,
@@ -756,7 +804,7 @@ const filmes = (G, s) => {
     if (b.st === 'pub' && !b.ly) b.ly = Math.round((b.n || 1000) * 0.05);
     B.fame((G.fame || 0) < 30 ? 12 : 5); B.stat('hap', 10);
     B.memory(`Viu o livro "${b.t}" virar filme`, '🎬');
-    B.log(`🎬 Estreou o filme de "${b.t}"! ${fresh('filme', ['O galã errou o nome do personagem principal na entrevista de lançamento, mas a bilheteria nem ligou.', 'Mudaram o final, cortaram o seu personagem favorito e puseram uma explosão. Você chorou mesmo assim.', 'Você viu a estreia na primeira fila. Na cena do capítulo 7, metade do cinema chorou e a outra metade comeu pipoca alto.'])} As vendas do livro voltaram a subir.`, 'good');
+    B.log(`🎬 Estreou o filme de "${b.t}"! ${fresh('filme', ['O galã errou o nome do personagem principal na entrevista de lançamento, mas a bilheteria nem ligou.', 'Mudaram o final, cortaram o seu personagem favorito e puseram uma explosão. Você chorou mesmo assim.', G.prison ? `Você não foi à estreia: viu o tapete vermelho na TV ${juv(G) ? 'da unidade' : 'do pavilhão'}, e todo mundo se calou na hora em que o seu nome apareceu.` : B.away() ? 'A cópia do filme chegou a Marte três dias depois. A colônia inteira assistiu junto e aplaudiu os créditos.' : 'Você viu a estreia na primeira fila. Na cena do capítulo 7, metade do cinema chorou e a outra metade comeu pipoca alto.'])} As vendas do livro voltaram a subir.`, 'good');
   }
 };
 B.on('year', G => {
@@ -825,9 +873,12 @@ B.ev({
     { t: (G, c) => (c.h.p >= 100 ? 'Imprimir para a família' : 'Imprimir como está, inacabado, para a família'), fx: (G, c) => {
       const s = st(G); s.h = null;
       s.b.push({ t: c.h.t, g: c.h.g, y: G.year, py: G.year, q: c.h.q || 40, st: 'fam', n: 20, co: c.h.au, cg: c.h.ag });
-      (G.npcs || []).filter(p => p.alive && !p.away && ['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'conjuge', 'filho'].includes(p.rel)).forEach(p => B.bond(p, 4));
+      const fam = (G.npcs || []).filter(p => p.alive && !p.away && ['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'conjuge', 'filho', 'neto'].includes(p.rel));
+      fam.forEach(p => B.bond(p, 4));
       B.stat('hap', 6);
-      return { t: c.h.p >= 100 ? `Você mandou imprimir 20 exemplares de "${c.h.t}" e deu um pra cada parente. No almoço de domingo, cada um leu o seu trecho favorito em voz alta.` : `Você mandou imprimir "${c.h.t}" do jeito que estava. A última página termina no meio de uma frase, e a família passou o almoço de domingo inventando o final.`, c: 'good' };
+      const seu = c.h.ag === 'f' ? 'dela' : 'dele', onde = fam.length < 2 ? '' : fam.filter(p => aqui(G, p)).length >= 2 ? 'No almoço de domingo' : 'Na chamada de vídeo de domingo';
+      if (!onde) return { t: `Você mandou imprimir 20 exemplares de "${c.h.t}"${c.h.p >= 100 ? '' : ', com a última página parando no meio de uma frase,'} e distribuiu entre os amigos ${seu}. Cada um devolveu com uma história que você nunca tinha ouvido.`, c: 'good' };
+      return { t: c.h.p >= 100 ? `Você mandou imprimir 20 exemplares de "${c.h.t}", um pra cada parente. ${onde}, cada um leu o seu trecho favorito em voz alta.` : `Você mandou imprimir "${c.h.t}" do jeito que estava. A última página termina no meio de uma frase. ${onde}, a família ficou inventando o final.`, c: 'good' };
     } },
     { t: 'Guardar com carinho', fx: (G, c) => {
       const s = st(G); s.h = null;
@@ -910,8 +961,8 @@ B.ev({
     return fresh('fan', [
       `Você escreveu uma fanfic de ${n} capítulos sobre ${fd}. No Bobopad: ${num(r)} leituras e um comentário em caixa alta, às 3h da manhã: "POSTA O PRÓXIMO!!!"`,
       `Sua fanfic sobre ${fd} juntou o casal que a história original nunca deixou ficar junto. ${num(r)} leituras e catorze pessoas chorando nos comentários. Justiça poética, kkkk.`,
-      `Você passou o ano escrevendo fanfic de ${fd} no celular, debaixo do cobertor. ${num(r)} leituras. ${acham} que você estava estudando.`,
-      `Sua fanfic de ${fd} ganhou capa feita por uma leitora da Indonésia e ${num(r)} leituras. Você ainda não terminou o capítulo 12 e já prometeu o 13.`
+      `Você passou o ano escrevendo fanfic ${doFd(fd)} no celular, debaixo do cobertor. ${num(r)} leituras. ${acham} que você estava estudando.`,
+      `Sua fanfic ${doFd(fd)} ganhou capa feita por uma leitora da Indonésia e ${num(r)} leituras. Você ainda não terminou o capítulo 12 e já prometeu o 13.`
     ]);
   }
 });
@@ -990,12 +1041,12 @@ wrapCond('ry_memorias', G => !bioLv(G));
 wrapChoice('ry_memorias', 0, (G, c, dM) => { reg(G, { t: 'Coroa, Cetro e Chinelo', g: 'biografia', st: 'pub', py: G.year, ed: 'Imprensa Real da Bobônia', n: cps(dM), bs: 1, lump: 1, q: 70, src: 'ry' }); somaRs(G, dM); B.memory('Lançou as memórias reais "Coroa, Cetro e Chinelo"', '👑'); });
 wrapChoice('ry_memorias', 1, (G, c, dM) => reg(G, { t: 'Coroa, Cetro e Chinelo: a Versão Oficial', g: 'biografia', st: 'pub', py: G.year, ed: 'Imprensa Real da Bobônia', n: cps(dM), lump: 1, q: 30, src: 'ry' }) || somaRs(G, dM));
 // livro da cela (heist.js): o evento não começa outro livro se já há um em andamento aqui; o resultado entra na estante
-const HZ_T = (G, k) => (k === 'romance' ? 'O Delegado Bigodudo' : k === 'poesia' ? 'Sol Quadrado' : juv(G) ? 'Memórias de um Bobo na Unidade' : 'Memórias de um Bobo Atrás das Grades');
+const HZ_T = (G, k) => (k === 'romance' ? 'O Delegado Bigodudo' : k === 'poesia' ? 'Sol Quadrado' : `Memórias de ${g('um Bobo', 'uma Boba')} ${juv(G) ? 'na Unidade' : 'Atrás das Grades'}`);
 const HZ_G = { memorias: 'biografia', romance: 'policial', poesia: 'poesia' };
 wrapCond('cr_p_livro', G => { const s = G.lv; return !(s && (s.w || (Array.isArray(s.b) && s.b.some(b => b.hz && b.st === 'ms')))); });
 ['memorias', 'romance', 'poesia'].forEach((k, i) => wrapChoice('cr_p_livro', i, G => { if (!st(G).b.some(b => b.hz && b.st === 'ms')) reg(G, { t: HZ_T(G, k), g: HZ_G[k], st: 'ms', cela: 1, hz: 1, src: 'hz' }); }));
 const hzBook = G => st(G).b.find(b => b.hz && b.st === 'ms');
-wrapChoice('cr_livro_sucesso', 0, (G, c, dM) => { const b = hzBook(G); const ed = B.pick(ED_BR); if (b) Object.assign(b, { st: 'pub', py: G.year, ed, n: cps(dM), lump: 1, hz: 0 }); else reg(G, { t: 'O Livro da Cela', g: 'biografia', st: 'pub', py: G.year, ed, n: cps(dM), lump: 1, cela: 1, src: 'hz' }); st(G).pub = (st(G).pub || 0) + (b ? 1 : 0); somaRs(G, dM); });
+wrapChoice('cr_livro_sucesso', 0, (G, c, dM) => { const b = hzBook(G); const ed = edPick(G); if (b) Object.assign(b, { st: 'pub', py: G.year, ed, n: cps(dM), lump: 1, hz: 0 }); else reg(G, { t: 'O Livro da Cela', g: 'biografia', st: 'pub', py: G.year, ed, n: cps(dM), lump: 1, cela: 1, src: 'hz' }); st(G).pub = (st(G).pub || 0) + (b ? 1 : 0); somaRs(G, dM); });
 wrapChoice('cr_livro_sucesso', 1, G => { const b = hzBook(G); if (b) { Object.assign(b, { st: 'pub', py: G.year, ed: 'biblioteca do presídio', n: 500, lump: 1, hz: 0, doa: 1 }); st(G).pub = (st(G).pub || 0) + 1; } });
 // volta ao Brasil de bike (stories.js)
 wrapChoice('s_bike_5', 0, (G, c, dM) => reg(G, { t: '15 Mil Quilômetros e Um Pneu Furado', g: 'relato', st: 'pub', py: G.year, ed: 'Editora Pé na Estrada', n: cps(dM), lump: 1, src: 'bike' }) || somaRs(G, dM));
@@ -1010,7 +1061,7 @@ wrapChoice('s_bike_5', 0, (G, c, dM) => reg(G, { t: '15 Mil Quilômetros e Um Pn
       try {
         const G = B.G, w = G && G.lv && G.lv.w;
         if (w && !G.prison) { w.p = Math.min(99, w.p + Math.round(3 * gdef(w.g).len)); w.ly = G.year; return `Você escreveu mais umas páginas de "${w.t}" (agora em ${w.p}%).`; }
-        return fresh('prat', ['Você escreveu um conto curto e leu pro espelho. O espelho gostou.', 'Você encheu três páginas do caderno com ideias de livro. Uma delas é boa.', 'Você reescreveu o mesmo parágrafo até ele ficar bonito. Ficou.', G && G.me.age < 12 ? 'Você escreveu uma história de monstro com final feliz e leu pra família inteira no jantar.' : 'Você escreveu um poema no bloco de notas do celular e quase mandou no grupo da família.']);
+        return fresh('prat', ['Você escreveu um conto curto e leu pro espelho. O espelho gostou.', 'Você encheu três páginas do caderno com ideias de livro. Uma delas é boa.', 'Você reescreveu o mesmo parágrafo até ele ficar bonito. Ficou.', G && G.me.age < 12 ? 'Você escreveu uma história de monstro com final feliz e leu em voz alta no jantar, com direito a rugido.' : 'Você escreveu um poema no bloco de notas do celular e quase mandou no grupo errado.']);
       } catch (e) { }
     }
     return f0.apply(this, arguments);
@@ -1021,6 +1072,8 @@ wrapChoice('s_bike_5', 0, (G, c, dM) => reg(G, { t: '15 Mil Quilômetros e Um Pn
 // ======================================================================
 // obituário, velório e títulos da vida
 // ======================================================================
+// o livro herdado do pai ou da mãe não são "as próprias memórias"
+const umLivro = x => (x.co && x.g === 'biografia' ? `as memórias ${x.cg === 'f' ? 'da mãe' : 'do pai'}` : UM[x.g] || 'um livro');
 const obraTop = s => pubsOf(s).slice().sort((a, b) => ((b.bs ? 1e9 : 0) + (b.pr ? 1e8 : 0) + (b.n || 0)) - ((a.bs ? 1e9 : 0) + (a.pr ? 1e8 : 0) + (a.n || 0)))[0] || null;
 LV.obitLine = G => {
   const s = G && G.lv; if (!s) return '';
@@ -1031,12 +1084,12 @@ LV.obitLine = G => {
     if (b.bs) return `${Aut} do best-seller "${b.t}"${n > 1 ? `, entre ${n} livros` : ''}${b.fm === 2 ? ', que virou filme' : ''}. ${pickH(h, ['Autografava até nota fiscal.', 'Nunca recusou selfie com leitor, nem em velório dos outros.', `Dizia que a fama não ${fem ? 'a' : 'o'} tinha mudado; mudou só o tamanho da fila da padaria.`])}`;
     if (b.pr) return `${Aut} de ${n === 1 ? `"${b.t}"` : `${n} livros, entre eles "${b.t}"`}, ${fem ? 'vencedora' : 'vencedor'} do Prêmio Bobuti${b.pr === 2 ? ' de Livro do Ano' : ''}. Guardava o troféu do lado do filtro de barro.`;
     if (n === 1 && b.co) return `${Aut} de "${b.t}", o livro que ${b.cg === 'f' ? 'a mãe' : 'o pai'}, ${b.co}, deixou pela metade na gaveta e ${fem ? 'ela' : 'ele'} terminou.`;
-    const piada = enc ?`Metade da tiragem de "${enc.t}" ainda está na garagem, servindo de banquinho.` : pickH(h, ['Dava o próprio livro de presente em todo amigo secreto.', 'Corrigia a crase até em cardápio de restaurante.', `Tinha certeza de que ainda ia ser descobert${fem ? 'a' : 'o'} pela crítica.`]);
+    const piada = enc ?`Metade da tiragem de "${enc.t}" ainda está ${naGar(G)}, servindo de banquinho.` : pickH(h, ['Dava o próprio livro de presente em todo amigo secreto.', 'Corrigia a crase até em cardápio de restaurante.', `Tinha certeza de que ainda ia ser descobert${fem ? 'a' : 'o'} pela crítica.`]);
     return `${Aut} de ${n === 1 ? `"${b.t}"` : `${n} livros, entre eles "${b.t}"`}${vend >= 100 ? ` (${exs(vend)} vendidos, somando tudo)` : ''}. ${piada}`;
   }
-  if (s.w && s.w.g !== 'fanfic') return `Deixou ${UM[s.w.g] || 'um livro'} pela metade, "${s.w.t}", que a família promete terminar "um dia".`;
+  if (s.w && s.w.g !== 'fanfic') return `Deixou ${umLivro(s.w)} pela metade, "${s.w.t}", que ${B.npcs(['mae', 'pai', 'irmao', 'conjuge', 'filho', 'neto', 'sobrinho', 'primo', 'tio']).some(p => !p.away) ? 'a família promete' : 'os amigos prometem'} terminar "um dia".`;
   const ms = s.b.find(b => (b.st === 'ms' || b.st === 'gav') && b.g !== 'fanfic');
-  if (ms) return ms.st === 'ms' || ms.p >= 100 ? `Deixou pronto o manuscrito de "${ms.t}". Nunca mandou pra editora nenhuma: "ainda falta revisar", dizia.` : `Deixou na gaveta, parado em ${ms.p}%, o manuscrito de "${ms.t}", ${UM[ms.g] || 'um livro'}. A família jura que o final era ótimo.`;
+  if (ms) return ms.st === 'ms' || ms.p >= 100 ? `Deixou pronto o manuscrito de "${ms.t}". Nunca mandou pra editora nenhuma: "ainda falta revisar", dizia.` : `Deixou na gaveta, parado em ${ms.p}%, o manuscrito de "${ms.t}", ${umLivro(ms)}. Quem leu jura que o final ia ser ótimo.`;
   return '';
 };
 LV.funeralNote = (G, d) => {

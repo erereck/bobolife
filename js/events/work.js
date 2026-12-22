@@ -232,7 +232,7 @@ B.ev({ id: 'wk_avaliacao360', min: 20, max: 70, p: PG, cond: office, icon: '🔄
   ] });
 
 const novoChefe = (c, bond) => { B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; }); const b = B.newNpc({ rel: 'chefe', g: c.cg, first: c.n, age: c.age, bond }); b.job = 'Chefe'; return b; };
-B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => firma(G) && (G.job.yrs || 0) >= 2,
+B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => firma(G) && !B.npcs('chefe').some(p => G.rv && G.rv.id === p.id) && (G.job.yrs || 0) >= 2,
   setup: () => { const c = nomeNovo(); c.age = Math.max(24, B.age() - B.rand(3, 9)); return c; }, icon: '🆕', title: 'Chefia nova',
   text: (G, c) => `Chegou ${c.cg === 'f' ? 'uma chefe nova' : 'um chefe novo'}: ${c.n}, ${c.age} anos, que fala "mindset" a cada frase e quer "chacoalhar a estrutura".`,
   choices: [

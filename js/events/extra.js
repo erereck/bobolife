@@ -188,6 +188,6 @@ B.ev({ id: 'x_cripto_amigo', min: 18, max: 70, p: 0.06, icon: '🪙', title: 'A 
   text: 'Um amigo jura que a "BananaCoin" vai valorizar 1000% até o fim do ano.',
   choices: [
     { t: 'Investir uma grana', fx: () => { const v = Math.min(B.cash(), B.price(5000)); if (v <= 0) return 'Você nem tinha dinheiro. Talvez tenha sido sorte.'; B.money(-v); if (B.chance(0.12)) { B.money(v * 12); return { t: `A BananaCoin explodiu! Você ganhou ${B.fmt(v * 12)}!`, c: 'good big' }; } return { t: 'A BananaCoin virou pó. O site do projeto agora vende tênis.', c: 'bad' }; } },
-    { t: 'Passar longe', fx: () => 'Sábia decisão. Esse amigo agora vende curso sobre "como perder dinheiro com estilo".' }
+    { t: 'Passar longe', fx: () => 'Você passou longe da BananaCoin. O amigo que indicou agora vende curso sobre "como perder dinheiro com estilo".' }
   ] });
 })();

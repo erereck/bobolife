@@ -43,15 +43,16 @@ const drawCreate = () => {
   <div class="fld"><label>Gênero</label><div class="seg" id="crG"><button data-v="m" class="${d.gMode === 'm' ? 'on' : ''}">Menino</button><button data-v="f" class="${d.gMode === 'f' ? 'on' : ''}">Menina</button><button data-v="r" class="${d.gMode === 'r' ? 'on' : ''}">🎲 Sortear</button></div></div>
   <div class="two"><div class="fld"><label for="crCountry">País</label><select id="crCountry">${Object.entries(C).map(([k, c]) => `<option value="${k}" ${k === d.country ? 'selected' : ''}>${c.flag} ${c.name}</option>`).join('')}</select></div>
   <div class="fld"><label for="crCity">Cidade</label><select id="crCity">${C[d.country].cities.map(c => `<option ${c === d.city ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div>
-  <div class="fld"><label>Família</label><div class="seg" id="crCls">${[['', '🎲 Sorte'], ['pobre', 'Humilde'], ['media', 'Média'], ['rica', 'Rica'], ['milionaria', 'Milionária']].map(([k, n]) => `<button data-v="${k}" class="${d.cls === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  <div class="fld"><label>Família</label><div class="seg" id="crCls">${[['', '🎲 Sorte'], ['pobre', 'Humilde'], ['media', 'Média'], ['rica', 'Rica'], ['milionaria', 'Milionária']].map(([k, n]) => `<button data-v="${k}" class="${d.cls === k ? 'on' : ''}" style="flex:1 1 auto;padding-left:3px;padding-right:3px">${n}</button>`).join('')}</div></div>
   <div class="fld"><label>Personalidade (até 2, ou deixe vazio para sortear)</label><div class="traitpick" id="crTr">${Object.entries(B.TRAITS).map(([k, t]) => `<button data-v="${k}" class="${d.traits.includes(k) ? 'on' : ''}" title="${esc(t.d)}">${t.icon} ${esc(trNameG(k, d.g))}</button>`).join('')}</div></div>
   <div class="fld"><label for="crCh">Desafio (opcional)</label><select id="crCh"><option value="">Sem desafio — só viver</option>${B.sys.ach.CHALLENGES.map(c => `<option value="${c.id}" ${d.challenge === c.id ? 'selected' : ''}>${c.icon} ${esc(c.n)}${B.meta.challenges && B.meta.challenges[c.id] ? ' ✓' : ''}</option>`).join('')}</select></div>
   ${B.MODES.length ? `<div class="fld"><label for="crMode">Modo de vida</label><select id="crMode"><option value="">🙂 Vida normal</option>${B.MODES.map(m => `<option value="${m.id}" ${d.mode === m.id ? 'selected' : ''}>${m.icon} ${esc(m.n)}</option>`).join('')}</select>${d.mode ? `<p class="tiny" style="margin:4px 2px 0;opacity:.75">${esc((B.MODES.find(m => m.id === d.mode) || {}).d || '')}</p>` : ''}</div>` : ''}
   <button class="btn primary big" id="crGo" style="width:100%;margin-top:8px">Nascer! 👶</button>`;
   $('crRoll').onclick = () => { B.sfx('pop'); rollDraft(); drawCreate(); };
-  $('crFirst').oninput = e => d.first = e.target.value; $('crLast').oninput = e => d.last = e.target.value;
-  $('crG').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.gMode = b.dataset.v; d.g = d.gMode === 'r' ? (B.chance(0.5) ? 'm' : 'f') : d.gMode; d.first = B.firstName(d.g, d.country); d.av = null; drawCreate(); };
-  $('crCountry').onchange = e => { d.country = e.target.value; d.city = B.pick(C[d.country].cities); d.first = B.firstName(d.g, d.country); d.last = B.lastName(d.country); drawCreate(); };
+  // nome digitado à mão fica: trocar gênero ou país só sorteia de novo o que a pessoa não escreveu
+  $('crFirst').oninput = e => { d.first = e.target.value; d.fU = !!d.first.trim(); }; $('crLast').oninput = e => { d.last = e.target.value; d.lU = !!d.last.trim(); };
+  $('crG').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.gMode = b.dataset.v; d.g = d.gMode === 'r' ? (B.chance(0.5) ? 'm' : 'f') : d.gMode; if (!d.fU) d.first = B.firstName(d.g, d.country); d.av = null; drawCreate(); };
+  $('crCountry').onchange = e => { d.country = e.target.value; d.city = B.pick(C[d.country].cities); if (!d.fU) d.first = B.firstName(d.g, d.country); if (!d.lU) d.last = B.lastName(d.country); drawCreate(); };
   $('crCity').onchange = e => d.city = e.target.value;
   $('crCls').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; d.cls = b.dataset.v; drawCreate(); };
   $('crTr').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const k = b.dataset.v; if (d.traits.includes(k)) d.traits = d.traits.filter(x => x !== k); else { d.traits.push(k); if (d.traits.length > 2) d.traits.shift(); } drawCreate(); };
@@ -162,7 +163,7 @@ S.death = () => {
     <div class="chart">${UI.chart(G.hist, [{ name: 'Felicidade', c: '#ffc83d', get: h => h.hap, min: 0, max: 100 }, { name: 'Saúde', c: '#ff5a4e', get: h => h.hea, min: 0, max: 100 }])}</div>
     <div class="chart">${UI.chart(G.hist, [{ name: 'Patrimônio ao longo da vida', c: '#45d6a2', get: h => h.nw / 1, fill: 1 }])}</div>
     <h3 class="epi" style="font-size:18px">Momentos marcantes</h3>
-    <div class="tl">${G.moments.slice(-18).map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('') || '<div>Uma vida discreta.</div>'}</div>
+    <div class="tl">${(B.sys.press && B.sys.press.momentosDe ? B.sys.press.momentosDe(G.moments, 18) : G.moments.slice(-18)).map(m => `<div><b>${m.age}a</b><span>${m.icon} ${esc(m.t)}</span></div>`).join('') || '<div>Uma vida discreta.</div>'}</div>
     <div class="bio" id="bio" hidden></div>
     <div id="dExtra"></div>
     ${kids.length ? `<h3 class="epi" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">${heirLine(G, inh, kids)}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
@@ -200,8 +201,8 @@ S.sheetMe = () => {
       ...skills.slice(0, 8).map(([k, v]) => ({ icon: B.SKILLS[k].icon, t: B.SKILLS[k].name, meter: { v, c: '#4d7cfe' }, r: v + '' })),
       ...B.sys.dreams.items(),
       { h: 'Vida' },
-      { icon: '⭐', t: 'Momentos marcantes', s: G.moments.length === 1 ? '1 momento' : `${G.moments.length} momentos`, go: true, fn: () => UI.push(S.viewMoments) },
-      { icon: '🌳', t: 'Árvore da família', go: true, fn: () => UI.push(S.viewTree) },
+      { k: 'momentos', icon: '⭐', t: 'Momentos marcantes', s: G.moments.length === 1 ? '1 momento' : `${G.moments.length} momentos`, go: true, fn: () => UI.push(S.viewMoments) },
+      { k: 'arvore', icon: '🌳', t: 'Árvore da família', go: true, fn: () => UI.push(S.viewTree) },
       G.god ? { h: 'Modo Deus' } : null,
       ...(G.god ? Object.keys(B.STATS).map(k => ({ icon: '⚡', t: B.STATS[k] + ' → 100%', fn: () => { me[k] = 100; UI.render(); UI.refresh(); } })).concat([{ icon: '💸', t: '+ R$ 1 milhão', fn: () => { G.money += B.price(1e6); UI.render(); UI.refresh(); } }, { icon: '🩹', t: 'Curar todas as doenças', fn: () => { G.dis = []; UI.refresh(); } }]) : [])
     ]
@@ -299,6 +300,12 @@ S.viewHelp = () => ({
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalho', s: 'No computador, aperte espaço para envelhecer.' },
     { h: 'Novidades' },
+    { icon: '🔎', t: 'Buscar', s: 'Em Ações ou no menu ☰: escreva o que quer fazer ou o nome de alguém.' },
+    { icon: '📌', t: 'Pra resolver', s: 'No topo de Ações: o que está pendente neste ano.' },
+    { icon: '📖', t: 'Diário', s: 'O mais importante do ano vem primeiro. Em Ajustes você escolhe Enxuto ou Completo.' },
+    { icon: '🥊', t: 'O rival da sua vida', s: 'Em muitas vidas, alguém cruza o seu caminho por um motivo bobo. Veja o Placar da vida no perfil, em Pessoas.' },
+    { icon: '📺', t: 'Bobo Brother Brasil', s: 'Em Carreira, dos 18 aos 55 anos. A ficha de cada participante diz como a pessoa vota. O ano só vira quando a temporada acaba.' },
+    { icon: '🎮', t: 'Minijogos na vida', s: 'Baliza, bolo, pipa, mudança e golpes. Dá pra pular um a um ou desligar em Ajustes.' },
     { icon: '👵', t: 'Meus pais', s: 'Em Pessoas: cuidar dos pais quando envelhecem, com os irmãos.' },
     { icon: '🎉', t: 'Minha festa', s: 'Em Ações, nos aniversários redondos: escolha a festa e veja quem vem.' },
     { icon: '📖', t: 'Escrever', s: 'Em Ações: comece um livro, publique e acompanhe a estante.' },

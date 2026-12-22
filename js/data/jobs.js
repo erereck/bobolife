@@ -26,7 +26,7 @@ B.job({
 B.job({
   id: 'baba', name: 'Babá', icon: '🍼', cat: 'Meio período',
   req: { edu: 0, int: 20, look: 0, minAge: 14 },
-  ladder: [['Babá do vizinho', 6000], ['Babá de confiança', 8000], ['Babá mais disputado do condomínio', 11000]],
+  ladder: [['Babá do vizinho', 6000], ['Babá de confiança', 8000], ['Babá estrela do condomínio', 11000]],
   stress: 1, pt: true, concurso: false,
   desc: 'Ganhe dinheiro assistindo desenho com crianças que não são suas.'
 });
@@ -138,7 +138,7 @@ B.job({
 B.job({
   id: 'estagiario', name: 'Estagiário', icon: '🗂️', cat: 'Meio período',
   req: { edu: 2, int: 40, look: 0, minAge: 16, study: true },
-  ladder: [['Estagiário', 12000], ['Estagiário sênior', 15000], ['Estagiário prestes a ser efetivado', 18000]],
+  ladder: [['Estagiário', 12000], ['Estagiário sênior', 15000], ['Estagiário prestes a virar CLT', 18000]],
   stress: 2, pt: true, concurso: false,
   desc: 'Trabalhe como CLT, ganhe como estagiário, sonhe como CEO.'
 });

@@ -65,19 +65,19 @@ const D = [
     done: (G, c) => G.money + (G.kidSave || 0) > 0 && G.money + (G.kidSave || 0) - c.b >= c.x, // no vermelho, não conta como "juntar"
     rw: () => B.stat('int', 1), win: c => `Você juntou ${B.fmt(c.x)} e nem precisou vender um rim.`,
     fail: () => B.pick(['Sua meta de poupar morreu na primeira promoção relâmpago.', 'O dinheiro que ia para a poupança foi para o delivery. Todo ele.']) },
-  { id: 'nota80', icon: '📝', min: 10, w: 1.5, ok: G => inAny(G) && G.edu.grade >= 60 && G.edu.grade <= 80, n: () => 'Tirar nota acima de 80', how: 'Estudos → estudar e fazer prova',
+  { id: 'nota80', icon: '📝', min: 10, w: 1.5, ok: G => inAny(G) && G.edu.grade >= 60 && G.edu.grade <= 80, n: () => 'Tirar nota acima de 8,0', how: 'Carreira → Estudar mais e Fazer prova',
     prog: (G, c, A, fim) => [fim ? Math.max(G.edu.grade, (G.yrLast && G.yrLast.age === c.a ? G.yrLast.grade : 0)) : G.edu.grade, 81], grade: true,
     rw: () => B.stat('int', 3), win: () => 'Seus pais imprimiram o boletim e colaram na geladeira.',
-    fail: () => 'A meta era nota acima de 80. O boletim discordou.' },
+    fail: () => B.freshPick('gl_f_n80', ['A meta era nota acima de 8. O boletim discordou.', 'Você prometeu um boletim acima de 8. Ele veio bem abaixo, com cara de quem não foi avisado.', 'Nota acima de 8 era a meta. O conselho de classe até sorriu, com carinho.']) },
   { id: 'notaup', icon: '📈', min: 10, w: 1.3, ok: G => inAny(G) && G.edu.grade < 60, mk: G => ({ x: Math.min(75, Math.round(G.edu.grade) + 12) }),
-    n: c => `Subir a nota para ${c.x}`, how: 'Estudos → estudar e fazer prova', grade: true,
+    n: c => `Subir a nota para ${(c.x / 10).toFixed(1).replace('.', ',')}`, how: 'Carreira → Estudar mais e Fazer prova', grade: true,
     prog: (G, c, A, fim) => [fim ? Math.max(G.edu.grade, (G.yrLast && G.yrLast.age === c.a ? G.yrLast.grade : 0)) : G.edu.grade, c.x],
     rw: () => B.stat('int', 2), win: () => 'A professora até escreveu "parabéns" no boletim. Com ponto de exclamação!',
-    fail: () => 'Sua nota não subiu. O caderno ficou limpinho, intocado, novinho em folha.' },
+    fail: () => B.freshPick('gl_f_nota', ['Sua nota não subiu. O caderno ficou limpinho, intocado, novinho em folha.', 'Você comprou marca-texto de seis cores para subir a nota. O caderno ficou lindo; a nota, igual.', 'A meta era subir a nota. Ela preferiu ficar onde estava, na sombra.']) },
   { id: 'amigo', icon: '🤝', min: 10, n: () => 'Fazer um amigo novo', how: 'Pessoas → fazer amigos',
     base: () => ({ ids: B.friends().map(p => p.id) }), prog: (G, c) => [B.friends().some(p => !c.ids.includes(p.id)) ? 1 : 0, 1],
     rw: () => B.stat('hap', 2), win: c => { const p = B.friends().find(x => !c.ids.includes(x.id)); return p ? `Você e ${B.first(p)} já até têm piada interna.` : 'Você fez amizade nova e já tem piada interna.'; },
-    fail: () => 'Sua meta de fazer amigos esbarrou num detalhe: sair de casa.' },
+    fail: () => B.freshPick('gl_f_amigo', ['Sua meta de fazer amigos esbarrou num detalhe: sair de casa.', 'Você ia fazer um amigo novo. Chegou a dizer "bora marcar" para três pessoas, e parou aí.', 'A meta era um amigo novo. O entregador de pizza já sabe o seu nome, mas não valeu como prova.']) },
   { id: 'avo', icon: '👵', min: 10, w: 1.2, ok: G => B.npcs('avo').some(p => !p.away),
     mk: () => { const p = B.npcs('avo').filter(x => !x.away).sort((a, b) => a.bond - b.bond)[0]; return p ? { pid: p.id, nm: B.first(p), f: p.g === 'f' ? 1 : 0 } : null; },
     n: c => `Visitar ${c.f ? 'a vó' : 'o vô'} ${c.nm}`, how: 'Pessoas → conversar ou passar tempo juntos',
@@ -88,20 +88,20 @@ const D = [
   { id: 'aula', icon: '🏫', min: 12, ok: G => inBasic(G), n: () => 'Não matar aula', how: 'É só não clicar em "Matar aula"',
     prog: (G, c, A) => [A.skip ? 0 : 1, 1], show: (G, c, A) => A.skip ? `Já matou ${A.skip}x` : 'Nenhuma aula matada até agora',
     rw: G => { B.stat('int', 2); G.edu.grade = B.clamp(G.edu.grade + 3); }, win: () => 'Ano inteiro sem matar aula. A coordenação estranhou e ligou para saber se estava tudo bem.',
-    fail: () => 'Sua meta de não matar aula durou até o primeiro dia de sol.' },
+    fail: () => B.freshPick('gl_f_aula', ['Sua meta de não matar aula durou até o primeiro dia de sol.', 'Você ia parar de matar aula. Aí abriram um fliperama na rua da escola.']) },
   { id: 'promo', icon: '📈', min: 16, w: 1.3, ok: G => { const o = jobOk(G); return !!o && o.j.lvl < o.d.ladder.length - 1 && (o.j.perf || 0) >= 68 && (o.j.yrsLvl || 0) >= 1; },
     n: () => 'Ganhar uma promoção', how: 'Carreira → trabalhar mais duro',
     base: G => ({ jid: G.job.id, lvl: G.job.lvl, sal: salR(G) }),
     prog: (G, c) => [G.job && ((G.job.id === c.jid && G.job.lvl > c.lvl) || (G.job.id !== c.jid && salR(G) >= c.sal * 1.15)) ? 1 : 0, 1],
     show: G => G.job ? `Desempenho atual: ${G.job.perf}%` : 'Sem emprego no momento',
     rw: () => B.stat('hap', 3), win: () => 'A meta virou crachá novo.',
-    fail: () => 'A promoção não veio. Mas você ganhou uma caneca escrito "Colaborador do mês" (de março).' },
+    fail: () => B.freshPick('gl_f_promo', ['A promoção não veio. Mas você ganhou uma caneca escrito "Colaborador do mês" (de março).', 'Sua promoção ficou para o próximo ciclo de avaliação. O próximo ciclo ficou para o seguinte.']) },
   { id: 'aumento', icon: '💵', min: 16, ok: G => { const o = jobOk(G); return !!o && !/^ml_/.test(o.j.id) && (o.j.raise || 0) < 0.45 && (o.j.perf || 0) >= 45; }, // soldo é tabelado: na farda, só promoção
     n: () => 'Conseguir um aumento', how: 'Carreira → pedir aumento',
     base: G => ({ jid: G.job.id, lvl: G.job.lvl, r: G.job.raise || 0 }),
     prog: (G, c) => [G.job && G.job.id === c.jid && ((G.job.raise || 0) > c.r + 0.001 || G.job.lvl > c.lvl) ? 1 : 0, 1],
     rw: () => B.stat('hap', 2), win: () => 'O contracheque engordou e você comemorou com um pastel de queijo extra.',
-    fail: () => 'O aumento ficou para "quando a empresa melhorar". A empresa nunca melhora.' },
+    fail: () => B.freshPick('gl_f_aumento', ['O aumento ficou para "quando a empresa melhorar". A empresa nunca melhora.', 'Você ensaiou o pedido de aumento no espelho o ano inteiro. O espelho achou justo.']) },
   { id: 'musica', icon: '🎤', min: 10, w: 1.3, ok: G => !!(G.career && G.career.music), n: () => 'Lançar 2 músicas', how: 'Carreira → música',
     base: G => ({ b: (G.career.music.singles || 0) + (G.career.music.albums || 0) }),
     prog: (G, c) => { const m = G.career && G.career.music; return [m ? Math.max(0, (m.singles || 0) + (m.albums || 0) - c.b) : 0, 2]; },
@@ -110,23 +110,23 @@ const D = [
   { id: 'viagem', icon: '✈️', min: 16, max: 85, ok: G => !!G.job || G.money >= B.price(2000), n: () => 'Viajar', how: 'Ações → Diversão → viagens',
     base: G => ({ b: G.flags.trips || 0 }), prog: (G, c) => [Math.min(1, Math.max(0, (G.flags.trips || 0) - c.b)), 1],
     rw: () => B.stat('hap', 2), win: () => 'Você voltou com 400 fotos e um ímã de geladeira.',
-    fail: () => 'Sua viagem dos sonhos ficou no "quem sabe ano que vem". De novo.' },
+    fail: () => B.freshPick('gl_f_viagem', ['Sua viagem dos sonhos ficou no "quem sabe ano que vem". De novo.', 'Você pesquisou passagem em 14 abas abertas. A viagem ficou nas abas.', 'A mala saiu do armário, passou uma semana no meio do quarto e voltou para o armário. A viagem, nada.']) },
   { id: 'cigarro', icon: '🚬', min: 12, w: 3, ok: () => B.hasDisease('vicio_cigarro'), n: () => 'Largar o cigarro', how: 'Ações → Saúde → tratar o vício',
     prog: () => [B.hasDisease('vicio_cigarro') ? 0 : 1, 1], show: () => B.hasDisease('vicio_cigarro') ? 'Ainda fumando' : 'Largou! Agora é não voltar',
     rw: () => B.stat('hea', 6), win: () => 'Seu pulmão mandou um cartão de agradecimento.',
-    fail: () => 'Sua meta de largar o cigarro virou fumaça. Literalmente.' },
+    fail: () => B.freshPick('gl_f_cigarro', ['Sua meta de largar o cigarro virou fumaça. Literalmente.', 'Você parou de fumar nove vezes no ano. Faltou parar de voltar.']) },
   { id: 'bebida', icon: '🍺', min: 18, w: 3, ok: () => B.hasDisease('vicio_alcool'), n: () => 'Largar a bebida', how: 'Ações → Saúde → tratar o vício',
     prog: () => [B.hasDisease('vicio_alcool') ? 0 : 1, 1], show: () => B.hasDisease('vicio_alcool') ? 'Ainda bebendo' : 'Largou! Agora é não voltar',
     rw: () => B.stat('hea', 6), win: () => 'Seu fígado está pensando em te dar um presente.',
-    fail: () => 'Sua meta de largar a bebida não sobreviveu ao primeiro churrasco.' },
+    fail: () => B.freshPick('gl_f_bebida', ['Sua meta de largar a bebida não sobreviveu ao primeiro churrasco.', 'Você ia largar a bebida, mas a bebida não assinou o acordo.']) },
   { id: 'apostas', icon: '🎰', min: 18, w: 2, ok: G => B.hasDisease('vicio_jogo') || (G.flags.bets || 0) >= 5, n: () => 'Ficar um ano sem apostar', how: 'É só não entrar em Apostas',
     prog: (G, c, A) => [sum(A, ['casino', 'lottery', 'scratch', 'bicho']) ? 0 : 1, 1],
     show: (G, c, A) => { const n = sum(A, ['casino', 'lottery', 'scratch', 'bicho']); return n ? `Já apostou ${n}x` : 'Nenhuma aposta até agora'; },
     rw: () => B.stat('hap', 2), win: () => 'O dono da lotérica perguntou se você tinha se mudado.',
-    fail: () => 'Sua meta de parar de apostar durou até a Mega da Virada.' },
+    fail: () => B.freshPick('gl_f_aposta', ['Sua meta de parar de apostar durou até a Mega da Virada.', 'Você ia parar de apostar. Apostou com um colega que conseguia, e perdeu.']) },
   { id: 'volunt', icon: '🤲', min: 12, n: () => 'Fazer trabalho voluntário', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [Math.min(1, A.volunteer || 0), 1], rw: () => B.stat('karma', 3), win: () => 'Você saiu de lá mais leve do que entrou.',
-    fail: () => 'Você ia fazer trabalho voluntário. Ia.' },
+    fail: () => B.freshPick('gl_f_volunt', ['Você ia fazer trabalho voluntário. Ia.', 'Você se inscreveu num trabalho voluntário, ganhou a camiseta e usa para dormir.', 'Sua meta de trabalho voluntário esbarrou no despertador de sábado.']) },
   { id: 'skill', icon: '🎯', min: 10,
     mk: G => { const cap = B.skillCap ? B.skillCap() : 100; let ks = Object.keys(B.SKILLS).filter(k => (G.skills[k] || 0) > 0 && (G.skills[k] || 0) <= cap - 10); if (!ks.length) ks = ['violao', 'desenho', 'ingles', 'futebol', 'culinaria', 'programacao', 'xadrez', 'canto'].filter(k => B.SKILLS[k] && (G.skills[k] || 0) <= cap - 10); return ks.length ? { k: B.pick(ks) } : null; },
     n: c => `Evoluir em ${lower(B.SKILLS[c.k].name)}`, how: 'Ações → Hobbies',
@@ -136,29 +136,29 @@ const D = [
     fail: c => `Você treinou ${lower(B.SKILLS[c.k].name)} uma vez e decidiu que era "dom natural". Não era.` },
   { id: 'checkup', icon: '🩺', min: 30, n: () => 'Fazer um check-up', how: 'Ações → Saúde',
     prog: (G, c, A) => [Math.min(1, A.checkup || 0), 1], rw: () => B.stat('hea', 3), win: () => 'O médico disse que está tudo certo. Só pediu para largar o pastel.',
-    fail: () => 'Você ia ao médico "quando desse tempo". O tempo não deu.' },
+    fail: () => B.freshPick('gl_f_medico', ['Você ia ao médico "quando desse tempo". O tempo não deu.', 'Você marcou a consulta três vezes e desmarcou três vezes. Pontualidade impecável.', 'Sua ida ao médico ficou para "depois das festas". Só não ficou claro de qual ano.']) },
   { id: 'dieta', icon: '🥗', min: 14, n: () => 'Comer melhor (dieta e zero besteira)', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [(A.diet || 0) >= 1 && !A.junk ? 1 : 0, 1], show: (G, c, A) => `${A.diet ? 'Dieta feita' : 'Falta fazer a dieta'}${A.junk ? ` · besteira: ${A.junk}x` : ' · zero besteira'}`,
     rw: () => { B.stat('hea', 4); B.stat('look', 1); }, win: () => 'Você descobriu que brócolis nem é tão ruim. Quase.',
-    fail: () => 'Sua dieta durou até o primeiro rodízio de pizza.' },
+    fail: () => B.freshPick('gl_f_dieta', ['Sua dieta durou até o primeiro rodízio de pizza.', 'Você começou a dieta na segunda-feira. Em todas as segundas-feiras do ano.', 'A alface comprada para a sua dieta virou sopa no fundo da gaveta da geladeira.']) },
   { id: 'meditar', icon: '🧘', min: 10, w: () => B.trait('ansioso') ? 2 : 0.8, n: () => 'Meditar 2 vezes', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [A.meditate || 0, 2], rw: () => B.stat('hap', 2), win: () => 'Você está tão zen que nem o trânsito te tira do sério.',
-    fail: () => 'Você tentou meditar, mas lembrou de 37 boletos no meio do "om".' },
+    fail: () => B.freshPick('gl_f_meditar', ['Você tentou meditar, mas lembrou de 37 boletos no meio do "om".', 'Você dormiu em todas as sessões de meditação. Descansou bastante, mas não conta.', 'Sua meditação perdeu para a furadeira do vizinho. Todas as manhãs, no mesmo horário.']) },
   { id: 'familia', icon: '🏡', min: 10, ok: () => famIds().length > 0, n: () => 'Passar mais tempo com a família', how: 'Pessoas → conversar e passar tempo juntos',
     base: () => ({ ids: famIds() }), prog: (G, c, A) => [Math.min(3, c.ids.reduce((s, id) => s + sum(A, ['spend_' + id, 'talk_' + id]), 0) + (A.bbq || 0)), 3],
     rw: (G, c) => { c.ids.forEach(id => { const p = B.npc(id); if (p && p.alive) B.bond(p, 3); }); B.stat('hap', 2); },
     win: () => 'Teve até foto de família em que todo mundo saiu de olho aberto.',
-    fail: () => 'Você ia passar mais tempo com a família. Acabou vendo todo mundo só no grupo do ZapZap.' },
+    fail: () => B.freshPick('gl_f_familia', ['Você ia passar mais tempo com a família. Acabou vendo todo mundo só no grupo do ZapZap.', 'Você prometeu mais tempo com a família. Mandou muito joinha no grupo, todos com carinho.', 'O almoço de família que você ia marcar todo mês virou um áudio de parabéns atrasado.']) },
   { id: 'tube', icon: '📹', min: 10, ok: G => !!G.tube, n: () => 'Postar 3 vídeos no BoboTube', how: 'Seu canal no BoboTube',
     prog: (G, c, A) => [A.tb_vid || 0, 3], rw: () => B.stat('hap', 2), win: () => 'O algoritmo te notou. Pelo menos por uma semana.',
-    fail: () => 'Você gravou a introdução do vídeo 11 vezes e não postou nenhum.' },
+    fail: () => B.freshPick('gl_f_video', ['Você gravou a introdução do vídeo 11 vezes e não postou nenhum.', 'Você arrumou luz, microfone e cenário para gravar. Faltou só o vídeo.']) },
   { id: 'amor', icon: '💘', min: 18, ok: G => !B.partner() && !G.prison, n: () => 'Arranjar um amor', how: 'Pessoas → procurar amor',
     prog: () => [B.partner() ? 1 : 0, 1], rw: () => B.stat('hap', 3), win: () => 'Seu status mudou para "num relacionamento sério". A tia do zap já quer data do casamento.',
-    fail: () => 'Sua meta amorosa terminou como sempre: você, o sofá e uma série coreana.' },
+    fail: () => B.freshPick('gl_f_amor', ['Sua meta amorosa terminou como sempre: você, o sofá e uma série coreana.', 'Você ia encontrar um amor este ano. Encontrou uma padaria nova, e o sentimento é parecido.']) },
   { id: 'linha', icon: '😇', min: 14, ok: G => (G.flags.crimes || 0) >= 2 || (G.record && G.record.length > 0), n: () => 'Andar na linha (nada de crimes)', how: 'É só ficar longe de Crimes',
     prog: (G, c, A) => [sum(A, ['crime', 'steal', 'cr_heist', 'mafiajob', 'corrupt', 'bicho']) ? 0 : 1, 1], rw: () => B.stat('karma', 4),
     win: () => 'Um ano inteiro de ficha limpa. Sua mãe acendeu uma vela de agradecimento.',
-    fail: () => 'Sua meta de andar na linha durou até a primeira oportunidade.' }
+    fail: () => B.freshPick('gl_f_linha', ['Sua meta de andar na linha durou até a primeira oportunidade.', 'Você ia andar na linha. A linha tinha muitas curvas.']) }
 ];
 const DEF = {}; D.forEach(d => { DEF[d.id] = d; });
 GL.DEF = DEF;
@@ -184,7 +184,7 @@ GL.progText = (G, c) => {
   try { if (d.show) return d.show(G, c, A); } catch (e) { return ''; }
   const [v, m] = progOf(G, c, A, false);
   if (d.money) return `${B.fmt(Math.min(v, m))} de ${B.fmt(m)}`;
-  if (d.grade) return `Nota atual: ${v} · meta: ${c.id === 'nota80' ? 'acima de 80' : m}`;
+  if (d.grade) { const n = x => (x / 10).toFixed(1).replace('.', ','); return `Nota atual: ${n(v)} · meta: ${c.id === 'nota80' ? 'acima de 8,0' : n(m)}`; }
   if (m === 1) return v >= 1 ? 'Feito! ✅' : 'Ainda não';
   return `${Math.min(v, m)} de ${m}${v >= m ? ' ✅' : ''}`;
 };
@@ -211,7 +211,7 @@ const offer = G => {
     icon: '🎆', title: 'Metas para o ano',
     text: `Ano novo, você nov${B.o()}! (Pelo menos até o Carnaval.) Qual vai ser a sua meta para ${G.year}?`,
     choices: opts.map(o => ({ t: `${o.d.icon} ${o.n}`, sub: o.d.how, fx: () => { const c = GL.start(o.d.id, o.c); return c ? `🎯 Meta de ${c.y}: ${lower(c.n)}. Agora é com você!` : 'A meta escapuliu antes de começar.'; } }))
-      .concat([{ t: 'Sem metas este ano', fx: () => 'Sem metas este ano. Zero expectativa, zero decepção.' }])
+      .concat([{ t: 'Sem metas este ano', fx: () => ({ t: 'Sem metas este ano. Zero expectativa, zero decepção.', nolog: true }) }])
   });
 };
 

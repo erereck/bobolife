@@ -60,7 +60,7 @@ MI.interview = d => new Promise(async resolve => {
     const q = qs[i];
     const ans = B.shuffle(q.a);
     score += await new Promise(res => {
-      open(`${head('Entrevista: ' + (d ? d.name : 'emprego'), `Pergunta ${i + 1} de ${qs.length}`)}<div class="m-ico">🧑‍💼</div><p class="q">"${esc(q.q)}"</p><div class="qa">${ans.map((a, k) => `<button class="btn" data-k="${k}">${esc(a.t)}</button>`).join('')}</div>`);
+      open(`${head('Entrevista: ' + (d ? (B.jt ? B.jt(d.name) : d.name) : 'emprego'), `Pergunta ${i + 1} de ${qs.length}`)}<div class="m-ico">🧑‍💼</div><p class="q">"${esc(q.q)}"</p><div class="qa">${ans.map((a, k) => `<button class="btn" data-k="${k}">${esc(a.t)}</button>`).join('')}</div>`);
       $('miniCard').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { B.sfx('tap'); res(ans[+b.dataset.k].s || 0); });
     });
   }
@@ -114,7 +114,7 @@ MI.simon = o => new Promise(async resolve => {
     if (!ok) break;
     reached = r + 1;
   }
-  await endScreen(o.title || 'Memória', reached >= rounds ? 'Sequência completa! Acesso liberado.' : `Você chegou ao nível ${reached}.`, reached >= rounds ? '🔓' : '🚨');
+  await endScreen(o.title || 'Memória', reached >= rounds ? (o.win || 'Sequência completa! Acesso liberado.') : `Você chegou ao nível ${reached}.`, reached >= rounds ? '🔓' : '🚨');
   resolve(reached);
 });
 

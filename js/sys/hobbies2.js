@@ -101,7 +101,7 @@ const TOUR = {
     l: ['Seu time levou de sete e o goleiro culpou o sol.', 'Você perdeu um gol sem goleiro. Vai rever esse lance nos pesadelos.',
       'O juiz marcou um pênalti que só ele viu. Contra vocês, claro.', 'Seu time chegou atrasado, sem meião e com o goleiro de chinelo. Deu no que deu.'],
     q: ['A disputa do bronze foi para os pênaltis e a sua cobrança explodiu na trave. A trave ainda está vibrando.', 'Vocês perderam a semifinal no último minuto, num gol contra que você prefere não comentar.'] },
-  culinaria: { nm: 'culinária', mg: 'mem', kind: 'judge', sub: 'Lembre onde estão os ingredientes: ache os pares!',
+  culinaria: { nm: 'culinária', mg: 'ped', kind: 'judge', sub: 'Os jurados fizeram fila. Monte cada prato na ordem!',
     lv: ['Concurso de Bolos da Igreja', 'Festival Gastronômico {c}', 'Copa Estadual de Cozinha Amadora', 'MasterBobo Amador', 'Mundial dos Chefs Bobos'],
     w: ['O júri provou seu prato e um deles chorou. De emoção, juram.', 'Seu bolo de cenoura com cobertura de chocolate fez o jurado pedir a receita "pra mãe dele".',
       'Um jurado repetiu o prato três vezes "só para ter certeza".', 'Seu pudim não tinha um furinho sequer. O júri aplaudiu de pé.'],
@@ -328,12 +328,13 @@ const MG = {
   rhy: { f: 'rhythm', o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, diff: 0.8 + L * 0.15 }), q: r => num(r) / 100 },
   mem: { f: 'memory', o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, pairs: 5 + Math.min(3, L) }), q: r => num(r) / 2 },
   typ: { f: 'typing', o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, phrases: B.shuffle(PHRASES.slice()).slice(0, 3), n: 3 }), q: r => num(r) / 2 },
+  ped: { get f() { return B.mini && B.mini.pedidos ? 'pedidos' : 'memory'; }, o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, menu: 'prato', diff: L, pairs: 5 + Math.min(3, L), auto: 1 }), q: r => num(r) / 2 },
   sim: { f: 'simon', o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, rounds: 4 + L }), q: (r, k, L) => num(r) / (4 + L) },
   fig: { f: 'fight', o: (k, L, ctx) => ({ name: ctx.rival ? rvName(ctx.rival) : B.pick(FIGHTERS), power: 25 + L * 15 }), q: r => (r ? 1 : 0.15) },
   dar: { f: 'darts', o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, n: 3, wobble: L * 2 }), q: r => num(r) / 110 },
   quiz: { f: 'quiz', o: (k, L) => ({ title: `${icon(k)} ${tn(k, L)}`, sub: TOUR[k].sub, n: 3, pool: LQ[k], time: Math.max(10, 16 - L) }), q: r => (r && r.total ? num(r.correct) / r.total : 0.5) }
 };
-const MG_DESC = { jk: 'duelo de estratégia (jokenpô)', pen: 'disputa de pênaltis', tim: 'teste de precisão', rhy: 'jogo de ritmo', mem: 'jogo da memória', typ: 'digitação contra o relógio', sim: 'sequência de memória', fig: 'luta', dar: 'pontaria', quiz: 'perguntas rápidas' };
+const MG_DESC = { jk: 'duelo de estratégia (jokenpô)', pen: 'disputa de pênaltis', tim: 'teste de precisão', rhy: 'jogo de ritmo', mem: 'jogo da memória', typ: 'digitação contra o relógio', sim: 'sequência de memória', fig: 'luta', dar: 'pontaria', ped: 'pratos contra a fila', quiz: 'perguntas rápidas' };
 const playMini = async (k, L, ctx) => {
   const m = MG[TOUR[k].mg], f = m && B.mini && B.mini[m.f];
   if (typeof f !== 'function') return { q: B.randf(0.3, 0.8), quit: false };

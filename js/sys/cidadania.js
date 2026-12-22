@@ -227,7 +227,11 @@ const AUTO_J = [
 const AUTO_F = [
   (y, m) => `Nas eleições de ${y}, você não foi votar nem justificou. Ficou uma pendência no título e uma multa de ${m} esperando na tela Cidadania.`,
   (y, m) => `O domingo de eleição de ${y} passou e você nem saiu de casa. A Justiça Eleitoral anotou: multa de ${m} e título pendente.`,
-  (y, m) => `Nas eleições de ${y}, você lembrou que era dia de votar às 18h, quando a apuração já tinha começado na TV. Resultado: multa de ${m} e título pendente.`
+  (y, m) => `Nas eleições de ${y}, você lembrou que era dia de votar às 18h, quando a apuração já tinha começado na TV. Resultado: multa de ${m} e título pendente.`,
+  (y, m) => `Nas eleições de ${y}, você passou o domingo montando um guarda-roupa e só lembrou da urna com a última porta no lugar. Multa de ${m} e pendência no título.`,
+  (y, m) => `Nas eleições de ${y}, você deixou pra votar no finzinho, parou pra comer um pastel e deu de cara com o portão da seção fechado. Saldo: multa de ${m} e título pendente.`,
+  (y, m) => `Eleições de ${y}: você jurava que era no outro domingo. Não era. Multa de ${m} e uma pendência no título (tela Cidadania).`,
+  (y, m) => `Nas eleições de ${y}, você dormiu até as cinco e meia da tarde com a colinha no bolso do pijama. Ficou a multa de ${m}, pendente no título.`
 ];
 const AUTO_O16 = [
   (y, a) => `Nas eleições de ${y}, aos ${a}, o voto era opcional e você deixou a estreia pra próxima. Dormiu até o meio-dia, sem culpa e sem multa.`,
@@ -286,49 +290,52 @@ const autoResolve = (G, el) => {
   const sit = situ(G, y, a);
   const lines = [];
   const log = (t, c) => { if (t) B.log(t, c || ''); };
+  // voto de rotina, sem multa nem consequência: cor do ano (só sai se sobrar espaço no diário). O primeiro voto, a multa e o título cancelado saem sempre
+  const cor = (fn, c, p) => B.cor({ k: 'eleicao', p: p || 1, fn: () => { const t = fn(); return t ? { t, c: c || '' } : null; } });
   if (sit === 'ry' || sit === 'nb' || sit === 'kid' || sit === 'sem') return;
-  if (sit === 'sus') { fecha(G, el, 's'); s.sn = (s.sn || 0) + 1; if (s.sn === 1 || B.chance(0.5)) log(G.prison ? B.freshPick('ci_as', AUTO_S)(y) : `Nas eleições de ${y}, mesmo fora da cela, você continuava com os direitos políticos suspensos: a pena só se encerra de vez em ${s.susp}.`); return; }
+  if (sit === 'sus') { fecha(G, el, 's'); s.sn = (s.sn || 0) + 1; const ts = () => (G.prison ? B.freshPick('ci_as', AUTO_S)(y) : `Nas eleições de ${y}, mesmo fora da cela, você continuava com os direitos políticos suspensos: a pena só se encerra de vez em ${s.susp}.`); if (s.sn === 1) log(ts()); else if (B.chance(0.5)) cor(ts); return; }
   if (sit === 'can') { fecha(G, el, 'k'); s.kn = (s.kn || 0) + 1; if (s.kn <= 2) log(B.freshPick('ci_ak', AUTO_K)(y)); return; }
   s.kn = 0;
   // candidato do special.js: votou em si
   if (candidato(G, y)) { fecha(G, el, 'c'); log(B.freshPick('ci_ac', AUTO_C)(y), 'good'); return; }
   if (B.away()) {
     if (sit === 'fac') { fecha(G, el, 'o'); return; }
-    fecha(G, el, 'j'); log(AUTO_SPACE[0](y)); return;
+    fecha(G, el, 'j'); cor(() => AUTO_SPACE[0](y), '', 2); return;
   }
   if (!noBrasil(G)) {
     if (extOk(G, y)) {
       // título no exterior: só a eleição para presidente
       if (el.k === 'm') { el.st = '-'; return; }
       const c = sit === 'fac' ? autoFac(G, s, a) : (s.hab === 'f' ? 'f' : s.hab === 'j' ? 'j' : B.chance(0.8) ? 'v' : 'j');
-      if (c === 'v') { fecha(G, el, 'x'); log(B.freshPick('ci_ax', AUTO_X)(y, cidadeTxt(G))); return; }
+      if (c === 'v') { fecha(G, el, 'x'); cor(() => B.freshPick('ci_ax', AUTO_X)(y, cidadeTxt(G)), '', 2); return; }
       if (c === 'o') { fecha(G, el, 'o'); return; }
       if (c === 'f') { lines.push(...fecha(G, el, 'f')); log(AUTO_FX[0](y, R$(multa() * (el.t2 ? 2 : 1))), 'bad'); lines.forEach(t => log(t, 'bad')); return; }
-      fecha(G, el, 'j'); log(B.freshPick('ci_ajx', AUTO_JX)(y, cidadeTxt(G))); return;
+      fecha(G, el, 'j'); cor(() => B.freshPick('ci_ajx', AUTO_JX)(y, cidadeTxt(G))); return;
     }
     if (sit === 'fac') { fecha(G, el, 'o'); return; }
-    if (s.hab !== 'f' && B.chance(0.65)) { fecha(G, el, 'j'); log(B.freshPick('ci_ajx', AUTO_JX)(y, cidadeTxt(G))); return; }
+    if (s.hab !== 'f' && B.chance(0.65)) { fecha(G, el, 'j'); cor(() => B.freshPick('ci_ajx', AUTO_JX)(y, cidadeTxt(G))); return; }
     lines.push(...fecha(G, el, 'f')); log(AUTO_FX[0](y, R$(multa() * (el.t2 ? 2 : 1))), 'bad'); lines.forEach(t => log(t, 'bad')); return;
   }
   if (juv(G)) {
     if (sit === 'fac' && B.chance(0.5)) { fecha(G, el, 'o'); return; }
-    const i = B.pick(el.c); fecha(G, el, 'v', i, rolaRes()); log(AUTO_JUV[0](y)); return;
+    const i = B.pick(el.c); fecha(G, el, 'v', i, rolaRes()); cor(() => AUTO_JUV[0](y), '', 2); return;
   }
   const code = sit === 'fac' ? autoFac(G, s, a) : autoObr(G, s);
   if (code === 'o') {
     fecha(G, el, 'o');
-    if (B.chance(0.6)) log(a < 18 ? B.freshPick('ci_ao16', AUTO_O16)(y, a) : B.freshPick('ci_ao70', AUTO_O70)(y));
+    if (B.chance(0.6)) cor(() => (a < 18 ? B.freshPick('ci_ao16', AUTO_O16)(y, a) : B.freshPick('ci_ao70', AUTO_O70)(y)));
     return;
   }
   if (code === 'f') { const m = R$(multa() * (el.t2 ? 2 : 1)); lines.push(...fecha(G, el, 'f')); log(B.freshPick('ci_af', AUTO_F)(y, m), 'bad'); lines.forEach(t => log(t, 'bad')); return; }
-  if (code === 'j') { fecha(G, el, 'j'); if (B.chance(0.7)) log(B.freshPick('ci_aj', AUTO_J)(y)); return; }
-  if (code === 'n') { fecha(G, el, 'n'); if (B.chance(0.7)) log(B.freshPick('ci_an', AUTO_N)(y)); return; }
+  if (code === 'j') { fecha(G, el, 'j'); if (B.chance(0.7)) cor(() => B.freshPick('ci_aj', AUTO_J)(y)); return; }
+  if (code === 'n') { fecha(G, el, 'n'); if (B.chance(0.7)) cor(() => B.freshPick('ci_an', AUTO_N)(y)); return; }
   // votou
   const i = B.pick(el.c), c = candOf(el.k, i), r = rolaRes();
   const first = !s.first;
   fecha(G, el, 'v', i, r);
-  if (a >= 70) { if (B.chance(0.55)) log(B.freshPick('ci_av70', AUTO_V70)(y)); return; }
-  if (first || B.chance(0.75)) log(`Nas eleições de ${y}, você votou em ${c.n} pra ${cargo(el.k, c)}. ${resTxt(c, r, Ele(c))}`, r === 1 ? 'good' : '');
+  if (a >= 70) { if (B.chance(0.55)) cor(() => B.freshPick('ci_av70', AUTO_V70)(y)); return; }
+  const tv = () => `Nas eleições de ${y}, você votou em ${c.n} pra ${cargo(el.k, c)}. ${resTxt(c, r, Ele(c))}`, cv = r === 1 ? 'good' : '';
+  if (first) log(tv(), cv); else if (B.chance(0.75)) cor(tv, cv);
 };
 
 // o diário já disse que você votou (linhas antigas do world.js, holidays.js e phases.js): a tela respeita.
@@ -398,7 +405,7 @@ B.on('year', G => {
     const can = !!s.can, v = quitar(G);
     B.log(can
       ? B.freshPick('ci_reg_c', [`Na hora de renovar o RG, pediram a quitação eleitoral e descobriram o título cancelado. Você foi ao cartório, pagou ${R$(v)} de multas atrasadas e voltou a ser eleitor${g('', 'a')}.`, `Você precisou de uma certidão, descobriu que o título estava cancelado e passou uma manhã no cartório eleitoral. Saiu ${R$(v)} mais pobre e com o título de volta.`])
-      : B.freshPick('ci_reg', [`Um aviso no aplicativo do título te lembrou da multa eleitoral. Você pagou ${R$(v)} na hora, antes que virasse assunto no almoço de domingo.`, `Você precisou de uma certidão e descobriu a pendência no título. Pagou ${R$(v)} de multa eleitoral e saiu do cartório em dia.`]));
+      : B.freshPick('ci_reg', [`Um aviso no aplicativo do título te lembrou da multa eleitoral. Você pagou ${R$(v)} na hora, antes que virasse assunto no almoço de domingo.`, `Você precisou de uma certidão e descobriu a pendência no título. Pagou ${R$(v)} de multa eleitoral e saiu do cartório em dia.`, `Um cadastro pediu a quitação eleitoral e apareceu a multa. Você pagou ${R$(v)} em cinco minutos e gastou o resto da tarde procurando o comprovante.`, `O cartório eleitoral mandou uma mensagem educada sobre a sua multa. Você pagou ${R$(v)} e respondeu "obrigad${o()}" para um robô.`]));
   }
   // alistamento obrigatório aos 18
   if (a >= 18 && !s.tit && !presoCond(G) && !royalOn(G) && !B.away()) {

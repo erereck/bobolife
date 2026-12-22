@@ -144,7 +144,7 @@ B.ev({
 B.ev({
   id: 'sc_creche_mascote', min: 3, max: 5, p: 0.1, icon: '🐹', title: 'O mascote da turma',
   cond: em('creche'),
-  setup: () => ({ n: B.pick(['Bolinha', 'Pipoca', 'Sr. Bigodes', 'Paçoca', 'Frajola']) }),
+  setup: () => ({ n: B.pick(['Bolinha', 'Pipoca', 'Sr. Bigodes', 'Paçoca', 'Rajado']) }),
   text: (G, c) => `É a sua vez de levar ${c.n}, o hamster da turma, para passar o fim de semana em casa. Tem até um caderninho para registrar a "viagem".`,
   choices: [
     { t: 'Levar e cuidar com carinho', fx: (G, c) => {

@@ -125,8 +125,12 @@ const juv = G => !!G.prison && (G.me.age < 18 || /Socioeducativo/.test(G.prison.
 const FAM_ALL = ['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'sobrinho', 'filho', 'neto', 'sogro', 'cunhado', 'genro', 'enteado', 'padrasto'];
 const FAM_PERTO = ['mae', 'pai', 'irmao', 'filho', 'neto', 'avo'];
 const familia = (rels = FAM_ALL) => B.npcs(rels).filter(p => !p.away);
+const aqui = (G, p) => B.sys.home.perto(G, p); // está no mesmo país que você (home.js)
+const famAqui = G => familia().filter(p => aqui(G, p));
 const pais = () => B.parents().filter(p => !p.away);
-const paisW = ps => (ps.length > 1 ? 'Seus pais' : ps.length ? (ps[0].rel === 'mae' ? 'Sua mãe' : 'Seu pai') : 'A família');
+const paisW = ps => (ps.length > 1 ? (ps.every(p => p.rel === 'mae') ? 'Suas mães' : 'Seus pais') : ps.length ? (ps[0].rel === 'mae' ? 'Sua mãe' : ps[0].rel === 'pai' ? 'Seu pai' : gp(ps[0], 'Seu padrasto', 'Sua madrasta')) : 'A família');
+const paisM = ps => paisW(ps).replace(/^./, x => x.toLowerCase());
+const dosPais = ps => 'd' + (/^su/.test(paisM(ps)) ? 'a' : 'o') + (ps.length > 1 ? 's ' : ' ') + paisM(ps); // "dos seus pais", "da sua mãe"
 
 // a turma de amigos (amizades.js): quem está perto e quem mora longe (esse manda áudio)
 const ART = { 'Canadá': 'o', 'Japão': 'o', 'Chile': 'o', 'Uruguai': 'o', 'México': 'o', 'Irlanda': 'a', 'Austrália': 'a', 'Alemanha': 'a', 'Itália': 'a', 'Argentina': 'a', 'Espanha': 'a', 'França': 'a', 'Inglaterra': 'a', 'Rio de Janeiro': 'o', 'Recife': 'o', 'Porto': 'o', 'Cairo': 'o' };
@@ -165,7 +169,7 @@ const vizW = v => (v.g === 'f' ? 'a vizinha' : 'o vizinho');
 const praca = G => { const SN = B.sys.senior; if (G.me.age < 60 || !SN || !SN.turma) return []; try { return SN.turma().filter(p => p && p.alive && !isPar(p)); } catch (e) { return []; } };
 const seuDona = p => (p.age >= 55 ? (p.g === 'f' ? 'Dona ' : 'Seu ') : '') + F(p);
 // amigos de lá (quem mora fora): amigos feitos no país atual
-const amigosLa = G => B.friends().filter(p => p.tr_from === G.country);
+const amigosLa = G => B.friends().filter(p => aqui(G, p));
 // bisnetos: o jogo só guarda o momento (old.js: "Virou bisavó: nasceu a Ana")
 const bisnetos = G => (G.moments || []).map(m => /^Virou bisav[óô]: nasceu (o|a) (.+)$/.exec(m.t || '')).filter(Boolean).map(m => ({ g: m[1] === 'a' ? 'f' : 'm', n: m[2] }));
 
@@ -206,7 +210,7 @@ const convidados = (G, k, sim = true) => {
   fam = fam.filter(p => p !== par);
   if (abroad) {
     // morando fora: a família fica na terra natal e entra por chamada de vídeo (filhos menores moram com você)
-    const comigo = fam.filter(p => (p.rel === 'filho' || p.rel === 'enteado') && p.age < 18);
+    const comigo = fam.filter(p => aqui(G, p));
     c.video = fam.filter(p => !comigo.includes(p) && ['mae', 'pai', 'irmao', 'avo', 'filho', 'neto'].includes(p.rel)).slice(0, 6);
     fam = comigo;
   }
@@ -221,7 +225,7 @@ const convidados = (G, k, sim = true) => {
   const pr = q.pr ? praca(G).filter(p => !tIds.has(p.id)).slice(0, 3) : [];
   const prAll = new Set(praca(G).map(p => p.id));
   c.pr = pr.filter(ok);
-  let am = abroad ? amigosLa(G) : B.friends();
+  let am = B.friends().filter(p => aqui(G, p));
   am = am.filter(p => !tIds.has(p.id) && !prAll.has(p.id) && p !== par && (a >= 18 ? p.age >= 16 : true));
   am.sort((x, y) => (y.bond || 0) - (x.bond || 0));
   c.am = am.slice(0, q.am).filter(ok);
@@ -250,7 +254,7 @@ const quemVeio = (c, sem) => {
   if (c.par && c.par !== sem) ch.push(quem(nome(c.par)));
   const fam = c.fam.filter(p => p !== sem);
   const ps = fam.filter(p => p.rel === 'mae' || p.rel === 'pai');
-  if (ps.length === 2) { ps.forEach(nome); ch.push(`seus pais (${F(ps[0])} e ${F(ps[1])})`); }
+  if (ps.length === 2) { ps.forEach(nome); ch.push(`${paisM(ps)} (${F(ps[0])} e ${F(ps[1])})`); }
   else if (ps.length) ch.push(quem(nome(ps[0])));
   const fl = fam.filter(p => p.rel === 'filho');
   if (fl.length === 1) ch.push(quem(nome(fl[0])));
@@ -268,21 +272,42 @@ const quemVeio = (c, sem) => {
     if (gr.ps.length === 1) { ch.push(quem(nome(gr.ps[0]))); return; }
     const ps3 = gr.ps.slice(0, 3); soltos += gr.ps.length - ps3.length; ps3.forEach(nome);
     const f = fem(ps3), pl = PLURAL[gr.rel];
-    ch.push(pl ? `${f ? 'suas' : 'seus'} ${pl[f ? 1 : 0]} (${lista(ps3.map(F))})` : lista(ps3.map(quem)).replace(/ e /g, ', '));
+    // nora e genro juntos: cada um com o seu nome ("seus genros" trocaria a nora por genro)
+    const misto = ['genro', 'padrasto'].includes(gr.rel) && !f && ps3.some(p => p.g === 'f');
+    ch.push(pl && !misto ? `${f ? 'suas' : 'seus'} ${pl[f ? 1 : 0]} (${lista(ps3.map(F))})` : lista(ps3.map(quem)).replace(/ e /g, ', '));
   });
-  if (c.tnm && c.turma.length) { const tm = c.turma.filter(p => p !== sem); tm.forEach(nome); ch.push(tm.length ? `a turma ${NMt(c.tnm)} (${lista(tm.map(F))})` : `o resto da turma ${NMt(c.tnm)}`); }
+  if (c.tnm && c.turma.length) { const tm = c.turma.filter(p => p !== sem); tm.forEach(nome); if (tm.length) ch.push(`a turma ${NMt(c.tnm)} (${lista(tm.map(F))})`); }
   const am = c.am.filter(p => p !== sem);
   if (am.length === 1) ch.push(quem(nome(am[0])));
   else if (am.length > 1) { am.forEach(nome); ch.push(`${fem(am) ? 'suas amigas' : 'seus amigos'} (${lista(am.map(F))})`); }
-  if (c.col.length === 1) ch.push(`${F(nome(c.col[0]))}, da firma`);
+  if (c.col.length === 1) ch.push(`${F(nome(c.col[0]))} da firma`);
   else if (c.col.length > 1) ch.push(`${nW(c.col.length, fem(c.col))} colegas da firma`);
-  if (c.chefe) ch.push(`até ${gp(c.chefe, 'o chefe', 'a chefe')}, ${F(nome(c.chefe))}`);
-  if (c.pr.length) { c.pr.forEach(nome); ch.push(`a turma da praça (${lista(c.pr.map(seuDona))})`); }
-  if (c.viz) ch.push(`${c.viz.nm}, ${vizW(c.viz)}`);
+  if (c.chefe) ch.push(`até ${gp(c.chefe, 'o chefe', 'a chefe')} ${F(nome(c.chefe))}`);
+  const pr = c.pr.filter(p => p !== sem);
+  if (pr.length) { pr.forEach(nome); ch.push(`a turma da praça (${lista(pr.map(seuDona))})`); }
+  if (c.viz) ch.push(`${vizW(c.viz)} ${c.viz.nm}`);
   if (soltos > 0) ch.push(soltos === 1 ? 'mais um parente' : `mais ${soltos} parentes`);
   c.listed = L;
   return ch;
 };
+// o número de pessoas inclui gente sem nome: a lista fecha a conta com "mais N pessoas"
+const oResto = (n, k) => {
+  if (!(n > 0)) return null;
+  if (n === 1) return 'mais uma pessoa que ninguém soube dizer quem convidou';
+  const N = nW(n, true);
+  return k === 'palacio' ? vary('resto_p', [
+    `mais ${N} pessoas, entre embaixadores, duques e gente que jurou ser prima da Coroa`,
+    `mais ${N} pessoas, contando a corte, a imprensa e dois penetras de fraque`,
+    `mais ${N} pessoas que o cerimonial anunciou uma por uma`
+  ]) : vary('resto', [
+    `mais ${N} pessoas, entre vizinhos e amigos de amigos`,
+    `mais ${N} pessoas que vieram com alguém e ficaram até o fim`,
+    `mais ${N} pessoas, das quais você conhecia metade`,
+    `mais ${N} pessoas que souberam do bolo`
+  ]);
+};
+const pess = n => (n === 1 ? 'uma pessoa' : `${n} pessoas`);
+const comResto = (ch, n, k) => { const r = oResto(n, k); return lista(r ? ch.concat(r) : ch); };
 // quem faltou: o amigo que mora longe manda áudio; a família de longe entra por vídeo
 const quemFaltou = (c, G) => {
   const out = [];
@@ -319,7 +344,7 @@ const MOM_DISC = [
   c => { const p = c.pai || c.mae; if (!p || c.a <= 60) return null; return `${p.rel === 'pai' ? 'Seu pai' : 'Sua mãe'}, aos ${p.age}, pediu o microfone e disse só: "ainda lembro de você pequenininh${o()}". Não sobrou ninguém sem lenço no salão.`; }
 ];
 const MOM_TIA = [
-  c => `${c.tia} exagerou no espumante, puxou um trenzinho que ninguém pediu e às dez da noite estava cantando no karaokê com o microfone desligado.`,
+  c => `${c.tia} exagerou no espumante, puxou um trenzinho que ninguém pediu e às ${c.dia ? 'quatro da tarde' : 'dez da noite'} estava cantando no karaokê com o microfone desligado.`,
   c => `${c.tia} tomou "só uma", depois "só mais uma", e passou o resto da festa contando pra todo mundo o seu apelido de infância.`,
   c => `${c.tia} bebeu além da conta e fez um brinde a você com o nome errado. Duas vezes. Na terceira acertou e foi ovacionada.`,
   c => `${c.tia} passou da conta no ponche e decidiu que era a hora certa de revelar quem quebrou o vaso da avó em ${c.G.year - c.a + 9}. Foi você.`
@@ -327,13 +352,13 @@ const MOM_TIA = [
 const MOM_BOLO = [
   c => `O bolo de ${c.andares} andares tombou no caminho da mesa. ${F(c.sv)} salvou o andar de cima com um mergulho de ${gp(c.sv, 'goleiro', 'goleira')}; o de baixo virou "pavê de emergência".`,
   () => 'O bolo chegou inclinado feito torre e, na hora do parabéns, desabou devagarinho, em câmera lenta. Todo mundo comeu de colher, direto da bandeja. Foi o melhor bolo da sua vida.',
-  () => 'Na hora de cortar o bolo, a faca encontrou isopor: era bolo cenográfico. O de verdade estava na geladeira, e ninguém lembrou dele até as duas da manhã.',
+  c => `Na hora de cortar o bolo, a faca encontrou isopor: era bolo cenográfico. O de verdade estava na geladeira, e ninguém lembrou dele até ${c.dia ? 'o fim da tarde' : 'as duas da manhã'}.`,
   c => `${F(c.sv)} quis tirar uma foto do bolo de cima, subiu numa cadeira de plástico, e a cadeira não quis. ${Ele(c.sv)} saiu ${gp(c.sv, 'inteiro', 'inteira')}; o bolo, nem tanto.`
 ];
 const MOM_DJ = [
   c => `${F(c.dj)} assumiu a playlist e só tocou sofrência de quinze anos atrás. Na terceira música a pista lotou, e ninguém admitiu que sabia as letras.`,
   c => `A playlist ${de(c.dj)} tinha 400 músicas e 380 eram bregas. Você dançou todas, inclusive a do comercial de margarina.`,
-  c => `${F(c.dj)} esqueceu a playlist e deixou tocando a rádio da madrugada. Às duas da manhã, a festa inteira cantava junto o jingle da loja de colchões.`,
+  c => c.dia ? null : `${F(c.dj)} esqueceu a playlist e deixou tocando a rádio da madrugada. Às duas da manhã, a festa inteira cantava junto o jingle da loja de colchões.`,
   c => `${F(c.dj)} jurou que a playlist era "eclética": tinha pagode, axé, sertanejo e um forró que ninguém sabia de onde vinha. Foi o forró que fez a festa.`
 ];
 const MOM_PARABENS = [
@@ -341,9 +366,18 @@ const MOM_PARABENS = [
   () => 'O parabéns saiu em três tons diferentes e terminou no "É pique, é pique" mais demorado da história, com a festa inteira batendo palma fora do ritmo.',
   c => `No "É pique, é pique", ${c.x ? F(c.x) : 'alguém'} puxou o "${B.me().first}, ${B.me().first}!" igual torcida de estádio, e o vizinho de três casas pra lá respondeu.`
 ];
+// quem emigrou: duas línguas na mesma vela (ou a mesma língua com uma estrofe diferente)
 const MOM_PARABENS_FORA = [
-  c => `Na hora do parabéns, metade cantou em português e metade em ${c.lg}. Terminaram juntos só no "viva", e mesmo assim desafinado.`,
-  c => `Os amigos de lá cantaram parabéns em ${c.lg}, e você puxou a versão brasileira em seguida. Ganhou quem cantou mais alto: você.`
+  c => c.lg === c.lb ? null : `Na hora do parabéns, metade cantou em ${c.lb} e metade em ${c.lg}. Terminaram juntos só no "viva", e mesmo assim desafinado.`,
+  c => c.lg === c.lb ? null : `Os amigos de lá cantaram parabéns em ${c.lg}, e você puxou a versão ${c.born === 'BR' ? 'brasileira' : 'da sua terra'} em seguida. Ganhou quem cantou mais alto: você.`,
+  c => c.lg !== c.lb ? null : 'Os amigos de lá cantaram o parabéns com uma estrofe a mais do que você conhecia. Você mexeu a boca, sorriu e torceu pra acabar.',
+  c => c.lg !== c.lb ? null : 'O parabéns daqui tem a mesma música e outra letra no final. Você cantou a sua, eles cantaram a deles, e o "viva" saiu dobrado.'
+];
+// quem nasceu e festeja no mesmo país, fora do Brasil
+const MOM_PARABENS_NAT = [
+  () => 'O parabéns saiu em três tons diferentes e terminou com a festa inteira batendo palma fora do ritmo.',
+  () => 'Na hora do parabéns, metade começou antes, metade começou depois, e a vela esperou todo mundo com muita paciência.',
+  c => `${c.x ? F(c.x) : 'Alguém'} puxou o parabéns tão agudo que só o cachorro do vizinho acompanhou até o fim.`
 ];
 const MOM_IDADE = {
   18: [
@@ -353,7 +387,9 @@ const MOM_IDADE = {
   ],
   21: [
     () => 'Alguém lembrou que, em certos países, a maioridade é aos 21. Você comemorou a sua pela segunda vez, por garantia.',
-    () => `Aos 21, você descobriu que já não aguenta virar a noite como aos 18: às três da manhã estava ${g('cochilando sentado', 'cochilando sentada')} no sofá, com a coxinha na mão.`
+    c => ['bar', 'tema'].includes(c.k) ? `Aos 21, você descobriu que já não aguenta virar a noite como aos 18: às três da manhã estava ${g('cochilando sentado', 'cochilando sentada')} no sofá, com a coxinha na mão.` : null,
+    () => 'Você ganhou três canecas com o número 21 e nenhuma ideia do que fazer com 21 anos. As canecas, pelo menos, vieram com café.',
+    c => `${c.x ? F(c.x) : 'Alguém'} pediu que você dissesse uma frase sábia sobre a vida adulta. Você disse "guardem a nota fiscal". Foi mais aplaudida do que merecia.`
   ],
   30: [
     () => 'Lá pela meia-noite bateu a crise dos 30: você fez um balanço da vida em voz alta, em cima de uma cadeira de plástico. A conclusão foi "tá tudo bem" e mais um pedaço de bolo.',
@@ -373,7 +409,7 @@ const MOM_IDADE = {
   60: [
     c => `${c.x ? F(c.x) : 'Alguém'} te entregou um kit de boas-vindas aos 60: carteirinha de meia-entrada, um vale-bingo e o folheto da hidroginástica. Você fingiu ofensa e guardou tudo ${g('no bolso', 'na bolsa')}.`,
     c => c.k === 'jantar' ? null : 'Teve discurso sobre "a terceira idade", e você corrigiu no microfone: "melhor idade, por favor, e com fila preferencial". Aplausos de pé (de quem ainda levanta rápido).',
-    c => c.pr.length ? `A turma da praça chegou junta, com ${seuDona(c.pr[0])} na frente, trazendo bolo de fubá e um baralho, "caso a festa ficasse parada". Não ficou.` : null
+    c => c.pr.length ? `A turma da praça, com ${seuDona(c.pr[0])} no comando, trouxe bolo de fubá e um baralho, "caso a festa ficasse parada". Não ficou.` : null
   ],
   70: [
     c => c.k === 'jantar' ? null : `Aos 70, você dançou mais que os jovens e foi ${g('o último', 'a última')} a sair da pista. O joelho só reclamou no dia seguinte, e baixinho.`,
@@ -398,17 +434,19 @@ const MOM_VIZ = {
   fofoca: c => `${c.viz.nm}, ${vizW(c.viz)}, passou a festa anotando quem chegou, com quem e a que horas. Amanhã o bairro inteiro sabe.`,
   barulho: c => `${c.viz.nm}, ${vizW(c.viz)}, achou a festa silenciosa demais e trouxe a própria caixa de som. Ninguém pediu, todo mundo dançou.`,
   prest: c => `${c.viz.nm}, ${vizW(c.viz)}, passou metade da festa ajudando na churrasqueira e a outra metade lavando copo. Ninguém conseguiu impedir.`,
-  sindico: c => `${c.viz.nm}, ${vizW(c.viz)}, apareceu às dez em ponto pra lembrar da lei do silêncio e às dez e quinze estava pedindo a receita do vinagrete.`
+  sindico: c => `${c.viz.nm}, ${vizW(c.viz)}, passou a festa de olho no relógio: às ${c.dia ? 'seis' : 'dez'} em ponto lembrou da lei do silêncio e, quinze minutos depois, estava pedindo a receita do vinagrete.`
 };
 const MOM_COL = [
-  c => `${F(c.col)}, da firma, tentou falar de trabalho às duas da manhã e foi ${gp(c.col, 'expulso', 'expulsa')} da roda com vaias.`,
+  c => `${F(c.col)}, da firma, tentou falar de trabalho ${c.dia ? 'antes da sobremesa' : 'às duas da manhã'} e foi ${gp(c.col, 'expulso', 'expulsa')} da roda com vaias.`,
   c => `${F(c.col)}, da firma, descobriu o seu apelido de infância e você já sabe que vai ouvir ele na próxima reunião.`,
   c => c.chefe ? `${cap(gp(c.chefe, 'o chefe', 'a chefe'))} apareceu, ficou exatos vinte minutos, elogiou o vinagrete e foi embora. Na segunda, comentou a festa na reunião.` : null
 ];
 const MOM_TURMA = [
   c => `A turma ${NMt(c.cv.tnm)} fez uma retrospectiva com fotos suas antigas no telão. Teve foto que você nem sabia que existia, e devia continuar sem saber.`,
   c => `${F(c.tm)}, da turma, fez um brinde e esqueceu o que ia dizer no meio. A turma inteira completou a frase em coro, sem errar uma palavra.`,
-  c => `A turma ${NMt(c.cv.tnm)} chegou junta, atrasada e com um presente coletivo: um quadro com o print da primeira mensagem do grupo.`
+  c => c.k === 'surpresa'
+    ? `A turma ${NMt(c.cv.tnm)}, que ensaiou o silêncio por meia hora no escuro, entregou um presente coletivo: um quadro com o print da primeira mensagem do grupo.`
+    : `A turma ${NMt(c.cv.tnm)} chegou junta, atrasada e com um presente coletivo: um quadro com o print da primeira mensagem do grupo.`
 ];
 const MOM_BAR = [
   () => 'O garçom trouxe uma vela espetada num pastel, em vez de bolo. Foi o parabéns de boteco mais bonito que o bar já viu.',
@@ -442,18 +480,20 @@ const MOM_VIAGEM = [
   c => c.par ? `${F(c.par)} esqueceu os documentos e vocês voltaram do meio da estrada. Chegaram tarde, mas chegaram.` : null,
   () => 'Choveu três dos quatro dias. Teve baralho, comida demais e tanta risada que a chuva virou detalhe.',
   () => 'No jantar do aniversário, o restaurante apagou a luz, cantou parabéns e trouxe uma sobremesa com vela. Você chorou de leve em cima do pudim.',
-  () => `Você postou tantas fotos que o grupo da família perguntou se tinha se mudado de vez.`
+  () => `Você postou tantas fotos que ${familia().length ? 'o grupo da família perguntou' : 'os amigos perguntaram'} se tinha se mudado de vez.`
 ];
 
 // fechamento por estilo
 const FECHO = {
   laje: ['Sobrou carne pra semana inteira e farofa pra mais duas.', 'A festa acabou às três, mas a última roda de conversa só se desfez às cinco, no portão.', c => `No dia seguinte, ${c.lugar || 'a laje'} amanheceu com doze copos de plástico e um chinelo sem dono.`],
   bar: ['Você voltou pra casa sem voz e com o coração cheio.', 'A comanda ficou de lembrança na carteira, dobrada em quatro.', 'Às quatro da manhã, o último pastel foi dividido em seis.'],
-  tema: ['As fotos vão rodar no grupo da família pelos próximos dez anos.', 'O salão cobrou hora extra. Valeu cada minuto.', 'Teve gente que foi embora ainda fantasiada, de ônibus.'],
-  viagem: ['Na volta, a família cobrou: "e o bolo?". Teve bolo de padaria no domingo, pra ninguém dizer que passou em branco.', 'Foi o melhor presente que você já se deu.', 'Na volta, a mala pesava o dobro: metade era doce da região.'],
+  tema: [() => `As fotos vão rodar no grupo ${familia().length ? 'da família' : 'da festa'} pelos próximos dez anos.`, 'O salão cobrou hora extra. Valeu cada minuto.', 'Teve gente que foi embora ainda fantasiada, de ônibus.'],
+  viagem: [() => `Na volta, ${familia().length && !fora(B.G) ? 'a família cobrou' : 'os vizinhos cobraram'}: "e o bolo?". Teve bolo de padaria no domingo, pra ninguém dizer que passou em branco.`, 'Foi o melhor presente que você já se deu.', 'Na volta, a mala pesava o dobro: metade era doce da região.'],
   palacio: ['No dia seguinte, a popularidade da Coroa subiu, e a dor nos pés também.', 'Os lustres sobreviveram. Os sapatos, não.'],
   jantar: ['Foi pequeno, e foi do tamanho certo.', 'Ninguém postou nada, e foi melhor assim.'],
-  familia: ['Foi a foto mais bonita do álbum da família.', 'A família inteira foi embora com marmita de bolo e a promessa de repetir ano que vem.', 'Você dormiu cedo, de sapato, com um sorriso que durou a semana inteira.'],
+  familia: [
+    c => c.cv.fam.length ? 'Foi a foto mais bonita do álbum da família.' : 'A foto foi parar na porta da geladeira, no lugar de honra.',
+    c => c.cv.fam.length >= 3 ? 'A família inteira foi embora com marmita de bolo e a promessa de repetir ano que vem.' : c.cv.video.length ? 'Todo mundo foi embora com marmita de bolo, e a família foi a última a desligar a chamada.' : 'Todo mundo foi embora com marmita de bolo e a promessa de repetir ano que vem.', 'Você dormiu cedo, de sapato, com um sorriso que durou a semana inteira.'],
   surpresa: ['Você jura que desconfiava. Não desconfiava de nada.', () => `Você passou a semana inteira contando como foi ${g('enganado', 'enganada')} direitinho.`, 'Foi a melhor mentira que já te contaram.']
 };
 const fecho = (k, c) => vary('fe_' + k, FECHO[k] || FECHO.laje, c);
@@ -472,7 +512,8 @@ const momentos = (G, k, cv, extra = {}) => {
     x: one(ad.filter(p => p !== cv.par && !['mae', 'pai', 'avo'].includes(p.rel))) || one(ad.filter(p => p !== cv.par)) || cv.par || null,
     lugar: (() => { const em = lugarLaje(G).em; return em === 'na laje' ? 'a laje' : em === 'no quintal' ? 'o quintal' : em === 'no salão do prédio' ? 'o salão do prédio' : 'a casa'; })(),
     viz: cv.viz, col: one(cv.col) || null, chefe: cv.chefe, tm: one(cv.turma) || null, pr: cv.pr,
-    andares: B.pick(['dois', 'três']), lg: lingua(G.country), bis: bisnetos(G), nt: cv.fam.filter(p => p.rel === 'neto'),
+    dia: k === 'laje' && a >= 70, // almoço de domingo: nada de "duas da manhã"
+    andares: B.pick(['dois', 'três']), lg: lingua(G.country), lb: lingua(nasceu(G)), born: nasceu(G), bis: bisnetos(G), nt: cv.fam.filter(p => p.rel === 'neto'),
     jornal: (() => { try { return B.sys.press && B.sys.press.paper ? B.sys.press.paper(G).n : 'Tribuna do bairro'; } catch (e) { return 'Tribuna do bairro'; } })()
   }, extra);
   const pool = [];
@@ -491,7 +532,7 @@ const momentos = (G, k, cv, extra = {}) => {
   if (festao && k !== 'palacio' && !c.lu && cv.fam.some(p => p.age >= 18)) add('tia', MOM_TIA, 1.2);
   if (k !== 'viagem' && c.sv) add('bolo', MOM_BOLO, 1.2);
   if (['laje', 'tema', 'surpresa'].includes(k) && c.dj) add('dj', MOM_DJ, 1);
-  if (k !== 'viagem' && k !== 'palacio' && k !== 'jantar') add(br ? 'parabens' : 'parabens_fora', br ? MOM_PARABENS : MOM_PARABENS_FORA, 0.8);
+  if (k !== 'viagem' && k !== 'palacio' && k !== 'jantar') { const nat = !br && !fora(G); add(br ? 'parabens' : nat ? 'parabens_nat' : 'parabens_fora', br ? MOM_PARABENS : nat ? MOM_PARABENS_NAT : MOM_PARABENS_FORA, 0.8); }
   if (c.viz && MOM_VIZ[c.viz.kind]) add('viz_' + c.viz.kind, [MOM_VIZ[c.viz.kind]], 1.5);
   if (c.col) add('col', MOM_COL, 1);
   if (c.tm && cv.tnm) add('turma', MOM_TURMA, 1.2);
@@ -523,7 +564,7 @@ const comPais = G => !G.home && !G.rent && B.parents().some(p => !p.away);
 const noPredio = G => { const H = B.sys.home; try { return !!(H && H.predio && H.predio(G)); } catch (e) { return false; } };
 const lugarLaje = G => {
   if (fora(G)) return { n: amigosLa(G).length ? 'Churrasco improvisado com os amigos de lá' : 'Churrasco improvisado no quintal', em: 'no quintal' };
-  if (comPais(G)) return { n: BRp(G) ? 'Churrasco na laje dos seus pais' : 'Churrasco no quintal dos seus pais', em: 'na casa dos seus pais' };
+  if (comPais(G)) { const dp = dosPais(pais()); return { n: `Churrasco ${BRp(G) ? 'na laje' : 'no quintal'} ${dp}`, em: `na casa ${dp}` }; }
   if (noPredio(G)) return { n: 'Churrasco no salão de festas do prédio', em: 'no salão do prédio' };
   return { n: BRp(G) ? 'Churrasco na laje' : 'Churrasco no quintal', em: BRp(G) ? 'na laje' : 'no quintal' };
 };
@@ -539,6 +580,7 @@ const custoBase = (G, k, n) => {
 // estilos disponíveis para a idade e o momento
 const ESTILOS = G => {
   const a = G.me.age, L = [];
+  const nf = famAqui(G).length; // parentes que dá para convidar de verdade
   if (royalOn(G)) {
     L.push({ k: 'palacio', icon: '👑', n: 'Baile de gala no palácio', d: 'A Casa Real paga; você só escolhe a valsa' });
     L.push({ k: 'jantar', icon: '🕯️', n: 'Jantar íntimo nos seus aposentos', d: 'Só a família e quem é de casa' });
@@ -546,11 +588,11 @@ const ESTILOS = G => {
   }
   if (a < 80) {
     const lj = lugarLaje(G);
-    L.push({ k: 'laje', icon: '🍖', n: a >= 70 ? 'Almoço de domingo com a família toda' : lj.n, d: a >= 70 ? 'Feijoada, pudim e mesa comprida' : fora(G) ? 'Carne, farofa e quem estiver por perto' : 'Carne, farofa, vinagrete e a família inteira', casa: !fora(G) });
+    L.push({ k: 'laje', icon: '🍖', n: a >= 70 ? (nf >= 2 ? 'Almoço de domingo com a família toda' : nf ? 'Almoço de domingo em família' : 'Almoço de domingo com quem é de casa') : lj.n, d: a >= 70 ? 'Feijoada, pudim e mesa comprida' : fora(G) ? 'Carne, farofa e quem estiver por perto' : nf >= 2 ? 'Carne, farofa, vinagrete e a família inteira' : 'Carne, farofa, vinagrete e quem sentir o cheiro', casa: !fora(G) });
   }
   if (a < 70) L.push({ k: 'bar', icon: '🍻', n: fora(G) ? (amigosLa(G).length ? 'Barzinho com os amigos de lá' : 'Barzinho perto de casa') : 'Barzinho com a turma', d: 'Mesa grande, comanda única e bolo de padaria' });
   L.push({ k: 'tema', icon: '🪩', n: a >= 70 ? 'Festa no salão, com tema' : 'Festa temática', d: 'Salão, decoração e fantasia obrigatória' });
-  if (a >= 80) L.push({ k: 'familia', icon: '👨‍👩‍👧‍👦', n: 'Festa com a família inteira', d: 'Todo mundo junto, do mais velho ao mais novo' });
+  if (a >= 80) L.push({ k: 'familia', icon: '👨‍👩‍👧‍👦', n: nf >= 2 ? 'Festa com a família inteira' : 'Festa com todo mundo que te quer bem', d: nf >= 2 ? 'Todo mundo junto, do mais velho ao mais novo' : 'Salão, bolo e a porta aberta' });
   if (a <= 85) L.push({ k: 'viagem', icon: '✈️', n: 'Viagem em vez de festa', d: B.partner() ? `Você e ${F(B.partner())}, sem bolo pra dividir` : turma(G).perto.length >= 2 ? 'Com a turma, cada um paga o seu' : 'Uma viagem só sua' });
   L.push({ k: 'jantar', icon: '🕯️', n: 'Jantar só com os mais próximos', d: 'Pequeno, sem som alto e sem discurso' });
   return L;
@@ -620,18 +662,18 @@ const fazer = (G, k, op = {}) => {
       if (FAM_ALL.includes(org.rel)) cv.fam.unshift(org); else if (!isPar(org)) cv.am.unshift(org);
       cv.ids.push(org.id); cv.n++; cv.named++;
     }
-    vieram = quemVeio(cv);
+    vieram = quemVeio(cv, op.org);
     const nm = op.nm || (ESTILOS(G).find(e => e.k === k) || {}).n || 'Festa';
-    const lead = k === 'tema' && op.temaN ? `🪩 Festa temática "${op.temaN}" dos seus ${a}` : k === 'palacio' ? `👑 Baile de gala dos seus ${a} anos no palácio` : k === 'jantar' ? `🕯️ Jantar dos seus ${a}` : k === 'familia' ? `🎂 Festa dos seus ${a} com a família inteira` : `${TITULO[k] || '🎉'} ${nm} pelos seus ${a}`;
+    const lead = k === 'tema' && op.temaN ? `🪩 Festa temática "${op.temaN}" dos seus ${a}` : k === 'palacio' ? `👑 Baile de gala dos seus ${a} anos no palácio` : k === 'jantar' ? `🕯️ Jantar dos seus ${a}` : k === 'familia' ? `🎂 ${op.nm || (famAqui(G).length >= 2 ? 'Festa com a família inteira' : 'Festa com todo mundo que te quer bem')} pelos seus ${a}` : `${TITULO[k] || '🎉'} ${nm} pelos seus ${a}`;
     if (!vieram.length) intro = `${lead}: ${cv.n > 2 ? `apareceram só ${cv.n - 1} pessoas, entre primos de alguém e amigos de amigos` : 'não apareceu quase ninguém'}. Você fez cara de quem planejou assim.`;
-    else intro = `${lead}, com ${k === 'palacio' ? `${cv.n} convidados da nobreza e da plebe` : k === 'jantar' ? 'pouca gente e gente certa' : `${cv.n} pessoas`}: ${lista(vieram)}.`;
+    else intro = `${lead}, com ${k === 'palacio' ? `${cv.n - 1} convidados da nobreza e da plebe` : k === 'jantar' ? 'pouca gente e gente certa' : pess(cv.n - 1)}: ${comResto(vieram, k === 'jantar' ? 0 : cv.n - 1 - cv.named, k)}.`;
   }
   const faltou = k === 'viagem' ? [] : quemFaltou(cv, G);
   // furão (confirmou e não veio): só quando tem turma ou amigos sobrando
   let furao = null;
   if (!['viagem', 'jantar', 'palacio', 'familia'].includes(k)) {
     const T = turma(G), longe = new Set(T.longe.map(p => p.id));
-    const cand = uniq(T.perto.concat(fora(G) ? amigosLa(G) : B.friends())).filter(p => p.alive && !cv.ids.includes(p.id) && !longe.has(p.id) && p.age >= 16 && !isPar(p));
+    const cand = uniq(T.perto.concat(B.friends().filter(p => aqui(G, p)))).filter(p => p.alive && !cv.ids.includes(p.id) && !longe.has(p.id) && p.age >= 16 && !isPar(p));
     if (cand.length && B.chance(0.45)) {
       furao = one(cand); B.bond(furao, -2);
       faltou.push(vary('furao', [
@@ -699,7 +741,7 @@ const PULOU = {
   ],
   luto: [
     c => `Você deixou os ${c.a} passarem em silêncio, como pedia o ano. À noite, alguém deixou um bolinho na sua porta, sem bilhete. Você soube quem foi.`,
-    c => `Sem festa nos ${c.a}, e ninguém cobrou. ${c.par ? F(c.par) : 'A família'} passou o dia por perto, com café e pouca conversa. Foi do tamanho certo.`
+    c => `Sem festa nos ${c.a}, e ninguém cobrou. ${c.par ? F(c.par) : famAqui(B.G).length ? 'A família' : 'Quem te conhece'} passou o dia por perto, com café e pouca conversa. Foi do tamanho certo.`
   ],
   velho: [
     c => `Sem festa nos ${c.a}: você preferiu um dia tranquilo, com novela e pudim. Ligou tanta gente que no fim deu quase no mesmo.`,
@@ -758,7 +800,7 @@ const AVISO = {
   ],
   40: [
     () => `🎂 Quarenta! Junto com os parabéns veio o pedido ${g('do primeiro exame de próstata', 'da primeira mamografia')}, entregue pelo médico com sorriso de quem já viu de tudo. A festa (essa é mais divertida) fica em Ações → Minha festa.`,
-    () => '🎂 Quarentou! A família quer saber o tema da festa, e o seu joelho quer saber se vai ter cadeira. Tudo em Ações → Minha festa.'
+    () => `🎂 Quarentou! ${familia().length ? 'A família quer' : 'Os amigos querem'} saber o tema da festa, e o seu joelho quer saber se vai ter cadeira. Tudo em Ações → Minha festa.`
   ],
   50: [
     () => `🎂 Meio século! Agora você é oficialmente ${g('um cinquentão', 'uma cinquentona')}, com opinião sobre tudo e óculos pendurado no pescoço. Festa? Em Ações → Minha festa.`,
@@ -783,10 +825,11 @@ const avisoTxt = G => {
     () => `👑 ${a} anos! Os tabloides já especulam sobre ${g('o terno', 'o vestido')} da festa, o bolo e quem vai dançar a primeira valsa. A decisão é sua, em Ações → Minha festa.`
   ], c);
   if (fora(G)) {
-    const b = nasceu(G);
+    const b = nasceu(G), fm = familia().length > 0, la = amigosLa(G).length > 0;
     return vary('aviso_fora', [
-      () => `🎂 ${a} anos ${noP(G.country)}! Os amigos de lá querem saber como é festa de aniversário ${b === 'BR' ? 'no Brasil' : noP(b)}, e a família ${doP(b)} já marcou a chamada de vídeo. A festa fica em Ações → Minha festa.`,
-      () => `🎂 ${a} anos longe de casa. A saudade bateu cedo, mas os amigos de lá prometeram festa e a família prometeu ligar. É só organizar em Ações → Minha festa.`
+      () => `🎂 Você fez ${a} anos, e o bolo é ${doP(G.country)}! ${la ? 'Os amigos de lá' : 'Os vizinhos'} querem saber como é festa de aniversário ${b === 'BR' ? 'no Brasil' : noP(b)}${fm ? `, e a família ${doP(b)} já marcou a chamada de vídeo` : ''}. A festa fica em Ações → Minha festa.`,
+      () => `🎂 Mais uma idade redonda longe de casa: ${a}. A saudade bateu cedo, mas ${la ? 'os amigos de lá prometeram festa' : 'a confeitaria da esquina promete'}${fm ? ' e a família prometeu ligar' : ''}. É só organizar em Ações → Minha festa.`,
+      () => (fm ? `🎂 ${a} anos, com parabéns em dobro: um ao vivo e outro por chamada de vídeo, com três segundos de atraso. Agora só falta a festa, em Ações → Minha festa.` : null)
     ], c);
   }
   const L = AVISO[a];
@@ -804,15 +847,21 @@ EVX({
   id: 'fe_prisao', min: 18, max: 120, prison: true, icon: '🎂',
   cond: G => !!G.prison,
   setup: G => {
-    const par = B.partner(), mae = B.npcs('mae')[0], pai = B.npcs('pai').find(p => !p.away);
-    const v = par || mae || pai || one(B.kids().filter(k => k.age >= 18)) || one(B.npcs('irmao').filter(p => p.age >= 18)) || one(B.friends().filter(p => (p.bond || 0) >= 60)) || null;
-    return { v };
+    const par = B.partner(), mae = B.npcs('mae').find(p => !p.away), pai = B.npcs('pai').find(p => !p.away);
+    const pt = f => p => !!p && aqui(G, p) && (!f || f(p)), ad = p => p.age >= 18;
+    const v = par || (pt()(mae) ? mae : null) || (pt()(pai) ? pai : null) || one(B.kids().filter(pt(ad))) || one(B.npcs('irmao').filter(pt(ad))) || one(B.friends().filter(pt(p => (p.bond || 0) >= 60))) || null;
+    // preso em outro país: quem ficou na terra natal manda carta, não aparece no dia de visita
+    return { v, lg: v ? null : mae || pai || one(B.kids().filter(ad)) || one(B.npcs('irmao').filter(ad)) || null };
   },
   fx: (G, c) => {
     const a = G.me.age, V = c.v ? (isPar(c.v) || ['mae', 'pai', 'filho', 'irmao'].includes(c.v.rel) ? quem(c.v) : F(c.v)) : null;
     abre(G, 'prisao');
     let t;
-    if (!V) t = `🎂 Ninguém veio na visita do seu aniversário de ${a}, mas a pastoral passou com um bolo de padaria e cantou parabéns pra ala inteira. Você ganhou o primeiro pedaço.`;
+    if (!V && c.lg) t = vary('pr_longe', [
+      () => `🎂 ${a} anos atrás das grades e longe de casa. Chegou carta ${doP(nasceu(G))}: ${quem(c.lg)} mandou a receita do seu bolo preferido escrita à mão, "pra você fazer quando sair". O papel ainda tinha cheiro de baunilha.`,
+      () => `🎂 No seu aniversário de ${a}, a prisão liberou uma ligação internacional de cinco minutos. ${cap(quem(c.lg))} usou os cinco cantando parabéns, bem devagar, pra durar.`
+    ], c);
+    else if (!V) t = `🎂 Ninguém veio na visita do seu aniversário de ${a}, mas a pastoral passou com um bolo de padaria e cantou parabéns pra ala inteira. Você ganhou o primeiro pedaço.`;
     else if (juv(G)) t = vary('pr_juv', [
       () => `🎂 Seus ${a} anos na unidade: no dia de visita, ${V} trouxe um bolo de cenoura que passou pela revista inteiro, e os colegas de alojamento cantaram parabéns no refeitório.`,
       () => `🎂 Aniversário na unidade: ${V} veio na visita com bolo e um cartão. O monitor deixou vocês cantarem parabéns no pátio, baixinho.`
@@ -822,9 +871,9 @@ EVX({
       () => `🎂 ${a} anos atrás das grades. ${cap(V)} chegou na visita com um bolo embrulhado em papel-alumínio e uma vela que não pôde entrar. A vela ficou na portaria; o desejo você fez assim mesmo.`,
       () => `🎂 No dia da visita, ${V} levou um bolo de fubá e a notícia de que lá fora todo mundo mandou parabéns. Na cela, os colegas cantaram junto, desafinados e sinceros.`
     ], c);
-    if (c.v) B.bond(c.v, 4);
+    if (c.v || c.lg) B.bond(c.v || c.lg, 4);
     S('hap', 3);
-    registra(G, { k: 'niver', t: 'prisao', nm: 'Bolo na visita', x: firstSent(t), n: c.v ? 2 : 1, g: c.v ? [c.v.id] : [], s: 30 });
+    registra(G, { k: 'niver', t: 'prisao', nm: c.lg ? 'Aniversário por carta' : 'Bolo na visita', x: firstSent(t), n: c.v ? 2 : 1, g: c.v ? [c.v.id] : [], s: 30 });
     return t;
   }
 });
@@ -836,7 +885,7 @@ EVX({
   fx: G => {
     const a = G.me.age, sp = G.space && G.space.away, y = sp ? sp.y | 0 : 2;
     const onde = y <= 1 ? 'a caminho de Marte' : y === 2 ? 'em Marte' : 'voltando de Marte';
-    const par = B.partner(), mae = B.npcs('mae')[0];
+    const par = B.partner(), mae = B.npcs('mae').find(p => !p.away);
     const msg = par ? `${F(par)} mandou um vídeo de parabéns que levou vinte minutos pra chegar, e você assistiu onze vezes.` : mae ? 'Sua mãe mandou um vídeo de parabéns com bolo de verdade na mão, o que foi quase cruel.' : 'O controle da missão mandou um "parabéns" por rádio, com chiado e tudo.';
     abre(G, 'marte');
     const t = `🧁 Seus ${a} anos ${onde}: a tripulação comemorou com um cupcake desidratado que, reidratado, virou uma papa marrom. A vela foi a lanterna de um capacete, apontada pra cima, e o parabéns saiu com eco de nave. ${msg}`;
@@ -850,42 +899,46 @@ EVX({
 EVX({
   id: 'fe_luto', min: 18, max: 120, icon: '🕯️',
   cond: G => !G.prison && !B.away() && !!lutoDe(G),
-  setup: G => { const lu = lutoDe(G); if (!lu) return null; const viv = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 12), B.friends().filter(p => (p.bond || 0) >= 60), B.npcs('irmao').filter(p => p.age >= 12))); return { lu, x: one(viv) }; },
+  setup: G => { const lu = lutoDe(G); if (!lu) return null; const viv = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 12), B.friends().filter(p => (p.bond || 0) >= 60), B.npcs('irmao').filter(p => p.age >= 12))); const pt = viv.filter(p => aqui(G, p)); return { lu, x: one(pt) || one(viv), v: !pt.length }; },
   fx: (G, c) => {
     const a = G.me.age;
     abre(G, 'aberto', { l: 1 });
-    const cons = c.x ? `${F(c.x)} passou o dia com você, com bolo de padaria e pouca conversa, do jeito certo.` : 'Você passou o dia em casa, com as fotos antigas e um café passado na hora.';
+    const cons = c.x && c.v ? `${F(c.x)}, de longe, deixou a chamada de vídeo ligada a tarde inteira, cada um com o seu café e pouca conversa, do jeito certo.` : c.x ? `${F(c.x)} passou o dia com você, com bolo de padaria e pouca conversa, do jeito certo.` : 'Você passou o dia em casa, com as fotos antigas e um café passado na hora.';
     return vary('luto', [
       () => `🕯️ Os seus ${a} chegaram num ano de luto, sem ${falecido(c.lu)}. Ninguém falou em festa, e tudo bem. ${cons} Se der vontade, um jantar pequeno pode ser marcado em Ações → Minha festa.`,
-      () => `🕯️ ${a} anos, e a primeira vez sem ${falecido(c.lu)} na mesa. A família sugeriu deixar a festa pra outra hora. ${cons}`
+      () => `🕯️ ${a} anos, e a primeira vez sem ${falecido(c.lu)}. ${familia().length ? 'A família sugeriu' : 'Quem ligou sugeriu'} deixar a festa pra outra hora. ${cons}`
     ], c);
   }
 });
 
 // dos 80 em diante: a família (ou a turma da praça) organiza tudo
-const podeFamilia = G => B.kids().some(k => k.age >= 18) || B.npcs(['neto', 'irmao', 'sobrinho']).some(p => p.age >= 18) || praca(G).length >= 2 || turma(G).perto.length >= 2;
+// (morando fora, um filho adulto vem de longe para isso; os outros parentes ligam por vídeo)
+const podeFamilia = G => B.kids().some(k => k.age >= 18) || B.npcs(['neto', 'irmao', 'sobrinho']).some(p => p.age >= 18 && aqui(G, p)) || praca(G).length >= 2 || turma(G).perto.length >= 2;
 EVX({
   id: 'fe_familia', min: 70, max: 120, icon: '🎂',
   cond: G => !G.prison && !B.away() && podeFamilia(G),
   setup: G => {
     const fl = B.kids().filter(k => k.age >= 18).sort((x, y) => (y.bond || 0) - (x.bond || 0));
-    const org = fl[0] || one(B.npcs(['neto', 'sobrinho', 'irmao']).filter(p => p.age >= 18)) || one(praca(G)) || one(turma(G).perto) || null;
+    const org = fl.find(k => aqui(G, k)) || fl[0] || one(B.npcs(['neto', 'sobrinho', 'irmao']).filter(p => p.age >= 18 && aqui(G, p))) || one(praca(G)) || one(turma(G).perto) || null;
     return org ? { org } : null;
   },
   fx: (G, c) => {
     const a = G.me.age, org = c.org, real = royalOn(G);
     abre(G, 'feito');
     const f = fazer(G, real ? 'palacio' : 'familia', { org });
-    const lugar = real ? 'mandou abrir o Salão dos Espelhos do palácio' : B.pick(['alugou o salão da paróquia', 'alugou o salão de festas do bairro', `abriu a própria casa pra família inteira`, 'alugou um salão com pista de dança e tecladista']);
+    const longe = !real && !aqui(G, org), fi = f.cv.fam.length >= 3;
+    const lugar = real ? 'mandou abrir o Salão dos Espelhos do palácio' : B.pick(['alugou o salão da paróquia', 'alugou o salão de festas do bairro', longe ? 'transformou a sua sala em salão de festas' : `abriu a própria casa pra ${fi ? 'família inteira' : 'todo mundo'}`, 'alugou um salão com pista de dança e tecladista']);
     const quemOrg = ['filho', 'neto', 'sobrinho', 'irmao'].includes(org.rel) ? quem(org) : seuDona(org);
-    const lead = `${real ? '👑' : '🎂'} ${a} anos! ${cap(quemOrg)} organizou tudo e ${lugar}.`;
-    const vieram = f.vieram.length ? ` Vieram ${f.cv.n - 1} pessoas: ${lista(f.vieram)}.` : ' Veio pouca gente, mas a gente certa.';
+    const lead = `${real ? '👑' : '🎂'} ${a} anos! ${cap(quemOrg)} ${longe ? `chegou de viagem dois dias antes, sem avisar, e ${lugar}` : `organizou tudo e ${lugar}`}.`;
+    // quem organizou já foi citado: não entra de novo na lista nem na conta
+    const nv = f.cv.n - 2;
+    const vieram = f.vieram.length ? ` ${nv === 1 ? 'Veio' : `Vieram ${nv} pessoas:`} ${comResto(f.vieram, nv - (f.cv.named - 1), real ? 'palacio' : 'familia')}.` : nv >= 3 ? ` Vieram ${nv} pessoas, entre vizinhos e amigos de amigos.` : ' Veio pouca gente, mas a gente certa.';
     const t = [lead + vieram].concat(f.resto).join(' ');
     efeitos(G, f.cv, 8, 12);
     if (org) B.bond(org, 5);
-    const nm = real ? 'Baile no palácio, com a família real' : 'Festa com a família inteira';
+    const nm = real ? 'Baile no palácio, com a família real' : fi ? 'Festa com a família inteira' : 'Festa com todo mundo que te quer bem';
     registra(G, { k: 'niver', t: real ? 'palacio' : 'familia', nm, x: f.x, n: f.n, g: f.ids, s: f.s });
-    memoria(G, a, `Festa de ${a} anos com a família inteira`, '🎂', org.id);
+    memoria(G, a, fi || real ? `Festa de ${a} anos com a família inteira` : `Festa de ${a} anos organizada por ${F(org)}`, '🎂', org.id);
     const jornal = a === 100 ? imprensa(G, nm) : '';
     return { t: t + jornal, c: 'good' };
   }
@@ -896,13 +949,13 @@ const organizador = G => {
   const par = B.partner();
   if (par && (par.bond || 0) >= 60) return { p: par, tipo: 'par' };
   const a = G.me.age;
-  if (a >= 50) { const k = B.kids().filter(x => x.age >= 22 && (x.bond || 0) >= 55); if (k.length) return { p: B.pick(k), tipo: 'filho' }; }
+  if (a >= 50) { const k = B.kids().filter(x => x.age >= 22 && (x.bond || 0) >= 55 && aqui(G, x)); if (k.length) return { p: B.pick(k), tipo: 'filho' }; }
   const T = turma(G); const tm = T.perto.filter(p => (p.bond || 0) >= 50);
   if (tm.length) return { p: B.pick(tm), tipo: 'turma' };
-  const bf = B.npcs('melhoramigo').filter(p => (p.bond || 0) >= 55);
+  const bf = B.npcs('melhoramigo').filter(p => (p.bond || 0) >= 55 && aqui(G, p));
   if (bf.length) return { p: B.pick(bf), tipo: 'amigo' };
-  if (a <= 21) { const ps = pais().filter(p => (p.bond || 0) >= 50); if (ps.length) return { p: B.pick(ps), tipo: 'pais' }; }
-  const ir = B.npcs('irmao').filter(p => p.age >= 18 && (p.bond || 0) >= 60);
+  if (a <= 21) { const ps = pais().filter(p => (p.bond || 0) >= 50 && aqui(G, p)); if (ps.length) return { p: B.pick(ps), tipo: 'pais' }; }
+  const ir = B.npcs('irmao').filter(p => p.age >= 18 && (p.bond || 0) >= 60 && aqui(G, p));
   if (ir.length) return { p: B.pick(ir), tipo: 'irmao' };
   return null;
 };
@@ -919,7 +972,7 @@ const quemOrgW = org => (org.tipo === 'turma' ? `${F(org.p)}, da turma,` : ['par
 const surpresaCtx = G => {
   const org = organizador(G); if (!org) return null;
   const cv = convidados(G, 'surpresa', true);
-  if (!cv.ids.includes(org.p.id)) { cv.ids.push(org.p.id); if (!isPar(org.p) && !cv.fam.includes(org.p) && !cv.turma.includes(org.p) && !cv.am.includes(org.p)) cv.am.unshift(org.p); cv.n++; }
+  if (!cv.ids.includes(org.p.id)) { cv.ids.push(org.p.id); if (!isPar(org.p) && !cv.fam.includes(org.p) && !cv.turma.includes(org.p) && !cv.am.includes(org.p)) cv.am.unshift(org.p); cv.n++; cv.named++; }
   return { org, cv, desc: B.pick(DESCULPA[org.tipo]({ p: org.p })) };
 };
 const surpresaFim = (G, c, extra) => {
@@ -939,7 +992,8 @@ EVX({
   setup: G => surpresaCtx(G),
   fx: (G, c) => {
     const vieram = quemVeio(c.cv, c.org.p);
-    const lead = `🎉 Festa surpresa nos seus ${G.me.age}! ${cap(quemOrgW(c.org))} inventou ${c.desc} e, quando você abriu a porta, ${Math.max(3, c.cv.n - 2)} pessoas gritaram "SURPRESA!" ao mesmo tempo${vieram.length ? ': ' + lista(vieram) : ''}.`;
+    const nv = Math.max(3, c.cv.n - 2);
+    const lead = `🎉 Festa surpresa nos seus ${G.me.age}! ${cap(quemOrgW(c.org))} inventou ${c.desc} e, quando você abriu a porta, ${nv} pessoas gritaram "SURPRESA!" ao mesmo tempo${vieram.length ? ': ' + comResto(vieram, nv - (c.cv.named - 1), 'surpresa') : ''}.`;
     const falt = quemFaltou(c.cv, G);
     return { t: surpresaFim(G, c, [lead].concat(falt).join(' ')), c: 'good' };
   }
@@ -951,7 +1005,7 @@ EVX({
   setup: G => { const c = surpresaCtx(G); if (c) st(G).pop = G.year; return c; },
   text: (G, c) => {
     const vieram = quemVeio(c.cv, c.org.p);
-    return `${cap(quemOrgW(c.org))} inventou ${c.desc} pra te tirar de casa. Na volta, a luz da sala estava apagada e lá dentro alguém tossiu. Quando você acendeu: "SURPRESA!"${vieram.length ? `. Estavam lá ${lista(vieram)}` : ''}, e mais um monte de gente.`;
+    return `${cap(quemOrgW(c.org))} inventou ${c.desc} pra te tirar de casa. Na volta, a luz da sala estava apagada e lá dentro alguém tossiu. Quando você acendeu: "SURPRESA!". Estavam lá ${vieram.length ? `${lista(vieram)}, e mais um monte de gente` : 'os vizinhos, a moça da padaria e um monte de gente agachada atrás do sofá'}.`;
   },
   choices: [
     { t: 'Chorar de emoção', fx: (G, c) => { S('hap', 3); return { t: surpresaFim(G, c, [`Você chorou antes do parabéns, durante o parabéns e depois do parabéns. ${F(c.org.p)} chorou junto.`].concat(quemFaltou(c.cv, G)).join(' ')), c: 'good' }; } },
@@ -1032,7 +1086,7 @@ const chaCasa = async () => {
   const c = { viz: cv.viz, x: one(ad) };
   const mom = vary('cha_mom', CHA_MOM, c);
   const nome = h.name ? String(h.name).replace(/ \(na planta\)$/, '') : 'casa nova';
-  const t = `🏠 Chá de casa nova (${nome}), com ${cv.n} pessoas${vieram.length ? ': ' + lista(vieram) : ''}. Presentes: ${lista(pr)}. ${mom || ''} Conta: ${R$(total)}.`.replace(/\s+/g, ' ');
+  const t = `🏠 Chá de casa nova (${nome}), com ${pess(cv.n - 1)}${vieram.length ? ': ' + comResto(vieram, cv.n - 1 - cv.named, 'casa') : ''}. Presentes: ${lista(pr)}. ${mom || ''} Conta: ${R$(total)}.`.replace(/\s+/g, ' ');
   s.hw.push(h.uid); if (s.hw.length > 12) s.hw.splice(0, s.hw.length - 12);
   efeitos(G, cv, 4, 7);
   const H = B.sys.home; if (G.hm && typeof G.hm.astral === 'number') G.hm.astral = B.clamp(G.hm.astral + 4);
@@ -1052,11 +1106,13 @@ const DESP = {
     c => `🎈 Despedida ${deCid(c.de)} ${c.lugar}, com ${lista(c.ch)}. ${c.x ? F(c.x) : 'Alguém'} ficou ${c.x ? gp(c.x, 'encarregado', 'encarregada') : 'encarregado'} de mandar foto da rua todo mês, "pra você não esquecer". Você não vai esquecer.`
   ],
   pais: [
-    c => `🎈 Despedida antes do embarque: ${lista(c.ch)} ${c.v('fez um churrasco, assinou', 'fizeram um churrasco, assinaram')} uma bandeira ${c.band} pra você levar e ${c.v('escondeu', 'esconderam')} três potes de doce de leite na sua mala "pra saudade".`,
+    c => `🎈 Despedida antes do embarque: ${lista(c.ch)} ${c.v('fez um churrasco, assinou', 'fizeram um churrasco, assinaram')} uma bandeira ${c.band} pra você levar e ${c.v('escondeu', 'esconderam')} ${c.doce} na sua mala "pra saudade".`,
     c => `🎈 No aeroporto, ${lista(c.ch)} ${c.v('apareceu', 'apareceram')} com cartaz, balão e choro coletivo. O segurança perguntou se era casamento. Era despedida, que é quase a mesma coisa.`,
-    c => `🎈 A despedida foi ${c.lugar}, com ${lista(c.ch)}. Na saída, ${c.x ? F(c.x) : 'alguém'} te entregou um envelope "pra abrir só lá". Era uma foto de todo mundo e um bilhete: "não volta com sotaque".`
+    c => `🎈 A despedida foi ${c.lugar}, com ${lista(c.ch)}. Na saída, ${c.x ? F(c.x) : 'alguém'} te entregou um envelope "pra abrir só lá". Era uma foto de todo mundo e um bilhete: "${c.casa ? 'não perde o sotaque daqui' : 'não volta com sotaque'}".`
   ]
 };
+// o que vai escondido na mala, conforme o país de onde se sai
+const DOCE = { BR: 'três potes de doce de leite', PT: 'duas caixas de pastel de nata', AO: 'um pacote de doce de ginguba', US: 'três potes de pasta de amendoim', CA: 'duas garrafas de xarope de bordo', GB: 'quatro caixas de chá', AU: 'três pacotes de biscoito de aveia', JP: 'uma coleção de biscoitos de arroz', KR: 'um pote de kimchi muito bem fechado', AR: 'duas caixas de alfajor', ES: 'três barras de torrone', MX: 'um saco de doce de tamarindo', FR: 'três potes de geleia de damasco', IT: 'dois pacotes de biscoito de amêndoa', DE: 'uma lata de biscoito de gengibre', BO: 'um bolinho real embrulhado em papel com brasão' };
 // de0/ct0: cidade e país de onde você está saindo (a turma e a família contam a partir de lá)
 const despedida = (G, tipo, de0, ct0) => {
   if (!G || !G.me || G.dead || G.me.age < 16) return null;
@@ -1070,12 +1126,12 @@ const despedida = (G, tipo, de0, ct0) => {
   if (!ps.length || !B.chance(0.85)) return null;
   const ch = [];
   const pp = ps.filter(p => p.rel === 'mae' || p.rel === 'pai');
-  if (pp.length === 2) ch.push('seus pais'); else if (pp.length) ch.push(quem(pp[0]));
+  if (pp.length === 2) ch.push(paisM(pp)); else if (pp.length) ch.push(quem(pp[0]));
   const outros = ps.filter(p => !pp.includes(p) && !tm.includes(p)).slice(0, 2);
   outros.forEach(p => ch.push(quem(p)));
   if (tm.length && T.nm) ch.push(`a turma ${NMt(T.nm)}`);
   const pl = ch.length > 1 || pp.length === 2;
-  const c = { de: ref.city, ch, v: (a1, b1) => (pl ? b1 : a1), x: one(ps.filter(p => !['mae', 'pai'].includes(p.rel))), mae: pp.find(p => p.rel === 'mae'), lugar: B.pick(['no bar de sempre', 'na casa da sua mãe', 'na pracinha do bairro', 'num rodízio de pizza']), band: ref.country === 'BR' ? 'do Brasil' : doP(ref.country) };
+  const c = { de: ref.city, ch, v: (a1, b1) => (pl ? b1 : a1), x: one(ps.filter(p => !['mae', 'pai'].includes(p.rel))), mae: pp.find(p => p.rel === 'mae'), lugar: B.pick(longeDeCasa ? ['no bar de sempre', 'na pracinha do bairro', 'no apartamento apertado de alguém'] : ['no bar de sempre', pp.some(p => p.rel === 'mae') ? 'na casa da sua mãe' : 'na calçada da sua rua', 'na pracinha do bairro', 'num rodízio de pizza']), doce: DOCE[ref.country] || DOCE.BR, casa: longeDeCasa, band: ref.country === 'BR' ? 'do Brasil' : doP(ref.country) };
   if (!c.mae && c.lugar === 'na casa da sua mãe') c.lugar = 'no bar de sempre';
   const t = vary('desp_' + tipo, DESP[tipo], c);
   if (!t) return null;
@@ -1101,11 +1157,11 @@ const festaApos = (G, an) => {
       () => `🎂 Teve bolo de despedida, cartão assinado pela firma inteira e ${col ? F(col) + ' chorando mais que você' : 'gente que você nem conhecia chorando mais que você'}. Na saída, o porteiro bateu continência.`
     ], {});
   } else {
-    const fam = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 14), pais())).filter(Boolean);
-    const x = one(fam);
+    const fam = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 14), pais())).filter(p => p && aqui(G, p));
+    const x = one(fam) || one(B.friends().filter(p => aqui(G, p))), xN = x ? (AMIG.includes(x.rel) ? F(x) : quem(x)) : famAqui(G).length ? 'a família' : 'a vizinhança';
     t = vary('apos_c', [
-      () => `🎂 Pra comemorar a aposentadoria, ${x ? quem(x) : 'a família'} fez um almoço com faixa escrita "${g('Aposentado', 'Aposentada')}, enfim!" e um despertador embrulhado pra presente, "pra você jogar pela janela".`,
-      () => `🎂 A aposentadoria teve churrasco no domingo, com ${x ? quem(x) : 'a família'} na churrasqueira e um bolo em forma de rede. Você deitou na rede de verdade logo depois.`
+      () => `🎂 Pra comemorar a aposentadoria, ${xN} fez um almoço com faixa escrita "${g('Aposentado', 'Aposentada')}, enfim!" e um despertador embrulhado pra presente, "pra você jogar pela janela".`,
+      () => `🎂 A aposentadoria teve churrasco no domingo, com ${xN} na churrasqueira e um bolo em forma de rede. Você deitou na rede de verdade logo depois.`
     ], {});
     cols.length = 0;
   }
@@ -1140,7 +1196,7 @@ const viewFesta = () => {
   const aberto = R && R.y === G.year && R.k === 'aberto';
   const casa = casaNova(G, s);
   if (aberto) {
-    const intro = a === 18 && !pais().length ? 'Maioridade! Agora a festa, e a conta, são com você.' : INTRO[a];
+    const intro = a === 18 ? (pais().length ? INTRO[18].replace('dos seus pais', dosPais(pais())) : 'Maioridade! Agora a festa, e a conta, são com você.') : a === 80 && famAqui(G).length < 2 ? 'Oitenta! E ainda sobra fôlego pra escolher o sabor do bolo.' : INTRO[a];
     items.push({ note: esc(royalOn(G) ? 'O cerimonial da Casa Real aguarda as suas ordens.' : fora(G) ? 'Longe de casa: festa com os amigos de lá e a família por chamada de vídeo.' : (intro || `${a} anos: dá pra comemorar do seu jeito.`)) });
     const lu = R.l ? lutoDe(G) : null;
     if (R.l) items.push({ note: esc(`🕯️ Ano de luto${lu ? `, sem ${falecido(lu)}` : ''}. Ninguém vai estranhar se a festa ficar pra depois; um jantar pequeno também é comemoração.`) });
@@ -1154,8 +1210,8 @@ const viewFesta = () => {
       let sub = e.d;
       if (casaCheia) sub = 'A casa já teve festa este ano';
       else if (falta) sub = `Faltam ${R$(dv.voce - G.money)}`;
-      else if (e.k !== 'viagem' && e.k !== 'palacio') sub += ` · uns ${cv.n} convidados`;
-      if (dv.pais > 0 && !casaCheia) sub += dv.voce > 0 ? ' · seus pais ajudam' : ' · seus pais pagam';
+      else if (e.k !== 'viagem' && e.k !== 'palacio') sub += cv.n > 1 ? ` · uns ${cv.n} convidados` : ' · só você e quem passar na porta';
+      if (dv.pais > 0 && !casaCheia) sub += ` · ${paisM(dv.ps)} ${dv.voce > 0 ? (dv.ps.length > 1 ? 'ajudam' : 'ajuda') : dv.ps.length > 1 ? 'pagam' : 'paga'}`;
       items.push({ icon: e.icon, t: e.n, s: sub, r: tot > 0 ? R$(dv.voce > 0 ? dv.voce : tot) : 'grátis', dis: casaCheia || falta, hot: R.l && e.k === 'jantar', fn: () => UI().act(() => darFesta(e.k)) });
     }
     items.push({ icon: '🙈', t: 'Deixar passar', s: R.l ? 'Sugerido neste ano' : 'Sem festa este ano (ninguém precisa saber a idade)', fn: () => UI().act(pular) });
@@ -1168,7 +1224,7 @@ const viewFesta = () => {
   if (casa) {
     const cv = convidados(G, 'casa', false), tot = P(custoBase(G, 'casa', cv.n));
     items.push({ h: 'Casa nova' });
-    items.push({ icon: '🏠', t: 'Chá de casa nova', s: `${String(casa.name || 'Casa nova').replace(/ \(na planta\)$/, '')} · uns ${cv.n} convidados${G.money < tot ? ` · faltam ${R$(tot - G.money)}` : ''}`, r: R$(tot), dis: G.money < tot, fn: () => UI().act(chaCasa) });
+    items.push({ icon: '🏠', t: 'Chá de casa nova', s: `${String(casa.name || 'Casa nova').replace(/ \(na planta\)$/, '')} · ${cv.n > 1 ? `uns ${cv.n} convidados` : 'convidados: os vizinhos'}${G.money < tot ? ` · faltam ${R$(tot - G.money)}` : ''}`, r: R$(tot), dis: G.money < tot, fn: () => UI().act(chaCasa) });
   }
   if (!aberto && !casa) items.push({ empty: 'Nenhuma festa pendente por enquanto.' });
   if (s.h.length) items.push({ icon: '🎉', t: 'Minhas festas', s: `${s.h.length === 1 ? '1 registro' : s.h.length + ' registros'}`, go: true, fn: () => UI().push(viewMinhas) });
@@ -1200,7 +1256,7 @@ const viewMinhas = () => {
   const best = fs.slice().sort((x, y) => (y.s || 0) - (x.s || 0))[0];
   if (best) {
     items.push({ h: 'A mais memorável' });
-    items.push({ icon: ICON_T[best.t] || '🎉', t: best.k === 'niver' ? `${best.a} anos · ${best.nm}` : best.nm, s: best.x || `${best.n} convidados`, r: String(best.y) });
+    items.push({ icon: ICON_T[best.t] || '🎉', t: best.k === 'niver' ? `${best.a} anos · ${best.nm}` : best.nm, s: best.x || (best.n > 1 ? `${best.n} convidados` : 'Festa pequena'), r: String(best.y) });
   }
   const ranking = Object.entries(s.g).map(([id, n]) => [B.npc(id), n]).filter(x => x[0] && x[0].rel !== 'pet' && x[1] >= 2).sort((x, y) => y[1] - x[1]).slice(0, 3);
   if (ranking.length) {
@@ -1210,7 +1266,7 @@ const viewMinhas = () => {
   items.push({ h: 'Todas as festas' });
   for (const e of s.h.slice().reverse()) {
     const t = e.k === 'niver' ? `${e.a} anos · ${e.nm}` : e.nm;
-    items.push({ icon: ICON_T[e.t] || NOME_K[e.k] || '🎉', t, s: e.t === 'pulou' ? 'Sem festa' : `${e.n ? e.n + ' pessoas · ' : ''}${e.a} anos`, r: String(e.y), fn: e.x ? () => UI().info(t, e.x, ICON_T[e.t] || '🎉') : null });
+    items.push({ icon: ICON_T[e.t] || NOME_K[e.k] || '🎉', t, s: e.t === 'pulou' ? 'Sem festa' : `${e.n ? pess(e.n) + ' · ' : ''}${e.a} anos`, r: String(e.y), fn: e.x ? () => UI().info(t, e.x, ICON_T[e.t] || '🎉') : null });
   }
   const outras = [];
   for (const m of (G.moments || [])) for (const [re, ic, f] of OUTRAS) { const r = re.exec(m.t || ''); if (r) { outras.push({ icon: ic, t: f(r), s: `${m.age} anos`, r: String(m.year || '') }); break; } }

@@ -247,8 +247,8 @@ C.apply = async d => {
   if (!B.limit('apply_' + d.id, 1)) return { t: 'Você já se candidatou a essa vaga este ano. Aguarde.', icon: '⏳' };
   const r = d.req || {};
   if (d.concurso) {
-    const q = await B.mini.quiz({ title: 'Concurso: ' + d.name, sub: 'Acerte 4 de 5 para passar (ou chegue perto e conte com a sorte).', n: 5, lvl: [2, 3], time: 16 });
-    const score = q.correct + (G.me.int >= (r.int || 0) + 25 ? 1 : 0) + (B.trait('sortudo') && B.chance(0.3) ? 1 : 0);
+    const q = await B.mini.quiz({ title: 'Concurso: ' + B.jt(d.name), sub: 'Acerte 4 de 5 para passar (ou chegue perto e conte com a sorte).', n: 5, lvl: [2, 3], time: 16 });
+    const score = q.correct + (G.me.int >= (r.int || 0) + 25 ? 1 : 0) + (B.trait('sortudo') && !q.perdeuEmpate && B.chance(0.3) ? 1 : 0);
     if (score >= 4) { B.setFlag('passouConcurso'); return C.hire(d, 'após passar no concurso público'); }
     return { t: `Você fez a prova do concurso e acertou ${q.correct}/5. Não passou, mas o cursinho já ligou oferecendo matrícula pro ano que vem.`, icon: '📝', c: 'bad' };
   }
@@ -267,13 +267,13 @@ C.apply = async d => {
 const jobRow = d => {
   const why = C.check(d);
   const sal = B.price(d.ladder[0][1]);
-  return { icon: d.icon, t: d.name, s: why.length ? 'Requer: ' + why.join(', ') : (d.concurso ? 'Concurso público · ' : '') + (d.desc || ''), r: B.fmt(sal), dis: why.length > 0, peek: true, fn: () => UI().push(() => C.viewJob(d)) };
+  return { icon: d.icon, t: B.jt(d.name), s: why.length ? 'Requer: ' + why.join(', ') : (d.concurso ? 'Concurso público · ' : '') + (d.desc || ''), r: B.fmt(sal), dis: why.length > 0, peek: true, fn: () => UI().push(() => C.viewJob(d)) };
 };
 C.viewJob = d => {
   const why = C.check(d);
   return {
-    title: d.name,
-    top: `<div class="prof"><div class="pa" style="font-size:52px">${d.icon}</div><div><h4>${B.esc(d.name)}</h4><p>${B.esc(d.cat || '')}${d.concurso ? ' · concurso público' : ''}${d.pt ? ' · meio período' : ''}</p></div></div><p class="note">${B.esc(d.desc || '')}</p>`,
+    title: B.jt(d.name),
+    top: `<div class="prof"><div class="pa" style="font-size:52px">${d.icon}</div><div><h4>${B.esc(B.jt(d.name))}</h4><p>${B.esc(d.cat || '')}${d.concurso ? ' · concurso público' : ''}${d.pt && d.cat !== 'Meio período' ? ' · meio período' : ''}</p></div></div><p class="note">${B.esc(d.desc || '')}</p>`,
     items: [
       { h: 'Plano de carreira' },
       ...d.ladder.map((l, i) => ({ icon: ['🌱', '🌿', '🌳', '🏆', '👑', '💎'][i] || '⭐', t: B.jt(l[0]), s: C.minAge(d, i) ? `a partir dos ${C.minAge(d, i)} anos` : '', r: B.fmt(B.price(l[1])) + '/ano' })),
@@ -453,9 +453,9 @@ C.view = () => {
   items.push(...C.items());
   if (a >= 14 && !G.flags.retired) {
     items.push({ h: 'Trabalho' });
-    items.push({ icon: '🔎', t: G.job ? 'Procurar outro emprego' : 'Procurar emprego', s: `${B.JOBS.length} profissões`, go: true, fn: () => UI().push(C.viewJobs) });
+    items.push({ k: 'vagas', icon: '🔎', t: G.job ? 'Procurar outro emprego' : 'Procurar emprego', s: `${B.JOBS.length} profissões`, go: true, fn: () => UI().push(C.viewJobs) });
   }
-  if (a >= 10) items.push({ icon: '🧰', t: 'Bicos', s: 'Dinheiro rápido', go: true, fn: () => UI().push(C.viewGigs) });
+  if (a >= 10) items.push({ k: 'bicos', icon: '🧰', t: 'Bicos', s: 'Dinheiro rápido', go: true, fn: () => UI().push(C.viewGigs) });
   if (B.sys.special && a >= 6) items.push(...B.sys.special.items());
   if (a >= 55 && !G.flags.retired && !mlReserve(G)) {
     const r = C.retireRule(G), y = Math.floor(G.flags.inssYears || 0);

@@ -88,7 +88,10 @@ const cnhFlow = async () => {
   // ansioso: menos tempo por questão e ponteiro mais rápido na baliza (o nervosismo está na prova, não num sorteio depois dela)
   const teo = await B.mini.quiz({ title: '📝 Prova teórica', sub: ansioso ? 'Acerte 3 de 4. Respira.' : 'Acerte 3 de 4', n: 4, pool: B.DRIVING.length ? B.DRIVING : null, time: ansioso ? 13 : 20 });
   if (teo.correct < 3) return { t: pick('vl_teo_ruim', [`Reprovad${B.o()} na prova teórica (${teo.correct}/4). A placa de "dê a preferência" parecia pegadinha.`, `Reprovad${B.o()} na teórica (${teo.correct}/4). Você jura que duas respostas estavam certas ao mesmo tempo.`, `Reprovad${B.o()} na prova teórica (${teo.correct}/4). O simulado mentiu, ou você mentiu para o simulado.`]) + ree, icon: '📝', c: 'bad' };
-  const pr = await B.mini.timing({ title: '🚦 Prova prática', sub: 'Baliza! Pare na vaga (zona verde).', speed: ansioso ? 1.4 : 1.1 });
+  // prova prática: a baliza do mini3.js (0..2; pulou = 1); sem ele, o ponteiro de sempre
+  const mp = B.m3 && B.m3.play ? await B.m3.play('baliza', { title: '🚦 Prova prática', sub: 'Puxe o carro com o dedo e estacione na vaga.', diff: ansioso ? 1 : 0 }) : null;
+  const pr = mp ? mp.q : await B.mini.timing({ title: '🚦 Prova prática', sub: 'Baliza! Pare na vaga (zona verde).', speed: ansioso ? 1.4 : 1.1 });
+  if (mp && mp.quit) return { t: `Você desligou o carro no meio da baliza e desceu. O examinador anotou "desistiu", com um rostinho triste.${ree}`, icon: '🚧', c: 'bad' };
   if (pr === 0) return { t: pick('vl_pratica_ruim', ['Você encostou no cone da baliza com a delicadeza de um caminhão de mudança.', 'Você esqueceu a seta na primeira curva. O examinador fez um risquinho e um suspiro.', 'O carro parou na vaga do lado. A vaga certa ficou só olhando.']) + ` Reprovad${B.o()}.${ree}`, icon: '🚧', c: 'bad' };
   if (pr === 1 && ansioso && B.chance(0.35)) return { t: `A baliza até saiu, mas o nervosismo veio depois: o carro morreu três vezes na subida e a seta foi para o lado errado. Reprovad${B.o()}.${ree}`, icon: '🚧', c: 'bad' };
   lic(G).carro = G.year;

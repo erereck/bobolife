@@ -108,7 +108,7 @@ const noSenior = c => !!(SN_DONO[c.id] && snTem());
 // ---------- regras de matrícula: devolve o motivo de bloqueio ou null ----------
 CS.why = (c, G = B.G) => {
   const s = st(G), a = G.me.age;
-  if (noSenior(c)) return 'Fica em Atividades → Melhor idade.';
+  if (noSenior(c)) return 'Fica em Ações → Melhor idade.';
   if (G.prison || B.away() || royalOn(G)) return 'Não dá para se matricular agora.';
   if (s.cur && s.cur.id === c.id) return 'Você já está matriculad' + B.o() + ' nele.';
   if (s.cur) return 'Um curso por vez: termine (ou tranque) o atual antes.';
@@ -297,7 +297,7 @@ CS.exam = async () => {
   const q = await B.mini.quiz({ title: 'Prova do concurso', sub: 'Acerte 3 de 5 para passar.', n: 5, lvl: [2, 3], time: 16 });
   return UI().act(() => {
     if (!B.limit('cs_exam', 1)) return { t: 'A prova só acontece uma vez por ano.', icon: '📝', toast: true };
-    const score = q.correct + (B.trait('sortudo') && B.chance(0.3) ? 1 : 0);
+    const score = q.correct + (B.trait('sortudo') && !q.perdeuEmpate && B.chance(0.3) ? 1 : 0);
     if (score < 3) return { t: `Você acertou ${q.correct}/5 e não passou. O cursinho mandou um "a gente se vê no ano que vem".`, icon: '📝', c: 'bad', keep: true };
     const d = CS.pickConcurso();
     if (!d) return { t: 'Você passou, mas as vagas saíram todas para quem tinha diploma de sobra.', icon: '📝', c: 'bad', keep: true };
@@ -339,7 +339,7 @@ CS.view = () => {
     const deLa = idoso.filter(noSenior);
     if (deLa.length) items.push(a >= 60 && !G.prison && !B.away()
       ? { icon: B.g('👴', '👵'), t: 'Informática e UATI', s: 'Ficam em Melhor idade: um módulo ou semestre por ano, com certificado', go: true, fn: () => UI().push(B.sys.senior.view) }
-      : { icon: '🏛️', t: 'Informática e UATI', s: 'A partir dos 60, em Atividades → Melhor idade', dis: true });
+      : { icon: '🏛️', t: 'Informática e UATI', s: 'A partir dos 60, em Ações → Melhor idade', dis: true });
   }
   items.push({ h: 'Certificados', r: `${s.certs.length}` });
   items.push({ icon: '📜', t: 'Ver certificados', s: s.certs.length ? 'Sua lista de conquistas' : 'Nenhum ainda', go: true, fn: () => UI().push(CS.certView) });

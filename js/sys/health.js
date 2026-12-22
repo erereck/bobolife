@@ -15,6 +15,9 @@ const RISK = [
   ['parkinson', 62, 120, 0.008], ['pneumonia', 65, 120, 0.025], ['tuberculose', 18, 90, 0.003], ['chule', 12, 70, 0.01]
 ];
 
+// quantos anos depois da cura a doença pode voltar (99 = não volta: já teve caxumba, já operou a catarata)
+const VOLTA = { caxumba: 99, catapora: 99, catarata: 99, calvicie: 99, hipertensao: 8, hernia: 8, colesterol: 5, dengue: 4, depressao: 4, ansiedade: 4, enxaqueca: 4, gastrite: 4, pedrarim: 4, insonia: 3, conjuntivite: 3 };
+
 // doenças leves (sem diagnóstico formal no diário): frases variadas, sorteadas sem repetir na vida
 const LEVE = {
   gripe: () => [`Você pegou uma gripe daquelas: três dias de cama, chá com mel e ${B.age() < 18 ? 'novela da tarde com a família' : 'atestado amassado no bolso'}.`, 'Gripe forte: você passou uma semana espirrando em sequências de sete, como quem conta.', 'A gripe que estava rodando a cidade chegou em você. Você perdeu o paladar e a dignidade, nessa ordem.', 'Gripe: febre, cobertor no calor de 30 graus e uma canja que resolveu mais que o remédio.', 'Você ficou gripad' + B.o() + ' e descobriu que o lenço de papel acaba sempre na hora errada.', 'Uma gripe te derrubou por quatro dias. No quinto, você jurou que nunca mais sairia de cabelo molhado. Mentira.'],
@@ -36,6 +39,15 @@ const semGrana = (cost, o) => (B.age() < 18 ? `Seus pais não têm ${B.fmt(cost)
 H.payCare = payCare;
 const fora = () => B.G.country !== 'BR'; // morando fora: rede pública local, sem SUS nem CAPS
 
+// a frase da cura muda de uma doença para outra ('catarata' fica fixa: saude2.js procura esse texto)
+const CURAS = ['Você se recuperou de #.', 'Alta médica: você está livre de #.', 'Exame limpo: nem sinal de #.', 'Página virada: você se curou de #.'];
+const curou = def => (def.name === 'catarata' ? CURAS[0] : ['terapia', 'rehab'].includes(def.cure) ? B.pick([CURAS[0], CURAS[3]]) : B.freshPick('cura', CURAS)).replace('#', def.name);
+// linha da cura: doença que passa sozinha ou com remédio, sem risco, é cor no diário enxuto; o resto sai sempre
+const cura = (def, yrs, t, c) => {
+  if (B.enxuto() && !def.lethal && !def.chronic && (def.hit || 0) <= 5 && ['auto', 'med'].includes(def.cure) && yrs <= 2) B.cor({ k: 'cura', p: 2, fn: () => ({ t, c }) });
+  else B.log(t, c);
+};
+
 B.on('year', G => {
   const a = G.me.age, me = G.me;
   // doenças existentes
@@ -54,9 +66,10 @@ B.on('year', G => {
     if (def.int) B.stat('int', def.int);
     if (def.look && d.yrs === 1) B.stat('look', def.look);
     // curas espontâneas: pais levam a criança ao médico, adultos se automedicam
-    const pc = { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
+    const pc = d.id === 'calvicie' ? 0 : { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
     // gripe e resfriado passam sem linha no diário (eram dezenas de "você se recuperou" iguais por vida)
-    if (pc && B.chance(pc)) { B.cure(d.id); if ((def.hit > 0 || def.look) && !LEVE[d.id]) B.log(a < 18 && def.cure !== 'auto' && levou() ? `${levou()} ${levou() === 'Seus pais' ? 'te levaram' : 'te levou'} ao médico e você se curou de ${def.name}.` : `Você se recuperou de ${def.name}.`, 'good'); continue; }
+    // no diário enxuto, a cura de doença leve é cor: a linha que conta é a do diagnóstico
+    if (pc && B.chance(pc)) { B.cure(d.id); if ((def.hit > 0 || def.look) && !LEVE[d.id]) cura(def, d.yrs, a < 18 && def.cure !== 'auto' && levou() ? `${levou()} ${levou() === 'Seus pais' ? 'te levaram' : 'te levou'} ao médico e você se curou de ${def.name}.` : curou(def), 'good'); continue; }
     if (def.lethal && !d.treated && B.chance(def.lethal * (1 + d.yrs * 0.5))) { B.die(def.name); return; }
     if (d.id === 'acne' && a > 20) B.cure('acne');
   }
@@ -70,6 +83,7 @@ B.on('year', G => {
     if (n >= cap) break;
     if (a < mn || a > mx || B.hasDisease(id)) continue;
     if (id === 'catapora' && G.flags.hadCatapora) continue;
+    if (G.dh && G.dh[id] != null && G.year - G.dh[id] < (VOLTA[id] || 1)) continue;
     if (id === 'calvicie' && me.g === 'f') continue;
     let pp = p * mult;
     if ((id === 'depressao' || id === 'ansiedade') && me.hap < 30) pp *= 4;
@@ -78,8 +92,13 @@ B.on('year', G => {
     if (id === 'dengue' && G.country !== 'BR') pp *= 0.2;
     if (B.chance(pp)) {
       if (LEVE[id]) { // gripe e resfriado: pegam sem o "diagnosticado" de sempre; uma frase variada no máximo a cada 3 anos
-        G.dis.push({ id, yrs: 0 }); B.stat('hap', -B.rand(1, 4)); n++;
-        if (G.year - (G.flags.hl_leve || -99) >= 3) { G.flags.hl_leve = G.year; B.log(B.freshPick('hl_' + id, LEVE[id]()), 'bad'); }
+        n++;
+        const fala = G.year - (G.flags.hl_leve || -99) >= 3;
+        // no diário enxuto, ou a linha aparece ou a gripe não acontece (nada de humor caindo sem motivo)
+        if (fala || !B.enxuto()) B.cor({ k: 'leve', p: 1, fn: () => {
+          G.dis.push({ id, yrs: 0 }); B.stat('hap', -B.rand(1, 4));
+          if (fala) { G.flags.hl_leve = G.year; B.log(B.freshPick('hl_' + id, LEVE[id]()), 'bad'); }
+        } });
       } else if (B.disease(id)) { n++; if (id === 'catapora') G.flags.hadCatapora = true; }
     }
   }
@@ -142,7 +161,7 @@ H.treat = async id => {
   if (def.cure === 'cirurgia') opts.push({ t: pub ? 'Cirurgia no hospital público (fila longa)' : 'Cirurgia pelo SUS (fila longa)', p: 0.35, c: 0, risk: 0.04 }, { t: 'Cirurgia particular', p: 0.9, c: plan ? 3000 : (id === 'cancer' ? 180000 : 35000), risk: id === 'cancer' ? 0.08 : 0.02 });
   if (def.cure === 'terapia') opts.push({ t: pub ? 'Psicólogo da rede pública' : 'Psicólogo do SUS (CAPS)', p: 0.35, c: 0 }, { t: 'Psicólogo particular', p: 0.6, c: 6000 }, { t: 'Psiquiatra + terapia', p: 0.8, c: plan ? 4000 : 12000 });
   if (def.cure === 'rehab') opts.push({ t: 'Grupo de apoio (grátis)', p: 0.3, c: 0 }, { t: 'Clínica de reabilitação', p: 0.7, c: 45000 });
-  if (def.cure === 'none') opts.push({ t: 'Tratamento contínuo (controle)', p: 0, c: 3000, ctrl: true });
+  if (def.cure === 'none') opts.push({ t: pub ? 'Rede pública — acompanhamento' : 'SUS — acompanhamento no posto', p: 0, c: 0, ctrl: 1 }, { t: 'Tratamento particular', p: 0, c: plan ? 0 : 3000, ctrl: 3 });
   if (id === 'cancer') opts.push({ t: 'Quimioterapia', p: 0.55, c: plan ? 5000 : 90000 });
   opts.push({ t: 'Deixar pra lá' });
   const i = await UI().modal({ icon: def.icon, title: B.cap(def.name), text: `Como você quer tratar?${plan ? ' (Plano de saúde cobre parte)' : ''}${B.age() < 18 ? ' (Quem paga são seus pais.)' : ''}`, choices: opts.map(o => ({ t: o.t + (o.c ? ' · ' + B.fmt(B.price(o.c)) : o.p != null ? ' · grátis' : '') })) });
@@ -150,7 +169,7 @@ H.treat = async id => {
   if (!B.limit('treat_' + id, 1)) return { t: 'Você já tentou tratar isso este ano. Aguarde.', icon: '⏳' };
   const cost = B.price(o.c);
   if (cost && !payCare(cost)) return { t: semGrana(cost, 'esse tratamento') || `O tratamento custa ${B.fmt(cost)}. Você não tem.`, icon: '💸', c: 'bad' };
-  if (o.ctrl) { d.treated = true; B.stat('hea', 3); return { t: `Você começou o tratamento contínuo para ${def.name}. Os sintomas diminuíram.`, icon: '💊', c: 'good' }; }
+  if (o.ctrl) { d.treated = true; B.stat('hea', o.ctrl); return { t: `Você começou o tratamento contínuo para ${def.name}. ${o.ctrl === 1 ? (pub ? 'O hospital da cidade marcou os retornos e entregou os remédios.' : 'O posto marcou os retornos e entregou os remédios de graça.') : 'O médico atendeu na hora marcada, que é quase um sintoma novo.'} Os sintomas diminuíram.`, icon: '💊', c: 'good' }; }
   if (o.risk && B.chance(o.risk)) { B.die('complicações na cirurgia'); return { t: 'Houve complicações graves na cirurgia...', icon: '🕯️', c: 'bad big' }; }
   if (B.chance(o.p)) { B.cure(id); B.stat('hea', B.rand(3, 10)); B.stat('hap', 5); if (id === 'cancer') { B.memory('Venceu o câncer', '🎗️'); B.setFlag('beatCancer'); } return { t: `O tratamento funcionou! Você está curad${B.o()} de ${def.name}.`, icon: '✅', c: 'good' + (id === 'cancer' ? ' big' : '') }; }
   d.treated = true;

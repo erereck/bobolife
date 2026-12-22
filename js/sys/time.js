@@ -146,7 +146,7 @@ const pickT = (s, key, arr, args) => {
   let u = Array.isArray(s.fp[key]) ? s.fp[key] : [];
   let free = idx.filter(i => !u.includes(i));
   if (!free.length) { u = []; free = idx; }
-  const i = B.pick(free); u.push(i); s.fp[key] = u.slice(-10);
+  const i = B.fresco ? B.fresco('tc_' + key, free) : B.pick(free); u.push(i); s.fp[key] = u.slice(-10);
   return outs[i];
 };
 // linha sorteada só quando o ano ainda não tem linha do time (senão a frase seria "gasta" sem aparecer)
@@ -311,7 +311,7 @@ const L = {
     kid: [
       x => `🏆 O ${x.T} foi campeão! ${x.by ? cap(x.byq) + ' te pôs nos ombros' : 'Te puseram nos ombros'} pra ver a festa na rua e você ganhou um picolé da cor do time. Melhor dia da vida.`,
       x => `🏆 O ${x.T} foi campeão e a sua casa virou festa: panela batendo, rojão no quintal e você pulando no sofá sem ninguém mandar parar.`,
-      x => `🏆 Campeão! Você foi pra escola com a cara pintada de ${x.cor} e a professora deixou, só dessa vez.`
+      x => `🏆 O ${x.T} é campeão! Você foi pra escola com a cara pintada de ${x.cor} e a professora deixou, só dessa vez.`
     ],
     meh: [
       x => `🏆 O ${x.T} foi campeão ${x.lgC}. Você soube pelo foguetório das onze da noite e comemorou mesmo assim, por educação.`,
@@ -706,13 +706,15 @@ B.on('year', G => {
     socioYear(G, s);
     if (!isT(s.t)) { alone(G, s); people(G, s, null); return; }
     const r = sim(G, s), x = r.x;
-    if (a >= 5 && r.kind) { sente(G, s, r.kind); momentos(G, s, r.kind, x); say(G, s, render(G, s, r.kind, x), L[r.kind].c, true); }
+    // vice é notícia pequena: no diário enxuto disputa a vaga de cor do ano (o humor só cai se a linha sair)
+    if (a >= 5 && r.kind === 'vice') B.cor({ k: 'tc_ano', p: 3, fn: () => { if (s.ln === G.year && B.enxuto()) return; sente(G, s, 'vice'); say(G, s, render(G, s, 'vice', x), L.vice.c, true); } });
+    else if (a >= 5 && r.kind) { sente(G, s, r.kind); momentos(G, s, r.kind, x); say(G, s, render(G, s, r.kind, x), L[r.kind].c, true); }
     proYear(G, s, x);
     if (a >= 5 && !s.i5 && livre(G) && (s.cd !== 1 || a > 8)) { if (sayP(G, s, 'intro', INTRO, [x])) s.i5 = 1; }
     people(G, s, x);
     if (a >= 5 && s.ln !== G.year) {
       const lowFv = s.fv < 30 ? 0.4 : 1, ch = (a < 12 ? 0.35 : 0.45) * lowFv;
-      if (B.chance(ch)) { const m = minor(G, s, r); if (m && say(G, s, m[0], m[1])) { if (m[2]) sente(G, s, m[2]); } }
+      if (B.chance(ch)) B.cor({ k: 'tc_ano', p: 2, fn: () => { if (s.ln === G.year) return; const m = minor(G, s, r); if (m && say(G, s, m[0], m[1])) { if (m[2]) sente(G, s, m[2]); } } });
     }
     // paixão: cresce na infância com quem batizou por perto, esfria devagar sem ir ao estádio nem nada
     if (a < 13 && byNpc(G, s)) s.fv = B.clamp(s.fv + 1);

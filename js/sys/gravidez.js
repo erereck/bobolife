@@ -164,7 +164,7 @@ const reacaoPar = (x, p) => {
   return fresh('rpar', [
     `${F(x)} chorou, riu, chorou de novo e foi pesquisar carrinho de bebê às duas da manhã.`,
     `${F(x)} ligou pra mãe ${dele(x)} antes de você terminar a frase.`,
-    `${F(x)} te abraçou tão forte que o teste de farmácia voou pro box do banheiro.`,
+    `${F(x)} te abraçou tão forte que os óculos de alguém foram parar no chão.`,
     p.pl && `Depois de tantos meses tentando, ${F(x)} só conseguiu dizer "é sério?" umas quinze vezes.`
   ]);
 };
@@ -869,7 +869,7 @@ if (typeof PE.adopt === 'function') {
     const G = B.G; if (!G || G.dead) return null;
     const s = st(G);
     if (s.ad) return { t: `Você já está na fila da adoção, com o perfil "${(PERFIS[s.ad.pf] || PERFIS.cri).n}". Previsão: ${s.ad.d}.`, icon: '📄' };
-    if (away() || preso(G) || B.age() < 21 || B.used('adopt') >= 1 || B.cash() < B.price(8000)) return a0.apply(this, arguments);
+    if (away() || preso(G) || B.age() < 18 || B.used('adopt') >= 1 || B.cash() < B.price(8000)) return a0.apply(this, arguments);
     const pt = B.partner();
     const i = await UI().modal({ icon: '📄', title: 'Adoção', text: `Antes da fila vem a habilitação: curso preparatório, entrevista com a psicóloga e visita da assistente social (${R$(B.price(8000))} em processos). Qual perfil de criança ${pt ? 'vocês podem' : 'você pode'} receber?`, choices: [{ t: 'Bebê de até 2 anos · fila de uns 2 anos' }, { t: 'Criança de 3 a 7 anos · cerca de 1 ano' }, { t: 'Grupo de irmãos · cerca de 1 ano' }, { t: 'Cancelar' }] });
     const pf = ['bebe', 'cri', 'irm'][i];
@@ -882,6 +882,10 @@ const chegada = (G, s) => {
   const ad = s.ad; s.ad = null;
   const pt = npc(ad.pid), other = pt && pt.alive && PAR_REL.includes(pt.rel) && pt.rel !== 'amante' ? pt : B.partner() || null;
   const anos = ad.pf === 'bebe' ? [B.rand(0, 1)] : ad.pf === 'cri' ? [B.rand(3, 7)] : (() => { const a = B.rand(4, 9); return [a, B.clamp(a + B.pick([-3, -2, -1, 1, 2, 3]), 2, 12)]; })();
+  /* a lei pede 16 anos de diferença entre quem adota e a criança */
+  const teto = Math.max(1, G.me.age - 16);
+  anos.forEach((v, j) => { anos[j] = Math.min(v, teto); });
+  if (anos.length > 1 && anos[0] === anos[1]) anos[1] = Math.max(0, anos[0] - 1);
   const ks = [];
   for (const a of anos) {
     const sx = sexo(), first = B.freshName(sx, G.country);

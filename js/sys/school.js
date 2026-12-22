@@ -14,6 +14,7 @@ const profDia1 = G => {
 };
 // média do boletim (0 a 10, com vírgula) a partir da nota geral (0 a 100)
 const mediaTxt = g => ((g || 0) / 10).toFixed(1).replace('.', ',');
+const pts = d => `${mediaTxt(d)} ponto${d >= 20 ? 's' : ''}`; // a nota interna vai de 0 a 100; na tela, sempre de 0 a 10
 // aprovação no fundamental e no médio: decide pela nota do ano (a mesma que vira a média do boletim)
 //  · 1º e 2º ano: ciclo de alfabetização, sem reprovação
 //  · dois anos atrás da idade certa: segue com a turma (correção de fluxo); ninguém fica no fundamental aos 18
@@ -146,7 +147,7 @@ B.on('year', G => {
     return;
   }
   // faculdade / técnico / pós
-  if (e.grade < 20 && B.chance(0.4)) { B.log(`Você reprovou em várias matérias e perdeu o ano ${e.stage === 'tecnico' ? 'no curso técnico' : e.stage === 'pos' ? 'na pós' : 'na faculdade'}. Nota: ${e.grade}.`, 'bad'); B.stat('hap', -6); return; }
+  if (e.grade < 20 && B.chance(0.4)) { B.log(`Você reprovou em várias matérias e perdeu o ano ${e.stage === 'tecnico' ? 'no curso técnico' : e.stage === 'pos' ? 'na pós' : 'na faculdade'}. Nota: ${mediaTxt(e.grade)}.`, 'bad'); B.stat('hap', -6); return; }
   e.year++;
   const m = B.majorDef(e.major);
   const yrs = e.stage === 'pos' ? (e.posLevel === 6 ? 4 : 2) : (m ? m.yrs : 4);
@@ -266,7 +267,7 @@ S.graduate = G => {
   // próximo passo: lembrar das vagas da área (o diploma tem que levar a algum lugar)
   if (e.stage !== 'pos' && m) {
     const area = (B.JOBS || []).filter(d => d.req && d.req.major && d.req.major.includes(m.id) && !d.concurso).map(d => (B.jt ? B.jt(d.name) : d.name)); // cargo no gênero de quem se formou
-    if (area.length && (!G.job || !(B.jobDef(G.job.id) || {}).req || !((B.jobDef(G.job.id).req.major || []).includes(m.id)))) B.log(`💼 Diploma na mão, vaga na área: ${area.slice(0, 3).join(', ')}. Procure em Carreira → Empregos.`);
+    if (area.length && (!G.job || !(B.jobDef(G.job.id) || {}).req || !((B.jobDef(G.job.id).req.major || []).includes(m.id)))) B.log(`💼 Diploma na mão, vaga na área: ${area.slice(0, 3).join(', ')}. Procure em Carreira → Procurar emprego.`);
   }
   B.stat('hap', 12); B.confetti();
   e.stage = 'done'; e.year = 0; e.cost = 0; e.scholar = false; e.public = false; e.payer = null;
@@ -293,7 +294,7 @@ S.items = () => {
   const G = B.G, e = G.edu, a = G.me.age, out = [];
   if (G.prison) return out;
   if (['fund', 'medio', 'creche'].includes(e.stage)) {
-    out.push({ h: 'Escola', r: e.stage === 'creche' ? '' : `Nota ${e.grade}` });
+    out.push({ h: 'Escola', r: e.stage === 'creche' ? '' : `Nota ${mediaTxt(e.grade)}` });
     out.push({ icon: '🏫', t: e.school || 'Escola', s: (e.stage === 'creche' ? 'Creche' : `${e.year + 1}º ano · ${e.stage === 'fund' ? 'Fundamental' : 'Ensino Médio'}`) + (e.private ? ' · particular' : ' · pública'), r: '', meter: e.stage === 'creche' ? null : { v: e.grade } });
     if (e.stage !== 'creche') {
       out.push({ icon: '📖', t: 'Estudar mais', s: B.used('study') ? 'Já estudou bastante este ano' : 'Melhora nota e inteligência', fn: () => UI().act(S.study) });
@@ -307,7 +308,7 @@ S.items = () => {
     }
   } else if (['facul', 'tecnico', 'pos'].includes(e.stage)) {
     const m = B.majorDef(e.major);
-    out.push({ h: e.stage === 'tecnico' ? 'Curso técnico' : e.stage === 'pos' ? 'Pós-graduação' : 'Faculdade', r: `Nota ${e.grade}` });
+    out.push({ h: e.stage === 'tecnico' ? 'Curso técnico' : e.stage === 'pos' ? 'Pós-graduação' : 'Faculdade', r: `Nota ${mediaTxt(e.grade)}` });
     out.push({ icon: m ? m.icon : '🎓', t: (e.stage === 'pos' ? (e.posLevel === 6 ? 'Doutorado em ' : 'Mestrado em ') : '') + (m ? m.name : 'Curso'), s: `${e.school} · ${e.year + 1}º ano` + (e.public ? ' · pública' : e.payer === 'fies' ? (G.country !== 'BR' ? ' · empréstimo' : ' · FIES') : e.scholar ? ' · bolsista' : ''), meter: { v: e.grade } });
     out.push({ icon: '📚', t: 'Estudar mais', s: 'Nota e inteligência', fn: () => UI().act(S.study) });
     out.push({ icon: '📝', t: 'Fazer prova', s: 'Quiz valendo nota', fn: () => UI().act(S.exam) });
@@ -347,7 +348,7 @@ S.study = () => {
   let g = B.rand(3, 8) + (B.trait('esforcado') ? 3 : 0) - (B.trait('preguicoso') ? 2 : 0);
   const g0 = e.grade; e.grade = B.clamp(Math.round(e.grade + g)); g = e.grade - g0; B.stat('int', B.rand(1, 3)); B.stat('hap', -B.rand(0, 3));
   G.yr.studied = true;
-  return { t: estudoTxt(G) + (g > 0 ? ` Sua nota subiu ${g} ${g === 1 ? 'ponto' : 'pontos'}.` : ' Sua nota já está no teto. Estudou pelo prazer, acredite.'), icon: '📖', c: 'good' };
+  return { t: estudoTxt(G) + (g > 0 ? ` Sua nota subiu ${pts(g)}.` : ' Sua nota já está no teto. Estudou pelo prazer, acredite.'), icon: '📖', c: 'good' };
 };
 S.exam = async () => {
   const G = B.G, e = G.edu;
@@ -358,7 +359,7 @@ S.exam = async () => {
   e.grade = B.clamp(Math.round(e.grade + Math.round((r.correct / r.total - 0.5) * 24))); B.stat('int', r.correct);
   const d = e.grade - g0;
   if (r.correct === r.total) { B.incFlag('perfectExams'); return { t: `Gabaritou! ${r.correct}/${r.total}. A professora te elogiou na frente da turma.`, icon: '💯', c: 'good' }; }
-  return { t: `Você acertou ${r.correct} de ${r.total}. ${d > 0 ? `Sua nota subiu ${d} ${d === 1 ? 'ponto' : 'pontos'}.` : d < 0 ? `Sua nota caiu ${-d} ${d === -1 ? 'ponto' : 'pontos'}.` : 'A nota ficou igual.'}`, icon: '📝', c: d >= 0 ? 'good' : 'bad' };
+  return { t: `Você acertou ${r.correct} de ${r.total}. ${d > 0 ? `Sua nota subiu ${pts(d)}.` : d < 0 ? `Sua nota caiu ${pts(-d)}.` : 'A nota ficou igual.'}`, icon: '📝', c: d >= 0 ? 'good' : 'bad' };
 };
 S.popular = () => {
   const e = B.G.edu;

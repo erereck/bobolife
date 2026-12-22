@@ -748,7 +748,7 @@ const PLEB = ['vendedor de pamonha', 'motorista de ônibus', 'confeiteiro', 'don
 const PLEB_TEEN = ['ajudante na barraca de pamonha', 'aprendiz de confeiteiro', 'aluno da escola pública do bairro', 'goleiro do time da praça', 'filho do dono da banca de jornal'];
 B.ev({
   id: 'ry_plebeu', min: 17, max: 32, p: 0.25, cond: G => K(G) && !B.partner(), icon: '💘', title: 'Romance proibido',
-  setup: G => { const g = B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (G.me.g === 'm' ? 'f' : 'm'); const j = B.pick(B.age() < 18 ? PLEB_TEEN : PLEB); return { g, n: B.firstName(g, G.country), job: g === 'f' ? B.fem(j) : j }; },
+  setup: G => { const g = B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (G.me.g === 'm' ? 'f' : 'm'); const j = B.pick(B.age() < 18 ? PLEB_TEEN : PLEB); return { g, n: B.freshName(g, G.country), job: g === 'f' ? B.fem(j) : j }; },
   text: (G, c) => `Você se apaixonou por ${c.n}, ${c.job}, que não faz ideia de quem você é: ${c.g === 'f' ? 'ela' : 'ele'} acha que você trabalha no palácio "lavando as coroas".`,
   choices: [
     { t: 'Assumir o romance publicamente', fx: (G, c) => { const p = R.pleb(c); p.bond = 75; if (B.chance(0.6 + (B.trait('carismatico') ? 0.15 : 0))) { pop(8); return { t: `O reino parou: ${B.g('o príncipe', 'a princesa')} está namorando ${c.g === 'f' ? 'uma plebeia' : 'um plebeu'}! O povo achou lindo; o Conselho Real precisou de sais de cheiro.`, c: 'good' }; } pop(-4); return { t: `Você assumiu o namoro com ${c.n}. Os tradicionalistas fizeram um abaixo-assinado de 40 páginas, mas vocês estão felizes.`, c: '' }; } },
