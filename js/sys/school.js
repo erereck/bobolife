@@ -118,7 +118,7 @@ B.on('year', G => {
   }
   if (e.private && (e.stage === 'fund' || e.stage === 'medio')) {
     const cost = B.price(e.stage === 'medio' ? 22000 : 16000);
-    if (!chargeParents(cost)) { e.private = false; e.school = S.schoolName(e.stage, false); B.log('Seus pais não conseguiram mais pagar a escola particular. Você foi transferid' + B.o() + ' para a escola pública.', 'bad'); }
+    if (!chargeParents(cost)) { e.private = false; e.school = S.schoolName(e.stage, false); const ps = B.parents().filter(p => !p.away); B.log((ps.length > 1 ? 'Seus pais não conseguiram' : ps.length ? (ps[0].rel === 'mae' ? 'Sua mãe não conseguiu' : 'Seu pai não conseguiu') : 'A família não conseguiu') + ' mais pagar a escola particular. Você foi transferid' + B.o() + ' para a escola pública.', 'bad'); }
   }
   // aprovação: pela nota do ano (S.passa); o boletim (boletim.js) só narra o que foi decidido aqui
   if (e.stage === 'fund' || e.stage === 'medio') {
@@ -369,7 +369,7 @@ S.popular = () => {
   let p = 0.35 + (m.look - 50) / 160 + (B.trait('carismatico') ? 0.2 : 0) - (B.trait('timido') ? 0.15 : 0);
   if (B.chance(p)) { e.pop = B.clamp(e.pop + B.rand(8, 15)); B.stat('hap', 5); return { t: B.pick(['Você contou uma piada no recreio e todo mundo riu.', 'Você apareceu com um tênis novo e virou assunto.', 'Você organizou o amigo secreto da sala e virou referência.']), icon: '😎', c: 'good' }; }
   e.pop = B.clamp(e.pop - B.rand(3, 9)); B.stat('hap', -4);
-  return { t: B.pick(['Você tentou fazer uma dancinha viral e tropeçou. Gravaram.', 'Você falou uma gíria de 2010. Silêncio constrangedor.', 'Você tentou sentar com a galera popular e fingiram que o lugar estava ocupado.']), icon: '😬', c: 'bad' };
+  return { t: B.pick(['Você tentou fazer uma dancinha viral e tropeçou. Gravaram.', `Você falou uma gíria de ${B.G.year - 16}. Silêncio constrangedor.`, 'Você tentou sentar com a galera popular e fingiram que o lugar estava ocupado.']), icon: '😬', c: 'bad' };
 };
 S.teacher = () => {
   if (!B.limit('teacher', 1)) return { t: B.pick(['O professor já está desconfiado da sua simpatia.', 'A professora já está desconfiada da sua simpatia.']), icon: '🤨' };

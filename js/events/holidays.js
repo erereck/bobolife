@@ -90,9 +90,9 @@ H({ ...NATAL, id: 'hol_natal_carta', min: 4, max: 9, p: 0.05, icon: '✉️', ti
     { t: 'Pedir uma bicicleta', fx: () => {
       if (L(0.4)) { S('hap', 8); S('hea', 1); return ok('Ganhou a bicicleta! Você andou tanto no dia 25 que dormiu de capacete.'); }
       S('hap', -1); return 'Você ganhou um par de rodinhas. A bicicleta, segundo seus pais, "vem no ano que vem".'; } },
-    { t: 'Pedir pros seus pais trabalharem menos', cond: () => B.parents().length > 0, fx: () => {
+    { t: () => { const L = B.parents().filter(p => !p.away); return L.length === 1 ? `Pedir ${B.gp(L[0], 'pro seu pai', 'pra sua mãe')} trabalhar menos` : 'Pedir pros seus pais trabalharem menos'; }, cond: () => B.parents().some(p => !p.away), fx: () => {
       B.stat('karma', 3); bondAll(B.parents(), 5); S('hap', 6);
-      return ok('Seus pais leram a carta escondido e passaram o dia 25 inteirinho brincando com você. O Papai Noel é bom nessas coisas.'); } },
+      const L = B.parents().filter(p => !p.away); return ok(`${L.length === 1 ? B.gp(L[0], 'Seu pai', 'Sua mãe') + ' leu a carta escondido e passou' : 'Seus pais leram a carta escondido e passaram'} o dia 25 inteirinho brincando com você. O Papai Noel é bom nessas coisas.`); } },
     { t: 'Pedir material escolar e um tênis', cond: G => G.cls === 'pobre', fx: () => {
       S('hap', 10); S('int', 2); B.stat('karma', 2);
       return ok('Um "ajudante do Papai Noel" que você nunca vai conhecer adotou sua carta. Chegou tênis, mochila e um bilhete: "Estuda, viu?". Você estudou.'); } }
@@ -407,7 +407,7 @@ H({ ...CARN, id: 'hol_carn_escola', min: 16, max: 75, p: 0.025, icon: '🥁', ti
       B.skill('bateria', 2); S('hap', 3); return 'Você atravessou o samba duas vezes e o mestre de bateria te olhou como quem olha uma conta de luz alta.'; } },
     { t: () => `Desfilar na ala (${R$(P(900))} a fantasia)`, fx: G => { B.money(-P(900)); S('hap', 9);
       if (L(0.35)) { B.memory('Desfilou na escola campeã do Carnaval', '🏆'); return ok(`A escola foi campeã! Você chorou na apuração, abraçad${o()} a desconhecidos fantasiados de queijo minas.`); }
-      return 'A escola ficou em sétimo lugar, mas você sambou como se fosse campeã e apareceu na TV por dois segundos inteiros.'; } },
+      return 'A escola ficou em sétimo lugar, mas você sambou como se ela fosse campeã e apareceu na TV por dois segundos inteiros.'; } },
     { t: 'Subir num carro alegórico', fx: () => {
       if (L(0.6)) { S('hap', 12); return ok('Lá de cima do carro alegórico, você acenou pra 70 mil pessoas como se fosse da realeza. Inesquecível.'); }
       S('hap', 4); return `O carro alegórico quebrou no meio da avenida e você passou 20 minutos parad${o()} lá em cima, acenando, enquanto 40 pessoas empurravam.`; } },
@@ -1017,7 +1017,7 @@ H({ fam: 'trabalho', id: 'hol_trabalho', min: 18, max: 70, p: 0.03, icon: '🛠�
       if (B.chance(sorte(0.01))) { const v = P(70000); B.addItem({ kind: 'carro', name: 'Carro do sorteio do 1º de Maio', icon: '🚗', value: v, price: v, cond: 100 }); B.memory('Ganhou um carro no sorteio do Primeiro de Maio', '🚗'); return ok('VOCÊ GANHOU O CARRO DO SORTEIO DO PRIMEIRO DE MAIO! Subiu no palco tremendo e chorou ao vivo.'); }
       return 'Você foi ao show gratuito, pegou um sol de rachar, perdeu o sorteio do carro por 37 números e voltou cantando.'; } },
     { t: () => `Adiantar serviço "pra ficar tranquil${o()}"`, fx: () => { perf(5); S('hap', -3);
-      return 'Você trabalhou no Dia do Trabalho. Seu chefe ficou orgulhoso. Seus amigos ficaram preocupados.'; } }
+      const ch = B.npcs('chefe').find(p => p.alive); return `Você trabalhou no Dia do Trabalho. ${ch ? `${B.first(ch)}, ${B.gp(ch, 'seu chefe, ficou orgulhoso', 'sua chefe, ficou orgulhosa')}.` : 'O serviço agradeceu do jeito dele, com mais serviço.'} Seus amigos ficaram preocupados.`; } }
   ]
 });
 
@@ -1090,7 +1090,7 @@ const campeao = G => G.flags.w_copa === G.year;
 
 H({ ...COPA, id: 'hol_copa_bolao', min: 18, max: 85, p: 0.1, icon: '⚽', title: 'Bolão da Copa',
   cond: copa,
-  text: () => `Bolão da Copa na ${B.hasJob() ? 'firma' : 'família'}! A cota é ${R$(P(50))}. Quem acertar o campeão e o placar da final leva tudo.`,
+  text: () => `Bolão da Copa na ${B.officeJob() ? 'firma' : 'família'}! A cota é ${R$(P(50))}. Quem acertar o campeão e o placar da final leva tudo.`,
   choices: [
     { t: 'Palpite com o coração: Brasil campeão', fx: G => { B.money(-P(50));
       if (campeao(G)) {
@@ -1154,7 +1154,7 @@ H({ ...COPA, id: 'hol_copa_prisao', min: 14, max: 120, p: 0.3, prison: true, ico
     if (juv()) return campeao(G) ? ok('Copa do Mundo na unidade: quando o Brasil foi campeão, a ala inteira pulou abraçada no refeitório, e até o monitor mais sério gritou "é campeão!".')
       : 'Copa do Mundo na unidade: a ala inteira em volta da TV do refeitório, cada um com uma escalação diferente. No gol, até o monitor pulou.';
     if (campeao(G)) return ok('Copa do Mundo atrás das grades: quando o Brasil foi campeão, o pavilhão inteiro pulou abraçado, e até o carcereiro deu um gritinho.');
-    return 'Copa do Mundo atrás das grades: 200 pessoas em volta de uma TV de tubo no pátio, todas técnicas e todas certas. No gol, até o carcereiro pulou.'; }
+    return 'Copa do Mundo atrás das grades: 200 pessoas em volta de uma TV sem som no pátio, todas técnicas e todas certas. No gol, até o carcereiro pulou.'; }
 });
 
 H({ ...COPA, id: 'hol_copa_idoso', min: 65, max: 115, p: 0.12, icon: '📻',

@@ -170,7 +170,7 @@ const arrActs = (G, items) => {
   out.push(...P.grade);
   const novo = P.tot > TETO ? tira(P, it => !usa(G, it)) : []; // o que esta vida ainda não abriu
   const novidade = () => { const D = []; dobra(D, 'a_novo', '🧭', 'Experimentar algo novo', novo); return D; };
-  if (a < 12) { secao(out, 'Brincar e aprender', tiraId(P, ['mq_quadro', 'desenho', 'si_menu', 'tc_menu', 'cz_menu', 'cs_cursos', 'zap', 'vo_menu', 'cv_menu', 'vs_espelho', 'fu_mundo', 'loucuras', 'birra']).concat(tira(P, () => true), novidade())); return P.tot > TETO ? fino(out) : out; }
+  if (a < 12) { secao(out, 'Brincar e aprender', tiraId(P, ['in_quintal', 'mq_quadro', 'desenho', 'si_menu', 'tc_menu', 'cz_menu', 'cs_cursos', 'zap', 'vo_menu', 'cv_menu', 'vs_espelho', 'fu_mundo', 'loucuras', 'birra']).concat(tira(P, () => true), novidade())); return P.tot > TETO ? fino(out) : out; }
   const novos = { gente: [], passa: [], papel: [], ladob: [] };
   const g = tiraId(P, A_GENTE), p = tiraId(P, A_PASSA), d = tiraId(P, A_PAPEL), l = tiraId(P, A_LADOB);
   tira(P, util).forEach(it => novos[palpite(it)].push(it));
@@ -203,7 +203,7 @@ const arrLonge = (G, onde, items) => {
 const arrFun = (G, items) => {
   const P = separa(items); if (P.tot <= TETO) return null;
   const out = [...P.grade];
-  const viag = tira(P, it => !it._m && it._h === 'Viagens'), mais = tira(P, it => it._m && /^tr/.test(it._m)); // o mochilão e afins andam junto das viagens
+  const viag = tira(P, it => !it._m && it._h === 'Viagens'), mais = tira(P, it => it._m && /^(tr|pc_viajar)/.test(it._m)); // o mochilão e afins andam junto das viagens
   const jogos = tira(P, it => !!it._m && it._h && it._h !== 'Viagens'), jh = jogos.length ? jogos[0]._h : '';
   secao(out, 'Rolês', tira(P, it => !it._m));
   secao(out, jh || 'Jogos & passatempos', jogos.concat(tira(P, () => true)));
@@ -288,7 +288,7 @@ const arrCareer = (G, items) => {
   const esc = hE ? tira(P, it => (!it._m && !it.k && it._h === hE) || ['bl_boletim', 'es_turma', 'uv_faculdade'].includes(it._m)) : [];
   const est = tira(P, it => (!it._m && !it.k && it._h === 'Estudos') || it._m === 'uv_faculdade');
   const hJ = P.L.some(it => !it._m && it._h === 'Farda') ? 'Farda' : 'Emprego';
-  const emp = tira(P, it => !it._m && !it.k && it._h === hJ).concat(tiraId(P, G.job ? ['tp_firma', 'oc_dia', 'wk_acoes'] : ['tp_firma', 'wk_acoes']), G.job ? tira(P, it => it._m === 'm2_career' && it.icon === '⌨️') : []);
+  const emp = tira(P, it => !it._m && !it.k && it._h === hJ).concat(tiraId(P, G.job ? ['tp_firma', 'oc_dia', 'wk_acoes', 'fm_gaveta'] : ['tp_firma', 'wk_acoes']), G.job ? tira(P, it => it._m === 'm2_career' && it.icon === '⌨️') : []);
   const farda = hJ === 'Farda' && G.job ? tiraId(P, ['ml_forcas']) : [];
   const trab = tiraId(P, ['vagas', 'mi_menu', 'bicos', 'ep_carteira', 'oc_dia']);
   const apos = tira(P, it => !it._m && !it.k && it._h === 'Aposentadoria');
@@ -344,7 +344,7 @@ const arrCareer = (G, items) => {
 const arrAssets = (G, items) => {
   const P = separa(items), out = [], muitos = P.tot > TETO;
   out.push(...tira(P, it => !!it.html && !it._m), ...P.grade);
-  const casa = tiraId(P, ['hm_casa', 'dc_', 'cp_casa', 'si_bens']), raro = tiraId(P, ['fu_bens']), bens = tira(P, it => !it._m && it._h === 'Seus bens'), vazio = tira(P, it => !!it.empty), guard = tiraId(P, ['vl_carteira', 'ep_fgts_bens', 'hl_assets']);
+  const casa = tiraId(P, ['hm_casa', 'dc_', 'cp_casa', 'si_bens']), raro = tiraId(P, ['fu_bens', 'eq_obras']), bens = tira(P, it => !it._m && it._h === 'Seus bens'), vazio = tira(P, it => !!it.empty), guard = tiraId(P, ['vl_carteira', 'ep_fgts_bens', 'hl_assets']);
   secao(out, casa.some(it => it._m === 'si_bens') ? 'Casa e terra' : 'Onde você mora', casa);
   if (bens.length) {
     // casa e veículos antes das miudezas, na ordem em que foram comprados
@@ -358,7 +358,7 @@ const arrAssets = (G, items) => {
 };
 
 // ---------- Ficha ----------
-const M_AGORA = ['royal', 'gl_ficha', 'gr_ficha', 'ds_ficha', 'vs_espelho'], M_LEMB = ['momentos', 'el', 'album', 'ln', 'arvore', 'mq_arq', 'oc_gente', 'if_livro', 'bl_hist', 'hl_me', 'fe_minhas'], M_MARCA = ['daily', 'uv_dr', 'ce_me', 'cn_me', 'mu_ouvir', 'pl_cid', 'lv_me', 'hb_shelf', 'cd_me', 'tc_me', 'px_stats', 'px_clips', 'tr_origem', 'fn_epi'];
+const M_AGORA = ['royal', 'gl_ficha', 'gr_ficha', 'ds_ficha', 'vs_espelho'], M_LEMB = ['momentos', 'el', 'album', 'pc_mural', 'ln', 'arvore', 'mq_arq', 'oc_gente', 'if_livro', 'bl_hist', 'hl_me', 'fe_minhas'], M_MARCA = ['daily', 'uv_dr', 'ce_me', 'cn_me', 'mu_ouvir', 'pl_cid', 'lv_me', 'hb_shelf', 'cd_me', 'tc_me', 'px_stats', 'px_clips', 'tr_origem', 'fn_epi'];
 const arrMe = (G, items) => {
   const P = separa(items), out = [...P.grade], muitos = P.tot > TETO;
   const hab = tira(P, it => !it._m && it._h === 'Habilidades'), deus = tira(P, it => !it._m && it._h === 'Modo Deus'), sonho = tira(P, it => !it._m && it._h === 'Sonho de vida');
@@ -420,7 +420,7 @@ const SIN = [
   [/^doar sangue/, 'hemocentro doacao'],
   [/^diversao/, 'role passeio lazer balada cinema praia viagem viajar ferias parque churrasco festa'],
   [/balada/, 'festa danca dancar noite boate clube'], [/cinema/, 'filme'], [/karaoke/, 'cantar musica bar'], [/churrasco/, 'comida familia domingo'],
-  [/^escolher um destino|nordeste|serra gaucha|noronha|nova york|^paris|^japao|safari|maldivas|orlando|buenos aires|^roma$|mochilao|turismo espacial/, 'viagem viajar viagens ferias turismo passagem aviao hotel'],
+  [/^escolher um destino|^viajar$|^pedir para viajar|nordeste|serra gaucha|noronha|nova york|^paris|^japao|safari|maldivas|orlando|buenos aires|^roma$|mochilao|turismo espacial/, 'viagem viajar viagens ferias turismo passagem aviao hotel excursao cartao postal paris roma japao noronha gramado orlando'],
   [/fliperama/, 'jogo jogos minijogo videogame arcade'], [/^pescar/, 'pescaria peixe rio'],
   [/^zapzap/, 'mensagem mensagens whatsapp conversa grupo celular telefone'],
   [/^redes sociais/, 'bobogram instagram insta seguidores postar foto influencer influenciador fama tiktok celular internet'],
@@ -454,7 +454,7 @@ const SIN = [
   [/^adotar uma crianca/, 'adocao filho filha orfanato'],
   [/^adotar um pet|^pedir um pet/, 'adotar adocao cachorro gato bicho animal estimacao abrigo'],
   [/^bebe a caminho/, 'gravidez gravida gestante ultrassom parto enxoval'],
-  [/^minha turma de amigos/, 'amigos grupo galera churrasco'], [/^meus pais|^minha mae|^meu pai/, 'cuidar mae pai idoso cuidador asilo'],
+  [/^minha turma de amigos/, 'amigos grupo galera churrasco lata capsula do tempo segredo codigo esconderijo'], [/^fliperama/, 'maquina ficha recorde recordes louca de domingo manga no pe bolo no onibus oi sumido nao deixa cair bexiga tres da manha mosquito raquete'], [/^dinheiro que vira/, 'obra obras construir parque trem barco abrigo biblioteca escola teatro doar gastar fortuna'], [/^(a sua|o seu) (gaveta|armario|mochila|porta luvas|caixa)/, 'gaveta armario mochila caixa cracha caneca'], [/^meus pais|^minha mae|^meu pai/, 'cuidar mae pai idoso cuidador asilo'],
   [/^banco/, 'investir investimento acoes bolsa poupanca cripto bitcoin emprestimo dinheiro tesouro renda juros'],
   [/^minhas financas/, 'imposto de renda ir leao receita declaracao fatura cartao credito previdencia golpe pix malha fina aposentar aposentadoria'],
   [/^imposto/, 'ir leao receita declaracao taxa'], [/cartao/, 'credito fatura limite'], [/previdencia/, 'aposentadoria guardar'],
@@ -652,6 +652,7 @@ MN.resultados = (texto, L, pronto = true) => {
   const cedo = CEDO.find(x => G.me.age < x[0] && q.split(' ').some(w => w.length > 2 && casa(x[2], w) >= 2));
   let r = MN.procura(texto, L); const out = [];
   if (r.tipo !== 'certo' && cedo) r = { L: [], tipo: 'nada' };
+  if (/passa o celular|jogar em d|a dois|em dois|em dupla/.test(q)) out.push({ note: '📱 Duas pessoas no mesmo celular: ☰ → Salvar e voltar ao início → <b>Vidas prontas</b> → <b>Passa o celular</b>.' });
   if (r.tipo === 'quase') out.push({ note: `Mostrando resultados para <b>${B.esc(r.quis)}</b>.` });
   if (r.tipo === 'parte') out.push({ note: 'Nada com todas as palavras. O mais parecido:' });
   out.push(...r.L.slice(0, 20).map(linha));

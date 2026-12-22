@@ -797,7 +797,7 @@ const escolhePos = async G => {
 SP.peneira = async () => {
   const G = B.G;
   if (!B.limit('peneira', 1)) return { t: 'Uma peneira por ano. O treinador já te viu, e você também já viu o treinador.', icon: '⏳' };
-  const pos = await escolhePos(G), sk = skT(G), pai = G.ft && G.ft.pf ? 0.08 : 0; let ok, tx = '';
+  const pos = await escolhePos(G), sk = skT(G), pf = G.ft && G.ft.pf, pai = pf ? 0.08 : 0; let ok, tx = '';
   const pp = b => clamp(b - 0.22 + sk / 90 + pai, 0.08, 0.92);
   if (pos === 'ata') { const n = await B.mini.penalty({ title: '🥅 Peneira', sub: 'Escolha o canto. 5 cobranças.', n: 5 }); ok = n >= 3 && (sk >= 20 || n === 5) || (n === 2 && sk >= 45); tx = `Você fez ${n} de 5.`; }
   else if (pos === 'gol') { const r = B.m3 && B.m3.play ? await B.m3.play('ft_defesa', { n: 3, sk, title: 'Peneira', nome: G.me.first }) : { auto: true }; ok = r.auto ? CH(pp(0.4)) : r.q >= 1 && (sk >= 12 || r.q === 2 || CH(0.5)); tx = ok ? 'Você fechou o gol.' : 'Passaram algumas, e uma delas por baixo.'; }
@@ -810,7 +810,7 @@ SP.peneira = async () => {
     const S = cria(G, pos); S.num = PK(NUMS[pos]); entraBase(G, S, f, clubeBase(G)); if (pos === 'zag' || pos === 'gol') delete S.rec;
     B.skill('futebol', 5); const c = club(S.cid); B.memory('Passou na peneira do ' + c.s, '⚽');
     if (G.tc && S.cid === meuTime(G)) G.tc.pc = 'base:' + c.n;
-    return { t: `${tx} Passou na peneira do ${c.s}${S.cid === meuTime(G) ? ', o time do seu coração' : ''}! O roupeiro te entregou uma camisa dois números maior e disse que era para crescer dentro dela. ⚽`.trim(), icon: c.i, c: 'good big', confetti: true };
+    return { t: `${tx} Passou na peneira do ${c.s}${S.cid === meuTime(G) ? ', o time do seu coração' : ''}! ${pf && pf.n ? B.freshPick('ft_decasa', [`Na lista escreveram “${g('o menino', 'a menina')} de ${pf.n}”, e só depois o seu nome.`, `O treinador viu ${pf.n} jogar no ${pf.c}. Avisou que vai te cobrar o dobro, por carinho.`, `O porteiro contou um lance de ${pf.n} inteiro, com gestos, antes de abrir o portão para você sair.`, `O roupeiro te deu a camisa e disse que ${pf.n} também reclamava do tamanho.`]) : 'O roupeiro te entregou uma camisa dois números maior e disse que era para crescer dentro dela.'} ⚽`.trim(), icon: c.i, c: 'good big', confetti: true };
   }
   B.skill('futebol', 2); B.stat('hap', -3); if (G.ft) G.ft.pn = (G.ft.pn || 0) + 1;
   return { t: `${tx} ${B.freshPick('ft_penf', [`O treinador disse: "Volta ano que vem, ${g('garoto', 'garota')}." Falou isso para quarenta e um.`, 'Leram onze nomes. O décimo primeiro parecia o seu até a última sílaba.', 'Você voltou de ônibus, com a chuteira no colo e a janela aberta.', 'O treinador apertou a sua mão. Com quem passava, ele só fazia que sim com a cabeça.'])}`.trim(), icon: '🥅', c: 'bad' };
@@ -888,7 +888,7 @@ const copaJoga = async (G) => {
     const fim = cp.i === 3 ? pool.filter(l => l.k === 'S' && l.id !== 'chino') : cp.i === 0 ? pool.filter(l => !/prorro/.test(l.id)) : pool, sc = tira(fim.length ? fim : pool, S, 'vl', 16);
     const f2 = Object.assign({}, f, { tier: Math.min(4, se.br ? 3 : 2) });
     // na Copa o craque aparece, e a preparação cura o cansaço e a dor do ano
-    const d = await jogo(G, S, f2, X, sc, { s: cp, w, m, sd: m + w, ic: '🌍', nome: FASES[cp.i] + ' da Copa', a: a, b: op[0], mata: 2, du: [0.1, 0.16, 0.22, 0.28][cp.i], peso: 1.2, k: 'S', x: cp.i, p: o => prob(G, S, f2, o, [-0.2, -0.34, -0.46, -0.54][cp.i] + clamp((skT(G) - 88) / 150, 0, 0.14) + (S.fis || 0) / 700 + (S.dor ? 0.08 : 0)) });
+    const d = await jogo(G, S, f2, X, sc, { s: cp, w, m, sd: m + w, ic: '🌍', nome: FASES[cp.i] + ' da Copa', a: a, b: op[0], mata: 2, du: [0.1, 0.16, 0.22, 0.28][cp.i], peso: 1.2, k: 'S', x: cp.i, p: o => prob(G, S, f2, o, [-0.33, -0.52, -0.64, -0.7][cp.i] + clamp((skT(G) - 88) / 190, 0, 0.11) + (S.fis || 0) / 700 + (S.dor ? 0.08 : 0)) });
     if (!d) return null;
     let v = d.pen || d.v; if (pre === 'fora' && cp.i === 3) v = 'D'; if (pre === 'campeao') v = 'V';
     cp.q.push([op[0], d.q[0], d.q[1], v]);
@@ -904,7 +904,7 @@ const copaResumo = (G, S, cp, se) => {
 };
 const copaAuto = G => {
   const S = st(G), f = fbOf(G); if (!f || f.called !== G.year) return null; const cp = S.cp && S.cp.y === G.year ? S.cp : copaCria(G, S); if (cp.fim) return null;
-  const pre = SP.copaRes(G), ok = pre === 'campeao' || (pre !== 'fora' && CH(0.07)); while (cp.i < 3 && (ok || CH(0.6))) cp.i++; if (ok) cp.i = 4; copaFecha(G, S, f, cp, ok, true);
+  const pre = SP.copaRes(G), ok = pre === 'campeao' || (pre !== 'fora' && CH(0.03)); while (cp.i < 3 && (ok || CH(0.6))) cp.i++; if (ok) cp.i = 4; copaFecha(G, S, f, cp, ok, true);
   return { t: ok ? 'Você é ' + B.g('campeão', 'campeã') + ' do mundo e ainda está tentando entender.' : 'A Copa acabou antes da hora. Você desfez a mala devagar.', nolog: true, icon: ok ? '🏆' : '🥀', c: ok ? 'good big' : 'bad' };
 };
 SP.copaFinal = G => !(st(G) && st(G).cp && st(G).cp.y === G.year && st(G).cp.fim);

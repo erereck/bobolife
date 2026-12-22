@@ -38,7 +38,7 @@ const seu = p => (p.g === 'f' ? 'sua ' : 'seu ') + rel(p);
 const Seu = p => B.cap(seu(p));
 const dSeu = p => (p.g === 'f' ? 'da sua ' : 'do seu ') + rel(p);
 const cg = () => B.pick(['m', 'f']);
-const nomeX = g => B.firstName(g, B.G.country);
+const nomeX = g => B.freshName(g, B.G.country);
 const da = g => (g === 'f' ? 'da' : 'do');
 const novo = (r, o = {}) => B.newNpc(Object.assign({ rel: r, age: Math.max(3, B.age() + B.rand(-1, 1)), g: cg(), bond: 55 }, o));
 const amizade = (g, first) => novo('amigo', { g, first, bond: B.rand(58, 72) });
@@ -1397,7 +1397,7 @@ B.ev({
 
 B.ev({
   id: 'sc_tcc_2', min: 19, max: 48, p: 0.75, icon: '🧑‍⚖️', title: 'A banca',
-  cond: G => G.flags.sc_tcc != null && G.flags.sc_tcc !== false && ((G.edu.stage === 'facul' && ultimoAno(G)) || formou(G, 4)),
+  cond: G => G.flags.sc_tcc != null && G.flags.sc_tcc !== false && !(G.evDone.x_tcc != null && G.me.age - G.evDone.x_tcc <= 5) && ((G.edu.stage === 'facul' && ultimoAno(G)) || formou(G, 4)),
   setup: () => ({ q: +B.flag('sc_tcc') || 0 }),
   text: 'Dia da defesa do TCC. Na banca: sua orientação, um professor que faz perguntas de dez minutos e uma convidada que trouxe o trabalho inteiro rabiscado de caneta vermelha.',
   choices: [

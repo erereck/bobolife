@@ -23,7 +23,14 @@ const bem = (G, s) => (s && s.uid ? (G.assets || []).find(a => a.uid === s.uid) 
 const aqui = (G = B.G) => !!G && G.country === 'BR' && !G.prison && !B.away();
 const mora = (G = B.G) => { const s = st(G); return meu(s) && !!s.uid && G.home === s.uid; };
 // quanto você aparece por lá: mora · fds (todo fim de semana) · raro · longe (preso, no exterior, no espaço)
-const presenca = (G, s) => (!aqui(G) ? 'longe' : mora(G) ? 'mora' : s.md === 'raro' ? 'raro' : 'fds');
+const presenca = (G, s) => (!aqui(G) ? 'longe' : mora(G) ? 'mora' : s.md === 'raro' || distante(G, s) ? 'raro' : 'fds');
+// de uma cidade à outra dá para ir no sábado e voltar no domingo? Fora destas rodas, não: vira lugar de feriado
+const RODA = [['São Paulo', 'Campinas', 'Santos', 'Ribeirão Preto'], ['Rio de Janeiro', 'Niterói', 'Juiz de Fora'], ['Belo Horizonte', 'Juiz de Fora'], ['Goiânia', 'Brasília'], ['Goiânia', 'Uberlândia'], ['Uberlândia', 'Ribeirão Preto'], ['Recife', 'João Pessoa', 'Caruaru', 'Maceió'], ['João Pessoa', 'Natal'], ['Maceió', 'Aracaju'], ['Salvador', 'Feira de Santana'], ['Fortaleza', 'Sobral'], ['Curitiba', 'Joinville', 'Blumenau', 'Florianópolis'], ['Porto Alegre', 'Pelotas']];
+const distante = (G = B.G, s = st(G)) => {
+  const a = s && s.c, b = G && G.city, F = B.sys.cidades && B.sys.cidades.info; if (!meu(s) || !a || !b || a === b || !aqui(G) || !F || !F(a) || !F(b)) return false;
+  return !RODA.some(r => r.includes(a) && r.includes(b));
+};
+X.distante = distante;
 const menor = G => G.me.age < 18;
 const net = (s, G) => T.PF[s.pf].net + (s.up && s.up.ant ? 1 : 0);
 X.st = st; X.tem = () => tem(st()); X.meu = meu; X.bem = bem; X.aqui = aqui; X.mora = mora; X.presenca = presenca; X.net = net;
@@ -255,6 +262,15 @@ const viraAno = (G, s) => {
   }
   // a vida lá: quem mora, quem vai e volta
   const pr = presenca(G, s);
+  if (pr !== 'raro' || !distante(G, s)) { if (pr !== 'longe') delete s.lj; } else if (s.lj !== G.city && !menor(G)) { // mudou para longe: o fim de semana acabou
+    s.lj = G.city; const cd = B.sys.cidades, dia = cd.info(G.city).r === cd.info(s.c).r ? 'um dia inteiro' : 'dois dias', sq = s.cas ? '' : ' Falta alguém para cuidar no dia a dia.';
+    diz(7, '🚗 ' + B.freshPick('si_longe', [
+      `${cap(cd.em(G.city))}, você fica a ${dia} de estrada do sítio. ${cap(nm)} virou lugar de feriado grande.${sq}`,
+      `Na primeira sexta-feira ${cd.em(G.city)}, você pegou a bota e lembrou da distância. ${cap(nm)} agora é só nas férias.${sq}`,
+      `Você mediu no mapa: ${dia} de estrada até ${nm}. ${T.trato(s.vz)} prometeu mandar foto da porteira toda semana.${sq}`,
+      `${cap(nm)} ficou a ${dia} de estrada. Dá para ir no Natal, na Páscoa e quando a saudade tiver desconto na passagem.${sq}`
+    ]), '');
+  }
   if (pr === 'mora') { S('hap', 1); if (B.chance(0.4)) S('hea', 1); if (s.est && G.job) S('hap', -1); diz(1, '🌾 ' + B.freshPick('si_mora', T.MORA), ''); }
   if (meu(s) && res.length && !menor(G)) {
     const bons = res.filter(r => r[1] >= 2), maus = res.filter(r => r[1] === 0), tot = s.cd.reduce((x, y) => x + y[1], 0), melhor = bons.sort((a, b) => b[1] - a[1])[0], pior = maus[0];
@@ -301,6 +317,14 @@ const casaVz = G => {
   Object.assign(h.nb, { first: s.vz.n, g: s.vz.g, age: s.vz.a, bond: s.vz.b, si: s.vz.n });
 };
 X.casaVz = casaVz;
+// despejo com sítio no nome: a mudança vai para lá (money.js). Devolve a frase, ou '' se não der
+X.abrigo = G => {
+  const s = st(G); if (!aqui(G) || !meu(s) || !s.casa || !bem(G, s)) return ''; const lg = distante(G, s); if (lg && G.job) return '';
+  if (lg) { G.city = s.c; if (B.sys.cidades && B.sys.cidades.track) B.sys.cidades.track(G); }
+  s.est = 0; s.mv = G.year; G.home = s.uid; B.setFlag('movedOut'); delete G.flags.comFilho; if (G.hm) G.hm.intro = null; if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G); casaVz(G);
+  B.memory('Foi morar no sítio', '🌾');
+  return B.freshPick('si_abrigo', [`A mudança inteira coube na carroceria e parou n${T.o(s.nm)} ${s.nm}. ${T.trato(s.vz)} já estava na cerca, com um bolo. A porteira não cobra aluguel.`, `Você passou a chave por baixo da porta e pegou a estrada d${T.o(s.nm)} ${s.nm}. De noite, contou as estrelas e os móveis que não couberam.`, `Sobrou ${T.o(s.nm)} ${s.nm}, que estava lá o tempo todo. ${T.trato(s.vz)} ajudou a descarregar e não fez nenhuma pergunta até o café.`]);
+};
 B.on('year', G => { if (G && G.me && !G.dead) casaVz(G); }, 71.5);
 
 // ======================================================================

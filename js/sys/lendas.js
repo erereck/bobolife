@@ -115,7 +115,7 @@ LN.dispara = id => DEF[id] && dispara(DEF[id]);
 // ======================================================================
 // O ANO: quem anota os segredos e quem sorteia
 // ======================================================================
-const FALTAM = 30; // figurinhas diferentes para a última porta aparecer
+const FALTAM = LN.FALTAM = 12; // figurinhas diferentes para a última porta aparecer (com 30, só lá pela 50ª vida)
 const SORTE = LN.SORTE = { ano: 0.036, folga: 6, pops: 2, repetida: 0.2, segredoRep: 0.35 };
 const pops = G => (B.sys.world && B.sys.world.popsYear ? B.sys.world.popsYear(G) : 0);
 // ações de menu e viagens: embrulhos leves, só anotam
@@ -161,7 +161,7 @@ B.on('afterYear', G => {
   const n = pops(G);
   if (n > 3 || (G._queue && G._queue.length > 3)) return;
   if (s.y === G.year || luto(G) || G.me.hea < 12) return;
-  // a última porta: só para quem já juntou trinta
+  // a última porta: só para quem já juntou uma dúzia
   if (DEF.zero && !tenho('zero') && a >= 12 && total() >= FALTAM && B.chance(0.14) && pode(DEF.zero, G) && dispara(DEF.zero)) return;
   // segredos: acontecem quando a condição se cumpre; repetido, às vezes
   for (const d of LISTA) {

@@ -80,7 +80,7 @@ B.on('year', G => {
 const K = 'admirador';
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); };
 cap(K, 1, {
-  min: 13, max: 22, p: 0.03,
+  min: 13, max: 16, p: 0.06, cond: () => B.inSchool(), // a história inteira é de cantina, recreio e quadra
   setup: G => { const g = gAmor(); return { g, n: B.freshName(g, G.country) }; },
   icon: '💌', title: 'Um bilhete misterioso',
   text: () => `Você abriu ${B.inSchool() ? 'o caderno' : 'a bolsa'} e de dentro caiu um bilhete dobrado em formato de coração: "Seu sorriso ilumina mais que a lâmpada da cantina. — A.S." Mais nada. Nem um emoji.`,
@@ -199,7 +199,7 @@ cap(K, 4, {
         B.money(v); S('hap', 15); B.memory(`Achou o tesouro de ${vo()}`, '🗺️');
         return ok(`MOEDAS DE OURO! Do século retrasado! Depois de ${menor() ? 'seus pais venderem' : 'vender'} pra um colecionador${ext.length ? ' (e ' + ext.join(' e ') + ')' : ''}, sobraram ${R$(v)} pra você.${poupanca('receberam o dinheiro')}`);
       }
-      if (r < 0.75) { const v = P(8000); B.money(v); S('hap', 10); B.memory(`Achou as cartas de amor de ${vo()}`, '💌'); return `Dentro: cartas de amor de ${vo()}, escritas à mão, e uma caderneta de poupança de 1974 que, corrigida, rendeu ${R$(v)}. O verdadeiro tesouro era o romance. E os ${R$(v)}.${poupanca('resgataram a caderneta')}`; }
+      if (r < 0.75) { const v = P(8000); B.money(v); S('hap', 10); B.memory(`Achou as cartas de amor de ${vo()}`, '💌'); return `Dentro: cartas de amor de ${vo()}, escritas à mão, e uma caderneta de poupança de ${B.G.year - 48} que, corrigida, rendeu ${R$(v)}. O verdadeiro tesouro era o romance. E os ${R$(v)}.${poupanca('resgataram a caderneta')}`; }
       B.skill('culinaria', 15); B.addItem({ kind: 'item', name: 'Receita secreta do pastel da família', icon: '📜', value: P(5000) }); B.memory('Herdou a receita secreta do pastel da família', '📜');
       return `O tesouro era a receita secreta do pastel de ${vo()} — aquela que a tia tentou descobrir por 30 anos. Agora o aviso do mapa faz todo sentido.`;
     } },
@@ -314,7 +314,7 @@ cap(K, 3, {
 });
 cap(K, 4, {
   p: 0.6, icon: '🚐', title: 'Pé na estrada',
-  text: () => `A banda ${nome()} caiu na estrada numa van de 1998${menor() ? ' (nas férias, com autorização dos pais e o tio de alguém da banda no volante)' : ''}. No meio de Minas, o motor fundiu e vocês tocaram num rodeio em troca do conserto. No camarim (um curral), estourou a briga: o ${outro()} quer largar tudo pra fazer sertanejo universitário.`,
+  text: () => `A banda ${nome()} caiu na estrada numa van de ${B.G.year - 28}${menor() ? ' (nas férias, com autorização dos pais e o tio de alguém da banda no volante)' : ''}. No meio de Minas, o motor fundiu e vocês tocaram num rodeio em troca do conserto. No camarim (um curral), estourou a briga: o ${outro()} quer largar tudo pra fazer sertanejo universitário.`,
   choices: [
     { t: 'Segurar a banda unida', fx: () => { avanca(K, 4); if (charme(0.5)) { soma(K, 'hype', 1); return ok(`Você fez um discurso tão bonito que o ${outro()} chorou abraçado na sanfona de um peão. A banda está mais unida que nunca.`); } return 'A banda ficou junta, mas o clima ficou mais tenso que corda de violão nova.'; } },
     { t: 'Deixar ele ir e seguir com o resto', fx: () => { avanca(K, 4); return `Vocês acharam um ${outro()} novo num anúncio da padaria. Ele toca bem e sempre traz pão.`; } },
@@ -419,7 +419,7 @@ cap(K, 1, {
   min: 16, max: 75, p: 0.03, icon: '🐕', title: 'Um caramelo te escolheu',
   text: 'Um vira-lata caramelo começou a te seguir. Até o mercado. Até o ponto de ônibus. Até a porta do banheiro da rodoviária. Ele senta, te olha e espera, como quem sabe de algo que você não sabe.',
   choices: [
-    { t: 'Adotar e chamar de Caramelo', fx: () => { const p = B.addPet({ species: 'Cachorro', name: 'Caramelo', age: 3, bond: 75 }); avanca(K, 1); put(K, 'npc', p.id); put(K, 'adotou'); S('hap', 8); return ok('O Caramelo entrou em casa como se já conhecesse cada cômodo. Escolheu o melhor lugar do sofá e nunca mais saiu de lá.'); } },
+    { t: 'Adotar e chamar de Caramelo', fx: () => { const p = B.addPet({ species: 'Cachorro', name: 'Caramelo', g: 'm', age: 3, bond: 75 }); avanca(K, 1); put(K, 'npc', p.id); put(K, 'adotou'); S('hap', 8); return ok('O Caramelo entrou em casa como se já conhecesse cada cômodo. Escolheu o melhor lugar do sofá e nunca mais saiu de lá.'); } },
     { t: 'Dar comida, mas não adotar', fx: () => { avanca(K, 1); S('karma', 2); return 'Você passou a andar com ração no bolso. Ele passou a dormir no seu capacho, feito porteiro de quatro patas.'; } },
     { t: 'Espantar o cachorro', fx: () => { fim(K); S('karma', -5); return ruim('Ele foi embora devagar, olhando pra trás três vezes. Você vai lembrar disso por muito tempo.'); } }
   ]
@@ -881,7 +881,7 @@ const lingua = () => ({ ja: 'japones', es: 'espanhol' })[pais().lang] || 'ingles
 const guarda = c => { put(K, 'c', c.c); put(K, 'g', c.g); put(K, 'nome', c.n); put(K, 'last', c.l); put(K, 'cid', c.cid); };
 cap(K, 1, {
   min: 10, max: 16, p: 0.04,
-  setup: G => { const c = B.pick(PAISES.filter(x => x !== G.country)); const g = B.pick(['m', 'f']); return { c, g, n: B.firstName(g, c), l: B.lastName(c), cid: B.pick(B.COUNTRIES[c].cities) }; },
+  setup: G => { const c = B.pick(PAISES.filter(x => x !== G.country)); const g = B.pick(['m', 'f']); return { c, g, n: B.freshName(g, c), l: B.lastName(c), cid: B.pick(B.COUNTRIES[c].cities) }; },
   icon: '✉️', title: 'Amizade por cartas',
   text: (G, c) => `Trabalho da escola: trocar cartas com alguém de outro país. Você tirou ${c.n}, de ${c.cid}, ${B.COUNTRIES[c.c].name} ${B.COUNTRIES[c.c].flag}. A primeira carta chegou com o desenho de um ${B.pick(['gato samurai', 'castelo', 'dinossauro de chapéu', 'foguete'])} e a pergunta: "É verdade que aí todo mundo dança na rua o dia inteiro?"`,
   choices: [
@@ -985,7 +985,7 @@ cap(K, 4, {
 const K = 'castelo';
 const tia = () => get(K, 'tia') || 'tia Neusa';
 const share = () => (get(K, 'rota') === 'dividir' ? 0.4 : 1);
-const viagem = () => B.money(-P(8000));
+const viagem = () => { B.money(-P(8000)); const TR = B.sys.travel; if (TR && TR.foi) TR.foi('IT'); };
 cap(K, 1, {
   min: 25, max: 80, p: 0.02,
   setup: () => { const t = one(B.npcs('tio')); return { tia: t ? `${t.g === 'f' ? 'tia' : 'tio'} ${B.first(t)}` : 'tia Neusa' }; },
@@ -1008,7 +1008,7 @@ cap(K, 2, {
       viagem(); S('karma', -10);
       if (L(0.4)) { avanca(K, 2); put(K, 'rota', 'falso'); return 'Você "achou" um testamento com caligrafia suspeitamente parecida com a sua, deixando tudo pra você. Os parentes desconfiaram, mas foram embora resmungando.'; }
       fim(K); B.memory('Tentou falsificar o testamento do castelo e se deu mal', '⛓️'); B.jail(2, 'falsificação de testamento');
-      return ruim('O testamento falso estava escrito com caneta de glitter e tinha um erro de português por linha. A polícia italiana te mandou de volta pro Brasil com um bilhete: "Que vergonha."');
+      return ruim('O testamento falso estava escrito com caneta de glitter e tinha um erro de português por linha. A polícia italiana te mandou de volta pra casa com um bilhete: "Que vergonha."');
     } }
   ]
 });
@@ -1347,7 +1347,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, icon: '💬', title: 'Mensagens da madrugada',
-  text: 'As mensagens continuam, sempre de noite: "Lembra do baile da primavera? Da música que tocava?" "Ainda tenho a fita." "Rua das Acácias, 42. Se quiser me ver."',
+  text: 'As mensagens continuam, sempre de noite: "Lembra do baile da primavera? Da música que tocava?" "Ainda tenho a gravação." "Rua das Acácias, 42. Se quiser me ver."',
   choices: [
     { t: 'Ir até a Rua das Acácias, 42', fx: () => { avanca(K, 2); return 'O endereço é o Lar Primavera, uma casa de repouso. A recepcionista suspirou: "Ah, a Dona Marlene? Ela não para de mandar mensagem pro número do primeiro amor dela."'; } },
     { t: 'Pesquisar quem era o dono do número', fx: () => { avanca(K, 2); S('int', 2); return 'Você descobriu: o número foi, décadas atrás, de um tal de Osvaldo. Quem escreve é Dona Marlene, 84 anos, moradora do Lar Primavera.'; } }
@@ -1370,8 +1370,8 @@ cap(K, 4, {
       ? 'Dona Marlene virou sua amiga inseparável: bingo, crochê e as melhores fofocas do Lar Primavera. Hoje ela te chamou pra uma conversa séria, com chá e biscoito de nata.'
       : 'As mensagens do "Osvaldo" viraram a alegria do Lar Primavera. Mas hoje Dona Marlene te pediu, pelo celular, pra ir visitá-la pessoalmente.',
   choices: [
-    { t: 'Levar Osvaldo até o Lar Primavera', cond: () => rota() === 'busca', fx: () => { fim(K); S('karma', 12); S('hap', 15); B.memory('Reuniu um amor de 60 anos', '💌'); return ok(`Eles se reconheceram na hora. Três meses depois, casaram no jardim do Lar Primavera, ao som da fita do baile da primavera. Você foi ${B.g('o padrinho', 'a madrinha')}.`); } },
-    { t: 'Adotar Dona Marlene como avó postiça', cond: () => rota() === 'verdade', fx: () => { fim(K); B.newNpc({ rel: 'amigo', g: 'f', first: 'Marlene', age: Math.min(99, 84 + desde(K)), bond: 88 }); B.addItem({ kind: 'item', name: 'Fita cassete do baile da primavera', icon: '📼', value: P(500) }); S('hap', 10); B.memory('Ganhou uma avó postiça, Dona Marlene', '👵'); return ok(`"Você é ${B.g('o neto', 'a neta')} que a vida esqueceu de me dar", ela disse, e te deu a fita do baile da primavera. Agora tem bingo toda quinta e bolo todo domingo.`); } },
+    { t: 'Levar Osvaldo até o Lar Primavera', cond: () => rota() === 'busca', fx: () => { fim(K); S('karma', 12); S('hap', 15); B.memory('Reuniu um amor de 60 anos', '💌'); return ok(`Eles se reconheceram na hora. Três meses depois, casaram no jardim do Lar Primavera, ao som da gravação do baile da primavera. Você foi ${B.g('o padrinho', 'a madrinha')}.`); } },
+    { t: 'Adotar Dona Marlene como avó postiça', cond: () => rota() === 'verdade', fx: () => { fim(K); B.newNpc({ rel: 'amigo', g: 'f', first: 'Marlene', age: Math.min(99, 84 + desde(K)), bond: 88 }); B.addItem({ kind: 'item', name: 'Pen drive do baile da primavera', icon: '💾', value: P(500) }); S('hap', 10); B.memory('Ganhou uma avó postiça, Dona Marlene', '👵'); return ok(`"Você é ${B.g('o neto', 'a neta')} que a vida esqueceu de me dar", ela disse, e te deu o pen drive com a música do baile da primavera. Agora tem bingo toda quinta e bolo todo domingo.`); } },
     { t: 'Ir visitar e ouvir o que ela tem a dizer', cond: () => rota() !== 'busca' && rota() !== 'verdade', fx: () => { fim(K); S('karma', 5); B.addItem({ kind: 'joia', name: 'Broche de Dona Marlene', icon: '📿', value: P(12000) }); B.memory('Fez uma senhora feliz por SMS', '📱'); return 'Ela segurou sua mão: "Eu sempre soube que não era o Osvaldo. Mas obrigada pela companhia." E te deu um broche antigo, "pra você lembrar de mim".'; } }
   ]
 });
@@ -1391,7 +1391,7 @@ cap(K, 1, {
   min: 18, max: 60, p: 0.025,
   setup: () => { const avs = B.npcs('avo').filter(p => p.age <= 85); const a = one(avs.filter(p => p.g === 'f')) || one(avs); return a ? { vo: (a.g === 'f' ? 'Vó ' : 'Vô ') + B.first(a), id: a.id } : { vo: 'Vó Dita', id: null }; },
   icon: '🍲', title: 'O Cantinho está quebrando',
-  text: (G, c) => `O "${rest(c.vo)}" — restaurante de comida caseira com toalha xadrez, cardápio de 1987 e o melhor feijão tropeiro da cidade — está quebrando. São ${R$(P(40000))} de dívida, e ${c.vo}${c.id ? '' : B.age() < 35 ? ' (sua tia-avó, que todo mundo chama de vó)' : ' (a senhorinha do bairro que todo mundo, inclusive você, chama de vó)'} chorou dentro da panela de pressão.`,
+  text: (G, c) => `O "${rest(c.vo)}" — restaurante de comida caseira com toalha xadrez, cardápio escrito a giz e o melhor feijão tropeiro da cidade — está quebrando. São ${R$(P(40000))} de dívida, e ${c.vo}${c.id ? '' : B.age() < 35 ? ' (sua tia-avó, que todo mundo chama de vó)' : ' (a senhorinha do bairro que todo mundo, inclusive você, chama de vó)'} chorou dentro da panela de pressão.`,
   choices: [
     { t: 'Arregaçar as mangas e ajudar', fx: (G, c) => { avanca(K, 1); guarda(c); return `Você colocou avental e touca. ${c.vo} te olhou de cima a baixo: "Lava a mão. E corta essa cebola direito."`; } },
     { t: () => `Emprestar dinheiro (${R$(P(20000))})`, cond: () => B.cash() >= P(20000), fx: (G, c) => { B.money(-P(20000)); avanca(K, 1); guarda(c); soma(K, 'pts', 1); return `Você pagou metade da dívida. ${c.vo} quis te devolver em marmitas pelo resto da vida. Você aceitou.`; } },

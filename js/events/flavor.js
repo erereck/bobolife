@@ -535,7 +535,7 @@ grp({ id: 'pet', min: 3, max: 120, p: 0.06, cd: 3, icon: '🐾', cond: () => B.n
     c => { const p = c.pet('Gato'); return p && B.hasJob() && `${F(p)} andou no seu teclado e mandou "jjjjjjjjjj" para o trabalho. A mensagem foi mais clara que as suas.`; },
     c => { const p = c.pet('Gato'); return p && `${F(p)} decidiu que a sua cadeira agora é ${dele(p)}. Você passou o ano sentad${o()} na beiradinha.`; },
     c => { const p = c.pet(); return p && `Você fala com ${F(p)} com uma voz fininha que ninguém mais pode ouvir.`; },
-    c => { const p = c.pet(); return p && `${F(p)} tem mais fotos no seu celular do que a sua família inteira junta.`; },
+    c => { const p = c.pet(); return p && c.a >= 12 && `${F(p)} tem mais fotos no seu celular do que a sua família inteira junta.`; },
     c => { const p = c.pet(['Cachorro', 'Gato', 'Coelho', 'Porco']), k = c.kid(4, 14); return p && k && `${F(p)} virou ${gp(p, 'o melhor amigo', 'a melhor amiga')} de ${F(k)}. ${p.g === 'f' && k.g === 'f' ? 'As duas aprontam juntas e uma acoberta a outra' : 'Os dois aprontam juntos e um acoberta o outro'}.`; },
     c => { const p = c.pet(['Cachorro', 'Gato']), q = par(); return p && q && `${F(p)} escolheu ${F(q)} como pessoa favorita da casa. Você é só quem coloca a ração.`; },
     c => { const p = c.pet('Peixe'); return p && `${F(p)} nadou em círculos o ano inteiro e parece muito mais em paz que você.`; },

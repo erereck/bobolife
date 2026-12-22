@@ -1,5 +1,5 @@
 /* BoboLife — trilha sonora procedural OPCIONAL (lo-fi/bossa fofinho), 100% sintetizada com Web Audio.
-   Desligada por padrão: Ajustes → "🎵 Música de fundo". Muda com a tela e a fase da vida:
+   Desligada por padrão: Ajustes → "🎵 Música". Muda com a tela e a fase da vida:
    título = tema próprio · bebê = caixinha de música (valsa) · criança = caixinha + recreio · adolescente = pop animadinho ·
    adulto = lo-fi · idoso = bossa lenta · infeliz = lo-fi menor · preso = gaita triste de cadeia · morte = despedida e silêncio.
    Integração: <script src="js/music.js"></script> depois de ui.js/screens.js (e de ext.js), antes de main.js.
@@ -322,11 +322,11 @@ const AC = W.AudioContext || W.webkitAudioContext || null;
 const HAS_DOM = typeof document !== 'undefined' && !!document && typeof document.addEventListener === 'function';
 const AVAIL = !!(AC && HAS_DOM);
 const LOOK = 0.3, TICK = 100, POLL = 2000;
-const VOL = [0, 0.035, 0.06, 0.09], VOLN = ['', 'Baixo', 'Médio', 'Alto'];
+const VOL = [0, 0.035, 0.06, 0.09], VOLN = ['', 'Baixa', 'Média', 'Alta'];
 const noop = () => { };
 const S = () => (B.meta && B.meta.settings) || {};
 const volIdx = () => [1, 2, 3].includes(S().musicVol) ? S().musicVol : 2;
-const want = () => !!(S().music && S().sound !== false);
+const want = () => !!S().music; // separada dos efeitos (quem tinha os Sons desligados segue em silêncio: conforto.js)
 const hidden = () => HAS_DOM && !!document.hidden;
 const E = { ac: null, bus: null, lp: null, master: null, noise: null, sb: null, timer: 0, poll: 0, offT: 0, song: null, next: null, startAt: 0, barT: 0, q: [], mood: null, crackle: null, paused: false, broken: false };
 
@@ -342,6 +342,7 @@ const ensure = gesture => {
   if (E.ac) return true;
   if (E.broken || !AVAIL || !gesture) return false;   // AudioContext só nasce dentro de um gesto do usuário
   try {
+    if (B.som) B.som.sessao();
     const ac = E.ac = new AC();
     E.master = ac.createGain(); E.master.gain.value = VOL[volIdx()];
     E.lp = ac.createBiquadFilter(); E.lp.type = 'lowpass'; E.lp.frequency.value = 4000; E.lp.Q.value = 0.5;
@@ -564,7 +565,7 @@ const sync = gesture => {
     else if (E.timer || E.mood) stop();
   } catch (e) { fail(e); }
 };
-// vigia a cada ~2 s: tela/fase da vida/humor e o liga-desliga dos Sons
+// vigia a cada ~2 s: tela/fase da vida/humor e o liga-desliga
 const poll = () => {
   if (!AVAIL || E.broken || hidden()) return;
   try {
@@ -589,63 +590,25 @@ if (AVAIL) {
 }
 
 // =====================================================================
-// 3) AJUSTES — "🎵 Música de fundo" e "Volume da música"
+// 3) AJUSTES — uma linha só: desligada, baixa, média ou alta (js/sys/conforto.js põe no grupo "Som e vibração")
 // =====================================================================
 const label = m => (MOODS[m] || {}).label || '';
-const toggle = () => {
-  const s = S();
-  s.music = !s.music;
-  if (s.music && ![1, 2, 3].includes(s.musicVol)) s.musicVol = 2;
+const nivel = i => { // 0 desliga; 1 a 3 liga nesse volume. O toque é o gesto que libera o áudio
+  const s = S(); s.music = i > 0; if (i) s.musicVol = i;
   try { B.saveMeta(); } catch (e) { }
-  sync(true);   // o clique é o gesto que libera o áudio
-  if (s.music && s.sound === false && B.ui && B.ui.toast) B.ui.toast('Ligue também os Sons para ouvir a música.', '🔇');
-  if (B.ui && B.ui.refresh) B.ui.refresh();
-};
-const cycleVol = () => {
-  const s = S();
-  s.musicVol = volIdx() % 3 + 1;
-  try { B.saveMeta(); } catch (e) { }
-  try { if (E.ac) E.master.gain.setTargetAtTime(VOL[s.musicVol], E.ac.currentTime, 0.08); } catch (e) { }
+  try { if (E.ac && i) E.master.gain.setTargetAtTime(VOL[i], E.ac.currentTime, 0.08); } catch (e) { }
+  sync(true);
   if (B.ui && B.ui.refresh) B.ui.refresh();
 };
 const cfgItems = () => {
-  if (!AVAIL || E.broken) return [{ icon: '🎵', t: 'Música de fundo', s: 'Indisponível neste navegador', dis: true, _mus: 1 }];
-  const s = S(), on = !!s.music;
-  let sub = 'Trilha lo-fi fofinha, gerada na hora, que muda com a sua fase da vida';
-  if (on && s.sound === false) sub = 'Os Sons estão desligados: ligue-os para ouvir a música';
-  else if (on && E.timer && E.mood) sub = E.mood === 'death' && !E.song && !E.next ? 'Silêncio respeitoso…' : 'Tocando agora: ' + label(E.mood);
-  else if (on) sub = 'Toque em qualquer lugar para começar';
-  const out = [{ icon: '🎵', t: 'Música de fundo · ' + (on ? 'Ligada' : 'Desligada'), s: sub, hot: on, fn: toggle, _mus: 1 }];
-  if (on) out.push({ icon: '🎚️', t: 'Volume da música', s: 'Toque para mudar', r: VOLN[volIdx()], fn: cycleVol, _mus: 1 });
-  return out;
+  if (!AVAIL || E.broken) return [{ icon: '🎵', t: 'Música', s: 'Indisponível neste navegador', dis: true, _mus: 1, aj: 'som', ord: 1 }];
+  const at = S().music ? volIdx() : 0;
+  let sub = 'Trilha gerada na hora, que muda com a sua fase da vida';
+  if (at && E.timer && E.mood) sub = E.mood === 'death' && !E.song && !E.next ? 'Silêncio respeitoso…' : 'Tocando agora: ' + label(E.mood);
+  else if (at) sub = 'Toque em qualquer lugar para começar';
+  return [{ icon: '🎵', t: 'Música', s: sub, seg: ['Desligada', ...VOLN.slice(1)].map((t, i) => ({ t, on: i === at, fn: () => nivel(i) })), fn: () => nivel((at + 1) % 4), busca: 'musica fundo trilha volume', _mus: 1, aj: 'som', ord: 1 }];
 };
-if (B.addMenu) B.addMenu('cfg', { id: 'music', order: 5, item: () => cfgItems() });
-
-// B.menuItems ignora Ajustes sem vida em andamento (tela inicial) e põe os extras no fim da lista:
-// no navegador, embrulha S.viewCfg (depois que ext.js já embrulhou) para mostrar a música logo abaixo de "Sons".
-const install = () => {
-  try {
-    const Sc = B.screens;
-    if (!Sc || typeof Sc.viewCfg !== 'function' || Sc.viewCfg._mus) return;
-    const f = Sc.viewCfg;
-    const w = function (...a) {
-      const v = f.apply(this, a);
-      try {
-        if (v && Array.isArray(v.items)) {
-          const its = v.items.filter(x => !(x && x._mus));
-          const at = its.findIndex(x => x && x.icon === '🔊');
-          its.splice(at < 0 ? 0 : at + 1, 0, ...cfgItems());
-          v.items = its;
-        }
-        setTimeout(poll, 30);   // ex.: acabou de mexer em "Sons" → a música reage na hora
-      } catch (e) { }
-      return v;
-    };
-    w._mus = true; if (f._ext) w._ext = true;
-    Sc.viewCfg = w;
-  } catch (e) { }
-};
-if (HAS_DOM) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install(); }
+if (B.addMenu) B.addMenu('cfg', { id: 'music', order: 5, prison: true, item: () => cfgItems() });
 
 B.music = {
   T, available: AVAIL,

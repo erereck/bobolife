@@ -1089,7 +1089,7 @@ const TRACO = (G, teen) => ({
 });
 // adulto só com adulto, adolescente só com adolescente: vale ao conhecer, ao sair e na virada do ano
 const mesmaFase = (G, p) => (G.me.age >= 18) === (p.age >= 18);
-const novoCand = G => { const p = P().candidate(); p.age = G.me.age >= 18 ? Math.max(18, p.age) : B.clamp(p.age, 13, 17); delete p.bio; return p; };
+const novoCand = G => { const p = P().candidate(); if (B.takenNames().has(p.first)) p.first = B.freshName(p.g, G.country); p.age = G.me.age >= 18 ? Math.max(18, p.age) : B.clamp(p.age, 13, 17); delete p.bio; return p; };
 const contato = (G, id) => { const s = rd(G); return (s && s.c || []).find(c => c.id === id) || null; };
 const conhece = (G, p, tr, o) => {
   const s = st(G);
@@ -1136,7 +1136,7 @@ const acaso = (G, e) => {
   const p = e.p, v = varsCx(G), pista = GO[e.tr.g].a[e.k];
   const cena = tx(d.t, p, v);
   return {
-    av: p, title: teen ? `${p.first}, ${p.age} anos` : tx(cap(d.g), p, v), nolog: true, t: `${cena} ${teen ? '' : `Era ${p.first}, ${p.age}. `}${tx(pista[0], p)}`,
+    av: p, title: teen ? `${p.first}, ${p.age} anos` : tx(cap(d.g), p, v), nolog: true, t: `${cena} ${teen ? `Era ${p.first}. ` : `Era ${p.first}, ${p.age}. `}${tx(pista[0], p)}`,
     choices: [
       { t: tx(d.op, p, v), cls: 'primary', fx: () => {
         e.f = 1;

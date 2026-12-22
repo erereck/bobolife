@@ -85,7 +85,7 @@ B.ev({
 
 B.ev({
   id: 'k_comeu_terra', min: 1, max: 3, p: 0.06, icon: '🪴', title: 'Degustação',
-  fx: () => { S('hea', B.pick([-1, 1])); return 'Você comeu terra do vaso da samambaia. Sua avó garantiu que é bom pra imunidade.'; }
+  fx: () => { S('hea', B.pick([-1, 1])); return `Você comeu terra do vaso da samambaia. ${B.npcs('avo').some(p => p.g === 'f') ? 'Sua avó' : 'A vizinha'} garantiu que é bom pra imunidade.`; }
 });
 
 B.ev({
@@ -198,7 +198,7 @@ B.ev({
     { t: 'Chamar os pais no meio da noite', cond: (G, c) => !!c.p, fx: (G, c) => { paisBond(2); S('hap', 2); return pais().length > 1 ? 'Você dormiu no meio dos dois, ocupando 80% da cama. Missão cumprida.' : `Você dormiu na cama ${dSeu(c.p)}, ocupando 80% do colchão. Missão cumprida.`; } },
     { t: 'Enfrentar com a lanterna', fx: () => {
       if (L(0.6)) { S('hap', 4); return ok(`Era só uma meia velha. Você é ${B.g('o herói', 'a heroína')} do quarto.`); }
-      S('hap', -2); return 'Era o gato. O grito acordou o prédio inteiro.'; } },
+      S('hap', -2); return 'Era um gato da rua, com mais medo do que você. O grito acordou a casa inteira.'; } },
     { t: 'Fazer amizade com o monstro', fx: () => { S('hap', 3); B.setFlag('k_monstro_amigo'); return 'Vocês fizeram um acordo: ele não te assusta e você não conta pra ninguém que ele tem medo do escuro.'; } }
   ]
 });
@@ -320,7 +320,7 @@ B.ev({
 
 B.ev({
   id: 'k_pais_brigando', min: 5, max: 13, p: 0.06, icon: '🗯️', title: 'Briga em casa',
-  setup: () => { const m = mae(), p = pai(); return m && p && !B.G.flags.parentsDivorced ? { m, p, mot: B.pick(['quem perdeu o controle remoto', 'a conta de luz', 'a sogra vir passar "só uns dias"', 'a forma certa de estender roupa', 'o volume do jogo de futebol']) } : null; },
+  setup: () => { const m = mae(), p = pai(); return m && p && !B.G.flags.parentsDivorced ? { m, p, mot: B.pick(['quem perdeu o controle remoto', 'a conta de luz', B.npcs('avo').some(x => x.g === 'f') ? 'a sogra vir passar "só uns dias"' : 'a visita que disse "só uns dias"', 'a forma certa de estender roupa', 'o volume do jogo de futebol']) } : null; },
   text: (G, c) => `${B.first(c.m)} e ${B.first(c.p)}, seus pais, estão brigando feio. O motivo: ${c.mot}.`,
   choices: [
     { t: 'Fingir que não está ouvindo', fx: () => { S('hap', -3); return 'Você aumentou o volume do desenho até a briga virar trilha sonora.'; } },
@@ -693,7 +693,7 @@ B.ev({
     { t: 'Torcer pra ninguém ver a fatura', fx: (G, c) => {
       if (L(0.25)) { S('hap', 3); S('karma', -2); return 'A fatura chegou e ninguém percebeu. Você vive com medo, mas com skins lindas.'; }
       B.bond(c.p, -8); S('hap', -8); return ruim('A fatura chegou. O grito ecoou pelo bairro. Videogame confiscado por três meses.'); } },
-    { t: 'Culpar o irmão', cond: () => B.npcs('irmao').some(x => x.age >= 6 && x.age <= 20), fx: (G, c) => { S('karma', -4); const s = irmao(6, 20);
+    { t: () => (B.npcs('irmao').some(x => x.g === 'm' && x.age >= 6 && x.age <= 20) ? 'Culpar o irmão' : 'Culpar a irmã'), cond: () => B.npcs('irmao').some(x => x.age >= 6 && x.age <= 20), fx: (G, c) => { S('karma', -4); const s = irmao(6, 20);
       if (L(0.35)) { if (s) B.bond(s, -6); return `${s ? B.first(s) : 'Seu irmão'} levou a bronca. Você ficou com as skins e uma dívida moral.`; }
       B.bond(c.p, -10); S('hap', -8); return ruim('O histórico de compras tinha o seu nome de usuário. Castigo duplo: pela compra e pela mentira.'); } }
   ]
@@ -865,7 +865,7 @@ B.ev({
       if (L(0.25)) { S('hap', 2); return 'Por milagre, a menina do lado assumiu achando que era o dela. Você deve essa pra ela.'; }
       nota(-3); S('hap', -4); paisBond(-3); return ruim('O celular tocou de novo na sua mão enquanto você negava. Um dia de suspensão.'); } },
     { t: 'Entregar o celular velho de reserva', cond: () => B.trait('malandro') || B.trait('encrenqueiro'), fx: () => {
-      if (L(0.7)) { S('karma', -2); S('hap', 3); return 'Você entregou o celular-isca de oito anos atrás. O verdadeiro seguiu no bolso. Gênio do crime.'; }
+      if (L(0.7)) { S('karma', -2); S('hap', 3); return 'Você entregou o celular-isca, um de botão que morava na gaveta de casa. O verdadeiro seguiu no bolso. Gênio do crime.'; }
       S('hap', -5); return ruim('O professor ligou pro seu número. O verdadeiro tocou no seu bolso.'); } }
   ]
 });

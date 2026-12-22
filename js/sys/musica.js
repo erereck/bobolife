@@ -60,7 +60,7 @@ const usadas = G => { const s = S0(G), c = {}; if (s) { for (const x of s.s || [
 const cabe = (d, o) => { const q = d.o || {}; if (q.n && !o.N) return false; if (q.esp && q.esp !== o.esp) return false; if (q.morto ? !o.morto : (o.as === 'pet' && o.morto)) return false; if (q.pet && !o.pet) return false; return true; };
 // o: { as, c (clima ou ''), g (gênero), N, G, esp, morto, pet } → identidade da letra
 const escolheLetra = (G, o, fora = []) => {
-  const us = usadas(G), cand = [];
+  const us = usadas(G), cand = []; for (const i of (G.ofp && G.ofp.mu && G.ofp.mu.ls) || []) us[i] = (us[i] || 0) + 1; // o herdeiro não relança a música do pai ou da mãe
   const poe = (pre, k, arr, w) => (arr || []).forEach((_, i) => { const id = pre + k + i, d = ML.def(id); if (d && !fora.includes(id) && cabe(d, o) && (!o.c || d.c === o.c)) cand.push({ id, n: us[id] || 0, w }); });
   if (o.as === 'gen') { poe('g:', o.g, ML.TG[o.g], 0); if (!cand.length) poe('', 'festa', ML.T.festa, 1); if (!cand.length) poe('', 'vida', ML.T.vida, 1); } else poe('', o.as, ML.T[o.as], 0);
   if (!cand.length && o.c) return escolheLetra(G, Object.assign({}, o, { c: '' }), fora);
@@ -559,6 +559,15 @@ MU.turne = () => {
 // =====================================================================
 const volta = n => { for (let i = 0; i < n; i++) if (UI().back) UI().back(); };
 const nota1 = t => ({ note: t });
+const deCasaM = g => { // pai, mãe ou avós já viveram de música
+  const h = B.deCasa ? B.deCasa('mu') : null; if (!h) return ''; const st = h.st ? `“${h.st}”` : `“${h.n}”`, G1 = SP.GENRES.find(x => x[0] === h.gr), L = [
+    `O nome ${st} ainda está riscado na parede do camarim, com a letra ${h.da}.`,
+    `Você levou a palheta ${h.da}. Ela tem a marca de um dente que você conhece.`,
+    `No primeiro cartaz escreveram “${h.fi} de ${h.n}” maior que o seu nome.`,
+    `O técnico de som trabalhou com ${h.q}. Passou o ensaio inteiro contando histórias e não ligou o seu microfone.`
+  ]; if (h.gr !== g && G1) L.push(`${h.Q} cantava ${G1[1]}. A família chamou a sua escolha de fase.`);
+  return ' ' + B.freshPick('mu_decasa', L);
+};
 const recomeca = (G, g) => { // quem largou e voltou não começa do zero: o público lembra (um pouco)
   const s = S0(G), q = s && s.q; const m = G.career.music = { genre: g, fans: B.rand(10, 80), singles: 0, albums: 0, hits: 0, label: null, awards: 0, rel: 0 };
   if (q) { Object.assign(m, { singles: q.singles || 0, albums: q.albums || 0, hits: q.hits || 0, awards: q.awards || 0, fans: Math.max(m.fans, Math.round((q.fans || 0) * Math.max(0.08, Math.pow(0.9, G.year - q.y)) * 0.6)) }); delete s.q; }
@@ -576,7 +585,7 @@ SP.viewMusic = () => {
   const G = B.G, m = M(G), a = G.me.age;
   if (!m && a < JOVEM) { const v = view0(); if (v && v.items && temAcervo(G)) v.items.push(itemOuvir(G)); return v; }
   if (m && m.kid) return SP.viewKidMusic();
-  if (!m) { const s = S0(G), q = s && s.q; return { title: 'Carreira musical', items: [nota1(q ? `O público ainda pergunta por ${esc(q.stage || 'você')}. Escolha o estilo da volta.` : 'Escolha seu estilo. Você vai compor sobre a própria vida, gravar e ouvir o resultado. Canto e instrumento se treinam em Ações → Hobbies.'), temAcervo(G) ? itemOuvir(G) : null, ...SP.GENRES.map(g => ({ icon: g[2], t: g[1], hot: !!q && q.genre === g[0], s: q && q.genre === g[0] ? 'O seu estilo de sempre' : undefined, fn: () => UI().act(() => { if (M()) return null; const v = recomeca(G, g[0]), mm = M(); if (v && q.stage) { mm.stage = q.stage; return { t: `${mm.stage} está de volta. ${B.short(mm.fans)} fãs ainda tinham a camiseta.`, icon: g[2], c: 'good' }; } SP.stageName(g[0]); B.popup(escolherForma(G, mm)); return { t: `Você começou sua carreira ${['mpb', 'eletronica'].includes(g[0]) ? 'na' : 'no'} ${g[1]}. Falta só o público.`, icon: g[2], c: 'good' }; }) }))] }; }
+  if (!m) { const s = S0(G), q = s && s.q; return { title: 'Carreira musical', items: [nota1(q ? `O público ainda pergunta por ${esc(q.stage || 'você')}. Escolha o estilo da volta.` : 'Escolha seu estilo. Você vai compor sobre a própria vida, gravar e ouvir o resultado. Canto e instrumento se treinam em Ações → Hobbies.'), temAcervo(G) ? itemOuvir(G) : null, ...SP.GENRES.map(g => ({ icon: g[2], t: g[1], hot: !!q && q.genre === g[0], s: q && q.genre === g[0] ? 'O seu estilo de sempre' : undefined, fn: () => UI().act(() => { if (M()) return null; const v = recomeca(G, g[0]), mm = M(); if (v && q.stage) { mm.stage = q.stage; return { t: `${mm.stage} está de volta. ${B.short(mm.fans)} fãs ainda tinham a camiseta.`, icon: g[2], c: 'good' }; } SP.stageName(g[0]); B.popup(escolherForma(G, mm)); return { t: `Você começou sua carreira ${['mpb', 'eletronica'].includes(g[0]) ? 'na' : 'no'} ${g[1]}. Falta só o público.${deCasaM(g[0])}`, icon: g[2], c: 'good' }; }) }))] }; }
   MU.legado(G); const b = forma(G), s = S(G), gv = gaveta(G), lot = !m.kid && m.fans < 1e6 && SP.agendaFull(G, 'music');
   return {
     title: 'Sua música', top: topoM(G, m),

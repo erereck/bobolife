@@ -33,9 +33,16 @@ const CAR = {
   com: { n: () => 'comentarista', on: G => !!(G.ft && G.ft.v2 && G.ft.v2.k === 'com') },
   mu: { n: () => g('cantor', 'cantora'), on: G => { const m = mus(G); return !!m && (m.fans || 0) >= 3000 && G.year - (m.rel || 0) <= 2; } },
   cn: { n: () => g('ator', 'atriz'), on: G => { const a = G.career.act; return !!a && (a.lvl || 0) >= 1 && G.year - (a.last || 0) <= 1; } },
-  pol: { n: G => { const p = G.career.pol, o = p && p.office && SP.office(p.office); return o ? SP.offN(o).toLowerCase() : g('político', 'política'); }, on: G => !!(G.career.pol && G.career.pol.office) }
+  pol: { n: G => { const p = G.career.pol, o = p && p.office && SP.office(p.office); return o ? SP.offN(o).toLowerCase() : g('político', 'política'); }, on: G => !!(G.career.pol && G.career.pol.office) },
+  // h: o que enche o ano sem ser carreira de estrela. Não conta em `ativas`; vale para juntar as linhas e para aparar o ano
+  cv: { h: 1, n: () => 'sambista', on: () => false, tem: G => !!(G.cv && G.cv.on) },
+  ce: { h: 1, n: () => g('inventor', 'inventora'), on: () => false, tem: G => !!(G.ce && G.ce.p) },
+  em: { h: 1, n: () => 'comerciante', on: () => false, tem: G => !!(G.biz && G.biz.length) },
+  si: { h: 1, n: () => 'sitiante', on: () => false, tem: G => !!(G.si && G.si.tp && G.si.tp !== 'avo') },
+  ob: { h: 1, n: () => 'atleta', on: () => false, tem: G => !!(G.ob && G.ob.c) }
 };
-const DE = { sin: 'mu', alb: 'mu', sho: 'mu', tur: 'mu', cli: 'mu', est: 'cn', gra: 'cn', tes: 'cn', dir: 'cn', fut: 'fb', tec: 'tec', com: 'com', pol: 'pol', cam: 'pol' };
+const extras = LG.extras = (G = B.G) => Object.keys(CAR).filter(k => CAR[k].h && CAR[k].tem(G));
+const DE = { cv: 'cv', ce: 'ce', em: 'em', si: 'si', ob: 'ob', sin: 'mu', alb: 'mu', sho: 'mu', tur: 'mu', cli: 'mu', est: 'cn', gra: 'cn', tes: 'cn', dir: 'cn', fut: 'fb', tec: 'tec', com: 'com', pol: 'pol', cam: 'pol' };
 const ativas = LG.ativas = (G = B.G) => Object.keys(CAR).filter(k => { try { return CAR[k].on(G); } catch (e) { return false; } });
 // anos de estrada do artista: música e cena
 LG.anosMu = G => { const s = G.mu, l = (s && s.s || []).filter(x => x.l).map(x => x.l), d = (s && s.d || []).map(x => x.y); const y = Math.min(...l, ...d, 9999); return y > 9000 ? 0 : G.year - y; };
@@ -66,6 +73,13 @@ const ela = a => (a.g === 'f' ? 'ela' : 'ele'), dela = a => (a.g === 'f' ? 'dela
 // ======================================================================
 const NOTA = new Map();
 B.lgt = (t, d) => { if (NOTA.size > 16) NOTA.clear(); NOTA.set(t, d); return t; };
+// B.uiDe('si') é o B.ui de sempre, com o resultado de `act` já avisado: a linha é do sítio (r.hd: assunto; r.lg: outros dados do fato)
+const UID = {};
+B.uiDe = k => {
+  const u = B.ui; if (!u) return u; if (UID[k] && Object.getPrototypeOf(UID[k]) === u) return UID[k];
+  const diz = r => { const o = typeof r === 'string' ? { t: r } : r; if (o && typeof o.t === 'string' && !o.nolog) B.lgt(o.t, Object.assign({ k }, o.hd ? { ti: o.hd } : {}, o.lg)); return r; };
+  const w = UID[k] = Object.create(u); w.act = fn => u.act(() => { const r = fn(); return r && r.then ? r.then(diz) : diz(r); }); return w;
+};
 const bloco = G => { const b = G.log[G.log.length - 1]; return b && b.age === G.me.age ? b : null; };
 const LEAO = /^🦁 O Leão levou (.+?) de imposto/;
 const log0 = B.log;
@@ -76,7 +90,7 @@ B.log = function (t, c) {
   const r = log0.apply(this, arguments);
   if (d0) try {
     NOTA.delete(t); const b = bloco(G); if (!b) return r;
-    for (let i = b.items.length - 1; i >= 0; i--) if (b.items[i].t === t) { b.items[i].f = [Object.assign({}, d0, { o: t }, /good/.test(c || '') ? { c: 1 } : /bad/.test(c || '') ? { c: -1 } : {}, /big/.test(c || '') && !d0.ab ? { x: 1 } : {})]; break; }
+    for (let i = b.items.length - 1; i >= 0; i--) if (b.items[i].t === t) { if (d0.ti && !b.items[i].h && !t.includes(d0.ti)) b.items[i].h = d0.ti; b.items[i].f = [Object.assign({}, d0, { o: t }, /good/.test(c || '') ? { c: 1 } : /bad/.test(c || '') ? { c: -1 } : {}, /big/.test(c || '') && !d0.ab ? { x: 1 } : {})]; break; }
     if (!(B.diario && B.diario.noAno())) { funde(G); const L = typeof document !== 'undefined' && document.getElementById && document.getElementById('log'); if (L) L._len = -1; }
   } catch (e) { console.error('longas diário', e); }
   return r;
@@ -84,6 +98,8 @@ B.log = function (t, c) {
 
 // ---------- cada fato em poucas palavras ("você ...") ----------
 const q = t => `“${t}”`;
+// uma variação por ano, a que faz mais tempo que não sai (S guarda a escolha, porque o parágrafo é refeito a cada linha nova)
+const uma = (S, k, L) => { S.cl = S.cl || {}; if (S.cl[k] == null) S.cl[k] = B.fresco ? B.fresco('lg_c' + k, L.map((_, i) => i)) : R(0, L.length - 1); return L[S.cl[k]] || L[0]; };
 const CLA = {
   cam: () => 'ajudou no partido',
   sin: fs => { const h = fs.filter(f => f.h), n = fs.filter(f => !f.h), z = n.filter(f => f.z), o = n.filter(f => !f.z), out = []; if (h.length) out.push(`pôs ${lista(h.map(f => q(f.n)))} na boca do povo`); if (o.length) out.push(`lançou ${lista(o.map(f => q(f.n) + (f.cl ? ', com clipe' : '')))}`); if (z.length) out.push(`lançou ${q(z[0].n)}, que passou voando`); return out.join(', '); },
@@ -98,25 +114,35 @@ const CLA = {
   fut: fs => `fez ${fs[0].n} pelo ${fs[0].q}`,
   tec: fs => `treinou o ${fs[0].q}`,
   com: () => 'comentou o campeonato inteiro',
-  pol: fs => { const t = fs.filter(f => f.n).map(f => q(f.n)); return t.length ? `resolveu ${lista(t.slice(0, 2))} no gabinete` : 'despachou no gabinete'; }
+  pol: fs => { const t = fs.filter(f => f.n).map(f => q(f.n)); return t.length ? `resolveu ${lista(t.slice(0, 2))} no gabinete` : 'despachou no gabinete'; },
+  cv: (fs, S) => { const f = fs.find(z => z.p); if (f && (f.su || f.p === 1)) return f.su ? `${f.su > 0 ? 'voltou para o grupo de cima' : 'caiu para o grupo de baixo'} ${String(f.q).replace(/^pel/, 'com ')}` : `ganhou o Carnaval ${f.q}`; return f ? `${uma(S, 'cv', ['ficou', 'terminou o Carnaval', 'saiu da avenida'])} em ${f.p}º lugar ${f.q}` : uma(S, 'cv2', ['não faltou a um ensaio da escola', 'saiu da quadra com o sol nascendo', 'aprendeu o samba do ano em dois ônibus']); },
+  ce: (fs, S) => { const G = B.G, C = B.sys.ciencia, p = G.ce && G.ce.p, n = p && C && (p.t !== 's' || p.f === 2) ? C.nomeA(p) : ''; return n ? uma(S, 'ce', [`varou noites com ${n}`, `trocou uma peça d${n} onze vezes`, `tentou explicar ${n} para as visitas`, `sonhou com ${n} e anotou no escuro`, `levou um choque d${n} e anotou a voltagem`, `escondeu ${n} embaixo de um lençol quando chegou gente`, `desenhou ${n} num guardanapo`, `pediu desculpa aos vizinhos por causa d${n}`]) : uma(S, 'ce2', ['ficou no laboratório até apagarem a luz', 'encheu mais um caderno de contas', 'apagou um quadro que não era para apagar', 'mediu a mesma coisa quarenta vezes']); },
+  em: (fs, S) => { const b = (B.G.biz || [])[0], n = b ? b.name : 'a loja'; return uma(S, 'em', [`abriu ${n} todo santo dia`, `fechou ${n} só no domingo, e meio período`, 'conferiu o caixa antes de dormir, todas as noites', 'brigou com a maquininha e fez as pazes', 'decorou o pedido de quarenta fregueses', 'trocou a lâmpada do letreiro duas vezes', 'vendeu fiado para quem não devia', 'contou o estoque num feriado', 'almoçou em pé, atrás do balcão', 'pintou o letreiro no domingo e se pintou junto', 'atendeu o mesmo indeciso onze vezes']); },
+  si: (fs, S) => { const X = B.G.si, n = X && X.nm, o = n && B.sys.sitioTxt ? B.sys.sitioTxt.o(n) : 'o'; return n ? uma(S, 'si', [`voltou d${o} ${n} com barro até o joelho`, `capinou ${o} ${n}, e a capina não durou`, `dormiu na rede d${o} ${n}`, 'consertou a mesma cerca de sempre', 'encheu o porta-malas de chuchu', 'aprendeu a prever chuva, com metade dos acertos', `levou visita para ${o} ${n} e ninguém trouxe bota`, 'discutiu com um bicho e perdeu', 'plantou mais do que ia conseguir comer']) : 'mexeu na terra'; },
+  ob: (fs, S) => { const c = B.G.ob && B.G.ob.c, e = c && B.obD && B.obD.ESP[c.m], z = fs.find(f => f.cm); return z && e ? `foi ${g('campeão', 'campeã')} ${e.e}` : uma(S, 'ob', ['treinou às cinco da manhã, até com chuva', 'dormiu às nove em pleno sábado, por causa do treino', 'levou marmita pesada na balança para uma festa', 'pôs gelo no joelho durante três novelas', 'recusou bolo em onze aniversários', 'lavou a roupa de treino e a máquina pediu demissão', 'cronometrou a ida à padaria']); }
 };
-const ORDEM = ['fut', 'tec', 'gra', 'tur', 'sho', 'alb', 'sin', 'pol', 'dir', 'com', 'est', 'cli', 'tes', 'cam'];
+const ORDEM = ['fut', 'tec', 'gra', 'tur', 'sho', 'alb', 'sin', 'pol', 'dir', 'com', 'est', 'cli', 'ob', 'cv', 'em', 'ce', 'si', 'tes', 'cam'];
 // o fato que merece a frase inteira
 const limpa = t => t.replace(/ ?(Cachê: |Rendeu |Saiu )R\$ ?[\d.,]+( ?(mil|mi|bi|tri))?( do seu bolso)?\./g, '').replace(/ ?\+[\d.,]+ ?(mil|mi)? ?(fãs|fã)( e R\$ ?[\d.,]+( ?(mil|mi|bi|tri))? no bolso)?[.!]/g, '').replace(/ ?R\$ ?[\d.,]+( ?(mil|mi|bi|tri))? no bolso\./g, '').replace(/ {2,}/g, ' ').trim();
-const PESO = { fut: 62, est: 60, sho: 50, pol: 58, tec: 56, com: 48, sin: 38, alb: 52, tur: 47, gra: 44, dir: 46, cli: 34, tes: 40, cam: 18 };
+const PESO = { cv: 45, ob: 42, em: 40, ce: 33, si: 31, fut: 62, est: 60, sho: 50, pol: 58, tec: 56, com: 48, sin: 38, alb: 52, tur: 47, gra: 44, dir: 46, cli: 34, tes: 40, cam: 18 };
 const nota = (f, hk) => (PESO[f.k] || 0) + (f.h ? 34 : 0) + (f.c ? 7 : 0) + (f.k === hk ? -26 : 0) + ((f.o || '').length % 17) + ((f.o || '').length > 260 ? -20 : 0);
 
 // ---------- molduras: x = { A agenda, c: ["gravou ..."], n quantos, G, P par, K criança, M mãe ou pai, cs carreiras } ----------
-const voce = (x, m = 3) => { const a = x.c.slice(0, m); return a.some(t => / e /.test(t)) && a.length > 1 ? `${a.slice(0, -1).join(', ')}, e ${a[a.length - 1]}` : lista(a); };
+const voce = (x, m = 3) => { const a = x.c.slice(0, m); return a.some(t => / e |, /.test(t)) && a.length > 1 ? `${a.slice(0, -1).join(', ')}, e ${a[a.length - 1]}` : lista(a); };
 const MISTO = {
   fb: ['No set, você pediu impedimento.', 'No palco, bateu o escanteio com a mão no ouvido.', 'No restaurante, pediu substituição do garçom.'],
   mu: ['No estádio, pediu para a torcida cantar mais baixo.', 'Na coletiva, passou o som antes de responder.', 'Em casa, agradeceu a presença de todos no jantar.'],
   cn: ['No vestiário, pediu para repetir a cena do banho.', 'Em casa, chorou no banho e perguntou se tinha valido.', 'No dentista, perguntou qual era a motivação do dente.'],
   pol: ['No camarim, prometeu asfalto.', 'No aniversário do vizinho, cortou a fita do bolo.', 'No elevador, pediu um aparte.'],
   tec: ['Em casa, mandou o cachorro abrir pela esquerda.', 'No supermercado, tirou um senhor da fila aos quarenta minutos.', 'No batizado, pediu dois minutos de acréscimo.'],
-  com: ['No almoço, narrou a travessa.', 'No velório de um conhecido, chamou os melhores momentos.', 'No elevador, disse “voltamos já” e saiu.']
+  com: ['No almoço, narrou a travessa.', 'No velório de um conhecido, chamou os melhores momentos.', 'No elevador, disse “voltamos já” e saiu.'],
+  cv: ['Na fila do banco, evoluiu sem deixar buraco.', 'No casamento de um primo, puxou o samba antes da noiva.', 'No supermercado, deu nota dez para a harmonia do açougue.'],
+  ce: ['No churrasco, melhorou o abanador e apagou o fogo.', 'Na festa, desmontou o liquidificador para ver.', 'No dentista, sugeriu uma alteração na broca.'],
+  em: ['No jantar em família, perguntou se era débito ou crédito.', 'Na casa dos outros, virou a plaquinha para “fechado” antes de sair.', 'No hospital, elogiou o movimento.'],
+  si: ['Na reunião, olhou pela janela e avisou que ia chover.', 'No elevador, segurou a porta como quem segura porteira.', 'No restaurante, perguntou de quem era a galinha.'],
+  ob: ['No aeroporto, fez a fila inteira alongar.', 'No aniversário, pesou o bolo.', 'Na escada rolante, ultrapassou pela esquerda e baixou o próprio tempo.']
 };
-const OBJ = { fb: 'uma chuteira', mu: 'um microfone embrulhado em meia', cn: x => { const f = x.F.find(z => z.k === 'gra' && z.pp); return f ? `o figurino ${f.pp}` : 'um bigode falso, etiquetado'; }, pol: 'onze santinhos', tec: 'um apito', com: 'um fone de ouvido do tamanho de um melão' };
+const OBJ = { fb: 'uma chuteira', mu: 'um microfone embrulhado em meia', cn: x => { const f = x.F.find(z => z.k === 'gra' && z.pp); return f ? `o figurino ${f.pp}` : 'um bigode falso, etiquetado'; }, pol: 'onze santinhos', tec: 'um apito', com: 'um fone de ouvido do tamanho de um melão', cv: 'um esplendor de penas', ce: 'um aparelho que apitava', em: 'um rolo de etiquetas de preço', si: 'uma muda de couve, viva', ob: 'uma toalha de treino, em estado grave' };
 const MOLD = [
   ['sem', x => x.c.length >= 3, x => `Segunda você ${x.c[0]}. Terça, ${x.c[1]}. Quarta, ${x.c[2]}. Quinta não existiu.`],
   ['imp', x => !!x.A, x => `${x.A.n} resumiu o ano para um jornalista num fôlego só: você ${voce(x)}. Perguntaram quando você dorme. ${cap(ela(x.A))} elogiou a pergunta.`],
@@ -141,6 +167,24 @@ const MOLD = [
   ['sup', () => true, x => `No mercado, uma mulher te encarou por dois corredores e disse que você devia tentar a televisão, que levava jeito. Era o ano em que você ${voce(x, 2)}.`],
   ['cha', x => x.c.length >= 3, x => `Você perdeu a chave de casa em fevereiro e só percebeu em novembro. No intervalo, ${voce(x)}.`],
   ['rev', x => !!x.A, x => `Uma revista pediu a ${x.A.n} um dia normal seu. ${cap(ela(x.A))} mandou o de uma prima. No seu, antes do jantar, você ${voce(x, 2)}.`]
+];
+// quem faz muita coisa sem ser famoso: samba, laboratório, loja, sítio, treino
+const MOLC = [
+  ['csem', x => x.c.length >= 3, x => `Segunda você ${x.c[0]}. Terça, ${x.c[1]}. Quarta, ${x.c[2]}. Quinta não existiu.`],
+  ['cmae', x => !!x.M, x => `${cap(suaMae(x.M))} tentou explicar à vizinha o que você faz da vida: ${voce(x)}. A vizinha perguntou se você já pensou em descansar.`],
+  ['cfor', x => x.cs.length >= 2, x => `No cadastro da farmácia, em “profissão”, você escreveu ${lista(x.cs.map(k => CAR[k].n(x.G)))}. O sistema aceitou só a primeira. Foi o ano em que você ${voce(x, 2)}.`],
+  ['cmis', x => x.cs.length >= 2, x => `${(x.S.mi = x.S.mi || B.shuffle(x.cs.slice()).slice(0, 2).map(k => fp('mis' + k, MISTO[k])).join(' '))} Fora isso, você ${voce(x)}.`],
+  ['cpor', x => x.cs.length >= 2, x => `Um guarda pediu para abrir o seu porta-malas: ${lista(x.cs.slice(0, 3).map(k => (typeof OBJ[k] === 'function' ? OBJ[k](x) : OBJ[k])))}. Ele fechou devagar e desejou boa viagem. No ano, você ${voce(x, 2)}.`],
+  ['cpar', x => !!x.P, x => `${x.P.first} deixou um bilhete na geladeira: “jantar às oito, se você existir”. Naquele ano, você ${voce(x)}.`],
+  ['ccri', x => !!x.K, x => `Na escola, ${x.K.first} desenhou a família e pôs você saindo pela porta. A professora elogiou o movimento. No ano, você ${voce(x)}.`],
+  ['ccal', () => true, x => `O calendário da cozinha acabou em agosto, de tanto rabisco. No ano, você ${voce(x)}.`],
+  ['cmed', () => true, x => `O médico perguntou se você descansa. Você contou que ${voce(x)}. Ele escreveu “não”.`],
+  ['cviz', () => true, x => `A vizinha da frente acha que na sua casa moram três pessoas. Faz sentido: você ${voce(x)}.`],
+  ['cage', () => true, x => `Você comprou uma agenda em janeiro e outra em março. Entre as duas, ${voce(x)}.`],
+  ['cama', () => true, x => `Toda noite você dizia que no dia seguinte ia dormir cedo. Enquanto não dormia, ${voce(x)}.`],
+  ['cgru', () => true, x => `O grupo da família parou de perguntar onde você está e passou a apostar. Neste ano, você ${voce(x)}.`],
+  ['cdoc', () => true, x => `Na foto do documento novo, você saiu com cara de quem tinha outro compromisso. Tinha: naquele ano, você ${voce(x)}.`],
+  ['ccha', x => x.c.length >= 2, x => `Você perdeu a chave de casa em fevereiro e só percebeu em abril. No intervalo, ${voce(x)}.`]
 ];
 // quem tem uma carreira só, mas comprida: a moldura muda com a fase
 const SECO = [x => `No mesmo ano, você ${voce(x)}.`, x => `Você também ${voce(x)}.`, x => `Entre uma coisa e outra, você ${voce(x)}.`, x => `De resto, você ${voce(x)}.`];
@@ -170,29 +214,30 @@ const escolheMold = (G, x) => {
   const s = st(G), u = s.u2 || [], solo = x.cs.length === 1 && !x.multi;
   if (solo && x.cs[0] === 'mu') return 'M' + LG.faseM(G) + ':' + B.fresco('lg_mm' + LG.faseM(G), MOLM[LG.faseM(G)].map((_, i) => i));
   if (solo && x.cs[0] === 'cn') return 'A' + faseA(G) + ':' + B.fresco('lg_ma' + faseA(G), MOLA[faseA(G)].map((_, i) => i));
-  const serve = m => { try { return m[1](x); } catch (e) { return false; } }, L0 = MOLD.filter(serve), L1 = L0.filter(m => !u.includes(m[0])), L = L1.length ? L1 : L0.length ? L0 : [MOLD[0]], id = (B.fresco ? B.fresco('lg_md', L.map(m => m[0])) : PK(L)[0]);
+  const serve = m => { try { return m[1](x); } catch (e) { return false; } }, L0 = (x.comum ? MOLC : MOLD).filter(serve), L1 = L0.filter(m => !u.includes(m[0])), L = L1.length ? L1 : L0.length ? L0 : [MOLD[0]], id = (B.fresco ? B.fresco('lg_md', L.map(m => m[0])) : PK(L)[0]);
   s.u2 = u.concat([id]).slice(-13); return id;
 };
 LG.faseM = LG.faseM || (G => (LG.anosMu(G) >= 28 || G.me.age >= 62 ? 'len' : 'est'));
-const tiraMold = (id, x) => { const m = /^([MA])(\w+):(\d+)$/.exec(id); if (m) return ((m[1] === 'M' ? MOLM : MOLA)[m[2]] || MOLM.est)[+m[3]] || MOLM.est[0]; const f = MOLD.find(z => z[0] === id); return f && f[1](x) ? f[2] : null; };
+const tiraMold = (id, x) => { const m = /^([MA])(\w+):(\d+)$/.exec(id); if (m) return ((m[1] === 'M' ? MOLM : MOLA)[m[2]] || MOLM.est)[+m[3]] || MOLM.est[0]; const f = MOLD.concat(MOLC).find(z => z[0] === id); return f && f[1](x) ? f[2] : null; };
 
 // monta (ou refaz) o parágrafo do ano
 const funde = LG.funde = G => {
   const b = bloco(G); if (!b || G.dead || b.age < 10 || !B.enxuto()) return;
   const its = b.items, velho = its.find(i => i.lg), F = [], soltos = its.filter(i => i.f && !i.lg && !i.f[0].x);
   if (velho) F.push(...velho.f); soltos.forEach(i => F.push(...i.f));
-  const N = F.filter(f => PESO[f.k]), cs = [...new Set(N.map(f => DE[f.k]).filter(Boolean))].sort((a, z) => Object.keys(CAR).indexOf(a) - Object.keys(CAR).indexOf(z)), at = ativas(G), multi = at.length >= 2 || cs.length >= 2;
-  if (!N.length || (!velho && !(N.length >= 2 && (multi || veterano(G) || N.length >= 4)))) return;
+  const N = F.filter(f => PESO[f.k]), cs = [...new Set(N.map(f => DE[f.k]).filter(Boolean))].sort((a, z) => Object.keys(CAR).indexOf(a) - Object.keys(CAR).indexOf(z)), at = ativas(G), csE = cs.filter(k => !CAR[k].h), nE = N.filter(f => !(CAR[DE[f.k]] || {}).h).length, multi = at.length >= 2 || csE.length >= 2;
+  // linhas de carreira juntam como sempre; samba, laboratório, loja, sítio e treino só entram quando o ano já tem três
+  if (!N.length || (!velho && !(N.length >= 3 && nE < N.length) && !(nE >= 2 && (multi || veterano(G) || nE >= 4)))) return;
   if (!velho && !soltos.length) return;
   const s = st(G); let novoA = null;
   if (!s.a && multi && N.length >= 3 && G.me.age >= 16) novoA = contrata(G);
   const A = ag(G), S = velho ? velho.lg : { s: R(0, 9999) };
-  const H = N.filter(f => f.o).slice().sort((a, z) => nota(z, s.hk) - nota(a, s.hk))[0], tg = limpa(H.o), resto = N.filter(f => f !== H);
+  const H = N.filter(f => f.o).slice().sort((a, z) => nota(z, s.hk) - nota(a, s.hk))[0], tg = (H.ti && !H.o.includes(H.ti) ? H.ti + (/[?…]$/.test(H.ti) ? ' ' : ': ') : '') + limpa(H.o), resto = N.filter(f => f !== H);
   const gr = {}; resto.forEach(f => (gr[f.k] = gr[f.k] || []).push(f));
   if (gr.alb && gr.sin) gr.sin = gr.sin.filter(f => f.n !== gr.alb[0].n); // disco e música com o mesmo nome contam uma vez
   if (gr.cli && gr.sin) { const z = gr.sin.find(f => f.n === gr.cli[0].n && !f.h); if (z) { gr.sin = gr.sin.filter(f => f !== z).concat([Object.assign({}, z, { cl: 1 })]); delete gr.cli; } }
-  let c = ORDEM.filter(k => gr[k] && gr[k].length).map(k => CLA[k](gr[k])).filter(Boolean); if (!c.length) c = [CLA[H.k]([H])];
-  const x = { G, A, c, S, F: N, cs, multi, P: B.partner(), K: crianca(G), M: mae(G), n: c.length };
+  let c = ORDEM.filter(k => gr[k] && gr[k].length).map(k => CLA[k](gr[k], S)).filter(Boolean); if (!c.length) c = [CLA[H.k]([H], S)];
+  const x = { G, A, c, S, F: N, cs, multi, comum: !csE.length && !at.length, P: B.partner(), K: crianca(G), M: mae(G), n: c.length };
   let t = S.fr && tiraMold(S.fr, x), txt;
   const rnd0 = Math.random; let z = (S.s * 7 + 13) >>> 0; // o parágrafo pode ser refeito três vezes no mesmo ano: o acaso dele é sempre o mesmo
   if (!t) { S.fr = escolheMold(G, x); t = tiraMold(S.fr, x) || MOLM.est[0]; }
@@ -215,7 +260,7 @@ B.on('year', G => {
   for (let k = G.log.length - 1; k >= 0 && k > G.log.length - 4; k--) for (const i of G.log[k].items) { if (i.lg) { st(G).hk = i.lg.hk; st(G).ls = i.lg.sc || 0; delete i.lg; } if (i.f) delete i.f; if (i.gb) delete i.gb; }
 }, -999);
 // quem tem muita vida tem pouco espaço: antes de o ano aparecer na tela, a notícia solta que não muda nada dá lugar ao que ainda vem
-const cheia = G => ativas(G).length >= 2 || ((G.lg && G.lg.a) && ativas(G).length >= 1);
+const cheia = G => ativas(G).length >= 2 || ((G.lg && G.lg.a) && ativas(G).length >= 1) || extras(G).length + ativas(G).length >= 3;
 const LEVE = i => !i.k && !i.f && !i.lg && !i.c && !/R\$|→|⟨|\d{4}:/.test(i.t) && !/^(🎂|💳|🦁|🏷️|📝|🎯|🧬|📦|🕯️|🌳|🔮)/.test(i.t);
 const apara = G => {
   if (!B.enxuto() || G.dead || !cheia(G)) return; const b = bloco(G); if (!b) return; const alvo = 7 - ((G.yr && G.yr.npop) || 0) - (b.items.some(i => i.lg) ? 0 : 1);
@@ -429,7 +474,7 @@ const ISCA = {
 const isca = (G, A) => {
   const s = st(G), i = s.is || [0, '']; if (G.me.age < 22 || G.year - i[0] < 4 || G.country !== 'BR') return '';
   const k = Object.keys(ISCA).find((z, n) => !i[1].includes(n) && podeOb(G, z) && rico(G) >= OB[z].min); if (!k || !CH(0.5)) return '';
-  s.is = [G.year, i[1] + Object.keys(ISCA).indexOf(k)]; return `${ISCA[k](G)} (Carreira → ${A ? (s.cd ? `O caderno de ${A.n}` : `Falar com ${A.n}`) : 'Dinheiro que vira lugar'})`;
+  s.is = [G.year, i[1] + Object.keys(ISCA).indexOf(k)]; return `${ISCA[k](G)} (Carreira → ${A ? (s.cd ? `O caderno de ${A.n}` : `Falar com ${A.n}`) : 'Dinheiro para o bairro'})`;
 };
 const obras = G => (G.lg && G.lg.ob) || {};
 const rico = G => B.netWorth(G) / (G.cpi || 1);
@@ -478,12 +523,12 @@ const view = () => {
   vis.forEach(k => items.push({ icon: OB[k].i, t: OB[k].t, s: `${B.fmt(P$(OB[k].p))} · ${OB[k].s}`, fn: () => UI().act(() => fazOb(G, k)) }));
   tem.forEach(k => items.push({ note: `${OB[k].i} ${{ fiado: 'O fiado da rua está pago', campo: 'O campinho é seu, e de quem chegar primeiro', cine: 'O cinema do bairro está aberto', escola: 'A escola de música está aberta', casa: 'A Casa dos Artistas Cansados está aberta' }[k]}, desde ${obras(G)[k][0]}.` }));
   if (at.length >= 1 && s.sn !== G.year && !G.prison && (a || G.fame >= 50)) { items.push({ h: 'Descansar' }); items.push(s.ny && G.year - s.ny < 5 ? { note: 'Você já tirou um ano inteiro há pouco tempo. A formiga ainda lembra.' } : { icon: '🧦', t: 'Um ano sem nada', s: 'Cancelar tudo, pagar as multas e ficar', fn: () => UI().act(() => semNada(G)) }); }
-  return { title: a ? `A agenda de ${G.me.first}` : 'Dinheiro que vira lugar', top, items };
+  return { title: a ? `A agenda de ${G.me.first}` : 'Dinheiro para o bairro', top, items };
 };
 LG.view = view;
 B.addMenu('career', { id: 'lg_agenda', order: 8, min: 16, cond: G => !G.prison && ((G.lg && (G.lg.a || G.lg.ob)) || (G.me.age >= 25 && rico(G) >= 8e6)), item: G => {
   const s = G.lg || {}, a = s.a, ab = cadernoL(G).filter(l => !l[5]).length;
-  return a ? { icon: '📓', t: s.cd ? `O caderno de ${a.n}` : `Falar com ${a.n}`, s: s.cd && ab ? `${ab === 1 ? 'Uma linha em aberto' : `${ab} linhas em aberto`}` : 'Quem cuida da sua agenda', go: true, busca: 'agenda caderno lista descanso férias campinho cinema escola casa doar gastar', fn: () => UI().push(view) } : { icon: '🥅', t: 'Dinheiro que vira lugar', s: 'Campinho, cinema do bairro, escola de música', go: true, busca: 'gastar doar campinho cinema escola casa fiado', fn: () => UI().push(view) };
+  return a ? { icon: '📓', t: s.cd ? `O caderno de ${a.n}` : `Falar com ${a.n}`, s: s.cd && ab ? `${ab === 1 ? 'Uma linha em aberto' : `${ab} linhas em aberto`}` : 'Quem cuida da sua agenda', go: true, busca: 'agenda caderno lista descanso férias campinho cinema escola casa doar gastar', fn: () => UI().push(view) } : { icon: '🥅', t: 'Dinheiro para o bairro', s: 'Campinho, cinema do bairro, escola de música', go: true, busca: 'gastar doar campinho cinema escola casa fiado', fn: () => UI().push(view) };
 } });
 
 // ======================================================================

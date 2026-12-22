@@ -1,0 +1,203 @@
+/* BoboLife — frescor: cada vida, uma vida nova (prefixo cf_)
+   CARREGAR DEPOIS de todos os pacotes de js/sys que criam ou trocam eventos (inclusive diario.js e longas.js) e ANTES de js/music.js.
+
+   1. MEMÓRIA ENTRE VIDAS. O diário (diario.js) já lembra as frases e as notícias; aqui ficam os POPUPS. js/game.js entrega os
+      candidatos do ano a B.frescor.sorteia: o dado de sempre decide QUANTOS popups saem, e a memória decide QUAIS (nunca visto primeiro,
+      visto há pouco quase nunca). O total por ano não muda. Marco da vida (p >= 0,3) e capítulo de história não perdem a vez.
+   2. CARAS. B.frescor.caras(id, [...]) dá outras situações a um evento que já existe (textos em frescor_caras*.js). A cara sorteada fica
+      no contexto do popup (c.cf), então salva, recarrega e valida como sempre.
+   3. ECO. Raro, no máximo um por vida: alguém ou alguma coisa de uma vida sua que já acabou (frescor_eco.js).
+
+   Vida: G.cf = { id, u: marcas de 3 letras do que já apareceu nesta vida, ec: o eco desta vida }.
+   Entre vidas: B.meta.cf = { v: [[id, u], ...] }, da mais recente para a mais antiga, com teto. Some sem problema ao apagar os dados. */
+'use strict';
+(function () {
+const B = window.B;
+if (!B || !B.on || !B.fireEvent) return;
+const CF = B.frescor = B.sys.frescor = {};
+
+// ======================================================================
+// MEMÓRIA
+// ======================================================================
+const NUNCA = 99, VIDAS = 9, TETO = 1500, NESTA = 420; // vidas lembradas, marcas somadas das vidas passadas, marcas da vida atual
+const ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+const marca = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; h = (h ^ (h >>> 15)) >>> 0; return ABC[h & 63] + ABC[(h >>> 6) & 63] + ABC[(h >>> 12) & 63]; };
+const fatia = u => { const s = new Set(); for (let i = 0; i + 3 <= u.length; i += 3) s.add(u.substr(i, 3)); return s; };
+const est = (G = B.G) => {
+  if (!G.cf || typeof G.cf !== 'object') G.cf = {};
+  if (!G.cf.id) G.cf.id = marca(String(Math.random())) + marca(String(Date.now() + Math.random()));
+  if (typeof G.cf.u !== 'string') G.cf.u = '';
+  return G.cf;
+};
+CF.st = est;
+const metaV = () => { const m = B.meta && B.meta.cf; return m && Array.isArray(m.v) ? m.v.filter(x => Array.isArray(x) && typeof x[1] === 'string') : []; };
+let mem = null;
+const memo = () => {
+  const d = est();
+  if (!mem || mem.id !== d.id || mem.meta !== (B.meta && B.meta.cf)) mem = { id: d.id, meta: B.meta && B.meta.cf, eu: fatia(d.u), ant: metaV().filter(x => x[0] !== d.id).map(x => fatia(x[1])) };
+  return mem;
+};
+// há quantas vidas isto apareceu: 0 = nesta · 1 = na passada · ... · NUNCA
+const ha = k => { const m = memo(), h = marca(k); if (m.eu.has(h)) return 0; const i = m.ant.findIndex(s => s.has(h)); return i < 0 ? NUNCA : i + 1; };
+const anota = k => {
+  const m = memo(), h = marca(k); if (m.eu.has(h)) return;
+  const d = est(); m.eu.add(h); d.u += h;
+  if (d.u.length > NESTA * 3) { d.u = d.u.slice(-NESTA * 3); m.eu = fatia(d.u); }
+};
+CF.ha = ha; CF.anota = anota;
+// entre várias caras que servem, a que faz mais vidas que não sai
+CF.menos = (k, ids) => {
+  if (!ids.length) return null;
+  let best = -1, out = [];
+  for (const i of ids) { const v = ha(k + '#' + i); if (v > best) { best = v; out = [i]; } else if (v === best) out.push(i); }
+  const r = out[Math.floor(Math.random() * out.length)];
+  anota(k + '#' + r);
+  return r;
+};
+CF.fp = (k, arr) => arr[CF.menos(k, arr.map((_, i) => i))];
+// leva a memória desta vida para fora do save; marca repetida só fica na vida mais recente
+const guarda = () => {
+  const G = B.G; if (!G || !B.meta) return;
+  const d = est(G); if (!d.u) return;
+  const vistas = new Set(), v = []; let n = 0;
+  for (const [id, u] of [[d.id, d.u]].concat(metaV().filter(x => x[0] !== d.id)).slice(0, VIDAS + 1)) {
+    let s = '';
+    for (const h of fatia(u)) { if (vistas.has(h) || n >= TETO) continue; vistas.add(h); s += h; n++; }
+    if (s) v.push([id, s]);
+  }
+  B.meta.cf = Object.assign({}, B.meta.cf, { v });
+  if (mem) mem.meta = B.meta.cf;
+  if (!B.diario && B.saveMeta) B.saveMeta(); // com o diário, quem grava é ele, logo depois (mesma hora, um salvamento só)
+};
+const hFim = G => { try { if (G && G.me && (G.dead || G.me.age % 4 === 0)) guarda(); } catch (e) { console.error('frescor guarda', e); } };
+hFim.afterDeath = true;
+B.on('afterYear', hFim, 990);
+B.on('death', () => { try { guarda(); } catch (e) { console.error('frescor morte', e); } }, 90);
+B.on('newLife', () => { mem = null; }, 1);
+
+// ======================================================================
+// A ORDEM DOS CANDIDATOS DO ANO (chamado por js/game.js)
+// ======================================================================
+const MARCO = 0.3;
+// peso de um popup pelo número de vidas desde a última vez (índice 0 = já saiu nesta vida)
+const PESO = [0.01, 0.015, 0.03, 0.06, 0.18, 0.3, 0.42, 0.55, 0.65, 0.75];
+const peso = e => { const v = ha('e:' + e.id); return (e.p ?? 0.05) * (PESO[v] ?? 1); };
+// marco da vida, capítulo de história e continuação (_2, _3...) não perdem a vez
+const fixo = e => !!e.chain || (e.p ?? 0.05) >= MARCO || /_[2-9]$/.test(e.id);
+// parte dos sorteados sempre deu em nada (a cena pede um gato, um cunhado...). Quem nunca viu a cena tropeça mais nisso do que quem
+// repete as mesmas, então a perda de sempre é descontada aqui e a vaga que sobra vai para o próximo da roda.
+const FALHA = a => (a < 5 ? 0.06 : a < 18 ? 0.18 : 0.33);
+let vez = null; // { s: sorteados do ano, l: próximos da roda }
+CF.sorteia = (L, mult = 1) => {
+  const autos = L.filter(e => !e.choices), pops = L.filter(e => e.choices), q = FALHA(B.G.me.age);
+  // 1) o dado de sempre: quantos popups passariam, e em que ordem
+  const saiu = pops.filter(e => B.chance((e.p ?? 0.05) * mult) && (fixo(e) || !B.chance(q)));
+  if (!saiu.length) return autos;
+  // 2) quem não é marco cede a vaga para o mais novo da roda (sem repor; peso = chance do evento x tempo sem aparecer)
+  const roda = pops.filter(e => !fixo(e) && (e.p ?? 0.05) > 0).map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, peso(e))), e]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  const r = saiu.map(e => (fixo(e) ? e : roda.shift()));
+  vez = { s: new Set(r.filter(e => !fixo(e))), l: roda };
+  return r.concat(autos);
+};
+B.on('year', () => { vez = null; }, 91);
+const viu = e => { try { anota('e:' + e.id); } catch (er) { console.error('frescor viu', er); } };
+const fire0 = B.fireEvent;
+B.fireEvent = function (e) {
+  const r = fire0.apply(this, arguments), G = B.G;
+  if (!e || !e.choices || !G) return r;
+  if (r) { viu(e); return r; }
+  if (!vez || !vez.s.has(e)) return r;
+  for (let n = 0; n < 20 && vez.l.length && !(G.yr && G.yr.dsCap <= 0); n++) { const x = vez.l.shift(); if (fire0(x)) { viu(x); return true; } }
+  return false;
+};
+
+// ======================================================================
+// QUEM E O QUE VOCÊ TEM NA VIDA (para as caras usarem a sua história)
+// Tudo devolve gente viva e por perto, ou null. CF.v.nome(p): "sua mãe", "seu irmão Caio", "Juliano".
+// ======================================================================
+const SEU = ['mae', 'pai', 'avo', 'tio', 'irmao', 'primo', 'filho', 'neto', 'conjuge', 'cunhado', 'sobrinho', 'padrasto', 'enteado', 'sogro', 'genro', 'namorado', 'noivo'], UNICO = ['mae', 'pai', 'conjuge', 'namorado', 'noivo'];
+const F = p => (p ? p.first : '');
+const nome = p => (!p ? '' : SEU.includes(p.rel) ? B.gp(p, 'seu ', 'sua ') + B.relName(p).toLowerCase() + (UNICO.includes(p.rel) ? '' : ' ' + F(p)) : F(p));
+const perto = p => { const H = B.sys.home; try { return !p.away && (!H || !H.perto || H.perto(B.G, p)); } catch (e) { return !p.away; } };
+const um = (rel, min = 0, max = 130, bond = 25) => { const L = B.npcs(rel).filter(p => p.age >= min && p.age <= max && (p.bond == null || p.bond >= bond) && perto(p)); return L.length ? B.pick(L) : null; };
+const low = x => (x && !/^DJ/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+CF.v = {
+  F, nome, Nome: p => B.cap(nome(p)), de: p => (SEU.includes(p.rel) ? B.gp(p, 'do ', 'da ') : 'de ') + nome(p), ele: p => B.gp(p, 'ele', 'ela'), um, low, perto,
+  mae: () => um('mae'), pai: () => um('pai'), resp: () => um('mae') || um('pai') || um('avo'), avo: () => um('avo'), irmao: (a, b) => um('irmao', a, b),
+  par: () => { const p = B.partner(); return p && p.alive && !p.away ? p : null; },
+  filho: (a, b) => um('filho', a, b), neto: (a, b) => um('neto', a, b),
+  amigo: a => um('melhoramigo', a || 0) || um('amigo', a || 0),
+  bicho: sp => { const L = B.npcs('pet').filter(p => !sp || [].concat(sp).includes(p.species)); return L.length ? B.pick(L) : null; },
+  rival: () => { try { const R = B.sys.rival, r = R && R.rival && R.rival(B.G); return r && r.alive && !r.away && B.G.rv && B.G.rv.ok && B.G.rv.ct === B.G.country ? r : null; } catch (e) { return null; } },
+  // o emprego de agora, em minúsculas ("professora de matemática"); null para quem não tem
+  prof: () => { const G = B.G; if (!G.job || G.prison) return null; const t = B.jobTitle(); return t && t !== '—' ? low(t) : null; },
+  br: () => B.G.country === 'BR', livre: () => !B.G.prison && !B.away(), comum: () => !B.G.prison && !B.away() && !(B.G.royal && B.G.royal.st && B.G.royal.st !== 'ex')
+};
+
+// ======================================================================
+// CARAS DE UM EVENTO
+// B.frescor.caras('id', [{ q: (G, c) => contexto a mais | true | nada (não serve agora), i: ícone, t: título, x: texto, o: [escolhas] }, ...])
+// Sem "o", ficam as escolhas de sempre. A cena original continua no páreo como mais uma cara.
+// ======================================================================
+const val = (v, G, c) => (typeof v === 'function' ? v(G, c) : v);
+const CARAS = CF.CARAS = {};
+const serve = (k, G, c) => { if (!k.q) return {}; try { const r = k.q(G, c); return r ? (r === true ? {} : r) : null; } catch (e) { console.error('cara', e); return null; } };
+CF.caras = (id, L) => {
+  const e = B.EVENTS.find(x => x.id === id); if (!e || !e.choices || CARAS[id]) return null;
+  CARAS[id] = L;
+  const s0 = e.setup, t0 = e.title, x0 = e.text;
+  e.setup = function (G) {
+    const c = s0 ? s0.apply(this, arguments) : {}; if (!c) return c;
+    const ks = CF._forca != null ? [CF._forca] : [0].concat(L.map((_, i) => i + 1)), ok = {};
+    const ids = ks.filter(i => i === 0 || (ok[i] = serve(L[i - 1], G, c)));
+    const n = CF.menos('c:' + id, ids.length ? ids : [0]);
+    if (!n) return c;
+    const r = Object.assign({}, c, ok[n], { cf: n });
+    if (L[n - 1].i) r.ic = val(L[n - 1].i, G, r);
+    return r;
+  };
+  const cara = c => (c && c.cf && L[c.cf - 1]) || null;
+  e.title = (G, c) => { const k = cara(c); return val(k && k.t != null ? k.t : t0, G, c); };
+  e.text = (G, c) => { const k = cara(c); return val(k ? k.x : x0, G, c); };
+  e.choices = e.choices.map(ch => { const q0 = ch.cond; return Object.assign({}, segue(ch), { cond: (G, c) => { const k = cara(c); return !(k && k.o) && (!q0 || q0(G, c)); } }); })
+    .concat(...L.map((k, i) => (k.o || []).map(ch => { const q0 = ch.cond; return Object.assign({}, ch, { cond: (G, c) => !!c && c.cf === i + 1 && (!q0 || q0(G, c)) }); })));
+  return e;
+};
+
+// ======================================================================
+// CARAS DE UM POPUP DE SISTEMA (metas, sonho, retrospectiva... os que não são evento)
+// B.frescor.troca(id, def => serve?, [{ q, f: (def, ctx, G) => { icon, title, text, html, choices } }, ...], { outro: chance })
+// outro: se só sobrou cara vista nesta vida ou na passada, essa chance de dar a vaga a um evento que você nunca viu.
+// ======================================================================
+const TROCAS = CF.TROCAS = [];
+CF.troca = (id, test, L, o = {}) => TROCAS.push({ id, test, L, o });
+// um evento de escolhas nunca visto que caiba neste ano (null se não houver)
+const novidade = G => {
+  const a = G.me.age, L = B.EVENTS.filter(e => e.choices && !fixo(e) && (e.p ?? 0.05) > 0 && a >= (e.min ?? 0) && a <= (e.max ?? 130) && G.evDone[e.id] == null && (!G.prison || e.prison) && ha('e:' + e.id) === NUNCA && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })()));
+  const R = L.map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, e.p ?? 0.05)), e]).sort((x, y) => y[0] - x[0]);
+  for (const [, e] of R.slice(0, 12)) if (B.fireEvent(e)) return e;
+  return null;
+};
+CF.novidade = novidade;
+// a cara nova de um popup de sistema (o próprio def, se ninguém quis trocar; null se a vaga foi para um evento novo)
+const vira = (def, preso) => {
+  const G = B.G, T = TROCAS.find(x => x.test(def)); if (!T) return def;
+  try {
+    const ctx = {}, ids = T.L.map((k, i) => i).filter(i => (ctx[i] = serve(T.L[i], G, def)));
+    if (!ids.length) return def;
+    const melhor = Math.max(...ids.map(i => ha('s:' + T.id + '#' + i)));
+    if (!preso && T.o.outro && melhor <= 2 && B.chance(T.o.outro) && novidade(G)) return null;
+    const n = CF.menos('s:' + T.id, ids), r = T.L[n].f(def, ctx[n], G);
+    return r ? Object.assign({}, def, r, { _cf: T.id }) : def;
+  } catch (e) { console.error('frescor troca', T.id, e); return def; }
+};
+// a segunda tela de um popup ({ next }) não passa por B.popup: troca a cara dela também
+const emenda = d => { const r = vira(d, true); return Object.assign({}, r, { choices: (r.choices || []).map(segue) }); };
+const segue = ch => (!ch.fx ? ch : Object.assign({}, ch, { fx: function () { const r = ch.fx.apply(this, arguments); if (r && r.next && !r.next._cf) r.next = emenda(r.next); return r; } }));
+const pop0 = B.popup;
+B.popup = function (def) {
+  const G = B.G;
+  if (def && !def.ev && !def._cf && G && !G.dead) { const d = vira(def); if (!d) return; arguments[0] = d; }
+  return pop0.apply(this, arguments);
+};
+})();

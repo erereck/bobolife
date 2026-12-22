@@ -275,12 +275,13 @@ const mudar = async city => {
     B.log(licao(f, city));
     if (natal && natal !== city) B.log(`Saudade ${de(natal)}: ${fresh('cd_saud', [() => `você já sente falta de ${FICHA[natal].co[0]} e do jeito de falar de lá.`, () => `a primeira coisa que você procurou foi um lugar que fizesse ${FICHA[natal].co[0]} do jeito de casa. Não achou.`, () => 'você ainda diz "lá em casa" querendo dizer a cidade inteira.'])()}`);
   }
-  if (G.job) B.log(fresh('cd_trab', ['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']));
+  if (G.job && !B.officeJob(G)) B.log(fresh('cd_trab2', ['O trabalho veio junto. Os clientes são outros, e as reclamações são as mesmas.', 'Na primeira semana de trabalho, você se perdeu três vezes e aprendeu a cidade inteira.', 'No serviço, já te deram um apelido. É o nome da sua cidade.']));
+  else if (G.job) B.log(fresh('cd_trab', ['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']));
   else if (G.edu && ['facul', 'tecnico', 'pos'].includes(G.edu.stage)) B.log('Você transferiu a matrícula. A secretaria pediu sete documentos e uma foto 3x4 que ninguém tinha.');
   const resumo = volta ? `🚚 Você voltou ${pra(city)}, a terra natal. ${casa}` : `🚚 Vida nova ${em(city)}! ${casa} ${fam.n ? 'A família foi junto, e as caixas' : 'As caixas'} vão ficar no corredor por pelo menos um ano.`;
   return { t: resumo, icon: '🚚', c: 'good', nolog: true };
 };
-CD.mudar = mudar;
+CD.mudar = mudar; CD.track = track; CD.temMar = c => !FICHA[c] || !!FICHA[c].lt;
 // foi morar num imóvel seu em outra cidade (Bens): a cidade vai junto, com frete e uma linha no diário
 CD.segue = a => {
   const G = B.G;

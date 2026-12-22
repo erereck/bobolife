@@ -130,7 +130,7 @@ MI.maze = o => new Promise(resolve => {
   const guards = B.shuffle(free).slice(0, 3).map(([x, y]) => ({ x, y }));
   let moves = 0, done = false;
   const draw = () => {
-    open(`${head(o.title || 'Fuga', o.sub)}<div class="maze" style="grid-template-columns:repeat(${N},1fr)">${g.map((row, y) => row.map((c, x) => `<div class="${c ? 'w' : ''}">${x === px && y === py ? '🏃' : x === ex && y === ey ? '🚪' : guards.some(q => q.x === x && q.y === y) ? '👮' : ''}</div>`).join('')).join('')}</div><div class="pad"><span></span><button class="btn" data-d="0,-1">⬆️</button><span></span><button class="btn" data-d="-1,0">⬅️</button><button class="btn" data-d="0,1">⬇️</button><button class="btn" data-d="1,0">➡️</button></div><p class="sub">Movimentos: ${moves}/70</p>`);
+    open(`${head(o.title || 'Fuga', o.sub)}<div class="maze" style="grid-template-columns:repeat(${N},1fr)">${g.map((row, y) => row.map((c, x) => `<div class="${c ? 'w' : ''}">${x === px && y === py ? '🏃' : x === ex && y === ey ? '🚪' : guards.some(q => q.x === x && q.y === y) ? '👮' : ''}</div>`).join('')).join('')}</div><div class="pad"><span></span><button class="btn" data-d="0,-1" aria-label="Para cima">⬆️</button><span></span><button class="btn" data-d="-1,0" aria-label="Para a esquerda">⬅️</button><button class="btn" data-d="0,1" aria-label="Para baixo">⬇️</button><button class="btn" data-d="1,0" aria-label="Para a direita">➡️</button></div><p class="sub">Movimentos: ${moves}/70</p>`);
     $('miniCard').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.d.split(',').map(Number); move(dx, dy); });
   };
   const end = async ok => { done = true; document.removeEventListener('keydown', kd); await endScreen(ok ? 'Você escapou!' : 'Pego!', ok ? 'Você alcançou a saída e sumiu na noite.' : 'Um guarda te agarrou pelo uniforme laranja.', ok ? '🏃' : '👮'); resolve(ok); };
@@ -187,10 +187,10 @@ MI.fight = o => new Promise(resolve => {
 // ---------- PÊNALTI ----------
 MI.penalty = o => new Promise(async resolve => {
   const n = o.n || 5; let goals = 0;
-  const zones = [['↖️', 15, 15], ['⬆️', 50, 12], ['↗️', 85, 15], ['↙️', 15, 75], ['⬇️', 50, 80], ['↘️', 85, 75]];
+  const zones = [['↖️', 15, 15, 'Alto, à esquerda'], ['⬆️', 50, 12, 'Alto, no meio'], ['↗️', 85, 15, 'Alto, à direita'], ['↙️', 15, 75, 'Rasteiro, à esquerda'], ['⬇️', 50, 80, 'Rasteiro, no meio'], ['↘️', 85, 75, 'Rasteiro, à direita']];
   for (let i = 0; i < n; i++) {
     const r = await new Promise(res => {
-      open(`${head(o.title || 'Pênalti', o.sub)}<p class="sub">Cobrança ${i + 1}/${n} · Gols: ${goals}</p><div class="goal"><span class="gk" id="gk">🧤</span><span class="ball" id="ball">⚽</span></div><div class="zones">${zones.map((z, k) => `<button class="btn" data-z="${k}">${z[0]}</button>`).join('')}</div>`);
+      open(`${head(o.title || 'Pênalti', o.sub)}<p class="sub">Cobrança ${i + 1}/${n} · Gols: ${goals}</p><div class="goal"><span class="gk" id="gk">🧤</span><span class="ball" id="ball">⚽</span></div><div class="zones">${zones.map((z, k) => `<button class="btn" data-z="${k}" aria-label="${z[3]}">${z[0]}</button>`).join('')}</div>`);
       $('miniCard').querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
         $('miniCard').querySelectorAll('[data-z]').forEach(x => x.disabled = true);
         const z = +b.dataset.z, kz = B.rand(0, 5);

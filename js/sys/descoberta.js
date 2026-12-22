@@ -32,7 +32,7 @@ const grava = () => { if (B.saveMeta) B.saveMeta(); };
 const SEU = ['mae', 'pai', 'avo', 'tio', 'irmao', 'primo', 'filho', 'neto', 'conjuge', 'cunhado', 'sobrinho'];
 const UNICO = ['mae', 'pai', 'conjuge'];
 const nome = p => !p ? '' : SEU.includes(p.rel) ? `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()}${UNICO.includes(p.rel) ? '' : ' ' + B.first(p)}` : B.first(p);
-const Nome = p => B.cap(nome(p)), De = p => SEU.includes(p.rel) ? B.gp(p, 'do ', 'da ') + nome(p) : 'de ' + nome(p);
+const Nome = DE.nome = p => B.cap(nome(p)), De = p => SEU.includes(p.rel) ? B.gp(p, 'do ', 'da ') + nome(p) : 'de ' + nome(p);
 const alguem = (rels, f) => { const v = B.npcs(rels).filter(p => !p.away && p.age >= 8 && (p.bond == null || p.bond >= 25) && (!f || f(p))); return v.length ? B.pick(v) : null; };
 const com = (rels, fn, f) => { const p = alguem(rels, f); return p ? fn(p) : ''; };
 const PERTO = ['mae', 'pai', 'irmao', 'conjuge', 'noivo', 'namorado', 'filho', 'neto', 'melhoramigo', 'pet', 'avo'];

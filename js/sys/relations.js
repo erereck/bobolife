@@ -256,7 +256,7 @@ RL.almoco = p => {
 };
 RL.celular = p => {
   if (!lim('celular', p)) return busy;
-  const coisa = B.pick(['mandar áudio', 'fazer chamada de vídeo', 'usar o Pix', 'tirar selfie sem o dedo na frente', 'aumentar a letra do zap']);
+  const coisa = B.pick(['mandar áudio curto', 'trocar a senha', 'desligar a atualização automática', 'tirar selfie sem o dedo na frente', 'aumentar a letra do zap']);
   const r = Math.random();
   if (r < 0.45) { B.bond(p, B.rand(5, 8)); return { t: `Você ensinou ${B.first(p)} a ${coisa}. ${Ele(p)} aprendeu de primeira e passou o resto do dia se achando.`, icon: '📱', c: 'good' }; }
   if (r < 0.8) { B.bond(p, 3); B.stat('hap', -2); return { t: `Você explicou onze vezes como ${coisa}. Na décima segunda, ${B.first(p)} disse: "Ah, mas no meu não tem esse botão." Tinha.`, icon: '😩' }; }
@@ -748,7 +748,7 @@ B.ev({
   cond: () => recentDead(['avo', 'tio', 'mae', 'pai', 'irmao', 'primo']).length > 0,
   setup: () => { const d = pickOf(recentDead(['avo', 'tio', 'mae', 'pai', 'irmao', 'primo'])); return d ? Object.assign({ d }, firstLove()) : null; },
   icon: '🥀', title: 'Reencontro inesperado',
-  text: (G, c) => `No velório de ${quem(c.d)}, entre um café amargo e um abraço apertado, alguém tocou no seu ombro: ${B.first(c.fl)}, ${c.fresh ? 'sua maior paixonite dos tempos de escola' : 'seu primeiro amor'}. Os anos passaram, mas o sorriso é o mesmo.`,
+  text: (G, c) => `${c.d.rlDied < G.year ? 'Na missa de um ano' : 'No velório'} de ${quem(c.d)}, entre um café amargo e um abraço apertado, alguém tocou no seu ombro: ${B.first(c.fl)}, ${c.fresh ? 'sua maior paixonite dos tempos de escola' : 'seu primeiro amor'}. Os anos passaram, mas o sorriso é o mesmo.`,
   choices: [
     { t: 'Conversar a noite toda', fx: (G, c) => { if (c.fresh) B.G.npcs.push(c.fl); if (!B.partner() && B.chance(0.45)) { c.fl.rel = 'namorado'; c.fl.together = 0; c.fl.bond = 62; B.stat('hap', 8); B.memory(`Reencontrou ${B.first(c.fl)}, o primeiro amor`, '🥀'); return { t: `Vocês conversaram até o fim do velório e continuaram numa padaria. ${B.first(c.d)} sempre dizia que vocês combinavam. Talvez tivesse razão.`, c: 'good' }; } c.fl.rel = 'amigo'; c.fl.bond = Math.max(c.fl.bond || 0, 55); B.stat('hap', 4); return { t: 'Vocês trocaram telefones e prometeram não sumir de novo. Dessa vez, parece que vão cumprir.', c: 'good' }; } },
     { t: 'Só um abraço e um "quanto tempo!"', fx: () => { B.stat('hap', 2); return 'Um abraço, um "você não mudou nada" (mentira gentil dos dois lados) e cada um seguiu seu caminho. Algumas histórias ficam melhores no passado.'; } },
@@ -762,7 +762,8 @@ B.ev({
 B.ev({
   id: 'rl_amigo_some_volta', min: 22, max: 75, p: 0.05,
   setup: () => {
-    const old = pickOf(B.npcs('conhecido').filter(x => !x.rlExSogro && !x.rlOldInlaw && !x.rlExCunhado && Math.abs(x.age - B.age()) <= 12 && x.age >= 18));
+    const mud = (B.G.in && B.G.in.m && B.G.in.m.muda || [])[2]; // o amigo de infância que se mudou tem o próprio reencontro
+    const old = pickOf(B.npcs('conhecido').filter(x => x.id !== mud && !x.rlExSogro && !x.rlOldInlaw && !x.rlExCunhado && Math.abs(x.age - B.age()) <= 12 && x.age >= 18));
     const f = old || B.person({ rel: 'conhecido', age: near(4), bond: 35 });
     return { f, fresh: !old, v: P$(B.rand(3, 15) * 100), anos: B.rand(4, 9) };
   },
@@ -904,7 +905,7 @@ B.ev({
 
 B.ev({
   id: 'rl_amigos_separacao', min: 25, max: 65, p: 0.04,
-  setup: () => { const f = friend(x => x.age >= 22); return f ? { f } : null; },
+  setup: () => { const f = friend(x => x.age >= 28 && !(B.G.am && B.G.am.cas && B.G.am.cas[x.id] != null && B.G.year - B.G.am.cas[x.id] < 4)); return f ? { f } : null; },
   icon: '⚖️', title: 'A guarda dos amigos',
   text: (G, c) => `${Quem(c.f)} se separou depois de anos de relacionamento. Agora vem a parte mais difícil: a partilha dos amigos. ${Ele(c.f)} quer saber de que lado você está.`,
   choices: [
@@ -977,7 +978,7 @@ B.ev({
   icon: '🧬', title: (G, c) => (c && c.h ? B.gp(c.h, 'Meio-irmão?', 'Meia-irmã?') : 'Meio-irmão?'),
   text: (G, c) => `Chegou uma mensagem estranha: "Oi! Acho que somos ${B.gpar(c.h, 'irmãos', 'irmãs')}. Meu pai também ${c.dad.alive ? 'é' : 'era'} ${B.name(c.dad)}." Quem escreveu foi ${B.first(c.h)}, ${c.h.age} anos — e a foto de perfil tem exatamente o seu nariz.`,
   choices: [
-    { t: 'Marcar um encontro', fx: (G, c) => { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 5); B.memory(`Descobriu ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}: ${B.first(c.h)}`, '🧬'); if (c.dad.alive) B.bond(c.dad, -5); return { t: `Vocês se encontraram num café. Mesmo jeito de rir, mesma mania de roer a tampa da caneta. Não tinha como negar: você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}.${c.dad.alive ? ` ${B.first(c.dad)} ficou vermelho como pimentão quando soube.` : ''}`, c: 'good' }; } },
+    { t: 'Marcar um encontro', fx: (G, c) => { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 5); B.memory(`Descobriu ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}: ${B.first(c.h)}`, '🧬'); if (c.dad.alive) B.bond(c.dad, -5); return { t: `Vocês se encontraram num café. Mesmo jeito de rir, mesma mania de roer a tampa da caneta. Não tinha como negar: você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}.${c.dad.alive && !c.dad.away ? ` ${B.first(c.dad)} ficou vermelho como pimentão quando soube.` : ''}`, c: 'good' }; } },
     { t: () => `Pedir exame de DNA (${R$(P$(800))})`, cond: () => B.cash() >= P$(800), fx: (G, c) => { B.money(-P$(800)); if (B.chance(0.8)) { c.h.rlHalf = true; B.G.npcs.push(c.h); B.stat('hap', 4); return { t: `O DNA confirmou: 99,9%. Você ganhou ${B.gp(c.h, 'um meio-irmão', 'uma meia-irmã')}. ${c.h.age >= 18 ? 'Pra comemorar, vocês dividiram o boleto do exame.' : 'Pra comemorar, vocês dividiram um sorvete de dois sabores.'}`, c: 'good' }; } c.h.rel = 'amigo'; B.G.npcs.push(c.h); return 'O exame deu negativo: era só coincidência de nariz. Vocês riram e viraram amigos mesmo assim.'; } },
     { t: 'Ignorar a mensagem', fx: () => { B.stat('hap', -2); return 'Você arquivou a conversa. Mas, de vez em quando, abre a foto e fica comparando narizes no espelho.'; } }
   ]

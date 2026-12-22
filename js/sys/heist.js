@@ -543,13 +543,13 @@ B.ev({ id: 'cr_heranca', min: 16, max: 70, p: 0.25, cond: G => free(G) && !!G.fl
   ] });
 
 // ----- para todos -----
-B.ev({ id: 'cr_celular', min: 16, max: 85, p: 0.03, cond: free,
+B.ev({ id: 'cr_celular', min: 18, max: 85, p: 0.03, cond: free,
   icon: '📱', title: 'Cadê meu celular?',
   text: 'No meio do show de pagode, você colocou a mão no bolso e... nada. Seu celular sumiu. Só sobrou um chiclete e um recibo de farmácia.',
   choices: [
     { t: 'Rastrear pelo aplicativo', fx: () => { if (B.chance(0.45)) { const v = B.price(B.rand(200, 450)); B.money(-v); return { t: `O mapa mostrou o celular numa feira do rolo. Você comprou ele de volta por ${B.fmt(v)}. Pelo menos veio com capinha nova.`, c: 'good' }; } B.money(-B.price(2500)); return { t: 'O celular aparecia num lugar diferente a cada minuto. Você desistiu quando ele apareceu no meio do mar e comprou outro.', c: 'bad' }; } },
     { t: 'Correr atrás do suspeito', fx: () => { if (B.chance(0.35 + (B.trait('atleta') ? 0.15 : 0))) { B.stat('hap', 2); return 'Você alcançou o suspeito: era o seu primo. O celular estava no seu outro bolso o tempo todo.'; } B.money(-B.price(2500)); B.stat('hap', -5); return { t: 'Você correu três quarteirões atrás da pessoa errada, perdeu o show e teve que comprar outro celular.', c: 'bad' }; } },
-    { t: 'Comprar outro e seguir a vida', fx: () => { B.money(-B.price(2500)); B.stat('hap', -3); return 'Você comprou outro celular em 12 vezes. Sua avó ligou pra perguntar por que você mudou de número.'; } }
+    { t: 'Comprar outro e seguir a vida', fx: () => { B.money(-B.price(2500)); B.stat('hap', -3); return `Você comprou outro celular em 12 vezes. ${B.npcs('avo').some(p => p.g === 'f') ? 'Sua avó ligou pra perguntar' : 'Meia agenda ligou pra perguntar'} por que você mudou de número.`; } }
   ] });
 
 B.ev({ id: 'cr_heroi', min: 16, max: 80, p: 0.03, cond: free,

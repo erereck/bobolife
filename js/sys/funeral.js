@@ -49,14 +49,14 @@ const LINES = {
     : x.pick(['Contou que aprendeu a dirigir com você, e que até hoje não superou o trauma.', 'Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.']),
   avo: (p, x) => x.pick([`Disse para todo mundo que você era ${x.g('o neto preferido', 'a neta preferida')}. Na frente dos outros netos.`, 'Disse que não era para ser nessa ordem, e ficou segurando a sua foto o tempo todo.']),
   irmao: (p, x) => {
-    const a = ['Lembrou das brigas pelo controle remoto e riu chorando.', `Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês ${x.dois(p)}.`];
+    const a = ['Lembrou das brigas pelo controle remoto e riu chorando.', 'Chegou com um pote de feijão, porque alguém precisava comer. Ninguém comeu. Todo mundo levou um pouco.', `Corrigiu três datas no discurso dos outros. Estava ${pg(p, 'certo', 'certa')} nas três.`, 'Ficou olhando a sua foto e disse baixinho a frase que diziam em casa na hora de dormir.', `Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês ${x.dois(p)}.`];
     // o vaso: só quem cresceu junto (meio-irmão descoberto depois não conta), num ano em que os dois já tinham nascido
     const vy = x.vaso(p);
     if (!p.rlHalf && vy) a.splice(1, 0, `Confessou, enfim, que foi ${pg(p, 'ele', 'ela')} quem quebrou o vaso da sala em ${vy}.`);
     return x.pick(a);
   },
   melhoramigo: (p, x) => x.pick(['Contou a história mais constrangedora da sua vida, e o velório inteiro gargalhou.', 'Trouxe um pastel de feira e deixou do lado das flores, "para a viagem".', 'Leu em voz alta as mensagens mais antigas de vocês no ZapZap. Algumas foram censuradas.']),
-  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', `Assinou o livro de presença com uma piada interna que só vocês ${x.dois(p)} entendiam.`, 'Trouxe o violão e tocou aquela música desafinada de sempre. Ninguém teve coragem de pedir para parar.']),
+  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', `Assinou o livro de presença com uma piada interna que só vocês ${x.dois(p)} entendiam.`, 'Trouxe o violão e tocou aquela música desafinada de sempre. Ninguém teve coragem de pedir para parar.', 'Trouxe uma coisa que você emprestou há anos e pediu desculpa pela demora.', 'Sentou na sua cadeira de sempre, percebeu, levantou, e depois sentou de novo.', 'Mandou uma mensagem para o seu número, só para ver aparecer um risquinho.']),
   namorado: (p, x) => x.pick(['Chorou muito, mas antes postou uma foto de vocês com uma legenda enorme.', 'Usou o seu moletom o velório inteiro e não pretende devolver.']),
   noivo: () => 'Ainda usava a aliança de noivado e disse que o "sim" continua valendo.',
   ex: (p, x) => x.pick(['Apareceu de óculos escuros, ficou cinco minutos e foi embora sem falar com ninguém.', 'Mandou uma coroa de flores escrito "Sem ressentimentos (quase)".', 'Sentou no fundo e chorou mais do que gostaria de admitir.']),
@@ -71,7 +71,7 @@ const LINES = {
   colega: (p, x) => x.pick(['Veio pelo café, ficou pelo pão de queijo e saiu falando bem de você.', `Contou que você salvou o emprego ${pg(p, 'dele', 'dela')} numa sexta-feira às 17h59.`]),
   enteado: (p, x) => `Disse que você foi mais ${x.g('pai', 'mãe')} do que muita gente.`,
   padrasto: p => `Ficou num cantinho, ${pg(p, 'emocionado', 'emocionada')}, segurando um lenço que já não dava conta.`,
-  conhecido: () => 'Ninguém sabe direito de onde conhecia você, mas comeu muito bem e se emocionou de verdade.',
+  conhecido: (p, x) => x.turma(p) ? LINES.amigo(p, x) : (p.bond ?? 50) >= 50 ? x.pick(['Fazia tempo que vocês não se viam. Ficou até o fim e ajudou a guardar as cadeiras.', 'Contou uma história sua que nem a família conhecia. Duas pessoas anotaram.', 'Disse que vinha só por cinco minutos. Foi quem apagou a luz.']) : 'Ninguém sabe direito de onde conhecia você, mas comeu muito bem e se emocionou de verdade.',
   pet: (p, x) => {
     const sp = String(p.species || '');
     if (sp === 'Cachorro') return x.pick([`Ficou ${pg(p, 'deitado', 'deitada')} ao lado do caixão, com o focinho em cima do seu sapato.`, 'Não saiu do lado do caixão nem para comer. Nem para comer picanha.']);
@@ -94,8 +94,9 @@ const BORING = /^(Nasceu|Fez 18|Deu os primeiros|Primeira palavra|Aprendeu a and
 const YOU = /\b(te|você|Você|seu|sua|teu|tua|contigo)\b/;
 const VERB = /^(Fez|Foi|Teve|Viu|Deu|Disse|Trouxe|Pôs|Quis|Veio|Esteve|[A-ZÀ-Ý][a-zà-ÿ]+(ou|eu|iu)|[A-ZÀ-Ý][a-zà-ÿ]+-se)(\s|$)/;
 const ICW = { '🏆': 10, '🇧🇷': 10, '🦄': 9, '💰': 8, '🍀': 8, '🚀': 8, '🎬': 8, '🏛️': 8, '🥇': 8, '🎯': 8, '🌠': 8, '💯': 8, '🎸': 7, '🎶': 7, '📺': 7, '🌟': 7, '⚽': 6, '💒': 6, '💡': 6, '📹': 6, '📈': 5, '🎓': 5, '⭐': 5, '👶': 4, '✈️': 4, '💍': 4, '🔑': 4 };
-const bestMoment = (G, R) => {
-  const ms = (G.moments || []).filter(m => m && m.t && m.icon !== '🕯️' && !BORING.test(m.t) && !YOU.test(m.t) && !m.t.includes(':') && VERB.test(m.t));
+const bestMoment = (G, R, sp) => {
+  const desde = sp && sp.age != null ? G.year - sp.age + 4 : -Infinity; // quem discursa só lembra do que viveu
+  const ms = (G.moments || []).filter(m => m && m.t && !(m.year < desde) && m.icon !== '🕯️' && !BORING.test(m.t) && !YOU.test(m.t) && !m.t.includes(':') && VERB.test(m.t));
   if (!ms.length) return null;
   return ms.map(m => ({ m, s: (/Ensino (Médio|Fundamental)/.test(m.t) ? 1 : (ICW[m.icon] ?? 3)) + R() * 2 })).sort((a, b) => b.s - a.s)[0].m;
 };
@@ -126,7 +127,7 @@ const tribute = (G, x, sp) => {
     const dd = G.dream && B.sys.dreams && B.sys.dreams.def ? B.sys.dreams.def(G.dream) : null;
     if (dd && G.dreamDone) add(3, `Sonhou em ${lcw(ga(G, dd.n))} e conseguiu. Quantos de nós podem dizer isso?`);
   } catch (e) { }
-  const m = bestMoment(G, x.R);
+  const m = bestMoment(G, x.R, sp);
   // "Formou-se no Ensino Médio" → "o dia em que Ana se formou no Ensino Médio"
   if (m) add(3, `Nunca vou esquecer o dia em que ${F} ${lcw(String(m.t).replace(/[.!]+$/, '')).replace(/^(\S+)-se\b/, 'se $1')}.`);
   const prof = age >= 35 ? profOf(G) : null;
@@ -151,7 +152,7 @@ FN.build = (G = B.G) => {
   const used = new Set();
   const key = s => String(s).slice(0, 24);
   const pick = a => { const ok = a.filter(s => !used.has(key(s))); const arr = ok.length ? ok : a; const v = arr[Math.floor(R() * arr.length)]; used.add(key(v)); return v; };
-  const x = { R, pick, g: (m, f) => (fem ? f : m), dois: p => (fem && p && p.g === 'f' ? 'duas' : 'dois'),
+  const x = { R, pick, turma: p => !!(G.am && Array.isArray(G.am.ids) && G.am.ids.includes(p.id)), g: (m, f) => (fem ? f : m), dois: p => (fem && p && p.g === 'f' ? 'duas' : 'dois'),
     vaso: p => { const y0 = Math.max(G.birthYear || G.year, G.year - (p.age || 0)) + 6; return y0 < G.year ? Math.min(G.year - 1, y0 + Math.floor(R() * 9)) : null; } };
   const npcs = G.npcs || [];
 
@@ -180,7 +181,7 @@ FN.build = (G = B.G) => {
     perRel[p.rel] = (perRel[p.rel] || 0) + 1;
     shown.push(p);
   }
-  const people = shown.map(p => ({ p, label: B.relName(p), line: lineFor(p, x) }));
+  const people = shown.map(p => ({ p, label: p.rel === 'conhecido' && x.turma(p) ? 'Da turma' : B.relName(p), line: lineFor(p, x) }));
   const humans = came.filter(p => p.rel !== 'pet');
   const restH = humans.filter(p => !shown.includes(p)).length;
 

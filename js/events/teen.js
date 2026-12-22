@@ -42,7 +42,7 @@ const turma = () => B.clamp(B.age() + B.rand(-1, 1), 12, 21);
 const gCrush = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.pick(['m', 'f']); return me.g === 'f' ? 'm' : 'f'; };
 const gg = (g, m, f) => (g === 'f' ? f : m);
 const novo = (r, o = {}) => B.newNpc(Object.assign({ rel: r, age: turma(), g: B.pick(['m', 'f']), bond: 55 }, o));
-const nome = g => B.firstName(g, B.G.country);
+const nome = g => B.freshName(g, B.G.country);
 // amigo existente ou "amigo provisório" que só vira NPC se a escolha precisar
 const amg = () => one(B.friends()) || (() => { const g = B.pick(['m', 'f']); return { tmp: true, g, first: nome(g) }; })();
 const real = (c, k = 'a', bond = 60) => { const p = c[k]; if (p && p.tmp) c[k] = novo('amigo', { g: p.g, first: p.first, bond }); return c[k]; };
@@ -899,7 +899,7 @@ B.ev({
     { t: 'Comprar o original', cond: () => temGrana(300), fx: () => { B.money(-P(300)); pop(5); S('look', 2); S('hap', 3); return 'Você comprou. Por uma semana, foi a pessoa mais estilosa do bairro. Na outra, a moda já tinha mudado.'; } },
     { t: 'Pedir de presente', cond: () => pais().length > 0, fx: () => {
       if (rico() || L(0.35)) { pop(4); S('hap', 4); return `${quem('comprou', 'compraram')}! Com uma condição: usar no almoço de domingo, na frente dos tios, com foto.`; }
-      S('hap', -3); return '"Tem em casa", disseram. E tinha: uma versão de 2009 que era do seu primo.'; } },
+      S('hap', -3); return `"Tem em casa", disseram. E tinha: uma versão de ${B.G.year - 17} que era do seu primo.`; } },
     { t: 'Customizar em casa', fx: () => { B.skill('desenho', 3);
       if (hab('desenho', 0.35)) { pop(6); S('hap', 4); return ok('Sua versão caseira ficou tão original que lançou uma moda nova. Agora todo mundo quer a sua.'); }
       pop(-3); return 'A versão caseira ficou... experimental. Alguém perguntou se era fantasia.'; } },

@@ -55,7 +55,9 @@ const possd = n => /^sua /.test(n) ? 'da ' + n : /^seu /.test(n) ? 'do ' + n : '
 const PSEM = { BR: 1, PT: 1, AO: 1, BO: 1 };
 const novoProf = G => {
   const f = CH(0.5), k = G.country || 'BR';
-  const n = PSEM[k] ? PK(D.PROF[f ? 'f' : 'm']) : B.firstName(f ? 'f' : 'm', k);
+  // quem já deu treino (ou já morreu) não volta com o mesmo nome
+  const S = st(G) || {}, us = (S.pn || []).concat(S.c && S.c.pf ? S.c.pf.n : [], (S.c && S.c.pf0) || []), T = D.PROF[f ? 'f' : 'm'], L = T.filter(x => !us.includes(x));
+  const n = PSEM[k] ? PK(L.length ? L : T) : B.firstName(f ? 'f' : 'm', k); if (S.v) S.pn = us.concat(n).filter((x, i, a) => a.indexOf(x) === i).slice(-8);
   return { n, g: f ? 'f' : 'm', b: 50, i: R(44, 62), j: R(0, D.JEITO.length - 1), h: R(0, D.HIST.length - 1) };
 };
 const vaga = (L, id, n) => { L.push(id); while (L.length > n) L.shift(); };
@@ -397,7 +399,9 @@ const marcaEsp = G => {   // rótulo de ocupação: só quando vive disso
   const S = st(G), c = S && S.c, t = G.career && G.career.special, meu = /^Atleta d[ao] /.test(t || ''); if (!G.career) return;
   if (c && c.lv >= 3 && !c.ms && G.me.age >= 16 && !G.job && !parado(G)) { if (!t || meu) G.career.special = rotulo(G); } else if (meu) G.career.special = null;
 };
-const encerra = (G, S, t, c0) => { const c = S.c; if (!c) return; S.ex = { m: c.m, pv: c.pv, pc: c.pc, pf: c.pf, du: c.du, y0: c.y0, y1: G.year, lv: Math.max(c.lv, c.mx || 0), ms: c.ms }; S.c = null; marcaEsp(G); if (t) B.log(t, c0 || ''); };
+const encerra = (G, S, t, c0) => { const c = S.c; if (!c) return; S.ex = { m: c.m, pv: c.pv, pc: c.pc, pf: c.pf, du: c.du, y0: c.y0, y1: G.year, lv: Math.max(c.lv, c.mx || 0), ms: c.ms, p2: c.pf0 || c.pv0 || G.birthYear + 10 < c.y0 ? 1 : 0 }; S.c = null; marcaEsp(G); if (t) B.log(t, c0 || ''); };
+// a despedida só fala do tempo de criança se o professor for o mesmo desde o começo
+const adeusP = (G, c) => D.ADEUSP.filter((t, i) => i === 0 || i === 3 || !(c.p2 != null ? c.p2 : c.pf0 || c.pv0 || G.birthYear + 10 < c.y0));
 const BOLSA = [0, 0, 11000, 23000];
 const CHC = { voltou: 0 };
 const ano = (G, S) => {
@@ -413,7 +417,7 @@ const ano = (G, S) => {
   if (c.cy !== y - 1 && !c.ms) { if ((y - 1) % 4 === 3 && c.lv >= 2) seleAuto(G, S, c, y); else if (CH(0.06 + (c.sk - NEED[c.lv]) / 200)) S.tt = (S.tt || 0) + 1; }
   c.fo = c.ls === y - 1 ? -3 : 0; c.sc = null; c.ct = null;
   // professor
-  if (c.pf && c.pf.i + (y - c.y0) > 74 && CH(0.09)) { const t = TX(G, FP('pmo', D.AUTO.prof), X()); c.pf0 = c.pf.n; diz(t, 'bad'); B.stat('hap', -8); B.memory(`Despediu-se ${c.pf.g === 'f' ? 'da' : 'do'} ${c.pf.n}`, '🕯️'); c.pf = novoProf(G); c.pf.b = 40; c.pf.i -= y - c.y0; }
+  if (c.pf && c.pf.i + (y - c.y0) > 74 && CH(0.09)) { const t = TX(G, FP('pmo', D.AUTO.prof), X()); c.pf0 = c.pf.n; B.stat('hap', -8); B.memory(`Despediu-se ${c.pf.g === 'f' ? 'da' : 'do'} ${c.pf.n}`, '🕯️'); c.pf = novoProf(G); disse = true; B.log(`${t} Na segunda-feira, quem abriu o portão foi ${c.pf.n}.`, 'bad'); c.pf.b = 40; c.pf.i -= y - c.y0; }
   // idade de seleção
   if (!c.ms && a > E(c).fim) { const t = TX(G, FP('fim', D.AUTO.fim), X()); encerra(G, S); S.pd = 1; diz(t); return; }
   if (c.lv <= 1 && c.sem >= 4 && !S.jg.length) { const t = TX(G, FP('larg', D.AUTO.largou), X()); encerra(G, S); if (!S.jg.length && !S.rv) S.ex.cedo = 1; diz(t); return; }
@@ -430,7 +434,7 @@ const ano = (G, S) => {
   }
 };
 // vaga nos jogos: ganha no ano anterior (campeonato jogado) ou por sorteio, para quem não abriu a tela
-const AJ = c => ({ gin: 8, atle: 3, nata: 3, skate: 3, mesa: -2, xadrez: -2, surfe: -1 }[c.m] || 0);
+const AJ = c => ({ gin: 14, atle: 5, nata: 9, skate: 7, mesa: -2, xadrez: -2, surfe: -1 }[c.m] || 0);
 const pSele = c => clamp(0.35 + (c.sk - 75 + AJ(c)) / 22 + c.fo / 40 - Math.max(0, ((st(B.G) || {}).jg || []).length - 2) * 0.13, 0.01, 0.95);
 const seleAuto = (G, S, c, y) => { if (c.lv >= 2 && CH(pSele(c) * 0.85)) c.qu = y; };
 B.on('year', G => { const S = st(G); if (!S) return; try { if (S.c) ano(G, S); else if (S.pos) anoPos(G, S); else corQuadro(G, S); } catch (e) { console.error('ob ano', e); } }, 78);
@@ -469,7 +473,7 @@ const compete = async G => {
       if (pr && G.me.age >= 16) { const v = B.price(pr); paga(G, v); ch.push(['💰 prêmio', '+' + B.fmt(v)]); }
       return { ch, html: `${linha({ o: 'Ouro', p: 'Pódio', m: 'Meio da tabela', f: 'Eliminad' + B.o() }[r], (c.m === 'judo' && r === 'm' ? 'perdeu ' : '') + placar(c, 1, r === 'o' || r === 'p'), r === 'o' || r === 'p')}<p>${esc(TX(G, FP('c' + r, D.COMP[r]), ctx(G, { c })))}</p>` };
     } });
-  if (c.lv >= 1 && r === 'o' && !c.ms) B.log(`${B.g('Campeão', 'Campeã')} ${E(c).e}: ${n}.`, 'good');
+  if (c.lv >= 1 && r === 'o' && !c.ms) { const t = `${B.g('Campeão', 'Campeã')} ${E(c).e}: ${n}.`; if (B.lgt) B.lgt(t, { k: 'ob', cm: 1 }); B.log(t, 'good'); }
   return { t: '', silencio: 1 };
 };
 const seletiva = async (G, S, c) => {
@@ -678,6 +682,24 @@ const verQuadro = async (G, S, i, H) => {
 // TELAS
 // =====================================================================
 const HAB = { xadrez: 'xadrez', nata: 'natacao', judo: 'luta', boxe: 'luta', gin: 'danca' };
+// quem começa num esporte tendo pai, mãe ou avós atletas
+const deCasa = c => {
+  const h = B.deCasa ? B.deCasa('ob') : null, e0 = h && D.ESP[h.m]; if (!e0) return '';
+  const P = c.pf.n, igual = h.m === c.m, eq = eqp(c), L = igual ? [
+    `${P} leu o sobrenome na ficha duas vezes. Depois foi ao armário e voltou com ${eq} que era ${h.da}.`,
+    `Na parede tem uma foto ${h.da} com a mesma cara de susto que você fez ao entrar.`,
+    `No primeiro dia, três pessoas te chamaram de ${h.n}. Na segunda semana, só uma.`,
+    `Você cresceu ouvindo a porta bater quando ${h.q} voltava do treino. Agora a porta é por sua conta.`,
+    `${P} avisou que não ia comparar você com ${h.q}. Comparou antes do primeiro intervalo.`
+  ] : [
+    `${h.Q} era ${e0.d}. Em casa, a notícia foi recebida como mudança de religião.`,
+    `Esperavam você ${e0.e}, como ${h.q}. Você preferiu passar vergonha num lugar novo.`,
+    `Você queria um esporte em que ninguém conhecesse ${h.q}. ${P} perguntou o sobrenome e disse “ah”.`,
+    `Você levou ${e0.eq} ${h.da} na mochila, para dar sorte. Não serve para nada aqui, e ninguém comentou.`
+  ];
+  if (h.md && igual) L.push(`A medalha ${h.da} está em casa, numa gaveta. Ninguém falou nela na aula, e todo mundo pensou.`, `“${h.fi[0].toUpperCase() + h.fi.slice(1)} de medalhista aquece igual aos outros”, disse ${P}, e mandou dar vinte voltas.`);
+  return ' ' + B.freshPick('ob_decasa' + (igual ? 1 : 0), L);
+};
 const inicia = (G, m, pv, pf) => {
   const S = cria(G), e = D.ESP[m], a = G.me.age, x = S.ex, mesmo = x && x.m === m, hb = HAB[m] ? ((G.skills || {})[HAB[m]] || 0) : 0; if (e.pv && !pv) pv = PK(Object.keys(e.pv));
   const pc = S.dc && e.cl.includes(S.dc) ? S.dc : undefined, ms = a > e.fim - 4;
@@ -686,7 +708,7 @@ const inicia = (G, m, pv, pf) => {
   if (pv) c.pv = pv; if (pc) c.pc = pc; if (ms) c.ms = 1; while (c.lv < (ms ? 1 : 3) && sk >= TETO[c.lv] + 2 && mesmo) c.lv++;
   if (e.eqp === 2) c.du = mesmo && x.du ? x.du : { n: B.freshName ? B.freshName(G.me.g, G.country) : B.firstName(G.me.g, G.country), g: G.me.g, am: 45 };
   S.pos = null; S.pd = 0;
-  B.log(`Começou ${ms ? 'na turma dos veteranos ' + e.d : e.e}${c.pc ? ` (${classeCurta(c.pc).toLowerCase()})` : ''}, com ${c.pf.n}.`);
+  B.log(`Começou ${ms ? 'na turma dos veteranos ' + e.d : e.e}${c.pc ? ` (${classeCurta(c.pc).toLowerCase()})` : ''}, com ${c.pf.n}.${deCasa(c)}`);
   return c;
 };
 const idadeMin = m => D.ESP[m].ini[0];
@@ -751,7 +773,7 @@ const vAtleta = () => {
   const ft = c.ty === y, fc = c.cy === y, sel = ehSele(G, c);
   it.push({ icon: '⏰', t: 'Treinar', s: ft ? ['Foi pesado', 'Foi certinho', 'Foi leve, e a consciência também'][c.t] : 'Cinco da manhã, como sempre', r: ft ? F : '', dis: ft || !!tr, go: !ft, fn: ft || tr ? null : () => UI().act(() => treina(G).then(() => null)) });
   if (c.ju !== y) it.push({ icon: sel ? '🎟️' : '🏆', t: sel ? `Seletiva para ${paraL(sede(y + 1))}` : cap1(nomeTorneio(G, c)), s: fc ? 'Já foi, este ano' : sel ? 'Uma vaga, um lance. É hoje' : ft ? 'O campeonato do ano' : 'O campeonato do ano. Quem treina antes vai melhor', r: fc ? F : '', hot: sel && !fc, dis: fc || !!tr, go: !fc, fn: fc || tr ? null : () => UI().act(async () => { const r = await compete(G); return r && r.silencio ? null : r; }) });
-  const sc = bastidor(G, S, c); if (sc) it.push({ icon: sc.i, t: TX(G, sc.t, X), s: 'Aconteceu esta semana', go: true, fn: () => UI().act(async () => { const r = await jogaBastidor(G); if (r && r.t) B.log(`${TX(G, sc.t, X)}: ${r.t}`, r.c); return null; }) });
+  const sc = bastidor(G, S, c); if (sc) it.push({ icon: sc.i, t: TX(G, sc.t, X), s: 'Aconteceu esta semana', go: true, fn: () => UI().act(async () => { const r = await jogaBastidor(G); if (r && r.t) { const t = `${TX(G, sc.t, X)}: ${r.t}`; if (B.lgt) B.lgt(t, { k: 'ob' }); B.log(t, r.c); } return null; }) });
   it.push({ h: 'Gente' });
   const vb = VINC(c.pf.b) + (/ad$/.test(VINC(c.pf.b)) ? (c.pf.g === 'f' ? 'a' : 'o') : '');
   it.push({ icon: c.pf.g === 'f' ? '👩‍🏫' : '👨‍🏫', t: c.pf.n, s: `${c.pf.g === 'f' ? 'Professora' : 'Professor'} · ${vb}`, r: c.hy === y ? '' : 'conversar', go: true, fn: () => UI().act(() => cafe(G)) });
@@ -773,7 +795,7 @@ const itRival = (G, S, it) => {
 const para = async G => {
   const S = st(G), c = S.c; if (!c) return null; const X = ctx(G, { c }), grande = c.lv >= 2 || S.jg.length;
   if (!await UI().confirm('Parar', TX(G, grande ? 'Parar mesmo? {P} vai fingir que já sabia.' : 'Largar {S}? {P} guarda a sua vaga por um tempo.', X), 'Parar', 'Continuar')) return null;
-  const t = grande && !c.ms ? TX(G, D.ADEUS[c.m], X) + ' ' + TX(G, FP('adp', D.ADEUSP), X) : TX(G, FP('ad0', D.ADEUS0), X);
+  const t = grande && !c.ms ? TX(G, D.ADEUS[c.m], X) + ' ' + TX(G, FP('adp', adeusP(G, c)), X) : TX(G, FP('ad0', D.ADEUS0), X);
   encerra(G, S); B.log(`Parou de competir ${D.ESP[S.ex.m].e} aos ${B.anos(G.me.age)}.`); if (grande) B.memory(`Despediu-se ${D.ESP[S.ex.m].d}`, '👋');
   return { t, icon: '👋', title: 'A última vez', nolog: true, keep: true };
 };
@@ -827,7 +849,7 @@ const cenaPos = async G => { const S = st(G), P = S.pos; if (P.sy === G.year) re
 const vDepois = () => {
   const G = B.G, S = st(G), it = [], x = S.ex, P = S.pos, X = x ? ctxP(G) : null, y = G.year;
   if (x) { const b = S.jg.slice().sort((a, b) => a.r - b.r)[0], anos = (x.y1 || y) - x.y0; it.push({ html: `<div class="ob-cab"><div class="ob-ic">${D.ESP[x.m].ic}</div><div class="ob-nm"><b>${esc(cap1(monta(`<${D.ESP[x.m].c}>`, { fe: G.me.g === 'f', gf: {}, v: {} })))}</b><small>${anos > 0 ? B.anos(anos) + ' de treino' : 'Passagem rápida'}${S.jg.length ? ` · ${pl(S.jg.length, 'edição', 'edições')} dos jogos` : ''}${b ? ` · ${b.r <= 3 ? 'melhor: ' + MED[b.r] : 'melhor: ' + b.r + 'º lugar'}` : ''}</small></div></div>` }); }
-  if (S.pd && x) it.push({ icon: '👋', t: 'A última vez', s: `Fechar o ginásio com ${x.pf ? x.pf.n : 'a turma'}`, hot: true, go: true, fn: () => UI().act(() => { S.pd = 0; const X2 = ctx(G, { c: x }); B.memory(`Despediu-se ${D.ESP[x.m].d}`, '👋'); return { t: TX(G, D.ADEUS[x.m], X2) + '\n\n' + TX(G, FP('adp', D.ADEUSP), X2), icon: '👋', title: 'A última vez', nolog: true, keep: true }; }) });
+  if (S.pd && x) it.push({ icon: '👋', t: 'A última vez', s: `Fechar o ginásio com ${x.pf ? x.pf.n : 'a turma'}`, hot: true, go: true, fn: () => UI().act(() => { S.pd = 0; const X2 = ctx(G, { c: x }); B.memory(`Despediu-se ${D.ESP[x.m].d}`, '👋'); return { t: TX(G, D.ADEUS[x.m], X2) + '\n\n' + TX(G, FP('adp', adeusP(G, x)), X2), icon: '👋', title: 'A última vez', nolog: true, keep: true }; }) });
   if (P) {
     const al = P.al, ia = al ? idAl(G, al) : 0; if (al && (ia >= 34 || al.ed >= 3 || (ia > 24 && al.p < 66))) { const v = al.n; novoAluno(G, S); it.push({ note: `${v} foi cuidar da vida, com o que aprendeu. Chegou gente nova na turma.` }); }
     const A = P.al; it.push({ h: TX(G, D.DEP[P.k].n, X) });
@@ -889,7 +911,7 @@ B.on('newLife', (G, legacy, old) => {
 B.on('year', G => { const S = G.ob; if (!S || !S.jg || !S.jg.length || S.c || G.evDone.ob_neto != null || G.me.age < 42 || parado(G) || !doQuadro(S) || !netoDe(G) || G._queue.length > 1 || !CH(0.4)) return; const e = EV('ob_neto'); let c = null; try { c = e.setup(G); } catch (er) { console.error('ob neto', er); } if (!c) return; G.evDone.ob_neto = G.me.age; const j = doQuadro(S); B.popup({ icon: '', title: e.title, html: `<div class="ob-fg sm">${podio(G, j)}</div><p>${esc(e.text(G, c))}</p>`, choices: B.wrapChoices(e, c), ev: e.id, ctx: c }); }, 92);
 B.DEATH.push({ id: 'ob', order: 71, html: G => {
   const S = st(G); if (!S) return ''; const j = doQuadro(S), P = S.pos, al = P && P.r && P.r.slice().sort((a, b) => a[2] - b[2])[0]; if (!j) return '';
-  const rp = S.rv && S.rv.id != null ? B.npc(S.rv.id) : null, vivo = !!(rp && rp.alive), n = S.jg.length, L = ['', 'a medalha de ouro', 'a medalha de prata', 'a medalha de bronze'], q = j.r <= 3 ? `${cap1(L[j.r])} ${deSede(j.L)} ficou na caixa de sapatos.` : j.r === 4 ? `${cap1(emL(j.L))}, ficou em quarto. Quarto do mundo.` : `Esteve ${emL(j.L)}. Guardou a credencial.`;
+  const rp = S.rv && S.rv.id != null ? B.npc(S.rv.id) : null, vivo = !!(rp && rp.alive), n = S.jg.length, L = ['', 'a medalha de ouro', 'a medalha de prata', 'a medalha de bronze'], q = j.r <= 3 ? `${cap1(L[j.r])} ${deSede(j.L)} ficou na caixa de sapatos.${S.fr && S.jg[S.fr[0]] === j && [0, 1, 4].includes(S.fr[1]) ? ` A foto do pódio ficou ${D.LUGAR[S.fr[1]][1]}.` : ''}` : j.r === 4 ? `${cap1(emL(j.L))}, ficou em quarto. Quarto do mundo.` : `Esteve ${emL(j.L)}. Guardou a credencial.`;
   return `<div class="ob-dt"><div class="ob-fg mi">${podio(G, j)}</div><div><b>${esc(D.ESP[j.m].n)}, ${pl(n, 'edição', 'edições')} dos jogos</b><p>${esc(q)}</p>${S.rv && (S.rv.id == null || vivo) ? `<p>${vivo && S.rv.f === 'amor' && !/^ex/.test(rp.rel || '') ? `Dois agasalhos de países diferentes continuam na mesma gaveta, dobrados por ${esc(S.rv.n)}.` : vivo && S.rv.f === 'amigo' ? `${esc(S.rv.n)} veio ${esc(D.DPA[S.rv.c] || 'de longe')}, sentou na última fileira e deixou uma barrinha de cereal.` : `${esc(S.rv.n)}, ${esc(D.DPA[S.rv.c] || '')}, soube pela internet e ficou um tempo olhando para a parede.`}</p>` : ''}${al ? `<p>${esc(al[0])} aprendeu ${monta('com <ele|ela>', { fe: G.me.g === 'f', gf: {}, v: {} })} e ${al[2] <= 3 ? 'subiu ao pódio' : 'chegou aos jogos'} em ${al[1]}.</p>` : ''}</div></div>`;
 } });
 try {

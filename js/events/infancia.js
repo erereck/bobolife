@@ -739,7 +739,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     let mo;
     if (a === 1) mo = fresh('f_1', [
       BRs ? 'No “É pique, é pique”, você chorou com a barulheira e só parou quando ganhou a vela pra segurar.' : 'Na hora do parabéns, você chorou com a cantoria e só parou quando ganhou a vela pra segurar.',
-      'Você enfiou as duas mãos no bolo antes do parabéns e virou a estrela das fotos, coberto de chantili.',
+      `Você enfiou as duas mãos no bolo antes do parabéns e virou a estrela das fotos, ${B.g('coberto', 'coberta')} de chantili.`,
       'Você passou a festa no colo de vinte pessoas diferentes e dormiu antes dos docinhos.',
       'Alguém assoprou a vela por você. Você olhou com uma indignação que a família lembra até hoje.'
     ]);

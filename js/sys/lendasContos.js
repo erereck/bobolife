@@ -914,7 +914,7 @@ L({
 });
 
 // ======================================================================
-// A ÚLTIMA PORTA (nº 00): só para quem já juntou trinta; amarra as outras
+// A ÚLTIMA PORTA (nº 00): só para quem já juntou uma dúzia; amarra as outras
 // ======================================================================
 const quemViveu = () => {
   const m = B.meta.ln || {}, eu0 = B.G ? norm(B.name(B.G.me)) : '', v = [], nomes = new Set();
@@ -924,7 +924,7 @@ const quemViveu = () => {
 const CADEIRA = { fila: 'segurava a senha 213', orelhao: 'atendia o telefone para a Sônia', onibus: 'trouxe um pote', torneira: 'servia o café', formigas: 'negociava o açúcar', andar: 'só cabia sentando no chão', gatos: 'pedia ordem na mesa', saci: 'usava um pé de meia', hora25: 'chegou uma hora antes', terca: 'já sabia o que iam dizer', bola: 'olhava para cima', estrela: 'piscava uma lanterna', baleia: 'batia os copos de propósito', capivara: 'conferia os documentos', lua: 'tinha duas sombras', morte: 'explicava o armário', piloto: 'brincava com um botão', cracha: 'nunca tinha usado crachá', pedido: 'esperava a batata', papagaio: 'discutia um jogo de 1987', meias: 'separava meias', onca: 'usava cinto', museu: 'guardava uma passagem' };
 const CADEIRA0 = ['contava a sua história pela décima vez', 'procurava os óculos, que estavam na testa', 'ria antes do fim da própria piada', 'escondia o último pastel', 'perguntava quem tinha feito o arroz'];
 L({
-  id: 'zero', zero: 1, n: 'A mesa comprida', m: 'Achou a mesa comprida', r: 3, min: 12, rei: 1, s: () => { if (LN.total() < 30) return null; const v = quemViveu(); if (!v.length) return { a: '', b: '', c: '' }; const bons = v.filter(x => CADEIRA[x[1]]), z = B.shuffle(CADEIRA0.slice()), ja = new Set(), L0 = B.shuffle(bons.slice()).concat(B.shuffle(v.filter(x => !CADEIRA[x[1]]))).filter(x => { const a = x[0].split(' ')[0], b = x[1]; if (ja.has(a) || ja.has(b)) return false; ja.add(a).add(b); return true; }).slice(0, 3).map((x, i) => x[0].split(' ')[0] + ' ' + (CADEIRA[x[1]] || z[i])); return { a: L0[0] || '', b: L0[1] || '', c: L0[2] || '', q: v[0][0].split(' ')[0] }; },
+  id: 'zero', zero: 1, n: 'A mesa comprida', m: 'Achou a mesa comprida', r: 3, min: 12, rei: 1, s: () => { if (LN.total() < LN.FALTAM) return null; const v = quemViveu(); if (!v.length) return { a: '', b: '', c: '' }; const bons = v.filter(x => CADEIRA[x[1]]), z = B.shuffle(CADEIRA0.slice()), ja = new Set(), L0 = B.shuffle(bons.slice()).concat(B.shuffle(v.filter(x => !CADEIRA[x[1]]))).filter(x => { const a = x[0].split(' ')[0], b = x[1]; if (ja.has(a) || ja.has(b)) return false; ja.add(a).add(b); return true; }).slice(0, 3).map((x, i) => x[0].split(' ')[0] + ' ' + (CADEIRA[x[1]] || z[i])); return { a: L0[0] || '', b: L0[1] || '', c: L0[2] || '', q: v[0][0].split(' ')[0] }; },
   t: (G, c) => `Tinha uma porta a mais na sua casa. Dentro, uma mesa comprida e barulho de almoço. ${[c.a, c.b, c.c].filter(Boolean).join('. ')}. O General coçava o braço. Uma onça, de cinto, guardava um lugar. Era a cadeira da ponta, com o seu nome e, embaixo, a lápis, o nome de todos os outros.`,
   op: [
     ['Sentar', (G, c) => P(`“Demorou”, disse ${c.q || 'alguém'}, passando o arroz. Todo mundo naquela mesa tinha sido você, em outra vida, com outra cara. Ninguém achou estranho. A cadeira do seu lado estava vazia.`, [

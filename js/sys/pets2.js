@@ -395,7 +395,7 @@ B.on('year', G => {
       if (d.fol >= 5000) {
         const v = Math.round(B.price(Math.min(30000, d.fol * 0.02)));
         B.money(v);
-        if (v >= B.price(150)) B.log(`${d.ig} faturou ${B.fmt(v)} com publis de ${B.pick(['ração', 'petiscos', 'caminhas', 'xampu pet', 'roupinhas', 'arranhadores'])}. ${p.first} paga as próprias contas.`, 'good');
+        if (v >= B.price(150) && !(G.year - (d.igY || 0) < 4)) { const pb = B.pick(['ração', 'petiscos', 'caminhas', 'xampu pet', 'roupinhas', 'arranhadores']); d.igY = G.year; B.log(B.freshPick('pet_ig', [`${d.ig} faturou ${B.fmt(v)} com publis de ${pb}. ${p.first} paga as próprias contas.`, `A publi de ${pb} rendeu ${B.fmt(v)} para ${d.ig}. Você assinou o contrato; ${p.first} pisou nele, e valeu como assinatura.`, `${d.ig} ganhou ${B.fmt(v)} para olhar para ${pb} com desprezo por quinze segundos. ${p.first} fez de graça a vida inteira.`]), 'good'); }
       }
     }
     if (d.rich) { const v = B.price(12000); B.money(v); if (!d.richY || G.year - d.richY >= 5) { d.richY = G.year; B.log(B.freshPick('p2_rich', [`A mesada de ${p.first} caiu na conta: ${B.fmt(v)}. Ração de salmão garantida.`, `${p.first} recebeu ${B.fmt(v)} de mesada e comprou, por seu intermédio, um tapete que só ${B.gp(p, 'ele', 'ela')} pode pisar.`, `O gerente do banco ligou para falar com ${p.first} sobre a mesada (${B.fmt(v)}). Você atendeu. Ele insistiu.`]), 'good'); } }
@@ -630,7 +630,7 @@ const newCapi = () => { const n = B.pick(CAPI); return { name: n[0], g: n[1], vi
 B.ev({ id: 'pt_capivara', min: 6, max: 95, p: 0.03, cond: G => !(G.petlife && G.petlife.capi), icon: '🦫', title: 'Uma amiga do lago',
   text: 'No parque, uma capivara saiu da lagoa, sentou do seu lado no gramado e ficou ali, em paz, como quem já te conhecia de outras vidas.',
   choices: [
-    { t: 'Dar um nome para ela', fx: () => { const cp = st().capi = newCapi(); B.stat('hap', 4); return ok(`Você batizou: ${cp.name}. ${capiArt(cp, true)} piscou devagar, o que em capivarês significa "fechado".`); } },
+    { t: 'Dar um nome para ela', fx: () => { const cp = st().capi = newCapi(); cp.nm = 1; B.stat('hap', 4); return ok(`Você batizou: ${cp.name}. ${capiArt(cp, true)} piscou devagar, o que em capivarês significa "fechado".`); } },
     { t: 'Sentar em silêncio e curtir a paz', fx: () => { st().capi = newCapi(); B.stat('hap', 6); return ok('Vinte minutos de sol, vento e uma capivara do lado. Melhor terapia do ano, e de graça.'); } },
     { t: 'Tentar levar para casa', fx: () => { st().capi = newCapi(); B.stat('karma', -2); if (menor()) return ruim(`Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência, primeiro pra você e depois, com mais detalhes, ${B.parents().some(p => !p.away) ? 'pros seus pais' : 'pra sua família'}. Ela não guardou rancor.`); B.money(-B.price(300)); return ruim('Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência e uma multa educativa. Ela não guardou rancor.'); } }
   ] });
@@ -641,6 +641,7 @@ B.ev({ id: 'pt_capivara_volta', min: 7, max: 110, p: 0.1, once: false, cond: G =
     if (cp.visits >= 10 && B.chance(0.5)) { cp.gone = true; B.stat('hap', 2); return `${capiArt(cp, true)} não apareceu este ano. O pessoal do parque contou que ${cp.g === 'f' ? 'ela' : 'ele'} está velhinh${cp.g === 'f' ? 'a' : 'o'}, curtindo a aposentadoria na beira do rio com a família. Foram ${cp.visits - 1} anos de visitas.`; }
     B.stat('hap', 3);
     if (cp.visits === 5) B.memory(`${cp.visits} anos de amizade com ${capiArt(cp)}, a capivara do parque`, '🦫');
+    if (cp.visits === 2 && !cp.nm) return `A capivara do lago voltou ao parque e sentou do seu lado de novo. Dessa vez você escolheu um nome: ${cp.name}. Ela piscou devagar.`;
     if (cp.visits === 2) return `${capiArt(cp, true)} voltou ao parque e te reconheceu! Sentou do seu lado ${prev === G.me.age - 1 ? 'como no ano passado' : 'como da última vez'}.`;
     return B.pick([`${capiArt(cp, true)} apareceu de novo, pontual como Copa do Mundo. Vocês dividiram uma tarde de sol.`, `${capiArt(cp, true)} voltou com um passarinho nas costas. Turma completa.`, `Você levou uma melancia para o parque e ${capiArt(cp)} surgiu na hora. Coincidência? Jamais.`, `${capiArt(cp, true)} virou celebridade do bairro e agora tem até placa no parque. Mas sempre senta do seu lado.`, `${capiArt(cp, true)} entrou na lagoa, saiu, sacudiu e te molhou inteir${B.o()}. Amizade é isso.`]);
   } });
@@ -807,7 +808,7 @@ B.ev({ id: 'pt_ladrao', min: 18, max: 100, p: 0.02, setup: () => { const l = pet
 
 // 45. fogos de artifício
 B.ev({ id: 'pt_fogos', min: 6, max: 110, p: 0.06, once: false, setup: need(DOGCAT), icon: '🎆', title: 'Medo dos fogos',
-  text: (G, c) => `Noite de ${B.pick(['Réveillon', 'final de campeonato', 'festa junina'])}: os fogos começaram e ${c.p.first} se escondeu tremendo atrás da máquina de lavar.`,
+  text: (G, c) => `Noite de Réveillon: os fogos começaram e ${c.p.first} se escondeu tremendo atrás da máquina de lavar.`,
   choices: [
     { t: (G, c) => `Ficar com ${ele(c.p)} no banheiro, com música calma`, fx: (G, c) => { B.bond(c.p, 8); B.stat('karma', 2); B.stat('hap', -1); return ok('Você perdeu a contagem regressiva, mas ganhou o abraço mais importante da noite.'); } },
     { t: 'Abafador de orelha e blusinha calmante', fx: (G, c) => { B.money(-B.price(150)); B.bond(c.p, 5); return ok(`Com abafador e blusinha, ${c.p.first} dormiu no meio do barulho. Tecnologia a serviço do amor.`); } },

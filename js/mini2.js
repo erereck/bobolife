@@ -269,6 +269,7 @@ const sfx = k => { try { B.sfx(k); } catch (e) { } };
 const vib = n => { try { if (B.meta.settings.vibrate && typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(n); } catch (e) { } };
 let AC = null;
 const tone = (f, d = 0.12, type = 'triangle', v = 0.05) => {
+  if (B.som) return B.som.tone(f, d, type, v); // um motor de som para o jogo inteiro (js/sys/conforto.js)
   try {
     if (!B.meta.settings.sound) return;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -1107,7 +1108,7 @@ B.addMenu('career', {
 });
 B.addMenu('person', {
   id: 'm2_jkp', order: 80, min: 5,
-  cond: (G, p) => !!p && p.alive !== false && JK_RELS.includes(p.rel) && num(p.age) >= 5,
+  cond: (G, p) => !!p && p.alive !== false && JK_RELS.includes(p.rel) && num(p.age) >= 5 && B.perto(p),
   item: (G, p) => [{ h: 'Brincadeiras' }, { icon: '✊', t: 'Desafiar no jokenpô', s: 'Melhor de 3 · minijogo', fn: () => B.ui.act(() => jkPerson(p)) }]
 });
 

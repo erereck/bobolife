@@ -80,32 +80,34 @@ const ensureSubs = (G, c) => { if (!c.sub) newSubs(G, c); };
 
 // ---------- temas de TCC, banca e orientação ----------
 const TEMAS = {
-  eng: ['Análise de vibrações em pontes de concreto', 'Aproveitamento de água da chuva em prédios do bairro', 'Um robô que recolhe garrafas PET'],
-  arq: ['Puxadinhos: arquitetura espontânea na periferia', 'Ventilação natural em casas de laje', 'A calçada brasileira como pista de obstáculos'],
-  avi: ['Atrasos em aeroportos regionais: causas e desculpas', 'Ergonomia da poltrona da classe econômica', 'Comunicação em inglês técnico na torre de controle'],
-  comp: ['Um app para marcar consulta no posto de saúde', 'Compressão de imagens de churrasco sem perder a graça', 'Chatbot que responde a tia do zap'],
-  mat: ['Probabilidade no jogo do bicho (só na teoria)', 'Padrões em séries de números aleatórios', 'Um método numérico para dividir a conta do bar'],
-  fis: ['Medição de atrito em carrinho de supermercado', 'Ondas sonoras em quadra de escola', 'Termodinâmica do café da manhã'],
-  qui: ['Síntese de sabão caseiro com óleo de cozinha', 'Análise de pH da água da torneira do bairro', 'Corrosão em latas de refrigerante'],
-  med: ['Efeito do café da manhã na atenção dos plantonistas', 'Perfil epidemiológico de gripes em escolas', 'Dor lombar em motoristas de aplicativo'],
-  saude: ['Prevalência de cárie em crianças da escola municipal', 'Saúde mental de estudantes de faculdade', 'Hábitos de higiene em feiras livres'],
-  bio: ['Diversidade de formigas em canteiros urbanos', 'Polinização em hortas comunitárias', 'O pombo da praça: ecologia de uma espécie subestimada'],
-  psi: ['Ansiedade em grupos de ZapZap da família', 'Sono e rendimento em estudantes de cursinho', 'Memória afetiva e comida de vó'],
-  dir: ['A função social da praça do bairro', 'Responsabilidade civil por fila de banco', 'Direito de vizinhança e o cachorro do vizinho'],
-  adm: ['Consumo de pão de queijo na periferia', 'A reforma tributária e o preço do cafezinho', 'Gestão de estoque na padaria da esquina'],
-  com: ['Notícia falsa no grupo de ZapZap da família', 'O jingle de carro de som como patrimônio cultural', 'Memes como linguagem: um estudo de caso'],
-  hum: ['A praça do bairro como espaço político', 'A ética do "jeitinho": uma investigação', 'Diplomacia de churrasco: acordos informais entre vizinhos'],
-  art: ['Coleção de cerâmicas de cozinha de avó', 'Fotografia de feiras livres ao amanhecer', 'Um curta sobre a vó que não aceita Pix'],
-  mus: ['A harmonia do arrocha', 'Flauta doce na escola: trauma ou método?', 'A percussão nas baterias de escola de samba mirim'],
-  cen: ['O figurante de novela como personagem esquecido', 'Teatro de rua para uma plateia que não pediu', 'O plano-sequência em festa de aniversário infantil'],
-  let: ['Gírias na conversa de grupo da família', 'Os clássicos da literatura lidos em áudio de ZapZap', 'Tradução de "bobo": uma análise semântica'],
-  ped: ['Alfabetização com jogos de tabuleiro', 'Escola de tempo integral em cidade pequena', 'Recreio como espaço de aprendizagem'],
-  edf: ['Frequência de treino em academias de bairro', 'Jogos cooperativos em aulas de Educação Física', 'Lesões em atletas amadores de futsal'],
-  agro: ['Compostagem em hortas urbanas', 'Irrigação por gotejamento em pequenas propriedades', 'Pragas do milho na safrinha'],
-  gas: ['Pão de queijo: 40 receitas e uma conclusão', 'Desperdício de alimentos em restaurantes por quilo', 'Harmonização de cachaça com sobremesa']
+  eng: ['Análise de vibrações em pontes de concreto', 'Aproveitamento de água da chuva em prédios do bairro', 'Um robô que recolhe garrafas PET', 'Vazamento em caixa-d’água: um estudo do teto do vizinho', 'Passarela que ninguém usa: fluxo e atalho', 'Tijolo de entulho em casas populares'],
+  arq: ['Puxadinhos: arquitetura espontânea na periferia', 'Ventilação natural em casas de laje', 'A calçada brasileira como pista de obstáculos', 'O banheiro de rodoviária como projeto', 'Sombra: um direito urbano', 'Reforma sem planta: memórias de um pedreiro'],
+  avi: ['Atrasos em aeroportos regionais: causas e desculpas', 'Ergonomia da poltrona da classe econômica', 'Comunicação em inglês técnico na torre de controle', 'Turbulência e medo: o que a tripulação diz', 'Pista curta, chuva e bom senso', 'A mala extraviada: rotas e destinos'],
+  comp: ['Um app para marcar consulta no posto de saúde', 'Compressão de imagens de churrasco sem perder a graça', 'Chatbot que responde a tia do zap', 'Previsão de fila em padaria com dados abertos', 'Um corretor ortográfico que não julga', 'Senha de roteador: hábitos e consequências'],
+  mat: ['Probabilidade no jogo do bicho (só na teoria)', 'Padrões em séries de números aleatórios', 'Um método numérico para dividir a conta do bar', 'A geometria da pizza dividida em sete', 'Filas de banco e distribuição de Poisson', 'O sudoku como sistema de equações'],
+  fis: ['Medição de atrito em carrinho de supermercado', 'Ondas sonoras em quadra de escola', 'Termodinâmica do café da manhã', 'A queda do pão com manteiga: resultados finais', 'Acústica de banheiro e afinação', 'Eficiência do ventilador apontado para a parede'],
+  qui: ['Síntese de sabão caseiro com óleo de cozinha', 'Análise de pH da água da torneira do bairro', 'Corrosão em latas de refrigerante', 'Por que o feijão gruda: uma abordagem térmica', 'Corantes naturais de beterraba em tecido', 'Ferrugem em portão de praia'],
+  med: ['Efeito do café da manhã na atenção dos plantonistas', 'Perfil epidemiológico de gripes em escolas', 'Dor lombar em motoristas de aplicativo', 'Letra de médico: legibilidade em 400 receitas', 'Pressão alta em dia de clássico', 'Sono de residentes: dados parciais, por falta de sono'],
+  saude: ['Prevalência de cárie em crianças da escola municipal', 'Saúde mental de estudantes de faculdade', 'Hábitos de higiene em feiras livres', 'Vacinação em dia de chuva', 'Quedas de idosos em tapetes de sala', 'Hidratação de carteiros no verão'],
+  bio: ['Diversidade de formigas em canteiros urbanos', 'Polinização em hortas comunitárias', 'O pombo da praça: ecologia de uma espécie subestimada', 'Sapos em piscina abandonada', 'O bem-te-vi e o alarme de carro', 'Fungos em geladeira de república'],
+  psi: ['Ansiedade em grupos de ZapZap da família', 'Sono e rendimento em estudantes de cursinho', 'Memória afetiva e comida de vó', 'O luto por plantas de apartamento', 'Procrastinação: resultados entregues com atraso', 'Quem fala sozinho no mercado, e por quê'],
+  dir: ['A função social da praça do bairro', 'Responsabilidade civil por fila de banco', 'Direito de vizinhança e o cachorro do vizinho', 'O fiado como contrato verbal', 'Guarda compartilhada de bicho de estimação', 'Barulho de obra aos sábados: limites'],
+  adm: ['Consumo de pão de queijo na periferia', 'A reforma tributária e o preço do cafezinho', 'Gestão de estoque na padaria da esquina', 'O cafezinho como ferramenta de gestão', 'Reunião que podia ser bilhete: custos ocultos', 'Sucessão familiar em bancas de jornal'],
+  com: ['Notícia falsa no grupo de ZapZap da família', 'O jingle de carro de som como patrimônio cultural', 'Memes como linguagem: um estudo de caso', 'A previsão do tempo como gênero dramático', 'Cartazes de cachorro perdido: forma e função', 'O locutor de supermercado e a sua plateia'],
+  hum: ['A praça do bairro como espaço político', 'A ética do "jeitinho": uma investigação', 'Diplomacia de churrasco: acordos informais entre vizinhos', 'História oral da fila do pão', 'A cadeira na calçada como instituição', 'Apelidos de rua e memória do bairro'],
+  art: ['Coleção de cerâmicas de cozinha de avó', 'Fotografia de feiras livres ao amanhecer', 'Um curta sobre a vó que não aceita Pix', 'Azulejos de banheiro como paisagem', 'Desenhos feitos ao telefone', 'Escultura em sabão de coco'],
+  mus: ['A harmonia do arrocha', 'Flauta doce na escola: trauma ou método?', 'A percussão nas baterias de escola de samba mirim', 'O assobio de portão como sinal musical', 'Afinação de sinos de igreja pequena', 'Canções de ninar que assustam'],
+  cen: ['O figurante de novela como personagem esquecido', 'Teatro de rua para uma plateia que não pediu', 'O plano-sequência em festa de aniversário infantil', 'O ponto: a voz que ninguém aplaude', 'Quedas em cena, de propósito ou não', 'Luz de abajur no teatro de garagem'],
+  let: ['Gírias na conversa de grupo da família', 'Os clássicos da literatura lidos em áudio de ZapZap', 'Tradução de "bobo": uma análise semântica', 'O bilhete de geladeira como gênero literário', 'Placas com erro e o que elas querem dizer', 'Romances começados e nunca terminados'],
+  ped: ['Alfabetização com jogos de tabuleiro', 'Escola de tempo integral em cidade pequena', 'Recreio como espaço de aprendizagem', 'A lancheira e a troca de lanche', 'O aluno que pergunta: estudo de um caso', 'Contar histórias em dia de chuva'],
+  edf: ['Frequência de treino em academias de bairro', 'Jogos cooperativos em aulas de Educação Física', 'Lesões em atletas amadores de futsal', 'Queimada: regras não escritas', 'O último a ser escolhido: um acompanhamento', 'Caminhada em volta do quarteirão e pressão arterial'],
+  agro: ['Compostagem em hortas urbanas', 'Irrigação por gotejamento em pequenas propriedades', 'Pragas do milho na safrinha', 'A horta de laje e o gato', 'Abelhas sem ferrão em quintais', 'Conversas de produtores sobre a chuva'],
+  gas: ['Pão de queijo: 40 receitas e uma conclusão', 'Desperdício de alimentos em restaurantes por quilo', 'Harmonização de cachaça com sobremesa', 'A receita da avó sem medidas: tentativa de medir', 'O ponto do brigadeiro: consenso impossível', 'Marmita: conservação e saudade']
 };
 const SUBT = ['um estudo de caso', 'evidências de campo', 'uma abordagem longitudinal', 'novas perspectivas', 'uma revisão crítica'];
-const temaPos = id => `${B.pick(TEMAS[areaOf(id)] || TEMAS.hum)}: ${B.pick(SUBT)}`;
+// o tema não repete na família: a escolha lembra das últimas vidas
+const tema = id => { const a = TEMAS[areaOf(id)] ? areaOf(id) : 'hum'; return B.freshPick ? B.freshPick('uv_tema_' + a, TEMAS[a]) : B.pick(TEMAS[a]); };
+const temaPos = id => `${tema(id)}: ${B.pick(SUBT)}`;
 // a mesma lista de professores dos eventos de faculdade (school2.js), com gênero
 const PROFS_U = [['Prof. Dr. Anselmo', 'm'], ['Profa. Dra. Beatriz', 'f'], ['Prof. Dr. Clóvis', 'm'], ['Profa. Dra. Heloísa', 'f'], ['Prof. Dr. Ubiratan', 'm'], ['Profa. Dra. Marisa', 'f'], ['Prof. Dr. Teodoro', 'm'], ['Profa. Dra. Leonor', 'f']];
 const banca = (n, fora) => lista(sh(PROFS_U.map(x => x[0]).filter(x => x !== fora)).slice(0, n));
@@ -366,7 +368,7 @@ const openTcc = (G, u, c) => {
   // orientação: a da IC; senão, quem o evento sc_tcc_1 já apresentou; senão, alguém do departamento
   const pf = c.ic ? { n: c.ic.n, g: c.ic.g } : u.tccPf && G.year - (u.tccPf.y || 0) <= 2 ? { n: u.tccPf.n, g: u.tccPf.g } : (([n, g]) => ({ n, g }))(B.pick(PROFS_U));
   u.tccPf = null;
-  c.tcc = { t: B.pick(TEMAS[areaOf(c.major)] || TEMAS.hum), o: pf.n, og: pf.g, m: null, res: false, a: G.me.age };
+  c.tcc = { t: tema(c.major), o: pf.n, og: pf.g, m: null, res: false, a: G.me.age };
 };
 // o TCC já foi narrado pelos eventos de faculdade (x_tcc ou sc_tcc_2) desde que o último ano começou?
 const tccNarrado = t => !!t && ['x_tcc', 'sc_tcc_2'].some(id => { const a = evAge(id); return a != null && a >= t.a; });

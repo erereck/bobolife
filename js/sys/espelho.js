@@ -297,7 +297,8 @@ const ano = G => {
   if (s.m && G.year >= s.m.y + s.m.n) {
     const id = s.m.i; delete s.m; s.mf = G.year;
     if (x.m === id && !s.tei) { fixa(G, 'm', null); if (!s.gv.includes(id)) s.gv.push(id); cor(2, 4, () => B.freshPick('vs_fim', [`${MODA[id].n}: acabou a moda, e a sua parte dela foi para a gaveta. Dizem que volta.`, `De uma semana para a outra, ninguém mais usava ${MODA[id].leg}. Você foi ${g('o último', 'a última')} a saber.`, `${MODA[id].n} saiu de moda. O objeto foi para a gaveta e as fotos ficaram.`])); }
-    else cor(1, 1, () => B.freshPick('vs_fim2', [`A moda acabou. Ninguém mais admite ter usado ${MODA[id].leg}.`, `${MODA[id].n} saiu de moda numa terça-feira. Na quarta, as lojas juravam que nunca tinham vendido.`]));
+    else if (G.log.some(b => b.items.some(i => i && typeof i.t === 'string' && MODA[id].t.some(t => i.t.includes(t))))) cor(1, 1, () => B.freshPick('vs_fim2', // só acaba no diário a moda que começou no diário
+      [`A moda acabou. Ninguém mais admite ter usado ${MODA[id].leg}.`, `${MODA[id].n} saiu de moda numa terça-feira. Na quarta, as lojas juravam que nunca tinham vendido.`]));
   }
   if (!s.m && a >= 4 && G.year >= (s.mp || (s.mp = G.year + B.rand(0, 4)))) {
     const ja = s.mo.map(z => z[0]), nv = MODAS.filter(i => !ja.includes(i)), antiga = s.mo.find(z => G.year - z[1] >= 22 && !s.mo.some(w => w !== z && w[0] === z[0] && w[1] > z[1]));

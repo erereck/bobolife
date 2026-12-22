@@ -271,8 +271,8 @@ const baile = (G, pay) => {
   ]), icon: ic, c: 'good' };
 };
 const INFO = [
-  'Primeira aula do curso de informática para idosos: ligar o computador, segurar o mouse "sem apertar com força" e descobrir que a "nuvem" não fica no céu.',
-  'Aula de ZapZap: você aprendeu a diferença entre mandar áudio e ligar sem querer. Ainda manda áudio de quatro minutos, mas agora é de propósito.',
+  'Primeira aula do curso de informática para idosos: falar com a tela sem gritar, discordar da geladeira com educação e descobrir que a "nuvem" não fica no céu.',
+  'Aula de ZapZap: tinham mudado todos os botões de lugar outra vez. Você aprendeu onde foi parar cada um. Na saída, mudaram de novo.',
   'Aula de BoboTube: você aprendeu a procurar receita de pudim, pular a propaganda e não clicar em "ganhe um celular grátis".',
   'Aula de videochamada: pela primeira vez, a família viu o seu rosto inteiro, e não só a sua testa e o teto da sala.',
   'Aula de segurança: você aprendeu a desconfiar de link, de prêmio e de "parente com número novo". A professora te deu estrelinha no caderno.'
@@ -708,6 +708,7 @@ ev({
 });
 
 // ---------- reencontro na excursão ----------
+const faz = (G, c) => ({ 3: 'trinta', 4: 'quarenta', 5: 'cinquenta', 6: 'sessenta', 7: 'setenta', 8: 'oitenta' }[Math.round((G.me.age - (/primeiro emprego/.test(c.quem) ? 20 : 11)) / 10)] || 'cinquenta');
 const QUEM = {
   m: ['seu colega de carteira do primário', 'seu vizinho de infância, parceiro de pique-esconde e de joelho ralado', 'seu colega do primeiro emprego, aquele do cafezinho'],
   f: ['sua colega de carteira do primário', 'sua vizinha de infância, parceira de pique-esconde e de joelho ralado', 'sua colega do primeiro emprego, aquela do cafezinho']
@@ -721,21 +722,21 @@ ev({
     return { amor, g, n: nomeLivre(g), dest: B.pick(EXCURSOES), quem: amor ? 'seu primeiro amor, do tempo do bilhetinho na carteira da escola' : B.pick(QUEM[g]) };
   },
   icon: '🚌', title: 'Poltrona 24',
-  text: (G, c) => `Excursão para ${c.dest}. Você sentou na poltrona 23 e, na 24, sentou... ${gg(c.g, 'Seu ', 'Dona ')}${c.n}! ${B.cap(c.quem)}. Cinquenta anos depois, ${gg(c.g, 'ele', 'ela')} te reconheceu pela risada.`,
+  text: (G, c) => `Excursão para ${c.dest}. Você sentou na poltrona 23 e, na 24, sentou... ${gg(c.g, 'Seu ', 'Dona ')}${c.n}! ${B.cap(c.quem)}. Uns ${faz(G, c)} anos depois, ${gg(c.g, 'ele', 'ela')} te reconheceu pela risada.`,
   choices: [
     { t: 'Passar a viagem inteira colocando o papo em dia', fx: (G, c) => {
       const p = B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: B.rand(62, 75), job: 'Aposentad' + gg(c.g, 'o', 'a') });
       const entra = turma().length < 4; if (entra) addToTurma(p);
       S('hap', 7);
-      return ok(`Foram quatro horas de estrada e cinquenta anos de assunto. Na parada do restaurante de beira de estrada, vocês dividiram um pastel e uma saudade. ${entra ? `Agora ${gg(c.g, 'ele', 'ela')} também bate ponto no banco da praça.` : 'Vocês trocaram telefone e juraram não sumir de novo.'}`);
+      return ok(`Foram quatro horas de estrada e ${faz(G, c)} anos de assunto. Na parada do restaurante de beira de estrada, vocês dividiram um pastel e uma saudade. ${entra ? `Agora ${gg(c.g, 'ele', 'ela')} também bate ponto no banco da praça.` : 'Vocês trocaram telefone e juraram não sumir de novo.'}`);
     } },
     { t: 'Reacender a chama na janela do ônibus', cond: (G, c) => c.amor && !B.partner(), fx: (G, c) => {
       const age = B.clamp(G.me.age + B.rand(-3, 3), 60, 104);
-      if (charme(0.55)) { const p = B.newNpc({ rel: 'namorado', g: c.g, first: c.n, age, bond: 85 }); p.together = 0; B.incFlag('partners'); S('hap', 14); B.memory(`Reencontrou o primeiro amor, ${nm(p)}, numa excursão`, '💞', p.id); return ok('Na volta, vocês dividiram o fone de ouvido e a mesma música de cinquenta anos atrás. Desceram do ônibus de mãos dadas, sob os aplausos da excursão inteira.'); }
+      if (charme(0.55)) { const p = B.newNpc({ rel: 'namorado', g: c.g, first: c.n, age, bond: 85 }); p.together = 0; B.incFlag('partners'); S('hap', 14); B.memory(`Reencontrou o primeiro amor, ${nm(p)}, numa excursão`, '💞', p.id); return ok(`Na volta, vocês dividiram o fone de ouvido e a mesma música de ${faz(G, c)} anos atrás. Desceram do ônibus de mãos dadas, sob os aplausos da excursão inteira.`); }
       B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age, bond: 70 }); S('hap', 4);
       return 'Foi bonito lembrar, mas a chama virou uma fogueirinha de amizade. Quentinha, e já está ótimo.';
     } },
-    { t: 'Fingir que está dormindo, de vergonha', fx: (G, c) => { S('hap', 5); B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: 55 }); return `Você fingiu dormir as quatro horas de viagem. Na parada, ${gg(c.g, 'ele', 'ela')} cutucou o seu ombro: "Eu sei que é você. Você ronca igualzinho na sala de aula." Vocês riram até a volta.`; } }
+    { t: 'Fingir que está dormindo, de vergonha', fx: (G, c) => { S('hap', 5); B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: 55 }); return `Você fingiu dormir as quatro horas de viagem. Na parada, ${gg(c.g, 'ele', 'ela')} cutucou o seu ombro: "Eu sei que é você. Ninguém ronca acordado desse jeito." Vocês riram até a volta.`; } }
   ]
 });
 

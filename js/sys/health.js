@@ -35,7 +35,7 @@ const paisPagam = cost => {
   return true;
 };
 const payCare = cost => (!cost ? true : B.age() < 18 ? paisPagam(cost) : B.pay(cost));
-const semGrana = (cost, o) => (B.age() < 18 ? `Seus pais não têm ${B.fmt(cost)} para ${o}. Por enquanto, fica o atendimento ${B.G.country === 'BR' ? 'do SUS' : 'público'}.` : null);
+const semGrana = (cost, o) => (B.age() < 18 ? `${B.cap(B.quemCria('não tem', 'não têm'))} ${B.fmt(cost)} para ${o}. Por enquanto, fica o atendimento ${B.G.country === 'BR' ? 'do SUS' : 'público'}.` : null);
 H.payCare = payCare;
 const fora = () => B.G.country !== 'BR'; // morando fora: rede pública local, sem SUS nem CAPS
 
@@ -66,7 +66,7 @@ B.on('year', G => {
     if (def.int) B.stat('int', def.int);
     if (def.look && d.yrs === 1) B.stat('look', def.look);
     // curas espontâneas: pais levam a criança ao médico, adultos se automedicam
-    const pc = d.id === 'calvicie' ? 0 : { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
+    const pc = d.id === 'calvicie' ? 0 : d.id === 'piolho' ? 1 : { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
     // gripe e resfriado passam sem linha no diário (eram dezenas de "você se recuperou" iguais por vida)
     // no diário enxuto, a cura de doença leve é cor: a linha que conta é a do diagnóstico
     if (pc && B.chance(pc)) { B.cure(d.id); if ((def.hit > 0 || def.look) && !LEVE[d.id]) cura(def, d.yrs, a < 18 && def.cure !== 'auto' && levou() ? `${levou()} ${levou() === 'Seus pais' ? 'te levaram' : 'te levou'} ao médico e você se curou de ${def.name}.` : curou(def), 'good'); continue; }
@@ -119,14 +119,14 @@ H.view = () => {
   } else items.push({ note: '✅ Nenhuma doença diagnosticada. Por enquanto.' });
   items.push({ h: 'Cuidados' });
   items.push(fora() ? { icon: '🏥', t: 'Consulta no hospital público', s: 'Sem custo · fila de espera', fn: () => UI().act(() => H.checkup(false)) } : { icon: '🏥', t: 'Consulta no posto de saúde (SUS)', s: 'Grátis · fila de 4 horas', fn: () => UI().act(() => H.checkup(false)) });
-  items.push({ icon: '👨‍⚕️', t: 'Consulta particular', s: B.fmt(B.price(450)) + (me.age < 18 ? ' · seus pais pagam' : ''), fn: () => UI().act(() => H.checkup(true)) });
+  items.push({ icon: '👨‍⚕️', t: 'Consulta particular', s: B.fmt(B.price(450)) + (me.age < 18 ? ' · ' + B.quemCria('paga', 'pagam') : ''), fn: () => UI().act(() => H.checkup(true)) });
   // plano: a 1ª anuidade é paga na assinatura; nome sujo não passa na análise
   if (me.age >= 18) items.push({ icon: '🩺', t: G.flags.plan ? 'Cancelar plano de saúde' : 'Assinar plano de saúde', s: `${B.fmt(B.price(H.planCost()))}/ano · melhora tratamentos`, fn: () => UI().act(() => {
     if (G.flags.plan) { G.flags.plan = false; return { t: 'Você cancelou o plano de saúde.', icon: '🩺' }; }
     if (G.flags.serasa) return { t: 'O plano recusou a adesão: nome no Serasa não passa na análise de crédito. Por enquanto, é o SUS.', icon: '🩺' };
     const c = B.price(H.planCost()); if (!B.pay(c)) return { t: `A primeira anuidade do plano é ${B.fmt(c)}, paga na assinatura. Não deu.`, icon: '💸' };
     G.flags.plan = true; return { t: `Você assinou o plano de saúde Bobo Saúde Premium e pagou a primeira anuidade (${B.fmt(c)}).`, icon: '🩺' }; }) });
-  if (me.age >= 12) items.push({ icon: '🛋️', t: 'Terapia', s: B.fmt(B.price(4000)) + '/ano · felicidade e saúde mental' + (me.age < 18 ? ' · seus pais pagam' : ''), fn: () => UI().act(H.therapy) });
+  if (me.age >= 12) items.push({ icon: '🛋️', t: 'Terapia', s: B.fmt(B.price(4000)) + '/ano · felicidade e saúde mental' + (me.age < 18 ? ' · ' + B.quemCria('paga', 'pagam') : ''), fn: () => UI().act(H.therapy) });
   items.push({ icon: '🌿', t: 'Ir à benzedeira', s: 'Grátis · arruda e fé', fn: () => UI().act(H.benzedeira) });
   items.push({ icon: '🍵', t: 'Chá de boldo da vó', s: 'Cura tudo (dizem)', fn: () => UI().act(H.tea) });
   if (me.age >= 18) items.push({ icon: '🩸', t: 'Doar sangue', s: 'Karma em dobro', fn: () => UI().act(H.blood) });
@@ -164,7 +164,7 @@ H.treat = async id => {
   if (def.cure === 'none') opts.push({ t: pub ? 'Rede pública — acompanhamento' : 'SUS — acompanhamento no posto', p: 0, c: 0, ctrl: 1 }, { t: 'Tratamento particular', p: 0, c: plan ? 0 : 3000, ctrl: 3 });
   if (id === 'cancer') opts.push({ t: 'Quimioterapia', p: 0.55, c: plan ? 5000 : 90000 });
   opts.push({ t: 'Deixar pra lá' });
-  const i = await UI().modal({ icon: def.icon, title: B.cap(def.name), text: `Como você quer tratar?${plan ? ' (Plano de saúde cobre parte)' : ''}${B.age() < 18 ? ' (Quem paga são seus pais.)' : ''}`, choices: opts.map(o => ({ t: o.t + (o.c ? ' · ' + B.fmt(B.price(o.c)) : o.p != null ? ' · grátis' : '') })) });
+  const i = await UI().modal({ icon: def.icon, title: B.cap(def.name), text: `Como você quer tratar?${plan ? ' (Plano de saúde cobre parte)' : ''}${B.age() < 18 ? ' (' + B.cap(B.quemCria('paga', 'pagam')) + '.)' : ''}`, choices: opts.map(o => ({ t: o.t + (o.c ? ' · ' + B.fmt(B.price(o.c)) : o.p != null ? ' · grátis' : '') })) });
   const o = opts[i]; if (!o || o.p == null) return null;
   if (!B.limit('treat_' + id, 1)) return { t: 'Você já tentou tratar isso este ano. Aguarde.', icon: '⏳' };
   const cost = B.price(o.c);

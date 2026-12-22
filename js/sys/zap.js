@@ -83,7 +83,7 @@ const AMI_ADULT = ['Rolê de Sexta 🍻', 'Os Mesmos de Sempre', 'Churrasco Nunc
 const TRAB_N = ['Firma 🏢 Avisos', 'Equipe 🚀 (OFICIAL)', 'Galera do Trampo 💼', 'Setor de Operações', 'Café da Copa ☕', 'Avisos Importantes ⚠️'];
 const COND_N = ['Condomínio Residencial Bobo 🏢', 'Moradores — Edifício Solar dos Bobos', 'Condomínio Vila Feliz (às vezes)', 'Residencial Jardim das Fofocas 🌳'];
 const ESC_N = ['Pais e Responsáveis 🎒', 'Mamães & Papais — Escola Bobo', 'Grupo dos Pais (SÓ AVISOS) 📢'];
-const FAM_REN = ['Família 🙏 SEM POLÍTICA', 'Família Unida (por enquanto)', 'Família 💛 (bom dia obrigatório)', 'Família Buscapé 🏡'];
+const FAM_REN = ['Família 🙏 SEM POLÍTICA', 'Família Unida (por enquanto)', 'Família 💛 (bom dia obrigatório)', 'Família Sem Freio 🏡'];
 const ALIASES = [['Borracharia do Zé', '🔧'], ['Salão da Rose', '💅'], ['Dentista (Retorno)', '🦷'], ['Chaveiro 24h', '🔑'], ['Pizzaria Bella Bobo', '🍕']];
 const LOCK = { fam: 'Exceto da sua tia.', amor: 'Nem a sogra consegue ler. Ainda.', trab: 'O RH, porém, lê tudo.', ami: 'Os prints, porém, são eternos.', cond: 'O síndico imprime e cola no elevador.', esc: 'A professora vê tudo.', sec: 'Apague depois de ler. 🤫' };
 const TIPS = ['📌 Silenciar o grupo da família não é uma opção. Já tentaram.', '📌 Respostas rápidas mexem de leve com suas relações. “Amém” resolve quase tudo.', '📌 Áudio com mais de 5 minutos é considerado podcast.', '📌 “Visualizado” também é uma resposta. Uma resposta ruim.'];
@@ -1446,6 +1446,7 @@ const URG = [
     { t: 'Abrir o link', fx: () => { B.stat('hap', -1); B.bond(p, 1); return { t: B.freshPick('zp_link', ['Era uma receita de bolo de caneca. Ela quer que você faça. Hoje.', `Era uma notícia de ${B.G.year - B.rand(4, 9)}. Ela ficou indignada como se fosse de hoje, e você ficou junto.`, 'Era o obituário de alguém que você não conhecia. “Ele te pegou no colo”, explicou ela. Você tinha dois meses.']) }; } },
     { t: 'Responder “vi sim”', fx: () => { B.bond(p, -1); return { t: B.freshPick('zp_link2', ['“Então por que não comentou nada?” Você não tinha visto.', '“E o que achou do final?” Você disse que chorou. Era um vídeo de reforma de cozinha.', '“Que bom, porque eu ainda não abri.” Vocês abriram juntos, por telefone. Era vírus.'.replace('juntos', B.gpar(p, 'juntos', 'juntas'))]) }; } }] }; } }
 ];
+Z.URG = URG; // js/sys/frescor_sis.js acrescenta mais urgências e dá título a cada uma
 const urgent = S => {
   const G = B.G;
   if (G.prison || G.me.age < 13 || G.year - (S.pop || 0) < 5 || !B.chance(0.33)) return;
@@ -1456,10 +1457,10 @@ const urgent = S => {
   const rec = Array.isArray(S.urgL) ? S.urgL : (S.urgL = []);
   const novos = opts.filter(u => !rec.includes(URG.indexOf(u)));
   if (novos.length) opts = novos; else rec.length = 0;
-  const u = B.pick(opts), d = u.mk(S);
+  const u = B.frescor ? URG[B.frescor.menos('zapu', opts.map(x => URG.indexOf(x)))] : B.pick(opts), d = u.mk(S); if (!d) return;
   const dead0 = G.npcs.filter(p => !p.alive).length;
   const valid = () => B.G === G && !G.dead && !G.prison && G.npcs.filter(p => !p.alive).length === dead0; // mensagem engraçada logo depois de um luto? não
-  if (B.softPop({ icon: '📱', title: 'ZapZap urgente', text: d.text, choices: d.choices, valid })) { S.pop = G.year; rec.push(URG.indexOf(u)); if (rec.length > 8) rec.shift(); }
+  if (B.softPop({ icon: '📱', title: d.title || 'ZapZap urgente', text: d.text, choices: d.choices, valid })) { S.pop = G.year; rec.push(URG.indexOf(u)); if (rec.length > 8) rec.shift(); }
 };
 
 // ---------- inicialização ----------

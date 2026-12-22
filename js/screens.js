@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 const esc = B.esc;
 
 // ---------- título ----------
-const TAGS = ['Uma vida inteira em poucos toques.', 'Nasça. Erre. Ame. Repita.', 'Sua vida, suas escolhas, suas besteiras.', 'Do berço ao túmulo em 5 minutos.', 'Toda vida merece uma segunda chance (e uma terceira geração).', 'Vai ser rico, famoso ou preso? Só jogando.', 'O simulador de vida mais bobo do Brasil.', 'Agora com grupo da família no ZapZap. Boa sorte.', 'Príncipe, espiã, astronauta ou BoboTuber?', 'Mais de 1.700 jeitos de a vida dar errado (e certo).'];
+const TAGS = ['Uma vida inteira em poucos toques.', 'Em dois, no mesmo celular? Vidas prontas.', 'Nasça. Erre. Ame. Repita.', 'Sua vida, suas escolhas, suas besteiras.', 'Do berço ao túmulo em 5 minutos.', 'Toda vida merece uma segunda chance (e uma terceira geração).', 'Vai ser rico, famoso ou preso? Só jogando.', 'O simulador de vida mais bobo do Brasil.', 'Agora com grupo da família no ZapZap. Boa sorte.', 'Príncipe, espiã, astronauta ou BoboTuber?', 'Mais de 1.700 jeitos de a vida dar errado (e certo).'];
 S.title = () => {
   UI.show('title');
   const tg = document.querySelector('#scr-title .tag'); if (tg) tg.textContent = B.pick(TAGS);
@@ -36,19 +36,21 @@ S.create = () => {
   drawCreate();
 };
 // nome do traço pelo gênero escolhido no rascunho (ainda não existe a vida: usa a tabela do growth com um estado provisório)
-const trNameG = (k, g) => { const G0 = B.G; try { B.G = { me: { g } }; return B.traitName(k); } catch (e) { return (B.TRAITS[k] || {}).name || k; } finally { B.G = G0; } };
+const TR_F = { genio: 'Gênio', economico: 'Pão-dura', saudavel: 'Metabolismo de ouro' }; // só enquanto js/sys/growth.js não chegou (B.fem erra nestes)
+const trNameG = (k, g) => { const G0 = B.G; try { B.G = { me: { g } }; const n = B.traitName(k); return g === 'f' && !B.sys.growth ? TR_F[k] || B.fem(n) : n; } catch (e) { return (B.TRAITS[k] || {}).name || k; } finally { B.G = G0; } };
 const drawCreate = () => {
+  const cb = $('createBody'), campos = () => [...cb.querySelectorAll('button,input,select')], foco = campos().indexOf(document.activeElement);
   const d = draft, C = B.COUNTRIES;
   if (!d.fU && !d.lU && B.homonimo(d.first, d.last)) d.last = B.lastName(d.country);
   const prev = B.person({ age: 25, g: d.g, first: d.first, last: d.last }); prev.id = 'prev'; prev.bond = 90; prev.av = d.av || (d.av = B.avGen());
   $('createBody').innerHTML = `
   <div class="cr-av"><div class="pa">${B.avatar(prev)}</div><div class="cr-face"><button class="btn sm" id="crFace">🪞 Mudar a cara</button><button class="btn sm" id="crRoll">🎲 Tudo aleatório</button></div></div>
   <div class="two"><div class="fld"><label for="crFirst">Nome</label><input id="crFirst" maxlength="18" value="${esc(d.first)}"></div><div class="fld"><label for="crLast">Sobrenome</label><input id="crLast" maxlength="18" value="${esc(d.last)}"></div></div>
-  <div class="fld"><label>Gênero</label><div class="seg" id="crG"><button data-v="m" class="${d.gMode === 'm' ? 'on' : ''}">Menino</button><button data-v="f" class="${d.gMode === 'f' ? 'on' : ''}">Menina</button><button data-v="r" class="${d.gMode === 'r' ? 'on' : ''}">🎲 Sortear</button></div></div>
+  <div class="fld"><label>Gênero</label><div class="seg" id="crG"><button data-v="m" aria-pressed="${d.gMode === 'm'}" class="${d.gMode === 'm' ? 'on' : ''}">Menino</button><button data-v="f" aria-pressed="${d.gMode === 'f'}" class="${d.gMode === 'f' ? 'on' : ''}">Menina</button><button data-v="r" aria-pressed="${d.gMode === 'r'}" class="${d.gMode === 'r' ? 'on' : ''}">🎲 Sortear</button></div></div>
   <div class="two"><div class="fld"><label for="crCountry">País</label><select id="crCountry">${Object.entries(C).map(([k, c]) => `<option value="${k}" ${k === d.country ? 'selected' : ''}>${c.flag} ${c.name}</option>`).join('')}</select></div>
   <div class="fld"><label for="crCity">Cidade</label><select id="crCity">${C[d.country].cities.map(c => `<option ${c === d.city ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div>
-  <div class="fld"><label>Família</label><div class="seg" id="crCls">${[['', '🎲 Sorte'], ['pobre', 'Humilde'], ['media', 'Média'], ['rica', 'Rica'], ['milionaria', 'Milionária']].map(([k, n]) => `<button data-v="${k}" class="${d.cls === k ? 'on' : ''}" style="flex:1 1 auto;padding-left:3px;padding-right:3px">${n}</button>`).join('')}</div></div>
-  <div class="fld"><label>Personalidade (até 2, ou deixe vazio para sortear)</label><div class="traitpick" id="crTr">${Object.entries(B.TRAITS).map(([k, t]) => `<button data-v="${k}" class="${d.traits.includes(k) ? 'on' : ''}" title="${esc(t.d)}">${t.icon} ${esc(trNameG(k, d.g))}</button>`).join('')}</div></div>
+  <div class="fld"><label>Família</label><div class="seg" id="crCls">${[['', '🎲 Sorte'], ['pobre', 'Humilde'], ['media', 'Média'], ['rica', 'Rica'], ['milionaria', 'Milionária']].map(([k, n]) => `<button data-v="${k}" aria-pressed="${d.cls === k}" class="${d.cls === k ? 'on' : ''}" style="flex:1 1 auto;padding-left:3px;padding-right:3px">${n}</button>`).join('')}</div></div>
+  <div class="fld"><label>Personalidade (até 2, ou deixe vazio para sortear)</label><div class="traitpick" id="crTr">${Object.entries(B.TRAITS).map(([k, t]) => `<button data-v="${k}" aria-pressed="${d.traits.includes(k)}" class="${d.traits.includes(k) ? 'on' : ''}" title="${esc(t.d)}">${t.icon} ${esc(trNameG(k, d.g))}</button>`).join('')}</div></div>
   <div class="fld"><label for="crCh">Desafio (opcional)</label><select id="crCh"><option value="">Sem desafio — só viver</option>${B.sys.ach.CHALLENGES.map(c => `<option value="${c.id}" ${d.challenge === c.id ? 'selected' : ''}>${c.icon} ${esc(c.n)}${B.meta.challenges && B.meta.challenges[c.id] ? ' ✓' : ''}</option>`).join('')}</select></div>
   ${B.MODES.length ? `<div class="fld"><label for="crMode">Modo de vida</label><select id="crMode"><option value="">🙂 Vida normal</option>${B.MODES.map(m => `<option value="${m.id}" ${d.mode === m.id ? 'selected' : ''}>${m.icon} ${esc(m.n)}</option>`).join('')}</select>${d.mode ? `<p class="tiny" style="margin:4px 2px 0;opacity:.75">${esc((B.MODES.find(m => m.id === d.mode) || {}).d || '')}</p>` : ''}</div>` : ''}
   <button class="btn primary big" id="crGo" style="width:100%;margin-top:8px">Nascer! 👶</button>`;
@@ -64,6 +66,7 @@ const drawCreate = () => {
   $('crCh').onchange = e => d.challenge = e.target.value;
   if ($('crMode')) $('crMode').onchange = e => { d.mode = e.target.value; drawCreate(); };
   $('crGo').onclick = () => S.startLife();
+  if (foco >= 0 && !cb.contains(document.activeElement)) { const x = campos()[foco]; if (x) x.focus({ preventScroll: true }); } // a tela foi refeita: o teclado continua onde estava
 };
 S.startLife = (opts) => {
   const d = opts || draft || (rollDraft(), draft);
@@ -285,17 +288,16 @@ S.viewCfg = () => {
   return {
     title: 'Ajustes',
     items: [
-      tg('sound', '🔊', 'Sons', 'Efeitos sonoros sintetizados'),
-      tg('vibrate', '📳', 'Vibração', 'No celular'),
+      // tamanho do texto, contraste, movimento, efeitos e vibração entram por js/sys/conforto.js, que também põe tudo em grupos
       tg('fast', '⏩', 'Modo rápido', 'Menos popups por ano'),
       B.ai && B.ai.available ? tg('ai', '✨', 'Eventos criados por IA', 'Claude escreve eventos únicos para sua vida (beta)', on => { if (on) B.ai.warm(); }) : { icon: '✨', t: 'Eventos criados por IA', s: 'Indisponível nesta visualização', dis: true },
       B.G ? { icon: '⚡', t: 'Modo Deus' + (B.G.god ? ' · Ligado' : ''), s: 'Edite atributos na ficha (desativa conquistas nesta vida)', hot: B.G.god, fn: async () => { if (B.G.god) return; if (await UI.confirm('Modo Deus?', 'Você poderá trapacear, mas esta vida não ganhará conquistas.', 'Ativar', 'Cancelar', '⚡')) { B.G.god = true; B.save(); UI.refresh(); } } } : null,
       { h: 'Dados' },
-      B.cloud && B.cloud.ready ? { icon: '☁️', t: 'Sincronizar agora', s: B.cloud.label(), fn: async () => { B.save(); B.saveMeta(); await B.cloud.push(); UI.toast(B.cloud.state === 'on' ? 'Vida salva na sua conta!' : 'Não consegui falar com a nuvem.', '☁️'); UI.refresh(); } } : null,
-      B.G ? { icon: '📤', t: 'Copiar código do save', s: 'Para levar sua vida para outro aparelho', fn: async () => { try { B.save(); const code = btoa(unescape(encodeURIComponent(JSON.stringify(B.store.get('bobolife.save.v1', null))))); await navigator.clipboard.writeText('BOBO1:' + code); UI.toast('Código copiado! Cole em outro aparelho.', '📤'); } catch (e) { UI.toast('Não foi possível copiar.', '⚠️'); } } } : null,
-      { icon: '📥', t: 'Colar código de save', s: 'Restaura uma vida exportada', fn: async () => { const v = await UI.ask('Importar save', 'Cole aqui o código que começa com BOBO1:', '', { icon: '📥', max: 5000000, placeholder: 'BOBO1:...' }); if (!v) return; try { const s = JSON.parse(decodeURIComponent(escape(atob(v.trim().replace(/^BOBO1:/, ''))))); if (!s || !s.me) throw 0; B.store.set('bobolife.save.v1', s); UI.close(); UI.toast('Vida importada!', '📥'); S.title(); } catch (e) { UI.info('Código inválido', 'Não consegui ler esse código de save.', '⚠️'); } } },
-      { icon: '🗑️', t: 'Apagar todos os dados', s: 'Conquistas, cemitério e vida atual', fn: async () => { if (await UI.confirm('Apagar tudo?', 'Isso não pode ser desfeito.', 'Apagar', 'Cancelar', '🗑️')) { B.store.del('bobolife.meta.v1'); B.clearSave(); location.reload(); } } },
-      { note: `${B.cloud ? B.cloud.label() : ''} · BoboLife · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões · ${B.QUIZ.length} perguntas · ${B.sys.ach.ALL.length} conquistas.` }
+      B.cloud && B.cloud.ready ? { aj: 'dados', icon: '☁️', t: 'Sincronizar agora', s: B.cloud.label(), fn: async () => { B.save(); B.saveMeta(); await B.cloud.push(); UI.toast(B.cloud.state === 'on' ? 'Vida salva na sua conta!' : 'Não consegui falar com a nuvem.', '☁️'); UI.refresh(); } } : null,
+      B.G ? { aj: 'dados', icon: '📤', t: 'Copiar código do save', s: 'Para levar sua vida para outro aparelho', fn: async () => { try { B.save(); const code = btoa(unescape(encodeURIComponent(JSON.stringify(B.store.get('bobolife.save.v1', null))))); await navigator.clipboard.writeText('BOBO1:' + code); UI.toast('Código copiado! Cole em outro aparelho.', '📤'); } catch (e) { UI.toast('Não foi possível copiar.', '⚠️'); } } } : null,
+      { aj: 'dados', icon: '📥', t: 'Colar código de save', s: 'Restaura uma vida exportada', fn: async () => { const v = await UI.ask('Importar save', 'Cole aqui o código que começa com BOBO1:', '', { icon: '📥', max: 5000000, placeholder: 'BOBO1:...' }); if (!v) return; try { const s = JSON.parse(decodeURIComponent(escape(atob(v.trim().replace(/^BOBO1:/, ''))))); if (!s || !s.me) throw 0; B.store.set('bobolife.save.v1', s); UI.close(); UI.toast('Vida importada!', '📥'); S.title(); } catch (e) { UI.info('Código inválido', 'Não consegui ler esse código de save.', '⚠️'); } } },
+      { aj: 'fim', icon: '🗑️', t: 'Apagar todos os dados', s: 'Conquistas, cemitério e vida atual', fn: async () => { if (await UI.confirm('Apagar tudo?', 'Isso não pode ser desfeito.', 'Apagar', 'Cancelar', '🗑️')) { B.store.del('bobolife.meta.v1'); B.clearSave(); location.reload(); } } },
+      { aj: 'dados', note: `${B.cloud ? B.cloud.label() : ''} · BoboLife · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões · ${B.QUIZ.length} perguntas · ${B.sys.ach.ALL.length} conquistas.` }
     ]
   };
 };
@@ -308,8 +310,19 @@ S.viewHelp = () => ({
     { icon: '👥', t: 'Pessoas', s: 'Família, amigos, amor (inclusive o app Bobinder), filhos e pets.' },
     { icon: '⚡', t: 'Ações', s: 'Academia, hobbies, saúde, viagens, cassino, crimes, redes sociais e loucuras.' },
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
-    { icon: '⌨️', t: 'Atalho', s: 'No computador, aperte espaço para envelhecer.' },
+    { icon: '⌨️', t: 'Atalhos', s: 'No computador: espaço passa o ano, 1 a 9 escolhem no popup, Tab anda pelos botões e Esc volta.' },
     { h: 'Novidades' },
+    { icon: '💬', t: 'Conversar', s: 'Toque em alguém e em Conversar. Uma conversa por ano com cada pessoa muda a relação; o resto é prosa. Promessas, mentiras e segredos voltam.' },
+    { icon: '🪁', t: 'Quintal', s: 'Dos 3 aos 11 anos, abra Ações → Quintal para brincar na rua. É opcional, e gude e esconde-esconde têm “Resolver no automático”.' },
+    { icon: '🍪', t: 'A turma e a lata', s: 'Em Pessoas, “Minha turma de amigos” mostra o lugar, o código, o que vocês viveram e a lata.' },
+    { icon: '🗄️', t: 'A gaveta do trabalho', s: 'Carreira → Mais na firma → a sua gaveta: toque em cada objeto para lembrar de onde ele veio. Em Ficha → Metas do ano, se esforçar aumenta a chance de dar certo.' },
+    { icon: '👵', t: 'Depois dos 65', s: 'Ações → Melhor idade tem ideias para começar, os netos e uma lista do que ficou para depois. Para ensinar uma coisa a um neto, abra Pessoas e toque nele.' },
+    { icon: '📮', t: 'Viajar e cartões-postais', s: 'Em Ações › Diversão › Viajar, escolha o lugar e quem vai. Toque no cartão para virar, mande para alguém e veja todos no mural.' },
+    { icon: '🕹️', t: 'Fliperama do Bairro', s: 'Em Ações → Diversão, a partir dos 7 anos: seis jogos de um dedo só, com recordes que passam de geração em geração.' },
+    { icon: '📱', t: 'Passa o celular', s: 'Para jogar em dupla: Vidas prontas, Passa o celular. Dura uns 30 minutos, dá para parar e continuar, e não mexe na sua vida salva.' },
+    { icon: '🏗️', t: 'Dinheiro que vira lugar', s: 'Com dinheiro de sobra, em Bens: escolha uma obra por ano e o nome da placa. O herdeiro herda.' },
+    { icon: '🔁', t: 'Cada vida é nova', s: 'O que você viu nas últimas vidas aparece menos na próxima. Os grandes momentos voltam, quase sempre com outra cena.' },
+    { h: 'Da versão 10' },
     { icon: '⚽', t: 'Futebol', s: 'Faça a peneira entre 10 e 17 anos, em Carreira. Depois jogue a temporada por lá ou só passe o ano, que ela se resolve sozinha.' },
     { icon: '🏅', t: 'Atleta', s: 'Carreira → Atleta: escolha um esporte, treine todo ano e chegue forte ao ano da seletiva, que vem de quatro em quatro.' },
     { icon: '🪟', t: 'A janela da vida', s: 'A faixa no topo mostra onde você mora neste ano. Toque nas coisas e nas pessoas; para esconder, use a setinha ou Ajustes.' },

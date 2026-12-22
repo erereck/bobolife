@@ -1050,12 +1050,12 @@ const linhaDia = G => {
   const V = vivas(G).filter(e => !e.r && aqui(G, e.c) && G.year > e.y0); const a = G.me.age;
   const op = [];
   if (V.length) {
-    const e = B.pick(V), vs = velhos(G), ns = novos(G);
+    const e = B.pick(V), viu = e.y0 - G.birthYear >= 7, vs = viu ? velhos(G) : [], ns = viu ? novos(G) : []; // opinião só sobre mudança que o diário apresentou
     if (e.c.dia) op.push([3, e.id + 'd', () => inedita(G, 'fu_d_' + e.id, e.c.dia, e)]);
     if (vs.length) op.push([2, e.id + 'v', () => falaVel(G, e, B.pick(vs))]);
     if (ns.length) op.push([2, e.id + 'n', () => falaNov(G, e, B.pick(ns))]);
     if (a >= 66) op.push([1.4, e.id + 'v', () => { const q = inedita(G, 'fu_v_' + e.id, e.c.vel, e); return q && `Você, sobre ${e.c.n}: "${q}"`; }]);
-    if (a >= 6 && a <= 11) op.push([2, e.id + 'n', () => { const q = inedita(G, 'fu_n_' + e.id, e.c.nov, e); return q && `Você, aos ${a}, sobre ${e.c.n}: "${q}"`; }]);
+    if (viu && a <= 11) op.push([2, e.id + 'n', () => { const q = inedita(G, 'fu_n_' + e.id, e.c.nov, e); return q && `Você, aos ${a}, sobre ${e.c.n}: "${q}"`; }]);
   }
   const m = st(G).m || 0;
   if (a >= 18 && Math.abs(m) >= 3) op.push([1.6, 'fama' + G.year % 3, () => B.freshPick('fu_fama', FAMA_L[m > 0 ? 'mod' : 'raiz'].map(f => f(G)))]);

@@ -635,6 +635,7 @@ const viewOficio = () => {
     else if (h) { const c = casoDe(h.i), x = cx(c, Object.assign({ lu: profDe(h.j).lu }, h)), meio = vivo() && D.h === h && D.i > 0 && !D.fim; items.push({ h: 'O dia deste ano' }, { icon: c.ic, t: fill(c.t, x), s: meio ? 'Você parou no meio. Dá para continuar.' : fill(c.ga, x), hot: true, go: true, fn: abreDia }); }
   }
   if (s.fe) items.push({ icon: '🎂', t: 'A sua despedida', s: `${s.fe.y} · ${s.fe.p.length === 1 ? 'uma pessoa apareceu' : s.fe.p.length + ' pessoas apareceram'}`, go: true, fn: () => UI().push(viewFesta) });
+  if (B.sys.firma && !G.job) items.push(...B.sys.firma.itemFim(G));
   if (s.p.length) { items.push({ h: 'Quem passou por você', r: String(s.p.length) }); items.push(...s.p.slice().sort((a, b) => (b.k || 0) - (a.k || 0) || b.u - a.u || b.y - a.y).map(linhaP)); }
   else items.push({ h: 'Quem passou por você' }, { empty: 'Ninguém ainda. Todo serviço tem gente do outro lado: encare um dia e veja quem fica.' });
   if (s.c.length) { items.push({ h: 'Causos do serviço' }); items.push(...causoRows()); }
@@ -743,7 +744,7 @@ const voltaHeranca = G => {
   const p = L.shift(); if (!L.length) delete s.he; const f = fimDe(p); if (!f || idadeDe(p, G) > 90) return false;
   s.ly = G.year; B.stat('hap', 3);
   const nome = s.hn || 'quem veio antes', x = cxP(p);
-  anota(`${cenaDe(G.country !== p.o, 'perto')} Era ${p.n}, que ${nome} conheceu no trabalho em ${p.y}: ${quemDe(p)}. ` + B.freshPick('oc_her', [`Soube tarde demais. Deixou com você ${f.l ? fill(f.l, x) : 'um abraço'} e a história inteira, contada em pé.`, `Perguntou se você era da família. Quando você disse que sim, te entregou ${f.l ? fill(f.l, x) : 'um abraço'} e ficou sem jeito.`, `Queria agradecer e chegou atrasad${p.g === 'f' ? 'a' : 'o'}. Agradeceu a você, que levou ${f.l ? fill(f.l, x) : 'o abraço'} para casa sem saber onde pôr.`]), 'good', '');
+  anota(`${cenaDe(G.country !== p.o, 'perto')} Era ${p.n}, que ${nome} conheceu no trabalho em ${p.y}: ${quemDe(p)}. ` + B.freshPick('oc_her', [`Soube tarde demais. Deixou com você ${f.l ? fill(f.l, x) : 'um abraço'} e a história inteira, contada em pé.`, `Perguntou se você era da família. Quando você disse que sim, te entregou ${f.l ? fill(f.l, x) : 'um abraço'} e ficou sem jeito.`, `Queria agradecer e chegou atrasad${p.g === 'f' ? 'a' : 'o'}. Agradeceu a você e te deu ${f.l ? fill(f.l, x) : 'um abraço'}. Você voltou para casa sem saber onde pôr.`]), 'good', '');
   return true;
 };
 

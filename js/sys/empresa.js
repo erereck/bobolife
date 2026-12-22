@@ -103,7 +103,7 @@ EM.T = T;
 const titulo = (b, e) => { const R = ramo(b), sp = R.sp[e.sp] || R.sp[0]; return ['com', 'rou'].includes(R.gr) && b.k !== 'pousada' ? `${sp[3] === 'f' ? 'A' : 'O'} melhor ${sp[1]} do bairro, e chega` : `${R.g === 'f' ? 'A' : 'O'} ${R.l} do bairro, e chega`; };
 const pk = (ch, arr) => (Array.isArray(arr) ? B.freshPick('em_' + ch, arr) : arr);
 // linha do diário com o assunto em destaque na frente
-const linha = (t, c, h) => { const G = B.G; B.log(t, c || ''); if (!h) return; const bl = G.log[G.log.length - 1], it = bl && bl.items[bl.items.length - 1]; if (it && it.t === t && !it.h) it.h = h; };
+const linha = (t, c, h) => { const G = B.G; if (B.lgt) B.lgt(t, { k: 'em', ti: h || '' }); B.log(t, c || ''); if (!h) return; const bl = G.log[G.log.length - 1], it = bl && bl.items[bl.items.length - 1]; if (it && it.t === t && !it.h) it.h = h; };
 
 // ======================================================================
 // EQUIPE
@@ -711,7 +711,7 @@ B.on('newLife', (G, legado, old) => {
     if (irmao) { paraHistoria(G, b, e0, 'i', irmao.first); ir = ir || `${b.name} ficou com ${irmao.first}, como estava combinado. Lá dentro tem uma cadeira com o seu nome.`; continue; }
     const pede = b.value * 0.9, tem = (Math.max(0, G.money) + (G.kidSave || 0)) * 0.92, parte = pede > 0 ? Math.min(1, tem / pede) : 0;
     if (parte < 0.25 || G.biz.length >= SP.MAX_BIZ || (s.tu && G.me.age < 18) || G.royal) { paraHistoria(G, b, e0, 'v'); continue; }
-    let paga = Math.round(Math.min(tem, pede)); if (G.kidSave) { const x = Math.min(G.kidSave, paga); G.kidSave -= x; paga -= x; } G.money = Math.max(0, Math.round(G.money - paga));
+    let paga = Math.round(Math.min(tem, pede)); const virou = paga; if (G.kidSave) { const x = Math.min(G.kidSave, paga); G.kidSave -= x; paga -= x; } G.money = Math.max(0, Math.round(G.money - paga));
     if (parte < 1) { b.value = Math.round(b.value * parte); b.cost = Math.round(b.cost * parte); b.profit = Math.round((b.profit || 0) * parte); e0.pc = (e0.pc || 1) * parte; }
     b.inv = Math.round(b.value * 0.9);
     Object.assign(e0, { g: (e0.g || 1) + 1, bn: 0, fs: 0, nd: 0, dy: 0, ul: 0 }); delete e0.d; delete e0.su; delete e0.ch;
@@ -719,7 +719,7 @@ B.on('newLife', (G, legado, old) => {
     const eu2 = eu(G); eu2.y0 = old.year; e0.fu.push(eu2); if (e0.fu.length > 6) e0.fu.splice(1, 1);
     if (e0.sg && !e0.sg.p) { e0.sg.y0 = e0.sg.y0 || e0.sg.y; if (e0.sg.q === kid.id) delete e0.sg.q; else { e0.sg.p = 1; e0.sg.d = old.me.first; } }
     if (!e0.eq.length) contrata(G, b, e0);
-    if (G.me.age < 18) { s.tu = { b, e: e0, cpi: G.cpi, y: G.year }; B.log(`${b.name} ficou guardad${ramo(b).g === 'f' ? 'a' : 'o'} para você. ${e0.eq[0].n} abre a porta todo dia até você fazer 18.`, ''); continue; }
+    if (G.me.age < 18) { s.tu = { b, e: e0, cpi: G.cpi, y: G.year }; B.log(`${b.name} ficou guardad${ramo(b).g === 'f' ? 'a' : 'o'} para você. ${e0.eq[0].n} abre a porta todo dia até você fazer 18.${virou > B.price(20000) ? ` Da sua herança, ${B.fmt(virou)} estão ali dentro, em forma de balcão.` : ''}`, ''); continue; }
     G.biz.push(b); s.b[b.uid] = e0; prim = prim || b;
   }
   if (!prim && ir) B.log(ir, '');

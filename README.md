@@ -6,9 +6,16 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 
 ## O que tem dentro
 
-- **+2.400 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
+- **+2.700 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **Conversas de verdade**: cada pessoa fala do seu jeito sobre o que está acontecendo e se lembra de promessa, mentira e segredo anos depois
+- **Infância e adolescência**: 12 jeitos de casa, gude e esconde-esconde no quintal, a turma com código próprio e uma lata enterrada que só abre décadas depois
+- **Emprego com gente**: colegas com história, papelada numa linha só e uma gaveta que você esvazia no último dia
+- **Velhice com assunto**: 18 histórias em capítulos depois dos 65, e netos que voltam com a resposta deles
+- **Viagens com cartão-postal**: 57 lugares desenhados, com você na foto e o que deu errado no verso
+- **Passa o celular**: duas pessoas no mesmo aparelho, duas vidas que se cruzam e uma caixa de segredos no fim
+- **Cada vida é nova**: o jogo lembra o que você já viu nas últimas vidas e puxa o que falta
 - **Futebol**: peneira, posição, os lances decisivos da temporada, a Copa e o álbum com as suas próprias figurinhas
 - **Atleta**: 12 modalidades, do clube do bairro ao pódio, com um rival de outro país que volta a cada quatro anos
 - **Música que toca de verdade**: monte a banda, componha sobre a sua vida e ouça o resultado, gerado na hora no navegador
@@ -32,10 +39,11 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Dia a dia de verdade**: boletim e turma, cursos, saúde (SUS ou plano), emprego com FGTS, MEI, casa própria, gravidez, cozinha, cuidar dos pais, festas, voluntariado e escrever um livro
 - **ZapZap**: os grupos da família, amigos e trabalho reagem a tudo que acontece na sua vida
 - **O Grande Golpe**: monte a equipe de comparsas trapalhões e tente o assalto do século
-- **22 minijogos** (quiz, ritmo, memória, pescaria, pênaltis, baliza, pipa, caça-golpe…) e o Fliperama do Bairro com recordes
+- **Fliperama do Bairro**: seis máquinas de um dedo só, com recordes que passam de geração em geração, e mais 22 minijogos (quiz, ritmo, memória, pescaria, pênaltis, baliza, pipa, caça-golpe…)
 - **Fácil de achar**: menus em seções, "Pra resolver" com o que está pendente e uma busca que entende erro de digitação
 - **Pessoas**: família que cresce, sogros, amigos, app de namoro Bobinder, casamento, filhos, netos e bichos com truques e concursos
-- **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serasa e falência
+- **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serasa e falência. Quem fica rico demais pode reabrir o cinema da praça; quem fica anos no vermelho ganha uma visita com caderno e bolo
+- **Conforto**: letra maior, contraste alto, menos movimento, volumes separados e jogo inteiro pelo teclado
 - **Vida do Dia**: todo mundo nasce com o mesmo personagem e a mesma meta no dia
 - **Na morte**: túmulo com título da vida, gráficos, linha do tempo, primeira página de jornal e cartão para baixar em PNG
 - **+230 conquistas**, desafios, cemitério com recordes de todas as gerações

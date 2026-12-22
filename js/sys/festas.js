@@ -787,8 +787,8 @@ const abre = (G, k, extra) => { const s = st(G); s.R = Object.assign({ a: G.me.a
 // o aviso no diário (a festa fica na tela)
 const AVISO = {
   18: [
-    c => `🎂 Dezoito! ${paisW(c.ps)} já ${c.ps.length > 1 ? 'perguntaram' : 'perguntou'} se vai ter festa, quanto vai custar e se não dá pra ser "uma coisa simples". A festa se organiza em Ações → Minha festa.`,
-    c => `🎂 Maior de idade! No grupo da turma, a pergunta do dia é "vai ter churrasco ou não vai?".${c.ps.length ? ` ${paisW(c.ps)} já ${c.ps.length > 1 ? 'ofereceram' : 'ofereceu'} ajuda com a conta.` : ''} Dá pra organizar em Ações → Minha festa.`
+    c => `🎂 ${paisW(c.ps)} já ${c.ps.length > 1 ? 'perguntaram' : 'perguntou'} se vai ter festa, quanto vai custar e se não dá pra ser "uma coisa simples". A festa se organiza em Ações → Minha festa.`,
+    c => `🎂 No grupo da turma, a pergunta do dia é "vai ter churrasco ou não vai?".${c.ps.length ? ` ${paisW(c.ps)} já ${c.ps.length > 1 ? 'ofereceram' : 'ofereceu'} ajuda com a conta.` : ''} Dá pra organizar em Ações → Minha festa.`
   ],
   21: [
     () => '🎂 Vinte e um: velho demais pra festa de criança, novo demais pra festa com discurso. A turma acha que é a idade perfeita pra um bar. (Ações → Minha festa)',

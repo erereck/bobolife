@@ -78,7 +78,8 @@ const D = [
     base: () => ({ ids: B.friends().map(p => p.id) }), prog: (G, c) => [B.friends().some(p => !c.ids.includes(p.id)) ? 1 : 0, 1],
     rw: () => B.stat('hap', 2), win: c => { const p = B.friends().find(x => !c.ids.includes(x.id)); return p ? `Você e ${B.first(p)} já até têm piada interna.` : 'Você fez amizade nova e já tem piada interna.'; },
     fail: () => B.freshPick('gl_f_amigo', ['Sua meta de fazer amigos esbarrou num detalhe: sair de casa.', 'Você ia fazer um amigo novo. Chegou a dizer "bora marcar" para três pessoas, e parou aí.', 'A meta era um amigo novo. O entregador de pizza já sabe o seu nome, mas não valeu como prova.']) },
-  { id: 'avo', icon: '👵', min: 10, w: 1.2, ok: G => B.npcs('avo').some(p => !p.away),
+  { id: 'avo', icon: '👵', min: 10, w: 1.2, ok: G => B.npcs('avo').some(p => !p.away) && !(G.me.age < 18 && !B.parents().some(p => !p.away)), // criado pela avó não vai visitar a avó
+   
     mk: () => { const p = B.npcs('avo').filter(x => !x.away).sort((a, b) => a.bond - b.bond)[0]; return p ? { pid: p.id, nm: B.first(p), f: p.g === 'f' ? 1 : 0 } : null; },
     n: c => `Visitar ${c.f ? 'a vó' : 'o vô'} ${c.nm}`, how: 'Pessoas → conversar ou passar tempo juntos',
     prog: (G, c, A) => [Math.min(2, sum(A, ['spend_' + c.pid, 'talk_' + c.pid, 'gift_' + c.pid, 'hug_' + c.pid, 'care_' + c.pid])), 2],
@@ -106,7 +107,7 @@ const D = [
     base: G => ({ b: (G.career.music.singles || 0) + (G.career.music.albums || 0) }),
     prog: (G, c) => { const m = G.career && G.career.music; return [m ? Math.max(0, (m.singles || 0) + (m.albums || 0) - c.b) : 0, 2]; },
     rw: () => { B.fame(1); B.stat('hap', 2); }, win: () => 'Pelo menos sua mãe ouviu as duas no repeat.',
-    fail: () => B.freshPick('gl_f_musica', ['Sua meta de lançar 2 músicas virou um áudio de 14 segundos no celular.', 'As duas músicas do ano ficaram quase prontas. Faltaram a letra, a melodia e o fim.', 'Você passou o ano escolhendo o nome da música. A música não apareceu.']) },
+    fail: (c, G) => G && G.career && G.career.music && (G.career.music.singles || 0) + (G.career.music.albums || 0) > ((c && c.b) || 0) ? B.freshPick('gl_f_musica1', ['A meta eram 2 músicas e saiu uma. Ela diz que está bem sozinha.', 'Você cumpriu exatamente metade da meta de lançar 2 músicas. A outra metade é um refrão sem começo.', 'Das 2 músicas da meta, uma chegou. A outra mandou um áudio dizendo que está vindo.']) : B.freshPick('gl_f_musica', ['Sua meta de lançar 2 músicas virou um áudio de 14 segundos no celular.', 'As duas músicas do ano ficaram quase prontas. Faltaram a letra, a melodia e o fim.', 'Você passou o ano escolhendo o nome da música. A música não apareceu.']) },
   { id: 'viagem', icon: '✈️', min: 16, max: 85, ok: G => !!G.job || G.money >= B.price(2000), n: () => 'Viajar', how: 'Ações → Diversão → viagens',
     base: G => ({ b: G.flags.trips || 0 }), prog: (G, c) => [Math.min(1, Math.max(0, (G.flags.trips || 0) - c.b)), 1],
     rw: () => B.stat('hap', 2), win: () => 'Você voltou com 400 fotos e um ímã de geladeira.',
@@ -143,7 +144,7 @@ const D = [
     fail: () => B.freshPick('gl_f_dieta', ['Sua dieta durou até o primeiro rodízio de pizza.', 'Você começou a dieta na segunda-feira. Em todas as segundas-feiras do ano.', 'A alface comprada para a sua dieta virou sopa no fundo da gaveta da geladeira.']) },
   { id: 'meditar', icon: '🧘', min: 10, w: () => B.trait('ansioso') ? 2 : 0.8, n: () => 'Meditar 2 vezes', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [A.meditate || 0, 2], rw: () => B.stat('hap', 2), win: () => 'Você está tão zen que nem o trânsito te tira do sério.',
-    fail: () => B.freshPick('gl_f_meditar', ['Você tentou meditar, mas lembrou de 37 boletos no meio do "om".', 'Você dormiu em todas as sessões de meditação. Descansou bastante, mas não conta.', 'Sua meditação perdeu para a furadeira do vizinho. Todas as manhãs, no mesmo horário.']) },
+    fail: () => B.freshPick('gl_f_meditar', [`Você tentou meditar, mas lembrou de ${B.G.me.age < 18 ? 'três trabalhos de escola' : '37 boletos'} no meio do "om".`, 'Você dormiu em todas as sessões de meditação. Descansou bastante, mas não conta.', 'Sua meditação perdeu para a furadeira do vizinho. Todas as manhãs, no mesmo horário.']) },
   { id: 'familia', icon: '🏡', min: 10, ok: () => famIds().length > 0, n: () => 'Passar mais tempo com a família', how: 'Pessoas → conversar e passar tempo juntos',
     base: () => ({ ids: famIds() }), prog: (G, c, A) => [Math.min(3, c.ids.reduce((s, id) => s + sum(A, ['spend_' + id, 'talk_' + id]), 0) + (A.bbq || 0)), 3],
     rw: (G, c) => { c.ids.forEach(id => { const p = B.npc(id); if (p && p.alive) B.bond(p, 3); }); B.stat('hap', 2); },
@@ -161,7 +162,7 @@ const D = [
     fail: () => B.freshPick('gl_f_linha', ['Sua meta de andar na linha durou até a primeira oportunidade.', 'Você ia andar na linha. A linha tinha muitas curvas.', 'Você andou na linha durante onze meses. Dezembro pediu revanche.']) }
 ];
 const DEF = {}; D.forEach(d => { DEF[d.id] = d; });
-GL.DEF = DEF;
+GL.DEF = DEF; GL.D = D; // js/sys/firma.js acrescenta metas
 
 const avail = G => {
   const a = G.me.age, out = [];
@@ -210,7 +211,7 @@ const offer = G => {
   return B.softPop({
     icon: '🎆', title: 'Metas para o ano',
     text: `Ano novo, você nov${B.o()}! (Pelo menos até o Carnaval.) Qual vai ser a sua meta para ${G.year}?`,
-    choices: opts.map(o => ({ t: `${o.d.icon} ${o.n}`, sub: o.d.how, fx: () => { const c = GL.start(o.d.id, o.c); return c ? `🎯 Meta de ${c.y}: ${lower(c.n)}. Agora é com você!` : 'A meta escapuliu antes de começar.'; } }))
+    choices: opts.map(o => ({ t: `${o.d.icon} ${o.n}`, sub: o.d.how, fx: () => { const c = GL.start(o.d.id, o.c); return c ? { t: `🎯 Meta de ${c.y}: ${lower(c.n)}. Agora é com você!`, nolog: true } : 'A meta escapuliu antes de começar.'; } }))
       .concat([{ t: 'Sem metas este ano', fx: () => ({ t: 'Sem metas este ano. Zero expectativa, zero decepção.', nolog: true }) }])
   });
 };

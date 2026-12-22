@@ -142,7 +142,7 @@ const BOD_T = {
   2: p => `Bodas de algodão: dois anos de casamento com ${F(p)}. Vocês trocaram jogos de toalha de presente, porque as do enxoval já viraram pano de chão.`,
   3: p => `Bodas de couro: três anos de ${cas(p)}. ${F(p)} te deu uma carteira de couro. Vazia, pra combinar com o fim do mês.`,
   5: p => `Bodas de madeira: cinco anos com ${F(p)}. Vocês plantaram uma muda de ipê num vaso, com a promessa de passar pro chão "quando tiver um quintal".`,
-  10: p => `Bodas de estanho: dez anos de casamento! Ninguém da família sabe o que é estanho, nem o Bobogle. ${Vcs2(p)} comemoraram num rodízio e saíram rolando.`,
+  10: p => `Bodas de estanho: dez anos de casamento! Ninguém da família sabe o que é estanho, nem o Bobogle. Você e ${F(p)} comemoraram num rodízio e saíram rolando.`,
   15: p => `Bodas de cristal: quinze anos com ${F(p)}. A taça de cristal do casamento continua inteira no armário, última sobrevivente do jogo de seis.`,
   20: (p, r) => `Bodas de porcelana: vinte anos de ${cas(p)}. Vocês finalmente tiraram da caixa o jogo de jantar que ganharam no casamento, lá em ${r.k}. Faltava uma xícara, ninguém sabe desde quando.`,
   25: p => `Bodas de prata: vinte e cinco anos de casamento com ${F(p)}! Sem festão desta vez, mas teve bolo de padaria, foto no sofá e ${F(p)} contando pela milésima vez como tudo começou.`,
@@ -154,7 +154,7 @@ const BOD_T = {
   55: p => `Bodas de ametista: cinquenta e cinco anos com ${F(p)}. Vocês já não lembram quem começou a última briga, mas lembram direitinho da música do casamento.`,
   60: p => `Bodas de diamante: sessenta anos de ${cas(p)}! A família lotou a casa, alguém fez um bolo em forma de diamante (parecia uma pipa) e ${F(p)} piscou pra você do outro lado da mesa, do mesmo jeito de sempre.`,
   65: p => `Bodas de safira: sessenta e cinco anos com ${F(p)}. ${B.npcs('neto').length ? 'Os netos' : 'Os mais novos da família'} não entendem como alguém fica tanto tempo com a mesma pessoa. Vocês também não sabem explicar, mas continuam.`,
-  70: p => `Bodas de vinho: setenta anos de casamento! ${Vcs2(p)} brindaram com suco de uva, por ordem médica, e com o mesmo sorriso de setenta anos atrás.`,
+  70: p => `Bodas de vinho: setenta anos de casamento! Você e ${F(p)} brindaram com suco de uva, por ordem médica, e com o mesmo sorriso de setenta anos atrás.`,
   75: p => `Bodas de brilhante: setenta e cinco anos com ${F(p)}. O jornal do bairro chamou vocês de "o casal mais teimoso da região". Vocês emolduraram a matéria.`
 };
 // segunda versão das bodas mais comuns (quem casa mais de uma vez não lê a mesma linha de novo)
@@ -163,7 +163,7 @@ const BOD_T2 = {
   2: p => `Bodas de algodão: dois anos de ${cas(p)}. ${F(p)} te deu um pijama de algodão com estampa de abacaxi. Você deu um igualzinho. Agora ${vcs2(p)} dormem uniformizad${pl(p, 'os', 'as')}.`,
   3: p => `Bodas de couro: três anos com ${F(p)}. Você deu um cinto de couro "pra combinar com tudo". Não combinou com nada, mas ${ele(p)} usa todo domingo.`,
   5: p => `Bodas de madeira: cinco anos de casamento! ${F(p)} te deu uma colher de pau com o seu nome gravado. É o presente mais romântico e mais ameaçador que você já ganhou.`,
-  10: p => `Bodas de estanho: uma década de ${cas(p)}! ${Vcs2(p)} brindaram com as taças do casamento e listaram o que mudou em dez anos: o cabelo, a casa, o bairro. O resto, por sorte, não.`,
+  10: p => `Bodas de estanho: uma década de ${cas(p)}! Você e ${F(p)} brindaram com as taças do casamento e listaram o que mudou em dez anos: o cabelo, a casa, o bairro. O resto, por sorte, não.`,
   15: p => `Bodas de cristal: quinze anos com ${F(p)}. Vocês voltaram ao restaurante do primeiro encontro e o garçom ainda era o mesmo. Ele disse que lembrava de vocês. Ou fingiu muito bem.`,
   20: p => `Bodas de porcelana: vinte anos de casamento com ${F(p)}. A família deu um jogo de xícaras novo e vocês juraram que este vai durar mais que o primeiro. Já quebrou um pires.`,
   25: p => `Bodas de prata: vinte e cinco anos de ${cas(p)}! Não teve festa, mas teve mesa de bar, duas porções de pastel e ${F(p)} fazendo um brinde desajeitado "aos próximos vinte e cinco".`,
@@ -212,7 +212,7 @@ const ESQUECEU = [
   (p, n, x) => `${F(p)} esqueceu o aniversário de ${x} e tentou disfarçar: "Eu sabia, só estava esperando a noite." Às 22h, apareceu com uma caixa de bombom comprada às pressas. Valeu pela cara de culpa.`
 ];
 const ESQUECERAM = [
-  (p, n, x) => `${Vcs2(p)} esqueceram o aniversário de ${x} e só lembraram uma semana depois. Comemoraram com pastel na feira. Empate técnico.`,
+  (p, n, x) => `Você e ${F(p)} esqueceram o aniversário de ${x} e só lembraram uma semana depois. Comemoraram com pastel na feira. Empate técnico.`,
   (p, n, x) => `Ninguém lembrou do aniversário de ${x}: nem você, nem ${F(p)}. Quando perceberam, riram tanto que nem comemoraram. ${B.cap(anos(n))} ${jt(p)} e a mesma memória de peixinho.`
 ];
 const aniversario = (G, p, r) => {
@@ -383,7 +383,7 @@ rotEv({
     const p = c.p, s = SERIE[c.r.s];
     B.bond(p, 2); B.stat('hap', 1);
     return fp('srN', [
-      `${Vcs2(p)} elegeram "${s}" como "a série de vocês". Regra sagrada: episódio novo, só com ${os2(p)} no sofá.`,
+      `Você e ${F(p)} elegeram "${s}" como "a série de vocês". Regra sagrada: episódio novo, só com ${os2(p)} no sofá.`,
       `Depois de três noites decidindo o que assistir, ${vcs2(p)} começaram "${s}" e não pararam mais. Virou "a série de vocês", com pipoca e pausa pra teoria.`
     ]);
   }
@@ -396,11 +396,11 @@ rotEv({
     B.bond(p, 1); B.stat('hap', 2);
     return fp('srV', [
       `"${s}" ganhou mais uma temporada e ${vcs2(p)} maratonaram em dois dias, de pijama, dividindo uma pipoca de micro-ondas que queimou no meio.`,
-      `"${s}" foi cancelada no melhor momento. ${Vcs2(p)} ficaram de luto e assinaram um abaixo-assinado on-line. Não adiantou.`,
-      `${Vcs2(p)} criaram uma teoria sobre o final de "${s}" tão elaborada que ficou melhor que o final de verdade.`,
-      `"${s}" chegou ao último episódio. ${Vcs2(p)} choraram no sofá como quem se despede de um parente distante.`,
+      `"${s}" foi cancelada no melhor momento. Você e ${F(p)} ficaram de luto e assinaram um abaixo-assinado on-line. Não adiantou.`,
+      `Você e ${F(p)} criaram uma teoria sobre o final de "${s}" tão elaborada que ficou melhor que o final de verdade.`,
+      `"${s}" chegou ao último episódio. Você e ${F(p)} choraram no sofá como quem se despede de um parente distante.`,
       B.age() >= 60 && `${Vcs2(p)} resolveram reassistir "${s}" desde o começo. ${F(p)} jura que não lembra do final. Você lembra, mas faz cara de surpresa em todo episódio.`,
-      `Lançaram um derivado de "${s}". ${Vcs2(p)} acharam pior que a original e já estão no episódio 8.`
+      `Lançaram um derivado de "${s}". Você e ${F(p)} acharam pior que a original e já estão no episódio 8.`
     ]);
   }
 });
@@ -414,7 +414,7 @@ rotEv({
     if (d === 4 && G.year - (r.dy || 0) <= 1) {
       B.bond(p, 1);
       return fp('lc4', [
-        `A diarista virou a pessoa mais importante da casa. ${Vcs2(p)} brigam menos e, quando brigam, é por coisas mais interessantes.`,
+        `A diarista virou a pessoa mais importante da casa. Você e ${F(p)} brigam menos e, quando brigam, é por coisas mais interessantes.`,
         `Na semana em que a diarista ficou doente, ${vcs2(p)} descobriram que ${pl(p, 'nenhum dos dois', 'nenhuma das duas')} sabe onde fica o rodo.`
       ]);
     }
@@ -472,7 +472,7 @@ rotEv({
     return fp('vg', [
       `Arrumando o armário, ${vcs2(p)} acharam o ímã de geladeira da viagem ${v}. Passaram a tarde lembrando e prometendo voltar.`,
       `${F(p)} ainda conta pra todo mundo da viagem ${v}. A cada versão, o perrengue fica maior e o hotel, mais chique.`,
-      `Bateu saudade da viagem ${v}. ${Vcs2(p)} abriram as fotos no celular e planejaram a volta. O orçamento respondeu "talvez".`
+      `Bateu saudade da viagem ${v}. Você e ${F(p)} abriram as fotos no celular e planejaram a volta. O orçamento respondeu "talvez".`
     ]);
   }
 });
@@ -751,7 +751,7 @@ const terapia = async p => {
     B.bond(p, 6); B.stat('hap', 2);
     return { t: fp('tpB', [
       `A terapia com a ${dra} rendeu uma descoberta científica: ${vcs2(p)} só brigam com fome. Agora toda sexta tem lanche às 18h, e a paz voltou ao lar.`,
-      `A ${dra} ensinou a regra do "tempo": no meio da briga, quem pedir "tempo" ganha dez minutos de silêncio. ${Vcs2(p)} usaram tanto que a palavra virou piada da casa.`
+      `A ${dra} ensinou a regra do "tempo": no meio da briga, quem pedir "tempo" ganha dez minutos de silêncio. Você e ${F(p)} usaram tanto que a palavra virou piada da casa.`
     ]) + planoNota(), icon: '🛋️', c: 'good' };
   }
   B.bond(p, 5); B.stat('hap', 3);

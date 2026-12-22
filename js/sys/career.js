@@ -25,6 +25,7 @@ C.check = d => {
   if (r.maxAge && me.age > r.maxAge) why.push(`idade máxima ${r.maxAge}`);
   if (r.study && !['facul', 'tecnico', 'pos'].includes(e.stage)) why.push('estar matriculad' + B.o() + ' em faculdade ou técnico');
   if ((d.br || d.concurso) && G.country !== 'BR') why.push('vaga que só existe no Brasil');
+  if (d.id === 'ambulante_praia' && B.sys.cidades && B.sys.cidades.temMar && !B.sys.cidades.temMar(G.city)) why.push('uma cidade com mar');
   if (!d.pt && B.inSchool() && !['pos'].includes(e.stage) && me.age < 18) why.push('termine a escola');
   if ((r.edu || 0) > e.level) why.push(B.EDU_NAMES[r.edu]);
   if (r.major && r.major.length && !r.major.some(m => (e.majors || []).includes(m))) why.push('formação em ' + r.major.slice(0, 2).map(m => (B.majorDef(m) || {}).name || m).join(' ou ') + (r.major.length > 2 ? '…' : ''));
@@ -32,9 +33,16 @@ C.check = d => {
   if (d.req && d.req.license && !G.licenses[d.req.license]) why.push('habilitação');
   if (G.record.length && /policia|delegad|juiz|promotor|agente_pen|guarda|militar|exercito|bombeiro|federal/.test(d.id)) why.push('ficha limpa');
   // mandato e contrato de jogador são dedicação exclusiva (tomar posse/virar profissional já encerra o emprego)
-  if (!d.pt && G.career && G.career.pol && G.career.pol.office) why.push('renunciar ao mandato');
-  if (!d.pt && G.career && G.career.fb && G.career.fb.stage === 'pro') why.push('pendurar as chuteiras');
+  if (G.career && G.career.pol && G.career.pol.office) why.push('renunciar ao mandato');
+  if (G.career && G.career.fb && G.career.fb.stage === 'pro') why.push('pendurar as chuteiras');
+  if (C.famaDemais(d, G)) why.push('menos fama (com a fila do autógrafo, ninguém trabalha)');
   return why;
+};
+// celebridade não segura emprego simples (panfleto, babá, balcão): vale para meio período e vaga sem diploma, fora do palco
+C.famaDemais = (d, G = B.G) => {
+  if (!d || d.concurso || /^ml_/.test(d.id) || !(d.pt || ((d.req && d.req.edu) || 0) <= 1) || /^(Artes|Comunicação|Moda)$/.test(d.cat || '')) return false;
+  if ((G.fame || 0) >= 70) return true;
+  const SP = B.sys.special; return !!(SP && SP.FULL && SP.FULL.some(f => ['act', 'music', 'tube'].includes(f.k) && f.on(G)));
 };
 
 // idade mínima de cada degrau: ladder[i][2] quando a escada define; senão, a partir da idade de entrada, +5 anos por degrau
@@ -96,6 +104,11 @@ B.on('year', G => {
   G.flags.inssYears = (G.flags.inssYears || 0) + (d && d.pt ? 0.5 : 1);
   G.flags.salSum = (G.flags.salSum || 0) + sal / (G.cpi || 1); G.flags.salN = (G.flags.salN || 0) + 1; // média do INSS em reais de hoje
   if (d) C.noteBest(G, j);
+  if (d && C.famaDemais(d, G)) {
+    const t = C.jobTitleOf(d, j.lvl).toLowerCase(); C.quit(true);
+    B.log(B.freshPick('cr_fama', [`Você deixou o trabalho de ${t}. A fila era para ver você, e o serviço não andava.`, `Seu último dia no trabalho de ${t} teve bolo. Pediram autógrafo no guardanapo do bolo.`, `Todo mundo parava para tirar foto no meio do serviço. Você largou o trabalho de ${t} antes que o serviço largasse você.`]), 'big');
+    B.memory('Deixou o emprego para viver da fama', '🌟'); return;
+  }
   // desempenho
   let dp = B.rand(-6, 6) + (G.me.int - 50) / 15;
   if (B.trait('esforcado')) dp += 4; if (B.trait('preguicoso')) dp -= 5;
@@ -342,7 +355,7 @@ C.workHard = () => {
     'Você zerou a caixa de entrada pela primeira vez desde a contratação. Durou quarenta minutos, mas foi lindo.',
     'Você almoçou na mesa, entre uma planilha e outra, e derrubou farofa no teclado. A planilha ficou pronta.',
     'Você ficou até o segurança apagar as luzes do andar. Ele te deu boa-noite com pena.',
-    'Você organizou a pasta compartilhada que ninguém organizava desde 2019. O time te olha diferente agora.'
+    'Você organizou a pasta compartilhada que ninguém organizava desde a mudança de sala. O time te olha diferente agora.'
   ] : [
     'Você chegou cedo e saiu tarde a semana toda.',
     'Você fez o serviço de dois e ainda cobriu a folga de um colega.',

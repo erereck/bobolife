@@ -53,14 +53,17 @@ B.ladderOf = t => {
   }
   return LADDER.get(t) || null;
 };
+const NAO_PARENTE = new Set(['amigo', 'melhoramigo', 'conhecido', 'colega', 'chefe', 'inimigo', 'amante', 'sogro', 'cunhado', 'namorado', 'noivo', 'conjuge']);
 B.person = (o = {}) => {
   const g = o.g || (B.chance(0.5) ? 'm' : 'f');
   const c = o.country || (B.G && B.G.country) || 'BR';
   const p = {
-    id: B.uid(), g, first: o.first || B.firstName(g, c), last: o.last ?? B.lastName(c), age: o.age ?? 0, alive: true,
+    id: B.uid(), g, first: o.first || (o.rel !== 'pet' && B.G && B.G.me && B.freshName ? B.freshName(g, c) : B.firstName(g, c)), last: o.last ?? B.lastName(c), age: o.age ?? 0, alive: true,
     rel: o.rel || 'conhecido', bond: o.bond ?? B.rand(45, 85), look: o.look ?? B.rand(15, 95), int: o.int ?? B.rand(15, 95),
     hea: o.hea ?? B.rand(60, 100), money: o.money ?? 0, job: o.job, av: o.av || B.avGen(), met: B.G && B.G.me ? B.G.me.age : 0
   };
+  // quem não é parente não chega com o seu sobrenome
+  if (o.last == null && B.G && B.G.me && NAO_PARENTE.has(p.rel)) for (let i = 0; i < 6 && p.last === B.G.me.last; i++) p.last = B.lastName(c);
   if (B.homonimo(p.first, p.last)) { if (o.last == null) p.last = B.lastName(c); else if (!o.first) p.first = B.firstName(g, c); }
   if (p.job === undefined) p.job = B.npcJob(p);
   if (o.extra) Object.assign(p, o.extra);
@@ -185,9 +188,10 @@ B.deathChance = (age, hea) => {
   if (hea < 15) p *= 3; else if (hea < 35) p *= 1.6; else if (hea < 60) p *= 1.15; else if (hea > 85) p *= 0.7;
   return Math.min(0.95, p);
 };
+const NAO_MATA = new Set(['artrite', 'hernia', 'osteoporose']); // doem, mas não vão para o atestado
 B.deathCause = () => {
   const G = B.G, a = G.me.age;
-  const lethal = G.dis.filter(d => B.DISEASES[d.id] && (B.DISEASES[d.id].lethal || B.DISEASES[d.id].chronic));
+  const lethal = G.dis.filter(d => B.DISEASES[d.id] && (B.DISEASES[d.id].lethal || B.DISEASES[d.id].chronic) && !NAO_MATA.has(d.id));
   if (lethal.length && B.chance(0.6)) return 'complicações de ' + B.DISEASES[B.pick(lethal).id].name;
   if (a > 85) return B.pick(['velhice', 'velhice', 'causas naturais', 'dormiu e não acordou', 'insuficiência cardíaca']);
   if (a > 60) return B.pick(['infarto', 'AVC', 'causas naturais', 'insuficiência renal', 'pneumonia']);
@@ -260,7 +264,7 @@ B.restoreQueue = G => {
     };
     try {
       const c = rev(p.c || {}); if (miss) continue;
-      G._queue.push({ icon: e.icon, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c) });
+      G._queue.push({ icon: c.ic || e.icon, av: c.cfav, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c) });
     } catch (er) { console.error('restaurar popup', p.ev, er); }
   }
 };
@@ -271,7 +275,7 @@ B.fireEvent = (e, force) => {
   G.evDone[e.id] = G.me.age;
   try {
     if (e.choices) {
-      B.popup({ icon: e.icon, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c) });
+      B.popup({ icon: c.ic || e.icon, av: c.cfav, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c) });
     } else {
       const r = e.fx ? e.fx(G, c) : res(e.text, G, c);
       if (r) { if (typeof r === 'string') B.log(r); else B.log(r.t, r.c || ''); }
@@ -288,14 +292,15 @@ B.on('year', G => {
   const D = B.enxuto() ? B.diario : null; // diário enxuto: enchimento vira candidato (sai no fim do ano, se couber) e a notícia respeita o peso do ano
   if (D) elig = D.ordena(elig);
   let pop = 0, auto = 0;
-  const maxPop = B.meta.settings.fast ? 1 : (age < 5 ? 1 : 2), maxAuto = 3;
+  const maxPop = (B.meta.settings.fast ? 1 : (age < 5 ? 1 : 2)) - (G.yr.eq ? 1 : 0), maxAuto = 3; // visita do dinheiro ou mesa da cozinha (fortuna.js) ocupa uma vaga do ano
   const mult = G.flags.w_pandemia === G.year ? 1.1 : 1;
+  const F = B.frescor; if (F) elig = F.sorteia(elig, mult); // os popups voltam já sorteados: a mesma quantidade, trocando o que você viu nas últimas vidas pelo que ainda não viu (js/sys/frescor.js)
   for (const e of elig) {
     if (G.dead) break;
     if (e.choices && pop >= maxPop) continue;
     const cor = !!D && D.ehCor(e);
     if (!e.choices && !cor && auto >= (D ? D.vagas(G, e) : maxAuto)) continue;
-    if (!B.chance((e.p ?? 0.05) * mult)) continue;
+    if (!(F && e.choices) && !B.chance((e.p ?? 0.05) * mult)) continue;
     if (cor) { D.guarda(e); continue; }
     if (B.fireEvent(e)) { if (e.choices) pop++; else { auto++; if (D) D.saiu(e); } }
   }
@@ -360,7 +365,7 @@ B.on('year', G => {
 B.on('year', G => {
   if (G.dead) return;
   if (G.me.hea <= 0) {
-    const worst = G.dis.map(d => B.DISEASES[d.id]).filter(d => d && d.hit >= 3).sort((x, y) => y.hit - x.hit)[0];
+    const worst = G.dis.map(d => B.DISEASES[d.id]).filter(d => d && d.hit >= 3 && !/^(artrite|hérnia|osteoporose)/.test(d.name)).sort((x, y) => y.hit - x.hit)[0];
     return B.die(worst ? 'complicações de ' + worst.name : G.me.age > 75 ? 'velhice' : 'saúde debilitada');
   }
   if (B.chance(B.deathChance(G.me.age, G.me.hea))) B.die(B.deathCause());
@@ -520,6 +525,12 @@ B.legacyCareer = (G, kid) => {
   G.flags.inssYears = yrs; G.flags.salN = yrs; G.flags.salSum = d.ladder[lvl][1] * yrs; G.flags.salReal = 1; // média do INSS em reais de hoje
   const boss = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(40, 65) }); boss.job = 'Chefe';
 };
+// uma vez só por ofício: quem era (q: "seu pai"), com maiúscula (Q) e com preposição (da)
+B.deCasa = k => {
+  const G = B.G, h = G && G.ofp && G.ofp[k]; if (!h || h.u) return null; h.u = G.year;
+  const f = h.g === 'f', q = (f ? 'sua ' : 'seu ') + (h.ge === 2 ? (f ? 'avó' : 'avô') : f ? 'mãe' : 'pai');
+  return Object.assign({}, h, { q, Q: q[0].toUpperCase() + q.slice(1), da: (f ? 'da ' : 'do ') + q, e: f ? 'ela' : 'ele', fi: h.ge === 2 ? B.g('neto', 'neta') : B.g('filho', 'filha') });
+};
 B.continueAs = kidId => {
   const old = B.G;
   const kid = old.npcs.find(p => p.id === kidId);
@@ -593,6 +604,13 @@ B.continueAs = kidId => {
   }
   B.memory('Assumiu o legado da família ' + G.dynasty.name, '🌳');
   G.mode = old.mode || null;
+  // o ofício de quem veio antes: na primeira vez do herdeiro no esporte, na música ou na loja, alguém lembra (B.deCasa)
+  { const of = {}, a = old.me, q = o => Object.assign({ n: a.first, g: a.g, ge: 1 }, o), S = old.ob, c = S && (S.c || S.ex), mu = (old.career && old.career.music) || (old.mu && old.mu.q), lj = (old.biz || []).filter(b => !b.rv)[0] || (old.em && (old.em.h || []).slice(-1)[0]);
+    for (const k in old.ofp || {}) if (old.ofp[k].ge < 2) of[k] = Object.assign({}, old.ofp[k], { ge: 2, u: 0 });
+    if (c && c.m) of.ob = q({ m: c.m, md: (S.jg || []).some(j => j.r <= 3) ? 1 : 0 });
+    if (mu && mu.genre) of.mu = q({ st: mu.stage || '', gr: mu.genre, ls: [...new Set(((old.mu && old.mu.s) || []).map(x => x.i))].slice(-40) });
+    if (lj) of.em = q({ nm: lj.name || lj.n || '' });
+    if (Object.keys(of).length) G.ofp = of; }
   B.run('newLife', true, old);
   // herdeiro que já entra casado (aqui ou pelo cônjuge real copiado no kids2): conta o casamento (tela de morte, obituário, conquistas)
   { const sp = G.npcs.find(p => p.alive && p.rel === 'conjuge'); if (sp && !(G.flags.marriages > 0)) { G.flags.marriages = 1; if (sp.married != null && G.flags.marriedAge == null) G.flags.marriedAge = sp.married; }

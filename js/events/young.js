@@ -15,6 +15,8 @@ const pick = a => (a && a.length ? B.pick(a) : null);
 const comPais = () => { const G = B.G; return !G.home && !G.rent && (B.sys.home && B.sys.home.where ? B.sys.home.where(G) === 'pais' : B.parents().some(p => !p.away)); };
 // mora por conta própria (aluguel/casa do sistema de imóveis, ou a mudança narrada pelos eventos a_/x_)
 const sozinho = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || (f.a_morou_sozinho && !f.ya_voltou_pais) || (f.republica && !f.ya_voltou_pais)); };
+// síndico e vizinho de cima, só em prédio
+const emPredio = () => { const H = B.sys.home; return !H || !H.predio || H.predio(B.G); };
 // aluguel (e financiamento) só entra nas escolhas se cabe: quem tem renda, ou guardou o bastante (sem renda, a dívida crescia sem fim no cheque especial)
 const cabe = cost => { const M = B.sys.money, G = B.G; return !(M && M.noIncome && M.noIncome(G)) || (G.money || 0) >= P(cost); };
 const temRenda = () => { const M = B.sys.money; return !(M && M.noIncome && M.noIncome(B.G)); };
@@ -49,9 +51,11 @@ const EV = d => {
   return B.ev(d);
 };
 
+// quem herdou a casa da família continua no mesmo endereço: não teve mudança
+const daFamilia = G => { const h = G.home && (G.assets || []).find(a => a.uid === G.home); return !!(h && h.fam); };
 // marca o ano em que a pessoa passou a morar por conta própria (para eventos de "recém-mudado")
-B.on('year', G => { if (G.me && G.me.age >= 18 && G.flags.ya_saiu == null && sozinho()) G.flags.ya_saiu = G.year; }, 85);
-const recemMudou = () => { const y = B.G.flags.ya_saiu; return sozinho() && (y == null || B.G.year - y <= 1); };
+B.on('year', G => { if (G.me && G.me.age >= 18 && G.flags.ya_saiu == null && sozinho() && !daFamilia(G)) G.flags.ya_saiu = G.year; }, 85);
+const recemMudou = () => { const y = B.G.flags.ya_saiu; return sozinho() && !daFamilia(B.G) && (y == null || B.G.year === y); };
 
 // ======================================================================
 // SAIR DE CASA E O PRIMEIRO APÊ
@@ -74,7 +78,7 @@ EV({
 EV({
   id: 'ya_mudanca_mae', min: 18, max: 35, p: 0.2,
   cond: () => recemMudou() && !!mae(),
-  setup: () => { const m = mae(); return m ? { m } : null; },
+  setup: G => { const m = mae(); return m && G.evDone.ya_carreto !== G.me.age ? { m } : null; },
   icon: '📦', title: 'Dia da mudança',
   text: (G, c) => `Dia da mudança. ${B.first(c.m)}, sua mãe, apareceu com 14 potes de comida congelada, um kit de panos de prato bordados e a frase: "você vai passar fome".`,
   choices: [
@@ -86,7 +90,7 @@ EV({
 
 EV({
   id: 'ya_primeira_noite', min: 18, max: 35, p: 0.3,
-  cond: () => recemMudou(),
+  cond: G => recemMudou() && !(B.sys.quintal && B.sys.quintal.jaNoite && B.sys.quintal.jaNoite(G, 'ya_primeira_noite')),
   icon: '🌙', title: 'Primeira noite',
   fx: () => { B.stat('hap', 2); return B.pick([
     `Primeira noite morando sozinh${B.o()}: você ouviu cada barulho do prédio, achou que a geladeira era um fantasma e dormiu de luz acesa.`,
@@ -134,8 +138,8 @@ EV({
   id: 'ya_mae_surpresa', min: 18, max: 35, p: 0.04, cd: 4,
   cond: () => sozinho() && !!mae(),
   setup: () => { const m = mae(); return m ? { m } : null; },
-  icon: '🚪', title: 'Mãe subindo!',
-  text: 'Sua mãe interfonou: "Tô subindo!". Você tem 90 segundos, e a casa parece cena de crime.',
+  icon: '🚪', title: 'Mãe chegando!',
+  text: () => `Sua mãe ${emPredio() ? 'interfonou: "Tô subindo!"' : 'ligou do portão: "Tô entrando!"'}. Você tem 90 segundos, e a casa parece cena de crime.`,
   choices: [
     { t: 'Enfiar tudo no armário', fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.m, -2); B.stat('hap', -3); return ruim('Ela abriu justamente aquele armário. A avalanche de roupas foi filmada por ela mesma e já está no grupo da família.'); } B.stat('hap', 2); return ok('Operação limpeza relâmpago: sucesso. Ela elogiou a casa e você suou frio por duas horas.'); } },
     { t: 'Assumir a bagunça', fx: (G, c) => { B.bond(c.m, 4); B.stat('hap', 2); return 'Ela suspirou, colocou um avental e faxinou tudo enquanto contava da vizinha. Você ganhou uma casa limpa e um sermão de brinde.'; } },
@@ -181,7 +185,7 @@ EV({
 
 EV({
   id: 'ya_infiltracao', min: 18, max: 35, p: 0.03,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   icon: '💧', title: 'Mancha no teto',
   text: 'Apareceu uma mancha no teto do banheiro com o formato exato do mapa do Brasil. Ela cresce. Já chegou no Paraguai.',
   choices: [
@@ -225,8 +229,8 @@ EV({
 EV({
   id: 'ya_planta_1', min: 18, max: 35, p: 0.04,
   cond: () => sozinho(),
-  icon: '🪴', title: 'Uma planta pro apê',
-  text: 'Você decidiu que o apê precisa de "uma energia verde". Na floricultura, o vendedor jura que todas as plantas são impossíveis de matar.',
+  icon: '🪴', title: 'Uma planta pra casa',
+  text: 'Você decidiu que a casa precisa de "uma energia verde". Na floricultura, o vendedor jura que todas as plantas são impossíveis de matar.',
   choices: [
     { t: 'Uma suculenta', fx: () => { marca('ya_planta'); B.setFlag('ya_planta_tipo', 'suculenta'); B.skill('jardinagem', 2); B.stat('hap', 2); return 'Você levou uma suculenta e batizou de Sueli. Ela parece calma. Por enquanto.'; } },
     { t: () => `Uma samambaia gigante (${R$(P(120))})`, fx: () => { B.money(-P(120)); marca('ya_planta'); B.setFlag('ya_planta_tipo', 'samambaia'); B.skill('jardinagem', 2); B.stat('hap', 3); return 'A samambaia ocupa meia sala. Você se sente dentro de uma novela antiga.'; } },
@@ -337,7 +341,7 @@ EV({
 
 EV({
   id: 'ya_dia_10', min: 18, max: 35, p: 0.05, cd: 3,
-  cond: G => sozinho() && B.comum(G),
+  cond: G => sozinho() && B.comum(G) && (G.money || 0) < P(150000),
   icon: '🧾', title: 'Dia 10',
   fx: () => {
     const i = B.rand(0, 3);
@@ -468,7 +472,7 @@ EV({
   text: (G, c) => `${Quem(c.f)} pediu pra fazer um plano de celular no seu nome: "É só por uns meses, tô com o nome sujo, mas pago certinho, juro!"`,
   choices: [
     { t: 'Emprestar, amizade é tudo', fx: (G, c) => { if (B.chance(sorte(0.45))) { B.bond(c.f, 10); return ok(`${B.first(c.f)} pagou tudo certinho. Ufa! Você ainda acorda suando às vezes.`); } B.money(-P(3500)); B.bond(c.f, -20); B.stat('hap', -6); return ruim(`${B.first(c.f)} parou de pagar no terceiro mês e de responder no quarto. Agora a dívida é sua. E o plano tinha cinco linhas.`); } },
-    { t: 'Recusar com jeitinho', fx: (G, c) => { B.bond(c.f, -4); return `Você disse que sua mãe não deixa. Aos ${B.age()} anos. Funcionou.`; } },
+    { t: 'Recusar com jeitinho', fx: (G, c) => { B.bond(c.f, -4); return `Você disse que ${B.npcs('mae').length ? 'sua mãe' : 'o seu contador'} não deixa. Aos ${B.age()} anos. Funcionou.`; } },
     { t: 'Ajudar a limpar o nome', fx: (G, c) => { B.bond(c.f, 6); B.stat('karma', 3); return ok(`Você foi com ${B.first(c.f)} no feirão Limpa Nome. Três horas de fila, mas o abraço na saída valeu.`); } }
   ]
 });
@@ -488,8 +492,9 @@ EV({
 EV({
   id: 'ya_carreto', min: 18, max: 35, p: 0.12,
   cond: G => recemMudou() && B.comum(G),
+  setup: G => (G.evDone.ya_mudanca_mae === G.me.age ? null : {}),
   icon: '🚚', title: 'O carreto do primo',
-  text: 'Pra economizar na mudança, você contratou o carreto de um primo de um amigo. Ele chegou numa perua 1989, sem corda, e perguntou: "cadê os ajudantes?". O ajudante era você.',
+  text: G => `Pra economizar na mudança, você contratou o carreto de um primo de um amigo. Ele chegou numa perua ${G.year - 37}, sem corda, e perguntou: "cadê os ajudantes?". O ajudante era você.`,
   choices: [
     { t: 'Encarar o sofá na escada', fx: () => { if (B.chance(B.trait('atleta') ? 0.7 : 0.45)) { B.stat('hea', -1); B.stat('hap', 3); return ok(`Depois de 40 minutos, três "pra você, pra mim" e uma reza, o sofá entrou. Você se sentiu ${B.g('um herói grego', 'uma heroína grega')}.`); } B.stat('hea', -5); return ruim('O sofá entalou no terceiro andar e ficou lá por dois dias. Os vizinhos passavam por cima dele pedindo licença.'); } },
     { t: () => `Chamar uma transportadora de verdade (${R$(P(900))})`, fx: () => { B.money(-P(900)); B.stat('hap', 2); return 'Dois profissionais embrulharam até seus copos. A perua foi embora ofendida, mas você chegou inteir' + B.o() + '.'; } },
@@ -499,6 +504,7 @@ EV({
 
 EV({
   id: 'ya_reserva', min: 22, max: 35, p: 0.04, cd: 4,
+  cond: G => (G.money || 0) < P(150000),
   icon: '🐷', title: 'Finanças pessoais',
   fx: () => B.trait('economico') ? 'Você economizou o mês inteiro e se recompensou com... nada. Pão-durismo nível mestre.' : B.pick([
     'Você finalmente montou uma reserva de emergência. A primeira emergência foi uma promoção de passagens. Reserva: zerada.',
@@ -511,13 +517,13 @@ EV({
 // O PRIMEIRO CARRO VELHO
 // ======================================================================
 
-const carroVelho = v => { const c = B.addItem({ kind: 'carro', name: 'Sedã 2003 "único dono"', icon: '🚗', value: v, price: v, cond: B.rand(30, 55), cat: 'velho', cpiAt: B.G.cpi }); marca('ya_carro'); return c; };
+const carroVelho = v => { const c = B.addItem({ kind: 'carro', name: `Sedã ${B.G.year - 23} "único dono"`, icon: '🚗', value: v, price: v, cond: B.rand(30, 55), cat: 'velho', cpiAt: B.G.cpi }); marca('ya_carro'); return c; };
 
 EV({
   id: 'ya_carro_1', min: 18, max: 30, p: 0.04,
   cond: () => !carro(),
   icon: '🚗', title: 'Único dono',
-  text: () => `O tio de um conhecido vende um sedã 2003, "único dono, nunca bateu, só tem um barulhinho". Preço: ${R$(P(11000))}.`,
+  text: () => `O tio de um conhecido vende um sedã ${B.G.year - 23}, "único dono, nunca bateu, só tem um barulhinho". Preço: ${R$(P(11000))}.`,
   choices: [
     { t: 'Comprar à vista', cond: () => B.cash() >= P(11000), fx: () => { B.money(-P(11000)); carroVelho(P(11000)); B.stat('hap', 8); return ok('O carro é seu! A chave vem num chaveiro de pelúcia. O "barulhinho" é um gemido metálico em toda curva.'); } },
     { t: 'Chorar o preço', cond: () => B.cash() >= P(8000), fx: () => { if (B.chance(B.trait('malandro') || B.trait('carismatico') ? 0.7 : 0.4)) { B.money(-P(8000)); carroVelho(P(8000)); B.stat('hap', 8); return ok(`Você chorou tanto que o tio baixou pra ${R$(P(8000))} e ainda deixou o tapete de bolinha.`); } return ruim('O tio se ofendeu: "esse carro é da família!". Vendeu pra outra pessoa no dia seguinte.'); } },
@@ -653,7 +659,7 @@ const CURSOS = [['fotografia', 'fotografia'], ['culinaria', 'gastronomia italian
 EV({
   id: 'ya_crise_25', min: 24, max: 26, p: 0.15,
   icon: '🌀', title: 'Crise dos 25',
-  text: 'Você abriu o Bobogram: um colega comprou apartamento, outra está em Bali, um teve gêmeos e outro noivou com alguém que conheceu em Portugal. Você está jantando cereal.',
+  text: () => `Você abriu o Bobogram: um colega comprou apartamento, outra está em Bali, um teve gêmeos e outro noivou com alguém que conheceu ${B.G.country === 'PT' ? 'na Itália' : 'em Portugal'}. Você está jantando cereal.`,
   choices: [
     { t: 'Mudar o cabelo radicalmente', fx: () => { const d = B.rand(-3, 6); B.stat('look', d); B.stat('hap', 3); return d >= 0 ? ok('O cabeleireiro perguntou "tem certeza?" três vezes. Você tinha. Ficou incrível, e você se sentiu outra pessoa.') : 'O cabeleireiro perguntou "tem certeza?" três vezes. Você tinha. Agora não tem mais. Cresce em seis meses.'; } },
     { t: 'Se matricular num curso aleatório', fx: () => { const [k, n] = B.pick(CURSOS); B.money(-P(800)); B.skill(k, 6); B.stat('int', 2); B.stat('hap', 4); return ok(`Você se matriculou num curso de ${n}. Não sabe exatamente por quê. Está adorando.`); } },
@@ -863,7 +869,7 @@ EV({
   icon: '🎪', title: 'Festival de música',
   text: () => `Saiu o line-up do Bobopalooza! Ingresso: ${R$(P(900))}. Três dias de música, lama e banheiro químico.`,
   choices: [
-    { t: 'Comprar o ingresso', fx: () => { B.money(-P(900)); B.stat('hap', 9); B.stat('hea', -2); if (B.chance(0.3)) { const n = novoAmigo(); return ok(`Você viu sua banda favorita de muito longe, num telão, atrás de uma bandeira. E fez amizade com ${B.name(n)} na fila do banheiro.`); } return ok('Você viu sua banda favorita de muito longe, num telão, atrás de uma bandeira. Foi perfeito.'); } },
+    { t: 'Comprar o ingresso', cond: () => B.cash() >= P(900), fx: () => { B.money(-P(900)); B.stat('hap', 9); B.stat('hea', -2); if (B.chance(0.3)) { const n = novoAmigo(); return ok(`Você viu sua banda favorita de muito longe, num telão, atrás de uma bandeira. E fez amizade com ${B.name(n)} na fila do banheiro.`); } return ok('Você viu sua banda favorita de muito longe, num telão, atrás de uma bandeira. Foi perfeito.'); } },
     { t: 'Trabalhar de voluntário', fx: () => { B.stat('hap', 5); B.stat('hea', -3); B.stat('karma', 1); return `Você passou oito horas recolhendo copo e viu o último show de graça, suj${B.o()} e feliz.`; } },
     { t: 'Ver a transmissão em casa', fx: () => { B.stat('hap', 2); return 'Você viu tudo do sofá, com banheiro limpo e lanche. Melhor ângulo do festival.'; } }
   ]
@@ -876,7 +882,7 @@ EV({
   text: 'Seus amigos decidiram acampar no feriado, "em contato com a natureza". Ninguém do grupo já montou uma barraca na vida.',
   choices: [
     { t: () => `Comprar o kit completo (${R$(P(800))})`, fx: () => { B.money(-P(800)); marca('ya_camping'); B.setFlag('ya_camping_kit', true); return 'Barraca, lanterna de cabeça, colchonete e uma panela que dobra. Você está mais equipad' + B.o() + ' que um explorador.'; } },
-    { t: 'Pegar a barraca do tio emprestada', fx: () => { marca('ya_camping'); return 'O tio emprestou a barraca de 1994 com um aviso: "falta uma vareta, mas é tranquilo". Nunca é tranquilo.'; } },
+    { t: 'Pegar a barraca do tio emprestada', fx: () => { marca('ya_camping'); return `O tio emprestou a barraca de ${B.G.year - 32} com um aviso: "falta uma vareta, mas é tranquilo". Nunca é tranquilo.`; } },
     { t: 'Natureza é no documentário', fx: () => { B.stat('hap', 1); return 'Você ficou em casa, com cama, chuveiro quente e zero mosquitos. Os amigos mandaram foto e você deu like do sofá.'; } }
   ]
 });
@@ -928,7 +934,7 @@ EV({
 
 EV({
   id: 'ya_parede_fina', min: 18, max: 35, p: 0.04,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   icon: '🧱', title: 'Paredes de papel',
   text: 'As paredes do prédio são tão finas que você sabe tudo da vida do vizinho: a novela que ele vê, o nome do ex e a música que ele canta no banho (desafinado).',
   choices: [
@@ -940,7 +946,7 @@ EV({
 
 EV({
   id: 'ya_porteiro', min: 18, max: 35, p: 0.04,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   icon: '🛎️', title: 'Seu Nonato, o porteiro',
   text: 'Seu Nonato, o porteiro, sabe tudo de todo mundo. Hoje ele te chamou baixinho: "Ô, vem cá. Você não sabe o que aconteceu no 702..."',
   choices: [
@@ -952,7 +958,7 @@ EV({
 
 EV({
   id: 'ya_grupo_condominio', min: 18, max: 35, p: 0.04, cd: 3,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   icon: '💬', title: 'Grupo do condomínio',
   fx: () => B.pick([
     'O grupo do condomínio teve 312 mensagens hoje por causa de um chinelo esquecido na piscina. Três pessoas saíram do grupo e duas voltaram.',
@@ -963,7 +969,7 @@ EV({
 
 EV({
   id: 'ya_advertencia', min: 18, max: 35, p: 0.04, cd: 4,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   setup: () => ({ m: B.pick(['bicicleta no corredor', 'barulho de salto alto às 22h01', 'saco de lixo com formato irregular', 'tapete pendurado na janela', 'risada alta demais na varanda']) }),
   icon: '📋', title: 'Advertência do síndico',
   text: (G, c) => `O síndico te deu uma advertência por "${c.m}". Na próxima, é multa de ${R$(P(300))}.`,
@@ -976,7 +982,7 @@ EV({
 
 EV({
   id: 'ya_elevador', min: 18, max: 35, p: 0.04,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   icon: '🛗', title: 'Papo de elevador',
   fx: () => B.pick([
     'Você passou o ano inteiro dizendo "pois é, que calor" no elevador. É o único assunto do prédio, e todo mundo concorda.',
@@ -986,7 +992,7 @@ EV({
 
 EV({
   id: 'ya_encomenda', min: 18, max: 35, p: 0.03,
-  cond: () => sozinho(),
+  cond: () => sozinho() && emPredio(),
   icon: '📦', title: 'Encomenda trocada',
   text: 'Chegou uma caixa enorme na sua porta, no nome da vizinha do 501. Ela está viajando. A caixa está... se mexendo?',
   choices: [
@@ -1177,6 +1183,7 @@ EV({
 // ---------- mini-saga: o bolo de pote ----------
 EV({
   id: 'ya_bolo_1', min: 18, max: 35, p: 0.04,
+  cond: G => (G.money || 0) < P(60000), // "as contas apertaram" não serve para quem está com a conta cheia
   icon: '🧁', title: 'Renda extra',
   text: 'As contas apertaram e você teve uma ideia: vender bolo de pote. Você tem uma receita de família, um fogão e muita fé.',
   choices: [

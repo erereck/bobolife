@@ -120,7 +120,7 @@ const P = [
     say: () => 'Vejo um avião, uma mala amarrada com fita e um idioma que você não entende: você vai morar fora do país!',
     lb: () => 'Morar fora do país', can: G => !abroad(G) && !fl(G, 'tr_fora'), now: G => fl(G, 'tr_fora') >= 1 || abroad(G),
     ok: G => abroad(G) ? 'Foi morar fora e por lá ficou. A Madame manda lembranças.' : `Morou ${B.anos(Math.max(1, fl(G, 'tr_fora')))} fora e voltou falando "tipo" com sotaque.`,
-    no: () => 'Nunca morou fora. O mais longe que se mudou foi pro outro lado da cidade.' },
+    no: G => (G.cd && Array.isArray(G.cd.morou) && G.cd.morou.length > 1 ? 'Nunca morou fora. Mudou de cidade, e a mala achou que já estava bom.' : 'Nunca morou fora. O mais longe que se mudou foi pro outro lado da cidade.') },
   { id: 'paises', tg: ['lugar'], m: 'g',
     say: () => 'Vejo carimbos, muitos carimbos num passaporte: você vai conhecer outros países!',
     lb: () => 'Conhecer outros países', can: G => paisesN(G) < 2, now: G => paisesN(G) >= 2,
@@ -130,7 +130,7 @@ const P = [
     say: G => `Vejo dinheiro, muito dinheiro... São notas de verdade? São! Você vai ficar milionári${oo(G)}!`,
     lb: G => `Ficar milionári${oo(G)}`, can: G => realNW(G) < 3e5, now: G => realNW(G) >= 1e6,
     ok: () => 'Passou de R$ 1 milhão de patrimônio. A Madame ligou pedindo um empréstimo.',
-    no: G => B.netWorth(G) >= 1e6 ? 'O milhão até veio, mas chegou tarde: com o preço que anda o pão, já não é aquele milhão que ela viu.' : 'O milhão nunca veio. O dinheiro que ela viu era daquele de brinquedo, de jogo de tabuleiro.' },
+    no: G => B.netWorth(G) >= 1e6 ? 'O milhão até veio, mas chegou tarde: com o preço que anda o pão, já não é aquele milhão que ela viu.' : (G.hist || []).some(h => h && h.nw >= 1e6) ? 'O milhão passou pela conta, deu uma olhada e foi embora. Ela jura que viu.' : 'O milhão nunca veio. O dinheiro que ela viu era daquele de brinquedo, de jogo de tabuleiro.' },
   { id: 'serasa', tg: ['grana2'], m: 'b',
     say: () => 'Vejo o seu nome numa lista... uma lista comprida... ih, é a do Serasa.',
     lb: () => 'Ir parar no Serasa', can: G => !fl(G, 'serasa'), now: G => !!fl(G, 'serasa'),
@@ -257,7 +257,7 @@ const readOut = (G, k, intro) => {
 };
 
 B.ev({
-  id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.12, icon: '🔮', title: 'A vidente da quermesse',
+  id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.07, icon: '🔮', title: 'A vidente da quermesse',
   cond: G => free(G) && budget(G) && !(G.dst && G.dst.v) && !(G.hol && G.hol.y === G.year),
   setup: G => {
     if (!free(G) || !budget(G) || (G.dst && G.dst.v) || (G.hol && G.hol.y === G.year)) return null; // um feriado por ano (mesma regra do pacote de feriados)
@@ -555,7 +555,7 @@ const NICK = [
   { k: 'prefeito', m: 'Prefeito', f: 'Prefeita', d: ['Prefeitinho', 'Prefeitinha'], w: 3, ok: G => B.trait('carismatico'), why: () => 'Você conhecia todo mundo da escola pelo nome, inclusive o pipoqueiro da porta e o gato da secretaria.' },
   { k: 'furacao', m: 'Furacão', f: 'Furacão', d: ['Furacãozinho', 'Furacãozinha'], w: 3, ok: G => B.trait('encrenqueiro'), why: () => 'Você foi parar na diretoria tantas vezes que a diretora já deixava uma cadeira com o seu nome.' },
   { k: 'caramujo', m: 'Caramujo', f: 'Caramujo', d: ['Caramujinho', 'Caramujinha'], w: 3, ok: G => B.trait('timido'), why: () => 'Na apresentação de trabalho, você falou tão baixinho que a professora pediu pra repetir. Três vezes.' },
-  { k: 'cupido', m: 'Cupido', f: 'Cupido', d: ['Cupidinho', 'Cupidinha'], w: 3, ok: G => B.trait('romantico') && G.me.age >= 11, why: () => 'Na festa junina, você mandou correio elegante pra metade da sala. A outra metade ficou com ciúme.' },
+  { k: 'cupido', m: 'Cupido', f: 'Cupido', d: ['Cupidinho', 'Cupidinha'], w: 3, ok: G => B.trait('romantico') && G.me.age >= 11, why: G => (G.country && G.country !== 'BR' ? 'No Dia dos Namorados, você escreveu bilhete pra metade da sala. A outra metade ficou com ciúme.' : 'Na festa junina, você mandou correio elegante pra metade da sala. A outra metade ficou com ciúme.') },
   { k: 'pincel', m: 'Pincel', f: 'Pincel', d: ['Pincelzinho', 'Pincelzinha'], w: 3, ok: G => B.trait('artista') || sk(G, 'desenho') >= 25, why: () => 'Você desenhou a turma inteira no fundo do caderno, e ficou tão bom que a professora pendurou no mural.' },
   { k: 'trevo', m: 'Trevo', f: 'Trevo', d: ['Trevinho', 'Trevinha'], w: 3, ok: G => B.trait('sortudo'), why: () => 'Você ganhou a rifa da escola, o bingo da festa e o amigo secreto mais disputado. Tudo no mesmo mês.' },
   { k: 'pefrio', m: 'Pé-Frio', f: 'Pé-Frio', d: ['Pé-Friozinho', 'Pé-Friozinha'], w: 3, ok: G => B.trait('azarado'), why: () => 'Você torceu pelo time da sala no interclasse e ele perdeu de sete a zero. Depois, choveu na excursão.' },
@@ -665,7 +665,7 @@ DS.nickFuneral = nickFuneral;
     try { const t = nickFuneral(G || B.G); if (t && d && Array.isArray(d.notes)) d.notes.unshift(t); } catch (e) { console.error('destino velório', e); }
     return d;
   };
-  FN.build._ds = true;
+  FN.build._ds = true; DS.noVelorio = true; // outros pacotes embrulham o build depois e a marca _ds se perdia
 })();
 
 // ======================================================================
@@ -772,7 +772,7 @@ DS.deathHtml = (G = B.G) => {
   try { h += vidHtml(G); } catch (e) { console.error('destino morte vidente', e); }
   try { h += capHtml(G); } catch (e) { console.error('destino morte cápsula', e); }
   // sem o pacote do velório, o apelido aparece aqui mesmo
-  try { if (!(B.sys.funeral && B.sys.funeral.build && B.sys.funeral.build._ds)) { const t = nickFuneral(G); if (t) h += `<p class="ds-p">${esc(t)}</p>`; } } catch (e) { }
+  try { if (!DS.noVelorio) { const t = nickFuneral(G); if (t) h += `<p class="ds-p">${esc(t)}</p>`; } } catch (e) { }
   return h ? `<div class="ds-box">${h}</div>` : '';
 };
 B.DEATH.push({ id: 'destino', order: 27, html: G => { try { return DS.deathHtml(G); } catch (e) { console.error('destino', e); return ''; } } });

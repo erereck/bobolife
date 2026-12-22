@@ -684,9 +684,9 @@ B.ev({
       st().coach = Object.assign({ y: G.year }, c.co); const g = gain(c.k, 4);
       return { t: `${c.co.f} agora é ${B.gp(c.co, 'seu técnico', 'sua técnica')} de ${TOUR[c.k].nm}. Primeira lição: "Menos desculpa, mais treino".${g}`, c: 'good' };
     } },
-    { t: 'Pedir para os seus pais pagarem', cond: G => G.me.age < 18 && B.parents().length > 0, fx: (G, c) => {
-      if (B.chance(0.65)) { st().coach = Object.assign({ y: G.year }, c.co); const g = gain(c.k, 4); B.parents().forEach(p => B.bond(p, 2)); return { t: `Seus pais toparam! ${c.co.f} agora é ${B.gp(c.co, 'seu técnico', 'sua técnica')} de ${TOUR[c.k].nm}.${g}`, c: 'good' }; }
-      B.skill(c.k, 1); return { t: 'Seus pais disseram que técnico bom é vídeo de graça no BoboTube.' };
+    { t: () => 'Pedir para ' + B.quemCria('pagar', 'pagarem').replace('seus pais', 'os seus pais'), cond: G => G.me.age < 18 && B.parents().length > 0, fx: (G, c) => {
+      if (B.chance(0.65)) { st().coach = Object.assign({ y: G.year }, c.co); const g = gain(c.k, 4); B.parents().forEach(p => B.bond(p, 2)); return { t: `${B.cap(B.quemCria('topou', 'toparam'))}! ${c.co.f} agora é ${B.gp(c.co, 'seu técnico', 'sua técnica')} de ${TOUR[c.k].nm}.${g}`, c: 'good' }; }
+      B.skill(c.k, 1); return { t: `${B.cap(B.quemCria('disse', 'disseram'))} que técnico bom é vídeo de graça no BoboTube.` };
     } },
     { t: () => `Aprender ${B.g('sozinho', 'sozinha')} pelo BoboTube`, fx: (G, c) => { const g = gain(c.k, 2); return { t: `Você assistiu 47 tutoriais de ${TOUR[c.k].nm}, 12 deles em velocidade 2x.${g}` }; } },
     { t: 'Recusar', fx: (G, c) => ({ t: `"Talento a gente lapida", disse ${B.gp(c.co, 'o técnico', 'a técnica')}, indo embora devagar para dar tempo de você mudar de ideia.` }) }

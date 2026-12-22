@@ -1087,7 +1087,7 @@ B.ev({
 const FAM = [
   c => `${SeuP(c.p)} te levou ${c.ry ? 'na Campanha Real do Agasalho' : 'pra campanha do agasalho do bairro'}: você ficou ${g('encarregado', 'encarregada')} das meias. Achou 37 sem par e uma com um bilhete de amor dentro.`,
   c => `Na campanha do agasalho, ${seuP(c.p)} te deixou escolher qual casaco seu ia pra doação. Você escolheu o que pinicava. ${Ele(c.p)} fingiu que não percebeu.`,
-  c => (!c.ry ? `Mutirão de limpeza ${c.lit ? 'na praia' : c.br ? 'na praça' : 'no parque'} com ${seuP(c.p)}: você ganhou luva, saquinho e a missão de achar bituca. Achou 214 e quer medalha.` : null),
+  c => (!c.ry ? `Mutirão de limpeza ${c.lit ? 'na praia' : c.br ? 'na praça' : 'no parque'} com ${seuP(c.p)}: você ganhou luva, saquinho e a missão de achar bituca. Achou ${B.rand(90, 260)} e quer medalha.` : null),
   c => `Você e ${seuP(c.p)} separaram brinquedos pra doar no Natal. A negociação pelo carrinho sem roda durou a tarde inteira; o carrinho foi.`,
   c => (c.ry ? `${SeuP(c.p)} te levou pra entregar casacos na Campanha Real do Agasalho, de luvas de cetim. Você entregou um casaco, um cachecol e, sem querer, uma das luvas.` : null),
   c => (!c.ry ? `${SeuP(c.p)} te levou pra ajudar num mutirão de pintura da escola. Você pintou mais o próprio cabelo do que a parede, mas a parede ficou linda.` : null)

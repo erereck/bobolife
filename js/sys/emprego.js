@@ -824,10 +824,10 @@ B.on('year', G => {
     if (c.fy !== G.year - 1 && G.year - c.y0 >= 2) ops.push('fer', 'fer');
     if (fgNom(G) >= P(3000)) ops.push('fg');
     const k = B.pick(ops); e.dY = G.year;
-    if (k === 'fer') { B.stat('hap', 2); B.log(B.freshPick('ep_dir_fer', DIR_FER), 'good'); }
-    else if (k === 'fg') B.log(B.freshPick('ep_dir_fg', DIR_FG)(fgNom(G)), '');
-    else B.log(txt(B.freshPick('ep_dir_13', DIR_13)), '');
-  } else if (c.reg === 'pj' && B.chance(0.15)) { e.dY = G.year; B.log(txt(B.freshPick('ep_dir_pj', DIR_PJ)), ''); }
+    if (k === 'fer') { B.stat('hap', 2); papel('fer', B.freshPick('ep_dir_fer', DIR_FER), 'good'); }
+    else if (k === 'fg') papel('fg', B.freshPick('ep_dir_fg', DIR_FG)(fgNom(G)), '');
+    else papel('13', txt(B.freshPick('ep_dir_13', DIR_13)), '');
+  } else if (c.reg === 'pj' && B.chance(0.15)) { e.dY = G.year; papel('pj', txt(B.freshPick('ep_dir_pj', DIR_PJ)), ''); }
 }, 41);
 
 // ======================================================================
@@ -913,6 +913,8 @@ const usarFgtsCasa = () => {
   if (!(h.loan > 0)) { B.memory('Quitou a casa própria', '🔑'); return { t: `Com ${R$(v)} do FGTS, você quitou o financiamento de ${h.name}. A casa agora é toda sua!`, icon: '🔑', c: 'good big', confetti: true }; }
   return { t: `Você usou ${R$(v)} do FGTS para abater o financiamento de ${h.name}. O saldo devedor caiu para ${R$(A && A.payoff ? A.payoff(h) : h.loan)}: a parcela anual continua a mesma, só que por menos anos.`, icon: '🏠', c: 'good' };
 };
+// a papelada do ano vira no máximo uma linha (js/sys/firma.js decide); sem o pacote, cada papel sai sozinho
+const papel = (k, t, c) => (B.sys.firma ? B.sys.firma.papel(k, t, c) : B.log(t, c));
 const tpRow = G => {
   try {
     const def = (B.MENU.career || []).find(x => x.id === 'tp_firma'); if (!def) return null;
@@ -951,7 +953,7 @@ const viewMeu = () => {
   }
   if (e.sd && !G.job) items.push({ h: 'Seguro-desemprego' }, { icon: '📄', t: `${e.sd.n} parcelas de ${R$(P(e.sd.v))}`, s: 'Pagas ao longo do próximo ano, se você continuar sem emprego' });
   if (e.pend.length) items.push({ h: 'Esperando resposta' }, ...e.pend.map(x => { const dd = B.jobDef(x.id); return { icon: '📱', t: dd ? dd.name : 'Vaga', s: `${x.co ? x.co.n + ' · ' : ''}"a gente te liga"` }; }));
-  const tp = c ? tpRow(G) : null; if (tp) items.push({ h: 'Gente da firma' }, tp);
+  const tp = c ? tpRow(G) : null, gv = B.sys.firma ? B.sys.firma.itens(G) : []; if (tp || gv.length) items.push({ h: 'Gente da firma' }, ...(tp ? [tp] : []), ...gv);
   if (e.h.length) {
     items.push({ h: 'Carteira de trabalho', r: `${e.h.length} ${e.h.length === 1 ? 'registro' : 'registros'}` });
     e.h.slice().reverse().forEach(x => {

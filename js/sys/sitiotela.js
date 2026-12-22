@@ -3,7 +3,7 @@
 'use strict';
 (function () {
 const B = window.B, C = B.sys.sitioCena, T = B.sys.sitioTxt, X = B.sys.sitio;
-const UI = () => B.ui;
+const UI = () => (B.uiDe ? B.uiDe('si') : B.ui);
 const S = (k, d) => B.stat(k, d);
 const P = x => B.price(x);
 const R$ = v => B.fmt(v);
@@ -118,7 +118,7 @@ X.view = () => {
   it.push({ icon: '🤝', t: 'Vizinhança', s: `${T.trato(s.vz)}, a festa junina e a feira de sábado`, go: true, fn: () => UI().push(vVz) });
   if (dono) {
     it.push({ icon: '🔨', t: 'Casa e obras', s: s.casa ? 'Forno, varanda, açude e outras despesas' : 'A casa está de pé por hábito', go: true, fn: () => UI().push(vObras) });
-    it.push({ icon: '🔑', t: 'Morar, cuidar, vender', s: `${pr === 'mora' ? 'Você mora aqui' : pr === 'longe' ? 'Você está longe' : s.md === 'raro' ? 'Você vem de vez em quando' : 'Você vem nos fins de semana'}${c ? ` · ${B.first(c)} no dia a dia` : ''}`, go: true, fn: () => UI().push(vQuem) });
+    it.push({ icon: '🔑', t: 'Morar, cuidar, vender', s: `${pr === 'mora' ? 'Você mora aqui' : pr === 'longe' ? 'Você está longe' : X.distante(G, s) ? 'Você vem nos feriados grandes' : s.md === 'raro' ? 'Você vem de vez em quando' : 'Você vem nos fins de semana'}${c ? ` · ${B.first(c)} no dia a dia` : ''}`, go: true, fn: () => UI().push(vQuem) });
   }
   if (!avo) it.push({ icon: '📒', t: 'Caderno do sítio', s: 'As contas, os antigos donos e o preço do ovo', go: true, fn: () => UI().push(vCad) });
   if (arr) it.push({ icon: '👋', t: 'Devolver a terra', s: `O arrendamento custa ${R$(Pr(3000))} por ano`, fn: act(() => devolve(G, s)) });
@@ -137,7 +137,7 @@ const causoJoga = async (G, s, k) => {
   if (o.compra) return compraArr(G, s);
   if (o.c && !paga(G, s, o.c)) return semGrana(o.c);
   s.cz = null; const r = o.f(G, s);
-  return Object.assign({ icon: k.ic, keep: true }, typeof r === 'string' ? { t: r } : r);
+  return Object.assign({ icon: k.ic, keep: true, hd: k.t.length <= 34 ? k.t : '' }, typeof r === 'string' ? { t: r } : r);
 };
 
 // ---------- roça ----------
@@ -375,14 +375,15 @@ const ovoR = v => 'R$ ' + (P(v * 100) / 100).toFixed(2).replace('.', ',');
 // ======================================================================
 // QUEM CUIDA, MORAR, VENDER
 // ======================================================================
-const trabalho = (G, s) => (!G.job ? 'sem' : B.officeJob(G) && X.net(s, G) >= 1 ? 'casa' : T.PF[s.pf].h <= 90 ? 'estrada' : 'longe');
+const trabalho = (G, s) => (!G.job ? 'sem' : B.officeJob(G) && X.net(s, G) >= 1 ? 'casa' : X.distante(G, s) ? 'longe' : T.PF[s.pf].h <= 90 ? 'estrada' : 'longe');
 const vQuem = () => {
   const G = B.G, s = st(G); if (!s || s.tp !== 'dono') return null;
   const it = [], c = T.cas(G, s), mora = X.mora(G), pode = X.aqui(G), ad = !menor(G), a = X.bem(G, s);
   if (!ad) { it.push({ note: 'Até você fazer 18 anos, a família resolve essa parte. A sua é não deixar a porteira aberta.' }); return { title: 'Morar, cuidar, vender', items: it }; }
   if (!mora) {
     it.push({ h: 'A sua presença' });
-    [['fds', '🚗', 'Todo fim de semana', `Gasolina: ${R$(Pr(T.PF[s.pf].comb))} por ano`], ['raro', '🗓️', 'De vez em quando', 'Sem caseiro, o mato assume']].forEach(([k, ic, n, d]) => it.push({ icon: ic, t: n, s: d, r: s.md === k ? 'agora' : '', fn: act(() => { s.md = k; return aviso(n + '.', ic); }) }));
+    if (X.distante(G, s)) it.push({ note: `Você mora ${B.sys.cidades.em(G.city)}, e o sítio fica perto ${B.sys.cidades.de(s.c)}. Não dá para ir e voltar num fim de semana: você vem nos feriados grandes.${c ? '' : ' Sem caseiro, o mato assume.'}` });
+    else [['fds', '🚗', 'Todo fim de semana', `Gasolina: ${R$(Pr(T.PF[s.pf].comb))} por ano`], ['raro', '🗓️', 'De vez em quando', 'Sem caseiro, o mato assume']].forEach(([k, ic, n, d]) => it.push({ icon: ic, t: n, s: d, r: s.md === k ? 'agora' : '', fn: act(() => { s.md = k; return aviso(n + '.', ic); }) }));
     if (pode && !G.royal) it.push({ icon: '🧳', t: 'Trocar a cidade pela roça', s: 'Morar aqui de vez. Dá para voltar', go: true, fn: act(() => mudar(G, s)) });
   } else { it.push({ note: `Você mora aqui${s.mv ? ' desde ' + s.mv : ''}.${s.est && G.job ? ` São ${T.PF[s.pf].h} minutos de estrada para trabalhar, e mais ${T.PF[s.pf].h} para voltar.` : ''}` }); it.push({ icon: '🏙️', t: 'Voltar para a cidade', s: 'O sítio continua seu', go: true, fn: act(() => voltar(G, s)) }); }
   it.push({ h: 'Caseiro' });
@@ -414,6 +415,7 @@ const mudar = async (G, s) => {
   const i = await UI().modal({ icon: '🧳', title: 'Trocar a cidade pela roça?', html, choices: ops.map(x => ({ t: x[0], cls: x[1] === 'vai' ? 'primary' : '' })) });
   const r = ops[i] && ops[i][1]; if (!r || st(G) !== s || !X.bem(G, s)) return null;
   if (r === 'larga' && B.sys.career && B.sys.career.quit) B.sys.career.quit(true);
+  if (X.distante(G, s)) { G.city = s.c; if (B.sys.cidades.track) B.sys.cidades.track(G); }
   s.est = r === 'vai' && w === 'estrada' ? 1 : 0; s.mv = G.year; G.home = s.uid; G.rent = null; B.setFlag('movedOut'); if (G.flags.comFilho) delete G.flags.comFilho;
   if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G); X.casaVz(G); if (G.hm) G.hm.intro = null;
   S('hap', 9); if (par) B.bond(par, [8, 2, -5][op]); if (teen) B.bond(teen, -4);

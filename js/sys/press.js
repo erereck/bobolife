@@ -79,7 +79,7 @@ P.facts = (G = B.G) => {
     petsN: Math.max(f.pets || 0, petsAll.length),
     partnersN: Math.max(f.partners || 0, npcs.filter(p => ['namorado', 'noivo', 'conjuge', 'ex', 'excon'].includes(p.rel)).length),
     // herdeiro que já entra casado (legado) não tem o contador: cônjuge, viuvez ou ex-cônjuge contam como casamento
-    mar: Math.max(f.marriages || 0, spouse || lateSpouse || npcs.some(p => p.rel === 'excon') ? 1 : 0), div: f.divorces || 0, spouse, lateSpouse,
+    mar: Math.max(f.marriages || 0, spouse || lateSpouse || npcs.some(p => p.rel === 'excon') ? 1 : 0), div: Math.max(f.divorces || 0, !spouse && npcs.some(p => p.rel === 'ex' && p.married != null) ? 1 : 0), spouse, lateSpouse,
     people: npcs.filter(p => p.rel !== 'pet').length,
     peopleAlive: npcs.filter(p => p.rel !== 'pet' && p.alive).length,
     friendsNow: npcs.filter(p => p.alive && (p.rel === 'amigo' || p.rel === 'melhoramigo')).length,
@@ -239,7 +239,7 @@ P.obit = (G = B.G) => {
     if (h) [head, irony] = h[1](c);
     else {
       head = pick([`Morre ${N}, que viveu ${B.anos(age)} sem incomodar ninguém (quase)`, `${theC(city)} se despede de ${N}`, `Morre ${N}${prof ? ', ' + lc1(prof) + ',' : ''} aos ${B.anos(age)}`]);
-      irony = pick(['A família pede discrição; a vizinhança já espalhou tudo no grupo do condomínio.', 'O grupo da família no zap está com 400 mensagens não lidas.', 'Amigos dizem que ainda não caiu a ficha — e que a ficha era de orelhão.', 'Especialistas resumem: "Foi uma vida e tanto. Meio boba, mas uma vida."']);
+      irony = pick(['A família pede discrição; a vizinhança já espalhou tudo no grupo do condomínio.', 'O grupo da família no zap está com 400 mensagens não lidas.', 'Amigos dizem que a ficha ainda está carregando. Parou nos 99%.', 'Especialistas resumem: "Foi uma vida e tanto. Meio boba, mas uma vida."']);
     }
   }
   const leave = [];
@@ -302,10 +302,18 @@ P.obit = (G = B.G) => {
     if (c2.music && c2.music.hits) tails.push(`Emplacou ${c2.music.hits === 1 ? 'um hit' : c2.music.hits + ' hits'} — e cantava em todo karaokê, sem dó.`);
     if (c2.act && c2.act.lvl >= 3) tails.push('Brilhou na TV e nunca mais conseguiu ir ao mercado em paz.');
     if (c2.pol && c2.pol.terms) tails.push(`Cumpriu ${c2.pol.terms === 1 ? 'um mandato' : c2.pol.terms + ' mandatos'} e prometeu, em todos, "a mudança que o povo merece".`);
-    if (f.topCareer) tails.push(pick(['Chegou ao topo da carreira e passou a chamar todo mundo de "meu querido".', 'Chegou ao topo da carreira e ganhou uma sala com vista — para o estacionamento.']));
+    const jog = G.ob && Array.isArray(G.ob.jg) ? G.ob.jg : [], esp = jog.length && B.obD && B.obD.ESP && B.obD.ESP[jog[jog.length - 1].m];
+    if (esp) tails.push(`Disputou os Jogos ${jog.length > 1 ? vezes(jog.length) + ' ' : ''}${esp.e} e guardou a credencial na gaveta dos talheres.`);
+    const inv = G.ce && Array.isArray(G.ce.l) ? G.ce.l.filter(I => !I.au).length : 0;
+    if (inv >= 3) tails.push(`Deixou ${inv} invenções, e a família ainda usa duas sem saber para que servem.`);
+    if (!js.length && (G.biz || []).length) tails.push(`Tocou o próprio negócio, ${G.biz[0].name}, e nunca conseguiu folga com a chefia, que era ${g('ele mesmo', 'ela mesma')}.`);
+    // quem viveu do palco, do campo ou do voto: a carreira vem primeiro, e o emprego comum vira "também"
+    if (tails.length && js.length) jobS = js.length <= 2 ? `Também trabalhou como ${js.join(' e como ')}.` : `Também passou por ${js.length} empregos, de ${js[0]} a ${js[js.length - 1]}.`;
+    const nEsp = tails.length, ult = fx.jobs[fx.jobs.length - 1];
+    if (f.topCareer) tails.push(pick(['Chegou ao topo da carreira e passou a chamar todo mundo de "meu querido".', ult && ((ult.req && ult.req.edu) || 0) >= 3 ? 'Chegou ao topo da carreira e ganhou uma sala com vista — para o estacionamento.' : 'Chegou ao topo da carreira e continuou chegando dez minutos antes.']));
     if (f.retired) tails.push(pick([`Aposentou-se e virou fiscal voluntári${o} de obras na calçada.`, 'Aposentou-se e passou a acordar às 5h só para não fazer nada.']));
     if (!js.length && !tails.length && age >= 25) jobS = `Nunca se rendeu ao sistema: não teve um emprego formal sequer. "Sou ${g('empreendedor', 'empreendedora')} de mim mesm${o}", dizia, do sofá.`;
-    paras.push([eduS, jobS, tails.length ? pick(tails) : ''].filter(Boolean).join(' '));
+    paras.push((nEsp ? [eduS, pick(tails.slice(0, nEsp)), jobS] : [eduS, jobS, tails.length ? pick(tails) : '']).filter(Boolean).join(' '));
   } else if (age >= 5) {
     const where = STAGE[e.stage];
     paras.push(where ? `Estava ${where}, e a professora garante: "Ia longe — ou, pelo menos, ia passar de ano."` : age >= 12 ? `Tinha largado a escola e jurava que ia ser ${g('influenciador', 'influenciadora')} digital.` : 'Ainda nem tinha começado a estudar direito, mas já sabia todas as músicas de abertura de desenho.');
@@ -314,12 +322,15 @@ P.obit = (G = B.G) => {
   if (age >= 16) {
     const s3 = [];
     const longo = fx.mar === 0 && (G.npcs || []).filter(p => ['noivo', 'namorado'].includes(p.rel) && (p.together || 0) >= 6).sort((x, y) => y.together - x.together)[0];
-    if (longo) s3.push(longo.rel === 'noivo' ? `Nunca marcou a data do casamento: foram ${B.anos(longo.together)} com ${B.first(longo)}, e a aliança de noivado nunca saiu do dedo.` : `Nunca se casou no papel. Foram ${B.anos(longo.together)} de namoro com ${B.first(longo)}, e o convite "sai ano que vem".`);
+    const antes = fx.mar === 0 && (G.npcs || []).filter(p => p.rel === 'ex' && p !== longo && (p.together || 0) >= 6).sort((x, y) => y.together - x.together)[0];
+    if (longo && antes) s3.push(`Nunca se casou no papel. Foram ${B.anos(antes.together)} com ${B.first(antes)} e ${longo.together} com ${B.first(longo)}. "Papel amassa", dizia.`);
+    else if (antes) s3.push(`Nunca se casou no papel, mas passou ${B.anos(antes.together)} com ${B.first(antes)}. "Papel amassa", dizia.`);
+    else if (longo) s3.push(longo.rel === 'noivo' ? `Nunca marcou a data do casamento: foram ${B.anos(longo.together)} com ${B.first(longo)}, e a aliança de noivado nunca saiu do dedo.` : `Nunca se casou no papel. Foram ${B.anos(longo.together)} de namoro com ${B.first(longo)}, e o convite "sai ano que vem".`);
     else if (fx.mar === 0 && age >= 30) s3.push(pick(['Nunca se casou: "Compromisso, só com a cama", repetia.', 'Nunca se casou e dizia que era por opção — da outra parte também.']));
     else if (fx.mar === 1 && fx.spouse) s3.push(`Foi casad${o} com ${B.first(fx.spouse)}, que agora herda a senha do Bobflix.`);
     else if (fx.mar >= 2) s3.push(`Casou-se ${vezes(fx.mar)}${fx.div ? ' e se divorciou ' + vezes(fx.div) : ''} — "otimismo", segundo os amigos.`);
     else if (fx.mar === 1 && fx.div >= 1) s3.push('Casou-se uma vez, divorciou-se uma vez e jurou "nunca mais" — por escrito, com firma reconhecida.');
-    else if (fx.mar >= 1 && fx.lateSpouse) s3.push(`Ficou viúv${o} de ${B.first(fx.lateSpouse)} e nunca mais deixou ninguém mexer no controle remoto.`);
+    else if (fx.mar >= 1 && fx.lateSpouse) { const nv = (G.npcs || []).filter(p => ['noivo', 'namorado'].includes(p.rel) && (p.together || 0) >= 1).sort((x, y) => y.together - x.together)[0]; s3.push(nv ? `Ficou viúv${o} de ${B.first(fx.lateSpouse)} e, quando já não esperava nada, abriu espaço no sofá para ${B.first(nv)}.` : `Ficou viúv${o} de ${B.first(fx.lateSpouse)} e nunca mais deixou ninguém mexer no controle remoto.`); }
     if (fx.partnersN >= 5) s3.push(`Teve ${fx.partnersN} namoros documentados (e outros que a família prefere esquecer).`);
     if (fx.kidsN) {
       const kAll = (G.npcs || []).filter(p => p.rel === 'filho'), gk = fx.grand;
@@ -336,7 +347,7 @@ P.obit = (G = B.G) => {
   const rec = G.record || [];
   if (fx.jailYears > 0) {
     const crimes = [...new Set(rec.filter(r => r.years > 0).map(r => r.crime))].slice(0, 2);
-    s4.push(`Passou ${B.anos(fx.jailYears)} atrás das grades${crimes.length ? ' por ' + joinE(crimes) : ''}, período que chamava de "intercâmbio".`);
+    s4.push(`Passou ${B.anos(fx.jailYears)} atrás das grades${crimes.length ? ' por ' + joinE([...new Set(crimes.map(x => String(x).replace(/ e fuga$/, '')))].concat(crimes.some(x => / e fuga$/.test(x)) ? ['tentar fugir'] : [])) : ''}, período que chamava de "intercâmbio".`);
   } else if (rec.length) s4.push(`Teve uma passagem pela delegacia por ${rec[0].crime}, assunto proibido nos almoços de domingo.`);
   if (fx.peakFame >= 40) {
     const clips = (G.press && G.press.clips) || [];
@@ -347,7 +358,7 @@ P.obit = (G = B.G) => {
   if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}${hoje(nw, G)}, que os herdeiros prometem dividir "sem briga" (o advogado riu).`);
   else if (nw < -1000) s4.push(`Deixa dívidas de ${money(-nw)}${hoje(-nw, G)} e um carnê das Casas Bobo em aberto.`);
   const fw = m => String(m.tg).split(' ')[0], np = t => String(t).replace(/\s*\([^)]*\)\s*$/, '');
-  const fts = feats.filter(m => !['⛓️', '🌠'].includes(m.icon) && (ICW[m.icon] ?? 3) >= 6 && !YOU.test(m.tg)).filter((m, i, a) => a.findIndex(x => fw(x) === fw(m)) === i).slice(0, 2);
+  const fts = feats.filter(m => !['⛓️', '🌠'].includes(m.icon) && (ICW[m.icon] ?? 3) >= 6 && !YOU.test(m.tg)).filter((m, i, a) => a.findIndex(x => fw(x) === fw(m) || (/Carnaval/.test(x.tg) && /Carnaval/.test(m.tg))) === i).slice(0, 2).sort((a, b) => a.age - b.age);
   if (s4.length < 2 && fts.length === 2 && age >= 14) s4.push(`Entre os grandes momentos: ${lcM(np(fts[0].tg))} (aos ${fts[0].age}) e ${lcM(np(fts[1].tg))} (aos ${fts[1].age}).`);
   if (s4.length < 2 && G.karma >= 85) s4.push('Doava sangue, ajudava velhinhas a atravessar a rua e devolvia troco errado.');
   else if (s4.length < 2 && G.karma <= 15) s4.push('Furava fila, estacionava em vaga de idoso e nunca devolveu um pote de sorvete emprestado.');
@@ -646,7 +657,7 @@ const PART = /^(Promovid[oa]|Contratad[oa]|Eleit[oa]|Pres[oa]\b|Transferid[oa]|H
 // minúscula só quando o momento começa com verbo/palavra comum ("Bidu brilhou na TV" fica como está)
 const OU = /^[A-ZÀ-Ý][a-zà-ÿ]{3,}ou$/; // pretérito de verbos em -ar: Estrelou, Recusou, Brilhou
 const YOU = /\b(te|você|Você|seu|sua|teu|tua|contigo)\b/; // momentos escritos em 2ª pessoa não viram manchete
-const lcM = t => { const w = String(t).split(' ')[0].replace(/[,.:;!]+$/, ''); return PRES[w] || OU.test(w) || PART.test(t) || /^(Primeir[oa]|Nasceu|Medalha|Festa|Viagem|Canal|Gol|Sonho|Realizou|Concluiu|Mochilão|Fez|Foi|Passou|Ficou)$/.test(w) ? lc1(t) : t; };
+const lcM = t => { if (/^(Primeiro|Segundo|Terceiro|Quarto|Quinto|Sexto|Último|Casamento|Título) /.test(t)) return 'o ' + lc1(t); if (/^(Primeira|Segunda|Terceira|Última|Formatura|Medalha|Festa|Viagem) /.test(t)) return 'a ' + lc1(t); const w = String(t).split(' ')[0].replace(/[,.:;!]+$/, ''); return PRES[w] || OU.test(w) || PART.test(t) || /^(Primeir[oa]|Nasceu|Medalha|Festa|Viagem|Canal|Gol|Sonho|Realizou|Concluiu|Mochilão|Fez|Foi|Passou|Ficou|Segund[oa]|Terceir[oa]|Quart[oa]|Quint[oa]|Último|Última|Casamento|Casou-se|Formou-se|Formatura|Aposentou-se|Campeão|Campeã|Título|Disco|Deixou)$/.test(w) ? lc1(t) : t; };
 P.momentHead = (N, t) => {
   t = String(t || '').trim(); let m;
   if (!t || BORING.test(t)) return null;

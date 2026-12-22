@@ -214,7 +214,7 @@ B.ev({
 
 B.ev({
   id: 'md_teen_namoro', min: 38, max: 62, p: 0.04,
-  setup: () => { const k = filhoEntre(14, 19); if (!k) return null; const g = B.chance(0.5) ? 'm' : 'f'; return { k, g, n: B.firstName(g, B.G.country) }; },
+  setup: () => { const k = filhoEntre(14, 19); if (!k) return null; const g = B.chance(0.5) ? 'm' : 'f'; return { k, g, n: B.freshName(g, B.G.country) }; },
   icon: '💘', title: 'Almoço de apresentação',
   text: (G, c) => `${B.first(c.k)} vai trazer ${c.g === 'f' ? 'a namorada' : 'o namorado'}, ${c.n}, pro almoço de domingo. Pediu, pelo amor de Deus, pra você "agir normal".`,
   choices: [

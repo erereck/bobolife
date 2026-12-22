@@ -34,7 +34,7 @@ const retired = G => !!(G.flags.retired || G.flags.a_aposentado);
 const desemp = G => !G.job && !G.prison && !retired(G) && !B.inSchool() && B.comum(G) && !(G.career && (G.career.special || (G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) && !((G.biz || []).length);
 
 // colegas (NPC existente ou só um nome; vira NPC quando a relação muda)
-const nomeNovo = g => { g = g || (B.chance(0.5) ? 'm' : 'f'); return { p: null, n: B.firstName(g, B.G.country), cg: g }; };
+const nomeNovo = g => { g = g || (B.chance(0.5) ? 'm' : 'f'); return { p: null, n: B.freshName(g, B.G.country), cg: g }; };
 const colegaCtx = () => { const p = B.pick(B.npcs('colega')); return p ? { p, n: B.first(p), cg: p.g } : nomeNovo(); };
 const oc = c => (c.cg === 'f' ? 'a' : 'o');
 const elec = c => (c.cg === 'f' ? 'ela' : 'ele');
@@ -663,7 +663,7 @@ B.ev({ id: 'wk_tr_estrada', min: 21, max: 70, p: PC, cond: isJob('caminhoneiro')
   choices: [
     { t: () => `Trocar o pneu ${B.g('sozinho', 'sozinha')}`, fx: () => { B.stat('hea', -2); perf(3); return `Você trocou o pneu em 40 minutos sob a luz do celular e chegou só duas horas atrasad${B.o()}. ${B.g('Guerreiro', 'Guerreira')} da estrada.`; } },
     { t: 'Ir até o posto pedir ajuda', fx: () => { B.money(-P(25)); B.stat('hap', 4); return 'Um borracheiro sonolento resolveu tudo e você ainda comeu o maior pastel de vento do Brasil. Era só vento mesmo, mas era muito.'; } },
-    { t: 'Chamar alguém no rádio', fx: () => { if (B.chance(0.6)) { const p = B.newNpc({ rel: 'amigo', g: 'm', first: B.firstName('m', B.G.country), age: B.rand(35, 60), bond: B.rand(55, 70) }); p.job = 'Caminhoneiro'; B.stat('hap', 3); return { t: `Um caminhoneiro de apelido "Lobo Solitário" apareceu e ajudou. Você e ${B.first(p)} viraram parceiros de estrada.`, c: 'good' }; } return 'Ninguém respondeu no rádio, só alguém cantando sertanejo. Você esperou o sol nascer e trocou o pneu.'; } }
+    { t: 'Chamar alguém no rádio', fx: () => { if (B.chance(0.6)) { const p = B.newNpc({ rel: 'amigo', g: 'm', first: B.freshName('m', B.G.country), age: B.rand(35, 60), bond: B.rand(55, 70) }); p.job = 'Caminhoneiro'; B.stat('hap', 3); return { t: `Um caminhoneiro de apelido "Lobo Solitário" apareceu e ajudou. Você e ${B.first(p)} viraram parceiros de estrada.`, c: 'good' }; } return 'Ninguém respondeu no rádio, só alguém cantando sertanejo. Você esperou o sol nascer e trocou o pneu.'; } }
   ] });
 
 B.ev({ id: 'wk_tr_manobrista', min: 18, max: 65, p: PC, cond: isJob('manobrista'), icon: '🏎️', title: 'O carro de luxo',

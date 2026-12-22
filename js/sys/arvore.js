@@ -1096,7 +1096,7 @@ B.addMenu('people', { id: 'ar', order: 30, top: true, prison: true, space: true,
 B.DEATH.push({ id: 'ar', order: 86, html: G => {
   try {
     const V = vidas(G), eu = V[V.length - 1], antes = new Set(V.slice(0, -1).flatMap(v => FEITO.filter(t => v.T[t] && X.TAG[t].y).map(t => X.TAG[t].y[0]))), nv = simbolos(G).filter(z => FEITO.some(t => eu.T[t] && X.TAG[t].y && X.TAG[t].y[0] === z.y) && !antes.has(z.y));
-    return `<div class="ar-dt">${brasao(G, { nu: true })}<div><b>${esc(osS(G))}, ${esc(famaTxt(G))}</b><small>${esc(nv.length ? `${antes.size ? 'O brasão ganhou' : 'No brasão ficou'} ${lista(nv.slice(0, 4).map(z => z.n))}.` : 'O brasão continua como estava, e a família continua a mesma.')}</small></div></div>`;
+    return `<div class="ar-dt">${brasao(G, { nu: true })}<div><b>${esc(osS(G))}, ${esc(famaTxt(G))}</b><small>${esc(nv.length ? `${antes.size ? 'O brasão ganhou' : nv.length > 1 || /^(as|os) /.test(nv[0].n) ? 'No brasão ficaram' : 'No brasão ficou'} ${lista(nv.slice(0, 4).map(z => z.n))}.` : 'O brasão continua como estava, e a família continua a mesma.')}</small></div></div>`;
   } catch (e) { console.error('ar óbito', e); return ''; }
 } });
 

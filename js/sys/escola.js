@@ -208,11 +208,12 @@ const ensureStaff = G => {
 
 // ---------- trio de colegas (amigos da mesma idade; se faltar, colegas novos entram como amigos) ----------
 const FORA = ['inimigo', 'ex', 'excon', 'conjuge', 'noivo', 'sogro', 'filho', 'neto', 'mae', 'pai', 'chefe'];
-const trio = () => st().trio.map(id => B.G.npcs.find(p => p.id === id)).filter(p => p && p.alive && !FORA.includes(p.rel));
+const mudou = p => !!(B.G.am && B.G.am.lg && B.G.am.lg[p.id]); // foi morar em outra cidade (turma de amizades.js): não divide mais a sala
+const trio = () => st().trio.map(id => B.G.npcs.find(p => p.id === id)).filter(p => p && p.alive && !FORA.includes(p.rel) && !mudou(p));
 // s.ex: quem ficou na escola antiga (continua amigo, mas não volta pra turma)
 const fillTrio = G => {
   const s = st(), live = trio(), ex = Array.isArray(s.ex) ? s.ex : [];
-  const cand = B.friends().filter(p => !live.includes(p) && Math.abs(p.age - G.me.age) <= 1 && !ex.includes(p.id));
+  const cand = B.friends().filter(p => !live.includes(p) && !mudou(p) && Math.abs(p.age - G.me.age) <= 1 && !ex.includes(p.id));
   while (live.length < 2 && cand.length) live.push(cand.splice(R(0, cand.length - 1), 1)[0]);
   // colega novo: nome que não seja de professor da etapa nem da família
   const prof = new Set(staffL().map(x => x.n));
@@ -262,7 +263,7 @@ B.on('year', G => {
     s.trio = s.trio.filter(id => id !== sai.id);
     fillTrio(G);
     const novo = trio().find(p => p !== sai && !antes.includes(p));
-    if (novo) B.log(`Troca de turma no ${anoN()}º ano${E().stage === 'medio' ? ' do Ensino Médio' : ''}: ${F(sai)} foi para a outra sala. Vocês prometeram almoçar juntos todo dia, e ${F(novo)} ocupou a carteira vaga do seu lado.`);
+    if (novo) B.log(`Troca de turma no ${anoN()}º ano${E().stage === 'medio' ? ' do Ensino Médio' : ''}: ${F(sai)} foi para a outra sala. Vocês prometeram ${B.gpar(sai, 'almoçar juntos', 'almoçar juntas')} todo dia, e ${F(novo)} ocupou a carteira vaga do seu lado.`);
   }
 }, 40);
 
@@ -479,8 +480,8 @@ B.ev({
   fx: (G, c) => {
     const p = c.p;
     if (!p) {
-      if (!c.co) return 'Sem tio, avó nem primo por perto, você convidou a tia da cantina pra ser sua madrinha de formatura. Ela chorou mais que você no ensaio.';
-      return `Sem tio, avó nem primo por perto, você convidou ${oN(c.co)} pra ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'} de formatura. ${Ele(c.co)} chorou no ensaio e negou depois.`;
+      if (!c.co) return 'Em vez de um parente, você convidou a tia da cantina pra ser sua madrinha de formatura. Ela chorou mais que você no ensaio.';
+      return `Em vez de um parente, você convidou ${oN(c.co)} pra ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'} de formatura. ${Ele(c.co)} chorou no ensaio e negou depois.`;
     }
     B.bond(p, 5); st().pad = p.id;
     return fresh('es_padrinho3', [

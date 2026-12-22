@@ -480,7 +480,8 @@ const FRAME = {
     (c, bom) => `🛰️ A notícia chegou a Marte com vinte minutos de atraso: ${c}. ${bom ? 'Você comemorou flutuando, o que é bem mais difícil do que parece.' : 'Pela janela, só poeira vermelha. Combinou com o momento.'}`
   ]
 };
-const modo = G => (G.prison ? 'pr' : B.away() ? 'sp' : fora(G) ? 'ab' : '');
+let saindo = false; // o ano em que a pena acaba (crime.js solta depois deste gancho): já conta como rua
+const modo = G => (G.prison && !saindo ? 'pr' : B.away() ? 'sp' : fora(G) ? 'ab' : '');
 const render = (G, s, kind, x) => {
   const D = L[kind]; if (!D) return '';
   const md = modo(G);
@@ -704,7 +705,7 @@ const socioYear = (G, s) => {
 };
 
 const INTRO = [
-  x => `⚽ Você já canta o hino do ${x.T} inteiro, errando só a parte difícil, e chama ${x.M} de "meu amigo". (Ações → Meu time)`,
+  x => `⚽ Você já canta o hino do ${x.T} inteiro, errando só a parte difícil, e chama ${x.M} de "${/^a /i.test(x.M) ? 'minha amiga' : 'meu amigo'}". (Ações → Meu time)`,
   x => `⚽ Aos ${x.a} anos você sabe três coisas: seu nome, seu endereço e a escalação do ${x.T}. (Ações → Meu time)`,
   x => `⚽ Você descobriu que o ${x.T} tem um rival, o ${x.R}, e passou a desconfiar de tudo que é ${TEAMS[x.rk].cor}. Inclusive do seu tênis. (Ações → Meu time)`
 ];
@@ -713,6 +714,7 @@ const INTRO = [
 B.on('year', G => {
   if (!G || G.dead || !G.me) return;
   try {
+    saindo = !!(G.prison && !G.prison.ag && G.prison.left <= 1);
     if (!G.tc || !G.tc.ok) initOld(G);
     const s = st(G), a = G.me.age;
     socioYear(G, s);
@@ -731,7 +733,7 @@ B.on('year', G => {
     // paixão: cresce na infância com quem batizou por perto, esfria devagar sem ir ao estádio nem nada
     if (a < 13 && byNpc(G, s)) s.fv = B.clamp(s.fv + 1);
     else if (a >= 25 && (s.act == null || G.year - s.act > 3) && B.chance(0.5)) s.fv = B.clamp(s.fv - 1, 5, 100);
-  } catch (e) { console.error('time', e); }
+  } catch (e) { console.error('time', e); } finally { saindo = false; }
 }, 56);
 
 B.on('newLife', (G, legacy, old) => {

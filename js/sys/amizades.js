@@ -152,6 +152,7 @@ const PIADA = [
 ];
 // procura o membro da piada (também numa vida anterior, para o legado)
 const piadaDe = (s, look) => {
+  if (s && s.pjx) return s.pjx; // piada que aconteceu de verdade (adolescencia.js)
   const pj = s && Array.isArray(s.pj) ? s.pj : null; const d = pj && PIADA[pj[0]];
   if (!d) return 'aquela história que ninguém de fora entende';
   const p = d.p ? look(pj[1]) : null;
@@ -333,7 +334,7 @@ const despedida = (G, s) => {
 const ultimo = (G, s, recem) => {
   if (s.ult || G.me.age < 55 || s.ids.length < 3) return false;
   if ((G.evDone || {}).ol_ultimo_turma != null) return false;
-  const ms = membros(); if (ms.some(p => p.alive && (AMIG.includes(p.rel) || PAR.includes(p.rel)))) return false;
+  const ms = membros(); if (ms.some(p => p.alive)) return false;
   const mt = ms.filter(p => !p.alive); if (mt.length < 2) return false;
   s.ult = G.year; mk('ult');
   const c = { p: recem, mt, G }, tot = s.ids.length + 1, outros = mt.filter(p => p !== recem);
@@ -838,10 +839,14 @@ reencontro('am_dez', 10, 0.55, (G, c) => {
   const antes = G.me.age - c.n < 18 ? 'aparelho nos dentes, franja e zero boletos' : 'cabelo, energia e zero boletos';
   return { t: vary('r10', [
     () => `${Ext(c.n)} anos de turma ${NM()}! ${F(c.a)} achou a primeira foto do grupo, de ${st().y0}, e a turma refez a pose no mesmo lugar. Antes: ${antes}. Agora: olheiras, boletos e a mesma risada.`,
-    () => `A turma fez ${ext(c.n)} anos e comemorou com bolo e um vídeo montado por ${F(c.a)}: as piores fotos de cada um, em ordem cronológica. Você aparece de boca aberta em todas.`
+    () => `A turma fez ${ext(c.n)} anos e comemorou com bolo e um vídeo montado por ${F(c.a)}: as piores fotos de cada um, em ordem cronológica. Você aparece de boca aberta em todas.`,
+    () => `${Ext(c.n)} anos de turma ${NM()}. ${F(c.a)} levou um bolo e uma vela só, porque ninguém concordou sobre a data certa. Cantaram do mesmo jeito.`,
+    () => `Fez ${ext(c.n)} anos que a turma ${NM()} existe. Marcaram às oito, chegaram às nove e meia, e ${F(c.a)} ainda disse “como sempre” ao ver você na porta.`,
+    () => `No aniversário de ${ext(c.n)} anos da turma, cada um contou a primeira lembrança que tinha dos outros. ${F(c.a)} lembrava do seu tênis. Só do tênis.`
   ], c) + veioDeLonge(G), c: 'good' };
 });
 reencontro('am_vinte', 20, 0.55, (G, c) => {
+  if (AM.vinte) { const r = AM.vinte(G, c); if (r) return r; } // turma com história de adolescência (adolescencia.js)
   const vivos = naTurma(); if (!vivos.length) return null;
   const s = st(G), volta = c.sm[0] || null;
   if (volta && B.chance(0.6)) { volta.rel = 'amigo'; volta.bond = Math.max(volta.bond || 0, 45); delete s.sm[volta.id]; mk('volta', volta.id); }
@@ -1108,7 +1113,7 @@ const MK = {
   bb: m => m[2] && ['🍼', `${F(m[2])} teve o primeiro bebê da turma`],
   bbeu: m => m[2] && ['🍼', `Primeiro bebê da turma: ${F(m[2])}, ${B.gp(m[2], 'seu filho', 'sua filha')}`],
   doe: m => m[2] && ['🏥', `${F(m[2])} adoeceu` + (m[2].alive ? ' e se recuperou' : '')],
-  r10: () => ['📸', 'Dez anos de turma'], r20: () => ['🥂', 'Vinte anos de turma'], r30: () => ['🥂', 'Trinta anos de turma'], r50: () => ['🎖️', 'Cinquenta anos de turma'],
+  r10: () => ['📸', 'Dez anos de turma'], r20: () => ['🥂', 'Vinte anos de turma'], r30: () => ['🥂', 'Trinta anos de turma'], r40: () => ['🥂', 'Quarenta anos de turma'], r50: () => ['🎖️', 'Cinquenta anos de turma'],
   mor: m => m[2] && ['🕯️', `${F(m[2])} partiu`],
   ult: () => ['🕯️', `Você ficou sendo ${B.g('o último', 'a última')} da turma`]
 };
@@ -1131,7 +1136,7 @@ const rowVivo = (G, p) => {
 const viewTurma = () => {
   const G = B.G, s = st(G);
   if (!s.nm) return { title: 'Minha turma de amigos', items: [
-    { empty: G.me.age < 15 ? 'Turma de verdade costuma nascer lá pelos 15 anos. Até lá, é amizade de recreio.' : 'Ainda não rolou uma turma. Amizade de verdade às vezes demora: faça amigos e cuide deles, que ela aparece.' },
+    { empty: G.me.age < 15 ? 'Turma de verdade costuma nascer lá pelos 12 anos. Até lá, é amizade de recreio.' : 'Ainda não rolou uma turma. Amizade de verdade às vezes demora: faça amigos e cuide deles, que ela aparece.' },
     { icon: '🤝', t: 'Fazer amigos', s: 'Conhecer gente nova', fn: () => UI().act(B.sys.people.makeFriend) }
   ] };
   const items = [];
@@ -1167,6 +1172,7 @@ const viewTurma = () => {
   }
   const ida = G.year - s.y0, sub = `Desde ${s.y0} · ${ida < 1 ? 'grupo novinho' : B.anos(ida) + ' de grupo'} · turma ${ORI[s.ori] || 'de sempre'}`;
   const top = `<div class="am-top"><div class="am-nm">💬 ${esc(s.nm)}</div><div class="am-sub">${esc(sub)}</div><div class="am-pj">😂 Piada interna: ${esc(piada())}</div></div>`;
+  if (AM.extra) AM.extra(G, items); // lugar, código, arcos e a lata (adolescencia.js)
   return { title: 'Minha turma de amigos', top, items };
 };
 const renomear = async () => {
@@ -1181,7 +1187,7 @@ const renomear = async () => {
   return { t: `Você mudou o nome do grupo para “${n}”. ${a ? F(a) + ' reclamou por dez minutos e depois mudou a foto do grupo pra combinar.' : 'Ninguém reclamou. Ninguém respondeu, também.'}`, icon: '✏️', keep: true };
 };
 B.addMenu('people', {
-  id: 'am', order: 14, min: 13, top: true,
+  id: 'am', order: 14, min: 12, top: true,
   cond: G => temTurma(G) || G.me.age >= 26,
   item: G => {
     const s = st(G);
@@ -1332,6 +1338,7 @@ B.on('newLife', () => ganchos(), 6);
 
 // exposto para testes e outros pacotes
 AM.state = st;
+AM.reencontro = (id, n, p, fx) => { ANIV.push([id, n]); return reencontro(id, n, p, fx); };
 AM.membros = membros;
 AM.amigos = amigos;
 AM.isMembro = isMembro;

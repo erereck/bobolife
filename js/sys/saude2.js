@@ -66,7 +66,7 @@ const leva = () => {
 const levou = (l, aonde) => (l.q ? `${cap(l.q)} ${l.pl ? 'te levaram' : 'te levou'} ${aonde}` : `Você foi levad${o()} ${aonde}`);
 // menor de idade: quem paga são os pais (health.js); adulto paga do bolso
 const paga = c => (!c ? true : HL() && HL().payCare ? HL().payCare(c) : B.pay(c));
-const semGrana = c => (B.age() < 18 ? `Seus pais não têm ${R$(c)} para isso agora.` : `Custa ${R$(c)}, e você não tem.`);
+const semGrana = c => (B.age() < 18 ? `${cap(B.quemCria('não tem', 'não têm'))} ${R$(c)} para isso agora.` : `Custa ${R$(c)}, e você não tem.`);
 
 // ======================================================================
 // plano de saúde: faixas etárias da ANS (a última é aos 59, no máximo 6x a primeira)
@@ -127,7 +127,7 @@ const dor = (G, s, a) => {
   else if (via === 'part') { const c = P(1200); B.money(-c); r = `O dentista particular fez o canal em duas sessões. A dor foi embora junto com ${R$(c)}.`; }
   else if (via === 'sus') r = ext ? fp('dorext', ['No pronto-atendimento do posto, o veredito veio rápido: "esse não tem mais salvação". O dente saiu; ficou uma janelinha no sorriso.', 'A dentista do posto examinou, suspirou e arrancou. Era isso ou mais uma noite em claro. Você ficou com um buraco e a paz.'])
     : 'No posto, a dentista aliviou a dor no mesmo dia e te encaminhou pro canal no centro de especialidades do SUS. Levou umas semanas, mas saiu de graça.';
-  else r = ext ? 'No atendimento odontológico público da cidade, depois de muita mímica pra explicar onde doía, o dente saiu.' : 'No atendimento odontológico público da cidade, resolveram com um canal e muita mímica pra explicar onde doía.';
+  else r = ext ? 'No atendimento odontológico público da cidade, você apontou para o dente e abriu bem a boca. O dente saiu.' : 'No atendimento odontológico público da cidade, você apontou para o dente, e resolveram com um canal. Levou uma tarde e meia.';
   B.log(`${dorTxt()} ${r}`, 'bad');
 };
 const fimAparelho = (G, s, a) => {
@@ -159,7 +159,9 @@ const visitaKid = (G, s, a) => {
     `Dentista de rotina: zero cárie. ${l.q ? cap(l.q) + (l.pl ? ' comemoraram' : ' comemorou') : 'Você comemorou'} como se fosse gol.`
   ]) : fp('teenok', [
     'Dentista de rotina: tudo limpo. Ele elogiou seu fio dental, e você nem sabia que usava direito.',
-    'Limpeza no dentista sem nenhuma cárie. Você saiu de lá passando a língua nos dentes como quem estreia tênis novo.'
+    'Limpeza no dentista sem nenhuma cárie. Você saiu de lá passando a língua nos dentes como quem estreia tênis novo.',
+    'Dentista: nada para arrumar. A consulta durou seis minutos, e a sala de espera, uma hora e vinte.',
+    'Dente nenhum reclamou este ano. O dentista fechou a ficha e perguntou se você queria uma bala. Era teste.'
   ]);
   if (recAp && royal()) { s.ap = y; B.setFlag('tn_aparelho', y); t += ' O dentista da Casa Real recomendou aparelho, e lá se foram uns dois anos de borrachinha nas cores da bandeira do reino.'; }
   else if (recAp) {
@@ -549,7 +551,7 @@ const atender = async (k, o2) => {
   if (B.used(lim)) return { t: o2.ja, icon: o2.icon };
   if (s.fq && s.fq.k === k) return { t: `Você já está na fila ${s.fq.br ? 'do SUS' : 'da rede pública'} para isso. A vaga sai no ano que vem.`, icon: '⏳' };
   const ops = opcoes(G, s, k).filter(x => !(o2.semPlano && x.v === 'plano'));
-  if (o2.preco != null && !royal()) ops.push({ v: 'part', t: `Particular · ${R$(o2.preco)}${a < 18 ? ' (seus pais pagam)' : ''}`, c: o2.preco });
+  if (o2.preco != null && !royal()) ops.push({ v: 'part', t: `Particular · ${R$(o2.preco)}${a < 18 ? ` (${B.quemCria('paga', 'pagam')})` : ''}`, c: o2.preco });
   if (o2.extra) ops.push(...o2.extra.filter(Boolean));
   const i = await UI().modal({ icon: o2.icon, title: o2.title, text: o2.text, choices: ops.map((x, j) => ({ t: x.t, cls: j === 0 ? 'primary' : '' })).concat([{ t: 'Agora não' }]) });
   const op = ops[i]; if (!op) return null;
@@ -571,12 +573,12 @@ SD.checkup = () => {
 SD.dentista = () => {
   const s = st(), a = B.age();
   if (a < 3) return null;
-  return atender('den', { icon: '🦷', title: 'Dentista', text: `Última ida: ${ago(s.dt)}.${s.cr ? ' No particular, o preço já inclui as obturações.' : ''}${a < 18 ? ' Quem paga são seus pais.' : ''}`, ja: 'Você já foi ao dentista este ano.', preco: P(250 + 250 * Math.min(3, s.cr || 0)) });
+  return atender('den', { icon: '🦷', title: 'Dentista', text: `Última ida: ${ago(s.dt)}.${s.cr ? ' No particular, o preço já inclui as obturações.' : ''}${a < 18 ? ' ' + B.cap(B.quemCria('paga', 'pagam')) + '.' : ''}`, ja: 'Você já foi ao dentista este ano.', preco: P(250 + 250 * Math.min(3, s.cr || 0)) });
 };
 SD.oculista = () => {
   const s = st(), a = B.age();
   if (a < 4) return null;
-  return atender('ocu', { icon: '👁️', title: 'Oculista', text: `Última consulta: ${ago(s.ol)}. Óculos e lentes são pagos à parte.${a < 18 ? ' Quem paga são seus pais.' : ''}`, ja: 'Você já foi ao oculista este ano.', preco: P(350) });
+  return atender('ocu', { icon: '👁️', title: 'Oculista', text: `Última consulta: ${ago(s.ol)}. Óculos e lentes são pagos à parte.${a < 18 ? ' ' + B.cap(B.quemCria('paga', 'pagam')) + '.' : ''}`, ja: 'Você já foi ao oculista este ano.', preco: P(350) });
 };
 SD.siso = () => (B.age() < 16 || !st().siR || st().si === 'ok') ? null : atender('sis', { icon: '🦷', title: 'Tirar o siso', text: 'Um siso torto, uma cadeira de dentista e uns dias de sorvete pela frente.', ja: 'Uma cirurgia de dente por ano já está ótimo.', preco: P(1200) });
 SD.protese = () => {

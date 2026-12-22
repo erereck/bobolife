@@ -48,7 +48,7 @@ const seu = p => gp(p, 'seu', 'sua');
 const Seu = p => gp(p, 'Seu', 'Sua');
 const rel = p => B.relName(p).toLowerCase();
 const pl = (p, m, f) => (B.G.me.g === 'f' && p && p.g === 'f') ? f : m; // "você e X": feminino só se as duas forem mulheres
-const low = t => (t && t.length > 1 && t[1] === t[1].toLowerCase()) ? t[0].toLowerCase() + t.slice(1) : t;
+const low = t => (t && t.length > 1 && t[1] === t[1].toLowerCase() && !/^DJ/.test(t)) ? t[0].toLowerCase() + t.slice(1) : t;
 const num = (lo, hi) => B.rand(lo, hi);
 
 const livre = G => !!G && !!G.me && !G.dead && !G.prison && !B.away();
@@ -438,7 +438,7 @@ auto({ id: 'ph_51_niver', min: 51, max: 60, p: 0.14, icon: '🎁', t: [
 // ---------- trabalho na vida adulta: marcos de tempo de casa (qualquer profissão; quartel tem frases próprias) ----------
 const temJob = G => !!(G.job && !G.job.custom && !/^ml_/.test(G.job.id));
 const firmaJ = G => temJob(G) && !INFORMAL.test(G.job.id);
-auto({ id: 'ph_job_10anos', min: 28, max: 64, p: 0.25, icon: '🎂', cond: G => temJob(G) && (G.job.yrs || 0) >= 10, t: [
+auto({ id: 'ph_job_10anos', min: 28, max: 64, p: 0.25, icon: '🎂', cond: G => temJob(G) && (G.job.yrs || 0) >= 10 && G.job.yrs <= 12, t: [
   () => firmaJ(B.G) && 'Você completou dez anos de casa. Ganhou um broche, um bolo de padaria e um e-mail do RH com o seu nome escrito errado.',
   () => firmaJ(B.G) && 'Dez anos no mesmo emprego: você já sabe qual cadeira range, qual micro-ondas esquenta de verdade e quem rouba iogurte da geladeira.',
   () => !firmaJ(B.G) && 'Dez anos no mesmo batente: a vizinhança inteira te chama pelo apelido, e quem chegou depois acha que você sempre esteve ali.'
@@ -548,7 +548,7 @@ auto({ id: 'ph_80_memoria', min: 80, max: 120, p: 0.1, icon: '🧠', t: [
   () => 'Você esqueceu o que ia buscar na cozinha, mas aproveitou a viagem e passou um café.'
 ] });
 auto({ id: 'ph_80_tecno', min: 80, max: 120, p: 0.08, icon: '📞', t: [
-  () => 'Você aprendeu a fazer chamada de vídeo e agora liga pra todo mundo mostrando só a testa e o teto.',
+  () => 'Você ainda faz chamada de vídeo, como antigamente, e liga pra todo mundo mostrando só a testa e o teto.',
   () => 'Você mandou uma figurinha de "feliz aniversário" no grupo errado. Três pessoas te deram parabéns de volta.',
   () => 'Você descobriu os vídeos de receita no celular e assiste por horas. Nunca fez nenhuma: prefere as suas.'
 ] });

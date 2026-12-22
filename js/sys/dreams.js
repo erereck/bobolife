@@ -65,7 +65,7 @@ B.on('afterYear', G => {
     }
   }
   // crise existencial: sonho esquecido
-  if (G.dream && !G.dreamDone && a >= 45 && a % 10 === 5 && !G.prison && !G.dead && B.chance(0.6)) D.choose(G, true);
+  if (G.dream && !G.dreamDone && a >= 45 && a % 10 === 5 && !G.prison && !G.dead && (G.flags.dreamDe || 0) < 2 && B.chance(0.6)) { G.flags.dreamDe = (G.flags.dreamDe || 0) + 1; D.choose(G, true); }
 }, 94);
 
 // descoberta da orientação na adolescência
@@ -89,9 +89,9 @@ D.tutorial = () => {
   if (B.meta.tut) return;
   B.meta.tut = true; B.saveMeta();
   B.ui.modal({
-    icon: '👋', title: 'Como se joga',
-    html: '<b>➕ +1 ANO</b> faz você envelhecer. Eventos vão aparecer e você decide.<br><br><b>💼 Carreira · 🏠 Bens · 👥 Pessoas · ⚡ Ações</b> têm centenas de coisas para fazer a cada ano.<br><br>Toque no seu <b>avatar</b> para ver sua ficha. Ao morrer, continue como um dos seus <b>filhos</b>.',
-    choices: [{ t: 'Bora viver! 🎉', cls: 'primary' }]
+    icon: '👋', title: 'Antes do primeiro ano',
+    html: '🙂 Toque no seu <b>rosto</b>, lá em cima, para abrir a sua ficha.<br><br>✉️ Linha do diário com <b>borda tracejada</b> é um convite. Pode tocar.<br><br>🔤 Letra pequena? Em <b>☰ → Ajustes</b> tem texto maior, contraste e som.',
+    choices: [{ t: 'Agora sim 🎉', cls: 'primary' }]
   });
 };
 

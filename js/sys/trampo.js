@@ -303,7 +303,7 @@ B.on('afterYear', G => {
   const p = B.pick(c), v = P(80);
   if (B.pay(v)) {
     B.bond(p, 6);
-    B.log(B.freshPick('tp_amigo_secreto', [`No amigo secreto da firma, você tirou ${nome(p)} e deu uma caneca escrita "a melhor parte do dia" (${R$(v)}, com chocolate). ${nome(p)} usa a caneca até hoje, e você não sabe se é elogio.`, `No amigo secreto da firma, você tirou ${nome(p)}. Gastou ${R$(v)} num kit de café e acertou em cheio: ${ele(p)} chorou na frente de todo mundo e culpou a cebola do salgadinho.`, `Amigo secreto da firma: você tirou ${nome(p)} e fez a descrição mais longa da história ("gosta de café, odeia segunda, tem um coração enorme"). O presente custou ${R$(v)}. A descrição valeu mais.`]), 'good');
+    B.log(B.freshPick('tp_amigo_secreto', [`No amigo secreto da firma, você tirou ${nome(p)} e deu uma caneca escrita "a melhor parte do dia" (${R$(v)}, com chocolate). ${nome(p)} usa a caneca até hoje, e você não sabe se é elogio.`, `No amigo secreto da firma, você tirou ${nome(p)}. Gastou ${R$(v)} num kit de café e acertou em cheio: ${ele(p)} chorou na frente de todo mundo e culpou a cebola do salgadinho.`, `Amigo secreto da firma: você tirou ${nome(p)} e fez a descrição mais longa da história ("gosta de café, odeia segunda, tem um coração enorme"). O presente custou ${R$(v)}. A descrição valeu mais.`].concat(B.sys.firma ? B.sys.firma.amigo(nome(p), R$(v)) : [])), 'good');
   } else { B.bond(p, 2); B.log(`No amigo secreto da firma, você tirou ${nome(p)}. Sem dinheiro, deu um bombom e um bilhete. ${ele(p, true)} leu o bilhete duas vezes.`, 'good'); }
 }, 60);
 
@@ -379,6 +379,7 @@ const viewFirma = () => {
   items.push({ icon: '🍻', t: 'Happy hour da firma', s: B.used('tp_happy') ? 'Você já foi este ano' : `Uma rodada (${R$(P(70))}), um karaokê e uma chefia que pode aparecer`, dis: !!B.used('tp_happy'), fn: () => B.ui.act(happyHour) });
   items.push({ icon: '👔', t: `Falar com ${oChefe(b)} sobre o futuro`, s: B.used('tp_futuro') ? 'Você já falou sobre isso este ano' : 'Carreira, promoção e um pouco de sorte', dis: !!B.used('tp_futuro'), fn: () => B.ui.act(falarChefe) });
   if (rv) items.push({ icon: '🕵️', t: `Dedurar ${B.gp(rv, 'o rival', 'a rival')}`, s: B.used('tp_dedurar') ? 'Você já fez isso este ano' : `Contar ${B.gp(b, 'ao chefe', 'à chefe')} o que ${nome(rv)} apronta no expediente · karma ↓`, dis: !!B.used('tp_dedurar'), fn: () => B.ui.act(dedurar) });
+  if (B.sys.firma) items.push({ h: 'O seu canto' }, ...B.sys.firma.itens(G));
   return { title: 'Gente da firma', items };
 };
 

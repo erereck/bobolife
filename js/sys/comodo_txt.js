@@ -380,7 +380,7 @@ T.MUD = {
 // ---------- quem mora junto mexe na casa (linhas de diário, raras) ----------
 T.MEXE = {
   mae: [o => `Sua mãe trocou “${o.v}” por “${o.p}” no seu quarto. Você soube ao entrar.`, o => `“${o.p}” apareceu no seu quarto. Sua mãe jurou que você tinha pedido.`, o => `Você voltou da escola e o quarto tinha “${o.p}”. Sua mãe chama de surpresa.`, o => `Sua mãe achou “${o.p}” numa liquidação e decidiu que era a cara do seu quarto.`],
-  par: [o => `${o.n} apareceu com “${o.p}” e um “não gostou?” que já era a resposta.`, o => `“${o.p}” surgiu na sala. ${o.n} disse que sempre esteve lá.`, o => `${o.n} trocou “${o.v}” por “${o.p}” enquanto você tomava banho.`],
+  par: [o => `${o.n} apareceu com “${o.p}” e um “não gostou?” que já era a resposta.`, o => `“${o.p}” apareceu na sala sem ninguém chamar. ${o.n} disse que sempre esteve lá.`, o => `${o.n} trocou “${o.v}” por “${o.p}” enquanto você tomava banho.`],
   gato: [o => `${o.g} terminou o trabalho no sofá. Sobrou espuma e nenhum arrependimento.`, o => `O sofá tem um braço a menos, e ${o.g} tem as unhas em dia.`],
   gatoc: [o => `${o.g} subiu pela cortina. A cortina desceu em tiras.`],
   cao: [o => `${o.g} comeu um canto do tapete e passou bem. O tapete, nem tanto.`, o => `${o.g} está trocando os dentes. O sofá está trocando de pé.`],

@@ -795,7 +795,7 @@ const licenca = (G, kind, p, x) => {
     }
     if (r === 'pj') { perf(-1); return 'Como PJ, a licença foi o intervalo entre uma entrega e outra. Mas você bloqueou a agenda das 17h às 19h, que é a hora do lanche, do banho e da história.'; }
     if (r === 'aut') return 'Sem carteira assinada, você parou o quanto o bolso deixou: duas semanas de adaptação, e depois a rotina se ajeitou do jeito que deu.';
-    if (r === 'fora') return `Morando ${emPais(G)}, você seguiu as regras de licença de lá, e descobriu que criança faz birra no mesmo idioma em qualquer país.`;
+    if (r === 'fora') return `Morando ${emPais(G)}, ${fresh('ado9', ['você seguiu as regras de licença de lá, e descobriu que criança faz birra no mesmo idioma em qualquer país.', 'a licença veio com um formulário de onze páginas. A criança desenhou em nove.'])}`;
     return null;
   }
   if (kind === 'mat') {
@@ -806,7 +806,7 @@ const licenca = (G, kind, p, x) => {
     if (r === 'aut') { B.stat('hea', -1); return 'Sem carteira assinada, a licença durou o quanto o bolso deixou: três semanas. Depois, você voltou ao batente com a cabeça no trabalho e o coração em casa.'; }
     if (r === 'est') return 'Estágio não tem licença-maternidade garantida: a empresa liberou um mês, e você emendou com as férias da faculdade.';
     if (r === 'pt') return `No trabalho de meio período, você combinou uma pausa de alguns meses e voltou quando ${bb} deixou.`;
-    if (r === 'fora') return G.country === 'US' ? 'Nos Estados Unidos, licença paga depende da empresa: a sua deu seis semanas. O resto foi na base do café.' : `Morando ${emPais(G)}, você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.`;
+    if (r === 'fora') return G.country === 'US' ? 'Nos Estados Unidos, licença paga depende da empresa: a sua deu seis semanas. O resto foi na base do café.' : `Morando ${emPais(G)}, ${fresh('fora9', ['você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.', 'a licença foi a de lá. A vizinha apareceu com uma sopa e um conselho, e você só entendeu a sopa.', 'você tirou a licença de lá, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'a licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.'])}`;
     if (r === 'facul') return 'A faculdade te deu o regime de exercícios domiciliares, que é direito de estudante gestante: três meses de trabalhos mandados de casa, entre uma mamada e outra.';
     if (r === 'escola') return 'A escola te deu o regime de exercícios domiciliares, que é direito de estudante gestante: três meses de lição feita em casa, entre uma mamada e outra.';
     return fresh('mat0', ['Sem emprego no momento, a licença foi integral: a única chefe agora usa fralda e não respeita horário.', `Sem trabalho fora, você ficou em tempo integral com ${bb}. O expediente começa às três da manhã.`]);
@@ -826,7 +826,7 @@ const licenca = (G, kind, p, x) => {
   if (r === 'pj') { perf(-1); return `Como PJ, ninguém te deu licença: o tempo com ${bb} foi o intervalo entre uma call e outra. Você trocou fralda de fone no ouvido e o microfone, felizmente, no mudo.`; }
   if (r === 'aut') return `Sem carteira assinada, você tirou três dias de folga e no quarto já estava trabalhando, com uma foto ${de(bb)} de papel de parede.`;
   if (r === 'est') return `${g('Estagiário', 'Estagiária')} não tem licença garantida: você negociou uma semana de folga e compensou depois.`;
-  if (r === 'fora') return G.country === 'US' ? 'Nos Estados Unidos, licença paga depende da empresa: a sua deu duas semanas, e você agradeceu como se fossem dois anos.' : `Morando ${emPais(G)}, você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.`;
+  if (r === 'fora') return G.country === 'US' ? 'Nos Estados Unidos, licença paga depende da empresa: a sua deu duas semanas, e você agradeceu como se fossem dois anos.' : `Morando ${emPais(G)}, ${fresh('fora9', ['você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.', 'a licença foi a de lá. A vizinha apareceu com uma sopa e um conselho, e você só entendeu a sopa.', 'você tirou a licença de lá, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'a licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.'])}`;
   if (r === 'facul' || r === 'escola') return `Você trancou meio semestre de sono: as aulas continuaram, mas o caderno agora tem desenho de mamadeira na margem.`;
   if (r === 'pt') return `No trabalho de meio período, você trocou de turno pra ficar com ${bb} nas manhãs.`;
   return `Sem emprego no momento, você virou ${g('pai', 'mãe')} em tempo integral: o turno da madrugada é todo seu.`;

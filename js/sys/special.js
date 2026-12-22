@@ -406,7 +406,14 @@ SP.open = async t => {
   G.biz.push({ uid: B.uid(), k: t.k, type: t.n, name: n, icon: t.icon, value: cost, cost, inv: cost, profit: 0, yrs: 0, mkt: 0, mgr: false });
   B.incFlag('bizOpened');
   B.memory('Abriu ' + n, t.icon);
-  return { t: `Você abriu "${n}"! Agora é empreendedor${B.me().g === 'f' ? 'a' : ''}. Boa sorte (vai precisar).`, icon: t.icon, c: 'good big', confetti: true };
+  const h = B.deCasa ? B.deCasa('em') : null, dl = h && h.nm ? ' ' + B.freshPick('em_decasa', [
+    `${h.Q} teve ${/^[AO]s? /.test(h.nm) ? h.nm.charAt(0).toLowerCase() + h.nm.slice(1) : h.nm}. Você aprendeu a contar com o troco de lá.`,
+    `Na hora de abrir, você virou a plaquinha com o cotovelo, como ${h.q} fazia.`,
+    `Você herdou ${h.da} o caderno de fiado. Metade daquela gente já apareceu, para ver se você sabia ler.`,
+    `Na parede do caixa você pendurou uma foto ${h.da}. O primeiro freguês perguntou se era promoção.`,
+    `${h.Q} dizia que loja é uma porta que prende o dono. Você decorou a frase e abriu a porta mesmo assim.`
+  ]) : '';
+  return { t: `Você abriu "${n}"! Agora é empreendedor${B.me().g === 'f' ? 'a' : ''}.${dl || ' Boa sorte (vai precisar).'}`, icon: t.icon, c: 'good big', confetti: true };
 };
 // marketing custa 8% da operação (o lucro é calculado sobre no máximo "base" x o custo de abertura do tipo)
 SP.mktCost = b => { const t = SP.typeOf(b); return Math.round(Math.min(b.value, B.price(t.cost) * SP.baseMult(t)) * 0.08); };

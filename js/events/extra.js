@@ -80,7 +80,7 @@ B.ev({ id: 'x_republica', min: 17, max: 30, p: 0.15, cond: G => G.edu.stage === 
     { t: 'Ir morar lá', fx: () => { B.stat('hap', 8); B.setFlag('republica'); B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-1, 2), bond: 55 }); return { t: 'Você foi morar na república. Tem uma geladeira com 7 iogurtes, nenhum é seu.', c: 'good' }; } },
     { t: 'Continuar onde está', fx: () => `Você continuou em casa, com ${B.npcs('mae').length ? 'comida de mãe' : 'comida caseira'} e sem festa às 3h da manhã.` }
   ] });
-B.ev({ id: 'x_tcc', min: 20, max: 40, p: 0.7, cond: G => { const m = B.majorDef(G.edu.major); return G.edu.stage === 'facul' && m && G.edu.year === m.yrs - 1; }, icon: '📑', title: 'TCC',
+B.ev({ id: 'x_tcc', min: 20, max: 40, p: 0.7, cond: G => { const m = B.majorDef(G.edu.major); return G.edu.stage === 'facul' && m && G.edu.year === m.yrs - 1 && !G.flags.sc_tcc; }, icon: '📑', title: 'TCC',
   text: 'Último ano. Seu TCC precisa ser entregue e você tem... um título.',
   choices: [
     { t: 'Escrever com dedicação', fx: G => { G.edu.grade = B.clamp(G.edu.grade + 8); B.stat('int', 3); B.stat('hap', -3); return { t: 'Você defendeu o TCC e a banca aplaudiu. Seu orientador até sorriu.', c: 'good' }; } },
@@ -180,7 +180,7 @@ B.ev({ id: 'x_imposto_malha', min: 25, max: 90, p: 0.05, cond: G => !!G.job && B
     { t: 'Contratar um contador', fx: () => { B.money(-B.price(3000)); return 'O contador resolveu tudo em uma semana. Valeu cada centavo.'; } },
     { t: () => 'Resolver sozinh' + B.o(), fx: G => { if (B.chance(0.5)) return `Depois de 14 horas no site da Receita, você conseguiu. Está se sentindo ${B.g('um hacker', 'uma hacker')}.`; const v = Math.round(B.sys.career.salary() * 0.08); B.money(-v); return { t: `Você errou de novo e pagou multa de ${B.fmt(v)}.`, c: 'bad' }; } }
   ] });
-B.ev({ id: 'x_cripto_amigo', min: 18, max: 70, p: 0.06, icon: '🪙', title: 'A nova cripto',
+B.ev({ id: 'x_cripto_amigo', min: 18, max: 70, p: 0.06, cond: G => G.evDone.a_bobocoin == null, icon: '🪙', title: 'A nova cripto',
   text: 'Um amigo jura que a "BananaCoin" vai valorizar 1000% até o fim do ano.',
   choices: [
     { t: 'Investir uma grana', fx: () => { const v = Math.min(B.cash(), B.price(5000)); if (v <= 0) return 'Você nem tinha dinheiro. Talvez tenha sido sorte.'; B.money(-v); if (B.chance(0.12)) { B.money(v * 12); return { t: `A BananaCoin explodiu! Você ganhou ${B.fmt(v * 12)}!`, c: 'good big' }; } return { t: 'A BananaCoin virou pó. O site do projeto agora vende tênis.', c: 'bad' }; } },

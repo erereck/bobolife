@@ -31,9 +31,9 @@
             <button class="btn ghost" id="btnCem">Cemitério</button>
             <button class="btn ghost" id="btnCfg">Ajustes</button>
           </div>
-          <div class="title-row" id="titleExtra" hidden></div>
+          <div class="title-row" id="titleExtra" style="min-height:100px"></div>
         </div>
-        <p class="tiny" id="titleStats"></p>
+        <p class="tiny" id="titleStats" style="min-height:39px"></p>
         <claude-share></claude-share>
       </div>
     </section>
@@ -56,9 +56,9 @@
         <button class="ib menu" id="btnMenu" aria-label="Menu">☰</button>
       </header>
       <div class="ticker" id="ticker" hidden></div>
-      <main id="log" aria-live="polite"></main>
-      <section class="stats" id="stats"></section>
-      <nav class="dock" id="dock">
+      <main id="log" aria-live="polite" aria-label="Diário"></main>
+      <section class="stats" id="stats" aria-label="Como você está"></section>
+      <nav class="dock" id="dock" aria-label="Menus">
         <button data-tab="career"><i class="ico ico-career"></i><span>Carreira</span></button>
         <button data-tab="assets"><i class="ico ico-assets"></i><span>Bens</span></button>
         <button class="age-btn" id="btnAge" aria-label="Envelhecer um ano"><b>+1</b><small>ANO</small></button>
@@ -73,22 +73,24 @@
     <!-- camadas -->
     <div id="sheet" class="sheet" aria-hidden="true">
       <div class="sheet-scrim"></div>
-      <div class="sheet-card">
-        <header class="sheet-h"><button class="ib" id="sheetBack" aria-label="Voltar">‹</button><h3 id="sheetTitle"></h3><button class="ib" id="sheetClose" aria-label="Fechar">✕</button></header>
+      <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <header class="sheet-h"><button class="ib" id="sheetBack" aria-label="Voltar">‹</button><h3 id="sheetTitle" tabindex="-1"></h3><button class="ib" id="sheetClose" aria-label="Fechar">✕</button></header>
         <div class="sheet-b" id="sheetBody"></div>
       </div>
     </div>
-    <div id="modal" class="modal" aria-hidden="true"><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
-    <div id="mini" class="mini" aria-hidden="true"><div class="mini-card" id="miniCard"></div></div>
-    <div id="toasts"></div>
-    <canvas id="fx"></canvas>
+    <div id="modal" class="modal" aria-hidden="true"><div class="modal-card" id="modalCard" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+    <div id="mini" class="mini" aria-hidden="true"><div class="mini-card" id="miniCard" role="dialog" aria-modal="true" aria-label="Minijogo" tabindex="-1"></div></div>
+    <div id="toasts" role="status"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
   </div>
 
   <aside id="sideR" class="side"></aside>
 </div>
 
+<!-- primeira onda: só o que desenha a tela inicial e a de criar. Não aumente -->
 <script src="js/core.js"></script>
 <script src="js/cloud.js"></script>
+<script src="js/sys/conforto.js"></script>
 <script src="js/data/base.js"></script>
 <script src="js/data/jobs.js"></script>
 <script src="js/data/quiz.js"></script>
@@ -107,14 +109,17 @@
 <script src="js/sys/world.js"></script>
 <script src="js/sys/dreams.js"></script>
 <script src="js/sys/ach.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/main.js"></script>
+<!-- segunda onda: js/core.js baixa em segundo plano e roda nesta ordem. Pacote novo é uma linha aqui dentro, antes de js/music.js; ninguém nasce nem continua uma vida antes da última -->
+<template id="resto">
 <script src="js/events/kids.js"></script>
 <script src="js/events/adults.js"></script>
 <script src="js/events/extra.js"></script>
 <script src="js/events/stories.js"></script>
 <script src="js/mini.js"></script>
 <script src="js/ai.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/screens.js"></script>
 <!-- PACOTES -->
 <script src="js/data/more.js"></script>
 <script src="js/events/teen.js"></script>
@@ -251,9 +256,42 @@
 <script src="js/sys/paisagem.js"></script>
 <script src="js/sys/longas.js"></script>
 <script src="js/sys/longas_fases.js"></script>
+<script src="js/sys/dois.js"></script>
+<script src="js/sys/dois_textos.js"></script>
+<script src="js/sys/dois_tela.js"></script>
+<script src="js/sys/quintal.js"></script>
+<script src="js/sys/quintal_cenas.js"></script>
+<script src="js/sys/quintal_jogo.js"></script>
+<script src="js/sys/frescor.js"></script>
+<script src="js/sys/frescor_sis.js"></script>
+<script src="js/sys/frescor_caras.js"></script>
+<script src="js/sys/frescor_linhas.js"></script>
+<script src="js/sys/frescor_eco.js"></script>
+<script src="js/sys/postal_arte.js"></script>
+<script src="js/sys/postal_txt.js"></script>
+<script src="js/sys/postal.js"></script>
+<script src="js/sys/fortuna.js"></script>
+<script src="js/sys/fliperama_jogos.js"></script>
+<script src="js/sys/fliperama_arte.js"></script>
+<script src="js/sys/fliperama_tela.js"></script>
+<script src="js/sys/fliperama.js"></script>
+<script src="js/sys/conversa_txt.js"></script>
+<script src="js/sys/conversa_mem.js"></script>
+<script src="js/sys/conversa.js"></script>
+<script src="js/sys/avos.js"></script>
+<script src="js/sys/avos_netos.js"></script>
+<script src="js/sys/avos_fios.js"></script>
+<script src="js/sys/avos_cenas.js"></script>
+<script src="js/sys/adolescencia.js"></script>
+<script src="js/sys/adolescencia_arcos.js"></script>
+<script src="js/sys/adolescencia_lata.js"></script>
+<script src="js/sys/firma.js"></script>
 <script src="js/music.js"></script>
+<script src="js/sys/ambiente.js"></script>
 <script src="js/sys/menus.js"></script>
 <script src="js/ext.js"></script>
-<script src="js/main.js"></script>
+</template>
+<!-- quem recarrega logo depois de uma publicação pode ter no cache o core.js de antes, que não conhece a segunda onda: aí entra tudo de uma vez, como era -->
+<script>if (!B.quando) { B.quando = f => f(); document.write(document.getElementById('resto').innerHTML); }</script>
 </body>
 </html>

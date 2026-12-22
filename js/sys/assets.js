@@ -76,7 +76,7 @@ B.on('year', G => {
       const iptu = Math.round(a.value * 0.006); G.money -= iptu;
       if (a.tenant) {
         const rent = Math.round(a.value * 0.05 * (a.cond / 100));
-        if (B.chance(0.1)) B.log(`O inquilino do imóvel (${a.name}) sumiu sem pagar o aluguel. Clássico.`, 'bad');
+        if (B.chance(0.1)) B.log(B.freshPick('inquilino', [`O inquilino do imóvel (${a.name}) sumiu sem pagar o aluguel. Clássico.`, `O inquilino do imóvel (${a.name}) se mudou de madrugada e deixou uma dívida e um sofá.`, `O inquilino do imóvel (${a.name}) não pagou o ano. Mandou uma cesta de frutas com um cartão: "calma".`, `O inquilino do imóvel (${a.name}) foi embora sem pagar e levou as lâmpadas.`]), 'bad');
         else { (B.earn || B.money)(rent); } // aluguel entra na renda tributável
         if (B.chance(0.08)) { a.cond = B.clamp(a.cond - 15); B.log(`O inquilino destruiu o banheiro do imóvel (${a.name}).`, 'bad'); }
       }

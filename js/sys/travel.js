@@ -915,7 +915,7 @@ AB({
 });
 AB({
   id: 'tr_aluguel', p: 0.06, icon: '🏠', title: 'Caça ao apartamento',
-  cond: G => hereYrs(G) <= 4,
+  cond: G => hereYrs(G) <= 4 && B.netWorth(G) < P(1500000) && !B.kids().some(k => k.alive !== false && !k.away && k.age < 18),
   setup: () => ({ d: B.pick(['O banheiro fica dentro da cozinha.', 'Dá pra lavar a louça sentad' + B.o() + ' na cama.', 'O dono proibiu visitas, cheiro de comida e música depois das 20h.', 'A janela dá para uma parede. Uma parede bonita, pelo menos.']) }),
   text: (G, c) => `Você foi ver um apartamento em ${G.city}. ${c.d} E o aluguel custa o preço de um rim.`,
   choices: [
@@ -1241,7 +1241,7 @@ B.addMenu('fun', {
 
 const CALL_PERSON = {
   mae: (p, G) => `${B.first(p)}, sua mãe, perguntou três vezes se você está comendo direito e mostrou ${comida(G)} pela câmera "só pra dar vontade".`,
-  pai: (p, G) => `Seu pai atendeu, disse "oi, tudo bem? vou passar pra sua mãe" e sumiu. Depois voltou só para falar ${isBR(G) ? 'do futebol' : 'do tempo'}.`,
+  pai: (p, G) => !B.npcs('mae').some(m => m.alive) ? `Seu pai atendeu, disse "oi, tudo bem? então tá bom" e desligou. Ligou de volta em dois minutos, porque tinha esquecido de contar da samambaia.` : `Seu pai atendeu, disse "oi, tudo bem? vou passar pra sua mãe" e sumiu. Depois voltou só para falar ${isBR(G) ? 'do futebol' : 'do tempo'}.`,
   avo: p => `${B.gp(p, 'Seu avô', 'Sua avó')} apareceu na tela só da testa para cima e gritou "TÁ ME OUVINDO?" a ligação inteira. Você nunca se sentiu tão amad${o()}.`,
   irmao: p => `${B.first(p)} entrou na chamada só para contar que ficou com o seu quarto. E com a sua cama.`
 };

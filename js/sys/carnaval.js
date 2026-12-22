@@ -12,7 +12,7 @@ const B = window.B;
 if (!B || !B.sys || !B.sys.cvTxt || !B.sys.cvArte) return;
 const T = B.sys.cvTxt, A = B.sys.cvArte, BL = A.bloco;
 const CV = B.sys.carnaval = {};
-const UI = () => B.ui;
+const UI = () => (B.uiDe ? B.uiDe('cv') : B.ui);
 const esc = s => B.esc(s == null ? '' : s), R$ = v => B.fmt(v), P = x => B.price(x);
 const QK = Object.keys(T.QS), ESC = T.ESC;
 ESC.forEach(e => { e.peca = e.k; }); // o mascote vai no centro da bandeira
@@ -152,9 +152,13 @@ const drama = (R, eu, sobe) => {
   }
   R.od = od; return R;
 };
-const disputa = (G, c, mods) => {
-  const lg = c.lg, g = lg.a.includes(c.e) ? 'a' : 'b', outro = g === 'a' ? 'b' : 'a';
-  const faz = ids => ({ ids: ids.slice(), nt: ids.map(id => cod(notas(lg.f[id], id === c.e ? mods : null))) });
+// todo ano duas rivais do grupo de cima chegam como favoritas, e quem acabou de ganhar vira alvo delas
+const FAVOR = 30, MIRA = 6;
+const favoritas = (G, c) => { if (!c.lg.a.includes(c.e)) return []; return c.lg.a.filter(i => i !== c.e).map(i => [i, num(c.lg.f[i]) + ri(0, 14)]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]); };
+const alvo = c => c.h.slice(-3).filter(x => x[2] === 1 && x[3] === 'a').length;
+const disputa = (G, c, mods, fv = favoritas(G, c)) => {
+  const lg = c.lg, g = lg.a.includes(c.e) ? 'a' : 'b', outro = g === 'a' ? 'b' : 'a', x = FAVOR + alvo(c) * MIRA;
+  const faz = ids => ({ ids: ids.slice(), nt: ids.map(id => cod(notas(lg.f[id] + (fv.includes(id) ? x : 0), id === c.e ? mods : null))) });
   const R = drama(faz(lg[g]), c.e, g === 'b'); R.g = g;
   const O = faz(lg[outro]); O.od = [0, 1, 2, 3, 4, 5, 6, 7, 8]; const co = classifica(O); R.o = [co[0].id, co[5].id];
   return R;
@@ -177,6 +181,7 @@ const novoAno = (G, c) => {
   ajeita(G, c);
   const y = c.y = { a: G.year, f: 0, m: {}, tg: [], rs: [] };
   if (c.me && c.me.st === 'conv') { y.en = 'voce'; y.f = 1; } else y.op = sorteia(G, c, 3);
+  y.fv = favoritas(G, c);
   y.pg = fp('pep', T.PEP.map(x => x.id));
   const L = T.PEPF[c.f === 'baianas' ? 'velha' : c.f] || T.PEPF.ala; y.pf = fp('pf_' + c.f, L.map(x => x.id));
   return y;
@@ -225,7 +230,7 @@ const modsDe = (G, c, y) => {
 };
 CV.desfila = G => { // o resultado nasce aqui; a tela só conta
   const c = garante(G), y = novoAno(G, c); if (y.f !== 3) return null;
-  y.r = disputa(G, c, modsDe(G, c, y)); y.f = 4; y.ds = 1;
+  y.r = disputa(G, c, modsDe(G, c, y), y.fv); y.f = 4; y.ds = 1;
   if (idade(G) >= 16 && c.f === 'ala') { const v = P(900); if (G.money >= v * 2) { B.money(-v); y.gt = v; } }
   const d = F[c.f]; if (d && d.sk) B.skill(d.sk, ri(1, 3)); if (c.f === 'barracao') B.skill('marcenaria', 1);
   return y.r;
@@ -251,7 +256,8 @@ CV.fecha = (G, visto) => {
   if (subiu && c.qd) c.vo = 1; if (camp && c.vo) c.vt = 1;
   if (camp) moral(c, 6); else if (caiu) moral(c, -5); else if (pos <= 3) moral(c, 1);
   if (nn(c) === 1) B.memory(`Desfilou no Carnaval pela primeira vez, ${a.pelo} ${e.n}`, '🥁');
-  if (camp && c.ti <= 2) B.memory(`Foi ${B.g('campeão', 'campeã')} do Carnaval com ${a.o} ${e.n}`, '🏆');
+  if (camp && c.ti === 1) B.memory(`Foi ${B.g('campeão', 'campeã')} do Carnaval com ${a.o} ${e.n}`, '🏆');
+  else if (camp && c.ti <= 4) B.memory(`${['Segundo', 'Terceiro', 'Quarto'][c.ti - 2]} título no Carnaval, com ${a.o} ${e.n} cantando ${en.n}`, '🏆');
   if (y.en === 'voce' && c.me) { c.me.st = 'ok'; c.me.a = y.a; c.me.p = pos; c.me.g = R.g; }
   B.stat('hap', camp ? (visto ? 14 : 5) : subiu ? (visto ? 10 : 4) : caiu ? -5 : visto ? 5 : 1);
   if (visto && idade(G) >= 16) B.stat('hea', 1);
@@ -286,7 +292,7 @@ const sozinho = (G, c, ano) => {
   if (!y.en) y.en = B.pick(y.op); delete y.op; y.a = ano;
   if (y0) { y.m = y0.m || {}; y.tg = y0.tg || []; if (y0.en) y.en = y0.en; }
   else { if (rnd() < 0.35) poe(y, { [B.pick(QK)]: B.pick([-1, 1]) }); if (rnd() < 0.3) y.tg.push(B.pick(['chuva', 'cachorro', 'fita', 'vizinhos'])); }
-  y.r = disputa(G, c, modsDe(G, c, y)); y.f = 4; moral(c, c.m > 50 ? -1 : 1);
+  y.r = disputa(G, c, modsDe(G, c, y), y.fv); y.f = 4; moral(c, c.m > 50 ? -1 : 1);
   return CV.fecha(G, false);
 };
 
@@ -694,7 +700,7 @@ const entra = (G, i) => {
   const e = ESC[i], casa = !!(c.fam && c.fam.e === i); if (casa) moral(c, 10);
   // na escola da família ficam as mesmas pessoas; nas outras, todo mundo é novo
   for (const k in T.GENTE) { const x = c.g[k]; if (!casa || x[3] || G.year - x[1] > 80) c.g[k] = gente0(G, k); else x[2] = 0; }
-  return `Você entrou ${E1(e).no} ${e.n}. ${a < 16 ? `Ganhou uma camiseta que serve daqui a três anos e um lugar na ala mirim.` : 'Ganhou uma camiseta, um abraço suado e uma cadeira que já era de alguém.'}`;
+  return `Você entrou ${E1(e).no} ${e.n}. ${a < 16 ? `Ganhou uma camiseta que serve daqui a três anos e um lugar na ala mirim.` : casa ? B.freshPick('cv_decasa', [`A cadeira de ${c.fam.n} estava guardada, com o nome escrito embaixo a caneta.`, `Alguém da bateria olhou para você, disse “${c.fam.n}” e foi buscar um copo d’água para si.`, `Deram a você a fantasia de ${c.fam.n}, ajustada com onze alfinetes. Dez eram suficientes.`, `Na parede da quadra tem uma foto de ${c.fam.n} na chuva, sorrindo. Puseram você para sentar embaixo dela.`]) : c.fam && ESC[c.fam.e] && veio < 0 ? B.freshPick('cv_outracasa', [`Em casa a cor era outra: ${c.fam.n} saía ${E1(ESC[c.fam.e]).no} ${ESC[c.fam.e].n}. Aqui todo mundo sabe, e ofereceram café mesmo assim.`, `Alguém perguntou se você era da família de ${c.fam.n}, ${E1(ESC[c.fam.e]).da} ${ESC[c.fam.e].n}. Você disse que sim. Puseram você para carregar o mais pesado.`, `${c.fam.n} passou a vida ${E1(ESC[c.fam.e]).no} ${ESC[c.fam.e].n}. Você atravessou a rua e levou a camiseta antiga na bolsa, por via das dúvidas.`, `Na ficha tinha uma linha para “família no samba”. Você escreveu ${E1(ESC[c.fam.e]).no} ${ESC[c.fam.e].n}, e a pessoa do balcão tirou os óculos.`]) : 'Ganhou uma camiseta, um abraço suado e uma cadeira que já era de alguém.'}`;
 };
 const vEscola = i => () => {
   const G = B.G, c = st(G), e = ESC[i], lg = c && c.lg; if (!G) return null;
@@ -718,7 +724,7 @@ const vFuncao = () => {
   const G = B.G, c = garante(G), y = c.y && c.y.a === G.year ? c.y : null, trava = !!(y && y.f >= 2 && y.f < 5), L = [];
   for (const f in F) {
     const at = c.f === f, r = at ? null : pode(G, c, f); if (r === false) continue; const d = F[f]; // quem já ocupa a função não perde o lugar
-    const muda = lx => UI().act(() => { c.f = f; c.fy = 0; if (lx) { c.ld = lx; c.pr = null; } if (y && y.f < 2) { const P2 = T.PEPF[f === 'baianas' ? 'velha' : f] || T.PEPF.ala; y.pf = fp('pf_' + f, P2.map(x => x.id)); } return { t: `Agora você é ${fnome(G, c).toLowerCase()} ${E1(E(c)).no} ${E(c).n}. ${f === 'casal' ? `O seu par é ${parDe(G).n}.` : fp('novaf', ['A camiseta é a mesma. A cobrança, não.', 'Já tem gente dando conselho.', 'Avisaram no grupo da quadra com catorze foguinhos.'])}`, keep: true, icon: d.i }; });
+    const muda = lx => UI().act(() => { c.f = f; c.fy = 0; if (lx) { c.ld = lx; c.pr = null; } if (y && y.f < 2) { const P2 = T.PEPF[f === 'baianas' ? 'velha' : f] || T.PEPF.ala; y.pf = fp('pf_' + f, P2.map(x => x.id)); } return { t: `Agora você é ${fnome(G, c).toLowerCase()} ${E1(E(c)).no} ${E(c).n}. ${f === 'casal' ? `O seu par é ${parDe(G).n}.` : fp('novaf', ['A camiseta é a mesma. A cobrança, não.', 'Já tem gente dando conselho.', 'Avisaram no grupo da quadra com catorze foguinhos.'])}`, keep: true, nolog: !['presidente', 'carnavalesco', 'puxador'].includes(f), icon: d.i }; });
     if (f === 'casal' && r === null) for (const lx of ['m', 'f']) L.push({ icon: d.i, t: lx === 'm' ? 'Mestre-sala' : 'Porta-bandeira', s: lx === 'm' ? 'Corteja, protege e não pode tocar na bandeira com as costas' : 'Carrega o pavilhão, gira com vinte quilos de roupa e sorri', r: at && lado(c) === lx ? 'Sua função' : '', dis: trava, fn: () => (at && lado(c) === lx ? null : muda(lx)) });
     else L.push({ icon: r ? '🔒' : d.i, t: f === 'carnavalesco' ? B.g('Carnavalesco', 'Carnavalesca') : typeof d.n === 'function' ? 'Mestre-sala ou porta-bandeira' : d.n, s: r || d.d, r: at ? 'Sua função' : '', dis: !!r || trava, fn: () => (at ? null : muda()) });
   }
@@ -754,7 +760,8 @@ const vAno = () => {
     if (l && !y.lt) items.push({ note: esc(val(T.LUTO[0], B.first(l))) }, { icon: '🕯️', t: `Desfilar por ${B.first(l)}`, s: 'A escola entra com uma fita branca no pavilhão', fn: () => UI().act(() => { y.lt = B.first(l); poe(y, { ha: 1, mp: 1 }); moral(c, 3); return { t: `A escola inteira amarrou uma fita branca no braço. Ninguém explicou para quem perguntou: disseram só "${B.first(l)}".`, keep: true, nolog: true, icon: '🕯️' }; }) }, { icon: '🏠', t: 'Ficar em casa este ano', s: 'O samba espera. Ele sabe esperar', fn: () => UI().act(() => { y.f = 9; return { t: 'Você ficou em casa. Na hora do desfile, a bateria passou pela sua rua, parou um minuto na frente do portão e seguiu sem dizer nada.', c: '' }; }) });
     items.push({ h: c.f === 'mirim' ? 'O voto da ala mirim' : 'Qual vai ser o enredo?' });
     for (const id of y.op) { const en = enr(id, G); items.push({ icon: A.icone(en.k, 52), cls: 'cv-en', t: en.t, s: `${val(en.s[(y.a + c.e) % en.s.length], G)}\nPovo ${bola(en.v[0])}  Júri ${bola(en.v[1])}  Barracão ${bola(en.v[2])}`, fn: () => UI().act(() => { const r = CV.escolheEnredo(G, id); if (!r) return null; return { t: r.t, html: `<p>${esc(r.t)}</p>${cartaz(e, r.en, c)}`, title: 'Enredo escolhido', icon: '🎭', nolog: true, keep: true, choices: [{ t: 'Para o barracão!', cls: 'primary' }] }; }) }); }
-    return { title, top: capa(e, e.k, e.n, memoria(c, y)) + (gravida(G) ? '<p class="note">A quadra já reservou um lugar sentado para você e outro para a barriga.</p>' : ''), items, bottom: '<p class="note">Barracão alto dá mais trabalho: pode ficar um luxo ou pode ficar para quarta-feira.</p>' };
+    const fv = (y.fv || []).filter(i => ESC[i]).map(i => ESC[i].s), diz = [`Na boca do povo, este ano é ${fv.join(' ou ')}.`, `As favoritas são ${fv.join(' e ')}. Elas também acham.`, `${fv.join(' e ')} contrataram gente nova e não cumprimentam mais ninguém.`, `O jornal cravou: ${fv.join(' ou ')}. O jornal erra bastante.`];
+    return { title, top: capa(e, e.k, e.n, memoria(c, y)) + (fv.length === 2 ? `<p class="note">${esc(diz[(y.a + c.e) % diz.length])}</p>` : '') + (gravida(G) ? '<p class="note">A quadra já reservou um lugar sentado para você e outro para a barriga.</p>' : ''), items, bottom: '<p class="note">Barracão alto dá mais trabalho: pode ficar um luxo ou pode ficar para quarta-feira.</p>' };
   }
   if (y.f === 1 || y.f === 2) {
     const p = pepDe(c, y, y.f);
@@ -776,7 +783,7 @@ const vAno = () => {
     const H = cenaHtml(rotAtual.r, v);
     return { title, top: H.h, items: [{ icon: '📊', t: 'Ir para a apuração', s: 'Dá para rever o desfile depois, em Seus Carnavais', cls: 'cv-ir', fn: () => { tela = 'apura'; UI().refresh(); } }], mount: el => cenaMonta(el, rotAtual.r, H.f, v, () => { const b = el.querySelector('.cv-ir'); if (b) b.classList.add('hot'); }) };
   }
-  const vaiFecha = () => { tela = null; return UI().act(() => { const r = CV.fecha(G, true); if (!r) return null; const L = linhaVista(G, c, r); return { t: L, c: r.camp ? 'good big' : r.c, icon: r.camp ? '🏆' : r.subiu ? '⬆️' : r.caiu ? '⬇️' : '🎭', title: r.camp ? 'Campeã do Carnaval!' : r.subiu ? 'De volta ao grupo de cima' : r.caiu ? 'A escola caiu' : `${r.pos}º lugar` }; }); };
+  const vaiFecha = () => { tela = null; return UI().act(() => { const r = CV.fecha(G, true); if (!r) return null; const L = linhaVista(G, c, r); return { t: L, lg: { p: r.pos, q: `${E1(e).pelo} ${e.n}`, su: r.subiu ? 1 : r.caiu ? -1 : 0 }, c: r.camp ? 'good big' : r.c, icon: r.camp ? '🏆' : r.subiu ? '⬆️' : r.caiu ? '⬇️' : '🎭', title: r.camp ? 'Campeã do Carnaval!' : r.subiu ? 'De volta ao grupo de cima' : r.caiu ? 'A escola caiu' : `${r.pos}º lugar` }; }); };
   if (y.f === 4 && tela === 'apura') return { title: 'A apuração', top: apuraHtml(c, y), items: [{ icon: '⏭', t: 'Pular direto para o resultado', s: 'Para quem não tem coração para isso', cls: 'cv-ir', fn: vaiFecha }], mount: el => { const b = el.querySelector('.cv-ir'); el.scrollTop = 0; apuraMonta(el, c, y, () => { if (b) { b.classList.add('hot'); b.querySelector('b').textContent = 'Continuar'; b.querySelector('small').textContent = 'Ver o que os jurados escreveram'; } }); } };
   if (y.f === 4) return { title, top: cartaz(e, k.en, c) + '<p class="note">A escola já passou pela avenida. Os envelopes estão fechados.</p>', items: [{ icon: '📺', t: 'Assistir ao desfile', s: 'Ala por ala', go: true, fn: () => { tela = 'desfile'; prog = 0; rotAtual = null; UI().refresh(); } }, { icon: '✉️', t: 'Abrir a apuração', s: 'Nota por nota, com a quadra inteira olhando', hot: true, fn: () => { tela = 'apura'; UI().refresh(); } }] };
   const R = y.r, p = y.p || [0, 0, 'meio'];

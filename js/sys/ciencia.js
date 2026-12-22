@@ -4,7 +4,7 @@
 const B = window.B;
 if (!B || !B.sys || !B.sys.cienciaTxt || !B.sys.cienciaFolha) return;
 const X = B.sys.cienciaTxt, FO = B.sys.cienciaFolha, CE = B.sys.ciencia = {};
-const UI = () => B.ui, esc = B.esc, P = v => B.price(v);
+const UI = () => (B.uiDe ? B.uiDe('ce') : B.ui), esc = B.esc, P = v => B.price(v);
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1), baixo = s => String(s).charAt(0).toLowerCase() + String(s).slice(1);
 const fp = (k, L) => { const v = B.freshPick('ce_' + k, L.map((x, i) => i)); return L[v]; };
 const T = (v, c) => (typeof v === 'function' ? v(c) : v);
@@ -80,14 +80,16 @@ const po = a => (a[1] === 'f' ? 'a' : 'o');
 // ======================================================================
 const novo = (G, o) => {
   const s = st(G), m = X.MANIA[o.c];
-  s.p = Object.assign({ t: 'i', y: G.year, pr: 0, q: 34 + Math.round((G.me.int || 50) / 7) + ((m && m.q) || 0), s: B.rand(1, 99999), n: 0, df: 0, ua: [] }, o);
+  s.p = Object.assign({ t: 'i', y: G.year, pr: 0, q: 34 + Math.round((G.me.int || 50) / 7) + ((m && m.q) || 0) + Math.min(24, minhas(G).length * 3), s: B.rand(1, 99999), n: 0, df: 0, ua: [] }, o);
   if (s.p.c === 'gente' && !s.p.gn) s.p.gn = B.pick(X.NOMES);
   return s.p;
 };
 CE.novo = novo;
-const ritmo = (G, p) => 11 + (G.me.int || 50) / 9 + (p.l === 'uni' || p.l === 'emp' ? 4 : 0) + ((X.MANIA[p.c] || {}).v || 0);
+// quem já tem patente é mais cobrado: a próxima demora mais e sai melhor (a qualidade sobe em `novo`)
+const cobra = G => 1 + Math.min(1.8, minhas(G).length * 0.24);
+const ritmo = (G, p) => (11 + (G.me.int || 50) / 9 + (p.l === 'uni' || p.l === 'emp' ? 4 : 0) + ((X.MANIA[p.c] || {}).v || 0)) / cobra(G);
 const custo = p => (p.l === 'gar' ? Math.round(1500 * ((X.MANIA[p.c] || {}).cu || 1) / 100) * 100 : 0);
-const anosFalta = (G, p) => { const r = ritmo(G, p); return Math.max(1, Math.ceil(p.t === 's' ? (p.f === 2 ? (100 - p.pr) / r : (100 - (p.hp || 0)) / (r * 2.1) + 40 / r) : (100 - p.pr) / r)); };
+const anosFalta = (G, p) => { const r = ritmo(G, p); return Math.max(1, Math.ceil(p.t === 's' ? (p.f === 2 ? (100 - p.pr) / r : (100 - (p.hp || 0)) / (r * cobra(G) * 2.1) + 40 / r) : (100 - p.pr) / r)); };
 const fase = p => (p.t === 's' ? (p.f === 2 ? 3 : (p.hp || 0) >= 45 ? 2 : 1) : p.pr < 30 ? 1 : p.pr < 72 ? 2 : 3);
 const soma = (p, d) => { if (p.t === 's' && p.f !== 2) p.hp = Math.max(0, Math.min(99, (p.hp || 0) + d * 1.6)); else p.pr = Math.max(0, Math.min(99, p.pr + d)); };
 
@@ -157,7 +159,7 @@ const defeito = (G, k) => {
 // ---------- trabalhar, mostrar, largar ----------
 const trabalha = G => {
   const p = st(G).p; if (!p || !B.limit('ce_trab', 2)) return null;
-  soma(p, B.rand(5, 8)); p.q = B.clamp(p.q + 1); if (B.chance(0.4)) B.stat('int', 1);
+  soma(p, B.rand(5, 8) / (p.t === 's' && p.f !== 2 ? 1 : cobra(G))); p.q = B.clamp(p.q + 1); if (B.chance(0.4)) B.stat('int', 1);
   const u = p.fr = p.fr || 0, c = Object.assign(ctx(G, p), { no: no(G, p) }); let t = null;
   if (p.t === 'i' && B.chance(0.45)) { if (!(u & 1) && X.TRAB_B[p.b]) { p.fr = u | 1; t = X.TRAB_B[p.b]; } else if (!(u & 2) && X.TRAB_C[p.c]) { p.fr = u | 2; t = X.TRAB_C[p.c]; } }
   return { t: t || T(fp(p.t === 's' ? 'ts' : 'ti', p.t === 's' ? X.TRAB_S : X.TRAB), c), icon: LUG[p.l].ic, nolog: true, keep: true };
@@ -222,10 +224,10 @@ const anoProjeto = G => {
   let fala = null;
   if (p.inc) { const A = X.ACASO[p.inc.k], h = acH(G, s, p); fala = { p: 5, t: resolve(G, A.a), h }; }
   if (p.t === 's' && p.f === 0) { const L = X.SERIO[p.a].h.map(h => h[0]).filter(b => !(p.ja || []).includes(b)); testa(G, B.pick(L)); }
-  let r = ritmo(G, p) + B.rand(-3, 3); const c = P(custo(p));
+  let r = ritmo(G, p) + B.rand(-3, 3) / cobra(G); const c = P(custo(p));
   if (c) { if (G.money >= c * 1.5) { B.money(-c); p.cs = (p.cs || 0) + c; p.fa = 0; } else { r *= 0.6; p.fa = 1; } }
   if (p.l === 'emp' && G.job) G.job.perf = B.clamp((G.job.perf || 50) + 2);
-  if (p.t === 's' && p.f === 1) { p.hp = (p.hp || 0) + r * 2.1; if (p.hp >= 100) return avaliaHip(G, p); } else p.pr += r;
+  if (p.t === 's' && p.f === 1) { p.hp = (p.hp || 0) + r * cobra(G) * 2.1; if (p.hp >= 100) return avaliaHip(G, p); } else p.pr += r;
   if (p.pr >= 100) { deposita(G); return fala; }
   if (fala) return fala;
   if (p.t === 'i' && p.pr >= 38 && !p.df) { p.df = 1; return { p: 6, t: fp('test', X.TESTE)(nomeA(p), base(p).d) }; }
@@ -252,7 +254,8 @@ const deposita = G => {
   s.p = null; s.l.push(I);
   const D = s.l.filter(x => !x.T && x.u && x.u.length > 2); if (s.l.length > 14) D.slice(0, s.l.length - 14).forEach(x => { x.u = x.u.slice(-2); });
   if (cientista(G)) G.job.perf = B.clamp((G.job.perf || 50) + 10);
-  B.stat('hap', 6); B.memory(`${p.t === 's' ? 'Terminou a pesquisa d' : 'Patenteou '}${nomeA(I)}`, p.t === 's' ? '🔬' : '📜');
+  const nP = minhas(G).length; B.stat('hap', nP === 1 ? 12 : nP <= 4 ? 6 : 3);
+  if (p.t === 's') B.memory(`Terminou a pesquisa d${nomeA(I)}`, '🔬'); else if (nP === 1 || I.ini) B.memory(`Patenteou ${nomeA(I)}`, '📜'); else if (nP === 10) B.memory(`Décima patente: ${nomeA(I)}`, '📜');
   fire('ce_env', { i: I.i });
   return I;
 };
@@ -326,10 +329,18 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 // ---------- o popup do envelope ----------
 const env = (G, c) => acha(G, c.i);
 const esc4 = (m, t, sub, cond) => ({ t, sub, cond: (G, c) => { const I = env(G, c); return !!I && I.m == null && cond(G, I); }, fx: (G, c) => { const I = env(G, c); return resFolha(G, I, destina(G, I, m)); } });
+// o envelope muda conforme a pasta engorda
+const envT = (G, I, N) => {
+  const n = minhas(G).length, a = B.anos(I.n), fim = ` O que fazer com ${N.ela}?`;
+  if (n >= 10) return `${n === 10 ? 'Décima patente' : `Patente número ${n}`}, depois de ${a}. ${['O Instituto não mandou envelope: mandou alguém, com um bolo.', 'No Instituto, a sua pasta já tem mesa própria.', 'O carimbo gastou, e pediram desculpa pela letra.'][n % 3]} ${N.Nc} é oficialmente sua.${fim}`;
+  if (n >= 5) return `${['O carteiro nem toca mais a campainha: grita o número do processo.', 'O envelope do Instituto já vem com o seu nome impresso.', 'No Instituto Bobo de Patentes, perguntaram da sua mãe.'][n % 3]} Foram ${a} desta vez, porque de quem tem ${n - 1} patentes ninguém aceita rascunho. ${N.Nc} passou.${fim}`;
+  if (n >= 2) return `${n === 2 ? 'Mais um envelope do Instituto Bobo de Patentes' : 'O Instituto Bobo de Patentes escreveu de novo'}, depois de ${a}. ${N.Nc} também é uma invenção sua, com carimbo e tudo.${fim}`;
+  return `Depois de ${a}, chegou a resposta do Instituto Bobo de Patentes. ${N.Nc} é oficialmente uma invenção sua.${fim}`;
+};
 B.ev({
   id: 'ce_env', p: 0, once: false, cond: () => false, icon: '📜', setup: G => (PEND ? Object.assign({}, PEND) : null),
   title: (G, c) => (env(G, c) && env(G, c).t === 's' ? 'A pesquisa terminou' : 'O envelope do Instituto'),
-  text: (G, c) => { const I = env(G, c); if (!I) return 'O envelope se perdeu no correio.'; const N = ctx(G, I); return I.t === 's' ? `Foram ${B.anos(I.n)} de trabalho. ${N.Nc} existe: ${baixo(base(I).s)} E agora, o que fazer com isso?` : `Depois de ${B.anos(I.n)}, chegou a resposta do Instituto Bobo de Patentes. ${N.Nc} é oficialmente uma invenção sua. O que fazer com ${N.ela}?`; },
+  text: (G, c) => { const I = env(G, c); if (!I) return 'O envelope se perdeu no correio.'; const N = ctx(G, I); return I.t === 's' ? `Foram ${B.anos(I.n)} de trabalho. ${N.Nc} existe: ${baixo(base(I).s)} E agora, o que fazer com isso?` : envT(G, I, N); },
   choices: [
     esc4('emp', 'Entregar para a empresa', 'Tem bônus', (G, I) => I.l === 'emp' && !!G.job),
     esc4('fab', 'Vender para uma fábrica', 'Eles fazem, você recebe uma parte', (G, I) => I.t === 'i' && I.l !== 'emp'),
@@ -451,7 +462,7 @@ B.on('year', G => {
   const L = [a, b].filter(Boolean).sort((x, y) => y.p - x.p); if (!L.length) return;
   const x = L[0];
   if (x.cor) B.cor({ k: x.k, p: 3, fn: () => { if (x.f) x.f(); return { t: x.t, c: '' }; } });
-  else { B.log(x.t, x.c || ''); if (x.h) assunto(G, x.h); if (x.f) x.f(); }
+  else { const h = x.h && String(x.h).length <= 34 ? cap(x.h) : ''; if (B.lgt && x.p < 8) B.lgt(x.t, { k: 'ce', ti: h }); B.log(x.t, x.c || ''); if (h) assunto(G, h); if (x.f) x.f(); }
   if (L[1] && L[1].p >= 7) { B.log(L[1].t, L[1].c || ''); if (L[1].f) L[1].f(); }
   if (G.ce.l.length) bobel(G);
 }, 62);
@@ -586,7 +597,7 @@ const feito = (G, k) => minhas(G).some(I => I.t === 's' && I.a === k);
 const verHip = k => () => { const G = B.G, l = podeEmp(G) && !podeUni(G) ? 'emp' : 'uni', feitas = minhas(G).filter(I => I.t === 's' && I.a === k).map(I => I.b); return { title: X.SERIO[k].t, items: [{ h: 'Por onde começar?' }, ...X.SERIO[k].h.map(h => ({ icon: X.PRIN[h[0]].ic, t: h[1], s: feitas.includes(h[0]) ? 'Você já provou esta' : null, dis: feitas.includes(h[0]), fn: () => UI().act(() => { const L = X.SERIO[k].h.map(z => z[0]).filter(b => !feitas.includes(b)), p = novo(G, { t: 's', a: k, b: h[0], l, f: 1, hp: 0, ok: B.pick(L), ja: feitas.slice() }); delete p.c; UI().back(); UI().back(); return { t: fp('coms', COMS)(h[1]), icon: '🔬', toast: true, keep: true }; }) })), { note: `O trabalho é ${LUG[l].no(G)}. Cada hipótese leva uns dois anos. Errar faz parte, e conta para a próxima.` }] }; };
 const outraHip = G => { const p = st(G).p, L = X.SERIO[p.a].h.filter(h => !(p.ja || []).includes(h[0])); return UI().modal({ icon: '🔬', title: 'Próxima hipótese', text: `${L.length === 1 ? 'Sobrou uma. Ou é ela, ou é a cafeteira.' : 'A primeira caiu. Qual você testa agora?'}`, choices: L.map(h => ({ t: h[1], cls: ' ' })), plain: true }).then(i => { const h = L[i] || L[0]; testa(G, h[0]); return { t: `Nova hipótese no quadro: ${baixo(h[1])}.`, icon: '🔬', keep: true }; }); };
 
-const decide = async G => { const s = st(G), p = s.p; if (!p || !p.inc) return null; const A = X.ACASO[p.inc.k], c = cAc(G, s, p, p.inc, 1), L = A.op.map((o, i) => ({ o, i })).filter(z => podeOp(G, p, z.o)); const j = await UI().modal({ icon: A.ic, title: acH(G, s, p), text: acT(G, s, p), choices: L.map(z => ({ t: T(z.o[0], c), cls: ' ', sub: z.o[3].cu ? B.fmt(P(z.o[3].cu)) : z.o[1] && z.o[1] !== 'cu' ? z.o[1] : undefined })), plain: true }); if (!p.inc) return null; const z = L[j] || L[0]; return { t: resolve(G, z.i), icon: A.ic, keep: true }; };
+const decide = async G => { const s = st(G), p = s.p; if (!p || !p.inc) return null; const A = X.ACASO[p.inc.k], c = cAc(G, s, p, p.inc, 1), L = A.op.map((o, i) => ({ o, i })).filter(z => podeOp(G, p, z.o)); const j = await UI().modal({ icon: A.ic, title: acH(G, s, p), text: acT(G, s, p), choices: L.map(z => ({ t: T(z.o[0], c), cls: ' ', sub: z.o[3].cu ? B.fmt(P(z.o[3].cu)) : z.o[1] && z.o[1] !== 'cu' ? z.o[1] : undefined })), plain: true }); if (!p.inc) return null; const z = L[j] || L[0], hd = acH(G, s, p); return { t: resolve(G, z.i), icon: A.ic, keep: true, hd: hd.length <= 34 ? hd : '' }; };
 const batiza = async (G, I) => { const n = await UI().ask('Batizar', `O nome de hoje é ${nome(I)}. Como vai se chamar?`, nome(I), { max: 26, icon: '🏷️', ok: 'Batizar' }); const v = String(n || '').trim().replace(/\s+/g, ' ').replace(/^(o|a|os|as) (?=\S)/i, ''); if (!v || v === nome(I)) return null; const i = await UI().modal({ icon: '🏷️', title: v, text: 'E como se fala?', choices: [{ t: `O ${v}`, cls: ' ' }, { t: `A ${v}`, cls: ' ' }] }); I.nm = cap(v); I.na = i === 1 ? 'a' : 'o'; return { t: `Batismo feito: ${nomeA(I)}. O nome antigo pediu para levar as coisas dele.`, icon: '🏷️', keep: true }; };
 
 const SIT = (G, I) => {
@@ -613,6 +624,9 @@ const verInv = i => () => {
 };
 CE.verInv = verInv;
 const itInv = (G, I) => ({ icon: tema(I).ic, t: nome(I), s: `${I.y} · ${SIT(G, I)}`, go: true, hot: !I.au && !!I.cp && !I.cp[3] && G.year - I.cp[2] < 3, fn: () => UI().push(verInv(I.i)) });
+// na tela do laboratório ficam a que pede decisão, a última e as que deram certo; a pasta guarda todas
+const vitrine = (G, L, n) => (L.length <= n + 1 ? L : L.map((I, i) => [I, (itInv(G, I).hot ? 100 : 0) + (i === 0 ? 50 : 0) + (I.T || 0) * 10 - i * 0.1]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]));
+const verPasta = () => { const G = B.G; if (!tem(G)) return null; const M = minhas(G).slice().reverse(), F = G.ce.l.filter(I => I.au).slice().reverse(); return { title: 'Patentes', items: (M.length ? [{ h: 'Com a sua assinatura', r: String(M.length) }, ...M.map(I => itInv(G, I))] : []).concat(F.length ? [{ h: 'Da família', r: String(F.length) }, ...F.map(I => itInv(G, I))] : []) }; };
 const passo = (G, p) => {
   if (p.t === 's') return p.f === 0 ? 'Escolhendo outra hipótese' : p.f === 1 ? `${(p.ja || []).length + 1}ª hipótese, em teste` : 'Deu certo. Falta publicar';
   return p.pr < 30 ? 'Ainda é um rabisco' : p.pr < 72 ? 'Já é um protótipo' : 'Falta pouco';
@@ -642,14 +656,17 @@ const verLab = CE.view = () => {
     else if (a >= 18) it.push({ note: 'Com um diploma da faculdade, dá para fazer também pesquisa séria.' });
   }
   const M = minhas(G).slice().reverse(), F = s ? s.l.filter(I => I.au).slice().reverse() : [];
-  if (M.length) it.push({ h: 'Com a sua assinatura', r: String(M.length) }, ...M.map(I => itInv(G, I)));
-  if (F.length) it.push({ h: 'Patentes da família', r: String(F.length) }, ...F.map(I => itInv(G, I)));
+  if (!p && M.length >= 3) it.push({ note: `Com ${M.length} patentes, ninguém espera pouca coisa de você: a próxima demora mais, e tem mais chance de dar certo.` });
+  const V = vitrine(G, M, 4), R = M.length > V.length ? [] : vitrine(G, F, 6 - V.length), resto = M.length + F.length - V.length - R.length;
+  if (M.length) it.push({ h: 'Com a sua assinatura', r: String(M.length) }, ...V.map(I => itInv(G, I)));
+  if (R.length) it.push({ h: 'Patentes da família', r: String(F.length) }, ...R.map(I => itInv(G, I)));
+  if (resto > 0) it.push({ icon: '🗂️', t: 'Abrir a pasta inteira', s: `Mais ${resto} ${resto === 1 ? 'patente' : 'patentes'}${F.length > R.length && !R.length ? ', com as da família' : ''}`, go: true, fn: () => UI().push(verPasta) });
   if (!M.length && !F.length && !p) it.push({ note: 'Quase toda patente custa mais do que rende. Uma em muitas muda o mundo. Leva de dois a dez anos.' });
   return { title: a < 18 ? 'Mesa de invenções' : 'Laboratório', top, items: it, mount };
 };
 B.addMenu('acts', { id: 'ce_lab', order: 47, min: 12, grupo: 'passa', cond: G => !!G.me && !fora(G),
   item: G => { const s = tem(G) ? G.ce : null, p = s && s.p, q = p && (p.inc || p.df === 1 || (p.t === 's' && p.f === 0)); return { icon: '🧪', t: G.me.age < 18 ? 'Mesa de invenções' : 'Laboratório', s: p ? (p.inc ? acH(G, s, p) : p.df === 1 ? 'O teste mostrou um defeito' : p.t === 's' && p.f === 0 ? 'A hipótese caiu. E agora?' : `${p.t === 's' && p.f !== 2 ? X.SERIO[p.a].t : nome(p)} · ${baixo(passo(G, p))}`) : 'Junte um problema, um princípio e uma mania', go: true, hot: !!q, busca: 'ciencia inventar invencao patente pesquisa cientista garagem laboratorio inventor premio bobel experimento', fn: () => UI().push(verLab) }; } });
-B.addMenu('me', { id: 'ce_me', order: 59, prison: true, cond: G => tem(G) && G.ce.l.length > 0, item: G => { const n = minhas(G).length, f = G.ce.l.length - n; return { icon: '📜', t: 'Patentes', s: n ? `${n} com a sua assinatura${(G.ce.bb || []).length ? ' · Prêmio Bobel' : ''}` : `${f} da família`, go: true, busca: 'patente invencao laboratorio ciencia bobel', fn: () => UI().push(() => ({ title: 'Patentes', items: G.ce.l.slice().reverse().map(I => itInv(G, I)) })) }; } });
+B.addMenu('me', { id: 'ce_me', order: 59, prison: true, cond: G => tem(G) && G.ce.l.length > 0, item: G => { const n = minhas(G).length, f = G.ce.l.length - n; return { icon: '📜', t: 'Patentes', s: n ? `${n} com a sua assinatura${(G.ce.bb || []).length ? ' · Prêmio Bobel' : ''}` : `${f} da família`, go: true, busca: 'patente invencao laboratorio ciencia bobel', fn: () => UI().push(verPasta) }; } });
 
 // ======================================================================
 // OUTRA GERAÇÃO

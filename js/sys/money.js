@@ -72,10 +72,11 @@ M.tax = sal => {
 // B.earn credita como B.money e acumula; o IR sai uma vez por ano (afterYear), pela mesma tabela do salário, empilhado sobre ele
 B.earn = d => { const G = B.G; d = Math.round(d); if (G && d > 0 && G.me && G.me.age >= 18) G.txAcc = (G.txAcc || 0) + d; return B.money(d); };
 // notícia só na primeira vez e quando o valor muda muito; nos outros anos, só se sobrar espaço no diário
-const LEAO = [v => `🦁 O Leão levou ${v} de imposto de renda sobre cachês, lucros e outras rendas.`, v => `🦁 Imposto de renda sobre o que entrou fora do salário: ${v}. O Leão jantou bem.`, v => `🦁 Você juntou os recibos, somou os lucros e pagou ${v} de imposto de renda. O Leão respondeu com um protocolo.`, v => `🦁 Deu ${v} de imposto de renda sobre as suas outras rendas. A contadora disse que podia ser pior, e explicou como.`, v => `🦁 O imposto de renda sobre lucros e cachês deu ${v}. Você leu o número duas vezes, para dar tempo de ele diminuir.`];
+const LEAO = [v => `🦁 O Leão levou ${v} de imposto de renda sobre cachês, lucros e outras rendas.`, v => `🦁 Imposto de renda sobre o que entrou fora do salário: ${v}. O Leão jantou bem.`, v => `🦁 Você juntou os recibos, somou os lucros e pagou ${v} de imposto de renda. O Leão respondeu com um protocolo.`, v => `🦁 Deu ${v} de imposto de renda sobre as suas outras rendas. A contadora disse que podia ser pior, e explicou como.`, v => `🦁 O imposto de renda sobre lucros e cachês deu ${v}. Você leu o número duas vezes, para dar tempo de ele diminuir.`, v => `🦁 Imposto sobre o que você ganhou por fora: ${v}. Por fora de casa, porque da Receita não foi.`, v => `🦁 A Receita mandou a conta dos seus outros ganhos: ${v}. Veio com um bom-dia no começo.`, v => `🦁 ${v} de imposto de renda este ano. Dava para comprar um leão.`, v => `🦁 Você pagou ${v} de imposto sobre lucros e cachês, e perguntou se tinha desconto à vista. Não tinha.`, v => `🦁 O contador escreveu ${v} num papelzinho, dobrou e empurrou pela mesa. Era o imposto do ano.`];
 M.leao = t => {
   const G = B.G, tx = (B.freshPick ? B.freshPick('leao', LEAO) : LEAO[0])(B.fmt(t)), real = t / (G.cpi || 1);
-  if (!G.txLog || Math.abs(real / G.txLog - 1) > 0.5) { G.txLog = Math.round(real); B.log(tx); } else B.cor({ k: 'leao', p: 1, fn: () => tx });
+  const ir = G.fz && G.fz.ir, r = G.txLog ? real / G.txLog : 9, faz = G.year - (G.txLogY || 0); // uma notícia de imposto por ano, no máximo
+  if (!(ir && ir.logY === G.year) && (!G.txLog || (r > 4 && faz >= 3) || ((r > 1.5 || r < 0.5) && faz >= 8))) { G.txLog = Math.round(real); G.txLogY = G.year; B.log(tx); } else if (faz >= 4 && !(ir && ir.logY === G.year)) B.cor({ k: 'leao', p: 1, fn: () => { G.txLogY = G.year; return tx; } });
 };
 B.on('afterYear', G => {
   const v = G.txAcc || 0; G.txAcc = 0;
@@ -118,8 +119,9 @@ B.on('year', G => {
     if (G.rent && (atraso || (G.money < -B.price(40000) && B.chance(0.5)))) {
       const pais = B.parents().some(p => !p.away && p.alive);
       G.rent = null; delete G.flags.aluguelAtraso;
-      B.log(pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? (ps => ps.length > 1 ? 'dos seus pais' : ps[0].g === 'f' ? 'da sua mãe' : 'do seu pai')(B.parents().filter(p => !p.away && p.alive)) : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
-      if (!(pais && !sp)) G.flags.despejoY = G.year;
+      const roca = B.sys.sitio && B.sys.sitio.abrigo ? B.sys.sitio.abrigo(G) : ''; // quem tem sítio vai para lá
+      B.log(roca ? `Você foi despejad${B.o()}. ${roca}` : pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? (ps => ps.length > 1 ? 'dos seus pais' : ps[0].g === 'f' ? 'da sua mãe' : 'do seu pai')(B.parents().filter(p => !p.away && p.alive)) : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
+      if (!roca && !(pais && !sp)) G.flags.despejoY = G.year;
       B.stat('hap', -8); B.memory('Foi despejad' + B.o(), '📦');
     }
     const withParents = !G.home && !G.rent && !sp && (B.sys.home && B.sys.home.where ? (B.sys.home.where(G) === 'pais' || (B.sys.home.where(G) === 'palacio' && B.parents().some(p => !p.away))) : B.parents().some(p => !p.away));
@@ -145,7 +147,7 @@ B.on('year', G => {
   if (G.loan && G.loan.left > 0) {
     const pay = Math.min(G.loan.left, G.loan.yearly);
     G.money -= pay; G.loan.left -= pay;
-    if (G.loan.left <= 0) { G.loan = null; B.log('Você quitou seu empréstimo no banco!', 'good'); }
+    if (G.loan.left <= 0) { const cad = G.loan.cad; G.loan = null; if (cad && G.lifestyle === 'simples') G.lifestyle = 'normal'; B.log(cad ? `Você riscou a última parcela do caderno de ${cad}. O caderno saiu da geladeira, e o ímã de abacaxi ficou.` : 'Você quitou seu empréstimo no banco!', 'good'); }
   }
   // dívidas: falta de caixa não é falência. Primeiro, o dinheiro aplicado cobre a conta
   if (G.money < 0 && G.me.age >= 18) M.cover(G);
@@ -170,19 +172,20 @@ B.on('year', G => {
       B.memory('Declarou falência pessoal', '📉');
     }
   }
-  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serasa */ if (B.parents().length && B.chance(0.5)) { G.money = 0; B.log('Seus pais cobriram suas dívidas (e o sermão veio de brinde).'); } }
+  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serasa */ if (B.parents().length && B.chance(0.5)) { G.money = 0; const ps = B.parents().filter(p => !p.away), p1 = ps.length === 1 && ps[0]; B.log(`${p1 ? (p1.g === 'f' ? 'Sua mãe' : 'Seu pai') + ' cobriu' : 'Seus pais cobriram'} suas dívidas (e o sermão veio de brinde).`); } }
   else if (G.money < 0) {
     // juros do cheque especial: 12% a.a., mas só sobre os primeiros R$ 100 mil (de hoje) — acima disso o banco
     // para de rolar a dívida e manda para a cobrança (sem bola de neve infinita para quem não tem renda)
     // sem renda nenhuma e com a dívida já na cobrança, ela fica parada (o banco desistiu de rolar)
     if (!(M.broke(G) && G.money < -B.price(100000))) G.money = Math.round(G.money - Math.min(-G.money, B.price(100000)) * 0.12);
     if (G.money < -B.price(20000)) B.stat('hap', -2); // dívida grande tira o sono
-    if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log('Seu nome foi parar no Serasa. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
+    if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log(G.country === 'BR' ? 'Seu nome foi parar no Serasa. As ligações de cobrança começaram.' : 'Seu nome foi parar na lista de devedores. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(M.broke(G) ? 0.35 : 0.2)) M.sellOne(G, 'banco'); // o banco executa a dívida: um bem vai à venda (mais rápido para quem não tem renda)
   } else if (G.flags.serasa && G.money > 0 && !(G.flags.falY && G.year - G.flags.falY < 5)) {
     // depois de uma falência, o registro fica 5 anos (o mesmo prazo do cadastro de inadimplentes); dívida comum sai quando a conta volta ao azul
     const fal = !!G.flags.falY; G.flags.serasa = false; G.flags.falY = 0;
-    B.log(fal ? 'Cinco anos depois da falência, seu nome saiu do Serasa. O gerente do banco voltou a te dar bom-dia. 🧼' : 'Você limpou seu nome no Serasa! 🧼', 'good');
+    const br = G.country === 'BR';
+    B.log(fal ? `Cinco anos depois da falência, seu nome saiu ${br ? 'do Serasa' : 'da lista de devedores'}. O gerente do banco voltou a te dar bom-dia. 🧼` : br ? 'Você limpou seu nome no Serasa! 🧼' : 'Seu nome saiu da lista de devedores! 🧼', 'good');
   }
   // fundo fiduciário
   if (a === 18 && G.flags.trustFund) { const tf = B.price(G.flags.trustFund); B.money(tf); B.log(`Você recebeu seu fundo fiduciário da família: ${B.fmt(tf)}! 💰`, 'good big'); G.flags.trustFund = 0; } // valor definido ao nascer, em reais de hoje

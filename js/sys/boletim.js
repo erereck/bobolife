@@ -229,13 +229,18 @@ const T_BOM = [
   c => `${c.BOL}: média ${c.m}, tudo azul. Destaque para ${c.best} (${c.bestN}).`,
   c => (c.favIn && c.hatIn ? `${c.BOL}: média ${c.m}. ${c.fav}, sua favorita, deu ${c.favN}; ${c.hat}, a odiada, deu ${c.hatN}. ${c.favV - c.hatV >= 15 ? 'Justiça poética.' : c.favV < c.hatV ? 'Vai entender.' : 'Quase um empate entre o amor e o ódio.'}` : `${c.BOL}: média ${c.m}, tudo azul. Destaque para ${c.best} (${c.bestN}).`),
   c => `${c.BOL}: média ${c.m} e nenhuma nota vermelha. A pior foi ${c.worstN} em ${c.worst}, e você já tem a desculpa pronta.`,
-  c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}. Não foi pro quadro de honra, mas foi pra porta da geladeira.`
+  c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}. Não foi pro quadro de honra, mas foi pra porta da geladeira.`,
+  c => `${c.BOL}: média ${c.m}. Em ${c.best} deu ${c.bestN}, e a professora escreveu “parabéns” com letra redonda. Você leu quatro vezes.`,
+  c => `${c.BOL}: média ${c.m}. Bem em ${c.best}, mais ou menos em ${c.worst}. O boletim ficou uma semana em cima da mesa, e ninguém achou o que dizer.`,
+  c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}, sem susto. Você guardou o boletim na mochila e esqueceu de mostrar até sexta.`
 ];
 const T_OK = [
   c => `${c.BOL}: média ${c.m}. Tudo azul, mas um azul desbotado em ${c.worst} (${c.worstN}).`,
   c => `${c.BOL}: média ${c.m}. Passou em tudo sem recuperação, o que nas suas palavras é "gestão de risco".`,
   c => `${c.BOL}: média ${c.m}. ${c.worst} deu ${c.worstN}: raspando, mas raspar também é passar.`,
-  c => `${c.BOL}: média ${c.m}. Nem vermelho, nem quadro de honra: o famoso meio de tabela.`
+  c => `${c.BOL}: média ${c.m}. Nem vermelho, nem quadro de honra: o famoso meio de tabela.`,
+  c => `${c.BOL}: média ${c.m}. Em ${c.worst} foi ${c.worstN}, e você fez a conta três vezes para ter certeza.`,
+  c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}. A coluna das observações veio em branco. Você tomou como elogio.`
 ];
 const T_REC = [
   c => (c.um ? `${c.BOL}: média ${c.m}, mas ${c.redN[0]} em ${c.red[0]}. Recuperação nas férias: ${gg('aprovado', 'aprovada')} com ${c.rcN[0]}.` : `${c.BOL}: média ${c.m}, mas vermelho em ${lista(c.red)}. Recuperação nas férias: ${gg('aprovado', 'aprovada')} com ${lista(c.rcN)}.`),
@@ -254,7 +259,9 @@ const T_CC = [
   c => `${c.BOL}: média ${c.m}. Na teoria, reprovação. Na prática, o conselho de classe lembrou que você "é um amor de pessoa" e te passou raspando.`,
   c => `${B.cap(c.bol)} parecia árvore de Natal de tanto vermelho. O conselho de classe aprovou por "evolução no segundo semestre". Ninguém sabe que evolução foi essa.`,
   c => `${c.BOL}: média ${c.m}. A reunião do conselho de classe sobre você durou mais que a novela das nove. No fim, ${gg('aprovado', 'aprovada')}, com a recomendação de "rever prioridades".`,
-  c => `${c.BOL}: média ${c.m} e ${c.nRed} no vermelho. O conselho de classe aprovou com uma condição: sair do fundão. Você foi pra penúltima fileira e chamou isso de mudança.`
+  c => `${c.BOL}: média ${c.m} e ${c.nRed} no vermelho. O conselho de classe aprovou com uma condição: sair do fundão. Você foi pra penúltima fileira e chamou isso de mudança.`,
+  c => `${c.BOL}: média ${c.m} e vermelho em ${c.nRed}. No conselho de classe, o professor de Educação Física falou bem de você por dez minutos. Bastou.`,
+  c => `${c.BOL}: média ${c.m}. O conselho de classe te passou de ano a lápis, disse a coordenadora, e mostrou a borracha.`
 ];
 const T_CC_REC = [
   c => `${c.BOL}: média ${c.m} e vermelho em ${lista(c.red)}. A recuperação não deu conta, mas o conselho de classe deu: ${gg('aprovado', 'aprovada')} por um voto, e dizem que foi o da professora de ${c.red.includes('Artes') ? 'Educação Física' : 'Artes'}.`,
@@ -375,16 +382,16 @@ const R_CC = [
   (P, c, a) => `${P.Q} ${P.v('perguntou', 'perguntaram')} se a escola aceitava devolução.`,
   (P, c, a) => `${P.Q} ${P.v('assinou', 'assinaram')} o boletim sem dizer uma palavra. O silêncio durou até o jantar, e o jantar foi sopa.`,
   (P, c, a) => `"Pelo menos passou", ${P.v('disse', 'disseram')} ${P.q}, no tom de quem acabou de perder um pênalti.`,
-  (P, c, a) => `"Conselho de classe não é aprovação, é misericórdia", ${P.v('disse', 'disseram')} ${P.q}.`,
   (P, c, a) => (a >= 12 ? `${P.Q} ${P.v('decretou', 'decretaram')}: férias sem celular e com uma hora de estudo por dia. Você negociou pra 50 minutos.` : `${P.Q} ${P.v('decretou', 'decretaram')}: férias com caderno de caligrafia e tabuada na porta da geladeira.`),
-  (P, c, a) => (a >= 12 ? `${P.Q} ${P.v('pregou', 'pregaram')} um quadro de horários de estudo na porta da geladeira. Tem até coluna de "intervalo de 5 minutos (fiscalizado)".` : `${P.Q} ${P.v('comprou', 'compraram')} um caderno de caligrafia, um de tabuada e um de "atividades divertidas". Nenhum era divertido.`)
+  (P, c, a) => (a >= 12 ? `${P.Q} ${P.v('pregou', 'pregaram')} um quadro de horários de estudo na porta da geladeira. Tem até coluna de "intervalo de 5 minutos (fiscalizado)".` : `${P.Q} ${P.v('comprou', 'compraram')} um caderno de caligrafia, um de tabuada e um de "atividades divertidas". Nenhum era divertido.`),
+  (P, c, a) => `"Conselho de classe não é aprovação, é misericórdia", ${P.v('disse', 'disseram')} ${P.q}.`
 ];
 // ciclo de alfabetização e correção de fluxo: reação de conselho, sem falar em "misericórdia do conselho"
-const R_CCX = R_CC.filter((f, i) => i !== 4);
+const R_CCX = R_CC.slice(0, -1);
 const R_REP = [
   (P, c, a) => `${P.Q} não ${P.v('brigou', 'brigaram')}. ${P.v('Ficou', 'Ficaram')} em silêncio, o que foi muito pior.`,
   (P, c, a) => `${P.Q} ${P.v('prometeu', 'prometeram')} conferir o dever de casa todo santo dia no ano que vem. Você sentiu um frio na espinha.`,
-  (P, c, a) => `${P.Q} ${P.v('escondeu', 'esconderam')} o boletim atrás da TV e ${P.v('fingiu', 'fingiram')} que não viu. Até hoje ninguém sabe onde ele está.`,
+  (P, c, a) => `${P.Q} ${P.v('escondeu', 'esconderam')} o boletim atrás da TV e ${P.v('fingiu que não viu', 'fingiram que não viram')}. Até hoje ninguém sabe onde ele está.`,
   (P, c, a) => (a <= 10 ? `${P.Q} te ${P.v('abraçou', 'abraçaram')} e ${P.v('disse', 'disseram')} que repetir de ano não é o fim do mundo. E ${P.v('comprou', 'compraram')} uma tabuada nova.` : `${P.Q} ${P.v('chamou', 'chamaram')} você pra uma "conversa séria" na cozinha. Durou duas horas e teve PowerBobo com gráficos.`)
 ];
 const R_FIRST = [
@@ -406,7 +413,7 @@ const falaPais = (G, b, c, kind) => {
   const a = G.me.age;
   const arr = { top: R_TOP, bom: R_BOM, ok: R_OK, rec: R_REC, cc: R_CC, ccx: R_CCX, rep: R_REP, first: R_FIRST, subiu: R_SUBIU, caiu: R_CAIU }[kind];
   if (!arr) return;
-  const t = B.freshPick('bl_r_' + kind, arr)(P, c, a);
+  const t = B.freshPick('bl_r_' + (kind === 'ccx' ? 'cc' : kind), arr)(P, c, a);
   if (t) B.log(t, kind === 'top' || kind === 'first' || kind === 'subiu' ? 'good' : kind === 'rep' || kind === 'cc' || kind === 'ccx' ? 'bad' : '');
 };
 
@@ -516,7 +523,7 @@ B.on('year', G => {
     const dm = prevM == null ? 0 : m - prevM;
     let pk = first && (b.x === 'a' || b.x === 'r') && a <= 9 ? 'first' : kind;
     if (pk !== 'first' && (b.x === 'a' || b.x === 'r') && dm >= 15) pk = 'subiu';
-    else if (pk !== 'first' && (b.x === 'a' || b.x === 'r') && dm <= -15) pk = 'caiu';
+    else if (pk !== 'first' && (b.x === 'a' || b.x === 'r') && dm <= -15 && m < 75) pk = 'caiu'; // cair de 10 para 8,5 não tira celular de ninguém
     if (b.k2 && pk === 'cc') pk = 'ccx';
     c.prev = prevM == null ? '' : nf(prevM);
     const sempre = pk === 'first' || pk === 'subiu' || pk === 'caiu' || kind === 'rep';
@@ -785,7 +792,7 @@ const FAV_X = {
 const ODIO_X = {
   por: ['Você descobriu que existe "oração subordinada substantiva". Agora a palavra "subordinada" te persegue nos pesadelos.', 'A redação pedia 30 linhas. Você escreveu 12, com a letra bem grande.'],
   mat: ['Na aula de Matemática, você perguntou "quando é que eu vou usar isso na vida?". A resposta foi "na prova de sexta".', 'Você contou nos dedos durante a prova de Matemática. Os dedos acabaram antes da conta.'],
-  cie: ['Na aula de Ciências, o vulcão do seu grupo não entrou em erupção. Só borbulhou e desistiu, igualzinho a você.'],
+  cie: ['Na aula de Ciências, a experiência do seu grupo não deu em nada. Só borbulhou e desistiu, igualzinho a você.'],
   his: ['Você confundiu duas guerras inteiras na prova de História. A professora escreveu "cadê a cronologia?!" em vermelho.'],
   geo: ['Você colocou um rio da América do Sul no meio da Europa na prova de Geografia. A professora deu meio ponto pela ousadia.'],
   ing: ['Na apresentação de {M}, você leu o texto inteiro com sotaque de novela. A turma aplaudiu; a professora, não.'],

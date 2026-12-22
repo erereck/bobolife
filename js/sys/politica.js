@@ -1972,7 +1972,7 @@ const embrulhaObito = () => {
       if (ob && Array.isArray(ob.paras) && tem(G) && (G.pl.h || []).length && !ob.paras.some(p => p && p._pl)) {
         const s = st(G), k = s.h.reduce((a, h) => (a ? maior(a, h.o) : h.o), null), pr = s.ob.filter(x => x.s === 1), f = G.me.g === 'f', t = [];
         t.push(`${f ? 'Conhecida' : 'Conhecido'} na vida pública${s.ap ? ` como "${s.ap}"` : ''}, foi ${cargoG(k, G.me.g)}${pr.length ? ` e entregou ${lista(pr.slice(0, 3).map(x => obN(x.k)))}` : ''}.`);
-        const q = quebrada(G); if (q) t.push(`${cap(PROM[q.k].q)}, que prometeu em ${q.y}, segue em estudo.`);
+        const q = quebrada(G); if (q) t.push(`${cap(PROM[q.k].q)}, que prometeu em ${q.y}, ${/^(os|as) | e (o|a|os|as) /i.test(PROM[q.k].q) ? 'seguem' : 'segue'} em estudo.`);
         if (s.es) t.push('A estátua ficou de fora do anúncio, a pedido da família, por causa do nariz.');
         ob.paras.splice(Math.max(1, ob.paras.length - 1), 0, t.join(' '));
       }

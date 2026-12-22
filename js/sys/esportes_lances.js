@@ -158,7 +158,7 @@ L('mesa', 'ms_tempo', '', 'Um minuto', '{P} pediu tempo. Tem um minuto, uma pran
   ['Fechar os olhos e repetir o último ponto', 2, 'Você viu o erro em câmera lenta. Era o pé. Sempre é o pé.', 'Você repetiu o último ponto tantas vezes que perdeu ele de novo.']);
 L('mesa', 'ms_vet', 'vet nv -cad', 'A outra geração', 'Do outro lado está alguém que nasceu depois da sua primeira raquete. {Adv} te cumprimentou com "é uma honra", que é um jeito bonito de dizer idade.',
   ['Pôr a bola onde não precise correr', 1, 'Você mal saiu do lugar. {Adv} fez três quilômetros em volta da mesma mesa.', 'Você quase não correu. Era para ter corrido um pouco.'],
-  ['Usar um saque que saiu de moda', 2, 'Esse saque sumiu dos vídeos há vinte anos. {Adv} olhou para a bola como quem vê um telefone de disco.', 'O treinador {dadv} é da sua época. Tinha avisado.'],
+  ['Usar um saque que saiu de moda', 2, 'Esse saque sumiu dos vídeos há vinte anos. {Adv} olhou para a bola como quem vê um controle remoto a pilha.', 'O treinador {dadv} é da sua época. Tinha avisado.'],
   ['Aceitar a correria', 3, 'Você correu como em outra década. No fim {adv} pediu o segredo, e o segredo é uma pomada.', 'Você correu um set como antigamente. Os outros foram de hoje mesmo.']);
 L('mesa', 'ms_cad', 'cad', 'Bola curta', 'Na cadeira o ponto mora perto da rede. {Adv} acabou de deixar uma bolinha a um palmo dela, e o seu braço tem o tamanho que tem.',
   ['Apoiar a mão livre na mesa e esticar', 2, 'Você esticou até onde o ombro lembra que existe, e tocou de volta, mais curta ainda.', 'Você chegou na bola um instante depois de ela desistir.'],
@@ -211,7 +211,7 @@ L('xadrez', 'xd_aber', '', 'Abertura esquisita', '{Adv} começou com o peão da 
 L('xadrez', 'xd_kid', 'vet nv', 'Os pés não alcançam o chão', 'Do outro lado está {adv}, com onze anos, um suco de caixinha e os pés balançando a um palmo do chão. É de quem o salão inteiro tem medo.',
   ['Levar a sério', 2, 'Você jogou a melhor partida do ano contra alguém que cochila à tarde. Apertaram as mãos. A {v:dele|dela} estava grudenta.', 'Vinte e seis lances. No fim perguntaram se você queria o resto do suco.'],
   ['Prolongar até a hora de dormir', 1, 'Às nove e meia veio o primeiro bocejo. Às nove e quarenta, o primeiro erro.', 'Às nove e meia quem bocejou foi você.'],
-  ['Jogar algo tão velho que não está no computador', 3, 'Era uma linha do tempo do seu {P}. {Adv} olhou para as peças como quem vê uma fita cassete.', '"Meu avô joga isso", disse {adv}, e refutou.']);
+  ['Jogar algo tão velho que não está no computador', 3, 'Era uma linha do tempo do seu {P}. {Adv} olhou para as peças como quem vê um pen drive.', '"Meu avô joga isso", disse {adv}, e refutou.']);
 L('xadrez', 'xd_vis', 'vis', 'Dois tabuleiros', 'O seu tabuleiro é de encaixe, e você lê a posição com os dedos. Os lances são ditos em voz alta. {Adv} acabou de dizer um que não faz sentido.',
   ['Passar a mão pela posição inteira de novo', 1, 'Os dedos acharam antes de você: a torre {dadv} ficou sem defesa.', 'Você releu a posição inteira. O relógio leu junto.'],
   ['Repetir o lance {v:dele|dela} em voz alta, com tom de pergunta', 3, '"Dama... g4?" O salão prendeu o riso. {Adv} olhou de novo e ficou com a orelha vermelha.', '"Dama g4?" Era g4 mesmo, e era ótimo.'],

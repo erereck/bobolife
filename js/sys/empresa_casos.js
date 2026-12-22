@@ -620,7 +620,7 @@ D('filhotrab', '*', '🧒', 'Não tinha com quem deixar', '{1} trouxe a filha de
   ['Dar um crachá', 'O crachá diz "chefa". Ela fez três reuniões. Duas foram melhores que as suas.', { m: 7, h: 5, f: 2 }],
   ['Pôr para desenhar', 'Ela desenhou toda a equipe. Você é [o|a] menor. "É porque está longe", explicou.', { m1: 6, h: 4, ft: ['de', 'A equipe inteira. Você é [o|a] menor porque está longe.'] }],
   ['Dar a tarde de folga para {1}', 'Foram ao parque. No dia seguinte, tinha um desenho na sua mesa: um sol e a palavra "folga".', { c: -3, m1: 12, h: 2 }]
-], { n: 1, g: 'eq' });
+], { n: 1, g: 'eq', se: k => !k.s1.i });
 D('brigaeq', '*', '🧊', 'Não estão se falando', '{1} e {2} não se falam há duas semanas. Falam por você. "Diz para [ele|ela]2 que a caneta é minha."', [
   ['Comprar duas canetas', 'Não era pela caneta. Mas agora os dois têm caneta, e isso ajudou.', { c: -1, m: 4 }],
   ['Trancar os dois no estoque', 'Vinte minutos de silêncio, dez de grito e uma gargalhada. Saíram falando mal de você, juntos.', { m: 8 }],

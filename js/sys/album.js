@@ -313,10 +313,11 @@ const scan = (G = B.G, quiet) => {
     if (!has(a, 'emp') && G.job) {
       const d = G.job.id && B.jobDef ? B.jobDef(G.job.id) : null;
       const t = (B.jobTitle && B.jobTitle()) || G.job.custom || '';
-      snap(G, a, 'emp', { quiet, s: t || 0, i: (d && d.icon) || 0, job: true });
+      const mc = momentsOf(G).find(m => m && /^Contratad/.test(m.t)); // o álbum passa na virada: vale a idade da contratação
+      snap(G, a, 'emp', { quiet, s: t || 0, i: (d && d.icon) || 0, job: true, age: mc && mc.age >= age - 1 ? mc.age : age });
     }
     // aposentadoria
-    if (!has(a, 'apo') && G.flags && G.flags.retired && age >= 40) once(G, a, 'apo', { quiet });
+    if (!has(a, 'apo') && G.flags && G.flags.retired && age >= 40) { const ma = momentsOf(G).find(m => m && m.t === 'Aposentou-se'); once(G, a, 'apo', { quiet, age: ma && ma.age >= age - 1 ? ma.age : age }); }
     // casa própria e primeiro carro
     if (!has(a, 'cs') && age >= 16) { const h = ownCasa(G, 16); if (h) snap(G, a, 'cs', { quiet, s: h.name || 0, i: h.icon || 0 }); }
     if (!has(a, 'car') && age >= 16) { const c = ownCarro(G, 16); if (c) snap(G, a, 'car', { quiet, s: (/moto/i.test(c.name || '') ? 'moto|' : '') + (c.name || ''), i: c.icon || 0 }); }

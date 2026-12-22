@@ -892,6 +892,7 @@ const viewPessoaV = id => () => {
   const n = dom(G, p), it = [
     { icon: '🫂', t: perto(G, p) ? 'Pedir uma visita' : 'Visita por vídeo', s: p.bond >= 60 ? 'Vem com certeza, ou quase' : p.bond >= 30 ? 'Talvez venha' : 'Faz tempo que não aparece', dis: B.used('visit_' + id), fn: () => UI().act(() => visita(G, p)) },
     { icon: '✉️', t: 'Escrever uma carta', s: 'Uma por ano', dis: B.used('pz_carta' + id), fn: () => UI().act(() => escreve(G, p)) }];
+  if (B.sys.conversa && B.sys.conversa.item) it.unshift(B.sys.conversa.item(p));
   if (PARF.includes(p.rel) && p.bond < 30) it.push({ note: `Você e ${F(p)} estão por um fio. Carta ajuda. Verdade ajuda mais.` });
   return { title: F(p), top: `<div class="prof"><div class="pa">${B.avatar(p)}</div><div><h4>${esc(B.name(p))}</h4><p>${esc(B.relName(p))} · ${B.anos(p.age)}</p><p>${n ? `${pl(n, 'visita', 'visitas')} nesta temporada` : 'Ainda não veio'}</p></div></div><div class="meters"><div class="meter"><span>Relação</span><span class="tr"><i style="width:${p.bond}%;background:var(--tom)"></i></span><span>${Math.round(p.bond)}%</span></div></div>`, items: it };
 };
@@ -1054,14 +1055,14 @@ const viewForagido = () => {
   return { title: 'Vida de fuga', items: [
     { note: 'A cada ano, uma chance em quatro de baterem na sua porta. Quem se entrega costuma pegar menos.' },
     { icon: '🥸', t: 'Trocar o disfarce', s: 'Uma vez por ano', dis: B.used('pz_disf'), fn: () => UI().act(() => { if (!B.limit('pz_disf', 1)) return null; B.money(-P$(180)); B.stat('hap', 2); return keep({ t: vary('disf', DISF), icon: '🥸' }); }) },
-    m && { icon: '☎️', t: `Ligar para ${quem(m)}`, s: 'De um orelhão, sem dizer o nome', dis: B.used('pz_orel'), fn: () => UI().act(() => { if (!B.limit('pz_orel', 1)) return null; B.bond(m, 4); B.stat('hap', 5); return keep({ t: vary('orel', [p => `Você ligou de um orelhão e ficou em silêncio. "Está frio aí?", perguntou ${F(p)}. Estava.`, p => `${F(p)} atendeu e disse, para ninguém: "Quem quer que seja, come direito."`, p => `Vocês falaram três minutos sobre a novela, sem um nome. Na despedida, ${F(p)} disse o seu.`], m), icon: '☎️', c: 'good' }); }) },
+    m && { icon: '☎️', t: `Ligar para ${quem(m)}`, s: 'De um telefone emprestado, sem dizer o nome', dis: B.used('pz_orel'), fn: () => UI().act(() => { if (!B.limit('pz_orel', 1)) return null; B.bond(m, 4); B.stat('hap', 5); return keep({ t: vary('orel', [p => `Você ligou do telefone da padaria e ficou em silêncio. "Está frio aí?", perguntou ${F(p)}. Estava.`, p => `${F(p)} atendeu e disse, para ninguém: "Quem quer que seja, come direito."`, p => `Vocês falaram três minutos sobre a novela, sem um nome. Na despedida, ${F(p)} disse o seu.`], m), icon: '☎️', c: 'good' }); }) },
     { icon: '🚪', t: 'Se entregar', s: 'De 1 a 4 anos, e parar de olhar para trás', hot: true, fn: () => UI().act(async () => {
       if (!await UI().confirm('Se entregar?', 'Você entra pela porta da frente e volta para a prisão. A pena por se apresentar vai de 1 a 4 anos.', 'Me entregar', 'Ainda não', '🚪')) return null;
       B.stat('karma', 6); K.imprison(B.rand(1, 4), 'fuga (com apresentação espontânea)'); B.stat('hap', 14);
       return keep({ t: 'Você entrou na delegacia, tirou o disfarce e disse o seu nome inteiro. O escrivão pediu para repetir, de tão bem que você falou.', icon: '🚪', c: 'good' }); }) }
   ].filter(Boolean) };
 };
-B.addMenu('acts', { id: 'pz_forag', order: 3, min: 16, top: true, cond: G => !!(G.flags && G.flags.wanted) && !G.prison, item: () => ({ icon: '🥸', t: 'Vida de fuga', s: 'Você é procurad' + o() + ': disfarce, orelhão ou a porta da frente', go: true, hot: true, fn: () => UI().push(viewForagido) }) });
+B.addMenu('acts', { id: 'pz_forag', order: 3, min: 16, top: true, cond: G => !!(G.flags && G.flags.wanted) && !G.prison, item: () => ({ icon: '🥸', t: 'Vida de fuga', s: 'Você é procurad' + o() + ': disfarce, telefone emprestado ou a porta da frente', go: true, hot: true, fn: () => UI().push(viewForagido) }) });
 const FUGIDO = [() => 'Um carro parou na frente da sua casa. Era entrega, para o vizinho. Você passou o resto do dia atrás do sofá.', () => 'Você não foi ao casamento, nem ao batizado, nem à foto. Procurad@ não sai em foto.'.replace('@', o()), () => 'Alguém gritou o seu nome na rua. Era para outra pessoa. Você já estava na esquina.', () => 'Bateram na porta às sete da manhã. Era o Censo. Você respondeu que não mora ninguém aqui.', () => 'Faz um ano que você senta de frente para a porta em todo lugar.'];
 
 // ======================================================================

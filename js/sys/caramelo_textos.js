@@ -543,7 +543,7 @@ VB.ENT = [
   ['o chinelo esquerdo de um homem sério', 'embaixo do pé de manga', 'Enterrei o chinelo esquerdo. O direito eu deixei, para ele ter por onde começar a procurar.'],
   ['uma chave que abre não sei o quê', 'atrás do muro da igreja', 'Enterrei uma chave. Em algum lugar tem uma porta esperando. Ela que espere.'],
   ['o controle da televisão', 'no canteiro da praça', 'Enterrei o controle. Naquela noite a família conversou.'],
-  ['uma dentadura', 'do lado do orelhão', 'Enterrei uma dentadura. Agora o chão também morde, se precisar.'],
+  ['uma dentadura', 'do lado do poste', 'Enterrei uma dentadura. Agora o chão também morde, se precisar.'],
   ['um osso de respeito', 'embaixo do banco da praça', 'Enterrei um osso que era quase uma perna. Tapei, pisei em cima, dei a volta e fingi que estava passando.'],
   ['uma bola furada', 'no fundo do terreno baldio', 'Enterrei uma bola que já tinha morrido. Foi uma cerimônia simples.'],
   ['um pé de meia com bolinhas', 'embaixo da jabuticabeira', 'Enterrei a meia de bolinhas. Tinha o cheiro inteiro de uma pessoa. Achei melhor guardar.'],

@@ -162,11 +162,11 @@ ev({
 
 ev({
   id: 'ol_estagiario', min: 60, max: 72, p: 0.04,
-  cond: G => !!G.job && !G.flags.retired,
-  icon: '📠', title: 'O estagiário',
-  text: () => `O estagiário novo, de 19 anos, te chamou de "${B.g('senhor', 'senhora')}" e perguntou, com sincera curiosidade, como era trabalhar "antes da internet".`,
+  cond: G => B.officeJob(G) && !G.flags.retired,
+  icon: '🧑‍💻', title: 'O estagiário',
+  text: () => `O estagiário novo, de 19 anos, te chamou de "${B.g('senhor', 'senhora')}" e perguntou, com sincera curiosidade, como era trabalhar "no tempo da reunião por vídeo".`,
   choices: [
-    { t: 'Contar a saga do fax', fx: () => { S('hap', 3); return 'Você explicou o fax, o mimeógrafo e o disquete. Ele ouviu como quem ouve história de pescador. Agora vive pedindo "mais uma história do tempo dos dinossauros".'; } },
+    { t: 'Contar a saga do microfone no mudo', fx: () => { S('hap', 3); return 'Você explicou a senha do Wi-Fi, a câmera desligada e o "está no mudo". Ele ouviu como quem ouve história de pescador. Agora vive pedindo "mais uma história do tempo dos dinossauros".'; } },
     { t: 'Mostrar que entende mais de tecnologia que ele', fx: () => { if (esperto()) { S('int', 2); const j = B.G.job; if (j) j.perf = B.clamp((j.perf ?? 50) + 5); return ok('Você consertou a planilha dele com um atalho de teclado que ele nunca tinha visto. Agora ele te olha com respeito e um pouco de medo.'); } S('hap', -3); return 'Você tentou e travou o computador do andar inteiro. O estagiário consertou em oito segundos, sem tirar o fone.'; } },
     { t: 'Adotar o estagiário como afilhado', fx: () => { S('karma', 3); S('hap', 2); return 'Você ensinou tudo: os atalhos da firma, quem evitar no cafezinho e onde fica a melhor marmita. Ele vai longe. E vai lembrar de você.'; } }
   ]
@@ -424,12 +424,12 @@ ev({
 
 ev({
   id: 'ol_pix', min: 62, max: 95, p: 0.035,
-  icon: '💠', title: 'Só aceito Pix',
-  text: 'Todo mundo agora só aceita Pix: a feira, o bingo, até o pipoqueiro da praça. Chegou a hora de aprender.',
+  icon: '💠', title: 'Pix por piscada',
+  text: 'O Pix mudou de novo: agora confirma com uma piscada. A feira, o bingo e até o pipoqueiro da praça só aceitam assim. Chegou a hora de aprender.',
   choices: [
-    { t: () => (netos(10, 60).length ? 'Pedir aula pros netos' : 'Pedir aula pra alguém mais novo'), fx: () => { S('int', 2); const n = neto(10, 60); if (n) B.bond(n, 4); if (L(0.75)) { B.setFlag('ol_pix'); S('hap', 4); return ok('Em uma tarde você aprendeu a fazer Pix, ler QR code e conferir o nome antes de confirmar. O pipoqueiro já te chama de "cliente digital".'); } const v = P(80); B.money(-v); return `No primeiro Pix, você mandou ${R$(v)} pra pessoa errada: uma moça de Manaus. Ela não devolveu, mas mandou uma foto linda do Rio Negro.`; } },
-    { t: () => `Treinar sozinh${o()} com valores pequenos`, fx: () => { if (esperto()) { S('int', 3); B.setFlag('ol_pix'); return ok(`Você mandou um real pra si mesm${o()} trinta vezes até pegar o jeito. O banco achou suspeito, mas você aprendeu.`); } B.money(-P(30)); return 'Você apertou tanto "confirmar" que pagou o mesmo pastel quatro vezes. O pasteleiro devolveu três. Gente boa.'; } },
-    { t: 'Resistir: "só pago em dinheiro vivo"', fx: () => { S('hap', 2); return 'Você agora anda com um envelope de notas organizadas por valor. O pipoqueiro aceita, resmungando. Você também resmunga. Vocês se entendem.'; } }
+    { t: () => (netos(10, 60).length ? 'Pedir aula pros netos' : 'Pedir aula pra alguém mais novo'), fx: () => { S('int', 2); const n = neto(10, 60); if (n) B.bond(n, 4); if (L(0.75)) { B.setFlag('ol_pix'); S('hap', 4); return ok('Em uma tarde você aprendeu a piscar na hora certa e a conferir o nome antes. O pipoqueiro já te chama de "cliente digital".'); } const v = P(80); B.money(-v); return `Entrou um cisco no seu olho e foram ${R$(v)} pra pessoa errada: uma moça de Manaus. Ela não devolveu, mas mandou uma foto linda do Rio Negro.`; } },
+    { t: () => `Treinar sozinh${o()} com valores pequenos`, fx: () => { if (esperto()) { S('int', 3); B.setFlag('ol_pix'); return ok(`Você piscou um real pra si mesm${o()} trinta vezes até pegar o jeito. O banco achou suspeito, mas você aprendeu.`); } B.money(-P(30)); return 'Você piscou de nervoso e pagou o mesmo pastel quatro vezes. O pasteleiro devolveu três. Gente boa.'; } },
+    { t: 'Resistir: "só pago com QR code"', fx: () => { S('hap', 2); return 'Você agora anda de celular na mão, procurando um quadradinho para apontar. O pipoqueiro desenhou um só para você. Os dois resmungam. Vocês se entendem.'; } }
   ]
 });
 

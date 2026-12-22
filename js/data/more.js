@@ -1050,7 +1050,7 @@ B.job({
 
 B.job({
   id: 'bibliotecario', name: 'Bibliotecário', icon: '📚', cat: 'Educação',
-  req: { edu: 4, major: ['letras', 'historia', 'filosofia', 'pedagogia', 'jornalismo'], int: 45, look: 0, minAge: 21 },
+  req: { edu: 4, major: ['letras', 'historia', 'filosofia', 'pedagogia'], int: 45, look: 0, minAge: 21 },
   ladder: [['Auxiliar de biblioteca', 24000], ['Bibliotecário', 36000], ['Bibliotecário-chefe', 52000], ['Guardião do acervo raro', 72000]],
   stress: 0, pt: false, concurso: false, skill: 'escrita',
   desc: 'Pedir silêncio com um "shhh" tão poderoso que as estantes tremem.'
@@ -1058,7 +1058,7 @@ B.job({
 
 B.job({
   id: 'meteorologista', name: 'Meteorologista', icon: '🌦️', cat: 'Ciência',
-  req: { edu: 4, major: ['fisica', 'matematica', 'engenharia', 'agronomia'], int: 60, look: 0, minAge: 22 },
+  req: { edu: 4, major: ['fisica', 'agronomia'], int: 60, look: 0, minAge: 22 },
   ladder: [['Meteorologista júnior', 42000], ['Meteorologista', 65000], ['Apresentador da previsão do tempo', 110000], ['Chefe do instituto de meteorologia', 160000]],
   stress: 1, pt: false, concurso: false,
   desc: 'Prever chuva com 80% de certeza e levar a culpa pelos outros 20%.'
@@ -1066,7 +1066,7 @@ B.job({
 
 B.job({
   id: 'arqueologo', name: 'Arqueólogo', icon: '🏺', cat: 'Ciência',
-  req: { edu: 4, major: ['historia', 'biologia', 'artes', 'filosofia'], int: 55, look: 0, minAge: 22 },
+  req: { edu: 4, major: ['historia'], int: 55, look: 0, minAge: 22 },
   ladder: [['Assistente de escavação', 26000], ['Arqueólogo', 48000], ['Arqueólogo-chefe de escavação', 78000], ['Lenda da arqueologia', 125000]],
   stress: 1, pt: false, concurso: false,
   desc: 'Passar dez anos escavando com um pincel para achar um pente de 3 mil anos. Valeu cada minuto.'

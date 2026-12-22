@@ -246,7 +246,7 @@ const AUTO_V70 = [
   y => `Nas eleições de ${y}, mesmo com o voto facultativo a partir dos 70, você foi votar: fila preferencial, cumprimento de todos os mesários e um cafezinho na saída.`,
   y => `Nas eleições de ${y}, ninguém te obrigava mais, e foi justamente por isso que você fez questão de ir votar. Saiu da seção como quem sai da missa.`,
   y => `Nas eleições de ${y}, você foi votar de braço dado com quem quisesse te acompanhar e ainda deu bronca no rapaz que furou a fila preferencial.`,
-  y => `Nas eleições de ${y}, você votou e passou a tarde contando como era votar em cédula de papel, "no seu tempo". Ninguém pediu, todo mundo ouviu.`,
+  y => `Nas eleições de ${y}, você votou e passou a tarde contando como era o barulhinho da urna antiga, "no seu tempo". Ninguém pediu, todo mundo ouviu.`,
   y => `Nas eleições de ${y}, o voto já era facultativo, mas você foi assim mesmo. Na saída, um mesário jovem te chamou de "exemplo". Você gostou.`
 ];
 const AUTO_S = [
@@ -761,7 +761,7 @@ const CASOS = [
     c: 'Condenado por tentativa de homicídio. Seu Ademar ouviu a sentença olhando pra frigideira, apreendida como prova.',
     a: 'Absolvido. Seu Ademar saiu do fórum direto pra um churrasco de comemoração. O cunhado não foi convidado.',
     d: 'O conselho entendeu que não houve intenção de matar, e o caso voltou pro juiz como lesão corporal. A frigideira foi devolvida com um amassado de lembrança.' },
-  { g: 'f', n: 'Dona Zuleide', fato: 'na quermesse do bairro, avançou com um trator na direção do vizinho que ganhou dela o concurso da maior abóbora. O vizinho pulou no lago dos patos e saiu ileso, molhado e com um pato no colo', def: 'A defesa jura que o trator está sem freio desde 1998.',
+  { g: 'f', n: 'Dona Zuleide', fato: 'na quermesse do bairro, avançou com um trator na direção do vizinho que ganhou dela o concurso da maior abóbora. O vizinho pulou no lago dos patos e saiu ileso, molhado e com um pato no colo', def: 'A defesa jura que o trator está sem freio há três prefeitos.',
     c: 'Condenada por tentativa de homicídio. Dona Zuleide pediu pra levar a abóbora campeã (a do vizinho) pra cela. Pedido negado.',
     a: 'Absolvida. No ano seguinte, Dona Zuleide ganhou o concurso de abóbora. O vizinho foi jurado e deu nota mínima, por esporte.',
     d: 'O conselho decidiu que ninguém quis matar ninguém: virou lesão corporal leve e ficou com o juiz. O trator ganhou freio novo por ordem judicial.' },

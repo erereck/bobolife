@@ -716,7 +716,7 @@ kev({
     if (preso()) return `${k.first} escreveu uma carta curta: "Tô bem. Se cuida." Você guardou embaixo do colchão e relê toda noite.`;
     if (marte()) return `${k.first} mandou um áudio pra Marte que levou 20 minutos pra chegar: "Só queria ouvir sua voz." Você ouviu 40 vezes.`;
     if (c.far) return `${k.first} mandou "feliz aniversário" dois dias depois, sem emoji. Você leu umas dez vezes.`;
-    return B.pick([`${k.first} liga todo domingo às 19h. Se atrasa cinco minutos, você já liga de volta pra saber se está viv${o(k)}.`, `${k.first} te ensinou a fazer chamada de vídeo. Agora você liga só pra mostrar o bolo que fez.`, `${k.first} ligou "só pra saber se você tá bem" e ficou uma hora no telefone. Vocês nem perceberam o tempo passar.`]);
+    return B.pick([`${k.first} liga todo domingo às 19h. Se atrasa cinco minutos, você já liga de volta pra saber se está viv${o(k)}.`, `Toda quarta tem chamada de vídeo com ${k.first}. Você liga só pra mostrar o bolo que fez.`, `${k.first} ligou "só pra saber se você tá bem" e ficou uma hora no telefone. Vocês nem perceberam o tempo passar.`]);
   }
 });
 

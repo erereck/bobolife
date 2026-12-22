@@ -31,7 +31,7 @@ K.imprison = (years, crime) => {
   const juv = G.me.age < 18;
   if (juv) years = Math.min(years, 3); // menor: medida socioeducativa de internação, no máximo 3 anos
   if (G.job) { B.sys.career.quit(true); }
-  G.prison = { left: years, total: years, crime, respect: B.rand(10, 30), name: juv ? 'Centro Socioeducativo' : B.pick(JAILS), served: 0, gang: null };
+  G.prison = { left: years, total: years, crime, respect: B.rand(10, 30), name: juv ? 'Centro Socioeducativo' : B.pick(G.country && G.country !== 'BR' ? ['Penitenciária Central', 'Presídio Municipal', 'Casa de Detenção do Porto'] : JAILS), served: 0, gang: null };
   G.record.push({ crime, age: G.me.age, years });
   if (G.flags.prisonYrs == null) G.flags.prisonYrs = 0;
   G.flags.wanted = false;

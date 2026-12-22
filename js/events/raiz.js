@@ -324,7 +324,7 @@ ev({ id: 'rz_quermesse', min: 12, max: 95, p: 0.03, cd: 6, icon: '🎪', title: 
   ] });
 
 ev({ id: 'rz_casamento_caipira', min: 14, max: 60, p: 0.02, icon: '👰', title: 'Casamento caipira',
-  setup: () => { const me = B.me(); const gp = me.orient === 'g' ? me.g : me.orient === 'b' ? B.pick(['m', 'f']) : (me.g === 'f' ? 'm' : 'f'); return { gp, n: B.firstName(gp, 'BR') }; },
+  setup: () => { const me = B.me(); const gp = me.orient === 'g' ? me.g : me.orient === 'b' ? B.pick(['m', 'f']) : (me.g === 'f' ? 'm' : 'f'); return { gp, n: B.freshName(gp, 'BR') }; },
   text: (G, c) => `Na festa junina do bairro, você foi escolhid${o()} para ser ${g('o noivo', 'a noiva')} do casamento caipira, com ${c.n}. O "padre" já está no décimo quinto minuto de um sermão sobre paçoca.`,
   choices: [
     { t: 'Atuar com emoção', fx: () => { B.skill('atuacao', 5); S('hap', 5); return 'Você chorou no "sim", jogou um buquê de milho e fez discurso. Metade da festa se emocionou, a outra metade pediu bis.'; } },
@@ -339,7 +339,7 @@ ev({ id: 'rz_pagode_laje', min: 16, max: 80, p: 0.03, cd: 6, icon: '🪘', title
     { t: 'Subir e cantar junto', fx: () => { B.skill('canto', 3); S('hap', 6); if (B.skill('canto') > 50 && B.chance(0.4)) return ok('Você cantou tão bem que o grupo te convidou pra ser a voz principal. Primeiro show: o aniversário da tia do cavaquinista.'); return 'Você cantou o refrão errado com toda a convicção do mundo. Ninguém corrigiu, porque o tio também canta errado.'; } },
     { t: 'Levar a farofa', fx: () => { amigos(2); if (B.chance(0.55)) { S('hap', 5); return ok('Sua farofa foi aclamada como "a farofa do ano". Você ganhou convite vitalício pra laje.'); } S('hap', 2); return 'Esqueceram de avisar que já tinha cinco farofas. Virou campeonato. A sua ficou em quarto.'; } },
     { t: 'Pegar o pandeiro', fx: () => { B.skill('bateria', 4); if (L(0.4)) { S('hap', 6); return ok('Você descobriu um talento escondido no pandeiro. O grupo ficou em silêncio, depois aplaudiu, depois pediu pra você nunca mais largar.'); } return 'Você atropelou o samba três vezes. O cavaquinista parou e disse, com todo o carinho: "Devolve o pandeiro, meu bem."'; } },
-    { t: 'Reclamar do barulho', fx: () => { if (L(0.5)) { S('hap', 5); return `Você subiu pra reclamar e desceu cinco horas depois, rouc${o()}, com um prato de churrasquinho e dois amigos novos. Reclamação arquivada.`; } S('hap', -3); return ruim('Eles abaixaram o som por quatro minutos. Depois dedicaram uma música "pro vizinho reclamão", bem mais alto.'); } }
+    { t: 'Reclamar do barulho', fx: () => { if (L(0.5)) { S('hap', 5); return `Você subiu pra reclamar e desceu cinco horas depois, rouc${o()}, com um prato de churrasquinho e dois amigos novos. Reclamação arquivada.`; } S('hap', -3); return ruim(`Eles abaixaram o som por quatro minutos. Depois dedicaram uma música "${g('pro vizinho reclamão', 'pra vizinha reclamona')}", bem mais alto.`); } }
   ] });
 
 ev({ id: 'rz_churrasco_futebol', min: 16, max: 90, p: 0.03, cd: 6, icon: '⚽', title: 'Churrasco ou clássico?',
@@ -649,7 +649,7 @@ ev({ id: 'rz_simpatia_emprego', min: 18, max: 60, p: 0.03, cond: G => !G.job && 
 ev({ id: 'rz_chas', min: 6, max: 95, p: 0.025, icon: '🍵', title: 'Chá pra tudo',
   text: 'Você pegou um resfriado e cada parente receitou um chá diferente: boldo, alho com mel, limão com gengibre e um "chá de quebra-pedra" que ninguém sabe pra que serve.',
   choices: [
-    { t: 'Tomar todos', fx: () => { if (B.chance(0.5)) { S('hea', 4); return ok(`No dia seguinte você estava cur${o()}, mas com um hálito capaz de derrubar um cavalo.`); } S('hea', -2); return ruim('A combinação de boldo com quebra-pedra causou uma revolução no seu estômago. Você passou o dia em reunião com o banheiro.'); } },
+    { t: 'Tomar todos', fx: () => { if (B.chance(0.5)) { S('hea', 4); return ok(`No dia seguinte você estava curad${o()}, mas com um hálito capaz de derrubar um cavalo.`); } S('hea', -2); return ruim('A combinação de boldo com quebra-pedra causou uma revolução no seu estômago. Você passou o dia em reunião com o banheiro.'); } },
     { t: 'Só o de alho com mel', fx: () => { S('hea', 3); return 'Funcionou. Você melhorou rápido e ninguém chegou perto de você por uma semana, o que também ajudou a não passar o resfriado pra frente.'; } },
     { t: 'Ir ao posto de saúde', fx: () => { S('hea', 5); S('int', 1); return 'A médica receitou repouso, água e "pode tomar o chá também, mal não faz". A família considerou uma vitória dos chás.'; } },
     { t: 'Pomada mentolada e meia no pé', fx: () => { S('hea', 3); S('hap', 3); return `Você dormiu ${g('besuntado', 'besuntada')} de pomada, de meia e debaixo de três cobertores, a 30 graus. Acordou curad${o()} e desidratad${o()}.`; } }
@@ -705,7 +705,7 @@ ev({ id: 'rz_vaquinha', min: 18, max: 90, p: 0.025, icon: '🐄', title: 'Vaquin
     { t: 'Perguntar pelo plano de negócios', fx: (G, c) => { S('int', 1); if (B.me().int > 60) { B.bond(c.f, -1); return `Você fez doze perguntas sobre custo, margem e logística. ${B.first(c.f)} não tinha resposta pra nenhuma, mas saiu admirad${B.o(c.f)} com você.`; } B.bond(c.f, -2); return `${B.first(c.f)} respondeu: "O plano é ter fé." Você não soube o que dizer.`; } }
   ] });
 
-ev({ id: 'rz_fiado', min: 18, max: 95, p: 0.025, icon: '📒', title: 'Caderninho do fiado',
+ev({ id: 'rz_fiado', min: 18, max: 95, p: 0.025, cond: () => B.comum(), icon: '📒', title: 'Caderninho do fiado',
   text: 'Seu Zé do mercadinho te olha com carinho: "Pode levar e pagar depois, eu anoto no caderninho." Você tem crédito na praça.',
   choices: [
     { t: 'Pendurar a compra do mês', fx: G => { const v = P(B.rand(200, 500)); B.setFlag('rz_fiado_v', v); B.setFlag('rz_fiado_y', G.year); S('hap', 3); return `Você pendurou ${R$(v)} no caderninho. O Seu Zé anotou com uma caneta presa num barbante. Você sente o peso da responsabilidade (e das sacolas).`; } },

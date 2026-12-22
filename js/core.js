@@ -174,14 +174,13 @@ B.relName = p => {
 const ROMANCE = ['namorado', 'noivo', 'conjuge', 'amante'];
 B.romanceAge = (want) => { const a = B.G && B.G.me ? B.G.me.age : 18; const v = want == null ? a : want; return a >= 18 ? Math.max(18, v) : B.clamp(v, Math.max(13, a - 2), Math.min(17, a + 2)); };
 B.away = () => !!(B.G && B.G.space && B.G.space.away);
-// nomes já usados na família (vivos e falecidos), o seu, os amigos vivos e a turma de amigos (G.am): gente nova não repete
+// nomes já usados na família (vivos e falecidos), o seu, os amigos e colegas vivos e a turma de amigos (G.am): gente nova não repete
 const FAM_RELS = new Set(['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'sobrinho', 'conjuge', 'noivo', 'namorado', 'padrasto', 'enteado', 'sogro', 'cunhado', 'genro', 'excon']);
-const FRIEND_RELS = new Set(['amigo', 'melhoramigo']);
 B.takenNames = () => {
   const G = B.G, s = new Set(); if (!G) return s;
   if (G.me) s.add(G.me.first);
   const turma = new Set(G.am && Array.isArray(G.am.ids) ? G.am.ids : []);
-  for (const p of G.npcs || []) if (p && p.rel !== 'pet' && (FAM_RELS.has(p.rel) || (p.alive && FRIEND_RELS.has(p.rel)) || turma.has(p.id))) s.add(p.first);
+  for (const p of G.npcs || []) if (p && p.rel !== 'pet' && (FAM_RELS.has(p.rel) || p.alive || turma.has(p.id))) s.add(p.first);
   // quem mora ao lado, na cidade ou no sítio, também já tem dono de nome
   const hm = G.hm, si = G.si;
   if (hm && hm.nb && hm.nb.first) s.add(hm.nb.first);
@@ -209,6 +208,8 @@ B.npc = id => B.G.npcs.find(p => p.id === id);
 B.partner = () => B.G.npcs.find(p => p.alive && ['namorado', 'noivo', 'conjuge'].includes(p.rel));
 B.spouse = () => B.G.npcs.find(p => p.alive && p.rel === 'conjuge');
 B.parents = () => B.npcs(['mae', 'pai']);
+// quem cuida e paga as contas de quem é menor, com o verbo certo: B.quemCria('paga', 'pagam') → "sua mãe paga", "seus pais pagam"
+B.quemCria = (um, varios) => { const L = B.parents().filter(p => !p.away); return L.length > 1 ? 'seus pais ' + varios : (L.length ? (L[0].g === 'f' ? 'sua mãe ' : 'seu pai ') : 'quem cuida de você ') + um; };
 // mora na mesma casa que esse pai ou essa mãe (com eles, ou eles com você): nada de ligar, mandar foto "do que você perde" ou se mudar
 B.moraCom = p => {
   const G = B.G; if (!G || !p || G.prison) return false;
@@ -369,17 +370,92 @@ B.loadSave = () => B.store.get(SAVE, null);
 B.clearSave = () => B.store.del(SAVE);
 
 // ---------- abertura ----------
-// são mais de cem arquivos: enquanto o resto chega, a tela inicial diz que está abrindo, já mostra "Continuar vida" e guarda o toque de quem foi rápido
+// O jogo tem perto de duzentos arquivos. O index.html roda na hora só a primeira onda (tela inicial e criar personagem). O resto fica no
+// <template id="resto"> e chega por aqui: baixa em segundo plano e roda na ordem da lista, porque pacote embrulha função de pacote.
+// Até o último arquivo rodar, o toque num botão que precisa do jogo inteiro fica guardado e é atendido no fim: nenhuma vida nasce nem continua pela metade.
+let inteiro = true; const depois = [];
+B.quando = fn => { if (inteiro) fn(); else depois.push(fn); }; // roda fn com o jogo inteiro carregado (na hora, se já estiver)
 if (typeof document !== 'undefined' && document.documentElement) {
   // as fontes chegam por fora da fila: com o link comum no index.html, a tela ficava em branco esperando o Google
   const pre = document.querySelector('link[rel=preload][as=style]');
   if (pre) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = pre.href; document.head.appendChild(l); }
-  const raiz = document.documentElement, ct = document.getElementById('btnContinue'), sv = B.loadSave(); let quer = null;
+  B.css(`.abrindo #titleStats{font-size:0%;margin-bottom:13px}.abrindo #titleStats::before{content:attr(data-a);font-size:13px}
+.abrindo .btn.vez{animation:abre .5s ease-in-out infinite alternate}`);
+  const raiz = document.documentElement, el = id => document.getElementById(id), ct = el('btnContinue'), sv = B.loadSave();
   if (ct && sv && !sv.dead) ct.hidden = false;
-  raiz.classList.add('abrindo');
-  const pega = e => { const b = e.target.closest && e.target.closest('.title-btns button'); if (!b) return; if (quer) quer.classList.remove('vez'); quer = b; b.classList.add('vez'); };
-  document.addEventListener('click', pega, true);
-  B.abriu = () => { raiz.classList.remove('abrindo'); document.removeEventListener('click', pega, true); const b = quer; quer = null; if (!b) return; b.classList.remove('vez'); if (!b.hidden) b.click(); };
+  raiz.classList.add('abrindo'); inteiro = false;
+
+  // o toque de quem foi rápido. "Nova vida" abre já, menos quando há uma vida em andamento para perder
+  let quer = null, boto = false, frase = 'Abrindo o jogo…';
+  const ja = b => { if (!boto || b.id !== 'btnNew') return false; const s = B.loadSave(); return !s || !!s.dead; };
+  const solta = () => { if (quer) quer.classList.remove('vez'); quer = null; };
+  const mostra = () => { const p = el('titleStats'); if (p) p.dataset.a = frase; if (quer && quer.id === 'crGo') quer.textContent = /^Abrindo/.test(frase) ? frase.replace('Abrindo o jogo', 'Arrumando o berço') : 'Esperando a internet…'; };
+  const pega = e => {
+    const b = e.target.closest && e.target.closest('.title-btns button,#crGo,#crFace'); if (!b) return;
+    solta(); if (ja(b)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); quer = b; b.classList.add('vez'); mostra();
+  };
+  document.addEventListener('click', pega, true); mostra();
+  B.abriu = () => { boto = true; const b = quer; if (b && ja(b)) { solta(); b.click(); } }; // js/main.js chama quando a tela inicial responde
+
+  // para quem roda na segunda onda a página "ainda está carregando": o que espera DOMContentLoaded espera o último arquivo, como nos <script> comuns
+  const fila = [], ouve = document.addEventListener;
+  const fim = () => {
+    inteiro = true; delete document.readyState; delete document.addEventListener;
+    for (const f of fila.concat(depois)) try { f.call(document, new Event('DOMContentLoaded')); } catch (e) { console.error('abertura', e); }
+    raiz.classList.remove('abrindo'); document.removeEventListener('click', pega, true);
+    refaz();
+    const b = quer && el(quer.id); solta(); if (b && !b.hidden && b.offsetParent) { b.classList.remove('vez'); b.click(); }
+  };
+  // a tela que estava aberta ganha o que os pacotes trouxeram, sem trocar a cara sorteada nem fechar o teclado de quem está digitando o nome
+  const refaz = () => {
+    const S = B.screens, cur = B.ui && B.ui.cur; if (!S) return;
+    if (cur === 'title') {
+      const av = el('titleAv'), tg = document.querySelector('#scr-title .tag'), a = av.innerHTML, t = tg.textContent; S.title(); tg.textContent = t; if (!B.loadSave()) av.innerHTML = a;
+    } else if (cur === 'create') {
+      const f = document.activeElement, cb = el('createBody');
+      if (f && cb.contains(f) && /^(INPUT|SELECT)$/.test(f.tagName) && !(quer && quer.id === 'crGo')) return void cb.addEventListener('focusout', () => setTimeout(refaz, 300), { once: true });
+      const y = cb.scrollTop; S.create(); cb.scrollTop = y;
+    }
+  };
+  const carrega = () => {
+    const t = el('resto'), L = t ? [...t.content.querySelectorAll('script[src]')].map(s => s.getAttribute('src')) : [], n = L.length;
+    if (!n) return void setTimeout(fim);
+    Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
+    document.addEventListener = function (q, f) { if (q === 'DOMContentLoaded') fila.push(f); else ouve.apply(document, arguments); };
+    const rl = document.createElement('link').relList, sabe = rl && rl.supports && rl.supports('preload');
+    const veio = sabe ? [] : L.slice(), vez = []; // de cada arquivo: o endereço que chegou e quantas vezes foi pedido. Navegador velho, sem preload, roda direto, sem segunda chance
+    let i = 0, j = 0, vieram = 0, falhas = 0, sonda = -1, racha = false, chegou = Date.now(), pediu = chegou;
+    const diz = () => {
+      frase = racha ? 'Um pedaço do jogo se perdeu no caminho. Recarregue a página.' : navigator.onLine === false ? 'A internet sumiu. Quando ela voltar, eu continuo.'
+        : vez[i] > 5 ? 'Falta um pedaço do jogo. Continuo tentando; se a internet estiver boa, recarregue a página.' : falhas > 1 || Date.now() - chegou > 12000 ? 'A internet está devagar. Continuo tentando.'
+          : `Abrindo o jogo… ${Math.floor(99 * vieram / n)}%`; mostra();
+    };
+    // baixa sem rodar; o que falha é pedido de novo, cada vez com mais calma (com ?r= porque o navegador não pede duas vezes o endereço que já falhou)
+    const pede = k => {
+      const v = vez[k] = (vez[k] || 0) + 1, l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = L[k] + (v > 1 ? '?r=' + v : '');
+      l.onload = () => { if (veio[k]) return; veio[k] = l.href; vieram++; chegou = pediu = Date.now(); falhas = 0; if (k === sonda) { sonda = -1; faltam(); } anda(); };
+      l.onerror = () => { l.remove(); if (veio[k]) return; falhas++; setTimeout(() => { if (!veio[k] && vez[k] === v) pede(k); }, Math.min(8000, 500 * 2 ** v)); };
+      document.head.appendChild(l);
+    };
+    const faltam = () => { for (let k = i; k < j; k++) if (!veio[k]) pede(k); };
+    // só entra na fila de rodar quem já chegou e não tem buraco na frente (async = false: rodam na ordem)
+    const anda = () => {
+      while (veio[i]) {
+        const s = document.createElement('script'), k = i++; s.src = veio[k]; s.async = false;
+        s.onload = () => { if (k === n - 1 && !racha) { clearInterval(vigia); fim(); } };
+        s.onerror = () => { racha = true; };
+        document.body.appendChild(s);
+      }
+      if (j < i) j = i;
+      while (j < n && j < i + Math.min(8 + vieram, 40)) pede(j++); // começa com poucos por vez (o primeiro chega logo) e vai abrindo a mão
+    };
+    // por relógio, porque redesenhar a cada arquivo custava 1 s num celular simples. Vinte segundos sem chegar nada: pede de novo só o que trava a fila; se ele vier, os outros também tinham morrido
+    const vigia = setInterval(() => { diz(); if (i < n && Date.now() - pediu > 20000) { pediu = Date.now(); pede(sonda = i); } }, 400);
+    window.addEventListener('online', () => { if (!inteiro) faltam(); });
+    anda();
+  };
+  document.addEventListener('DOMContentLoaded', carrega);
 }
 
 })();

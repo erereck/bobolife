@@ -340,7 +340,7 @@ causo({ id: 'parente', m: '', e: 0, ic: '🚐', t: 'Catorze parentes para o feri
   ] });
 
 causo({ id: 'pescador', m: '', e: 0, ic: '🎣', t: 'Tem um senhor pescando no seu açude', q: (G, s) => s.up && s.up.acu,
-  x: () => 'Ele trouxe banquinho, marmita e uma sombrinha. Diz que pesca ali desde 1990 e perguntou, com muita educação, quem é você.',
+  x: () => 'Ele trouxe banquinho, marmita e uma sombrinha. Diz que pesca ali desde ' + (B.G.year - 38) + ' e perguntou, com muita educação, quem é você.',
   op: [
     { t: 'Sentar do lado', f: (G, s) => { S('hap', 7); return ok('Vocês pescaram até escurecer sem trocar dez palavras. Ele foi embora deixando o banquinho, o que na região é quase uma escritura.'); } },
     { t: 'Explicar que o açude é particular', f: () => { S('hap', -1); return 'Ele concordou com tudo, elogiou a sua cerca e no sábado seguinte estava lá, com mais dois amigos de respeito.'; } }

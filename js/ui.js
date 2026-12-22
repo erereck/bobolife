@@ -8,27 +8,17 @@ const esc = B.esc;
 UI.$ = $;
 
 // ---------- som (WebAudio sintetizado) ----------
-let ac = null;
-const tone = (f, d = 0.08, type = 'sine', v = 0.06, when = 0) => {
-  if (!B.meta.settings.sound) return;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
-  } catch (e) { }
-};
+const tone = (...a) => { if (B.som) B.som.tone(...a); }; // (frequência, duração, onda, volume, atraso): o motor fica em js/sys/conforto.js
 B.sfx = k => {
   const S = {
-    tap: () => tone(660, 0.04, 'triangle', 0.03),
-    age: () => { tone(392, 0.09, 'triangle'); tone(523, 0.09, 'triangle', 0.06, 0.07); tone(784, 0.14, 'triangle', 0.06, 0.14); },
-    good: () => { tone(523, 0.1, 'sine'); tone(659, 0.1, 'sine', 0.06, 0.08); tone(784, 0.18, 'sine', 0.06, 0.16); },
-    bad: () => { tone(330, 0.15, 'sawtooth', 0.035); tone(247, 0.25, 'sawtooth', 0.035, 0.12); },
-    coin: () => { tone(988, 0.07, 'square', 0.03); tone(1319, 0.2, 'square', 0.03, 0.07); },
+    tap: () => tone(660, 0.06, 'triangle', 0.05),
+    age: () => { tone(392, 0.1, 'triangle', 0.07); tone(523, 0.1, 'triangle', 0.065, 0.07); tone(784, 0.15, 'triangle', 0.06, 0.14); },
+    good: () => { tone(523, 0.11, 'sine', 0.06); tone(659, 0.11, 'sine', 0.06, 0.08); tone(784, 0.18, 'sine', 0.055, 0.16); },
+    bad: () => { tone(330, 0.16, 'sawtooth', 0.075); tone(247, 0.27, 'sawtooth', 0.08, 0.12); },
+    coin: () => { tone(988, 0.08, 'square', 0.035); tone(1319, 0.2, 'square', 0.034, 0.07); },
     ach: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, i * 0.09)); },
-    death: () => { [392, 349, 311, 262].forEach((f, i) => tone(f, 0.35, 'sine', 0.06, i * 0.28)); },
-    pop: () => tone(880, 0.05, 'sine', 0.04)
+    death: () => { [392, 349, 311, 262].forEach((f, i) => { tone(f, 0.36, 'sine', 0.045, i * 0.28); tone(f * 2, 0.3, 'sine', 0.022, i * 0.28); }); }, // a oitava de cima é a que o alto-falante do celular consegue tocar
+    pop: () => tone(880, 0.07, 'sine', 0.045)
   };
   (S[k] || S.tap)();
 };
@@ -75,55 +65,77 @@ UI.items = (items, fns) => items.map(it => {
   if (it.note) return `<p class="note">${it.note}</p>`;
   if (it.empty) return `<p class="empty">${esc(it.empty)}</p>`;
   if (it.h) return `<div class="sec"><span>${esc(it.h)}</span>${it.r ? `<span>${esc(it.r)}</span>` : ''}</div>`;
-  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}${x.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}><span class="te">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
+  if (it.seg) return `<div class="aj${it.mark ? ' mark' : ''}"><span class="ri">${it.icon || '•'}</span><span class="aj-t"><b>${esc(it.t)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}</span><div class="seg" role="group" aria-label="${esc(it.t)}">${it.seg.map(x => `<button data-i="${fns.push(x.fn) - 1}" aria-pressed="${!!x.on}"${x.on ? ' class="on"' : ''}>${esc(x.t)}</button>`).join('')}</div></div>`; // opções lado a lado
+  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}${x.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1" aria-disabled="true"'}><span class="te" aria-hidden="true">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
   const i = it.fn && (!it.dis || it.peek) ? fns.push(it.fn) - 1 : -1;
   const ic = it.av ? B.avatar(it.av) : (it.icon || '•');
-  const meter = it.meter ? `<div class="mb"><i style="width:${B.clamp(it.meter.v)}%;background:${it.meter.c || barColor(it.meter.v)}"></i></div>` : '';
-  return `<button class="row${it.dis ? ' dis' : ''}${it.hot ? ' hot' : ''}${it.fold ? ' fold' : ''}${it.cls ? ' ' + it.cls : ''}${it.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1"'}${it.fold ? ` data-fold="${esc(it.fold)}" aria-expanded="${!!it.open}"` : ''}>
-    <span class="ri"${it.bg ? ` style="background:${it.bg}"` : ''}>${ic}</span>
+  const meter = it.meter ? `<div class="mb"><i style="width:${B.clamp(it.meter.v)}%;background:${it.meter.c || barColor(it.meter.v)}"></i></div><span class="so-voz">, ${Math.round(B.clamp(it.meter.v))}%</span>` : '';
+  return `<button class="row${it.dis ? ' dis' : ''}${it.hot ? ' hot' : ''}${it.fold ? ' fold' : ''}${it.cls ? ' ' + it.cls : ''}${it.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1" aria-disabled="true"'}${it.fold ? ` data-fold="${esc(it.fold)}" aria-expanded="${!!it.open}"` : ''}>
+    <span class="ri" aria-hidden="true"${it.bg ? ` style="background:${it.bg}"` : ''}>${ic}</span>
     <span class="rt"><b>${esc(it.t)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}${meter}</span>
     ${it.r != null || it.go ? `<span class="rr${it.go ? ' go' : ''}">${esc(it.r ?? '')}</span>` : ''}</button>`;
 }).join('');
 const barColor = v => v < 25 ? '#ff5a4e' : v < 50 ? '#ff9f1c' : v < 75 ? '#f5c400' : '#2ec27e';
 UI.barColor = barColor;
+// a tela acabou de mudar debaixo do dedo: o segundo toque de um toque duplo não vale para o que apareceu ali
+let mudou = 0;
+const cedo = e => !!e && e.isTrusted && e.detail > 0 && e.timeStamp - mudou < 250;
 const bindList = el => {
+  el.addEventListener('click', e => { SH.toque = e.target.closest('button'); }, true);
   el.addEventListener('click', e => {
-    const t = e.target.closest('[data-i]'); if (!t || !el.contains(t)) return;
+    const t = e.target.closest('[data-i]'); if (!t || !el.contains(t) || cedo(e)) return;
     const f = el._fns && el._fns[+t.dataset.i];
     if (f) { B.sfx('tap'); f(e, t); }
   });
 };
 
 // ---------- folha (sheet) com pilha ----------
-const SH = { stack: [] };
-UI.open = view => { SH.stack = [view]; drawSheet(true); $('sheet').classList.add('on'); $('sheet').setAttribute('aria-hidden', 'false'); };
-UI.push = view => { SH.stack.push(view); drawSheet(true); };
-UI.back = () => { if (SH.stack.length > 1) { SH.stack.pop(); drawSheet(true); } else UI.close(); };
-UI.close = () => { $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden', 'true'); SH.stack = []; UI.render(); };
+const SH = { stack: [], mem: [], toque: null, volta: null };
+UI.open = view => { if (!SH.stack.length) SH.volta = $('modal').classList.contains('on') ? mVolta : document.activeElement; SH.stack = [view]; SH.mem = []; drawSheet(true); $('sheet').classList.add('on'); $('sheet').setAttribute('aria-hidden', 'false'); focaFolha(); };
+UI.push = view => { SH.mem[SH.stack.length - 1] = lugarFolha(); SH.stack.push(view); drawSheet(true); focaFolha(); };
+UI.back = () => { if (SH.stack.length > 1) { SH.stack.pop(); drawSheet(true, SH.mem[SH.stack.length - 1]); focaFolha(); } else UI.close(); };
+UI.close = () => { const era = SH.stack.length; $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden', 'true'); SH.stack = []; UI.render(); if (era) { mudou = performance.now(); devolveFoco(SH.volta); } };
+// voltar para a lista cai na mesma linha de onde a pessoa saiu, na mesma altura da tela
+const textoDe = b => (b.querySelector('b') || b).textContent.slice(0, 60);
+const lugarFolha = () => { const L = $('sheetBody'), b = SH.toque; return Object.assign({ st: L.scrollTop }, b && L.contains(b) ? { i: [...L.querySelectorAll('button')].indexOf(b), t: textoDe(b), y: b.getBoundingClientRect().top } : {}); };
+const voltaLugar = (L, m) => {
+  L.scrollTop = m.st; if (m.t == null) return;
+  const bs = [...L.querySelectorAll('button')], b = bs[m.i] && textoDe(bs[m.i]) === m.t ? bs[m.i] : bs.find(x => textoDe(x) === m.t); if (!b) return;
+  L.scrollTop += b.getBoundingClientRect().top - m.y; b.focus({ preventScroll: true });
+};
+// quem usa teclado ou leitor de tela entra na folha pelo título; ao fechar, volta para o botão que abriu
+const focaFolha = () => { if (!$('modal').classList.contains('on') && !$('sheetBody').contains(document.activeElement)) $('sheetTitle').focus({ preventScroll: true }); };
+const devolveFoco = el => {
+  const a = document.activeElement, F = SH.stack.length ? $('sheet') : null; if ($('modal').classList.contains('on') || (a && a !== document.body && (F ? F.contains(a) || !a.closest('.scr,#modal') : !a.closest('#modal,#sheet')))) return;
+  const x = el && el !== document.body && el.isConnected && el.getClientRects().length && (F ? F.contains(el) : !el.closest('#modal,#sheet')) ? el : SH.stack.length ? $('sheetTitle') : UI.cur === 'game' ? $('btnAge') : null;
+  if (x) x.focus({ preventScroll: true });
+};
 UI.refresh = () => { if (SH.stack.length) drawSheet(false); };
 UI.sheetOpen = () => SH.stack.length > 0;
-function drawSheet(anim) {
+function drawSheet(anim, lugar) {
   const v = SH.stack[SH.stack.length - 1];
   let view;
   try { view = typeof v === 'function' ? v() : v; } catch (e) { console.error(e); view = { title: 'Ops', items: [{ empty: 'Algo deu errado aqui.' }] }; }
-  if (!view) { SH.stack.pop(); if (SH.stack.length) return drawSheet(anim); return UI.close(); }
+  if (!view) { SH.stack.pop(); if (SH.stack.length) return drawSheet(anim, SH.mem[SH.stack.length - 1]); return UI.close(); }
   $('sheetTitle').textContent = view.title || '';
   const lupa = SH.stack.length < 2 && !!B.G && UI.cur === 'game' && !!(B.sys.menus && B.sys.menus.lupa && B.sys.menus.lupa(view)); // na primeira tela, a lupa ocupa o lugar do voltar
   $('sheetBack').hidden = lupa; $('sheetFind').hidden = !lupa;
   $('sheetBack').style.visibility = SH.stack.length > 1 ? 'visible' : 'hidden';
   const body = $('sheetBody');
-  const st = anim ? 0 : body.scrollTop;
+  const st = anim ? 0 : body.scrollTop, foco = !anim && body.contains(document.activeElement) ? [...body.querySelectorAll('button,input,select')].indexOf(document.activeElement) : -1;
   body._fns = [];
   const html = (view.top || '') + UI.items(view.items || [], body._fns) + (view.bottom || '');
-  body.classList.toggle('leve', !!anim && SH.stack.length < 2 && !/ mark"/.test(html)); // menu principal: as linhas lá de baixo só são desenhadas quando a rolagem chega perto (nas telas de dentro não compensou)
+  body.classList.toggle('leve', !!anim && !lugar && SH.stack.length < 2 && !/ mark"/.test(html)); // menu principal: as linhas lá de baixo só são desenhadas quando a rolagem chega perto (nas telas de dentro não compensou)
   body.innerHTML = html;
   body.classList.remove('anim'); if (anim) { void body.offsetWidth; body.classList.add('anim'); }
-  body.scrollTop = st;
+  body.scrollTop = st; if (anim) mudou = performance.now();
+  if (lugar) voltaLugar(body, lugar);
   if (view.mount) view.mount(body);
+  if (foco >= 0 && !body.contains(document.activeElement)) { const x = body.querySelectorAll('button,input,select')[foco]; if (x) x.focus({ preventScroll: true }); }
 }
 
 // ---------- modais ----------
-const mq = []; let mBusy = false;
+const mq = []; let mBusy = false, mVolta = null;
 UI.modal = def => new Promise(res => { mq.push({ def, res }); nextModal(); });
 UI.modalOpen = () => mBusy;
 function nextModal() {
@@ -132,11 +144,14 @@ function nextModal() {
   const { def, res } = mq.shift();
   const m = $('modal'), card = $('modalCard');
   let closed = false;
+  if (!m.contains(document.activeElement)) mVolta = document.activeElement;
+  const foca = () => { mudou = performance.now(); if (!card.contains(document.activeElement)) card.focus({ preventScroll: true }); };
   const close = val => {
     if (closed) return; closed = true;
     m.classList.remove('on'); m.setAttribute('aria-hidden', 'true');
-    mBusy = false; res(val);
+    mBusy = false; mudou = performance.now(); res(val);
     nextModal();
+    setTimeout(() => { if (!mBusy) devolveFoco(mVolta); }, 0);
   };
   const draw = (d, isRes) => {
     card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
@@ -145,10 +160,12 @@ function nextModal() {
     const all = (d.choices && d.choices.length ? d.choices : [{ t: 'OK' }]);
     const idx = all.map((c, i) => i).filter(i => okc(all[i]));
     const chs = idx.length ? idx.map(i => all[i]) : [{ t: 'OK' }];
-    card.innerHTML = `${ico ? `<div class="m-ico">${ico}</div>` : ''}${d.title ? `<h3 class="m-t">${esc(d.title)}</h3>` : ''}<div class="m-x${isRes ? ' res' : ''}">${d.html || esc(d.text || '')}</div>${d.input ? `<input class="m-in" id="mIn" maxlength="${d.max || 24}" value="${esc(d.value || '')}" placeholder="${esc(d.placeholder || '')}">` : ''}<div class="m-ch">${chs.map((c, i) => `<button class="btn ${c.cls || (i === 0 && chs.length > 1 && !d.plain ? 'dark' : i === 0 ? 'primary' : '')}" data-c="${i}">${esc(c.t)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('')}</div>`;
+    card.innerHTML = `${ico ? `<div class="m-ico">${ico}</div>` : ''}${d.title ? `<h3 class="m-t" id="mTit">${esc(d.title)}</h3>` : ''}<div class="m-x${isRes ? ' res' : ''}" id="mTxt">${d.html || esc(d.text || '')}</div>${d.input ? `<input class="m-in" id="mIn" maxlength="${d.max || 24}" value="${esc(d.value || '')}" placeholder="${esc(d.placeholder || '')}" aria-label="${esc(d.title || 'Resposta')}">` : ''}<div class="m-ch">${chs.map((c, i) => `<button class="btn ${c.cls || (i === 0 && chs.length > 1 && !d.plain ? 'dark' : i === 0 ? 'primary' : '')}" data-c="${i}">${esc(c.t)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('')}</div>`;
+    card.setAttribute('aria-labelledby', d.title ? 'mTit' : 'mTxt'); card.scrollTop = 0; if (m.classList.contains('on')) foca();
     const inp = card.querySelector('#mIn');
     if (inp) { setTimeout(() => inp.focus(), 50); inp.addEventListener('keydown', e => { if (e.key === 'Enter') card.querySelector('[data-c="0"]').click(); }); }
-    card.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async () => {
+    card.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async ev => {
+      if (cedo(ev)) return;
       B.sfx('tap');
       const c = chs[+b.dataset.c];
       const oi = idx.length ? idx[+b.dataset.c] : 0;
@@ -172,8 +189,18 @@ function nextModal() {
     }));
   };
   draw(def, !!def.res);
-  m.classList.add('on'); m.setAttribute('aria-hidden', 'false');
+  m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); foca();
 }
+// popup no teclado: 1 a 9 escolhe, setas andam, Enter ou espaço fecha o que só tem um botão, Esc cancela
+const teclaModal = e => {
+  const card = $('modalCard'), L = [...card.querySelectorAll('[data-c]')], a = document.activeElement, campo = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName), n = L.length;
+  const ir = b => { if (!b) return; e.preventDefault(); if (!e.repeat) b.click(); };
+  if (e.key === 'Escape') return ir(n === 1 ? L[0] : /^(cancelar|agora não|não|fechar|voltar|deixa)/i.test(n ? L[n - 1].textContent : '') ? L[n - 1] : null);
+  if (campo || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-9]$/.test(e.key)) return ir(L[e.key - 1]);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const i = L.indexOf(a), d = e.key === 'ArrowDown' ? 1 : -1; if (i < 0 && (d > 0 ? card.scrollTop + card.clientHeight < card.scrollHeight - 4 : card.scrollTop > 0)) return; e.preventDefault(); L[i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n].focus(); return; }
+  if (e.key === 'Enter' || e.key === ' ') { if (e.repeat) return e.preventDefault(); if (n === 1 && (a === card || a === document.body)) ir(L[0]); }
+};
 // o resultado de um popup vai para o diário com o assunto na frente, porque lá a pergunta não aparece mais
 const assunto = (d, t) => {
   const G = B.G, b = G && G.log[G.log.length - 1], it = b && b.items[b.items.length - 1], h = String(d.title || '').replace(/[.:!]+$/, '');
@@ -254,13 +281,13 @@ UI.render = () => {
   const st = $('stats');
   const icons = { hap: '😊', hea: '❤️', int: '🧠', look: '✨' };
   if (!st.children.length) {
-    st.innerHTML = Object.keys(B.STATS).map(k => `<div class="st" id="st-${k}"><span class="lb"><i>${icons[k]}</i><em>${B.STATS[k]}</em></span><span class="tr"><span class="fl"></span></span><span class="pc"></span></div>`).join('') + `<div class="chips" id="chips"></div>`;
+    st.innerHTML = Object.keys(B.STATS).map(k => `<div class="st" id="st-${k}" role="img"><span class="lb"><i>${icons[k]}</i><em>${B.STATS[k]}</em></span><span class="tr"><span class="fl"></span></span><span class="pc"></span></div>`).join('') + `<div class="chips" id="chips"></div>`;
   }
   for (const k of Object.keys(B.STATS)) {
     const v = me[k], row = $('st-' + k);
     row.querySelector('.fl').style.transform = `translateX(${(v - 100) / 2}%)`; // desliza em vez de mudar a largura: não refaz a página a cada quadro
     row.querySelector('.fl').style.background = barColor(v);
-    row.querySelector('.pc').textContent = v + '%';
+    row.querySelector('.pc').textContent = v + '%'; row.setAttribute('aria-label', `${B.STATS[k]} ${v}%`);
   }
   const chips = [];
   if (G.prison) chips.push(/Socioeducativo/.test(G.prison.name || '') ? `🏫 Na unidade · ${B.anos(G.prison.left)}` : `⛓️ Pres${B.o()} · ${B.anos(G.prison.left)}`);
@@ -366,7 +393,7 @@ function renderLog() {
   L._anos = anos; L.scrollTop = y0;
   rola(L); requestAnimationFrame(() => rola(L));
 }
-UI.resetLog = () => { lastCount = 0; $('log').innerHTML = ''; $('log')._len = -1; $('log')._anos = null; $('stats').innerHTML = ''; };
+UI.resetLog = () => { const L = $('log'); L.setAttribute('aria-live', 'off'); setTimeout(() => L.setAttribute('aria-live', 'polite'), 1500); lastCount = 0; $('log').innerHTML = ''; $('log')._len = -1; $('log')._anos = null; $('stats').innerHTML = ''; };
 
 // ---------- gráfico de linhas ----------
 UI.chart = (hist, series, h = 120) => {
@@ -402,12 +429,18 @@ UI.init = () => {
   $('sheetBack').addEventListener('click', () => { B.sfx('tap'); UI.back(); });
   $('sheetClose').addEventListener('click', () => { B.sfx('tap'); UI.close(); });
   document.querySelector('.sheet-scrim').addEventListener('click', UI.close);
+  let dedo = false; // por último a pessoa usou o mouse ou o dedo: o foco que voltou para um botão do menu não rouba o espaço do +1 ano
+  document.addEventListener('pointerdown', () => { dedo = true; }, true);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && UI.sheetOpen() && !mBusy) UI.back();
-    if ((e.key === ' ' || e.key === 'Enter') && UI.cur === 'game' && !UI.sheetOpen() && !mBusy && document.activeElement === document.body) { e.preventDefault(); UI.age(); }
+    if (e.key === 'Tab') dedo = false;
+    if (mBusy) { if ($('modal').classList.contains('on') && !e.defaultPrevented) teclaModal(e); return; }
+    if (e.key === 'Escape' && UI.sheetOpen() && !$('mini').classList.contains('on')) UI.back();
+    if (e.repeat && (e.key === ' ' || e.key === 'Enter') && document.activeElement === $('btnAge')) e.preventDefault(); // tecla segurada não faz os anos voarem
+    if (!e.repeat && (e.key === ' ' || e.key === 'Enter') && UI.cur === 'game' && !UI.sheetOpen() && !mBusy) { const a = document.activeElement, solto = dedo && e.key === ' ' && a !== $('btnAge') && $('scr-game').contains(a); if (a === document.body || solto) { e.preventDefault(); if (solto) a.blur(); UI.age(); } }
   });
   $('btnAge').addEventListener('click', UI.age);
-  document.querySelectorAll('#dock [data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#dock [data-tab]').forEach(b => b.addEventListener('click', e => {
+    if (cedo(e)) return;
     B.sfx('tap');
     const t = b.dataset.tab; const s = B.sys[t];
     if (s && s.view) UI.open(s.view);
@@ -423,9 +456,12 @@ UI.init = () => {
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
   $('btnMenu').addEventListener('click', () => { B.sfx('tap'); UI.open(B.screens.menu); });
 };
-UI.age = async () => {
+let ultAno = 0;
+UI.age = async e => {
+  if (cedo(e) || (e && e.isTrusted && e.detail > 0 && e.timeStamp - ultAno < 300)) return; // toque duplo no +1 vale um ano só
   const G = B.G;
   if (!G || G.dead || G._queue.length || mBusy || pumping || $('mini').classList.contains('on')) return;
+  if (e && e.timeStamp) ultAno = e.timeStamp;
   B.sfx('age'); vib(12);
   const ab = $('btnAge'); ab.classList.remove('pulse');
   anoFixo = true; // até o último popup do ano (UI.pump desliga)

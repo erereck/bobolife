@@ -21,6 +21,7 @@ const calm = () => { try { return !!window.matchMedia && window.matchMedia('(pre
 const session = (n, o, f) => (M2.session ? M2.session(n, o, f) : Promise.resolve(o.fallback));
 let AC = null;
 const tone = (f, d = 0.1, type = 'triangle', v = 0.04) => {
+  if (B.som) return B.som.tone(f, d, type, v); // um motor de som para o jogo inteiro (js/sys/conforto.js)
   try {
     if (!B.meta.settings.sound) return;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
