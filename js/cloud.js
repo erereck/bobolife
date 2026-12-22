@@ -76,7 +76,8 @@ const push = async () => {
     const g = B.G ? slim(B.G) : null;
     const jobs = [CL.db.doc(CL.base + 'bobometa').set({ t, m: JSON.stringify(B.meta) })];
     if (g) { g.savedAt = t; jobs.push(CL.db.doc(CL.base + 'bobolife').set({ t, g: JSON.stringify(g) })); }
-    else jobs.push(CL.db.doc(CL.base + 'bobolife').delete().catch(() => {}));
+    // sem vida carregada (tela inicial) NÃO quer dizer sem vida salva: só apaga da nuvem quando o jogador apagou de propósito
+    else if (CL.cleared && !B.store.get(SAVE, null)) { CL.cleared = false; jobs.push(CL.db.doc(CL.base + 'bobolife').delete().catch(() => { CL.cleared = true; })); }
     await withTimeout(Promise.all(jobs), 15000);
     CL.last = t; CL.state = 'on';
   } catch (e) { CL.state = 'erro'; }
@@ -88,8 +89,8 @@ CL.schedule = () => { if (!CL.ready) return; clearTimeout(CL.timer); CL.timer = 
 
 // marca hora do save local e agenda envio
 const origSave = B.save, origClear = B.clearSave, origMeta = B.saveMeta;
-B.save = () => { if (B.G) B.G.savedAt = Date.now(); origSave(); CL.schedule(); };
-B.clearSave = () => { origClear(); CL.schedule(); };
+B.save = () => { if (B.G) { B.G.savedAt = Date.now(); CL.cleared = false; } origSave(); CL.schedule(); };
+B.clearSave = () => { origClear(); CL.cleared = true; CL.schedule(); };
 B.saveMeta = () => { origMeta(); CL.schedule(); };
 CL.label = () => ({ on: '☁️ Salvo na sua conta (privado)', lento: '☁️ Nuvem lenta — salvando só neste aparelho', erro: '☁️ Nuvem indisponível — salvando só neste aparelho', off: '💾 Salvo só neste navegador' })[CL.state] || '💾 Salvo só neste navegador';
 })();
