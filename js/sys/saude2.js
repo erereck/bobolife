@@ -124,10 +124,10 @@ const dor = (G, s, a) => {
   let r;
   if (via === 'real') r = 'O dentista da Casa Real veio ao palácio às pressas, de maleta e mordomo. Nem a dor de dente escapa do protocolo.';
   else if (via === 'od') r = fp('dorod', ['O plano odontológico cobriu o canal. Você pagou só o susto.', 'Canal pelo plano odontológico, em duas sessões. A dor foi embora e a mensalidade, enfim, fez sentido.']);
-  else if (via === 'part') { const c = P(1200); B.money(-c); r = `O dentista particular fez o canal em duas sessões. A dor foi embora junto com ${R$(c)}.`; }
+  else if (via === 'part') { const c = P(1200); B.money(-c); r = fp('dorpart', [`O dentista particular fez o canal em duas sessões. A dor foi embora junto com ${R$(c)}.`, `O dentista particular disse que era canal e disse o preço logo depois da anestesia: ${R$(c)}. Você não sentiu nenhum dos dois.`, `Foram duas tardes de boca aberta e ${R$(c)}. O dentista contou a vida inteira dele e você respondeu com vogais.`, `Canal feito no particular, por ${R$(c)}. Na saída, você ganhou uma escova de brinde e ficou calculando quanto custou a escova.`]); }
   else if (via === 'sus') r = ext ? fp('dorext', ['No pronto-atendimento do posto, o veredito veio rápido: "esse não tem mais salvação". O dente saiu; ficou uma janelinha no sorriso.', 'A dentista do posto examinou, suspirou e arrancou. Era isso ou mais uma noite em claro. Você ficou com um buraco e a paz.'])
-    : 'No posto, a dentista aliviou a dor no mesmo dia e te encaminhou pro canal no centro de especialidades do SUS. Levou umas semanas, mas saiu de graça.';
-  else r = ext ? 'No atendimento odontológico público da cidade, você apontou para o dente e abriu bem a boca. O dente saiu.' : 'No atendimento odontológico público da cidade, você apontou para o dente, e resolveram com um canal. Levou uma tarde e meia.';
+    : fp('dorsus', ['No posto, a dentista aliviou a dor no mesmo dia e te encaminhou pro canal no centro de especialidades do SUS. Levou umas semanas, mas saiu de graça.', 'O posto te encaixou às sete da manhã e o canal saiu no centro de especialidades, em três idas. Na última, a dentista já sabia o nome do seu bairro.', 'Pelo SUS, o canal levou um mês entre a fila e a cadeira. O dente ficou, e a senha 48 também, esquecida na carteira.']);
+  else r = ext ? fp('dorpubx', ['No atendimento odontológico público da cidade, você apontou para o dente e abriu bem a boca. O dente saiu.', 'O dentista público olhou a radiografia contra a luz da janela e balançou a cabeça. Você voltou para casa com um dente a menos e um folheto.']) : fp('dorpub', ['No atendimento odontológico público da cidade, você apontou para o dente, e resolveram com um canal. Levou uma tarde e meia.', 'O serviço público da cidade marcou o canal para a semana seguinte. Você comeu sopa por sete dias e salvou o dente.', 'Na clínica pública, o canal foi feito por uma estudante e um professor. Ela acertou de primeira, e ele pareceu mais aliviado que você.']);
   B.log(`${dorTxt()} ${r}`, 'bad');
 };
 const fimAparelho = (G, s, a) => {
@@ -236,7 +236,7 @@ const olhos = (G, s, a) => {
     const quem = oculosNovos(G, s, kid);
     if (!quem) return;
     s.oc = 'oculos';
-    if (kid) B.log(`${levou(leva(), 'ao oculista')}: ${grauTxt(s.gr)} de miopia. ${quem === 'escola' ? 'Os óculos saíram de graça, pelo programa de saúde da escola.' : 'Os óculos ficaram prontos em uma semana.'} Você descobriu que a lousa tinha letras, e não só manchas.`);
+    if (kid) B.log(`${levou(leva(), 'ao oculista')}: ${grauTxt(s.gr)} de miopia. ${quem === 'escola' ? 'Os óculos saíram de graça, pelo programa de saúde da escola.' : 'Os óculos ficaram prontos em uma semana.'} Você descobriu que a lousa tinha letras, e não só manchas.`, '', { com: /diagnosticad[oa] com .*miopia/ });
     else B.log(`Óculos novos para a miopia (${grauTxt(s.gr)}). Na primeira semana, você leu todas as placas de rua da cidade em voz alta.`);
     return;
   }

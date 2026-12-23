@@ -201,10 +201,11 @@ input,select{font:inherit;font-size:16px;color:var(--tx)}
 /* modal */
 .modal{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(15,12,25,.55);opacity:0;pointer-events:none;transition:opacity .2s}
 .modal.on{opacity:1;pointer-events:auto}
-.modal-card{width:100%;max-width:420px;max-height:88%;overflow:auto;background:var(--bg);border-radius:26px;padding:22px 18px 16px;box-shadow:0 0 0 4px var(--ink),0 20px 50px rgba(0,0,0,.4);transform:scale(.9);transition:transform .25s cubic-bezier(.3,1.5,.5,1);text-align:center}
+.modal-card{width:100%;max-width:420px;max-height:96%;overflow:auto;background:var(--bg);border-radius:26px;padding:22px 18px 16px;box-shadow:0 0 0 4px var(--ink),0 20px 50px rgba(0,0,0,.4);transform:scale(.9);transition:transform .25s cubic-bezier(.3,1.5,.5,1);text-align:center}
 .modal.on .modal-card{transform:none}
 .modal-card.pop{animation:mpop .24s cubic-bezier(.3,1.5,.5,1)}
 @keyframes mpop{from{transform:scale(.94);opacity:.5}}
+.modal-card.mais::after{content:'';position:sticky;display:block;bottom:-16px;height:44px;margin:-44px -18px 0;background:linear-gradient(transparent,var(--bg) 85%);pointer-events:none}
 .m-ico{font-size:52px;line-height:1;margin:-4px 0 6px}
 .m-ico .av{width:84px;height:84px;border-radius:50%;background:var(--bg2)}
 .m-t{font:600 22px/1.15 var(--f-t);margin:0 0 8px}
@@ -249,7 +250,7 @@ input,select{font:inherit;font-size:16px;color:var(--tx)}
 .tomb h2{font:600 22px/1.1 var(--f-t);margin:8px 0 2px}
 .tomb p{margin:0;font-size:14px;font-weight:700;opacity:.8}
 .epi{font-family:var(--f-t);font-size:20px;color:var(--sun);margin:22px 0 4px}
-.dcause{opacity:.8;font-weight:700;margin:0 0 14px}
+.dcause{opacity:.8;font-weight:700;margin:0 0 14px;text-wrap:balance}
 .ribbons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 16px}
 .ribbon{background:var(--sun);color:var(--ink);font:600 14px var(--f-t);padding:6px 12px;border-radius:12px;display:flex;gap:6px;align-items:center}
 .ribbon.main{background:var(--tom);color:#fff;font-size:17px;padding:8px 14px}
@@ -385,7 +386,13 @@ svg{--tg:0}
 /* área de toque de 44 px sem mudar o desenho */
 .btn.sm,.traitpick button{position:relative}
 .btn.sm::after{content:'';position:absolute;inset:-4px 0}
-.traitpick button::after{content:'';position:absolute;inset:-3px}
+.traitpick button::after{content:'';position:absolute;inset:-5px}
+.seg button{min-width:44px}
+#ticker{position:relative;overflow-x:clip;overflow-y:visible;z-index:1}
+#ticker::after{content:'';position:absolute;inset:-7px 0}
+#sheetBack,#createBack{font-size:34px;line-height:1}
+/* conquista que chega com popup aberto fica na faixa do topo, sem tapar o título */
+:is(#modal,#mini).on~#toasts{top:max(6px,env(safe-area-inset-top))}
 /* recorte e barra de início do iPhone */
 .sheet-b{padding-bottom:max(28px,calc(14px + env(safe-area-inset-bottom)))}
 .create-body{padding-bottom:max(30px,calc(16px + env(safe-area-inset-bottom)))}
@@ -469,7 +476,7 @@ svg{--tg:0}
 [data-texto] .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 [data-texto] .chips .chip{flex:none}
 [data-texto] .m3-gb .btn{--tg:.08;padding-left:8px;padding-right:8px}
-@media(max-width:400px){[data-texto] .vs-g{grid-template-columns:repeat(3,minmax(0,1fr))}[data-texto] .top-name{--tg:0}[data-texto] .dock{--tg:.06}}
+@media(max-width:400px){[data-texto] .vs-g{grid-template-columns:repeat(3,minmax(0,1fr))}[data-texto] :is(.top-name,.top-money){--tg:0}[data-texto] .dock{--tg:.06}}
 [data-texto] #titleExtra .btn{white-space:normal;--tg:.1;padding-left:4px;padding-right:4px}
 [data-texto] .dstats b{--tg:.06;overflow-wrap:anywhere}
 [data-texto] .si-seg{--tg:.04}
@@ -489,6 +496,7 @@ svg{--tg:0}
   .title-wrap{padding-top:6px}
   #scr-game.on{display:grid;grid-template-columns:calc(clamp(264px,38%,340px) + env(safe-area-inset-left)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
   #scr-game>*{grid-column:2}
+  #scr-game>#vi{display:none}
   #scr-game>.top{grid-area:1/1;padding-left:max(12px,env(safe-area-inset-left))}
   #scr-game>.stats{grid-area:2/1;align-content:center;border-top:0;padding-bottom:22px;padding-left:max(14px,env(safe-area-inset-left));overflow:hidden}
   #scr-game>.dock{grid-area:3/1;padding-left:max(6px,env(safe-area-inset-left));grid-template-columns:1fr 1fr 78px 1fr 1fr}

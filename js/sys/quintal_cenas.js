@@ -19,56 +19,56 @@ const comPet = L => ({ cond: G => !!pet(G, L), setup: G => { const b = pet(G, L)
 // ======================================================================
 // POPUPS: 1 e 2 anos
 // ======================================================================
-pop({ id: 'espelho', min: 1, max: 2, p: 0.16, ic: '🪞', t: 'O outro bebê',
+pop({ id: 'espelho', min: 1, max: 2, p: 0.16, ic: '🪞', dx: 'O bebê do espelho', t: 'O outro bebê',
   x: 'Tem um bebê do outro lado do espelho do corredor. Está de fralda, tem a sua altura e chegou exatamente na mesma hora que você.',
   c: [
     ['Dar um beijo', 'hap4', 'O bebê também quis. Bateram as testas. {R} limpou o vidro e não limpou você.'],
     ['Oferecer o biscoito babado', 'hap2 karma1', 'O outro bebê ofereceu um igual. Ninguém aceitou. Os dois comeram o próprio biscoito, em sinal de respeito.'],
     ['Procurar atrás do espelho', 'int2', 'Atrás do espelho só tinha parede. O bebê é rápido.']
   ] });
-pop({ id: 'colher', min: 1, max: 2, p: 0.16, ic: '🥄', t: 'Lá vem o aviãozinho', ry: 1,
+pop({ id: 'colher', min: 1, max: 2, p: 0.16, ic: '🥄', dx: 'A hora da papinha', t: 'Lá vem o aviãozinho', ry: 1,
   x: 'Uma colher de purê está dando voltas na frente do seu rosto. {R} faz barulho de motor. Aparentemente, é um avião, e ele quer pousar em você.',
   c: [
     ['Autorizar o pouso', 'hea2 r2', 'Pouso perfeito. Vieram mais catorze voos, todos da mesma companhia.'],
     ['Fechar o aeroporto', 'hap2', 'Você cerrou a boca. O avião deu mais seis voltas e caiu no babador. Não houve sobreviventes entre as cenouras.'],
     ['Dar uma colherada em quem pilota', 'hap3 r4', 'Você pegou a colher e acertou o purê no queixo {de r}. {Ele r} abriu a boca na segunda. Todo mundo gosta de avião.']
   ] });
-pop({ id: 'chave', min: 1, max: 2, p: 0.14, ic: '🔑', t: 'A coisa que brilha', cond: G => ['mae', 'pai', 'padrasto', 'avo'].includes((resp(G)[0] || {}).rel),
+pop({ id: 'chave', min: 1, max: 2, p: 0.14, ic: '🔑', dx: 'A chave perdida', t: 'A coisa que brilha', cond: G => ['mae', 'pai', 'padrasto', 'avo'].includes((resp(G)[0] || {}).rel),
   x: 'Você achou no sofá a coisa que faz barulho e brilha. {R} está de pé na porta, de bolsa no ombro, olhando embaixo das almofadas e falando sozinh{r:o|a}.',
   c: [
     ['Guardar dentro do sapato', 'hap3', 'Você guardou muito bem guardado. Procuraram a chave por quatro horas. Foram de ônibus.', { m: 'chave', v: 0 }],
     ['Pôr no vaso de planta', 'hap3', 'Você enterrou a coisa que brilha, pra nascer mais. A chave nunca mais foi vista. A planta foi muito regada.', { m: 'chave', v: 1 }],
     ['Entregar', 'karma2 r4', '{R} te chamou de anjo, de luz da casa e de “minha vida”. Dois minutos depois, voltou pra buscar você.']
   ] });
-pop({ id: 'sombra', min: 1, max: 3, p: 0.12, ic: '👤', t: 'Tem alguém no chão', ry: 1, so: 1,
+pop({ id: 'sombra', min: 1, max: 3, p: 0.12, ic: '👤', dx: 'A sua sombra', t: 'Tem alguém no chão', ry: 1, so: 1,
   x: 'Um bicho escuro e comprido está grudado nos seus pés. Você anda, ele anda. Você para, ele para. Deve querer alguma coisa.',
   c: [
     ['Correr mais que ele', 'hea2', 'Você correu o quintal inteiro. Ele chegou empatado e nem estava ofegante.'],
     ['Pisar na cabeça dele', 'hap2', 'Você pulou, e a cabeça pulou junto. Ficaram nisso a tarde toda. Ao meio-dia, ele estava bem menor. Você venceu.'],
     ['Dar tchau', 'hap4', 'Ele deu tchau de volta, com a mesma mão. Pronto, amigos. Só sumia na hora de entrar em casa, por educação.']
   ] });
-pop({ id: 'nao', min: 2, max: 3, p: 0.16, ic: '🙅', t: 'A palavra nova', ry: 1,
+pop({ id: 'nao', min: 2, max: 3, p: 0.16, ic: '🙅', dx: 'A fase do “não”', t: 'A palavra nova', ry: 1,
   x: 'Você aprendeu uma palavra pequena que faz gente enorme parar no meio do corredor. A palavra é “não”.',
   c: [
     ['Usar em tudo', 'hap4', 'Quer banho? Não. Quer sopa? Não. Quer sorvete? Não. Você percebeu o erro na hora, mas a palavra já tinha saído.'],
     ['Guardar pra hora do banho', 'int2', 'Funcionou uma vez, por surpresa. Na segunda, te levaram no colo, dizendo não junto com você, em coro.'],
     ['Dizer pro aspirador', 'hap3', 'Você apontou o dedo e disse “não”. O aspirador parou. {R}, com a tomada na mão, achou melhor não explicar.']
   ] });
-pop({ id: 'ralo', min: 2, max: 4, p: 0.14, ic: '🛁', t: 'Pra onde vai a água', ry: 1,
+pop({ id: 'ralo', min: 2, max: 4, p: 0.14, ic: '🛁', dx: 'Fim do banho', t: 'Pra onde vai a água', ry: 1,
   x: 'Tiraram a tampa, e a banheira começou a beber a própria água, com um barulho horrível no final. Você está sentad{o} dentro. E você é bem pequen{o}.',
   c: [
     ['Sair antes da água', 'hea1', 'Você saiu com xampu no cabelo e dignidade nenhuma. Desde então, o banho acaba quando você diz que acaba.', { m: 'ralo', v: 0 }],
     ['Tapar o buraco com o pé', 'hap3', 'O ralo chupou o seu calcanhar e desistiu. Você contou pra família que ele experimentou e não gostou.', { m: 'ralo', v: 1 }],
     ['Mandar o pato de borracha primeiro', 'int2', 'O pato girou, girou e entalou de bunda pra cima. Você agradeceu o serviço prestado.', { m: 'ralo', v: 2 }]
   ] });
-pop({ id: 'porta', min: 2, max: 3, p: 0.14, ic: '🚪', t: 'Do outro lado da porta',
+pop({ id: 'porta', min: 2, max: 3, p: 0.14, ic: '🚪', dx: 'A porta do banheiro', t: 'Do outro lado da porta',
   x: '{R} entrou no banheiro e fechou a porta. Faz uma eternidade: quase um minuto. Dá pra ver a sombra dos pés por baixo.',
   c: [
     ['Passar brinquedos por baixo', 'hap3 r3', 'Você passou um dinossauro, uma colher e uma fatia de queijo, caso a coisa demorasse. Do outro lado, alguém riu e disse obrigad{r:o|a}.'],
     ['Enfiar os dedos embaixo da porta', 'r3', 'Você deitou e pôs os dedos no vão. Do outro lado, encostaram outros dedos nos seus. Ficaram assim até a descarga.'],
     ['Bater até abrirem', 'hap2 r-1', 'Abriram. Você entrou, olhou em volta, não achou nada de interessante e foi embora.']
   ] });
-pop({ id: 'reuniao', min: 1, max: 3, p: 0.12, ic: '💻', t: 'A caixa com gente dentro', cond: G => !ry(G) && !!um(Q.cuid(G)),
+pop({ id: 'reuniao', min: 1, max: 3, p: 0.12, ic: '💻', dx: 'A reunião no computador', t: 'A caixa com gente dentro', cond: G => !ry(G) && !!um(Q.cuid(G)),
   setup: G => { const r = um(Q.cuid(G)); return r ? { r } : null; },
   x: '{R} está falando com uma caixa cheia de rostinhos, com uma camisa muito bonita e a calça do pijama. Ninguém te contou que era hora de fazer silêncio.',
   c: [
@@ -80,7 +80,7 @@ pop({ id: 'reuniao', min: 1, max: 3, p: 0.12, ic: '💻', t: 'A caixa com gente 
 // ======================================================================
 // POPUPS: 3 a 5 anos
 // ======================================================================
-pop({ id: 'esc', min: 3, max: 5, p: 0.3, ic: '🫥', t: 'Ninguém te vê', ry: 1,
+pop({ id: 'esc', min: 3, max: 5, p: 0.3, ic: '🫥', dx: 'O seu esconderijo', t: 'Ninguém te vê', ry: 1,
   x: 'Você precisa de um lugar só seu, onde caiba você, um biscoito e mais nada. Já olhou a casa inteira na altura do joelho dos outros.',
   c: [
     ['Embaixo da mesa', 'hap4', 'De lá, a família é só sapato. Você já reconhece o humor de cada um pelo pé.', { m: 'esc', v: 0 }],
@@ -94,7 +94,7 @@ pop({ id: 'roupeiro', min: 3, max: 6, p: 0.12, ic: '🚪', t: 'A porta do guarda
     ['Negociar daí mesmo', 'hap3', '“Você fica aí, e eu fico aqui”, você propôs. Ninguém respondeu, o que você considerou um sim. O acordo nunca foi quebrado.', { m: 'porta', v: 1 }],
     ['Fazer o que {im} mandou', 'hap4', '{im} foi olhar primeiro. Voltou e disse que era só uma camisa com frio. Você levantou e fechou a porta, por gentileza.', { im: 1, m: 'porta', v: 2 }]
   ] });
-pop({ id: 'mentira', min: 3, max: 6, p: 0.16, ic: '🏺', t: 'A primeira mentira',
+pop({ id: 'mentira', min: 3, max: 6, p: 0.16, ic: '🏺', dx: 'O vaso quebrado', t: 'A primeira mentira',
   setup: G => ({ i: irm(G, 5, 16) }),
   x: 'O vaso da sala está em cinco pedaços. Você está ao lado, com a bola. {R} chegou à porta e perguntou, com uma calma estranha: “Quem fez isso?”',
   c: [
@@ -110,21 +110,21 @@ pop({ id: 'bicho', min: 4, max: 7, p: 0.12, ic: '🪲', t: 'O besouro não acord
     ['Perguntar pra onde ele foi', 'int3', '{R} pensou um tempão e respondeu: “Eu também queria saber.” Foi a primeira vez que gente grande te disse isso.', { m: 'bicho', v: 1 }],
     ['Deixar uma folha pra ele', 'hap2', 'De manhã, a folha tinha um furinho. {R} disse que foram as formigas. Você tem outra teoria.', { m: 'bicho', v: 2 }]
   ] });
-pop({ id: 'rouba', min: 4, max: 8, p: 0.16, ic: '🃏', t: 'Uma carta a mais', ...comAvo,
+pop({ id: 'rouba', min: 4, max: 8, p: 0.16, ic: '🃏', dx: 'O baralho {de v}', t: 'Uma carta a mais', ...comAvo,
   x: 'Você está jogando cartas com {v}. É a quarta derrota seguida. Aí você viu: tem uma carta saindo da manga {dele v}. {Ele v} viu que você viu.',
   c: [
     ['“Está roubando!”', 'hap2 v2', '{V} pôs a mão no peito, ofendid{v:o|a}, e caíram mais duas cartas. “Essas são reservas”, disse.', { m: 'rouba', v: 0, p: 'v' }],
     ['Fingir que não viu', 'karma2 v5', 'Você perdeu a quinta. Na sexta, sem explicação nenhuma, veio a melhor mão da sua vida. {V} piscou.', { m: 'rouba', v: 1, p: 'v' }],
     ['Pedir pra aprender', 'int2 v6', '{V} olhou pros lados e te ensinou. “Só vale com quem a gente ama”, disse. “Com os outros é feio.”', { m: 'rouba', v: 2, p: 'v' }]
   ] });
-pop({ id: 'perdido', min: 3, max: 6, p: 0.12, ic: '🛒', t: 'A perna errada',
+pop({ id: 'perdido', min: 3, max: 6, p: 0.12, ic: '🛒', dx: 'Sumiço no mercado', t: 'A perna errada',
   x: 'Você estava no mercado, abraçad{o} na perna {de r}. Olhou pra cima. Era a perna de um desconhecido, segurando um repolho e tão assustado quanto você.',
   c: [
     ['Ficar parad{o} no lugar', 'int3', '{R} refez o caminho e te achou no mesmo ladrilho, do lado do homem do repolho. Ele não teve coragem de sair dali. Te abraçaram os dois.', { m: 'perdido', v: 0 }],
     ['Procurar alguém de crachá', 'int2 hap2', 'Anunciaram o seu nome no alto-falante. Você ganhou uma bala, um crachá emprestado e a sensação de trabalhar ali.', { m: 'perdido', v: 1 }],
     ['Gritar “mãe” e ver quem olha', 'hap2', 'Viraram onze pessoas. Uma delas largou o carrinho e veio correndo, e não era a sua. Ficou com você até {r} aparecer.', { m: 'perdido', v: 2, cond: () => B.npcs('mae').some(p => !p.away) }]
   ] });
-pop({ id: 'tesoura', min: 3, max: 5, p: 0.13, ic: '✂️', t: 'Corte e estilo', ry: 1,
+pop({ id: 'tesoura', min: 3, max: 5, p: 0.13, ic: '✂️', dx: 'A franja e a tesoura', t: 'Corte e estilo', ry: 1,
   x: 'Existe uma tesoura sem ponta, um espelho e uma franja que vive entrando no seu olho. Falta só alguém tomar uma atitude.',
   c: [
     ['Cortar a franja', 'hap3 look-4', 'Ficou um pouco torta de um lado. Você acertou do outro. Depois do primeiro. No fim, não tinha mais lados.', { m: 'franja', v: 0 }],
@@ -136,9 +136,9 @@ pop({ id: 'beijo', min: 3, max: 6, p: 0.12, ic: '💋', t: 'Dá um beijo na tia'
   c: [
     ['Oferecer a mão', 'hap3 int1', 'Você estendeu a mão. A tia apertou, com muita seriedade, e perguntou como iam os negócios. Você gostou dela na hora.'],
     ['Dar o beijo', 'karma2', 'Ela devolveu nove. Você passou o resto do dia com o rosto carimbado, como quem voltou de viagem.'],
-    ['Virar estátua', 'hap2', 'Você não piscou. A tia disse “ai, que tímid{o}”, e {r} disse “deixa, tia, é o jeito”. Você ganhou uma aliad{r:o|a}.']
+    ['Virar estátua', 'hap2', 'Você não piscou. A tia disse “ai, que tímid{o}”, e {r} disse “deixa, tia, é o jeito”. Você ganhou {r:um aliado|uma aliada}.']
   ] });
-pop({ id: 'nariz', min: 3, max: 5, p: 0.11, ic: '👃', t: 'Uma ervilha a menos',
+pop({ id: 'nariz', min: 3, max: 5, p: 0.11, ic: '👃', dx: 'A ervilha no nariz', t: 'Uma ervilha a menos',
   x: 'Você quis saber se uma ervilha cabia no nariz. Cabe. A pergunta seguinte é mais difícil.',
   c: [
     ['Contar pra alguém', 'karma2 r2', '{R} pediu pra você assoprar com força pelo outro lado. A ervilha atravessou a cozinha e entrou na fruteira. Teve aplauso.'],
@@ -146,50 +146,50 @@ pop({ id: 'nariz', min: 3, max: 5, p: 0.11, ic: '👃', t: 'Uma ervilha a menos'
     ['Esperar nascer', 'int1 hea-2', 'Você regou duas vezes. No terceiro dia, {r} estranhou e te levou ao médico, que tirou a ervilha e perguntou se era só uma.']
   ] });
 const PQ = ['a lua segue o carro porque foi com a cara da família', 'quem engole semente fica com o umbigo verde', 'o elevador só anda se alguém olhar pra cima'];
-pop({ id: 'porque', min: 4, max: 6, p: 0.13, ic: '❓', t: 'Por quê?',
+pop({ id: 'porque', min: 4, max: 6, p: 0.13, ic: '❓', dx: 'O dia dos quarenta “por quês”', t: 'Por quê?',
   setup: () => ({ q: PQ[B.rand(0, 2)] }),
   x: 'Foram quarenta “por quês” desde o café. No quarenta e um, {r} se cansou da verdade e respondeu, sem piscar, que {q}.',
   c: [
-    ['Acreditar', 'hap4', 'Fez todo o sentido. Você contou pra mais três crianças, que contaram pra mais nove. Ciência se faz assim.', { m: 'porque', v: 0, x: (G, c) => PQ.indexOf(c.q) }],
+    ['Acreditar', 'hap4', 'A resposta fez todo o sentido. Você contou pra mais três crianças, que contaram pra mais nove. Ciência se faz assim.', { m: 'porque', v: 0, x: (G, c) => PQ.indexOf(c.q) }],
     ['“Por quê?”', 'int3 r-1', '“Porque sim”, disse {r}. Quarenta e dois. Você anotou mentalmente que “porque sim” é o que tem no fundo de tudo.'],
     ['Desconfiar em silêncio', 'int3', 'Você fez “ahã” do jeito que os adultos fazem com você. {R} percebeu e ficou olhando pra parede um tempo.']
   ] });
-pop({ id: 'lua', min: 3, max: 6, p: 0.12, ic: '🌙', t: 'Ela está vindo atrás',
+pop({ id: 'lua', min: 3, max: 6, p: 0.12, ic: '🌙', dx: 'A lua atrás do carro', t: 'Ela está vindo atrás',
   x: 'Estrada de noite, você no banco de trás. A lua saiu de casa junto com vocês. Passou o posto, passou a ponte, e ela continua na sua janela.',
   c: [
     ['Dar tchau pra ela', 'hap4', 'Ela não foi embora. Você deu tchau de novo, pra não parecer frieza, e dormiu com a mão no vidro.', { m: 'lua', v: 0 }],
     ['Pedir pra acelerarem', 'hap3', '{R} acelerou um pouquinho. A lua também. “É boa”, você disse, com respeito.', { m: 'lua', v: 1 }],
     ['Pedir pra pararem, pra ela descansar', 'karma3 hap3', 'Pararam cinco minutos no acostamento de um posto. {R} jura que foi por causa do banheiro. Você viu {r} olhando pra cima.', { m: 'lua', v: 2 }]
   ] });
-pop({ id: 'trovao', min: 3, max: 7, p: 0.12, ic: '⛈️', t: 'O céu caiu da escada',
+pop({ id: 'trovao', min: 3, max: 7, p: 0.12, ic: '⛈️', dx: 'A noite do trovão', t: 'O céu caiu da escada',
   x: 'O céu acendeu, apagou e depois caiu da escada com todas as panelas. A luz do corredor acabou. São três da manhã.',
   c: [
     ['Ir pra cama {de r}', 'hap4 r4', 'Levantaram a coberta antes de você pedir. De manhã, você estava atravessad{o} no meio, e {r} dormia numa faixa de vinte centímetros.', { m: 'trovao', v: 0 }],
     ['Contar os segundos até o barulho', 'int4', 'Um, dois, três, quatro, bum. Um, dois, três, quatro, cinco, seis, bum. Ele estava indo embora. Você avisou a casa inteira, uma pessoa de cada vez.', { m: 'trovao', v: 1 }],
     ['Consolar a pelúcia', 'hap3 karma1', 'Você explicou que era só barulho e que barulho não morde. A pelúcia se acalmou. Você também, no meio da frase.', { m: 'trovao', v: 2 }]
   ] });
-pop({ id: 'capa', min: 3, max: 6, p: 0.13, ic: '🦸', t: 'Hoje é de capa',
+pop({ id: 'capa', min: 3, max: 6, p: 0.13, ic: '🦸', dx: 'Sair de capa de herói', t: 'Hoje é de capa',
   x: 'Você está pront{o} pra sair, de capa, galocha e uma cueca por cima da calça. {R} está na porta, com a sua roupa normal na mão e nove minutos pra decidir.',
   c: [
     ['Ir de capa', 'hap6', 'Você foi de capa. Na padaria, um senhor bateu continência. Na volta, você dormiu no colo, e a capa cobriu os dois.', { m: 'capa', v: 0 }],
     ['Ir de capa, com casaco por cima', 'hap3 r2', 'Ficou com cara de quem esconde um segredo. Era a ideia.', { m: 'capa', v: 1 }],
     ['Trocar de roupa', 'karma1 hap-2', 'Você foi de roupa normal e passou por três situações em que a capa teria resolvido.']
   ] });
-pop({ id: 'formiga', min: 3, max: 6, p: 0.12, ic: '🐜', t: 'A fila', ry: 1, so: 1,
+pop({ id: 'formiga', min: 3, max: 6, p: 0.12, ic: '🐜', dx: 'A fila de formigas', t: 'A fila', ry: 1, so: 1,
   x: 'Tem uma fila de formigas atravessando o quintal. Todas andam com muita pressa, e nenhuma parece saber quem está na frente.',
   c: [
     ['Seguir até o fim', 'int3 hap2', 'Você andou agachad{o} por quarenta minutos. A fila terminava no pote de açúcar da sua própria cozinha. Você não contou pra ninguém: não se entrega amigo.'],
     ['Entrar na fila', 'hap4', 'Você entrou atrás da última e foi, no passo delas. Te chamaram pra almoçar três vezes. Você respondeu que estava quase na sua vez.'],
     ['Pôr um grão de arroz no caminho', 'karma1 int2', 'Vieram seis carregar. Uma foi na frente, sem levantar nada, só dando opinião.']
   ] });
-pop({ id: 'jaja', min: 3, max: 5, p: 0.12, ic: '⏳', t: 'Já, já',
+pop({ id: 'jaja', min: 3, max: 5, p: 0.12, ic: '⏳', dx: 'O “já, já” dos adultos', t: 'Já, já',
   x: '“Já, já a gente vai”, disse {r}, no telefone. Você está de sapato, boné e balde na mão. “Já, já” é um número que ainda não te ensinaram.',
   c: [
     ['Contar até o maior número que existe', 'int2', 'Você contou até catorze, que é o maior. Contou de novo. Depois do quinto infinito, desligaram o telefone.'],
     ['Perguntar “agora?” a cada respiração', 'hap2 r-2', '“Agora?” “Já, já.” “Agora?” “Já, já.” Você notou que o já, já fica mais alto a cada vez.'],
     ['Esperar deitad{o} na frente da porta', 'hap3 r2', '{R} desligou, abriu a porta e encontrou você dormindo no capacho, de boné e balde. Foram no dia seguinte. Foram cedo.']
   ] });
-pop({ id: 'caixa', min: 4, max: 8, p: 0.14, ic: '📦', t: 'Chegou uma caixa',
+pop({ id: 'caixa', min: 4, max: 8, p: 0.14, ic: '📦', dx: 'A caixa da geladeira', t: 'Chegou uma caixa',
   x: 'Entregaram uma geladeira nova. Os adultos estão todos em volta dela. Ninguém está dando atenção à caixa. Ela é maior que você e está vazia.',
   c: [
     ['Fazer um foguete', 'hap6', 'Você foi a três planetas e voltou pro jantar. A geladeira ainda estava no mesmo lugar, coitada.', { m: 'caixa', v: 0 }],
@@ -201,14 +201,14 @@ pop({ id: 'caixa', min: 4, max: 8, p: 0.14, ic: '📦', t: 'Chegou uma caixa',
 // POPUPS: 5 a 8 anos
 // ======================================================================
 const REG = ['quem pisa na sombra do poste vira poste', 'quando passa alguém de guarda-chuva, todo mundo congela', 'ninguém pode ganhar duas vezes seguidas'];
-pop({ id: 'regra', min: 5, max: 9, p: 0.15, ic: '📜', t: 'Falta uma regra', ...comAmigo,
+pop({ id: 'regra', min: 5, max: 9, p: 0.15, ic: '📜', dx: 'A regra que você inventou', t: 'Falta uma regra', ...comAmigo,
   x: 'A brincadeira da rua empacou: {a} jura que ganhou, os outros juram que não valeu. Estão todos olhando pra você. Falta uma regra.',
   c: [
     ['Pisou na sombra do poste, vira poste', 'hap4 a2', '{a} virou poste até as sete da noite. Às sete, acendeu a luz da rua, e todo mundo aplaudiu.', { m: 'regra', v: 0 }],
     ['Passou guarda-chuva, todo mundo congela', 'hap4 a2', 'Fazia sol havia um mês. Aí uma vizinha saiu de sombrinha e parou na calçada pra conversar. Foram vinte e cinco minutos.', { m: 'regra', v: 1 }],
     ['Ninguém ganha duas vezes seguidas', 'karma3 hap2 a2', '{a} reclamou, pensou e ganhou na outra. A regra pegou. A rua ficou mais calma do que muito condomínio.', { m: 'regra', v: 2 }]
   ] });
-pop({ id: 'chiclete', min: 6, max: 8, p: 0.13, ic: '🫧', t: 'Sete anos',
+pop({ id: 'chiclete', min: 6, max: 8, p: 0.13, ic: '🫧', dx: 'O chiclete engolido', t: 'Sete anos',
   setup: G => ({ a: amg(G) || 'um menino mais velho', f: B.anos(id(G) + 7) }),
   x: 'Você engoliu o chiclete. {A}, que sabe de tudo, avisou: ele fica sete anos na barriga. Você fez a conta nos dedos. Vai sair quando você tiver {f}.',
   c: [
@@ -221,7 +221,7 @@ const mudou = (G, c, v) => {
   if (G.es && Array.isArray(G.es.trio)) G.es.trio = G.es.trio.filter(x => x !== p.id);
   B.memory(`${p.first} se mudou para ${c.cid}`, '🚚');
 };
-pop({ id: 'muda', min: 6, max: 10, p: 0.14, ic: '🚚', t: 'O caminhão na porta',
+pop({ id: 'muda', min: 6, max: 10, p: 0.14, ic: '🚚', dx: 'A mudança {de a}', t: 'O caminhão na porta',
   cond: G => amigos(G).some(p => p.rel === 'amigo'),
   setup: G => { const a = um(amigos(G).filter(p => p.rel === 'amigo').sort((x, y) => (y.bond || 0) - (x.bond || 0)).slice(0, 2)), cid = um((B.COUNTRIES[G.country].cities || []).filter(x => x !== G.city)); return a && cid ? { a, cid } : null; },
   x: 'Tem um caminhão na porta da casa {de a}. Estão levando o sofá em que vocês pulavam. {Ele a} vai morar em {cid}, que fica depois de tudo que você conhece.',
@@ -231,10 +231,10 @@ pop({ id: 'muda', min: 6, max: 10, p: 0.14, ic: '🚚', t: 'O caminhão na porta
     ['Combinar um sinal', 'hap-2 karma1', (G, c) => { mudou(G, c, 2); return 'Toda noite, às oito, {2 a} piscam a luz do quarto três vezes. Não dá pra ver de {cid}. Vocês sabem disso. Piscam assim mesmo.'; }]
   ] });
 const COD = ['feijão gelado', 'bigode de gato', 'a tia trocou de sapato'];
-pop({ id: 'senha', min: 6, max: 10, p: 0.13, ic: '🤐', t: 'O código', ...comAmigo,
+pop({ id: 'senha', min: 6, max: 10, p: 0.13, ic: '🤐', dx: 'O código com {a.}', t: 'O código', ...comAmigo,
   x: 'Você e {a} precisam de um código. Uma frase que ninguém entenda e que queira dizer: “me tira daqui agora”.',
   c: COD.map((t, i) => [`“${B.cap(t)}”`, 'hap4 a5', ['Usaram no mesmo dia, no aniversário de um primo {de a}. Bastou dizer, no meio do parabéns. Em dois minutos, {2 a} estavam na calçada, com bolo.', 'A família {de a} acha que vocês têm alguma coisa com bigodes. Deixa achar.', 'Você disse na mesa do almoço, bem alto. Três tias olharam pros próprios pés, e vocês {D2 a} saíram correndo.'][i], { m: 'senha', v: i, p: 'a' }]) });
-pop({ id: 'fiado', min: 6, max: 10, p: 0.12, ic: '🍇', t: 'Suco a cinquenta centavos', br: 1, cond: G => G.cls !== 'milionaria',
+pop({ id: 'fiado', min: 6, max: 10, p: 0.12, ic: '🍇', dx: 'A banquinha de suco', t: 'Suco a cinquenta centavos', br: 1, cond: G => G.cls !== 'milionaria',
   x: 'Você montou uma banquinha de suco de uva na calçada. O primeiro cliente é Seu Osmar, da casa verde. Ele bebeu tudo, bateu nos bolsos e ficou sem graça: esqueceu a carteira.',
   c: [
     ['Vender fiado', 'karma3', 'Você escreveu na parede da banquinha: “Seu Osmar, 1 suco.” Ele passou a semana pagando com bom-dia.', { m: 'fiado', v: 0 }],
@@ -248,12 +248,12 @@ pop({ id: 'casa_rua', min: 6, max: 10, p: 0.14, ic: '🏚️', t: 'A casa do fim
     ['Deixar um biscoito no muro', 'karma3 hap2', 'No dia seguinte, o biscoito tinha sumido, e a bola estava no lugar dele. Você nunca contou como se faz.', { m: 'casarua', v: 1 }],
     ['Aumentar a história', 'int2 hap3', 'Agora ela tem duzentos anos e um jacaré. Ninguém mais passa na calçada. A cortina continua mexendo, um pouco mais devagar.', { m: 'casarua', v: 2 }]
   ] });
-pop({ id: 'ser', min: 5, max: 8, p: 0.15, ic: '🧑‍🚀', t: 'Quando crescer', ry: 1, cond: G => G.edu && ['creche', 'fund'].includes(G.edu.stage),
+pop({ id: 'ser', min: 5, max: 8, p: 0.15, ic: '🧑‍🚀', dx: 'O que você quer ser', t: 'Quando crescer', ry: 1, cond: G => G.edu && ['creche', 'fund'].includes(G.edu.stage),
   x: 'A professora está perguntando pra cada um o que quer ser quando crescer. Já saíram quatro médicas, dois jogadores e uma sereia. Chegou a sua vez.',
   c: [
-    ['“Aposentad{o}.”', 'hap4 int2', 'A professora riu, depois parou de rir e anotou num papelzinho só dela.', { m: 'ser', v: 0 }],
-    ['“Motorista do caminhão de lixo.”', 'hap4 karma1', '“Eles andam pendurados do lado de fora”, você explicou. A turma inteira mudou de profissão na hora, inclusive a sereia.', { m: 'ser', v: 1 }],
-    ['“Maior.”', 'hap3 int1', 'A professora esperou o resto. Não tinha resto.', { m: 'ser', v: 2 }]
+    ['“Aposentad{o}.”', 'hap4 int2', 'A professora riu, depois parou de rir e anotou num papelzinho só dela.', { dx: 'Quando crescer: aposentad{o}', m: 'ser', v: 0 }],
+    ['“Motorista do caminhão de lixo.”', 'hap4 karma1', '“Eles andam pendurados do lado de fora”, você explicou. A turma inteira mudou de profissão na hora, inclusive a sereia.', { dx: 'Quando crescer: motorista do caminhão de lixo', m: 'ser', v: 1 }],
+    ['“Maior.”', 'hap3 int1', 'A professora esperou o resto. Não tinha resto.', { dx: 'Quando crescer: “maior”', m: 'ser', v: 2 }]
   ] });
 pop({ id: 'muro', min: 5, max: 9, p: 0.13, ic: '🧱', t: 'Em cima do muro',
   x: 'Subir no muro foi fácil. Agora você está lá em cima, e o chão foi embora. Embaixo juntou gente. Alguém começou a contar: três, dois...',
@@ -262,64 +262,64 @@ pop({ id: 'muro', min: 5, max: 9, p: 0.13, ic: '🧱', t: 'Em cima do muro',
     ['Descer sentad{o}, bem devagar', 'int2 hap1', 'Levou oito minutos e um rasgo na bermuda. O público foi embora no terceiro.'],
     ['Ficar', 'hap3', 'Você disse que estava lá porque queria. Te passaram um pão com manteiga na ponta de uma vassoura. Foi uma boa tarde.']
   ] });
-pop({ id: 'buraco', min: 5, max: 9, p: 0.12, ic: '🕳️', t: 'Até o outro lado do mundo', cond: G => G.country !== 'JP',
+pop({ id: 'buraco', min: 5, max: 9, p: 0.12, ic: '🕳️', dx: 'O buraco até o Japão', t: 'Até o outro lado do mundo', cond: G => G.country !== 'JP',
   x: 'Se cavar reto, sem parar, sai no Japão. Você tem uma colher de sopa, um balde e a tarde livre.',
   c: [
     ['Cavar até dar', 'hap5 hea1', 'Meio metro, duas minhocas e um garfo antigo. Quando escureceu, você gritou “bom dia!” lá pra dentro, por causa do fuso.', { m: 'buraco', v: 0 }],
     ['Mandar uma carta primeiro', 'int3 hap2', 'Você enterrou um bilhete: “Estou indo. Se eu demorar, comam sem mim.” Assinou e desenhou o próprio rosto, pra te reconhecerem na chegada.', { m: 'buraco', v: 1 }],
     ['Encher de água e ver no que dá', 'hap4 r-2', 'Deu lama. {arte} O Japão vai ter que esperar.']
   ] });
-pop({ id: 'cama_tia', min: 5, max: 9, p: 0.11, ic: '🛏️', t: 'Hóspede',
+pop({ id: 'cama_tia', min: 5, max: 9, p: 0.11, ic: '🛏️', dx: 'Visita na sua cama', t: 'Hóspede',
   x: 'Chegou visita pra dormir, e deram a sua cama. Avisaram como se fosse novidade boa: “Você vai acampar na sala!”',
   c: [
     ['Acampar de verdade', 'hap5', 'Lençol nas cadeiras, lanterna, biscoito. De madrugada, a visita saiu da sua cama e pediu pra entrar na barraca.'],
     ['Cobrar diária', 'int3 hap2', 'Você deixou um bilhete no travesseiro com o preço e a frase “café não incluso”. De manhã, tinha uma moeda e a palavra “justo”.', { fx: () => { B.money(Math.max(1, B.price(2))); } }],
     ['Avisar sobre o guarda-roupa', 'hap4', 'Você contou, baixinho, sobre a porta que fica aberta do tamanho de uma mão. A visita dormiu de luz acesa e foi embora um dia antes.']
   ] });
-pop({ id: 'colega', min: 6, max: 9, p: 0.13, ic: '🍝', t: 'A casa dos outros', ...comAmigo,
+pop({ id: 'colega', min: 6, max: 9, p: 0.13, ic: '🍝', dx: 'Jantar na casa {de a}', t: 'A casa dos outros', ...comAmigo,
   x: 'Você foi jantar na casa {de a}. Lá o macarrão é de outro formato, o banheiro tem outro cheiro e ninguém mistura o feijão. Você está no exterior.',
   c: [
     ['Fazer tudo igual a eles', 'int2 a3', 'Você cortou o macarrão, agradeceu em dobro e pôs o guardanapo no colo. A família {de a} te achou {educado|educada}. A sua não acreditou.'],
     ['Contar como é na sua casa', 'hap3 a2', (G, c) => { const J = Q.jeito(G); return J && !ry(G) ? `Você explicou que a sua é a casa ${J.t}. Fizeram silêncio, e depois quiseram saber quando podiam ir.` : 'Você explicou como se faz na sua casa. Fizeram silêncio, e depois quiseram saber quando podiam ir.'; }],
     ['Pedir pra dormir lá', 'hap4 a4', 'Às dez da noite, você pediu pra voltar pra casa. Ninguém estranhou: tinham deixado o seu sapato na porta.']
   ] });
-pop({ id: 'corredor', min: 6, max: 9, p: 0.14, ic: '🏃', t: 'O último apaga a luz',
+pop({ id: 'corredor', min: 6, max: 9, p: 0.14, ic: '🏃', dx: 'O corredor no escuro', t: 'O último apaga a luz',
   x: 'Você foi beber água de noite. Agora precisa apagar a luz da cozinha e atravessar o corredor no escuro. São onze passos. Você já contou.',
   c: [
     ['Apagar e correr', 'hea1 hap2', 'Você fez em quatro passos e pulou na cama de longe, pra nada pegar o seu pé. Recorde da casa.', { m: 'corredor', v: 0 }],
     ['Andar devagar, com dignidade', 'int2 hap2', 'Você foi andando. Assobiou, até. No nono passo, alguma coisa estalou, e a dignidade ficou lá.', { m: 'corredor', v: 1 }],
     ['Deixar acesa e não falar nada', 'hap1', 'De manhã, perguntaram quem tinha esquecido a luz. {arte}', { m: 'corredor', v: 2 }]
   ] });
-pop({ id: 'febre', min: 6, max: 9, p: 0.12, ic: '🌡️', t: 'Quarenta e nove graus', cond: G => G.edu && G.edu.stage === 'fund',
+pop({ id: 'febre', min: 6, max: 9, p: 0.12, ic: '🌡️', dx: 'A febre de mentira', t: 'Quarenta e nove graus', cond: G => G.edu && G.edu.stage === 'fund',
   x: 'Tem ditado hoje. Você encostou o termômetro na lâmpada só um pouquinho. Ele marcou quarenta e nove. {R} já está vindo pelo corredor.',
   c: [
     ['Tossir', 'hap2', '{R} olhou o termômetro e disse que, com quarenta e nove, o caso já era com os bombeiros. Você foi pra escola. Tossindo, por coerência.'],
     ['Sacudir até abaixar', 'int2 hap4', 'Parou em trinta e sete e meio, a febre perfeita. Teve sopa, desenho e cafuné. No dia seguinte, o ditado estava lá, te esperando.'],
     ['Contar do ditado', 'karma3 r3 int2', '{R} sentou na cama e tomou o ditado com você, ali mesmo. Você errou “exceção”. {R} também.']
   ] });
-pop({ id: 'meia', min: 5, max: 9, p: 0.12, ic: '🎁', t: 'É de vestir', cond: G => !ry(G) && avos(G).length + G.npcs.filter(p => p.alive && p.rel === 'tio').length > 0,
+pop({ id: 'meia', min: 5, max: 9, p: 0.12, ic: '🎁', dx: 'Ganhar meia de presente', t: 'É de vestir', cond: G => !ry(G) && avos(G).length + G.npcs.filter(p => p.alive && p.rel === 'tio').length > 0,
   setup: G => { const v = um(avos(G)) || um(G.npcs.filter(p => p.alive && p.rel === 'tio')); return v ? { v } : null; },
   x: 'Seu aniversário. O pacote {de v} é mole. Presente mole você já sabe o que é. A família inteira está olhando pra sua cara, esperando a cara.',
   c: [
-    ['“Era o que eu queria!”', 'karma3 v4', 'Você disse com tanta força que, no ano seguinte, ganhou seis pares.'],
+    ['“Era o que eu queria!”', 'karma3 v4', 'Você disse “era o que eu queria!” com tanta força que, no ano seguinte, ganhou seis pares.'],
     ['Usar nas mãos', 'hap4 v3', 'Viraram dois jacarés, que passaram a festa conversando. {V} assumiu a voz do verde.'],
     ['“É meia.”', 'int1 v-1', 'Falou-se em sinceridade. {V} riu e tirou do bolso o presente de verdade. A meia era o teste.', { fx: () => { B.stat('hap', 3); } }]
   ] });
-pop({ id: 'mostra', min: 4, max: 8, p: 0.12, ic: '🎤', t: 'Mostra pra eles',
+pop({ id: 'mostra', min: 4, max: 8, p: 0.12, ic: '🎤', dx: 'A dancinha para as visitas', t: 'Mostra pra eles',
   x: '“Faz aquela dancinha que você faz no banho!”, disse {r}, na frente de nove visitas. Desligaram a TV. Abriram espaço no tapete.',
   c: [
     ['Dançar tudo', 'hap4 look1', 'Você dançou o repertório inteiro e bis. Uma visita pediu a coreografia por escrito. {orgulho}'],
     ['Cobrar ingresso', 'int2 hap3', 'Você passou o chapéu antes. Artista não se apresenta por biscoito, mas aceitou biscoito.'],
     ['“Mostra você primeiro.”', 'hap4 r2', '{R} riu, viu que era sério e dançou. Ninguém naquela sala esqueceu.']
   ] });
-pop({ id: 'banco', min: 5, max: 10, p: 0.15, ic: '🚗', t: 'Daqui pra lá é seu', cond: G => !!irm(G, 3, 14), setup: G => { const i = irm(G, 3, 14); return i ? { i } : null; },
+pop({ id: 'banco', min: 5, max: 10, p: 0.15, ic: '🚗', dx: 'A linha no banco de trás', t: 'Daqui pra lá é seu', cond: G => !!irm(G, 3, 14), setup: G => { const i = irm(G, 3, 14); return i ? { i } : null; },
   x: 'Viagem longa, banco de trás. Existe uma linha no meio do banco. Só você e {i.} enxergam. O dedinho {dele i} acabou de passar.',
   c: [
     ['Fazer valer a fronteira', 'hap2 i-3', 'Você empurrou o dedo de volta. Veio a mão. Veio o pé. {R} disse que, se precisasse parar esse carro, ninguém ia gostar. Ninguém gostou.', { m: 'banco', v: 0, p: 'i' }],
     ['Cobrar pedágio', 'int2 hap3 i2', 'Um biscoito por travessia. {i.} passou nove vezes. Você chegou à praia enjoad{o} e {rico|rica}.', { m: 'banco', v: 1, p: 'i' }],
     ['Dormir em cima da linha', 'hap4 i5', 'Quando chegaram, {i.} estava com a cabeça no seu ombro, de boca aberta. Você também, mas sem ombro. {R} tirou foto e não acordou ninguém por mais uma volta no quarteirão.', { m: 'banco', v: 2, p: 'i' }]
   ] });
-pop({ id: 'assobio', min: 5, max: 9, p: 0.15, ic: '😙', t: 'Uma coisa que só {ele v} sabe', ...comAvo,
+pop({ id: 'assobio', min: 5, max: 9, p: 0.15, ic: '😙', dx: 'A lição {de v}', t: 'Uma coisa que só {ele v} sabe', ...comAvo,
   x: '{V} sabe uma coisa que ninguém mais da família sabe. Hoje chamou você no quintal, olhou se vinha alguém e perguntou: “Quer aprender?”',
   c: [
     ['A assobiar com dois dedos', 'hap5 v6', 'Foram três dias de cuspe e nenhum som. No quarto, saiu um assobio que fez o cachorro da outra rua sentar.', { m: 'assobio', v: 0, p: 'v' }],
@@ -330,42 +330,42 @@ pop({ id: 'assobio', min: 5, max: 9, p: 0.15, ic: '😙', t: 'Uma coisa que só 
 // ======================================================================
 // POPUPS: 8 a 11 anos
 // ======================================================================
-pop({ id: 'cofre', min: 8, max: 11, p: 0.14, ic: '🐷', t: 'Conversa na cozinha', cond: G => ['pobre', 'media'].includes(G.cls) && Q.cuid(G).length > 0, setup: G => { const r = um(Q.cuid(G)); return r ? { r } : null; },
+pop({ id: 'cofre', min: 8, max: 11, p: 0.14, ic: '🐷', dx: 'Mês apertado em casa', t: 'Conversa na cozinha', cond: G => ['pobre', 'media'].includes(G.cls) && Q.cuid(G).length > 0, setup: G => { const r = um(Q.cuid(G)); return r ? { r } : null; },
   x: 'Você levantou pra beber água e ouviu {r} fazendo contas em voz baixa. “Este mês aperta, mas dá.” Você tem um cofrinho com quarenta e três moedas.',
   c: [
     ['Deixar o cofrinho na mesa', 'karma6 r8', 'De manhã, o cofrinho estava de volta no seu quarto, com quarenta e quatro moedas. Ninguém falou nada, e te abraçaram demorado por causa de um copo d’água.', { m: 'cofre', v: 0, p: 'r' }],
     ['Perguntar o que é “apertar”', 'int4 r4', '{R} te sentou no colo, embora você já não caiba, e explicou com feijões na mesa. Deu certinho. Sobrou um feijão. Era o do sorvete.', { m: 'cofre', v: 1, p: 'r' }],
     ['Voltar pra cama e pedir menos coisas', 'karma3 int2', 'No mercado, você disse que nem gostava mais daquele biscoito. {R} comprou o biscoito.', { m: 'cofre', v: 2, p: 'r' }]
   ] });
-pop({ id: 'ladeira', min: 8, max: 11, p: 0.13, ic: '🛞', t: 'Só falta o freio', ...comAmigo,
+pop({ id: 'ladeira', min: 8, max: 11, p: 0.13, ic: '🛞', dx: 'O carrinho de rolimã', t: 'Só falta o freio', ...comAmigo,
   x: 'O carrinho de rolimã ficou pronto: quatro rodas, uma tábua e um volante que gira sem compromisso. {a} já está com as mãos na tábua, pra empurrar. A ladeira é aquela.',
   c: [
     ['Descer {sentado|sentada}', 'hap7 hea-2', 'Você desceu gritando uma vogal só. Parou na cerca viva de uma vizinha, que já deixa um buraco no formato certo.'],
     ['Inventar um freio antes', 'int4 hap3', 'O freio era o seu tênis. Funcionou muito bem, uma vez. {Pais} {pl:perguntou|perguntaram} pela sola.'],
     ['Mandar uma melancia primeiro', 'int3 hap5 a2', 'A melancia fez um tempo excelente. Comeram a piloto na calçada, em homenagem.']
   ] });
-pop({ id: 'cafe', min: 8, max: 11, p: 0.14, ic: '☕', t: 'Café com leite', cond: br, so: 1,
+pop({ id: 'cafe', min: 8, max: 11, p: 0.14, ic: '☕', dx: 'O pequeno do pique', t: 'Café com leite', cond: br, so: 1,
   x: 'Um menino de uns 4 anos, com o tênis no pé trocado, quer entrar no pique. Ele não sabe as regras e corre pra trás. Estão todos esperando você decidir.',
   c: [
     ['“Entra. É café com leite.”', 'karma4 hap2', 'Ninguém podia pegar ele, e ele não sabia. Correu a tarde inteira como a pessoa mais rápida do mundo.', { m: 'cafe', v: 0 }],
     ['Ensinar a jogar de verdade', 'karma3 int2', 'Você destrocou os tênis dele e explicou tudo. Ele perdeu onze vezes e perguntou se podia voltar amanhã.', { m: 'cafe', v: 1 }],
-    ['Dar o cargo de juiz', 'int3 hap3', 'Ele levou a sério. Expulsou três, inclusive você, e terminou a partida sozinho, de braços cruzados.', { m: 'cafe', v: 2 }]
+    ['Dar o cargo de juiz', 'int3 hap3', 'Virou juiz e levou a sério. Expulsou três, inclusive você, e terminou a partida sozinho, de braços cruzados.', { m: 'cafe', v: 2 }]
   ] });
-pop({ id: 'sozinho', min: 8, max: 11, p: 0.16, ic: '🏠', t: 'Quarenta minutos', cond: G => !ry(G), 
+pop({ id: 'sozinho', min: 8, max: 11, p: 0.16, ic: '🏠', dx: 'Primeira vez sem adulto em casa', t: 'Quarenta minutos', cond: G => !ry(G), 
   x: '“São só quarenta minutos”, disse {r}, com a chave na mão, pela terceira vez. A porta fechou. É a primeira vez que a casa é só sua. Ela faz uns barulhos.',
   c: [
     ['Leite condensado, de colher', 'hap6 hea-1', 'Quando voltaram, você estava no sofá, imóvel, lendo um livro de cabeça pra baixo. {arte}', { m: 'sozinho', v: 0 }],
     ['Acender todas as luzes e cantar', 'hap4', 'Você cantou alto o repertório inteiro, inclusive o hino. O vizinho de baixo soube exatamente quando você ficou {sozinho|sozinha}.', { m: 'sozinho', v: 1 }],
     ['Arrumar a casa de surpresa', 'karma4 r5', '{R} abriu a porta, viu tudo no lugar e perguntou, muito séri{r:o|a}, o que tinha quebrado.', { m: 'sozinho', v: 2 }]
   ] });
-pop({ id: 'presente', min: 7, max: 11, p: 0.12, ic: '🎁', t: 'Atrás das malas',
+pop({ id: 'presente', min: 7, max: 11, p: 0.12, ic: '🎁', dx: 'O presente escondido', t: 'Atrás das malas',
   x: 'Você só queria a mala. Atrás dela, no alto do armário, tem um pacote com o seu nome. Faltam doze dias pro seu aniversário.',
   c: [
     ['Rasgar um cantinho', 'hap4 int1', 'Era exatamente o que você queria. Foram os doze dias mais longos da sua vida, e no fim você fez uma cara de surpresa que assustou a avó de alguém.'],
     ['Fechar o armário', 'karma3 int2', 'Você não olhou. Ninguém nunca vai saber que você não olhou. É a pior parte.'],
     ['Pôr um bilhete em cima', 'hap4 r3', '“Eu não vi. Mas, se for o que eu acho, o azul é mais bonito.” No dia, veio o azul. {R} não comentou.']
   ] });
-pop({ id: 'choro', min: 7, max: 11, p: 0.13, ic: '📺', t: 'É cisco', setup: G => { const r = um(Q.cuid(G)); return r ? { r } : null; }, cond: G => Q.cuid(G).length > 0,
+pop({ id: 'choro', min: 7, max: 11, p: 0.13, ic: '📺', dx: '{R} chorando no filme', t: 'É cisco', setup: G => { const r = um(Q.cuid(G)); return r ? { r } : null; }, cond: G => Q.cuid(G).length > 0,
   x: 'O filme é sobre um cachorro que espera na estação. Você olhou pro lado. {R}, que abre pote de azeitona e não tem medo de barata, está chorando.',
   c: [
     ['Passar a almofada', 'karma3 r6', '{R} enxugou o rosto na almofada e disse que era cisco. Você disse que tinha entrado um no seu também.', { m: 'choro', v: 0, p: 'r' }],
@@ -386,7 +386,7 @@ pop({ id: 'juiz', min: 8, max: 11, p: 0.12, ic: '⚖️', t: 'A guerra da borrac
     ['Fazer cada um contar a história do outro', 'karma4 a4 b4', '{a} contou a versão {de b} tão bem que se emocionou no meio. A borracha ficou no banco. Está lá até hoje.'],
     ['Dar a sua borracha', 'karma3 a2 b2', 'Agora são duas borrachas e nenhum problema. Quem ficou sem borracha foi você, na aula de geometria.']
   ] });
-pop({ id: 'ultima', fixo: 1, min: 10, max: 11, p: 0.3, ic: '🌆', t: 'Só mais uma', cond: G => !ry(G) && amigos(G).length > 0, setup: G => { const a = amg(G); return a ? { a } : null; },
+pop({ id: 'ultima', fixo: 1, min: 10, max: 11, p: 0.3, ic: '🌆', dx: 'A última partida na rua', t: 'Só mais uma', cond: G => !ry(G) && amigos(G).length > 0, setup: G => { const a = amg(G); return a ? { a } : null; },
   x: 'Já acenderam os postes. {R} chamou da janela pela segunda vez, com o nome completo. {a} está segurando a bola e olhando pra você: “Só mais uma?”',
   c: [
     ['Só mais uma', 'hap7 a4', 'Foram mais quatro. Você entrou em casa às oito, com o pé preto e o coração na garganta. A janta estava com um prato em cima, pra não esfriar.', { m: 'ultima', v: 0, p: 'a' }],
@@ -489,7 +489,7 @@ eco('capa', 18, 75, 'A capa', ['Dia importante, roupa séria, espelho. Faltava a
 eco('caixa', 24, 95, 'A caixa da geladeira', (G, c) => `Chegou a geladeira nova. Os entregadores já iam levando a caixa, e você segurou pela aba. {k.} olhou pra caixa, olhou pra você e disse: “${['É um foguete', 'É uma casa', 'Vai querer comprar o quê'][c.val] || 'É um foguete'}?” A geladeira passou a tarde fora da tomada.`, { ic: '📦', p: 0.14, setup: () => { const k = pequeno(3, 9); return k ? { k } : null; }, e: 'hap5 k4' });
 eco('regra', 24, 100, 'A regra da rua', (G, c) => `Você passou pela rua onde cresceu. Tinha criança brincando. Uma delas gritou: “Não vale! ${B.cap(REG[c.val] || REG[0])}!” Você perguntou quem inventou isso. “Ninguém”, disseram. “Sempre foi assim.”`, { ic: '📜', p: 0.13, e: 'hap6', cond: G => !B.away(), mem: 'A regra que inventou aos {n} ainda vale na rua' });
 eco('chiclete', 13, 15, 'O chiclete dos sete anos', (G, c) => ['Hoje faz sete anos do chiclete. Você conferiu a data no papel guardado e esperou até a meia-noite. Nada. Alguém te deve uma explicação.', 'Hoje faz sete anos dos dois chicletes. Você ficou na dúvida se comemorava. Mascou um terceiro, em homenagem, e cuspiu.', 'Hoje faz sete anos do chiclete. {R} tirou da carteira um papel dobrado: o seu testamento. “Você deixou as tampinhas pra gente”, disse. “Ainda vale?”'][c.val], { ic: '🫧', p: 1, nova: 1, cond: (G, c) => c.y === 7, setup: G => ({ r: um(resp(G)) || 'Alguém' }) });
-ecoPop('muda', { tit: 'O melhor amigo que se mudou', min: 19, max: 75, p: 0.1, r: 1, ic: '👟', t: 'O pé esquerdo', cond: G => !B.away(), v: [0, 1, 2],
+ecoPop('muda', { tit: 'O melhor amigo que se mudou', min: 19, max: 75, p: 0.1, r: 1, ic: '👟', dx: 'O reencontro com {r.}', t: 'O pé esquerdo', cond: G => !B.away(), v: [0, 1, 2],
   x: (G, c) => `Alguém parou na sua frente na fila do pão e ficou te olhando demais. ${['Depois olhou pro seu tênis. “O esquerdo é meu”, disse.', '“Ainda cabe na máquina de lavar?”, perguntou.', 'Apontou pra lâmpada da padaria e piscou os olhos três vezes, devagar.'][c.val]} É {r.}, que foi embora pra ${c.x} há {y} anos.`,
   c: [
     ['Abraçar no meio da fila', 'hap9', (G, c) => { reencontra(c.r, 78); return 'A fila andou, e vocês não. Uma senhora passou na frente e depois voltou, porque queria ouvir o final. {r.} tem outra voz e o mesmo jeito de rir.'; }, { mem: 'Reencontrou {r.}, {y} anos depois' }],
@@ -498,7 +498,7 @@ ecoPop('muda', { tit: 'O melhor amigo que se mudou', min: 19, max: 75, p: 0.1, r
   ] });
 const reencontra = (p, b) => { if (!p) return; if (['conhecido', 'ex'].includes(p.rel) || !p.rel) p.rel = 'amigo'; p.bond = Math.max(p.bond || 0, b); delete p.cdOnde; };
 eco('senha', 18, 80, 'O código', (G, c) => `Mensagem {de r.}, às 21h14, sem mais nada: “${COD[c.val]}”. Você nem perguntou onde. Foi buscar. Era um jantar de firma. No carro, {r.} abriu o guardanapo: tinha trazido bolo.`, { ic: '🤐', p: 0.13, r: 1, e: 'hap5 r6', cond: (G, c) => { const p = B.npc(est(G).m.senha[2]); return !!p && B.perto(p) && p.rel !== 'inimigo'; } });
-ecoPop('fiado', { tit: 'O suco do Seu Osmar', min: 20, max: 48, p: 0.11, v: [0, 1], ic: '🍇', t: 'Uma dívida antiga', cond: G => !B.away() && !ry(G),
+ecoPop('fiado', { tit: 'O suco do Seu Osmar', min: 20, max: 48, p: 0.11, v: [0, 1], ic: '🍇', dx: 'A dívida do suco de uva', t: 'Uma dívida antiga', cond: G => !B.away() && !ry(G),
   x: (G, c) => `Uma moça bateu na sua porta com um envelope. É neta do Seu Osmar, da casa verde. Arrumando as coisas dele, achou um papel de {ano}: “Devo um suco de uva a {eu}.”`,
   c: [
     ['Abrir o envelope', 'hap6', (G, c) => { const v = Math.max(1, B.price(50)); B.money(v); return `Dentro tinha ${B.fmt(v)} e a conta feita à mão: um suco, mais {y} anos de juros. Embaixo, sublinhado: “Estava muito bom.”`; }, { mem: 'Recebeu o suco fiado do Seu Osmar' }],

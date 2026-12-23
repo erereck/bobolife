@@ -785,7 +785,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
 // ======================================================================
 
 // ---------- dar o brinquedo ou esconder (2–3) ----------
-popup({ id: 'if_dividir', min: 2, max: 3, p: 0.3, icon: '🧸', title: 'É meu!',
+popup({ id: 'if_dividir', min: 2, max: 3, p: 0.3, icon: '🧸', dx: '“É meu!”', title: 'É meu!',
   setup: G => {
     const s = inf(G);
     const k = one(G.npcs.filter(p => p.alive && p.rel === 'irmao' && p.age <= 1)) || one(G.npcs.filter(p => p.alive && p.rel === 'irmao' && p.age >= 3 && p.age <= 9)) || one(G.npcs.filter(p => p.alive && p.rel === 'primo' && p.age >= 2 && p.age <= 9));

@@ -175,18 +175,17 @@ C.promote = function (G, d, byTime) {
       `${nome(rv)} virou ${low(rv.job)} no seu lugar. ${oChefe(b, true)} disse que "a decisão foi técnica", que é a forma educada de dizer "a gente gostou mais ${dele(rv)}".`,
       `Saiu a promoção, e o nome no e-mail não era o seu: ${nome(rv)} subiu para ${low(rv.job)}. ${oChefe(b, true)} garantiu que você "está muito perto". Perto de quê, ninguém explicou.`
     ]);
-    B.log(txt, 'bad');
-    B.softPop({ icon: '📉', title: `${nome(rv)} foi promovid${oa(rv)} no seu lugar`, text: txt, choices: [
+    if (!B.softPop({ icon: '📉', title: `${nome(rv)} foi promovid${oa(rv)} no seu lugar`, text: txt, choices: [
       { t: 'Dar os parabéns com cara de paisagem', fx: () => { B.stat('hap', -2); return `Você deu os parabéns com o sorriso de quem engoliu um chiclete. ${nome(rv)} agradeceu como se fosse piada sua.`; } },
       { t: 'Reclamar com o RH', sub: 'arriscado', fx: () => { if (B.chance(0.4)) { B.stat('karma', -1); if (B.G.job) B.G.job.perf = B.clamp(B.G.job.perf - 2); return { t: 'O RH abriu um processo de "avaliação de clima". A única pessoa avaliada foi você.', c: 'bad' }; } B.stat('hap', 2); return 'O RH anotou sua reclamação e marcou uma reunião para o ano que vem. Você saiu com um número de protocolo e a certeza de que ele é só seu.'; } },
       { t: 'Aceitar o desafio e estudar mais', fx: () => { if (B.G.job) B.G.job.perf = B.clamp(B.G.job.perf + 4); return { t: 'Você fez um curso on-line de "gestão de pessoas". Agora tem um certificado e um objetivo de vida.', c: 'good' }; } }
-    ] });
+    ] })) B.log(txt, 'bad');
     return;
   }
   // você subiu: o rival fica de cara feia
   const r = promo0.apply(this, arguments);
   B.bond(rv, -10); rv.tpRp = B.clamp((rv.tpRp || 50) - 4, 0, 100);
-  if (B.chance(0.5)) B.log(B.freshPick('tp_rival_aplaude', [`${nome(rv)} aplaudiu a sua promoção com as duas mãos e uma cara que não combinava com as palmas.`, `${nome(rv)} mandou "parabéns!!!" no grupo da equipe. Com três exclamações e nenhum emoji.`, `${nome(rv)} disse que você "mereceu muito" e passou o resto da semana de óculos escuros dentro do escritório.`]), '');
+  if (B.chance(0.5)) B.log(B.freshPick('tp_rival_aplaude', [`${nome(rv)} aplaudiu a sua promoção com as duas mãos e uma cara que não combinava com as palmas.`, `${nome(rv)} mandou "parabéns!!!" no grupo da equipe. Com três exclamações e nenhum emoji.`, `${nome(rv)} disse que você "mereceu muito" e passou o resto da semana de óculos escuros dentro do escritório.`]), '', { so: 1 });
   return r;
 };
 
@@ -225,14 +224,14 @@ B.on('year', G => {
   if (ps && B.chance((ps.tpN || 0) < 5 ? 0.3 : 0.1)) { // depois de cinco cenas a pessoa já ficou conhecida: aparece bem menos
     ps.tpN = (ps.tpN || 0) + 1;
     if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
-    else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`]), '');
+    else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`]), '', { e: 1 });
   }
 
   // fofoqueiro: a fofoca circula pela firma e às vezes chega à sala da chefia
   const f = fofOf(G);
   if (f && B.chance(0.25)) {
     if (B.chance(0.5)) { B.bond(b, -3); B.log(`${nome(f)} contou no cafezinho que você ${B.pick(COISAS(G))}. A história chegou na sala ${doChefe(b)} antes do seu almoço.`, 'bad'); }
-    else { B.bond(b, 2); B.log(B.freshPick('tp_fofboa', [`${nome(f)} espalhou pela firma que você segurou a equipe num prazo impossível. Foi exagero, mas ${oChefe(b)} ficou sabendo.`, `${nome(f)} contou para três andares que você resolveu sozinh${B.o()} o problema do cliente. Você só reiniciou o computador. ${oChefe(b, true)} mandou um joinha.`, `Segundo ${nome(f)}, uma concorrente anda atrás de você. Não anda. ${oChefe(b, true)} te tratou bem o mês inteiro.`, `${nome(f)} jurou na copa que você nunca errou um relatório. Você lembrou de quatro e ficou em silêncio.`]), 'good'); }
+    else { B.bond(b, 2); B.log(B.freshPick('tp_fofboa', [`${nome(f)} espalhou pela firma que você segurou a equipe num prazo impossível. Foi exagero, mas ${oChefe(b)} ficou sabendo.`, `${nome(f)} contou para três andares que você resolveu sozinh${B.o()} o problema do cliente. Você só reiniciou o computador. ${oChefe(b, true)} mandou um joinha.`, `${nome(f)} espalhou na firma que uma concorrente queria te contratar. Não queria. ${oChefe(b, true)} te tratou bem o mês inteiro.`, `${nome(f)} jurou na copa que você nunca errou um relatório. Você lembrou de quatro e ficou em silêncio.`]), 'good'); }
   }
 
   // marmita de peixe: o cheiro é eterno

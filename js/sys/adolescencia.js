@@ -252,7 +252,7 @@ B.ev({
       S('hap', 5); if (G.edu) G.edu.pop = B.clamp((G.edu.pop ?? 50) + 4);
       B.memory(`Nasceu a turma “${G.am.nm}”`, '🫂');
       const d = COD[s.cod], cc = { a: ps[0], b: ps[1], c: ps[2] };
-      return { t: tx(`Quer dizer “${d.s}”. ${d.r} No grupo do ZapZap, a turma virou {nm}. (Pessoas → Minha turma de amigos)`, cc), c: 'good' };
+      return { t: tx(`Quer dizer “${d.s}”. ${d.r} No grupo do ZapZap, a turma virou {nm}. (Pessoas → Minha turma de amigos)`, cc), dx: 'O código da turma: ' + d.n, c: 'good' };
     }
   }))
 });
@@ -303,7 +303,7 @@ IG.arco = (k, A) => {
   A.k = k; ARC[k] = A;
   const o1 = A.op1, o2 = opcoes(A, 'op2'), max2 = Math.max(...Object.values(o2).map(x => x.length));
   B.ev({
-    id: `ig_${k}_1`, min: 12, max: 17, p: 0, icon: A.ic, title: (G, c) => tx(A.t1, c),
+    id: `ig_${k}_1`, min: 12, max: 17, p: 0, icon: A.ic, dx: (G, c) => A.h1 && tx(A.h1, c), title: (G, c) => tx(A.t1, c),
     cond: G => tem(G) && vivo(G) && !G.ig.arc && !G.ig.done.some(d => d[0] === k) && (!A.cond || A.cond(G)),
     setup: G => { if (!tem(G) || G.ig.arc) return null; return elencoArco(G, A); },
     text: (G, c) => tx(A.x1, c),
@@ -326,7 +326,7 @@ IG.arco = (k, A) => {
     }))
   });
   B.ev({
-    id: `ig_${k}_2`, min: 12, max: 20, p: 0, icon: A.ic, title: (G, c) => tx(A.t2, c),
+    id: `ig_${k}_2`, min: 12, max: 20, p: 0, icon: A.ic, dx: (G, c) => A.h2 && tx(A.h2, c), title: (G, c) => tx(A.t2, c),
     cond: G => tem(G) && vivo(G) && !!G.ig.arc && G.ig.arc.k === k,
     setup: G => { const s = G.ig; if (!s || !s.arc || s.arc.k !== k) return null; const c = deArco(G, s.arc); if (!daTurma(c.a) || !daTurma(c.b) || !daTurma(c.c)) return null; c.rt = s.arc.r; return c; },
     text: (G, c) => tx(typeof A.x2 === 'object' ? A.x2[c.rt] || Object.values(A.x2)[0] : A.x2, c),
@@ -432,7 +432,7 @@ IG.primeira = G => {
 IG.pv = d => {
   IG.PV.push(d);
   B.ev({
-    id: 'ig_pv_' + d.k, min: d.min, max: d.max, p: 0, icon: d.ic, title: (G, c) => tx(d.t, c),
+    id: 'ig_pv_' + d.k, min: d.min, max: d.max, p: 0, icon: d.ic, dx: (G, c) => d.dx && tx(d.dx, c), title: (G, c) => tx(d.t, c),
     cond: G => tem(G) && vivo(G) && st(G).pv[d.k] == null && (!d.cond || d.cond(G)),
     setup: G => {
       if (!tem(G) || st(G).pv[d.k] != null) return null;
@@ -471,21 +471,21 @@ B.on('year', G => {
 // ======================================================================
 const ECO = IG.ECO = []; // { k, min, cond(G, s), x: texto ou função → texto, c(G, s) → elenco }
 IG.eco = d => ECO.push(d);
-IG.eco({ k: 'cod', min: 28, x: (G, s) => COD[s.cod].ad });
+IG.eco({ k: 'cod', min: 28, cond: G => !euLonge(G) && perto().length > 0, x: (G, s) => COD[s.cod].ad });
 IG.eco({ k: 'lugar', min: 27, cond: G => !euLonge(G) && perto().length > 0, x: () => LUG().dep });
 IG.eco({ k: 'preso', min: 18, preso: 1, cond: G => !!G.prison, x: '{a} veio no dia de visita e usou {cod}, do outro lado do vidro. O guarda anotou, achando que era um plano.' });
 const ecoAno = G => {
   if (!G || !G.me || G.dead || !tem(G) || B.away()) return;
   const s = st(G), a = id(G);
   if (a < 20 || (s.ey != null && G.year - s.ey < 3) || G.am.ly === G.year || G.am.rY === G.year || (s.cap && s.cap.ab === G.year)) return;
-  const vivos = B.shuffle(gente().filter(p => AMIG.includes(p.rel))); if (!vivos.length) return;
+  const vivos = B.shuffle(gente().filter(p => AMIG.includes(p.rel))).sort((x, y) => (longe(x) ? 1 : 0) - (longe(y) ? 1 : 0)); if (!vivos.length) return;
   if (!B.chance(G.prison ? 0.5 : 0.24)) return;
   const L = [];
   // ecos dos arcos
   if (!G.prison) s.done.forEach((d, i) => {
     const F = fimDe(d); if (d[6] || !F || !F.ec) return;
     const n = G.year - d[3]; if (n < (F.em || 9) || n > (F.ex || 60)) return;
-    const c = doDone(G, d); if (!cabe(F.ec, c)) return;
+    const c = doDone(G, d); if (!cabe(F.ec, c) || (c.a && !B.perto(c.a))) return; // a cena é ao vivo
     if (F.ecok && !F.ecok(G, c)) return;
     L.push({ w: 3, x: F.ec, c, f: () => { s.done[i][6] = G.year; if (F.ef) F.ef(G, c); }, d: F.ed });
   });
@@ -548,7 +548,7 @@ const reune = (G, n) => {
   const vieram = ps.filter(p => AMIG.includes(p.rel)), fora = AM.membros();
   const c = { ex: ext(n), y0: am.y0 };
   L.push(diz('re_a', RE.abre, c));
-  if (euLonge(G)) L.push(`Você veio de ${G.city} e foi quem chegou primeiro.`);
+  if (euLonge(G)) L.push(`Você veio ${B.deCid(G.city)}, ainda com a mala na mão.`);
   vieram.slice(0, 3).forEach((p, i) => {
     const pf = prof(p), d = PP[s.pp[p.id]], lg = am.lg[p.id];
     if (lg && i > 0) L.push(tx(lg[1] ? `{p} atravessou um oceano e chegou perguntando que horas eram.` : `{p} veio de ${lg[0]} e disse que era caminho.`, { p }));

@@ -6,7 +6,7 @@
 const B = window.B, CF = B && B.frescor;
 if (!CF || !CF.menos) return;
 // {m|f} concorda com a pessoa · <m|f> com você · %N primeiro nome dela
-const T = (t, p) => t.replace(/%N/g, () => (p ? p.first : '')).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p && p.g === 'f' ? b : a)).replace(/<([^<>|]*)\|([^<>|]*)>/g, (m, a, b) => (B.G.me.g === 'f' ? b : a));
+const T = (t, p) => t.replace(/%N/g, () => (p ? p.first : '')).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (p && p.g === 'f' ? b : a)).replace(/<([^<>|]*)\|([^<>|]*)>/g, (m, a, b) => (B.G.me.g === 'f' ? b : a)).replace(/\bvocês dois\b/g, B.gpar(p, 'vocês dois', 'vocês duas'));
 const GRAVE = /câncer|leucemia|tumor|alzheimer|parkinson|esclerose|cirrose|depress|bipolar|esquizo|borderline|HIV|insufici|epilepsia|AVC|infarto|alcoolismo|vício|tabagismo|IST\b|tubercul|burnout/i;
 const cauda = (k, L, p) => T(L[CF.menos('l:' + k, L.map((_, i) => i))], p);
 
@@ -147,6 +147,7 @@ const adeus = t => {
   if ((G.prison || B.away()) && g !== 'longe') return ''; // de lá, a cena seria outra
   if (['avo', 'pais', 'irmao', 'amigo', 'parente'].includes(g) && !CF.v.perto(p)) g = 'fora';
   if (g === 'pet' && !/^(Cachorr|Gat)/.test(B.relName(p))) return '';
+  if (g === 'fora' && G.country !== 'BR' && G.evDone && G.evDone.ex_velorio == null) return cauda('mt_fora_ex', ADEUS.fora.slice(2), p); // o velório de longe ainda vai ser contado (exterior_vida.js)
   return cauda('mt_' + g, ADEUS[g], p);
 };
 

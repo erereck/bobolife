@@ -468,7 +468,7 @@ CZ.bolo = async () => {
   const mp = B.m3 && B.m3.play ? await B.m3.play('pedidos', { menu: 'bolo', sub: 'A vizinhança fez fila. Monte cada pote na ordem.' }) : { q: 1, auto: true };
   const ok = mp.auto ? B.chance(B.clamp(0.45 + sk() / 200 + (doce ? 0.2 : 0), 0.2, 0.95)) : mp.q > 0;
   const fila = mp.auto ? 1 : [0, 1, 1.6][mp.q];
-  const onde = fora(G) && bornBR(G) ? `para a comunidade brasileira de ${G.city}` : teen ? 'para os vizinhos' : 'na vizinhança';
+  const onde = fora(G) && bornBR(G) ? `para a comunidade brasileira ${B.deCid(G.city)}` : teen ? 'para os vizinhos' : 'na vizinhança';
   if (!ok) {
     B.stat('hap', -1);
     if (!mp.auto) return done(fresh('cz_bolo_fila', [`A fila cansou de esperar e foi comprar picolé. O bolo que sobrou alimentou a casa por uma semana.${cost ? ` Prejuízo: ${R$(cost)}.` : ''}`, 'Você trocou tanto recheio que ninguém sabia mais qual pote era de quem. Acabou dando de graça.']), '🎂');
@@ -649,7 +649,7 @@ B.on('afterYear', G => {
     r.ok = REL2K[n.rel] || r.ok; r.on = n.first; r.og = n.g;
     if (n.alive) continue;
     r.m = n.deathYear || G.year;
-    B.log(deathLine(G, r));
+    B.log(deathLine(G, r), '', { e: 2 });
     if ((r.p || 0) >= 100) {
       B.memory(`Guardou ${the(r)}`, dish(r)[2], n.id);
       if (G.me.age >= 22 && s.dom == null && free(G) && !fora(G) && !palacio(G)) { s.dom = G.year; B.log('Desde então, o almoço de domingo da família é na sua casa. Ninguém precisou combinar.'); }
@@ -932,8 +932,8 @@ B.ev(B.evCap({ id: 'cz_fora', min: 16, max: 100, p: 0.06,
     const r = recById(G, c.rid); if (!r) return null;
     const O = own(r);
     const L = [
-      `Saudade ${de(r)}. Você tentou fazer em ${G.city}, ${adapt(G, r)}. ${B.pick(['Ficou diferente, mas o cheiro era de casa.', 'Não era igual. Era o que dava. E deu.', 'Os vizinhos adoraram; você chorou um pouquinho no tempero.'])}`,
-      `Você passou vinte minutos explicando ${the(r)} para ${G.job ? 'um colega' : 'um vizinho'} de ${G.city}. No fim, a pessoa achou que era o nome de uma dança.`
+      `Saudade ${de(r)}. Você tentou fazer ${B.emCid(G.city)}, ${adapt(G, r)}. ${B.pick(['Ficou diferente, mas o cheiro era de casa.', 'Não era igual. Era o que dava. E deu.', 'Os vizinhos adoraram; você chorou um pouquinho no tempero.'])}`,
+      `Você passou vinte minutos explicando ${the(r)} para ${G.job ? 'um colega' : 'um vizinho'} ${B.deCid(G.city)}. No fim, a pessoa achou que era o nome de uma dança.`
     ];
     if (O.alive && !O.away) L.push(`${Quem(O)} tentou te ensinar ${dA(r)} por videochamada, com a câmera apontada para o teto o tempo todo. Deu para ouvir o barulho da panela, e foi o suficiente para matar um pouco a saudade.`);
     return fresh('cz_fora', L);

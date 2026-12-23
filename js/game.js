@@ -142,7 +142,7 @@ B.newLife = (o = {}) => {
   // você
   const av = B.mixAv(mom.av, dad.av);
   G.me = {
-    id: 'me', first: o.first || B.firstName(g, country), last, g, age: 0, alive: true,
+    id: 'me', first: o.first || B.freshName(g, country), last, g, age: 0, alive: true,
     hap: B.rand(60, 100), hea: B.rand(70, 100), int: B.clamp(Math.round((mom.int + dad.int) / 2 + B.rand(-25, 25))), look: B.clamp(Math.round((mom.look + dad.look) / 2 + B.rand(-25, 25))),
     av, traits: o.traits || B.rollTraits(2), orient: o.orient || B.pickW([{ k: 'h', w: 86 }, { k: 'g', w: 7 }, { k: 'b', w: 7 }]).k,
     birth: { d: B.rand(1, 28), m: B.rand(1, 12) }
@@ -156,7 +156,7 @@ B.newLife = (o = {}) => {
   if (B.chance(0.25)) { const p = B.addPet({ species: B.pick(['Cachorro', 'Gato', 'Cachorro', 'Papagaio']) }); p.family = true; p.bond = 60; }
   // diário inicial
   const C = B.COUNTRIES[country];
-  B.log(`Você nasceu ${B.g('um menino', 'uma menina')} em ${G.city}, ${C.name} ${C.flag}, no dia ${G.me.birth.d}/${G.me.birth.m}/${G.year}.`, 'big');
+  B.log(`Você nasceu ${B.g('um menino', 'uma menina')} ${B.emCid(G.city)}, ${C.name} ${C.flag}, no dia ${G.me.birth.d}/${G.me.birth.m}/${G.year}.`, 'big');
   B.log(`Seu nome é ${B.name(G.me)}. Signo: ${G.me.sign[0]} ${G.me.sign[1]}.`);
   B.log(`Sua mãe é ${B.name(mom)} (${mom.age} anos, ${mom.job || 'do lar'}).`);
   if (single) B.log(`Seu pai, ${B.name(dad)}, sumiu pra "comprar cigarro" antes de você nascer.`, 'bad');
@@ -202,7 +202,7 @@ B.deathCause = () => {
 const res = (v, G, c) => typeof v === 'function' ? v(G, c) : v;
 // a escolha é revalidada no clique: o mundo pode ter mudado desde que o popup entrou na fila
 // (morte, prisão ou a pessoa do evento morreu/sumiu nesse meio-tempo)
-const STALE = () => ({ t: 'A situação mudou e essa opção não fazia mais sentido.' });
+const STALE = () => ({ t: 'A situação mudou e essa opção não fazia mais sentido.', nolog: 1 });
 const liveNpcs = c => (c && typeof c === 'object') ? Object.values(c).filter(v => v && typeof v === 'object' && v.id && v.alive === true) : [];
 // validade do popup na hora de aparecer (o UI.pump descarta em silêncio o que não vale mais)
 // eventos cuja condição exige emprego/par: se isso sumiu antes do clique, a escolha não faz mais sentido
@@ -475,7 +475,7 @@ B.legacyStudy = (G, kid) => {
   e.majors = e.majors || [];
   const pub = f.pay === 'pub', Sc = B.sys.school;
   const fora = G.country !== 'BR';
-  const uni = f.tech ? (fora ? `Escola Técnica de ${G.city}` : `${B.pick(['SENAI', 'SENAC', 'Instituto Federal', 'ETEC Bobo'])} ${G.city}`) : pub ? (fora ? `Universidade de ${G.city}` : `Universidade Federal de ${G.city}`) : (Sc && Sc.schoolName ? Sc.schoolName('facul', true) : 'Universidade Bobo-Paulista');
+  const uni = f.tech ? (fora ? `Escola Técnica ${B.deCid(G.city)}` : `${B.pick(['SENAI', 'SENAC', 'Instituto Federal', 'ETEC Bobo'])} ${G.city}`) : pub ? (fora ? `Universidade ${B.deCid(G.city)}` : `Universidade Federal ${B.deCid(G.city)}`) : (Sc && Sc.schoolName ? Sc.schoolName('facul', true) : 'Universidade Bobo-Paulista');
   if (d.formou) {
     e.level = Math.max(e.level || 0, f.tech ? 3 : 4);
     if (!e.majors.includes(m.id)) e.majors.push(m.id);
@@ -510,7 +510,7 @@ B.legacyCareer = (G, kid) => {
     const m = (r.major && r.major.map(B.majorDef).find(Boolean)) || B.pick(pool);
     if (m) {
       e.majors.push(m.id);
-      e.degrees.push(need === 3 ? m.name : `${m.name} (Universidade Federal de ${G.city})`);
+      e.degrees.push(need === 3 ? m.name : `${m.name} (Universidade Federal ${B.deCid(G.city)})`);
       if (need >= 5) e.degrees.push(`Mestrado em ${m.name}`);
       if (need >= 6) e.degrees.push(`Doutorado em ${m.name}`);
     }

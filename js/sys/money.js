@@ -111,7 +111,7 @@ B.on('year', G => {
       const recem = !!sp && (sp.married != null ? a - sp.married <= 1 : !G.flags.casalApt);
       if (G.flags.despejoY) B.log(`Com as contas de volta ao azul, você e ${B.first(par)} alugaram um apartamento de novo. Adeus, colchão inflável e caixas no corredor.`, 'good');
       else if (recem) B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar junt${B.gpar(sp, 'os', 'as')} num apartamento alugado. Dividir o controle remoto é o novo desafio.`);
-      else B.log(`Você e ${B.first(par)} alugaram um apartamento para chamar de lar. A primeira briga foi sobre onde fica o sofá.`);
+      else B.log(`Você e ${B.first(par)} alugaram um apartamento para chamar de lar. ${B.freshPick('mn_lar', ['A primeira briga foi sobre onde fica o sofá.', 'O sofá não passou na porta. Passou pela janela, com a rua inteira dando palpite.', 'Na primeira noite, jantaram em cima de uma caixa escrita “frágil”.', 'A torneira da cozinha já veio com um pingo, e o pingo já tem nome.'])}`);
       G.flags.casalApt = G.flags.casalApt || G.year; delete G.flags.despejoY;
     }
     // despejo: aluguel atrasado demais e conta no vermelho; sem renda e afundad@ (o aluguel já ficou sem pagar no ano passado), é certo
@@ -147,7 +147,7 @@ B.on('year', G => {
   if (G.loan && G.loan.left > 0) {
     const pay = Math.min(G.loan.left, G.loan.yearly);
     G.money -= pay; G.loan.left -= pay;
-    if (G.loan.left <= 0) { const cad = G.loan.cad; G.loan = null; if (cad && G.lifestyle === 'simples') G.lifestyle = 'normal'; B.log(cad ? `Você riscou a última parcela do caderno de ${cad}. O caderno saiu da geladeira, e o ímã de abacaxi ficou.` : 'Você quitou seu empréstimo no banco!', 'good'); }
+    if (G.loan.left <= 0) { const cad = G.loan.cad; G.loan = null; if (cad && G.lifestyle === 'simples') G.lifestyle = 'normal'; B.log(cad ? B.freshPick('mn_cad', [`Você riscou a última parcela do caderno de ${cad}. O caderno saiu da geladeira, e o ímã de abacaxi ficou.`, `Última parcela. ${cad} trouxe a caneta, você riscou, e os dois comeram bolo em cima do caderno.`, `Acabou a dívida do caderno. Você arrancou a folha, dobrou e guardou na carteira, para não esquecer.`]) : 'Você quitou seu empréstimo no banco!', 'good'); }
   }
   // dívidas: falta de caixa não é falência. Primeiro, o dinheiro aplicado cobre a conta
   if (G.money < 0 && G.me.age >= 18) M.cover(G);

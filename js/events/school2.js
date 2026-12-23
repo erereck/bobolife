@@ -855,7 +855,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_vizprof_1', min: 12, max: 20, p: 0.05, icon: '🏠', title: 'Vizinhança nova',
+  id: 'sc_vizprof_1', min: 12, max: 20, p: 0.05, icon: '🏠', dx: 'Um professor de vizinho', title: 'Vizinhança nova',
   cond: G => fundII(G) || G.edu.stage === 'medio',
   setup: () => ({ pf: prof() }),
   text: (G, c) => `Um caminhão de mudança parou na casa ao lado e quem desceu foi ${c.pf.n}, ${oProf(c.pf)} de Matemática mais ${c.pf.g === 'f' ? 'brava' : 'bravo'} da escola. Agora vocês são vizinhos.`,
@@ -869,7 +869,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_vizprof_2', min: 12, max: 22, p: 0.45, icon: '👀', title: 'Flagra do vizinho',
+  id: 'sc_vizprof_2', min: 12, max: 22, p: 0.45, icon: '👀', dx: 'O flagra do professor vizinho', title: 'Flagra do vizinho',
   cond: G => !!(G.flags.sc_vizprof && G.flags.sc_vizprof.n) && !G.flags.sc_vizprof_fim && (fundII(G) || G.edu.stage === 'medio'),
   setup: () => ({ v: B.flag('sc_vizprof'), s: B.pick(['cantando sertanejo no karaokê do churrasco da família', 'saindo de fininho para uma festa na véspera da prova', 'jogando videogame às 3h da manhã com o som no máximo', 'dançando sozinh' + B.o() + ' na laje achando que ninguém via']) }),
   text: (G, c) => `${c.v.n} te viu ${c.s}. Amanhã tem aula ${c.v.g === 'f' ? 'dela' : 'dele'}.`,
@@ -1015,7 +1015,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_formatura_2', min: 16, max: 24, p: 0.85, icon: '💃', title: 'Baile de formatura',
+  id: 'sc_formatura_2', min: 16, max: 24, p: 0.85, icon: '💃', dx: 'O baile de formatura', title: 'Baile de formatura',
   cond: G => formou(G, 2) && !G.flags.sc_grad.eja && !G.flags.sc_formatura_skip,
   setup: () => ({ p: par() || one(B.npcs('avo')) }),
   text: () => `Noite do baile de formatura! ${B.g('Terno alugado e gravata torta', 'Vestido escolhido depois de 14 provas')}, salão decorado e uma família inteira chorando antes mesmo da valsa.`,
@@ -1316,7 +1316,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_monitoria_2', min: 18, max: 42, p: 0.4, icon: '💰', title: 'Proposta indecente',
+  id: 'sc_monitoria_2', min: 18, max: 42, p: 0.4, icon: '💰', dx: 'A proposta na monitoria', title: 'Proposta indecente',
   cond: G => !!G.flags.sc_monitor && G.edu.stage === 'facul',
   setup: () => ({ d: B.flag('sc_monitor') }),
   text: (G, c) => `Depois da monitoria de ${c.d}, um calouro te puxou de canto e, baixinho, ofereceu ${reais(500)} pelo gabarito da próxima prova.`,
@@ -1539,7 +1539,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_calculo', min: 17, max: 35, p: 0.08, icon: '📐', title: 'A matéria que reprova',
+  id: 'sc_calculo', min: 17, max: 35, p: 0.08, icon: '📐', dx: 'A matéria que reprova todo mundo', title: 'A matéria que reprova',
   cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) <= 1,
   setup: () => ({ d: disciplina() }),
   text: (G, c) => `${c.d} tem fama: reprova 70% da turma, e o professor começa toda aula dizendo "isso aqui é básico". A prova final é semana que vem.`,
@@ -1630,7 +1630,7 @@ B.ev({
   id: 'sc_pos_congresso_1', min: 21, max: 65, p: 0.12, icon: '🎤', title: 'Congresso',
   cond: G => G.edu.stage === 'pos' || (G.edu.stage === 'facul' && !!G.flags.research),
   setup: () => { const k = B.pick(CONGR.filter(x => B.COUNTRIES[x])); if (!k) return null; const C = B.COUNTRIES[k]; return { C, city: B.pick(C.cities) }; },
-  text: (G, c) => `Seu trabalho foi aceito num congresso em ${c.city} (${c.C.name} ${c.C.flag}). Você terá 15 minutos para apresentar e mais 5 para perguntas, que geralmente são comentários disfarçados.`,
+  text: (G, c) => `Seu trabalho foi aceito num congresso ${B.emCid(c.city)} (${c.C.name} ${c.C.flag}). Você terá 15 minutos para apresentar e mais 5 para perguntas, que geralmente são comentários disfarçados.`,
   choices: [
     { t: 'Apresentação oral impecável', fx: () => { S('int', 3);
       if (charme(0.4) || cabeca(0)) { nota(5); S('hap', 6); B.setFlag('sc_congresso', true); return ok('Sua apresentação foi tão boa que um pesquisador renomado veio trocar contato. Sua orientação ficou com um pouquinho de ciúme.'); }
@@ -1684,7 +1684,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'sc_pos_defesa', min: 22, max: 70, p: 0.55, icon: '🎓', title: 'A defesa',
+  id: 'sc_pos_defesa', min: 22, max: 70, p: 0.55, icon: '🎓', dx: 'A defesa da tese', title: 'A defesa',
   cond: G => G.edu.stage === 'pos' && ultimoAno(G),
   setup: () => ({ t: E().posLevel === 6 ? 'do doutorado' : 'do mestrado', p: par() }),
   text: (G, c) => `Dia da defesa ${c.t}! A sala está cheia de familiares que não entenderam o título da sua pesquisa, mas trouxeram salgadinho para o coquetel.`,

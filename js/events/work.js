@@ -204,7 +204,7 @@ B.ev({ id: 'wk_reuniao_chamado', min: 18, max: 75, p: 0.015, once: false, cond: 
     { t: 'Confessar que estava viajando', fx: () => { if (B.chance(0.5)) { B.stat('hap', 3); return `Todo mundo riu, porque todo mundo também estava viajando. A reunião acabou mais cedo. ${B.g('Herói', 'Heroína')} do dia.`; } perf(-4); return { t: 'A chefia repetiu os 40 minutos de apresentação só pra você.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_pra_ontem', min: 18, max: 75, p: PG, cond: firma, icon: '⏰', title: 'Pra ontem',
+B.ev({ id: 'wk_pra_ontem', min: 18, max: 75, p: PG, cond: firma, icon: '⏰', dx: 'O trabalho pra ontem', title: 'Pra ontem',
   text: () => { const k = chf(); return `${B.cap(k.seu)} chefe parou na sua mesa às 17h50: "Preciso disso pra ontem." Você ainda nem sabe o que é "isso".`; },
   choices: [
     { t: 'Virar a noite', fx: () => { const k = chf(); perf(7); B.stat('hea', -4); B.stat('hap', -3); return `Você entregou às 7h. ${B.cap(k.o)} chefe respondeu às 15h: "Ah, era pra semana que vem, mas ótimo."`; } },
@@ -317,7 +317,7 @@ B.ev({ id: 'wk_promoveram_outro', min: 22, max: 62, p: PG, cond: G => firma(G) &
     { t: 'Ficar de cara amarrada o mês inteiro', fx: () => { B.stat('hap', -4); perf(-3); return { t: 'Você passou o mês de cara amarrada e suspirando alto. Todo mundo percebeu, inclusive quem decide a próxima promoção.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_caixa_papelao', min: 20, max: 70, p: PG, cond: firma, setup: colegaCtx, icon: '📦', title: 'A caixa de papelão',
+B.ev({ id: 'wk_caixa_papelao', min: 20, max: 70, p: PG, cond: firma, setup: colegaCtx, icon: '📦', dx: 'Demissão com caixa de papelão', title: 'A caixa de papelão',
   text: (G, c) => `${c.n} foi demitid${oc(c)} e está saindo com a caixa de papelão: um porta-retrato, um cacto e a caneca "Não fale comigo antes do café".`,
   choices: [
     { t: 'Ajudar a carregar e dar apoio', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', -2); if (c.p) { c.p.rel = 'amigo'; B.bond(c.p, 10); c.p.job = null; } else { c.p = B.newNpc({ rel: 'amigo', g: c.cg, first: c.n, age: idadeColega(), bond: B.rand(55, 70) }); c.p.job = null; } return { t: `Você ajudou ${c.n} a levar tudo até o ponto de ônibus e prometeu manter contato. Desta vez, é sério.`, c: 'good' }; } },
@@ -465,7 +465,7 @@ B.ev({ id: 'wk_sa_personal', min: 18, max: 70, p: PC, cond: isJob('personal_trai
     { t: 'Postar o "antes e depois" dele', sub: 'marketing', fx: () => { B.followers(B.rand(200, 2000)); B.stat('karma', -1); return 'O "depois" virou meme: "quando o personal esquece o dia da perna". Você ganhou seguidores; ele, vergonha.'; } }
   ] });
 
-B.ev({ id: 'wk_sa_psi', min: 22, max: 80, p: PC, cond: isJob('psicologo', 'psiquiatra'), icon: '🛋️', title: 'Encontro no mercado',
+B.ev({ id: 'wk_sa_psi', min: 22, max: 80, p: PC, cond: isJob('psicologo', 'psiquiatra'), icon: '🛋️', dx: 'A paciente no mercado', title: 'Encontro no mercado',
   text: 'Você encontrou um paciente no corredor de biscoitos do supermercado. Ele acenou, você acenou, e os dois ficaram parados sem saber quem segue primeiro.',
   choices: [
     { t: 'Cumprimentar com naturalidade', fx: () => { perf(2); return 'Você disse "boa tarde" e seguiu. Na sessão seguinte, ele falou 30 minutos sobre o encontro. Material riquíssimo.'; } },
@@ -498,7 +498,7 @@ B.ev({ id: 'wk_ed_provas', min: 21, max: 80, p: PC, cond: isJob('professor', 'pr
     { t: 'Trocar a próxima prova por seminário', fx: () => { B.stat('hap', 2); return 'Você corrigiu metade e prometeu que a próxima avaliação vai ser seminário. Mais 40 apresentações de slides pela frente.'; } }
   ] });
 
-B.ev({ id: 'wk_ed_robo', min: 21, max: 80, p: PC, cond: isJob('professor', 'professor_universitario', 'prof_cursinho', 'professor_particular'), icon: '🤖', title: 'Trabalho suspeito',
+B.ev({ id: 'wk_ed_robo', min: 21, max: 80, p: PC, cond: isJob('professor', 'professor_universitario', 'prof_cursinho', 'professor_particular'), icon: '🤖', dx: 'O trabalho feito por robô', title: 'Trabalho suspeito',
   text: 'Um aluno que escreve "concerteza" entregou um trabalho perfeito, com vocabulário de doutor e a frase "como um modelo de linguagem, não posso..." no meio.',
   choices: [
     { t: 'Chamar pra conversar', fx: () => { perf(3); B.stat('karma', 1); return 'Ele confessou que usou o BoboGPT. Você deu outra chance e um sermão de 20 minutos. Ele vai lembrar do sermão.'; } },
@@ -530,7 +530,7 @@ B.ev({ id: 'wk_ju_audiencia', min: 22, max: 80, p: PC, cond: isCat('Jurídico'),
     { t: 'Ajudar a tirar o filtro', fx: () => { perf(2); B.stat('karma', 1); return 'Você explicou o passo a passo. Ele virou uma batata. Depois um astronauta. No fim, a audiência foi com o astronauta.'; } }
   ] });
 
-B.ev({ id: 'wk_ju_churrasco', min: 22, max: 80, p: PC, cond: isJob('advogado', 'socio_escritorio', 'defensor_publico'), icon: '🍖', title: 'Consulta no churrasco',
+B.ev({ id: 'wk_ju_churrasco', min: 22, max: 80, p: PC, cond: isJob('advogado', 'socio_escritorio', 'defensor_publico'), icon: '🍖', dx: 'Consulta jurídica no churrasco', title: 'Consulta no churrasco',
   text: 'No churrasco de família, um tio te puxou num canto: "Coisa rápida, só uma dúvida jurídica." É sobre um terreno, três irmãos e uma vaca.',
   choices: [
     { t: 'Responder de graça', fx: () => { B.stat('karma', 2); B.stat('hap', -2); return 'Você explicou tudo por duas horas. Seu tio agradeceu e disse que vai "ver com outro advogado".'; } },
@@ -548,7 +548,7 @@ B.ev({ id: 'wk_ju_rotina', min: 22, max: 80, p: PCA, once: false, cond: isCat('J
   fx: () => { perf(B.rand(-1, 2)); return B.pick(JURI_AUTO)(); } });
 
 // ---------- Tecnologia ----------
-B.ev({ id: 'wk_ti_tomada', min: 18, max: 70, p: PC, cond: isJob('suporte_ti'), icon: '🔌', title: 'Já tentou desligar e ligar?',
+B.ev({ id: 'wk_ti_tomada', min: 18, max: 70, p: PC, cond: isJob('suporte_ti'), icon: '🔌', dx: 'O computador desligado', title: 'Já tentou desligar e ligar?',
   text: 'O diretor ligou desesperado: "O computador não liga, perdi tudo, é o fim!". Você chegou na sala e o cabo estava fora da tomada.',
   choices: [
     { t: 'Plugar discretamente e dizer que foi complexo', fx: () => { perf(5); B.stat('karma', -1); return 'Você mexeu em uns cabos, fez cara de preocupação e plugou o fio. "Foi por pouco." Ele te chama de gênio desde então.'; } },
@@ -556,7 +556,7 @@ B.ev({ id: 'wk_ti_tomada', min: 18, max: 70, p: PC, cond: isJob('suporte_ti'), i
     { t: 'Tirar foto pro grupo do suporte', sub: 'zoeira', fx: () => { B.stat('hap', 5); if (B.chance(0.3)) { perf(-5); return { t: 'Você mandou a foto no grupo errado — o da diretoria. O suporte inteiro levou bronca.', c: 'bad' }; } return 'A foto virou figurinha oficial do time de suporte.'; } }
   ] });
 
-B.ev({ id: 'wk_ti_familia', min: 18, max: 75, p: PC, cond: isCat('Tecnologia'), icon: '🖨️', title: 'Você que entende de computador',
+B.ev({ id: 'wk_ti_familia', min: 18, max: 75, p: PC, cond: isCat('Tecnologia'), icon: '🖨️', dx: 'O técnico da família', title: 'Você que entende de computador',
   text: () => `No almoço de domingo, a família descobriu que você "mexe com computador". Agora tem fila: a impressora da tia, o celular ${B.npcs('avo').length ? B.gp(B.npcs('avo')[0], 'do avô', 'da avó') : B.npcs('mae').length ? 'da sua mãe' : 'do tio'} e o Wi-Fi do vizinho.`,
   choices: [
     { t: 'Consertar tudo', fx: () => { B.stat('karma', 3); B.stat('hap', -3); familia().forEach(p => B.bond(p, 3)); return { t: `Você consertou a impressora (era papel), o celular (era o volume) e o Wi-Fi (era só reiniciar). ${B.g('Herói', 'Heroína')} da família.`, c: 'good' }; } },
@@ -564,7 +564,7 @@ B.ev({ id: 'wk_ti_familia', min: 18, max: 75, p: PC, cond: isCat('Tecnologia'), 
     { t: 'Cobrar a "visita técnica"', sub: 'ousado', fx: () => { const v = P(150); B.money(v); B.npcs(['tio', 'mae', 'pai', 'avo']).forEach(p => B.bond(p, -3)); return `Você cobrou ${R$(v)} da tia. Ela pagou, mas vai contar isso em todos os Natais pelo resto da vida.`; } }
   ] });
 
-B.ev({ id: 'wk_ti_estimativa', min: 18, max: 70, p: PC, cond: isJob('engenheiro_software', 'dev_games', 'cientista_dados'), icon: '📆', title: 'Quanto tempo leva?',
+B.ev({ id: 'wk_ti_estimativa', min: 18, max: 70, p: PC, cond: isJob('engenheiro_software', 'dev_games', 'cientista_dados'), icon: '📆', dx: 'O prazo do sistema', title: 'Quanto tempo leva?',
   text: '"É só um botãozinho. Quanto tempo leva?", perguntou o gerente de produto. Você sabe que o botão está ligado a um sistema de 20 anos escrito por alguém que fugiu do país.',
   choices: [
     { t: 'Dizer a verdade: três meses', fx: () => { if (B.chance(0.5)) { perf(4); return { t: 'O gerente reclamou, mas confiou. Levou três meses e meio. Ainda assim, você virou referência em estimativa.', c: 'good' }; } perf(-2); return '"Três meses por um botão?!" Ele foi falar com a chefia. O botão saiu em três meses. Ninguém pediu desculpas.'; } },
@@ -712,7 +712,7 @@ B.ev({ id: 'wk_co_rapa', min: 16, max: 75, p: PC, cond: isJob('camelo', 'ambulan
     { t: 'Ficar e conversar com o fiscal', fx: () => { if (B.chance(0.4)) return 'Você mostrou que estava fora da área proibida e o fiscal foi embora. Diplomacia de calçada.'; const v = P(200); B.money(-v); return { t: `Multa de ${R$(v)} e um sermão. Pelo menos a mercadoria ficou.`, c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_co_corretor', min: 18, max: 75, p: PC, cond: isJob('corretor_imoveis'), icon: '🏠', title: 'Sonhos impossíveis',
+B.ev({ id: 'wk_co_corretor', min: 18, max: 75, p: PC, cond: isJob('corretor_imoveis'), icon: '🏠', dx: 'O cliente do imóvel impossível', title: 'Sonhos impossíveis',
   text: () => `Um casal quer um apartamento de 3 quartos, varanda gourmet, vista pro mar, perto do metrô, que aceite pet, por ${R$(P(200000))}.`,
   choices: [
     { t: 'Mostrar a realidade com tato', fx: () => { perf(2); if (B.chance(0.5)) { const v = P(4000); B.money(v); return { t: `Você mostrou um quarto e sala com "vista parcial para o mar" (dá pra ver uma pontinha azul do banheiro). Eles amaram. Comissão: ${R$(v)}.`, c: 'good' }; } return 'Você mostrou a realidade. Eles disseram que "vão pensar" e voltaram a olhar anúncios de mansão.'; } },
@@ -729,7 +729,7 @@ B.ev({ id: 'wk_co_caixa', min: 16, max: 75, p: PCA, once: false, cond: isJob('ca
   fx: () => B.pick(CAIXA_AUTO)() });
 
 // ---------- Construção ----------
-B.ev({ id: 'wk_cn_paredinha', min: 18, max: 75, p: PC, cond: isJob('pedreiro', 'pintor', 'marceneiro', 'obra', 'eletricista'), icon: '🧱', title: 'Só uma paredinha',
+B.ev({ id: 'wk_cn_paredinha', min: 18, max: 75, p: PC, cond: isJob('pedreiro', 'pintor', 'marceneiro', 'obra', 'eletricista'), icon: '🧱', dx: 'A paredinha que não podia cair', title: 'Só uma paredinha',
   text: 'A cliente mudou o projeto pela sétima vez. Agora quer derrubar "só uma paredinha" que, por acaso, segura o prédio.',
   choices: [
     { t: 'Explicar que a parede é estrutural', fx: () => { perf(4); return 'Você explicou com um desenho no papel de pão. Ela entendeu e trocou a ideia por "um nicho decorativo".'; } },
@@ -778,7 +778,7 @@ B.ev({ id: 'wk_ar_casamento', min: 18, max: 75, p: PC, cond: isJob('fotografo', 
     { t: 'Incluir o tio na foto', sub: 'arte', fx: () => { B.stat('hap', 4); B.fame(1); return 'A foto "tio com tablet emoldurando os noivos" ganhou um concurso de fotografia. Ninguém entendeu, mas ganhou.'; } }
   ] });
 
-B.ev({ id: 'wk_ar_teatro', min: 16, max: 80, p: PC, cond: isJob('ator_teatro'), icon: '🎭', title: 'Plateia íntima',
+B.ev({ id: 'wk_ar_teatro', min: 16, max: 80, p: PC, cond: isJob('ator_teatro'), icon: '🎭', dx: 'A peça para quase ninguém', title: 'Plateia íntima',
   text: 'Estreia da sua peça. Plateia: quatro pessoas. Uma é da sua família, uma é o namorado do diretor, uma dormiu no primeiro ato e a quarta entrou achando que era o cinema.',
   choices: [
     { t: 'Atuar como se fosse a Broadway', fx: () => { B.skill('atuacao', 3); if (B.chance(0.3)) { B.fame(2); perf(5); return { t: 'A quarta pessoa era crítica de teatro! A resenha elogiou sua "entrega visceral para quatro almas".', c: 'good' }; } B.stat('hap', 3); return 'Você deu tudo de si. A pessoa que dormia acordou no final e aplaudiu de pé. Vale.'; } },
@@ -797,7 +797,7 @@ B.ev({ id: 'wk_ar_museu', min: 22, max: 80, p: PCA, once: false, cond: isJob('cu
   fx: () => B.pick(MUSEU_AUTO)() });
 
 // ---------- Campo ----------
-B.ev({ id: 'wk_cp_chuva', min: 16, max: 80, p: PC, cond: isJob('lavrador', 'agronomo'), icon: '🌧️', title: 'Previsão do tempo',
+B.ev({ id: 'wk_cp_chuva', min: 16, max: 80, p: PC, cond: isJob('lavrador', 'agronomo'), icon: '🌧️', dx: 'A previsão do tempo da colheita', title: 'Previsão do tempo',
   text: 'O rádio diz que vai chover. O vizinho diz que não vai. O galo, que costuma acertar, está em silêncio.',
   choices: [
     { t: 'Plantar agora, confiando no rádio', fx: () => { if (B.chance(0.55)) { const v = P(B.rand(1000, 3000)); B.money(v); perf(6); return { t: `Choveu na medida certa! A colheita rendeu ${R$(v)} a mais e você pôde dizer "eu avisei" pro vizinho.`, c: 'good' }; } perf(-4); return { t: 'Não choveu. O vizinho passou de bicicleta e disse "eu avisei" pra você.', c: 'bad' }; } },
@@ -873,7 +873,7 @@ B.ev({ id: 'wk_es_rh', min: 20, max: 70, p: PC, cond: isJob('analista_rh'), icon
     { t: 'Responder com feedback construtivo', fx: () => { B.stat('karma', 2); return 'Você explicou com carinho que élfico não é idioma corporativo. Ele respondeu: "Ainda."'; } }
   ] });
 
-B.ev({ id: 'wk_es_recepcao', min: 16, max: 70, p: PC, cond: isJob('recepcionista'), icon: '🛎️', title: 'Sem agendamento',
+B.ev({ id: 'wk_es_recepcao', min: 16, max: 70, p: PC, cond: isJob('recepcionista'), icon: '🛎️', dx: 'A visita sem agendamento', title: 'Sem agendamento',
   text: 'Um homem de terno chegou sem agendamento: "Sou amigo pessoal do dono. Ele está me esperando." O dono está de férias em outro país.',
   choices: [
     { t: 'Barrar com elegância', fx: () => { perf(4); return 'Você ofereceu água, café e a porta da rua, nessa ordem. Depois descobriram que ele vendia consórcio.'; } },
@@ -913,7 +913,7 @@ B.ev({ id: 'wk_fi_moedas', min: 18, max: 70, p: PC, cond: isJob('tecnico_bancari
   ] });
 
 // ---------- Comunicação ----------
-B.ev({ id: 'wk_cm_furo', min: 20, max: 75, p: PC, cond: isJob('jornalista'), icon: '📰', title: 'O furo',
+B.ev({ id: 'wk_cm_furo', min: 20, max: 75, p: PC, cond: isJob('jornalista'), icon: '📰', dx: 'O furo de reportagem', title: 'O furo',
   text: 'Uma fonte anônima te mandou uma bomba: um político famoso vai trocar de partido amanhã. Faltam 20 minutos para o fechamento.',
   choices: [
     { t: 'Publicar já', sub: 'risco', fx: () => { if (B.chance(0.5)) { perf(8); B.fame(2); return { t: 'Era verdade! Você deu o furo do ano e todos os outros jornais tiveram que te citar.', c: 'good' }; } perf(-8); return { t: 'Era mentira. A fonte era um perfil de humor. Você publicou uma errata do tamanho da matéria.', c: 'bad' }; } },
@@ -951,7 +951,7 @@ B.ev({ id: 'wk_in_capacete', min: 18, max: 70, p: PC, cond: isJob('tecnico_segur
     { t: 'Dar uma palestra de segurança pra todos', fx: () => { perf(2); B.stat('hap', -1); return 'Você fez uma palestra com fotos de acidentes. Metade dormiu. A outra metade passou a usar capacete até no banheiro.'; } }
   ] });
 
-B.ev({ id: 'wk_in_barulhinho', min: 18, max: 75, p: PC, cond: isJob('mecanico'), icon: '🔧', title: 'O barulhinho',
+B.ev({ id: 'wk_in_barulhinho', min: 18, max: 75, p: PC, cond: isJob('mecanico'), icon: '🔧', dx: 'O barulhinho do carro do cliente', title: 'O barulhinho',
   text: 'O cliente jura que o carro faz um "barulhinho estranho". Na oficina, o carro fica em silêncio absoluto, como se soubesse.',
   choices: [
     { t: 'Dar uma volta com o cliente', fx: () => { perf(3); return 'Na primeira lombada, o barulho apareceu: era uma lata de refrigerante rolando embaixo do banco. Diagnóstico grátis, cliente fiel.'; } },
@@ -1073,7 +1073,7 @@ B.ev({ id: 'wk_sg_encomendas', min: 18, max: 80, p: PC, cond: isJob('porteiro', 
   ] });
 
 B.ev({ id: 'wk_sg_carteira', min: 16, max: 80, p: PC, cond: isJob('gari', 'zelador', 'diarista', 'catador', 'servente'),
-  setup: () => ({ v: P(B.rand(300, 1500)) }), icon: '👛', title: 'Achado no trabalho',
+  setup: () => ({ v: P(B.rand(300, 1500)) }), icon: '👛', dx: 'A carteira achada no trabalho', title: 'Achado no trabalho',
   text: (G, c) => `Trabalhando, você achou uma carteira com ${R$(c.v)}, documentos e a foto 3x4 de um senhor que, a essa altura, deve estar desesperado.`,
   choices: [
     { t: 'Devolver ao dono', fx: (G, c) => { B.stat('karma', 8); if (B.chance(0.5)) { const r = Math.round(c.v * 0.2); B.money(r); return { t: `O senhor chorou, te abraçou e insistiu em dar ${R$(r)} de recompensa. Seu nome saiu no jornal do bairro.`, c: 'good' }; } return { t: 'O dono agradeceu muito. Sem recompensa, mas com um "Deus te pague" caprichado.', c: 'good' }; } },
@@ -1100,7 +1100,7 @@ B.ev({ id: 'wk_mp_estagio', min: 16, max: 30, p: 0.08, cond: isJob('estagiario',
   ] });
 
 const baba = () => !!(B.G.job && B.G.job.id === 'baba');
-B.ev({ id: 'wk_mp_enzo', min: 14, max: 40, p: PC, cond: isJob('monitor_colonia', 'recreador_festa', 'baba'), icon: '🎈', title: 'Cadê o Enzo?',
+B.ev({ id: 'wk_mp_enzo', min: 14, max: 40, p: PC, cond: isJob('monitor_colonia', 'recreador_festa', 'baba'), icon: '🎈', dx: 'O sumiço do Enzo', title: 'Cadê o Enzo?',
   text: () => baba() ? 'Na pracinha, você contou as crianças que está olhando: duas. Eram três. O Enzo sumiu.' : 'No meio da gincana, você contou as crianças: 29. Eram 30. O Enzo sumiu.',
   choices: [
     { t: 'Procurar com calma', fx: () => { perf(3); return baba() ? 'O Enzo estava dentro do túnel do escorregador, dormindo. Ele disse que estava "meditando".' : 'O Enzo estava dentro da piscina de bolinhas desde o almoço, dormindo. Ele disse que estava "meditando".'; } },
@@ -1156,7 +1156,7 @@ B.ev({ id: 'wk_nv_sindico', min: 25, max: 85, p: PC, cond: isJob('sindico_profis
     { t: 'Fingir que a internet caiu', sub: 'assembleia online', fx: () => { B.stat('hap', 4); B.stat('karma', -1); return 'Você congelou a câmera numa cara pensativa e foi fazer pipoca. Quando voltou, ainda estavam no capacho.'; } }
   ] });
 
-B.ev({ id: 'wk_nv_mascote', min: 18, max: 60, p: PC, cond: isJob('mascote_estadio'), icon: '🦅', title: 'Goleada',
+B.ev({ id: 'wk_nv_mascote', min: 18, max: 60, p: PC, cond: isJob('mascote_estadio'), icon: '🦅', dx: 'O seu dia de mascote', title: 'Goleada',
   text: 'Seu time está perdendo de 5 a 0 e a torcida começou a vaiar até o mascote. Você está dentro de uma fantasia de águia a 38 graus.',
   choices: [
     { t: 'Fazer a dança da vitória mesmo assim', fx: () => { if (B.chance(0.5)) { B.followers(B.rand(1000, 20000)); perf(5); return { t: 'A torcida passou a vaiar o time e aplaudir a águia. Você virou meme nacional: "o único que não desistiu".', c: 'good' }; } B.stat('hap', -3); return 'Uma chuva de copos de plástico atingiu sua cabeça de pelúcia. A águia saiu de campo com dignidade e um canudo no bico.'; } },
@@ -1164,21 +1164,21 @@ B.ev({ id: 'wk_nv_mascote', min: 18, max: 60, p: PC, cond: isJob('mascote_estadi
     { t: 'Torcer pro time adversário', sub: 'traição', fx: () => { perf(-8); B.stat('hap', 4); return { t: 'A águia comemorou o sexto gol do rival. A diretoria considerou "alta traição de penas". Advertência por escrito.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_nv_cerimonial', min: 21, max: 75, p: PC, cond: isJob('cerimonialista'), icon: '💍', title: 'Cadê o noivo?',
+B.ev({ id: 'wk_nv_cerimonial', min: 21, max: 75, p: PC, cond: isJob('cerimonialista'), icon: '💍', dx: 'O noivo sumido', title: 'Cadê o noivo?',
   text: 'Faltam dez minutos para a cerimônia e o noivo sumiu. A noiva está calma demais, o que é assustador.',
   choices: [
     { t: 'Montar uma operação de busca', fx: () => { perf(6); return { t: 'Você achou o noivo na fila do pastel da esquina, de terno e caldo de cana na mão. O casamento começou só 7 minutos atrasado.', c: 'good' }; } },
     { t: 'Enrolar com o quarteto de cordas', fx: () => { if (B.chance(0.6)) { perf(3); return 'O quarteto tocou "Provas do Amor", o hino sertanejo de todo casamento, três vezes. O noivo chegou na terceira, e os convidados acharam que era parte do roteiro.'; } perf(-3); return 'O quarteto só sabia duas músicas. Na quinta repetição, o padre começou a cantar junto.'; } }
   ] });
 
-B.ev({ id: 'wk_nv_meteoro', min: 22, max: 80, p: PC, cond: isJob('meteorologista'), icon: '🌦️', title: 'Previsão furada',
+B.ev({ id: 'wk_nv_meteoro', min: 22, max: 80, p: PC, cond: isJob('meteorologista'), icon: '🌦️', dx: 'A previsão do tempo furada', title: 'Previsão furada',
   text: 'Você previu "sol o dia inteiro" na TV. Choveu canivete justamente no casamento da filha do diretor da emissora.',
   choices: [
     { t: 'Assumir o erro ao vivo', fx: () => { perf(2); B.stat('karma', 2); return 'Você pediu desculpas ao vivo, com um guarda-chuva na mão. O público achou fofo. O diretor, nem tanto.'; } },
     { t: 'Culpar uma "frente fria rebelde"', fx: () => { if (B.chance(0.5)) { B.fame(1); return '"Frente fria rebelde" virou expressão nacional. Agora tudo que dá errado no país é culpa dela.'; } perf(-4); return { t: 'Um colega mostrou o radar: não tinha frente fria nenhuma. Só você mesmo.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_nv_chaveiro', min: 18, max: 75, p: PC, cond: isJob('chaveiro'), icon: '🔑', title: 'Chamado das 3h',
+B.ev({ id: 'wk_nv_chaveiro', min: 18, max: 75, p: PC, cond: isJob('chaveiro'), icon: '🔑', dx: 'O chamado das 3h', title: 'Chamado das 3h',
   text: 'Três da manhã. Um homem enrolado numa toalha está trancado do lado de fora do apartamento. Ele saiu "só pra pegar o jornal".',
   choices: [
     { t: () => `Cobrar a taxa de madrugada (${R$(P(300))})`, fx: () => { const v = P(300); B.money(v); return `Você abriu em 40 segundos e cobrou ${R$(v)}. Ele pagou com um Pix de toalha e tudo.`; } },

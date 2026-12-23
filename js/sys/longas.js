@@ -281,7 +281,7 @@ const eleP = p => (p.g === 'f' ? 'ela' : 'ele'), deleP = p => (p.g === 'f' ? 'de
 const FALTAS = {
   festa: { p: 10, i: '🎂', quem: G => G.npcs.filter(p => p.alive && !p.away && ['filho', 'neto', 'enteado'].includes(p.rel) && p.age >= 3 && p.age <= 13), x: p => p.age, n: l => `a festa de ${l[4]} anos de ${l[3]}`, m: l => PV(l, [`Tinha mágico. Ele perguntou por você.`, `Guardei um pedaço do bolo. Comi em abril.`, `Na foto, ${l[3]} está olhando para a porta.`, 'O tema era você. Achei melhor não contar.']) },
   peca: { p: 9, i: '🎭', quem: G => G.npcs.filter(p => p.alive && !p.away && ['filho', 'neto', 'enteado'].includes(p.rel) && p.age >= 5 && p.age <= 12), x: () => R(0, PAPEL.length - 1), n: l => `a peça da escola em que ${l[3]} era ${PAPEL[l[4]] || PAPEL[0]}`, m: l => PV(l, ['Fui no seu lugar. Aplaudi por duas pessoas.', 'Só tinha uma cadeira vazia. Filmaram a cadeira.', `${l[3]} entrou na hora certa. Depois procurou na plateia.`]) },
-  jantar: { p: 7, i: '🕯️', quem: G => [B.partner()].filter(Boolean), x: () => 0, n: l => `o jantar com ${l[3]}, no dia que era de vocês dois`, m: l => PV(l, [`${l[3]} jantou com o garçom. Diz que é boa pessoa.`, 'A vela durou mais do que a paciência.', 'Mandei flores no seu nome. Escolhi bem demais e perguntaram quem foi.']) },
+  jantar: { p: 7, i: '🕯️', quem: G => [B.partner()].filter(Boolean), x: () => 0, n: l => `o jantar com ${l[3]}, no dia que era de vocês`, m: l => PV(l, [`${l[3]} jantou com o garçom. Diz que é boa pessoa.`, 'A vela durou mais do que a paciência.', 'Mandei flores no seu nome. Escolhi bem demais e perguntaram quem foi.']) },
   almoco: { p: 8, i: '🍲', quem: G => [mae(G)].filter(Boolean), x: p => (p.rel === 'mae' ? 1 : 2), n: l => `o almoço de aniversário ${l[4] === 1 ? 'da sua mãe' : 'do seu pai'}, em ${l[0]}`, m: l => PV(l, [`Pôs o seu prato assim mesmo.`, `Disse que tudo bem. Disse isso quatro vezes.`, 'Mandaram uma marmita para você. Está no meu freezer.']) },
   amigo: { p: 6, i: '🥩', quem: G => B.friends().filter(p => !p.away && p.age >= 16 && (p.bond || 0) >= 45), x: p => p.age, n: l => `o churrasco dos ${l[4]} anos de ${l[3]}`, m: l => PV(l, ['Você ficou de levar o gelo.', 'Cantaram parabéns para você também, de raiva.', 'Seu nome estava no grupo da carne. Cobraram.']) },
   sofa: { p: 5, i: '🛋️', quem: G => G.npcs.filter(p => p.alive && !p.away && p.rel === 'irmao' && p.age >= 18), x: () => Math.min(2, cadernoL(B.G).filter(l => l[1] === 'sofa').length), n: l => `a mudança de ${l[3]}, ${['com um sofá e três lances de escada', 'com o mesmo sofá, agora no quinto andar', 'com o sofá, que já ninguém queria'][l[4]] || 'com um sofá'}`, m: l => PV(l, ['O sofá ficou entalado até quinta.', 'Ligaram para você. Atendeu a sua caixa postal, que não carrega peso.']) },
@@ -352,7 +352,7 @@ EV({ id: 'lg_caderno', min: 34, max: 100, p: 0.45, icon: '📓', cond: G => { co
   ] }, { max: 1 });
 // a última folha: quem anotava também perdeu coisas
 EV({ id: 'lg_folha', min: 44, max: 104, p: 0.5, icon: '📓', cond: G => { const s = G.lg; return livre(G) && !!s && !!s.a && !!s.cd && !s.uf && G.year - s.cd >= 2 && (cadernoL(G).filter(l => l[5]).length >= 3 || idAg(G, s.a) >= 66); },
-  title: 'A última folha',
+  dx: 'A última folha do caderno', title: 'A última folha',
   text: G => { const a = G.lg.a; return `Você achou uma folha colada na contracapa do caderno, com a letra de ${a.n} e uma linha só: “formatura do pré, sexta, sete da noite, ele vai de beca”. É de ${a.y0 + 2}. Naquela noite, ${a.n} estava com você, segurando a sua água.`; },
   choices: [
     { t: 'Refazer a formatura', sub: 'com beca, canudo e tudo', fx: G => { const s = st(G), a = s.a; s.uf = G.year; const l = [a.y0 + 2, 'dela', 0, `a formatura do pré do filho de ${a.n}`, 0, G.year]; if (!Array.isArray(s.l)) s.l = []; s.l.push(l); B.stat('hap', 12); B.stat('karma', 6); B.memory(`Refez a formatura do filho de ${a.n}`, '🎓'); return { t: `O filho de ${a.n} tem ${B.anos(Math.max(8, G.year - a.y0 + 4))} e a beca do pré parou no cotovelo. Você ficou na porta, de prancheta, cuidando do horário, da água e do telefone ${dela(a)}. ${a.n} viu tudo sentad${a.g === 'f' ? 'a' : 'o'}, na primeira fila, sem olhar para o relógio.`, c: 'good big' }; } },
@@ -404,7 +404,7 @@ EV({ id: 'lg_dia', min: 20, max: 78, p: 0.25, icon: '🗓️', cond: G => livre(
 // O CORPO, A VOTAÇÃO E O SÓSIA: preços de quem tem tudo (uma vez cada)
 // ======================================================================
 EV({ id: 'lg_corpo', min: 27, max: 62, p: 0.12, icon: '🩺', cond: G => livre(G) && !!ag(G) && ativas(G).length >= 3,
-  setup: G => ({ k: ativas(G).slice(0, 4) }), title: 'Uma mesa, quatro especialistas',
+  setup: G => ({ k: ativas(G).slice(0, 4) }), dx: 'Quatro especialistas de uma vez', title: 'Uma mesa, quatro especialistas',
   text: (G, c) => { const O = { fb: 'O joelho é do futebol', tec: 'A garganta é do banco de reservas', com: 'A coluna é da cadeira que gira', mu: 'A garganta é da música', cn: 'O sono trocado é do cinema', pol: 'O estômago é dos almoços com prefeito' }; return `O médico chamou três colegas e dividiu você em partes. ${c.k.map(k => O[k]).join('. ')}. O coração ninguém quis assumir. “O corpo é um só”, disse o mais velho, “e parece que não contaram para a sua agenda.”`; },
   choices: [
     { t: 'Obedecer', sub: 'dormir oito horas, almoçar à mesa', fx: G => { st(G).cp = 1; B.stat('hea', 12); B.stat('hap', 4); B.fame(-3); return { t: `${st(G).a.n} pôs “dormir” na agenda, com hora de começo e de fim. Nas primeiras noites, você ficou acordad${B.o()} esperando alguém gritar o seu nome. Depois passou.`, c: 'good' }; } },
@@ -429,7 +429,7 @@ const SOS = [
   [5, (G, a) => `Convidaram o seu sósia para fazer o seu papel no filme da sua vida. Você foi fazer o teste e disseram que não convenceu.`],
   [6, (G, a) => `O seu sósia se aposentou e mandou um cartão: “foi um prazer ser você”. Você guardou perto dos documentos.`]
 ];
-EV({ id: 'lg_sosia', min: 22, max: 60, p: 0.12, icon: '👥', cond: G => livre(G) && !!ag(G) && G.fame >= 75 && ativas(G).length >= 2, title: 'Duas pessoas iguais',
+EV({ id: 'lg_sosia', min: 22, max: 60, p: 0.12, icon: '👥', cond: G => livre(G) && !!ag(G) && G.fame >= 75 && ativas(G).length >= 2, dx: 'O seu sósia', title: 'Duas pessoas iguais',
   text: G => `Você não vai a uma padaria sozinh${B.o()} há dois anos: na última vez, venderam o guardanapo. ${ag(G).n} apareceu com ${g('um homem', 'uma mulher')} de boné. Tirou o boné. É você, com uma barriga um pouco mais feliz. “Pode ir aos lugares no seu lugar”, disse ${ag(G).n}. “Decora rápido e não cobra hora extra.”`,
   choices: [
     { t: 'Mandar às festas de lançamento', sub: 'e ir à padaria', fx: G => { st(G).so = [G.year, 0]; B.stat('hap', 8); B.fame(2); return { t: 'Com o seu sósia nas festas, você foi à padaria a pé, comeu um pão na chapa no balcão e pagou com moeda. Na TV do canto, você cortava a fita de uma loja de colchões, com muita classe.', c: 'good' }; } },

@@ -1057,7 +1057,7 @@ const GRANDE = {
 };
 EV({ id: 'mi_grande', p: 0.04, acts: Object.keys(GRANDE), cond: G => popOk(G) && G.year - G.mi.y0 >= 2,
   setup: G => { G.mi.pp = G.year; return {}; },
-  icon: '🤝', title: 'Proposta grande',
+  icon: '🤝', dx: 'A proposta grande para o negócio', title: 'Proposta grande',
   text: G => `${GRANDE[G.mi.a].replace('você fixa', 'você ' + g('fixo', 'fixa'))} É o maior contrato da história de ${NM(G)}, e o prazo é apertado.${G.mi.st === 'mei' && (G.mi.fy || 0) > teto() * 0.7 ? ' Detalhe: com ele, o faturamento do ano pode passar do teto do MEI.' : ''}`,
   choices: [
     { t: 'Topar', fx: G => { const m = G.mi, r = vendaExtra(G, m, B.randf(0.12, 0.2)); B.stat('hea', -3); B.stat('hap', 4); m.fi += B.rand(2, 4); B.memory(`Fechou o maior contrato de ${m.nm}`, '🤝'); return ok(`Você topou, contratou ajuda por diária e entregou no prazo, por pouco. ${R$(r.fat)} a mais no faturamento do ano.`); } },

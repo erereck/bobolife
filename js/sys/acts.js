@@ -283,28 +283,30 @@ X.license = async l => {
 // ---------- emigrar ----------
 X.viewEmigrate = () => ({ title: 'Emigrar', items: [{ note: `Você mora em ${B.G.city}, ${B.COUNTRIES[B.G.country].name}. Mudar custa ${B.fmt(B.price(15000))}. Idiomas ajudam a se adaptar.` }, ...Object.entries(B.COUNTRIES).filter(([k]) => k !== B.G.country).map(([k, c]) => ({ icon: c.flag, t: c.name, fn: act(() => X.emigrate(k)) }))] });
 X.emigrate = async k => {
-  const c = B.COUNTRIES[k], G = B.G;
-  const perde = ['o emprego atual'].concat(G.career && G.career.pol && G.career.pol.office ? ['o mandato'] : [], G.career && G.career.fb && ['pro', 'base'].includes(G.career.fb.stage) ? ['o contrato com o ' + G.career.fb.club] : [], ['facul', 'tecnico', 'pos'].includes(G.edu.stage) ? ['a matrícula no curso'] : []);
-  if (!await UI().confirm('Emigrar?', `Mudar para ${c.name}? Você perde ${perde.length > 1 ? perde.slice(0, -1).join(', ') + ' e ' + perde[perde.length - 1] : perde[0]}.`, 'Fazer as malas', 'Ficar', c.flag)) return null;
+  const c = B.COUNTRIES[k], G = B.G, praLa = B.sys.travel && B.sys.travel.praP ? B.sys.travel.praP(k) : 'para ' + c.name;
+  const perde = (G.job ? ['o emprego atual'] : []).concat(G.career && G.career.pol && G.career.pol.office ? ['o mandato'] : [], G.career && G.career.fb && ['pro', 'base'].includes(G.career.fb.stage) ? ['o contrato com o ' + G.career.fb.club] : [], ['facul', 'tecnico', 'pos'].includes(G.edu.stage) ? ['a matrícula no curso'] : []);
+  if (!await UI().confirm('Emigrar?', `Mudar ${praLa}? ${perde.length ? 'Você perde ' + (perde.length > 1 ? perde.slice(0, -1).join(', ') + ' e ' : '') + perde[perde.length - 1] + '.' : 'Daqui, só cabe o que couber na mala.'}`, 'Fazer as malas', 'Ficar', c.flag)) return null;
   const cost = B.price(15000); if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)} para a mudança.`, icon: '💸', c: 'bad' };
-  if (['US', 'GB', 'CA', 'JP', 'AU'].includes(k) && B.chance(0.3 - B.skill(c.lang === 'en' ? 'ingles' : c.lang === 'ja' ? 'japones' : 'ingles') / 400)) { B.money(cost / 2); return { t: `Seu visto para ${c.name} foi negado no consulado. "Volte sempre (pra casa)."`, icon: '🛂', c: 'bad' }; }
+  if (['US', 'GB', 'CA', 'JP', 'AU'].includes(k) && B.chance(0.3 - B.skill(c.lang === 'en' ? 'ingles' : c.lang === 'ja' ? 'japones' : 'ingles') / 400)) { B.money(cost / 2); return { t: `Seu visto ${praLa} foi negado no consulado. "Volte sempre (pra casa)."`, icon: '🛂', c: 'bad' }; }
   if (G.job) B.sys.career.quit(true);
   if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G, ['pol', 'edu', 'fb']); // mandato, matrícula e clube não atravessam a fronteira
   // o par: cônjuge vai junto; namoro/noivado decide na hora
   const pt = B.partner(); let ptTxt = '';
   if (pt && pt.rel === 'conjuge') ptTxt = ` ${B.first(pt)} foi junto, com três malas e um pacote de farofa.`;
   else if (pt) {
-    const i = await UI().modal({ icon: '🧳', title: 'E o namoro?', text: `${B.first(pt)} ficou olhando suas malas em silêncio. Vai junto para ${c.name} ou o amor fica no portão de embarque?`, choices: [{ t: `Chamar ${B.first(pt)} pra ir junto`, cls: 'primary' }, { t: 'Terminar com carinho antes de ir' }] });
+    const i = await UI().modal({ icon: '🧳', title: 'E o namoro?', text: `${B.first(pt)} ficou olhando suas malas em silêncio. Vai junto ${praLa} ou o amor fica no portão de embarque?`, choices: [{ t: `Chamar ${B.first(pt)} pra ir junto`, cls: 'primary' }, { t: 'Terminar com carinho antes de ir' }] });
     if (i === 0 && B.chance(B.clamp((pt.bond || 50) / 100 + (pt.rel === 'noivo' ? 0.25 : 0.1), 0.1, 0.95))) { B.bond(pt, 6); pt.livesWith = true; ptTxt = ` ${B.first(pt)} topou e foi junto. Amor com passaporte carimbado!`; }
     else { pt.rel = 'ex'; pt.bond = Math.min(pt.bond || 0, 40); B.stat('hap', -6); ptTxt = i === 0 ? ` ${B.first(pt)} disse que não largava a vida aqui. Vocês se despediram no aeroporto, com direito a trilha sonora triste.` : ` Você e ${B.first(pt)} terminaram antes do embarque. Doeu, mas foi com carinho.`; }
   }
-  G.country = k; G.city = B.pick(c.cities); G.home = null; G.rent = null;
+  // quem volta para o país onde nasceu volta para a sua cidade
+  const nt = G.cd && G.cd.natal && (G.cd.nk || 'BR') === k ? G.cd.natal : null;
+  G.country = k; G.city = nt || B.pick(c.cities); G.home = null; G.rent = null;
   B.stat('hap', B.rand(-5, 12));
   const langSkill = c.lang === 'en' ? 'ingles' : c.lang === 'es' ? 'espanhol' : c.lang === 'ja' ? 'japones' : null;
   if (langSkill && B.skill(langSkill) < 30) B.stat('hap', -6);
   B.incFlag('countries');
   B.memory('Mudou-se para ' + c.name, c.flag);
-  return { t: `Você se mudou para ${G.city}, ${c.name} ${c.flag}! ${langSkill && B.skill(langSkill) < 30 ? 'Você não entende nada do que falam, mas sorri e acena.' : 'Vida nova!'}${ptTxt}`, icon: c.flag, c: 'good' };
+  return { t: `Você se mudou ${B.praCid(G.city)}, ${c.name} ${c.flag}! ${langSkill && B.skill(langSkill) < 30 ? 'Você não entende nada do que falam, mas sorri e acena.' : 'Vida nova!'}${ptTxt}`, icon: c.flag, c: 'good' };
 };
 
 // ---------- loucuras ----------

@@ -16,7 +16,7 @@ const RISK = [
 ];
 
 // quantos anos depois da cura a doença pode voltar (99 = não volta: já teve caxumba, já operou a catarata)
-const VOLTA = { caxumba: 99, catapora: 99, catarata: 99, calvicie: 99, hipertensao: 8, hernia: 8, colesterol: 5, dengue: 4, depressao: 4, ansiedade: 4, enxaqueca: 4, gastrite: 4, pedrarim: 4, insonia: 3, conjuntivite: 3 };
+const VOLTA = { apendicite: 99, caxumba: 99, catapora: 99, catarata: 99, calvicie: 99, hipertensao: 8, hernia: 8, colesterol: 5, dengue: 4, depressao: 4, ansiedade: 4, enxaqueca: 4, gastrite: 4, pedrarim: 4, insonia: 3, conjuntivite: 12 };
 
 // doenças leves (sem diagnóstico formal no diário): frases variadas, sorteadas sem repetir na vida
 const LEVE = {
@@ -48,6 +48,8 @@ const cura = (def, yrs, t, c) => {
   else B.log(t, c);
 };
 
+const apend = () => { B.stat('hea', -B.rand(4, 10)); B.log('Você teve uma crise de apendicite e foi operad' + B.o() + ' às pressas no pronto-socorro. Sobreviveu!', 'good'); };
+
 B.on('year', G => {
   const a = G.me.age, me = G.me;
   // doenças existentes
@@ -55,7 +57,7 @@ B.on('year', G => {
     const def = B.DISEASES[d.id]; if (!def) { B.cure(d.id); continue; }
     d.yrs++;
     // pronto-socorro do SUS resolve as emergências
-    if (d.id === 'apendicite' && B.chance(0.88)) { B.cure(d.id); B.stat('hea', -B.rand(4, 10)); B.log('Você teve uma crise de apendicite e foi operad' + B.o() + ' às pressas no pronto-socorro. Sobreviveu!', 'good'); continue; }
+    if (d.id === 'apendicite' && B.chance(0.88)) { B.cure(d.id); apend(); continue; }
     if (d.id === 'pedrarim' && B.chance(0.5)) { B.cure(d.id); B.log('Você expeliu a pedra no rim. A pior dor da sua vida, mas acabou.', 'good'); continue; }
     let hit = def.hit;
     if (G.flags.plan) hit = Math.round(hit * 0.8);
@@ -99,6 +101,7 @@ B.on('year', G => {
           G.dis.push({ id, yrs: 0 }); B.stat('hap', -B.rand(1, 4));
           if (fala) { G.flags.hl_leve = G.year; B.log(B.freshPick('hl_' + id, LEVE[id]()), 'bad'); }
         } });
+      } else if (id === 'apendicite' && B.chance(0.88)) { n++; (G.dh || (G.dh = {}))[id] = G.year; apend(); // apêndice não espera o ano que vem
       } else if (B.disease(id)) { n++; if (id === 'catapora') G.flags.hadCatapora = true; }
     }
   }

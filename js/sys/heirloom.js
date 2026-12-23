@@ -426,7 +426,7 @@ ev({
   id: 'hl_presente_pais', min: 15, max: 45, p: 0.03,
   cond: G => !has(G) && !G.flags.hl_got && free(G) && !B.npcs('avo').length && B.parents().some(p => !p.away && p.bond >= 30),
   setup: G => { const p = B.shuffle(B.parents().filter(x => !x.away && x.bond >= 30))[0]; return p ? { p, r: mk(pickTpl(G), G) } : null; },
-  icon: '🎁', title: 'Chegou a sua vez',
+  icon: '🎁', dx: 'A relíquia agora é sua', title: 'Chegou a sua vez',
   text: (G, c) => `${pg(c.p, 'Seu pai', 'Sua mãe')} apareceu com uma caixinha embrulhada num pano de prato. "Isso passou por três gerações antes de chegar em mim. Chegou a sua vez." Lá dentro estava ${the(c.r)}, que ${c.r.q}.`,
   choices: [
     { t: 'Prometer cuidar como se fosse ouro', fx: (G, c) => { give(G, c.r, `Entregue ${pg(c.p, 'pelo pai', 'pela mãe')}, ${c.p.first}, a ${G.me.first}, que prometeu cuidar como se fosse ouro.`, c.p); B.bond(c.p, 6); B.stat('hap', 5); B.memory(`Recebeu ${pg(c.p, 'do pai', 'da mãe')} ${the(c.r)}`, '🏺', c.p.id); return { t: `${c.p.first} te deu um abraço demorado. ${The(c.r)} ganhou lugar de honra no seu quarto.`, c: 'good' }; } },
@@ -446,8 +446,8 @@ ev({
   id: 'hl_avaliacao', min: 18, max: 95, p: 0.035,
   cond: G => has(G) && free(G) && list(G).some(r => !r.ap),
   setup: withGuard(G => { const r = pickR(G, x => !x.ap); return r ? { r } : null; }),
-  icon: '🔍', title: 'Antiguidades & Bobagens',
-  text: (G, c) => `O programa de TV "Antiguidades & Bobagens" montou uma tenda na praça de ${G.city}, e a fila dava a volta no quarteirão, todo mundo com uma relíquia debaixo do braço. Você vai levar ${the(c.r)}?`,
+  icon: '🔍', dx: 'A avaliação da relíquia', title: 'Antiguidades & Bobagens',
+  text: (G, c) => `O programa de TV "Antiguidades & Bobagens" montou uma tenda na praça ${B.deCid(G.city)}, e a fila dava a volta no quarteirão, todo mundo com uma relíquia debaixo do braço. Você vai levar ${the(c.r)}?`,
   choices: [
     { t: 'Levar e encarar a fila', fx: live((G, c) => {
       const r = c.r; r.ap = true;
@@ -468,7 +468,7 @@ ev({
   id: 'hl_mudanca', min: 18, max: 85, p: 0.08,
   cond: G => has(G) && free(G) && !!(G.hm && G.hm.movedY != null && G.hm.movedY >= G.year - 1), // só logo depois de uma mudança de verdade
   setup: withGuard(G => { const r = pickR(G); return r ? { r } : null; }),
-  icon: '📦', title: 'A caixa sumiu',
+  icon: '📦', dx: 'A relíquia perdida na mudança', title: 'A caixa sumiu',
   text: (G, c) => `Dia de mudança. Entre 47 caixas escritas "DIVERSOS", você percebeu que a caixa com ${the(c.r)} não chegou à casa nova.`,
   choices: [
     { t: 'Correr atrás do caminhão', fx: live((G, c) => { B.stat('hea', -2); line(c.r, `Quase perdid${c.r.a} numa mudança. ${G.me.first} correu três quarteirões atrás do caminhão para resgatá-l${c.r.a}.`); return `Você correu três quarteirões atrás do caminhão, gritando. O motorista parou, achou a caixa e ainda pediu uma assinatura. ${The(c.r)} está salv${c.r.a}. Seus joelhos, nem tanto.`; }) },
@@ -520,7 +520,7 @@ ev({
   id: 'hl_segredo', min: 10, max: 95, p: 0.035,
   cond: G => has(G) && free(G) && list(G).some(r => !r.sec),
   setup: withGuard(G => { const r = pickR(G, x => !x.sec); if (!r) return null; const t = TPL.find(x => x.k === r.k); return { r, s: B.pick(t ? t.sec : OWN_SEC) }; }),
-  icon: '🔎', title: 'Um segredo guardado',
+  icon: '🔎', dx: 'O segredo da relíquia', title: 'Um segredo guardado',
   text: (G, c) => `Mexendo ${em(c.r)} com calma, pela primeira vez em anos, você descobriu um segredo: ${c.s.t}`,
   choices: [
     { t: 'Contar para a família toda', fx: live((G, c) => { c.r.sec = true; c.r.value = clampV(c.r.value * c.s.v); line(c.r, c.s.s); const m = c.s.m ? B.price(c.s.m) : 0; if (m) B.money(m); famNpcs().forEach(p => B.bond(p, 2)); B.stat('hap', 4); return { t: `O grupo da família explodiu: 214 mensagens em uma hora.${m ? ` E ainda sobraram ${B.fmt(m)} para você.` : ''} ${The(c.r)} ficou ainda mais especial.`, c: 'good' }; }) },
@@ -539,7 +539,7 @@ ev({
   id: 'hl_conserto', min: 14, max: 95, p: 0.03,
   cond: G => has(G) && free(G),
   setup: withGuard(G => { const r = pickR(G); return r ? { r, d: dmgOf(r), cost: B.price(B.rand(3, 15) * 100) } : null; }),
-  icon: '🔧', title: 'Deu defeito',
+  icon: '🔧', dx: 'O conserto da relíquia', title: 'Deu defeito',
   text: (G, c) => `${The(c.r)} amanheceu com ${c.d}. Na família, ninguém dorme direito quando a relíquia adoece.`,
   choices: [
     { t: (G, c) => `Levar ao Seu Bené, o restaurador (${B.fmt(c.cost)})`, fx: live((G, c) => {
@@ -569,9 +569,9 @@ ev({
   cond: G => has(G) && free(G) && list(G).some(r => (r.story || []).length >= 4 || worth(r) >= B.price(15000)),
   setup: withGuard(G => { const r = pickR(G, x => (x.story || []).length >= 4 || worth(x) >= B.price(15000)); return r ? { r } : null; }),
   icon: '🏛️', title: 'Convite do museu',
-  text: (G, c) => `O Museu Municipal de ${G.city} vai montar a exposição "Coisas que as Famílias Guardam" e quer exibir ${the(c.r)} por um ano.`,
+  text: (G, c) => `O Museu Municipal ${B.deCid(G.city)} vai montar a exposição "Coisas que as Famílias Guardam" e quer exibir ${the(c.r)} por um ano.`,
   choices: [
-    { t: 'Emprestar: a cidade merece ver', fx: live((G, c) => { B.fame(1); B.stat('karma', 2); B.stat('hap', 6); c.r.value = clampV(c.r.value * 1.2); line(c.r, `Expost${c.r.a} por um ano no Museu Municipal de ${G.city}, ao lado de um ferro de passar a carvão.`); return { t: `${The(c.r)} passou um ano numa vitrine, com plaquinha e tudo: "Acervo da família ${G.me.last}". Você visitou nove vezes. Em quatro, levou visita.`, c: 'good' }; }) },
+    { t: 'Emprestar: a cidade merece ver', fx: live((G, c) => { B.fame(1); B.stat('karma', 2); B.stat('hap', 6); c.r.value = clampV(c.r.value * 1.2); line(c.r, `Expost${c.r.a} por um ano no Museu Municipal ${B.deCid(G.city)}, ao lado de um ferro de passar a carvão.`); return { t: `${The(c.r)} passou um ano numa vitrine, com plaquinha e tudo: "Acervo da família ${G.me.last}". Você visitou nove vezes. Em quatro, levou visita.`, c: 'good' }; }) },
     { t: 'Recusar: daqui não sai', fx: live((G, c) => { B.stat('hap', 1); line(c.r, `${G.me.first} recusou um convite do Museu Municipal: "daqui não sai".`); return 'Você agradeceu e recusou. O museu expôs um ferro de passar a carvão no lugar. Dizem que fez sucesso.'; }) }
   ]
 });
@@ -602,7 +602,7 @@ ev({
   id: 'hl_passar', min: 55, max: 100, p: 0.05,
   cond: G => has(G) && free(G) && B.kids().some(k => k.age >= 8) && list(G).some(r => { const k = will(G)[r.id] && B.npc(will(G)[r.id]); return !k || !k.alive; }),
   setup: withGuard(G => { const r = pickR(G, x => { const k = will(G)[x.id] && B.npc(will(G)[x.id]); return !k || !k.alive; }); const ks = B.shuffle(B.kids().filter(k => k.age >= 8)); return r && ks.length ? { r, k1: ks[0], k2: ks[1] || null } : null; }),
-  icon: '📝', title: 'Quem vai cuidar?',
+  icon: '📝', dx: 'Quem herda a relíquia', title: 'Quem vai cuidar?',
   text: (G, c) => `Olhando para ${the(c.r)}, você pensou: quem vai cuidar ${dele(c.r)} quando você não estiver mais aqui?`,
   choices: [
     { t: (G, c) => `Prometer para ${c.k1.first}`, fx: live((G, c) => { will(G)[c.r.id] = c.k1.id; B.bond(c.k1, 6); if (c.k2) B.bond(c.k2, -2); line(c.r, `${G.me.first} prometeu deixá-l${c.r.a} para ${c.k1.first}.`); return { t: `Você chamou ${c.k1.first} e contou a história inteira ${de(c.r)}. No fim, disse: "Vai ser ${ad(c.r, 'seu', 'sua')}." ${c.k1.first} ficou em silêncio, do jeito bom. (Testamento das relíquias atualizado.)`, c: 'good' }; }) },
@@ -614,7 +614,7 @@ ev({
   id: 'hl_nova', min: 45, max: 100, p: 0.03,
   cond: G => free(G) && list(G).length < MAX && !G.flags.hl_own && !G.flags.hl_ownNo,
   setup: G => { const c = HL.cands(G, false)[0]; if (!c) return null; const w = B.pick(B.npcs(['filho', 'neto', 'conjuge', 'irmao']).filter(p => p.age >= 8 && !p.away)); return { c, w }; },
-  icon: '🏺', title: 'Isso tem que ficar na família',
+  icon: '🏺', dx: 'Uma relíquia nova na família', title: 'Isso tem que ficar na família',
   text: (G, c) => `Arrumando o armário, você reencontrou ${c.c.a} ${ad(c.c, 'seu', 'sua')} ${c.c.b || c.c.nl}. ${c.w ? `${B.cap(seuRel(c.w))} olhou e decretou` : 'Você olhou e pensou'}: "Isso aí tem que ficar na família."`,
   choices: [
     { t: 'Vai ser relíquia da família', fx: (G, c) => { const r = fromCand(c.c, G); if (c.c.b) r.mb = c.c.b; line(r, `${G.me.first} decidiu que ${theS(r)} ia ficar na família para sempre.`); list(G).push(r); G.flags.hl_own = true; if (!G.flags.hl_got) G.flags.hl_got = 'sim'; B.stat('hap', 5); B.memory(`Transformou ${theS(r)} em relíquia da família`, '🏺'); return { t: `Pronto: ${the(r)} agora é relíquia oficial da família. Ganhou lugar de honra na estante e uma regra nova: ninguém encosta sem lavar a mão.`, c: 'good' }; } },

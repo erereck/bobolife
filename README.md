@@ -6,9 +6,15 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 
 ## O que tem dentro
 
-- **+2.700 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
+- **+2.900 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **E se?**: quando a vida acaba, o jogo mostra a porta que você não abriu. Dá para ver um resumo do outro caminho, ou voltar e viver, sem perder a primeira vida
+- **A família tem memória**: cada vida deixa coisas em aberto para o herdeiro, as pessoas reconhecem o sobrenome pelo que ele fez, e um livro conta um parágrafo por geração
+- **A sua rua**: vizinhos e lojas que envelhecem com você, numa rua desenhada que muda com as décadas
+- **Casais de longa data**: uma briga eterna, manias só deles e escolhas que voltam anos depois
+- **Morar fora**: 14 países com costumes próprios, a saudade que pesa e passa, e uma mala que volta décadas depois
+- **Diário que se entende sozinho**: cada linha diz do que está falando, e um toque dobra o ano
 - **Conversas de verdade**: cada pessoa fala do seu jeito sobre o que está acontecendo e se lembra de promessa, mentira e segredo anos depois
 - **Infância e adolescência**: 12 jeitos de casa, gude e esconde-esconde no quintal, a turma com código próprio e uma lata enterrada que só abre décadas depois
 - **Emprego com gente**: colegas com história, papelada numa linha só e uma gaveta que você esvazia no último dia

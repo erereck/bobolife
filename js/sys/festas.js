@@ -837,7 +837,7 @@ const avisoTxt = G => {
   return vary('aviso' + a, L, c);
 };
 EVX({
-  id: 'fe_aviso', min: 18, max: 120, icon: '🎂',
+  id: 'fe_aviso', min: 18, max: 120, icon: '🎂', dica: { so: 1 },
   cond: G => !G.prison && !B.away(),
   fx: G => { abre(G, 'aberto'); return avisoTxt(G); }
 });

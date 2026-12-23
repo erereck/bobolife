@@ -631,17 +631,17 @@ grp({ id: 'preso', min: 12, max: 120, p: 0.2, cd: 1, prison: true, icon: '⛓️
 grp({ id: 'fora', min: 18, max: 110, p: 0.07, cd: 3, icon: '🌍', cond: G => fora(G) && !!G.city,
   ctx: G => ({ ci: G.city, br: nasceu(G) === 'BR', lingua: B.lang(G.country) !== B.lang(nasceu(G)) }),
   lines: [
-    c => c.br && `Você achou feijão num mercado de ${c.ci} por um preço que não dá para repetir em voz alta.`,
+    c => c.br && `Você achou feijão num mercado ${B.deCid(c.ci)} por um preço que não dá para repetir em voz alta.`,
     c => c.br && `Você virou ${g('o brasileiro', 'a brasileira')} oficial do prédio: todo mundo te pergunta de samba e de futebol.`,
     c => c.br && c.lingua && 'Você ensinou a palavra "saudade" para um vizinho. Ele não entendeu, mas ficou com os olhos marejados.',
     c => c.br && `Você procurou farinha de mandioca por ${c.ci} inteira. Achou na seção de "produtos exóticos".`,
     () => 'Você passou a sentir saudade até de coisas de que nem gostava, tipo o barulho da obra do vizinho.',
-    c => { const m = mae(); return c.br && m && `Você mandou para a família a foto de um prato típico de ${c.ci}. Sua mãe, ${F(m)}, respondeu: "e o arroz e feijão?".`; },
+    c => { const m = mae(); return c.br && m && `Você mandou para a família a foto de um prato típico ${B.deCid(c.ci)}. Sua mãe, ${F(m)}, respondeu: "e o arroz e feijão?".`; },
     c => c.lingua && 'Você fala a língua local com sotaque e a sua com sotaque de lá. Agora ninguém te entende por completo.',
     c => c.br && 'Você cumprimentou um vizinho com dois beijinhos e causou um pequeno incidente diplomático.',
     () => 'Você virou referência em "como é lá no seu país" e já inventou três tradições só para animar a conversa.',
     () => 'Você trouxe um tempero de casa na mala e usa com a parcimônia de quem guarda ouro.',
-    c => c.br && `Você organizou um churrasco em ${c.ci}. Os vizinhos chamaram de "festival da carne" e ninguém foi embora antes das 2h.`
+    c => c.br && `Você organizou um churrasco ${B.emCid(c.ci)}. Os vizinhos chamaram de "festival da carne" e ninguém foi embora antes das 2h.`
   ] });
 
 // ---------- saúde baixa ----------

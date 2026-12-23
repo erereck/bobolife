@@ -414,7 +414,7 @@ const CAT = [
   [/\bmissão|secret|agente|abobra/i, 'maleta', 8, ['Ala Que Não Existe']],
   [/paraquedas|saltou/i, 'paraquedas', 8, ['Ala do Pulo']]
 ];
-const NADA = /faleceu|partiu$|^perdeu |^últim[oa] da|^sonho: |tornou-se |^fez \d+ anos|previsões|passou a receber|cair pra|morreu|nasceu em |^desfilou no carnaval|meta do dia|desafio:|primeiros passos|traição|chifre|falência|demitid|divorciou|dominou |despejad|assumiu o legado|a vida desfilou|virou enredo/i;
+const NADA = /faleceu|partiu$|^perdeu |^últim[oa] da|^sonho: |tornou-se |^fez \d+ anos|previsões|passou a receber|cair pra|morreu|nasceu (em|no) |^desfilou no carnaval|meta do dia|desafio:|primeiros passos|traição|chifre|falência|demitid|divorciou|dominou |despejad|assumiu o legado|a vida desfilou|virou enredo/i;
 const catDe = m => { const t = String(m.t || ''); return CAT.find(x => x[0].test(t)) || null; };
 const LIV = ['Ala do Quem Diria', 'Ala do Eu Estava Lá', 'Ala da Página Virada', 'Ala do Dia que Ninguém Esqueceu', 'Ala do Conta de Novo'];
 const curto = (s, n) => { s = String(s || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…'; };
@@ -818,7 +818,7 @@ const vQuadra = () => {
   if (w === 'marte') return { title: 'A sua escola', top: cab, items: [{ icon: '📡', t: 'Ver o desfile pelo sinal da Terra', s: 'Chega com vinte minutos de atraso, igual à escola', fn: () => UI().act(() => (B.limit('cv_tv', 1) ? (B.stat('hap', 6), { t: val(fp('lg_marte', T.MARTE), G), c: 'good', icon: '📡' }) : { t: 'O sinal só traz um Carnaval por ano. Já é bastante coisa para uma antena.', toast: true, nolog: true })) }, { icon: '🎞️', t: 'Lembrar dos seus Carnavais', go: true, fn: () => UI().push(vHist) }] };
   if (w === 'preso') return { title: 'A sua escola', top: cab, items: [{ icon: '📺', t: 'Ver o desfile no pátio', s: 'Uma TV, cem pessoas e um bombril', fn: () => UI().act(() => (B.limit('cv_tv', 1) ? (B.stat('hap', 6), { t: val(fp('lg_preso', T.PRESO), G), c: 'good', icon: '📺' }) : { t: 'O desfile é uma vez por ano. O pátio ainda canta.', toast: true, nolog: true })) }, { icon: '🎞️', t: 'Lembrar dos seus Carnavais', go: true, fn: () => UI().push(vHist) }] };
   if (w === 'longe') {
-    const y = novoAno(G, c), v = P(6500); if (!y.vg && y.f === 0) { items.push({ icon: '📺', t: 'Ver o desfile de madrugada', s: `Direto de ${G.city}, com a internet que tiver`, fn: () => UI().act(() => (B.limit('cv_tv', 1) ? (B.stat('hap', 5), { t: val(fp('lg_longe', T.LONGE), G), icon: '📺' }) : { t: 'Só tem um desfile por ano. Você já reviu três vezes.', toast: true, nolog: true })) }, { icon: '✈️', t: 'Pegar um avião e desfilar', s: `${R$(v)} de passagem, uma semana de folga e nenhuma desculpa`, hot: G.money >= v, dis: G.money < v, fn: () => UI().act(() => { if (!B.pay(v)) return { t: 'Não dá para pagar a passagem este ano.', toast: true, nolog: true }; y.vg = 1; moral(c, 6); return { t: `Você atravessou o mundo com a fantasia na bagagem de mão. Na chegada, a quadra inteira estava no saguão, tocando baixo, "para não incomodar".`, c: 'good', icon: '✈️' }; }) }); }
+    const y = novoAno(G, c), v = P(6500); if (!y.vg && y.f === 0) { items.push({ icon: '📺', t: 'Ver o desfile de madrugada', s: `Direto de ${G.city}, com a internet que tiver`, fn: () => UI().act(() => (B.limit('cv_tv', 1) ? (B.stat('hap', 5), { t: val(fp('lg_longe', T.LONGE), G), icon: '📺' }) : { t: 'Só tem um desfile por ano. Você já reviu três vezes.', toast: true, nolog: true })) }, { icon: '✈️', t: 'Pegar um avião e desfilar', s: `${R$(v)} de passagem, uma semana de folga e nenhuma desculpa`, hot: G.money >= v, dis: G.money < v, fn: () => UI().act(() => { if (!B.pay(v)) return { t: 'Não dá para pagar a passagem este ano.', toast: true, nolog: true }; y.vg = 1; moral(c, 6); return { t: `Você atravessou a fronteira com a fantasia na bagagem de mão. Na chegada, a quadra inteira estava no saguão, tocando baixo, "para não incomodar".`, c: 'good', icon: '✈️' }; }) }); }
     if (y.vg || y.f > 0) items.push(itemAno(G, c));
     items.push({ icon: '🎞️', t: 'Seus Carnavais', s: 'Rever os desfiles', go: true, fn: () => UI().push(vHist) }, { icon: '🚩', t: 'Trocar de escola ou se afastar', s: 'Acontece', go: true, fn: () => UI().push(vSair) });
     return { title: 'Escola de samba', top: cab, items };
@@ -874,32 +874,32 @@ B.addMenu('acts', { id: 'cv_menu', order: 44, min: 6, prison: true, space: true,
 }
 const EV = d => B.ev(Object.assign({ min: 16, max: 95, cd: 6 }, d, { cond: G => { const c = mem(G); return !!c && !onde(G) && (!d.cond || !!d.cond(G, c)); } }));
 const ok = t => ({ t, c: 'good' });
-EV({ id: 'cv_madrinha', p: 0.05, once: true, icon: '👑', title: 'O posto está à venda?', cond: (G, c) => nn(c) >= 3 && pess(G, 'madr').vivo && c.f !== 'presidente',
+EV({ id: 'cv_madrinha', p: 0.05, once: true, icon: '👑', dx: 'O posto de madrinha da bateria', title: 'O posto está à venda?', cond: (G, c) => nn(c) >= 3 && pess(G, 'madr').vivo && c.f !== 'presidente',
   text: G => { const p = pess(G, 'madr'), q = pess(G, 'pres'); return `Uma influenciadora ofereceu um dinheiro alto para ser madrinha da bateria no lugar de ${p.n}, que nasceu na rua da quadra. ${q.n} pediu uma semana para pensar. A bateria pediu um minuto.`; },
   choices: [
     { t: 'Ficar do lado da casa', fx: G => { const c = mem(G), p = pess(G, 'madr'); moral(c, 8); p.x[4]++; B.stat('karma', 2); return ok(`Ninguém fez discurso. No ensaio seguinte a bateria só tocou quando ${p.n} entrou. O assunto acabou ali.`); } },
     { t: 'Propor que a moça comece pelo começo', fx: G => { const c = mem(G); moral(c, 3); return `Ofereceram a ela uma vaga na última fila da ala 6, com ensaio às terças. Ela foi. No terceiro ensaio já tinha apelido, e no quinto pediu para não ser filmada.`; } },
     { t: 'Dinheiro é dinheiro', fx: G => { const c = mem(G); moral(c, -10); c.lg.f[c.e] = cl(num(c.lg.f[c.e]) + 5, 22, 82); return { t: 'O dinheiro pagou dois carros. No desfile, a bateria tocou certo e sem olhar para a frente.', c: 'bad' }; } }] });
-EV({ id: 'cv_predio', p: 0.04, once: true, icon: '🏗️', title: 'Querem o terreno da quadra', cond: (G, c) => nn(c) >= 4,
+EV({ id: 'cv_predio', p: 0.04, once: true, icon: '🏗️', dx: 'O terreno da quadra de samba', title: 'Querem o terreno da quadra', cond: (G, c) => nn(c) >= 4,
   text: G => `Uma construtora quer comprar o terreno da quadra ${E1(E(mem(G))).do} ${E(mem(G)).n} e subir uma torre chamada "Residencial Samba". O folheto tem um pandeiro na capa e nenhuma pessoa do bairro.`,
   choices: [
     { t: 'Chamar o bairro para a rua', fx: G => { const c = mem(G); moral(c, 10); B.stat('karma', 3); return ok('Foram dois mil na frente do portão, com bateria e certidão de nascimento na mão. A construtora achou um terreno mais calmo.'); } },
     { t: 'Provar que a quadra é patrimônio', fx: G => { const c = mem(G); moral(c, 6); B.skill('escrita', 2); return ok(`Você passou quatro meses em cartório juntando foto, ata e recibo de feijoada. Tombaram a quadra, e ${pess(G, 'pres').n} levou um susto com a palavra "tombaram".`); } },
     { t: 'Negociar uma quadra nova', fx: G => { const c = mem(G); moral(c, -4); c.lg.f[c.e] = cl(num(c.lg.f[c.e]) + 4, 22, 82); return 'A quadra nova tem banheiro, rampa e ar-condicionado. Levou dois anos para ter eco.'; } }] });
-EV({ id: 'cv_caderno', p: 0.9, once: true, max: 120, icon: '📓', title: 'O caderno', cond: (G, c) => c.cd === 1,
+EV({ id: 'cv_caderno', p: 0.9, once: true, max: 120, icon: '📓', dx: 'O caderno de sambas', title: 'O caderno', cond: (G, c) => c.cd === 1,
   text: G => { const p = pess(G, 'comp'); return `A família de ${p.n} deixou um embrulho para você: o caderno de capa dura, com os trezentos sambas. Na última página, em branco, está o seu nome.`; },
   choices: [
     { t: 'Terminar a última página', fx: G => { const c = mem(G), p = pess(G, 'comp'); c.cd = 2; moral(c, 10); B.skill('escrita', 4); B.memory(`Terminou o último samba do caderno de ${p.n}`, '📓'); return ok(`Você levou três meses para escrever oito versos. A quadra cantou uma vez só, sem microfone, e pela primeira vez ninguém bateu palma no fim. Ficaram ouvindo.`); } },
     { t: 'Levar para as crianças da escola', fx: G => { const c = mem(G); c.cd = 2; moral(c, 8); B.stat('karma', 4); B.memory(`Ensinou às crianças os sambas de ${pess(G, 'comp').n}`, '📓'); return ok('Você virou uma página por domingo com a ala mirim. As crianças descobriram quais são os dois bons. Eram outros.'); } },
     { t: 'Guardar em casa', fx: G => { const c = mem(G); c.cd = 2; return 'Você guardou na gaveta das coisas que não se empresta. De vez em quando abre, cantarola um e fecha.'; } }] });
-EV({ id: 'cv_filho', p: 0.12, once: true, max: 80, icon: '🧒', title: 'Mais um na fila', cond: () => (B.npcs(['filho', 'neto']) || []).some(p => p.age >= 5 && p.age <= 12),
+EV({ id: 'cv_filho', p: 0.12, once: true, max: 80, icon: '🧒', dx: (G, x) => `${B.first(x.p)} no samba`, title: 'Mais um na fila', cond: () => (B.npcs(['filho', 'neto']) || []).some(p => p.age >= 5 && p.age <= 12),
   setup: () => { const L = (B.npcs(['filho', 'neto']) || []).filter(p => p.age >= 5 && p.age <= 12); return L.length ? { p: B.pick(L) } : null; },
   text: (G, x) => `${B.first(x.p)}, ${x.p.age} anos, foi com você ao ensaio "só para ver". Voltou com um tamborim emprestado, um pirulito e a decisão tomada.`,
   choices: [
     { t: 'Inscrever na ala mirim', fx: (G, x) => { B.bond(x.p, 10); B.stat('hap', 5); moral(mem(G), 3); return ok(`${B.first(x.p)} desfilou na ala mirim, dormiu na dispersão e acordou perguntando quando era o próximo.`); } },
     { t: 'Ensinar em casa primeiro', fx: (G, x) => { B.bond(x.p, 7); B.skill('bateria', 1); return `Vocês dois batucaram na mesa por um mês. A mesa pediu demissão, e o vizinho aprendeu o samba.`; } },
     { t: 'Deixar para quando crescer', fx: (G, x) => { B.bond(x.p, -4); return `${B.first(x.p)} concordou, sério demais para a idade, e desde então batuca nas portas quando passa.`.replace('sério', B.gp(x.p, 'sério', 'séria')); } }] });
-EV({ id: 'cv_rival', p: 0.04, once: false, cd: 9, icon: '🤫', title: 'Um convite no bolso', cond: (G, c) => nn(c) >= 5 && ['bateria', 'casal', 'puxador', 'carnavalesco', 'passista'].includes(c.f),
+EV({ id: 'cv_rival', p: 0.04, once: false, cd: 9, icon: '🤫', dx: 'O convite da escola rival', title: 'Um convite no bolso', cond: (G, c) => nn(c) >= 5 && ['bateria', 'casal', 'puxador', 'carnavalesco', 'passista'].includes(c.f),
   setup: G => { const c = mem(G), L = c.lg.a.filter(i => i < 6 && i !== c.e); return L.length ? { i: B.pick(L) } : null; },
   text: (G, x) => `Alguém ${E1(ESC[x.i]).do} ${ESC[x.i].n} encostou em você no ponto de ônibus e falou baixo: "Lá você teria camarim". Deixou um cartão com cheiro de purpurina.`,
   choices: [

@@ -233,10 +233,10 @@ const toVila = G => {
   G.home = null; // o imóvel próprio continua nos bens
   G.rent = { name: 'Moradia funcional (vila militar)', cost: 6000, city: G.city, ml: true };
   syncHome(G);
-  return moved ? ` Endereço novo: moradia funcional na vila militar, em ${G.city}.` : ' Endereço novo: moradia funcional na vila militar.';
+  return moved ? ` Endereço novo: moradia funcional na vila militar, ${B.emCid(G.city)}.` : ' Endereço novo: moradia funcional na vila militar.';
 };
 // família fica: a casa continua na cidade, e o texto diz onde você passa a servir
-const stay = G => { const pc = G.ml && POST_CITY[G.ml.post]; return pc && pc !== G.city ? ` A família ficou em ${G.city}; você serve em ${pc} e volta para casa nas folgas.` : ` A família ficou em ${G.city}, e o quartel é perto: dá para dormir em casa quase todo dia.`; };
+const stay = G => { const pc = G.ml && POST_CITY[G.ml.post]; return pc && pc !== G.city ? ` A família ficou ${B.emCid(G.city)}; você serve em ${pc} e volta para casa nas folgas.` : ` A família ficou ${B.emCid(G.city)}, e o quartel é perto: dá para dormir em casa quase todo dia.`; };
 // "Arrumar as malas": quem tem cônjuge ou filho pequeno vai e volta; quem mora só leva a vida para a vila
 const moveFor = G => (famHome() ? stay(G) : toVila(G));
 
@@ -586,7 +586,7 @@ B.addMenu('career', {
 // ================= eventos =================
 const oA = g => (g === 'f' ? 'A' : 'O'), oa = g => (g === 'f' ? 'a' : 'o');
 
-B.ev({ id: 'ml_engajar', min: 19, max: 20, p: 0.9, cond: G => canEngage(G) && !G.flags.ml_engNo, icon: '🪖', title: 'Fim do serviço militar',
+B.ev({ id: 'ml_engajar', min: 19, max: 20, p: 0.9, cond: G => canEngage(G) && !G.flags.ml_engNo, icon: '🪖', dx: 'O fim do serviço militar', title: 'Fim do serviço militar',
   text: G => `Seu ano de serviço militar acabou. No último dia, o comandante da companhia te chamou: "Você leva jeito. Quer engajar e continuar na tropa?" Engajad${B.o()}, você vira ${B.g('soldado profissional temporário', 'soldada profissional temporária')} e ainda pode prestar o concurso para sargento por dentro.${inCourse(G) ? ' Só que é vida de quartel em tempo integral: engajar tranca a sua matrícula no curso atual.' : ''}`,
   choices: [
     { t: 'Engajar!', sub: `Soldado temporário · até ${ENG_MAX} anos`, fx: () => { const r = ML.engage(); if (!r || !r.ok) return (r && r.t) || 'Na hora de assinar, faltou um documento. Fica para outra vez.'; return { t: r.t, c: 'good' }; } },
@@ -655,7 +655,7 @@ B.ev({ id: 'ml_rancho', min: 17, max: 62, p: 0.05, once: false, cond: G => activ
 
 B.ev({ id: 'ml_transferencia', min: 19, max: 60, p: 0.05, once: false, cond: G => formed(G) && cool(G, 'tf', 5),
   setup: G => { mark(G, 'tf'); const op = POSTS[G.ml.f].filter(x => x !== G.ml.post); return { p: B.pick(op) }; },
-  icon: '🗺️', title: 'Transferência',
+  icon: '🗺️', dx: 'Transferência no quartel', title: 'Transferência',
   text: (G, c) => `Saiu no boletim: você foi transferid${B.o()} para ${c.p}.${B.partner() ? ' Em casa, a notícia caiu como um balde de água fria.' : ' Hora de encaixotar a vida inteira em três malas.'}`,
   choices: [
     { t: 'Arrumar as malas com entusiasmo', fx: (G, c) => { G.ml.post = c.p; B.stat('hap', 3); perf(3); const pt = B.partner(); if (pt) B.bond(pt, -3); return { t: `Você se apresentou ${em(c.p)} antes do prazo. O comando gostou da disposição.${pt ? ` ${B.first(pt)} ainda está decidindo se gostou.` : ''}${moveFor(G)}`, c: 'good' }; } },
@@ -742,7 +742,7 @@ B.ev({ id: 'ml_paraquedas', min: 17, max: 45, p: 0.06, cond: G => active(G) && [
     { t: 'Desistir na porta', fx: G => { G.ml.para = true; perf(-5); B.stat('hap', -3); return { t: `Você travou na porta, agarrad${B.o()} ao batente. Voltou sentad${B.o()} ao lado do piloto, que te ofereceu uma bala de menta. Fica para a próxima turma.`, c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'ml_enjoo', min: 17, max: 50, p: 0.08, cond: G => active(G) && G.ml.f === 'mb', icon: '🌊', title: 'Mar agitado',
+B.ev({ id: 'ml_enjoo', min: 17, max: 50, p: 0.08, cond: G => active(G) && G.ml.f === 'mb', icon: '🌊', dx: 'Enjoo no navio', title: 'Mar agitado',
   text: () => `Primeira semana embarcad${B.o()}: o navio pegou ondas de quatro metros. O almoço resolveu fazer o caminho de volta, e o comandante ainda comentou: "Dia lindo, hein?"`,
   choices: [
     { t: 'Olhar fixo para o horizonte', fx: () => { if (B.chance(0.6)) { perf(2); return { t: 'Funciona! Você virou referência a bordo e agora ensina os novatos a encarar o horizonte como quem encara um boleto.', c: 'good' }; } B.stat('hea', -1); return { t: 'O horizonte também estava balançando. Você passou o dia abraçad' + B.o() + ' a um balde.', c: 'bad' }; } },
@@ -752,7 +752,7 @@ B.ev({ id: 'ml_enjoo', min: 17, max: 50, p: 0.08, cond: G => active(G) && G.ml.f
 
 B.ev({ id: 'ml_promovido', min: 18, max: 70, p: 0.85, once: false, cond: G => active(G) && G.ml.promoY === G.year && G.ml.promoEv !== G.year,
   setup: G => { G.ml.promoEv = G.year; return {}; },
-  icon: '🎖️', title: 'Cerimônia de promoção',
+  icon: '🎖️', dx: 'Promoção militar', title: 'Cerimônia de promoção',
   text: G => `Saiu a sua promoção a ${rank(G)}! Na cerimônia, é tradição alguém querido colocar as insígnias novas na sua farda. Quem vai ser?`,
   choices: [
     { t: 'Chamar a família', fx: () => { const p = B.partner() || B.npcs('mae').find(x => !x.away) || B.npcs('pai').find(x => !x.away) || B.kids().find(k => k.age >= 6); B.stat('hap', 6); if (p) { B.bond(p, 6); return { t: `${B.first(p)} colocou as insígnias com as mãos tremendo e quase arrancou o botão da farda de tanta emoção.`, c: 'good' }; } return { t: 'Um colega de turma colocou as insígnias e fez um discurso de improviso. Ninguém entendeu nada, mas todo mundo aplaudiu.', c: 'good' }; } },

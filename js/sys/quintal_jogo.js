@@ -250,7 +250,7 @@ Q.itensRua = G => {
   if (p.n) out.push({ note: B.esc(`🫙 No pote: ${p.n} ${p.n === 1 ? 'bolinha' : 'bolinhas'}${p.e.length ? `, com ${p.e.map(i => RARA[i]).join(', ').replace(/, ([^,]*)$/, ' e $1')}` : ''}.`) });
   return out;
 };
-pop({ id: 'moda', fixo: 1, min: 5, max: 8, p: 0.3, ic: '🏘️', t: 'A rua só fala nisso', cond: G => !Q.ry(G), setup: G => { const f = Q.febre(G), a = um(amigos(G)); return Object.assign({ f: f.n.toLowerCase(), k: f.k }, a ? { a } : {}); },
+pop({ id: 'moda', fixo: 1, min: 5, max: 8, p: 0.3, ic: '🏘️', dx: 'A rua só fala em {f}', t: 'A rua só fala nisso', cond: G => !Q.ry(G), setup: G => { const f = Q.febre(G), a = um(amigos(G)); return Object.assign({ f: f.n.toLowerCase(), k: f.k }, a ? { a } : {}); },
   x: 'Começou na segunda-feira, e ninguém sabe com quem. Agora a rua inteira só fala em {f}. Quem não joga assiste, e quem não assiste não existe.',
   c: [
     ['Jogar também', '', '', { fx: (G, c) => { B.limit(chave(c.k), 1); B.limit('in_rua', 9); return JOGA[c.k](G, c.a); } }],

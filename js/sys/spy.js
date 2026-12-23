@@ -416,7 +416,7 @@ B.on('afterYear', G => { if (G.spy) release(G); }, 60);
 const S2 = G => norm(G.spy);
 B.ev({ id: 'ag_recruta', min: 18, max: 35, p: 0.025, cond: G => !G.spy && !G.prison && !away(G) && !G.flags.ag_declined && quals(G).length > 0,
   setup: G => { const q = quals(G); return B.chance(0.25 + q.length * 0.18) ? { why: WHY[B.pick(q)] } : null; },
-  icon: '🕴️', title: 'Um homem de terno',
+  icon: '🕴️', dx: 'O convite para ser espião', title: 'Um homem de terno',
   text: (G, c) => `${B.rico(G) ? 'Você esperava seu motorista na calçada (ele nunca chega na hora)' : 'Você esperava no ponto de ônibus pelo 702, que nunca vem,'} quando um homem de terno preto, óculos escuros e crachá escrito "NÃO SOU ESPIÃO" sentou ao seu lado. Sem olhar para você, sussurrou: "Belo dia para observar pombos, não acha?" ${c.why}\n\nEle deslizou um cartão pelo banco: ABOBRA — Agência Bobo de Inteligência.`,
   choices: [
     { t: 'Responder: "Os pombos voam ao meio-dia"', sub: 'Aceitar o recrutamento', fx: () => { const s = AG.recruit(); return { t: `Ele sorriu pela primeira vez em 20 anos. "Bem-vind${B.o()} à ABOBRA. Seu codinome é ${s.code}." Você ganhou uma caneta-laser e uma ordem: nunca, jamais, contar para ninguém. Sua vida normal agora é só fachada. (Missões em Carreira.)`, c: 'good' }; } },
@@ -425,14 +425,14 @@ B.ev({ id: 'ag_recruta', min: 18, max: 35, p: 0.025, cond: G => !G.spy && !G.pri
     { t: () => B.rico() ? 'Entrar no carro correndo' : 'Pegar o ônibus correndo', fx: () => { B.setFlag('ag_declined'); return B.rico() ? 'Seu motorista apareceu (milagre!) e você entrou correndo. Pelo vidro fumê, viu o homem de terno anotando algo num caderninho.' : 'Você pulou no 702 (milagre!). Pela janela, viu o homem de terno anotando algo num caderninho.'; } }
   ] });
 
-B.ev({ id: 'ag_segunda_chance', min: 20, max: 40, p: 0.04, cond: G => !G.spy && !G.prison && !away(G) && !famous(G) && !!G.flags.ag_declined, icon: '🕴️', title: 'O homem de terno voltou',
+B.ev({ id: 'ag_segunda_chance', min: 20, max: 40, p: 0.04, cond: G => !G.spy && !G.prison && !away(G) && !famous(G) && !!G.flags.ag_declined, icon: '🕴️', dx: 'O convite de espionagem voltou', title: 'O homem de terno voltou',
   text: 'O mesmo homem de terno apareceu na fila da lotérica, agora com um bigode visivelmente falso. "Lembra de mim? Não lembra. Ótimo. A proposta continua de pé. A ABOBRA anda precisando de gente."',
   choices: [
     { t: 'Aceitar desta vez', fx: () => { const s = AG.recruit(); return { t: `"Sabia que você ia voltar", ele disse, tirando o bigode. Codinome: ${s.code}. Bem-vind${B.o()} à ABOBRA. (Missões em Carreira.)`, c: 'good' }; } },
     { t: 'Recusar de novo', fx: () => 'Ele suspirou, pagou um jogo da Mega-Bobo e foi embora. Dizem que acertou a quadra.' }
   ] });
 
-B.ev({ id: 'ag_duplo', min: 18, max: 70, p: 0.06, cond: G => active(G) && G.spy.rank >= 1 && !G.spy.double, icon: '🎭', title: 'Proposta suspeita',
+B.ev({ id: 'ag_duplo', min: 18, max: 70, p: 0.06, cond: G => active(G) && G.spy.rank >= 1 && !G.spy.double, icon: '🎭', dx: 'A proposta de agente duplo', title: 'Proposta suspeita',
   text: 'Num café de esquina, um sujeito de sobretudo e sotaque duvidoso sentou na sua mesa. "Sou Vladimiro, da BOBOINT. Pagamos o dobro para você nos contar os segredos da ABOBRA." Ele empurrou um envelope gordo.',
   choices: [
     { t: 'Aceitar o envelope', sub: 'Virar agente duplo', fx: G => { const s = S2(G); const v = B.price(60000); B.money(v); s.double = true; s.heat = B.clamp(s.heat + 10); B.stat('karma', -6); return { t: `Você embolsou ${B.fmt(v)} e agora trabalha para os dois lados. Seu novo hobby: suar frio.`, c: 'bad' }; } },
@@ -440,7 +440,7 @@ B.ev({ id: 'ag_duplo', min: 18, max: 70, p: 0.06, cond: G => active(G) && G.spy.
     { t: 'Fingir que aceita (agente triplo!)', sub: 'Exige inteligência', fx: G => { const s = S2(G); if (B.chance(G.me.int / 120)) { const v = B.price(40000); B.money(v); s.missions++; return { t: `Você passou informações falsas para a BOBOINT por meses (a receita do miojo, basicamente) e ainda ficou com ${B.fmt(v)}. Genial!` + promo(), c: 'good' }; } s.double = true; s.heat = B.clamp(s.heat + 25); return { t: 'Você se enrolou tanto que já nem sabe para quem trabalha. Nem eles.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'ag_duplo_revelado', min: 18, max: 80, p: 0.2, cond: G => active(G) && !!G.spy.double, icon: '🕵️', title: 'A casa caiu',
+B.ev({ id: 'ag_duplo_revelado', min: 18, max: 80, p: 0.2, cond: G => active(G) && !!G.spy.double, icon: '🕵️', dx: 'O agente duplo descoberto', title: 'A casa caiu',
   text: 'A Diretora Coruja te chamou na sala dela. Em cima da mesa, uma foto sua recebendo um envelope do Vladimiro. "Explique-se, agente."',
   choices: [
     { t: 'Confessar tudo', fx: G => { const s = S2(G); s.double = false; s.heat = B.clamp(s.heat + 10); B.money(-B.price(30000)); return { t: 'Você confessou, devolveu parte do dinheiro e passou um mês arquivando papéis no porão. Mas continua na ABOBRA.', c: 'bad' }; } },
@@ -506,7 +506,7 @@ B.ev({ id: 'ag_vizinha', min: 18, max: 80, p: 0.06, cond: G => active(G), icon: 
 B.ev({ id: 'ag_condominio', min: 18, max: 90, p: 0.06, cond: G => active(G) && !!(B.sys.home && B.sys.home.predio && B.sys.home.predio(G)), fx: () => { B.stat('hap', 2); return '🕶️ Você usou técnicas de interrogatório da ABOBRA na reunião de condomínio e descobriu quem deixa o lixo na escada. Era o síndico.'; } });
 B.ev({ id: 'ag_reembolso', min: 18, max: 90, p: 0.06, cond: G => active(G), fx: () => { B.money(-B.price(45)); return '🧾 A ABOBRA negou o reembolso do seu milkshake de disfarce: "disfarce não precisava ser de tamanho gigante".'; } });
 
-B.ev({ id: 'ag_ferias', min: 20, max: 70, p: 0.05, cond: G => active(G) && G.spy.rank >= 1, icon: '🏖️', title: 'Férias... ou não',
+B.ev({ id: 'ag_ferias', min: 20, max: 70, p: 0.05, cond: G => active(G) && G.spy.rank >= 1, icon: '🏖️', dx: 'As férias de espião', title: 'Férias... ou não',
   text: 'Você estava de férias com a família em Porto Seguro quando o rádio escondido no protetor solar chiou: "Agente, o alvo está hospedado no SEU hotel. Já que você está aí..."',
   choices: [
     { t: 'Fazer a missão escondido da família', fx: G => { const s = S2(G); if (B.chance(0.6)) { s.missions++; B.money(B.price(14000)); B.npcs(['conjuge', 'filho', 'mae']).slice(0, 2).forEach(p => B.bond(p, -3)); return { t: 'Você capturou o alvo entre o café da manhã e o passeio de escuna. A família achou que você passou o dia "com dor de barriga".' + promo(), c: 'good' }; } s.heat = B.clamp(s.heat + 8); return { t: `O alvo te reconheceu na piscina porque você estava de ${B.g('sunga', 'maiô')} e óculos escuros de agente. Ele fugiu de banana-boat.`, c: 'bad' }; } },
@@ -523,7 +523,7 @@ B.ev({ id: 'ag_disfarce', min: 18, max: 75, p: 0.06, cond: G => active(G), icon:
   ] });
 
 // prisão no exterior
-B.ev({ id: 'ag_prisao_bolo', min: 18, max: 95, p: 0.25, once: false, prison: true, cond: G => !!(G.spy && G.prison && G.prison.ag), icon: '🎂', title: 'Um bolo misterioso',
+B.ev({ id: 'ag_prisao_bolo', min: 18, max: 95, p: 0.25, once: false, prison: true, cond: G => !!(G.spy && G.prison && G.prison.ag), icon: '🎂', dx: 'O bolo na prisão', title: 'Um bolo misterioso',
   text: 'Chegou um bolo de fubá para você, com um bilhete: "Tem uma lima dentro. Assinado: ninguém."',
   choices: [
     { t: 'Serrar as grades e fugir', sub: 'Labirinto de fuga', fx: async G => { const ok = await B.mini.maze({ title: '🎂 Fuga com lima', sub: 'Chegue à saída 🚪 sem encostar nos guardas 👮' }); if (!G.prison) return null; if (ok) { freeNow(G, 'Fugiu de uma prisão no exterior'); return { t: 'Você serrou as grades, desceu por lençóis amarrados e pegou carona num caminhão de repolho até a fronteira. De volta para casa!', c: 'good big' }; } G.prison.left++; G.prison.total++; return { t: 'A lima era de unha. Você serrou por três meses e só deixou a grade mais brilhante. +1 ano de pena.', c: 'bad' }; } },

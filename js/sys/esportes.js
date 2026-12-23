@@ -449,7 +449,7 @@ const travado = (G, c) => gravida(G) ? 'Este ano o corpo já está treinando par
 const treina = async G => {
   const S = st(G), c = S.c; if (!c || c.ty === G.year) return null; const X = ctx(G, { c }), t = CH(0.42) ? FP('tr' + c.m, D.TREINO[c.m]) : FP('trg', D.TREINOG);
   const cheia = c.lv >= 3 && SP.agendaFull ? SP.agendaFull(G, 'ob') : null;
-  return cartao({ icon: '⏰', title: PK(['Cinco da manhã', 'O treino do ano', 'De novo']), html: `<p>${esc(TX(G, t, X))}</p><p class="ob-k">Como vai ser o resto do ano?</p>` }, D.TREI.map((o, k) => ({
+  return cartao({ icon: '⏰', dx: 'O acidente no esporte', title: PK(['Cinco da manhã', 'O treino do ano', 'De novo']), html: `<p>${esc(TX(G, t, X))}</p><p class="ob-k">Como vai ser o resto do ano?</p>` }, D.TREI.map((o, k) => ({
     t: o[0], sub: k === 0 && cheia ? 'a agenda está lotada' : o[1], fx: () => {
       if (k === 0 && cheia) k = 1; const D1 = D.TREI[k]; c.ty = G.year; c.t = k; const vet = G.me.age > E(c).pk[1], les = k === 0 && CH(vet ? 0.14 : 0.05) || k === 1 && CH(vet ? 0.05 : 0.015);
       const ch = efe(G, S, k === 0 ? { fo: les ? -5 : 4, hap: -3, hea: vet ? -1 : 2, pf: 2 } : k === 1 ? { fo: les ? -4 : 2, hea: 2, hap: 1 } : { fo: -3, hap: 4, pf: -2 });
@@ -547,7 +547,7 @@ B.ev({ id: 'ob_jogos', p: 0, once: false, min: 10, max: 80, cond: G => { const S
     { t: 'Deixar acontecer', sub: 'o resultado sai sozinho', cls: 'soft', fx: G => { const r = autoJogos(G, G.year); return r ? { t: r.t, c: r.c, icon: r.icon } : 'O avião já tinha saído.'; } }
   ] });
 // alguém com um apito na calçada: porta de entrada para quem ainda não abriu a tela
-B.ev({ id: 'ob_convite', p: 0.022, once: true, min: 8, max: 13, cond: G => !(G.ob && (G.ob.c || G.ob.ex)) && !parado(G) && !(G.career && G.career.fb), icon: '📋', title: 'Alguém estava olhando',
+B.ev({ id: 'ob_convite', p: 0.022, once: true, min: 8, max: 13, cond: G => !(G.ob && (G.ob.c || G.ob.ex)) && !parado(G) && !(G.career && G.career.fb), icon: '📋', dx: 'O convite do esporte', title: 'Alguém estava olhando',
   setup: G => { const L = B.shuffle(D.ORD.filter(m => G.me.age >= D.ESP[m].ini[0] && G.me.age <= D.ESP[m].ini[1])), pf = novoProf(G); return { m: L[0] || 'judo', pf }; },
   text: (G, c) => { const e = D.ESP[c.m], pv = { judo: 'cair da escada e levantar no mesmo movimento', nata: 'atravessar o açude atrás de uma bola', atle: 'correr atrás do ônibus e chegar primeiro', gin: 'andar em cima do muro, de ponta a ponta, comendo um sorvete', volei: 'salvar um copo que ia cair da mesa', basq: 'acertar a lixeira do outro lado da rua', praia: 'mergulhar na areia por uma bola que nem era sua', skate: 'descer a ladeira em cima de uma tábua de passar', surfe: 'ficar em pé numa onda em cima de uma porta', boxe: 'brigar com um lençol no varal e vencer', mesa: 'rebater ervilhas com uma colher', xadrez: 'ganhar três partidas de damas do dono do bar' }[c.m]; return `${c.pf.n} viu você ${pv} e anotou o seu nome num guardanapo. Dá aula ${e.d} ${e.lu}. "Sábado, cinco da manhã", disse. "Se vier, já é meio caminho."`; },
   choices: [
@@ -557,7 +557,7 @@ B.ev({ id: 'ob_convite', p: 0.022, once: true, min: 8, max: 13, cond: G => !(G.o
 const netoDe = G => B.npcs(['neto']).filter(p => p.age >= 4 && p.age <= 11 && !p.away)[0] || null;
 const doQuadro = S => S && S.fr && S.jg[S.fr[0]] ? S.jg[S.fr[0]] : null;
 const netoK = j => j.r <= 3 ? 'm' : j.r === 4 ? 'q' : 'p';
-B.ev({ id: 'ob_neto', p: 0, once: true, min: 42, max: 100, cond: G => { const S = st(G); return !!(doQuadro(S) && !S.c && !parado(G) && netoDe(G)); }, icon: '🖼️', title: 'A pergunta',
+B.ev({ id: 'ob_neto', p: 0, once: true, min: 42, max: 100, cond: G => { const S = st(G); return !!(doQuadro(S) && !S.c && !parado(G) && netoDe(G)); }, icon: '🖼️', dx: 'A pergunta sobre as Olimpíadas', title: 'A pergunta',
   setup: G => { const S = st(G), j = doQuadro(S); if (!j) return null; const p = netoDe(G); return { k: netoK(j), p, q: p ? B.first(p) : 'Uma criança da vizinhança', f: p ? p.g === 'f' : true, d: j.d || 0, o: D.NETO.o[netoK(j)].map(o => o.slice()), i: R(0, D.NETO[netoK(j)].length - 1) }; },
   text: (G, c) => netoTx(G, c, D.NETO[c.k][c.i]),
   choices: [0, 1, 2].map(i => ({ t: (G, c) => netoTx(G, c, netoO(c, i)[0]), cls: 'soft', fx: (G, c) => { const S = st(G), j = doQuadro(S); B.stat('hap', 9); if (c.p) B.bond(c.p, 9); if (j && (c.k === 'q' && i === 0 || c.k === 'm' && c.i === 1)) j.z = 1; B.memory(`Contou para ${c.q} a história do quadro`, '🖼️', c.p && c.p.id); const t = netoTx(G, c, netoO(c, i)[2]); return { t, c: 'good', html: j && j.z ? `<div class="ob-fg sm">${podio(G, j)}</div><p>${esc(t)}</p>` : undefined }; } })) });

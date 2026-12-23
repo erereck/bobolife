@@ -798,7 +798,7 @@ const sara = (G, c, pCura, t1, t2) => {
   return { t: t2, c: 'bad' };
 };
 ev({
-  id: 'am_doente', min: 35, max: 68, p: 0.04, icon: '🏥', title: 'Alguém da turma adoeceu',
+  id: 'am_doente', min: 35, max: 68, p: 0.04, icon: '🏥', dx: 'Alguém da turma adoeceu', title: 'Alguém da turma adoeceu',
   cond: G => !euLonge(G) && perto().some(p => p.age >= 30) && perto().length >= 2,
   setup: G => { const m = one(perto().filter(p => p.age >= 30)); if (!m) return null; return { m, d: B.pick(DOENCA), b: one(perto().filter(p => p !== m)), nm: st().nm, cash: B.cash() >= P$(2000) }; },
   text: (G, c) => `${F(c.m)}, da turma “${c.nm}”, foi internad${oP(c.m)} com ${c.d}. O grupo, que vivia de meme, ficou sério de uma hora pra outra. ${c.b ? F(c.b) + ' perguntou' : 'Alguém perguntou'}: "o que a gente faz?"`,
@@ -825,7 +825,8 @@ const REUNIAO = ['a_reencontro_turma', 'rl_reencontro_turma', 'w_reencontro_turm
 const semReuniao = G => !REUNIAO.some(id => { const a = (G.evDone || {})[id]; return a != null && a >= G.me.age - 1; });
 const anosTurma = (G, n) => { const s = G.am; return !!(s && typeof s.y0 === 'number' && G.year - s.y0 >= n && G.year - s.y0 <= n + 3); };
 // você mora longe da turma: o reencontro tem uma viagem no meio
-const veioDeLonge = G => (!euLonge(G) ? '' : euFora(G) ? ' Você atravessou o oceano só pra isso e chegou com presente pra todo mundo e fuso pra três dias.' : ` Você veio de ${G.city} só pra isso.`);
+const VEIO = [' Você pegou avião só pra isso e chegou com presente pra todo mundo e fuso pra três dias.', ' Você veio de outro país com uma mala de mão e voltou pagando excesso de bagagem.', ' Foram duas conexões pra chegar, e você cochilou na primeira meia hora. Ninguém reclamou.', ' Dessa vez a passagem foi comprada com seis meses de antecedência, e você contou os dias no calendário da cozinha.'];
+const veioDeLonge = G => (!euLonge(G) ? '' : euFora(G) ? VEIO[ANIV.filter(([id]) => { const a = (G.evDone || {})[id]; return a != null && a < G.me.age; }).length % VEIO.length] : ` Você veio de ${G.city} só pra isso.`);
 const ANIV = [['am_dez', 10], ['am_vinte', 20], ['am_trinta', 30], ['am_cinquenta', 50]];
 const devido = G => ANIV.some(([id, n]) => (G.evDone || {})[id] == null && anosTurma(G, n)) && naTurma().length >= 1 && semReuniao(G) && !G.prison;
 const reencontro = (id, n, p, fx) => ev({
@@ -1070,8 +1071,10 @@ const casamentoTxt = (G, p) => {
     return `${titulo}: ${lista(pads.map(nn))}, da turma ${NM()}${w === 0 ? `, ${pads.length === 1 ? 'testemunha' : 'testemunhas'} no cartório` : ''}. ${B.pick(DISCURSO)(quem, nn(quem))}`;
   }
   if (!ps.length) return '';
-  if (w === 0) return `${nomes(ps.slice(0, 2))}, da turma ${NM()}, ${ps.length === 1 ? 'foi a testemunha' : 'foram as testemunhas'}, e o almoço depois virou festa.`;
-  return `A turma ${NM()} ocupou a mesa do fundo e foi a última a ir embora.`;
+  const aqui = ps.filter(B.perto);
+  if (!aqui.length) return B.freshPick('am_casa_l', [`A turma ${NM()} mandou um vídeo de parabéns com todo mundo falando ao mesmo tempo.`, `De longe, a turma ${NM()} acompanhou o casamento por chamada de vídeo e aplaudiu três segundos atrasada.`]);
+  if (w === 0) return `${nomes(aqui.slice(0, 2))}, da turma ${NM()}, ${aqui.length === 1 ? 'foi a testemunha' : 'foram as testemunhas'}${B.freshPick('am_teste', [', e o almoço depois virou festa.', '. Uma caneta falhou na hora de assinar, e a do juiz de paz sumiu no fim.', '. Assinaram, choraram e perguntaram onde ia ser o almoço, nessa ordem.'])}`;
+  return B.freshPick('am_casa_f', [`A turma ${NM()} ocupou a mesa do fundo e foi a última a ir embora.`, `A turma ${NM()} pediu a mesma música três vezes. Na terceira, o DJ entregou o microfone.`, `Na foto oficial, a turma ${NM()} aparece inteira, e só uma pessoa está olhando para a câmera.`]);
 };
 {
   const PE = B.sys.people;

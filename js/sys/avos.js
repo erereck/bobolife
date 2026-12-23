@@ -161,7 +161,7 @@ VH.falaQ = falaQ; VH.resp30 = resp30; VH.idQ = idQ;
 VH.cena({ id: 'vh_pergunta', min: 38, max: 120, once: false, pri: 5, rei: true,
   cond: G => netos(5, 7).some(semQ) && qLivre(G).length > 0 && ((G.vh && G.vh.nq) || 0) < 4,
   setup: G => { const v = netos(5, 7).filter(semQ).sort((a, b) => Math.abs(a.age - 6) - Math.abs(b.age - 6) || b.bond - a.bond)[0], l = qLivre(G); return v && l.length ? { n: v, q: B.fresco ? B.fresco('vhq', l) : B.pick(l), z: B.freshPick('vh_zq', [0, 1, 2]) } : null; },
-  icon: '🙋', title: (G, c) => `${N(c.n)} quer saber uma coisa`,
+  icon: '🙋', dx: (G, c) => `${N(c.n)} perguntou: “${VH.PERG[c.q].p}”`, title: (G, c) => `${N(c.n)} quer saber uma coisa`,
   text: (G, c) => `${Rot(c.n)}, ${B.anos(c.n.age)}, ${VH.jeito(c.n)}. ${[`Hoje parou na sua frente ${VH.PERG[c.q].on}, muito séri${oa(c.n)}:`, `Estava quiet${oa(c.n)} demais ${VH.PERG[c.q].on}. Aí veio:`, `${B.cap(VH.PERG[c.q].on)}, baixou a voz:`][c.z || 0]}\n"${VH.PERG[c.q].p}"`,
   choices: [0, 1, 2].map(i => ({
     t: (G, c) => `"${falaQ(c.n, c.q, i)}"`,
@@ -420,7 +420,7 @@ VH.morte = G => {
     o.push(`<h4>O que ficou</h4>${r.length ? `<ul class="vh-l">${r.map(k => { const d = dF(k.i); return d ? `<li>✔️ ${esc(d.feito(G, k.p && G.npcs.find(x => x.id === k.p), k))}</li>` : ''; }).join('')}</ul>` : ''}${p.length ? `<p class="vh-r">Ficou para alguém resolver: ${esc(lista(p.slice(0, 3).map(nm)))}.</p>` : '<p class="vh-r">Não ficou nada na gaveta.</p>'}`); }
   return o.length ? `<div class="vh-m"><h3>${v.length ? 'As perguntas' : 'Os últimos assuntos'}</h3>${o.join('')}</div>` : '';
 };
-B.DEATH.push({ id: 'vh', order: 24, html: G => { try { return VH.morte(G); } catch (e) { console.error('vh morte', e); return ''; } },
+B.DEATH.push({ id: 'vh', order: 24, sub: G => (G.npcs.some(p => p.rel === 'neto' && p.alive && p.vh && p.vh.q) ? 'as perguntas dos netos' : 'os últimos assuntos'), html: G => { try { return VH.morte(G); } catch (e) { console.error('vh morte', e); return ''; } },
   mount: (root, G) => root.querySelectorAll('[data-vh]').forEach(b => b.addEventListener('click', () => { const n = G.npcs.find(p => p.id === b.dataset.vh); if (!n) return; B.sfx && B.sfx('tap'); const p = document.createElement('p'); p.className = 'vh-a'; p.textContent = `Em ${G.year + Math.max(1, 30 - n.age)}, aos 30: “${resp30(n, false)}”`; b.replaceWith(p); })) });
 B.css(`.vh-m{text-align:left;padding:2px 2px 10px}.vh-m h3{font:600 17px var(--f-t);margin:4px 0 8px}.vh-m h4{font:600 15px var(--f-t);margin:14px 0 6px}.vh-q{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin:0 0 8px}.vh-m p{margin:0 0 4px;font-size:14.5px;line-height:1.4}.vh-r{opacity:.85}.vh-a{font-weight:700}.vh-b{min-height:44px;width:100%;margin-top:6px;border:0;border-radius:12px;padding:8px 12px;font:700 14px var(--f-b,inherit);background:var(--sun,#ffd34d);color:#2a2540;cursor:pointer}.vh-l{margin:0 0 6px;padding:0;list-style:none;font-size:14.5px;line-height:1.5}`);
 

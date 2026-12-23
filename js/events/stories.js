@@ -82,7 +82,7 @@ const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); };
 cap(K, 1, {
   min: 13, max: 16, p: 0.06, cond: () => B.inSchool(), // a história inteira é de cantina, recreio e quadra
   setup: G => { const g = gAmor(); return { g, n: B.freshName(g, G.country) }; },
-  icon: '💌', title: 'Um bilhete misterioso',
+  icon: '💌', dx: 'O bilhete do admirador secreto', title: 'Um bilhete misterioso',
   text: () => `Você abriu ${B.inSchool() ? 'o caderno' : 'a bolsa'} e de dentro caiu um bilhete dobrado em formato de coração: "Seu sorriso ilumina mais que a lâmpada da cantina. — A.S." Mais nada. Nem um emoji.`,
   choices: [
     { t: 'Guardar o bilhete (e reler 40 vezes)', fx: (G, c) => { avanca(K, 1); guarda(c); S('hap', 5); return 'Você fingiu que não ligou. Depois leu o bilhete contra a luz, procurando digital, perfume e DNA.'; } },
@@ -92,7 +92,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.65, setup: () => ({ a: one(B.friends()) }),
-  icon: '💌', title: 'Mais bilhetes',
+  icon: '💌', dx: 'Mais bilhetes do admirador', title: 'Mais bilhetes',
   text: () => `Os bilhetes não pararam. ${get(K, 'resp') ? 'A resposta veio: "Alguém que te vê todo dia, mas que você nunca vê." Ótimo, isso ajuda MUITO.' : 'Agora chega um por semana, sempre no mesmo lugar.'} O último dizia: "Eu sei que você odeia uva-passa no arroz. Eu também." Essa pessoa conhece seus segredos mais profundos.`,
   choices: [
     { t: 'Montar um mural de suspeitos com barbante vermelho', fx: () => { avanca(K, 2); S('int', 2); return 'Sua parede virou episódio de série policial: fotos, setas, barbante e um ponto de interrogação gigante. Suspeitos: metade da cidade.'; } },
@@ -101,7 +101,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, icon: '🌹', title: 'O encontro marcado',
+  p: 0.65, icon: '🌹', dx: 'O encontro com o admirador', title: 'O encontro marcado',
   text: () => `Um novo bilhete, com a letra mais tremida que nunca: "${B.inSchool() ? 'Sexta, depois da aula, na quadra' : 'Sábado, às seis da tarde, na praça do coreto'}. Vou estar com uma flor. Se a floricultura estiver fechada, vai ser um pirulito." Seu coração disparou feito alarme de carro às 3 da manhã.`,
   choices: [
     { t: 'Ir, com a melhor roupa', fx: () => { avanca(K, 3); S('look', 2); return 'Você passou duas horas escolhendo uma roupa que parecesse que você não escolheu nada.'; } },
@@ -118,7 +118,7 @@ cap(K, 4, {
     const tw = amigos.length && B.chance(0.35) ? B.pick(amigos) : null;
     return { g, tw, nome: tw ? B.first(tw) : (get(K, 'nome') || B.freshName(g, G.country)) };
   },
-  icon: '💘', title: 'A revelação',
+  icon: '💘', dx: 'Quem era o admirador secreto', title: 'A revelação',
   text: (G, c) => {
     const jovem = B.age() < 18;
     const quem = c.tw ? `${c.nome}, ${gg(c.g, 'seu amigo', 'sua amiga')} de tantos anos` : `${c.nome}, ${gg(c.g, jovem ? 'aquele menino' : 'aquele moço', jovem ? 'aquela menina' : 'aquela moça')} que sempre ficava ${gg(c.g, 'vermelho', 'vermelha')} quando você passava`;
@@ -160,7 +160,7 @@ cap(K, 1, {
     if (!a) return { quem: 'do seu bisavô Juvenal', vo: 'seu bisavô Juvenal' };
     return { quem: a.g === 'f' ? `da sua avó ${B.first(a)}` : `do seu avô ${B.first(a)}`, vo: (a.g === 'f' ? 'vó ' : 'vô ') + B.first(a) };
   },
-  icon: '🗺️', title: 'Um mapa no baú',
+  icon: '🗺️', dx: 'O mapa do tesouro', title: 'Um mapa no baú',
   text: (G, c) => `Fuçando o baú velho ${c.quem}, você achou um mapa desenhado à mão num papel de pão: um X vermelho, uma mangueira, uma igreja e o aviso "NÃO CONTE PRA SUA TIA". Embaixo, uma rima: "Onde o galo canta torto, dorme o tesouro guardado no horto."`,
   choices: [
     { t: 'Guardar segredo e estudar o mapa', fx: (G, c) => { avanca(K, 1); put(K, 'quem', c.quem); put(K, 'vo', c.vo); S('int', 2); return 'Você escondeu o mapa dentro do livro de matemática, o único lugar da casa onde ninguém jamais olharia.'; } },
@@ -169,7 +169,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '🐓', title: 'Onde o galo canta torto',
+  p: 0.6, icon: '🐓', dx: 'A pista do tesouro', title: 'Onde o galo canta torto',
   text: () => `O mapa não sai da sua cabeça. "Onde o galo canta torto" só pode ser Santa Rita do Bobó, a cidadezinha onde ${vo()} nasceu — a igreja de lá tem um galo de lata entortado por um raio em 1971.`,
   choices: [
     { t: () => `Decifrar o resto sozinh${B.o()}`, fx: () => { avanca(K, 2); if (esperto()) { S('int', 3); return ok('Contando os passinhos desenhados no mapa a partir da igreja, você matou a charada: a mangueira fica no quintal da antiga casa da família.'); } return 'Você passou um mês decifrando e concluiu que o X era... um X. Mas pelo menos acertou a cidade.'; } },
@@ -178,7 +178,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '⛏️', title: 'A escavação',
+  p: 0.6, icon: '⛏️', dx: 'A escavação do tesouro', title: 'A escavação',
   text: () => `${menor() ? 'Você convenceu seus pais a passar o fim de semana em Santa Rita do Bobó e levou uma pá emprestada na mala' : 'Você foi até Santa Rita do Bobó com uma pá emprestada'}. A antiga casa virou a Borracharia do Tonhão, e a mangueira continua lá. ${get(K, 'fam') ? 'Metade da família veio junto — inclusive a tia, de óculos escuros e pá própria. ' : ''}Tonhão cruzou os braços: "Cavar no meu quintal? Só com autorização."`,
   choices: [
     { t: () => `Pagar o Tonhão pra deixar cavar (${R$(P(500))})`, cond: () => B.cash() >= P(500), fx: () => { B.money(-P(500)); avanca(K, 3); return 'Tonhão aceitou e ainda emprestou uma lanterna. A dois metros de profundidade, a pá bateu numa caixinha de lata: dentro, uma moeda antiga e um bilhete — "embaixo do altar da padroeira".'; } },
@@ -187,7 +187,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '💰', title: 'O baú do altar',
+  p: 0.65, icon: '💰', dx: 'O baú do tesouro', title: 'O baú do altar',
   text: () => `Com autorização do padre (e uma doação generosa pra quermesse), você levantou a pedra solta do altar de Santa Rita. Lá embaixo, um baú enferrujado com as iniciais de ${vo()} gravadas na tampa.`,
   choices: [
     { t: 'Abrir o baú ali mesmo', fx: () => {
@@ -232,7 +232,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '📞', title: 'O pato voa à meia-noite',
+  p: 0.6, icon: '📞', dx: 'O código do vizinho estranho', title: 'O pato voa à meia-noite',
   text: () => `Do corredor, você ouviu ${viz()} ao telefone, em voz baixa: "O pato voa à meia-noite. Repito: o pato voa à meia-noite." Depois, silêncio. E um barulho de liquidificador.`,
   choices: [
     { t: 'Fotografar a janela com zoom', fx: () => { avanca(K, 2); if (L(0.5)) return 'Na foto dá pra ver uma estante com 14 relógios, cada um num fuso horário diferente. Suspeitíssimo.'; return 'A foto saiu tremida, mas você jura que tem um mapa-múndi cheio de alfinetes vermelhos lá dentro.'; } },
@@ -241,7 +241,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '💼', title: 'A maleta',
+  p: 0.6, icon: '💼', dx: 'A maleta do vizinho', title: 'A maleta',
   text: () => `3h da manhã. Batem na sua porta: é ${viz()}, de sobretudo, com uma maleta prateada. "Preciso que guarde isto por uma semana. Não abra. Não conte a ninguém. Confio em você${get(K, 'fofoca') ? ', apesar daquele grupo do condomínio' : ''}."`,
   choices: [
     { t: 'Guardar sem abrir', fx: () => { avanca(K, 3); S('karma', 3); return 'Você guardou a maleta embaixo da cama e dormiu de olho aberto por sete noites seguidas.'; } },
@@ -296,7 +296,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, setup: () => ({ lugar: B.pick(['a festa junina da escola', 'o aniversário de 15 anos da prima de alguém', 'a inauguração de um lava-jato', 'um churrasco que virou show sem ninguém pedir']) }),
-  icon: '🎤', title: 'Primeiro show',
+  icon: '🎤', dx: 'O primeiro show da banda', title: 'Primeiro show',
   text: (G, c) => `Primeiro show da banda ${nome()}: ${c.lugar}. Plateia: 40 pessoas, um cachorro e uma tia filmando na vertical.`,
   choices: [
     { t: 'Ensaiar todo dia por um mês antes', fx: () => { avanca(K, 2); B.skill(inst(), 8); if (hab(inst(), 0.5)) { soma(K, 'hype', 2); S('hap', 8); return ok('Show redondinho! A plateia pediu bis e o cachorro abanou o rabo no ritmo. A tia já mandou o vídeo em 30 grupos.'); } soma(K, 'hype', 1); return 'Show honesto, sem grandes erros. Aplausos educados e uma coxinha de cortesia.'; } },
@@ -304,7 +304,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '📈', title: 'Viralizou!',
+  p: 0.6, icon: '📈', dx: 'A banda viralizou', title: 'Viralizou!',
   text: () => `Um vídeo da banda ${nome()} viralizou: 1,2 milhão de visualizações! No dia seguinte, apareceu na garagem um empresário de óculos escuros, o Marcão Hits: "Assina aqui. Eu fico com 60%, vocês com 40% e a fama." O contrato tem 38 páginas e uma mancha de gordura.`,
   choices: [
     { t: () => (menor() ? 'Assinar com o Marcão Hits (seus pais assinam junto)' : 'Assinar com o Marcão Hits'), fx: () => { avanca(K, 3); put(K, 'marcao'); soma(K, 'hype', 1); B.followers(B.rand(3000, 15000)); return (menor() ? 'Contrato assinado! Como você é menor de idade, seus pais leram as 38 páginas, riscaram três cláusulas e assinaram junto, com cara de quem não confia nem um pouco. ' : 'Contrato assinado! ') + 'Marcão arrumou shows em três cidades e uma entrevista na rádio comunitária. Até agora, tudo ótimo. Até agora.'; } },
@@ -313,7 +313,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.6, icon: '🚐', title: 'Pé na estrada',
+  p: 0.6, icon: '🚐', dx: 'A turnê da banda', title: 'Pé na estrada',
   text: () => `A banda ${nome()} caiu na estrada numa van de ${B.G.year - 28}${menor() ? ' (nas férias, com autorização dos pais e o tio de alguém da banda no volante)' : ''}. No meio de Minas, o motor fundiu e vocês tocaram num rodeio em troca do conserto. No camarim (um curral), estourou a briga: o ${outro()} quer largar tudo pra fazer sertanejo universitário.`,
   choices: [
     { t: 'Segurar a banda unida', fx: () => { avanca(K, 4); if (charme(0.5)) { soma(K, 'hype', 1); return ok(`Você fez um discurso tão bonito que o ${outro()} chorou abraçado na sanfona de um peão. A banda está mais unida que nunca.`); } return 'A banda ficou junta, mas o clima ficou mais tenso que corda de violão nova.'; } },
@@ -359,7 +359,7 @@ const pl = () => PL[get(K, 'pl')] || PL.tomate;
 const marca = () => `${pl().marca} d${B.o()} ${B.me().first}`;
 const planta = (k, txt) => { avanca(K, 1); put(K, 'pl', k); B.skill('jardinagem', 6); S('hap', 4); return txt; };
 cap(K, 1, {
-  min: 25, max: 75, p: 0.025, icon: '🌱', title: 'Um balde e umas sementes',
+  min: 25, max: 75, p: 0.025, icon: '🌱', dx: 'A horta', title: 'Um balde e umas sementes',
   text: 'Num domingo de tédio, você enterrou umas sementes num balde velho de margarina. Uma semana depois, brotou um fiapo verde. Você se sentiu uma divindade agrícola.',
   choices: [
     { t: 'Investir em tomates', fx: () => planta('tomate', 'Você comprou estacas, adubo e um livro chamado "Converse com seu tomateiro". Você conversa. Ele cresce.') },
@@ -369,7 +369,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '🧺', title: 'Safra demais',
+  p: 0.6, icon: '🧺', dx: 'A safra da horta', title: 'Safra demais',
   text: () => `A horta saiu do controle. Você colheu uns 40 quilos de ${pl().n} ${pl().ic} e já não tem pote, geladeira nem vizinho que aguente receber mais.`,
   choices: [
     { t: 'Distribuir pro bairro todo', fx: () => { avanca(K, 2); put(K, 'comunidade'); S('karma', 4); S('hap', 4); return ok(`Você virou "${B.age() >= 60 ? B.g('o senhor', 'a senhora') : B.g('o moço', 'a moça')} ${pl().f ? 'das' : 'dos'} ${pl().n}". Ganhou em troca bolo, pão caseiro e uma fofoca de primeira sobre ${emPredio(B.G) ? 'o síndico' : 'o vizinho da esquina'}.`); } },
@@ -378,7 +378,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '🐛', title: 'O chef e os pulgões',
+  p: 0.6, icon: '🐛', dx: 'O chef e a sua horta', title: 'O chef e os pulgões',
   text: () => `Um chef de restaurante chique provou ${pl().s} e quase se ajoelhou: quer entrega toda semana. Só que, no mesmo dia, uma praga de pulgões declarou guerra total à sua horta.`,
   choices: [
     { t: () => `Investir numa estufa (${R$(P(15000))})`, cond: () => B.cash() >= P(15000), fx: () => { B.money(-P(15000)); avanca(K, 3); put(K, 'estufa'); put(K, 'negocio'); return ok('Estufa montada, pulgões expulsos, chef satisfeito. Você agora usa a palavra "safra" em conversas normais.'); } },
@@ -426,7 +426,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, setup: () => ({ mania: B.pick(['obedece comandos em francês', 'dorme com a cabeça num travesseiro de pena de ganso', 'rosna pra quem come de boca aberta', 'late no ritmo de música clássica']) }),
-  icon: '🧐', title: 'Um vira-lata muito chique',
+  icon: '🧐', dx: 'O vira-lata chique', title: 'Um vira-lata muito chique',
   text: (G, c) => `O ${dn()} tem hábitos estranhos pra um vira-lata: só come se a ração vier em prato de porcelana, ${c.mania} e tem os dentes mais brancos que você já viu na vida.`,
   choices: [
     { t: () => `Levar ao veterinário (${R$(P(300))})`, fx: () => { B.money(-P(300)); avanca(K, 2); return '"Esse cachorro tem microchip... importado", disse o veterinário, de óculos na ponta do nariz. "Registrado no nome de uma tal família Vasconcelos de Albuquerque."'; } },
@@ -435,7 +435,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '📜', title: 'PROCURA-SE',
+  p: 0.6, icon: '📜', dx: 'O cartaz de cachorro perdido', title: 'PROCURA-SE',
   text: () => `A cidade amanheceu cheia de cartazes coloridos: "PROCURA-SE: DUQUE FREDERICO III. Recompensa generosa. Família Vasconcelos de Albuquerque." Na foto: o ${dn()}. De gravata-borboleta.`,
   choices: [
     { t: 'Ligar pra família', fx: () => { avanca(K, 3); put(K, 'rota', 'devolver'); S('karma', 3); return 'Uma voz rouca atendeu: "O Duque está VIVO?!" Do outro lado, alguém desmaiou com muita elegância.'; } },
@@ -445,7 +445,7 @@ cap(K, 3, {
 });
 cap(K, 4, {
   p: 0.65, setup: () => ({ d: get(K, 'adotou') ? dog() : null }),
-  icon: '🐶', title: 'A dona do Duque',
+  icon: '🐶', dx: 'A dona do cachorro', title: 'A dona do Duque',
   text: (G, c) => `Uma limusine parou na sua rua. ${get(K, 'rota') === 'esconder' ? 'O detetive particular da família tinha te achado. ' : ''}Dela desceu Dona Cordélia Vasconcelos de Albuquerque, 82 anos, colar de pérolas e lágrimas nos olhos. ${c.d ? `O ${B.first(c.d)} olhou pra ela... e depois olhou pra você.` : 'O cachorro, que cochilava no seu capacho, levantou as orelhas na hora.'}`,
   choices: [
     { t: 'Devolver o Duque', fx: (G, c) => {
@@ -491,8 +491,8 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, setup: G => ({ cid: B.pick((B.COUNTRIES[G.country] || B.COUNTRIES.BR).cities.filter(x => x !== G.city)), mae: one(B.npcs('mae')) }),
-  icon: '📱', title: 'O perfil com a sua cara',
-  text: (G, c) => `Fuçando o Bobogram, você achou: ${gn()}, que mora em ${c.cid} e tem a SUA cara. O mesmo nariz, a mesma pinta, a mesma pose torta em foto de aniversário.`,
+  icon: '📱', dx: 'O perfil com a sua cara', title: 'O perfil com a sua cara',
+  text: (G, c) => `Fuçando o Bobogram, você achou: ${gn()}, que mora ${B.emCid(c.cid)} e tem a SUA cara. O mesmo nariz, a mesma pinta, a mesma pose torta em foto de aniversário.`,
   choices: [
     { t: 'Mandar mensagem', fx: () => { avanca(K, 2); return `"ISSO É SÉRIO?", ${gn()} respondeu, com 14 emojis de choque. Vocês marcaram de se encontrar no meio do caminho.`; } },
     { t: 'Perguntar pra sua mãe', cond: (G, c) => !!c.mae, fx: (G, c) => { avanca(K, 2); B.bond(c.mae, -3); return 'Sua mãe ficou pálida, derrubou o café e disse: "Senta. Precisamos falar sobre a noite em que você nasceu."'; } },
@@ -509,7 +509,7 @@ cap(K, 3, {
 });
 cap(K, 4, {
   p: 0.65, setup: () => ({ tw: npcDe(K) }),
-  icon: '🔄', title: 'A troca',
+  icon: '🔄', dx: 'Duas pessoas com a mesma cara', title: 'A troca',
   text: (G, c) => c.tw
     ? `${gn()} apareceu com um brilho travesso no olhar: "E se a gente trocasse de lugar por uma semana? Ninguém ia perceber." Vocês se olharam no espelho. Ninguém ia perceber mesmo.`
     : `A família que criou ${gn()} te convidou pra um almoço de domingo. Entre fotos, histórias e um pavê, você descobriu que tinha ganhado uma segunda família inteira.`,
@@ -537,8 +537,8 @@ const fg = (m, f) => gg(get(K, 'g'), m, f);
 const amor = () => fg('Dalva', 'Arlindo');
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); };
 cap(K, 1, {
-  min: 20, max: 85, p: 0.025, icon: '👻', title: 'A casa está estranha', cond: () => moraFora(), // a história pressupõe que você paga as contas da casa
-  setup: () => { const g = B.pick(['m', 'f']); return { g, n: B.pick(FN[g]) }; },
+  min: 20, max: 85, p: 0.025, icon: '👻', dx: 'Barulhos de fantasma', title: 'A casa está estranha', cond: () => moraFora(), // a história pressupõe que você paga as contas da casa
+  setup: () => { const g = B.pick(['m', 'f']), tk = B.takenNames(true), L = FN[g].filter(n => !tk.has(n.split(' ')[1])); return { g, n: B.pick(L.length ? L : FN[g]) }; },
   text: 'Sua casa anda estranha. A louça aparece lavada de madrugada, a TV liga sozinha às 21h no canal da novela e o controle remoto some e reaparece dentro da geladeira.',
   choices: [
     { t: 'Perguntar em voz alta: "Tem alguém aí?"', fx: (G, c) => { avanca(K, 1); guarda(c); return 'A luz piscou duas vezes. A TV aumentou o volume. No vapor do espelho, surgiu escrito: "SHHH. TÁ NA HORA DA NOVELA."'; } },
@@ -547,7 +547,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '🪞', title: 'Muito prazer, eu morei aqui',
+  p: 0.6, icon: '🪞', dx: 'O fantasma da casa', title: 'Muito prazer, eu morei aqui',
   text: () => `O fantasma se apresentou, escrevendo no espelho embaçado: "Muito prazer, sou ${fn()}. Morei aqui em 1958. Morri de susto quando vi o preço do quilo do feijão. Posso ficar? Prometo não arrastar corrente."`,
   choices: [
     { t: () => `Aceitar ${fg('o colega', 'a colega')} de casa do além`, fx: () => { avanca(K, 2); S('hap', 5); return `Combinado: você paga as contas, ${fn()} lava a louça e escolhe o canal às 21h. Melhor colega de casa que você já teve.`; } },
@@ -556,7 +556,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '💍', title: 'Um favor do além',
+  p: 0.6, icon: '💍', dx: 'O favor do fantasma', title: 'Um favor do além',
   text: () => `Certa noite, ${fn()} apareceu de verdade: uma silhueta transparente, de ${fg('chinelo e pijama listrado', 'bobes no cabelo e robe florido')}. "Preciso de um favor. Escondi uma coisa embaixo do assoalho e nunca consegui entregar pr${fg('a minha grande amada, a Dalva', 'o meu grande amor, o Arlindo')}. Ainda dá tempo?"`,
   choices: [
     { t: 'Arrancar o taco e procurar', fx: () => { avanca(K, 3); put(K, 'achou'); return `Embaixo do taco solto: uma caixinha de veludo com uma carta de amor e um anel antigo. ${fn()} chorou lágrimas que evaporaram antes de cair.`; } },
@@ -565,7 +565,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '✨', title: 'A despedida',
+  p: 0.65, icon: '✨', dx: 'A despedida do fantasma', title: 'A despedida',
   text: () => `Chegou a hora. ${fn()} parou no meio da sala, mais brilhante que nunca. ${get(K, 'birra') ? `"Desculpa pelas mordidas nos doces", disse, envergonhad${fg('o', 'a')}. "Mas acho que é hora de ir."` : '"Você foi a melhor companhia que eu tive em sessenta anos", disse. "Acho que já posso ir."'}`,
   choices: [
     { t: () => `Ajudar ${fn()} a seguir pra luz`, fx: () => {
@@ -590,7 +590,7 @@ const og = (m, f) => gg(get(K, 'g'), m, f);
 const fora = () => get(K, 'rota') === 'fora';
 const entra = (c, rota, cotas) => { avanca(K, 1); put(K, 'nome', c.n); put(K, 'g', c.g); put(K, 'rota', rota); put(K, 'cotas', cotas); };
 cap(K, 1, {
-  min: 20, max: 65, p: 0.03, cond: () => B.hasJob(),
+  min: 20, max: 65, p: 0.03, cond: () => B.temFirma(),
   setup: G => { const col = one(B.npcs('colega')); if (col) return { n: B.first(col), g: col.g }; const g = B.pick(['m', 'f']); return { n: B.freshName(g, G.country), g }; },
   icon: '🎰', title: 'O bolão da firma',
   text: (G, c) => `${c.n}, do financeiro, passou de mesa em mesa: "Bolão da Mega-Bobo acumulada! ${R$(P(20))} a cota, 15 cotas, dessa vez vai!" A firma inteira entrou. Só falta você.`,
@@ -601,7 +601,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.65, icon: '💸', title: 'SAIU!', cond: () => !fora() || B.hasJob(), // a rota de quem ficou na firma exige ainda ter o emprego
+  p: 0.65, icon: '💸', dx: 'O bolão da firma ganhou', title: 'SAIU!', cond: () => !fora() || B.hasJob(), // a rota de quem ficou na firma exige ainda ter o emprego
   text: () => fora()
     ? 'SAIU! O bolão da firma acertou a Mega-Bobo! No dia seguinte, o escritório amanheceu vazio: todo mundo pediu demissão por áudio. Todo mundo menos você.'
     : `SAIU! O bolão da firma acertou a Mega-Bobo! Só tem um detalhe: ${org()}, que estava com o bilhete, não aparece há três dias e o celular só dá "fora de área".`,
@@ -614,7 +614,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, icon: '🏝️', title: 'O fim do bolão', cond: () => !fora() || B.hasJob(),
+  p: 0.65, icon: '🏝️', dx: 'O fim do bolão da firma', title: 'O fim do bolão', cond: () => !fora() || B.hasJob(),
   text: () => fora()
     ? `Um ano depois, a turma do bolão voltou ${B.hasJob() ? 'batendo na porta da firma' : 'batendo na sua porta'}: torraram tudo em lancha, show de pagode e "investimento" na moeda digital do papagaio. Agora querem emprego de volta. E quem decide é você, que virou peça-chave de tudo.`
     : `${org()} finalmente reapareceu, bronzead${og('o', 'a')} e de chapéu-panamá: "Gente, eu ia avisar! Fui resgatar o prêmio e... me empolguei um pouquinho."${get(K, 'pol') ? ' A polícia veio junto.' : ''}`,
@@ -647,7 +647,7 @@ const inv = () => get(K, 'inv') || INV[0];
 const doInv = () => inv().replace(/^o /, 'do ').replace(/^a /, 'da ');
 cap(K, 1, {
   min: 16, max: 70, p: 0.03, setup: () => ({ inv: B.pick(INV) }), // cap. 3 (contrato na TV) cai sempre com 18+
-  icon: '💡', title: 'A ideia do século',
+  icon: '💡', dx: 'A sua invenção', title: 'A ideia do século',
   text: (G, c) => `No banho, onde nascem todas as grandes ideias, você teve a ideia do século: ${c.inv}. "Como ninguém pensou nisso antes?!", você gritou, com xampu no olho.`,
   choices: [
     { t: () => `Montar um protótipo na garagem (${R$(P(300))})`, fx: (G, c) => { B.money(-P(300)); avanca(K, 1); put(K, 'inv', c.inv); S('int', 2); return 'Sua garagem virou laboratório: fios, fita isolante, ferro de solda e um extintor, por via das dúvidas.'; } },
@@ -657,7 +657,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, setup: () => ({ a: one(B.friends()) }),
-  icon: '🔧', title: 'O primeiro teste',
+  icon: '🔧', dx: 'O teste da invenção', title: 'O primeiro teste',
   text: () => `Chegou a hora do primeiro teste ${doInv()}. Você respirou fundo, colocou os óculos de proteção e apertou o botão...`,
   choices: [
     { t: 'Apertar com fé', fx: () => { avanca(K, 2); if (esperto(0.05)) { put(K, 'funciona'); S('hap', 8); return ok('...FUNCIONOU! Mais ou menos! Funciona 70% das vezes e só soltou faísca duas vezes. Sucesso absoluto.'); } S('hea', -3); return ruim('...BUM. O protótipo explodiu e levou sua sobrancelha esquerda junto. Mas você aprendeu muito. Versão 2.0 a caminho.'); } },
@@ -666,7 +666,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '🦈', title: 'Tubarões do Bobo',
+  p: 0.6, icon: '🦈', dx: 'A invenção na TV', title: 'Tubarões do Bobo',
   text: () => `Você foi selecionad${B.o()} pro programa "Tubarões do Bobo"! Cinco investidores milionários, um estúdio gelado e três minutos pra apresentar ${inv()}.`,
   choices: [
     { t: 'Apresentar com toda a lábia', fx: () => { avanca(K, 3); if (charme(0.4 + (get(K, 'funciona') ? 0.15 : 0))) { put(K, 'deal'); S('hap', 10); return ok(`Dois tubarões brigaram por você ao vivo! Você fechou com o mais simpático: ${R$(P(300000))} de investimento por 30% da empresa.`); } B.followers(B.rand(2000, 10000)); return ruim('O protótipo travou ao vivo e um tubarão disse "estou fora" antes de você terminar a frase. Pelo menos o vídeo viralizou.'); } },
@@ -675,7 +675,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '🚀', title: 'O lançamento',
+  p: 0.65, icon: '🚀', dx: 'O lançamento da invenção', title: 'O lançamento',
   text: () => `Dia do lançamento oficial ${doInv()}! ${get(K, 'deal') ? 'Com o dinheiro dos tubarões, uma fábrica produziu 50 mil unidades.' : 'Na raça, você montou 2 mil unidades na garagem.'}${get(K, 'patente') ? ' Ah, e uma empresa gigante lançou um produto "parecidíssimo" na mesma semana.' : ''}`,
   choices: [
     { t: 'Lançar com campanha no Bobogram', fx: () => {
@@ -753,7 +753,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '📮', title: 'A última carta',
+  p: 0.65, icon: '📮', dx: 'A última carta do futuro', title: 'A última carta',
   text: 'A última carta veio com um pacote: papel de carta amarelado, selos antigos e instruções. "Agora é a sua vez. Escreva as cartas pro seu eu do passado e entregue no Correio da Rua Torta, guichê zero. Não faça perguntas."',
   choices: [
     { t: 'Escrever as cartas e fechar o ciclo', fx: () => { fim(K); S('int', 5); B.memory('Escreveu cartas para o próprio passado', '✉️'); return ok('Você escreveu tudo, inclusive "corta essa franja". No guichê zero, a atendente sorriu: "Até daqui a pouco." Quando você olhou pra trás, o guichê não existia mais.' + bonus()); } },
@@ -771,7 +771,7 @@ const K = 'et';
 const nm = () => get(K, 'nome') || 'Blorp';
 cap(K, 1, {
   min: 8, max: 14, p: 0.03, setup: () => ({ n: B.pick(['Blorp', 'Zirk', 'Glub-Glub', 'Quórk', 'Bzzt']) }),
-  icon: '👽', title: 'Visita no quintal',
+  icon: '👽', dx: 'O ET no quintal', title: 'Visita no quintal',
   text: (G, c) => `De madrugada, um barulho no quintal. Você foi ver: um serzinho verde do tamanho de um botijão estava comendo ${B.npcs('pet').length ? 'a ração do seu pet' : 'as goiabas do pé'} e olhando pra lua com saudade. Ele te viu, arrotou uma faísca e disse: "${c.n}".`,
   choices: [
     { t: 'Oferecer um pão de queijo', fx: (G, c) => { avanca(K, 1); put(K, 'nome', c.n); S('hap', 8); return ok(`${c.n} comeu, brilhou inteirinho de felicidade e te deu um abraço gelado. Vocês agora são amigos intergalácticos.`); } },
@@ -790,7 +790,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, icon: '🕴️', title: 'Homens de preto',
+  p: 0.65, icon: '🕴️', dx: 'Os homens de preto atrás do ET', title: 'Homens de preto',
   text: () => `Um carro preto parou na frente de casa. Dois homens de terno e óculos escuros, da "Agência Nacional de Assuntos Esquisitos", perguntaram sobre "luzes estranhas no seu quintal". No guarda-roupa, ${nm()} tremia feito gelatina.`,
   choices: [
     { t: () => `Mentir na cara dura pra proteger ${nm()}`, fx: () => { avanca(K, 3); S('karma', 5); if (charme(0.55)) return ok(`"Luzes? Deve ser o vizinho soltando pipa com LED." Os agentes anotaram e foram embora. ${nm()} te deu um beijo de ventosa.`); put(K, 'vigiado'); return 'Eles não acreditaram muito, mas foram embora. Agora tem um carro preto estacionado na esquina todo santo dia.'; } },
@@ -799,7 +799,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.7, icon: '🛸', title: 'Hora de voltar pra casa',
+  p: 0.7, icon: '🛸', dx: 'A volta do ET para casa', title: 'Hora de voltar pra casa',
   text: () => `A nave de ${nm()} finalmente ficou pronta — a peça que faltava era ${get(K, 'fuga') ? 'mesmo ' : ''}a antena da TV da sua casa (a família ainda não percebeu).${get(K, 'vigiado') ? ' Por sorte, o carro preto da esquina estava no lava-jato.' : ''} Antes de partir, ele te olhou com os seis olhos marejados: "${B.g('Terráqueo', 'Terráquea')}... obrigado."`,
   choices: [
     { t: 'Dar tchau e prometer nunca esquecer', fx: () => { fim(K); S('int', 5); S('hap', 8); B.addItem({ kind: 'item', name: `Cristal de ${nm()}`, icon: '💎', value: menor() ? P(500) : P(50000), adultValue: menor() ? P(50000) : undefined }); B.memory('Ajudou um ET a voltar pra casa', '👽'); return ok(`${nm()} te deu um cristal que brilha quando alguém mente. A nave subiu sem barulho, piscou três vezes e virou estrela. Toda noite, uma estrela pisca pra você.`); } },
@@ -819,7 +819,7 @@ const prato = () => get(K, 'prato') || 'lasanha de domingo';
 const rv = c => { put(K, 'rival', c.n); put(K, 'rg', c.g); };
 cap(K, 1, {
   min: 18, max: 75, p: 0.025, setup: () => ({ prato: B.pick(PRATOS) }),
-  icon: '👨‍🍳', title: 'Você TEM que se inscrever!',
+  icon: '👨‍🍳', dx: 'A inscrição no MasterBobo', title: 'Você TEM que se inscrever!',
   text: (G, c) => `Depois de mais um almoço em que você fez ${c.prato}, a família inteira insistiu: "Você TEM que se inscrever no MasterBobo!" As inscrições fecham amanhã e pedem um vídeo cozinhando.`,
   choices: [
     { t: 'Gravar o vídeo e se inscrever', fx: (G, c) => { avanca(K, 1); put(K, 'prato', c.prato); put(K, 'pts', 0); return 'Você gravou 31 vezes. Na versão final, o gato do vizinho aparece roubando um pedaço no fundo. A produção amou.'; } },
@@ -828,7 +828,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.65, icon: '📦', title: 'A caixa misteriosa',
+  p: 0.65, icon: '📦', dx: 'A caixa misteriosa do MasterBobo', title: 'A caixa misteriosa',
   text: () => `Você foi selecionad${B.o()}! Primeira prova do MasterBobo, diante do temido Chef Jean-Pierre Bobô: a caixa misteriosa. Dentro: jiló, leite condensado, sardinha em lata e biscoito de polvilho. 45 minutos no relógio.`,
   choices: [
     { t: 'Ousar: "jiló brûlée com farofa de polvilho"', sub: 'arriscado', fx: () => { avanca(K, 2); if (hab('culinaria', 0.35)) { soma(K, 'pts', 2); B.fame(2); return ok('O chef provou, ficou dez segundos em silêncio e disse: "Isso é... inaceitavelmente delicioso." Você passou em primeiro!'); } return ruim('O chef cuspiu discretamente num guardanapo. Você passou na repescagem por pura simpatia do público.'); } },
@@ -837,7 +837,7 @@ cap(K, 2, {
 });
 cap(K, 3, {
   p: 0.65, setup: G => { const g = B.pick(['m', 'f']); return { g, n: B.freshName(g, G.country) }; },
-  icon: '🧂', title: 'Sabotagem na semifinal',
+  icon: '🧂', dx: 'A semifinal do MasterBobo', title: 'Sabotagem na semifinal',
   text: (G, c) => `Semifinal. ${c.n}, ${gg(c.g, 'seu rival', 'sua rival')} de bancada, trocou o açúcar pelo sal no seu pote enquanto você buscava ingredientes. Você só percebeu ao provar o creme. Faltam 12 minutos.`,
   choices: [
     { t: 'Transformar o desastre num prato salgado', fx: (G, c) => { avanca(K, 3); rv(c); if (hab('culinaria', 0.4)) { soma(K, 'pts', 2); return ok(`Seu "creme salgado de improviso" virou molho de um peixe que nem estava no plano. O chef aplaudiu de pé. ${c.n} ficou verde.`); } return 'Deu pra salvar mais ou menos. O chef disse "interessante", que no idioma dele significa "não".'; } },
@@ -846,7 +846,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.7, icon: '🏆', title: 'A grande final',
+  p: 0.7, icon: '🏆', dx: 'A final do MasterBobo', title: 'A grande final',
   text: () => `A GRANDE FINAL do MasterBobo! Tema livre. Você decidiu apostar tudo em ${prato()}, com um toque de ${B.pick(['saudade', 'raspas de limão', 'doce de leite', 'pimenta biquinho'])}. A família inteira está na plateia, com cartaz e tudo.`,
   choices: [
     { t: 'Cozinhar com o coração', fx: () => finalMB(0) },
@@ -901,7 +901,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '✈️', title: 'Finalmente!',
+  p: 0.6, icon: '✈️', dx: 'O encontro com a amizade das cartas', title: 'Finalmente!',
   text: () => `Depois de anos de cartas, chegou a grande notícia: "${menor() ? 'Meus pais deixaram!' : 'Juntei dinheiro!'} Ou eu vou te visitar no Carnaval, ou você vem pra cá. O que acha?" — ${pn()}`,
   choices: [
     { t: () => (menor() ? `Pedir pros seus pais receberem ${pn()} no Carnaval` : `Receber ${pn()} em casa no Carnaval (${R$(P(1500))})`), cond: () => menor() || B.cash() >= P(1500), fx: () => { if (!menor()) B.money(-P(1500)); avanca(K, 3); put(K, 'rota', 'visita'); return menor() ? 'Seus pais toparam (depois de muita insistência). Você arrumou o quarto, separou confete e ensaiou um "welcome" com sotaque. A contagem regressiva começou.' : 'Você arrumou o quarto, comprou confete e ensaiou um "welcome" com sotaque. A contagem regressiva começou.'; } },
@@ -911,7 +911,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '🤗', title: 'Cara a cara',
+  p: 0.65, icon: '🤗', dx: 'Frente a frente, depois das cartas', title: 'Cara a cara',
   text: () => {
     const r = get(K, 'rota'), anos = desde(K);
     if (r === 'viagem') return `Você desembarcou${get(K, 'fam') ? ' com sua família' : ''} em ${get(K, 'cid') || 'terra estrangeira'} e lá estava ${pn()}, segurando uma placa com o seu nome escrito errado. Foram ${B.anos(anos)} de cartas pra chegar nesse abraço.`;
@@ -954,7 +954,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '☕', title: 'O Trabalho Completo',
+  p: 0.6, icon: '☕', dx: 'O Trabalho Completo da vidente', title: 'O Trabalho Completo',
   text: () => `"Agora vejo algo grande", disse Madame Clotilde, encarando a bola de cristal embaçada (era o vapor do café). "Muito dinheiro... ou nenhum. As cartas estão borradas. Por ${R$(P(5000))}, faço o Trabalho Completo e te digo exatamente o quê."`,
   choices: [
     { t: () => `Pagar o Trabalho Completo (${R$(P(5000))})`, cond: () => B.cash() >= P(5000), fx: () => { B.money(-P(5000)); avanca(K, 3); put(K, 'pagou'); return 'Ela acendeu sete velas, queimou um raminho de alecrim e escreveu um número num guardanapo: "Na hora certa, você vai saber o que fazer com isso."'; } },
@@ -988,7 +988,7 @@ const share = () => (get(K, 'rota') === 'dividir' ? 0.4 : 1);
 const viagem = () => { B.money(-P(8000)); const TR = B.sys.travel; if (TR && TR.foi) TR.foi('IT'); };
 cap(K, 1, {
   min: 25, max: 80, p: 0.02,
-  setup: () => { const t = one(B.npcs('tio')); return { tia: t ? `${t.g === 'f' ? 'tia' : 'tio'} ${B.first(t)}` : 'tia Neusa' }; },
+  cond: G => G.country !== 'IT', setup: () => { const t = one(B.npcs('tio')); return { tia: t ? `${t.g === 'f' ? 'tia' : 'tio'} ${B.first(t)}` : 'tia Neusa' }; },
   icon: '🏰', title: 'Uma carta da Itália',
   text: (G, c) => `Chegou uma carta com brasão e carimbo da Itália: "Prezad${B.o()} herdeir${B.o()}: o senhor Bartolomeo Bobolini, seu tio-bisavô, deixou-lhe o Castello di Bobolino, na Toscana." No mesmo dia, ${c.tia}, que nunca te liga, ligou três vezes.`,
   choices: [
@@ -1128,7 +1128,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '🪟', title: 'Ele voltou',
+  p: 0.6, icon: '🪟', dx: 'O pato voltou', title: 'Ele voltou',
   text: () => `${B.cap(B.anos(B.G.year - (get(K, 'y') || B.G.year - 1)))} depois, num dia importante (${B.age() < 18 ? 'a apresentação de fim de ano da escola' : B.hasJob() ? 'a reunião mais importante do ano' : 'uma entrevista de emprego'}), lá estava ele na janela: o pato da cicatriz. Ninguém sabe como chegou ao terceiro andar. Ele grasnou uma vez. Só uma. Pra você.`,
   choices: [
     { t: 'Fingir que não viu', fx: () => { avanca(K, 2); return 'Você ignorou o pato. O pato não te ignorou: ficou na janela a tarde toda, julgando cada palavra sua.'; } },
@@ -1178,7 +1178,7 @@ const perdeu = () => get(K, 'perdeu') || 0;
 cap(K, 1, {
   min: 30, max: 85, p: 0.03,
   setup: () => { const g = gAmor(); const [n, d] = B.pick(PERF[g]); return { g, n, d }; },
-  icon: '💘', title: 'Uma solicitação de amizade',
+  icon: '💘', dx: 'O amor virtual', title: 'Uma solicitação de amizade',
   text: (G, c) => `Uma solicitação de amizade no Bobogram: ${c.n}, ${c.d}. A foto parece capa de revista. A primeira mensagem: "Olá querid${B.o()}, eu ver seu perfil e meu coração bater forte. Deus abençoe."`,
   choices: [
     { t: 'Responder com carinho', fx: (G, c) => { avanca(K, 1); put(K, 'nome', c.n); put(K, 'g', c.g); S('hap', 5); return `Vocês conversaram até as 2h da manhã. O português de ${c.n} é estranho, mas o coração parece sincero.`; } },
@@ -1187,7 +1187,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.65, icon: '📦', title: 'A caixa de ouro',
+  p: 0.65, icon: '📦', dx: 'A caixa de ouro do amor virtual', title: 'A caixa de ouro',
   text: () => `${nm()} manda poemas todo dia (você achou um deles num site de mensagens de bom dia). Agora veio um pedido: "Amor, eu enviar pra você caixa com ouro e diamante, mas alfândega cobra taxa de ${R$(P(3000))}. Você paga e eu devolver dobrado quando chegar Brasil."`,
   choices: [
     { t: () => `Pagar a taxa (${R$(P(3000))})`, cond: () => B.cash() >= P(3000), fx: () => { B.money(-P(3000)); put(K, 'perdeu', perdeu() + P(3000)); avanca(K, 2); return `"${gg(get(K, 'g'), 'Obrigado', 'Obrigada')} meu amor! Você é minha vida!" — e mais nada por três dias.`; } },
@@ -1196,7 +1196,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, icon: '🚨', title: 'Pedido urgente',
+  p: 0.65, icon: '🚨', dx: 'O amor virtual pediu dinheiro', title: 'Pedido urgente',
   text: () => `Novo pedido, cheio de pontos de exclamação: "Meu amor, estou ${gg(get(K, 'g'), 'preso', 'presa')} no aeroporto da Bobolândia!!! Preciso ${R$(P(25000))} pra liberar, senão eles me prendem!!! Faz Pix agora por favor!!!"`,
   choices: [
     { t: () => `Fazer o Pix (${R$(P(25000))})`, cond: () => B.cash() >= P(25000) && !get(K, 'esperto'), fx: () => { B.money(-P(25000)); put(K, 'perdeu', perdeu() + P(25000)); avanca(K, 3); put(K, 'rota', 'vitima'); return '"Recebido, meu amor!" E então... silêncio. O perfil sumiu do Bobogram em dez minutos.'; } },
@@ -1205,7 +1205,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '💔', title: 'A verdade sobre o amor virtual',
+  p: 0.65, icon: '💔', dx: 'O fim do amor virtual', title: 'A verdade sobre o amor virtual',
   text: () => {
     if (rota() === 'vitima') return `O "aeroporto da Bobolândia" não existe. ${nm()} também não. Sua família descobriu tudo e marcou uma "reunião de família" com slides. Título do primeiro slide: "Golpe do amor: como identificar".`;
     if (rota() === 'policia') return `A polícia fez a "Operação Coração Partido", usando suas mensagens como isca. Na batida, encontraram um galpão com 40 celulares e um tal de Claudinei, que fingia ser 14 pessoas diferentes — inclusive ${nm()}.`;
@@ -1229,7 +1229,7 @@ cap(K, 4, {
 const K = 'bike';
 const par = () => npcDe(K);
 cap(K, 1, {
-  min: 20, max: 60, p: 0.02, icon: '🚲', title: 'A volta ao Brasil',
+  min: 20, max: 60, p: 0.02, icon: '🚲', dx: 'A volta ao Brasil de bicicleta', title: 'A volta ao Brasil',
   text: 'Depois de assistir a um documentário às 2h da manhã, você teve uma epifania: vai dar a volta no Brasil de bicicleta. São 15 mil quilômetros. Você não pedala desde os 12 anos.',
   choices: [
     { t: () => `Comprar bike, equipamento e planejar tudo (${R$(P(5000))})`, fx: () => { B.money(-P(5000)); avanca(K, 1); put(K, 'plan'); return 'Mapas, planilhas, kit de remendo e uma sunga, por via das dúvidas. Partida marcada!'; } },
@@ -1238,7 +1238,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '🧉', title: 'Etapa Sul',
+  p: 0.6, icon: '🧉', dx: 'De bicicleta pelo Sul', title: 'Etapa Sul',
   text: () => `Etapa 1: Sul. Você pedalou no frio da serra gaúcha, furou o pneu sete vezes em Santa Catarina e foi adotad${B.o()} por uma família em Curitiba que te encheu de chimarrão, pinhão e um casaco de lã de ovelha.`,
   choices: [
     { t: 'Seguir firme na estrada', fx: () => { avanca(K, 2); S('hea', 5); return 'Pernas de aço, nariz congelado, alma quentinha. Rumo ao norte!'; } },
@@ -1248,7 +1248,7 @@ cap(K, 2, {
 });
 cap(K, 3, {
   p: 0.6, setup: G => { const g = gAmor(); return { g, n: B.freshName(g, G.country) }; },
-  icon: '🌵', title: 'Etapa Nordeste',
+  icon: '🌵', dx: 'De bicicleta pelo Nordeste', title: 'Etapa Nordeste',
   text: (G, c) => `Etapa 2: Nordeste. Sol de 40 graus, cuscuz no café da manhã e forró toda noite. Em Pernambuco, você conheceu ${c.n}, que também estava dando a volta no Brasil de bike — só que no sentido contrário.`,
   choices: [
     { t: (G, c) => `Convidar ${c.n} pra pedalar junto`, fx: (G, c) => { avanca(K, 3); const p = B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: Math.max(18, B.age() + B.rand(-5, 5)), bond: 70 }); put(K, 'npc', p.id); S('hap', 6); return ok(`${c.n} mudou o sentido da viagem na hora: "Contrário por contrário, vou no seu." Agora são duas bikes, duas garrafinhas e muita conversa na estrada.`); } },
@@ -1256,7 +1256,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.6, icon: '🌳', title: 'Etapa Norte',
+  p: 0.6, icon: '🌳', dx: 'De bicicleta pelo Norte', title: 'Etapa Norte',
   text: () => `Etapa 3: Norte. A estrada virou rio. ${par() ? `Você e ${B.first(par())} colocaram as bikes` : 'Você colocou a bike'} numa balsa por três dias, dormiu de rede, comeu açaí de verdade (com peixe frito) e levou umas 412 picadas de mosquito.`,
   choices: [
     { t: 'Encarar a estrada de terra pedalando', sub: 'aventura', fx: () => { avanca(K, 4); if (L(0.55 + (B.trait('aventureiro') ? 0.15 : 0))) { S('hea', 4); return ok(`Lama até o joelho, paisagem de cinema e uma onça (você jura) olhando de longe. Você chegou inteir${B.o()} e mais forte do que nunca.`); } B.disease('dengue'); S('hea', -6); return ruim(`Um mosquito te pegou de jeito. Você passou duas semanas numa rede, sendo cuidad${B.o()} por uma ribeirinha que fazia o melhor caldo do mundo.`); } },
@@ -1264,7 +1264,7 @@ cap(K, 4, {
   ]
 });
 cap(K, 5, {
-  p: 0.65, icon: '🏁', title: 'A chegada',
+  p: 0.65, icon: '🏁', dx: 'O fim da volta de bicicleta', title: 'A chegada',
   text: () => `Depois de meses na estrada, você entrou de volta na sua cidade pedalando${par() ? `, com ${B.first(par())} ao lado` : ''}. Tinha vizinho, fogos e um cartaz: "BEM-VIND${B.o().toUpperCase()} DE VOLTA, DOID${B.o().toUpperCase()}!"`,
   choices: [
     { t: 'Escrever um livro sobre a viagem', fx: () => { fim(K); const v = P(B.rand(20000, 80000)); B.money(v); B.fame(8); B.skill('escrita', 10); B.memory('Deu a volta no Brasil de bicicleta', '🚲'); return ok(`"15 Mil Quilômetros e Um Pneu Furado" virou best-seller nas livrarias de rodoviária. Rendeu ${R$(v)} e convites pra palestras.`); } },
@@ -1283,7 +1283,7 @@ const TIT = ['O Último Pastel', 'Amor em Tempos de Boleto', 'A Volta do Troco',
 const tit = () => get(K, 'tit') || 'O Último Pastel';
 cap(K, 1, {
   min: 16, max: 65, p: 0.025, setup: () => ({ tit: B.pick(TIT) }),
-  icon: '🎬', title: 'Precisa-se de figurantes',
+  icon: '🎬', dx: 'Figurante de novela', title: 'Precisa-se de figurantes',
   text: (G, c) => `Um anúncio no poste: "PRECISA-SE DE FIGURANTES pro filme '${c.tit}', do diretor Bobolino Ramalho. Paga ${R$(P(150))} e marmita." Papel disponível: "Pessoa na fila da padaria nº 3".`,
   choices: [
     { t: () => `Ir e ficar quietinh${B.o()} no fundo`, fx: (G, c) => { B.money(P(150)); avanca(K, 1); put(K, 'tit', c.tit); return 'Você ficou na fila da padaria cenográfica por nove horas, segurando um pão de isopor. A marmita era ótima.'; } },
@@ -1292,7 +1292,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '🎭', title: 'Uma fala!',
+  p: 0.6, icon: '🎭', dx: 'A sua fala na novela', title: 'Uma fala!',
   text: 'O diretor Bobolino Ramalho te chamou de volta: "Você tem o olhar de quem paga aluguel. Quero você numa cena com fala." A fala: "Isso não é pão francês, é pão de ontem!"',
   choices: [
     { t: 'Decorar e ensaiar a noite toda', fx: () => { avanca(K, 2); B.skill('atuacao', 8); return 'Você ensaiou na frente do espelho, do cachorro e do porteiro. Na hora H, a fala saiu com tanta verdade que o padeiro de verdade se ofendeu.'; } },
@@ -1346,7 +1346,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, icon: '💬', title: 'Mensagens da madrugada',
+  p: 0.6, icon: '💬', dx: 'As mensagens no celular usado', title: 'Mensagens da madrugada',
   text: 'As mensagens continuam, sempre de noite: "Lembra do baile da primavera? Da música que tocava?" "Ainda tenho a gravação." "Rua das Acácias, 42. Se quiser me ver."',
   choices: [
     { t: 'Ir até a Rua das Acácias, 42', fx: () => { avanca(K, 2); return 'O endereço é o Lar Primavera, uma casa de repouso. A recepcionista suspirou: "Ah, a Dona Marlene? Ela não para de mandar mensagem pro número do primeiro amor dela."'; } },
@@ -1354,7 +1354,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '👵', title: 'Dona Marlene',
+  p: 0.6, icon: '👵', dx: 'A dona do celular usado', title: 'Dona Marlene',
   text: 'Dona Marlene, 84 anos, passa as tardes na janela do Lar Primavera mandando mensagens pro número que um dia foi do Osvaldo, o primeiro amor dela, que se mudou de cidade sem se despedir, muitos e muitos anos atrás. Esse número agora é seu.',
   choices: [
     { t: 'Contar a verdade pra ela', fx: () => { avanca(K, 3); put(K, 'rota', 'verdade'); return 'Ela riu até chorar: "Eu sabia! O Osvaldo nunca escreveu tão bem!" E te convidou pro bingo de quinta.'; } },
@@ -1363,7 +1363,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.65, icon: '💌', title: 'O fim das mensagens',
+  p: 0.65, icon: '💌', dx: 'O fim das mensagens do celular', title: 'O fim das mensagens',
   text: () => rota() === 'busca'
     ? 'Você encontrou Osvaldo: 87 anos, viúvo, morando num sítio a 200 km. Quando ouviu o nome "Marlene", deixou o chapéu cair: "Eu fui embora sem coragem de me despedir. Ela ainda lembra de mim?"'
     : rota() === 'verdade'
@@ -1408,7 +1408,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.6, icon: '🍔', title: 'Problemas em dobro',
+  p: 0.6, icon: '🍔', dx: 'Problemas no Cantinho', title: 'Problemas em dobro',
   text: () => `Problemas em dobro: um McBobo's abriu bem em frente, e a Vigilância Sanitária marcou visita surpresa pra sexta. ${vo()} jura que a colher de pau de 40 anos "está higienizada pela fé".`,
   choices: [
     { t: 'Faxina de guerra e aposentar a colher de pau', fx: () => { avanca(K, 3); soma(K, 'pts', 1); return 'A cozinha brilhou como nunca. A colher de pau ganhou um quadro na parede, com plaquinha: "Aposentada com honra".'; } },
@@ -1451,7 +1451,7 @@ const temEx = () => B.hasJob() && !!ex() && (!get(K, 'job') || B.G.job.id === ge
 cap(K, 1, {
   min: 22, max: 60, p: 0.035, cond: () => B.hasJob() && B.npcs('ex').length > 0,
   setup: () => { const p = one(B.npcs('ex')); return p ? { ex: p } : null; },
-  icon: '😳', title: (G, c) => B.gp(c.ex, 'O novo chefe', 'A nova chefe'),
+  icon: '😳', dx: 'Ex na chefia', title: (G, c) => B.gp(c.ex, 'O novo chefe', 'A nova chefe'),
   text: (G, c) => `Reunião geral: "Pessoal, conheçam ${B.gp(c.ex, 'o novo diretor', 'a nova diretora')}!" E entrou na sala... ${B.name(c.ex)}. ${B.gp(c.ex, 'Seu ex', 'Sua ex')}. ${B.gp(c.ex, 'Ele', 'Ela')} te viu, travou e derrubou café no próprio crachá.`,
   choices: [
     { t: 'Ser profissional como se nada tivesse acontecido', fx: (G, c) => { avanca(K, 1); put(K, 'npc', c.ex.id); put(K, 'job', G.job && G.job.id); perf(2); return `Você disse "seja bem-vind${B.gp(c.ex, 'o', 'a')}" com a voz mais neutra da história da humanidade. Por dentro, um alarme de incêndio.`; } },
@@ -1460,7 +1460,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.6, cond: temEx, icon: '📊', title: 'Clima de escritório',
+  p: 0.6, cond: temEx, icon: '📊', dx: 'Trabalhar com ex', title: 'Clima de escritório',
   text: () => `Trabalhar com ${en()} está estranho. Nas reuniões, ${ele(ex())} te chama de "você" pra não escapar o apelido antigo. Hoje te passou o projeto mais difícil do trimestre.`,
   choices: [
     { t: 'Dar o seu melhor no projeto', fx: () => { avanca(K, 2); perf(6); return `Você entregou um trabalho impecável. ${en()} elogiou na frente de todo mundo e depois ficou vermelh${xo()}.`; } },
@@ -1504,7 +1504,7 @@ const K = 'vovoinf';
 cap(K, 1, {
   min: 60, max: 90, p: 0.03,
   setup: () => { const n = one(B.npcs('neto').filter(x => x.age >= 10)) || one(B.kids().filter(x => x.age >= 10)); return { quem: n ? `${B.gp(n, 'Seu', 'Sua')} ${B.relName(n).toLowerCase()} ${B.first(n)}` : 'O vizinho adolescente', mus: B.pick(['um funk das antigas', 'um forró pé de serra', 'um axé dos anos 90', 'um pagode romântico']) }; },
-  icon: '📱', title: 'Viralizou!',
+  icon: '📱', dx: 'Você viralizou', title: 'Viralizou!',
   text: (G, c) => `${c.quem} filmou você dançando ${c.mus} na cozinha enquanto mexia o feijão e postou no Bobogram. Em 24 horas: 2,3 milhões de visualizações. Os comentários: "${B.g('VOVÔ LENDA', 'VOVÓ DIVA')}", "${B.cap(vovo())} é patrimônio nacional".`,
   choices: [
     { t: 'Abraçar a fama e gravar mais vídeos', fx: () => { avanca(K, 1); B.followers(B.rand(20000, 80000)); B.fame(4); S('hap', 10); return ok('Você comprou um tripé, aprendeu o que é "trend" e já tem bordão: "Bença, internet!"'); } },
@@ -1522,7 +1522,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, icon: '🎤', title: 'O feat',
+  p: 0.65, icon: '🎤', dx: 'O feat da internet', title: 'O feat',
   text: 'O funkeiro MC Bobinho, 19 anos e 30 milhões de seguidores, te chamou pra um feat: "Bengala Turbo". Ele quer você no refrão e ensinando o passinho no clipe.',
   choices: [
     { t: 'Topar o feat', fx: () => { avanca(K, 3); put(K, 'feat'); return 'Vocês gravaram numa tarde. Você ensinou o MC a pedir bênção; ele te ensinou o que é "tankar". Troca justa.'; } },
@@ -1531,7 +1531,7 @@ cap(K, 3, {
   ]
 });
 cap(K, 4, {
-  p: 0.7, icon: '🎆', title: 'O grande palco',
+  p: 0.7, icon: '🎆', dx: 'O palco dos influencers', title: 'O grande palco',
   text: () => get(K, 'feat')
     ? '"Bengala Turbo" estourou: primeiro lugar nas paradas! Vocês foram chamados pro show de Réveillon na praia, pra 2 milhões de pessoas.'
     : 'Seu canal de forró raiz virou fenômeno entre jovens e velhinhos. Te chamaram pro palco principal do São João, pra uma multidão de chapéu de palha.',
@@ -1571,7 +1571,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.65, icon: '🎂', title: 'Concorrência no clube',
+  p: 0.65, icon: '🎂', dx: 'Concorrência no baile', title: 'Concorrência no clube',
   text: () => `Problema: ${rv()}, ${B.g('o galã', 'a diva')} do clube, também está de olho em ${tit()}. Leva bolo de fubá todo sábado e dança bolero como ninguém.`,
   choices: [
     { t: () => `Fazer aula de dança escondid${B.o()}`, fx: () => { avanca(K, 2); B.skill('danca', 10); soma(K, 'pts', 1); return `Três aulas por semana com um professor de 25 anos que te chama de "${B.g('campeão', 'campeã')}". Seus quadris voltaram aos 25 anos.`; } },
@@ -1590,7 +1590,7 @@ cap(K, 3, {
 });
 cap(K, 4, {
   p: 0.7, setup: () => ({ perdeu: (get(K, 'pts') || 0) < 2 && B.chance(0.5) }),
-  icon: '💍', title: 'O pedido',
+  icon: '💍', dx: 'O pedido no baile', title: 'O pedido',
   text: (G, c) => c.perdeu
     ? `De volta da excursão, no mesmo salão onde tudo começou, ${tit()} parou a banda, pegou o microfone... e pediu ${rv()} em casamento. O salão inteiro olhou pra você.`
     : `De volta da excursão, no mesmo salão onde tudo começou, ${tit()} parou a banda, pegou o microfone e se ajoelhou na sua frente (com duas pessoas de prontidão pra ajudar a levantar): "Quer casar comigo?"`,

@@ -454,7 +454,7 @@ QL.vida({
       G.money = 60000; let t = 0; while (G.country !== k && t++ < 6) { h.S.resp = [true]; h.res(await B.sys.acts.emigrate(k)); }
       h.S.resp = []; if (G.country !== k) { G.country = k; G.city = B.pick(B.COUNTRIES[k].cities); G.home = null; B.incFlag('countries'); B.memory('Mudou-se para ' + B.COUNTRIES[k].name, B.COUNTRIES[k].flag); }
       G.job = null; q.c = k; q.lg = B.COUNTRIES[k].lang; q.l = 8; G.money = B.rand(7000, 11000); G.me.hap = 54; G.rent = { name: 'Quarto em cima de uma padaria', cost: 9000, city: G.city }; B.setFlag('movedOut');
-      B.log(`Primeira manhã em ${G.city}. A janela dá para uma padaria. O padeiro acenou e disse uma frase de doze palavras. Você entendeu o aceno.`, 'big');
+      B.log(`Primeira manhã ${B.emCid(G.city)}. A janela dá para uma padaria. O padeiro acenou e disse uma frase de doze palavras. Você entendeu o aceno.`, 'big');
     }
   },
   abre: G => {

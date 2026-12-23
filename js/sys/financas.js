@@ -297,7 +297,7 @@ B.on('year', G => {
   // no diário: a primeira, as grandes, as que mudam de sinal e, no resto, uma a cada nove anos (a tela mostra todas)
   const sg = Math.sign(Math.abs(net) >= P(150) ? net : 0);
   const notavel = first || G.prison || B.away() || !isBR(G) || (Math.abs(net) >= P(3000) && G.year - (s.ir.logY || 0) >= 6) || (sg !== 0 && G.year - (s.ir.logY || 0) >= (sg !== s.ir.logS ? 5 : 9));
-  if (notavel || B.chance(0.06)) { s.ir.logY = G.year; s.ir.logS = sg; B.log('🦁 ' + pre + irLine(G, p, net), net < 0 ? 'good' : net > 0 ? 'bad' : ''); }
+  if (notavel || B.chance(0.06)) { s.ir.logY = G.year; s.ir.logS = sg; B.log('🦁 ' + pre + irLine(G, p, net), net < 0 ? 'good' : net > 0 ? 'bad' : '', !sg && { so: 1 }); }
 }, 49);
 // o imposto a pagar de abril entra no "Imposto de renda" do resumo do ano (o money.js escreve o do salário na ordem 50)
 B.on('year', G => { const s = G.fz; if (s && s.ir && s.ir.paid && s.ir.paid.y === G.year) G.yr.tax = (G.yr.tax || 0) + s.ir.paid.v; }, 51);
@@ -482,27 +482,37 @@ B.on('year', G => {
         cc.fat = { y: G.year, v: S, st: 'aberta', it: pickItens() };
         cc.pts = (cc.pts || 0) + Math.round(S / (G.cpi || 1) / 5);
         let said = false;
-        if (cc.pts >= 20000 && G.year - (cc.milY || 0) >= 6) {
+        if (cc.pts >= 20000 && G.year - (cc.milY || 0) >= 9) {
           cc.pts -= 20000; cc.milY = G.year; B.stat('hap', 4); said = true;
-          const d = B.pick(['Salvador', 'Fortaleza', 'Florianópolis', 'Porto Seguro', 'Maceió', 'Natal', 'Foz do Iguaçu', 'Bonito']);
+          const d = fresh('fz_destino', ['Salvador', 'Fortaleza', 'Florianópolis', 'Porto Seguro', 'Maceió', 'Natal', 'Foz do Iguaçu', 'Bonito'].filter(c => c !== G.city));
           B.log(fresh('fz_milhas', [
             `✈️ Os pontos do cartão viraram uma passagem de ida e volta para ${d}. De graça, tirando as taxas, que custaram quase uma passagem.`,
             `✈️ Depois de anos juntando pontos do cartão, você trocou tudo por uma viagem a ${d}. A poltrona não reclinava, mas era sua.`,
-            `✈️ Pontos do cartão resgatados: passagem para ${d}! Você contou para todo mundo que "nem pagou". Pagou, ao longo de anos, no mercado.`
-          ]), 'good');
+            `✈️ Pontos do cartão resgatados: passagem para ${d}! Você contou para todo mundo que "nem pagou". Pagou, ao longo de anos, no mercado.`,
+            `✈️ Os pontos do cartão deram uma passagem para ${d}, com saída às quatro e dez da manhã. Era o único horário que aceitava pontos.`,
+            `✈️ Faltavam onze pontos para a passagem. Você comprou um pacote de bala no cartão e foi para ${d}.`,
+            `✈️ Você ia trocar os pontos do cartão por uma sanduicheira. Olhou de novo o catálogo e foi para ${d}.`
+          ]), 'good', { e: 2 });
         }
         const first = !cc.f1;
-        if (!said && (first || B.chance(0.2))) {
+        if (!said && (first || (G.year - (cc.fatY || 0) >= 5 && B.chance(0.2)))) { cc.fatY = G.year;
           cc.f1 = 1; const it = cc.fat.it;
           B.log(first ? `💳 Primeira fatura anual do cartão: ${R$(S)}, entre ${it.a[0]}, ${it.a[1]} e ${it.p}. Está no débito automático, e você prometeu controlar os gastos.` : fresh('fz_fat', [
             `💳 Fechou a fatura do ano: ${R$(S)} no cartão, entre ${it.a[0]}, ${it.a[1]} e ${it.p}. Vai tudo no débito automático.`,
             `💳 Na fatura deste ano (${R$(S)}): ${it.a[0]}, ${it.a[1]} e ${it.p}. Você jura que não lembra da metade.`,
             `💳 A fatura do cartão chegou em ${R$(S)}. Destaque para ${it.p}, que você já nem lembra de ter comprado.`,
-            `💳 Fatura anual: ${R$(S)}. ${B.cap(it.a[0])}, ${it.a[1]} e ${it.p}. O débito automático já está de olho.`
-          ]));
-        } else if (!said && cc.L >= (cc.Llog || 0) * 1.25 && B.chance(0.5)) {
-          cc.Llog = cc.L;
-          B.log(`💳 O BoboBank aumentou o seu limite para ${limTxt(cc.L)}. O app mandou confete. Você sentiu o poder e o perigo.`);
+            `💳 Fatura anual: ${R$(S)}. ${B.cap(it.a[0])}, ${it.a[1]} e ${it.p}. O débito automático já está de olho.`,
+            `💳 Você leu a fatura do cartão linha por linha: ${R$(S)} no ano. Ficou em paz com ${it.a[0]} e ${it.a[1]}. Com ${it.p}, ainda não.`,
+            `💳 Somando o ano, foram ${R$(S)} no cartão. ${B.cap(it.a[0])} e ${it.a[1]} tinham explicação. Para ${it.p}, você ensaiou uma.`
+          ]), '', first ? null : { so: 1 });
+        } else if (!said && cc.L >= (cc.Llog || 0) * 1.25 && G.year - (cc.limY || 0) >= 8 && B.chance(0.5)) {
+          cc.Llog = cc.L; cc.limY = G.year;
+          B.log(fresh('fz_lim', [
+            `💳 O BoboBank aumentou o seu limite para ${limTxt(cc.L)}. O app mandou confete. Você sentiu o poder e o perigo.`,
+            `💳 O limite do cartão subiu para ${limTxt(cc.L)} sem você pedir. "Você merece", dizia a mensagem. Você ficou na dúvida se era elogio.`,
+            `💳 Seu cartão agora aceita até ${limTxt(cc.L)}. Você decidiu não contar para ninguém em casa, nem para você mesm${B.o()}.`,
+            `💳 Limite novo no cartão: ${limTxt(cc.L)}. A gerente ligou para dar os parabéns e aproveitou para oferecer um título de capitalização.`
+          ]), '', { so: 1 });
         }
       } else cc.fat = null;
     }

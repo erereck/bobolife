@@ -614,7 +614,7 @@ B.ev({
     st().cvY = G.year;
     return { k, L, wild: L > base };
   },
-  icon: '📨', title: 'Convite para torneio',
+  icon: '📨', dx: 'O convite para o torneio', title: 'Convite para torneio',
   text: (G, c) => `Chegou um convite: ${pa(tn(c.k, c.L))} está procurando ${B.g('competidores', 'competidoras')} de ${TOUR[c.k].nm}${c.wild ? ', e te ofereceram uma vaga direta, sem passar pela classificatória!' : '.'} Alguém viu você treinando e espalhou que você é ${B.g('bom', 'boa')}.`,
   choices: [
     { t: 'Aceitar e competir', sub: 'minijogo', fx: (G, c) => compete(c.k, c.L, { wild: c.wild }) },
@@ -729,7 +729,7 @@ B.ev({
   id: 'hb_filho', min: 26, max: 95, p: 0.07,
   cond: G => okG(G) && Array.isArray(G.trophies) && G.trophies.length > 0 && B.kids().some(p => p.age >= 6 && p.age <= 17),
   setup: G => { const kid = B.pick(B.kids().filter(p => p.age >= 6 && p.age <= 17)), t = HB.top(G, 1)[0]; return kid && t && TOUR[t.k] ? { kid, k: t.k } : null; },
-  icon: '👣', title: 'Seguindo seus passos',
+  icon: '👣', dx: 'Seguindo os seus passos', title: 'Seguindo seus passos',
   text: (G, c) => `${B.first(c.kid)}, ${B.gp(c.kid, 'seu filho', 'sua filha')} de ${c.kid.age} anos, passou a tarde olhando sua estante de troféus e anunciou: "Quero ser ${B.gp(c.kid, 'campeão', 'campeã')} de ${TOUR[c.k].nm} igual ${B.g('ao papai', 'à mamãe')}!"`,
   choices: [
     { t: 'Treinar junto todo fim de semana', fx: (G, c) => { B.bond(c.kid, 8); B.stat('hap', 5); if (TOUR[c.k].sport) B.stat('hea', 2); return { t: `Vocês treinaram ${B.gpar(c.kid, 'juntos', 'juntas')} o ano todo. ${B.first(c.kid)} já imita até a sua cara de concentração.`, c: 'good' }; } },

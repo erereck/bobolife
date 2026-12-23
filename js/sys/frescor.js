@@ -145,7 +145,7 @@ const serve = (k, G, c) => { if (!k.q) return {}; try { const r = k.q(G, c); ret
 CF.caras = (id, L) => {
   const e = B.EVENTS.find(x => x.id === id); if (!e || !e.choices || CARAS[id]) return null;
   CARAS[id] = L;
-  const s0 = e.setup, t0 = e.title, x0 = e.text;
+  const s0 = e.setup, t0 = e.title, x0 = e.text, d0 = e.dx;
   e.setup = function (G) {
     const c = s0 ? s0.apply(this, arguments) : {}; if (!c) return c;
     const ks = CF._forca != null ? [CF._forca] : [0].concat(L.map((_, i) => i + 1)), ok = {};
@@ -157,6 +157,7 @@ CF.caras = (id, L) => {
     return r;
   };
   const cara = c => (c && c.cf && L[c.cf - 1]) || null;
+  e.dx = (G, c) => { const k = cara(c); return val(!k ? d0 : k.dx != null ? k.dx : k.o ? null : d0, G, c); }; // assunto da linha no diário (diario.js)
   e.title = (G, c) => { const k = cara(c); return val(k && k.t != null ? k.t : t0, G, c); };
   e.text = (G, c) => { const k = cara(c); return val(k ? k.x : x0, G, c); };
   e.choices = e.choices.map(ch => { const q0 = ch.cond; return Object.assign({}, segue(ch), { cond: (G, c) => { const k = cara(c); return !(k && k.o) && (!q0 || q0(G, c)); } }); })
@@ -180,6 +181,7 @@ const novidade = G => {
 };
 CF.novidade = novidade;
 // a cara nova de um popup de sistema (o próprio def, se ninguém quis trocar; null se a vaga foi para um evento novo)
+const ASSUNTO = { metas: 'A meta do ano', retro: 'Os últimos dez anos', sonho: 'O seu grande sonho', sonho2: 'O seu grande sonho', pos: 'Depois da escola', caps1: 'A cápsula do tempo', caps2: 'A cápsula do tempo', caps3: 'A cápsula do tempo', pedido: 'O pedido de casamento' }; // no diário (diario.js)
 const vira = (def, preso) => {
   const G = B.G, T = TROCAS.find(x => x.test(def)); if (!T) return def;
   try {
@@ -188,7 +190,7 @@ const vira = (def, preso) => {
     const melhor = Math.max(...ids.map(i => ha('s:' + T.id + '#' + i)));
     if (!preso && T.o.outro && melhor <= 2 && B.chance(T.o.outro) && novidade(G)) return null;
     const n = CF.menos('s:' + T.id, ids), r = T.L[n].f(def, ctx[n], G);
-    return r ? Object.assign({}, def, r, { _cf: T.id }) : def;
+    return r ? Object.assign({}, def, { dx: ASSUNTO[T.id] || null }, r, { _cf: T.id }) : def;
   } catch (e) { console.error('frescor troca', T.id, e); return def; }
 };
 // a segunda tela de um popup ({ next }) não passa por B.popup: troca a cara dela também

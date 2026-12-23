@@ -855,7 +855,7 @@ B.ev({
 B.ev({
   id: 'tb_cringe', min: 14, p: 0.05, cond: G => has(5000)(G) && G.year - (G.tube.born || G.year) >= 3,
   setup: G => ({ yr: G.tube.born || G.year - 3, v: Math.max(50000, G.tube.subs * 3) }),
-  icon: '🙈', title: 'O vídeo antigo',
+  icon: '🙈', dx: 'O seu vídeo antigo', title: 'O vídeo antigo',
   text: (G, c) => `Alguém desenterrou um vídeo seu de ${c.yr} em que você ${P(['dançava com uma franja de lado gigante', 'cantava em inglês inventado', `jurava que ia ser ${B.g('o maior', 'a maior')} BoboTuber do universo`, 'ensinava "como ser estiloso" usando pochete'])}. Já tem ${B.short(c.v)} views e um remix.`,
   choices: [
     { t: 'Assumir e rir junto', fx: () => { if (B.chance(0.6 + (B.trait('carismatico') ? 0.15 : 0))) { const g = sub(pct(0.03, 0.08)); B.stat('hap', 3); return ok(`Você reagiu ao próprio vídeo e virou o assunto mais fofo da semana. ${ins(g)}.`); } B.stat('hap', -2); return 'Você riu junto, mas por dentro quis mudar de país.'; } },
@@ -867,7 +867,7 @@ B.ev({
 B.ev({
   id: 'tb_fa_casa', min: 14, p: 0.04, cond: has(50000),
   setup: () => ({ g: B.chance(0.5) ? 'm' : 'f' }),
-  icon: '🏠', title: 'Visita inesperada',
+  icon: '🏠', dx: 'Fã na porta de casa', title: 'Visita inesperada',
   text: (G, c) => `${c.g === 'f' ? 'Uma fã' : 'Um fã'} descobriu seu endereço pelo reflexo de uma janela num vídeo e apareceu no seu portão com um cartaz: "${B.me().first.toUpperCase()}, ME NOTA!"`,
   choices: [
     { t: 'Tirar foto e dar autógrafo', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', 4); const g = sub(pct(0, 0.01) + B.rand(20, 200)); return ok(`${c.g === 'f' ? 'Ela' : 'Ele'} chorou, você se emocionou e o porteiro tirou a foto. Virou notícia fofa. ${ins(g)}.`); } },
@@ -1004,7 +1004,7 @@ B.ev({
 
 B.ev({
   id: 'tb_fake_morte', min: 16, p: 0.03, cond: has(500000),
-  icon: '🪦', title: 'Notícia falsa',
+  icon: '🪦', dx: 'A notícia da sua morte', title: 'Notícia falsa',
   text: 'Um canal de fofoca anunciou a sua MORTE, com trilha triste e foto em preto e branco. Você estava comendo um pastel quando viu.',
   choices: [
     { t: () => 'Live provando que está viv' + B.o(),fx: () => { const g = sub(pct(0.02, 0.06)); return ok(`Você entrou ao vivo mastigando o pastel: "tô viv${B.o()}, gente". Recorde de audiência (${ins(g)}).`); } },
@@ -1028,7 +1028,7 @@ B.ev({
 B.ev({
   id: 'tb_tio_curso', min: 13, p: 0.04, cond: has(3000),
   setup: () => { const p = B.pick(B.npcs(['tio', 'primo', 'irmao']).filter(x => x.age >= 18)); return p ? { p } : null; },
-  icon: '🧔', title: 'Participação especial',
+  icon: '🧔', dx: 'O tio que virou coach no canal', title: 'Participação especial',
   text: (G, c) => `${B.gp(c.p, 'Seu', 'Sua')} ${B.relName(c.p).toLowerCase()} ${B.first(c.p)} quer aparecer no seu canal pra divulgar o curso ${B.gp(c.p, 'dele', 'dela')} de "${P(['trading de figurinha da Copa', 'investimento em consórcio de jet ski', 'como ganhar dinheiro dormindo (literalmente)', 'coaching quântico de churrasco'])}".`,
   choices: [
     { t: 'Deixar aparecer', fx: (G, c) => { B.bond(c.p, 6); if (B.chance(0.5)) { const g = sub(pct(0.01, 0.04)); return ok(`Virou o vídeo mais engraçado do canal. Ninguém comprou o curso, mas todo mundo pediu parte 2 (${ins(g)}).`); } B.stat('karma', -2); const l = sub(-pct(0.01, 0.03)); return bad(`Seus inscritos acharam que era golpe. Era. ${ins(l)}.`); } },
@@ -1039,7 +1039,7 @@ B.ev({
 
 B.ev({
   id: 'tb_burnout', min: 12, p: 0.3, once: false, cond: G => !!G.tube && G.tube.burnout >= 70,
-  icon: '🫠', title: 'Esgotamento criativo',
+  icon: '🫠', dx: 'Esgotamento no canal', title: 'Esgotamento criativo',
   text: 'Você chorou editando vídeo às 3h da manhã, ao som de uma música motivacional. A energia criativa acabou.',
   choices: [
     { t: 'Anunciar uma pausa', fx: () => { const t = TT(); t.burnout = B.clamp(t.burnout - 50); const l = sub(-pct(0.03, 0.06)); B.stat('hap', 6); return ok(`Você postou "precisamos conversar" e tirou um tempo. Sua cabeça agradece (${ins(l)}).`); } },
@@ -1050,7 +1050,7 @@ B.ev({
 
 B.ev({
   id: 'tb_cadeia', min: 12, p: 0.25, prison: true, cond: G => !!G.tube && !!G.prison && G.tube.subs >= 1000,
-  icon: '⛓️', title: '#Libera',
+  icon: '⛓️', dx: 'A campanha pela sua liberdade', title: '#Libera',
   text: G => `Seus inscritos fizeram a campanha #Libera${G.me.first}. Um advogado famoso de internet ofereceu ajuda... em troca de uma collab quando você sair.`,
   choices: [
     { t: 'Aceitar a ajuda', fx: G => { if (G.prison && G.prison.left > 1 && B.chance(0.35)) { G.prison.left--; return ok('O advogado conseguiu reduzir sua pena em 1 ano. Agora você deve uma collab.'); } return bad('O advogado sumiu depois de ganhar 200 mil seguidores com o seu caso.'); } },

@@ -526,14 +526,14 @@ B.css(`
 .vi_h{position:absolute;padding:0;background:none;border:0;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vi_h::before{content:'';position:absolute;inset:-3px}
 .vi_h:focus-visible,.vi_seta:focus-visible{outline:3px solid #ffc83d;outline-offset:-3px}
-.vi_seta{position:absolute;right:0;top:0;width:44px;height:40px;display:flex;align-items:flex-start;justify-content:flex-end;padding:6px;background:none;color:#1e1b2e;z-index:2}
+.vi_seta{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:flex-start;justify-content:flex-end;padding:6px;background:none;color:#1e1b2e;z-index:2}
 .vi_seta svg{background:rgba(255,255,255,.72);border-radius:50%;padding:3px;width:22px;height:22px}
 .vi_bolha{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:max-content;max-width:min(270px,72%);margin:0;padding:6px 11px 7px;background:#fff;color:#1e1b2e;border-radius:12px;font:600 13px/1.25 var(--f-b);box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:3;pointer-events:none;text-align:left}
 .vi_bolha[hidden]{display:none}
 .vi_bolha.esq{left:8px;transform:none}.vi_bolha.dir{left:auto;right:42px;transform:none}
 #vi.fechada{height:15px;background:var(--ink);overflow:visible;contain:none;z-index:2}
 #vi.fechada .vi_in,#vi.fechada .vi_cv{display:none}
-#vi.fechada .vi_seta{left:0;right:0;width:100%;height:27px;top:-6px;align-items:center;justify-content:center;padding:0;color:var(--sun)}
+#vi.fechada .vi_seta{left:0;right:0;width:100%;height:44px;top:-10px;align-items:center;justify-content:center;padding:0 0 9px;color:var(--sun)}
 #vi.fechada .vi_seta svg{background:none;transform:rotate(180deg);padding:0;width:16px;height:16px}
 .vi_t *{transform-box:fill-box}
 .vi_s{transform:translateY(17px)}

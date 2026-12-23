@@ -20,6 +20,7 @@ const Pai = () => B.g('Pai', 'Mãe');
 const vovo = () => B.g('vovô', 'vovó');
 const pickOf = a => (a && a.length ? B.pick(a) : null);
 const br = () => !B.G || B.G.country === 'BR';
+const tiaOnde = () => (br() || (B.sys.exterior && B.sys.exterior.imig && B.sys.exterior.imig(B.G)) ? 'em Itu' : 'no interior'); // quem nasceu fora não tem tia em Itu
 const preso = () => !!(B.G && B.G.prison);
 const marte = () => !!(B.away && B.away());
 const here = () => !preso() && !marte();
@@ -28,7 +29,7 @@ const far = k => !!k && (!!k.away || (k.bond ?? 50) < 45 || (k.kdFrio || 0) >= 1
 const royal = k => !!(k && (k.royal || k.ryJob));
 const via = () => (preso() ? 'Chegou uma carta: ' : marte() ? 'Notícia da Terra: ' : '');
 const fedW = () => (br() ? 'na federal' : 'na universidade pública');
-const pubName = () => (br() ? `Universidade Federal de ${B.G.city}` : `universidade pública de ${B.G.city}`);
+const pubName = () => (br() ? `Universidade Federal ${B.deCid(B.G.city)}` : `universidade pública ${B.deCid(B.G.city)}`);
 const exame = () => (br() ? 'ENEM' : 'exame de admissão');
 const cursinho = () => (br() ? 'cursinho' : 'curso preparatório');
 const cash = v => B.cash() >= v;
@@ -179,7 +180,7 @@ B.on('year', G => {
     // mensalidade da particular (paga por você enquanto der)
     if (f && f.pay === 'priv' && !d.formou && G.year >= f.y0 && G.year < f.y1 && f.paid !== G.year) {
       const m = MAJ(f.m), v = P$(m ? m.cost : 20000);
-      if (B.pay(v)) { f.paid = G.year; B.log(`Mensalidades de ${m ? m.name : 'faculdade'} de ${k.first}: ${R$(v)} este ano.`); }
+      if (B.pay(v)) { f.paid = G.year; B.log(`Mensalidades de ${m ? m.name : 'faculdade'} de ${k.first}: ${R$(v)} este ano.`, '', G.year > f.y0 ? { so: 1 } : null); }
       else { f.pay = 'fies'; B.log(`Este ano não deu pra pagar a faculdade de ${k.first}. ${Ele(k)} passou para o financiamento estudantil e jurou que paga tudo quando ficar ric${o(k)}.`, 'bad'); }
     }
     // filho bumerangue: hora de sair de novo
@@ -342,7 +343,7 @@ kev({
 });
 
 kev({
-  id: 'carona', ka: 12, kb: 17, q: 0.18, here: true, royalOk: true, icon: '🚗', title: 'Me dá carona?',
+  id: 'carona', ka: 12, kb: 17, q: 0.18, here: true, royalOk: true, icon: '🚗', dx: 'A carona dos adolescentes', title: 'Me dá carona?',
   ctx: () => ({ pra: B.pick(['pro aniversário de um amigo do outro lado da cidade', 'pro treino de vôlei às 6h da manhã', 'pra um show de banda cover no shopping', 'pra casa de uma amiga fazer trabalho (de novo, e de novo)']), car: temCarro() }),
   text: (G, c) => c.far ? `${c.k.first}, que passa dias sem falar com você, mandou uma mensagem: "me dá carona ${c.pra}?" Primeira mensagem da semana.` : `"${Pai()}, me dá carona ${c.pra}?" — ${c.k.first} pediu, já de tênis e mochila nas costas.${c.k.age >= 14 ? ' E completou: "Mas me deixa na esquina, não na porta."' : ''}`,
   choices: [
@@ -461,7 +462,7 @@ kev({
       if (B.chance(0.6)) { if (!B.pay(Math.round(c.v / 2))) return { t: 'O dinheiro não fechou. Fica pra uma próxima.' }; kd(c.k).inter = c.dst.n; c.k.int = B.clamp((c.k.int || 50) + 3); B.bond(c.k, 7); return { t: `${c.k.first} vendeu brigadeiro, deu aula de reforço e rifou um ventilador. Juntou o resto e foi! Voltou falando "awesome" em toda frase.`, c: 'good' }; }
       B.bond(c.k, 2); return `${c.k.first} juntou só um terço até o prazo. O intercâmbio virou "um dia, quem sabe", e a sua metade continuou na poupança, com um suspiro.`;
     } },
-    { t: 'Propor um intercâmbio cultural... na casa da tia em Itu', fx: (G, c) => { B.bond(c.k, -5); return `${c.k.first} não achou graça. A tia de Itu achou ótimo e já arrumou o quarto. Ninguém foi.`; } }
+    { t: () => `Propor um intercâmbio cultural... na casa da tia ${tiaOnde()}`, fx: (G, c) => { B.bond(c.k, -5); return `${c.k.first} não achou graça. A tia achou ótimo e já arrumou o quarto. Ninguém foi.`; } }
   ]
 });
 
@@ -527,7 +528,7 @@ kev({
 });
 
 kev({
-  id: 'mudanca', ka: 19, kb: 30, q: 0.15, here: true, min: 36, icon: '📦', title: 'Saindo de casa',
+  id: 'mudanca', ka: 19, kb: 30, q: 0.15, here: true, min: 36, icon: '📦', dx: 'Filhos saindo de casa', title: 'Saindo de casa',
   ok: k => !k.rlMoved && !k.married && !kd(k).voltaAte,
   ctx: k => ({ lugar: netosOf(k).length ? B.pick(['um apartamento de dois quartos, com um deles já virando quarto de bebê', 'uma casinha de vila com quintal pro bebê engatinhar', 'um apê perto de uma creche, com vista pra pracinha']) : B.pick(['uma quitinete de 18 m² que a imobiliária chama de "studio"', 'uma república com cinco pessoas e um banheiro', 'um apê dividido com dois amigos e um gato', 'um apartamento perto do trabalho, com vista pra outro prédio']) }),
   text: (G, c) => c.far ? `${c.k.first} saiu de casa. Você soube porque o quarto amanheceu vazio, com um bilhete na porta: "Fui. Depois mando o endereço."` : `${c.k.first} vai sair de casa: achou ${c.lugar}. A caixa de mudança da cozinha já leva os seus melhores potes.`,
@@ -546,7 +547,7 @@ kev({
 });
 
 kev({
-  id: 'bumerangue', ka: 23, kb: 40, q: 0.05, here: true, min: 40, icon: '🧳', title: 'De volta pra casa',
+  id: 'bumerangue', ka: 23, kb: 40, q: 0.05, here: true, min: 40, icon: '🧳', dx: 'Filhos de volta em casa', title: 'De volta pra casa',
   ok: k => !!k.rlMoved && !k.married,
   ctx: () => ({ pq: B.pick(['o aluguel subiu 40% de uma vez', 'o namoro acabou e o apartamento ficou com a outra pessoa', 'quer "juntar dinheiro pra dar entrada num apê"', 'o colega de apartamento sumiu com o dinheiro do condomínio']) }),
   text: (G, c) => c.far ? `${c.k.first}, que mal fala com você, apareceu na porta com duas malas: ${c.pq}. Não pediu nada. Nem precisava.` : `${c.k.first} apareceu com a vida inteira em quatro sacolas de feira e um ventilador: ${c.pq}. "É só por uns meses, ${pai()}."`,
@@ -666,7 +667,7 @@ kev({
 });
 
 kev({
-  id: 'crise', ka: 24, kb: 60, q: 0.035, here: true, min: 42, icon: '🌧️', title: 'Fase difícil',
+  id: 'crise', ka: 24, kb: 60, q: 0.035, here: true, min: 42, icon: '🌧️', dx: 'Uma fase difícil na família', title: 'Fase difícil',
   ctx: k => { const sp = spouseOf(k), op = ['esg']; if (k.married && sp) op.push('sep', 'sep'); if (realJob(k.job) && k.age < 62) op.push('dem', 'dem'); return { kind: B.pick(op), sp }; },
   text: (G, c) => {
     const k = c.k;
@@ -694,7 +695,7 @@ kev({
 });
 
 kev({
-  id: 'visita', ka: 8, kb: 80, q: 0.3, prison: true, royalOk: true, min: 18, icon: '🫂', title: 'Dia de visita',
+  id: 'visita', ka: 8, kb: 80, q: 0.3, prison: true, royalOk: true, min: 18, icon: '🫂', dx: 'A visita na prisão', title: 'Dia de visita',
   cond: () => preso(),
   ctx: k => ({ traz: B.pick(k.age < 14 ? ['um desenho seu com capa de super-herói', 'o boletim com nota 10 em ciências', 'um bolo de pote meio amassado'] : k.age < 18 ? ['um livro e um bolo de pote', 'a notícia de que passou de ano', 'fofocas da família inteira'] : ['notícias de casa e um pote da sua comida favorita (barrado na revista)', 'fotos de todo mundo, impressas', 'a promessa de voltar todo mês']) }),
   text: (G, c) => c.far ? `${c.k.first} nunca tinha vindo. Hoje veio. Ficou quinze minutos, falou pouco, olhou muito. Mas veio.` : `Dia de visita: ${c.k.first} veio te ver, trouxe ${c.traz} e passou o tempo inteiro segurando a sua mão por cima da mesa.`,

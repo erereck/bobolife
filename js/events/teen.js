@@ -110,7 +110,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_irmao_diario', min: 12, max: 16, p: 0.05, icon: '📔', title: 'Chantagem doméstica',
+  id: 'tn_irmao_diario', min: 12, max: 16, p: 0.05, icon: '📔', dx: 'O diário e a chantagem', title: 'Chantagem doméstica',
   setup: need('s', () => one(B.npcs('irmao').filter(s => s.age >= 8 && s.age < B.age()))),
   text: (G, c) => `${B.gp(c.s, 'Seu irmão mais novo', 'Sua irmã mais nova')}, ${B.first(c.s)}, leu suas conversas e descobriu quem é seu crush. A exigência: sua sobremesa por um mês.`,
   choices: [
@@ -136,7 +136,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_mesada', min: 12, max: 16, p: 0.06, icon: '💸', title: 'Reajuste da mesada',
+  id: 'tn_mesada', min: 12, max: 16, p: 0.06, icon: '💸', dx: 'Aumento da mesada', title: 'Reajuste da mesada',
   setup: need('p', par),
   text: (G, c) => `Sua mesada não sobe desde que você tinha 9 anos. Hora de negociar com ${seu(c.p)}.`,
   choices: [
@@ -222,7 +222,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_festa_casa', min: 15, max: 18, p: 0.05, icon: '🎉', title: 'Casa livre',
+  id: 'tn_festa_casa', min: 15, max: 18, p: 0.05, icon: '🎉', dx: 'Festa na casa livre', title: 'Casa livre',
   setup: need('p', par),
   text: (G, c) => `${Seu(c.p)} vai viajar no fim de semana e deixou a casa com você. "Juízo, hein!", foi a última coisa que ${ele(c.p)} disse.`,
   choices: [
@@ -403,7 +403,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_amigo_muda', min: 12, max: 17, p: 0.04, icon: '📦', title: 'Mudança',
+  id: 'tn_amigo_muda', min: 12, max: 17, p: 0.04, icon: '📦', dx: 'A mudança de quem é amigo', title: 'Mudança',
   setup: () => { const a = one(B.npcs('melhoramigo')) || one(B.npcs('amigo')); return a ? { a, cid: B.pick(['pra Manaus', 'pra Porto Alegre', 'pra Portugal', 'pro interior de Goiás', 'pra Recife', 'pro Japão']) } : null; },
   text: (G, c) => `${B.first(c.a)} vai se mudar ${c.cid}. ${B.cap(ele(c.a))} te contou chorando, no portão da sua casa.`,
   choices: [
@@ -537,7 +537,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_matine', min: 14, max: 17, p: 0.05, icon: '🪩', title: 'Matinê',
+  id: 'tn_matine', min: 14, max: 17, p: 0.05, icon: '🪩', dx: 'Dança na matinê', title: 'Matinê',
   text: 'Matinê na casa de festas "Bobo Dance": balada das 15h às 20h, sem álcool, com refrigerante quente e luz negra.',
   choices: [
     { t: 'Dançar como se ninguém estivesse vendo', fx: () => { B.skill('danca', 3);
@@ -563,7 +563,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_bico', min: 14, max: 17, p: 0.05, icon: '🧰', title: 'Faz-tudo do bairro',
+  id: 'tn_bico', min: 14, max: 17, p: 0.05, icon: '🧰', dx: 'O bico de faz-tudo', title: 'Faz-tudo do bairro',
   cond: () => !B.hasJob(),
   text: 'Os vizinhos descobriram que você "mexe com tecnologia" e "tem braço bom". Começaram a chover pedidos de bico.',
   choices: [
@@ -659,7 +659,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_curtida_2', min: 13, max: 19, p: 0.4, icon: '💌', title: 'Conversa até as 3h',
+  id: 'tn_curtida_2', min: 13, max: 19, p: 0.4, icon: '💌', dx: 'Conversa de madrugada com crush', title: 'Conversa até as 3h',
   cond: G => sagaEm('curtida', 'conversa')(G) && !B.partner() && !!crushCurtida(),
   setup: need('n', crushCurtida),
   text: (G, c) => `Você e ${B.first(c.n)} conversam todo dia até as 3h da manhã. Áudios, memes, playlists. Chegou a hora de chamar pra sair?`,
@@ -852,7 +852,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_oculos', min: 12, max: 17, p: 0.04, icon: '👓', title: 'Tudo embaçado',
+  id: 'tn_oculos', min: 12, max: 17, p: 0.04, icon: '👓', dx: 'Os primeiros óculos', title: 'Tudo embaçado',
   cond: () => !B.hasDisease('miopia') && !B.flag('tn_oculos'),
   text: 'Você percebeu que precisa apertar os olhos pra ler o cardápio da lanchonete. O oftalmologista confirmou: grau.',
   choices: [
@@ -867,7 +867,7 @@ B.ev({
 // --- mini-saga: as fases ---
 const FASE = { emo: 'emo', fitness: 'fitness', cult: 'intelectual de cafeteria', kpop: 'k-pop' };
 B.ev({
-  id: 'tn_fase_1', min: 13, max: 16, p: 0.05, icon: '🎭', title: 'Quem sou eu?',
+  id: 'tn_fase_1', min: 13, max: 16, p: 0.05, icon: '🎭', dx: 'A crise de “quem sou eu?”', title: 'Quem sou eu?',
   text: 'Crise de identidade: você se olhou no espelho e decidiu que precisa de uma personalidade nova. Urgente.',
   choices: [
     { t: 'Fase emo: franja no olho e tudo preto', fx: () => { saga('fase', 'emo'); B.skill('escrita', 2); S('hap', 3); return 'Franja cobrindo meio rosto, unha preta e poemas tristes no caderno. Sua avó pergunta toda semana se você está doente.'; } },
@@ -1056,7 +1056,7 @@ const finalEsports = (bonus, texto) => {
   S('hap', -4); return `${texto} Vice-campeões. Perderam no último segundo porque alguém (não você, jura) foi ao banheiro. Mesmo assim, o shopping inteiro aplaudiu.`;
 };
 B.ev({
-  id: 'tn_esports_2', min: 14, max: 18, p: 0.4, icon: '🏆', title: 'A grande final',
+  id: 'tn_esports_2', min: 14, max: 18, p: 0.4, icon: '🏆', dx: 'A final de e-sports', title: 'A grande final',
   cond: sagaEm('esports', 'atk', 'sup', 'tec'),
   text: 'Seu time chegou à final presencial do "Bobo Legends", numa arena montada no shopping. Tem até narrador gritando.',
   choices: [
@@ -1171,7 +1171,7 @@ const IDOLOS = [
 const idolo = () => IDOLOS[B.flag('tn_fa_idolo') || 0] || IDOLOS[0];
 
 B.ev({
-  id: 'tn_fa_1', min: 12, max: 16, p: 0.05, icon: '⭐', title: 'Fã número 1',
+  id: 'tn_fa_1', min: 12, max: 16, p: 0.05, icon: '⭐', dx: 'Fã número 1', title: 'Fã número 1',
   setup: () => ({ i: B.rand(0, IDOLOS.length - 1) }),
   text: (G, c) => `Você virou fã ${B.g('obcecado', 'obcecada')} ${IDOLOS[c.i].de}. Paredes cobertas de pôster, playlist em loop e conhecimento enciclopédico sobre o signo, a comida favorita e o nome do cachorro do ídolo.`,
   choices: [
@@ -1267,7 +1267,7 @@ const finalVarzea = (venceu, texto) => {
   S('hap', -5); return `${texto} Vice. A Vila Esperança comemorou na sua cara, mas a resenha com guaraná durou até de noite. Ano que vem tem mais.`;
 };
 B.ev({
-  id: 'tn_varzea_2', min: 13, max: 18, p: 0.4, icon: '🏆', title: 'Final do campeonato',
+  id: 'tn_varzea_2', min: 13, max: 18, p: 0.4, icon: '🏆', dx: 'A final do time do bairro', title: 'Final do campeonato',
   cond: sagaEm('varzea', 'jogador', 'goleiro', 'tecnico'),
   text: 'Final contra a arquirrival Vila Esperança. Arquibancada de tijolo lotada, churrasquinho na esquina e empate no último minuto. Vai pros pênaltis!',
   choices: [
@@ -1436,7 +1436,7 @@ B.ev({
 
 // --- mini-saga: o gato secreto ---
 B.ev({
-  id: 'tn_gato_1', min: 12, max: 16, p: 0.04, icon: '🐈', title: 'Hóspede secreto',
+  id: 'tn_gato_1', min: 12, max: 16, p: 0.04, icon: '🐈', dx: 'O gato escondido no quarto', title: 'Hóspede secreto',
   cond: () => pais().length > 0 && !B.npcs('pet').length,
   setup: () => ({ n: B.pick(['Sushi', 'Paçoca', 'Tapioca', 'Bigode', 'Fumaça', 'Pipoca']) }),
   text: () => `Você achou um gatinho miando na chuva. Problema: ${quem('já disse', 'já disseram', false)} mil vezes que bicho em casa, nem pensar.`,
@@ -1451,7 +1451,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_gato_2', min: 12, max: 17, p: 0.45, icon: '🙀', title: 'O gato subiu na mesa',
+  id: 'tn_gato_2', min: 12, max: 17, p: 0.45, icon: '🙀', dx: 'O gato escondido apareceu', title: 'O gato subiu na mesa',
   cond: G => sagaEm('gato', 'escondido')(G) && pais().length > 0,
   setup: () => ({ p: par(), n: B.flag('tn_gato_nome') || 'Bigode' }),
   text: (G, c) => `${c.n}, o gato secreto, apareceu no meio do jantar, desfilou em cima da mesa e roubou o frango do prato ${B.gp(c.p, 'do seu pai', 'da sua mãe')}.`,

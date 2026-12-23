@@ -87,7 +87,7 @@ const escreve = (G, p, usados) => {
   return [p.id, k, z, d.x ? d.x() : 0, (IG.PP[st(G).pp[p.id]] || IG.PP.guarda).ob];
 };
 B.ev({
-  id: 'ig_lata', min: 15, max: 17, p: 0, icon: '🍪', title: 'A lata',
+  id: 'ig_lata', min: 15, max: 17, p: 0, icon: '🍪', dx: 'A lata enterrada', title: 'A lata',
   cond: G => L.pode(G),
   setup: G => {
     if (!L.pode(G)) return null;
@@ -119,7 +119,7 @@ const pronto = (G, cap, c) => {
 };
 const dito = (k, c) => tx(FR[k].t, { a: c.q }).replace(/“(.+?)”/g, '‘$1’'); // o código entre aspas dentro de uma frase entre aspas
 const frase = (G, c, cap) => ({
-  icon: '✍️', title: 'Agora a frase', text: `Você pôs ${cap.ob}. Falta a frase. Ninguém mostra a sua, ninguém lê a dos outros.`,
+  icon: '✍️', dx: 'A lata da turma', title: 'Agora a frase', text: `Você pôs ${cap.ob}. Falta a frase. Ninguém mostra a sua, ninguém lê a dos outros.`,
   choices: c.fs.map(k => ({ t: '“' + dito(k, c) + '”', fx: () => { cap.f = dito(k, c); cap.fk = k; if (FR[k].c) cap.fa = c.q.id; return pronto(G, cap); } })).concat([{
     t: 'Escrever a minha', fx: async () => {
       const v = await B.ui.ask('A sua frase', `Só vai ser lida em ${cap.o}.`, '', { icon: '✍️', max: 90, placeholder: 'Escreva para a turma do futuro', ok: 'Dobrar o papel' });

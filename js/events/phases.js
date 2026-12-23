@@ -472,7 +472,7 @@ B.ev({
   id: 'ph_p_crise', min: 33, max: 40, p: 0.03, chain: true,
   cond: G => livre(G),
   setup: () => ({ q: one(B.friends().concat(B.npcs('irmao'), B.parents().filter(p => !p.away)).filter(p => p.age >= 18)) }),
-  icon: '🌙', title: 'Três da manhã',
+  icon: '🌙', dx: 'A pergunta das três da manhã', title: 'Três da manhã',
   text: () => `Três da manhã. Você acordou com uma pergunta na cabeça, alta como alarme de carro: "O que é que eu fiz da minha vida?". ${B.hasJob() ? 'O trabalho começa em cinco horas.' : 'O teto não respondeu.'}`,
   choices: [
     { t: 'Fazer uma lista de sonhos', fx: () => { S('hap', 4); S('int', 1); return ok('Você escreveu catorze sonhos num papel de pão. Riscou três por serem impossíveis, dois por serem caros e circulou um: "aprender a fazer pão". Já é um começo.'); } },
@@ -484,7 +484,7 @@ B.ev({
 B.ev({
   id: 'ph_p_exame', min: 41, max: 50, p: 0.03, chain: true,
   cond: G => livre(G),
-  icon: '🩺', title: 'Exame de rotina',
+  icon: '🩺', dx: 'Os exames de rotina', title: 'Exame de rotina',
   text: 'O médico olhou sua ficha, olhou pra você e disse: "Nessa idade, check-up todo ano, viu?". Te entregou um pedido com tantos exames que parecia lista de casamento.',
   choices: [
     { t: 'Fazer todos, com jejum e tudo', fx: () => { S('hea', 4); S('hap', 1); return ok('Doze horas de jejum, três tubinhos de sangue e um potinho levado num saquinho discreto. Resultado: tudo em ordem, só o colesterol "beliscando o limite". O médico mandou trocar o torresmo pela caminhada.'); } },
@@ -496,7 +496,7 @@ B.ev({
   id: 'ph_p_paisvelhos', min: 51, max: 60, p: 0.03, chain: true,
   cond: G => livre(G) && B.parents().some(p => !p.away && p.age >= 75),
   setup: () => { const p = umPai(75); return p ? { p } : null; },
-  icon: '🧓', title: 'O tempo passou pra eles também',
+  icon: '🧓', dx: 'A memória falhando na família', title: 'O tempo passou pra eles também',
   text: (G, c) => `${c.p.rel === 'mae' ? 'Sua mãe' : 'Seu pai'}, ${F(c.p)}, contou a mesma história três vezes no mesmo almoço e se confundiu no caminho de volta da padaria. "Coisa da idade", disse o médico. Você ficou pensando nisso a semana inteira.`,
   choices: [
     { t: (G, c) => `Passar mais domingos com ${ele(c.p)}`, fx: (G, c) => { B.bond(c.p, 8); S('hap', 3); return ok(`Você passou a almoçar com ${F(c.p)} todo domingo. A história se repete, o almoço também, e você descobriu que não cansa de nenhum dos dois.`); } },
@@ -663,7 +663,7 @@ B.ev({
     const s = st(G); s.vj = G.me.age; s.vjn = (s.vjn || 0) + 1;
     return { d, p, inv, n: semJobHa(G), k: p ? num(0, 2) : B.pick([0, 2]) }; // almoço de domingo só com gente da sua vida
   },
-  icon: '📞', title: 'Indicação de emprego',
+  icon: '📞', dx: 'A indicação de emprego', title: 'Indicação de emprego',
   text: (G, c) => {
     const cargo = low(B.jt(c.d.ladder[0][0])), L = lugarDe(c.d), sal = R$(P(c.d.ladder[0][1]));
     const Quem = c.p ? B.cap(quemRel(c.p)) : `${c.inv[1]}, ${c.inv[2]},`;
@@ -708,7 +708,7 @@ B.ev({
     const s = st(G); s.va = G.me.age; s.van = (s.van || 0) + 1;
     return { q, f, bicho, k: B.pick(ks), fila: B.pick(FILAS), curso: B.pick(CURSOS) };
   },
-  icon: '💘', title: 'Alguém interessante',
+  icon: '💘', dx: (G, c) => c.q && `Você e ${c.q.first}`, title: 'Alguém interessante',
   text: (G, c) => {
     const nm = `${c.q.first} (${c.q.age} anos${c.q.job ? ', ' + low(c.q.job) : ''})`;
     if (c.k === 'amigo' && c.f) return `${F(c.f)} inventou um jantar "sem segundas intenções" e, por acaso, sentou você ao lado de ${nm}. Vocês riram das mesmas piadas ruins a noite inteira, e ${F(c.f)} fingiu muita surpresa.`;

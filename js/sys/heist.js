@@ -417,7 +417,7 @@ const juv = () => B.age() < 18 || /Socioeducativo/.test((B.G.prison && B.G.priso
 // ----- para quem tem ficha / histórico de golpes -----
 B.ev({ id: 'cr_detetive_cola', min: 18, max: 90, p: 0.07, once: false, cond: G => free(G) && crook(G) && (heat(G) >= 15 || G.record.length > 0),
   setup: () => ({ d: B.pick(['um vendedor de pipoca', 'uma estátua viva', 'um entregador de pizza', 'um arbusto ambulante', 'uma vovó do tricô']) }),
-  icon: '🕵️', title: 'Na sua cola',
+  icon: '🕵️', dx: 'O detetive na sua cola', title: 'Na sua cola',
   text: (G, c) => `Faz uma semana que ${c.d} te segue por todo lado. O disfarce é ótimo, mas o bigode é falso e tem uma antena saindo do chapéu. É ${N().o} ${N().n}, ${N().o === 'a' ? 'a policial mais teimosa' : 'o policial mais teimoso'} da Bobolândia.`,
   choices: [
     { t: 'Despistar no shopping', fx: () => { H.meet(); if (B.chance(0.55 + (B.trait('atleta') ? 0.15 : 0))) { H.addHeat(-15); return { t: 'Você entrou no provador, trocou de casaco três vezes e saiu pela loja de colchões. Despistad' + B.o() + '!', c: 'good' }; } H.addHeat(5); return { t: `Você se perdeu no shopping. ${N().O} ${N().n} te achou na praça de alimentação e ainda pagou seu pastel.`, c: 'bad' }; } },
@@ -427,7 +427,7 @@ B.ev({ id: 'cr_detetive_cola', min: 18, max: 90, p: 0.07, once: false, cond: G =
 
 B.ev({ id: 'cr_comparsa_volta', min: 20, max: 90, p: 0.05, once: false, cond: G => free(G) && crook(G),
   setup: G => { const ex = hs(G).ex && hs(G).ex.length ? B.pick(hs(G).ex) : null; const g = ex ? ex.g : B.pick(['m', 'f']); return { p: ex || { first: B.firstName(g, G.country), nick: B.pick(['Bigode', 'Tampinha', 'Ligeirinho', 'Cabeção']), g }, k: B.rand(0, 2), v: B.price(B.rand(2, 8) * 1000) }; },
-  icon: '🧳', title: 'Um velho conhecido',
+  icon: '🧳', dx: 'O comparsa voltou', title: 'Um velho conhecido',
   text: (G, c) => `${c.p.first} "${c.p.nick}", ${cg(c.p, 'seu antigo comparsa', 'sua antiga comparsa')}, apareceu na sua porta com uma mala e um sorriso amarelo: "${['Tô precisando de uma grana emprestada. Te pago no próximo golpe, palavra!', 'Tenho um plano infalível. Só falta você.', 'Virei coach! Quer comprar meu curso Do Crime ao Milhão?'][c.k]}"`,
   choices: [
     { t: (G, c) => `Emprestar ${B.fmt(c.v)}`, cond: (G, c) => c.k === 0 && G.money >= c.v, fx: (G, c) => { B.money(-c.v); if (B.chance(0.3)) { B.money(c.v * 2); return { t: `Milagre: ${c.p.first} voltou um mês depois e te pagou o dobro. "Juros de amizade."`, c: 'good' }; } return { t: `${c.p.first} sumiu com o dinheiro. Às vezes manda um áudio de 8 minutos dizendo que "tá quase".`, c: 'bad' }; } },
@@ -438,7 +438,7 @@ B.ev({ id: 'cr_comparsa_volta', min: 20, max: 90, p: 0.05, once: false, cond: G 
   ] });
 
 B.ev({ id: 'cr_reconhecido', min: 18, max: 95, p: 0.05, cond: G => free(G) && (G.record.length > 0 || hs(G).legend >= 10),
-  icon: '👵', title: 'Eu conheço você!',
+  icon: '👵', dx: 'Reconheceram você na rua', title: 'Eu conheço você!',
   text: () => `Na fila do pão, uma senhora apertou os olhos, apontou e gritou: "EU CONHEÇO VOCÊ! Você é ${B.g('aquele', 'aquela')} do jornal!" A fila inteira se virou.`,
   choices: [
     { t: () => `Dizer que é ${B.g('seu gêmeo', 'sua gêmea')} do mal`, fx: () => { if (B.chance(0.6)) return `Ela acreditou e ainda deu um conselho: "Não fica igual ${B.g('ao seu irmão', 'à sua irmã')}, hein?"`; H.addHeat(5); return { t: 'Ela não acreditou e tirou uma selfie com você "pra mostrar pras amigas".', c: 'bad' }; } },
@@ -456,7 +456,7 @@ B.ev({ id: 'cr_documentario', min: 20, max: 95, p: 0.06, cond: G => free(G) && (
   ] });
 
 B.ev({ id: 'cr_bobao_cafe', min: 22, max: 85, p: 0.05, cond: G => free(G) && met(G) && hs(G).ok >= 1 && !hs(G).reformed && !hs(G).bobao.ret,
-  icon: '☕', title: 'Café com o inimigo',
+  icon: '☕', dx: 'Café com o delegado', title: 'Café com o inimigo',
   text: () => `O Delegado Bobão te chamou para um café na padaria. Mexendo o açúcar bem devagar, ele propôs: "Você é ${B.g('bom', 'boa')} nisso. Que tal trabalhar do lado certo? Preciso de alguém que pense como bandido."`,
   choices: [
     { t: () => `Aceitar e virar ${B.g('consultor', 'consultora')} da polícia`, fx: () => { const S = H.st(); S.reformed = true; S.heat = 0; B.stat('karma', 10); const v = B.price(B.rand(40000, 90000)); B.money(v); B.memory(`Virou ${B.g('consultor', 'consultora')} da polícia`, '☕'); return { t: `Agora você ensina a polícia a pegar gente como... você. Ganhou ${B.fmt(v)} no primeiro ano, e o café é de graça.`, c: 'good' }; } },
@@ -474,7 +474,7 @@ B.ev({ id: 'cr_bobao_aposenta', min: 25, max: 100, p: 0.05, cond: G => free(G) &
   ] });
 
 B.ev({ id: 'cr_ficha_emprego', min: 18, max: 65, p: 0.05, cond: G => free(G) && G.record.length > 0 && !G.job,
-  icon: '📋', title: 'A pergunta da ficha',
+  icon: '📋', dx: 'A pergunta sobre a ficha', title: 'A pergunta da ficha',
   text: G => `Na entrevista de emprego, a moça do RH sorriu: "Só uma formalidade: você tem antecedentes criminais?" Ela já estava com a sua ficha impressa na mão. ${G.record.length >= 2 ? 'Eram quatro páginas, frente e verso.' : 'Era uma página só, mas em letra bem grande.'}`,
   choices: [
     { t: 'Contar a verdade', fx: () => { B.stat('karma', 3); if (B.chance(0.45)) { B.stat('hap', 5); return { t: 'Ela gostou da sinceridade e te indicou para um programa de reinserção. Você saiu de lá com uma cesta básica e esperança.', c: 'good' }; } B.stat('hap', -3); return { t: 'Ela agradeceu a sinceridade e disse que "entraria em contato". Não entrou.', c: 'bad' }; } },
@@ -515,12 +515,12 @@ B.ev({ id: 'cr_bobao_cartao', min: 19, max: 100, p: 0.04, once: false, icon: '�
 
 B.ev({ id: 'cr_ex_cela', min: 20, max: 85, p: 0.05, cond: G => free(G) && (G.flags.prisonTimes || 0) >= 1,
   setup: () => ({ v: B.price(10000) }),
-  icon: '🍲', title: 'Sabor da Liberdade',
+  icon: '🍲', dx: 'A colega de cela com negócio próprio', title: 'Sabor da Liberdade',
   text: () => `${B.g('Seu ex-colega de cela, o Marretinha', 'Sua ex-colega de cela, a Marretinha')}, abriu um restaurante chamado "Sabor da Liberdade" e quer você de ${B.g('sócio', 'sócia')}: "A comida é igual à da cadeia, só que boa."`,
   choices: [
-    { t: (G, c) => `Investir ${B.fmt(c.v)}`, cond: (G, c) => G.money >= c.v, fx: (G, c) => { B.money(-c.v); if (B.chance(0.55)) { const v = Math.round(c.v * B.randf(2, 4)); B.money(v); return { t: `O restaurante bombou! A fila dobra o quarteirão pela "lasanha da liberdade". Você já recebeu ${B.fmt(v)}.`, c: 'good' }; } return { t: 'O restaurante fechou em três meses. O Marretinha te devolveu o investimento em marmitas.', c: 'bad' }; } },
-    { t: 'Ajudar na divulgação', fx: () => { B.stat('karma', 3); B.stat('hap', 3); B.followers(B.rand(50, 400)); return { t: 'Você postou uma foto do prato do dia. Ele mandou trinta marmitas de agradecimento.', c: 'good' }; } },
-    { t: 'Desejar boa sorte', fx: () => 'Ele te deu um abraço de urso e uma coxinha.' }
+    { t: (G, c) => `Investir ${B.fmt(c.v)}`, cond: (G, c) => G.money >= c.v, fx: (G, c) => { B.money(-c.v); if (B.chance(0.55)) { const v = Math.round(c.v * B.randf(2, 4)); B.money(v); return { t: `O restaurante bombou! A fila dobra o quarteirão pela "lasanha da liberdade". Você já recebeu ${B.fmt(v)}.`, c: 'good' }; } return { t: B.g('O restaurante fechou em três meses. O', 'O restaurante fechou em três meses. A') + ' Marretinha te devolveu o investimento em marmitas.', c: 'bad' }; } },
+    { t: 'Ajudar na divulgação', fx: () => { B.stat('karma', 3); B.stat('hap', 3); B.followers(B.rand(50, 400)); return { t: `Você postou uma foto do prato do dia. ${B.g('Ele', 'Ela')} mandou trinta marmitas de agradecimento.`, c: 'good' }; } },
+    { t: 'Desejar boa sorte', fx: () => `${B.g('O', 'A')} Marretinha te deu um abraço de urso e uma coxinha.` }
   ] });
 
 B.ev({ id: 'cr_convite', min: 25, max: 85, p: 0.06, cond: G => free(G) && hs(G).legend >= 45 && !hs(G).reformed,
@@ -534,7 +534,7 @@ B.ev({ id: 'cr_convite', min: 25, max: 85, p: 0.06, cond: G => free(G) && hs(G).
 
 B.ev({ id: 'cr_heranca', min: 16, max: 70, p: 0.25, cond: G => free(G) && !!G.flags.cr_heir,
   setup: G => ({ h: G.flags.cr_heir }),
-  icon: '📦', title: 'A caixa no sótão',
+  icon: '📦', dx: 'A caixa do crime no sótão', title: 'A caixa no sótão',
   text: (G, c) => `No sótão, você achou uma caixa ${c.h.g === 'f' ? 'da sua mãe' : 'do seu pai'}: um quadro de cortiça, fotos de cofres, barbante vermelho e um bilhete: "Para continuar o legado${c.h.alias ? ` de '${c.h.alias}'` : ''}. Ou não."`,
   choices: [
     { t: 'Seguir os passos da família', fx: (G, c) => { const S = H.st(); S.legend = B.clamp(S.legend + Math.round((c.h.legend || 0) / 3)); B.stat('karma', -3); return 'Você herdou a fama no submundo... e uma agenda cheia de contatos duvidosos.'; } },
@@ -544,7 +544,7 @@ B.ev({ id: 'cr_heranca', min: 16, max: 70, p: 0.25, cond: G => free(G) && !!G.fl
 
 // ----- para todos -----
 B.ev({ id: 'cr_celular', min: 18, max: 85, p: 0.03, cond: free,
-  icon: '📱', title: 'Cadê meu celular?',
+  icon: '📱', dx: 'O celular sumido no show', title: 'Cadê meu celular?',
   text: 'No meio do show de pagode, você colocou a mão no bolso e... nada. Seu celular sumiu. Só sobrou um chiclete e um recibo de farmácia.',
   choices: [
     { t: 'Rastrear pelo aplicativo', fx: () => { if (B.chance(0.45)) { const v = B.price(B.rand(200, 450)); B.money(-v); return { t: `O mapa mostrou o celular numa feira do rolo. Você comprou ele de volta por ${B.fmt(v)}. Pelo menos veio com capinha nova.`, c: 'good' }; } B.money(-B.price(2500)); return { t: 'O celular aparecia num lugar diferente a cada minuto. Você desistiu quando ele apareceu no meio do mar e comprou outro.', c: 'bad' }; } },
@@ -584,7 +584,7 @@ B.ev({ id: 'cr_bilhete', min: 18, max: 90, p: 0.03, cond: free,
 B.ev({ id: 'cr_guinchado', min: 18, max: 90, p: 0.04, once: false, cond: G => free(G) && G.assets.some(a => a.kind === 'carro' && !a.impounded),
   setup: G => { const car = B.pick(G.assets.filter(a => a.kind === 'carro' && !a.impounded)); return car ? { car } : null; },
   icon: '🚛', title: 'Cadê o carro?',
-  text: (G, c) => `Você saiu do mercado e seu ${c.car.name || 'carro'} não estava mais lá. No lugar, uma plaquinha: "Guinchado: guia rebaixada". A guia era tão rebaixada que nem dava pra ver.`,
+  text: (G, c) => `Você saiu do mercado e a vaga estava vazia: nada de ${c.car.name || 'carro'}. No chão, uma plaquinha: "Guinchado: guia rebaixada". A guia era tão rebaixada que nem dava pra ver.`,
   choices: [
     { t: 'Pagar o pátio', fx: () => { const v = B.price(B.rand(600, 1500)); B.money(-v); return { t: `Você pagou ${B.fmt(v)} entre guincho, diárias e uma "taxa de liberação" que ninguém soube explicar.`, c: 'bad' }; } },
     { t: 'Discutir com o agente de trânsito', fx: () => { if (B.chance(0.25)) { B.stat('hap', 5); return { t: 'Você argumentou tão bem que o agente pediu desculpas e liberou o carro de graça. Milagre!', c: 'good' }; } B.money(-B.price(1800)); B.stat('hap', -4); return { t: 'Você discutiu, ele multou. Depois multou de novo, "por excesso de argumento".', c: 'bad' }; } },

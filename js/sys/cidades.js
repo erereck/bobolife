@@ -268,15 +268,15 @@ const mudar = async city => {
   if (longeT) famT.push(longeT);
   const pet = B.npcs('pet').find(p => p.alive !== false && (p.species === 'Cachorro' || p.species === 'Gato'));
   if (pet) famT.push(`${B.gp(pet, 'O', 'A')} ${B.first(pet)} estranhou a casa nova por uma semana e depois escolheu o melhor canto do sofá.`);
-  if (famT.length) B.log(famT.join(' '));
+  if (famT.length) B.log(famT.join(' '), '', { com: /^🚚/ });
   if (volta) B.log(`🏡 De volta ${ao(city)}, a terra natal. Você reconheceu tudo e, ao mesmo tempo, nada. O cheiro de ${f.co[0]} na rua continua o mesmo.`, 'good');
   else {
     B.log(`🧭 Primeira semana ${em(city)}. ${fresh('cd_clima', climaArr(f, city))} ${comidaPrimeira(f, city)}`);
-    B.log(licao(f, city));
-    if (natal && natal !== city) B.log(`Saudade ${de(natal)}: ${fresh('cd_saud', [() => `você já sente falta de ${FICHA[natal].co[0]} e do jeito de falar de lá.`, () => `a primeira coisa que você procurou foi um lugar que fizesse ${FICHA[natal].co[0]} do jeito de casa. Não achou.`, () => 'você ainda diz "lá em casa" querendo dizer a cidade inteira.'])()}`);
+    B.log(licao(f, city), '', { com: 1 });
+    if (natal && natal !== city) B.log(`Saudade ${de(natal)}: ${fresh('cd_saud', [() => `você já sente falta de ${FICHA[natal].co[0]} e do jeito de falar de lá.`, () => `a primeira coisa que você procurou foi um lugar que fizesse ${FICHA[natal].co[0]} do jeito de casa. Não achou.`, () => 'você ainda diz "lá em casa" querendo dizer a cidade inteira.'])()}`, '', { com: 1 });
   }
-  if (G.job && !B.officeJob(G)) B.log(fresh('cd_trab2', ['O trabalho veio junto. Os clientes são outros, e as reclamações são as mesmas.', 'Na primeira semana de trabalho, você se perdeu três vezes e aprendeu a cidade inteira.', 'No serviço, já te deram um apelido. É o nome da sua cidade.']));
-  else if (G.job) B.log(fresh('cd_trab', ['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']));
+  if (G.job && !B.officeJob(G)) B.log(fresh('cd_trab2', ['O trabalho veio junto. Os clientes são outros, e as reclamações são as mesmas.', 'Na primeira semana de trabalho, você se perdeu três vezes e aprendeu a cidade inteira.', 'No serviço, já te deram um apelido. É o nome da sua cidade.']), '', { com: 1 });
+  else if (G.job) B.log(fresh('cd_trab', ['No trabalho, você conseguiu transferência. O crachá novo veio com o seu nome escrito errado.', 'No trabalho, o chefe aceitou o remoto "por enquanto". Já faz uns meses.', 'No trabalho, a transferência saiu. A mesa nova é perto do ar-condicionado, para o bem e para o mal.']), '', { com: 1 });
   else if (G.edu && ['facul', 'tecnico', 'pos'].includes(G.edu.stage)) B.log('Você transferiu a matrícula. A secretaria pediu sete documentos e uma foto 3x4 que ninguém tinha.');
   const resumo = volta ? `🚚 Você voltou ${pra(city)}, a terra natal. ${casa}` : `🚚 Vida nova ${em(city)}! ${casa} ${fam.n ? 'A família foi junto, e as caixas' : 'As caixas'} vão ficar no corredor por pelo menos um ano.`;
   return { t: resumo, icon: '🚚', c: 'good', nolog: true };
@@ -410,7 +410,11 @@ B.on('year', G => {
   // o salário que de fato entrou neste ano (o career.js paga antes, na ordem 40)
   const sal = y.salPaid || 0;
   if (sal > 0) { const d = Math.round(sal * (f.sa - 1) * 0.5); if (d > 0) B.earn(d); else if (d < 0) B.money(d); if (d) y.cdSal = d; }
-  if ((G.home || G.rent) && B.chance(0.05)) B.log(`Custo de vida ${em(G.city)}: ${f.ca >= 1.05 ? B.pick(['pesou um pouco mais no bolso este ano.', 'a feira ficou mais cara de novo.', 'até o cafezinho da padaria subiu.']) : f.ca <= 0.95 ? B.pick(['o dinheiro rendeu mais que o esperado.', 'a feira continua em conta, e você agradece.']) : B.pick(['na média, sem susto.', 'nada de muito novo no bolso.'])}`);
+  const s = cdSt(G);
+  if ((G.home || G.rent) && G.year - (s.cvY || 0) >= 9 && B.chance(0.08)) { s.cvY = G.year;
+    B.log(f.ca >= 1.05 ? fresh('cd_caro', [`Custo de vida ${em(G.city)}: até o cafezinho da padaria subiu.`, `Viver ${em(G.city)} pesou mais no bolso este ano. Você passou a olhar o preço antes de olhar o queijo.`, `O aluguel dos vizinhos virou assunto de elevador ${em(G.city)}. Ninguém entende como os outros pagam.`, `Na feira ${em(G.city)}, você perguntou o preço do tomate e fingiu que só estava curios${B.o()}.`])
+      : f.ca <= 0.95 ? fresh('cd_barato', [`Custo de vida ${em(G.city)}: a feira continua em conta, e você agradece.`, `O dinheiro rendeu mais que o esperado ${em(G.city)}. Sobrou para o pastel e para o caldo de cana.`, `Um parente de fora veio visitar, viu os preços ${em(G.city)} e perguntou se tinha casa para alugar na sua rua.`, `Você fez as contas do ano e sobrou um pouco. Uma das vantagens de morar ${em(G.city)}.`])
+        : fresh('cd_medio', [`Custo de vida ${em(G.city)}: na média, sem susto.`, `As contas do ano ${em(G.city)} fecharam quase iguais às do ano passado. Você conferiu duas vezes, de tão estranho.`, `O mercado ${em(G.city)} trocou o tamanho do pacote e manteve o preço. Você reparou.`]), '', { so: 1 }); }
 }, 60);
 
 // ======================================================================

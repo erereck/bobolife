@@ -66,11 +66,12 @@ const DIMS = {
     h12: { f: 'Anda na rua ao meio-dia', q: 'rua ao meio-dia', l: 'Meio-dia', p: [() => 'A câmera de um portão marcou a hora: meio-dia em ponto, com sol na cabeça.', () => 'Foi ao meio-dia, na hora em que só anda na rua quem gosta.'] },
     h2: { f: 'Só dorme depois das 2h da manhã', q: 'de pé às 2h', l: '2h da manhã', p: [() => 'A câmera de um portão marcou a hora: 2h da manhã.', () => 'Um bebê acordou às 2h da manhã, e a mãe viu da janela um vulto passando.'] } } },
   oculos: { c: 't', i: '👓', av: 1, v: {
-    s: { f: 'Usa óculos', q: 'usa óculos', l: 'Usa óculos', p: [x => `Uma testemunha viu de longe. Do rosto, só lembra que ${lc(x.quem)} usa óculos.`, x => `O farol de um carro bateu no rosto de ${lc(x.quem)}: brilhou um par de óculos.`] },
-    n: { f: 'Não usa óculos', q: 'sem óculos', l: 'Sem óculos', p: [x => `Uma testemunha viu de longe. Do rosto, só lembra que ${lc(x.quem)} não usa óculos.`, x => `O farol de um carro bateu no rosto de ${lc(x.quem)}: nada de óculos.`] } } },
+    s: { f: 'Usa óculos', q: 'usa óculos', l: 'Usa óculos', p: [x => `Uma testemunha viu de longe. Do rosto, só lembra que ${lc(x.quem)} usa óculos.`, x => `O farol de um carro bateu no rosto ${deQ(x.quem)}: brilhou um par de óculos.`] },
+    n: { f: 'Não usa óculos', q: 'sem óculos', l: 'Sem óculos', p: [x => `Uma testemunha viu de longe. Do rosto, só lembra que ${lc(x.quem)} não usa óculos.`, x => `O farol de um carro bateu no rosto ${deQ(x.quem)}: nada de óculos.`] } } },
   cabelo: { c: 't', i: '💇', av: 1, v: Object.fromEntries([['esc', 'escuro'], ['cas', 'castanho'], ['loi', 'loiro'], ['rui', 'ruivo'], ['bra', 'branco']].map(([k, n]) => [k, { f: `Cabelo ${n}`, q: `cabelo ${n}`, l: `Cabelo ${n}`, p: [x => `Ficou um fio de cabelo ${n} ${x.onde}.`, () => `O vento levou o gorro na esquina, e uma testemunha viu: cabelo ${n}.`] }])) }
 };
 const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+const deQ = s => (/^(o|a|os|as) /i.test(s) ? 'd' : 'de ') + lc(s);
 const MEDO = {
   alt: { f: 'Tem medo de altura', q: 'medo de altura', l: 'Subiu bem alto', p: 'Para fazer aquilo, foi preciso subir uma escada de três metros. Quem tem medo de altura está fora.' },
   esc: { f: 'Tem medo de escuro', q: 'medo de escuro', l: 'Rua sem luz', p: 'A rua inteira estava sem luz, e aconteceu do mesmo jeito. Quem tem medo de escuro está fora.' },
@@ -369,10 +370,23 @@ const TARDE_M = [
   (x, c, n) => `No velório de ${x.NP}, alguém leu um papel que estava na carteira ${x.g('dele', 'dela')}. "${c}" Metade da sala riu, a outra metade fez as contas. Era o mistério ${n}.`,
   (x, c, n) => `${x.NP} deixou uma carta para a rua inteira. Tinha uma página de saudade e uma de confissão: "${c}" Assim acabou o mistério ${n}.`
 ];
+// quem mora longe conta de longe; quem morreu faz tempo já não tem velório
+const TARDE_L = [
+  (x, c) => `${x.NP} te ligou num domingo e, antes de desligar, baixou a voz: "Sabe ${x.ref}? Fui eu. ${c}"`,
+  (x, c) => `Chegou um áudio de ${x.NP}, de quatro minutos. Nos últimos dez segundos: "${cap(x.ref)}. Fui eu. ${c}"`,
+  (x, c) => `No fim de uma chamada de vídeo, ${x.NP} esperou todo mundo sair da tela. "Sabe ${x.ref}? Fui eu. ${c}"`,
+  (x, c) => `Chegou um cartão-postal de ${x.NP}, sem saudação nenhuma: "Sabe ${x.ref}? Fui eu. ${c}"`
+];
+const TARDE_V = [
+  (x, c, n) => `Apareceu no fundo de uma gaveta, anos depois da morte de ${x.NP}, um envelope escrito "agora pode". O mistério ${n} acabou ali: "${c}"`,
+  (x, c, n) => `Uma caixa que tinha sido de ${x.NP} guardava recibos, um rádio sem pilha e um bilhete: "${c}" Acabou assim, com anos de atraso, o mistério ${n}.`,
+  (x, c, n) => `Dentro de um livro que foi de ${x.NP}, alguém achou uma folha dobrada na página 40. "${c}" Era o mistério ${n}.`
+];
 const nomeCaso = c => lc(cs(c).n).replace(/^os /, 'dos ').replace(/^as /, 'das ').replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^todo /, 'de todo ');
 const descobre = (G, c, morto) => {
   const s = c.s[c.r], x = ctx(G, c, s, { id: idade(G, c, s), ref: cs(c).ref || lc(cs(c).n) }), f = falaDe(c, s);
-  const t = morto ? B.freshPick('mq_tardem', TARDE_M)(x, f, nomeCaso(c)) : B.freshPick('mq_tarde', TARDE)(x, f);
+  const q = npcDe(G, s), lg = longeDoCaso(G, c) || (q && !B.perto(q));
+  const t = morto ? (s.x && G.year - s.x[1] >= 2 ? B.freshPick('mq_tardev', TARDE_V) : B.freshPick('mq_tardem', TARDE_M))(x, f, nomeCaso(c)) : lg ? B.freshPick('mq_tardel', TARDE_L)(x, f) : B.freshPick('mq_tarde', TARDE)(x, f);
   B.log(t, 'good'); B.memory(`Ficou sabendo da verdade sobre o mistério ${nomeCaso(c)}`, '🔎', s.i);
   arquiva(G, c, 'soube');
 };

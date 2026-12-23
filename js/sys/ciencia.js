@@ -475,7 +475,7 @@ const OLHO = {
   espelho: 'o próprio reflexo na colher', helio: 'um balão que sobrou da última festa', cheiro: 'o pão que acabava de sair do forno', culpa: 'a foto da mãe na parede, que olhava de volta', quantica: 'um documentário de física que ninguém estava vendo', barbante: 'o barbante do presunto'
 };
 B.ev({
-  id: 'ce_ideia', min: 14, max: 76, p: 0.02, once: false, icon: '💡', title: 'Uma ideia no meio do almoço',
+  id: 'ce_ideia', min: 14, max: 76, p: 0.02, once: false, icon: '💡', dx: 'A ideia no guardanapo', title: 'Uma ideia no meio do almoço',
   cond: G => !fora(G) && !(tem(G) && (G.ce.p || (G.ce.id || 0) >= 2)) && (G.me.int || 0) >= 45 && gente(G, 10).length > 0 && !(B.anoCheio && B.anoCheio(G)),
   setup: G => { const q = B.pick(gente(G, 10)), us = minhas(G).map(I => I.a), a = B.pick(X.PK.filter(k => !us.includes(k))); return { q, a, b: B.pick(X.RK), c: B.pick(X.MK.filter(k => k !== 'gente')) }; },
   text: (G, c) => `${Seu(c.q)} passou o almoço reclamando ${X.PROB[c.a].qx}. Você olhava para ${OLHO[c.b]} e, de repente, parou de mastigar.`,
@@ -538,7 +538,7 @@ const premia = (G, c, k) => {
   return { t: tl, c: 'good', icon: '', title: `Prêmio Bobel ${ct}`, confetti: true, html: `${medalha(ct)}<p>${esc(t)}</p>${plateia(G)}<p class="ce-pe">${esc(I.co ? `O prêmio foi dividido com ${I.co[0]}: ${B.fmt(v)} para cada.` : `O prêmio: ${B.fmt(v)}.`)} O diploma veio com o seu nome certo.</p>` };
 };
 B.ev({
-  id: 'ce_bobel', p: 0, once: false, cond: () => false, icon: '☎️', title: 'O telefone tocou às cinco da manhã', setup: G => (PEND ? Object.assign({}, PEND) : null),
+  id: 'ce_bobel', p: 0, once: false, cond: () => false, icon: '☎️', dx: 'O Prêmio Bobel', title: 'O telefone tocou às cinco da manhã', setup: G => (PEND ? Object.assign({}, PEND) : null),
   text: (G, c) => { const I = acha(G, c.i); if (!I) return ''; return `Era a Academia Real da Bobônia. Você ganhou o Prêmio Bobel ${X.BOBEL_CAT[I.a] || 'de Ciência'}, ${ctx(G, I).por}. Você perguntou que horas eram lá. Também eram cinco da manhã. Ninguém soube explicar.\n\nA família já está comprando mala. O que você vai dizer no discurso?`; },
   choices: [
     { t: 'Agradecer à família, um por um', fx: (G, c) => premia(G, c, 'fam') },

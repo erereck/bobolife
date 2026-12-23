@@ -69,7 +69,9 @@ C.promote = (G, d, byTime) => {
   const base = B.price(d.ladder[j.lvl][1]);
   j.raise = Math.max(0, Math.min(C.RAISE_CAP, old * 1.05 / Math.max(1, base) - 1));
   C.noteBest(G, j);
-  B.log(`Você foi promovid${B.o()} a ${B.jt(d.ladder[j.lvl][0])}${byTime ? ' por tempo de casa' : ''}! 🎉 Novo salário: ${B.fmt(C.salary(G))}/ano.`, 'good big');
+  // por conta própria não há quem promova: quem repara é a clientela
+  if (!B.temFirma(G)) B.log(`${B.freshPick('cr_sobe', [`Agora você é ${B.jt(d.ladder[j.lvl][0])}! 🎉 Ninguém promoveu: a clientela é que espalhou.`, `Você virou ${B.jt(d.ladder[j.lvl][0])}! 🎉 Mudou o cartão de visita antes de contar em casa.`, `De tanto te indicarem, você já é ${B.jt(d.ladder[j.lvl][0])}! 🎉 O preço subiu, e ninguém pechinchou.`, `${B.cap(B.jt(d.ladder[j.lvl][0]))}: é assim que te chamam agora! 🎉 Você fingiu costume.`])} Renda: ${B.fmt(C.salary(G))}/ano.`, 'good big');
+  else B.log(`Você foi promovid${B.o()} a ${B.jt(d.ladder[j.lvl][0])}${byTime ? ' por tempo de casa' : ''}! 🎉 Novo salário: ${B.fmt(C.salary(G))}/ano.`, 'good big');
   B.memory('Promovid' + B.o() + ' a ' + B.jt(d.ladder[j.lvl][0]), '📈');
   B.stat('hap', byTime ? 5 : 8);
   if (j.lvl === d.ladder.length - 1) B.setFlag('topCareer');
@@ -172,11 +174,13 @@ C.hire = (d, how) => {
   // aposentado que volta a trabalhar: o benefício fica suspenso até se aposentar de novo (nada de salário + pensão)
   if (G.flags.retired) { G.flags.retired = false; B.log('Você voltou ao mercado de trabalho. A aposentadoria fica suspensa enquanto durar o emprego.'); }
   if (!((G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) G.career.special = null;
-  const boss = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(35, 65) });
-  boss.job = 'Chefe';
+  // por conta própria não tem contratação nem chefe
+  const aut = !!(B.sys.emprego && B.sys.emprego.aut && B.sys.emprego.aut(G)), boss = aut ? null : B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(35, 65) });
+  if (boss) boss.job = 'Chefe';
   B.npcs('chefe').filter(p => p !== boss).forEach(p => p.rel = 'conhecido');
   B.memory('Contratad' + B.o() + ' como ' + tit, d.icon);
   if (d.concurso) B.setFlag('servidor');
+  if (aut) return { t: `Você começou a trabalhar por conta própria como ${tit}${how ? ' ' + how : ''}${lvl > 0 ? ' (a experiência que você já tinha contou)' : ''}! Renda: ${B.fmt(C.salary(G))}/ano. ${B.freshPick('cr_aut_ini', ['Chefe não tem. Tem cliente, que é parecido.', 'O horário é seu, inclusive o de domingo.', 'No primeiro dia, você se deu bom-dia e começou.'])}`, icon: d.icon, c: 'good big', confetti: true };
   return { t: `Você foi contratad${B.o()} como ${tit}${how ? ' ' + how : ''}${lvl > 0 ? ' (a experiência que você já tinha contou)' : ''}! Salário: ${B.fmt(C.salary(G))}/ano. ${B.gp(boss, 'Seu chefe', 'Sua chefe')} é ${B.name(boss)}.`, icon: d.icon, c: 'good big', confetti: true };
 };
 C.quit = silent => {

@@ -1257,7 +1257,7 @@ const sync = (S, quiet) => {
   else if (C.cond) delete C.cond;
   // pais da escola
   if (schoolKid()) { if (!C.esc) C.esc = mkEsc(S); }
-  else if (C.esc) { delete C.esc; if (!quiet) { const cac = B.kids().slice().sort((x, y) => x.age - y.age)[0]; B.log(`${cac && B.kids().length < 2 ? `${B.first(cac)} saiu` : cac && cac.g === 'f' ? 'Sua caçula saiu' : 'Seu caçula saiu'} do fundamental e você saiu do grupo de pais da escola. Libertação! 🎒`, 'good'); } }
+  else if (C.esc) { delete C.esc; if (!quiet) { const ks = B.kids().slice().sort((x, y) => x.age - y.age), cac = ks[0], bb = cac && cac.age < 6 ? cac : null, sai = bb && ks.find(k => k.age > 14); if (sai) B.log(`${B.first(sai)} saiu do fundamental e você saiu do grupo de pais da escola. Descanso curto: daqui a pouco é a vez de ${B.first(bb)}. 🎒`, 'good'); else if (!bb) B.log(`${cac && B.kids().length < 2 ? `${B.first(cac)} saiu` : cac && cac.g === 'f' ? 'Sua caçula saiu' : 'Seu caçula saiu'} do fundamental e você saiu do grupo de pais da escola. Libertação! 🎒`, 'good'); } }
   // amor
   const pt = B.partner();
   if (pt) { if (!C.amor || C.amor.pid !== pt.id) C.amor = mkAmor(S, pt); else C.amor.nm = pt.first + ' ❤️'; }

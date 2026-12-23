@@ -1811,7 +1811,7 @@ const VOLTA = {
 };
 const anosTxt = n => (n === 1 ? 'um ano' : n + ' anos');
 EVQ({
-  id: 'pq_volta', min: 20, max: 95, p: 0.34, once: false, icon: '🚪', title: 'O mundo é pequeno',
+  id: 'pq_volta', min: 20, max: 95, p: 0.34, once: false, icon: '🚪', dx: 'O reencontro com quem deu “match”', title: 'O mundo é pequeno',
   cond: G => { const s = rd(G); return !!(s && Array.isArray(s.x) && s.x.some(e => G.year - e.y >= 4 && !e.w) && (s.vn || 0) < 2 && livre(G) && adulto(G) && (!s.vy || G.year - s.vy >= 8)); },
   setup: G => {
     const s = rd(G), L = s.x.filter(e => G.year - e.y >= 4 && !e.w && G.year - e.a >= 18 && G.year - e.a <= 92); if (!L.length) return null;
@@ -1843,7 +1843,7 @@ const reabre = (G, c, ch) => {
 
 // "não quero saber disso": a família pergunta uma vez e pronto
 EVQ({
-  id: 'pq_tia', min: 22, max: 60, p: 0.5, icon: '🍮', title: 'A pergunta',
+  id: 'pq_tia', min: 22, max: 60, p: 0.5, icon: '🍮', dx: '“E o coração, como vai?”', title: 'A pergunta',
   cond: G => { const s = rd(G); return !!(s && s.nao && !s.tia && livre(G) && !B.partner() && parente(G)); },
   setup: G => { const f = parente(G); if (!f) return null; rd(G).tia = 1; return { fn: f.n, fid: f.p.id }; },
   text: (G, c) => `${c.fn} esperou a sobremesa para perguntar, com o pudim já no ar: "e o coração, como vai?" A mesa inteira parou de mastigar.`,
@@ -1865,7 +1865,7 @@ const brindeCh = (G, p) => brindeDef(G, p).map(z => ({ t: z.k === 'eu' ? 'Pegar 
 const brinde = (G, p) => { const h = historia(G, p.id); if (!h || h.cas) return; B.popup({ icon: '🎤', title: 'O microfone da festa', text: tx('Depois do bolo, alguém bateu no copo: "e como foi que <esses dois|essas duas> se conheceram?" O microfone começou a rodar pelo salão.', p), choices: brindeCh(G, p), valid: () => { const q = B.npc(p.id); return !!q && q.rel === 'conjuge'; } }); };
 if (PE && PE.wedding && !PE.wedding._pq) { const w0 = PE.wedding; const w = async function (p) { const r = await w0.apply(this, arguments); try { if (r && p && p.rel === 'conjuge' && B.G && !B.G.dead) brinde(B.G, p); } catch (e) { console.error('pq brinde', e); } return r; }; w._pq = true; w._vd = PE.wedding._vd; PE.wedding = w; }
 EVQ({
-  id: 'pq_brinde', min: 18, max: 110, p: 0.95, once: false, icon: '🎤', title: 'O microfone da festa',
+  id: 'pq_brinde', min: 18, max: 110, p: 0.95, once: false, icon: '🎤', dx: 'O brinde no seu casamento', title: 'O microfone da festa',
   cond: G => { const p = rd(G) && parBrinde(G); return !!p && livre(G) && G.me.age - (p.married ?? 0) <= 2; },
   setup: G => { const p = parBrinde(G); return p ? { p } : null; },
   text: (G, c) => tx('Na festa de casamento, depois do bolo, alguém bateu no copo: "e como foi que <esses dois|essas duas> se conheceram?" O microfone começou a rodar.', c.p),
@@ -1876,7 +1876,7 @@ EVQ({
 const netoDe = G => B.npcs('neto').find(k => k.age >= 5 && k.age <= 12 && !k.away);
 const conjHist = G => { const s = rd(G); if (!s) return null; const p = B.spouse(); if (p) return historia(G, p.id) ? p : null; return (G.npcs || []).find(q => !q.alive && q.rel === 'conjuge' && s.s[q.id]) || null; };
 EVQ({
-  id: 'pq_neto', min: 40, max: 110, p: 0.6, icon: '🍪', title: 'A pergunta do lanche',
+  id: 'pq_neto', min: 40, max: 110, p: 0.6, icon: '🍪', dx: 'A história de como se conheceram', title: 'A pergunta do lanche',
   cond: G => { const s = rd(G); return !!(s && !s.nt && livre(G) && conjHist(G) && netoDe(G)); },
   setup: G => { const p = conjHist(G), k = netoDe(G); if (!p || !k) return null; rd(G).nt = 1; return { p, k }; },
   text: (G, c) => tx(`${c.k.first}, ${B.anos(c.k.age)}, largou o biscoito e perguntou: "[vô|vó], como você conheceu {o vô|a vó} %N?" A cozinha ficou esperando.`, c.p),
@@ -1953,10 +1953,10 @@ const TROCA = [
   [/vocês voltaram ao lugar do primeiro encontro\. Virou uma farmácia\. Tiraram foto na porta mesmo assim\./, (s, p) => `vocês foram de novo ${tx(lugar(s.L).em, p)}, como no primeiro encontro.${s.d ? ' Contaram para quem trabalhava lá o que tinha acontecido. Ninguém acreditou.' : ' Pediram as mesmas coisas, para conferir.'}`]
 ];
 const lg0 = B.log;
-B.log = function (t, c) {
+B.log = function (t, c, dica) {
   if (typeof t === 'string' && B.G && B.G.pq && t.includes('primeiro encontro')) {
     try { const p = B.partner(), s = p && historia(B.G, p.id); if (s) for (const [re, f] of TROCA) if (re.test(t)) { t = t.replace(re, () => f(s, p)); break; } } catch (e) { console.error('pq log', e); }
-    return lg0.call(this, t, c);
+    return lg0.call(this, t, c, dica);
   }
   return lg0.apply(this, arguments);
 };

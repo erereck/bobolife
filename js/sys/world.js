@@ -104,7 +104,7 @@ B.on('year', G => {
   const tioV = B.npcs('tio').some(p => !p.away), gritao = tioV || a < 50 ? 'seu tio' : B.npcs('sogro').length || B.spouse() ? 'seu cunhado' : 'o vizinho';
   if (G.year % 4 === 2 && a >= 18 && !longe && !se.br) {
     if (G.flags.selCopa !== G.year && G.flags.selFora !== G.year) {
-      if (G.flags.w_copa !== G.year && B.chance(0.15)) { G.flags.selCopa = G.year; G.flags.quiz_copa_fora = G.year; B.stat('hap', 8); B.log(`🏆 A ${se.n.toUpperCase()} É CAMPEÃ DA COPA DO MUNDO! ${se.flag} Você comemorou até as 4 da manhã.`, 'good'); }
+      if (G.flags.w_copa !== G.year && B.chance(0.15)) { G.flags.selCopa = G.year; G.flags.quiz_copa_fora = G.year; B.stat('hap', 8); const N = se.n.toUpperCase(); B.log(B.freshPick('copa_fora', [`🏆 A ${N} É CAMPEÃ DA COPA DO MUNDO! ${se.flag} Você comemorou até as 4 da manhã.`, `🏆 A ${N} GANHOU A COPA! ${se.flag} A rua inteira buzinou, e você buzinou junto, com a boca.`, `🏆 ${N}, CAMPEÃ DO MUNDO! ${se.flag} Você abraçou uma pessoa que nunca tinha visto e que, por uns dez minutos, foi da família.`, `🏆 A TAÇA É DA ${N}! ${se.flag} No dia seguinte ninguém trabalhou direito, nem quem chegou no horário.`]), 'good'); }
       else if (G.flags.w_copa === G.year || B.chance(0.5)) { G.flags.selFora = G.year; const q = B.cap(gritao); B.cor({ k: 'copa', p: 2, fn: () => B.pick([`A ${se.n} ${se.flag} caiu nas quartas de final da Copa. Luto nacional por 3 dias.`, `A ${se.n} ${se.flag} perdeu nos pênaltis na Copa. ${q} culpou o técnico.`, `A ${se.n} ${se.flag} se despediu da Copa na fase de grupos. Você jura que foi o juiz.`]) }); }
     }
   }
@@ -160,7 +160,7 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_meiaidade', min: 42, max: 52, p: 0.15, icon: '🏍️', title: 'Crise de meia-idade',
+  id: 'w_meiaidade', min: 42, max: 52, p: 0.15, cond: G => G.evDone.a_crise_meia_idade == null, icon: '🏍️', title: 'Crise de meia-idade',
   text: 'Você acordou e percebeu que tem mais passado que futuro. Bateu a crise de meia-idade.',
   choices: [
     { t: 'Comprar uma moto esportiva', fx: () => { const c = B.price(85000); if (!B.pay(c)) return { t: 'Você queria uma moto, mas comprou um capacete e ficou nisso.', c: 'bad' }; B.addItem({ kind: 'carro', name: 'Moto da crise', icon: '🏍️', value: c, price: c, cond: 100 }); B.stat('hap', 12); return { t: 'Você comprou uma moto esportiva e uma jaqueta de couro. Sentiu-se com 25 anos.', c: 'good' }; } },
@@ -188,7 +188,7 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_traicao_descoberta', min: 16, max: 90, p: 0.25, once: false, setup: () => { const am = B.npcs('amante')[0], pt = B.partner(); return am && pt ? { am, pt } : null; }, icon: '😱', title: 'Flagra!',
+  id: 'w_traicao_descoberta', min: 16, max: 90, p: 0.25, once: false, setup: () => { const am = B.npcs('amante')[0], pt = B.partner(); return am && pt ? { am, pt } : null; }, icon: '😱', dx: 'O flagra da traição', title: 'Flagra!',
   text: (G, c) => `${B.first(c.pt)} descobriu seu caso com ${B.first(c.am)}!`,
   choices: [
     { t: 'Implorar perdão', fx: (G, c) => { if (B.chance(c.pt.bond / 140)) { B.bond(c.pt, -30); c.am.rel = 'ex'; return { t: `${B.first(c.pt)} te perdoou, mas vai olhar seu celular para sempre.`, c: 'bad' }; } c.pt.rel = c.pt.rel === 'conjuge' ? 'excon' : 'ex'; if (c.pt.rel === 'excon' && !c.pt.prenup) { const l = Math.round(Math.max(0, G.money) * 0.5); B.money(-l); } B.stat('hap', -15); return { t: `${B.first(c.pt)} terminou com você e contou pra família inteira.`, c: 'bad big' }; } },
@@ -196,7 +196,7 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_conjuge_trai', min: 20, max: 90, p: 0.3, setup: () => { const p = B.spouse(); return p && p.cheating ? { p } : null; }, icon: '💔', title: 'Descoberta',
+  id: 'w_conjuge_trai', min: 20, max: 90, p: 0.3, setup: () => { const p = B.spouse(); return p && p.cheating ? { p } : null; }, icon: '💔', dx: 'A traição que você descobriu', title: 'Descoberta',
   text: (G, c) => `Você descobriu que ${B.first(c.p)} estava te traindo com ${B.pick(['o personal trainer', 'a vizinha', 'um colega de trabalho', 'o ex', 'alguém do Bobinder'])}.`,
   choices: [
     { t: 'Pedir divórcio', fx: (G, c) => { c.p.rel = 'excon'; B.stat('hap', -12); c.p.cheating = false; if (!c.p.prenup && c.p.money > 0) { const v = Math.round(c.p.money * 0.5); B.money(v); c.p.money -= v; return { t: `Você se divorciou e ficou com ${B.fmt(v)} na partilha.`, c: 'bad' }; } return { t: 'Você se divorciou. Página virada.', c: 'bad' }; } },
@@ -226,7 +226,7 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.a_reencontro_turma == null && G.evDone.rl_reencontro_turma == null, icon: '🎓', title: 'Reencontro da turma',
+  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.a_reencontro_turma == null && G.evDone.rl_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)), icon: '🎓', title: 'Reencontro da turma',
   text: () => `Seus colegas de escola organizaram um reencontro de ${Math.max(15, Math.round((B.age() - 18) / 5) * 5)} anos de formatura.`,
   choices: [
     { t: 'Ir e se exibir', fx: G => { const rich = B.netWorth() > B.price(2e6); B.stat('hap', rich ? 10 : -4); return rich ? { t: 'Você chegou de carro importado e todo mundo quis seu contato. Vingança servida fria.', c: 'good' } : { t: 'Todo mundo estava mais bem-sucedido que você. Até o que comia cola.', c: 'bad' }; } },
@@ -247,7 +247,7 @@ B.ev({
   fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); const L = c.n.age < 4 ? [`Você ninou ${B.gp(c.n, 'o neto', 'a neta')} até ${B.gp(c.n, 'ele', 'ela')} dormir no seu colo.`, 'Você trocou uma fralda pela primeira vez em décadas. Ainda leva jeito.', `Você cantou as mesmas três cantigas 40 vezes. ${B.gp(c.n, 'Ele', 'Ela')} pediu bis.`] : [c.n.age >= 6 ? 'Vocês fizeram bolo de cenoura.' : 'Vocês fizeram bolo de cenoura — ou melhor, você fez e ' + B.gp(c.n, 'ele', 'ela') + ' lambeu a colher.', c.n.age >= 6 ? `Você ${B.gp(c.n, 'o', 'a')} ensinou a jogar dominó.` : `Vocês montaram uma cabana de lençol na sala.`, c.n.age >= 6 ? `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a usar o tablet.` : `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a dança do desenho favorito.`, `Você mimou ${B.gp(c.n, 'o neto', 'a neta')} até não poder mais.`]; return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(L)}`, c: 'good' }; }
 });
 B.ev({
-  id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', title: 'Ligação do advogado', cond: G => !G.flags.herancaMisteriosa, setup: G => { G.flags.herancaMisteriosa = G.year; return {}; },
+  id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', dx: 'A herança misteriosa', title: 'Ligação do advogado', cond: G => !G.flags.herancaMisteriosa, setup: G => { G.flags.herancaMisteriosa = G.year; return {}; },
   text: 'Um advogado ligou: um parente distante que você nunca conheceu deixou algo para você.',
   choices: [{ t: 'Ver o que é', fx: () => { const r = Math.random(); if (r < 0.3) { const v = B.price(B.rand(50000, 2000000)); B.money(v); B.memory('Herdou de um parente distante', '📜'); return { t: `Você herdou ${B.fmt(v)} do tio-avô Euclides!`, c: 'good big' }; } if (r < 0.6) { B.addItem({ kind: 'item', name: 'Coleção de selos do tio-avô', icon: '📮', value: B.price(B.rand(500, 30000)) }); return 'Você herdou uma coleção de selos. Pode valer algo. Ou não.'; } if (r < 0.8) { B.addPet({ species: 'Papagaio', name: 'Seu Lourival', age: 40 }); return 'Você herdou um papagaio de 40 anos que só fala palavrão.'; } B.money(-B.price(5000)); return { t: 'Você herdou... as dívidas dele. Que maravilha.', c: 'bad' }; } }]
 });

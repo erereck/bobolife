@@ -1654,7 +1654,7 @@ const crise = (id, d) => { const c0 = d.cond, s0 = d.setup; return B.ev(Object.a
 const rs = (t, d, i, ex) => Object.assign({ t, html: `<p class="pl-rx">${esc(t)}</p>${chips(d)}`, icon: i, c: soma(d) > 2 ? 'good' : soma(d) < -2 ? 'bad' : '' }, ex || {});
 const temPisc = G => st(G).ob.some(x => x.k === 'pisc' && x.s === 1);
 
-B.evCap(crise('enchente', { p: 0.2, icon: '🌧️', title: 'A Avenida Central', cond: G => ['prefeito', 'governador'].includes(pol(G).office) && !temPisc(G),
+B.evCap(crise('enchente', { p: 0.2, icon: '🌧️', dx: 'A enchente na avenida', title: 'A Avenida Central', cond: G => ['prefeito', 'governador'].includes(pol(G).office) && !temPisc(G),
   text: G => T(fp('ench', ['Choveu em quarenta minutos o que era para o mês. A Avenida Central virou um rio, e tem gente chamando canoa pelo aplicativo.', 'A Avenida Central encheu. Um sofá passou em frente à prefeitura, com um gato em cima, muito calmo.', 'Encheu de novo. O repórter está com água na cintura, e a previsão é de mais repórter.'])),
   choices: [
     { t: 'Ir para a rua de galocha', fx: G => rs('Você passou a noite de galocha, puxando barco. Carregou três geladeiras, uma avó e o gato do sofá. O gato arranhou, mas votou.', mexe(G, { p: 10, i: 5, h: -3 }), '🥾') },
@@ -1704,7 +1704,7 @@ B.evCap(crise('vice', { p: 0.2, icon: '🪑', cond: G => exec(pol(G).office) && 
   ] }), { cd: 5, max: 2 });
 
 // suplente: a vaga pode cair no seu colo
-B.ev({ id: 'pl_suplente', min: 18, max: 85, p: 0.3, once: false, icon: '📞', title: 'O telefone da suplência',
+B.ev({ id: 'pl_suplente', min: 18, max: 85, p: 0.3, once: false, icon: '📞', dx: 'O telefone da suplência', title: 'O telefone da suplência',
   cond: G => { const p = pol(G), s = tem(G) && G.pl.sup; return !!(p && !p.office && s && s.n === 1 && G.year > s.y && G.year - s.y <= 3) && !G.prison && !fora(G) && !B.away() && !trava(G); },
   setup: G => { const s = G.pl.sup; return { o: s.o, y: s.y, q: fp('supq', ['foi morar com a filha, num lugar sem sinal', 'ganhou na rifa um sítio e não volta', 'virou secretário de Assuntos que Ninguém Quis', 'descobriu que tem alergia ao carpete do plenário']) }; },
   text: (G, c) => `Lembra que você ficou de ${B.g('primeiro', 'primeira')} suplente em ${c.y}? O titular ${c.q}. A cadeira de ${cargoL(c.o)} é sua até ${c.y + 4}, se você quiser.`,

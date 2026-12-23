@@ -221,7 +221,7 @@ DE.add({ id: 'vo', de: ['acts', 'vo_menu'], tela: /^Voluntariado$/, ja: G => !!(
 DE.add({ id: 'tb', de: ['career', 'tube'], tela: /^BoboTube$/, ja: G => !!G.tube,
   ok: G => entre(G, 13, 28) ? 2 : entre(G, 29, 70) ? 1 : 0,
   t: [
-    () => com(['irmao', 'primo', 'filho', 'neto', 'amigo', 'melhoramigo'], p => `📹 ${Nome(p)} filmou você tentando abrir um pote de palmito. Quarenta segundos. O grupo da família pediu a parte dois.`),
+    () => com(['irmao', 'primo', 'filho', 'neto', 'amigo', 'melhoramigo'], p => `📹 ${Nome(p)} filmou você tentando abrir um pote de palmito. Quarenta segundos. O grupo da família pediu a parte dois.`, B.perto),
     () => `📹 Você explicou em voz alta como se descasca uma manga, sozinh${B.o()} na cozinha, olhando para a torradeira. No fim, agradeceu a audiência.`
   ] });
 

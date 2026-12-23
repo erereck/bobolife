@@ -1150,7 +1150,7 @@ PZ.injusto = (G, q = {}) => {
   garante(G); abreCaso(G, 'eu');
 };
 const ENGANO = ['roubo de uma carga de sorvete', 'furto de um relógio de praça', 'roubo de um caminhão de colchões', 'furto da renda de um circo'];
-B.ev(B.evCap({ id: 'pz_engano', min: 19, max: 68, p: 0.006, icon: '🖼️', title: 'Reconhecimento por foto',
+B.ev(B.evCap({ id: 'pz_engano', min: 19, max: 68, p: 0.006, icon: '🖼️', dx: 'A sua foto na delegacia', title: 'Reconhecimento por foto',
   cond: G => livre(G) && !real(G) && G.record.some(r => (r.years || 0) > 0) && !G.flags.wanted && (G.fame || 0) < 60 && G.country === 'BR',
   setup: G => ({ cr: B.pick(ENGANO), h: B.pick(['jantando sozinh' + o(), 'lavando a louça', 'dormindo no sofá, com a TV ligada']) }),
   text: (G, c) => `Bateram na sua porta por causa de um ${c.cr}. Na delegacia ainda tem uma foto sua, antiga, e alguém olhou para ela e disse "pode ser". Dessa vez, você não fez nada. Estava ${c.h}.`,
@@ -1302,7 +1302,7 @@ const RECLJ = [() => 'Você ainda acorda na hora da chamada. Fica na cama, ouve 
 const FIMR = [() => 'Você passou por uma porta hoje e só reparou depois. Faz três anos que saiu, e o corpo finalmente acreditou.', () => 'Faz três anos que você saiu. Alguém da rua perguntou por onde você andou, e você respondeu "num curso interno". Só depois explicou o resto.'];
 
 // ---------- anos depois: a cela reaparece ----------
-B.ev(B.evCap({ id: 'pz_reenc', min: 20, max: 90, p: 0.07, icon: '👋', title: 'Você conhece essa voz',
+B.ev(B.evCap({ id: 'pz_reenc', min: 20, max: 90, p: 0.07, icon: '👋', dx: 'O reencontro com gente da cela', title: 'Você conhece essa voz',
   cond: G => livre(G) && !!(G.pz && (G.pz.ex || []).some(x => G.year - x.y >= 3)),
   setup: G => { const c = G.pz.ex.find(x => G.year - x.y >= 3), T = TIPO[c.k]; if (!T || c.a + (G.year - c.y) > 88) { G.pz.ex = G.pz.ex.filter(x => x !== c); return null; } return { c, fu: B.pick(T.fu), T }; },
   text: (G, c) => `Alguém te chamou pelo número da cela, no meio da rua, e só uma pessoa faria isso rindo. Era ${c.c.n}, que ${pg(c.c, c.T.m[0], c.T.m[1])}. Agora ${c.fu}.`,

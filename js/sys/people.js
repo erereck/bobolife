@@ -66,14 +66,15 @@ B.on('year', G => {
     k.int = B.clamp(k.int + (k.age < 18 ? B.rand(-1, 2) : 0));
   }
   // irmãos seguem a vida: casam e têm filhos
+  const TV = B.sys.travel, terra = TV && TV.born ? TV.born(G) : G.country;
   for (const s of B.npcs('irmao')) {
     if (s.age >= 22 && s.age <= 45 && !s.married && B.chance(0.07)) {
       s.married = true;
-      const c = B.newNpc({ rel: 'cunhado', g: s.g === 'f' ? 'm' : 'f', age: s.age + B.rand(-4, 4), bond: B.rand(30, 70) });
+      const c = B.newNpc({ rel: 'cunhado', country: terra, g: s.g === 'f' ? 'm' : 'f', age: s.age + B.rand(-4, 4), bond: B.rand(30, 70) });
       B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.pick(['A festa teve até chuva de arroz.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos.'])}`);
     }
     if (s.married && s.age >= 24 && s.age <= 42 && B.chance(0.08)) {
-      const n = B.newNpc({ rel: 'sobrinho', age: 0, last: s.g === 'm' ? s.last : B.lastName(G.country), av: B.mixAv(s.av, null), bond: B.rand(55, 85) });
+      const n = B.newNpc({ rel: 'sobrinho', country: terra, age: 0, last: s.g === 'm' ? s.last : B.lastName(terra), av: B.mixAv(s.av, null), bond: B.rand(55, 85) });
       B.log(`${B.relName(s)} ${B.first(s)} teve ${B.gp(n, 'um menino', 'uma menina')}! Você virou ${B.g('tio', 'tia')} de ${n.first}. 👶`, 'good');
     }
   }
@@ -366,7 +367,7 @@ P.baby = (other, planned, adopted, proc) => {
   B.memory((adopted ? 'Adotou ' : 'Nasceu ') + B.gp(kid, 'o filho ', 'a filha ') + kid.first, '👶', kid.id);
   setTimeout(async () => {
     const nm = await UI().ask('Nome do bebê', `Como vai se chamar ${B.gp(kid, 'seu filho', 'sua filha')}?`, kid.first, { icon: '👶', max: 18 });
-    if (nm) { B.renameNpc(kid, nm.replace(/[<>]/g, '').slice(0, 18)); B.log(`${B.gp(kid, 'Seu filho', 'Sua filha')} se chama ${kid.first}.`); UI().render(); B.save(); }
+    if (nm) { B.renameNpc(kid, nm.replace(/[<>]/g, '').slice(0, 18)); B.log(`${B.gp(kid, 'Seu filho', 'Sua filha')} se chama ${kid.first}.`, '', { com: /[Nn]asceu (um menino|uma menina)|[Nn]asceram|Você adotou|chegou em casa/, ja: 1 }); UI().render(); B.save(); }
   }, 400);
   B.confetti();
   return { t: txt, icon: '👶', c: 'good big' };
@@ -559,7 +560,7 @@ P.tryBaby = (pt, bio) => {
   if (pt.bond < 40 && B.chance(0.6)) return { t: `${B.first(pt)} não quer ter filhos agora.`, icon: '🙅', c: 'bad' };
   const age = Math.max(B.age(), pt.age);
   if (B.chance(age > 42 ? 0.25 : 0.65)) return P.baby(pt, true, false, !bio);
-  return { t: 'Vocês tentaram, mas não foi dessa vez.', icon: '🍼' };
+  return { t: B.freshPick('pp_naofoi', ['Vocês tentaram, mas não foi dessa vez.', 'O teste deu negativo. Vocês jantaram fora assim mesmo.', 'Ainda não. No caminho de casa, ninguém ligou o rádio.', 'Não foi este ano. O nome já está escolhido e pode esperar.', 'Mais um teste, mais um risco só. A farmácia já dá desconto.']), icon: '🍼' };
 };
 P.adopt = () => {
   if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };

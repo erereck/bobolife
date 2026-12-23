@@ -821,7 +821,7 @@ const vagaSaiu = (G, p) => fp('vaga', [
 const rodaPlano = (G, p, r) => {
   if (real(G)) { r.pl = ''; return null; }
   if (r.pl === 'casa' && !hostOk(G)) return [1, sairDeCasa(G, p, r)];
-  if (r.pl === 'casa' && r.cc && r.cc !== G.city) { const c0 = r.cc; r.cc = G.city; return [2, `🚚 ${Quem(p)} foi junto na mudança ${deC(c0)} para ${G.city}, no banco da frente do caminhão, dando palpite em cada curva.`]; }
+  if (r.pl === 'casa' && r.cc && r.cc !== G.city) { const c0 = r.cc; r.cc = G.city; return [2, `🚚 ${Quem(p)} foi junto na mudança ${deC(c0)} ${B.praCid(G.city)}, no banco da frente do caminhão, dando palpite em cada curva.`]; }
   if (r.pl === 'irm') { const h = B.npc(r.ih); if (!h || !h.alive || h.rel !== 'irmao') { r.pl = 'vis'; r.ih = null; r.pY = G.year; return [1, `🧳 ${Quem(p)} voltou para a casa ${dele(p)}, com a vizinha de olho e você no telefone.`]; } }
   if (r.pl === 'fila') { r.fila = (r.fila || 1) - 1; if (r.fila <= 0) { r.pl = 'ilpi'; r.pY = G.year; B.bond(p, -2); return [1, vagaSaiu(G, p)]; } }
   if (CUIDA.includes(r.pl) && (p.hea ?? 60) < 80) p.hea = Math.min(80, (p.hea ?? 60) + B.rand(1, 3));
@@ -1106,7 +1106,7 @@ B.ev({
   id: 'cu_adulto', min: 21, max: 85, p: 0.5,
   cond: G => livre(G) && !real(G) && popLivre(G) && !!alvoAdulto(G),
   setup: G => { const p = alvoAdulto(G); if (!p) return null; const s = st(G); s.pop = G.year; s.popP = p.id; rec(G, p).nv = 0; return { p, k: B.rand(0, 2) }; },
-  icon: '🧓', title: () => g('O adulto da casa', 'A adulta da casa'),
+  icon: '🧓', dx: (G, c) => `Cuidar de ${c.p.first}`, title: () => g('O adulto da casa', 'A adulta da casa'),
   text: (G, c) => {
     const p = c.p, r = rec(G, p);
     if (moraCom(G, p)) return `Você mora com ${quem(p)}, e este ano os papéis se inverteram: o médico explica o remédio olhando para você, o banco liga para você e é você quem manda ${ele(p)} levar casaco. ${QuemN(p)}, ${p.age} anos, precisa de ajuda. E agora?`;

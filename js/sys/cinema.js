@@ -1419,7 +1419,7 @@ const noite = async (G, c, k) => {
 // ======================================================================
 const ultVila = G => tem(G) && cn(G).w.filter(w => w[P_] === 'V' && w[V_] >= 2 && w[Q_] >= 30 && G.year - w[Y_] <= 2 && 'ns'.includes(hist(w[H_]).v)).pop();
 const nomeP = (G, w) => { const t = papelTxt(G, w).split(/,| que /)[0]; return t.replace(/^(o|a) /, m => m).trim(); };
-B.evCap(B.ev({ id: 'cn_mercado', min: 18, max: 95, p: 0.3, icon: '🥬', title: 'Na fila do mercado', cond: G => !fora(G) && !!ultVila(G),
+B.evCap(B.ev({ id: 'cn_mercado', min: 18, max: 95, p: 0.3, icon: '🥬', dx: 'Reconheceram você no mercado', title: 'Na fila do mercado', cond: G => !fora(G) && !!ultVila(G),
   setup: G => { const w = ultVila(G); return w ? { s: w[S_], h: w[H_], k: rnd(0, 3) } : null; },
   text: (G, c) => { const w = achaObra(G, c), T = w ? tit(G, w) : ''; return [`Uma senhora te reconheceu de “${T}” e está te chamando de coisas que você só ouviu no trânsito. Ela segura um alho-poró.`, `A moça do caixa se recusa a passar as suas compras. “Depois do que você fez em ‘${T}’, nem pão de forma.”`, `No corredor dos biscoitos, uma criança apontou e gritou: “É {ele|ela}, mãe! O {homem|mulher} ruim!”`.replace(/\{([^|]*)\|([^}]*)\}/g, (m, a, b) => B.g(a, b)).replace('O mulher', 'A mulher'), `Um homem te seguiu por três corredores para dizer que o seu personagem de “${T}” acabou com uma família boa. Ele está com os olhos cheios d'água.`][c.k || 0]; },
   choices: [
@@ -1431,7 +1431,7 @@ B.evCap(B.ev({ id: 'cn_mercado', min: 18, max: 95, p: 0.3, icon: '🥬', title: 
 // o reencontro: a novela volta quando você já é outra pessoa
 const obraVelha = G => tem(G) && cn(G).w.filter(w => 'LV'.includes(w[P_]) && w[V_] >= 2 && w[Q_] >= 0 && G.year - w[Y_] >= 30 && 'nsfh'.includes(hist(w[H_]).v)).sort((a, b) => (b[V_] * 10 + b[Q_] / 4) - (a[V_] * 10 + a[Q_] / 4))[0];
 const netinho = G => { const l = G.npcs.filter(p => p.alive && !p.away && ['neto', 'bisneto'].includes(p.rel) && p.age >= 4 && p.age <= 17 && veLocal(G, p)); return l.length ? B.pick(l) : null; };
-B.ev({ id: 'cn_reprise', min: 70, max: 105, p: 0.34, icon: '📺', title: 'Reprise da tarde', cond: G => !!obraVelha(G) && !B.away(),
+B.ev({ id: 'cn_reprise', min: 70, max: 105, p: 0.34, icon: '📺', dx: 'O seu filme na reprise da tarde', title: 'Reprise da tarde', cond: G => !!obraVelha(G) && !B.away(),
   setup: G => { const w = obraVelha(G), n = netinho(G); if (!w) return null; if (!n && age() < 80) return null; return { s: w[S_], h: w[H_], pid: n ? n.id : 0 }; },
   text: (G, c) => { const w = achaObra(G, c), n = B.npc(c.pid); if (!w) return ''; const v = B.g('Vô', 'Vó');
     return n ? `Reprisaram “${tit(G, w)}”, de ${w[Y_]}. ${n.first}, ${B.anos(n.age)}, parou na frente da TV: “${v}, ${B.g('esse moço é bonito', 'essa moça é bonita')}. Quem é?”` : `Reprisaram “${tit(G, w)}”, de ${w[Y_]}. ${B.g('O rapaz', 'A moça')} da farmácia, que veio entregar o remédio, parou na porta: “${B.g('Seu', 'Dona')} ${G.me.first}, ${B.g('esse moço lembra o senhor', 'essa moça lembra a senhora')}”.`; },
@@ -1441,7 +1441,7 @@ B.ev({ id: 'cn_reprise', min: 70, max: 105, p: 0.34, icon: '📺', title: 'Repri
     { t: 'Dizer que não faz ideia', fx: (G, c) => { const n = B.npc(c.pid); B.stat('hap', 1); if (n) B.bond(n, 2); return n ? pick('rp3', [`“Parece com você”, disse ${n.first}. “Só que famos${B.g('o', 'a')}.”`, `${n.first} disse que ia ser assim quando crescesse. Você mudou de canal, e voltou.`, `“Devia ser rica”, disse ${n.first}. Você lembrou do cachê e concordou.`.replace('rica', B.g('rico', 'rica'))]) : 'Fechou a porta comentando que hoje em dia não fazem mais gente assim. Você assistiu até o fim.'; } }
   ] });
 
-B.ev({ id: 'cn_homenagem', min: 64, max: 104, p: 0.3, icon: '🏆', title: 'Pelo conjunto da obra', cond: G => tem(G) && totalObras(G) >= 18 && cn(G).w.some(w => w[V_] >= 3) && !fora(G) && !B.away() && !!(G.career.act || cn(G).ab),
+B.ev({ id: 'cn_homenagem', min: 64, max: 104, p: 0.3, icon: '🏆', dx: 'A homenagem pela carreira', title: 'Pelo conjunto da obra', cond: G => tem(G) && totalObras(G) >= 18 && cn(G).w.some(w => w[V_] >= 3) && !fora(G) && !B.away() && !!(G.career.act || cn(G).ab),
   text: G => `O Bobo de Ouro quer te homenagear pelo conjunto da obra. São ${totalObras(G)} trabalhos e um vídeo de seis minutos. Você já viu esse tipo de vídeo: costuma ser de quem morreu.`,
   choices: [
     { t: 'Ir e contar tudo', sub: 'nomes, datas, camarins', fx: G => { honra(G); B.fame(6); return { t: 'Você contou tudo, com nomes. Quatro pessoas saíram antes do fim e a homenagem bateu recorde de audiência. No troféu, seu nome veio com uma letra a menos.', c: 'good' }; } },
@@ -1450,7 +1450,7 @@ B.ev({ id: 'cn_homenagem', min: 64, max: 104, p: 0.3, icon: '🏆', title: 'Pelo
   ] });
 const honra = G => { const a = G.career.act || cn(G).ab; if (a) a.awards = (a.awards || 0) + 1; B.memory('Recebeu o Bobo de Ouro pelo conjunto da obra', '🏆'); };
 
-B.evCap(B.ev({ id: 'cn_volta', min: 26, max: 88, p: 0.12, icon: '☎️', title: 'Um papel para você', cond: G => { const a = G.career.act || (G.cn && G.cn.ab); return !!a && a.lvl >= 2 && a.last != null && G.year - a.last >= 4 && G.year - a.last <= 25 && !SP.agendaFull(G, 'act') && !(G.career.pol && G.career.pol.office) && !B.away() && !G.prison && !fora(G); },
+B.evCap(B.ev({ id: 'cn_volta', min: 26, max: 88, p: 0.12, icon: '☎️', dx: 'O papel escrito para você', title: 'Um papel para você', cond: G => { const a = G.career.act || (G.cn && G.cn.ab); return !!a && a.lvl >= 2 && a.last != null && G.year - a.last >= 4 && G.year - a.last <= 25 && !SP.agendaFull(G, 'act') && !(G.career.pol && G.career.pol.office) && !B.away() && !G.prison && !fora(G); },
   setup: G => { const c = cn(G), l = Object.keys(c.dr).map(Number).filter(i => DIR[i] && !DIR[i][5]).sort((x, y) => dRel(G, y) - dRel(G, x)); return { d: l.length ? l[0] : semVida(G) % 14 }; },
   text: (G, c) => `${DIR[c.d][0]} ligou no jantar: “Escrevi um papel pensando em você. Bom, em você há dez anos. Mas a gente resolve com a luz.”`,
   choices: [

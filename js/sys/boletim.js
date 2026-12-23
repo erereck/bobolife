@@ -414,7 +414,7 @@ const falaPais = (G, b, c, kind) => {
   const arr = { top: R_TOP, bom: R_BOM, ok: R_OK, rec: R_REC, cc: R_CC, ccx: R_CCX, rep: R_REP, first: R_FIRST, subiu: R_SUBIU, caiu: R_CAIU }[kind];
   if (!arr) return;
   const t = B.freshPick('bl_r_' + (kind === 'ccx' ? 'cc' : kind), arr)(P, c, a);
-  if (t) B.log(t, kind === 'top' || kind === 'first' || kind === 'subiu' ? 'good' : kind === 'rep' || kind === 'cc' || kind === 'ccx' ? 'bad' : '');
+  if (t) B.log(t, kind === 'top' || kind === 'first' || kind === 'subiu' ? 'good' : kind === 'rep' || kind === 'cc' || kind === 'ccx' ? 'bad' : '', { com: /^📋/ });
 };
 
 // ======================================================================
@@ -510,7 +510,7 @@ B.on('year', G => {
     const f = s.f, o = s.o;
     const ff = FUND.includes(f) ? POR_QUE_F[f] : '', oo = o === 'ing' && lang() === 'en' ? 'os verbos irregulares são uma conspiração' : FUND.includes(o) ? go(POR_QUE_O[o]) : '';
     B.log(a <= 9 ? `Sua matéria favorita é ${nome(f)}${ff ? ` (${ff})` : ''}. A que você não suporta: ${nome(o)}${oo ? ` (${oo})` : ''}.`
-      : `Na escola, sua matéria favorita é ${nome(f)}. A que você não suporta é ${nome(o)}, e o sentimento parece mútuo.`);
+      : `Na escola, sua matéria favorita é ${nome(f)}. A que você não suporta é ${nome(o)}, e o sentimento parece mútuo.`, '', { e: 1 });
   }
   // médio: Ciências se divide em três
   if (trans && e.stage === 'medio' && !s.mv && (s.f === 'cie' || s.o === 'cie')) {

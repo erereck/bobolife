@@ -368,7 +368,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_bicicleta', min: 5, max: 8, p: 0.1, icon: '🚲', title: 'Sem rodinhas',
+  id: 'k_bicicleta', min: 5, max: 8, p: 0.1, icon: '🚲', dx: 'A bicicleta sem rodinhas', title: 'Sem rodinhas',
   text: 'Chegou a hora de tirar as rodinhas da bicicleta.',
   choices: [
     { t: 'Pedir pra alguém segurar o banco', fx: () => { B.memory('Aprendeu a andar de bicicleta', '🚲');
@@ -478,7 +478,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_talento_musica', min: 6, max: 11, p: 0.07, icon: '🎸', title: 'Um violão aparece',
+  id: 'k_talento_musica', min: 6, max: 11, p: 0.07, icon: '🎸', dx: 'O violão que apareceu', title: 'Um violão aparece',
   text: 'Um violão velho de quatro cordas apareceu lá em casa. Ninguém sabe de quem é.',
   choices: [
     { t: 'Aprender com videoaula do BoboTube', fx: () => { B.skill('violao', B.rand(5, 10));
@@ -492,7 +492,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_peneira', min: 6, max: 11, p: 0.07, icon: '⚽', title: 'Peneira',
+  id: 'k_peneira', min: 6, max: 11, p: 0.07, icon: '⚽', dx: 'A peneira de futebol', title: 'Peneira',
   text: 'Vai ter peneira na escolinha do Bobo Futebol Clube, no campinho de terra do bairro.',
   choices: [
     { t: 'Mostrar a pedalada', fx: () => { B.skill('futebol', B.rand(4, 8));
@@ -641,7 +641,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_vidro_vizinho', min: 7, max: 11, p: 0.07, icon: '🪟', title: 'CRASH!',
+  id: 'k_vidro_vizinho', min: 7, max: 11, p: 0.07, icon: '🪟', dx: 'O vidro do vizinho', title: 'CRASH!',
   text: 'Um chute de bico no futebol de rua e... CRASH! A bola atravessou a janela da Dona Cotinha.',
   choices: [
     { t: 'Bater na porta e assumir', fx: () => { S('karma', 4); B.skill('futebol', 2);
@@ -974,7 +974,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_natal_tios', min: 12, max: 17, p: 0.09, icon: '🎄', title: 'Ceia de Natal',
+  id: 'k_natal_tios', min: 12, max: 17, p: 0.09, icon: '🎄', dx: 'A pergunta do tio na ceia de Natal', title: 'Ceia de Natal',
   text: () => `Ceia de Natal com a família toda. O tio perguntou bem alto: ${B.g('"E as namoradinhas?"', '"E os namoradinhos?"')}`,
   choices: [
     { t: 'Responder com sarcasmo', fx: () => {
@@ -1207,7 +1207,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_festa_adolescente', min: 14, max: 17, p: 0.1, icon: '🪩', title: 'Festa sem os pais',
+  id: 'k_festa_adolescente', min: 14, max: 17, p: 0.1, icon: '🪩', dx: (G, c) => `A festa na casa ${c.n}`, title: 'Festa sem os pais',
   setup: () => ({ n: B.pick(['do Bruninho', 'da Taynara', 'do Kauê', 'da Bia']), p: par() }),
   text: (G, c) => `Vai ter festa na casa ${c.n}. Os pais viajaram e a lista de convidados é "quem quiser".`,
   choices: [

@@ -119,10 +119,11 @@ const kindLine = (G, nb, arr) => cap(kindN(nb, G)) + ({
 const CATS = [['Bigode', 'm'], ['Biscoito', 'm'], ['Cacau', 'm'], ['Tigrado', 'm'], ['Chico', 'm'], ['Paçoca', 'f'], ['Sardinha', 'f'], ['Bolacha', 'f'], ['Princesa', 'f'], ['Pipoca', 'f']];
 const mkNb = G => {
   const gg = B.chance(0.5) ? 'm' : 'f', c = G.country || 'BR';
-  const s = st(G);
+  const s = st(G), nm = (B.freshName ? B.freshName(gg, c) : B.firstName(gg, c)) || (gg === 'f' ? 'Cleide' : 'Valdir');
+  s.nms = (Array.isArray(s.nms) ? s.nms : []).concat(nm).slice(-12);
   return {
-    id: B.uid(), g: gg, first: (B.freshName ? B.freshName(gg, c) : B.firstName(gg, c)) || (gg === 'f' ? 'Cleide' : 'Valdir'), last: B.lastName(c) || 'Silva',
-    age: B.rand(24, 70), kind: B.pick(['fofoca', 'barulho', 'prest', 'sindico']), bond: B.rand(35, 60), since: G.year,
+    id: B.uid(), g: gg, first: nm, last: B.lastName(c) || 'Silva',
+    age: B.rand(24, 70), kind: B.freshPick ? B.freshPick('hm_kind', ['fofoca', 'barulho', 'prest', 'sindico']) : B.pick(['fofoca', 'barulho', 'prest', 'sindico']), bond: B.rand(35, 60), since: G.year,
     apt: (s.apt || 302) + 100, cat: B.pick(CATS), c
   };
 };
@@ -289,7 +290,7 @@ B.on('year', G => {
     if (G.year - (s.lgY || 0) >= 7 && B.chance(0.35)) {
       s.lgY = G.year;
       const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou três portas e apagou duas luzes. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e ninguém teve coragem de procurar. A casa está pedindo socorro.'];
-      B.log(B.freshPick ? B.freshPick('hm_largada', L) : B.pick(L), 'bad');
+      B.log(B.freshPick ? B.freshPick('hm_largada', L) : B.pick(L), 'bad', { so: 1 });
     }
   }
   else if (s.astral < 35) S('hap', -1);
@@ -600,7 +601,7 @@ HM.moveOut = async () => {
   if (wasPais) { B.memory('Saiu da casa dos pais', '📦'); const mae = B.npcs('mae').find(p => !p.away); if (mae) B.bond(mae, 2); }
   const s = sync(G);
   const nbt = takeIntro(G, s);
-  const head = x.own ? `Você se mudou para o seu imóvel (${x.own.name}).` : `Você alugou: ${x.n}, em ${G.city}. Liberdade (e boletos)!`;
+  const head = x.own ? `Você se mudou para o seu imóvel (${x.own.name}).` : `Você alugou: ${x.n}, ${B.emCid(G.city)}. Liberdade (e boletos)!`;
   const tail = wasPais ? (B.npcs('mae').some(p => !p.away) ? ' Sua mãe chorou, encheu o carro de marmita congelada e perguntou se você vai voltar pro almoço de domingo.' : ' A casa dos seus pais ficou mais silenciosa, e a sua, mais bagunçada.') : '';
   return { t: `📦 ${head}${tail}${nbt ? ' ' + nbt : ''}`, icon: '📦', c: 'good' };
 };
@@ -708,7 +709,7 @@ const SONS = ['uma furadeira misteriosa', 'um rádio sintonizado no jogo de algu
 H({ id: 'hm_nb_madrugada', need: 'nb', cd: 6, p: 0.04, max: 95,
   cond: (G, s) => s.nb.kind === 'barulho' || B.chance(0.35),
   setup: (G, s) => ({ som: B.pick(s.nb.kind === 'barulho' ? SONS_B : SONS), pr: predio(G) }),
-  icon: '🌙', title: 'Barulho na madrugada',
+  icon: '🌙', dx: 'O barulho do vizinho', title: 'Barulho na madrugada',
   text: (G, c) => { const nb = NB(G, c) || {}; return `São 3h da manhã e, ${c.pr ? 'do apartamento de cima' : 'da casa ao lado'}, vem ${c.som}. É ${nb.first ? nbN(nb) : 'o vizinho'}. De novo.`; },
   choices: [
     { t: 'Deixar um bilhete educado (com indireta)', fx: live((G, c, nb) => {
@@ -730,7 +731,7 @@ const oItem = l => l[1] + ' ' + l[0];
 H({ id: 'hm_nb_emprestado', need: 'nb', cd: 8, p: 0.035, max: 95,
   cond: (G, s) => !s.lend,
   setup: () => ({ l: B.pick(LEND), m: B.rand(3, 8) }),
-  icon: '🔧', title: 'Empréstimo eterno',
+  icon: '🔧', dx: 'O empréstimo do vizinho', title: 'Empréstimo eterno',
   text: (G, c) => { const nb = NB(G, c) || {}; return `${nb.first ? nbN(nb) : 'O vizinho'} pediu ${seuA(c.l)} emprestad${c.l[1]} "por dois diazinhos". Isso foi há ${c.m} meses.`; },
   choices: [
     { t: 'Cobrar com jeitinho', fx: live((G, c, nb, s) => {
@@ -826,7 +827,7 @@ H({ id: 'hm_nb_gato', need: 'nb', p: 0.03, max: 95,
 H({ id: 'hm_nb_mudanca', need: 'nb', cd: 4, p: 0.03, max: 99,
   cond: (G, s) => G.year - (s.nb.since || G.year) >= 5,
   setup: (G, s) => ({ b: s.nb.bond }),
-  icon: '🚚', title: 'Caminhão de mudança',
+  icon: '🚚', dx: 'Vizinho de mudança', title: 'Caminhão de mudança',
   text: (G, c) => { const nb = NB(G, c); if (!nb) return 'Tem um caminhão de mudança na vizinhança.';
     if (c.b >= 60) return `${nbN(nb)} vai se mudar. ${Ele(nb)} bateu na sua porta com os olhos marejados e um pote de doce: "Vou morar perto da minha filha. Você vai me visitar, né?"`;
     if (c.b < 35) return `Caminhão de mudança na porta de ${nbN(nb)}! Depois de anos de convivência... intensa, ${ele(nb)} vai embora. Você tenta disfarçar a felicidade.`;
@@ -843,11 +844,11 @@ const newNb = (G, s, old, txt) => {
   return `${txt}${fr && fr.alive ? ` Vocês continuam amigos, agora por mensagem.` : ''} Uma semana depois, chegou ${nbG(nb, 'o vizinho novo', 'a vizinha nova')}: ${nbN(nb)}. ${kindLine(G, nb, true)}`;
 };
 
-const BOATOS = [() => `que você ${g('está noivo', 'está noiva')} em segredo`, () => 'que você ganhou na Bobo-Sena e está escondendo', () => `que você é ${g('agente secreto', 'agente secreta')}`, () => 'que você vai se mudar para a Europa "fugid' + o() + '"', () => `que você foi ${g('visto', 'vista')} no programa de auditório de domingo`, () => 'que o barulho na sua casa à noite é "um laboratório"'];
+const BOATOS = [() => (B.spouse() ? `que você e ${B.first(B.spouse())} se casaram escondido outra vez, em outra cidade` : `que você ${g('está noivo', 'está noiva')} em segredo`), () => 'que você ganhou na Bobo-Sena e está escondendo', () => `que você é ${g('agente secreto', 'agente secreta')}`, () => 'que você vai se mudar para a Europa "fugid' + o() + '"', () => `que você foi ${g('visto', 'vista')} no programa de auditório de domingo`, () => 'que o barulho na sua casa à noite é "um laboratório"'];
 H({ id: 'hm_nb_fofoca', need: 'nb', cd: 6, p: 0.035, max: 95,
   cond: (G, s) => s.nb.kind === 'fofoca' || B.chance(0.25),
   setup: G => ({ boato: B.pick(BOATOS)(), pr: predio(G) }),
-  icon: '🗣️', title: 'Rádio vizinhança',
+  icon: '🗣️', dx: 'A fofoca da vizinhança', title: 'Rádio vizinhança',
   text: (G, c) => { const nb = NB(G, c); return `${nb ? nbN(nb) : 'Alguém'} espalhou pela ${c.pr ? 'portaria' : 'rua'} inteira ${c.boato}. Já tem gente te dando parabéns ${c.pr ? 'no elevador' : 'na padaria'}.`; },
   choices: [
     { t: 'Desmentir publicamente', fx: live((G, c, nb) => {
@@ -936,7 +937,7 @@ H({ id: 'hm_conta_luz', need: 'own', cd: 10, p: 0.025, max: 99,
 
 H({ id: 'hm_infiltracao', need: 'own', cd: 12, p: 0.025, max: 99,
   setup: G => ({ onde: B.pick(['da sala', 'da cozinha', 'do quarto']), c: Math.round(P(4000) * scale(G) / 100) * 100, rent: !myHouse(G) }),
-  icon: '🌧️', title: 'A parede chora',
+  icon: '🌧️', dx: 'A parede com infiltração', title: 'A parede chora',
   text: (G, c) => `Depois de uma semana de chuva, a parede ${c.onde} começou a "suar". Agora ela tem bolhas, cheiro de porão e uma mancha que cresce em silêncio, igual a uma dívida.`,
   choices: [
     { t: (G, c) => `Impermeabilizar direito (${R$(c.c)})`, cond: (G, c) => B.cash() >= c.c, fx: (G, c) => { if (!B.pay(c.c)) return 'Sem dinheiro para impermeabilizar. A parede segue chorando.'; const h = myHouse(G); astral(st(G), 4);
@@ -950,7 +951,7 @@ H({ id: 'hm_infiltracao', need: 'own', cd: 12, p: 0.025, max: 99,
   ] });
 
 H({ id: 'hm_assombrada', need: 'own', p: 0.02, max: 99,
-  icon: '👻', title: 'Tem alguém aí?',
+  icon: '👻', dx: 'A casa mal-assombrada', title: 'Tem alguém aí?',
   text: 'Toda noite, por volta das 3h, a casa faz "TUM... TUM... fiiiiuuu". Seu instinto diz fantasma. Seu bolso torce para que seja fantasma, porque encanador é mais caro.',
   choices: [
     { t: () => `Chamar uma benzedeira (${R$(P(100))})`, fx: () => { B.money(-P(100)); S('hap', 2); return 'Dona Zuleide benzeu os cômodos com arruda e disse que a casa "tem uma energia muito canalizada". Ela estava mais certa do que imaginava: era o encanamento.'; } },
@@ -963,7 +964,7 @@ const sogra = () => B.npcs('sogro').find(p => p.g === 'f' && !p.away && p.age <=
 H({ id: 'hm_sogra', need: 'own', cd: 8, p: 0.03, min: 20, max: 85,
   cond: () => !!B.spouse() && !!sogra(),
   setup: () => { const sg = sogra(), sp = B.spouse(); return sg && sp ? { sg, sp } : null; },
-  icon: '🧳', title: 'Visita surpresa',
+  icon: '🧳', dx: 'A sogra na casa nova', title: 'Visita surpresa',
   text: (G, c) => `Campainha num sábado, 8h da manhã. É Dona ${F(c.sg)}, sua sogra, com duas malas: "Vim passar uns dias!" Ela não disse quantos.`,
   choices: [
     { t: 'Receber com café e bolo', fx: (G, c) => { if (c.sg) B.bond(c.sg, 8); if (c.sp) B.bond(c.sp, 4); S('hap', -2); astral(st(G), 3);
@@ -977,7 +978,7 @@ H({ id: 'hm_sogra', need: 'own', cd: 8, p: 0.03, min: 20, max: 85,
 
 const CENAS = [k => 'de capa de super-herói e sem calça', k => `gritando que fez cocô "sozinh${gp(k, 'o', 'a')} e bem grande"`, k => 'para mostrar a todo mundo o dente que acabou de cair', k => 'segurando um pote de massinha derretida e a verdade nos olhos'];
 H({ id: 'hm_homeoffice', need: 'place', cd: 6, p: 0.035, max: 70,
-  cond: () => B.hasJob() && B.kids().some(k => k.age >= 2 && k.age <= 10),
+  cond: G => B.officeJob(G) && B.temFirma(G) && B.kids().some(k => k.age >= 2 && k.age <= 10),
   setup: () => { const k = B.pick(B.kids().filter(x => x.age >= 2 && x.age <= 10)); return k ? { k, cena: B.pick(CENAS)(k) } : null; },
   icon: '💻', title: 'Home office com criança',
   text: (G, c) => `Reunião importante por vídeo, câmera ligada, diretoria inteira na tela. É quando ${F(c.k)} entra correndo, ${c.cena}.`,
@@ -992,7 +993,7 @@ H({ id: 'hm_homeoffice', need: 'place', cd: 6, p: 0.035, max: 70,
 
 H({ id: 'hm_pais_teto', need: 'pais', p: 0.06, min: 20, max: 40,
   setup: () => { const p = B.npcs('mae').find(x => !x.away) || B.npcs('pai').find(x => !x.away); return p ? { p, regra: B.pick(['vai ter hora para chegar', 'a louça de domingo é sua', 'nada de visita depois das 22h', 'o controle da TV continua sendo meu']) } : null; },
-  icon: '🏠', title: 'Debaixo do meu teto',
+  icon: '🏠', dx: 'Morar debaixo do teto dos pais', title: 'Debaixo do meu teto',
   text: (G, c) => `${c.p.rel === 'mae' ? 'Sua mãe' : 'Seu pai'} parou na porta do seu quarto, de braços cruzados: "Enquanto você morar debaixo do meu teto, ${c.regra}."`,
   choices: [
     { t: 'Aceitar as regras', fx: (G, c) => { B.bond(c.p, 5); S('hap', -2); return 'Você aceitou. Em troca, a marmita de domingo agora vem com pudim.'; } },

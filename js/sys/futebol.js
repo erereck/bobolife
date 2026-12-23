@@ -1324,7 +1324,7 @@ B.ev({ id: 'ft_copa', p: 0, once: false, min: 18, max: 45, cond: G => { const f 
     { t: 'Deixar acontecer', sub: 'o resultado sai sozinho', fx: G => copaAuto(G) || 'A Copa já tinha acabado.' }
   ] });
 const ouvinte = G => { const L = B.npcs(['neto']).filter(p => p.age >= 4 && p.age <= 25)[0] || B.npcs(['filho', 'sobrinho']).filter(p => p.age >= 6 && !p.away)[0]; return L || null; };
-B.ev({ id: 'ft_neto', p: 0.14, min: 56, max: 92, cond: G => { const f = fbOf(G); return !!(f && f.stage === 'aposentado' && G.ft && G.ft.gb && narra(G) && G.year - G.ft.gb.y >= 18); }, icon: '📻', title: 'Uma fita no fundo do armário',
+B.ev({ id: 'ft_neto', p: 0.14, min: 56, max: 92, cond: G => { const f = fbOf(G); return !!(f && f.stage === 'aposentado' && G.ft && G.ft.gb && narra(G) && G.year - G.ft.gb.y >= 18); }, icon: '📻', dx: 'O seu lance na fita antiga', title: 'Uma fita no fundo do armário',
   setup: G => { const p = ouvinte(G); return { p, q: p ? `${B.first(p)}, ${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()},` : 'Uma criança da vizinhança', d: gbTit(G.ft.gb).split(' ')[1] }; },
   text: (G, c) => `${c.q} achou uma gravação de rádio de ${G.ft.gb.y} e quer saber daquele${c.d === 'defesa' ? 'a defesa' : c.d === 'lance' ? ' lance' : ' gol'} contra ${G.ft.gb.ra === 'a' ? 'a' : 'o'} ${G.ft.gb.r}. Você pigarreou, arrumou a almofada e apagou a TV.`,
   choices: [

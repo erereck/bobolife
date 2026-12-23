@@ -88,7 +88,7 @@ const P = [
     no: G => peakFame(G) >= 20 ? `Chegou a ${peakFame(G)}% de fama: famos${oo(G)} no bairro, anônim${oo(G)} no resto do mundo.` : `Famos${oo(G)} mesmo, só no grupo da família.` },
   { id: 'milhao', tg: ['fama'], m: 'g', w: 0.6,
     say: () => 'Vejo uma multidão olhando pra uma telinha... e a telinha é você! Um milhão de seguidores!',
-    lb: () => '1 milhão de seguidores', can: G => !fl(G, 'million') && (G.followers || 0) < 1e5, now: G => !!fl(G, 'million') || (G.followers || 0) >= 1e6,
+    lb: () => 'Ter 1 milhão de seguidores', can: G => !fl(G, 'million') && (G.followers || 0) < 1e5, now: G => !!fl(G, 'million') || (G.followers || 0) >= 1e6,
     ok: () => 'Passou de 1 milhão de seguidores. A Madame te segue até hoje, com três contas.',
     no: G => (G.followers || 0) >= 1000 ? `Chegou a ${B.num(G.followers || 0)} seguidores. Faltaram só uns ${B.num(Math.max(1, Math.round((1e6 - (G.followers || 0)) / 1000)))} mil, um pouquinho de nada.` : 'Os seguidores nunca passaram de meia dúzia, contando a sua mãe três vezes.' },
   { id: 'noventa', tg: ['vida'], m: 'g',
@@ -253,11 +253,13 @@ const readOut = (G, k, intro) => {
   B.memory(`Ouviu as previsões da ${VID} na quermesse`, '🔮');
   const lines = ps.map((p, i) => `${i + 1}) “${p.say(G)}”`).join('\n');
   const end = k === 2 ? '"E nem adianta fazer careta: praga de vidente não tem devolução!"' : `E fechou a cortina de miçanga: "Volta daqui a uns setenta anos pra me contar."`;
-  return { t: `${intro}\n\n${lines}\n\n${end}`, c: k === 2 ? '' : 'good' };
+  const ls = ps.map(p => { const s = p.lb(G); return s[0].toLowerCase() + s.slice(1); }), ult = ls.pop();
+  B.log(`A ${VID}, da quermesse, ${k === 2 ? 'rogou praga em você' : 'leu a sua mão'}. Estava tudo lá: ${ls.length ? ls.join(', ') + ' e ' : ''}${ult}. ${k === 2 ? 'Praga de vidente não tem devolução.' : 'Pediu para você voltar daqui a uns setenta anos e contar.'}`, k === 2 ? '' : 'good');
+  return { t: `${intro}\n\n${lines}\n\n${end}`, c: k === 2 ? '' : 'good', nolog: true };
 };
 
 B.ev({
-  id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.07, icon: '🔮', title: 'A vidente da quermesse',
+  id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.07, icon: '🔮', dx: 'A vidente', title: 'A vidente da quermesse',
   cond: G => free(G) && budget(G) && !(G.dst && G.dst.v) && !(G.hol && G.hol.y === G.year),
   setup: G => {
     if (!free(G) || !budget(G) || (G.dst && G.dst.v) || (G.hol && G.hol.y === G.year)) return null; // um feriado por ano (mesma regra do pacote de feriados)
@@ -415,13 +417,13 @@ const capStart = (G, c, i) => {
   return s.c;
 };
 const stepWant = (G, c, cap) => ({
-  icon: '📝', title: 'A ficha da cápsula',
+  icon: '📝', dx: 'A cápsula do tempo', title: 'A ficha da cápsula',
   text: `Junto com o objeto vai uma ficha, que ${c.pf || 'a professora'} mandou preencher com letra caprichada. Primeira pergunta: "O que você quer ser quando crescer?"`,
   choices: (c.ws || []).filter(k => WANT[k]).map(k => ({ t: `${WANT[k].icon} ${WANT[k].n(G)}`, fx: () => { cap.w = k; return { next: stepFriend(G, c, cap) }; } }))
     .concat([{ t: '🙂 Feliz', sub: 'Resposta de quem já entendeu tudo', fx: () => { cap.w = 'feliz'; return { next: stepFriend(G, c, cap) }; } }])
 });
 const stepFriend = (G, c, cap) => ({
-  icon: '🤝', title: 'A ficha da cápsula',
+  icon: '🤝', dx: 'A cápsula do tempo', title: 'A ficha da cápsula',
   text: 'Última pergunta da ficha: "Quem é o seu melhor amigo?"',
   choices: friendOpts(G, c).map(o => ({ t: friendTxt(G, o), fx: () => capDone(G, cap, o) }))
 });
@@ -436,7 +438,7 @@ const capDone = (G, cap, o) => {
 };
 
 B.ev({
-  id: 'ds_capsula', min: 9, max: 14, p: 0, yp: 0.15, icon: '📦', title: 'A cápsula do tempo',
+  id: 'ds_capsula', min: 9, max: 14, p: 0, yp: 0.15, icon: '📦', dx: 'A cápsula do tempo da escola', title: 'A cápsula do tempo',
   cond: G => free(G) && budget(G) && !(G.dst && G.dst.c) && !!G.edu && G.edu.stage === 'fund' && !(G.royal && !(G.es && G.es.pub)), // realeza no palácio não tem turma
   setup: G => {
     if (!free(G) || !budget(G) || (G.dst && G.dst.c)) return null;
@@ -512,7 +514,7 @@ const openChoices = (G, cap) => {
   const ch = [];
   if (p && ['amigo', 'melhoramigo', 'irmao', 'conhecido', 'colega'].concat(LOVE).includes(p.rel)) {
     ch.push({ t: LOVE.includes(p.rel) ? `Mostrar o papelzinho pra ${p.first}` : `Mandar a foto do papelzinho pra ${p.first}`, fx: () => {
-      if (!p.alive) return { t: 'A situação mudou e essa opção não fazia mais sentido.' };
+      if (!p.alive) return { t: 'A situação mudou e essa opção não fazia mais sentido.', nolog: 1 };
       const far = (p.bond || 0) < 55; B.bond(p, far ? B.rand(10, 15) : B.rand(4, 7)); B.stat('hap', far ? 5 : 3);
       if (LOVE.includes(p.rel)) return { t: `${p.first} leu, riu, chorou e emoldurou o papelzinho. Agora ele fica na sala, ${p.rel === 'conjuge' ? 'do lado da foto do casamento' : 'bem no meio da estante'}.`, c: 'good' };
       return { t: far ? `${p.first} respondeu em dois minutos: "NÃO ACREDITO QUE VOCÊ ESCREVEU O MEU NOME!". Marcaram um café, e dessa vez foram mesmo.` : `${p.first} mandou de volta um áudio de seis minutos, metade rindo, metade chorando.`, c: 'good' };
@@ -539,8 +541,7 @@ const openCap = G => {
   cap.d = G.me.age; delete cap.t;
   if (r.d) B.stat('hap', r.d);
   B.memory(`Abriu a cápsula do tempo da escola, ${G.me.age - cap.a} anos depois`, '📦');
-  if (shown) { spend(G); B.log(`📦 A turma abriu a cápsula do tempo enterrada em ${cap.y}.`); }
-  else B.log(r.t);
+  if (shown) spend(G); else B.log(r.t);
 };
 
 // ======================================================================
@@ -624,7 +625,7 @@ B.ev({
 
 // o apelido volta de vez em quando (abraçado: até 3 vezes na vida; odiado: 1)
 const NICK_LINES = [
-  { ok: G => !G.prison, t: (G, n) => `No churrasco de domingo, alguém ainda te chamou de "${n.n}". Você nem lembra mais quem começou.` },
+  { ok: G => !G.prison, t: (G, n) => B.freshPick('dst_ap', [`No churrasco de domingo, alguém ainda te chamou de "${n.n}". Você nem lembra mais quem começou.`, `Uma criança da família perguntou quem era "${n.n}". Cinco adultos apontaram para você ao mesmo tempo.`, `Chegou um convite de aniversário endereçado a "${n.n}". Chegou certo.`]) },
   { ok: (G, n) => !G.prison && G.me.age - n.a >= 15 && G.me.age <= 70, t: (G, n) => `No reencontro da turma da escola, ${G.me.age - n.a} anos depois, ninguém lembrava o seu nome, mas todo mundo lembrava de "${n.n}".` },
   { ok: (G, n) => !G.prison && !!G.job, t: (G, n) => n.ok ? `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Agora o escritório inteiro só te chama assim.` : `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Você fingiu que não era com você.` },
   { ok: G => !G.prison && (G.npcs || []).some(p => p.alive && p.rel === 'filho' && p.age >= 7), t: (G, n) => { const k = (G.npcs || []).filter(p => p.alive && p.rel === 'filho' && p.age >= 7).sort((a, b) => a.age - b.age)[0]; return `${pg(k, 'Seu filho', 'Sua filha')} ${k.first} descobriu que te chamavam de "${n.n}" na escola. Pronto: acabou a sua moral dentro de casa.`; } },

@@ -135,7 +135,7 @@ const JE = Q.JE = {
     te: 'Seu Nestor faltou na quinta. A família inteira ficou olhando pro prato dele. Era só gripe, e você levou a sopa.',
     sa: 'Primeira quinta-feira na casa nova. Ao meio-dia em ponto, tocaram a campainha. Era o Seu Nestor, com um pudim: “Me passaram o endereço.”',
     fi: '{k.} contou na escola que na sua casa almoçam “a gente e mais um pessoal”. A professora pediu detalhes. Não havia detalhes.',
-    lu: 'No velório {de d} apareceu um homem que ninguém conhecia, com um pudim. Era filho do Seu Nestor. “Meu pai sempre disse que a gente era parente.”',
+    lu: 'A família ainda fala do homem que apareceu no velório {de d} com um pudim, sem ninguém conhecer. Era filho do Seu Nestor. “Meu pai sempre disse que a gente era parente.”',
     ve: 'Toda quinta você almoça com a família da casa da frente. Ontem a menina deles perguntou, baixinho, de quem você é parente. A mesa ficou muda.' },
   baralho: { br: 1, ic: '🃏', op: 'atraso', av: 1, t: 'que reza antes e joga baralho depois',
     y: [['Na sua casa se reza antes do almoço e se joga baralho depois. A mesa é a mesma, a toalha é a mesma, e o santo passa a segunda parte virado pra parede.'],
@@ -146,7 +146,7 @@ const JE = Q.JE = {
     te: 'Faltou gente na mesa de sexta, e {d} te chamou pra dupla. É o maior voto de confiança que essa família dá. Você jogou a carta errada e rezaram por você.',
     sa: 'No dia da mudança, {d} te deu um baralho e uma medalhinha, embrulhados no mesmo pano. “Um pra cada situação.”',
     fi: '{k.} perguntou por que o santo da sala fica de costas às sextas. Você explicou que é um santo muito discreto.',
-    lu: 'Na sexta depois do enterro {de d}, a mesa se juntou. Deram as cartas {dele d} também. Ninguém desvirou. No fim, disseram que {ele d} ganhou.',
+    lu: 'Você ainda pensa naquela sexta, a primeira depois do enterro {de d}. A mesa se juntou. Deram as cartas {dele d} também. Ninguém desvirou. No fim, disseram que {ele d} ganhou.',
     ve: 'Toda noite você reza por uma lista de nomes que só cresce. Ontem, no meio dela, escapou um “e duas cartas, por favor”.' },
   atraso: { ic: '⏰', op: 'economia', t: 'que chega atrasada em tudo',
     y: [['A foto do seu primeiro mês foi tirada quando você já tinha três. Sua família ia chegar ao estúdio em cinco minutos.'],
@@ -157,7 +157,7 @@ const JE = Q.JE = {
     te: 'A turma marcou às três. Pra você, disseram que era às duas. Você chegou às três e cinco: recorde da família.',
     sa: 'Você adiantou o relógio da casa nova em sete minutos, pra se enganar. Não funcionou. Você é da família.',
     fi: '“Já estamos saindo”, você disse no telefone. {k.} olhou pros próprios pés descalços, olhou pra você e não falou nada. Vai longe.',
-    lu: 'O enterro {de d} começou com quarenta minutos de atraso. Ninguém reclamou. Era o mínimo.',
+    lu: 'A família ainda comenta: o enterro {de d} começou com quarenta minutos de atraso. Ninguém reclamou. Era o mínimo.',
     ve: 'O médico atrasou uma hora e pediu mil desculpas. Você tinha acabado de chegar.' },
   pote: { br: 1, ic: '🫙', op: 'festa', av: 1, t: 'que não joga nada fora',
     y: [['Na sua casa não se joga pote fora. Seu primeiro brinquedo foi uma torre de potes de sorvete, e você nunca viu sorvete em nenhum deles.'],
@@ -179,7 +179,7 @@ const JE = Q.JE = {
     te: 'Você descobriu que a onça da história preferida {de d} era um gato. “Um gato grande”, corrigiu {ele d}, {d:magoado|magoada}.',
     sa: 'Você contou da casa nova pra família. Quando viu, ela tinha ganhado mais um quarto e vista pra serra.',
     fi: '{k.} contou na escola que você já lutou com uma onça. Era um gato, e nem era seu. Te chamaram pra dar uma palestra, e você aceitou.',
-    lu: 'No velório {de d}, cada um contou a história do peixe com um tamanho. Ninguém corrigiu. O peixe foi embora de lá com quatro metros.',
+    lu: 'A família ainda fala do velório {de d}: cada um contou a história do peixe com um tamanho. Ninguém corrigiu. O peixe foi embora de lá com quatro metros.',
     ve: '“Da outra vez era menor”, disseram, no meio da sua história. Você explicou que, da outra vez, tinha visto de longe.' },
   cha: { br: 1, ic: '🍵', op: 'conserta', av: 1, t: 'que tem um chá pra cada coisa',
     y: [['Você soluçou, e {d} grudou um fiapo de linha vermelha na sua testa. Passou. Pra sua família, o assunto está encerrado há quatro gerações.'],
@@ -212,7 +212,7 @@ const JE = Q.JE = {
     te: 'Você lia até tarde com a lanterna embaixo da coberta. {D} descobriu, levantou a coberta e trocou a pilha por uma recarregável.',
     sa: 'Chegou a sua primeira conta de luz. Você apagou a da sala, a do corredor e a da cozinha, sentou no escuro e entendeu {d} por inteiro.',
     fi: '“Eu não sou {sócio|sócia} da companhia de luz”, você disse, e gelou. {k.} perguntou onde você tinha aprendido aquilo.',
-    lu: 'Na noite do enterro {de d}, alguém esqueceu a luz do corredor acesa. Ninguém teve coragem de apagar.',
+    lu: 'Você ainda lembra da noite do enterro {de d}: alguém esqueceu a luz do corredor acesa, e ninguém teve coragem de apagar.',
     ve: 'Você anda pela casa inteira no escuro e não esbarra em nada. É uma vida de treino.' },
   festa: { ic: '🎈', op: 'economia', av: 1, t: 'que faz festa por qualquer coisa',
     y: [['Na sua casa se comemora dente, primeira sopa e sexta-feira. Com onze meses, você já tinha visto mais bolo que muita padaria.'],
@@ -223,7 +223,7 @@ const JE = Q.JE = {
     te: 'Você tirou 6,5 e ganhou um bolo escrito “QUASE 7”. Levou pra escola, de vergonha. Acabou em um recreio.',
     sa: 'Na primeira noite da casa nova, a família apareceu com bolo pra comemorar a campainha. “Ela funciona!”, gritaram do lado de fora.',
     fi: '{k.} fez festa de um mês pra uma planta e convidou a rua. Você achou a vela na gaveta em dois segundos.',
-    lu: '{D} tinha deixado um bolo encomendado, sem dizer pra quê. Vocês foram buscar na semana seguinte. Cantaram baixinho.',
+    lu: '{D} tinha deixado um bolo encomendado, sem dizer pra quê. A confeitaria ligou só agora. Vocês foram buscar e cantaram baixinho.',
     ve: 'Choveu depois de vinte dias, e você fez um bolo por causa disso. Comentou no mercado, e vieram sete pessoas.' }
 };
 const JK = Object.keys(JE);
@@ -289,10 +289,10 @@ Q.pop = d => {
       efeito(e, c);
       if (o.m) marca(G, o.m, typeof o.v === 'function' ? o.v(G, c) : o.v, o.p && c[o.p], typeof o.x === 'function' ? o.x(G, c) : o.x);
       const r = o.fx ? o.fx(G, c) : null; if (r && typeof r === 'object') return r; // objeto pronto ou promessa de um minijogo
-      return { t: diz(d.id + i, txt, c), c: o.c != null ? o.c : /hap[3-9]/.test(e || '') ? 'good' : /hap-[3-9]/.test(e || '') ? 'bad' : '' };
+      return { t: diz(d.id + i, txt, c), dx: o.dx && tx(o.dx, c), c: o.c != null ? o.c : /hap[3-9]/.test(e || '') ? 'good' : /hap-[3-9]/.test(e || '') ? 'bad' : '' };
     }
   }));
-  const e = B.ev({ id: 'in_' + d.id, min: d.min, max: d.max, p: d.p, once: true, icon: d.ic, title: /\{/.test(d.t) ? (G, c) => tx(d.t, c) : d.t,
+  const e = B.ev({ id: 'in_' + d.id, min: d.min, max: d.max, p: d.p, once: true, icon: d.ic, dx: d.dx ? (G, c) => tx(d.dx, c) : null, title: /\{/.test(d.t) ? (G, c) => tx(d.t, c) : d.t,
     cond: G => (d.adulto ? vivo(G) && (!d.cond || !!d.cond(G)) : base(G, d)), setup: G => ctx(G, d), text: (G, c) => tx(d.x, c), choices: cs });
   if (!d.adulto && !d.fixo && d.max >= 5) { let p0 = d.p; Object.defineProperty(e, 'p', { configurable: true, enumerable: true, set: v => { p0 = v; }, get: () => (B.G && B.G.me && B.G.me.age >= 5 ? p0 * RARO : p0) }); }
   EVS.push(e.id); return e;
@@ -324,7 +324,7 @@ Q.eco = (k, min, max, tit, txt, d = {}) => {
 };
 Q.ecoPop = (k, d) => {
   Q.ECO[k] = Q.ECO[k] || d.tit;
-  const e = B.ev({ id: 'in_e_' + k, min: d.min, max: d.max, p: d.p || 0.12, once: true, icon: d.ic, title: d.t,
+  const e = B.ev({ id: 'in_e_' + k, min: d.min, max: d.max, p: d.p || 0.12, once: true, icon: d.ic, dx: d.dx ? (G, c) => tx(d.dx, c) : null, title: d.t,
     cond: G => !!ecoCtx(G, k, d), setup: G => ecoCtx(G, k, d), text: (G, c) => tx(d.x, c),
     choices: d.c.map(([t, ef, txt, o = {}], i) => ({ t: /\{/.test(t) ? (G, c) => tx(t, c) : t, cond: o.cond, fx: (G, c) => { efeito(ef, c); volta(G, k); const r = o.fx ? o.fx(G, c) : null; if (r && r.then) return r; if (o.mem) B.memory(tx(o.mem, c), d.ic); return { t: diz('ep_' + k + i, txt, c), c: o.c == null ? 'good' : o.c }; } })) });
   EVS.push(e.id); return e;
@@ -416,7 +416,7 @@ const imag = f => ({ first: AMI[f.i].n, g: AMI[f.i].g, im: 1 });
 const amiVivo = G => { const a = est(G).a; return a && AMI[a.i] && !a.x ? a : null; };
 Q.ami = G => est(G).a || null;
 
-Q.pop({ id: 'ami', fixo: 1, min: 3, max: 6, p: 0.6, ic: '🪑', t: 'A cadeira vazia', ry: 1,
+Q.pop({ id: 'ami', fixo: 1, min: 3, max: 6, p: 0.6, ic: '🪑', dx: 'Amigo imaginário', t: 'A cadeira vazia', ry: 1,
   cond: G => !est(G).a && !(G.inf && G.inf.ami),
   setup: G => {
     const s = est(G), L = Object.keys(AMI).filter(k => !s.av || s.av.i !== k), n = B.fresco ? () => B.fresco('in_am', L.map((_, i) => i)) : () => B.rand(0, L.length - 1);
@@ -444,7 +444,7 @@ const chega = (G, i) => {
 Q.opiniao = G => { const a = amiVivo(G); return a ? tx(B.freshPick('in_op_' + a.i, AMI[a.i].o), {}) : ''; };
 B.evCap(B.ev({ id: 'in_ami_op', min: 3, max: 8, p: 0.55, cor: 3, icon: '🪑', cond: G => crianca(G) && !!amiVivo(G) && est(G).a.v < id(G), fx: G => { S('hap', 1); return Q.opiniao(G); } }), { cd: 1, max: 3 });
 Q.dia('ami_prato', 4, 7, ['{R} esqueceu de pôr o prato {de im}. Você não disse nada, só parou de comer. O prato apareceu.', '“{im} pode dormir aqui hoje?”, você perguntou. {R} disse que sim, mas que era pra apagar a luz cedo, os dois.', '{R} contou pra uma amiga, no telefone, que {im} tinha passado mal com a sopa. Você ouviu e achou bonito {ele r} se preocupar.'], { cond: G => !!amiVivo(G), p: 0.3, e: 'r2' });
-Q.pop({ id: 'guarda', fixo: 1, min: 5, max: 8, p: 0.4, ic: '🎁', t: 'Guarda pra mim', ry: 1, cond: G => !!amiVivo(G) && est(G).a.v < id(G),
+Q.pop({ id: 'guarda', fixo: 1, min: 5, max: 8, p: 0.4, ic: '🎁', dx: 'Um pedido a {im}', t: 'Guarda pra mim', ry: 1, cond: G => !!amiVivo(G) && est(G).a.v < id(G),
   x: '{im} perguntou se você tem alguma coisa que não cabe mais no bolso. “Eu guardo”, disse. “Quando precisar, é só me pedir de volta.”',
   c: [
     ['O medo do escuro', 'hap4', 'Você entregou o medo com as duas mãos. {im} dobrou, dobrou de novo e guardou. Naquela noite, a luz do corredor ficou apagada.', { fx: G => { est(G).a.g = 'medo'; } }],
@@ -468,7 +468,7 @@ B.on('year', G => { if (vivo(G) && id(G) === 12 && G.in && G.in.a && !G.in.a.x) 
 
 // ---------- a surpresa: mais uma vez, muito depois ----------
 const fatos = G => { const ruim = /faleceu|imaginári|Conheceu|Fez 18|primeiros passos|Festa de 1|:|\d{3}|pres[oa]\b|prisão|cadeia|condenad|traiç|traíd|matou|hospital|enterr|abort|Tornou-se|benefício/i, verbo = /^\S+(ou|eu|iu|ez|oi|eve)(-se)?\s/; const L = (G.moments || []).filter(m => m && m.t && !ruim.test(m.t) && m.t.length <= 52 && verbo.test(m.t) && !/[“”"]/.test(m.t) && m.age >= 6); if (L.length < 2) return null; const n = L.length, p = [L[Math.floor(n * 0.15)], L[Math.floor(n * 0.5)], L[n - 1]].filter((x, i, a) => a.indexOf(x) === i); return p.map(m => m.t.replace(/[.!]+$/, '')).join('. ') + '.'; };
-const VOLTA = { id: 'ami_volta', adulto: 1, min: 62, max: 110, ic: '🪑', t: 'A cadeira vazia',
+const VOLTA = { id: 'ami_volta', adulto: 1, min: 62, max: 110, ic: '🪑', dx: 'O amigo imaginário voltou', t: 'A cadeira vazia',
   cond: G => { const a = G.in && G.in.a; return !!(a && a.x && !a.b && AMI[a.i]); },
   setup: G => { const a = est(G).a; const n = um(B.npcs('neto').filter(x => x.age >= 2 && x.age <= 8)) || null; return Object.assign({ im: imag(a), y: id(G) - a.x, vf: AMI[a.i].v, g: a.g || '' }, n ? { n } : {}); },
   x: (G, c) => `Hora do jantar. Tem alguém na cadeira vazia da cozinha, com as mãos no colo. Só você está vendo. É {im}, que não vinha há {y} anos e não mudou nada.\n\n${c.vf}`,

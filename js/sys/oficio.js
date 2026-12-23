@@ -209,7 +209,8 @@ const fill = (s, x) => {
   for (let i = 0; i < 2; i++) s = s.replace(/\{(\w+)\}/g, (m, k) => (k === 'n' ? x.n : k === 'lu' ? x.lu : k === 'LU' ? B.cap(x.lu) : k === 'eu' ? B.G.me.first : x.va[k] != null ? x.va[k] : m));
   return s.replace(/\{R:(\d+)\}/g, (_, v) => B.fmt(B.price(+v)))
     .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_, a, b) => (x.g === 'f' ? b : a))
-    .replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (_, a, b) => (B.G.me.g === 'f' ? b : a));
+    .replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (_, a, b) => (B.G.me.g === 'f' ? b : a))
+    .replace(/\b([Vv])ocês dois\b/g, (m, v) => (x.g === 'f' && B.G.me.g === 'f' ? v + 'ocês duas' : m));
 };
 OC.fill = fill;
 const cx = (c, o) => ({ n: o.n, g: o.g, a: o.a, t: o.t || '', lu: o.lu || profDe(B.G.job ? B.G.job.id : '').lu, va: varIdx(c, o.t) });
@@ -719,13 +720,13 @@ const volta = G => {
   if (!L.length || !B.chance(0.6)) return false;
   const [p, k] = B.pickW(L, x => (x[0].m ? 3 : 1) + x[1] + (x[0].k ? 2 : 0));
   const f = fimDe(p), bom = (f.b == null ? 1 : f.b) >= 0, cena = p.m && G.year - (s.py || -9) >= 3 && G._queue.length < 2, t = textoVolta(p, k, G, cena);
-  const m = modo(f.v[k - 1]), saiu = f.v[k - 1][0] === '^', longe = m === 'liga' || m === 'manda';
+  const depois = `${p.n}, ${B.anos(G.year - p.y)} depois`, m = modo(f.v[k - 1]), saiu = f.v[k - 1][0] === '^', longe = m === 'liga' || m === 'manda';
   marcaVolta(p, k, G); s.ly = G.year;
   // só quem você atendeu de verdade ganha a cena inteira, e no máximo uma a cada três anos; o resto é uma linha no diário
   if (cena) {
     s.py = G.year;
-    const fala = r => { anota(t, bom ? 'good' : '', ''); return { t: r, nolog: true, c: bom ? 'good' : '' }; };
-    B.popup({ icon: '👋', av: avDe(p), title: `${p.n}, ${G.year - p.y} anos depois`, text: t, choices: saiu ? [
+    const fala = r => { anota(t, bom ? 'good' : '', depois); return { t: r, nolog: true, c: bom ? 'good' : '' }; };
+    B.popup({ icon: '👋', av: avDe(p), title: depois, text: t, choices: saiu ? [
       { t: 'Contar como foi naquele dia', fx: () => { B.stat('hap', 4); return fala(B.freshPick('oc_conta', CONTA)); } },
       { t: 'Guardar para você', fx: () => { B.stat('hap', 2); return fala(B.freshPick('oc_cala', CALA)); } }
     ] : bom ? [
@@ -735,7 +736,7 @@ const volta = G => {
       { t: 'Pedir desculpa', fx: () => { p.d = 1; B.stat('karma', 2); B.stat('hap', 2); return fala(B.freshPick('oc_desc', DESC)); } },
       { t: 'Fingir que não lembra', fx: () => { B.stat('hap', -2); return fala(B.freshPick('oc_finge', FINGE)); } }
     ] });
-  } else { B.stat('hap', bom ? 2 : -1); anota(t, bom ? 'good' : '', ''); }
+  } else { B.stat('hap', bom ? 2 : -1); anota(t, bom ? 'good' : '', depois); }
   return true;
 };
 // herdeiro: alguém procura a família de quem já foi
@@ -781,7 +782,7 @@ const despedida = (G, jobId) => {
   ] });
   return true;
 };
-const fimFesta = (L, r) => { const nm = L.map(p => p.n), lista2 = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] : nm[0]; anota(`No seu último dia, ${nm.length > 1 ? 'apareceram' : 'apareceu'} ${lista2}: gente que passou por você no serviço e não esqueceu.`, 'good big', ''); return { t: r, nolog: true, c: 'good' }; };
+const fimFesta = (L, r) => { const nm = L.map(p => p.n), lista2 = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] : nm[0]; anota(`No seu último dia de trabalho, ${nm.length > 1 ? 'apareceram' : 'apareceu'} ${lista2}: gente que passou por você no serviço e não esqueceu.`, 'good big', ''); return { t: r, nolog: true, c: 'good' }; };
 const gente = (G, L, morte) => `<ul class="oc-ge">${L.map(p => { const f = fimDe(p), x = cxP(p), id = idadeDe(p, G); return `<li><span class="oc-av">${av(p, id)}</span><div><b>${esc(p.n)}, ${id}</b><small>${esc(quemDe(p))}, em ${p.y}</small><p>${morte ? esc(morte(p, f, x)) : `“${esc(fill(f.q, x))}”${p.d ? ' <i>E a desculpa foi aceita.</i>' : ''}`}</p></div></li>`; }).join('')}</ul>`;
 const htmlFesta = G => { const s = st(G), fe = s.fe, L = fe.p.map(achaP).filter(Boolean), ab = fe.ab >= 10 ? ABRE_CASA[fe.ab - 10](fe.n) : ABRE[fe.ab](fe.n); return `<div class="oc-fes"><p>${esc(ab)}</p>${gente(Object.assign({}, G, { year: fe.y }), L)}<p>${esc(FECHA[fe.fc])}</p></div>`; };
 const viewFesta = () => ({ title: 'A sua despedida', top: `<div class="oc-pap">${htmlFesta(B.G)}</div>`, items: [] });

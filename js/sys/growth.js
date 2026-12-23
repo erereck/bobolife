@@ -250,7 +250,7 @@ const offerGain = (G, mv) => {
     text: `${(WHY[mv.key] || WHY[t] || (() => 'A vida está te mudando.'))()} Você sente que está ficando ${GR.adj(t)}.`,
     choices: [
       { t: 'Abraçar a mudança', fx: () => { const r = GR.gain(t, why); if (!r) return 'No fim, você continuou do mesmo jeito.'; B.stat('hap', 2); return { t: '🧬 ' + r, c: tcls(t, true) }; } },
-      { t: 'Nem pensar, eu sou assim', fx: () => { s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. Quem mora com você pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', 'Você avisou a si que não ia mudar. Você entendeu e não insistiu.', 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
+      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. Quem mora com você pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', 'Você avisou a si que não ia mudar. Você entendeu e não insistiu.', 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
     ]
   });
 };
@@ -272,6 +272,7 @@ B.on('afterYear', G => {
     if (!mv) { s.p[key] = Math.min(s.p[key], T * 1.5); continue; } // já é assim: a pressão vira "apoio" ao traço
     if (s.p[key] < T) continue;
     if (mv.k === 'gain') {
+      const nn = s.nn && s.nn[key]; if (nn && (nn[1] >= 2 || age - nn[0] < RELAPSE)) continue; // ouviu "nem pensar": não insiste
       if (lostAt(mv.t) >= 0 && age - lostAt(mv.t) < RELAPSE) continue; // perdeu há pouco: não volta tão cedo (sem vai e volta)
       if (tr.length >= MAX && !tr.includes(opp(mv.t))) { // lotado: o novo precisa ser bem mais forte que o mais fraco
         const w = weakest(mv.t);
@@ -344,7 +345,7 @@ const okc = (t, c = 'good') => ({ t, c });
 
 B.ev({
   id: 'gr_lista', min: 45, max: 52, p: 0.05, cond: G => !B.trait('aventureiro') && !G.prison,
-  icon: '📜', title: 'A lista dos 15 anos',
+  icon: '📜', dx: 'Coisas para fazer antes dos 30', title: 'A lista dos 15 anos',
   text: 'A crise de meia-idade chegou com papelada: arrumando o armário, você achou a lista "Coisas para fazer antes dos 30" que escreveu aos 15 anos. Nenhum item riscado.',
   choices: [
     { t: () => `Cumprir a lista inteira agora (${B.fmt(B.price(6000))})`, sub: 'Paraquedas, mochilão, tatuagem...', fx: () => {
@@ -378,7 +379,7 @@ B.ev({
 
 B.ev({
   id: 'gr_por_um_triz', min: 16, max: 85, p: 0.02, cond: G => !G.prison,
-  icon: '🚚', title: 'Por um triz',
+  icon: '🚚', dx: 'O caminhão que quase pegou você', title: 'Por um triz',
   text: () => `Um caminhão desgovernado passou a um palmo de você na faixa de pedestres. Você ficou dez minutos parad${B.o()} na calçada, ouvindo o próprio coração.`,
   choices: [
     { t: 'Passar a andar na linha', fx: () => {
@@ -394,7 +395,7 @@ B.ev({
 B.ev({
   id: 'gr_mentor', min: 11, max: 24, p: 0.04, cond: G => !B.trait('esforcado') && !G.prison && (B.inSchool() || !!G.job),
   setup: G => ({ esc: B.inSchool(), who: B.inSchool() ? B.pick(['Um professor', 'Uma professora']) : B.pick(['Um colega mais experiente', 'Uma colega mais experiente']) }),
-  icon: '🌱', title: 'Alguém acreditou em você',
+  icon: '🌱', dx: (G, c) => (c.esc ? 'Uma conversa depois da aula' : 'Uma conversa no fim do expediente'), title: 'Alguém acreditou em você',
   text: (G, c) => `${c.who} te chamou ${c.esc ? 'depois da aula' : 'no fim do expediente'}: "Você tem potencial. E eu vou te cobrar por isso." Ninguém nunca tinha dito isso.`,
   choices: [
     { t: 'Aceitar o desafio', fx: (G, c) => {
@@ -434,7 +435,7 @@ B.ev({
 
 B.ev({
   id: 'gr_ninguem_parava', min: 12, max: 85, p: 0.04, cond: G => !G.prison,
-  icon: '🌧️', title: 'Ninguém parava',
+  icon: '🌧️', dx: 'As compras no temporal', title: 'Ninguém parava',
   text: 'Debaixo de um temporal, uma senhora tentava juntar as compras que rolaram pela calçada. Dezenas de pessoas passavam direto.',
   choices: [
     { t: 'Parar e ajudar', fx: G => {
@@ -463,7 +464,7 @@ B.ev({
 
 B.ev({
   id: 'gr_fila', min: 16, max: 80, p: 0.04, cond: G => !G.prison,
-  icon: '🥖', title: 'Furaram a fila',
+  icon: '🥖', dx: 'Furaram a fila', title: 'Furaram a fila',
   text: 'Na padaria lotada, alguém passou na sua frente com a maior cara de pau, bem na hora do pão quentinho.',
   choices: [
     { t: 'Tirar satisfação', fx: () => {
@@ -482,7 +483,7 @@ B.ev({
 
 B.ev({
   id: 'gr_recomeco', min: 20, max: 85, p: 0.05, cond: G => G.me.hap < 45 && !B.trait('otimista') && !G.prison,
-  icon: '🌅', title: 'Um dia, do nada',
+  icon: '🌅', dx: 'O dia em que melhorou', title: 'Um dia, do nada',
   text: 'Depois de uma fase difícil, você acordou cedo, abriu a janela e o sol bateu bem no seu rosto. Pela primeira vez em muito tempo, deu vontade de sorrir.',
   choices: [
     { t: 'Decidir que o pior já passou', fx: () => { B.stat('hap', 10); return okc(`Você fez café, ligou para quem gosta e saiu para caminhar. A vida ainda pesa, mas agora você olha para o lado bom.${sp(GR.gain('otimista', 'Recomeço'))}`); } },

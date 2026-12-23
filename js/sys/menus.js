@@ -344,7 +344,7 @@ const arrCareer = (G, items) => {
 const arrAssets = (G, items) => {
   const P = separa(items), out = [], muitos = P.tot > TETO;
   out.push(...tira(P, it => !!it.html && !it._m), ...P.grade);
-  const casa = tiraId(P, ['hm_casa', 'dc_', 'cp_casa', 'si_bens']), raro = tiraId(P, ['fu_bens', 'eq_obras']), bens = tira(P, it => !it._m && it._h === 'Seus bens'), vazio = tira(P, it => !!it.empty), guard = tiraId(P, ['vl_carteira', 'ep_fgts_bens', 'hl_assets']);
+  const casa = tiraId(P, ['hm_casa', 'dc_', 'bz_rua', 'cp_casa', 'si_bens']), raro = tiraId(P, ['fu_bens', 'eq_obras']), bens = tira(P, it => !it._m && it._h === 'Seus bens'), vazio = tira(P, it => !!it.empty), guard = tiraId(P, ['vl_carteira', 'ep_fgts_bens', 'hl_assets']);
   secao(out, casa.some(it => it._m === 'si_bens') ? 'Casa e terra' : 'Onde você mora', casa);
   if (bens.length) {
     // casa e veículos antes das miudezas, na ordem em que foram comprados

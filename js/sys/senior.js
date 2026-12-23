@@ -119,8 +119,9 @@ const addToTurma = p => {
   if (!s.turma.includes(p.id)) s.turma.push(p.id);
   p.snTurma = true;
   if (s.q[p.id] == null) {
-    const used = new Set(s.turma.map(id => s.q[id]).filter(x => x != null));
-    const free = QUIRKS.map((_, i) => i).filter(i => !used.has(i));
+    // primeiro as manias que ninguém da turma teve, nem quem já partiu
+    const livres = ids => { const u = new Set(ids.map(id => s.q[id]).filter(x => x != null)); return QUIRKS.map((_, i) => i).filter(i => !u.has(i)); };
+    const novas = livres(Object.keys(s.q)), free = novas.length ? novas : livres(s.turma);
     s.q[p.id] = B.pick(free.length ? free : QUIRKS.map((_, i) => i));
   }
   return p;
@@ -131,6 +132,7 @@ const LUTO = ['mae', 'pai', 'padrasto', 'irmao', 'avo', 'tio', 'primo', 'filho',
 const nomeLivre = g => {
   const G = B.G, s = G.sn, gone = new Set(s && Array.isArray(s.gone) ? s.gone.map(x => x.id) : []);
   const vivos = new Set([G.me.first]), used = new Set([G.me.first, ...((G.flags && G.flags.snAntigos) || []), ...(G.flags && G.flags.ol_reencontro_n ? [G.flags.ol_reencontro_n] : [])]); // + turma das gerações anteriores (sem o Seu Genésio da avó de volta)
+  if (G.evDone && G.evDone.s_fantasma_1 != null) ['Zuleica', 'Odete', 'Filomena', 'Juvenal', 'Sebastião'].forEach(n => used.add(n)); // o fantasma da casa já tem um desses nomes
   for (const p of G.npcs || []) {
     if (!p || !p.first) continue;
     if (p.alive) { vivos.add(p.first); used.add(p.first); continue; }
@@ -561,7 +563,7 @@ ev({
     const g = prefG();
     return { kind: 'novo', g, n: nomeLivre(g), lugar: B.pick(['aula de hidroginástica', 'horta comunitária', 'fila da farmácia', 'missa das sete']) };
   },
-  icon: '💘', title: 'Frio na barriga',
+  icon: '💘', dx: 'O sorvete com gente da praça', title: 'Frio na barriga',
   text: (G, c) => c.kind === 'turma'
     ? `Depois de anos de dominó e fofoca na praça, ${seu(c.p)} apareceu de ${B.gp(c.p, 'camisa passada e perfume', 'batom novo e vestido de domingo')} e, meio sem jeito, perguntou se você aceitava "um sorvete na praça, só nós dois".`
     : c.kind === 'baile'
@@ -602,7 +604,7 @@ ev({
     const peq = !real && netos().length > 0, CARRO = ['Bati o carro numa viatura.', 'Levei uma multa numa blitz e guincharam o carro.'];
     return { real, peq, guess: real ? nm(real) : B.pick(['Juninho', 'Netinho', 'Rafinha']), v: P(B.pick([2000, 3500, 5000])), hist: B.pick(peq ? CARRO : CARRO.concat(['Perdi a carteira numa viagem e o hotel não me deixa sair.', 'Quebrei o celular e estou sem dinheiro na rodoviária.'])) };
   },
-  icon: '☎️', title: 'Adivinha quem é?',
+  icon: '☎️', dx: 'O golpe do falso neto', title: 'Adivinha quem é?',
   text: (G, c) => `O telefone fixo tocou às 7h. Uma voz chorosa: "${B.cap(vo())}, sou eu! Adivinha quem é?". Você chutou "${c.guess}?" e a voz respondeu na hora: "Isso, sou eu! ${c.hist} Preciso de ${R$(c.v)} agora. Não conta pra ninguém, tá?"`,
   choices: [
     { t: 'Correr pro banco e mandar o dinheiro', fx: (G, c) => {
@@ -627,7 +629,7 @@ ev({
   id: 'sn_neto_celular', min: 60, max: 98, p: 0.08,
   cond: () => netos(9, 35).length > 0,
   setup: () => { const n = one(netos(9, 35)); return n ? { n, x: B.pick(SABERES), pro: B.flag('sn_digital') || (st().n.info || 0) >= 5 } : null; },
-  icon: '📱', title: 'Aula particular',
+  icon: '📱', dx: 'A aula de celular', title: 'Aula particular',
   text: (G, c) => `${NetoW(c.n)} sentou do seu lado no sofá, pegou o seu celular e decretou: "Hoje você aprende de uma vez: videochamada, figurinha e print. Sem desistir no meio!"${c.pro ? ` Mal sabe ${ele(c.n)} que você é ${B.g('formado', 'formada')} no curso de informática da terceira idade.` : ''}`,
   choices: [
     { t: 'Anotar tudo num caderninho, passo a passo', fx: (G, c) => {
@@ -715,13 +717,13 @@ const QUEM = {
 };
 ev({
   id: 'sn_reencontro', min: 62, max: 92, p: 0.07,
-  cond: G => G.me.hea >= 20,
+  cond: G => G.me.hea >= 20 && !(B.sys.exterior && B.sys.exterior.imig(G)),
   setup: G => {
     const amor = !B.partner() && G.flags.ol_reencontro == null && B.chance(0.5);
     const g = amor ? prefG() : (B.chance(0.5) ? 'm' : 'f');
     return { amor, g, n: nomeLivre(g), dest: B.pick(EXCURSOES), quem: amor ? 'seu primeiro amor, do tempo do bilhetinho na carteira da escola' : B.pick(QUEM[g]) };
   },
-  icon: '🚌', title: 'Poltrona 24',
+  icon: '🚌', dx: (G, c) => (c.amor ? 'Um amor antigo no ônibus' : 'O reencontro na excursão'), title: 'Poltrona 24',
   text: (G, c) => `Excursão para ${c.dest}. Você sentou na poltrona 23 e, na 24, sentou... ${gg(c.g, 'Seu ', 'Dona ')}${c.n}! ${B.cap(c.quem)}. Uns ${faz(G, c)} anos depois, ${gg(c.g, 'ele', 'ela')} te reconheceu pela risada.`,
   choices: [
     { t: 'Passar a viagem inteira colocando o papo em dia', fx: (G, c) => {
@@ -760,7 +762,7 @@ const VOOS_BR = ['Salvador', 'Recife', 'Fortaleza', 'Manaus', 'Natal', 'Maceió'
 ev({
   id: 'sn_aviao', min: 62, max: 92, p: 0.08,
   // só viagens de verdade contam (a excursão de ônibus tem contador próprio; em saves antigos, desconta as que somaram em trips)
-  cond: G => tripsN(G) - (st().excOld || 0) <= 1 && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.sn_aviao && G.me.hea >= 20,
+  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^Mudou-se para /.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.sn_aviao && G.me.hea >= 20,
   setup: G => {
     const giver = one(B.npcs(['filho', 'neto']).filter(p => p.age >= 20 && !p.away));
     const pool = VOOS_BR.filter(c => c !== G.city);
@@ -781,7 +783,7 @@ ev({
   id: 'sn_coral_show', min: 61, max: 100, p: 0.14,
   cond: G => (st().n.coral || 0) >= 1 && G.me.hea >= 12,
   setup: () => ({ lugar: B.pick(['na Cantata de Natal da praça', 'no teatro municipal, de casa cheia', 'na abertura da festa junina do bairro', 'no shopping, entre a loja de colchão e a praça de alimentação']), a: tm1() }),
-  icon: '🎤', title: 'Noite de estreia',
+  icon: '🎤', dx: 'A estreia do coral', title: 'Noite de estreia',
   text: (G, c) => `Chegou o grande dia: o coral da terceira idade vai se apresentar ${c.lugar}. Beca nova, pastilha de mel no bolso e o maestro suando frio.${c.a ? ` ${seu(c.a)} está na plateia com um cartaz com o seu nome.` : ''}`,
   choices: [
     { t: 'Encarar o solo', fx: G => {
@@ -798,10 +800,10 @@ ev({
   id: 'sn_briga', min: 62, max: 95, p: 0.07,
   cond: () => amigos().length >= 2,
   setup: () => { const t = B.shuffle(amigos()); return t.length >= 2 ? { a: t[0], b: t[1], tema: B.pick(['quem é o vilão de verdade da novela', 'se o pão de queijo é de Minas ou "do Brasil todo"', 'qual foi a melhor Seleção de todos os tempos', 'se tomate é fruta ou legume', 'quem roubou no último dominó']) } : null; },
-  icon: '😤', title: 'Climão no banco',
-  text: (G, c) => `${seu(c.a)} e ${seu(c.b)} brigaram feio por causa de ${c.tema}. Faz uma semana que um senta numa ponta do banco, o outro na outra, e você no meio, fazendo de pombo-correio.`,
+  icon: '😤', dx: 'A briga na praça', title: 'Climão no banco',
+  text: (G, c) => `${seu(c.a)} e ${seu(c.b)} brigaram feio por causa de ${c.tema}. Faz uma semana que ${c.a.g === 'f' && c.b.g === 'f' ? 'uma senta numa ponta do banco, a outra' : 'um senta numa ponta do banco, o outro'} na outra, e você no meio, fazendo de pombo-correio.`,
   choices: [
-    { t: 'Organizar um café da paz', fx: (G, c) => { B.bond(c.a, 5); B.bond(c.b, 5); S('karma', 2); S('hap', 3); return ok('Você marcou um café na padaria "por acaso" com os dois. Teve bico, cara feia e, no terceiro pão de queijo, um abraço. A turma voltou a sentar no meio do banco.'); } },
+    { t: 'Organizar um café da paz', fx: (G, c) => { B.bond(c.a, 5); B.bond(c.b, 5); S('karma', 2); S('hap', 3); return ok('Você marcou um café na padaria "por acaso" com ' + (c.a.g === 'f' && c.b.g === 'f' ? 'as duas' : 'os dois') + '. Teve bico, cara feia e, no terceiro pão de queijo, um abraço. A turma voltou a sentar no meio do banco.'); } },
     { t: (G, c) => `Tomar o partido ${doSeu(c.a)}`, fx: (G, c) => { B.bond(c.a, 6); B.bond(c.b, -6); return `Você ficou do lado ${doSeu(c.a)}. ${seu(c.b)} passou duas semanas sem te dar bom-dia, até concluir que você tinha razão (segundo você).`; } },
     { t: 'Montar um júri popular no coreto', fx: (G, c) => { S('hap', 5); B.bond(c.a, 2); B.bond(c.b, 2); return ok('Você montou um tribunal no coreto: o pipoqueiro de testemunha, os pombos de plateia e o padre de juiz. Deu empate, todo mundo riu, e a briga virou piada interna da turma.'); } }
   ]
@@ -821,7 +823,7 @@ ev({
     const p = B.npc(e.id); if (!p) return null;
     return { p, tm: turma(), par: ['namorado', 'noivo', 'conjuge'].includes(p.rel) };
   },
-  icon: '🕊️', title: 'A turma se despede',
+  icon: '🕊️', dx: 'O velório na turma da praça', title: 'A turma se despede',
   text: (G, c) => `${c.par ? `${nm(c.p)}, o seu amor e parte da turma da praça,` : seu(c.p)} partiu aos ${c.p.deathAge ?? c.p.age} anos. No velório, ${c.tm.length ? `${nomesTurma(c.tm)} ${c.tm.length === 1 ? 'chegou' : 'chegaram'} junto com você, de roupa escura e olhos vermelhos` : 'você chegou cedo, de roupa escura e olhos vermelhos'}. Alguém trouxe flores da horta comunitária; alguém trouxe uma caixa de dominó.`,
   choices: [
     { t: (G, c) => `Contar a história mais engraçada ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}`, fx: (G, c) => { S('hap', 3); S('karma', 2); bondTurma(2, 4); return ok(`Você contou ${STORIES[qIdx(c.p)](c.p)}. O velório inteiro riu no meio das lágrimas. A família agradeceu: "${Ele(c.p)} ia adorar."`); } },

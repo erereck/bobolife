@@ -103,7 +103,7 @@ const coDe = G => { const c = G.ep && G.ep.cur; return c && G.job && c.id === G.
 const elenco = G => ((G.tp && G.tp.cast) || []).map(id => B.npc(id)).filter(p => p && p.alive && ['colega', 'amigo', 'melhoramigo'].includes(p.rel) && p.job && !/^(Aposentad|Desempregad)/.test(p.job));
 const nomes = G => new Set(G.npcs.filter(p => p.alive).map(p => p.first).concat([G.me.first], Object.values((G.fm && G.fm.ar) || {}).map(a => a[2] && a[2].n)));
 // alguém de passagem: nome e gênero, sem virar NPC
-const alguem = (G, g) => { const s = nomes(G); g = g || (B.chance(0.5) ? 'm' : 'f'); let n = B.firstName(g, G.country); for (let i = 0; i < 12 && s.has(n); i++) n = B.firstName(g, G.country); return { n, g }; };
+const alguem = (G, g) => { const s = nomes(G); if (B.takenNames) B.takenNames(true).forEach(n => s.add(n)); g = g || (B.chance(0.5) ? 'm' : 'f'); let n = B.firstName(g, G.country); for (let i = 0; i < 12 && s.has(n); i++) n = B.firstName(g, G.country); return { n, g }; };
 const colega = (G, fora) => { const L = elenco(G).filter(p => p.first !== fora); if (L.length) { const p = B.pick(L); return { n: p.first, g: p.g, id: p.id }; } const s = st(G); if (!s.q || s.q.n === fora) s.q = alguem(G); return s.q; };
 
 // tudo o que uma frase pode precisar
@@ -571,7 +571,12 @@ const AV = [
   ['conf', 'aut', 1, x => `A chefia é você, o RH é você, e a confraternização de fim de ano coube num pastel. O discurso foi curto.`],
   ['indic', 'aut', 1, x => `Uma pessoa te indicou para outra, que te indicou para outra. Em dezembro você descobriu que tinha passado o ano trabalhando para uma família só.`],
   ['ferias', 'aut', 3, x => `Você avisou a clientela que ia tirar uma semana. Mandaram dois bolos, uma simpatia e a pergunta: “mas a semana inteira?”`],
-  ['recibo', 'aut', 1, x => `Uma cliente antiga acertou uma conta de anos atrás com um bolo de fubá. Você somou os juros e concluiu que saiu devendo.`]
+  ['recibo', 'aut', 1, x => `Uma cliente antiga acertou uma conta de anos atrás com um bolo de fubá. Você somou os juros e concluiu que saiu devendo.`],
+  ['chuvaA', 'aut', 1, x => `Choveu a semana inteira e não apareceu ninguém. Na segunda vieram todos juntos, cada um jurando que tinha chegado primeiro.`],
+  ['precoA', 'aut', 1, x => `Você aumentou o preço um pouquinho. A clientela reclamou em coro, pagou e, no outro dia, trouxe um primo.`],
+  ['cartaoA', 'aut', 1, x => `O cartão de visita saiu com o telefone errado. O senhor que atende do outro lado já marcou três serviços para você.`],
+  ['ultimaA', 'aut', 3, x => `Tem um nome na sua agenda riscado e escrito de novo seis vezes. A pessoa vem toda semana, sempre pela última vez.`],
+  ['domingoA', 'aut', 3, x => `Ligaram no domingo pedindo desculpa por ligar no domingo. Foram quarenta minutos de conversa. Era só para dizer que ficou bom.`]
 ];
 
 // ---------- quem fica: dez, vinte, trinta, quarenta anos no mesmo lugar ----------
@@ -601,8 +606,8 @@ const MARCOS = {
     `Quarenta anos ${x.nM}. Na homenagem, pediram que você dissesse umas palavras. Você explicou como se desliga o registro geral da água, porque ninguém mais sabia.`])
 };
 const MARCA = {
-  10: () => `Dez anos por conta própria. Você já se demitiu onze vezes e se recontratou todas, com o mesmo salário.`,
-  20: () => `Vinte anos por conta própria. Os filhos dos primeiros clientes agora chegam sozinhos e pedem o desconto da família.`,
+  10: () => B.freshPick('fm_a10', [`Dez anos por conta própria. Você já se demitiu onze vezes e se recontratou todas, com o mesmo salário.`, `Dez anos nesse serviço, sem chefe. Você se deu os parabéns, um dia de folga e uma bronca por causa da folga.`]),
+  20: () => B.freshPick('fm_a20', [`Vinte anos por conta própria. Os filhos dos primeiros clientes agora chegam sozinhos e pedem o desconto da família.`, `Vinte anos nesse serviço. Já tem gente que marca com você e só depois pergunta o que você faz.`]),
   30: () => `Trinta anos por conta própria. Perguntaram se você era franquia.`,
   40: () => `Quarenta anos por conta própria. Quando você falta, a rua pergunta.`
 };
@@ -748,7 +753,7 @@ const FIXA = [
 const log1 = B.log;
 const logCru = function (t, c) { return log1.call(B, t, c); };
 let SAI = null; // saída do emprego em andamento: as linhas de “ex-colega” esperam para ver se a gaveta tem algo a dizer
-B.log = function (t, c) {
+B.log = function (t, c, dica) {
   const G = B.G;
   if (typeof t === 'string' && G && G.me && !G.dead) {
     if (SAI && /ex-colega|^Sem crachá, /.test(t) && !/sem crachá\. O almoço/.test(t)) { SAI.push([t, c]); return; }
@@ -756,7 +761,7 @@ B.log = function (t, c) {
       const m = re.exec(t); if (!m) continue;
       let r = t; try { r = semSorte(() => fn(m, t, c, G)); } catch (e) { console.error('firma linha', e); r = t; }
       if (r === null) return;
-      return log1.call(this, r, c);
+      return log1.call(this, r, c, dica);
     }
   }
   return log1.apply(this, arguments);
@@ -776,7 +781,7 @@ const BEST = { esc: 'apagou a pasta com o trabalho de três meses', pub: 'carimb
 const CN = {};
 const cena = (id, d) => { CN[id] = B.ev(Object.assign({ id, min: 18, max: 80, p: 0 }, d, { cond: G => dentro && !!G.job && vale(G) && !!G.fm && G.fm.s === carimbo(G) && d.cond(G) })); };
 
-cena('fm_c_erro', { cond: G => emPasso(G, 'novato', 1, 2) && !arc(G, 'novato')[2].v, icon: '🫣', title: 'Quem foi?',
+cena('fm_c_erro', { cond: G => emPasso(G, 'novato', 1, 2) && !arc(G, 'novato')[2].v, icon: '🫣', dx: (G, c) => `O erro de ${c.n} no trabalho`, title: 'Quem foi?',
   setup: G => { const d = arc(G, 'novato')[2], x = ctx(G); return { n: d.n, g: d.g, nv: x.nv(d), f: BEST[x.W.k] || BEST.esc, ch: x.Ch }; },
   text: (G, c) => `${c.n}, ${gp(c, 'o', 'a')} ${c.nv}, ${c.f}. ${c.ch} reuniu a equipe e perguntou quem foi. ${c.n} está olhando para o chão.`,
   choices: [
@@ -785,7 +790,7 @@ cena('fm_c_erro', { cond: G => emPasso(G, 'novato', 1, 2) && !arc(G, 'novato')[2
     { t: (G, c) => `Apontar para ${c.n}`, fx: (G, c) => { const a = arc(G, 'novato'); if (a) a[2].v = -2; perf(2); B.stat('karma', -3); return boa(`Você apontou. Era verdade, e mesmo assim a sala ficou em silêncio. ${c.n} agradeceu a sinceridade com uma educação que foi com você até em casa.`, 'bad'); } }
   ] });
 
-cena('fm_c_janela', { cond: G => !!lugarDe(G.job.id).jan && !arc(G, 'janela') && casa(G) >= 2, icon: '🪟', title: 'O lugar da janela',
+cena('fm_c_janela', { cond: G => !!lugarDe(G.job.id).jan && !arc(G, 'janela') && casa(G) >= 2, icon: '🪟', dx: 'O lugar da janela no trabalho', title: 'O lugar da janela',
   setup: G => { const p = alguem(G); return { n: p.n, g: p.g, v: B.rand(0, VISTA.length - 1) }; },
   text: (G, c) => `Vagou o lugar do lado da janela. Só duas pessoas pediram: você e ${c.n}, que está a dois anos de se aposentar e nunca pegou sol no serviço.`,
   choices: [
@@ -794,7 +799,7 @@ cena('fm_c_janela', { cond: G => !!lugarDe(G.job.id).jan && !arc(G, 'janela') &&
     { t: 'Propor um rodízio', fx: (G, c) => (B.chance(0.5) ? boa(`Segunda, quarta e sexta, você. Terça e quinta, ${c.n}. Funcionou tão bem que na sexta aparecem os dois.`) : `O rodízio precisou de uma escala, a escala precisou de uma reunião, e a reunião foi marcada na sala sem janela.`) }
   ] });
 
-cena('fm_c_pote', { cond: G => emPasso(G, 'pote', 1, 2) && G.fm.ob.some(z => z.k === 'tampa'), icon: '🥡', title: 'O pote azul',
+cena('fm_c_pote', { cond: G => emPasso(G, 'pote', 1, 2) && G.fm.ob.some(z => z.k === 'tampa'), icon: '🥡', dx: 'O pote azul do trabalho', title: 'O pote azul',
   setup: G => { const d = arc(G, 'pote')[2], x = ctx(G); return { n: d.n, g: d.g, ca: x.dca }; },
   text: (G, c) => `Procurando um copo no armário ${c.ca}, você achou um pote azul sem tampa, com o nome de ${c.n} numa fita. Você levantou a fita. Embaixo dela estava o seu.`,
   choices: [
@@ -803,7 +808,7 @@ cena('fm_c_pote', { cond: G => emPasso(G, 'pote', 1, 2) && G.fm.ob.some(z => z.k
     { t: 'Fechar o armário', fx: G => { B.stat('karma', 1); return `Você fechou a porta e ficou com a tampa. Agora vocês têm metade da história cada um, e só você sabe disso.`; } }
   ] });
 
-cena('fm_c_vaquinha', { cond: G => emPasso(G, 'vaquinha', 1, 1), icon: '✉️', title: 'O envelope da vaquinha',
+cena('fm_c_vaquinha', { cond: G => emPasso(G, 'vaquinha', 1, 1), icon: '✉️', dx: 'A vaquinha para você', title: 'O envelope da vaquinha',
   setup: G => ({ c: colega(G).n }),
   text: () => `O envelope da vaquinha parou na sua mão, por engano. Na frente, a lápis, está o seu nome. Dentro tem ${R$(P(87))} e uma lista de sugestões. A primeira é “livro?”. A segunda é “não lê”.`,
   choices: [
@@ -813,7 +818,7 @@ cena('fm_c_vaquinha', { cond: G => emPasso(G, 'vaquinha', 1, 1), icon: '✉️',
   ] });
 const avanca = (G, id) => { const a = arc(G, id); if (a) { a[0]++; a[1] = G.year; } };
 
-cena('fm_c_quinta', { cond: G => emPasso(G, 'volta', 1, 3) && vivoD(G, null, arc(G, 'volta')[2]), icon: '☕', title: 'Cinco minutos',
+cena('fm_c_quinta', { cond: G => emPasso(G, 'volta', 1, 3) && vivoD(G, null, arc(G, 'volta')[2]), icon: '☕', dx: (G, c) => `A visita de ${c.n} ao trabalho`, title: 'Cinco minutos',
   setup: G => { const d = arc(G, 'volta')[2], x = ctx(G); return { n: d.n, g: d.g, lu: x.lu }; },
   text: (G, c) => `É quinta. ${c.n}, que já se aposentou, terminou o café e ficou olhando para ${c.lu}. “Posso sentar cinco minutos? Só para ver uma coisa.”`,
   choices: [
@@ -822,7 +827,7 @@ cena('fm_c_quinta', { cond: G => emPasso(G, 'volta', 1, 3) && vivoD(G, null, arc
     { t: 'Explicar que a regra não deixa', fx: (G, c) => { B.stat('hap', -3); B.stat('karma', -2); return boa(`${c.n} disse que claro, que imagina, e lavou a xícara. Na quinta seguinte não veio. Na outra veio, e ficou em pé.`, 'bad'); } }
   ] });
 
-cena('fm_c_cracha', { cond: G => emPasso(G, 'apelido', 1, 2), icon: '🏷️', title: 'Como você quer ser chamad(o)?'.replace('(o)', 'o'),
+cena('fm_c_cracha', { cond: G => emPasso(G, 'apelido', 1, 2), icon: '🏷️', dx: 'O crachá novo', title: 'Como você quer ser chamad(o)?'.replace('(o)', 'o'),
   setup: G => { const a = APEL[arc(G, 'apelido')[2].i], x = ctx(G); return a ? { i: arc(G, 'apelido')[2].i, naf: x.Naf, dch: x.dch } : null; },
   text: (G, c) => `Vão refazer os crachás, e o formulário tem um campo novo: “como prefere ser chamad${B.o()}”. ${c.naf}, ninguém diz o seu nome há anos. Dizem “${apel(c.i)}”.`,
   choices: [
@@ -833,7 +838,7 @@ cena('fm_c_cracha', { cond: G => emPasso(G, 'apelido', 1, 2), icon: '🏷️', t
 CN.fm_c_cracha.title = () => `Como você quer ser chamad${B.o()}?`;
 const apel = i => { const a = APEL[i] || APEL[0]; return B.g(a[0], a[1]); };
 
-cena('fm_c_ponto', { cond: G => casa(G) >= 1 && !['aut', 'palco'].includes(lugarDe(G.job.id).k), icon: '🕗', title: 'Bate o ponto pra mim?',
+cena('fm_c_ponto', { cond: G => casa(G) >= 1 && !['aut', 'palco'].includes(lugarDe(G.job.id).k), icon: '🕗', dx: (G, c) => `Bater o ponto para ${c.n}`, title: 'Bate o ponto pra mim?',
   setup: G => { const c = colega(G), x = ctx(G); return { n: c.n, g: c.g, id: c.id || null, ch: x.Ch, ch2: x.ch }; },
   text: (G, c) => `Mensagem de ${c.n} às 7h51: “Bate o ponto pra mim? Depois eu explico.” Leva oito segundos e, segundo o regulamento, dá justa causa.`,
   choices: [
@@ -842,7 +847,7 @@ cena('fm_c_ponto', { cond: G => casa(G) >= 1 && !['aut', 'palco'].includes(lugar
     { t: 'Fingir que não viu', fx: (G, c) => { const p = c.id && B.npc(c.id); if (p) B.bond(p, -4); B.stat('hap', -2); return `Às onze você respondeu “nossa, só vi agora”. Os dois tracinhos estavam azuis desde as 7h52.`; } }
   ] });
 
-cena('fm_c_senha', { cond: G => casa(G) >= 2 && ['esc', 'pub', 'lab', 'loja', 'hosp', 'ens', 'port'].includes(lugarDe(G.job.id).k), icon: '🏖️', title: 'Segundo dia de férias',
+cena('fm_c_senha', { cond: G => casa(G) >= 2 && ['esc', 'pub', 'lab', 'loja', 'hosp', 'ens', 'port'].includes(lugarDe(G.job.id).k), icon: '🏖️', dx: 'Ligaram nas suas férias', title: 'Segundo dia de férias',
   setup: G => ({ n: colega(G).n }),
   text: (G, c) => `Segundo dia das suas férias, e ${c.n} ligou: “É rapidinho. Onde fica a senha do sistema?” Fica num papel, colado embaixo da mesa. Embaixo desse papel tem outro, e esse é pessoal.`,
   choices: [
@@ -851,7 +856,7 @@ cena('fm_c_senha', { cond: G => casa(G) >= 2 && ['esc', 'pub', 'lab', 'loja', 'h
     { t: 'Não atender', fx: () => { perf(-2); B.stat('hap', 5); return `Você olhou o celular tocar até parar. Foi o som mais bonito da viagem.`; } }
   ] });
 
-cena('fm_c_telao', { cond: G => casa(G) >= 9 && lugarDe(G.job.id).k !== 'aut', icon: '📽️', title: 'Apagaram a luz',
+cena('fm_c_telao', { cond: G => casa(G) >= 9 && lugarDe(G.job.id).k !== 'aut', icon: '📽️', dx: 'A homenagem na festa da firma', title: 'Apagaram a luz',
   setup: G => { const x = ctx(G), o = x.s.ob.find(z => z.y <= G.year - 5 && z.k !== 'cracha' && !/^d_/.test(z.k)); return { F: x.dF, y: o ? o.y : x.s.y0, o: o ? noO(o) : 'um copo de refrigerante', q: arc(G, 'cafe') && arc(G, 'cafe')[2].n ? DON(Object.assign({ g: 'f' }, arc(G, 'cafe')[2])) : null }; },
   text: (G, c) => `Festa de fim de ano ${c.F}. Apagaram a luz para uma homenagem. No telão, uma foto sua de ${c.y}, com outro cabelo, segurando ${c.o}. Todo mundo olhou para você.`,
   choices: [
@@ -860,7 +865,7 @@ cena('fm_c_telao', { cond: G => casa(G) >= 9 && lugarDe(G.job.id).k !== 'aut', i
     { t: 'Perguntar quem tirou a foto', fx: (G, c) => { B.stat('hap', 4); return c.q ? boa(`Tinha sido ${c.q}, do café, que naquele ano levou a máquina de casa para gastar o filme. No fundo da foto dá para ver a garrafa térmica.`) : `Ninguém sabia. No chão da foto dá para ver a sombra de quem tirou, com o braço levantado. Passaram a noite comparando sombras.`; } }
   ] });
 
-cena('fm_c_luz', { cond: G => casa(G) >= 4 && !!B.npcs('chefe')[0] && lugarDe(G.job.id).k !== 'aut', icon: '🌆', title: 'Sexta, sete da noite',
+cena('fm_c_luz', { cond: G => casa(G) >= 4 && !!B.npcs('chefe')[0] && lugarDe(G.job.id).k !== 'aut', icon: '🌆', dx: '“Você é feliz aqui?”', title: 'Sexta, sete da noite',
   setup: G => { const x = ctx(G); return { ch: x.Ch, chm: x.ch, ele: x.ele, naf: x.naf }; },
   text: (G, c) => `Só ficaram você e ${c.chm}. Na hora de apagar a luz, ${c.ele} parou na porta: “Você é feliz aqui?” Não tinha cara de pergunta de formulário.`,
   choices: [

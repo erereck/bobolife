@@ -317,7 +317,7 @@ C.retire = function (auto) {
   try {
     if (G && G.flags && G.flags.retired) {
       const t = releaseAll(G, 'apos');
-      if (t) { if (!auto && r && typeof r.t === 'string') r.t += ' ' + t; else B.log(t, 'good'); }
+      if (t) { if (!auto && r && typeof r.t === 'string') r.t += ' ' + t; else B.log(t, 'good', { com: /^Você se aposentou/ }); }
     } else if (G) {
       const h = EP(G).h, x = h[h.length - 1];
       if (x && x.k === 'apos' && x.a1 === G.me.age) x.k = 'saiu';

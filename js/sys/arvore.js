@@ -90,7 +90,7 @@ const build = G => {
   const uni = (x, y, o = {}) => {
     if (!x || !y || x === y) return null;
     let u = U.find(z => (z.a === x && z.b === y) || (z.a === y && z.b === x));
-    if (!u) U.push(u = { a: x, b: y, ex: !!o.ex }); else if (o.ex === false) u.ex = false;
+    if (!u) U.push(u = { a: x, b: y, ex: !!o.ex }); else if (o.ex === false) u.ex = false; if (o.nc != null) u.nc = o.nc; // nc: namoro que não virou casamento
     if (o.vg) u.vg = true;
     return u;
   };
@@ -115,7 +115,7 @@ const build = G => {
     const L = n.arq ? n : n.p && n.p.arL ? parseL(n.p.arL) : null; if (!L) continue;
     vinc.add(n.k);
     n.pa = L.pa; n.pb = L.pb; if (!n.arq) { n.sb = L.sb; n.fl = L.fl; }
-    for (const s of L.sp) uni(n.k, s.replace('~', ''), { ex: s[0] === '~' });
+    for (const s of L.sp) uni(n.k, s.replace(/^[~=]/, ''), { nc: s[0] === '=', ex: s[0] === '~' || (s === '*' && !!n.p && /^ex/.test(n.p.rel)) }); // casou antes de herdar e descasou depois
   }
   // pais
   const M = by('pai').concat(by('mae')).sort((x, y) => (x.g === y.g ? 0 : x.g === 'm' ? -1 : 1)).slice(0, 2);
@@ -134,7 +134,7 @@ const build = G => {
     if (!n.pa && !n.pb) n.sb = '*';
   }
   // você
-  for (const r of PAR) for (const n of by(r)) uni('*', n.k, { ex: false });
+  for (const r of PAR) for (const n of by(r)) uni('*', n.k, { ex: false, nc: r !== 'conjuge' });
   const adot = new Set((G.moments || []).filter(m => /^Adotou (o filho|a filha)/.test(m.t || '') && m.pid).map(m => K(m.pid)));
   for (const n of by('filho')) {
     if (!vinc.has(n.k)) { n.pa = '*'; n.pb = n.p.otherParent && N.has(K(n.p.otherParent)) ? K(n.p.otherParent) : null; }
@@ -192,7 +192,7 @@ const build = G => {
   const g = { G, N, U, me };
   g.kids = (x, y) => [...N.values()].filter(n => (n.pa === x && (n.pb || null) === (y || null)) || (n.pb === x && n.pa === y && y));
   g.filhos = k => [...N.values()].filter(n => n.pa === k || n.pb === k);
-  g.pares = k => U.filter(u => u.a === k || u.b === k).map(u => ({ k: u.a === k ? u.b : u.a, ex: u.ex, vg: u.vg }));
+  g.pares = k => U.filter(u => u.a === k || u.b === k).map(u => ({ k: u.a === k ? u.b : u.a, ex: u.ex, vg: u.vg, nc: u.nc }));
   return g;
 };
 AR.build = build;
@@ -529,7 +529,7 @@ const herdar = (G, old) => {
   for (const n of go.N.values()) {
     if (n.bis || n.fan || n.k[0] === '?') continue;
     const k = T(n.k); if (k === '*') continue;
-    const sp = go.pares(n.k).filter(p => n.k < p.k || T(p.k) === '*').map(p => (p.ex ? '~' : '') + T(p.k));
+    const sp = go.pares(n.k).filter(p => n.k < p.k || T(p.k) === '*').map(p => (p.ex ? '~' : p.nc ? '=' : '') + T(p.k));
     const o = { pa: T(n.pa) || '', pb: T(n.pb) || '', sp, sb: T(n.sb) || '', fl: n.fl || '' };
     const q = NP.get(k);
     if (q) { linkNpc(q, o); if (n.vg && !o.pa && !o.sb) delete q.arL; continue; }
@@ -852,13 +852,15 @@ const fatos = (g, n) => {
   const exs = [];
   for (const p of g.pares(n.k)) {
     const o = N.get(p.k), nn = nm(p.k); if (!nn || o.some) continue; const pr = n.p && n.p.rel, or = o.p && o.p.rel;
-    if (p.k === '*' || n.eu) { const q = n.eu ? o.p : n.p; if (!q) continue; if (q.rel === 'conjuge') L.push(`${n.morto || o.morto ? 'Foi' : 'É'} ${gk(n.g, 'casado', 'casada')} com ${nn}${q.married != null ? ` desde ${G.birthYear + q.married}` : ''}.`.replace(/^Foi (casad[oa]) com (.+?) desde (\d+)\.$/, 'Casou com $2 em $3.')); else if (q.rel === 'noivo') L.push(`Está de casamento marcado com ${nn}.`); else if (q.rel === 'namorado') L.push(`Namora ${nn}${q.together > 1 ? ` há ${B.anos(q.together)}` : ''}.`); else if (p.ex) L.push(q.rel !== 'excon' ? `Já namorou ${nn}.` : q.married != null ? `Casou com ${nn} em ${G.birthYear + q.married} e depois descasou.` : `Já foi ${gk(n.g, 'casado', 'casada')} com ${nn}.`); continue; }
-    if (p.ex) { exs.push(nn); continue; } else if (!p.vg) L.push(pr === 'padrasto' ? `Vive com ${nn}.` : `Casou com ${nn}.`);
+    if (p.k === '*' || n.eu) { const q = n.eu ? o.p : n.p; if (!q) continue; if (q.rel === 'conjuge') L.push(`${n.morto || o.morto ? 'Foi' : 'É'} ${gk(n.g, 'casado', 'casada')} com ${nn}${q.married != null ? ` desde ${G.birthYear + q.married}` : ''}.`.replace(/^Foi (casad[oa]) com (.+?) desde (\d+)\.$/, 'Casou com $2 em $3.')); else if (q.rel === 'noivo') L.push(`Está de casamento marcado com ${nn}.`); else if (q.rel === 'namorado') L.push(`Namora ${nn}${q.together > 1 && q.together <= G.me.age - 14 ? ` há ${B.anos(q.together)}` : ''}.`); else if (p.ex) L.push(q.rel !== 'excon' ? `Já namorou ${nn}.` : q.married != null ? `Casou com ${nn} em ${G.birthYear + q.married} e depois descasou.` : `Já foi ${gk(n.g, 'casado', 'casada')} com ${nn}.`); continue; }
+    if (p.ex) { exs.push(nn); continue; } else if (!p.vg) L.push(pr === 'padrasto' && !o.morto ? `Vive com ${nn}.` : p.nc ? `Namorou ${nn}.` : `Casou com ${nn}.`);
   }
   if (exs.length) L.push(`Já foi ${gk(n.g, 'casado', 'casada')} com ${lista(exs)}.`);
   const fs = g.filhos(n.k).filter(z => !z.some && nm(z.k)).sort((a, b) => (a.b ?? 0) - (b.b ?? 0));
-  if (fs.length === 1 && fs[0].eu) L.push('Teve só você e sempre disse que valia por três.');
-  else if (fs.length === 1 && marca(n.fl, 'y')) L.push(`É ${gk(n.g, 'pai', 'mãe')} de ${nm(fs[0].k)}.`);
+  const tot = (n.v && n.v.n) || 0; // a árvore poda os irmãos dos antepassados: o total vem da vida jogada, como no livro
+  if (tot > fs.length && fs.length) L.push(`Teve ${tot} filhos, entre eles ${lista(fs.map(z => nm(z.k)).slice(0, 9))}.`);
+  else if (fs.length === 1 && fs[0].eu) L.push('Teve só você e sempre disse que valia por três.');
+  else if (fs.length === 1 && (marca(n.fl, 'y') || (n.arq && !n.v))) L.push(`${n.morto && !marca(n.fl, 'y') ? 'Foi' : 'É'} ${gk(n.g, 'pai', 'mãe')} de ${nm(fs[0].k)}.`);
   else if (fs.length) { const ns = fs.map(z => nm(z.k)); L.push(`${n.morto ? 'Teve' : 'Tem'} ${fs.length === 1 ? gk(fs[0].g, 'um filho', 'uma filha') : `${fs.length} ${fs.every(z => z.g === 'f') ? 'filhas' : 'filhos'}`}: ${lista(ns.slice(0, 9))}${ns.length > 9 ? ' e mais' : ''}.`); }
   if (n.d != null && !marca(n.fl, 'h')) { const c = String((n.v && n.v.ca) || (n.p && n.p.cause) || ''), q = PORQUE[c] || (c && c.length < 60 ? `(${minus(c)})` : ''); L.push(`Morreu em ${n.d}${n.b != null ? `, aos ${B.anos(n.d - n.b)}` : ''}${q ? (q[0] === '(' ? ' ' : ', ') + q : ''}.`); }
   return L;
@@ -869,7 +871,7 @@ const linhaTempo = (g, n) => {
   const G = g.G;
   if (n.eu) { const M = (G.moments || []).filter((m, i, A) => m.t && A.findIndex(z => z.t === m.t) === i), q = Math.min(8, M.length); return Array.from({ length: q }, (_, i) => M[q < 2 ? 0 : Math.round(i * (M.length - 1) / (q - 1))]).map(m => ({ y: m.year, t: m.t, i: m.icon })); }
   if (!n.p || !n.f || n.f.length < 2) return [];
-  const rx = new RegExp(`(?<![\\p{L}“"])${n.f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u'), O = [], ja = new Set();
+  const rx = new RegExp(`(?:^|[^\\p{L}“"])${n.f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u'), O = [], ja = new Set();
   const y0 = (n.b ?? 0) + (['nora', 'genro', 'conjuge', 'excon', 'ex', 'noivo', 'namorado', 'cunhado'].includes(n.p.rel) ? 14 : 0); // xará do berçário não conta
   const outros = G.npcs.some(p => p !== n.p && p.first === n.f && p.rel !== 'pet'), rl = B.relName(n.p).toLowerCase();
   const limpo = t => String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();

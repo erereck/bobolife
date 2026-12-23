@@ -176,18 +176,24 @@ B.romanceAge = (want) => { const a = B.G && B.G.me ? B.G.me.age : 18; const v = 
 B.away = () => !!(B.G && B.G.space && B.G.space.away);
 // nomes já usados na família (vivos e falecidos), o seu, os amigos e colegas vivos e a turma de amigos (G.am): gente nova não repete
 const FAM_RELS = new Set(['mae', 'pai', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'sobrinho', 'conjuge', 'noivo', 'namorado', 'padrasto', 'enteado', 'sogro', 'cunhado', 'genro', 'excon']);
-B.takenNames = () => {
+B.takenNames = todos => {
   const G = B.G, s = new Set(); if (!G) return s;
   if (G.me) s.add(G.me.first);
   const turma = new Set(G.am && Array.isArray(G.am.ids) ? G.am.ids : []);
-  for (const p of G.npcs || []) if (p && p.rel !== 'pet' && (FAM_RELS.has(p.rel) || p.alive || turma.has(p.id))) s.add(p.first);
+  for (const p of G.npcs || []) if (p && p.rel !== 'pet' && (todos || FAM_RELS.has(p.rel) || p.alive || turma.has(p.id))) s.add(p.first);
   // quem mora ao lado, na cidade ou no sítio, também já tem dono de nome
   const hm = G.hm, si = G.si;
   if (hm && hm.nb && hm.nb.first) s.add(hm.nb.first);
   if (si) { for (const v of [si.vz, si.ex && si.ex.vz, si.ex && si.ex.nw]) if (v && v.n) s.add(v.n); }
+  // todos: também quem já morreu, os vizinhos de antes e a gente da rua (js/sys/bairro.js)
+  if (todos) {
+    for (const n of (hm && hm.nms) || []) s.add(n);
+    for (const p of (G.oc && Array.isArray(G.oc.p) && G.oc.p) || []) if (p && p.n) s.add(p.n);
+    for (const r of (G.bz && Array.isArray(G.bz.r) && G.bz.r) || []) for (const h of r.h || []) if (h && h.p) { s.add(h.p[0]); if (h.q) s.add(h.q[0]); }
+  }
   return s;
 };
-B.freshName = (g, c) => { const t = B.takenNames(); let n; for (let i = 0; i < 8; i++) { n = B.firstName(g, c); if (!t.has(n) && !(B.G && B.G.me && B.homonimo(n, B.G.me.last))) break; } return n; };
+B.freshName = (g, c) => { const t = B.takenNames(1), t2 = B.takenNames(); let n; for (let i = 0; i < 26; i++) { n = B.firstName(g, c); if (!(i < 16 ? t : t2).has(n) && !(B.G && B.G.me && B.homonimo(n, B.G.me.last))) break; } return n; };
 B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
   if (!o.first && o.rel !== 'pet' && B.firstName && B.G) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'); o = Object.assign({}, o, { g, first: B.freshName(g, o.country || B.G.country || 'BR') }); }
@@ -270,6 +276,13 @@ B.femWord = w => { const lw = w.toLowerCase(); if (FEM_EX.has(lw) || w.length < 
 B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop) return p; if (/^(de|da|do|das|dos|em|no|na|com|e|para|pra|a|ao|que|quem|como|mais)$/i.test(p) || /^[("“]/.test(p)) { stop = true; return p; } return p.split('-').map(B.femWord).join('-'); }).join(' '); };
 B.jt = t => B.G && B.G.me && B.G.me.g === 'f' ? B.fem(t) : t;
 B.hasJob = () => !!B.G.job;
+// "no Rio de Janeiro", "do Recife", "para o Porto"; o resto é "em/de/para"
+const CID_O = { 'Rio de Janeiro': 1, Recife: 1, Porto: 1, Cairo: 1 };
+B.emCid = c => (CID_O[c] ? 'no ' : 'em ') + c;
+B.deCid = c => (CID_O[c] ? 'do ' : 'de ') + c;
+B.praCid = c => (CID_O[c] ? 'para o ' : 'para ') + c;
+// emprego com chefe, colega e RH: quem trabalha por conta própria não tem
+B.temFirma = (G = B.G) => !!(G && G.job) && !(B.sys.emprego && B.sys.emprego.aut && B.sys.emprego.aut(G));
 B.jobTitle = () => { const j = B.G.job; if (!j) return null; if (j.custom) return j.custom; const d = B.jobDef(j.id); return d ? B.jt(d.ladder[Math.min(j.lvl, d.ladder.length - 1)][0]) : '—'; };
 B.inSchool = () => ['creche', 'fund', 'medio', 'facul', 'pos', 'tecnico'].includes(B.G.edu.stage);
 B.eduLevel = () => B.G.edu.level || 0; // 0 nada,1 fund,2 medio,3 tecnico,4 facul,5 mestrado,6 doutorado

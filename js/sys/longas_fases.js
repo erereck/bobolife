@@ -34,7 +34,7 @@ const canta = G => { const m = mus(G); return livre(G) && !!m && (m.fans || 0) >
 
 // a queda: alguém mais novo fica com o seu horário
 EV({ id: 'lg_mq', min: 34, max: 58, p: 0.22, icon: '🎪', cond: G => canta(G) && !m0(G).q && anos(G) >= 13 && mus(G).fans >= 60000 && mus(G).hitYear !== G.year - 1 && mus(G).hitYear !== G.year,
-  setup: G => { const gg = CH(0.5) ? 'f' : 'm'; return { nv: { n: `${nomeNovo(G, gg)} ${PK(['Sereno', 'Lampejo', 'Neblina', 'Clarão', 'do Sinal', 'Faísca'])}`, g: gg, b: G.year - R(19, 23) } }; }, title: 'Quem fecha a noite',
+  setup: G => { const gg = CH(0.5) ? 'f' : 'm'; return { nv: { n: `${nomeNovo(G, gg)} ${PK(['Sereno', 'Lampejo', 'Neblina', 'Clarão', 'do Sinal', 'Faísca'])}`, g: gg, b: G.year - R(19, 23) } }; }, dx: 'O show das três da tarde', title: 'Quem fecha a noite',
   text: (G, c) => `Saiu a grade do festival. Às onze, no palco principal, canta ${c.nv.n}, ${B.anos(G.year - c.nv.b)}. Esse horário era seu. Você ficou com três da tarde, entre o sorteio da moto e a palestra sobre protetor solar.`,
   choices: [
     { t: 'Cantar às três, do começo ao fim', fx: (G, c) => { cai(G, c.nv, 1); B.stat('karma', 3); B.skill('canto', 2); return { t: `Você cantou às três no festival, com o sol no olho e duzentas pessoas dividindo uma sombra. ${c.nv.n} chegou cedo, viu tudo da lateral e não contou para ninguém. Contou para você.` }; } },
@@ -43,7 +43,7 @@ EV({ id: 'lg_mq', min: 34, max: 58, p: 0.22, icon: '🎪', cond: G => canta(G) &
   ] }, { max: 1 });
 const cai = (G, nv, r) => { const m = M(G), c = mus(G); m.q = G.year; m.nv = Object.assign({}, nv, { r }); if (c) { m.f = c.fans; c.fans = Math.round(c.fans * 0.55); } B.fame(-6); B.stat('hap', -5); B.memory(`${nv.n} ficou com o horário das onze`, '🎪'); };
 // quem ficou com o seu horário também perde o dele
-EV({ id: 'lg_nv', min: 46, max: 96, p: 0.35, icon: '🎪', cond: G => livre(G) && !!m0(G).nv && !m0(G).nvf && G.year - m0(G).q >= 15 && !!mus(G), title: 'Três da tarde',
+EV({ id: 'lg_nv', min: 46, max: 96, p: 0.35, icon: '🎪', cond: G => livre(G) && !!m0(G).nv && !m0(G).nvf && G.year - m0(G).q >= 15 && !!mus(G), dx: 'O segredo das três da tarde', title: 'Três da tarde',
   text: G => { const v = m0(G).nv, e = ga(v, 'ele', 'ela'); return `${v.n} bateu na sua porta. Tem ${B.anos(G.year - v.b)} e acabou de receber a grade do festival: três da tarde, entre o sorteio da moto e a palestra. ${v.r === 2 ? `Ainda lembra do estacionamento.` : v.r ? 'Lembra de você, no sol.' : 'Não lembra quem cantava às três naquele ano. Você lembra.'} ${cap(e)} quer saber como é que se faz.`; },
   choices: [
     { t: 'Contar o segredo das três da tarde', fx: G => { const v = m0(G).nv; M(G).nvf = G.year; B.stat('karma', 5); B.stat('hap', 8); B.memory(`Ensinou ${v.n} a cantar às três da tarde`, '🎪'); return { t: `Você disse que às onze da noite só dá para ver celular, e às três dá para ver o rosto das pessoas. ${v.n} cantou às três. Você foi, de chapéu, e viu da lateral.`, c: 'good' }; } },
@@ -84,7 +84,7 @@ EV({ id: 'lg_fa', min: 48, max: 98, p: 0.4, icon: '🎙️', cond: G => { const 
 const dueto = G => { const m = M(G), a = mus(G), x = pordU(G, m.xv); m.du = G.year; if (a) { SP.addFans(a, 60000 + a.fans * 0.14); a.rel = G.year; } if (x) { x.h = 1; x.f = 97; } B.fame(5); B.stat('hap', 8); SP.starEarn(P$(500000)); B.memory(`Gravou “${TV(G)}” com ${m.fa.n}, que dançava no portão`.replace(', que dançava no portão', m.fa.r === 2 ? ', que dançava de galocha' : ''), '🎙️'); };
 
 // a nota que não vem mais
-EV({ id: 'lg_mz', min: 57, max: 92, p: 0.2, icon: '🎼', cond: G => canta(G) && !m0(G).vz && !!velha(G), setup: G => ({ T: MU.tit(MU.famosa(G) || velha(G)) }), title: 'A nota não veio',
+EV({ id: 'lg_mz', min: 57, max: 92, p: 0.2, icon: '🎼', cond: G => canta(G) && !m0(G).vz && !!velha(G), setup: G => ({ T: MU.tit(MU.famosa(G) || velha(G)) }), dx: 'A nota que não veio', title: 'A nota não veio',
   text: (G, c) => `No ensaio, a nota mais alta de “${c.T}” não veio. Você abriu a boca no lugar de sempre e saiu outra, mais baixa, parecida com ela. Todo mundo foi olhar o cabo do microfone, por educação.`,
   choices: [
     { t: 'Descer a música dois andares', fx: G => { M(G).vz = 1; B.skill('canto', 3); return { t: 'A nota mais alta não vinha, e você baixou o tom. Lá embaixo a letra faz mais sentido, e é uma letra sobre outra coisa.' }; } },
@@ -147,7 +147,7 @@ const atua = G => { const a = G.career.act; return livre(G) && !!a && (a.lvl || 
 const colega = G => { const c = G.cn, L = (c && c.el || []).filter(e => e && (e[6] || 0) >= 1 && e[1] !== G.me.g && !(e[7] && !(B.npc(e[7]) || {}).alive) && G.year - e[2] < 78).sort((a, b) => (b[6] || 0) - (a[6] || 0)); return L[0] || null; };
 if (CN && X) {
 EV({ id: 'lg_aq', min: 40, max: 63, p: 0.2, icon: '📜', cond: G => atua(G) && !t0(G).q && LG.anosCn(G) >= 11 && G.me.age >= g(47, 40),
-  setup: G => { const e = colega(G); return { co: e ? e[0] : g('Uma antiga colega', 'Um antigo colega'), d: e ? e[2] - G.birthYear : 1, j: R(24, 27) }; }, title: g => (B.G.me.g === 'f' ? 'Mãe de quem?' : 'Par de quem?'),
+  setup: G => { const e = colega(G); return { co: e ? e[0] : g('Uma antiga colega', 'Um antigo colega'), d: e ? e[2] - G.birthYear : 1, j: R(24, 27) }; }, dx: 'O papel que sobrou para você', title: g => (B.G.me.g === 'f' ? 'Mãe de quem?' : 'Par de quem?'),
   text: (G, c) => (G.me.g === 'f' ? `Chegou o roteiro novo. Você faz a mãe do mocinho. O mocinho é ${c.co}, que já foi seu par romântico e é ${c.d > 0 ? `só ${B.anos(c.d)} mais novo que você` : c.d < 0 ? `${B.anos(-c.d)} mais velho que você` : 'da sua idade'}. Na página 12, você tricota.` : `Chegou o roteiro novo. Você faz o mocinho, e a mocinha tem ${c.j} anos. ${c.co}, que já foi seu par romântico e tem ${c.d === 0 ? 'a sua idade' : `${B.anos(Math.abs(c.d))} de diferença de você`}, foi chamada para ser a sua mãe. Na página 12, você faz flexão.`),
   choices: [
     { t: () => g('Aceitar e não olhar para ninguém', 'Fazer, e levar o filme embora'), fx: (G, c) => { T0(G).q = G.year; B.skill('atuacao', 4); B.fame(3); return { t: g(`Você fez o mocinho, aos ${G.me.age}. Na cena da flexão, usaram um dublê. ${c.co} fez a sua mãe e foi a única pessoa do filme de quem falaram.`, `Você fez a mãe. Na cena do tricô, sem uma fala, levou o filme inteiro na sacola. ${c.co} disse na entrevista que teve medo de você, como todo filho.`), c: g('', 'good') }; } },
@@ -157,7 +157,7 @@ EV({ id: 'lg_aq', min: 40, max: 63, p: 0.2, icon: '📜', cond: G => atua(G) && 
 // um filme ruim volta por uma cena só
 const CENA = ['sobe a escada chorando e volta para buscar o sapato', 'abre a porta, vê quem é e fecha', 'desmaia, escolhendo o sofá', 'grita “eu sabia!” sem saber de nada', 'come o bilhete de despedida'];
 EV({ id: 'lg_av', min: 38, max: 90, p: 0.09, icon: '🖼️', cond: G => atua(G) && !t0(G).f && LG.anosCn(G) >= 16 && obras(G).some(o => o.q >= 0 && o.q < 50 && G.year - o.ano >= 10 && ['L', 'V', 'S'].includes(o.w[1])),
-  setup: G => { const o = obras(G).filter(z => z.q >= 0 && z.q < 50 && G.year - z.ano >= 10 && ['L', 'V', 'S'].includes(z.w[1])).sort((a, b) => a.q - b.q)[0]; return { t: o.t, y: o.ano, s: o.w[6], c: PK(CENA) }; }, title: 'Você virou figurinha',
+  setup: G => { const o = obras(G).filter(z => z.q >= 0 && z.q < 50 && G.year - z.ano >= 10 && ['L', 'V', 'S'].includes(z.w[1])).sort((a, b) => a.q - b.q)[0]; return { t: o.t, y: o.ano, s: o.w[6], c: PK(CENA) }; }, dx: 'A sua cena que virou figurinha', title: 'Você virou figurinha',
   text: (G, c) => `Ninguém viu “${c.t}” em ${c.y}. Agora viram, um pedaço: aquele em que você ${c.c}. Usam para boleto, para segunda-feira e para resultado de exame. Sua cara de ${c.y} já fechou dois negócios e um noivado.`,
   choices: [
     { t: 'Refazer a cena, com a idade de hoje', fx: (G, c) => { cult(G, c); B.fame(8); B.stat('hap', 9); return { t: 'Você refez a cena na sua sala, com a mesma roupa, que não fechou. Agora mandam as duas juntas, com a legenda “domingo” e “segunda”.', c: 'good' }; } },
@@ -167,7 +167,7 @@ EV({ id: 'lg_av', min: 38, max: 90, p: 0.09, icon: '🖼️', cond: G => atua(G)
 const cult = (G, c) => { T0(G).f = G.year; const w = G.cn.w.find(z => z[6] === c.s); if (w) w[9] |= 64; const a = G.career.act; if (a) a.last = Math.max(a.last || 0, G.year - 1); B.followers(R(60000, 300000)); B.memory(`Uma cena de “${c.t}” virou figurinha`, '🖼️'); };
 // quem te criticou a vida inteira escreve a última coluna
 EV({ id: 'lg_ac', min: 46, max: 94, p: 0.09, icon: '🗞️', cond: G => atua(G) && !t0(G).c && LG.anosCn(G) >= 20 && obras(G).filter(o => o.q >= 0).length >= 14 && !!(G.cn.ct && G.cn.ct[0] && X.CRIT[G.cn.ct[0][0]]),
-  setup: G => { const D = X.CRIT[G.cn.ct[0][0]]; return { n: D.n, o: D.o, g: D.g, a: LG.anosCn(G) }; }, title: 'A última coluna',
+  setup: G => { const D = X.CRIT[G.cn.ct[0][0]]; return { n: D.n, o: D.o, g: D.g, a: LG.anosCn(G) }; }, dx: 'A última coluna sobre você', title: 'A última coluna',
   text: (G, c) => `${c.n}, ${/^(Revista|Coluna)/.test(c.o) ? 'da' : 'do'} ${c.o}, se aposentou hoje. A última coluna é sobre você: “Passei ${B.anos(c.a)} escrevendo o nome de ${G.me.first}. Errei nas três primeiras vezes e, por orgulho, em mais quatro. Fica aqui a correção, em corpo menor, como mandam as correções.”`,
   choices: [
     { t: 'Convidar para jantar', fx: (G, c) => { T0(G).c = G.year; B.stat('hap', 9); B.stat('karma', 3); return { t: `${c.n} chegou na hora, elogiou a sopa, fez uma ressalva à sobremesa e pediu para repetir a sobremesa. Vocês riram de um filme em que os dois trabalharam: você na tela, ${c.g === 'f' ? 'ela' : 'ele'} na saída.`, c: 'good' }; } },
@@ -176,7 +176,7 @@ EV({ id: 'lg_ac', min: 46, max: 94, p: 0.09, icon: '🗞️', cond: G => atua(G)
   ] }, { max: 1, tema: 'lgcena' });
 // a refilmagem
 const classico = G => obras(G).filter(o => ['L', 'V'].includes(o.w[1]) && o.q >= 55 && G.year - o.ano >= 24 && !/Comercial|Dublagem/.test(o.v)).sort((a, b) => b.q - a.q)[0] || null;
-EV({ id: 'lg_ar', min: 54, max: 90, p: 0.12, icon: '🎞️', cond: G => atua(G) && !t0(G).r && !!classico(G), setup: G => { const o = classico(G); return { t: o.t, y: o.ano, n: nomeNovo(G, G.me.g), i: R(21, 26) }; }, title: 'Vão fazer de novo',
+EV({ id: 'lg_ar', min: 54, max: 90, p: 0.12, icon: '🎞️', cond: G => atua(G) && !t0(G).r && !!classico(G), setup: G => { const o = classico(G); return { t: o.t, y: o.ano, n: nomeNovo(G, G.me.g), i: R(21, 26) }; }, dx: 'A refilmagem', title: 'Vão fazer de novo',
   text: (G, c) => `Vão refazer “${c.t}”, de ${c.y}. O seu papel ficou com ${c.n}, ${c.i} anos, que viu o original na escola, numa aula de história. Para você, ofereceram ${g('o avô', 'a avó')} que abre a porta na primeira cena.`,
   choices: [
     { t: 'Abrir a porta', fx: (G, c) => { T0(G).r = G.year; B.fame(5); B.stat('hap', 6); SP.starEarn(P$(400000)); return { t: 'Levou quatro horas de maquiagem para você ficar com a sua idade. Na estreia, aplaudiram a porta.', c: 'good' }; } },
@@ -197,7 +197,7 @@ const clubeS = id => FT.club(id).s;
 const PORT = ['Seu Nicanor', 'Seu Abdias', 'Dona Lurdes', 'Seu Onofre'];
 const porta = id => { const c = FT.club(id); return c.k !== 'BR' ? 'O porteiro' : PORT[[...String(id)].reduce((a, z) => a + z.charCodeAt(0), 0) % PORT.length]; };
 EVF({ id: 'lg_tm', min: 30, max: 72, p: 0.7, icon: '⏱️', cond: G => { const v = v2(G, 'tec'); return livre(G) && !!v && !!v.cid && v.an >= 1 && !f0(G).me; },
-  setup: G => { const gg = G.me.g; return { n: nomeNovo(G, gg), g: gg, c: clubeS(G.ft.v2.cid) }; }, title: 'Faltam oito minutos',
+  setup: G => { const gg = G.me.g; return { n: nomeNovo(G, gg), g: gg, c: clubeS(G.ft.v2.cid) }; }, dx: (G, c) => `A estreia de ${c.n}`, title: 'Faltam oito minutos',
   text: (G, c) => `O ${c.c} perde de um a zero e o banco acabou. Sobrou ${c.n}, de 17 anos, que subiu hoje para completar o treino e está com a chuteira ${ga(c, 'do irmão', 'da irmã')}.`,
   choices: [
     { t: (G, c) => `Pôr ${c.n} em campo`, sub: '17 anos, 54 quilos', fx: (G, c) => { F(G).me = { n: c.n, g: c.g, b: G.year - 17, ok: 1, st: 0, y: G.year }; const v = G.ft.v2; v.gr = B.clamp((v.gr || 50) + 5); B.stat('hap', 5); B.memory(`Lançou ${c.n}, de 17 anos`, '⏱️'); return { t: `${c.n} entrou em campo aos 17 anos. Na primeira bola, tropeçou. Na segunda, o estádio levantou. No fim, pediu para você assinar um papel do ônibus, porque menor de idade não viaja sem responsável.`, c: 'good' }; } },
@@ -273,7 +273,7 @@ LG.cabine = (G, S, v) => {
   if (s.si && s.si[0] === 1 && !s.si[2] && y - s.si[1] >= 5) { s.si[2] = y; s.nl = y; return 'Uma professora passou os seus cinquenta e dois segundos de silêncio numa aula de narração. A turma pediu para ouvir de novo.'; }
   const r = s.bo || [0, v.y0 - 1], k = CAB[r[0]]; if (!v.bor || !k || y - r[1] < k[0]) return ''; s.bo = [r[0] + 1, y]; s.nl = y; return k[1](sp(v.bor));
 };
-EVF({ id: 'lg_cm', min: 30, max: 80, p: 0.25, icon: '🔴', cond: G => { const v = v2(G, 'com'); return livre(G) && !!v && v.an >= 3 && !f0(G).mc; }, setup: G => { const gg = CH(0.5) ? 'f' : 'm'; return { n: nomeNovo(G, gg), g: gg }; }, title: 'A luz continua acesa',
+EVF({ id: 'lg_cm', min: 30, max: 80, p: 0.25, icon: '🔴', cond: G => { const v = v2(G, 'com'); return livre(G) && !!v && v.an >= 3 && !f0(G).mc; }, setup: G => { const gg = CH(0.5) ? 'f' : 'm'; return { n: nomeNovo(G, gg), g: gg }; }, dx: 'O microfone aberto', title: 'A luz continua acesa',
   text: () => 'O intervalo começou e a luz vermelha do microfone não apagou. Você está contando ao técnico de som o que achou do primeiro tempo, com as palavras que se usam para um técnico de som. O país inteiro está ouvindo. Você acabou de reparar na luz.',
   choices: [
     { t: 'Continuar como se fosse o programa', fx: G => { F(G).mc = G.year; const v = G.ft.v2; if (v) v.au = B.clamp((v.au || 40) + 9); B.fame(3); return { t: 'O microfone ficou aberto no intervalo, e você terminou a conversa com “…e é por isso que eu trago sanduíche”. A audiência dobrou. Agora a emissora deixa o microfone aberto todo domingo e você finge que não sabe.', c: 'good' }; } },

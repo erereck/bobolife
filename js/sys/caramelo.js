@@ -868,7 +868,7 @@ B.ev({
 B.ev({
   id: 'vb_estatua', min: 7, max: 100, p: 1, chain: true, icon: '🗿', cond: G => BR(G) && eHoje(G, 'bronze', 11) && VB.livros().some(b => b.est && G.year > b.y1),
   setup: G => { const b = acha(x => x.est && G.year > x.y1); return b ? { b } : null; },
-  title: 'O cachorro de bronze',
+  dx: 'A estátua do caramelo', title: 'O cachorro de bronze',
   text: (G, c) => `Numa praça ${onde(c.b, G)} tem um caramelo de bronze${c.b.est === 3 ? ', dormindo' : ''}. O focinho está dourado de tanto passarem a mão. A placa diz: “${c.b.n}, ${c.b.y0}–${c.b.y1}. ${c.b.pla || 'Favor não acordar.'}”`,
   choices: [
     { t: 'Passar a mão no focinho', fx: (G, c) => { sent(7); B.memory(`Passei a mão no focinho da estátua ${tdg(c.b, 'do', 'da')} ${c.b.n}`, '🗿'); return { t: 'Estava quente, apesar da sombra. Você ficou com a mão ali mais tempo do que precisava. A mão conhecia o formato.', c: 'good' }; } },
@@ -878,7 +878,7 @@ B.ev({
 B.ev({
   id: 'vb_tesouro', min: 8, max: 95, p: 1, chain: true, icon: '🕳️', cond: G => BR(G) && eHoje(G, 'terra', 6) && VB.livros().some(b => b.en && !b.en.fora && G.year > b.y1 && b.cid),
   setup: G => { const b = acha(x => x.en && !x.en.fora && G.year > x.y1); return b ? { b } : null; },
-  title: 'Uma coisa enterrada',
+  dx: 'O tesouro do caramelo', title: 'Uma coisa enterrada',
   text: (G, c) => `${G.city === c.b.cid ? '' : `Numa visita ${aoC(c.b.cid)}, `}${G.city === c.b.cid ? 'Você' : 'você'} tropeçou numa ponta que saía da terra, ${c.b.en.l}. Cavou um pouco com o pé. Era ${c.b.en.o}, com marca de dente.`,
   choices: [
     { t: 'Levar para casa', fx: (G, c) => { sent(6); c.b.en.fora = 'h'; B.memory(`Desenterrei ${c.b.en.o}`, '🕳️'); return { t: `Você lavou e pôs numa prateleira. Não combina com nada. Quando perguntam, você diz que é de família, e não sente que está mentindo.`, c: 'good' }; } },
@@ -894,7 +894,7 @@ const tdgk = k => k.g === 'f' ? 'uma senhora chamada' : 'um senhor chamado';
 B.ev({
   id: 'vb_lembra', min: 25, max: 110, p: 1, chain: true, icon: '🐾', cond: G => BR(G) && eHoje(G, 'gaveta', 12) && VB.livros().some(b => b.vz && !b.vz.died && b.vz.born === G.birthYear && b.vz.fn === B.name(G.me)),
   setup: G => { const b = acha(x => x.vz && !x.vz.died && x.vz.born === G.birthYear && x.vz.fn === B.name(G.me)); return b ? { b } : null; },
-  title: 'O cachorro da sua porta',
+  dx: 'O caramelo da foto antiga', title: 'O cachorro da sua porta',
   text: (G, c) => `Arrumando a gaveta, você achou uma foto antiga da sua rua. No canto, na sua porta, dorme um caramelo. Era ${tdg(c.b, 'o', 'a')} ${c.b.n}. ${tdg(c.b, 'Ele', 'Ela')} nunca foi ${tdg(c.b, 'seu', 'sua')}, e nunca dormiu em outra porta.`,
   choices: [
     { t: 'Pôr a foto na parede', fx: (G, c) => { sent(8); B.memory(`Pus ${tdg(c.b, 'o', 'a')} ${c.b.n} na parede da sala`, '🐾'); return { t: 'A foto ficou torta. Você arrumou três vezes. Na terceira, ficou bom.', c: 'good' }; } },

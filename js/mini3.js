@@ -1040,7 +1040,7 @@ wrapFn(S.acts, 'park', f0 => async function () {
     if (r && typeof r === 'object') r.keep = true;
     if (m.auto || m.quit || !r || r.icon === '💘' || m.q === 1) return r;
     if (m.q === 2) { B.stat('hap', 3); B.skill('danca', 2); return Object.assign({}, r, { t: fp('baile2', ['Você abriu a roda no meio do salão, e ninguém quis entrar depois. Voltou para casa com três convites e o mesmo joelho.', 'Dançou o bolero inteiro sem olhar para o chão. A banda pediu seu nome para dedicar a próxima.', 'Quando a orquestra parou, o salão bateu palma. Você olhou para trás para ver quem era. Era você.']) }); }
-    return Object.assign({}, r, { t: fp('baile0', ['Você pisou no mesmo pé quatro vezes. A pessoa agradeceu a dança e foi procurar gelo.', 'Seu forró saiu em ritmo de valsa. Ninguém corrigiu: naquela idade, chamam de estilo.']) });
+    return Object.assign({}, r, { t: fp('baile0', ['No baile, você pisou no mesmo pé quatro vezes. A pessoa agradeceu a dança e foi procurar gelo.', 'No baile, seu forró saiu em ritmo de valsa. Ninguém corrigiu: naquela idade, chamam de estilo.']) });
   });
 }
 

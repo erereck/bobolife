@@ -138,6 +138,8 @@ function drawSheet(anim, lugar) {
 const mq = []; let mBusy = false, mVolta = null;
 UI.modal = def => new Promise(res => { mq.push({ def, res }); nextModal(); });
 UI.modalOpen = () => mBusy;
+// popup maior que a tela: o pé esmaece enquanto houver opção mais para baixo
+const temMais = () => { const c = $('modalCard'); c.classList.toggle('mais', c.scrollHeight - c.clientHeight - c.scrollTop > 12); };
 function nextModal() {
   if (mBusy || !mq.length) return;
   mBusy = true;
@@ -162,6 +164,7 @@ function nextModal() {
     const chs = idx.length ? idx.map(i => all[i]) : [{ t: 'OK' }];
     card.innerHTML = `${ico ? `<div class="m-ico">${ico}</div>` : ''}${d.title ? `<h3 class="m-t" id="mTit">${esc(d.title)}</h3>` : ''}<div class="m-x${isRes ? ' res' : ''}" id="mTxt">${d.html || esc(d.text || '')}</div>${d.input ? `<input class="m-in" id="mIn" maxlength="${d.max || 24}" value="${esc(d.value || '')}" placeholder="${esc(d.placeholder || '')}" aria-label="${esc(d.title || 'Resposta')}">` : ''}<div class="m-ch">${chs.map((c, i) => `<button class="btn ${c.cls || (i === 0 && chs.length > 1 && !d.plain ? 'dark' : i === 0 ? 'primary' : '')}" data-c="${i}">${esc(c.t)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('')}</div>`;
     card.setAttribute('aria-labelledby', d.title ? 'mTit' : 'mTxt'); card.scrollTop = 0; if (m.classList.contains('on')) foca();
+    requestAnimationFrame(temMais);
     const inp = card.querySelector('#mIn');
     if (inp) { setTimeout(() => inp.focus(), 50); inp.addEventListener('keydown', e => { if (e.key === 'Enter') card.querySelector('[data-c="0"]').click(); }); }
     card.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', async ev => {
@@ -176,7 +179,7 @@ function nextModal() {
         try { r = c.fx(); if (r && r.then) { m.classList.remove('on'); mBusy = false; nextModal(); r = await r; while (mBusy) await new Promise(z => setTimeout(z, 50)); mBusy = true; m.classList.add('on'); } } catch (e) { console.error(e); mBusy = true; }
         if (r) {
           const o = typeof r === 'string' ? { t: r } : r;
-          if (o.t && !o.nolog) { B.log(o.t, o.c || ''); assunto(d, o.t); }
+          if (o.t && !o.nolog) { B.log(o.t, o.c || ''); if (B.diario) B.diario.assunto(d, o); }
           if (o.c && o.c.includes('good')) B.sfx('good'); else if (o.c && o.c.includes('bad')) B.sfx('bad');
           UI.render();
           if (o.next) { draw(o.next, false); return; }
@@ -200,12 +203,6 @@ const teclaModal = e => {
   if (/^[1-9]$/.test(e.key)) return ir(L[e.key - 1]);
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const i = L.indexOf(a), d = e.key === 'ArrowDown' ? 1 : -1; if (i < 0 && (d > 0 ? card.scrollTop + card.clientHeight < card.scrollHeight - 4 : card.scrollTop > 0)) return; e.preventDefault(); L[i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n].focus(); return; }
   if (e.key === 'Enter' || e.key === ' ') { if (e.repeat) return e.preventDefault(); if (n === 1 && (a === card || a === document.body)) ir(L[0]); }
-};
-// o resultado de um popup vai para o diário com o assunto na frente, porque lá a pergunta não aparece mais
-const assunto = (d, t) => {
-  const G = B.G, b = G && G.log[G.log.length - 1], it = b && b.items[b.items.length - 1], h = String(d.title || '').replace(/[.:!]+$/, '');
-  if (!it || it.t !== t || it.k === 'm' || !d.ev || !h || h.length > 32 || !/^[A-ZÀ-Ú"]/.test(t) || t.toLowerCase().includes(h.toLowerCase())) return;
-  it.h = h;
 };
 UI.ask = (title, text, value = '', o = {}) => UI.modal(Object.assign({ icon: o.icon || '✏️', title, text, input: true, value, choices: [{ t: o.ok || 'Confirmar' }, { t: 'Cancelar' }] }, o));
 UI.confirm = (title, text, yes = 'Sim', no = 'Cancelar', icon = '❓') => UI.modal({ icon, title, text, choices: [{ t: yes, cls: 'primary' }, { t: no }] }).then(i => i === 0);
@@ -358,12 +355,12 @@ function floatDelta(row, v) {
 // rolagem do diário: ano novo abre pelo cabeçalho (idade e ano à vista) e fica ali enquanto os popups do ano são respondidos;
 // linha nova no mesmo ano só é trazida para a vista, sem pular para o fim
 let anoFixo = false;
-const topoDoAno = L => { const y = L.lastElementChild; if (y) L.scrollTop += y.getBoundingClientRect().top - L.getBoundingClientRect().top - 6; };
+const topoDoAno = L => { const y = L.lastElementChild; if (y) L.scrollTop += y.getBoundingClientRect().top - L.getBoundingClientRect().top - 1; };
 const mostraLinha = L => { const u = L.querySelector('.yr:last-child .li:last-child'); if (!u) return; const f = u.getBoundingClientRect().bottom + 10 - L.getBoundingClientRect().bottom; if (f > 0) L.scrollTop += f; };
 // altura provável de um ano, para o navegador pular o que está fora da tela sem a rolagem dar saltos (regra .yr no css)
-const altura = b => b.items.reduce((s, it) => s + 6 + 22 * Math.ceil((String(it.t).length + (it.h ? it.h.length + 2 : 0)) / 42), 28);
-const anoHtml = (b, D, n, novas) => `<div class="yr" style="--h:${altura(b)}px"><div class="yr-h"><b>${b.age === 0 ? 'Nascimento' : B.anos(b.age)}</b><small>${b.year}</small></div>`
-  + b.items.map((it, i) => `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n + i >= novas ? ' new' : ''}">${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(it.t)}</div>`).join('') + '</div>';
+const altura = b => b.items.reduce((s, it) => s + 6 + 22 * Math.ceil((String(it.t).length + (it.h ? it.h.length + 2 : 0)) / 42), 33);
+const anoHtml = (b, D, n, novas, m = D ? D.mel(b, n + b.items.length > novas) : -1) => `<div class="yr${m < 0 ? '' : ' dob'}" style="--h:${m < 0 ? altura(b) : 97}px"><div class="yr-h" role="button" tabindex="0" aria-expanded="${m < 0}"><b>${b.age === 0 ? 'Nascimento' : B.anos(b.age)}</b><small data-n="${b.items.length - 1}">${b.year}</small></div>`
+  + b.items.map((it, i) => `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n + i >= novas ? ' new' : ''}${i === m ? ' mel' : ''}">${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(it.t)}</div>`).join('') + '</div>';
 // só redesenha o ano que mudou: refazer a vida inteira a cada linha custava mais que todo o resto do +1 ano
 function renderLog() {
   const D = B.diario;
@@ -422,6 +419,9 @@ UI.spark = (arr, c) => {
 // ---------- init de eventos ----------
 UI.init = () => {
   bindList($('sheetBody'));
+  $('modalCard').addEventListener('scroll', temMais, { passive: true });
+  window.addEventListener('resize', temMais); // girar o celular ou a barra do navegador muda o que cabe
+  if (window.ResizeObserver) new ResizeObserver(() => temMais()).observe($('modalCard'));
   const find = document.createElement('button');
   find.id = 'sheetFind'; find.className = 'ib'; find.hidden = true; find.textContent = '🔎'; find.setAttribute('aria-label', 'Buscar em todos os menus');
   $('sheetBack').after(find);

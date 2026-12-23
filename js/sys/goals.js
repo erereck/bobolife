@@ -51,11 +51,11 @@ const pf = (n, one, many) => n === 1 ? one : many;
 const D = [
   { id: 'ler', icon: '📚', min: 10, n: () => 'Ler 3 livros', how: 'Ações → Mente & corpo',
     base: G => ({ b: G.flags.books || 0 }), prog: (G, c) => [Math.max(0, (G.flags.books || 0) - c.b), 3],
-    rw: () => B.stat('int', 3), win: () => 'Você até usou a palavra "outrossim" numa conversa.',
+    rw: () => B.stat('int', 3), win: () => B.freshPick('gl_w_ler', ['Você até usou a palavra "outrossim" numa conversa.', 'O terceiro você terminou no banheiro, com as pernas dormentes.', 'A moça da biblioteca já separa os próximos.', 'Você contou o final para quem não perguntou.']),
     fail: () => B.freshPick('gl_f_ler', ['Sua meta de leitura parou na página 12 do primeiro livro.', 'O marcador de página continua no capítulo 1, firme como um monumento.', 'Você comprou os três livros da meta. Estão lindos na estante, um do lado do outro, ainda no plástico.', 'Você leu a orelha, a contracapa e a dedicatória. O miolo ficou para o ano que vem.', 'O livro foi à praia, ao médico e ao banheiro. Viajou mais do que foi lido.']) },
   { id: 'treino', icon: '🏋️', min: 10, ok: G => G.me.age < 75 && G.me.hea >= 40, mk: G => G.me.age < 12 ? { k: 2, kid: 1 } : { k: 3 }, n: c => c.kid ? 'Correr no parque 2 vezes' : 'Treinar 3 vezes (academia ou corrida)', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [c.kid ? (A.run || 0) : (A.gym || 0) + (A.run || 0), c.k],
-    rw: () => { B.stat('hea', 4); B.stat('look', 2); }, win: () => 'O espelho da academia já te reconhece.',
+    rw: () => { B.stat('hea', 4); B.stat('look', 2); }, win: () => B.freshPick('gl_w_treino', ['O espelho da academia já te reconhece.', 'Subiu a escada sem parar no meio. Parou em cima, mas aí não conta.', 'Você descobriu um músculo novo. Dói.', 'O instrutor aprendeu o seu nome e a sua desculpa.']),
     fail: c => c.kid ? B.freshPick('gl_f_corre', ['Sua meta de correr no parque perdeu para o videogame. Por WO.', 'Você ia correr no parque. Correu até o carrinho de picolé e considerou a prova encerrada.']) : B.freshPick('gl_f_treino', ['Sua meta de academia durou até 3 de janeiro.', 'Você pagou a academia o ano inteiro e foi uma vez. Para tirar foto.', 'O tênis de corrida continua branquinho. Você usa para ir à padaria, devagar.', 'Você decorou o caminho da academia de tanto passar na frente dela, de carro.', 'A moça da recepção da academia mandou uma mensagem: "Está tudo bem com você?"']) },
   { id: 'grana', icon: '💰', min: 16, w: 1.2, ok: G => G.money >= 0 && (!!jobOk(G) || (G.me.age >= 18 && G.money >= B.price(2000))),
     // quem já tem 30 vezes o alvo na conta não precisa de meta de poupar (seria cumprida sem querer)
@@ -126,7 +126,7 @@ const D = [
     rw: () => B.stat('hap', 2), win: () => 'O dono da lotérica perguntou se você tinha se mudado.',
     fail: () => B.freshPick('gl_f_aposta', ['Sua meta de parar de apostar durou até a Mega da Virada.', 'Você ia parar de apostar. Apostou com um colega que conseguia, e perdeu.']) },
   { id: 'volunt', icon: '🤲', min: 12, n: () => 'Fazer trabalho voluntário', how: 'Ações → Mente & corpo',
-    prog: (G, c, A) => [Math.min(1, A.volunteer || 0), 1], rw: () => B.stat('karma', 3), win: () => 'Você saiu de lá mais leve do que entrou.',
+    prog: (G, c, A) => [Math.min(1, A.volunteer || 0), 1], rw: () => B.stat('karma', 3), win: () => B.freshPick('gl_w_volunt', ['Você saiu de lá mais leve do que entrou.', 'Já perguntaram se você volta no sábado. Você volta.', 'Você foi ajudar e voltou com três receitas e um apelido.']),
     fail: () => B.freshPick('gl_f_volunt', ['Você ia fazer trabalho voluntário. Ia.', 'Você se inscreveu num trabalho voluntário, ganhou a camiseta e usa para dormir.', 'Sua meta de trabalho voluntário esbarrou no despertador de sábado.']) },
   { id: 'skill', icon: '🎯', min: 10,
     mk: G => { const cap = B.skillCap ? B.skillCap() : 100; let ks = Object.keys(B.SKILLS).filter(k => (G.skills[k] || 0) > 0 && (G.skills[k] || 0) <= cap - 10); if (!ks.length) ks = ['violao', 'desenho', 'ingles', 'futebol', 'culinaria', 'programacao', 'xadrez', 'canto'].filter(k => B.SKILLS[k] && (G.skills[k] || 0) <= cap - 10); return ks.length ? { k: B.pick(ks) } : null; },
@@ -136,14 +136,14 @@ const D = [
     rw: (G, c) => { B.skill(c.k, 2); B.stat('hap', 1); }, win: () => 'Já dá para se exibir no almoço de família.',
     fail: c => { const k = lower(B.SKILLS[c.k].name); return B.freshPick('gl_f_skill', [`Você treinou ${k} uma vez e decidiu que era "dom natural". Não era.`, `Você ia evoluir em ${k}. Assistiu a quarenta vídeos sobre o assunto e praticou zero.`, `Sua meta em ${k} ficou para quando você tivesse o equipamento certo. O equipamento chegou em março.`, `Você contou para todo mundo que ia melhorar em ${k}. A parte de contar saiu perfeita.`, `Um ano de ${k}, no papel. Na prática, uma tarde e meia, e choveu na meia.`]); } },
   { id: 'checkup', icon: '🩺', min: 30, n: () => 'Fazer um check-up', how: 'Ações → Saúde',
-    prog: (G, c, A) => [Math.min(1, A.checkup || 0), 1], rw: () => B.stat('hea', 3), win: () => 'O médico disse que está tudo certo. Só pediu para largar o pastel.',
+    prog: (G, c, A) => [Math.min(1, A.checkup || 0), 1], rw: () => B.stat('hea', 3), win: () => B.freshPick('gl_w_checkup', ['O médico disse que está tudo certo. Só pediu para largar o pastel.', 'Você decorou o resultado e recitou no almoço de domingo.', 'O enfermeiro achou a veia de primeira. Vocês dois comemoraram.', 'Deu tudo dentro da faixa. Você emoldurou a faixa.']),
     fail: () => B.freshPick('gl_f_medico', ['Você ia ao médico "quando desse tempo". O tempo não deu.', 'Você marcou a consulta três vezes e desmarcou três vezes. Pontualidade impecável.', 'Sua ida ao médico ficou para "depois das festas". Só não ficou claro de qual ano.']) },
   { id: 'dieta', icon: '🥗', min: 14, n: () => 'Comer melhor (dieta e zero besteira)', how: 'Ações → Mente & corpo',
     prog: (G, c, A) => [(A.diet || 0) >= 1 && !A.junk ? 1 : 0, 1], show: (G, c, A) => `${A.diet ? 'Dieta feita' : 'Falta fazer a dieta'}${A.junk ? ` · besteira: ${A.junk}x` : ' · zero besteira'}`,
-    rw: () => { B.stat('hea', 4); B.stat('look', 1); }, win: () => 'Você descobriu que brócolis nem é tão ruim. Quase.',
+    rw: () => { B.stat('hea', 4); B.stat('look', 1); }, win: () => B.freshPick('gl_w_dieta', ['Você descobriu que brócolis nem é tão ruim. Quase.', 'A calça de cinco anos atrás fechou. Sentar já é outra conversa.', 'O feirante guarda a melhor alface para você.', 'Sobrou bolo numa festa, e a culpa foi sua.']),
     fail: () => B.freshPick('gl_f_dieta', ['Sua dieta durou até o primeiro rodízio de pizza.', 'Você começou a dieta na segunda-feira. Em todas as segundas-feiras do ano.', 'A alface comprada para a sua dieta virou sopa no fundo da gaveta da geladeira.']) },
   { id: 'meditar', icon: '🧘', min: 10, w: () => B.trait('ansioso') ? 2 : 0.8, n: () => 'Meditar 2 vezes', how: 'Ações → Mente & corpo',
-    prog: (G, c, A) => [A.meditate || 0, 2], rw: () => B.stat('hap', 2), win: () => 'Você está tão zen que nem o trânsito te tira do sério.',
+    prog: (G, c, A) => [A.meditate || 0, 2], rw: () => B.stat('hap', 2), win: () => B.freshPick('gl_w_meditar', ['Você está tão zen que nem o trânsito te tira do sério.', 'Na segunda vez você nem dormiu.', 'Você respirou fundo numa fila e a fila inteira respirou junto.', 'O silêncio durou onze minutos. O resto foi o vizinho.']),
     fail: () => B.freshPick('gl_f_meditar', [`Você tentou meditar, mas lembrou de ${B.G.me.age < 18 ? 'três trabalhos de escola' : '37 boletos'} no meio do "om".`, 'Você dormiu em todas as sessões de meditação. Descansou bastante, mas não conta.', 'Sua meditação perdeu para a furadeira do vizinho. Todas as manhãs, no mesmo horário.']) },
   { id: 'familia', icon: '🏡', min: 10, ok: () => famIds().length > 0, n: () => 'Passar mais tempo com a família', how: 'Pessoas → conversar e passar tempo juntos',
     base: () => ({ ids: famIds() }), prog: (G, c, A) => [Math.min(3, c.ids.reduce((s, id) => s + sum(A, ['spend_' + id, 'talk_' + id]), 0) + (A.bbq || 0)), 3],
@@ -236,7 +236,7 @@ const review = G => {
     if ([5, 10, 20].includes(s.w)) B.memory(`Cumpriu ${s.w} metas de Ano-Novo`, '🎯');
   } else {
     let f = ''; try { f = d.fail ? d.fail(c, G) : ''; } catch (e) { f = ''; }
-    B.log(`📝 ${f || 'A meta do ano passado não rolou. Fica pra próxima.'}`);
+    B.log(`📝 ${!f ? 'A meta do ano passado não rolou. Fica pra próxima.' : /\bmeta\b/i.test(f) || (B.diario && B.diario.fala(c.n, f)) ? f : `A meta era ${lower(c.n)}. ${f}`}`);
   }
 };
 

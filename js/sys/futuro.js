@@ -1098,9 +1098,9 @@ B.on('year', G => {
   }
   if (fim && G.me.age >= 9) {
     const f = () => linhaFim(G, fim);
-    if (!aqui(G, fim.c)) { /* o Brasil resolveu por lá */ } else if (fim.s || B.chance(0.5)) B.log(f()); else B.cor({ k: 'fu_fim_' + fim.id, p: 4, fn: f });
+    if (!aqui(G, fim.c)) { /* o Brasil resolveu por lá */ } else if (fim.s || B.chance(0.5)) B.log(f(), '', { e: 1 }); else B.cor({ k: 'fu_fim_' + fim.id, p: 4, fn: f });
   }
-  if (G.me.age >= 6 && !nova && !fim && B.chance(0.6)) { const l = linhaDia(G); if (l && G.me.age >= 9 && B.chance(0.2)) { const t = l.f(); if (t) B.log(t); } else if (l) B.cor({ k: l.k, p: 4, fn: l.f }); }
+  if (G.me.age >= 6 && !nova && !fim && B.chance(0.6)) { const l = linhaDia(G); if (l && G.me.age >= 9 && B.chance(0.2)) { const t = l.f(); if (t) B.log(t, '', { e: 1 }); } else if (l) B.cor({ k: l.k, p: 4, fn: l.f }); }
 }, 3.5);
 
 // quem passa pela novidade sem escolha ganha a linha da chegada
@@ -1119,7 +1119,7 @@ B.on('afterYear', G => {
   const s = G.fu;
   if (s.ch && !fora(G)) {
     const e = viva(G, s.ch);
-    if (e && G.me.age >= 7 && !s.pdok) B.log(linhaChegada(G, e));
+    if (e && G.me.age >= 7 && !s.pdok) B.log(linhaChegada(G, e), '', { e: 1 });
   }
   s.ch = null; s.pd = null; delete s.pdok;
   if (fora(G)) { if (!s.fo) s.fo = [G.year, G.prison ? 'p' : 'e']; }
@@ -1508,7 +1508,7 @@ B.ev({ id: 'fu_primeiro', min: 14, max: 110, p: 1, once: false, icon: '✨', con
 
 B.ev({ id: 'fu_plebis', min: 16, max: 115, p: 1, once: false, icon: '🍪', cond: G => chamou(G) && G.fu.pd === 'biscoito' && !!viva(G, 'biscoito'),
   setup: G => { G.fu.pdok = 1; G.fu.pd = null; return { b: G.fu.bis || 'biscoito' }; },
-  title: 'O Plebiscito do Biscoito',
+  dx: 'O Plebiscito do Biscoito', title: 'O Plebiscito do Biscoito',
   text: 'O país vai às urnas para decidir, de uma vez por todas, o nome daquilo redondo e crocante que vem no pacote. A sua família está em silêncio desde quinta. A urna faz barulho de pacote abrindo.',
   choices: [['biscoito', 'Votar em BISCOITO'], ['bolacha', 'Votar em BOLACHA'], ['', 'Votar em branco e comer']].map(([k, t]) => ({ t, fx: (G, c) => {
     const s = st(G); s.voto = k || 'branco'; B.stat('hap', k && k === c.b ? 5 : 1);
@@ -1517,7 +1517,7 @@ B.ev({ id: 'fu_plebis', min: 16, max: 115, p: 1, once: false, icon: '🍪', cond
   } })) });
 
 // avós e netos na mesma mesa
-B.ev(B.evCap({ id: 'fu_briga', min: 12, max: 100, p: 0.08, once: false, icon: '🍽️', title: 'O almoço esquentou',
+B.ev(B.evCap({ id: 'fu_briga', min: 12, max: 100, p: 0.08, once: false, icon: '🍽️', dx: 'O almoço que virou debate', title: 'O almoço esquentou',
   cond: G => !!G.fu && !fora(G) && velhos(G).length > 0 && novos(G, 7, 22).length > 0 && vivas(G).some(e => !e.r && aqui(G, e.c) && G.year > e.y0 && String((e.c.nov || [])[0]).length > 14),
   setup: G => { const v = B.pick(velhos(G)), n = B.pick(novos(G, 7, 22)), e = B.pick(vivas(G).filter(x => !x.r && aqui(G, x.c) && G.year > x.y0 && String((x.c.nov || [])[0]).length > 14)); if (!v || !n || !e) return null; return { v, n, id: e.id, a: T(e.c.vel[0], e, G, v), b: T(e.c.nov[0], e, G, n) }; },
   text: (G, c) => `O assunto era ${POR[c.id].n}. ${Seu(c.v)} começou: "${c.a}" ${Seu(c.n)} não deixou passar: "${c.b}" A travessa parou no ar, e a mesa inteira olhou para você.`,
@@ -1530,7 +1530,7 @@ B.ev(B.evCap({ id: 'fu_briga', min: 12, max: 100, p: 0.08, once: false, icon: '�
 // dever de casa: entrevistar uma pessoa antiga
 const EXAG = ['A gente andava catorze quilômetros até achar sinal, e o sinal era ruim', 'Eu decorava telefone. Vários. De cabeça. Tinha gente que decorava o da vizinha', 'A internet fazia fila. Você pedia uma foto e ela vinha de cima para baixo, uma tirinha por vez', 'Tinha dia em que o celular descarregava, e a pessoa ficava olhando para a rua. Alguns nunca voltaram ao normal', 'A gente esperava uma semana pelo próximo capítulo e, nesse tempo, só podia imaginar'];
 const MENT = ['os carros eram puxados por motoboys', 'a Lua era maior, e tiveram que afastar', 'só existiam três cores, e a gente revezava', 'o domingo tinha trinta horas, mas aboliram por causa da louça', 'a pizza nascia quadrada, e alguém tinha que arredondar'];
-B.ev(B.evCap({ id: 'fu_entrevista', min: 34, max: 110, p: 0.09, once: false, icon: '📓', title: 'Dever de casa',
+B.ev(B.evCap({ id: 'fu_entrevista', min: 34, max: 110, p: 0.09, once: false, icon: '📓', dx: 'Entrevista com você, para a escola', title: 'Dever de casa',
   cond: G => !!G.fu && !fora(G) && novos(G, 7, 12).length > 0 && lembrancas(G).length > 0,
   setup: G => { const w = B.pick(novos(G, 7, 12)), L = lembrancas(G); if (!w || !L.length) return null; const id = B.fresco('fu_lem', L.map(e => e.id)), e = L.find(x => x.id === id) || L[0]; return { w, l: lemDe(G, e), n: e.c.n }; },
   text: (G, c) => `${Seu(c.w)} chegou da escola com um dever: entrevistar uma pessoa antiga. Pensou em várias e escolheu você. Pergunta número um: "Como era no seu tempo?"`,
@@ -1766,7 +1766,7 @@ try {
 } catch (e) { }
 
 // ---------- a surpresa: o jornal do ano em que você nasceu ----------
-B.ev({ id: 'fu_jornal', min: 40, max: 70, p: 0.22, icon: '🗞️', title: 'No fundo da gaveta', cond: G => !!G.fu && !fora(G) && !rei(G) && vivas(G).length >= 3 && G.birthYear >= Y0,
+B.ev({ id: 'fu_jornal', min: 40, max: 70, p: 0.22, icon: '🗞️', dx: 'O jornal do ano em que você nasceu', title: 'No fundo da gaveta', cond: G => !!G.fu && !fora(G) && !rei(G) && vivas(G).length >= 3 && G.birthYear >= Y0,
   text: G => `Arrumando uma gaveta antiga, você achou uma folha de jornal que servia de forro. É de ${G.birthYear}, o ano em que você nasceu. Na capa, uns especialistas garantem como vai ser o mundo em ${G.year}. Tinha uma caneta do lado.`,
   choices: [
     { t: 'Corrigir os especialistas', fx: G => { G.fu.jr = G.year; B.stat('hap', 5); B.memory(`Corrigiu à caneta o jornal de ${G.birthYear}`, '🗞️'); return { title: `${G.birthYear}, revisto em ${G.year}`, t: `Você achou o jornal do ano em que nasceu, com as previsões para ${G.year}, e corrigiu uma por uma, à caneta. O pão custava ${pao(G, G.birthYear)}. Hoje custa ${pao(G, G.year)}.`, html: capa(G, G.birthYear, 1), c: 'good' }; } },

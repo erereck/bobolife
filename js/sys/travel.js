@@ -199,7 +199,7 @@ const TV = d => B.ev(Object.assign({ min: 16, max: 90, p: 0.04 }, d));
 
 // ---------- Brasil (para quem nasceu fora e mora aqui) ----------
 AB({
-  id: 'tr_br_abraco', cc: 'BR', p: 0.14, icon: '🤗', title: 'Calor humano',
+  id: 'tr_br_abraco', cc: 'BR', p: 0.14, icon: '🤗', dx: 'Abraço à brasileira', title: 'Calor humano',
   text: () => `Na primeira semana no Brasil, você foi apresentad${o()} a 14 pessoas. Recebeu 9 abraços, 11 beijinhos no rosto e 6 convites de "passa lá em casa qualquer dia". Ninguém disse o endereço.`,
   choices: [
     { t: 'Abraçar todo mundo de volta', fx: () => { B.stat('hap', 6); saud(-6); const p = mkNpc('BR', { rel: 'amigo', age: ageNear(), bond: B.rand(55, 75) }); return { t: `Você entrou no ritmo. ${B.name(p)} até virou ${B.gp(p, 'seu amigo', 'sua amiga')} e jura que o convite era sério. Vai saber.`, c: 'good' }; } },
@@ -234,7 +234,7 @@ AB({
 });
 AB({
   id: 'tr_pt_fado', cc: 'PT', p: 0.09, icon: '🎶', title: 'Noite de fado',
-  text: G => `Amigos te levaram a uma casa de fado em ${G.city}. Luz baixa, guitarra chorosa e uma senhora cantando sobre saudade. Você nunca imaginou que alguém pudesse cantar exatamente o que você sente.`,
+  text: G => `Amigos te levaram a uma casa de fado ${B.emCid(G.city)}. Luz baixa, guitarra chorosa e uma senhora cantando sobre saudade. Você nunca imaginou que alguém pudesse cantar exatamente o que você sente.`,
   choices: [
     { t: 'Chorar abertamente', fx: () => { saud(-10); B.stat('hap', 5); return { t: `Você chorou do primeiro ao último verso. A fadista notou e dedicou a próxima música ${B.g('ao rapaz', 'à moça')} que veio de longe.`, c: 'good' }; } },
     { t: 'Arriscar cantar junto', fx: () => { if (B.skill('canto') >= 50) { B.stat('hap', 8); B.skill('canto', 3); return { t: 'Você cantou de olhos fechados e a casa inteira ficou em silêncio. Depois, aplausos. Um senhor disse que você tem "alma lusitana".', c: 'good' }; } B.stat('hap', 2); return 'Você tentou acompanhar e saiu um sertanejo. Os portugueses foram educados e aplaudiram mesmo assim.'; } },
@@ -249,7 +249,7 @@ AB({
 // ---------- Estados Unidos ----------
 AB({
   id: 'tr_us_gorjeta', cc: 'US', p: 0.11, icon: '💵', title: 'A conta e a gorjeta',
-  text: G => `Você jantou num restaurante em ${G.city}. A conta veio com uma tabelinha "sugerindo" gorjeta de 18%, 20% ou 25%. O garçom te encara com um sorriso enorme e muito, muito atento.`,
+  text: G => `Você jantou num restaurante ${B.emCid(G.city)}. A conta veio com uma tabelinha "sugerindo" gorjeta de 18%, 20% ou 25%. O garçom te encara com um sorriso enorme e muito, muito atento.`,
   choices: [
     { t: 'Dar 25% e sair como lenda', fx: () => { B.money(-P(120)); B.stat('karma', 2); return 'O garçom te chamou de "my friend" e quase te deu um abraço. Seu cartão chorou baixinho.'; } },
     { t: 'Dar os 10% de costume', fx: () => { B.money(-P(40)); if (B.chance(0.5)) { B.stat('hap', -3); return { t: 'O garçom te seguiu até a porta perguntando se "estava tudo bem com o serviço". Vergonha internacional.', c: 'bad' }; } return 'Ninguém disse nada, mas você sentiu o julgamento silencioso do restaurante inteiro.'; } },
@@ -274,7 +274,7 @@ AB({
 // ---------- Argentina ----------
 AB({
   id: 'tr_ar_futebol', cc: 'AR', p: 0.1, icon: '⚽', title: 'Clássico em terra vizinha',
-  text: G => isBR(G) ? `Dia de Brasil x Argentina. ${colegas(G)} de ${G.city} passaram a semana te provocando com carinho (e com músicas que não dá pra repetir aqui). Na hora do jogo, todo mundo olhando pra você.` : `Dia de clássico em ${G.city}. A cidade parou, a vizinhança pintou a rua e ${colegas(G).toLowerCase()} querem saber para que time você torce. Responder errado não é uma opção.`,
+  text: G => isBR(G) ? `Dia de Brasil x Argentina. ${colegas(G)} ${B.deCid(G.city)} passaram a semana te provocando com carinho (e com músicas que não dá pra repetir aqui). Na hora do jogo, todo mundo olhando pra você.` : `Dia de clássico ${B.emCid(G.city)}. A cidade parou, a vizinhança pintou a rua e ${colegas(G).toLowerCase()} querem saber para que time você torce. Responder errado não é uma opção.`,
   choices: [
     { t: G => isBR(G) ? 'Vestir a camisa amarela no meio deles' : 'Vestir a camisa do time do bairro', fx: G => { if (B.chance(0.5)) { B.stat('hap', 8); return { t: isBR(G) ? `O Brasil ganhou! Você comemorou sozinh${o()} numa sala silenciosa. Na segunda, achou um adesivo do rival colado ${G.job ? 'na sua mesa' : 'na sua porta'}. Amizade é isso.` : `Seu time ganhou e você foi carregad${o()} pela rua como ${B.g('herói', 'heroína')} local.`, c: 'good' }; } B.stat('hap', -4); return { t: isBR(G) ? 'O Brasil perdeu. Você ouviu a musiquinha da vitória deles até o Natal. Mas ganhou um mate de consolação.' : `Seu time perdeu e você virou o pé-frio oficial ${G.job ? 'do escritório' : B.inSchool() ? 'da turma' : 'da vizinhança'}.`, c: 'bad' }; } },
     { t: () => `Ficar neutr${o()} e levar empanadas`, fx: () => { B.stat('hap', 4); B.npcs('colega').forEach(p => B.bond(p, 2)); return 'Ninguém lembrou do placar, mas todo mundo lembrou das empanadas. Diplomacia via estômago.'; } },
@@ -298,7 +298,7 @@ AB({
 // ---------- Japão ----------
 AB({
   id: 'tr_jp_trem', cc: 'JP', p: 0.1, icon: '🚆', title: 'Silêncio no trem',
-  text: G => `Trem lotado em ${G.city}, às 7h. Centenas de pessoas e silêncio absoluto. Então o seu celular toca. No volume máximo. Com aquele toque animado.`,
+  text: G => `Trem lotado ${B.emCid(G.city)}, às 7h. Centenas de pessoas e silêncio absoluto. Então o seu celular toca. No volume máximo. Com aquele toque animado.`,
   choices: [
     { t: 'Atender sussurrando', fx: () => `Você atendeu cochichando e se curvou pedindo desculpas para 30 pessoas. Uma senhora sorriu. Você foi perdoad${o()}.` },
     { t: 'Desligar e fingir que não era seu', fx: () => { B.stat('karma', -1); return 'Você olhou feio para o vizinho, como se fosse dele. O vizinho, educado, se curvou pedindo desculpas. Você vai carregar essa culpa por anos.'; } },
@@ -339,7 +339,7 @@ AB({
   ]
 });
 AB({
-  id: 'tr_it_papelada', cc: 'IT', p: 0.08, min: 20, icon: '📜', title: 'A saga do documento',
+  id: 'tr_it_papelada', cc: 'IT', p: 0.08, min: 20, icon: '📜', dx: 'A papelada italiana', title: 'A saga do documento',
   text: 'Você precisa de um documento na prefeitura. Para isso, precisa de outro documento. Que exige uma certidão. Que só sai com o primeiro documento. O funcionário, simpaticíssimo, repete "piano, piano" (devagar e sempre).',
   choices: [
     { t: 'Ter paciência italiana', fx: () => { B.stat('hap', -2); return B.chance(0.6) ? 'Depois de 7 visitas, 3 cafezinhos com o funcionário e uma conversa sobre a nonna dele, o documento saiu. Vocês agora são quase parentes.' : 'Seis meses depois, o processo continua "quase pronto". Você aprendeu a palavra "domani" (amanhã). Ela parece significar "um dia, talvez".'; } },
@@ -350,8 +350,8 @@ AB({
 
 // ---------- França ----------
 AB({
-  id: 'tr_fr_bonjour', cc: 'FR', p: 0.1, icon: '🥖', title: 'A palavra mágica',
-  text: G => `Você entrou numa padaria em ${G.city} e pediu uma baguete direto. A atendente te olhou como se você tivesse ofendido a avó dela. Faltou alguma coisa.`,
+  id: 'tr_fr_bonjour', cc: 'FR', p: 0.1, icon: '🥖', dx: 'Bonjour, a palavra mágica', title: 'A palavra mágica',
+  text: G => `Você entrou numa padaria ${B.emCid(G.city)} e pediu uma baguete direto. A atendente te olhou como se você tivesse ofendido a avó dela. Faltou alguma coisa.`,
   choices: [
     { t: 'Sair e entrar de novo dizendo "Bonjour!"', fx: () => { B.stat('hap', 4); learn(2); return { t: '"Bonjour!" A atendente sorriu, te deu a baguete mais crocante da loja e um croissant de brinde. Uma palavra muda tudo.', c: 'good' }; } },
     { t: 'Repetir o pedido mais alto', fx: () => { B.stat('hap', -3); return { t: 'Ela respondeu em francês rapidíssimo e te entregou a baguete mais queimada da história. Recado recebido.', c: 'bad' }; } },
@@ -360,7 +360,7 @@ AB({
 });
 AB({
   id: 'tr_fr_greve', cc: 'FR', p: 0.1, icon: '🪧', title: 'Greve geral',
-  fx: G => { B.stat('hea', 1); return B.pick([`Greve de transporte em ${G.city}! Você foi trabalhar a pé, de patinete e de carona com um desconhecido que reclamou do governo o caminho todo.`, 'O metrô parou por greve. Você descobriu que a cidade é linda a pé e que seus sapatos são péssimos.', 'Teve greve dos trens, dos lixeiros e dos controladores de voo, tudo na mesma semana. Você está começando a entender o esporte nacional.']); }
+  fx: G => { B.stat('hea', 1); return B.pick([`Greve de transporte ${B.emCid(G.city)}! Você foi trabalhar a pé, de patinete e de carona com um desconhecido que reclamou do governo o caminho todo.`, 'O metrô parou por greve. Você descobriu que a cidade é linda a pé e que seus sapatos são péssimos.', 'Teve greve dos trens, dos lixeiros e dos controladores de voo, tudo na mesma semana. Você está começando a entender o esporte nacional.']); }
 });
 AB({
   id: 'tr_fr_queijo', cc: 'FR', p: 0.08, icon: '🧀', title: 'O queijo proibido',
@@ -375,7 +375,7 @@ AB({
 // ---------- Alemanha ----------
 AB({
   id: 'tr_de_sinal', cc: 'DE', p: 0.1, icon: '🚦', title: 'O sinal vermelho',
-  text: G => `Meia-noite, rua completamente vazia em ${G.city}. Nenhum carro num raio de dois quilômetros. O sinal de pedestre está vermelho. Do outro lado, uma senhora com um cachorrinho espera, imóvel.`,
+  text: G => `Meia-noite, rua completamente vazia ${B.emCid(G.city)}. Nenhum carro num raio de dois quilômetros. O sinal de pedestre está vermelho. Do outro lado, uma senhora com um cachorrinho espera, imóvel.`,
   choices: [
     { t: 'Esperar o verde, como manda o figurino', fx: () => { B.stat('karma', 2); return 'Você esperou dois minutos olhando para o nada. A senhora acenou com aprovação. Você se sentiu parte de algo maior.'; } },
     { t: 'Atravessar', fx: () => { B.stat('hap', -2); if (B.chance(0.3)) { B.money(-P(30)); return { t: 'Você atravessou, a senhora apontou para o semáforo e um guarda surgiu do nada com uma multinha. O cachorrinho também te julgou.', c: 'bad' }; } return 'Você atravessou. A senhora disse uma frase comprida em alemão. Você não entendeu, mas sentiu cada palavra.'; } },
@@ -423,7 +423,7 @@ AB({
 
 // ---------- México ----------
 AB({
-  id: 'tr_mx_pimenta', cc: 'MX', p: 0.1, icon: '🌶️', title: '"No pica"',
+  id: 'tr_mx_pimenta', cc: 'MX', p: 0.1, icon: '🌶️', dx: 'A pimenta que “no pica”', title: '"No pica"',
   text: 'O taqueiro jurou que o molho verde "no pica", não arde nada. Disse isso olhando nos seus olhos, com a calma de quem nasceu comendo pimenta.',
   choices: [
     { t: 'Confiar e colocar bastante', fx: () => { if (B.chance(0.7)) { B.stat('hea', -2); return { t: 'Pica. PICA MUITO. Você chorou, suou, viu seus antepassados e pediu um copo de leite. O taqueiro riu com carinho.', c: 'bad' }; } B.stat('hap', 5); return { t: 'Você comeu e... era verdade! Ganhou o respeito eterno do taqueiro.', c: 'good' }; } },
@@ -449,7 +449,7 @@ AB({
 // ---------- Reino Unido ----------
 AB({
   id: 'tr_gb_fila', cc: 'GB', p: 0.1, icon: '🚏', title: 'A sagrada fila',
-  text: G => `Ponto de ônibus em ${G.city}. Distraíd${o()}, você parou na frente de todo mundo. Ninguém disse nada. Absolutamente nada. Mas o silêncio ficou ensurdecedor.`,
+  text: G => `Ponto de ônibus ${B.emCid(G.city)}. Distraíd${o()}, você parou na frente de todo mundo. Ninguém disse nada. Absolutamente nada. Mas o silêncio ficou ensurdecedor.`,
   choices: [
     { t: 'Pedir mil desculpas e ir para o fim', fx: () => { B.stat('karma', 2); return `Você disse "sorry" sete vezes e foi para o fim da fila. Uma senhora respondeu "no worries, love". Você foi absolvid${o()}.`; } },
     { t: 'Fingir que só estava olhando o horário', fx: () => { B.stat('hap', -1); return 'Você "conferiu o horário" por quatro minutos e saiu de fininho. Ninguém acreditou, mas todos fingiram acreditar. Muito educado da parte deles.'; } },
@@ -474,7 +474,7 @@ AB({
 // ---------- Canadá ----------
 AB({
   id: 'tr_ca_frio', cc: 'CA', p: 0.12, icon: '🥶', title: 'Frio de verdade',
-  text: G => `A previsão do tempo em ${G.city} anunciou -30°C, com sensação de -40°C. Você achava que já tinha sentido frio na vida. Não tinha.`,
+  text: G => `A previsão do tempo ${B.emCid(G.city)} anunciou -30°C, com sensação de -40°C. Você achava que já tinha sentido frio na vida. Não tinha.`,
   choices: [
     { t: () => `Comprar um casaco de verdade (${R$(P(1800))})`, fx: () => { B.money(-P(1800)); B.stat('hea', 2); return { t: 'Você virou um saco de dormir ambulante, mas um saco de dormir quentinho e feliz.', c: 'good' }; } },
     { t: 'Sair com cinco blusas sobrepostas', fx: () => { if (B.chance(0.5)) { B.disease('gripe'); return { t: 'As cinco blusas não deram conta. Você virou picolé e ganhou uma gripe de brinde.', c: 'bad' }; } return 'Você não conseguia abaixar os braços, mas sobreviveu. Parecia um boneco de posto.'; } },
@@ -541,7 +541,7 @@ AB({
 });
 AB({
   id: 'tr_kr_jantar', cc: 'KR', p: 0.08, cond: G => !!G.job, icon: '🥢', title: 'Jantar com os mais velhos',
-  text: G => `Jantar com a equipe em ${G.city}. Há regras: servir os mais velhos primeiro, segurar o copo com as duas mãos, virar o rosto para beber perto do chefe. Você está suando frio.`,
+  text: G => `Jantar com a equipe ${B.emCid(G.city)}. Há regras: servir os mais velhos primeiro, segurar o copo com as duas mãos, virar o rosto para beber perto do chefe. Você está suando frio.`,
   choices: [
     { t: 'Observar e copiar tudo', fx: G => { B.stat('int', 1); learn(2); if (G.job) G.job.perf = B.clamp((G.job.perf || 50) + 4); return { t: 'Você copiou cada gesto com precisão. O diretor comentou que você "entende a cultura". Promoção moral desbloqueada.', c: 'good' }; } },
     { t: () => `Ser você mesm${o()}`, fx: () => { B.stat('hap', 3); return B.chance(0.5) ? `Você se serviu primeiro. Um silêncio. Depois todo mundo riu e um colega te explicou tudo com carinho. Agora você é ${B.g('o estrangeiro fofo', 'a estrangeira fofa')} da equipe.` : `Você foi tão simpátic${o()} que perdoaram todas as gafes. E foram muitas.`; } },
@@ -551,7 +551,7 @@ AB({
 
 // ---------- Austrália ----------
 AB({
-  id: 'tr_au_aranha', cc: 'AU', p: 0.12, icon: '🕷️', title: 'Visita no banheiro',
+  id: 'tr_au_aranha', cc: 'AU', p: 0.12, icon: '🕷️', dx: 'A aranha no banheiro', title: 'Visita no banheiro',
   text: 'Você acendeu a luz do banheiro e encontrou uma aranha do tamanho da sua mão olhando pra você. O vizinho, tranquilíssimo, garantiu: "Ah, essa é inofensiva. Acho."',
   choices: [
     { t: 'Capturar com um pote e soltar lá fora', fx: () => { B.stat('karma', 3); if (B.chance(0.8)) return { t: 'Missão cumprida com o coração na boca. A aranha foi embora, provavelmente para a casa do vizinho.', c: 'good' }; B.stat('hea', -4); return { t: 'A aranha não colaborou. Você levou uma picadinha, ficou com o dedo inchado e com uma história incrível.', c: 'bad' }; } },
@@ -565,7 +565,7 @@ AB({
 });
 AB({
   id: 'tr_au_surfe', cc: 'AU', max: 70, p: 0.08, icon: '🏄', title: 'Aula de surfe',
-  text: G => `${G.job || B.inSchool() ? 'Colegas' : 'Vizinhos'} te chamaram para surfar numa praia perto de ${G.city}. Ondas perfeitas, sol forte e uma placa na areia sobre águas-vivas, tubarões e correntes. "Normal", disseram.`,
+  text: G => `${G.job || B.inSchool() ? 'Colegas' : 'Vizinhos'} te chamaram para surfar numa praia perto ${B.deCid(G.city)}. Ondas perfeitas, sol forte e uma placa na areia sobre águas-vivas, tubarões e correntes. "Normal", disseram.`,
   choices: [
     { t: 'Encarar as ondas', fx: () => { B.stat('hea', 3); B.skill('natacao', 3); if (B.trait('atleta') || B.chance(0.4)) { B.stat('hap', 9); return { t: 'Na décima tentativa você ficou de pé por três segundos inteiros. Gritou como se tivesse ganhado a Copa.', c: 'good' }; } B.stat('hap', 3); return 'Você tomou 27 caldos e engoliu meio oceano. Mas saiu da água rindo.'; } },
     { t: 'Ficar na areia com protetor fator 100', fx: () => { B.stat('hap', 3); return 'Você passou tanto protetor que ficou parecendo um fantasma. Um fantasma sem queimaduras, diga-se.'; } },
@@ -577,7 +577,7 @@ AB({
 AB({
   id: 'tr_bo_cortejo', cc: 'BO', p: 0.12, icon: '👑', title: 'O cortejo real',
   cond: G => !G.royal,
-  text: G => `O cortejo real passou pela avenida principal de ${G.city}: carruagens douradas, cavalos de penacho e a família real acenando com aquela mãozinha de quem troca uma lâmpada. Todo mundo em volta faz reverência. Você nunca fez uma na vida.`,
+  text: G => `O cortejo real passou pela avenida principal ${B.deCid(G.city)}: carruagens douradas, cavalos de penacho e a família real acenando com aquela mãozinha de quem troca uma lâmpada. Todo mundo em volta faz reverência. Você nunca fez uma na vida.`,
   choices: [
     { t: 'Fazer a reverência mais caprichada do reino', fx: () => { B.stat('hap', 5); if (B.chance(0.3)) { B.fame(1); return { t: 'Você se curvou tanto que quase encostou a testa no chão. Um fotógrafo registrou e você saiu no jornal: "Estrangeir' + o() + ' mais educad' + o() + ' do reino".', c: 'good' }; } return 'Sua reverência saiu meio torta, meio passinho de dança. A rainha (ou seria uma tia dela?) sorriu. Vale.'; } },
     { t: 'Acenar como se fosse da família', fx: () => { B.stat('hap', 4); return 'Você acenou com tanta intimidade que um guarda conferiu duas vezes se você não era primo de alguém.'; } },
@@ -635,7 +635,7 @@ AB({
   id: 'tr_mercado', p: 0.06, icon: '🛒', title: 'Socorro no mercado',
   cond: G => !native(G, G.country),
   setup: () => ({ it: B.pick(['fermento', 'sal grosso', 'creme de leite', 'amaciante de roupa', 'bicarbonato', 'um abridor de lata', 'polvilho']) }),
-  text: (G, c) => `No mercado de ${G.city}, você procurou ${c.it} por 20 minutos. Agora vai ter que perguntar a um funcionário. Em ${lname(clang(G.country))}.`,
+  text: (G, c) => `No mercado ${B.deCid(G.city)}, você procurou ${c.it} por 20 minutos. Agora vai ter que perguntar a um funcionário. Em ${lname(clang(G.country))}.`,
   choices: [
     { t: 'Perguntar com confiança', fx: (G, c) => { const f = flu(G); learn(2); if (f >= 60) { B.stat('hap', 3); return { t: `Você perguntou como um local e o funcionário te levou direto até ${c.it}. Até elogiou sua pronúncia.`, c: 'good' }; } if (f >= 30) return `Você perguntou de um jeito quase certo. O funcionário te levou, muito solícito, até a seção de... ração para peixes. Quase.`; B.stat('hap', -2); return `Você fez uma mímica de ${c.it} por três minutos. Juntou gente. Uma senhora acertou e todo mundo aplaudiu.`; } },
     { t: 'Usar o tradutor do celular', fx: (G, c) => { if (B.chance(0.5)) return `O tradutor funcionou e você achou ${c.it}. A tecnologia venceu.`; B.stat('hap', -1); return 'O tradutor transformou seu pedido numa frase constrangedora. O funcionário ficou vermelho e foi chamar o gerente.'; } },
@@ -664,9 +664,9 @@ AB({
 });
 const conterr = (G, g) => { const d = dem(born(G), g); return d ? `${g === 'f' ? 'outra' : 'outro'} ${d}` : (g === 'f' ? 'uma conterrânea' : 'um conterrâneo'); };
 AB({
-  id: 'tr_conterraneo', p: 0.07, icon: '🫂', title: 'Alguém de casa',
+  id: 'tr_conterraneo', p: 0.07, icon: '🫂', dx: 'Alguém do seu país', title: 'Alguém de casa',
   setup: () => ({ g: B.chance(0.5) ? 'm' : 'f' }),
-  text: (G, c) => `No transporte público de ${G.city}, você ouviu alguém dizer ao telefone ${isBR(G) ? B.pick(['"Gente, que frio é esse?!"', '"Mãe, tô comendo direitinho, juro!"', '"Cadê o feijão desse país, meu Deus?"']) : 'umas frases na sua língua, com o sotaque da sua terra'}. Era ${conterr(G, c.g)}! Vocês se olharam como quem encontra um parente perdido.`,
+  text: (G, c) => `No transporte público ${B.deCid(G.city)}, você ouviu alguém dizer ao telefone ${isBR(G) ? B.pick(['"Gente, que frio é esse?!"', '"Mãe, tô comendo direitinho, juro!"', '"Cadê o feijão desse país, meu Deus?"']) : 'umas frases na sua língua, com o sotaque da sua terra'}. Era ${conterr(G, c.g)}! Vocês se olharam como quem encontra um parente perdido.`,
   choices: [
     { t: 'Puxar papo na hora', fx: (G, c) => { const p = mkNpc(born(G), { rel: 'amigo', g: c.g, age: ageNear(-8, 8), bond: B.rand(60, 78) }); saud(-10); B.stat('hap', 5); return { t: `Vocês conversaram até perder a estação. ${B.name(p)} sabe onde comprar ${comida(G)} na cidade e agora é ${B.gp(p, 'seu amigo', 'sua amiga')} de saudade compartilhada.`, c: 'good' }; } },
     { t: 'Fingir que é daqui', fx: () => 'Você fingiu que não entendeu. A outra pessoa também fingiu. Vocês sabem. E sabem que sabem.' },
@@ -676,7 +676,7 @@ AB({
 AB({
   id: 'tr_confundido', p: 0.06, icon: '🤔', title: 'De onde você é mesmo?',
   setup: G => { const ks = otherCountries(born(G), G.country).filter(k => DEM[k]); return ks.length ? { k: B.pick(ks) } : null; },
-  text: (G, c) => isBR(G) && B.chance(0.5) ? `Pela décima vez, alguém em ${G.city} perguntou se no Brasil se fala espanhol e se a capital é Buenos Aires. Hoje, ${umColega(G).toLowerCase()} ainda jurou que você é ${dem(c.k, G.me.g)}.` : `Pela décima vez, alguém em ${G.city} jurou que você é ${dem(c.k, G.me.g)}. Hoje até te cumprimentaram na língua de lá.`,
+  text: (G, c) => isBR(G) && B.chance(0.5) ? `Pela décima vez, alguém ${B.emCid(G.city)} perguntou se no Brasil se fala espanhol e se a capital é Buenos Aires. Hoje, ${umColega(G).toLowerCase()} ainda jurou que você é ${dem(c.k, G.me.g)}.` : `Pela décima vez, alguém ${B.emCid(G.city)} jurou que você é ${dem(c.k, G.me.g)}. Hoje até te cumprimentaram na língua de lá.`,
   choices: [
     { t: 'Dar uma aula de geografia com mapa', fx: G => { B.stat('int', 1); B.npcs('colega').forEach(p => B.bond(p, 1)); return `Você desenhou um mapa num guardanapo e explicou tudo. Agora ${roda(G)} sabe onde fica ${oP(born(G))}. Mais ou menos.`; } },
     { t: 'Entrar no personagem', fx: (G, c) => { B.stat('hap', 4); B.stat('karma', -1); return `Você passou a tarde fingindo ser ${dem(c.k, G.me.g)}, com sotaque e tudo. Ninguém percebeu. Você está assustad${o()} com o próprio talento.`; } },
@@ -686,7 +686,7 @@ AB({
 function oP(k) { const a = art(k); return (a ? a + ' ' : '') + cname(k); }
 AB({
   id: 'tr_sotaque', p: 0.06, icon: '🗨️', title: 'Seu sotaque',
-  text: G => `${colegas(G)} em ${G.city} adoram o seu sotaque. Pedem pra você repetir palavras só para rir com carinho. Hoje pediram ${SOTAQ[clang(G.country)] || '"aquela palavra difícil"'} quatro vezes.`,
+  text: G => `${colegas(G)} ${B.emCid(G.city)} adoram o seu sotaque. Pedem pra você repetir palavras só para rir com carinho. Hoje pediram ${SOTAQ[clang(G.country)] || '"aquela palavra difícil"'} quatro vezes.`,
   choices: [
     { t: 'Repetir e rir junto', fx: () => { B.stat('hap', 4); B.npcs('colega').forEach(p => B.bond(p, 2)); return { t: 'Você repetiu, exagerou e fez todo mundo chorar de rir. O sotaque virou sua marca registrada.', c: 'good' }; } },
     { t: 'Treinar até perder o sotaque', fx: () => { learn(4); B.stat('hap', -1); return 'Você treinou na frente do espelho por semanas. Melhorou bastante. Mas quando fica nervos' + o() + ', o sotaque volta com força total.'; } },
@@ -707,7 +707,7 @@ AB({
 AB({
   id: 'tr_clima', p: 0.07, icon: '🌡️', title: 'Choque térmico',
   cond: G => coldIn(G.country, G.city) !== coldIn(born(G)),
-  fx: G => { B.stat('hap', -1); B.stat('hea', B.rand(-2, 1)); return coldIn(G.country, G.city) ? B.pick([`O inverno em ${G.city} escurece às 16h. Você jantou às 17h e foi dormir às 20h, desnortead${o()}.`, 'Você descobriu que existem pelo menos 14 tipos de frio, e todos entram pela gola do casaco.', 'Você usou ceroula, segunda pele, blusa, moletom, casaco e cachecol. E ainda estava com frio. No nariz.']) : B.pick([`O calor de ${G.city} derreteu seu chinelo no asfalto. Você nunca suou tanto parado.`, 'Você descobriu o que é umidade: o ar é praticamente uma sopa. Seu cabelo tem vida própria agora.', 'Ventilador, ar-condicionado e banho gelado três vezes por dia. E mesmo assim você sonha com casaco.']); }
+  fx: G => { B.stat('hap', -1); B.stat('hea', B.rand(-2, 1)); return coldIn(G.country, G.city) ? B.pick([`O inverno ${B.emCid(G.city)} escurece às 16h. Você jantou às 17h e foi dormir às 20h, desnortead${o()}.`, 'Você descobriu que existem pelo menos 14 tipos de frio, e todos entram pela gola do casaco.', 'Você usou ceroula, segunda pele, blusa, moletom, casaco e cachecol. E ainda estava com frio. No nariz.']) : B.pick([`O calor ${B.deCid(G.city)} derreteu seu chinelo no asfalto. Você nunca suou tanto parado.`, 'Você descobriu o que é umidade: o ar é praticamente uma sopa. Seu cabelo tem vida própria agora.', 'Ventilador, ar-condicionado e banho gelado três vezes por dia. E mesmo assim você sonha com casaco.']); }
 });
 const HOL = {
   BR: 'o Carnaval: a cidade parou por cinco dias para dançar na rua fantasiada de tudo o que se pode imaginar.',
@@ -739,7 +739,7 @@ AB({
 AB({
   id: 'tr_saudade_comida', p: 0.07, icon: '🥺', title: 'Saudade no estômago',
   setup: G => ({ f: comida(G) }),
-  text: (G, c) => `Bateu uma saudade absurda de ${c.f}. Numa lojinha de importados em ${G.city}, você achou um pacotinho empoeirado custando ${R$(P(90))}.`,
+  text: (G, c) => `Bateu uma saudade absurda de ${c.f}. Numa lojinha de importados ${B.emCid(G.city)}, você achou um pacotinho empoeirado custando ${R$(P(90))}.`,
   choices: [
     { t: 'Pagar o absurdo', fx: (G, c) => { B.money(-P(90)); B.stat('hap', 6); saud(-8); return { t: `Você pagou sem pensar e comeu ${c.f} de olhos fechados. Por cinco minutos, você estava em casa.`, c: 'good' }; } },
     { t: 'Tentar fazer em casa', fx: (G, c) => { B.skill('culinaria', 3); if (B.skill('culinaria') >= 40 || B.chance(0.35)) { B.stat('hap', 6); saud(-10); return { t: `Com ingredientes adaptados e muita fé, você fez ${c.f}. Ficou quase igual. Você ligou para casa só para contar.`, c: 'good' }; } B.stat('hap', -2); return { t: `Sua versão de ${c.f} ficou... diferente. Você comeu mesmo assim, chorando um pouquinho.`, c: 'bad' }; } },
@@ -792,7 +792,7 @@ AB({
   ]
 });
 AB({
-  id: 'tr_pais_doente', p: 0.05, icon: '🏥', title: 'Notícia de casa',
+  id: 'tr_pais_doente', p: 0.05, icon: '🏥', dx: 'Notícia de doença em casa', title: 'Notícia de casa',
   setup: () => { const p = B.pick(B.parents().filter(x => x.age >= 58 && !x.away)); return p ? { p } : null; },
   text: (G, c) => `${B.gp(c.p, 'Seu pai', 'Sua mãe')} foi internad${B.gp(c.p, 'o', 'a')} ${noP(born(G))}. "Nada grave", dizem, mas a voz no telefone tremeu. A passagem de última hora custa ${R$(P(8000))}.`,
   choices: [
@@ -802,7 +802,7 @@ AB({
   ]
 });
 AB({
-  id: 'tr_banco', p: 0.06, icon: '🏦', title: 'O looping burocrático',
+  id: 'tr_banco', p: 0.06, icon: '🏦', dx: 'A conta no banco daqui', title: 'O looping burocrático',
   cond: G => hereYrs(G) <= 3,
   text: () => `Para abrir conta no banco, você precisa de um comprovante de endereço. Para alugar um lugar e ter endereço, precisa de conta no banco. Você está pres${B.o()} num looping digno de filme de terror.`,
   choices: [
@@ -839,12 +839,12 @@ AB({
   choices: [
     { t: 'Aceitar e preparar aulas', fx: G => { B.money(P(B.rand(2000, 4000))); B.stat('int', 1); const p = mkNpc(G.country, { rel: 'amigo', age: ageNear(-8, 8), bond: B.rand(55, 70) }); return { t: `${B.first(p)} virou ${B.gp(p, 'seu melhor aluno', 'sua melhor aluna')} e depois ${B.gp(p, 'um amigo', 'uma amiga')}. A primeira frase que aprendeu foi "${isBR(G) ? 'que saudade de um pão de queijo' : 'que saudade de casa'}".`, c: 'good' }; } },
     { t: 'Ensinar só gírias', fx: G => { B.stat('hap', 4); B.stat('karma', -1); return isBR(G) ? 'Seu aluno agora diz "tipo assim", "mano" e "bagulho" em reuniões formais. Você se sente realizad' + o() + '.' : 'Seu aluno agora fala gírias de rua em reuniões formais. Você se sente realizad' + o() + '.'; } },
-    { t: 'Ensinar de graça, por amizade', fx: () => { B.stat('karma', 3); B.stat('hap', 3); B.npcs('colega').forEach(p => B.bond(p, 2)); return `Você deu aulas de graça ${B.G.job ? 'no almoço. Logo, metade do escritório' : 'no fim de semana. Logo, metade do prédio'} estava participando. ${B.g('Professor nato', 'Professora nata')}.`; } }
+    { t: 'Ensinar de graça, por amizade', fx: () => { B.stat('karma', 3); B.stat('hap', 3); B.npcs('colega').forEach(p => B.bond(p, 2)); return `Você deu aulas de graça ${B.temFirma() ? 'no almoço. Logo, metade da equipe' : 'no fim de semana. Logo, metade do prédio'} estava participando. ${B.g('Professor nato', 'Professora nata')}.`; } }
   ]
 });
 AB({
   id: 'tr_comunidade', p: 0.06, icon: '🎉', title: 'Festa da comunidade',
-  text: G => isBR(G) ? `A comunidade brasileira de ${G.city} organizou uma festa junina no salão de uma igreja: quadrilha, pamonha meio estranha (feita com milho de lata) e forró tocado num teclado.` : `Os imigrantes ${doP(born(G))} que moram em ${G.city} organizaram uma festa com música, comida de casa e muitos abraços.`,
+  text: G => isBR(G) ? `A comunidade brasileira ${B.deCid(G.city)} organizou uma festa junina no salão de uma igreja: quadrilha, pamonha meio estranha (feita com milho de lata) e forró tocado num teclado.` : `Os imigrantes ${doP(born(G))} que moram ${B.emCid(G.city)} organizaram uma festa com música, comida de casa e muitos abraços.`,
   choices: [
     { t: G => isBR(G) ? 'Dançar a quadrilha' : 'Dançar como em casa', fx: G => { B.stat('hap', 8); saud(-12); const p = mkNpc(born(G), { rel: 'amigo', age: ageNear(-10, 10), bond: B.rand(55, 72) }); return { t: `${isBR(G) ? '"Olha a cobra! É mentira!"' : 'A música de casa tocou alto.'} Você dançou até cansar e saiu com o contato de ${B.name(p)}, que mora a duas quadras da sua casa.`, c: 'good' }; } },
     { t: 'Levar um prato caseiro', fx: G => { B.skill('culinaria', 2); B.stat('hap', 5); saud(-8); return `Seu prato acabou em dez minutos. Uma senhora disse que estava "igualzinho ao da mãe dela". Maior elogio possível.`; } },
@@ -886,7 +886,7 @@ AB({
   ]
 });
 AB({
-  id: 'tr_remessa', p: 0.05, icon: '💸', title: 'As contas lá de casa',
+  id: 'tr_remessa', p: 0.05, icon: '💸', dx: 'Dinheiro para a família', title: 'As contas lá de casa',
   setup: () => { const p = B.pick(B.parents().filter(x => !x.away)); return p ? { p } : null; },
   text: (G, c) => `${B.gp(c.p, 'Seu pai', 'Sua mãe')} comentou, meio sem querer, que as contas estão apertadas ${noP(born(G))}. Disse que "não é nada" três vezes.`,
   choices: [
@@ -906,7 +906,7 @@ AB({
 });
 AB({
   id: 'tr_musica_bar', p: 0.06, icon: '🎵', title: 'Música de casa',
-  fx: G => { B.stat('hap', 3); saud(-5); return isBR(G) ? `Num bar de ${G.city}, começou a tocar uma música brasileira. Você cantou alto, sozinh${o()}, e o bar inteiro aplaudiu sem entender uma palavra.` : `Num bar de ${G.city}, tocou uma música ${doP(born(G))}. Você cantou alto, sozinh${o()}, e o bar inteiro aplaudiu.`; }
+  fx: G => { B.stat('hap', 3); saud(-5); return isBR(G) ? `Num bar ${B.deCid(G.city)}, começou a tocar uma música brasileira. Você cantou alto, sozinh${o()}, e o bar inteiro aplaudiu sem entender uma palavra.` : `Num bar ${B.deCid(G.city)}, tocou uma música ${doP(born(G))}. Você cantou alto, sozinh${o()}, e o bar inteiro aplaudiu.`; }
 });
 AB({
   id: 'tr_frio_casa', p: 0.07, icon: '📞', title: 'Frio relativo',
@@ -917,7 +917,7 @@ AB({
   id: 'tr_aluguel', p: 0.06, icon: '🏠', title: 'Caça ao apartamento',
   cond: G => hereYrs(G) <= 4 && B.netWorth(G) < P(1500000) && !B.kids().some(k => k.alive !== false && !k.away && k.age < 18),
   setup: () => ({ d: B.pick(['O banheiro fica dentro da cozinha.', 'Dá pra lavar a louça sentad' + B.o() + ' na cama.', 'O dono proibiu visitas, cheiro de comida e música depois das 20h.', 'A janela dá para uma parede. Uma parede bonita, pelo menos.']) }),
-  text: (G, c) => `Você foi ver um apartamento em ${G.city}. ${c.d} E o aluguel custa o preço de um rim.`,
+  text: (G, c) => `Você foi ver um apartamento ${B.emCid(G.city)}. ${c.d} E o aluguel custa o preço de um rim.`,
   choices: [
     { t: 'Alugar mesmo assim', fx: () => { B.money(-P(2000)); B.stat('hap', -2); return 'Você pagou o depósito e decorou com plantinhas para disfarçar. Ficou aconchegante. Apertado, mas aconchegante.'; } },
     { t: 'Dividir uma casa com outros estrangeiros', fx: G => { const ks = B.shuffle(otherCountries(G.country)).slice(0, 2); const ps = ks.map(k => mkNpc(k, { rel: 'amigo', age: ageNear(-6, 6), bond: B.rand(50, 68) })); B.stat('hap', 5); learn(2); return { t: `Você foi morar com ${ps.map(p => `${B.name(p)} (${tag(p.tr_from)})`).join(' e ')}. A geladeira tem etiquetas em três idiomas e a briga pela louça é internacional.`, c: 'good' }; } },
@@ -925,9 +925,9 @@ AB({
   ]
 });
 AB({
-  id: 'tr_visita_amigo', p: 0.06, icon: '🧭', title: 'Visita de casa',
+  id: 'tr_visita_amigo', p: 0.06, icon: '🧭', dx: 'A visita de casa', title: 'Visita de casa',
   setup: G => { const lim = G.me.age - hereYrs(G); const f = B.pick(B.friends().filter(x => !x.tr_from && (x.met ?? 0) <= lim)); return f ? { f } : null; },
-  text: (G, c) => `${B.first(c.f)} veio ${doP(born(G))} te visitar e quer conhecer TUDO em ${G.city} em três dias.`,
+  text: (G, c) => `${B.first(c.f)} veio ${doP(born(G))} te visitar e quer conhecer TUDO ${B.emCid(G.city)} em três dias.`,
   choices: [
     { t: 'Virar guia turístico', fx: (G, c) => { B.bond(c.f, 12); B.stat('hap', 5); B.money(-P(1500)); saud(-8); return { t: `Vocês correram a cidade inteira. ${B.first(c.f)} voltou com 2 mil fotos e você, com a sensação de que a sua nova casa é bonita mesmo.`, c: 'good' }; } },
     { t: 'Levar só aos lugares que os locais frequentam', fx: (G, c) => { B.bond(c.f, 8); B.stat('hap', 4); return `${B.first(c.f)} queria ver o cartão-postal, mas acabou amando o mercadinho da esquina e o bar sem placa. Viagem raiz.`; } },
@@ -949,18 +949,18 @@ AB({
   ]
 });
 AB({
-  id: 'tr_visita_casa', p: 0.06, once: false, icon: '🛫', title: 'Passagem em promoção',
+  id: 'tr_visita_casa', p: 0.06, once: false, icon: '🛫', dx: 'A passagem barata para casa', title: 'Passagem em promoção',
   cond: G => hereYrs(G) >= 1 && B.cash() >= P(6500),
   text: G => `Promoção relâmpago: passagem de ida e volta ${praP(born(G))} por ${R$(P(6500))}. Você já sente o cheiro de ${comida(G)}.`,
   choices: [
-    { t: 'Comprar na hora', cond: () => B.cash() >= P(6500), fx: G => { B.money(-P(6500)); famHome().forEach(p => B.bond(p, B.rand(6, 12))); saud(-60); B.stat('hap', 12); B.incFlag('trips'); if (!G.flags.tr_visitou) { B.setFlag('tr_visitou', G.year); B.memory(`Visitou ${oP(born(G))} depois de morar fora`, '🛬'); } return { t: isBR(G) ? 'Você desembarcou e o primeiro pão de queijo do aeroporto te fez chorar. Sua mãe chorou mais. Seu pai disse que era alergia.' : `Você desembarcou ${noP(born(G))} e o cheiro de casa te pegou ainda no aeroporto. A família te esperava com faixa e comida.`, c: 'good' }; } },
+    { t: 'Comprar na hora', cond: () => B.cash() >= P(6500), fx: G => { const fh = famHome(), pp = fh.some(p => p.rel === 'pai'); B.money(-P(6500)); fh.forEach(p => B.bond(p, B.rand(6, 12))); saud(-60); B.stat('hap', 12); B.incFlag('trips'); if (!G.flags.tr_visitou) { B.setFlag('tr_visitou', G.year); B.memory(`Visitou ${oP(born(G))} depois de morar fora`, '🛬'); } return { t: isBR(G) ? 'Você desembarcou e o primeiro pão de queijo do aeroporto te fez chorar. ' + (m => (m && pp ? 'Sua mãe chorou mais. Seu pai disse que era alergia.' : m ? 'Sua mãe chorou mais, e ainda trouxe outro na bolsa.' : pp ? 'Seu pai te esperava no portão errado, com uma placa com o seu nome.' : fh.length ? `${B.first(fh[0])} te esperava no portão com uma placa com o seu apelido de criança.` : 'Ninguém te esperava no portão. Você pegou um táxi e foi olhando cada placa.'))(fh.some(p => p.rel === 'mae')) : `Você desembarcou ${noP(born(G))} e o cheiro de casa te pegou ainda no aeroporto. ${fh.length ? 'A família te esperava com faixa e comida.' : 'Ninguém te esperava no portão. Você pegou um táxi e foi olhando cada placa.'}`, c: 'good' }; } },
     { t: 'Agora não dá', fx: () => { saud(3); return 'Você fechou o site e ficou olhando o teto. Ano que vem, quem sabe.'; } }
   ]
 });
 
 // ---------- crianças morando fora (ex.: continuou como filho de quem emigrou) ----------
 AB({
-  id: 'tr_kid_escola', min: 6, max: 17, p: 0.25, icon: '🏫', title: 'Escola nova, nome novo',
+  id: 'tr_kid_escola', min: 6, max: 17, p: 0.25, icon: '🏫', dx: 'Nome novo na escola', title: 'Escola nova, nome novo',
   cond: G => !native(G, G.country),
   setup: G => ({ n: fname(G.me.g, G.country) }),
   text: G => `Na escola ${noP(G.country)}, nenhum professor consegue pronunciar "${G.me.first}". Hoje fizeram a chamada e saiu algo parecido com um espirro.`,
@@ -971,7 +971,7 @@ AB({
   ]
 });
 AB({
-  id: 'tr_kid_interprete', min: 8, max: 17, p: 0.2, icon: '🗣️', title: 'Intérprete oficial',
+  id: 'tr_kid_interprete', min: 8, max: 17, p: 0.2, icon: '🗣️', dx: 'Intérprete dos pais', title: 'Intérprete oficial',
   cond: G => !native(G, G.country) && B.parents().some(p => !p.away) && flu(G) >= 30,
   text: () => `${B.parents().filter(p => !p.away).length >= 2 ? 'Seus pais ainda se enrolam' : (q => `${B.gp(q, 'Seu', 'Sua')} ${B.relName(q).toLowerCase()} ainda se enrola`)(B.parents().find(p => !p.away))} com a língua daqui e você virou ${B.g('o tradutor oficial', 'a tradutora oficial')} da família: no médico, no banco e até na reunião da escola. Sobre você mesm${o()}.`,
   choices: [
@@ -989,7 +989,7 @@ BK({
   fx: G => { const n = G.flags.tr_fora || 2; famHome().forEach(p => B.bond(p, B.rand(4, 9))); B.stat('hap', 6); B.memory(`Voltou ${praP(born(G))} depois de ${B.anos(n)} fora`, '🏡'); return { t: `De volta ${noP(born(G))} depois de ${B.anos(n)} fora! ${famHome().length ? 'A família foi te buscar no aeroporto com faixa, choro e ' + comida(G) + '.' : 'Você saiu do aeroporto e respirou fundo: o ar até tem outro cheiro.'}`, c: 'good' }; }
 });
 BK({
-  id: 'tr_volta_precos', p: 0.35, icon: '🧾', title: 'Os preços!',
+  id: 'tr_volta_precos', p: 0.35, icon: '🧾', dx: 'Os preços na volta', title: 'Os preços!',
   text: G => `Primeira ida ao mercado depois de ${B.anos(G.flags.tr_fora || 2)} fora. ${isBR(G) ? 'O pão de queijo, o cafezinho e o pastel custam' : 'Tudo custa'} o dobro do que você lembrava. Você ficou parad${o()} na frente da prateleira fazendo conta.`,
   choices: [
     { t: 'Reclamar com o caixa', fx: () => 'O caixa respondeu "sempre foi esse preço". Não foi. Você sabe que não foi.' },
@@ -1089,7 +1089,7 @@ TV({
   ]
 });
 TV({
-  id: 'tr_perdido', min: 16, p: 0.04, icon: '🗺️', title: 'Sem rumo no estrangeiro',
+  id: 'tr_perdido', min: 16, p: 0.04, icon: '🗺️', dx: 'Sem rumo na cidade estranha', title: 'Sem rumo no estrangeiro',
   cond: G => (B.age() >= 18 ? viajouOuSorte(G) : viajou(G) && B.parents().some(p => !p.away)),
   setup: G => { const ks = otherCountries(G.country); if (!ks.length) return null; const k = B.pick(ks); return { k, ci: cityOf(k) }; },
   text: (G, c) => `Numa viagem ${B.age() < 18 ? 'em família ' : ''}${praP(c.k)} ${cflag(c.k)}, você se perdeu ${B.age() < 18 ? 'dos seus pais ' : ''}${c.ci ? 'em ' + c.ci : 'no centro da cidade'}: sem internet, com 4% de bateria e um mapa de papel que o vento levou.`,

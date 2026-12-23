@@ -224,8 +224,10 @@ const aniversario = (G, p, r) => {
   r.ay = G.year;
   const x = cs ? 'casamento' : 'namoro';
   if (G.prison || B.away()) { B.log(longe(G, p, n, false, x)); return; }
-  const eu = B.chance(B.clamp(0.62 + (B.trait('romantico') ? 0.22 : 0) + (p.bond > 70 ? 0.08 : 0) - (B.trait('preguicoso') ? 0.12 : 0), 0.2, 0.95));
-  const par = B.chance(0.12);
+  // quem esqueceu há pouco lembra: esquecer todo ano era a mesma cena de novo
+  const eu = G.year - (r.esY || 0) < 9 || B.chance(B.clamp(0.62 + (B.trait('romantico') ? 0.22 : 0) + (p.bond > 70 ? 0.08 : 0) - (B.trait('preguicoso') ? 0.12 : 0), 0.2, 0.95));
+  const par = G.year - (r.peY || 0) >= 9 && B.chance(0.12);
+  if (!eu) r.esY = G.year; if (par) r.peY = G.year;
   if (eu && !par) { r.le = (r.le | 0) + 1; B.bond(p, B.rand(3, 6)); B.stat('hap', 2); B.log(fp(cs ? 'lemC' : 'lemN', (cs ? LEMBROU_C : LEMBROU_N).map(f => f(p, n))), 'good'); return; }
   if (!eu && !par) { r.es = (r.es | 0) + 1; B.bond(p, -B.rand(4, 8)); B.stat('hap', -2); B.log(fp('esq', ESQUECI.map(f => f(p, n, x))), 'bad'); return; }
   if (eu) { r.pe = (r.pe | 0) + 1; B.bond(p, -1); B.stat('hap', -2); B.log(fp('esqP', ESQUECEU.map(f => f(p, n, x)))); return; }
@@ -346,7 +348,7 @@ rotEv({
 rotEv({
   id: 'vd_piada', p: 0.2, cd: 1, novo: true, icon: '😂',
   cond: (G, p, r) => r.j == null && G.year - r.n >= 1,
-  setup: (G, p, r) => { r.j = B.rand(0, JOKE.length - 1); r.jy = G.year; return { p, r }; },
+  setup: (G, p, r) => { const ja = Object.values(st(G).c).map(x => x && x.j), L = JOKE.map((_, i) => i).filter(i => !ja.includes(i)); r.j = L.length ? B.pick(L) : B.rand(0, JOKE.length - 1); r.jy = G.year; return { p, r }; },
   fx: (G, c) => {
     const p = c.p, [fr, or] = JOKE[c.r.j];
     B.bond(p, 2); B.stat('hap', 2);
@@ -560,7 +562,7 @@ B.ev({
     fill(p, G).cm = G.year; usePop(G);
     return { p, s: sogroDe(p, 'f') || sogroDe(p, 'm'), tema: B.pick(['da fatura do cartão', 'de quem esqueceu de pagar a conta de luz', 'das férias (praia ou serra?)', 'do volume da TV às 23h', 'do jeito certo de dobrar toalha']) };
   },
-  icon: '🧳', title: 'Uns dias fora',
+  icon: '🧳', dx: 'Uns dias longe de casa', title: 'Uns dias fora',
   text: (G, c) => `Depois de uma briga feia por causa ${c.tema}, ${F(c.p)} fez uma mala pequena, disse "vou passar uns dias fora" e foi para ${c.s ? `a casa ${B.gp(c.s, 'do pai', 'da mãe')}, ${dona(c.s)}` : `a casa de ${B.gp(c.p, 'um amigo', 'uma amiga')}`}. A sua casa ficou silenciosa e com cheiro de briga mal resolvida.`,
   choices: [
     { t: 'Ir buscar com flores e um pedido de desculpas', fx: (G, c) => {
@@ -792,6 +794,8 @@ const viewHist = id => {
   if (r.d) so.push({ icon: '🧽', t: 'A louça', s: B.cap(descD(p, r)) });
   if (Array.isArray(r.cr)) so.push({ icon: '🛋️', t: 'O controle remoto', s: r.cr[0] === 1 ? `Com você desde ${r.cr[1]}` : `Com ${F(p)} desde ${r.cr[1]}` });
   if (Array.isArray(r.t) && r.t.length) so.push({ icon: '✈️', t: 'Viagens a dois', s: lista(r.t.map(x => `${x[0]} (${x[1]})`)) });
+  const kx = B.sys.casal && B.sys.casal.item && B.sys.casal.item(G, p); // a briga eterna e as manias (casal.js)
+  if (kx) so.push(kx);
   const ks = filhosDe(p);
   if (ks.length) so.push({ icon: '👶', t: ks.length > 1 ? 'Filhos' : B.gp(ks[0], 'Filho', 'Filha'), s: lista(ks.map(k => F(k))) });
   if (so.length) items.push({ h: 'Só vocês entendem' }, ...so);

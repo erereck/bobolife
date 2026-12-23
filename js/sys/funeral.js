@@ -81,6 +81,7 @@ const LINES = {
   }
 };
 LINES.excon = LINES.ex;
+['conjuge', 'noivo', 'namorado'].forEach(k => { const f0 = LINES[k]; LINES[k] = (p, x) => (B.sys.casal && B.sys.casal.velorio && B.sys.casal.velorio(p)) || f0(p, x); }); // a mania do casal (casal.js)
 const lineFor = (p, x) => {
   if (p.rel !== 'pet' && p.age < 4) return `Ainda ${pg(p, 'pequenininho', 'pequenininha')}, passou a cerimônia no colo de alguém, sem entender nada. Às vezes, isso é uma bênção.`;
   const f = LINES[p.rel];

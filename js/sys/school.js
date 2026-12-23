@@ -42,15 +42,15 @@ S.schoolName = (stage, priv) => {
   if (stage === 'creche') {
     // realeza: escolinha dentro do palácio, com a babá real; fora do Brasil: creche com cara de lá (nada de "Pinguinho de Gente")
     if (G && G.royal) return B.pick(['Escolinha Real do Palácio', 'Brinquedoteca do Palácio']);
-    if (G && G.country && G.country !== 'BR') return B.pick([`Creche Municipal de ${G.city}`, `Escolinha Bilíngue de ${G.city}`, 'Creche Internacional Bobo', `Pré-escola Comunitária de ${G.city}`]);
+    if (G && G.country && G.country !== 'BR') return B.pick([`Creche Municipal ${B.deCid(G.city)}`, `Escolinha Bilíngue ${B.deCid(G.city)}`, 'Creche Internacional Bobo', `Pré-escola Comunitária ${B.deCid(G.city)}`]);
     return B.pick(['Creche Pinguinho de Gente', 'Escolinha Pequeno Bobo', 'Creche Arco-Íris', 'Berçário Sonho Meu']);
   }
   // morando fora: nada de "Universidade Federal", Escola Estadual Tiradentes nem rede de colégio brasileira
   if (G && G.country && G.country !== 'BR') {
-    if (stage === 'facul') return priv ? B.pick(['Universidade Bobo Internacional', `Universidade Particular de ${G.city}`]) : `Universidade Pública de ${G.city}`;
-    return priv ? B.pick(['Colégio Internacional Bobo', 'Escola Bilíngue Bobolândia', 'Colégio Saint-Bobo']) : B.pick([`Escola Pública Nº ${B.rand(2, 48)} de ${G.city}`, `Escola Municipal de ${G.city}`, `Escola Central de ${G.city}`]);
+    if (stage === 'facul') return priv ? B.pick(['Universidade Bobo Internacional', `Universidade Particular ${B.deCid(G.city)}`]) : `Universidade Pública ${B.deCid(G.city)}`;
+    return priv ? B.pick(['Colégio Internacional Bobo', 'Escola Bilíngue Bobolândia', 'Colégio Saint-Bobo']) : B.pick([`Escola Pública Nº ${B.rand(2, 48)} ${B.deCid(G.city)}`, `Escola Municipal ${B.deCid(G.city)}`, `Escola Central ${B.deCid(G.city)}`]);
   }
-  if (stage === 'facul') return priv ? B.pick(['Universidade Bobo-Paulista', 'Centro Universitário Unibobo', 'Faculdade Estácio de Bobá', 'PUC (Pontifícia Universidade dos Bobos)']) : `Universidade Federal de ${G.city}`;
+  if (stage === 'facul') return priv ? B.pick(['Universidade Bobo-Paulista', 'Centro Universitário Unibobo', 'Faculdade Estácio de Bobá', 'PUC (Pontifícia Universidade dos Bobos)']) : `Universidade Federal ${B.deCid(G.city)}`;
   if (priv) return B.pick(['Colégio Objetivo Bobo', 'Colégio Santa Bobolina', 'Colégio Anglo-Bobo', 'Colégio Elite do Saber', 'Colégio Marista São Bobo']);
   return B.pick([(gn => `Escola Municipal ${B.pick(gn === 'm' ? ['Prof.', 'Dr.'] : ['Profa.', 'Dra.', 'Dona'])} ${B.firstName(gn, 'BR')} ${B.lastName('BR')}`)(B.chance(.5) ? 'm' : 'f'), `Escola Estadual ${B.pick(['Tiradentes', 'Rui Barbosa', 'Castro Alves', 'Monteiro Lobato', 'Cecília Meireles', 'Machado de Assis', 'Anísio Teixeira', 'Paulo Freire'])}`]);
 };

@@ -506,9 +506,9 @@ const comprar = async (h, src) => {
   const tail = planta ? ` A entrega está prevista para ${a.cp.ob}.${plan ? ` Até lá, o banco cobra só os juros da obra, uns ${R$(Math.round(plan.L * op.pg.r * 0.5))} por ano.` : ''}` : mudou ? '' : ' Por enquanto, o imóvel fica vazio: dá para se mudar, alugar ou reformar em Bens.';
   const t = vendT + head + tail;
   B.log(t, 'good');
-  B.log(`📜 ${br ? 'Escritura' : 'Papelada'}: ${txTxt(G, tx)}.${tx.desc ? ' Por ser o primeiro imóvel residencial financiado, o registro saiu pela metade.' : ''}${br && plan ? ' O contrato do banco vale como escritura.' : ''} ${br ? fresh('cp_cart', CART) : fresh('cp_cartf', CART_FORA)}`);
-  if (!planta) B.log(`🔍 Vistoria: ${fresh(est === 'novo' ? 'cp_vn' : 'cp_vu', est === 'novo' ? VIST_NOVO : VIST_USADO)}`);
-  if (mudou) B.log(`🗝️ ${fresh('cp_dia1x', ['Entrega das chaves com foto e legenda "conquista".', 'Entrega das chaves: o molho tem 6 chaves e você só sabe para que servem 2.', 'Entrega das chaves: você guardou a primeira no bolso de dentro, como quem guarda um troféu.'])} ${primeiroDia(G, B.spouse && B.spouse())}`, 'good');
+  B.log(`📜 ${br ? 'Escritura' : 'Papelada'}: ${txTxt(G, tx)}.${tx.desc ? ' Por ser o primeiro imóvel residencial financiado, o registro saiu pela metade.' : ''}${br && plan ? ' O contrato do banco vale como escritura.' : ''} ${br ? fresh('cp_cart', CART) : fresh('cp_cartf', CART_FORA)}`, '', { com: 1 });
+  if (!planta) B.log(`🔍 Vistoria: ${fresh(est === 'novo' ? 'cp_vn' : 'cp_vu', est === 'novo' ? VIST_NOVO : VIST_USADO)}`, '', { com: 1 });
+  if (mudou) B.log(`🗝️ ${fresh('cp_dia1x', ['Entrega das chaves com foto e legenda "conquista".', 'Entrega das chaves: o molho tem 6 chaves e você só sabe para que servem 2.', 'Entrega das chaves: você guardou a primeira no bolso de dentro, como quem guarda um troféu.'])} ${primeiroDia(G, B.spouse && B.spouse())}`, 'good', { com: 1 });
   return { t, icon: planta ? '🏗️' : h.icon, c: 'good big', confetti: primeiro, nolog: true };
 };
 CP.comprar = comprar;

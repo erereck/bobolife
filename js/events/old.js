@@ -28,7 +28,7 @@ const VELHOS = {
   f: ['Aparecida', 'Conceição', 'Glória', 'Jandira', 'Leonor', 'Lourdes', 'Marlene', 'Nair', 'Terezinha', 'Zuleide', 'Dalva', 'Ivone']
 };
 // nome de idoso que ninguém vivo da sua vida já usa (sem dois "Seu Lindolfo" no mesmo banco da praça)
-const velho = g => { const G = B.G, vivos = new Set(G && G.me ? [G.me.first, ...G.npcs.filter(p => p.alive).map(p => p.first)] : []); const L = VELHOS[g].filter(n => !vivos.has(n)); return B.pick(L.length ? L : VELHOS[g]); };
+const velho = g => { const G = B.G, vivos = new Set(G && G.me ? [G.me.first, ...G.npcs.filter(p => p.alive).map(p => p.first)] : []); const T = G && B.COUNTRIES[G.country], N = T && T.lang !== 'pt' && B.NAMES[T.lang], V = (N && N[g]) || VELHOS[g]; const L = V.filter(n => !vivos.has(n)); return B.pick(L.length ? L : V); };
 const gRand = () => (B.chance(0.5) ? 'm' : 'f');
 const prefG = () => (B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (B.me().g === 'm' ? 'f' : 'm'));
 const idadeVelha = () => B.clamp(B.age() + B.rand(-6, 5), 58, 104);
@@ -96,7 +96,7 @@ B.on('afterYear', G => {
 ev({
   id: 'ol_aposentado_rotina', min: 55, max: 85, p: 0.2,
   cond: G => !!G.flags.retired && (G.flags.ol_apos_y == null || G.year - G.flags.ol_apos_y <= 2),
-  icon: '⏰', title: 'Primeira segunda-feira',
+  icon: '⏰', dx: 'A primeira segunda de aposentadoria', title: 'Primeira segunda-feira',
   text: () => `Primeira segunda-feira de aposentad${o()}. Você acordou às 6h em ponto, tomou banho, passou o café... e percebeu que não tinha pra onde ir.`,
   choices: [
     { t: 'Voltar pra cama até as 10h', fx: () => { S('hap', 6); S('hea', 2); return ok('Você dormiu como não dormia desde a adolescência. Acordou com a marca do travesseiro na cara e paz no coração.'); } },
@@ -122,7 +122,7 @@ ev({
   id: 'ol_consignado_1', min: 62, max: 95, p: 0.03,
   cond: G => !!G.flags.retired,
   setup: () => ({ v: P(10000), gt: gato() }),
-  icon: '☎️', title: 'Pré-aprovado!',
+  icon: '☎️', dx: 'O consignado pré-aprovado', title: 'Pré-aprovado!',
   text: (G, c) => `Uma moça muito simpática ligou: "Parabéns! Você tem ${R$(c.v)} de empréstimo consignado PRÉ-APROVADO! É só dizer sim!" Ela já sabia seu nome, sua idade e ${c.gt ? `o nome ${B.gp(c.gt, 'do seu gato', 'da sua gata')}` : 'o nome da sua rua'}.`,
   choices: [
     { t: 'Dizer sim', fx: (G, c) => { B.money(c.v); SG_CONS.go(); S('hap', 5); return ok('O dinheiro caiu na hora. Você comprou uma TV de 70 polegadas e um sofá que vira cama. As parcelas vêm depois. E depois é depois.'); } },
@@ -221,7 +221,7 @@ ev({
   id: 'ol_neto_emprestimo', min: 60, max: 100, p: 0.035, cd: 6,
   cond: () => netos(16, 35).length > 0,
   setup: () => { const n = neto(16, 35); return n ? { n, v: P(B.pick([1500, 3000, 5000])), m: B.pick(['fazer um curso de barista', n.age >= 18 ? 'consertar a moto' : 'comprar um notebook pra escola', 'uma viagem "de autoconhecimento"', 'abrir uma loja de capinha de celular']) } : null; },
-  icon: '🤲', title: 'Me empresta?',
+  icon: '🤲', dx: 'Dinheiro emprestado na família', title: 'Me empresta?',
   text: (G, c) => `${NetoW(c.n)} apareceu com cara de pidão: "${B.cap(vovo())}, me empresta ${R$(c.v)} pra ${c.m}? Juro que devolvo!"`,
   choices: [
     { t: (G, c) => c.n.age < 22 ? 'Dar escondido dos pais' : 'Dar sem perguntar nada', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.n, 8); if (L(0.3)) { B.money(Math.round(c.v * 1.2)); return ok(`E não é que devolveu? Com juros e uma caixa de bombom. Milagre registrado em cartório.`); } return `O dinheiro nunca voltou, mas as visitas aumentaram. Você chama isso de "investimento afetivo".`; } },
@@ -343,7 +343,7 @@ ev({
     const g = gRand();
     return { p: null, nome: gg(g, 'Juninho', 'Kelly'), g, cham: B.g('tio', 'tia'), v: P(2500) };
   },
-  icon: '🎙️', title: 'Uma voz conhecida',
+  icon: '🎙️', dx: 'O golpe do parente', title: 'Uma voz conhecida',
   text: (G, c) => `Chegou um áudio no ZapZap, de um número novo, com a voz igualzinha à d${gg(c.g, 'o', 'a')} ${c.nome}: "Oi, ${c.cham}! Meu celular quebrou, tô nesse número. Preciso de ${R$(c.v)} pra um boleto urgente, depois te explico!" Até a risadinha no final era igual.`,
   choices: [
     { t: 'Fazer o Pix: a voz era igual!', fx: (G, c) => { B.money(-c.v); S('hap', -6); B.incFlag('ol_golpes'); return ruim(`Era golpe, com a voz imitada por computador. ${B.cap(gg(c.g, 'o', 'a'))} ${c.nome} de verdade nem sabia de nada. Foram-se ${R$(c.v)}, e você agora desconfia até do papagaio.`); } },
@@ -407,7 +407,7 @@ ev({
 
 ev({
   id: 'ol_corrente', min: 60, max: 110, p: 0.035, cd: 5,
-  icon: '⛓️', title: 'Corrente',
+  icon: '⛓️', dx: 'A corrente dos 7 anos de azar', title: 'Corrente',
   text: 'Corrente no ZapZap: "Esta mensagem deu 7 voltas no mundo. Repasse pra 10 pessoas em 1 hora ou terá 7 anos de azar. Uma senhora de Bobópolis não repassou e o bolo dela solou."',
   choices: [
     { t: 'Repassar, por via das dúvidas', fx: () => { S('hap', 2); return 'Você mandou pra 10 pessoas. Três te bloquearam, duas mandaram de volta e uma respondeu "Amém". Seu bolo não solou.'; } },
@@ -559,7 +559,7 @@ ev({
 
 ev({
   id: 'ol_aparelho_auditivo', min: 70, max: 110, p: 0.04,
-  icon: '🦻', title: 'O QUÊ?',
+  icon: '🦻', dx: 'O aparelho auditivo', title: 'O QUÊ?',
   text: '"O quê?" virou a sua palavra mais usada. A família já fala com você no volume de narração de futebol.',
   choices: [
     { t: () => `Comprar um aparelho auditivo (${R$(P(5000))})`, cond: () => B.cash() >= P(5000), fx: () => { B.money(-P(5000)); S('hap', 8); return ok('Você voltou a ouvir os passarinhos, a chuva no telhado e todas as fofocas que a família contava na sua frente achando que você não ouvia. Material pra um ano inteiro.'); } },
@@ -618,7 +618,7 @@ ev({
 ev({
   id: 'ol_paraquedas', min: 80, max: 100, p: 0.02,
   cond: G => G.me.hea >= 45,
-  icon: '🪂', title: 'O que falta fazer?',
+  icon: '🪂', dx: 'O salto de paraquedas', title: 'O que falta fazer?',
   text: 'Na festa de família, alguém perguntou: "O que falta você fazer na vida?". Você respondeu: "Pular de paraquedas". Um sobrinho achou um instrutor que topa.',
   choices: [
     { t: () => (B.cash() >= P(1500) ? `Pular! Salto duplo com instrutor (${R$(P(1500))})` : 'Pular! A família fez uma vaquinha'), sub: 'emoção máxima', fx: () => {
@@ -653,7 +653,7 @@ const elR = (m, f) => gg(SG_BR.get('g'), m, f);
 ev({
   id: 'ol_rivalbingo_1', min: 62, max: 95, p: 0.03,
   setup: () => { const g = gRand(); return { g, n: velho(g) }; },
-  icon: '🕵️', title: 'Ganha toda semana',
+  icon: '🕵️', dx: 'A pessoa que sempre ganha no bingo', title: 'Ganha toda semana',
   text: (G, c) => `${seu(c.g, c.n)} ganha TODA semana no bingo da paróquia. Toda. Semana. Você começou a desconfiar.`,
   choices: [
     { t: 'Investigar discretamente', fx: (G, c) => { SG_BR.go('inv'); SG_BR.put('g', c.g); SG_BR.put('n', c.n); S('hap', 3); return `Você sentou atrás, de óculos escuros, com um jornal com dois furinhos. Descobriu que ${gg(c.g, 'ele', 'ela')} joga com 14 cartelas e uma lupa. Não é trapaça, é dedicação.`; } },
@@ -755,7 +755,7 @@ ev({
 
 ev({
   id: 'ol_passarinhos', min: 60, max: 110, p: 0.035,
-  icon: '🐦', title: 'Visitas na janela',
+  icon: '🐦', dx: 'Os passarinhos da janela', title: 'Visitas na janela',
   text: 'Você pendurou um mamão na árvore do quintal. Agora tem sanhaço, bem-te-vi, sabiá e um beija-flor que se acha dono do lugar.',
   choices: [
     { t: 'Dar nome pra todos', fx: () => { S('hap', 6); return ok('O bem-te-vi é o Juvenal, a sabiá é a Dona Cotinha e o beija-flor é o Delegado. Você narra as brigas deles como se fosse novela. A sabiá te acorda às 4h, mas é da família.'); } },
@@ -885,7 +885,7 @@ const SG_GAM = saga('gamer');
 ev({
   id: 'ol_gamer_1', min: 65, max: 95, p: 0.025,
   setup: () => { const n = neto(10, 30); return { quem: n ? NetoW(n) : 'O vizinho adolescente', nick: `${B.g('VovôSniper', 'VovóSniper')}${B.rand(10, 99)}` }; },
-  icon: '🕹️', title: 'Só pra passar o tempo',
+  icon: '🕹️', dx: 'O joguinho do celular', title: 'Só pra passar o tempo',
   text: (G, c) => `${c.quem} instalou um jogo no seu computador "só pra você passar o tempo". Três semanas depois, você joga Bobocraft até as 2h da manhã e conversa pelo fone com um garoto da Coreia.`,
   choices: [
     { t: () => `Abrir uma live: "${Vovo()} Gamer"`, fx: () => { SG_GAM.go('live'); B.followers(B.rand(2000, 10000)); S('hap', 8); return ok('Você narra as partidas como jogo de futebol no rádio e xinga os inimigos de "safado". Os jovens enlouqueceram. Já são milhares de seguidores.'); } },
@@ -932,7 +932,7 @@ ev({
 ev({
   id: 'ol_pet_velhinho', min: 62, max: 100, p: 0.035,
   cond: () => !B.npcs('pet').length,
-  icon: '🐕', title: 'Um velhinho no abrigo',
+  icon: '🐕', dx: 'O bicho velhinho do abrigo', title: 'Um velhinho no abrigo',
   text: 'No abrigo de animais, um cachorro de 11 anos, meio surdo e de barba branca, te olhou como quem diz: "Nós dois, hein?"',
   choices: [
     { t: 'Adotar o velhinho', fx: () => { const p = B.addPet({ species: 'Cachorro', name: B.pick(['Seu Bigode', 'Coronel', 'Dom Pedro', 'Barão']), age: 11 }); B.incFlag('pets'); S('karma', 5); S('hap', 10); return ok(`Você e ${nm(p)} andam devagar, cochilam depois do almoço e reclamam do barulho. Companheiros perfeitos.`); } },
@@ -978,14 +978,14 @@ ev({
     const n = neto(16, 35);
     const g = n ? n.g : gRand();
     const ideias = ['tatuar o nome de alguém que conheceu há três semanas', 'largar tudo pra investir numa moeda digital com nome de cachorro', 'pedir demissão por áudio de 9 minutos', 'cortar o próprio cabelo assistindo tutorial'];
-    return { g, quem: n ? NetoW(n) : gg(g, 'O filho da vizinha', 'A filha da vizinha'), curto: n ? nm(n) : gg(g, 'O rapaz', 'A moça'), ideia: B.pick(ideias), n };
+    return { g, quem: n ? NetoW(n) : gg(g, 'O filho da vizinha', 'A filha da vizinha'), curto: n ? nm(n) : gg(g, 'O rapaz', 'A moça'), meio: n ? nm(n) : gg(g, 'o rapaz', 'a moça'), ideia: B.pick(ideias), n };
   },
-  icon: '🤨', title: 'A ideia genial',
+  icon: '🤨', dx: 'O conselho para gente jovem', title: 'A ideia genial',
   text: (G, c) => `${c.quem} te contou, empolgad${gg(c.g, 'o', 'a')}, que vai ${c.ideia}. E ficou te olhando, esperando aprovação.`,
   choices: [
     { t: 'Dar um conselho sábio e curto', fx: (G, c) => { S('karma', 3); if (L(0.45)) { if (c.n) B.bond(c.n, 4); return ok(`${c.curto} ouviu, pensou e desistiu. Daqui a dez anos vai te agradecer. Hoje está emburrad${gg(c.g, 'o', 'a')}.`); } return `${c.curto} ouviu, concordou com tudo e fez mesmo assim. Juventude.`; } },
     { t: 'Contar uma história parecida da sua juventude', fx: (G, c) => { S('hap', 3); return `A história durou 40 minutos, teve três finais diferentes e uma moral que nem você entendeu. ${c.curto} ficou tão confus${gg(c.g, 'o', 'a')} que desistiu da ideia.`; } },
-    { t: 'Só fazer "a cara"', fx: (G, c) => { if (L(0.6)) { S('hap', 3); return ok(`Você não disse nada. Só levantou a sobrancelha. Foi o suficiente: ${c.curto.charAt(0).toLowerCase() + c.curto.slice(1)} desistiu na hora. Décadas de prática.`); } return `Você fez a cara, mas ${c.curto} estava olhando o celular. Não funcionou.`; } }
+    { t: 'Só fazer "a cara"', fx: (G, c) => { if (L(0.6)) { S('hap', 3); return ok(`Você não disse nada. Só levantou a sobrancelha. Foi o suficiente: ${c.meio} desistiu na hora. Décadas de prática.`); } return `Você fez a cara, mas ${c.meio} estava olhando o celular. Não funcionou.`; } }
   ]
 });
 
@@ -1003,7 +1003,7 @@ ev({
 
 ev({
   id: 'ol_fila_briga', min: 60, max: 75, p: 0.035,
-  icon: '🎫', title: 'Você não tem idade pra isso!',
+  icon: '🎫', dx: 'A briga na fila preferencial', title: 'Você não tem idade pra isso!',
   text: 'Na fila preferencial do mercado, um senhor te olhou de cima a baixo: "Essa fila é pra idoso, viu? Você não tem idade pra isso não!"',
   choices: [
     { t: 'Agradecer o elogio e ir pra fila comum', fx: () => { S('hap', 6); return ok(`Você foi pra fila comum, sorrindo, e esperou 25 minutos. Valeu a pena: está oficialmente atestado que você parece mais nov${o()}.`); } },
@@ -1060,7 +1060,7 @@ const reeG = (m, f) => gg(SG_REE.get('g'), m, f);
 ev({
   id: 'ol_reencontro_1', min: 62, max: 92, p: 0.03,
   setup: () => { const g = prefG(); return { g, n: velho(g) }; },
-  icon: '💌', title: 'Uma solicitação de amizade',
+  icon: '💌', dx: 'Um amor antigo na internet', title: 'Uma solicitação de amizade',
   text: (G, c) => `Solicitação de amizade no Bobogram: ${c.n}. Seu amor de juventude, o do bilhete na carteira da escola e do primeiro baile. Na foto, cabelo branco e o mesmo sorriso.`,
   choices: [
     { t: (G, c) => `Aceitar e mandar "oi, sumid${gg(c.g, 'o', 'a')}"`, fx: (G, c) => { SG_REE.go(); SG_REE.put('g', c.g); SG_REE.put('n', c.n); S('hap', 5); return ok(`Vocês trocaram mensagens até as 2h da manhã. ${gg(c.g, 'Ele', 'Ela')} ainda lembra da música que tocava naquele baile.`); } },
@@ -1088,7 +1088,7 @@ ev({
   // um luto só por cônjuge: se o rl_viuvez (relations.js) já entrou ou já passou, este não repete (rlLuto/rlMourned)
   cond: G => { const p = conjMorto(); return G.flags.ol_viuva_y != null && G.year - G.flags.ol_viuva_y <= 3 && !B.partner() && !!p && !p.rlMourned && p.rlLuto == null; },
   setup: G => { const p = conjMorto(); if (!p || p.rlMourned || p.rlLuto != null) return null; p.rlLuto = G.year; return p ? { p, prato: B.pick(['a lasanha', 'o frango assado', 'a moqueca', 'o feijão tropeiro', 'o bolo de laranja']) } : null; },
-  icon: '🕯️', title: 'A casa ficou grande',
+  icon: '🕯️', dx: 'A casa ficou grande', title: 'A casa ficou grande',
   text: (G, c) => `A casa ficou grande sem ${nm(c.p)}. O lado da cama arrumado, a xícara favorita no armário, o chinelo do lado da porta. Tem dias em que você ainda conversa em voz alta, por hábito.`,
   choices: [
     { t: 'Guardar as coisas devagar, no seu tempo', fx: () => { SG_VIU.go(); S('hap', 3); return 'Você guardou uma coisa por semana. O chinelo ficou. Algumas coisas podem ficar.'; } },
@@ -1100,7 +1100,7 @@ ev({
   id: 'ol_viuvez_2', min: 60, max: 120, p: 0.4,
   cond: G => SG_VIU.ready(G, 2) && !!conjMorto(),
   setup: () => { SG_VIU.end(); const p = conjMorto(); return p ? { p, lugar: B.pick(['Porto Seguro', 'Gramado', 'Fernando de Noronha', 'Bonito', 'Lisboa']) } : null; },
-  icon: '🌳', title: 'Um novo capítulo',
+  icon: '🌳', dx: 'Namorar depois da viuvez', title: 'Um novo capítulo',
   text: (G, c) => `Faz um tempo que ${nm(c.p)} partiu. A saudade não foi embora, mas aprendeu a sentar do seu lado sem fazer barulho. Talvez seja hora de um novo capítulo.`,
   choices: [
     { t: 'Plantar um ipê em homenagem', fx: (G, c) => { S('hap', 8); S('karma', 3); B.memory(`Plantou um ipê em homenagem a ${nm(c.p)}`, '🌳'); return ok(`Você plantou um ipê no quintal. Toda primavera, quando ele florir, vai ser ${nm(c.p)} passando pra dar um oi.`); } },

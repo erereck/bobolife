@@ -609,7 +609,7 @@ if (H && typeof H.blood === 'function' && !H.blood._vo) {
 // ANO A ANO
 // ======================================================================
 const CORP = [
-  c => `${cap(c.co)} fez o Dia do Voluntariado: metade do escritório pintou uma escola, a outra metade tirou foto pintando.`,
+  c => `${cap(c.co)} fez o Dia do Voluntariado: metade da equipe pintou uma escola, a outra metade tirou foto pintando.`,
   c => `O RH ${c.de} lançou o programa de voluntariado corporativo, com camiseta, hashtag e um sábado plantando mudas. Você plantou quatro; o diretor, uma, com três fotógrafos.`,
   c => `Gincana solidária ${c.em}: cada setor tinha que arrecadar alimento. O seu ganhou com 400 quilos de feijão e uma acusação de ter comprado tudo no atacado.`,
   c => (c.col ? `${F(c.col)}, do seu setor, te arrastou pro mutirão de pintura da empresa num sábado. ${Ele(c.col)} pintou o muro; você pintou ${F(c.col)}, sem querer, com o rolo inteiro.` : null),
@@ -1103,7 +1103,7 @@ B.evCap(B.ev({
 // voluntariado corporativo (só texto)
 B.evCap(B.ev({
   id: 'vo_corp', min: 20, max: 65, p: 0.06,
-  cond: G => livre(G) && !G.royal && !!G.job && !G.job.custom && !!coOf(G),
+  cond: G => livre(G) && !G.royal && !!G.job && !G.job.custom && !(B.sys.emprego && B.sys.emprego.aut(G)) && !!coOf(G),
   setup: G => {
     const co = coOf(G); if (!co) return null;
     const A = ARTCO[co.a === 'o' ? 'o' : 'a'];

@@ -263,14 +263,21 @@ const AUTO_X = [
 ];
 const AUTO_JX = [
   (y, c) => `Nas eleições de ${y}, morando em ${c}, você justificou a ausência pelo aplicativo do título, com fuso horário e tudo.`,
-  (y, c) => `Nas eleições de ${y}, você justificou pelo celular, entre um trem e outro em ${c}. A saudade do barulhinho da urna bateu forte.`
+  (y, c) => `Nas eleições de ${y}, você justificou pelo celular, entre um trem e outro em ${c}. A saudade do barulhinho da urna bateu forte.`,
+  (y, c) => `Nas eleições de ${y}, o consulado ficava a seis horas de ${c}. Você justificou pelo celular, de pantufa.`,
+  (y, c) => `Nas eleições de ${y}, você justificou o voto de ${c} e passou a noite vendo a apuração por um canal que travava a cada estado.`
 ];
 const AUTO_FX = [
-  (y, m) => `Morando fora, você esqueceu das eleições de ${y} no Brasil e não justificou. Quando lembrou, já tinha pendência no título e multa de ${m}.`
+  (y, m) => `Morando fora, você esqueceu das eleições de ${y} no Brasil e não justificou. Quando lembrou, já tinha pendência no título e multa de ${m}.`,
+  (y, m) => `As eleições de ${y} no Brasil caíram num domingo de faxina, e ninguém te lembrou de justificar. A conta chegou pelo aplicativo do título: ${m}.`,
+  (y, m) => `Nas eleições de ${y}, você deixou para justificar a ausência no último dia. O último dia, com o fuso, tinha sido ontem. Multa de ${m}.`,
+  (y, m) => `Você acompanhou de longe a apuração das eleições de ${y}, opinou em três grupos e esqueceu de justificar o voto. Multa de ${m}.`
 ];
 const AUTO_K = [
   y => `Nas eleições de ${y}, com o título cancelado, você nem pôde votar. Pra regularizar, é quitar as multas no cartório (tela Cidadania).`,
-  y => `Eleições de ${y}: título cancelado, nada de voto. Seus parentes votaram, ganharam o adesivo e postaram foto. Você só curtiu.`
+  y => `Eleições de ${y}: título cancelado, nada de voto. Seus parentes votaram, ganharam o adesivo e postaram foto. Você só curtiu.`,
+  y => `Nas eleições de ${y}, o título cancelado te deu um domingo livre. Você passou na frente da seção de propósito, só para ver a fila.`,
+  y => `Eleições de ${y}: o seu título continua cancelado, e o cartório continua fechando às cinco.`
 ];
 const AUTO_C = [
   y => `Nas eleições de ${y}, você digitou o seu próprio número. A foto que apareceu na tela da urna era você, sorrindo. Sensação indescritível.`,
@@ -309,12 +316,12 @@ const autoResolve = (G, el) => {
       const c = sit === 'fac' ? autoFac(G, s, a) : (s.hab === 'f' ? 'f' : s.hab === 'j' ? 'j' : B.chance(0.8) ? 'v' : 'j');
       if (c === 'v') { fecha(G, el, 'x'); cor(() => B.freshPick('ci_ax', AUTO_X)(y, cidadeTxt(G)), '', 2); return; }
       if (c === 'o') { fecha(G, el, 'o'); return; }
-      if (c === 'f') { lines.push(...fecha(G, el, 'f')); log(AUTO_FX[0](y, R$(multa() * (el.t2 ? 2 : 1))), 'bad'); lines.forEach(t => log(t, 'bad')); return; }
+      if (c === 'f') { lines.push(...fecha(G, el, 'f')); log(B.freshPick('ci_afx', AUTO_FX)(y, R$(multa() * (el.t2 ? 2 : 1))), 'bad'); lines.forEach(t => log(t, 'bad')); return; }
       fecha(G, el, 'j'); cor(() => B.freshPick('ci_ajx', AUTO_JX)(y, cidadeTxt(G))); return;
     }
     if (sit === 'fac') { fecha(G, el, 'o'); return; }
     if (s.hab !== 'f' && B.chance(0.65)) { fecha(G, el, 'j'); cor(() => B.freshPick('ci_ajx', AUTO_JX)(y, cidadeTxt(G))); return; }
-    lines.push(...fecha(G, el, 'f')); log(AUTO_FX[0](y, R$(multa() * (el.t2 ? 2 : 1))), 'bad'); lines.forEach(t => log(t, 'bad')); return;
+    lines.push(...fecha(G, el, 'f')); log(B.freshPick('ci_afx', AUTO_FX)(y, R$(multa() * (el.t2 ? 2 : 1))), 'bad'); lines.forEach(t => log(t, 'bad')); return;
   }
   if (juv(G)) {
     if (sit === 'fac' && B.chance(0.5)) { fecha(G, el, 'o'); return; }
@@ -412,7 +419,7 @@ B.on('year', G => {
     s.tit = 1;
     if (!noBrasil(G)) { s.ext = G.year - 1; B.log(`${a === 18 ? 'Aos 18, você' : 'Você'} tirou o título de eleitor no consulado brasileiro, entre um carimbo e outro. Morando fora, ele vale para votar em presidente.`); }
     else if (G.flags && G.flags.tr_cid_BR && born(G) !== 'BR') B.log(`Com a cidadania brasileira no bolso, você tirou o título de eleitor. Primeira fila de cartório como brasileir${o()} oficial.`);
-    else if (a === 18) B.log(B.freshPick('ci_t18', TIT18)());
+    else if (a === 18) B.log(B.freshPick('ci_t18', TIT18)(), '', { com: /^Você completou 18 anos/, t: 'O título de eleitor veio junto.' });
     else B.log(`Você regularizou o alistamento eleitoral que tinha ficado pra trás e saiu do cartório com o título na mão.`);
   }
   // eleição deste ano

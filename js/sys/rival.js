@@ -131,7 +131,7 @@ const OR = {
   },
   // ---------------------------------------------------------------- dois vulcões iguais
   vulcao: {
-    ic: '🌋', nm: 'o vulcão', d: 'do vulcão', tit: 'Dois vulcões', min: 7, max: 14, item: 'um vulcão', gu: 'a medalha de Ciências', cur: 'Química',
+    ic: '🌋', nm: 'o vulcão', d: 'do vulcão', dx: 'A feira dos dois vulcões', tit: 'Dois vulcões', min: 7, max: 14, item: 'um vulcão', gu: 'a medalha de Ciências', cur: 'Química',
     ok: G => ['fund', 'medio'].includes(G.edu.stage) && !G.royal && !!achaQuem(G),
     txt: k => `Feira de ciências. Você e ${qm(k).n} passaram a semana montando um vulcão de bicarbonato na mesa da cozinha. Na bancada do lado, %R trouxe um vulcão igual: mesma cor, mesma altura, a mesma arvorezinha de palito na encosta. A professora parou no meio, com uma medalha só na mão: "Quem copiou de quem?"`,
     ch: [
@@ -214,7 +214,7 @@ const OR = {
   },
   // ---------------------------------------------------------------- a caneta da matrícula
   caneta: {
-    ic: '🖊️', nm: 'a caneta', d: 'da caneta', tit: 'Me empresta?', min: 17, max: 25, item: 'uma caneta', gu: 'a caneta', cur: 'Administração',
+    ic: '🖊️', nm: 'a caneta', d: 'da caneta', dx: 'A caneta emprestada', tit: 'Me empresta?', min: 17, max: 25, item: 'uma caneta', gu: 'a caneta', cur: 'Administração',
     ok: G => G.edu.stage === 'facul' && (G.edu.year || 0) <= 1 && !G.royal && !!B.majorDef(G.edu.major),
     txt: k => `Fila da matrícula de ${curso(k)}. A pessoa na sua frente, %R, tinha um papel dobrado na mão e cara de quem não dormiu. Chegou a vez {dele|dela}, e {ele|ela} se virou para você: "Me empresta uma caneta?"`,
     ch: [
@@ -292,7 +292,7 @@ const OR = {
   },
   // ---------------------------------------------------------------- o moletom cinza
   moletom: {
-    ic: '🧥', nm: 'o moletom', d: 'do moletom', tit: 'Bonito moletom', min: 16, max: 25, item: 'um moletom cinza', gu: 'o moletom', cur: 'Eventos',
+    ic: '🧥', nm: 'o moletom', d: 'do moletom', dx: 'O moletom igual', tit: 'Bonito moletom', min: 16, max: 25, item: 'um moletom cinza', gu: 'o moletom', cur: 'Eventos',
     ok: G => !G.royal && !!exRecente(G),
     txt: k => `Fazia um mês do fim com ${k.x.xn} quando apareceu a foto: ${k.x.xn} de mão dada com %R. E %R com o seu moletom cinza, aquele da mancha de ${k.G.country === 'BR' ? 'açaí' : 'café'} na manga.`,
     ch: [
@@ -331,7 +331,7 @@ const OR = {
   },
   // ---------------------------------------------------------------- a rivalidade que veio de herança
   heranca: {
-    ic: '🧬', nm: 'a herança', d: 'da herança', tit: 'De família', item: 'uma caixa', cur: 'Administração',
+    ic: '🧬', nm: 'a herança', d: 'da herança', dx: 'A herança da briga', tit: 'De família', item: 'uma caixa', cur: 'Administração',
     ok: () => false, ch: [], e0: () => 'vocês se conheceram num velório, por cima do café', w0: () => 'x',
     pt0: k => `Herdado: ${k.s.p.rn} e ${k.s.p.pn} nunca concordaram`,
     lad: [['Auxiliar de escritório', 24000], ['Analista', 46000], ['Coordenador{|a}', 74000], ['Diretor{|a}', 120000]],
@@ -447,7 +447,7 @@ const orient = (G, r) => { const o = G.me.orient; return o === 'b' || (o === 'g'
 const romanceOk = (G, r) => G.me.age >= 18 && r.age >= 18 && orient(G, r) && Math.abs(G.me.age - r.age) <= 12;
 
 // nomes: ninguém novo na família ganha o nome de quem é rival
-if (B.takenNames && !B.takenNames._rv) { const t0 = B.takenNames; B.takenNames = () => { const x = t0(); try { const r = riv(); if (r) x.add(r.first); } catch (e) { } return x; }; B.takenNames._rv = true; }
+if (B.takenNames && !B.takenNames._rv) { const t0 = B.takenNames; B.takenNames = todos => { const x = t0(todos); try { const r = riv(); if (r) x.add(r.first); } catch (e) { } return x; }; B.takenNames._rv = true; }
 
 // papel próprio em Pessoas (não é "inimigo": outros pacotes não mexem na história)
 if (B.REL && !B.REL.rival) B.REL.rival = 'Rival';
@@ -572,7 +572,7 @@ for (const kind of ['pastel', 'vulcao', 'penalti', 'caneta', 'etiqueta', 'moleto
       marcaPop(G, s);
       return { r };
     },
-    title: () => o.tit,
+    dx: () => o.dx && T(o.dx, K()), title: () => o.tit,
     text: () => T(val(o.txt, K())),
     choices: o.ch.map((ch, i) => ({
       t: () => T(val(ch.t, K())),
@@ -596,7 +596,7 @@ const cena = (id, d) => {
       return d.cond(k);
     },
     setup: G => { if (!livre(G, S(G))) return null; const k = K(G), c = d.setup ? d.setup(k) : {}; if (!c) return null; c.r = k.r; marcaPop(G, S(G)); return c; },
-    title: (G, c) => T(val(d.tit, K(), c)),
+    dx: (G, c) => d.dx && T(val(d.dx, K(), c)), title: (G, c) => T(val(d.tit, K(), c)),
     text: (G, c) => T(val(d.txt, K(), c)),
     choices: d.ch.map((ch, i) => ({
       t: (G, c) => T(val(ch.t, K(), c)),
@@ -623,7 +623,7 @@ const cabeEsp = s => (s.np || 0) <= 2 && nEsp(s) + nExt(s) < 2;
 // O ESPELHO: ela aparece nos seus marcos
 // ======================================================================
 cena('facul', {
-  ic: '🎓', min: 16, max: 26, tit: 'De tanta faculdade no mundo', p: 0.9,
+  ic: '🎓', min: 16, max: 26, dx: '%R na mesma faculdade', tit: 'De tanta faculdade no mundo', p: 0.9,
   cond: k => teve(k.s, 'facul') && k.s.o !== 'caneta' && k.r.age >= 16 && k.r.age <= 26 && nEsp(k.s) === 0 && !!B.majorDef(k.G.edu.major),
   txt: k => `Dia da matrícula na faculdade. Você estava na fila de ${B.majorDef(k.G.edu.major).name}. Na fila do lado, a de ${k.o.cur}, com a mesma pasta e a mesma cara de sono, %R. ${ult(k)}. {Ele|Ela} olhou para a sua pasta, olhou para a {dele|dela} e suspirou: "De tanta faculdade no mundo, %N."`,
   antes: k => { k.v.facY = k.G.year + B.rand(3, 5); },
@@ -634,7 +634,7 @@ cena('facul', {
   ]
 });
 cena('carro', {
-  ic: '🚗', min: 18, max: 60, tit: 'Um tom acima', p: 0.7,
+  ic: '🚗', min: 18, max: 60, dx: (k, c) => `%R com ${c.moto ? "uma moto igual" : "um carro igual"}`, tit: 'Um tom acima', p: 0.7,
   cond: k => teve(k.s, 'carro') && cabeEsp(k.s) && k.r.age >= 19 && !viveu(k.s, 'carro'),
   setup: k => { const c = k.G.assets.filter(a => a.kind === 'carro' && !/bici|patinete/i.test(a.name || '')).pop(); return c ? { car: c.name.replace(/\s*\(.*\)/, ''), moto: /moto/i.test(c.name) ? 1 : 0, usado: (c.cond || 100) < 85 ? 1 : 0 } : null; },
   txt: (k, c) => `Primeira semana com ${c.moto ? 'a moto' : 'o carro'}: ${c.car}${c.usado ? ', ainda com o cheiro de quem veio antes' : ', ainda com plástico no banco'}. No sinal, encostou ${c.moto ? 'outra igual' : 'outro igual'}, um tom mais bonito. ${c.moto ? 'A viseira' : 'O vidro'} ${c.moto ? 'subiu' : 'desceu'}: %R. "Mesma loja, %N?" ${ult(k)}.`,
@@ -645,7 +645,7 @@ cena('carro', {
   ]
 });
 cena('casa', {
-  ic: '🏡', min: 20, max: 62, tit: 'Dois caminhões de mudança', p: 0.8,
+  ic: '🏡', min: 20, max: 62, dx: '%R na casa da frente', tit: 'Dois caminhões de mudança', p: 0.8,
   cond: k => teve(k.s, 'casa') && !!k.G.home && cabeEsp(k.s) && k.r.age >= 21 && !viveu(k.s, 'casa'),
   txt: k => `Caminhão de mudança na sua porta nova. Do outro lado da rua, outro caminhão de mudança. %R segurava um abajur. Vocês se olharam por cima de duas vidas encaixotadas. "Não", disse {ele|ela}. "Não", disse você. ${ult(k)}. Agora são trinta passos de distância.`,
   antes: k => { k.s.viz = k.G.home; if (!k.v.cas) k.v.cas = k.G.year; },
@@ -656,7 +656,7 @@ cena('casa', {
   ]
 });
 cena('casamento', {
-  ic: '💒', min: 20, max: 60, tit: 'Certidão errada', p: 0.85,
+  ic: '💒', min: 20, max: 60, dx: '%R na sua certidão de casamento', tit: 'Certidão errada', p: 0.85,
   cond: k => teve(k.s, 'casou') && !!B.spouse() && B.spouse().id !== k.r.id && cabeEsp(k.s) && k.r.age >= 20 && (solteiro(k) || !!k.v.cj.x) && !viveu(k.s, 'casamento'),
   setup: k => { const g = k.r.g === 'f' ? 'm' : 'f', x = k.v.cj && k.v.cj.x ? k.v.cj : null; return { sp: B.spouse().first, cn: x ? x.n : B.freshName(g, k.G.country), cg: x ? x.g : g }; },
   txt: (k, c) => `A certidão do seu casamento chegou errada. No mesmo sábado, no mesmo cartório, %R se casou com ${c.cn}, e alguém trocou as linhas. Pelo documento, com firma reconhecida, você não está <casado|casada> com ${c.sp}. Está <casado|casada> com %R. ${ult(k)}.`,
@@ -668,7 +668,7 @@ cena('casamento', {
   ]
 });
 cena('filho', {
-  ic: '🍼', min: 19, max: 48, tit: 'O vidro do berçário', p: 0.8,
+  ic: '🍼', min: 19, max: 48, dx: '%R na mesma maternidade', tit: 'O vidro do berçário', p: 0.8,
   cond: k => teve(k.s, 'filho') && cabeEsp(k.s) && !!bebe(k.G) && k.r.age >= 20 && (k.r.g === 'f' ? k.r.age <= 43 : k.r.age <= 50) && !viveu(k.s, 'filho'),
   setup: k => { const b = bebe(k.G); if (!b) return null; const g = B.chance(0.72) ? (b.g === 'f' ? 'm' : 'f') : b.g; return { k: b, n: { n: B.freshName(g, k.G.country), g, gm: b.id } }; },
   txt: (k, c) => `Terceiro andar da maternidade. No vidro do berçário, procurando ${c.k.first}, você deu um encontrão em %R, que procurava ${c.n.n}. Dois berços, um do lado do outro, vinte minutos de diferença. ${ult(k)}. "${B.gp(c.k, 'O meu', 'A minha')} nasceu primeiro", você disse. "${c.n.g === 'f' ? 'A minha' : 'O meu'} nasceu maior", disse {ele|ela}.`,
@@ -681,7 +681,7 @@ cena('filho', {
 });
 const bebe = G => G.npcs.filter(p => p.rel === 'filho' && p.alive && p.age <= 1).pop() || null;
 cena('promo', {
-  ic: '📈', min: 24, max: 60, tit: '"Feliz em compartilhar"', p: 0.4,
+  ic: '📈', min: 24, max: 60, dx: '%R com uma promoção também', tit: '"Feliz em compartilhar"', p: 0.4,
   cond: k => teve(k.s, 'promo') && !!k.G.job && cabeEsp(k.s) && nEsp(k.s) === 0 && k.r.age >= 24 && (k.v.lvl || 0) >= 1 && !k.v.q && !viveu(k.s, 'promo'),
   setup: k => ({ cg: B.jobTitle(), sobe: k.v.lvl === 1 ? 1 : 0 }),
   txt: (k, c) => `Saiu a sua promoção: ${c.cg}. Antes que você postasse, apareceu a de %R: ${T(k.o.lad[c.sobe ? 2 : k.v.lvl][0], k)}. O mesmo mês, a mesma foto de braço cruzado, a mesma legenda que você já tinha digitado: "Feliz em compartilhar". ${ult(k)}.`,
@@ -698,7 +698,7 @@ cena('promo', {
 // ======================================================================
 const apertado = G => G.me.age >= 21 && G.me.age <= 70 && !G.job && G.money < 0 && !B.rico(G) && !G.royal && !B.inSchool();
 cena('mao', {
-  ic: '🧀', min: 21, max: 70, tit: 'O queijo, o café, o queijo de novo', p: 0.45,
+  ic: '🧀', min: 21, max: 70, dx: '%R na fila do caixa', tit: 'O queijo, o café, o queijo de novo', p: 0.45,
   cond: k => apertado(k.G) && (k.s.np || 0) <= 3 && nExt(k.s) === 0 && k.r.age >= 21 && !caiu(k),
   txt: k => `No caixa do mercado, a conta não fechava. Você tirou o queijo, tirou o café, pôs o café de volta, tirou o queijo de novo. Um cartão passou por cima do seu ombro. "Põe tudo", disse uma voz que você conhecia bem. %R. ${ult(k)}.`,
   ch: [
@@ -708,7 +708,7 @@ cena('mao', {
   ]
 });
 cena('visita', {
-  ic: '⛓️', min: 18, max: 90, prison: true, tit: 'Dia de visita', p: 0.5,
+  ic: '⛓️', min: 18, max: 90, prison: true, dx: '%R no dia de visita', tit: 'Dia de visita', p: 0.5,
   cond: k => !!k.G.prison && nExt(k.s) === 0 && k.r.age >= 18,
   txt: k => `Domingo, dia de visita. O agente chamou o seu nome, e você foi procurando a família. Quem estava sentad{o|a} na mesa 4 era %R. ${frio(k) ? '"Vim conferir", disse {ele|ela}. Mas não riu nenhuma vez, e isso foi o pior.' : 'Trouxe um pote de bolo que a revista já tinha aberto três vezes.'} ${ult(k)}.`,
   ch: [
@@ -724,7 +724,7 @@ cena('visita', {
 const custoSeg = 9000;
 const euBem = G => !apertado(G) && !G.prison && G.me.age >= 24;
 cena('queda', {
-  ic: '📉', min: 25, max: 66, tit: k => k.o.queda.tit,
+  ic: '📉', min: 25, max: 66, dx: 'O tombo de %R', tit: k => k.o.queda.tit,
   p: k => ((k.s.np || 0) >= 2 || k.n >= 16 ? 0.24 : 0.08),
   cond: k => !k.v.q && k.r.age >= 28 && k.r.age <= 60 && (k.v.lvl || 0) >= k.o.queda.qmin && (!k.o.queda.cond || k.o.queda.cond(k)) && k.n >= 9 && euBem(k.G) && !k.s.fim,
   txt: k => k.o.queda.txt(k),
@@ -747,7 +747,7 @@ cena('queda', {
 const vizinho = k => !!k.s.viz && k.s.viz === k.G.home;
 cena('virada', {
   ic: '🔦', min: 32, max: 90,
-  tit: (k, c) => ({ luz: 'Falta luz na rua', senha: 'Senha 71', elev: 'Entre o sexto e o sétimo' }[c.w]),
+  dx: 'Conversa franca com %R', tit: (k, c) => ({ luz: 'Falta luz na rua', senha: 'Senha 71', elev: 'Entre o sexto e o sétimo' }[c.w]),
   p: k => (k.G.me.age >= 56 ? 0.5 : (k.s.np || 0) >= 3 ? 0.3 : 0.14),
   cond: k => !k.s.vt && k.n >= 13 && ((k.s.np || 0) >= 3 || k.n >= 26) && !k.s.semconversa && !['esquec', 'eterna'].includes(k.s.fim),
   setup: k => ({ w: vizinho(k) ? 'luz' : k.G.me.age >= 58 ? 'senha' : 'elev' }),
@@ -785,7 +785,7 @@ const parDeFilhos = k => {
   return best;
 };
 desf('sogros', {
-  ic: '👰', min: 42, max: 85, w: 5, cedo: 1, tit: 'Sobrenome conhecido',
+  ic: '👰', min: 42, max: 85, w: 5, cedo: 1, dx: 'Casamento com a família de %R', tit: 'Sobrenome conhecido',
   cond: k => !!parDeFilhos(k),
   setup: k => { const b = parDeFilhos(k); return b ? { k: b.p, f: { n: b.f.n, g: b.f.g, y: b.f.y }, gem: b.gem ? 1 : 0 } : null; },
   txt: (k, c) => `${c.k.first} trouxe ${fromG(c.f.g, 'o namorado', 'a namorada')} para almoçar. ${c.f.n} segurava o garfo de um jeito que você conhecia de algum lugar. "E o seu sobrenome, qual é?", você perguntou, já sabendo. Era o de %R. ${c.gem ? 'Os dois berços. O vidro. Vinte minutos de diferença.' : `${ult(k)}.`} ${c.k.first} olhou para você: "O que foi?"`,
@@ -803,7 +803,7 @@ desf('sogros', {
   e: ['vocês choraram na mesma fileira, no casamento dos filhos', 'vocês contaram duas versões da mesma história no casamento dos filhos', 'vocês dividiram a mesa no casamento dos filhos, com um arranjo no meio']
 });
 desf('amor', {
-  ic: '🌹', min: 24, max: 80, w: 6, cedo: 1, tit: 'Só para encerrar o assunto',
+  ic: '🌹', min: 24, max: 80, w: 6, cedo: 1, dx: 'O jantar com %R', tit: 'Só para encerrar o assunto',
   cond: k => (!!k.s.vt || k.b >= 72) && k.b >= 58 && !B.partner() && solteiro(k) && romanceOk(k.G, k.r) && !k.G.royal,
   txt: k => `Fazia três semanas que você não discutia com %R, e você estava sentindo falta. Na quinta, chegou a mensagem: "Jantar amanhã. Só para encerrar o assunto %D." Na sexta, {ele|ela} apareceu de perfume. ${k.s.cart ? `"A gente já se casou uma vez", disse {ele|ela}. "Por engano, em ${k.s.cart}. Achei curto."` : '"Eu trouxe uma lista de reclamações", disse {ele|ela}. E não abriu a lista.'}`,
   ch: [
@@ -816,7 +816,7 @@ desf('amor', {
 const namora = k => { const r = k.r; r.rel = 'namorado'; r.together = 0; r.bond = Math.max(82, r.bond || 0); k.s.fim = 'amor'; k.s.fg = 25; B.incFlag('partners'); B.stat('hap', 12); B.memory(`Começou a namorar ${r.first}, ${fromG(r.g, 'o próprio rival', 'a própria rival')}`, '🌹', r.id); return null; };
 const custoSoc = 60000;
 desf('socio', {
-  ic: '🤝', min: 38, max: 66, w: 3, tit: 'Uma pasta com o seu apelido',
+  ic: '🤝', min: 38, max: 66, w: 3, dx: 'Sociedade com %R', tit: 'Uma pasta com o seu apelido',
   cond: k => { const SP = B.sys.special; return !!k.s.vt && k.b >= 55 && !!SP && (k.G.biz || []).length < (SP.MAX_BIZ || 3) && !(SP.mlAtivo && SP.mlAtivo(k.G)) && B.cash() >= P$(custoSoc) && k.r.age <= 66 && !k.G.royal; },
   setup: k => ({ f: val(base(k).firma.n, k) }),
   txt: (k, c) => `%R marcou uma reunião de verdade, com pasta e tudo. Dentro da pasta, uma folha: "${c.f}. Sócios: %R e %N." "Pus o seu apelido porque o seu nome não vende", explicou {ele|ela}. Depois de %A, faltavam só uma assinatura e ${B.fmt(P$(custoSoc))}.`,
@@ -838,7 +838,7 @@ const abre = (k, nome) => {
 };
 const vagaComum = G => { const d = G.job && B.jobDef(G.job.id); return d && !d.pt && !d.concurso && !/^ml_/.test(d.id) && B.officeJob(G) ? d : null; };
 desf('chefia', {
-  ic: '🪑', min: 30, max: 58, w: 2.5, cedo: 1, tit: 'A nova liderança da área',
+  ic: '🪑', min: 30, max: 58, w: 2.5, cedo: 1, dx: '%R na chefia', tit: 'A nova liderança da área',
   cond: k => !!vagaComum(k.G) && (k.G.job.yrs || 0) >= 1 && k.G.job.lvl <= 2 && (k.v.lvl || 0) >= 2 && !caiu(k) && k.r.age >= 30 && k.r.age <= 60 && ['etiqueta', 'heranca'].includes(k.s.o), // os outros têm loja, museu, campinho...
   txt: k => `Reunião geral. "Quero apresentar a nova liderança da área", disse a moça do RH, e abriu a porta para %R. {Ele|Ela} cumprimentou todo mundo. Na sua vez, segurou a mão um segundo a mais. "A gente já se conhece. Não é, %N?" ${ult(k)}.`,
   ch: [
@@ -851,7 +851,7 @@ desf('chefia', {
 });
 const vira = k => { B.npcs('chefe').forEach(p => { if (p !== k.r) p.rel = 'conhecido'; }); k.r.rel = 'chefe'; k.r.job = 'Chefe'; return null; };
 desf('emprega', {
-  ic: '📋', min: 32, max: 60, w: 2.5, cedo: 1, tit: 'O sétimo currículo da pilha',
+  ic: '📋', min: 32, max: 60, w: 2.5, cedo: 1, dx: 'O currículo de %R', tit: 'O sétimo currículo da pilha',
   cond: k => !!vagaComum(k.G) && k.G.job.lvl >= 2 && caiu(k) && k.r.age <= 60,
   txt: k => `Você só precisava contratar uma pessoa e tirar férias. No sétimo currículo da pilha, a foto: %R. Em "referências", {ele|ela} pôs o seu nome, com a observação: "Vai falar mal. É tudo verdade." ${ult(k)}.`,
   ch: [
@@ -873,7 +873,7 @@ desf('paz', {
   e: ['vocês assinaram um tratado de paz num guardanapo', 'vocês assinaram uma paz com cláusula', 'você rasgou o tratado de paz {dele|dela}']
 });
 desf('eterna', {
-  ic: '🎲', min: 58, max: 94, w: 3, tit: 'Vale o placar?',
+  ic: '🎲', min: 58, max: 94, w: 3, dx: 'Dominó com %R', tit: 'Vale o placar?',
   cond: k => k.b < 42 && (k.s.fg ?? 50) > 22,
   setup: () => ({ ganha: B.chance(0.5) ? 1 : 0 }),
   txt: k => `Praça, sábado de manhã, mesa de dominó. A sua dupla faltou, e o único lugar vago era na frente de %R. Você tem ${k.G.me.age} anos; {ele|ela}, ${k.r.age}. ${ult(k)}. {Ele|Ela} já embaralhava as pedras: "Vale o placar, %N?"`,
@@ -885,7 +885,7 @@ desf('eterna', {
   e: ['vocês jogaram dominó valendo o placar', 'você deixou {ele|ela} ganhar no dominó, e {ele|ela} não perdoou', 'você não quis sentar numa cadeira quebrada']
 });
 desf('esquec', {
-  ic: '💭', min: 58, max: 95, w: 4, tit: 'De algum lugar',
+  ic: '💭', min: 58, max: 95, w: 4, dx: 'Um rosto conhecido na farmácia', tit: 'De algum lugar',
   cond: k => (k.s.fg ?? 50) <= 30 && k.b < 48 && (!k.s.vt || k.G.year - k.s.vt >= 18),
   txt: k => `Fila da farmácia. A pessoa da frente virou, olhou para você, e ficaram naquele "eu te conheço de algum lugar". O nome na ponta da língua. Tinha alguma coisa a ver com ${base(k).item}.`,
   ch: [
@@ -902,7 +902,7 @@ desf('esquec', {
 const flor = k => (k.s.o === 'heranca' ? OR.heranca.flor : k.o.flor);
 const calorDoFim = k => ['paz', 'clausula', 'socio', 'sogros', 'emprega'].includes(k.s.fim) || k.b >= 55;
 cena('velorio', {
-  ic: '🕯️', min: 18, max: 120, morto: true, tit: k => (k.s.vt ? (calorDoFim(k) ? 'Um envelope com o seu apelido' : 'Na quarta volta') : 'Lá em casa, todo mundo sabe quem é você'), p: 1,
+  ic: '🕯️', min: 18, max: 120, morto: true, dx: 'A despedida de %R', tit: k => (k.s.vt ? (calorDoFim(k) ? 'Um envelope com o seu apelido' : 'Na quarta volta') : 'Lá em casa, todo mundo sabe quem é você'), p: 1,
   cond: k => !k.r.alive && !k.s.vel && (k.r.deathYear || 0) >= k.G.year - 1 && !k.G.prison && junto(k.G, k.s) && k.r.rel !== 'conjuge' && k.r.rel !== 'noivo' && k.r.rel !== 'namorado' && k.G.me.age >= 18,
   txt: k => {
     const p = parente(k);
@@ -939,7 +939,7 @@ const LIN = [
   { id: 'div', p: 0.85, c: k => houve(k.s, 'div') && !B.spouse(), t: 'Quando saiu o seu divórcio, %R mandou entregar um bolo. Sem bilhete. Você passou a tarde tentando decidir se era carinho ou comemoração. Era de cenoura. Carinho, então.' },
   { id: 'milhao', p: 0.6, c: k => houve(k.s, 'milhao') && k.G.me.age >= 20, t: k => B.chance(0.4) ? `No dia em que você juntou o primeiro milhão, %R ligou antes do gerente do banco. "Parabéns, %N. Agora dá para você comprar ${({ pastel: ['a cantina inteira e continuar mordendo antes do troco', 'a cantina inteira e ficar com o queijo todo de novo', 'a cantina inteira, menos o último pastel, que eu já comi'][k.s.c], vulcao: 'um vulcão só seu, que ninguém copia', penalti: k.s.w === 'm' ? 'o juiz de novo' : 'um gol maior', caneta: k.s.c === 2 ? 'outra caneta para pôr na orelha' : 'outra caneta, porque aquela eu não devolvo', etiqueta: 'camisa sem ter que virar a gola', moletom: 'outro moletom', heranca: 'uma briga sua, porque essa veio de herança' })[k.s.o]}."` : `%R ficou sabendo do seu primeiro milhão. "Dinheiro resolve tudo", comentou. "Menos ${({ pastel: ['quem mordeu primeiro', 'para onde foi aquele queijo', 'um par ou ímpar'][k.s.c], vulcao: 'quem copiou de quem', penalti: 'se aquela bola entrou', caneta: 'onde foi parar uma caneta', etiqueta: 'uma etiqueta na gola', moletom: 'uma mancha de moletom', heranca: 'o que é de família' })[k.s.o]}."` },
   { id: 'demit', p: 0.75, c: k => houve(k.s, 'demit') && !k.G.job && k.r.age >= 22, t: k => (frio(k) ? 'No dia da sua demissão, %R curtiu uma foto sua de seis anos atrás. A do crachá. Descurtiu. Curtiu de novo.' : 'No dia da sua demissão, chegou um e-mail de %R sem assunto. Em anexo, o seu currículo, revisado, com três elogios a mais. Um deles era mentira.') },
-  { id: 'apos', p: 0.65, c: k => houve(k.s, 'apos') && k.r.age >= 57, t: k => (B.chance(0.45) ? 'No seu último dia de trabalho, %R apareceu na saída com duas cadeiras dobráveis. "Agora que você não tem hora", disse {ele|ela}, "a gente pode discutir com calma."' : k.r.age >= 66 ? 'Você se aposentou. %R, que já estava {aposentado|aposentada}, mandou uma cadeira de praia de presente, com o seu apelido bordado no encosto, e um manual de instruções.' : 'Você se aposentou numa sexta. Na segunda, %R pediu a papelada da aposentadoria {dele|dela}. "Não vou trabalhar enquanto você descansa", explicou ao RH.') },
+  { id: 'apos', p: 0.65, c: k => houve(k.s, 'apos') && k.G.year - k.s.pd.apos <= 1 && k.r.age >= 57, t: k => (B.chance(0.45) ? 'No seu último dia de trabalho, %R apareceu na saída com duas cadeiras dobráveis. "Agora que você não tem hora", disse {ele|ela}, "a gente pode discutir com calma."' : k.r.age >= 66 ? 'Você se aposentou. %R, que já estava {aposentado|aposentada}, mandou uma cadeira de praia de presente, com o seu apelido bordado no encosto, e um manual de instruções.' : 'Você se aposentou numa sexta. Na segunda, %R pediu a papelada da aposentadoria {dele|dela}. "Não vou trabalhar enquanto você descansa", explicou ao RH.') },
   { id: 'formou', p: 0.6, c: k => houve(k.s, 'formou') && !k.s.ap2, t: k => (k.s.o === 'caneta' ? (k.c === 2 ? (k.s.pd.formou === k.G.year ? 'Na' : 'Depois da') + ' sua formatura, alguém deixou na portaria uma caneta azul com um cartão sem assinatura: "Para a orelha."' : (k.s.pd.formou === k.G.year ? 'Na' : 'Depois da') + ' sua formatura, alguém deixou na portaria um cartão sem assinatura: "Valeu." Dava para ver que a caneta falhava.') : k.s.pd.formou !== k.G.year || B.chance(0.5) ? (k.s.pd.formou === k.G.year ? 'No dia da sua formatura, chegou' : 'Você já tinha até emoldurado o diploma quando chegou') + ' um buquê na portaria com um cartão: "Até que enfim, %N." Foi a primeira vez que %R elogiou alguém por escrito.' : 'Na sua formatura, gritaram "%N!" lá do fundo do auditório, bem na hora da foto. Você saiu de boca aberta. %R nem conhecia ninguém daquela turma.') },
   { id: 'tcasa', p: 0.6, c: k => houve(k.s, 'casa') && !viveu(k.s, 'casa') && k.G.me.age >= 20, t: k => ((k.G.flags || {}).hm_casaFam >= k.G.year - 2 ? `%R soube que a casa da sua família ficou com você e mandou uma planta, com um bilhete sem nenhuma piada. Você leu duas vezes, procurando.` : k.v.cas && k.v.cas < k.G.year ? `%R soube que você comprou uma casa e mandou uma planta de presente. No vaso, um adesivo: "Comprei a minha em ${k.v.cas}."` : 'Você comprou a sua casa antes de %R. {Ele|Ela} passou na frente no domingo, devagar, contou as janelas e foi embora.') },
   { id: 'tcarro', p: 0.35, c: k => houve(k.s, 'carro') && !viveu(k.s, 'carro') && k.r.age >= 20, t: 'Você chegou de carro novo. Não demorou, e %R apareceu com um igual, um tom mais escuro. "Coincidência", disse. A sua placa estava anotada na mão {dele|dela}.' },
@@ -1016,7 +1016,7 @@ B.on('afterYear', G => {
     let t = null; try { t = T(val(l.t, k), k); } catch (e) { console.error('rv linha', l.id, e); }
     if (!t) continue;
     s.u[l.id] = G.year; s.ll = G.year; s.nl = (s.nl || 0) + 1;
-    B.log(t, l.cl || ''); if (l.hap) B.stat('hap', l.hap);
+    B.log(t, l.cl || '', !l.hap && !l.fx && { e: 2 }); if (l.hap) B.stat('hap', l.hap);
     if (l.fx) l.fx(k);
     break;
   }

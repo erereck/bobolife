@@ -65,7 +65,7 @@ B.on('year', G => {
 B.ev({
   id: 'md_moto_1', min: 40, max: 54, p: 0.03,
   cond: () => !lic('moto'),
-  icon: '🏍️', title: 'Duas rodas, zero juízo',
+  icon: '🏍️', dx: 'A moto da meia-idade', title: 'Duas rodas, zero juízo',
   text: 'Um grupo de motoqueiros grisalhos passou roncando de jaqueta de couro e você pensou: "por que não eu?". A autoescola tem até turma pra "alunos experientes".',
   choices: [
     { t: () => `Tirar a carteira de moto (${R$(P(2200))})`, cond: () => B.cash() >= P(2200), fx: () => {
@@ -122,7 +122,7 @@ B.ev({
 B.ev({
   id: 'md_tattoo_40', min: 40, max: 55, p: 0.03,
   setup: () => ({ ks: B.kids() }),
-  icon: '🖋️', title: 'Tinta na pele, versão 4.0',
+  icon: '🖋️', dx: 'A tatuagem dos 40', title: 'Tinta na pele, versão 4.0',
   text: () => `Você decidiu: aos ${B.age()} anos, vai fazer aquela tatuagem. O tatuador perguntou se é "a primeira ou a da crise".`,
   choices: [
     { t: (G, c) => (c.ks.length > 1 ? 'O nome dos filhos' : `O nome de ${B.first(c.ks[0])}`), cond: (G, c) => c.ks.length > 0, fx: (G, c) => {
@@ -142,7 +142,7 @@ B.ev({
 
 B.ev({
   id: 'md_lista_50', min: 44, max: 49, p: 0.04,
-  icon: '📝', title: 'Lista antes dos 50',
+  icon: '📝', dx: 'A lista antes dos 50', title: 'Lista antes dos 50',
   text: 'Você escreveu num guardanapo de bar: "coisas pra fazer antes dos 50". Bora riscar o primeiro item?',
   choices: [
     { t: 'Aprender a surfar', fx: () => {
@@ -158,7 +158,7 @@ B.ev({
 B.ev({
   id: 'md_skate_volta', min: 38, max: 50, p: 0.025,
   setup: () => ({ k: filhoEntre(8, 19) }),
-  icon: '🛹', title: 'Old school',
+  icon: '🛹', dx: 'A volta do skate', title: 'Old school',
   text: 'Você achou seu skate da adolescência no fundo do armário. As rodinhas ainda giram. Seus joelhos, nem tanto.',
   choices: [
     { t: 'Dar um rolê na praça', fx: () => {
@@ -228,7 +228,7 @@ B.ev({
   id: 'md_teen_carro', min: 36, max: 62, p: 0.05,
   cond: () => !!carro(),
   setup: () => { const k = one(B.kids().filter(x => x.age >= 18 && x.age <= 19 && (!K2() || !kdFez(x, 'cnh') || kdCnh(x)))); if (!k) return null; if (K2() && !kdFez(k, 'cnh')) { K2().mark(k, 'cnh'); K2().info(k).cnh = true; } return { k }; },
-  icon: '🚗', title: 'Me empresta o carro?',
+  icon: '🚗', dx: 'O carro emprestado', title: 'Me empresta o carro?',
   text: (G, c) => `${B.first(c.k)} acabou de tirar a carteira e pediu o carro "só pra ir ali" no sábado à noite. "Ali" fica a 40 km.`,
   choices: [
     { t: 'Emprestar com mil recomendações', fx: (G, c) => {
@@ -262,7 +262,7 @@ B.ev({
     const pass = L(0.35 + (+B.flag('md_vest_b') || 0) + ((k.int || 50) - 50) / 150);
     return { k, pass, curso: B.pick(['Medicina', 'Direito', 'Engenharia', 'Psicologia', 'Veterinária', 'Jornalismo', 'Computação', 'Arquitetura']) };
   },
-  icon: '📜', title: 'Saiu a lista!',
+  icon: '📜', dx: 'A lista do vestibular', title: 'Saiu a lista!',
   text: (G, c) => c.pass
     ? `Saiu a lista! ${B.first(c.k)} passou em ${c.curso}! A família está gritando tanto que o vizinho achou que foi gol.`
     : `Saiu a lista e o nome de ${B.first(c.k)} não está lá. ${Ele(c.k)} está no quarto, de porta fechada, ouvindo música triste.`,
@@ -445,7 +445,7 @@ B.ev({
 
 B.ev({
   id: 'md_oculos', min: 40, max: 50, p: 0.06,
-  icon: '👓', title: 'Braço curto',
+  icon: '👓', dx: 'Óculos para ver de perto', title: 'Braço curto',
   text: 'Você precisa esticar o braço inteiro pra ler o cardápio. Ontem afastou tanto o celular que bateu na cabeça de alguém.',
   choices: [
     { t: () => `Consulta no oftalmologista (${R$(P(450))})`, fx: () => { B.money(-P(450)); B.setFlag('md_oculos', B.G.year); S('int', 1); return ok(`Diagnóstico: presbiopia, também conhecida como "bem-vind${B.o()} aos 40". Agora você enxerga até a poeira da casa.`); } },
@@ -566,7 +566,7 @@ B.ev({
 
 B.ev({
   id: 'md_pais_dirigir', min: 35, max: 62, p: 0.04,
-  setup: () => { const p = paiVelho(75); return p ? { p } : null; },
+  setup: G => { const CU = B.sys.cuidar, p = paiVelho(75); return p && !(CU && CU.rec && CU.rec(G, p).m) ? { p } : null; }, // quem já precisa de ajuda não está ao volante
   icon: '🔑', title: 'A chave do carro',
   text: (G, c) => `${Quem(c.p)}, aos ${c.p.age} anos, insiste em dirigir. Semana passada entrou na contramão e buzinou pros outros "porque estavam errados".`,
   choices: [
@@ -617,7 +617,7 @@ B.ev({
   id: 'md_hosp_2', min: 39, max: 64, p: 0.5,
   cond: () => desde('md_hosp', 1),
   setup: () => { const p = B.npc(B.flag('md_hosp_p')); return p && p.alive ? { p } : null; },
-  icon: '🍦', title: 'Alta!',
+  icon: '🍦', dx: 'A alta do hospital', title: 'Alta!',
   text: (G, c) => `${Quem(c.p)} recebeu alta e, de agradecimento, quer te contar "uma coisa que nunca contou pra ninguém".`,
   choices: [
     { t: 'Ouvir com atenção', fx: (G, c) => { c.p.hea = B.clamp((c.p.hea || 60) + 8); B.bond(c.p, 8); S('hap', 4); const seg = B.pick([`que foi campe${B.gp(c.p, 'ão', 'ã')} de dança de salão na juventude`, 'que a receita "secreta" do pudim é a do rótulo da lata de leite condensado', `que você quase se chamou "${B.g('Clodoaldo', 'Clotilde')}"`]); return ok(`${Ele(c.p)} confessou ${seg}. Você nunca mais vai ver a família do mesmo jeito.`); } },
@@ -641,7 +641,7 @@ B.ev({
 B.ev({
   id: 'md_partilha', min: 35, max: 64, p: 0.25,
   setup: () => { const p = morto(3); return p ? { p, sib: one(B.npcs('irmao')) } : null; },
-  icon: '📦', title: 'Dividir as coisas',
+  icon: '📦', dx: (G, c) => `As coisas ${doPai(c.p)}`, title: 'Dividir as coisas',
   text: (G, c) => `Chegou a hora de dividir as coisas ${doPai(c.p)}: a panela de pressão mais antiga do bairro, a coleção de discos, o relógio da parede e o famoso pote de sorvete que nunca teve sorvete.`,
   choices: [
     { t: 'Ficar só com a panela de pressão', fx: (G, c) => { B.addItem({ kind: 'item', name: `Panela de pressão ${B.gp(c.p, 'do pai', 'da mãe')}`, icon: '🍲', value: P(150) }); S('hap', 4); S('karma', 2); B.npcs('irmao').forEach(s => B.bond(s, 3)); return ok('Você ficou com a panela. Ela chia igualzinho a quando você era criança. O feijão nunca mais foi o mesmo. Foi melhor.'); } },
@@ -657,7 +657,7 @@ B.ev({
 B.ev({
   id: 'md_caixa_fotos', min: 35, max: 64, p: 0.2,
   setup: () => { const p = morto(6); return p ? { p } : null; },
-  icon: '🗃️', title: 'A caixa no maleiro',
+  icon: '🗃️', dx: 'A caixa de fotos', title: 'A caixa no maleiro',
   text: (G, c) => `Arrumando as coisas ${doPai(c.p)}, você achou uma caixa de sapato com "NÃO JOGAR FORA" escrito na tampa. Dentro: fotos, cartas e um envelope pardo.`,
   choices: [
     { t: 'Abrir o envelope', fx: (G, c) => {
@@ -729,7 +729,7 @@ B.ev({
   id: 'md_reforma_2', min: 36, max: 64, p: 0.45,
   cond: () => desde('md_reforma', 1) && !!casa(),
   setup: () => ({ k: B.flag('md_ref_k') || 'ze', h: casa() }),
-  icon: '🚧', title: 'A obra que nunca acaba',
+  icon: '🚧', dx: 'A reforma que nunca acaba', title: 'A obra que nunca acaba',
   text: (G, c) => ({
     ze: 'Um ano depois, a obra do banheiro continua. Seu Zé aparece às vezes, toma um café, olha a parede e vai embora. Você toma banho na casa da vizinha.',
     emp: 'A empreiteira terminou o banheiro. Aí você reparou que a cozinha ficou feia perto dele. E a sala. E a fachada. A reforma agora é da casa inteira.',
@@ -1030,7 +1030,7 @@ B.ev({
   id: 'md_carreira_1', min: 42, max: 50, p: 0.04,
   cond: () => B.hasJob(),
   setup: () => ({ v: B.pick(VIRADAS) }),
-  icon: '🔀', title: 'E se eu largasse tudo?',
+  icon: '🔀', dx: 'Largar tudo?', title: 'E se eu largasse tudo?',
   text: (G, c) => `No meio de mais ${B.officeJob(G) ? 'uma reunião' : 'um dia de trabalho'}, você se pegou pensando: "E se, aos ${B.age()}, eu largasse tudo pra ${B.g(c.v[0], c.v[1])}?" A ideia não saiu mais da cabeça.`,
   choices: [
     { t: 'Largar tudo e recomeçar', fx: (G, c) => {
@@ -1074,7 +1074,7 @@ const ganhaMestrado = () => { const e = B.G.edu; e.level = Math.max(e.level || 0
 B.ev({
   id: 'md_mestrado_1', min: 38, max: 56, p: 0.03,
   cond: () => B.eduLevel() === 4 && !B.inSchool(),
-  icon: '🎒', title: 'De volta à sala de aula',
+  icon: '🎒', dx: 'Voltar a estudar', title: 'De volta à sala de aula',
   text: () => `Você viu um edital de mestrado profissional com aulas aos sábados. Os colegas teriam 24 anos e te chamariam de "${B.g('senhor', 'senhora')}". Bora?`,
   choices: [
     { t: () => `Fazer o mestrado (${R$(P(18000))})`, cond: () => B.cash() >= P(18000), fx: () => { B.money(-P(18000)); marca('md_mestrado'); S('int', 3); return 'Você comprou caderno, mochila e até uma lancheira, que esconde dentro da mochila. No primeiro dia, foi a única pessoa que fez a leitura.'; } },
@@ -1087,7 +1087,7 @@ B.ev({
   id: 'md_mestrado_2', min: 40, max: 62, p: 0.5,
   cond: () => desde('md_mestrado', 2) && B.eduLevel() === 4,
   setup: () => ({ tema: B.pick(['"O cafezinho e a produtividade na repartição pública"', '"Fila de banco: um estudo antropológico"', '"O pão de queijo como patrimônio imaterial"', '"Grupos de zap familiares e a teoria do caos"']) }),
-  icon: '🧑‍🏫', title: 'A defesa',
+  icon: '🧑‍🏫', dx: 'A defesa do mestrado', title: 'A defesa',
   text: (G, c) => `Chegou o dia da defesa. Sua dissertação: ${c.tema}. A banca tem três doutores de óculos na ponta do nariz e cara de poucos amigos.`,
   choices: [
     { t: 'Apresentar com 80 slides', fx: () => {
@@ -1171,7 +1171,7 @@ B.ev({
   id: 'md_fiador_2', min: 41, max: 64, p: 0.3,
   cond: () => desde('md_fiador', 1) && !B.flag('md_fiador_fim'),
   setup: () => { const k = B.npc(B.flag('md_fiador_k')); if (B.flag('md_fiador_fim') || !k || !k.alive) return null; B.setFlag('md_fiador_fim', true); return { k, v: P(B.rand(6, 15) * 1000) }; },
-  icon: '📞', title: 'A imobiliária ligou',
+  icon: '📞', dx: 'O calote do fiador', title: 'A imobiliária ligou',
   text: (G, c) => `A imobiliária ligou: ${B.first(c.k)} atrasou três aluguéis e "não atende o telefone". Como fiador${B.g('', 'a')}, a conta de ${R$(c.v)} agora é sua.`,
   choices: [
     { t: 'Pagar e não tocar no assunto', fx: (G, c) => { B.money(-c.v); B.bond(c.k, 4); S('karma', 2); return `Você pagou calad${B.o()}. No Natal, ${B.first(c.k)} te deu um cartão com "obrigad${o(c.k)} por tudo" escrito à mão. Você chorou e guardou.`; } },
@@ -1273,7 +1273,7 @@ B.ev({
 B.ev({
   id: 'md_pagode', min: 36, max: 58, p: 0.04,
   setup: () => ({ b: B.pick(['Bobinhos do Samba', 'Saudade Bob', 'Pé de Bobó', 'Swing do Bobozão', 'Forrozão Bobolândia']), v: P(250) }),
-  icon: '🥁', title: 'Turnê de reencontro',
+  icon: '🥁', dx: 'O show do pagode antigo', title: 'Turnê de reencontro',
   text: (G, c) => `A banda ${c.b}, que embalava os seus 18 anos, anunciou turnê de reencontro. Ingresso: ${R$(c.v)}, com "camiseta comemorativa".`,
   choices: [
     { t: 'Ir com a camiseta da época', fx: (G, c) => { B.money(-c.v); S('hap', 12); S('hea', -2); return ok('Você cantou todas de olho fechado, braço pra cima e lágrima no olho. O vocalista está grisalho. Você também. Ninguém liga.'); } },
@@ -1431,7 +1431,7 @@ B.ev({
   id: 'md_viagem_carro', min: 35, max: 55, p: 0.04,
   cond: () => !!carro(),
   setup: () => { const ks = B.kids().filter(k => k.age >= 4 && k.age <= 17); return ks.length ? { ks, k: B.pick(ks), h: B.rand(6, 11) } : null; },
-  icon: '🏖️', title: 'Já chegamos?',
+  icon: '🏖️', dx: 'Viagem de carro em família', title: 'Já chegamos?',
   text: (G, c) => `Viagem de família: ${c.h} horas de estrada até a praia. Antes de sair da cidade, ${B.first(c.k)} já perguntou "falta muito?".`,
   choices: [
     { t: 'Playlist, jogos e pastel de estrada', fx: (G, c) => { S('hap', 6); c.ks.forEach(k => B.bond(k, 4)); return ok('Vocês cantaram, jogaram "adivinha a placa" e pararam pra comer pastel de beira de estrada. Viagem perfeita, apesar do enjoo na serra.'); } },
@@ -1442,7 +1442,7 @@ B.ev({
 
 B.ev({
   id: 'md_consorcio', min: 36, max: 58, p: 0.025,
-  icon: '☎️', title: 'Carta contemplada!',
+  icon: '☎️', dx: 'A carta do consórcio', title: 'Carta contemplada!',
   text: 'Um vendedor de consórcio te ligou na hora do almoço com energia de quem tomou cinco cafés: "carta contemplada, sem juros, só hoje!".',
   choices: [
     { t: () => `Entrar no consórcio (${R$(P(4000))})`, fx: () => { B.money(-P(4000)); if (L(0.15)) { const v = P(45000); B.addItem({ kind: 'carro', name: 'Carro do consórcio', icon: '🚗', value: v, price: v, p: 45000 }); S('hap', 10); return ok(`Contemplad${B.o()} no segundo mês! Você saiu de carro novo e ninguém acredita.`); } return 'Você paga o consórcio há meses e não foi contemplad' + B.o() + ' com nada. Mas a assembleia mensal virou seu reality favorito.'; } },

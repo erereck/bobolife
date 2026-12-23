@@ -91,7 +91,9 @@ S.game = () => {
 };
 
 // ---------- morte ----------
-const epitaph = (G, t) => {
+// o epitáfio escolhido em vida vale na lápide; o sorteado fica guardado, para não mudar a cada volta a esta tela
+const epitaph = (G, t) => (typeof G.epitaph === 'string' && G.epitaph.trim() ? G.epitaph.trim().slice(0, 120) : G.dead.epi || (G.dead.epi = sorteado(G, t)));
+const sorteado = (G, t) => {
   const n = G.me.first, o = G.me.g === 'f' ? 'a' : 'o';
   let nw = G.money || 0; try { nw = B.netWorth(G); } catch (e) { }
   const list = {
@@ -99,7 +101,7 @@ const epitaph = (G, t) => {
     'Vilã': 'Ninguém foi ao velório. Só por garantia.', 'Celebridade': 'Saiu de cena, mas não dos stories.', 'Partiu cedo demais': 'Uma vela que queimou rápido e brilhou forte.'
   };
   for (const k in list) if (t.n.startsWith(k.slice(0, 6))) return list[k];
-  return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, `"Eu avisei que não estava me sentindo bem." — ${n}`, `${n} viveu do seu jeito. Meio bob${o}, mas do seu jeito.`]);
+  return B.pick([`Aqui jaz ${n}. Viveu, amou e esqueceu a senha do Wi-Fi.`, `${n} foi embora, mas o boleto ficou.`, `Fez o que pôde. Às vezes até mais.`, `Descanse em paz, ${n}. Agora sim sem despertador.`, 'Eu avisei que não estava me sentindo bem.', `${n} viveu do seu jeito. Meio bob${o}, mas do seu jeito.`]);
 };
 // profissão mais marcante no fim da vida (emprego atual, carreira especial ativa, ou o que fez por último)
 S.lastProfession = G => {
@@ -135,11 +137,12 @@ S.death = () => {
   const main = titles[0];
   G._title = main.n; G._titleIcon = main.icon;
   if (!G._buried) {
-    G._buried = true;
+    G._buried = true; epitaph(G, main);
     try { B.run('death'); } catch (e) { console.error(e); }
     B.meta.cemetery = B.meta.cemetery || [];
     B.meta.cemetery.unshift({ name: B.name(G.me), g: G.me.g, born: G.birthYear, died: G.year, age: G.me.age, cause: G.dead.cause, title: main.n, icon: main.icon, nw: B.netWorth(), cpi: G.cpi, gen: G.gen, av: G.me.av, fam: (G.dynasty && G.dynasty.name) || G.me.last, dream: G.dream ? B.sys.dreams.def(G.dream).n + (G.dreamDone ? ' ✅' : ' 💭') : '', moments: G.moments.slice(-8), fame: G.fame, kids: G.flags.kids || 0, real: B.netWorth() / (G.cpi || 1) });
     B.meta.cemetery = B.meta.cemetery.slice(0, 60);
+    try { const f = B.sys && B.sys.filme; if (f && f.doMorto) f.doMorto(G); } catch (e) { console.error('filme', e); } // antes de gravar: o filme da vida é um só
     B.saveMeta(); B.save();
     B.sfx('death');
   }
@@ -312,6 +315,13 @@ S.viewHelp = () => ({
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalhos', s: 'No computador: espaço passa o ano, 1 a 9 escolhem no popup, Tab anda pelos botões e Esc volta.' },
     { h: 'Novidades' },
+    { icon: '🚪', t: 'E se?', s: 'Na tela de morte, abra “E se?” para ver ou viver o outro caminho. A primeira vida fica guardada neste aparelho, e dá para voltar a ela pela Ficha.' },
+    { icon: '📖', t: 'O livro da família', s: 'Em Pessoas → Árvore. Para a história crescer, continue como herdeiro quando a vida acabar.' },
+    { icon: '🏘️', t: 'A rua', s: 'Em Bens → A rua, toque numa casa para saber a história dela e bater na porta. Quem se mudou pode passar na rua antiga uma vez por ano.' },
+    { icon: '💍', t: 'O jeito de vocês', s: 'Em Pessoas, toque no seu par e abra Nossa história: a briga eterna, as manias e o botão de voltar ao assunto.' },
+    { icon: '🧳', t: 'Morar fora', s: 'Ações → Emigrar, a partir dos 18. Custa a mudança e o emprego, e alguns países podem negar o visto. Saber o idioma ajuda.' },
+    { icon: '📔', t: 'Dobrar um ano', s: 'No diário, toque na idade para deixar só a melhor linha daquele ano. Outro toque abre tudo de novo.' },
+    { h: 'Da versão 11' },
     { icon: '💬', t: 'Conversar', s: 'Toque em alguém e em Conversar. Uma conversa por ano com cada pessoa muda a relação; o resto é prosa. Promessas, mentiras e segredos voltam.' },
     { icon: '🪁', t: 'Quintal', s: 'Dos 3 aos 11 anos, abra Ações → Quintal para brincar na rua. É opcional, e gude e esconde-esconde têm “Resolver no automático”.' },
     { icon: '🍪', t: 'A turma e a lata', s: 'Em Pessoas, “Minha turma de amigos” mostra o lugar, o código, o que vocês viveram e a lata.' },
@@ -404,8 +414,9 @@ S.viewHelp = () => ({
 });
 
 // ---------- painéis laterais (telas largas) ----------
+const larga = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width:1180px)') : null; // perguntar a largura da janela refazia a página no meio do ano
 UI.renderSides = () => {
-  if (window.innerWidth < 1180) return;
+  if (larga ? !larga.matches : window.innerWidth < 1180) return;
   const G = B.G; if (!G) return;
   const me = G.me;
   $('sideL').innerHTML = `<div class="brand">Bobo<span>Life</span></div>

@@ -15,6 +15,7 @@ const L = p => B.chance(sorte(p));
 const o = () => B.o();
 const BR = G => G.country === 'BR';
 const longe = G => G.country !== 'BR' && !!G.flags.countries; // emigrou e mora fora
+const emigrou = G => !!(B.sys.exterior && B.sys.exterior.imig && B.sys.exterior.imig(G)); // a família ficou em outro país
 const copa = G => G.year % 4 === 2;
 const olimp = G => G.year % 4 === 0;
 const eleicao = G => G.year % 2 === 0;
@@ -131,7 +132,7 @@ H({ ...NATAL, id: 'hol_natal_presentes', min: 6, max: 17, p: 0.04, icon: '🎁',
     ]); }
 });
 
-H({ ...NATAL, id: 'hol_natal_pave', min: 18, max: 59, p: 0.035, icon: '🍮', title: 'A missão do pavê',
+H({ ...NATAL, id: 'hol_natal_pave', min: 18, max: 59, p: 0.035, cond: G => !emigrou(G) && ['BR', 'PT', 'AO'].includes(G.country), icon: '🍮', title: 'A missão do pavê',
   text: 'A família decidiu: este ano, a sobremesa da ceia de Natal é responsabilidade sua. E o tio já está ensaiando a piada.',
   choices: [
     { t: 'Fazer o pavê da receita da vó', fx: () => {
@@ -147,7 +148,7 @@ H({ ...NATAL, id: 'hol_natal_pave', min: 18, max: 59, p: 0.035, icon: '🍮', ti
   ]
 });
 
-H({ ...NATAL, id: 'hol_natal_peru', min: 25, max: 85, p: 0.035, icon: '🦃', title: 'O peru da ceia',
+H({ ...NATAL, id: 'hol_natal_peru', min: 25, max: 85, p: 0.035, cond: G => !emigrou(G), icon: '🦃', title: 'O peru da ceia',
   text: () => `Você foi promovid${o()} a responsável pelo peru de Natal. A família inteira confia em você. Infelizmente.`,
   choices: [
     { t: 'Temperar na véspera e torcer', fx: () => {
@@ -164,7 +165,7 @@ H({ ...NATAL, id: 'hol_natal_peru', min: 25, max: 85, p: 0.035, icon: '🦃', ti
   ]
 });
 
-H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, icon: '🎄', title: 'Onde vai ser a ceia?',
+H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, cond: G => !emigrou(G), icon: '🎄', title: 'Onde vai ser a ceia?',
   setup: () => { const p = B.spouse(); return p ? { p } : null; },
   text: (G, c) => `A pergunta mais perigosa do ano: a ceia de Natal vai ser na casa da sua família ou na da família d${B.gp(c.p, 'o', 'a')} ${B.first(c.p)}?`,
   choices: [
@@ -172,7 +173,7 @@ H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, icon: '🎄', ti
       if (L(0.5)) { S('hap', 4); return ok(`A sogra serviu seu prato com o dobro de farofa. Você saiu de lá com duas sacolas de sobras e o título de ${B.g('genro', 'nora')} de ouro.`); }
       S('hap', -3); return `A sogra passou a ceia perguntando por que você está "mais cheinh${o()}" e se o salário melhorou. Foi um Natal longo.`; } },
     { t: 'Na casa da sua família', cond: () => familia().length > 0, fx: (G, c) => { B.bond(c.p, -3); S('hap', 4); bondAll(familia(), 2);
-      return `Sua família adorou. ${B.first(c.p)} passou a noite sendo ${B.gp(c.p, 'interrogado', 'interrogada')} ${B.npcs('tio').length ? 'pelo seu tio' : 'pela família inteira'} sobre "planos para o futuro".`; } },
+      return `Sua família adorou. ${B.first(c.p)} passou a noite sendo ${B.gp(c.p, 'interrogado', 'interrogada')} ${B.npcs('tio').length ? 'pelo seu tio' : 'pela família inteira'} sobre ${c.p.age >= 45 ? 'o joelho, o colesterol e a aposentadoria' : '"planos para o futuro"'}.`; } },
     { t: 'Nas duas (maratona de ceias)', cond: () => familia().length > 0 && B.npcs('sogro').length > 0, fx: (G, c) => { B.bond(c.p, 3); S('hea', -2); S('hap', 2);
       return 'Ceia às 20h numa casa, às 23h na outra. Você comeu dois perus, três farofas e chegou à meia-noite rolando. Diplomacia tem preço.'; } },
     { t: 'Só a gente, em casa', fx: (G, c) => { B.bond(c.p, 6); S('hap', 3);
@@ -359,11 +360,11 @@ H({ ...REV, id: 'hol_rev_prisao', min: 12, max: 120, p: 0.1, prison: true, cd: [
 H({ ...REV, id: 'hol_rev_longe', min: 16, max: 95, p: 0.06, icon: '🌍',
   cond: longe,
   fx: G => { bondAll(familia(), 2); S('hap', 3);
-    return `Por causa do fuso, você comemorou o ano novo duas vezes: uma em ${G.city} e outra no horário de Brasília, por chamada de vídeo com a família, de pijama.`; }
+    return `Por causa do fuso, você comemorou o ano novo duas vezes: uma ${B.emCid(G.city)} e outra no horário de Brasília, por chamada de vídeo com a família, de pijama.`; }
 });
 
 H({ ...REV, id: 'hol_rev_plantao', min: 18, max: 65, p: 0.03, icon: '⏰', title: 'Escala da virada',
-  cond: () => B.hasJob(),
+  cond: G => B.temFirma(G),
   text: () => `Saiu a escala de fim de ano: você foi ${B.g('sorteado', 'sorteada')} pra trabalhar na noite de 31 de dezembro.`,
   choices: [
     { t: 'Aceitar e garantir a hora extra', fx: () => { const v = P(900); B.money(v); perf(4);
@@ -431,7 +432,7 @@ H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 25, p: 0.025, cond: BR, icon: 
 });
 
 H({ ...CARN, id: 'hol_carn_quarta', min: 18, max: 65, p: 0.03, icon: '🎊',
-  cond: G => BR(G) && B.hasJob(),
+  cond: G => BR(G) && B.temFirma(G),
   fx: () => { S('hap', 1); return B.pick([
     'Quarta-feira de Cinzas: você chegou ao trabalho ao meio-dia com purpurina na orelha e jurou que "foi um Carnaval tranquilo".',
     'Na reunião de Quarta-feira de Cinzas, metade da equipe estava sem voz e a outra metade ainda estava no bloco, espiritualmente.',
@@ -449,7 +450,7 @@ H({ ...CARN, id: 'hol_carn_baile', min: 60, max: 110, p: 0.03, cond: BR, icon: '
 
 H({ ...CARN, id: 'hol_carn_longe', min: 18, max: 75, p: 0.05, icon: '🎊', title: 'Carnaval no exterior',
   cond: longe,
-  text: G => `Os brasileiros de ${G.city} organizaram um bloquinho de Carnaval: 40 pessoas, um surdo emprestado e uma caixa de som com a bateria fraca.`,
+  text: G => `Os brasileiros ${B.deCid(G.city)} organizaram um bloquinho de Carnaval: 40 pessoas, um surdo emprestado e uma caixa de som com a bateria fraca.`,
   choices: [
     { t: 'Puxar o bloco', fx: () => { S('hap', 8); B.skill('canto', 1);
       return ok('Você puxou uma marchinha das antigas no meio da praça e os moradores filmaram como se fosse um ritual exótico. Melhor dia do ano.'); } },
@@ -575,7 +576,7 @@ H({ ...JUN, id: 'hol_junina_fogueira', min: 8, max: 95, p: 0.03, icon: '🔥',
 H({ ...JUN, id: 'hol_saojoao', min: 16, max: 75, p: 0.025, fam: 'saojoao', icon: '🪗', title: 'São João do Nordeste',
   cond: G => BR(G) && (NE.includes(G.city) || (B.age() >= 18 && tem(P(2500)))), // viagem pro Nordeste só adulto e com dinheiro
   text: G => NE.includes(G.city)
-    ? `São João em ${G.city}! A cidade inteira cheira a milho, a sanfona não para e as quadrilhas ensaiam desde março.`
+    ? `São João ${B.emCid(G.city)}! A cidade inteira cheira a milho, a sanfona não para e as quadrilhas ensaiam desde março.`
     : 'Os amigos querem passar o São João em Caruaru ou Campina Grande: forró a noite toda, quadrilha profissional e comida de milho em todas as formas possíveis.',
   choices: [
     { t: 'Cair no forró a noite toda', fx: G => { B.money(-P(NE.includes(G.city) ? 100 : 2500)); B.skill('danca', 4); S('hap', 10);
@@ -853,7 +854,7 @@ const REDONDAS = [15, 18, 30, 40, 50, 60, 80, 100];
 const NIVER = { fam: 'niver', cd: [3, 5], skip: REDONDAS }; // nas idades redondas quem aparece são as festas especiais
 
 H({ ...NIVER, id: 'hol_niver_surpresa', min: 25, max: 75, p: 0.035, icon: '🎂', title: 'Aniversário suspeito',
-  text: () => `É seu aniversário e ninguém te deu parabéns até agora. Nem a família, nem os amigos${B.hasJob() ? ', nem o grupo do trabalho' : ''}. Suspeito.`,
+  text: () => `É seu aniversário e ninguém te deu parabéns até agora. Nem a família, nem os amigos${B.temFirma() ? ', nem o grupo do trabalho' : ''}. Suspeito.`,
   choices: [
     { t: 'Fingir que não percebeu', fx: () => {
       if (L(0.7)) { S('hap', 10); bondAll(B.friends(), 3); return ok(`À noite, ao abrir a porta: "SURPRESA!". Amigos, família e um bolo de brigadeiro gigante. Você fez a melhor cara de ${B.g('surpreso', 'surpresa')} da sua vida (e nem precisou fingir).`); }
@@ -1008,7 +1009,7 @@ H({ ...NIVER, id: 'hol_niver_prisao', min: 12, max: 120, p: 0.1, prison: true, c
 // DIA DO TRABALHO, FINADOS, SETE DE SETEMBRO, FERIADÃO
 // =====================================================================
 H({ fam: 'trabalho', id: 'hol_trabalho', min: 18, max: 70, p: 0.03, icon: '🛠️', title: 'Primeiro de Maio',
-  cond: () => B.hasJob(),
+  cond: G => B.hasJob() && !['US', 'CA', 'JP', 'AU', 'GB'].includes(G.country),
   text: 'Dia do Trabalho! Um feriado nacional em homenagem a quem trabalha, ou seja, o único dia em que você não trabalha.',
   choices: [
     { t: 'Dormir até o meio-dia', fx: () => { S('hap', 5); S('hea', 2);
@@ -1059,7 +1060,7 @@ H({ fam: 'setembro', id: 'hol_setembro_feriado', min: 20, max: 95, p: 0.02, icon
 });
 
 H({ fam: 'feriadao', cd: [3, 5], id: 'hol_feriadao_ponte', min: 20, max: 65, p: 0.03, icon: '🌉', title: 'Ponte de feriado',
-  cond: G => BR(G) && B.hasJob(),
+  cond: G => BR(G) && B.temFirma(G),
   text: 'O feriado caiu numa quinta-feira. A sexta está ali, sozinha, implorando pra ser "enforcada".',
   choices: [
     { t: 'Enforcar a sexta e pegar a estrada', fx: () => { perf(-2); S('hap', 7);
@@ -1123,7 +1124,7 @@ H({ ...COPA, id: 'hol_copa_rua', min: 14, max: 75, p: 0.08, icon: '🎨', title:
 });
 
 H({ ...COPA, id: 'hol_copa_expediente', min: 18, max: 65, p: 0.06, icon: '📺',
-  cond: G => copa(G) && B.hasJob(),
+  cond: G => copa(G) && B.temFirma(G),
   fx: G => { S('hap', 3);
     if (campeao(G)) return ok(`No dia da final, a firma liberou geral. Você viu o título no bar da esquina, ${B.g('abraçado', 'abraçada')} ao chefe, os dois chorando. Nunca mais tocaram no assunto.`);
     return B.pick([
@@ -1135,7 +1136,7 @@ H({ ...COPA, id: 'hol_copa_expediente', min: 18, max: 65, p: 0.06, icon: '📺',
 
 H({ ...COPA, id: 'hol_copa_longe', min: 16, max: 85, p: 0.12, icon: '🇧🇷', title: 'Jogo do Brasil lá fora',
   cond: G => copa(G) && longe(G),
-  text: G => `Jogo do Brasil na Copa e você está em ${G.city}. O único bar que vai passar o jogo está cheio de torcedores do outro time.`,
+  text: G => `Jogo do Brasil na Copa e você está ${B.emCid(G.city)}. O único bar que vai passar o jogo está cheio de torcedores do outro time.`,
   choices: [
     { t: 'Ir de camisa amarela e encarar', fx: G => { S('hap', 6);
       if (campeao(G)) return ok('Você era a única camisa amarela do bar. Quando o Brasil ganhou, até os rivais pagaram uma rodada' + (B.age() < 18 ? ' de refrigerante' : '') + ' pra você. Futebol une.');
@@ -1268,7 +1269,7 @@ H({ fam: 'professor', id: 'hol_prof_professor', min: 22, max: 75, p: 0.06, icon:
   ])); }
 });
 
-H({ fam: 'amigo', id: 'hol_amigo', min: 14, max: 85, p: 0.035, icon: '🤝', title: 'Dia do Amigo',
+H({ fam: 'amigo', id: 'hol_amigo', min: 14, max: 85, p: 0.035, cond: G => ['BR', 'AR'].includes(G.country), icon: '🤝', title: 'Dia do Amigo',
   setup: () => { const fs = B.friends(); return fs.length ? { f: B.pick(fs) } : null; },
   text: (G, c) => `20 de julho, Dia do Amigo. No grupo antigo, ${B.first(c.f)} mandou: "gente, a gente PRECISA marcar alguma coisa".`,
   choices: [

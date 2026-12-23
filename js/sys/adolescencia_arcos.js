@@ -43,14 +43,14 @@ arco('banda', {
 // ======================================================================
 arco('jornal', {
   ic: '🗞️', n: 'O jornal da escola', min: 13, esc: 1, cast: (G, c) => Object.assign(c, dura()),
-  t1: 'Falta a manchete', x1: 'O jornal da escola tem quatro páginas e nenhum leitor. {a} entrou por causa do ventilador da sala, levou a turma, e agora a professora quer uma matéria de verdade.',
+  h1: 'O jornal da escola', t1: 'Falta a manchete', x1: 'O jornal da escola tem quatro páginas e nenhum leitor. {a} entrou por causa do ventilador da sala, levou a turma, e agora a professora quer uma matéria de verdade.',
   op1: [
     { t: 'O pão da cantina, que anda sumindo', k: 'pao', r: 'Vocês passaram uma semana do outro lado da rua, contando pão com um binóculo de brinquedo. {b} anotou tudo. Entram duzentos por dia.', d: { int: 2, t: 2 } },
     { t: 'O barulho no laboratório depois das seis', k: 'lab', r: 'Vocês esperaram escurecer. Às seis e dez, uma luz acendeu no laboratório. {c} disse que era o vento. Vento não acende luz.', d: { hap: 2, t: 2 } },
     { t: 'A faxineira, que ninguém nunca entrevistou', k: 'dip', r: 'Ela se chama Célia, está ali há dezenove anos e sabe o apelido de todo mundo. No fim, perguntou se podia ler o jornal antes de sair. Leu devagar.', d: { karma: 2, t: 2 } }
   ],
   mei: ['O jornal da escola já tem onze leitores. Três são da família {de a}.', 'Fechamento do jornal da escola: {b} escreveu “exclusivo” em todas as matérias, inclusive na do cardápio.'],
-  t2: 'A matéria', x2: {
+  h2: 'A matéria do jornal da escola', t2: 'A matéria', x2: {
     pao: 'Vocês acharam a nota: a escola paga trezentos pães por dia. Chegam duzentos. A assinatura é do vice-diretor, que ontem elogiou o jornal na frente de todo mundo.',
     lab: 'A luz é do vigia. Ele mora no laboratório faz dois anos, com um fogareiro, um rádio e um gato chamado Átomo. Fez café pra vocês e pediu uma coisa só: que não virasse notícia.',
     dip: 'Célia estudou naquela mesma escola e saiu faltando uma prova. Uma. Faz dezenove anos que limpa a sala onde ia fazer. Contou isso rindo.'
@@ -90,13 +90,13 @@ const disputa = p => (G, c) => (B.chance(B.clamp(p + (B.trait('carismatico') ? 0
 arco('chapa', {
   ic: '🗳️', n: 'A Chapa 3', min: 13, esc: 1, cond: G => !flag('k_gremio') && !flag('gremio') && !(G.es && (G.es.gremio || G.es.cand != null)),
   cast: (G, c) => Object.assign(c, { du: 1 }),
-  t1: 'Chapa 3', x1: 'Eleição do {gr}. {a} leu que quem é da chapa sai mais cedo da aula de sexta. Em dez minutos, a turma era a Chapa 3. Falta uma promessa.',
+  h1: 'A campanha do {gr}', t1: 'Chapa 3', x1: 'Eleição do {gr}. {a} leu que quem é da chapa sai mais cedo da aula de sexta. Em dez minutos, a turma era a Chapa 3. Falta uma promessa.',
   op1: [
     { t: 'Papel higiênico no banheiro do segundo andar', k: 'pap', r: 'O banheiro do segundo andar está sem papel desde antes de vocês entrarem na escola. O cartaz da chapa foi escrito em papel higiênico. Sumiu em uma hora.', d: { hap: 3, t: 2 } },
     { t: 'Recreio de meia hora', k: 'rec', r: 'A diretora leu o cartaz, riu alto e pediu uma cópia.', d: { hap: 3, t: 2 } },
     { t: 'Consertar o relógio do pátio', k: 'rel', r: 'O relógio do pátio marca dez e dez faz seis anos. Um professor pediu em voz baixa para deixarem assim. Ele usa.', d: { hap: 3, t: 2 } }
   ],
-  t2: 'Dia de votação', x2: 'As pesquisas dão empate. Foram feitas por {b}, no ônibus. Dá tempo de uma última coisa.',
+  h2: 'A eleição do {gr}', t2: 'Dia de votação', x2: 'As pesquisas dão empate. Foram feitas por {b}, no ônibus. Dá tempo de uma última coisa.',
   op2: [{ t: 'Subir num banco e discursar', k: disputa(0.45) }, { t: 'Passar nas salas e só ouvir', k: disputa(0.55) }, { t: 'Deixar {c} falar', k: 'emp' }],
   fim: {
     ganp: { r: 'Vocês ganharam por onze votos. Chegaram vinte e quatro rolos. Sumiram até quinta. O mandato inteiro foi uma escala de guarda na porta do banheiro.', d: { hap: 7, pop: 8, t: 4 }, pj: 'a escala de guarda do papel higiênico', ob: 'o último rolo do mandato', lb: 'do mandato na porta do banheiro', me: 'A Chapa 3 ganhou a eleição', f: G => { if (G.es) G.es.gremio = { y: G.year, c: 'presidente' }; },
@@ -119,13 +119,13 @@ arco('chapa', {
 arco('rifa', {
   ic: '🎟️', n: 'A rifa da viagem', min: 15, max: 16, esc: 1, cond: G => G.evDone.rz_t_rifa_formatura == null,
   cast: (G, c) => Object.assign(c, { du: 1, v: B.fmt(B.price(900)) }),
-  t1: 'Rifa', x1: 'A viagem de formatura custa {v} por cabeça, e ninguém da turma tem isso. {a} resolveu com uma palavra: rifa. Falta o prêmio.',
+  h1: 'A rifa da viagem', t1: 'Rifa', x1: 'A viagem de formatura custa {v} por cabeça, e ninguém da turma tem isso. {a} resolveu com uma palavra: rifa. Falta o prêmio.',
   op1: [
     { t: 'Um liquidificador, na caixa', k: 'liq', r: 'Foi a avó {de b} que deu. Estava na caixa porque veio sem tampa. Vocês venderam oitenta números sem tocar no assunto da tampa.', d: { t: 2, hap: 2 } },
     { t: 'Uma leitoa chamada Fortuna', k: 'leit', r: 'A leitoa passou a semana {nlu}, de laço no pescoço. Venderam tudo. Metade comprou para ganhar, metade para salvar.', d: { t: 3, hap: 4 } },
     { t: 'Um ano de pão de graça', k: 'pao', r: 'A padaria ainda não sabe. {c} ficou de avisar.', d: { t: 2, hap: 3 } }
   ],
-  t2: 'Falta um lugar', x2: {
+  h2: 'A viagem de formatura', t2: 'Falta um lugar', x2: {
     liq: 'O liquidificador saiu pra diretora. Ela quer saber da tampa. A tampa custou mais que o liquidificador, e agora o dinheiro dá para {n1} lugares no ônibus. Vocês são {n}.',
     leit: 'Fortuna saiu pro dono do açougue. Vocês compraram a leitoa de volta no mesmo dia, com o dinheiro da viagem. Sobrou para {n1} lugares no ônibus. Vocês são {n}.',
     pao: 'A padaria descobriu pelo ganhador. Vocês pagaram um ano de pão. Sobrou para {n1} lugares no ônibus. Vocês são {n}.'
@@ -147,7 +147,7 @@ arco('rifa', {
 const SEG = { ler: 'não lê direito, porque as letras trocam de lugar. Sabe o cardápio da lanchonete de cor, de tanto ouvir os outros pedirem', casa: 'a família perdeu a casa em março, e eles dormem nos fundos da loja do tio, entre caixas de sapato', avo: 'passa as noites cuidando do avô, que esqueceu que a casa é dele. É por isso que dorme na aula' };
 arco('segredo', {
   ic: '🤐', n: 'O segredo {de a}', min: 13, cast: (G, c) => Object.assign(c, dura(), { sg: B.pick(Object.keys(SEG)) }),
-  t1: 'Só você sabe', x1: (G, c) => `Você voltou {plu} para buscar o casaco. {a} ainda estava lá e, sem querer, contou uma coisa que a turma não sabe: ${SEG[c.sg]}. Pediu para você não contar.`,
+  h1: 'O segredo {de a}', t1: 'Só você sabe', x1: (G, c) => `Você voltou {plu} para buscar o casaco. {a} ainda estava lá e, sem querer, contou uma coisa que a turma não sabe: ${SEG[c.sg]}. Pediu para você não contar.`,
   op1: [
     { t: 'Guardar e ajudar sem alarde', k: 'g', d: { a: 8, karma: 2 }, r: (G, c) => ({
       ler: 'Vocês passaram a estudar por telefone. Você lê tudo em voz alta e diz que é para decorar melhor. {a} diz que também.',
@@ -160,7 +160,7 @@ arco('segredo', {
       avo: 'Arrumaram uma vizinha que fica duas noites por semana. {a} desconfia de você. Parou de dormir na aula.' })[c.sg] }
   ],
   mei: ['{a} faltou {nlu} de novo. {b} perguntou por quê, olhando pra você. Você ficou muito {interessado|interessada} num poste.'],
-  t2: 'A cadeira vazia', x2: {
+  h2: 'O sumiço {de a}', t2: 'A cadeira vazia', x2: {
     g: 'Era dia de todo mundo, e {a} não apareceu outra vez. {b} disse que quem não faz questão devia sair do grupo. A turma olhou pra você.',
     ad: 'Era dia de todo mundo, e {a} não apareceu outra vez. {b} disse que quem não faz questão devia sair do grupo. A turma olhou pra você.',
     t: '{a} não aparece {nlu} faz dois meses, desde que a turma ficou sabendo. Hoje passou do outro lado da rua e não olhou.'
@@ -195,14 +195,14 @@ arco('segredo', {
 // ======================================================================
 arco('briga', {
   ic: '🐈', n: 'A briga do gato', min: 13, cast: (G, c) => Object.assign(c, { du: 2 }, G.me.age >= 16 ? { du: 1 } : {}),
-  t1: 'O gato', x1: '{a} e {b} não se falam desde terça. {a} disse que o gato {dlu} é marrom. {b} disse que é cinza. Você viu o gato.',
+  h1: 'A briga pela cor do gato', t1: 'O gato', x1: '{a} e {b} não se falam desde terça. {a} disse que o gato {dlu} é marrom. {b} disse que é cinza. Você viu o gato.',
   op1: [
     { t: 'Marrom', k: 'm', r: '{b} escreveu o seu nome num papel e guardou. Não disse para quê.', d: { a: 5, b: -5 } },
     { t: 'Cinza', k: 'c', r: '{a} disse que esperava isso de qualquer pessoa, menos de você.', d: { a: -5, b: 5 } },
     { t: 'Que gato?', k: 'q', r: '{ab:Os dois|As duas} pararam de falar com você também. Por um minuto, estiveram de acordo.', d: { a: -3, b: -3 } }
   ],
   mei: ['Oito meses de briga do gato. {a} e {b} se sentam em pontas opostas {dlu} e mandam recado por você. Um dos recados foi “passa o sal”. Não tinha sal.', 'Briga do gato, oitavo mês. {a} levou uma amostra de tinta marrom. {b} levou uma foto do gato, em preto e branco.'],
-  t2: 'O gato voltou', x2: 'Faz um ano que {a} e {b} não se falam. Hoje cedo o gato apareceu {nlu}, molhado, e sentou no meio {ab:dos dois|das duas}.',
+  h2: 'O gato da briga voltou', t2: 'O gato voltou', x2: 'Faz um ano que {a} e {b} não se falam. Hoje cedo o gato apareceu {nlu}, molhado, e sentou no meio {ab:dos dois|das duas}.',
   op2: [{ t: 'Chamar {ab:os dois|as duas} para ver de perto', k: 'list' }, { t: 'Arrumar uma toalha pro gato', k: 'bran' }, { t: 'Não se meter', k: 'frio' }],
   fim: {
     list: { r: 'De perto, o gato é listrado. Marrom e cinza. {a} disse “tá vendo?”. {b} disse “tá vendo?”. Foram embora {ab:juntos|juntas}, discutindo o nome do gato.', d: { a: 5, b: 5, t: 3, hap: 6 }, pj: 'o gato marrom e cinza', ob: 'um pelo do gato, colado com fita', lb: 'do gato marrom e cinza', me: 'O gato era listrado',
@@ -221,13 +221,13 @@ const ENG = 'Você atravessou uma ponte nova na estrada. A placa dizia o nome de
 arco('ponte', {
   ic: '🌉', n: 'A ponte de palito', min: 13, esc: 1,
   cast: (G, c) => { const g = B.chance(0.5) ? 'm' : 'f'; return Object.assign(c, { du: 1, x: { first: B.freshName(g, G.country), g }, xs: B.lastName(G.country) }); },
-  t1: 'Grupo sorteado', x1: 'Feira de ciências, grupos por sorteio: {vcs} e {x}, que corrige a fala dos outros e chama lanche de “refeição”. O trabalho é uma ponte de palito que aguente três quilos.',
+  h1: 'Feira de ciências em grupo', t1: 'Grupo sorteado', x1: 'Feira de ciências, grupos por sorteio: {vcs} e {x}, que corrige a fala dos outros e chama lanche de “refeição”. O trabalho é uma ponte de palito que aguente três quilos.',
   op1: [
     { t: 'Dividir em partes e não se falar', k: 'd', r: 'Vocês fizeram uma metade. {x} fez a outra. As metades têm larguras diferentes.', d: { hap: -1 } },
     { t: 'Deixar {x} mandar', k: 'm', r: '{x} trouxe um cronograma de onze páginas. A página 4 é sobre vocês.', d: { int: 2 } },
     { t: 'Marcar {nlu}', k: 'l', r: '{x} foi, limpou o lugar com um lenço antes de sentar e ficou até escurecer. Ninguém tinha convidado {x:ele|ela} para ficar até escurecer.', d: { karma: 2, t: 1 } }
   ],
-  t2: 'Dia da feira', x2: 'A ponte aguenta dois quilos. {x} se trancou no banheiro e não quer sair. A banca chega em dez minutos.',
+  h2: 'A ponte na feira de ciências', t2: 'Dia da feira', x2: 'A ponte aguenta dois quilos. {x} se trancou no banheiro e não quer sair. A banca chega em dez minutos.',
   op2: [{ t: 'Ir lá buscar', k: 'amig' }, { t: 'Apresentar sem {x:ele|ela}', k: 'sem' }, { t: 'Pôr o terceiro quilo e ver', k: 'cai' }],
   fim: {
     amig: { r: 'Você sentou no chão, do lado de fora da porta. {x} disse que já tinha feito trabalho com muito grupo, mas nunca com alguém. Saíram de lá com nota sete e uma pessoa a mais {nlu}.', d: { karma: 5, hap: 6, t: 3 }, pj: 'o cronograma de onze páginas {de x}', ob: 'a página 4 do cronograma {de x}', lb: 'do dia em que {x} entrou pra turma pela porta do banheiro', me: '{x} entrou para a turma',
@@ -249,14 +249,14 @@ arco('ponte', {
 // ======================================================================
 arco('time', {
   ic: '🥅', n: 'O pior time da escola', min: 13, max: 15, cond: G => !G.ft && !(G.career && G.career.fb), esc: 1, cast: (G, c) => Object.assign(c, dura()),
-  t1: 'Nove a zero', x1: 'O time da turma estreou no campeonato da escola e perdeu de nove a zero. {a}, no gol, acha que defendeu bem. Faltam onze jogos.',
+  h1: 'O time da turma', t1: 'Nove a zero', x1: 'O time da turma estreou no campeonato da escola e perdeu de nove a zero. {a}, no gol, acha que defendeu bem. Faltam onze jogos.',
   op1: [
     { t: 'Treinar toda tarde', k: 'tr', r: 'Vocês treinaram um mês inteiro. Perderam o seguinte de sete a zero. {c} fez um gráfico: nesse ritmo, empatam em março do ano que vem.', d: { hea: 3, t: 2 } },
     { t: 'Caprichar no uniforme', k: 'un', r: 'A mãe {de b} costurou os números. Acabou o três, então o time tem dois oitos. Na foto, parece time bom.', d: { hap: 3, t: 2 } },
     { t: 'Montar a maior torcida da escola', k: 'to', r: 'Vocês levaram tambor, faixa e parente. Perderam de dez. A torcida cantou até o zelador apagar a luz.', d: { hap: 4, pop: 3, t: 2 } }
   ],
   mei: ['Um time de outra escola pediu amistoso com o de vocês. Estavam precisando de confiança.', 'O time da turma chegou a quinze derrotas seguidas. {b} mandou fazer uma faixa comemorativa.'],
-  t2: 'Trinta segundos', x2: 'Último jogo. Dez a zero pra eles, e vocês ainda não fizeram um gol na vida. {b} recebe a bola na frente da área. O goleiro está agachado, amarrando o cadarço.',
+  h2: 'O último jogo do time', t2: 'Trinta segundos', x2: 'Último jogo. Dez a zero pra eles, e vocês ainda não fizeram um gol na vida. {b} recebe a bola na frente da área. O goleiro está agachado, amarrando o cadarço.',
   op2: [{ t: 'Gritar “CHUTA!”', k: 'gol' }, { t: 'Avisar o goleiro', k: 'fair' }, { t: 'Fechar os olhos', k: 'trave' }],
   fim: {
     gol: { r: 'Gol. Dez a um. Vocês deram a volta olímpica, {b} foi {b:carregado|carregada} e {a} chorou {a:abraçado|abraçada} na trave. O campeão esperou vinte minutos para receber a taça.', d: { hap: 9, t: 5, pop: 4 }, pj: 'o dez a um', ob: 'um pedaço da rede do único gol', lb: 'do único gol da história do time, {de b}', me: 'O único gol do time da turma',
@@ -274,13 +274,13 @@ arco('time', {
 const resiste = p => () => (B.chance(p) ? 'fica' : 'cai');
 arco('arvore', {
   ic: '🌳', n: 'O X na árvore', min: 13, cast: (G, c) => Object.assign(c, { du: 1 }),
-  t1: 'O X', x1: 'Pintaram um X na árvore que faz sombra {ar}. {a} foi perguntar na prefeitura. Corte marcado para depois das férias.',
+  h1: 'A árvore marcada para cortar', t1: 'O X', x1: 'Pintaram um X na árvore que faz sombra {ar}. {a} foi perguntar na prefeitura. Corte marcado para depois das férias.',
   op1: [
     { t: 'Fazer um abaixo-assinado', k: 'as', r: 'Trezentas e doze assinaturas. Quarenta são {de b}, cada uma com uma letra.', d: { karma: 2, t: 2 } },
     { t: 'Contar tudo o que mora nela', k: 'ce', r: 'Oito ninhos, um enxame pequeno, catorze orquídeas e uma pipa de antes de vocês nascerem. {c} anotou até as formigas, por alto.', d: { int: 3, t: 2 } },
     { t: 'Pintar um X em todas as árvores da rua', k: 'xx', r: 'Na segunda, a rua inteira tinha X. O caminhão parou, o motorista contou, ligou para alguém e foi embora. Era tinta que sai com água.', d: { hap: 5, t: 3 } }
   ],
-  t2: 'O caminhão voltou', x2: 'Três homens, uma serra e um papel carimbado. A turma chegou antes, de pijama.',
+  h2: 'O corte da árvore', t2: 'O caminhão voltou', x2: 'Três homens, uma serra e um papel carimbado. A turma chegou antes, de pijama.',
   op2: [{ t: 'Tomar café da manhã embaixo dela', k: resiste(0.55) }, { t: 'Ler em voz alta o nome de tudo que mora ali', k: resiste(0.6) }, { t: 'Pedir um galho antes', k: 'muda' }],
   fim: {
     fica: { r: 'O chefe olhou pra vocês, olhou o relógio e aceitou um café. Às onze ligaram da prefeitura: cancelado. O X ficou. A árvore também.', d: { hap: 8, karma: 4, t: 5 }, pj: 'o café da manhã embaixo do X', ob: 'uma folha da árvore do X', lb: 'do café da manhã embaixo do X', me: 'A árvore do X ficou de pé',
@@ -297,14 +297,14 @@ arco('arvore', {
 // ======================================================================
 arco('bilhete', {
   ic: '📖', n: 'O bilhete da página 88', min: 13, cast: (G, c) => Object.assign(c, dura(), { y: G.year - B.rand(48, 54) }),
-  t1: 'Página 88', x1: 'Dentro de um livro da biblioteca, {a} achou um bilhete de {y}: “Domingo, às quatro, no banco do chafariz. Se você não vier, eu entendo.” Pelo carimbo, ninguém pegou o livro desde então.',
+  h1: 'O bilhete no livro da biblioteca', t1: 'Página 88', x1: 'Dentro de um livro da biblioteca, {a} achou um bilhete de {y}: “Domingo, às quatro, no banco do chafariz. Se você não vier, eu entendo.” Pelo carimbo, ninguém pegou o livro desde então.',
   op1: [
     { t: 'Procurar quem devolveu o livro', k: 'pr', r: 'A ficha tem um nome só: Aurora. Vocês acharam onze Auroras na cidade. {b} ligou para todas e ganhou três convites para almoçar.', d: { int: 2, t: 2 } },
     { t: 'Ir ao banco no domingo, às quatro', k: 'ba', r: 'Vocês foram. No banco havia um senhor com um saco de pipoca. Ninguém disse nada. No domingo seguinte, ele estava lá de novo.', d: { hap: 3, t: 2 } },
     { t: 'Responder e devolver o livro à estante', k: 're', r: 'Vocês escreveram “eu vim” e puseram o livro de volta. Três semanas depois, a resposta não estava mais lá.', d: { hap: 3, t: 2 } }
   ],
   mei: ['{c} montou um mapa das Auroras da cidade, com barbante. Tirou uma: era uma sorveteria.', 'Investigação do bilhete, sexto mês. {b} já conhece todos os domingos do banco do chafariz pelo nome.'],
-  t2: 'Aurora', x2: 'Demorou, mas acharam. Aurora tem 71 anos e mora a quatro ruas dali. Devolveu o livro sem terminar, naquele ano. Nunca soube do bilhete.',
+  h2: 'A dona do bilhete', t2: 'Aurora', x2: 'Demorou, mas acharam. Aurora tem 71 anos e mora a quatro ruas dali. Devolveu o livro sem terminar, naquele ano. Nunca soube do bilhete.',
   op2: [{ t: 'Entregar o bilhete', k: 'entr' }, { t: 'Perguntar quem escreveria uma coisa dessas', k: 'perg' }, { t: 'Pôr o bilhete de volta na página 88', k: 'deix' }],
   fim: {
     entr: { r: 'Ela leu de pé, duas vezes, e perguntou que dia era. Domingo. Eram três e meia. Aurora foi buscar o casaco. O resto vocês viram de longe: um banco, dois velhos, um saco de pipoca.', d: { hap: 9, karma: 5, t: 5 }, pj: 'o saco de pipoca', ob: 'a cópia do bilhete de {y}', lb: 'dos dois velhos no banco do chafariz', me: 'O bilhete de {y} foi entregue',
@@ -321,14 +321,14 @@ arco('bilhete', {
 // ======================================================================
 arco('firma', {
   ic: '📇', n: 'A firma de serviços gerais', min: 13, max: 15, cast: (G, c) => Object.assign(c, dura()),
-  t1: 'Serviços Gerais', x1: '{a} mandou fazer cem cartões: “{nome}, Serviços Gerais”. Esqueceu de dizer quais serviços. O telefone tocou.',
+  h1: 'A firma da turma', t1: 'Serviços Gerais', x1: '{a} mandou fazer cem cartões: “{nome}, Serviços Gerais”. Esqueceu de dizer quais serviços. O telefone tocou.',
   op1: [
     { t: 'Achar bicho perdido', k: 'bic', r: 'Três cachorros em duas semanas, e um papagaio que ninguém tinha perdido. A firma está com um papagaio.', d: { t: 2, hap: 3 } },
     { t: 'Escrever pedido de desculpa por encomenda', k: 'des', r: 'Oito cartas no primeiro mês. {b} escreve, {c} acerta o tom e você corta o “mas”. Sempre tem um “mas”.', d: { t: 2, int: 2 } },
     { t: 'Ficar na fila pelos outros', k: 'fil', r: 'Vocês cobram por hora e levam banquinho. {a} já tem amigos em quatro filas.', d: { t: 2, hap: 2 } }
   ],
   mei: ['A firma da turma contratou o primeiro estagiário. Ele tem 9 anos e pediu para ver o contrato.', 'Balanço anual da firma: entrou o preço de um lanche, saiu o preço de dois. {c} chamou de investimento.'],
-  t2: 'Um cliente difícil', x2: {
+  h2: 'Um cliente da firma da turma', t2: 'Um cliente difícil', x2: {
     bic: 'O cachorro que a firma achou na quinta é o mesmo que achou na segunda. Você descobriu por quê: {a} anda abrindo o portão dele.',
     des: 'O cliente de hoje é o pai {de b}. Quer uma carta para a mulher. Ele não sabe que a firma é de vocês, e {b} está lendo o pedido por cima do seu ombro.',
     fil: 'Seis horas de fila, de madrugada, para um cliente que pagou o dobro. A porta abriu e {c} leu a placa: “Vacinação de gatos”. O cliente queria ingresso pro circo.'
@@ -361,14 +361,14 @@ const ART = { 'Rio de Janeiro': 'o', Recife: 'o', Porto: 'o', Cairo: 'o' };
 arco('mudanca', {
   ic: '📦', n: 'O ano sem {a}', min: 13, max: 15, cond: G => G.evDone.tn_amigo_muda == null && IG.perto().length >= 3,
   cast: (G, c) => { const cs = ((B.COUNTRIES[G.country] || {}).cities || []).filter(x => x !== G.city); if (!cs.length) return null; const ci = B.pick(cs); return Object.assign(c, { du: 2, ci, pci: (ART[ci] ? 'pro ' : 'pra ') + ci }); },
-  t1: 'Caixas', x1: '{a} contou olhando para o chão: a família se muda {pci} no mês que vem. Falou rápido, para acabar logo.',
+  h1: 'As caixas da mudança {de a}', t1: 'Caixas', x1: '{a} contou olhando para o chão: a família se muda {pci} no mês que vem. Falou rápido, para acabar logo.',
   op1: [
     { t: 'Prometer uma carta por mês', k: 'c', r: 'No último dia, {a} entregou a você uma chave e disse que era {dlu}. Nunca teve fechadura ali. Você guardou.', d: { a: 8, hap: -3 } },
     { t: 'Fazer uma festa em que ninguém fala do assunto', k: 'f', r: 'Ninguém falou. Às onze, {b} perguntou quem ia ficar com o lugar {de a} {nlu}. A festa acabou ali.', d: { a: 5, t: 3, hap: -2 } },
     { t: 'Ajudar a embrulhar as caixas', k: 'e', r: 'Você escreveu “FRÁGIL” em todas, inclusive na dos travesseiros. {a} contou depois que foi a única que abriu com cuidado.', d: { a: 8, hap: -2 } }
   ].map(o => Object.assign(o, { f: (G, c) => { const am = AM.state(G); am.lg[c.a.id] = [c.ci, 0, G.year]; am.mk.push([G.year, 'lg', c.a.id]); } })),
   mei: ['Chegou um envelope {de a}. Dentro, a foto de uma calçada qualquer, com um X, e uma frase atrás: “Candidata a nosso lugar.”'],
-  t2: 'Rodoviária', x2: 'Um ano e pouco depois, {a} vem passar o feriado. A turma chegou na rodoviária com duas horas de antecedência e agora ninguém sabe o que dizer.',
+  h2: 'A visita {de a}', t2: 'Rodoviária', x2: 'Um ano e pouco depois, {a} vem passar o feriado. A turma chegou na rodoviária com duas horas de antecedência e agora ninguém sabe o que dizer.',
   op2: [{ t: 'Usar {cod}', k: 'cod' }, { t: 'Perguntar tudo de uma vez', k: 'volta' }, { t: 'Pegar a mala e ficar {quieto|quieta}', k: 'mala' }],
   fim: {
     cod: { r: '{a} respondeu antes de descer do ônibus. Foram quatro dias quase sem dormir. Na despedida, deixou a escova de dentes na sua casa, “para guardar lugar”.', d: { a: 14, t: 4, hap: 7 }, pj: 'a escova de dentes {de a}', ob: 'uma escova de dentes', lb: 'da escova de dentes que {a} deixou para guardar lugar', me: '{a} veio passar o feriado',
@@ -385,7 +385,7 @@ arco('mudanca', {
 // PRIMEIRAS VEZES: as que viram cena
 // ======================================================================
 pv({
-  k: 'cavalo', ic: '🐴', min: 14, max: 17, t: 'Primeiro emprego', cond: G => !G.job && !flag('k_primeiro_emprego'),
+  k: 'cavalo', ic: '🐴', min: 14, max: 17, dx: 'Emprego de férias: meio cavalo', t: 'Primeiro emprego', cond: G => !G.job && !flag('k_primeiro_emprego'),
   cast: (G, c) => Object.assign(c, { v: B.fmt(B.price(800)) }), guarda: (c, i) => [i],
   x: 'Férias. Você e {a} conseguiram trabalho na inauguração de um mercado. A vaga é de cavalo. A fantasia é uma só.',
   me: 'Primeiro emprego: metade de um cavalo', f: () => { B.setFlag('k_primeiro_emprego', 'cavalo'); B.money(B.price(800)); },
@@ -396,7 +396,7 @@ pv({
   ]
 });
 pv({
-  k: 'fora', ic: '💔', min: 13, max: 16, t: 'Incrível', cond: () => !B.partner(),
+  k: 'fora', ic: '💔', min: 13, max: 16, dx: 'O fora que você levou', t: 'Incrível', cond: () => !B.partner(),
   cast: (G, c) => { const g = B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : B.g('f', 'm'); return Object.assign(c, { x: { first: B.freshName(g, G.country), g } }); }, guarda: c => [c.x.first, c.x.g],
   x: 'Você ensaiou três dias e disse {pra x}, {nlu}, que gostava {x:dele|dela}. {x} respondeu que você é {um amigo|uma amiga} incrível. Um cachorro viu tudo.',
   me: 'Primeira decepção: {x}',
@@ -423,7 +423,7 @@ const motivo = G => {
   return B.pick(['Cansei um pouco. Já passa.', 'Tocou uma música.', 'Não sei. Acho que juntou.']);
 };
 pv({
-  k: 'choro', ic: '🚰', min: 12, max: 17, t: 'A torneira aberta', cond: G => { const r = IG.resp(G); return !!r && ['mae', 'pai', 'avo', 'padrasto'].includes(r.rel); },
+  k: 'choro', ic: '🚰', min: 12, max: 17, dx: '{R} chorando na cozinha', t: 'A torneira aberta', cond: G => { const r = IG.resp(G); return !!r && ['mae', 'pai', 'avo', 'padrasto'].includes(r.rel); },
   cast: (G, c) => { const p = G.npcs.filter(x => x.alive && !x.away && x.rel === 'pai')[0]; if (p && B.chance(0.6)) c.r = p; c.mo = motivo(G); return c; }, guarda: (c, i) => [c.r.id, i],
   x: 'Você entrou na cozinha sem fazer barulho. {R} chorava em pé, com a torneira aberta para ninguém ouvir. Você nunca tinha visto.',
   me: 'Viu {r} chorar pela primeira vez',

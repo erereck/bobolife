@@ -70,7 +70,7 @@ B.on('afterYear', G => {
 
 // descoberta da orientação na adolescência
 B.ev({
-  id: 'd_orientacao', min: 13, max: 17, p: 0.3, cond: G => G.me.orient !== 'h', icon: '🌈', title: 'Descoberta',
+  id: 'd_orientacao', min: 13, max: 17, p: 0.3, cond: G => G.me.orient !== 'h', icon: '🌈', dx: 'Contar de quem você gosta', title: 'Descoberta',
   text: G => G.me.orient === 'g' ? `Você percebeu que se sente atraíd${B.o()} por pessoas do mesmo gênero. Tudo faz mais sentido agora.` : 'Você percebeu que se sente atraíd' + B.o() + ' por pessoas de mais de um gênero. Tudo faz mais sentido agora.',
   choices: [
     { t: 'Contar para a família', fx: G => { B.setFlag('out'); const ps = B.parents(); let txt = ''; if (B.chance(0.8)) { ps.forEach(p => B.bond(p, 8)); B.stat('hap', 12); txt = `Sua família te abraçou forte. ${B.npcs('mae').length ? 'Sua mãe' : 'Metade da família'} disse que "já sabia", e uma tia quer muito conhecer seu primeiro amor.`; } else { ps.forEach(p => B.bond(p, -6)); B.stat('hap', 2); txt = ps.length > 1 ? 'Seus pais disseram que precisam de um tempo para entender. Mas, no jantar seguinte, já estavam pesquisando sobre o assunto.' : ps.length ? `${B.gp(ps[0], 'Seu pai', 'Sua mãe')} disse que precisa de um tempo para entender. Mas, no jantar seguinte, já estava pesquisando sobre o assunto.` : 'Sua família disse que precisa de um tempo para entender. Mas, no jantar seguinte, já estava pesquisando sobre o assunto.'; } return { t: txt, c: /um tempo/.test(txt) ? '' : 'good' }; } },

@@ -287,7 +287,7 @@ const ctx = (G, s, extra) => {
   const gigs = BR_IDS.filter(x => TEAMS[x].sz === 'g' && x !== k);
   return Object.assign({
     k, rk: t.rv, T: t.s, R: r.s, cor: t.cor, st: t.st, cn: clName(k), M: t.m, Mc: cap(t.m), mg: mG(k), mdo: mDo(k), mao: mAo(k),
-    lgC: doC(lg), lgO: oC(lg), cpN: COMP[cp][1], o: B.o(), a: G.me.age, job: !!G.job, royal: !!G.royal && bo,
+    lgC: doC(lg), lgO: oC(lg), cpN: COMP[cp][1], o: B.o(), a: G.me.age, job: !!G.job && !(B.sys.emprego && B.sys.emprego.aut(G)), royal: !!G.royal && bo,
     n: s.ul == null ? -1 : G.year - s.ul, pl: s.cs || '1 a 0', cr: s.cr, f: rivalFriend(G),
     by, byq: by ? quem(by) : '', bydq: by ? doQ(by) : '', dn: divN(k, s.d), d0: s.d, pos: B.rand(5, 15),
     gig: nm(B.pick(gigs)), emc: emC(G.city), yrs: G.year - (s.y0 || G.birthYear || G.year),
@@ -474,7 +474,11 @@ const FRAME = {
   ab: [
     (c, bom) => `📱 De longe, pelo celular e no meio da madrugada: ${c}. ${bom ? 'Você comemorou em silêncio, com o punho fechado, pra não acordar o prédio.' : 'Você ficou olhando pro teto até o dia clarear.'}`,
     (c, bom) => `📱 Longe de casa, a notícia chegou numa notificação: ${c}. ${bom ? 'Você mostrou o vídeo do gol pros vizinhos, que não entenderam nada e fingiram animação.' : 'Ninguém em volta entendeu por que você estava de luto numa terça-feira.'}`,
-    (c, bom, x) => `📱 No grupo de brasileiros ${x.emc}, alguém mandou primeiro: ${c}. ${bom ? 'O grupo virou carnaval por mensagem.' : 'O grupo ficou em silêncio por dois dias.'}`
+    (c, bom, x) => `📱 No grupo de brasileiros ${x.emc}, alguém mandou primeiro: ${c}. ${bom ? 'O grupo virou carnaval por mensagem.' : 'O grupo ficou em silêncio por dois dias.'}`,
+    (c, bom, x) => `📱 Você achou uma transmissão que travava a cada três minutos e viu quase tudo: ${c}. ${bom ? 'O gol você viu parado, mas viu.' : `Na derrota do ${x.T}, a imagem não travou nenhuma vez.`}`,
+    (c, bom) => `📱 Chegou um áudio de casa, com a televisão ao fundo: ${c}. ${bom ? 'Eram quarenta segundos de grito. Você ouviu inteiro, duas vezes.' : 'Eram quarenta segundos de suspiro. Você ouviu inteiro.'}`,
+    (c, bom, x) => `📱 O jogo caiu bem no meio do expediente, por causa do fuso: ${c}. ${bom ? 'Você comemorou no banheiro, com a torneira aberta.' : `Você contou a um colega, que perguntou, com educação, se ${x.T} era uma cidade.`}`,
+    (c, bom) => `📱 A notícia atravessou o fuso e te achou na fila do mercado: ${c}. ${bom ? 'Você sorriu para o caixa, que sorriu de volta sem saber por quê.' : 'Você pagou, esqueceu a sacola e voltou para buscar.'}`
   ],
   sp: [
     (c, bom) => `🛰️ A notícia chegou a Marte com vinte minutos de atraso: ${c}. ${bom ? 'Você comemorou flutuando, o que é bem mais difícil do que parece.' : 'Pela janela, só poeira vermelha. Combinou com o momento.'}`
@@ -649,7 +653,7 @@ const people = (G, s, x) => {
       if (k.age > 2) k.tcB = 1;
     }
     if (!k.tcB) {
-      if (my && k.tc === my && x) { if (sayP(G, s, 'kbat', k.age < 1 ? [KBAT[0], KBAT[1], KBAT[3]] : k.age < 2 ? [KBAT[1], KBAT[2]] : [KBAT[0], KBAT[1]], [k, x])) k.tcB = 1; }
+      if (my && k.tc === my && x) { if (sayP(G, s, 'kbat', k.age < 1 ? [KBAT[0], KBAT[1], KBAT[3]] : k.age < 2 ? (G.gv && G.gv.nvY === G.year ? [KBAT[1]] : [KBAT[1], KBAT[2]]) : [KBAT[0], KBAT[1]], [k, x])) k.tcB = 1; }
       if (k.age >= 2) k.tcB = 1;
     }
     if (k.tcK || k.age < 7) continue;
@@ -1173,7 +1177,7 @@ B.ev({
   cond: G => { const s = S0(G), k = myT(G); return !!k && !TEAMS[k].bo && !s.vc && s.fv < 85 && livre(G) && !fora(G) && popOk(G) && !(s.yk && s.yk.y === G.year && ['tit', 'lib', 'copa', 'ace'].includes(s.yk.k)); },
   setup: G => {
     const s = st(G), my = s.t;
-    const fr = B.friends().filter(p => !p.away && p.age >= 10 && isT(p.tc) && p.tc !== my && !TEAMS[p.tc].bo);
+    const fr = B.friends().filter(p => B.perto(p) && p.age >= 10 && isT(p.tc) && p.tc !== my && !TEAMS[p.tc].bo);
     const f = fr.find(p => p.tc === rv(my)) || (fr.length ? B.pick(fr) : null);
     const nt = f ? f.tc : rv(my);
     const n = s.ul == null ? -1 : G.year - s.ul;

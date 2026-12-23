@@ -734,7 +734,7 @@ const falasChave = (G, b, e) => {
   const bl = e.bl ? T(pk('chP', X.CHAVE.papel), k) : T(pk('chS', X.CHAVE.sempapel), k);
   return { P, bl, bi: e.bl || '', de: ant.n, anos };
 };
-B.ev({ id: 'em_chaves', p: 0, once: false, min: 16, max: 130, icon: '🔑', title: 'As chaves',
+B.ev({ id: 'em_chaves', p: 0, once: false, min: 16, max: 130, icon: '🔑', dx: 'As chaves da empresa', title: 'As chaves',
   setup: G => { const s = st(G), b = acha(G, s.pk); if (!b) return null; const e = EM.e(G, b), f = falasChave(G, b, e); return { u: b.uid, f }; },
   text: (G, c) => c.f.P.concat([c.f.bl + (c.f.bi ? ' “' + c.f.bi + '”' : '')]).join(' '),
   choices: [

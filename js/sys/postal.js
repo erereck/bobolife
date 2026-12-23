@@ -101,7 +101,7 @@ const fixa = (G, c) => {
 const semNum = t => String(t).replace(/\d+/g, '#'); // "31 anos juntos" e "32 anos juntos" são a mesma graça
 const boaSemente = (G, c) => { const L = le(G).c.slice(-14).filter(z => !z.r), ja = new Set(L.map(z => semNum(PT.fecho(ctx(G, z))))), tx = new Set(L.map(z => textoDe(G, z).split('\n')[0])); let s = novaSemente(); for (let n = 0; n < 14; n++) { const x = ctx(G, Object.assign({}, c, { s })), f = PT.fecho(x); if ((!f || !ja.has(semNum(f))) && (c.h || c.vai || !tx.has(PT.verso(x).split('\n')[0]))) break; s = novaSemente(); } return s; };
 // linha do diário que abre o cartão com um toque
-const linha = (G, c, t, cor = '') => { B.log(t, cor); marcaLinha(G, c, t); };
+const linha = (G, c, t, cor = '', dica) => { B.log(t, cor, dica); marcaLinha(G, c, t); };
 const marcaLinha = (G, c, t) => { const b = G.log[G.log.length - 1], it = b && b.items.slice().reverse().find(z => z.t === t); if (it && (!it.k || it.k === 'm')) { it.k = 'pc'; it.pc = c.s; } };
 const corta = t => { const u = t.split('\n')[0]; return u.length > 150 ? u.slice(0, u.lastIndexOf('. ', 150) + 1) || u.slice(0, 147) + '…' : u; };
 const frase = (G, c) => { const cq = comQuem(G, c); return PT.troca(B.freshPick('pc_dia', PT.DIARIO), { d: (f => (f.al && PT.ALT[f.al]) || D[c.i])(final(G, c)), com: cq, v: '\u0001' }).replace('\u0001', corta(textoDe(G, c))); };
@@ -301,7 +301,7 @@ const correio = G => {
     const i = B.pick(IDS.filter(z => D[z].gr !== 'm')), k = poe(G, { i, y: G.year, a: p.age, a2: G.me.age, t: 'so', q: [], s: novaSemente(), de: p.id, r: tx + '\nP.S.: também viajei. Olha a minha cara.', x: 1 });
     linha(G, k, `O carteiro trouxe um cartão ${D[i].de}. Era ${p.first}, respondendo o seu: “${tx}”`, 'good'); return true;
   }
-  linha(G, c, B.chance(0.2) && cl !== 'amor' ? PT.troca(B.freshPick('pc_cor', PT.CORREIO), { p: p.first }) + ` A resposta: “${tx}”` : `${B.relName(p)[0] === B.relName(p)[0].toUpperCase() && ['mae', 'pai', 'avo'].includes(cl) ? 'Resposta de ' + p.first : p.first + ' respondeu'}, sobre o cartão ${D[c.i].de}: “${tx}”`, 'good');
+  linha(G, c, B.chance(0.2) && cl !== 'amor' ? PT.troca(B.freshPick('pc_cor', PT.CORREIO), { p: p.first }) + ` A resposta: “${tx}”` : `${B.relName(p)[0] === B.relName(p)[0].toUpperCase() && ['mae', 'pai', 'avo'].includes(cl) ? 'Resposta de ' + p.first : p.first + ' respondeu'}, sobre o cartão ${D[c.i].de}: “${tx}”`, 'good', { e: 2 });
   return true;
 };
 
