@@ -783,7 +783,7 @@ L({
 const nuncaSaiu = G => !(G.flags.trips || G.flags.tr_mochila || G.flags.tr_fora || G.flags.countries) && (!G.ln || !G.ln.c0 || G.ln.c0 === G.city);
 L({
   id: 'raiz', n: 'O pé na esquina', m: 'Criou raiz na esquina', r: 1, sec: 1, min: 80, s: G => (nuncaSaiu(G) ? {} : null), prog: G => (nuncaSaiu(G) ? [Math.min(80, G.me.age), 80] : null),
-  t: G => `Você tem ${G.me.age} anos e nunca saiu ${B.deCid(G.city)}. Hoje o asfalto cedeu um pouquinho na esquina e apareceu uma raiz. Saía do seu sapato. Passava pela padaria, pela escola, dava a volta no quarteirão. O poste te cumprimentou, de colega para colega.`,
+  t: G => `Você tem ${G.me.age} anos e nunca se mudou ${B.deCid(G.city)}. Hoje o asfalto cedeu um pouquinho na esquina e apareceu uma raiz. Saía do seu sapato. Passava pela padaria, pela escola, dava a volta no quarteirão. O poste te cumprimentou, de colega para colega.`,
   de: (G, c, q) => `Hoje apareceu uma raiz saindo do seu sapato. Na altura da padaria ela se enroscava em outra, mais antiga, com uma plaquinha: ${q.nome}, ${q.ano}. ${q.d}`,
   op: [
     ['Puxar o pé com cuidado', () => F('Você puxou o pé. A raiz veio um pouco, e com ela veio o toldo da padaria, duas janelas e um pedaço da missa das sete. Você devolveu. A esquina suspirou, e cada coisa foi para o lugar.')],

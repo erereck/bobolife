@@ -85,7 +85,7 @@ const COD = IG.COD = {
     lu: 'Na volta do enterro {de p}, {a} tocou a campainha da casa {dele p}: três toques, pausa, mais um. Vocês esperaram na calçada o tempo de alguém descer.' },
   assob: { n: 'o assobio de duas notas', t: 'Um assobio de duas notas, a segunda desafinada', s: 'estou aqui', r: '{b} não sabe assobiar. Faz bico e fala “fiu, fiu”. Ficou valendo também.',
     ad: 'No corredor dos congelados, alguém assobiou duas notas, a segunda desafinada. Você virou antes de pensar. Era {a}, com um carrinho cheio de lasanha.',
-    ca: 'Na hora do “aceito”, veio lá do fundo um “fiu, fiu” falado. {b} nunca aprendeu a assobiar.',
+    ca: 'Na hora do “aceito”, veio lá do fundo um “fiu, fiu” falado. Você nem precisou virar para saber quem era.',
     lu: 'No enterro {de p}, {a} assobiou as duas notas, a segunda desafinada. Um passarinho respondeu. Ninguém olhou para ninguém, por educação.' },
   chuva: { n: 'o “tá chovendo aí?”', t: 'Perguntar “tá chovendo aí?”', s: 'me tira daqui', r: 'Funcionou no mesmo dia: {a} ligou da casa de uma tia, perguntou da chuva, e vocês inventaram uma prova para segunda.',
     ad: 'No meio de um almoço que não acabava, chegou a mensagem {de a}: “Tá chovendo aí?” Fazia sol. Você disse que precisava atender.',
@@ -508,7 +508,7 @@ B.on('year', G => {
   const am = AM.state(G);
   for (const p of AM.membros()) {
     if (p.alive || am.dd.includes(p.id) || !AMIG.includes(p.rel) || p.deathYear !== G.year || G.me.age < 16) continue;
-    const vs = B.shuffle(gente().filter(q => AMIG.includes(q.rel))); if (!vs.length || G.ig.ec.lu === G.year || !B.chance(0.7)) continue;
+    const vs = B.shuffle(gente().filter(q => AMIG.includes(q.rel))); if (!vs.length || G.ig.ec.lu || !B.chance(0.7)) continue;
     am.dd.push(p.id); G.ig.ec.lu = G.year;
     if (!am.mo.includes(p.id)) { am.mo.push(p.id); am.mk.push([G.year, 'mor', p.id]); }
     if (p.rel === 'amigo') B.memory(`${p.first}, da turma “${am.nm}”, partiu`, '🕯️', p.id);
@@ -529,7 +529,7 @@ B.on('year', G => {
 // ======================================================================
 // REENCONTROS DE 20 E 40 ANOS: cada um do jeito que a vida deixou
 // ======================================================================
-const prof = p => { const j = String(p.job || '').replace(/\(.*?\)/g, '').trim(); if (!j || /^(Desempregad|Estud|Do lar)/i.test(j)) return ''; return /^(Aposentad|\dº )/.test(j) ? j.toLowerCase() : j.charAt(0).toLowerCase() + j.slice(1); };
+const prof = p => { const j = String(p.job || '').replace(/\(.*?\)/g, '').trim(); if (!j || /^(Desempregad|Estud|Do lar)/i.test(j)) return ''; return /^[A-Z]{2}/.test(j) ? j : /^(Aposentad|Guarda-|\dº )/.test(j) ? j.toLowerCase() : j.charAt(0).toLowerCase() + j.slice(1); };
 const lembra = (G, s) => {
   const L = s.done.map(d => ({ d, F: fimDe(d) })).filter(x => x.F && x.F.lb);
   if (!L.length) return null;

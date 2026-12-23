@@ -126,12 +126,12 @@ C('sc_formatura_2', [
 const vaga = c => ({ cargo: V.low(B.jt(c.d.ladder[0][0])), sal: R$(P(c.d.ladder[0][1])) });
 const quemInd = c => (c.p ? N(c.p) : `${c.inv[1]}, ${c.inv[2]},`);
 const temV = (G, c) => !!(c && c.d && c.d.ladder && c.d.ladder[0] && (c.p || c.inv));
-C('ph_vaga', [
+(B.tarde || (f => f()))(() => C('ph_vaga', [ // amizades.js mexe neste evento antes e pode chegar depois (as ondas do index.html)
   { q: temV, i: '📌', t: 'Papel de poste', x: (G, c) => { const v = vaga(c); return `${B.cap(quemInd(c))} arrancou do poste o anúncio inteiro, com as tirinhas de telefone e tudo, “para ninguém ligar antes”. Já ligou, já falou bem de você e já combinou o horário. A vaga é de ${v.cargo}. Salário inicial: ${v.sal} por ano.`; } },
   { q: temV, i: '🪪', t: 'Crachá provisório', x: (G, c) => { const v = vaga(c); return `Tem um crachá provisório com o seu nome numa portaria onde você nunca entrou. Foi ideia ${c.p ? V.de(c.p) : gp({ g: c.inv[0] }, 'do ', 'da ') + c.inv[1]}, que indicou você para a vaga de ${v.cargo} e esqueceu de avisar. Começa quando você quiser, de preferência hoje. Salário inicial: ${v.sal} por ano.`; } },
   { q: temV, i: '📄', t: 'O currículo revisado', x: (G, c) => { const v = vaga(c); return `${B.cap(quemInd(c))} refez o seu currículo sem perguntar. Agora você tem “perfil de liderança” e fala um inglês “quase”. Funcionou: chamaram para a vaga de ${v.cargo}. Salário inicial: ${v.sal} por ano.`; } },
   { q: temV, i: '☂️', t: 'Conversa de ponto de ônibus', x: (G, c) => { const v = vaga(c); return `Chovia, o ônibus não vinha, e ${quemInd(c)} puxou assunto com a pessoa do lado. A pessoa do lado precisava contratar. Quando o ônibus chegou, você já tinha uma vaga de ${v.cargo} à sua espera. Salário inicial: ${v.sal} por ano.`; } }
-]);
+]));
 const quemA = c => `${c.q.first} (${c.q.age} anos${c.q.job ? ', ' + V.low(c.q.job) : ''})`;
 const temQ = (G, c) => !!(c && c.q && c.q.first);
 C('ph_amor', [
@@ -291,7 +291,7 @@ C('a_vizinho_festa', [
     { t: 'Ensinar uma segunda música', fx: () => { S('hap', 3); S('karma', 2); return ok('Você batucou na mesa, ele copiou, e no fim do mês tinha duas músicas. A segunda é mais baixa. O vizinho trouxe um bolo.'); } },
     { t: 'Dar um violão de presente', fx: () => { if (B.cash() < P(250)) { S('hap', 1); return 'Você não tinha dinheiro para um violão. Deu uma flauta de feira. Foi um erro técnico.'; } B.money(-P(250)); S('hap', 2); return 'Ele largou a bateria pelo violão. O irmão mais novo assumiu a bateria.'; } },
     { t: 'Mandar um presente para a tia', fx: () => { S('hap', 5); S('karma', -2); return 'Você descobriu o endereço dela e mandou um galo. Nunca houve resposta, mas a bateria foi vendida.'; } }] },
-  { i: '🎈', dx: 'A festa das nove da manhã', t: 'Parabéns às nove da manhã', x: 'Festa infantil na casa ao lado, sábado, nove da manhã. Tem trinta crianças, um palhaço com microfone e um pula-pula encostado no seu muro. Cabeças aparecem e somem na sua janela.', o: [
+  { q: G => !predio(G), i: '🎈', dx: 'A festa das nove da manhã', t: 'Parabéns às nove da manhã', x: 'Festa infantil na casa ao lado, sábado, nove da manhã. Tem trinta crianças, um palhaço com microfone e um pula-pula encostado no seu muro. Cabeças aparecem e somem na sua janela.', o: [
     { t: 'Dar tchau para as cabeças', fx: () => { S('hap', 5); return ok('Você deu tchau. Elas deram tchau, uma de cada vez, no ar. Às onze, alguém passou um prato de brigadeiro por cima do muro.'); } },
     { t: 'Conversar com o palhaço', fx: () => { S('hap', 2); S('karma', 1); return 'No intervalo, o palhaço fumava no portão, sem o nariz. Pediu desculpa pelo volume e contou que toca violoncelo.'; } },
     { t: 'Dormir no banheiro', fx: () => { S('hap', -1); return 'O banheiro é o único cômodo longe do muro. Você dormiu na banheira, ou no lugar onde ela ficaria.'; } }] },
@@ -342,9 +342,10 @@ CF.troca('crescer', d => d.title === 'Hora de crescer', [
   { f: () => ({ title: 'O fã cresceu também', text: 'Um menino de bigodinho pediu autógrafo e disse que ouvia você “quando era pequeno”. Você tem 14 anos. Talvez seja hora de trocar de estilo, em Carreira → Música.', choices: [{ t: 'Autografar e pensar no assunto' }] }) }
 ]);
 // "%o" vira "o" ou "a" conforme quem joga
-for (const k in CF.CARAS) CF.CARAS[k].forEach(c => {
+const comO = () => { for (const k in CF.CARAS) CF.CARAS[k].forEach(c => {
   const m = v => (typeof v === 'string' && v.includes('%o') ? () => v.replace(/%o/g, () => o()) : v);
   c.t = m(c.t); c.x = m(c.x);
   (c.o || []).forEach(h => { h.t = m(h.t); });
-});
+}); };
+comO(); if (B.tarde) B.tarde(comO); // e as caras de evento que ainda vai chegar
 })();

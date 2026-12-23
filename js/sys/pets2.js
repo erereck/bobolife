@@ -599,7 +599,7 @@ const LUTO_OBJ = { Cachorro: 'a coleira continua pendurada perto da porta', Gato
 B.ev({ id: 'pt_luto', min: 4, max: 120, p: 0.5, once: false, cond: G => { const l = G.petlife && G.petlife.loss; return !!l && !l.done && G.me.age - l.at <= 1; }, setup: G => ({ l: G.petlife.loss }), icon: '🕊️', dx: (G, c) => `Saudade de ${c.l.name}`, title: 'Saudade',
   text: (G, c) => `A casa ficou silenciosa demais sem ${c.l.name}. ${B.cap(LUTO_OBJ[c.l.sp] || 'o cantinho de sempre continua do mesmo jeito')}, e às vezes você ainda olha para lá.`,
   choices: [
-    { t: 'Fazer uma despedida no jardim, com flores', fx: (G, c) => { c.l.done = true; B.stat('hap', 6); B.stat('karma', 1); return ok(`Você plantou uma muda de ipê onde ${c.l.name} gostava de deitar. Toda primavera, ela floresce.`); } },
+    { t: () => (B.sys.home && B.sys.home.predio && B.sys.home.predio() ? 'Fazer uma despedida na praça, com flores' : 'Fazer uma despedida no jardim, com flores'), fx: (G, c) => { c.l.done = true; B.stat('hap', 6); B.stat('karma', 1); return ok(`Você plantou uma muda de ipê ${B.sys.home && B.sys.home.predio && B.sys.home.predio() ? 'na praça, perto do banco' : `onde ${c.l.name} gostava de deitar`}. Toda primavera, ela floresce.`); } },
     { t: 'Guardar uma lembrança numa caixinha', fx: (G, c) => { c.l.done = true; B.stat('hap', 4); return ok(`Uma foto, a plaquinha com o nome, um pouco de pelo. Quando aperta a saudade, você abre a caixinha e sorri.`); } },
     { t: 'Doar a ração e os brinquedos para um abrigo', fx: (G, c) => { c.l.done = true; B.stat('karma', 4); B.stat('hap', 4); return ok(`Os bichos do abrigo comeram bem naquela semana. ${c.l.name} ia gostar disso.`); } },
     { t: 'Adotar outro bichinho quando o coração deixar', fx: (G, c) => { c.l.done = true; const s = DOGCAT.includes(c.l.sp) ? c.l.sp : B.pick(DOGCAT); const k = B.addPet({ species: s, age: B.rand(1, 6) }); B.stat('karma', 4); B.stat('hap', 8); return ok(`Meses depois, você visitou um abrigo. Não para substituir (ninguém substitui), mas para dividir o amor que sobrou. ${k.first} te escolheu na hora.`); } }
@@ -615,7 +615,7 @@ B.ev({ id: 'pt_bode_rifa', min: 12, max: 85, p: 0.015, icon: '🐐', dx: 'O bode
   ] });
 
 // 23. pavão no quintal
-B.ev({ id: 'pt_pavao', min: 6, max: 95, p: 0.012, icon: '🦚', dx: 'O pavão no telhado', title: 'Visita ilustre',
+B.ev({ id: 'pt_pavao', min: 6, max: 95, p: 0.012, cond: () => !(B.sys.home && B.sys.home.predio && B.sys.home.predio()), icon: '🦚', dx: 'O pavão no telhado', title: 'Visita ilustre',
   text: 'Um pavão apareceu no seu quintal, abriu a cauda inteira e ficou desfilando como se fosse o dono do lugar.',
   choices: [
     { t: 'Procurar o dono', fx: () => { if (B.chance(0.6)) { const v = B.price(300); B.money(v); B.stat('karma', 2); return ok(`Ele tinha fugido de uma chácara vizinha. O dono veio buscar e te deu ${B.fmt(v)} de recompensa e uma pena de lembrança.`); } return 'Ninguém reclamou o pavão. Ele dormiu no seu muro e foi embora de manhã, como um hóspede de luxo que não paga a conta.'; } },
@@ -627,7 +627,7 @@ B.ev({ id: 'pt_pavao', min: 6, max: 95, p: 0.012, icon: '🦚', dx: 'O pavão no
 const capiArt = (cp, up) => (cp.g === 'f' ? (up ? 'A ' : 'a ') : (up ? 'O ' : 'o ')) + cp.name;
 const CAPI = [['Dona Capivalda', 'f'], ['Seu Capibaldo', 'm'], ['Capitu', 'f'], ['Josefina', 'f'], ['Bartolomeu', 'm'], ['Dona Zuleide', 'f']];
 const newCapi = () => { const n = B.pick(CAPI); return { name: n[0], g: n[1], visits: 1, met: B.age(), last: B.age(), gone: false }; };
-B.ev({ id: 'pt_capivara', min: 6, max: 95, p: 0.03, cond: G => !(G.petlife && G.petlife.capi), icon: '🦫', title: 'Uma amiga do lago',
+B.ev({ id: 'pt_capivara', min: 6, max: 95, p: 0.03, cond: G => !(G.petlife && G.petlife.capi), icon: '🦫', dx: 'A amizade com a capivara', title: 'Uma amiga do lago',
   text: 'No parque, uma capivara saiu da lagoa, sentou do seu lado no gramado e ficou ali, em paz, como quem já te conhecia de outras vidas.',
   choices: [
     { t: 'Dar um nome para ela', fx: () => { const cp = st().capi = newCapi(); cp.nm = 1; B.stat('hap', 4); return ok(`Você batizou: ${cp.name}. ${capiArt(cp, true)} piscou devagar, o que em capivarês significa "fechado".`); } },
@@ -641,8 +641,8 @@ B.ev({ id: 'pt_capivara_volta', min: 7, max: 110, p: 0.1, once: false, cond: G =
     if (cp.visits >= 10 && B.chance(0.5)) { cp.gone = true; B.stat('hap', 2); return `${capiArt(cp, true)} não apareceu este ano. O pessoal do parque contou que ${cp.g === 'f' ? 'ela' : 'ele'} está velhinh${cp.g === 'f' ? 'a' : 'o'}, curtindo a aposentadoria na beira do rio com a família. Foram ${cp.visits - 1} anos de visitas.`; }
     B.stat('hap', 3);
     if (cp.visits === 5) B.memory(`${cp.visits} anos de amizade com ${capiArt(cp)}, a capivara do parque`, '🦫');
-    if (cp.visits === 2 && !cp.nm) return `A capivara do lago voltou ao parque e sentou do seu lado de novo. Dessa vez você escolheu um nome: ${cp.name}. Ela piscou devagar.`;
-    if (cp.visits === 2) return `${capiArt(cp, true)} voltou ao parque e te reconheceu! Sentou do seu lado ${prev === G.me.age - 1 ? 'como no ano passado' : 'como da última vez'}.`;
+    if (cp.visits === 2 && !cp.nm) return `A capivara voltou e sentou do seu lado de novo. Dessa vez você escolheu um nome: ${cp.name}. Ela piscou devagar.`;
+    if (cp.visits === 2) return `${capiArt(cp, true)} voltou e te reconheceu! Sentou do seu lado ${prev === G.me.age - 1 ? 'como no ano passado' : 'como da última vez'}.`;
     return B.pick([`${capiArt(cp, true)} apareceu de novo, pontual como Copa do Mundo. Vocês dividiram uma tarde de sol.`, `${capiArt(cp, true)} voltou com um passarinho nas costas. Turma completa.`, `Você levou uma melancia para o parque e ${capiArt(cp)} surgiu na hora. Coincidência? Jamais.`, `${capiArt(cp, true)} virou celebridade do bairro e agora tem até placa no parque. Mas sempre senta do seu lado.`, `${capiArt(cp, true)} entrou na lagoa, saiu, sacudiu e te molhou inteir${B.o()}. Amizade é isso.`]);
   } });
 B.ev({ id: 'pt_capivara_familia', min: 8, max: 110, p: 0.25, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.visits >= 3; }, icon: '🦫', dx: 'Filhotes de capivara', title: 'A família cresceu',
@@ -735,7 +735,7 @@ B.ev({ id: 'pt_aniversario', min: 6, max: 110, p: 0.035, once: false, setup: nee
   ] });
 
 // 37. preço da ração
-B.ev({ id: 'pt_racao', min: 16, max: 100, p: 0.035, setup: need(null, p => p.species !== 'Peixe'), icon: '🥫', dx: 'O preço da ração', title: 'Ração de ouro',
+B.ev({ id: 'pt_racao', min: 16, max: 100, p: 0.035, setup: need(DOGCAT), icon: '🥫', dx: 'O preço da ração', title: 'Ração de ouro',
   text: 'O preço da ração subiu de novo. O pacote de 15 kg agora custa o mesmo que um rim.',
   choices: [
     { t: 'Continuar com a ração premium', fx: (G, c) => { const v = B.price(1200); B.money(-v); B.bond(c.p, 3); return `Mais ${B.fmt(v)} no ano. ${c.p.first} come melhor que você, e está tudo bem.`; } },

@@ -1153,7 +1153,7 @@ EV({
 });
 
 EV({
-  id: 'ya_concurso', min: 20, max: 30, p: 0.04,
+  id: 'ya_concurso', min: 20, max: 30, p: 0.04, cond: G => B.comum(G),
   setup: () => { const p = paiOuMae(); return p ? { p } : null; },
   icon: '📚', title: 'Faz um concurso!',
   text: (G, c) => `${B.cap(B.gp(c.p, 'seu pai', 'sua mãe'))} te mandou, pela 15ª vez, o link de um edital de concurso público: "Estabilidade, ${B.g('filho', 'filha')}! ESTABILIDADE!"`,

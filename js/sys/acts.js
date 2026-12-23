@@ -292,7 +292,7 @@ X.emigrate = async k => {
   if (B.sys.special && B.sys.special.endFor) B.sys.special.endFor(G, ['pol', 'edu', 'fb']); // mandato, matrícula e clube não atravessam a fronteira
   // o par: cônjuge vai junto; namoro/noivado decide na hora
   const pt = B.partner(); let ptTxt = '';
-  if (pt && pt.rel === 'conjuge') ptTxt = ` ${B.first(pt)} foi junto, com três malas e um pacote de farofa.`;
+  if (pt && pt.rel === 'conjuge') ptTxt = ` ${B.first(pt)} foi junto, com três malas e o travesseiro debaixo do braço.`;
   else if (pt) {
     const i = await UI().modal({ icon: '🧳', title: 'E o namoro?', text: `${B.first(pt)} ficou olhando suas malas em silêncio. Vai junto ${praLa} ou o amor fica no portão de embarque?`, choices: [{ t: `Chamar ${B.first(pt)} pra ir junto`, cls: 'primary' }, { t: 'Terminar com carinho antes de ir' }] });
     if (i === 0 && B.chance(B.clamp((pt.bond || 50) / 100 + (pt.rel === 'noivo' ? 0.25 : 0.1), 0.1, 0.95))) { B.bond(pt, 6); pt.livesWith = true; ptTxt = ` ${B.first(pt)} topou e foi junto. Amor com passaporte carimbado!`; }
@@ -305,7 +305,7 @@ X.emigrate = async k => {
   const langSkill = c.lang === 'en' ? 'ingles' : c.lang === 'es' ? 'espanhol' : c.lang === 'ja' ? 'japones' : null;
   if (langSkill && B.skill(langSkill) < 30) B.stat('hap', -6);
   B.incFlag('countries');
-  B.memory('Mudou-se para ' + c.name, c.flag);
+  B.memory((B.sys.travel && B.sys.travel.born && B.sys.travel.born(G) === k ? 'Voltou ' : 'Mudou-se ') + praLa, c.flag); // lido por filme.js, album.js, travel.js e senior.js
   return { t: `Você se mudou ${B.praCid(G.city)}, ${c.name} ${c.flag}! ${langSkill && B.skill(langSkill) < 30 ? 'Você não entende nada do que falam, mas sorri e acena.' : 'Vida nova!'}${ptTxt}`, icon: c.flag, c: 'good' };
 };
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BoboLife</title>
-<meta name="claude:search" content="BoboLife é um simulador de vida em texto, em português do Brasil: você nasce, aperta +1 ano e decide estudos, carreira, amores, crimes, fama e família até morrer e continuar como herdeiro. Visual amarelo e tomate com avatares que envelhecem, minijogos, conquistas e cemitério de vidas. Jogo de life sim no estilo de simuladores de vida para celular.">
+<meta name="claude:search" content="BoboLife é um simulador de vida em texto, em português do Brasil: você nasce, aperta +1 ano e decide estudos, carreira, amores, crimes, fama e família até morrer e continuar como herdeiro. Visual amarelo e tomate com avatares que envelhecem, minijogos, conquistas e uma estante com todas as vidas que você já viveu. Jogo de life sim no estilo de simuladores de vida para celular.">
 <meta name="theme-color" content="#ffc83d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@
           <button class="btn" id="btnQuick">🎲 Nascer agora (vida aleatória)</button>
           <div class="title-row">
             <button class="btn ghost" id="btnAch">Conquistas</button>
-            <button class="btn ghost" id="btnCem">Cemitério</button>
+            <button class="btn ghost" id="btnCem">Suas vidas</button>
             <button class="btn ghost" id="btnCfg">Ajustes</button>
           </div>
           <div class="title-row" id="titleExtra" style="min-height:100px"></div>
@@ -112,7 +112,7 @@
 <script src="js/ui.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/main.js"></script>
-<!-- segunda onda: js/core.js baixa em segundo plano e roda nesta ordem. Pacote novo é uma linha aqui dentro, antes de js/music.js; ninguém nasce nem continua uma vida antes da última -->
+<!-- o resto do jogo: js/core.js baixa em segundo plano e roda como se fosse nesta ordem. Pacote novo é uma linha aqui dentro, antes de js/sys/ese.js, e mais nada: veja o bloco "ondas", logo abaixo -->
 <template id="resto">
 <script src="js/events/kids.js"></script>
 <script src="js/events/adults.js"></script>
@@ -298,6 +298,21 @@
 <script src="js/sys/casal_txt.js"></script>
 <script src="js/sys/casal.js"></script>
 <script src="js/sys/casal_cenas.js"></script>
+<script src="js/sys/predio_txt.js"></script>
+<script src="js/sys/predio_arte.js"></script>
+<script src="js/sys/predio.js"></script>
+<script src="js/sys/sono_txt.js"></script>
+<script src="js/sys/sono_volta.js"></script>
+<script src="js/sys/sono_cena.js"></script>
+<script src="js/sys/sono.js"></script>
+<script src="js/sys/fama_txt.js"></script>
+<script src="js/sys/fama.js"></script>
+<script src="js/sys/seguro.js"></script>
+<script src="js/sys/vidas_txt.js"></script>
+<script src="js/sys/vidas.js"></script>
+<script src="js/sys/vidas_tela.js"></script>
+<script src="js/sys/feed_txt.js"></script>
+<script src="js/sys/feed.js"></script>
 <script src="js/sys/ese.js"></script>
 <script src="js/sys/ese_txt.js"></script>
 <script src="js/sys/ese_tela.js"></script>
@@ -306,6 +321,37 @@
 <script src="js/sys/menus.js"></script>
 <script src="js/ext.js"></script>
 </template>
+<!-- Quem pode esperar. O bebê nasce assim que chegam os arquivos de "cedo"; os de "tarde" chegam com ele já vivo, antes da idade "ate", e entram no lugar
+     deles na ordem ("abertura", no fim de js/core.js). "troca": função que um arquivo tarde embrulha e um cedo embrulha por cima.
+     PACOTE NOVO não precisa estar aqui. Se um arquivo do template faltar neste bloco, o jogo cai no caminho seguro: tudo em fila, ninguém nasce antes do
+     último arquivo. Fica certo, só que mais lento para nascer. Para o berço voltar: node ferramentas/ondas.js -->
+<script type="application/json" id="ondas">
+{
+ "ate": 4,
+ "cedo": "events/kids ai data/more events/raiz events/school2 events/holidays events/flavor events/phases sys/relations sys/pets2 sys/daily sys/heirloom sys/growth sys/goals sys/military sys/ach2 sys/home sys/kids2 sys/destiny sys/album sys/escola sys/cidades events/infancia sys/saude2 sys/cidadania sys/cozinha sys/time sys/rival sys/diario sys/futuro sys/espelho sys/sitiocena sys/sitiotxt sys/sitio sys/sitiotela sys/misterio_casos sys/misterio sys/arvore_txt sys/arvore sys/descoberta sys/comodo_des sys/comodo_obj sys/comodo_cena sys/comodo_txt sys/comodo sys/paisagem_cidades sys/paisagem_arte sys/paisagem_cena sys/paisagem sys/quintal sys/quintal_cenas sys/frescor sys/frescor_caras sys/frescor_linhas sys/bairro_txt sys/bairro_arte sys/bairro music sys/ambiente sys/menus ext",
+ "tarde": "events/adults events/extra events/stories mini events/teen events/young events/mid events/old events/work events/stories2 sys/royal sys/travel sys/heist sys/zap sys/tube sys/spy sys/space sys/press mini2 sys/hobbies2 sys/funeral sys/senior sys/boletim sys/facul sys/cursos sys/trampo sys/volante sys/financas sys/emprego sys/vidaados sys/gravidez sys/amizades sys/mei sys/casapropria sys/cuidar sys/voluntario sys/livro sys/festas sys/reality sys/futebol_cenas sys/futebol mini3 sys/prisao sys/lendasArte sys/lendas sys/lendasContos sys/caramelo sys/caramelo_arte sys/caramelo_textos sys/caramelo_cenas sys/musica_som sys/musica_letras sys/musica sys/cartaz sys/cinema sys/politica sys/oficio_casos1 sys/oficio_casos2 sys/oficio_casos3 sys/oficio_casos4 sys/oficio_casos5 sys/oficio_casos6 sys/oficio_casos7 sys/oficio_casos8 sys/oficio_casos9 sys/oficio sys/esportes_lances sys/esportes_cenas sys/esportes sys/carnaval_arte sys/carnaval_textos sys/carnaval sys/empresa_arte sys/empresa_txt sys/empresa_casos sys/empresa sys/ciencia_txt sys/ciencia_folha sys/ciencia sys/encontro sys/filme_cena sys/filme_txt sys/filme sys/filme_tela sys/modos sys/modos_arte sys/modos_tela sys/modos_vidas sys/modos_regras sys/modos_tras sys/longas sys/longas_fases sys/dois sys/dois_textos sys/dois_tela sys/quintal_jogo sys/frescor_sis sys/frescor_eco sys/postal_arte sys/postal_txt sys/postal sys/fortuna sys/fliperama_jogos sys/fliperama_arte sys/fliperama_tela sys/fliperama sys/conversa_txt sys/conversa_mem sys/conversa sys/avos sys/avos_netos sys/avos_fios sys/avos_cenas sys/adolescencia sys/adolescencia_arcos sys/adolescencia_lata sys/firma sys/saga_txt sys/saga sys/saga_cenas sys/exterior sys/exterior_paises sys/exterior_vida sys/casal_txt sys/casal sys/casal_cenas sys/predio_txt sys/predio_arte sys/predio sys/sono_txt sys/sono_volta sys/sono_cena sys/sono sys/fama_txt sys/fama sys/seguro sys/vidas_txt sys/vidas sys/vidas_tela sys/feed_txt sys/feed sys/ese sys/ese_txt sys/ese_tela",
+ "troca": {
+  "sys.ach.titles": "sys/royal sys/tube sys/spy sys/space",
+  "fireEvent": "sys/space",
+  "sys.career.hire": "sys/facul sys/trampo sys/emprego",
+  "sys.assets.viewOwned": "sys/volante sys/casapropria",
+  "sys.home.view": "sys/casapropria mini3",
+  "sys.funeral.build": "sys/livro",
+  "sys.press.obit": "sys/livro",
+  "ageUp": "sys/reality",
+  "screens.death": "sys/lendasContos",
+  "popup": "sys/musica sys/empresa sys/ciencia sys/modos",
+  "log": "sys/encontro sys/modos_regras sys/longas",
+  "killNpc": "sys/encontro sys/modos_regras",
+  "screens.title": "sys/modos_tela",
+  "ui.render": "sys/modos_tela sys/modos_regras",
+  "sys.acts.viewFun": "sys/postal",
+  "sys.people.view": "sys/conversa",
+  "sys.people.actionsFor": "sys/conversa",
+  "sys.fame.view": "sys/feed"
+ }
+}
+</script>
 <!-- quem recarrega logo depois de uma publicação pode ter no cache o core.js de antes, que não conhece a segunda onda: aí entra tudo de uma vez, como era -->
 <script>if (!B.quando) { B.quando = f => f(); document.write(document.getElementById('resto').innerHTML); }</script>
 </body>

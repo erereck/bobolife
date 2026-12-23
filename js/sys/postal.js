@@ -331,7 +331,8 @@ const paraVoce = (G, s) => {
   const [p, id, , qual] = B.pickW(C, x => x[2]), L = PT.TARDE.escrito[qual] || PT.TARDE.escrito.outro, i = B.pick(IDS.filter(z => D[z].gr !== 'm' && !['laje', 'tia', 'shopping'].includes(z)));
   s.su = G.year; const c = poe(G, { i, y, a: id, t: 'so', q: [], s: novaSemente(), de: p.id, r: B.pick(L), at: G.year, x: 1 }); anuncia(G, c, p.first, y, p); return true;
 };
-const anuncia = (G, c, n, y, p) => { const t = PT.troca(B.freshPick(c.pa ? 'pc_her' : 'pc_para', c.pa ? PT.TARDE.heranca : PT.TARDE.para), { p: n, x: c.pa, ano: c.y, d: D[c.i] }); B.stat('hap', 8); B.memory(`Recebeu um cartão de ${n} escrito em ${c.y}`, '📮', p && p.id); linha(G, c, t, 'good'); };
+const doAvo = p => (/^(mae|pai)$/.test(p.rel) ? B.gp(p, 'seu pai', 'sua mãe') : `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()} ${p.first}`);
+const anuncia = (G, c, n, y, p) => { const t = PT.troca(B.freshPick(c.pa ? 'pc_her' : 'pc_para', c.pa ? PT.TARDE.heranca : PT.TARDE.para), { p: p ? doAvo(p) : n, x: c.pa, ano: c.y, d: D[c.i] }).replace(/(^|[.!?] )(seu|sua) /g, (m, a, b) => a + B.cap(b) + ' ').replace(/\bde (seu|sua) /g, (m, b) => (b === 'seu' ? 'do seu ' : 'da sua ')); B.stat('hap', 8); B.memory(`Recebeu um cartão de ${n} escrito em ${c.y}`, '📮', p && p.id); linha(G, c, t, 'good'); };
 
 // ======================================================================
 // VIAGENS QUE ACONTECEM SOZINHAS E VIAGENS DE OUTRAS PARTES DO JOGO
@@ -346,7 +347,7 @@ const passeio = G => { // férias de infância
 };
 const TRAB = ['sampa', 'sampa', 'rio', 'salvador', 'baires', 'lisboa', 'ny', 'londres', 'suica', 'paris', 'luanda'];
 const aTrabalho = G => {
-  const a = G.me.age, s = le(G); if (!B.officeJob(G) || a < 21 || a > 66 || LONGE(G) || s.c.filter(c => c.t === 'trabalho').length >= 2 || !B.chance(0.022)) return false;
+  const a = G.me.age, s = le(G); if (!B.officeJob(G) || !B.temFirma(G) || a < 21 || a > 66 || LONGE(G) || s.c.filter(c => c.t === 'trabalho').length >= 2 || !B.chance(0.022)) return false;
   const h = B.freshPick('pc_tr', ['sala', 'chefe']), c = novo(G, B.pick(TRAB), [], { t: 'trabalho', x: 1, h, e: B.rand(0, 3) }); linha(G, c, `Viagem a trabalho ${X().para(D[c.i].n)}. No verso do cartão: “${corta(textoDe(G, c))}”`); return true;
 };
 let pend = null; // uma viagem de outro lugar do jogo, esperando o texto que diz para onde foi

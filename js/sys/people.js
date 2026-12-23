@@ -17,7 +17,7 @@ B.on('year', G => {
   const a = G.me.age;
   const mom = B.npcs('mae')[0];
   // irmãos mais novos
-  if (a <= 12 && mom && mom.age < 42 && B.chance(0.08) && !G.prison) {
+  if (a <= 12 && mom && mom.age < 42 && B.chance(0.08) && !G.prison && !G.flags.parentsDivorced) {
     const dad = B.npcs('pai').find(p => !p.away);
     const b = B.newNpc({ rel: 'irmao', age: 0, last: G.me.last, av: B.mixAv(mom.av, dad ? dad.av : null), bond: B.rand(40, 80) });
     B.log(`Sua mãe teve ${B.gp(b, 'um menino', 'uma menina')}! Você ganhou ${B.gp(b, 'um irmãozinho', 'uma irmãzinha')}: ${b.first}.`, 'good');
@@ -51,7 +51,7 @@ B.on('year', G => {
   // filhos crescem
   const K2 = B.sys.kids2;
   for (const k of B.kids()) {
-    if (k.age === 6) B.log(`${B.first(k)} começou a ir para a escola.`);
+    if (k.age === 6 && !(G.evDone.a_primeiro_dia_aula >= a - 2)) B.log(`${B.first(k)} começou a ir para a escola.`);
     // com o kids2, o caminho depois da escola (faculdade, técnico ou trabalho) é decidido lá: não sorteia cargo aqui
     if (k.age === 18) { B.log(`${B.first(k)} completou 18 anos${B.chance(0.5) ? ' e saiu de casa' : ''}.`); if (!K2) k.job = B.npcJob(k); }
     // netos: com o kids2, só de filho casado ou em união estável (20–45 anos), e o primeiro é o popup "Você virou vovó" de lá
@@ -79,7 +79,7 @@ B.on('year', G => {
     }
   }
   // amizades morrem
-  for (const f of B.friends()) if (f.bond < 8 && B.chance(0.5)) { f.rel = 'conhecido'; B.log(`Você e ${B.name(f)} perderam o contato.`); }
+  for (const f of B.friends()) if (f.bond < 8 && B.chance(0.5)) { f.rel = 'conhecido'; f.xa = 1; B.log(`Você e ${B.name(f)} perderam o contato.`); }
   // custo dos filhos
   const deps = B.kids().filter(k => k.age < 18 && !k.away).length;
   if (deps) { const c = Math.round(B.price(7000) * deps * (B.trait('economico') ? 0.85 : 1)); B.money(-c); G.yr.kids = (G.yr.kids || 0) + c; } // aparece no Resumo do ano
@@ -465,7 +465,7 @@ P.findLove = async () => {
     return { t: `${B.first(p)} topou! Vocês estão namorando! 💘`, icon: '💘', c: 'good' };
   }
   B.stat('hap', -4);
-  return { t: `${B.first(p)} ${B.pick(['disse que tem namorad' + B.gp(p, 'a', 'o') + '.', 'riu e foi embora.', G.fame >= 60 ? 'pediu uma selfie, mas não um encontro.' : 'te deu um número de telefone falso.', 'disse que está "focad' + B.gp(p, 'o', 'a') + ' na carreira".'])}`, icon: '🧊', c: 'bad' };
+  return { t: `${B.first(p)} ${B.pick(['disse que tem namorad' + B.gp(p, 'a', 'o') + '.', 'ouviu o convite, riu e foi embora.', G.fame >= 60 ? 'pediu uma selfie, mas não um encontro.' : 'te deu um número de telefone falso.', 'disse que está "focad' + B.gp(p, 'o', 'a') + ' na carreira".'])}`, icon: '🧊', c: 'bad' };
 };
 P.makeFriend = () => {
   if (!B.limit('makefriend', 2)) return { t: 'Você já socializou demais este ano.', icon: '🥱' };

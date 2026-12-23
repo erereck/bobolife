@@ -133,7 +133,7 @@ SP.kidParty = () => {
   if (!B.limit('kidparty', 2)) return { t: 'Sua agenda de festinhas está lotada até o ano que vem.', icon: '📅' };
   const t = SP.talent(), pay = B.price(Math.round(B.rand(80, 400) * (0.6 + t / 80)));
   const g = SP.addFans(m, B.rand(5, 25) + t / 3); B.money(pay); B.stat('hap', 3);
-  return { t: B.pick([`Você cantou "Parabéns" em ritmo de axé e a festa inteira dançou. Cachê: ${B.fmt(pay)} e um saquinho de doces.`, `Você animou o aniversário de 5 anos do Pedrinho. Ele chorou de emoção (ou porque o balão estourou). Cachê: ${B.fmt(pay)}.`, `Show na festa da escola! As tias tiraram 300 fotos. Cachê: ${B.fmt(pay)}.`]) + (g >= 1 ? ` ${plusF(g)}.` : ''), icon: '🎂', c: 'good' };
+  return { t: B.freshPick('kidparty', ['Você cantou "Parabéns" em ritmo de axé e a festa inteira dançou.', 'Você animou o aniversário de 5 anos do Pedrinho. Ele chorou de emoção (ou porque o balão estourou).', 'Show na festa da escola! As tias tiraram 300 fotos.', 'Você cantou numa festa de gêmeos. Um pediu bis. O outro pediu silêncio.', 'O palhaço da festa faltou, e você fez os dois papéis. O nariz ficou grande.', 'Faltou luz no meio do show. Você continuou no escuro, e as crianças acharam que fazia parte.', 'A aniversariante dormiu na segunda música. A mãe dela pediu o seu telefone na hora.', 'Você cantou em cima de um banquinho. O banquinho foi muito elogiado.']) + ` Cachê: ${B.fmt(pay)}.` + (g >= 1 ? ` ${plusF(g)}.` : ''), icon: '🎂', c: 'good' };
 };
 SP.kidContest = async () => {
   const m = CR().music;
@@ -141,7 +141,7 @@ SP.kidContest = async () => {
   const r = await B.mini.timing({ title: '🎤 A Voz Bobinha Kids', sub: 'Acerte o tempo da música três vezes!', rounds: 3, speed: 1.1 });
   const score = SP.talent() + r * 15 + B.rand(-15, 15);
   if (score >= 70) { const g = SP.addFans(m, B.rand(2000, 15000)), prize = B.price(10000); m.awards++; B.money(prize); B.fame(4); B.memory('Venceu o programa A Voz Bobinha Kids', '🏆'); return { t: `VOCÊ VENCEU O PROGRAMA "A VOZ BOBINHA KIDS"! O jurado chorou, a plateia chorou, sua avó desmaiou. ${g >= 1 ? plusF(g) + ' e ' : ''}${B.fmt(prize)} (que seus pais correram pra guardar).`, icon: '🏆', c: 'good big', confetti: true }; }
-  if (score >= 45) { const g = SP.addFans(m, B.rand(300, 2000)); B.fame(1); return { t: `Você chegou à final e perdeu para uma criança que cantava ópera. ${g >= 1 ? 'Mesmo assim: ' + plusF(g) + '.' : 'Pelo menos a merenda do camarim era boa.'}`, icon: '📺', c: 'good' }; }
+  if (score >= 45) { const g = SP.addFans(m, B.rand(300, 2000)); B.fame(1); return { t: `${B.freshPick('kid_final', ['Você chegou à final e perdeu para uma criança que cantava ópera.', 'Você chegou à final e ficou em segundo. Ganhou um menino de quatro anos que esqueceu a letra e chorou no tom.', 'Você chegou à final e perdeu no desempate para dois gêmeos, que contaram como um só.'])} ${g >= 1 ? 'Mesmo assim: ' + plusF(g) + '.' : 'Pelo menos a merenda do camarim era boa.'}`, icon: '📺', c: 'good' }; }
   return { t: 'Você foi eliminad' + B.o() + ' na primeira fase. O jurado disse que você tem futuro (no coral da escola).', icon: '📺', c: 'bad' };
 };
 SP.kidSong = () => {

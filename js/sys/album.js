@@ -120,7 +120,7 @@ const npcsOf = (G, rels) => (Array.isArray(G.npcs) ? G.npcs : []).filter(p => p 
 const degreesOf = G => (G.edu && Array.isArray(G.edu.degrees) ? G.edu.degrees : []);
 const momentsOf = G => (Array.isArray(G.moments) ? G.moments : []);
 const BIKE = /patinete|bicicleta|bike|skate/i;
-const ownCasa = (G, minAge) => (G.assets || []).find(a => a && a.kind === 'casa' && (a.bought == null || a.bought >= minAge));
+const ownCasa = (G, minAge) => (G.assets || []).find(a => a && a.kind === 'casa' && !a.si && (a.bought == null || a.bought >= minAge));
 const ownCarro = (G, minAge) => (G.assets || []).find(a => a && a.kind === 'carro' && a.cat !== 'bike' && !BIKE.test(a.name || '') && (a.bought == null || a.bought >= minAge));
 
 const fresh = G => ({ v: avCode(G.me && G.me.av), b: G.country || 'BR', c: G.country || 'BR', d: '', s: [], dg: degreesOf(G).length, mi: momentsOf(G).length, n: 0, p: [], f: [] });
@@ -323,8 +323,9 @@ const scan = (G = B.G, quiet) => {
     if (!has(a, 'car') && age >= 16) { const c = ownCarro(G, 16); if (c) snap(G, a, 'car', { quiet, s: (/moto/i.test(c.name || '') ? 'moto|' : '') + (c.name || ''), i: c.icon || 0 }); }
     // mudança de país
     if (G.country && a.c !== G.country) {
-      const k = G.country; a.c = k;
-      if (cnt(a, 'pai') < 2 && age >= 1) snap(G, a, 'pai', { quiet, s: k, i: (B.COUNTRIES && B.COUNTRIES[k] && B.COUNTRIES[k].flag) || 0, multi: 1 });
+      const k = G.country, fl = B.COUNTRIES && B.COUNTRIES[k] && B.COUNTRIES[k].flag; a.c = k;
+      const mm = ms.filter(m => m && m.icon === fl && /^(Mudou-se|Voltou) para/.test(m.t || '')).pop(); // o álbum passa na virada: vale a idade da mudança
+      if (cnt(a, 'pai') < 2 && age >= 1) snap(G, a, 'pai', { age: mm && mm.age >= age - 1 ? mm.age : age, quiet, s: k, i: (B.COUNTRIES && B.COUNTRIES[k] && B.COUNTRIES[k].flag) || 0, multi: 1 });
     }
     // fama
     if (!has(a, 'fam') && (G.fame || 0) >= 60 && !G.royal && age >= 8) once(G, a, 'fam', { quiet, s: (G.followers || 0) >= 1000 ? B.short(G.followers) : 0 });

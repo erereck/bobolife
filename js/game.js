@@ -113,7 +113,7 @@ B.freshState = () => ({
 });
 
 B.newLife = (o = {}) => {
-  const G = B.freshState();
+  const G = B.freshState(); if (B.noBerco && B.noBerco()) G.ly = []; // nasceu antes de o jogo chegar inteiro (B.completa, js/core.js)
   B.G = G;
   const country = o.country || B.pickW(Object.keys(B.COUNTRIES), k => B.COUNTRIES[k].w);
   G.country = country;
@@ -284,10 +284,21 @@ B.fireEvent = (e, force) => {
   return true;
 };
 // cenas avulsas do dia a dia (assalto, corrente da tia, feriadão) voltam, mas só depois de 9 anos
-const descansa = (e, G) => !!e.choices && /^(a|md|wk|p)_|^x_(plantao|bug_producao|caso_famoso|perseguicao|aluno|cliente_chato|obra)$/.test(e.id) && G.evDone[e.id] != null && G.me.age - G.evDone[e.id] < (/^p_/.test(e.id) ? 4 : 9);
+const descansa = (e, G) => { const v = G.evDone[e.id]; return v != null && G.me.age - v < 9 && !!e.choices && /^(a|md|wk|p)_|^x_(plantao|bug_producao|caso_famoso|perseguicao|aluno|cliente_chato|obra)$/.test(e.id) && G.me.age - v < (/^p_/.test(e.id) ? 4 : 9); };
+// quem pode acontecer neste ano, na ordem da lista. São milhares de candidatos por ano: laço simples, e o que é barato de negar vem antes da condição
+const candidatos = (G, age) => {
+  const L = [], done = G.evDone, preso = !!G.prison;
+  for (const e of B.EVENTS) {
+    if (!(age >= (e.min ?? 0) && age <= (e.max ?? 130)) || (preso && !e.prison)) continue;
+    if (e.once === false ? descansa(e, G) : done[e.id] != null) continue;
+    if (e.cond) { let ok = false; try { ok = e.cond(G); } catch (er) { } if (!ok) continue; }
+    L.push(e);
+  }
+  return L;
+};
 B.on('year', G => {
   const age = G.me.age;
-  let elig = B.shuffle(B.EVENTS.filter(e => age >= (e.min ?? 0) && age <= (e.max ?? 130) && (e.once === false ? !descansa(e, G) : G.evDone[e.id] == null) && (!G.prison || e.prison) && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })())));
+  let elig = B.shuffle(candidatos(G, age));
   const ch = elig.find(e => e.chain); if (ch) elig = [ch].concat(elig.filter(e => e !== ch)); // capítulo seguinte de uma história vem antes dos avulsos
   const D = B.enxuto() ? B.diario : null; // diário enxuto: enchimento vira candidato (sai no fim do ano, se couber) e a notícia respeita o peso do ano
   if (D) elig = D.ordena(elig);
@@ -653,7 +664,7 @@ B.continueAs = kidId => {
     return { t: 'Seus responsáveis', pl: true };
   };
   B.on('afterYear', G => {
-    if (G.kidSaveY > 0) { const q = guardioes(G); B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança. Você recebe tudo aos 18.`); G.kidSaveY = 0; }
+    if (G.kidSaveY > 0) { const q = guardioes(G); B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança.${G.me.age < 18 && !G.flags.kidSaveDito ? ' Você recebe tudo aos 18.' : ''}`); G.flags.kidSaveDito = 1; G.kidSaveY = 0; }
     if (G.me.age >= 18 && G.kidSave > 0) {
       const v = G.kidSave; G.kidSave = 0; B._kidRelease = true; try { B.money(v); } finally { B._kidRelease = false; }
       if (G.flags.kidSaveHer) { delete G.flags.kidSaveHer; B.log(`Você fez 18 e a herança que estava com seus responsáveis finalmente é sua: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good'); }

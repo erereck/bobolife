@@ -21,7 +21,8 @@ const CF = B.frescor = B.sys.frescor = {};
 // ======================================================================
 const NUNCA = 99, VIDAS = 9, TETO = 1500, NESTA = 420; // vidas lembradas, marcas somadas das vidas passadas, marcas da vida atual
 const ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
-const marca = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; h = (h ^ (h >>> 15)) >>> 0; return ABC[h & 63] + ABC[(h >>> 6) & 63] + ABC[(h >>> 12) & 63]; };
+const conta = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; h = (h ^ (h >>> 15)) >>> 0; return ABC[h & 63] + ABC[(h >>> 6) & 63] + ABC[(h >>> 12) & 63]; };
+const MARCAS = new Map(), marca = s => { let h = MARCAS.get(s); if (h === undefined) { if (MARCAS.size > 6000) MARCAS.clear(); MARCAS.set(s, h = conta(s)); } return h; }; // as mesmas milhares de chaves voltam todo ano
 const fatia = u => { const s = new Set(); for (let i = 0; i + 3 <= u.length; i += 3) s.add(u.substr(i, 3)); return s; };
 const est = (G = B.G) => {
   if (!G.cf || typeof G.cf !== 'object') G.cf = {};
@@ -32,13 +33,14 @@ const est = (G = B.G) => {
 CF.st = est;
 const metaV = () => { const m = B.meta && B.meta.cf; return m && Array.isArray(m.v) ? m.v.filter(x => Array.isArray(x) && typeof x[1] === 'string') : []; };
 let mem = null;
+const vezes = L => { const m = new Map(); for (let i = L.length - 1; i >= 0; i--) for (const h of L[i]) m.set(h, i + 1); return m; }; // marca -> há quantas vidas foi a última vez
 const memo = () => {
   const d = est();
-  if (!mem || mem.id !== d.id || mem.meta !== (B.meta && B.meta.cf)) mem = { id: d.id, meta: B.meta && B.meta.cf, eu: fatia(d.u), ant: metaV().filter(x => x[0] !== d.id).map(x => fatia(x[1])) };
+  if (!mem || mem.id !== d.id || mem.meta !== (B.meta && B.meta.cf)) mem = { id: d.id, meta: B.meta && B.meta.cf, eu: fatia(d.u), ant: vezes(metaV().filter(x => x[0] !== d.id).map(x => fatia(x[1]))) };
   return mem;
 };
 // há quantas vidas isto apareceu: 0 = nesta · 1 = na passada · ... · NUNCA
-const ha = k => { const m = memo(), h = marca(k); if (m.eu.has(h)) return 0; const i = m.ant.findIndex(s => s.has(h)); return i < 0 ? NUNCA : i + 1; };
+const ha = k => { const m = memo(), h = marca(k); return m.eu.has(h) ? 0 : m.ant.get(h) || NUNCA; };
 const anota = k => {
   const m = memo(), h = marca(k); if (m.eu.has(h)) return;
   const d = est(); m.eu.add(h); d.u += h;
@@ -143,7 +145,9 @@ const val = (v, G, c) => (typeof v === 'function' ? v(G, c) : v);
 const CARAS = CF.CARAS = {};
 const serve = (k, G, c) => { if (!k.q) return {}; try { const r = k.q(G, c); return r ? (r === true ? {} : r) : null; } catch (e) { console.error('cara', e); return null; } };
 CF.caras = (id, L) => {
-  const e = B.EVENTS.find(x => x.id === id); if (!e || !e.choices || CARAS[id]) return null;
+  const e = B.EVENTS.find(x => x.id === id); if (CARAS[id]) return null;
+  if (!e && B.falta && B.falta()) return B.tarde(() => CF.caras(id, L)); // o arquivo do evento chega depois (as ondas do index.html)
+  if (!e || !e.choices) return null;
   CARAS[id] = L;
   const s0 = e.setup, t0 = e.title, x0 = e.text, d0 = e.dx;
   e.setup = function (G) {

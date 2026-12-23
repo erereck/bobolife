@@ -1026,8 +1026,8 @@ const FAMA_L = {
 };
 
 // ---------- o dia a dia dentro da mudança ----------
-const falaVel = (G, e, p) => { const q = inedita(G, 'fu_v_' + e.id, e.c.vel, e, p), n = e.c.n; if (!q) return null; return [`${Seu(p)}, sobre ${n}: "${q}"`, `Falaram ${de(n)} no almoço, e ${oSeu(p)} deu o parecer: "${q}"`, `Opinião ${doSeu(p)} sobre ${n}: "${q}"`, `Perguntaram ${aoSeu(p)} o que achava ${de(n)}. "${q}"`][B.rand(0, 3)]; };
-const falaNov = (G, e, p) => { const q = inedita(G, 'fu_n_' + e.id, e.c.nov, e, p), n = e.c.n; if (!q) return null; return [`${Seu(p)}, ${B.anos(p.age)}, sobre ${n}: "${q}"`, `Falaram ${de(n)} perto ${doSeu(p)}: "${q}"`, `Explicaram ${n} para ${oSeu(p)}, que ouviu tudo e disse: "${q}"`][B.rand(0, 2)]; };
+const falaVel = (G, e, p) => { const q = p.alive && inedita(G, 'fu_v_' + e.id, e.c.vel, e, p), n = e.c.n; if (!q) return null; return [`${Seu(p)}, sobre ${n}: "${q}"`, `Falaram ${de(n)} no almoço, e ${oSeu(p)} deu o parecer: "${q}"`, `Opinião ${doSeu(p)} sobre ${n}: "${q}"`, `Perguntaram ${aoSeu(p)} o que achava ${de(n)}. "${q}"`][B.rand(0, 3)]; };
+const falaNov = (G, e, p) => { const q = p.alive && inedita(G, 'fu_n_' + e.id, e.c.nov, e, p), n = e.c.n; if (!q) return null; return [`${Seu(p)}, sobre ${n}: "${q}"`, `Falaram ${de(n)} perto ${doSeu(p)}: "${q}"`, `Explicaram ${n} para ${oSeu(p)}, que ouviu tudo e disse: "${q}"`][B.rand(0, 2)]; };
 const REACAO = ['Não acreditou em uma palavra.', 'Ouviu tudo e perguntou se já existia cor.', 'Pediu para contar de novo.', 'Foi conferir no ZapZap se era verdade.', 'Ficou com pena de você e te deu metade do biscoito.', 'Perguntou quantos anos você tem. Você disse. O silêncio foi longo.', 'Contou na escola, e a professora mandou um bilhete.', 'Disse "nossa" três vezes, cada vez mais baixo.'];
 // "no meu tempo": o que você viveu e acabou, ou a vida de antes do que ficou
 // idade mínima no fim e máxima no começo, para a lembrança poder ser sua
@@ -1045,7 +1045,7 @@ const lembrancas = G => todas(G).filter(e => !e.r && aqui(G, e.c) && e.c.lem && 
 FU.lembrancas = lembrancas;
 // cada fala e cada cena sai uma vez por vida
 const jaSaiu = (G, t) => G.log.some(b => b.items.some(i => i && typeof i.t === 'string' && i.t.includes(t)));
-const inedita = (G, k, L, e, p) => { const R = L.map((x, i) => i).filter(i => !jaSaiu(G, T(L[i], e, G, p))); return R.length ? T(L[B.fresco(k, R)], e, G, p) : null; };
+const inedita = (G, k, L, e, p) => { const R = L.map((x, i) => i).filter(i => !(i === 0 && (st(G).bg || []).includes(e.id)) && !jaSaiu(G, T(L[i], e, G, p))); return R.length ? T(L[B.fresco(k, R)], e, G, p) : null; };
 const linhaDia = G => {
   const V = vivas(G).filter(e => !e.r && aqui(G, e.c) && G.year > e.y0); const a = G.me.age;
   const op = [];
@@ -1519,7 +1519,7 @@ B.ev({ id: 'fu_plebis', min: 16, max: 115, p: 1, once: false, icon: '🍪', cond
 // avós e netos na mesma mesa
 B.ev(B.evCap({ id: 'fu_briga', min: 12, max: 100, p: 0.08, once: false, icon: '🍽️', dx: 'O almoço que virou debate', title: 'O almoço esquentou',
   cond: G => !!G.fu && !fora(G) && velhos(G).length > 0 && novos(G, 7, 22).length > 0 && vivas(G).some(e => !e.r && aqui(G, e.c) && G.year > e.y0 && String((e.c.nov || [])[0]).length > 14),
-  setup: G => { const v = B.pick(velhos(G)), n = B.pick(novos(G, 7, 22)), e = B.pick(vivas(G).filter(x => !x.r && aqui(G, x.c) && G.year > x.y0 && String((x.c.nov || [])[0]).length > 14)); if (!v || !n || !e) return null; return { v, n, id: e.id, a: T(e.c.vel[0], e, G, v), b: T(e.c.nov[0], e, G, n) }; },
+  setup: G => { const v = B.pick(velhos(G)), n = B.pick(novos(G, 7, 22)), e = v && B.pick(vivas(G).filter(x => !x.r && aqui(G, x.c) && G.year > x.y0 && String((x.c.nov || [])[0]).length > 14 && !(st(G).bg || []).includes(x.id) && !jaSaiu(G, T(x.c.vel[0], x, G, v)))); if (!v || !n || !e) return null; const s = st(G); s.bg = (s.bg || []).concat(e.id); return { v, n, id: e.id, a: T(e.c.vel[0], e, G, v), b: T(e.c.nov[0], e, G, n) }; },
   text: (G, c) => `O assunto era ${POR[c.id].n}. ${Seu(c.v)} começou: "${c.a}" ${Seu(c.n)} não deixou passar: "${c.b}" A travessa parou no ar, e a mesa inteira olhou para você.`,
   choices: [
     { t: (G, c) => `Ficar do lado ${doSeu(c.v)}`, fx: (G, c) => { B.bond(c.v, 7); B.bond(c.n, -3); st(G).m = B.clamp((st(G).m || 0) - 1, -9, 9); return B.freshPick('fu_bg1', [`${c.v.first} serviu o seu prato primeiro. ${c.n.first} disse que era marmelada, e não estava falando da sobremesa.`, `Você disse que antes era melhor. ${c.n.first} pediu um exemplo. Você ainda está pensando.`, `${c.v.first} ganhou, e contou a vitória para três pessoas pelo telefone, que tocou sem avisar.`]); } },
@@ -1594,10 +1594,24 @@ const compara = (G, a, b) => {
 FU.compara = compara;
 const tabela = (L, a, b) => `<div class="fu-tb" role="table" aria-label="${a} e ${b}, lado a lado"><div class="fu-tr fu-th" role="row"><span role="columnheader">${a}</span><span role="columnheader">${b}</span></div>${L.map(x => `<div class="fu-tr" role="row"><b role="rowheader">${esc(x.k)}</b><span role="cell">${esc(x.a)}</span><span role="cell">${esc(x.b)}</span></div>`).join('')}</div>`;
 // "foto": o assunto em primeiro plano e o povo olhando
+const GENTE = ['👵', '🧑‍🦱', '👴', '👩‍🦰', '👨‍🦲', '🧒', '👩‍🦱', '👨‍🦳', '🧔', '👧', '👱‍♀️'];
 const foto = (ft, R) => {
-  let g = ''; const P0 = mexe(R, ['👵', '🧑‍🦱', '👴', '👩‍🦰', '👨‍🦲', '🧒', '👩‍🦱', '👨‍🦳', '🧔', '👧', '👱‍♀️']);
-  for (let i = 0; i < 10; i++) g += `<i style="left:${Math.round(-2 + i * 10.2 + R() * 3)}%;font-size:${25 + Math.floor(R() * 9)}px;bottom:${-9 - Math.floor(R() * 9)}px">${P0[i]}</i>`;
+  let g = ''; const P0 = mexe(R, GENTE); // todo mundo na mesma letra (30px no css) e o tamanho por escala: cada tamanho de letra novo obriga o aparelho a procurar as figurinhas de novo
+  for (let i = 0; i < 10; i++) g += `<i style="left:${Math.round(-2 + i * 10.2 + R() * 3)}%;transform:scale(${((25 + Math.floor(R() * 9)) / 30).toFixed(3)});bottom:${-9 - Math.floor(R() * 9)}px">${P0[i]}</i>`;
   return `<div class="fu-ph" aria-hidden="true"><b>${ft}</b>${g}</div>`;
+};
+// O jornal usa letras e figurinhas que quase nenhuma outra tela usa, e buscar cada uma pela primeira vez pesa num celular simples. Enquanto a pessoa lê a
+// pergunta da gaveta, elas são medidas uma a uma, fora da vista; quando ela responde, o jornal abre na hora
+let forno = null;
+const apaga = () => { if (forno) forno.remove(); forno = null; };
+const esquenta = () => {
+  try {
+    if (forno || typeof document === 'undefined' || !document.body || !B.ui || B.ui.cur !== 'game') return;
+    const L = GENTE.map(p => `<div class="fu-ph"><i>${p}</i></div>`).concat('<div class="fu-ph"><b>🏙️</b></div>', '<div class="fu-top"><span>Ano 100 · Nº 34.567</span><span>R$ 89</span></div><div class="fu-date"><span>Domingo, 12 de março de 2031</span></div>', [31, 26, 22, 18].map(n => `<div class="fu-mast" style="font-size:${n}px">Tribuna da Cidade</div>`), '<h3 class="fu-head">Primeira página</h3>', '<p>Na cidade</p><h4 class="fu-h">Assim será o mundo</h4>', '<p class="fu-pe">As anotações à caneta são suas.</p>', PREV.map(p => `<ul class="fu-prev"><li><span>${esc(p[0])}</span><em>${esc(p[2])}</em></li></ul>`));
+    const box = forno = document.createElement('div'); let i = 0; box.className = 'fu-forno'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
+    const passo = () => { if (forno !== box) return; if (i >= L.length) return void setTimeout(() => { if (forno === box) apaga(); }, 6e4); const d = document.createElement('div'); d.className = 'fu-np'; d.innerHTML = L[i++]; box.appendChild(d); void d.offsetHeight; setTimeout(passo, 30); };
+    setTimeout(passo, 350);
+  } catch (e) { forno = null; }
 };
 const NP = (g, R) => sorte(R, B.NAMES.pt[g].slice(0, 60));
 const jornal = G => { try { const p = B.sys.press && B.sys.press.paper && B.sys.press.paper(G); if (p && p.n) return p.n; } catch (e) { } return 'Tribuna da Bobolândia'; };
@@ -1767,10 +1781,10 @@ try {
 
 // ---------- a surpresa: o jornal do ano em que você nasceu ----------
 B.ev({ id: 'fu_jornal', min: 40, max: 70, p: 0.22, icon: '🗞️', dx: 'O jornal do ano em que você nasceu', title: 'No fundo da gaveta', cond: G => !!G.fu && !fora(G) && !rei(G) && vivas(G).length >= 3 && G.birthYear >= Y0,
-  text: G => `Arrumando uma gaveta antiga, você achou uma folha de jornal que servia de forro. É de ${G.birthYear}, o ano em que você nasceu. Na capa, uns especialistas garantem como vai ser o mundo em ${G.year}. Tinha uma caneta do lado.`,
+  text: G => { esquenta(); return `Arrumando uma gaveta antiga, você achou uma folha de jornal que servia de forro. É de ${G.birthYear}, o ano em que você nasceu. Na capa, uns especialistas garantem como vai ser o mundo em ${G.year}. Tinha uma caneta do lado.`; },
   choices: [
-    { t: 'Corrigir os especialistas', fx: G => { G.fu.jr = G.year; B.stat('hap', 5); B.memory(`Corrigiu à caneta o jornal de ${G.birthYear}`, '🗞️'); return { title: `${G.birthYear}, revisto em ${G.year}`, t: `Você achou o jornal do ano em que nasceu, com as previsões para ${G.year}, e corrigiu uma por uma, à caneta. O pão custava ${pao(G, G.birthYear)}. Hoje custa ${pao(G, G.year)}.`, html: capa(G, G.birthYear, 1), c: 'good' }; } },
-    { t: 'Dobrar e guardar de novo', fx: G => { B.stat('hap', 2); return `Você dobrou o jornal de ${G.birthYear} no mesmo vinco e devolveu ao fundo da gaveta. Alguém vai achar de novo.`; } }
+    { t: 'Corrigir os especialistas', fx: G => { setTimeout(apaga, 900); G.fu.jr = G.year; B.stat('hap', 5); B.memory(`Corrigiu à caneta o jornal de ${G.birthYear}`, '🗞️'); return { title: `${G.birthYear}, revisto em ${G.year}`, t: `Você achou o jornal do ano em que nasceu, com as previsões para ${G.year}, e corrigiu uma por uma, à caneta. O pão custava ${pao(G, G.birthYear)}. Hoje custa ${pao(G, G.year)}.`, html: capa(G, G.birthYear, 1), c: 'good' }; } },
+    { t: 'Dobrar e guardar de novo', fx: G => { apaga(); B.stat('hap', 2); return `Você dobrou o jornal de ${G.birthYear} no mesmo vinco e devolveu ao fundo da gaveta. Alguém vai achar de novo.`; } }
   ] });
 
 // ---------- no fim: o que você viu mudar ----------
@@ -1810,9 +1824,10 @@ B.css(`
 .fu-np .fu-head{font:800 23px/1.12 Georgia,'Times New Roman',Times,serif;letter-spacing:-.01em;margin:9px 0 8px;color:#1c1530;text-wrap:balance}
 .fu-rec .fu-head{font-size:19px}
 .fu-fig{margin:0 0 4px}
+.fu-forno{position:absolute;left:0;top:0;width:330px;height:0;overflow:hidden;visibility:hidden;pointer-events:none;contain:layout paint}
 .fu-ph{position:relative;height:112px;border:2px solid #1c1530;overflow:hidden;filter:grayscale(1) contrast(1.12);background:radial-gradient(circle,rgba(28,21,48,.34) 1px,transparent 1.4px) 0 0/5px 5px,linear-gradient(#cfc8b6 0,#e9e3d2 62%,#b7af9b 63%,#a39b87 100%)}
 .fu-ph b{position:absolute;left:0;right:0;top:0;text-align:center;font-size:64px;line-height:1.15;font-weight:400}
-.fu-ph i{position:absolute;font-style:normal;line-height:1;filter:brightness(.5)}
+.fu-ph i{position:absolute;font-style:normal;font-size:30px;line-height:1;transform-origin:0 100%;filter:brightness(.5)}
 .fu-fig figcaption{font-style:italic;font-size:12px;line-height:1.3;opacity:.82;margin-top:4px}
 .fu-np .fu-h{font:800 11.5px/1.25 var(--f-b);letter-spacing:.06em;text-transform:uppercase;color:#1c1530;border-bottom:2px solid #1c1530;padding:0 0 3px;margin:13px 0 6px}
 .fu-tb{border:1.5px solid #1c1530;border-radius:3px;overflow:hidden}
@@ -1827,7 +1842,7 @@ B.css(`
 .fu-cols{columns:2 128px;column-gap:14px;column-rule:1px solid rgba(28,21,48,.25);font-size:13px;line-height:1.38}
 .fu-cols p{break-inside:avoid;margin:0 0 6px}
 .fu-povo{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13.5px;line-height:1.32;font-style:italic}
-.fu-np cite{display:block;font:700 11.5px/1.3 var(--f-b);font-style:normal;margin-top:3px;opacity:.78}
+.fu-np cite{display:block;font:700 11.5px/1.3 var(--f-b);margin-top:3px;opacity:.78}
 .fu-foot{display:grid;grid-template-columns:1.25fr 1fr;gap:0 14px;border-top:3px double #1c1530;margin-top:12px}
 .fu-foot p{font-size:12px;line-height:1.32;margin:0 0 5px}
 .fu-foot b{font-family:var(--f-b);font-weight:800;font-size:11px;letter-spacing:.02em}

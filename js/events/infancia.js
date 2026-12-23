@@ -1048,13 +1048,13 @@ const VETOS = {
 };
 for (const id in VETOS) veto(id, VETOS[id]);
 // o amigo imaginário que volta na vida adulta (stories2) é o mesmo da infância
-{
+(B.tarde || (f => f()))(() => {
   const e = B.EVENTS.find(x => x.id === 's2_imaginario_1');
   if (e && e.setup && !e._ifAmi) {
     const s0 = e.setup; e._ifAmi = true;
     e.setup = G => { const c = s0(G); const a = G && G.inf && G.inf.ami; if (c && a && a.n !== 'Glu-Glu') { c.n = a.n; c.g = a.g; } return c; };
   }
-}
+});
 // frases soltas do flavor que este pacote já conta com detalhe (primeiro dente, "por quê?", primeira palavra dos filhos)
 {
   const FL = B.sys.flavor && B.sys.flavor._groups;

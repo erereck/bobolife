@@ -95,6 +95,21 @@ const ADEUS = {
     'Você quis lembrar da última conversa de vocês. Era sobre chuva.',
     'Na missa, você sentou no fundo e conhecia três pessoas.'
   ],
+  // já dividiram a casa
+  foiCasal: [
+    'Você ainda sabia de cor o número do sapato {dele|dela}.',
+    'Na gaveta dos cabos tinha uma chave da casa que foi de vocês.',
+    'Perguntaram o que você era {dele|dela}. Você pensou e respondeu: “fomos casados”.',
+    'Vocês tinham parado de discutir fazia anos. Faltou contar isso um para o outro.',
+    'A receita que você faz aos domingos foi {ele|ela} quem ensinou.'
+  ],
+  // já foi da turma
+  foiTurma: [
+    'Fazia tempo que vocês não se falavam. A piada interna veio inteira, sem esforço.',
+    'Na foto da turma, {ele|ela} é quem saiu piscando.',
+    'Alguém reativou o grupo antigo só para avisar. Todo mundo respondeu em um minuto.',
+    'Vocês tinham prometido marcar alguma coisa. A mensagem ainda está lá, com um joinha.'
+  ],
   parente: [
     'Nos almoços de família, a cadeira da ponta ficou vaga. Ninguém quis assumir.',
     'Era {ele|ela} quem sabia o nome de todo mundo nas fotos antigas.',
@@ -114,13 +129,13 @@ const ADEUS = {
     'O canto da sala continua com a marca.',
     'Sobrou meio pacote de comida no armário. Ninguém teve pressa de resolver.',
     'Na foto da geladeira {ele|ela} saiu com a língua de fora, e é a melhor foto da casa.',
-    'Você ainda guarda o último pedaço, sem perceber.'
+    'Você ainda separa um pedacinho do almoço, sem perceber.'
   ],
   fora: [
     'Você assistiu ao velório por chamada de vídeo. A imagem travou num abraço.',
     'A passagem mais próxima era para dali a quatro dias. Você ficou olhando a tela até ela apagar.',
     'Do outro lado da ligação, alguém segurou o telefone perto da janela, para você ouvir a rua de lá.',
-    'Aqui ninguém conhecia {ele|ela}. Você contou para a moça da padaria, que não entendeu metade e deu um café.',
+    'Aqui ninguém conhecia {ele|ela}. Você contou para a moça da padaria daqui, que não entendeu metade e deu um café.',
     'Você acendeu uma vela na pia da cozinha, no fuso errado.',
     'Mandaram pelo correio uma caixinha com um relógio parado e um bilhete de quatro linhas.'
   ],
@@ -130,20 +145,22 @@ const ADEUS = {
     'Não deu tempo de fazer as pazes. Também não deu tempo de brigar de novo.',
     'Você ensaiou por anos o que ia dizer. Ficou ensaiado.',
     'Você não foi ao velório. Passou na frente, de ônibus, duas vezes.',
-    'Lembrou primeiro das coisas ruins. As boas demoraram uma semana e chegaram todas juntas.'
+    'Você lembrou primeiro das coisas ruins. As boas demoraram uma semana e chegaram todas juntas.'
   ]
 };
-const GRUPO = { avo: 'avo', mae: 'pais', pai: 'pais', irmao: 'irmao', amigo: 'amigo', melhoramigo: 'amigo', conhecido: 'conhecido', colega: 'conhecido', chefe: 'conhecido', inimigo: 'longe', ex: 'conhecido', excon: 'conhecido', cunhado: 'parente', sogro: 'parente', primo: 'parente', tio: 'parente', sobrinho: 'parente', pet: 'pet' };
+const GRUPO = { avo: 'avo', mae: 'pais', pai: 'pais', irmao: 'irmao', amigo: 'amigo', melhoramigo: 'amigo', conhecido: 'conhecido', colega: 'conhecido', chefe: 'conhecido', inimigo: 'longe', ex: 'conhecido', excon: 'foiCasal', cunhado: 'parente', sogro: 'parente', primo: 'parente', tio: 'parente', sobrinho: 'parente', pet: 'pet' };
 let indo = null; // quem está partindo agora (B.killNpc em andamento)
 const kill0 = B.killNpc;
 B.killNpc = function (p) { const a = indo; indo = p; try { return kill0.apply(this, arguments); } finally { indo = a; } };
 const adeus = t => {
   const p = indo, G = B.G; if (!p || !p.first || !t.includes(p.first)) return '';
   let g = GRUPO[p.rel]; if (!g) return '';
+  if (g === 'conhecido' && G.am && Array.isArray(G.am.ids) && G.am.ids.concat(G.am.ex || []).includes(p.id)) g = 'foiTurma';
+  if (g === 'conhecido' && p.xa) g = 'foiTurma'; // foi amigo e perdeu o contato (people.js)
   if (G.me.age < 5) return ''; // pequeno demais para guardar a cena
   if (g === 'avo' && G.me.age < 11) g = 'avoCr';
   else if (G.me.age < 13 && g !== 'pet') return '';
-  if (g !== 'pet' && g !== 'conhecido' && p.bond != null && p.bond < 25) g = 'longe';
+  if (g !== 'pet' && g !== 'conhecido' && g !== 'foiTurma' && p.bond != null && p.bond < 25) g = 'longe';
   if ((G.prison || B.away()) && g !== 'longe') return ''; // de lá, a cena seria outra
   if (['avo', 'pais', 'irmao', 'amigo', 'parente'].includes(g) && !CF.v.perto(p)) g = 'fora';
   if (g === 'pet' && !/^(Cachorr|Gat)/.test(B.relName(p))) return '';

@@ -23,19 +23,22 @@ const migrate = G => {
   return G;
 };
 
+B.migra = migrate;
+
 // roda logo depois da primeira onda do index.html: a tela inicial e a de criar já respondem; o que precisa do jogo inteiro espera em B.quando (js/core.js)
 const boot = () => {
-  B.quando(UI.init);
-  $('btnNew').onclick = () => { B.sfx('tap'); const s = B.loadSave(); if (s && !s.dead) { UI.confirm('Começar outra vida?', 'Sua vida em andamento será perdida.', 'Nova vida', 'Cancelar', '👶').then(ok => { if (ok) { B.clearSave(); B.G = null; S.create(); } }); } else S.create(); };
+  B.quando(UI.init, true); // o bebê já usa a tela do jogo
+  $('btnNew').onclick = () => { B.sfx('tap'); const s = B.loadSave(); if (s && !s.dead) { UI.confirm('Começar outra vida?', B.adeus(s), 'Nova vida', 'Cancelar', '👶').then(ok => { if (ok) { B.clearSave(); B.G = null; S.create(); } }); } else S.create(); };
   $('btnContinue').onclick = () => {
     B.sfx('tap');
     const s = B.loadSave(); if (!s) return S.title();
-    B.G = migrate(s);
+    B.G = migrate(s); if (B.completa) B.completa(B.G);
     if (B.G.dead) { S.death(); return; }
     if (B.restoreQueue) B.restoreQueue(B.G); // popups que ficaram sem resposta voltam
     S.game();
   };
-  $('btnQuick').onclick = () => { B.sfx('tap'); const go = () => { B.clearSave(); B.G = null; S.quick(); }; const s = B.loadSave(); if (s && !s.dead) UI.confirm('Começar outra vida?', 'Sua vida em andamento será perdida.', 'Nascer', 'Cancelar', '👶').then(ok => ok && go()); else go(); };
+  B.continua = $('btnContinue').onclick; // js/cloud.js: a tela volta à vida que acabou de chegar
+  $('btnQuick').onclick = () => { B.sfx('tap'); const go = () => { B.clearSave(); B.G = null; S.quick(); }; const s = B.loadSave(); if (s && !s.dead) UI.confirm('Começar outra vida?', B.adeus(s), 'Nascer', 'Cancelar', '👶').then(ok => ok && go()); else go(); };
   $('btnAch').onclick = () => { B.sfx('tap'); UI.open(S.viewAch); };
   $('btnCem').onclick = () => { B.sfx('tap'); UI.open(S.viewCem); };
   $('btnCfg').onclick = () => { B.sfx('tap'); UI.open(S.viewCfg); };
@@ -45,14 +48,17 @@ const boot = () => {
   const nasce = S.startLife;
   S.startLife = function (opts) {
     const s = opts ? null : B.loadSave(); if (!s || s.dead || !s.me) return nasce.apply(this, arguments);
-    UI.confirm('Começar outra vida?', `A vida de ${s.me.first}, com ${B.anos(s.me.age)}, está guardada e será perdida.`, 'Nascer', 'Cancelar', '👶').then(ok => { if (ok) { B.clearSave(); nasce(); } else S.title(); });
+    UI.confirm('Começar outra vida?', B.adeus(s), 'Nascer', 'Cancelar', '👶').then(ok => { if (ok) { B.clearSave(); nasce(); } else S.title(); });
   };
   S.title();
   if (B.abriu) B.abriu();
   // novidades da versão 7 (uma vez; quem nunca viu a 6 vê só esta, que é a mais recente)
   if (!B.meta.v7) {
-    B.meta.v7 = true; B.meta.v6 = true; B.meta.v71 = true; B.meta.v72 = true; B.meta.v74 = true; B.meta.v8 = true; B.meta.v81 = true; B.meta.v82 = true; B.meta.v83 = true; B.meta.v84 = true; B.meta.v9 = true; B.meta.v10 = true; B.meta.v11 = true; B.meta.v12 = true; B.saveMeta();
+    B.meta.v7 = true; B.meta.v6 = true; B.meta.v71 = true; B.meta.v72 = true; B.meta.v74 = true; B.meta.v8 = true; B.meta.v81 = true; B.meta.v82 = true; B.meta.v83 = true; B.meta.v84 = true; B.meta.v9 = true; B.meta.v10 = true; B.meta.v11 = true; B.meta.v12 = true; B.meta.v13 = true; B.saveMeta();
     setTimeout(() => UI.modal({ icon: '🎉', title: 'Bem-vindo ao BoboLife', html: '<div style="text-align:left;line-height:1.6">Uma vida inteira, um ano por vez.<br><br>🔴 Aperte <b>+1 ano</b> e veja o que acontece. Dá pra viver só disso.<br>🧭 Quer mandar na própria vida? <b>Carreira</b>, <b>Bens</b>, <b>Pessoas</b> e <b>Ações</b> ficam embaixo.<br>🔎 Não achou alguma coisa? A <b>busca</b> em Ações acha tudo.<br>🪦 E, quando acabar, continue como um dos seus filhos.</div>', choices: [{ t: 'Bora viver!', cls: 'primary' }] }), 400);
+  } else if (!B.meta.v13 && B.meta.v9) {
+    for (const k of ['v6', 'v71', 'v72', 'v74', 'v8', 'v81', 'v82', 'v83', 'v84', 'v10', 'v11', 'v12', 'v13']) B.meta[k] = true; B.saveMeta(); // quem vê esta não vê mais nenhuma antiga
+    setTimeout(() => UI.modal({ icon: '📚', title: 'BoboLife 13: as suas vidas', html: '<div style="text-align:left;line-height:1.55">📚 <b>As suas vidas</b>: uma estante com todas as vidas que você já viveu e um álbum do que ainda falta viver<br>💭 <b>Sonhos</b>: toque na linha com a lua, no diário. Um deles volta a vida inteira<br>📱 <b>O Bobogram tem gente dentro</b>: a família, os amigos e uma tartaruga postam todo ano, e o que você comenta pode voltar<br>🌟 <b>A fama tem preço</b>: gente em volta, boatos e um fã que guarda a sua vida num caderno<br>🏢 <b>O seu prédio</b>: porteiro, síndico, vizinho com segredo e uma guerra que ninguém lembra como começou<br>💾 <b>Nada se perde</b>: o jogo pergunta antes de trocar uma vida por outra, guarda a que saiu e deixa você levar uma cópia</div>', choices: [{ t: 'Quero ver!', cls: 'primary' }] }), 400);
   } else if (!B.meta.v12 && B.meta.v9) {
     B.meta.v12 = true; B.meta.v11 = true; B.meta.v10 = true; B.saveMeta();
     setTimeout(() => UI.modal({ icon: '🚪', title: 'BoboLife 12: o outro caminho', html: '<div style="text-align:left;line-height:1.55">🚪 <b>E se?</b> Quando a vida acaba, o jogo mostra a porta que você não abriu. Dá para ver o outro caminho, ou voltar e viver<br>📖 <b>A família tem memória</b>: uma gaveta para abrir, gente que pergunta de quem você é filho e um livro que se escreve sozinho. Tem coisa que só acontece na quinta geração<br>🏘️ <b>A sua rua</b>: vizinhos que envelhecem, brigam por um muro e deixam a loja para o filho que não queria. O que você fez nela aos 8 anos continua lá<br>💍 <b>A briga eterna</b>: todo casal tem uma, junto com manias que só existem ali. E escolhas que voltam décadas depois<br>🧳 <b>Morar fora</b>: 14 países com costume próprio, um vizinho que lembra de você e uma mala que ainda não terminou<br>📔 <b>Diário que se entende</b>: cada linha diz do que está falando. Toque na idade para guardar o ano e deixar só o melhor</div>', choices: [{ t: 'Quero ver!', cls: 'primary' }] }), 400);

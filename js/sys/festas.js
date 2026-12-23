@@ -898,8 +898,8 @@ EVX({
 // luto no ano: ninguém fala em festa (a tela continua aberta, com o jantar pequeno sugerido)
 EVX({
   id: 'fe_luto', min: 18, max: 120, icon: '🕯️',
-  cond: G => !G.prison && !B.away() && !!lutoDe(G),
-  setup: G => { const lu = lutoDe(G); if (!lu) return null; const viv = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 12), B.friends().filter(p => (p.bond || 0) >= 60), B.npcs('irmao').filter(p => p.age >= 12))); const pt = viv.filter(p => aqui(G, p)); return { lu, x: one(pt) || one(viv), v: !pt.length }; },
+  cond: G => !G.prison && !B.away() && !!lutoDe(G) && G.evDone.md_niver_40 !== G.me.age && G.evDone.md_niver_50 !== G.me.age,
+  setup: G => { const lu = lutoDe(G); if (!lu) return null; const viv = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 12), B.friends().filter(p => (p.bond || 0) >= 60), B.npcs('irmao').filter(p => p.age >= 12))); const pt = viv.filter(p => aqui(G, p)); return { lu, x: pt.find(p => p === B.partner()) || one(pt) || one(viv), v: !pt.length }; },
   fx: (G, c) => {
     const a = G.me.age;
     abre(G, 'aberto', { l: 1 });

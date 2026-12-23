@@ -23,7 +23,7 @@ const paisPredio = G => { const h = HMx(); if (h && h.paisPredio) return h.paisP
 const emPredio = G => { const h = HMx(); if (h && h.predio) return !!h.predio(G); return G.home || G.rent ? predioFB(G) : paisPredio(G); };
 // emprego "de firma": tem RH, consultoria, coach e PLR (quartel, concurso, autônomo e famoso ficam de fora)
 const INFORMAL_A = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app', 'feirante', 'vendedor_brigadeiro', 'panfleteiro', 'pescador', 'diarista', 'lavador_carro', 'passeador_caes', 'baba', 'professor_particular', 'recreador_festa', 'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som', 'tatuador']);
-const firmaA = G => { const j = G.job; if (!j || /^ml_/.test(j.id) || INFORMAL_A.has(j.id)) return false; const d = B.jobDef(j.id); if (!d) return !!j.custom; return !d.concurso && !d.pt && !d.special && !/Arte|Esporte|Autônomo|Política|Militar|Forças Armadas|Beleza|Campo/.test(d.cat || ''); };
+const firmaA = G => { const j = G.job; if (!j || !B.temFirma(G) || /^ml_/.test(j.id) || INFORMAL_A.has(j.id)) return false; const d = B.jobDef(j.id); if (!d) return !!j.custom; return !d.concurso && !d.pt && !d.special && !/Arte|Esporte|Autônomo|Política|Militar|Forças Armadas|Beleza|Campo/.test(d.cat || ''); };
 B.firma = firmaA; // usado pelos eventos de firma de outros arquivos (feriados, raiz)
 // rescisão proporcional ao salário e ao tempo de casa (aviso + FGTS + multa)
 const rescisao = (G, k = 1) => { if (B.severance) { const v = B.severance(G); if (v > 0) return Math.round(v * k); } const sl = B.sys.career && B.sys.career.salary ? B.sys.career.salary(G) : 0; const v = sl > 0 ? Math.round(sl * Math.min(1.5, 0.15 + ((G.job && G.job.yrs) || 0) * 0.08)) : P(8000); return Math.max(P(3000), Math.round(v * k)); };
@@ -509,7 +509,7 @@ B.ev({
 
 B.ev({
   id: 'a_primeiro_dia_aula', min: 20, max: 60, p: 0.1,
-  setup: () => { const k = filhoEntre(4, 7); return k ? { k } : null; },
+  setup: () => { const k = filhoEntre(4, 5); return k ? { k } : null; },
   icon: '🎒', title: 'Primeiro dia de aula',
   text: (G, c) => `Primeiro dia de aula de ${B.first(c.k)}! Mochila nova, lancheira de dinossauro e uma ansiedade que não cabe no portão da escola.`,
   choices: [
@@ -678,7 +678,7 @@ B.ev({
 B.ev({
   id: 'a_golpe_pix', min: 18, max: 80, p: 0.04, once: false,
   setup: G => { const m = B.pick(B.npcs(['mae', 'pai', 'irmao', 'filho', 'melhoramigo']).filter(p => !p.away && (!['filho', 'irmao'].includes(p.rel) || p.age >= 12))); return { n: m ? B.first(m) : 'seu primo Juninho', v: P(1500) }; },
-  icon: '🌻', title: 'Troquei de número',
+  icon: '🌻', dx: 'O pedido de Pix', title: 'Troquei de número',
   text: (G, c) => `Número desconhecido no zap: "Oi, aqui é ${c.n}! Troquei de número. Me faz um Pix de ${R$(c.v)}? Depois te explico." A foto de perfil é um girassol.`,
   choices: [
     { t: 'Fazer o Pix, é emergência', fx: (G, c) => { B.money(-c.v); B.stat('hap', -8); B.incFlag('a_golpes_caidos'); return { t: `Era golpe. O girassol sumiu junto com ${R$(c.v)}. ${B.cap(c.n)} de verdade estava dormindo.`, c: 'bad' }; } },
@@ -972,7 +972,7 @@ B.evCap(B.ev({
 
 B.ev({
   id: 'a_assembleia_condominio', min: 30, max: 95, p: 0.04,
-  cond: G => !B.flag('a_sindico') && !!(G.home || G.rent),
+  cond: G => !B.flag('a_sindico') && !!(G.home || G.rent) && emPredio(G),
   icon: '🏢', title: 'Assembleia do condomínio',
   text: 'Assembleia do condomínio. A pauta: a cor do portão. Bege ou bege-claro. A tensão é palpável.',
   choices: [
@@ -1437,7 +1437,7 @@ B.ev({
   id: 'a_catarata', min: 62, max: 100, p: 0.04,
   cond: G => !B.hasDisease('catarata') && !(G.dh && G.dh.catarata),
   icon: '🌫️', title: 'Vista embaçada',
-  fx: () => { B.disease('catarata'); return 'Você começou a cumprimentar postes e chamou o cabideiro de "doutor". Era hora de ir ao oftalmologista.'; }
+  fx: () => { B.disease('catarata'); return 'O oftalmologista explicou por que você cumprimentava postes e chamava o cabideiro de "doutor".'; }
 });
 
 B.ev({
@@ -1667,7 +1667,7 @@ B.ev({
 B.ev({
   id: 'a_meteorito', min: 30, max: 110, p: 0.02,
   icon: '☄️', title: 'Visita do espaço',
-  fx: () => { if (B.chance(0.5)) { const v = P(3000); B.money(-v); return { t: `Um meteorito do tamanho de uma laranja caiu no seu telhado. Conserto: ${R$(v)}. O seguro não cobre "atos do cosmos".`, c: 'bad' }; } const v = P(20000); B.money(v); B.fame(1); return { t: `Um meteorito caiu no seu quintal e você vendeu pra um museu por ${R$(v)}. Obrigad${B.o()}, universo.`, c: 'good' }; }
+  fx: () => { const pr = B.sys.home && B.sys.home.predio && B.sys.home.predio(B.G); if (B.chance(0.5)) { const v = P(3000); B.money(-v); return { t: `Um meteorito do tamanho de uma laranja caiu no ${pr ? 'telhado do prédio. A sua parte no conserto' : 'seu telhado. Conserto'}: ${R$(v)}. O seguro não cobre "atos do cosmos".`, c: 'bad' }; } const v = P(20000); B.money(v); B.fame(1); return { t: `Um meteorito caiu no ${pr ? 'vaso da sua varanda' : 'seu quintal'} e você vendeu pra um museu por ${R$(v)}. Obrigad${B.o()}, universo.`, c: 'good' }; }
 });
 
 B.ev({

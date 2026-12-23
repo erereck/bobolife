@@ -214,4 +214,5 @@ RA.svg = d => {
 RA.torto = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; let k = 0; while (k < a.length - i && k < b.length - i && a[a.length - 1 - k] === b[b.length - 1 - k]) k++; return `${B.esc(b.slice(0, i))}<tspan fill="#ffd84a" font-weight="700" font-style="italic" dy="-1.200">${B.esc(b.slice(i, b.length - k))}</tspan><tspan dy="1.200">${B.esc(b.slice(b.length - k))}</tspan>`; };
 const mao = (x, y, k) => G(x, y, P('M-3 5q-2 -5 -.500 -7h6q1.500 2 0 7z', '#85765f') + S('M-2.400 -1l-1.200 -5M-.500 -1.500l-.300 -6M1.500 -1.500l.700 -5.500M3 0l2.600 -3.600M-3 2l-3 -1.500', '#85765f', 1.700, RD), k);
 const pata = (x, y, k) => G(x, y, `<ellipse cx="0" cy="2" rx="3.400" ry="2.800" fill="#a89a84"/>` + C(-3.4, -1.5, 1.3, '#85765f') + C(-1.2, -3.2, 1.4, '#85765f') + C(1.2, -3.200, 1.4, '#85765f') + C(3.4, -1.5, 1.3, '#85765f'), k);
+RA.int = { letra, larg, painel, parab, gente, carroF, mato, drone, vasoF }; // para o corte do prédio (js/sys/predio_arte.js)
 })();

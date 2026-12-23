@@ -20,6 +20,7 @@ const dele = p => B.gp(p, 'dele', 'dela');
 const quem = p => `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()} ${B.first(p)}`;
 const Quem = p => B.cap(quem(p));
 const pai = () => B.g('pai', 'mãe');
+const semLuto = G => !(B.sys.festas && B.sys.festas.luto && B.sys.festas.luto(G));
 const filhoEntre = (a, b) => one(B.kids().filter(k => k.age >= a && k.age <= b));
 const paiVelho = min => one(B.parents().filter(p => p.age >= min && !p.away));
 const casa = () => { const G = B.G; return G.home ? (G.assets.find(a => a.uid === G.home && a.kind === 'casa') || null) : null; };
@@ -731,9 +732,9 @@ B.ev({
   setup: () => ({ k: B.flag('md_ref_k') || 'ze', h: casa() }),
   icon: '🚧', dx: 'A reforma que nunca acaba', title: 'A obra que nunca acaba',
   text: (G, c) => ({
-    ze: 'Um ano depois, a obra do banheiro continua. Seu Zé aparece às vezes, toma um café, olha a parede e vai embora. Você toma banho na casa da vizinha.',
+    ze: 'A obra do banheiro continua. Seu Zé aparece às vezes, toma um café, olha a parede e vai embora. Você toma banho na casa da vizinha.',
     emp: 'A empreiteira terminou o banheiro. Aí você reparou que a cozinha ficou feia perto dele. E a sala. E a fachada. A reforma agora é da casa inteira.',
-    diy: 'Sua reforma "faça você mesmo" já dura um ano. O banheiro tem metade de azulejo azul e metade bege, porque o azul acabou.'
+    diy: 'Sua reforma "faça você mesmo" continua. O banheiro tem metade de azulejo azul e metade bege, porque o azul acabou.'
   })[c.k] || 'A reforma continua. Ninguém sabe quando acaba. Nem a reforma.',
   choices: [
     { t: () => `Pagar mais pra terminar logo (${R$(P(6000))})`, cond: () => B.cash() >= P(6000), fx: (G, c) => { B.money(-P(6000)); if (c.h) { c.h.cond = 100; c.h.value = Math.round(c.h.value * 1.03); } S('hap', 8); return ok('A obra acabou! Você chamou a família toda só pra mostrar a torneira nova.'); } },
@@ -1273,7 +1274,7 @@ B.ev({
 B.ev({
   id: 'md_pagode', min: 36, max: 58, p: 0.04,
   setup: () => ({ b: B.pick(['Bobinhos do Samba', 'Saudade Bob', 'Pé de Bobó', 'Swing do Bobozão', 'Forrozão Bobolândia']), v: P(250) }),
-  icon: '🥁', dx: 'O show do pagode antigo', title: 'Turnê de reencontro',
+  icon: '🥁', dx: 'O show do reencontro', title: 'Turnê de reencontro',
   text: (G, c) => `A banda ${c.b}, que embalava os seus 18 anos, anunciou turnê de reencontro. Ingresso: ${R$(c.v)}, com "camiseta comemorativa".`,
   choices: [
     { t: 'Ir com a camiseta da época', fx: (G, c) => { B.money(-c.v); S('hap', 12); S('hea', -2); return ok('Você cantou todas de olho fechado, braço pra cima e lágrima no olho. O vocalista está grisalho. Você também. Ninguém liga.'); } },
@@ -1361,7 +1362,7 @@ B.ev({
 // ======================================================================
 
 B.ev({
-  id: 'md_niver_40', min: 40, max: 40, p: 0.25,
+  id: 'md_niver_40', min: 40, max: 40, p: 0.25, cond: semLuto,
   setup: () => ({ pt: B.partner() || null }),
   icon: '🎂', title: 'Festa surpresa de 40',
   text: (G, c) => `Você chegou em casa e ${c.pt ? `${B.first(c.pt)} e mais 20 pessoas` : 'seus amigos e uns 20 parentes'} gritaram "SURPRESA!". Quarenta velinhas, balões dourados e uma faixa dizendo "BEM-VIND${B.o().toUpperCase()} AOS ENTA". Você fingiu surpresa. Mal.`,
@@ -1373,7 +1374,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'md_niver_50', min: 50, max: 50, p: 0.25,
+  id: 'md_niver_50', min: 50, max: 50, p: 0.25, cond: semLuto,
   icon: '🎉', title: 'Meio século!',
   text: () => `Você fez 50 anos! O bolo tinha formato de "5" e de "0", e alguém escreveu "cinquent${B.g('ão', 'ona')} ${B.g('enxuto', 'enxuta')}" com chantilly.`,
   choices: [

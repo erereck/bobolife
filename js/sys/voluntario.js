@@ -934,7 +934,7 @@ const CURSOS = ['Engenharia', 'Matemática', 'Enfermagem', 'Ciência da Computa�
 B.ev({
   id: 'vo_aluno', min: 15, max: 99, p: 0.3,
   cond: G => livre(G) && naCausa(G, 'reforco') && !G.vo.al,
-  setup: G => { const gg = B.chance(0.5) ? 'm' : 'f'; const al = { n: B.firstName(gg, G.country), g: gg, a: B.rand(10, 13), y: G.year, st: 1, br: br(G) ? 1 : 0, k: G.country }; st(G).al = al; return { al }; },
+  setup: G => { const gg = B.chance(0.5) ? 'm' : 'f'; const al = { n: B.freshName(gg, G.country), g: gg, a: B.rand(10, 13), y: G.year, st: 1, br: br(G) ? 1 : 0, k: G.country }; st(G).al = al; return { al }; },
   icon: '✏️', title: 'A aposta',
   fx: (G, c) => { const al = c.al; hist('✏️', `${al.n}, ${al.g === 'f' ? 'a aluna' : 'o aluno'} que "não nasceu pra matemática"`); return `${cap(naO(org('reforco', G)))}, chegou ${al.g === 'f' ? 'uma aluna' : 'um aluno'} de ${al.a} anos, ${al.n}, que jurava que "não nasceu pra matemática". Você jurou o contrário. Começou a aposta.`; }
 });

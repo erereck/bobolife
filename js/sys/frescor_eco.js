@@ -108,7 +108,7 @@ CF.eco = { CENAS, LINHAS, vidas, escolhe };
 CF.eco.tenta = (G, dir) => {
   if (!nada(G) || !vidas().length) return false;
   const luto = G.npcs.some(p => p && !p.alive && p.deathYear === G.year && ['mae', 'pai', 'irmao', 'conjuge', 'filho', 'melhoramigo'].includes(p.rel)); if (luto && !dir) return false;
-  const cabe = !((G.yr && G.yr.pops) || 0) && G._queue.length < 2;
+  const cabe = !((G.yr && G.yr.pops) || 0) && G._queue.length < 3;
   const pops = cabe ? B.EVENTS.filter(e => CENAS.includes(e.id) && G.me.age >= e.min && e.cond(G)).map(e => e.id) : [];
   const lin = LINHAS.filter(l => { try { return l.q(G) && ha(l.tipo, l.f); } catch (e) { return false; } }).map(l => l.id);
   if (!pops.length && !lin.length) return false;

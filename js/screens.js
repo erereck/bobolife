@@ -20,7 +20,8 @@ S.title = () => {
   const demo = save && !save.dead && save.me ? Object.assign({}, save.me) : B.person({ age: B.rand(5, 70), g: B.chance(0.5) ? 'm' : 'f' }); demo.id = 'demo'; demo.bond = 95;
   $('titleAv').innerHTML = B.avatar(demo);
   const nAch = Object.keys(B.meta.ach).length;
-  $('titleStats').textContent = `${(B.meta.lives || 0) === 1 ? '1 vida vivida' : (B.meta.lives || 0) + ' vidas vividas'} · ${nAch}/${B.sys.ach.ALL.length} conquistas · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões`;
+  const nv = Math.max(B.meta.lives || 0, B.sys.vidas ? B.sys.vidas.total() : 0); // herdeiro também é vida vivida
+  $('titleStats').textContent = `${nv === 1 ? '1 vida vivida' : nv + ' vidas vividas'} · ${nAch}/${B.sys.ach.ALL.length} conquistas · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões`;
 };
 
 // ---------- criação ----------
@@ -68,8 +69,9 @@ const drawCreate = () => {
   $('crGo').onclick = () => S.startLife();
   if (foco >= 0 && !cb.contains(document.activeElement)) { const x = campos()[foco]; if (x) x.focus({ preventScroll: true }); } // a tela foi refeita: o teclado continua onde estava
 };
-S.startLife = (opts) => {
+const nasce = opts => {
   const d = opts || draft || (rollDraft(), draft);
+  if (B.espera && B.espera(() => nasce(opts), d)) return; // o jogo ainda está chegando, e esta vida precisa do que falta (js/core.js)
   const g = d.g || (B.chance(0.5) ? 'm' : 'f');
   const first = (d.first || '').trim().replace(/[<>]/g, '') || B.firstName(g, d.country);
   let traits = d.traits && d.traits.length ? d.traits.slice() : null;
@@ -81,6 +83,7 @@ S.startLife = (opts) => {
   B.sfx('good');
   if (B.G.challenge) { const c = B.sys.ach.CHALLENGES.find(x => x.id === B.G.challenge); if (c) UI.toast('Desafio: ' + c.n, c.icon); }
 };
+S.startLife = nasce;
 S.quick = () => { const country = B.chance(0.88) ? 'BR' : B.pick(Object.keys(B.COUNTRIES)); const g = B.chance(0.5) ? 'm' : 'f'; S.startLife({ g, country, city: B.pick(B.COUNTRIES[country].cities), first: B.firstName(g, country), last: B.lastName(country), traits: [], cls: '' }); };
 S.game = () => {
   UI.resetLog();
@@ -181,7 +184,7 @@ S.death = () => {
     </div></details>
     <div class="bio" id="bio" hidden></div>
     <div id="dExtra"></div>
-    ${kids.length ? `<h3 class="epi" id="dFam" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">${heirLine(G, inh, kids)}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
+    ${kids.length ? `<h3 class="epi" id="dFam" style="font-size:18px">Continuar a família ${esc(G.me.last)}</h3><p class="dcause">${heirLine(G, inh, kids).replace(/(≈|R\$) /g, '$1\u00a0')}</p>${kids.map(k => `<button class="btn" data-kid="${k.id}" style="justify-content:flex-start"><span style="width:38px;height:38px;display:inline-block">${B.avatar(k)}</span> Jogar como ${esc(k.first)} (${B.anos(k.age)})</button>`).join('')}` : ''}
     <button class="btn" id="dBio" hidden>✨ Biografia escrita por IA</button>
     <button class="btn" id="dCopy">📋 Copiar obituário</button>
     <button class="btn" id="dMenu" style="background:transparent;color:#fff;border:2px solid #fff3">Menu principal</button>
@@ -258,12 +261,12 @@ S.menu = () => ({
   items: [
     { icon: '🪪', t: 'Sua ficha', go: true, fn: () => UI.push(S.sheetMe) },
     { icon: '🏆', t: 'Conquistas', s: `${Object.keys(B.meta.ach).length}/${B.sys.ach.ALL.length}`, go: true, fn: () => UI.push(S.viewAch) },
-    { icon: '🪦', t: 'Cemitério', s: (B.meta.cemetery || []).length === 1 ? '1 vida' : `${(B.meta.cemetery || []).length} vidas`, go: true, fn: () => UI.push(S.viewCem) },
+    { icon: '📚', t: 'As suas vidas', s: (n => (n === 1 ? '1 vida' : `${n} vidas`))(Math.max((B.meta.cemetery || []).length, B.sys.vidas ? B.sys.vidas.total() : 0)), go: true, fn: () => UI.push(S.viewCem) },
     { icon: '⚙️', t: 'Ajustes', go: true, fn: () => UI.push(S.viewCfg) },
     { icon: '❔', t: 'Como jogar', go: true, fn: () => UI.push(S.viewHelp) },
     { h: 'Jogo' },
     { icon: '🏠', t: 'Salvar e voltar ao início', fn: () => { B.save(); UI.close(); S.title(); } },
-    { icon: '🔄', t: 'Recomeçar com uma nova vida', fn: async () => { if (await UI.confirm('Nova vida?', 'Sua vida atual será perdida para sempre.', 'Recomeçar', 'Cancelar', '🔄')) { B.clearSave(); B.G = null; UI.close(); S.create(); } } }
+    { icon: '🔄', t: 'Recomeçar com uma nova vida', fn: async () => { if (await UI.confirm('Nova vida?', B.adeus(), 'Recomeçar', 'Cancelar', '🔄')) { B.clearSave(); B.G = null; UI.close(); S.create(); } } }
   ]
 });
 S.viewAch = () => {
@@ -297,10 +300,9 @@ S.viewCfg = () => {
       B.G ? { icon: '⚡', t: 'Modo Deus' + (B.G.god ? ' · Ligado' : ''), s: 'Edite atributos na ficha (desativa conquistas nesta vida)', hot: B.G.god, fn: async () => { if (B.G.god) return; if (await UI.confirm('Modo Deus?', 'Você poderá trapacear, mas esta vida não ganhará conquistas.', 'Ativar', 'Cancelar', '⚡')) { B.G.god = true; B.save(); UI.refresh(); } } } : null,
       { h: 'Dados' },
       B.cloud && B.cloud.ready ? { aj: 'dados', icon: '☁️', t: 'Sincronizar agora', s: B.cloud.label(), fn: async () => { B.save(); B.saveMeta(); await B.cloud.push(); UI.toast(B.cloud.state === 'on' ? 'Vida salva na sua conta!' : 'Não consegui falar com a nuvem.', '☁️'); UI.refresh(); } } : null,
-      B.G ? { aj: 'dados', icon: '📤', t: 'Copiar código do save', s: 'Para levar sua vida para outro aparelho', fn: async () => { try { B.save(); const code = btoa(unescape(encodeURIComponent(JSON.stringify(B.store.get('bobolife.save.v1', null))))); await navigator.clipboard.writeText('BOBO1:' + code); UI.toast('Código copiado! Cole em outro aparelho.', '📤'); } catch (e) { UI.toast('Não foi possível copiar.', '⚠️'); } } } : null,
-      { aj: 'dados', icon: '📥', t: 'Colar código de save', s: 'Restaura uma vida exportada', fn: async () => { const v = await UI.ask('Importar save', 'Cole aqui o código que começa com BOBO1:', '', { icon: '📥', max: 5000000, placeholder: 'BOBO1:...' }); if (!v) return; try { const s = JSON.parse(decodeURIComponent(escape(atob(v.trim().replace(/^BOBO1:/, ''))))); if (!s || !s.me) throw 0; B.store.set('bobolife.save.v1', s); UI.close(); UI.toast('Vida importada!', '📥'); S.title(); } catch (e) { UI.info('Código inválido', 'Não consegui ler esse código de save.', '⚠️'); } } },
-      { aj: 'fim', icon: '🗑️', t: 'Apagar todos os dados', s: 'Conquistas, cemitério e vida atual', fn: async () => { if (await UI.confirm('Apagar tudo?', 'Isso não pode ser desfeito.', 'Apagar', 'Cancelar', '🗑️')) { B.store.del('bobolife.meta.v1'); B.clearSave(); location.reload(); } } },
-      { aj: 'dados', note: `${B.cloud ? B.cloud.label() : ''} · BoboLife · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões · ${B.QUIZ.length} perguntas · ${B.sys.ach.ALL.length} conquistas.` }
+      // guardar uma cópia, abrir uma cópia e voltar para a vida de antes entram por js/sys/seguro.js
+      { aj: 'fim', icon: '🗑️', t: 'Apagar todos os dados', s: 'Conquistas, suas vidas, vida atual e reserva', fn: async () => { if (await UI.confirm('Apagar tudo?', 'Some daqui e da sua conta, e não dá para desfazer. Uma cópia guardada em arquivo continua valendo.', 'Apagar', 'Cancelar', '🗑️')) { B.store.del('bobolife.meta.v1'); B.clearSave(); location.reload(); } } },
+      { aj: 'dados', ord: 9, note: `${B.cloud ? B.cloud.label() : ''} · BoboLife · ${B.EVENTS.length} eventos · ${B.JOBS.length} profissões · ${B.QUIZ.length} perguntas · ${B.sys.ach.ALL.length} conquistas.` }
     ]
   };
 };
@@ -315,6 +317,14 @@ S.viewHelp = () => ({
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalhos', s: 'No computador: espaço passa o ano, 1 a 9 escolhem no popup, Tab anda pelos botões e Esc volta.' },
     { h: 'Novidades' },
+    { icon: '📚', t: 'As suas vidas', s: 'Na tela inicial e no menu. Cada vida vira um livro na estante, e o que ela fez vira figurinha no álbum. As que faltam dão só uma pista.' },
+    { icon: '💭', t: 'Sonhos', s: 'Linha com uma lua no diário é um sonho: toque para ver. Se não tocar, nada se perde, só o sonho.' },
+    { icon: '📱', t: 'O feed do Bobogram', s: 'Em Bobogram, veja o que a sua gente postou no ano, curta ou comente. Publique em Seu perfil. Antes dos 13, quem posta é a sua família.' },
+    { icon: '🌟', t: 'A sua fama', s: 'Ficou famoso? Veja a sua curva, a sua gente e os boatos em Carreira → A sua fama.' },
+    { icon: '🏢', t: 'O prédio', s: 'Mora em apartamento? Em Bens → O prédio, toque nas janelas para saber quem mora lá. Dá até para virar síndico.' },
+    { icon: '💾', t: 'Guardar uma cópia', s: 'Trocou de celular ou quer dormir em paz? Ajustes → Guardar uma cópia. Para voltar, Ajustes → Abrir uma cópia.' },
+    { icon: '⏳', t: 'Abrindo o resto da vida…', s: 'É a internet trazendo o que falta do jogo. O seu toque fica guardado e o ano acontece sozinho.' },
+    { h: 'Da versão 12' },
     { icon: '🚪', t: 'E se?', s: 'Na tela de morte, abra “E se?” para ver ou viver o outro caminho. A primeira vida fica guardada neste aparelho, e dá para voltar a ela pela Ficha.' },
     { icon: '📖', t: 'O livro da família', s: 'Em Pessoas → Árvore. Para a história crescer, continue como herdeiro quando a vida acabar.' },
     { icon: '🏘️', t: 'A rua', s: 'Em Bens → A rua, toque numa casa para saber a história dela e bater na porta. Quem se mudou pode passar na rua antiga uma vez por ano.' },
@@ -353,7 +363,7 @@ S.viewHelp = () => ({
     { icon: '🧪', t: 'Laboratório', s: 'Em Ações, a partir dos 12 anos: gire os três rolos, escolha onde trabalhar e acompanhe por alguns anos. As folhas ficam em Patentes, no seu perfil.' },
     { icon: '✨', t: 'Álbum de lendas', s: 'Momentos raros, no menu inicial ou em Ficha → Lembranças. Toque numa figurinha que falta para ler a pista; ela clareia a cada vida.' },
     { icon: '🎬', t: 'Vidas prontas', s: 'Na tela inicial: escolha um começo já montado. Na vida, toque na etiqueta amarela para ver as ações e as três estrelas dele.' },
-    { icon: '🎞️', t: 'O filme da sua vida', s: 'Aparece quando a vida acaba, na sua Ficha a partir dos 80 e no cemitério. Toque à direita para avançar, à esquerda para voltar.' },
+    { icon: '🎞️', t: 'O filme da sua vida', s: 'Aparece quando a vida acaba, na sua Ficha a partir dos 80 e em Suas vidas. Toque à direita para avançar, à esquerda para voltar.' },
     { icon: '📓', t: 'Várias carreiras e o caderno', s: 'Com três compromissos de carreira no mesmo ano, você ganha quem cuide da agenda. Em Carreira → Caderno dá para refazer uma falta por ano, gastar com o que importa ou tirar um ano sem nada.' },
     { icon: '🧭', t: 'Menus mais curtos', s: 'A linha do diário com borda tracejada é um convite: toque para abrir uma coisa que você ainda não conhece. Se não quiser, é só seguir a vida.' },
     { icon: '🐕', t: 'Ser caramelo', s: 'Na tela inicial: o botão vermelho passa uma estação; em Faro dá para fazer até duas coisas antes de ela virar. As suas vidas de gente não mudam.' },

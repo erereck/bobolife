@@ -226,7 +226,7 @@ cena({ id: 'vh_domino', min: 66, max: 95, w: 1.2, icon: '🕵️', dx: 'As peça
 // ======================================================================
 // A CASA, A TURMA, OS QUE FALTAM
 // ======================================================================
-cena({ id: 'vh_etiqueta', min: 68, max: 95, w: 1.5, rei: 1, cond: () => B.npcs(['filho', 'neto', 'sobrinho']).filter(p => p.age >= 12).length >= 2, icon: '🏷️', dx: 'Etiquetas da herança', title: 'Etiqueta embaixo do vaso', setup: () => { const v = B.shuffle(B.npcs(['filho', 'neto', 'sobrinho']).filter(p => p.age >= 12)); return { p: v[0], q: v[1] }; },
+cena({ id: 'vh_etiqueta', min: 68, max: 95, w: 1.5, rei: 1, cond: () => B.npcs(['filho', 'neto', 'sobrinho']).filter(p => p.age >= 12).length >= 2, icon: '🏷️', dx: 'Etiquetas da herança', title: 'Etiqueta embaixo do vaso', setup: () => { const k = p => 'filho neto sobrinho'.indexOf(p.rel), v = B.shuffle(B.npcs(['filho', 'neto', 'sobrinho']).filter(p => p.age >= 12)).sort((a, b) => k(a) - k(b)); return { p: v[0], q: v[1] }; },
   text: (G, c) => `Limpando a estante, você virou o vaso azul e achou uma etiqueta: "${N(c.p)}". Embaixo do relógio, outra: "${N(c.q)}". Embaixo da cristaleira, as duas, uma por cima da outra.`,
   choices: [
     { t: 'Trocar todas as etiquetas de lugar', fx: (G, c) => { S('hap', 10); return ok(`No domingo, ${N(c.p)} foi discretamente conferir o vaso e deu com o nome do cachorro. ${N(c.q)} achou, embaixo do relógio: "Eu vi." Ninguém comeu direito, e você nunca se divertiu tanto.`); } },

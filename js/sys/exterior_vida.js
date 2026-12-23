@@ -1,7 +1,7 @@
 /* BoboLife — Viver fora (prefixo ex_), 3 de 3: a história de quem emigra e a mala da primeira viagem.
    Capítulos (X.CAP) têm prioridade na vaga aberta em exterior_paises.js: não somam popup.
    Estado: G.ex.m = a mala {y ano, de, pa, it item do canto, q quem ajudou {id,g,r}, s 1 bilhete lido · 2 guardado fechado, sy, b filho que levou}
-           G.ex.h = o que o herdeiro ainda vai achar {g, t qual bilhete, y, f}; filho.exb = [bilhete, ano, achou] */
+           G.ex.h = o que o herdeiro ainda vai achar {g, t qual bilhete, y, f}; filho.exb = [bilhete (4: o original, ainda fechado), ano, achou] */
 'use strict';
 (function () {
 const B = window.B, X = B && B.sys && B.sys.exterior;
@@ -95,7 +95,7 @@ cap({ id: 'ex_filhos', w: 5, min: 22, icon: '✋', title: 'Corrigid{o/a} em púb
   text: 'Na porta da escola, {Q} corrigiu a sua pronúncia. Na frente da professora. Com paciência. Estava {certo_}.',
   ops: [
     ['Repetir do jeito certo', 'Você repetiu. {N} fez que sim com a cabeça, como você fazia quando {Ne} aprendeu “colher”.', 'hap+4 N+4 fl+3'],
-    ['Cobrar uma moeda por correção', 'No fim do ano, {Ne} comprou uma bicicleta.', 'hap+5 N+5 fl+4 $-150'],
+    ['Cobrar uma moeda por correção', 'Uma moeda por palavra corrigida. No fim do ano, {N} comprou uma bicicleta.', 'hap+5 N+5 fl+4 $-150'],
     ['Corrigir a língua de casa {Nd}', '{N} chamou a panela de “aquilo quente”. Vocês ficaram quites até o portão.', 'hap+5 N+3']
   ] });
 cap({ id: 'ex_filhos2', w: 5, min: 34, icon: '🗣️', title: 'Como era aquela palavra?', cond: G => feito(G, 'ex_filhos', 8) && !!filhoAqui(18, 60), setup: G => filhoAqui(18, 60),
@@ -128,10 +128,12 @@ cap({ id: 'ex_saudade', w: 2, min: 28, icon: '📅', title: 'Desde março', cond
   ] });
 
 // ---------- o velório de longe ----------
-const partiu = G => G.npcs.find(p => p && !p.alive && ['mae', 'pai', 'irmao', 'avo'].includes(p.rel) && p.deathYear === G.year && !p.away && !p.livesWith && !(G.cu && G.cu.p && G.cu.p[p.id] && G.cu.p[p.id].pl === 'casa'));
+const paisDe = c => Object.keys(B.COUNTRIES).find(k => B.COUNTRIES[k].cities.includes(c));
+const cidIrm = (G, p) => (p.rel === 'irmao' && G.cu && G.cu.irc && G.cu.irc[p.id]) || ''; // o irmão que mora longe tem cidade própria (cuidar.js)
+const partiu = G => G.npcs.find(p => p && !p.alive && ['mae', 'pai', 'irmao', 'avo'].includes(p.rel) && p.deathYear === G.year && !p.away && !p.livesWith && !(G.cu && G.cu.p && G.cu.p[p.id] && G.cu.p[p.id].pl === 'casa') && !(p.tr_from && p.tr_from === G.country) && paisDe(cidIrm(G, p)) !== G.country);
 const voo = () => P(7000);
-cap({ id: 'ex_velorio', w: 20, luto: 1, icon: '🕯️', title: 'Três da tarde, lá', cond: G => aqui(G) >= 1 && !!partiu(G), setup: G => { const p = partiu(G); return p ? { p } : null; },
-  text: 'O velório {dQ} é amanhã às três, {nola}. O próximo voo chega às nove da noite. Um primo se ofereceu para apoiar o celular numa coroa de flores.',
+cap({ id: 'ex_velorio', w: 20, luto: 1, icon: '🕯️', title: 'Três da tarde, lá', cond: G => aqui(G) >= 1 && !!partiu(G), setup: G => { const p = partiu(G); if (!p) return null; const c = cidIrm(G, p), D = B.sys.cidades, k = p.tr_from || X.nasceu(G); return { p, la_: c ? (D && D.em ? D.em(c) : 'em ' + c) : TR().noP(k) }; },
+  text: 'O velório {dQ} é amanhã às três, {la_}. O próximo voo chega às nove da noite. Um primo se ofereceu para apoiar o celular numa coroa de flores.',
   ops: [
     ['Assistir por vídeo', 'Você pôs a roupa de sair e ficou em pé na sala. Durante uma hora, viu flores, um pedaço de parede e as mãos de todo mundo. No fim, alguém virou a tela, e a família inteira acenou.', 'hap-3 karma+2'],
     [() => `Ir assim mesmo (${R$(voo())})`, 'Você chegou depois. A casa estava com a luz acesa e um prato coberto, no seu lugar. Ficou uma semana e lavou toda a louça que apareceu.', 'karma+3 sd-15', () => B.money(-voo()), () => B.cash() >= voo()],
@@ -225,9 +227,10 @@ const poe = i => (G, c) => { c.p.exb = [i, G.year]; const m = st(G).m; m.b = c.p
 cap({ id: 'ex_mala2', w: 12, volta: 1, min: 38, icon: '🪡', title: 'A mala emprestada', cond: G => { const m = st(G).m; return !!m && m.s >= 1 && !m.b && G.year > m.sy && !!saindo(G); }, setup: saindo,
   text: '{QQ} vai passar um tempo em outra cidade e pediu uma mala emprestada. A sua ainda fecha, se alguém sentar em cima. Você sentou. O forro do canto continua solto.',
   ops: [
-    ['Copiar o bilhete que você recebeu', 'Você escreveu, dobrou e costurou o forro. {N} perguntou por que a linha era de outra cor. “Era a que tinha”, você disse.', 'hap+7', poe(0)],
+    ['Copiar o bilhete que você recebeu', 'Você escreveu, dobrou e costurou o forro. {N} perguntou por que a linha era de outra cor. “Era a que tinha”, você disse.', 'hap+7', poe(0), G => st(G).m.s === 1],
     ['Escrever: “Se der certo, volta também.”', 'Você costurou o forro com linha de outra cor. {N} não reparou. Ninguém repara.', 'hap+7', poe(1)],
-    [() => `Pôr só o dinheiro da passagem (${R$(P(3000))})`, '“Está pesada”, disse {N} no portão. “É a mala”, você disse.', 'hap+6', poe(2), () => B.cash() >= P(3000)]
+    [() => `Pôr só o dinheiro da passagem (${R$(P(3000))})`, '“Está pesada”, disse {N} no portão. “É a mala”, você disse.', 'hap+6', poe(2), () => B.cash() >= P(3000)],
+    ['Emprestar com o envelope, do jeito que está', 'Você apalpou o forro, sentiu a pontinha do papel e fechou o zíper. {N} perguntou se não tinha esquecido nada dentro. “Eu, não.”', 'hap+6', (G, c) => { const m = st(G).m; m.b = c.p.id; c.p.exb = [4, G.year]; }, G => st(G).m.s === 2]
   ] });
 // quem herda a vida herda também o forro
 const PAI = h => (h.g === 'f' ? 'da sua mãe' : 'do seu pai');
@@ -247,8 +250,10 @@ B.on('newLife', (G, legado, old) => {
   try {
     if (!legado || !old || old === G) { if (G && X.fora(G) && !G.royal) B.log(X.livre(`Os valores aparecem em reais. Em ${G.city}, ninguém mais faz essa conta.`)); return; }
     const k = (old.npcs || []).find(p => p.rel === 'filho' && p.first === G.me.first && p.age === G.me.age), m = old.ex && old.ex.m, h = old.ex && old.ex.h;
-    if (k && k.exb && !k.exb[2]) st(G).h = { g: old.me.g, t: k.exb[0], y: k.exb[1] };
-    else if (m && m.s !== 1 && !m.b) st(G).h = { g: old.me.g, t: 3, y: m.y, f: m.s === 2 ? 1 : 0, a: m.q.r === 'mae' ? 'da sua avó' : m.q.r === 'pai' ? 'do seu avô' : 'de alguém que você não conheceu' };
+    const fechado = m && { g: old.me.g, t: 3, y: m.y, f: m.s === 2 ? 1 : 0, a: m.q.r === 'mae' ? 'da sua avó' : m.q.r === 'pai' ? 'do seu avô' : 'de alguém que você não conheceu' };
+    if (k && k.exb && k.exb[0] === 4 && !k.exb[2] && m) st(G).h = fechado;
+    else if (k && k.exb && k.exb[0] < 4 && !k.exb[2]) st(G).h = { g: old.me.g, t: k.exb[0], y: k.exb[1] };
+    else if (m && m.s !== 1 && !m.b) st(G).h = fechado;
     else if (h && h.t < 3) st(G).h = h;
   } catch (e) { console.error('ex herança', e); }
 }, 62);
@@ -257,8 +262,8 @@ B.on('newLife', (G, legado, old) => {
 // CENAS DE FORA QUE CONTAVAM COM A FAMÍLIA NA SALA
 // ======================================================================
 const COPA = {
-  copa_win: ['🏆 O Brasil é campeão da Copa! Às três da manhã, só uma janela da rua gritou. Era a sua.', '🏆 O BRASIL É CAMPEÃO DO MUNDO! Você saiu para comemorar na rua e abraçou um poste, um entregador e uma senhora com sacola, que retribuiu.', '🏆 O Brasil levantou a taça! Você foi trabalhar de camisa amarela. Deram os parabéns como se você tivesse batido o pênalti.', '🏆 O Brasil é campeão da Copa! Na chamada de vídeo, a família inteira gritou com quatro segundos de atraso. Você comemorou duas vezes.'],
-  copa_out: ['A Seleção caiu nas quartas de final da Copa. Na rua, ninguém notou nada. Você fez o luto sem ajuda.', 'O Brasil perdeu nos pênaltis na Copa. O moço da padaria pôs um doce a mais no saco e não falou do assunto.', 'O Brasil caiu na semifinal. A sua bandeira ficou na janela até alguém perguntar se era uma loja.', 'Eliminação na Copa, gol no último minuto, quatro da manhã. Você apagou a TV e foi trabalhar com a cara de sempre, só que de verdade.']
+  copa_win: ['🏆 O Brasil é campeão da Copa! Às três da manhã, só uma janela da rua gritou. Era a sua.', '🏆 O BRASIL É CAMPEÃO DO MUNDO! Você saiu para comemorar na rua e abraçou um poste, um entregador e uma senhora com sacola, que retribuiu.', '🏆 O Brasil levantou a taça! Você saiu de camisa amarela. Deram os parabéns como se você tivesse batido o pênalti.', '🏆 O Brasil é campeão da Copa! Na chamada de vídeo, a família inteira gritou com quatro segundos de atraso. Você comemorou duas vezes.'],
+  copa_out: ['A Seleção caiu nas quartas de final da Copa. Na rua, ninguém notou nada. Você fez o luto sem ajuda.', 'O Brasil perdeu nos pênaltis na Copa. O moço da padaria pôs um doce a mais no saco e não falou do assunto.', 'O Brasil caiu na semifinal. A sua bandeira ficou na janela até alguém perguntar se era uma loja.', 'Eliminação na Copa, gol no último minuto, quatro da manhã. Você apagou a TV e foi comprar pão com a cara de sempre, só que de verdade.']
 };
 if (B.freshPick) { const f0 = B.freshPick; B.freshPick = function (k, L) { if (k && COPA[k] && B.G && imig(B.G)) return f0.call(this, k + '_ex', COPA[k]); return f0.apply(this, arguments); }; }
 const deLonge = (G, p) => !!p && imig(G) && ['mae', 'pai', 'irmao', 'avo'].includes(p.rel) && !p.livesWith && !(B.moraCom && B.moraCom(p));

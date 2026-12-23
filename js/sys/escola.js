@@ -658,7 +658,7 @@ const ganchos = () => {
   const ch = ry && Array.isArray(ry.choices) ? ry.choices.find(c => typeof c.t === 'string' && /pública/i.test(c.t)) : null;
   if (ch && !ch._es) { const f0 = ch.fx; ch.fx = (G, c) => { st().pub = 1; if (ativo()) { ensureStaff(B.G); fillTrio(B.G); } return f0 ? f0(G, c) : null; }; ch._es = true; }
 };
-ganchos();
+ganchos(); if (B.tarde) B.tarde(ganchos); // royal.js pode chegar depois (as ondas do index.html): repete na vez certa
 B.on('newLife', () => ganchos(), 5);
 
 })();

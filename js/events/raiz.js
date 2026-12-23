@@ -542,7 +542,7 @@ ev({ id: 'rz_sotaque', min: 10, max: 80, p: 0.025, icon: '🗣️', dx: 'O sotaq
 // =====================================================================
 // BICHOS E ABSURDOS
 // =====================================================================
-ev({ id: 'rz_gato_telhado', min: 6, max: 90, p: 0.025, world: true, icon: '🐈', title: 'Gato no telhado',
+ev({ id: 'rz_gato_telhado', min: 6, max: 90, p: 0.025, world: true, cond: G => !emPredio(G), icon: '🐈', title: 'Gato no telhado',
   text: 'Um gato subiu no seu telhado e se recusa a descer. Ele mia olhando pra você, como se a culpa fosse sua.',
   choices: [
     { t: 'Subir de escada', fx: () => { if (L(0.5) && B.age() < 70) { S('hap', 1); return 'Você subiu com coragem. Quando chegou lá em cima, o gato desceu sozinho pelo outro lado, com toda a calma do mundo.'; } S('hea', -5); gasta(P(150)); return ruim(`Você escorregou, quebrou duas telhas e ficou ${g('preso', 'presa')} lá em cima. O gato desceu e foi chamar ajuda. (Não foi.)`); } },

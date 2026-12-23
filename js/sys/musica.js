@@ -789,7 +789,7 @@ B.on('year', G => {
 // ---------- o que acontece ----------
 // texto do popup com o ▶ dentro: o setup devolve { mu: html } e o texto normal continua servindo para quem lê
 const pop1 = B.popup;
-B.popup = function (def) { if (def && def.ctx && def.ctx.mu && !def.html) def.html = `<p>${esc(def.text || '')}</p>${def.ctx.mu}`; return pop1.apply(this, arguments); };
+B.popup = function (def) { if (def && def.ctx && typeof def.ctx.mu === 'string' && !def.html) def.html = `<p>${esc(def.text || '')}</p>${def.ctx.mu}`; return pop1.apply(this, arguments); };
 const livre = G => !G.prison && !(G.space && G.space.away);
 const tocaV = (x, ver, t, sx) => MU.toca({ key: 'e' + (x.u || x.k) + ver, spec: specV(x, ver), t, s: sx || VERS[ver][2], versos: ver === 'jingle' ? 1 : 0 });
 const EV = (d, o) => B.ev(B.evCap(d, Object.assign({ tema: 'musica', tcd: 2 }, o)));

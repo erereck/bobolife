@@ -799,6 +799,7 @@ const licenca = (G, kind, p, x) => {
     if (r === 'fora') return `Morando ${emPais(G)}, ${fresh('ado9', ['você seguiu as regras de licença de lá, e descobriu que criança faz birra no mesmo idioma em qualquer país.', 'a licença veio com um formulário de onze páginas. A criança desenhou em nove.'])}`;
     return null;
   }
+  if ((r === 'nada' || (r === 'aut' && !G.job)) && B.sys.longas && B.sys.longas.ativas && B.sys.longas.ativas(G).length) return fresh('lgP', [`A sua agenda não tem licença. Você riscou duas semanas a caneta, e na terceira ${bb} foi junto.`, `Você desmarcou o que dava por ${bb}. O que não dava, você fez com uma fralda no ombro, e ninguém comentou.`]);
   if (kind === 'mat') {
     if (r === 'clt') { perf(-B.rand(0, 2)); return `Licença-maternidade de ${ec ? '180 dias (a empresa é Empresa Cidadã)' : '120 dias'}, com estabilidade no emprego até cinco meses depois do parto. ${voltaTxt()}`; }
     if (r === 'pub') { perf(-B.rand(0, 1)); return `Como servidora, licença-maternidade de 180 dias. ${voltaTxt()}`; }

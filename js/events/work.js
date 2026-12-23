@@ -20,7 +20,8 @@ const intB = () => (B.me().int - 50) / 250;
 
 // autônomos/informais: sem crachá, sem RH, sem PLR
 const INFORMAL = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app', 'feirante', 'vendedor_brigadeiro', 'panfleteiro', 'pescador', 'diarista', 'lavador_carro', 'passeador_caes', 'baba', 'professor_particular', 'recreador_festa', 'entregador_bike',
-  'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som']);
+  'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som',
+  'pedreiro', 'pintor', 'tatuador', 'fotografo', 'personal_trainer', 'modelo', 'duble_corpo']);
 const OFFICE_CATS = ['Escritório', 'Finanças', 'Tecnologia', 'Comunicação', 'Engenharia', 'Jurídico', 'Serviço público', 'Ciência'];
 const OFFICE_IDS = new Set(['estagiario', 'jovem_aprendiz', 'analista_logistica', 'curador_museu', 'designer', 'tecnico_seguranca', 'professor_universitario']);
 const NOT_OFFICE = new Set(['carteiro', 'instalador_internet', 'astronauta', 'delegado', 'suporte_ti', 'cerimonialista', 'operador_drone', 'arqueologo']);

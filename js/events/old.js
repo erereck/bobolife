@@ -713,7 +713,7 @@ ev({
 
 ev({
   id: 'ol_gramado', min: 60, max: 92, p: 0.03,
-  cond: G => !snN(G, 'exc'), // quem já viaja com a turma da praça (excursão do menu Melhor idade) não recebe outro convite de excursão avulso
+  cond: G => !snN(G, 'exc') && G.country === 'BR', // quem já viaja com a turma da praça (excursão do menu Melhor idade) não recebe outro convite de excursão avulso
   icon: '🫕', title: 'Excursão pra Gramado',
   text: 'Excursão pra Gramado: fondue, chocolate, frio de bater o queixo e um guia que conta a mesma piada em todas as paradas.',
   choices: [

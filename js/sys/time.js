@@ -477,7 +477,7 @@ const FRAME = {
     (c, bom, x) => `📱 No grupo de brasileiros ${x.emc}, alguém mandou primeiro: ${c}. ${bom ? 'O grupo virou carnaval por mensagem.' : 'O grupo ficou em silêncio por dois dias.'}`,
     (c, bom, x) => `📱 Você achou uma transmissão que travava a cada três minutos e viu quase tudo: ${c}. ${bom ? 'O gol você viu parado, mas viu.' : `Na derrota do ${x.T}, a imagem não travou nenhuma vez.`}`,
     (c, bom) => `📱 Chegou um áudio de casa, com a televisão ao fundo: ${c}. ${bom ? 'Eram quarenta segundos de grito. Você ouviu inteiro, duas vezes.' : 'Eram quarenta segundos de suspiro. Você ouviu inteiro.'}`,
-    (c, bom, x) => `📱 O jogo caiu bem no meio do expediente, por causa do fuso: ${c}. ${bom ? 'Você comemorou no banheiro, com a torneira aberta.' : `Você contou a um colega, que perguntou, com educação, se ${x.T} era uma cidade.`}`,
+    (c, bom, x) => `📱 O jogo caiu bem no meio da tarde, por causa do fuso: ${c}. ${bom ? 'Você comemorou no banheiro, com a torneira aberta.' : `Você contou a um colega, que perguntou, com educação, se ${x.T} era uma cidade.`}`,
     (c, bom) => `📱 A notícia atravessou o fuso e te achou na fila do mercado: ${c}. ${bom ? 'Você sorriu para o caixa, que sorriu de volta sem saber por quê.' : 'Você pagou, esqueceu a sacola e voltou para buscar.'}`
   ],
   sp: [
@@ -1245,24 +1245,25 @@ auto('tc_a_social', 22, 65, 0.025, '👔', (G, x) => `👔 Dia de clássico: voc
 // INTEGRAÇÃO: eventos de torcida que já existem passam a usar o nome do seu time (wrappers em tempo de execução)
 // ======================================================================
 const EVT = id => B.EVENTS.find(e => e && e.id === id) || null;
+const seFalta = (id, faz) => { if (!EVT(id) && B.tarde) B.tarde(faz); else faz(); }; // o arquivo do evento pode chegar depois (as ondas do index.html)
 const mapR = (r, f) => { if (typeof r === 'string') return f(r); if (r && typeof r === 'object' && typeof r.t === 'string') return Object.assign({}, r, { t: f(r.t) }); return r; };
-const wrapText = (id, fn) => {
+const wrapText = (id, fn) => seFalta(id, () => {
   const e = EVT(id); if (!e) return;
   const t0 = e.text;
   e.text = (G, c) => { const base = typeof t0 === 'function' ? t0(G, c) : t0; try { return fn(base, G, c) || base; } catch (er) { return base; } };
-};
-const wrapCh = (id, re, fn, tFn) => {
+});
+const wrapCh = (id, re, fn, tFn) => seFalta(id, () => {
   const e = EVT(id); if (!e || !Array.isArray(e.choices)) return;
   const ch = e.choices.find(x => x && typeof x.t === 'string' && re.test(x.t)); if (!ch || typeof ch.fx !== 'function') return;
   const f0 = ch.fx;
   ch.fx = function (G, c) { const r = f0.apply(this, arguments); try { return mapR(r, t => fn(t, G, c) || t); } catch (er) { return r; } };
   if (tFn) { const t0 = ch.t; ch.t = (G, c) => { try { return tFn(G, c) || t0; } catch (er) { return t0; } }; }
-};
-const wrapFx = (id, fn) => {
+});
+const wrapFx = (id, fn) => seFalta(id, () => {
   const e = EVT(id); if (!e || typeof e.fx !== 'function') return;
   const f0 = e.fx;
   e.fx = function (G, c) { const r = f0.apply(this, arguments); try { return mapR(r, t => fn(t, G, c) || t); } catch (er) { return r; } };
-};
+});
 const comT = (G, f) => { const k = myT(G); return k ? f(k) : ''; };
 wrapText('rz_churrasco_futebol', (t, G, c) => comT(G, k => {
   const p = c && c.p;
@@ -1292,7 +1293,7 @@ wrapText('x_classico', (t, G) => {
   return `Final do campeonato contra o ${nm(opp)}, o maior rival do ${ck === my ? nm(ck) + ', o time do seu coração (e agora o seu time de verdade)' : f.club}. 0 a 0, último minuto. A bola sobra pra você na entrada da área!`;
 });
 // tatuagem de impulso: uma opção a mais, o escudo do time
-{
+seFalta('a_tatuagem', () => {
   const e = EVT('a_tatuagem');
   if (e && Array.isArray(e.choices)) {
     e.choices.splice(Math.max(0, e.choices.length - 1), 0, {
@@ -1308,7 +1309,7 @@ wrapText('x_classico', (t, G) => {
       }
     });
   }
-}
+});
 
 // ======================================================================
 // tela de morte e conquistas

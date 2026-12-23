@@ -48,14 +48,22 @@ const sobe = ja => {
   try {
     if (!nuvem()) return;
     clearTimeout(subT);
-    subT = setTimeout(async () => { try { if (!dados().nu) await desce(); const n = nuvem(); if (n && dados().nu) { await n.set({ t: Date.now(), d: JSON.stringify(dados()) }); if (D.ap) { delete D.ap; B.store.set(KEY, D); } } } catch (e) { } }, ja ? 0 : 8000);
+    subT = setTimeout(async () => { try { if (!dados().nu) await desce(); const n = nuvem(); if (n && dados().nu) { if (!D.ap) { const s = await n.get(), d = s && s.exists ? JSON.parse(s.data().d || 'null') : null; if (soma(d)) B.store.set(KEY, D); } await n.set({ t: Date.now(), d: JSON.stringify(dados()) }); if (D.ap) { delete D.ap; B.store.set(KEY, D); } } } catch (e) { } }, ja ? 0 : 8000);
   } catch (e) { }
 };
 const guarda = () => { const d = dados(); d.t = Date.now(); const ok = B.store.set(KEY, d); sobe(); return ok; };
 VV.guarda = guarda;
-// a nuvem é lida uma vez por aparelho (marca nu) e só soma: a partida em andamento daqui nunca é trocada.
+// a nuvem só soma, e é lida antes de cada envio; a partida de lá só entra na primeira leitura (marca nu), e se não houver uma aqui.
 // sem conseguir ler, também não escreve, para não apagar as histórias de outro aparelho
 let lendo = null;
+// junta as histórias de lá com as daqui · x: histórias que a pessoa apagou, para não voltarem
+const soma = d => {
+  if (!d || !Array.isArray(d.l)) return false;
+  const L = dados(), x = new Set((L.x || []).concat(d.x || []).slice(-60)), tem = new Set(L.l.map(h => h.id)), antes = L.l.length, nov = d.l.filter(h => h && !tem.has(h.id) && !x.has(h.id));
+  if (x.size) L.x = [...x]; L.l = L.l.filter(h => !x.has(h.id)); L.n = Math.max(L.n || 0, d.n || 0);
+  if (!nov.length && L.l.length === antes) return false;
+  L.l = L.l.concat(nov).sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 12); return true;
+};
 const desce = () => {
   if (dados().nu) { if (D.ap) sobe(true); return Promise.resolve(false); }
   const n = nuvem(); if (!n) return Promise.resolve(false);
@@ -65,10 +73,8 @@ const desce = () => {
       if (L.nu) return false;
       let mudou = false;
       if (d && Array.isArray(d.l)) {
-        const tem = new Set(L.l.map(h => h.id)), nov = d.l.filter(h => h && !tem.has(h.id));
-        if (nov.length) { L.l = L.l.concat(nov).sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 12); mudou = true; }
+        mudou = soma(d);
         if (!L.cur && d.cur) { L.cur = d.cur; mudou = true; }
-        L.n = Math.max(L.n || 0, d.n || 0);
       }
       L.nu = 1; B.store.set(KEY, L); return mudou;
     } catch (e) { return false; } finally { lendo = null; }

@@ -102,7 +102,7 @@ const kindN = (nb, G) => ({
   fofoca: nbG(nb, 'fofoqueiro', 'fofoqueira'),
   barulho: nbG(nb, 'barulhento', 'barulhenta'),
   prest: nbG(nb, 'prestativo', 'prestativa'),
-  sindico: predio(G) ? nbG(nb, 'síndico autoritário', 'síndica autoritária') : nbG(nb, 'fiscal autoproclamado da rua', 'fiscal autoproclamada da rua')
+  sindico: predio(G) ? nbG(nb, 'eterno candidato a síndico', 'eterna candidata a síndica') : nbG(nb, 'fiscal autoproclamado da rua', 'fiscal autoproclamada da rua')
 })[nb.kind] || 'gente boa';
 const posNb = (G, s) => {
   if (predio(G)) return `do ${s.nb.apt}, bem em cima do seu ${s.apt}`;
@@ -124,7 +124,7 @@ const mkNb = G => {
   return {
     id: B.uid(), g: gg, first: nm, last: B.lastName(c) || 'Silva',
     age: B.rand(24, 70), kind: B.freshPick ? B.freshPick('hm_kind', ['fofoca', 'barulho', 'prest', 'sindico']) : B.pick(['fofoca', 'barulho', 'prest', 'sindico']), bond: B.rand(35, 60), since: G.year,
-    apt: (s.apt || 302) + 100, cat: B.pick(CATS), c
+    apt: (s.apt || 302) + 100, cat: B.freshPick('hm_gato', CATS), c
   };
 };
 const intro = (G, s, first) => {
@@ -206,15 +206,15 @@ const herdaCasa = (G, why) => {
   const s = st(G); s.key = keyOf(G); s.lastCond = it.cond; s.ref = []; s.obra = null; s.lend = null;
   s.apt = s.apt || B.rand(1, 15) * 100 + B.rand(1, 4);
   if (!s.nb) { s.nb = mkNb(G); s.intro = null; } // vizinho de sempre: sem apresentação de "endereço novo"
-  const irs = irmaosAdultos(G), mae = ps.find(p => p.rel === 'mae');
+  const irs = irmaosAdultos(G), ult = ps.filter(p => !p.alive).sort((a, b) => (b.deathYear || 0) - (a.deathYear || 0))[0], varios = B.npcs('irmao').length > 1;
   const canto = apto ? 'O apartamento' : 'A casa';
-  const extra = irs.length ? ` ${irs.length > 1 ? (irs.every(x => x.g === 'f') ? 'Suas irmãs concordaram' : 'Seus irmãos concordaram') : B.gp(irs[0], 'Seu irmão concordou', 'Sua irmã concordou')}: fica com quem morava lá. (Se um dia quiser vender e dividir, é em Minha casa.)` : '';
+  const extra = irs.length ? ` ${irs.length > 1 ? (irs.every(x => x.g === 'f') ? 'Suas irmãs concordaram' : 'Seus irmãos concordaram') : B.gp(irs[0], 'Seu irmão', 'Sua irmã')}${varios && irs.length === 1 ? ' ' + F(irs[0]) : ''}${irs.length > 1 ? '' : ' concordou'}: fica com quem morava lá. (Se um dia quiser vender e dividir, é em Minha casa.)` : '';
   const frase = B.pick([
     'O quarto de infância virou escritório, mas a cozinha ainda tem o cheiro do café de domingo.',
-    `Você não mudou nada de lugar por meses. O chinelo ${mae ? 'da sua mãe' : 'do seu pai'} continua do lado da porta.`,
+    ult && G.year - (ult.deathYear || 0) <= 1 ? `Você não mudou nada de lugar por meses. O chinelo ${B.gp(ult, 'do seu pai', 'da sua mãe')} continua do lado da porta.` : 'Você não mudou nada de lugar por meses. O chinelo do lado da porta continua lá.',
     'As marcas de altura no batente da porta ficaram. A sua é a mais baixa e a mais torta.'
   ]);
-  B.log(`🏡 ${canto} dos seus pais ficou para você. ${frase}${extra}`);
+  B.log(`🏡 ${canto} da família ficou para você. ${frase}${extra}`);
   B.memory('Ficou com a casa da família', apto ? '🏢' : '🏡');
   return true;
 };
@@ -786,7 +786,7 @@ H({ id: 'hm_nb_reuniao', need: 'nb', cd: 6, p: 0.035, max: 95,
   setup: G => { const pr = predio(G); return { pr, pauta: B.pick(pr ? PAUTA_P : PAUTA_C) }; },
   icon: '🗳️', title: (G, c) => c.pr ? 'Reunião de condomínio' : 'Associação de moradores',
   text: (G, c) => { const nb = NB(G, c); const quem = nb ? nbN(nb) : 'Alguém';
-    if (nb && nb.kind === 'sindico') return `${quem}, ${c.pr ? nbG(nb, 'o síndico', 'a síndica') : nbG(nb, 'o fiscal autoproclamado da rua', 'a fiscal autoproclamada da rua')}, convocou uma reunião extraordinária para ${c.pauta}. Trouxe slides. E um apontador laser.`;
+    if (nb && nb.kind === 'sindico') return `${quem}, ${c.pr ? nbG(nb, 'o eterno candidato a síndico', 'a eterna candidata a síndica') : nbG(nb, 'o fiscal autoproclamado da rua', 'a fiscal autoproclamada da rua')}, convocou uma reunião extraordinária para ${c.pauta}. Trouxe slides. E um apontador laser.`;
     return `${c.pr ? 'Reunião de condomínio' : 'Reunião da associação de moradores'}. Pauta: ${c.pauta}. ${quem} sentou do seu lado e já começou a cochichar.`; },
   choices: [
     { t: 'Apoiar a proposta', fx: live((G, c, nb) => { nbBond(nb, nb.kind === 'sindico' ? 8 : 4); S('hap', -1); return `A proposta passou por 11 a 2. Você foi um dos 11 e ganhou um aceno de aprovação de ${nbN(nb)}.`; }) },
@@ -902,7 +902,7 @@ H({ id: 'hm_pedreiro', need: 'own', once: false, p: 0.45, max: 99,
       finishObra(G, s, 0.5); S('hea', -2); return 'Você terminou, mais ou menos. A porta abre, mas só se você levantar um pouquinho e pedir com carinho.'; } }
   ] });
 
-const quemAbriga = () => { const p = B.pick(B.npcs(['melhoramigo', 'amigo', 'mae', 'irmao']).filter(x => !x.away && x.age >= 18)); return p ? (['mae'].includes(p.rel) ? 'sua mãe' : F(p)) : 'um amigo'; };
+const quemAbriga = () => { const p = B.pick(B.npcs(['melhoramigo', 'amigo', 'mae', 'irmao']).filter(x => !x.away && HM.perto(B.G, x) && x.age >= 18)); return p ? (['mae'].includes(p.rel) ? 'sua mãe' : F(p)) : 'um amigo'; };
 H({ id: 'hm_cupim', need: 'own', cd: 12, p: 0.025, max: 99,
   setup: G => ({ alvo: B.pick([['o guarda-roupa', 'ele'], ['a porta do quarto', 'ela'], ['a estante de livros', 'ela'], ['o rodapé da sala', 'ele']]), c: Math.round(P(1500) * scale(G) / 10) * 10 }),
   icon: '🐜', title: 'Cupim!',
@@ -964,7 +964,7 @@ const sogra = () => B.npcs('sogro').find(p => p.g === 'f' && !p.away && p.age <=
 H({ id: 'hm_sogra', need: 'own', cd: 8, p: 0.03, min: 20, max: 85,
   cond: () => !!B.spouse() && !!sogra(),
   setup: () => { const sg = sogra(), sp = B.spouse(); return sg && sp ? { sg, sp } : null; },
-  icon: '🧳', dx: 'A sogra na casa nova', title: 'Visita surpresa',
+  icon: '🧳', dx: 'A sogra e as malas', title: 'Visita surpresa',
   text: (G, c) => `Campainha num sábado, 8h da manhã. É Dona ${F(c.sg)}, sua sogra, com duas malas: "Vim passar uns dias!" Ela não disse quantos.`,
   choices: [
     { t: 'Receber com café e bolo', fx: (G, c) => { if (c.sg) B.bond(c.sg, 8); if (c.sp) B.bond(c.sp, 4); S('hap', -2); astral(st(G), 3);

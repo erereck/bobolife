@@ -929,7 +929,7 @@ AB({
   setup: G => { const lim = G.me.age - hereYrs(G); const f = B.pick(B.friends().filter(x => !x.tr_from && (x.met ?? 0) <= lim)); return f ? { f } : null; },
   text: (G, c) => `${B.first(c.f)} veio ${doP(born(G))} te visitar e quer conhecer TUDO ${B.emCid(G.city)} em três dias.`,
   choices: [
-    { t: 'Virar guia turístico', fx: (G, c) => { B.bond(c.f, 12); B.stat('hap', 5); B.money(-P(1500)); saud(-8); return { t: `Vocês correram a cidade inteira. ${B.first(c.f)} voltou com 2 mil fotos e você, com a sensação de que a sua nova casa é bonita mesmo.`, c: 'good' }; } },
+    { t: 'Virar guia turístico', fx: (G, c) => { B.bond(c.f, 12); B.stat('hap', 5); B.money(-P(1500)); saud(-8); return { t: `Vocês correram a cidade inteira. ${B.first(c.f)} voltou com 2 mil fotos e você, com a sensação de que a cidade é bonita mesmo.`, c: 'good' }; } },
     { t: 'Levar só aos lugares que os locais frequentam', fx: (G, c) => { B.bond(c.f, 8); B.stat('hap', 4); return `${B.first(c.f)} queria ver o cartão-postal, mas acabou amando o mercadinho da esquina e o bar sem placa. Viagem raiz.`; } },
     { t: 'Hospedar no sofá e continuar trabalhando', fx: (G, c) => { B.bond(c.f, -3); return `${B.first(c.f)} passeou sozinh${B.gp(c.f, 'o', 'a')} com um mapa e voltou toda noite com uma história nova. Você ouviu tudo com inveja.`; } }
   ]
@@ -986,7 +986,7 @@ AB({
 // ======================================================================
 BK({
   id: 'tr_volta_chegada', p: 0.7, icon: '🏡', title: 'De volta',
-  fx: G => { const n = G.flags.tr_fora || 2; famHome().forEach(p => B.bond(p, B.rand(4, 9))); B.stat('hap', 6); B.memory(`Voltou ${praP(born(G))} depois de ${B.anos(n)} fora`, '🏡'); return { t: `De volta ${noP(born(G))} depois de ${B.anos(n)} fora! ${famHome().length ? 'A família foi te buscar no aeroporto com faixa, choro e ' + comida(G) + '.' : 'Você saiu do aeroporto e respirou fundo: o ar até tem outro cheiro.'}`, c: 'good' }; }
+  fx: G => { const n = G.flags.tr_fora || 2; famHome().forEach(p => B.bond(p, B.rand(4, 9))); B.stat('hap', 6); const v = `Voltou ${praP(born(G))}`, m = G.moments.find(x => x.t === v && G.year - x.year < 3); if (m) m.t += ` depois de ${B.anos(n)} fora`; else B.memory(`${v} depois de ${B.anos(n)} fora`, '🏡'); return { t: `De volta ${noP(born(G))} depois de ${B.anos(n)} fora! ${famHome().length ? 'A família foi te buscar no aeroporto com faixa, choro e ' + comida(G) + '.' : 'Você saiu do aeroporto e respirou fundo: o ar até tem outro cheiro.'}`, c: 'good' }; }
 });
 BK({
   id: 'tr_volta_precos', p: 0.35, icon: '🧾', dx: 'Os preços na volta', title: 'Os preços!',

@@ -68,7 +68,7 @@ const ehPais = p => ['mae', 'pai'].includes(p.rel);
 const seu = p => B.gp(p, 'o seu ', 'a sua ') + B.relName(p).toLowerCase() + (ehPais(p) ? '' : ' ' + p.first);
 const Seu = p => cap(seu(p).slice(2));
 const famN = (p, m) => (ehPais(p) ? (m ? Seu(p) : seu(p)) : p.first);
-const novoNome = (G, g) => { const s = g || (B.chance(0.5) ? 'f' : 'm'); return [B.firstName(s, 'BR') + ' ' + B.lastName('BR'), s]; };
+const novoNome = (G, g) => { const s = g || (B.chance(0.5) ? 'f' : 'm'); return [(B.freshName || B.firstName)(s, 'BR') + ' ' + B.lastName('BR'), s]; };
 const pn = a => String(a[0]).split(' ')[0];
 const po = a => (a[1] === 'f' ? 'a' : 'o');
 

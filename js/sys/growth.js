@@ -191,9 +191,9 @@ const metrics = (G, A, pv, nw) => {
     otimista: (st().hs >= 3 ? 1.2 + (hap >= 90 ? 0.5 : 0) : 0), ansioso: loss, '-ansioso': calm,
     atleta: sport, aventureiro: adv, gastador: spend, economico: save, artista: art * 0.7,
     // sossegar com a idade: traço que não é exercitado por muitos anos vai embora
-    '-atleta': age >= 40 && sport < 0.3 && !(G.ob && G.ob.c) ? 1.3 : 0, '-aventureiro': age >= 40 && adv < 0.3 ? 1.3 : 0,
+    '-atleta': age >= 40 && sport < 0.3 && !(G.ob && G.ob.c) && !(G.career && G.career.fb && G.career.fb.stage === 'pro') ? 1.3 : 0, '-aventureiro': age >= 40 && adv < 0.3 ? 1.3 : 0,
     '-encrenqueiro': age >= 30 && !fights && !crime && !G.prison ? 1.3 : 0, '-malandro': age >= 35 && !crime && !G.mafia ? 1.3 : 0,
-    '-artista': age >= 30 && art < 0.2 ? 1.3 : 0
+    '-artista': age >= 30 && art < 0.2 && !(jd && jd.cat === 'Artes') ? 1.3 : 0
   };
 };
 
@@ -250,7 +250,7 @@ const offerGain = (G, mv) => {
     text: `${(WHY[mv.key] || WHY[t] || (() => 'A vida está te mudando.'))()} Você sente que está ficando ${GR.adj(t)}.`,
     choices: [
       { t: 'Abraçar a mudança', fx: () => { const r = GR.gain(t, why); if (!r) return 'No fim, você continuou do mesmo jeito.'; B.stat('hap', 2); return { t: '🧬 ' + r, c: tcls(t, true) }; } },
-      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. Quem mora com você pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', 'Você avisou a si que não ia mudar. Você entendeu e não insistiu.', 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
+      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. Quem mora com você pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', `Você avisou a si mesm${B.o()} que não ia mudar. Você entendeu e não insistiu.`, 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
     ]
   });
 };

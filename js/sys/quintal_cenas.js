@@ -320,7 +320,7 @@ pop({ id: 'banco', min: 5, max: 10, p: 0.15, ic: '🚗', dx: 'A linha no banco d
     ['Dormir em cima da linha', 'hap4 i5', 'Quando chegaram, {i.} estava com a cabeça no seu ombro, de boca aberta. Você também, mas sem ombro. {R} tirou foto e não acordou ninguém por mais uma volta no quarteirão.', { m: 'banco', v: 2, p: 'i' }]
   ] });
 pop({ id: 'assobio', min: 5, max: 9, p: 0.15, ic: '😙', dx: 'A lição {de v}', t: 'Uma coisa que só {ele v} sabe', ...comAvo,
-  x: '{V} sabe uma coisa que ninguém mais da família sabe. Hoje chamou você no quintal, olhou se vinha alguém e perguntou: “Quer aprender?”',
+  x: '{V} sabe uma coisa que ninguém mais da família sabe. Hoje chamou você num canto, olhou se vinha alguém e perguntou: “Quer aprender?”',
   c: [
     ['A assobiar com dois dedos', 'hap5 v6', 'Foram três dias de cuspe e nenhum som. No quarto, saiu um assobio que fez o cachorro da outra rua sentar.', { m: 'assobio', v: 0, p: 'v' }],
     ['A adivinhar chuva pelo cheiro', 'int3 v6', '“Respira e espera”, disse {v}. Você respirou. Vinha chuva. Você correu pra avisar o varal.', { m: 'assobio', v: 1, p: 'v' }],

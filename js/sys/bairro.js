@@ -540,5 +540,6 @@ B.css(`
 @media(orientation:landscape) and (max-height:500px){.bz{display:grid;grid-template-columns:calc((97vh - 76px)*1.07) minmax(0,1fr);gap:14px;align-items:start}.bz-c.bz-p{width:calc(50vh*1.07)}}
 .bz-d{background:rgba(255,255,255,.08);border-radius:18px;padding:14px;margin:12px 0;text-align:left;color:#fff}.bz-d h3{margin:0 0 9px;font:700 17px var(--f-t)}.bz-d p{margin:9px 0 0;font-size:15px;line-height:1.4}
 `);
+BZ.int = { pes, morre, lutoAgora, faz, MORNO }; // para o prédio (js/sys/predio.js)
 BZ._t = { passa, ate, nova, entra, serve, doAno, chave, infancia, POR, desenha, ficha, bate, vOito, passar }; // para testes
 })();

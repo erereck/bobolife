@@ -805,8 +805,7 @@ B.css(`
 .em-dado{width:54px;min-height:50px;border-radius:15px;background:var(--sun);font-size:24px;border:2px solid var(--ink)}
 .em-cs{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 4px}
 .em-c{min-height:42px;padding:7px 13px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.15;text-align:left}
-.em-c.on{border-color:var(--ink);background:var(--sun);color:#1e1b2e}
-:root[data-theme=dark] .em-c.on{border-color:var(--sun)}
+.em-c.on{border-color:light-dark(var(--ink),var(--sun));background:var(--sun);color:#1e1b2e}
 .em-cs .em-cor{flex:1;max-width:44px;height:42px;border-radius:13px;border:2px solid var(--line)}
 .em-cor.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--sun)}
 .row.em-r{padding:8px;gap:11px}

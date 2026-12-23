@@ -727,8 +727,8 @@ B.ev({
 // 7. filho seguindo seus passos
 B.ev({
   id: 'hb_filho', min: 26, max: 95, p: 0.07,
-  cond: G => okG(G) && Array.isArray(G.trophies) && G.trophies.length > 0 && B.kids().some(p => p.age >= 6 && p.age <= 17),
-  setup: G => { const kid = B.pick(B.kids().filter(p => p.age >= 6 && p.age <= 17)), t = HB.top(G, 1)[0]; return kid && t && TOUR[t.k] ? { kid, k: t.k } : null; },
+  cond: G => okG(G) && Array.isArray(G.trophies) && G.trophies.length > 0 && B.kids().some(p => p.age >= 6 && p.age <= 12),
+  setup: G => { const kid = B.pick(B.kids().filter(p => p.age >= 6 && p.age <= 12)), t = HB.top(G, 1)[0]; return kid && t && TOUR[t.k] ? { kid, k: t.k } : null; },
   icon: '👣', dx: 'Seguindo os seus passos', title: 'Seguindo seus passos',
   text: (G, c) => `${B.first(c.kid)}, ${B.gp(c.kid, 'seu filho', 'sua filha')} de ${c.kid.age} anos, passou a tarde olhando sua estante de troféus e anunciou: "Quero ser ${B.gp(c.kid, 'campeão', 'campeã')} de ${TOUR[c.k].nm} igual ${B.g('ao papai', 'à mamãe')}!"`,
   choices: [

@@ -275,11 +275,15 @@ const linhaVista = (G, c, r) => {
   if (r.subiu) return `${e.n} venceu o acesso cantando ${en.n} e voltou para o grupo de cima. ${fp('sub', T.SUBIDAS)}`;
   if (r.caiu) return `${e.n} caiu para o grupo de baixo. ${fp('qued', T.QUEDAS)}`;
   if (r.pos === 2 && r.dif <= 1) return `${e.n} perdeu o título ${r.dif ? 'por um décimo' : 'no desempate'}, em ${T.QS[r.lq || 'ev'].toLowerCase()}. ${fp('decimo', T.DECIMO)}`;
+  const rabo = fp('joe', ['e o joelho reclamou até a Páscoa', 'e sobrou purpurina no travesseiro até junho', 'e o sapato da fantasia não saiu do pé sem ajuda', 'e o vizinho já sabia o samba de cor, contra a vontade', 'e você almoçou às seis da tarde, de costeiro', 'e a volta para casa foi de metrô, com meia fantasia', 'e a foto oficial saiu com você piscando', 'e o surdo continuou batendo no seu ouvido até quinta', 'e você perdeu a voz na segunda volta do samba', 'e você dormiu de maquiagem', 'e uma pena da fantasia ainda aparece pela casa de vez em quando']);
   return fp('vista', [
     `Você desfilou ${a.pelo} ${e.n} cantando ${en.n}: ${r.pos}º lugar, com ${r.tot} pontos.`,
     `Carnaval com ${a.o} ${e.n}, função: ${eu}. O enredo era ${en.n} e deu ${r.pos}º lugar.`,
     `${r.pos}º lugar com ${en.n}. ${fp('meio', T.MEIOS)}`,
-    `${e.n} passou pela avenida falando sobre ${en.n}. ${r.pos}º lugar, e o joelho reclamou até a Páscoa.`
+    `${e.n} passou pela avenida falando sobre ${en.n}. ${r.pos}º lugar, ${rabo}.`,
+    `Você atravessou a avenida com ${a.o} ${e.n}. Tema: ${en.n}. Resultado: ${r.pos}º lugar, ${rabo}.`,
+    `${maiu(a.o)} ${e.n} levou ${en.n} para a avenida e trouxe o ${r.pos}º lugar, ${rabo}.`,
+    `${r.tot} pontos e ${r.pos}º lugar para ${a.o} ${e.n}, com ${en.n}, ${rabo}.`
   ]);
 };
 // Carnaval que a pessoa não abriu: resolve sozinho

@@ -718,7 +718,7 @@ const FILA = [
 const LANCHE = ['um pastel e um caldo de cana', 'três coxinhas e um guaraná', 'um sanduíche de mortadela dividido "por igual" pela presidente da seção', 'uma marmita de feijão tropeiro às onze da manhã'];
 const folga = (G, t2) => {
   const d = 2 * (1 + (t2 ? 2 : 1));
-  if (G.job) return `No trabalho, ganhou ${d} dias de folga: dois para cada dia à disposição da Justiça Eleitoral, treinamento incluído.`;
+  if (B.temFirma(G)) return `No trabalho, ganhou ${d} dias de folga: dois para cada dia à disposição da Justiça Eleitoral, treinamento incluído.`;
   return 'A folga em dobro, pra quem não tem chefe, é só um conceito bonito. Mas o auxílio-alimentação veio.';
 };
 const mesarioVai = (G, el) => {
@@ -913,13 +913,14 @@ B.evCap(B.ev({
 // INTEGRAÇÃO COM O QUE JÁ EXISTIA (embrulhos em tempo de execução)
 // ======================================================================
 const evById = id => B.EVENTS.find(e => e && e.id === id);
+const tarde = B.tarde || (f => f()); // o arquivo do evento pode chegar depois (as ondas do index.html): o remendo espera por ele, na ordem
 const wrapCond = (id, extra) => { const e = evById(id); if (!e || e._ci) return e; const c0 = e.cond; e.cond = G => extra(G) && (!c0 || c0(G)); e._ci = true; return e; };
 // o voto do ano numa eleição avulsa de outro arquivo: elegível, eleição aberta e ninguém votou ainda
 const elLivre = G => { if (!G.ci && !brasileiro(G)) return false; const s = st(G), el = s.el; return brasileiro(G) && !!el && el.y === G.year && el.st == null && ['obr', 'fac'].includes(situ(G, el.y, G.me.age)) && tituloValeAgora(G); };
 const registra = (G, code, cand, r) => { const s = st(G), el = s.el; if (!el || el.y !== G.year || el.st != null) return; fecha(G, el, code, cand, r); };
 
 // a_eleicao (adults.js): vira o voto do ano, sem eleição dupla
-{
+tarde(() => {
   const e = wrapCond('a_eleicao', G => elLivre(G) && !candidato(G, G.year));
   if (e) {
     const s0 = e.setup;
@@ -938,7 +939,7 @@ const registra = (G, code, cand, r) => { const s = st(G), el = s.el; if (!el || 
       }
     });
   }
-}
+});
 // linhas antigas que afirmam "você votou" (world.js, holidays.js, phases.js): enquanto o voto do ano estiver em aberto
 // (ou se você não pode votar), a linha vira um comentário neutro de ano eleitoral. Quem decide o voto é a tela Cidadania
 // ou, no fim do ano, o seu costume; a linha antiga só fica como está se você já votou de verdade.
@@ -979,22 +980,24 @@ const trocaVotou = (G, t) => {
   }
 }
 // título aos 16 (teen.js): só pra brasileiro que ainda não tirou pela tela
-wrapCond('tn_titulo', G => brasileiro(G) && !(G.ci && G.ci.tit));
+tarde(() => wrapCond('tn_titulo', G => brasileiro(G) && !(G.ci && G.ci.tit)));
 // o mesário e o júri daqui substituem os antigos (com teto na vida e espaço entre popups)
 wrapCond('hol_elei_mesario', () => false);
-wrapCond('cr_juri', () => false);
+tarde(() => wrapCond('cr_juri', () => false));
 // eco do mesário (phases.js): "convocado de novo" só cabe se ainda não foram 2 convocações
 wrapCond('ph_eco_mesario', G => brasileiro(G) && noBrasil(G) && !impedido(G) && mesN(G) < 2 && !st(G).mes.includes(G.year) && ['obr', 'fac'].includes(situ(G, G.year, G.me.age)));
 // candidatura a vereador só em ano de eleição municipal, e não para quem já é da política no special.js
-{
+tarde(() => {
   const e = wrapCond('a_vereador', G => G.year % 4 === 0 && noBrasil(G) && !pol(G));
   if (e && e.choices && e.choices[0] && e.choices[0].fx) { const f0 = e.choices[0].fx; e.choices[0].fx = (G, c) => { const r = f0(G, c); if (G.ci || brasileiro(G)) registra(G, 'c'); return r; }; }
-}
+});
 // história do vereador (stories.js): o dia da eleição só em ano de eleição municipal; o jingle e o debate são da
 // pré-campanha, nos anos antes dela (num ano municipal, a eleição daquele ano passaria sem você na urna)
-wrapCond('s_vereador_1', G => !pol(G));
-wrapCond('s_vereador_2', G => G.year % 4 !== 0);
-wrapCond('s_vereador_3', G => G.year % 4 !== 0);
+tarde(() => {
+  wrapCond('s_vereador_1', G => !pol(G));
+  wrapCond('s_vereador_2', G => G.year % 4 !== 0);
+  wrapCond('s_vereador_3', G => G.year % 4 !== 0);
+});
 // horário eleitoral (holidays.js): deputado só em eleição geral, vereador só em municipal
 {
   const e = evById('hol_elei_horario');
@@ -1008,14 +1011,14 @@ wrapCond('s_vereador_3', G => G.year % 4 !== 0);
     };
   }
 }
-{
+tarde(() => {
   const e = wrapCond('s_vereador_4', G => G.year % 4 === 0);
   if (e) {
     // chega na hora certa: o capítulo final espera o ano municipal (até 4 anos, dentro do prazo da história)
     e.p = 0.95;
     (e.choices || []).forEach(ch => { const f0 = ch.fx; if (f0) ch.fx = (G, c) => { const r = f0(G, c); if (G.ci || brasileiro(G)) registra(G, 'c'); return r; }; });
   }
-}
+});
 // reunião de condomínio/associação (home.js) não cai no mesmo ano da associação daqui
 {
   const e = evById('hm_nb_reuniao');

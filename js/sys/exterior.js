@@ -131,7 +131,7 @@ const pais = G => { const c = B.COUNTRIES[G.country]; return c ? c.name : 'país
 // frases inteiras que a palavra solta estragaria. [regex, troca(k, G, ...grupos)]; nb: só para quem não nasceu no Brasil
 const FR = [
   [/fritar past(?:el|éis)/gi, () => 'mexer a panela'],
-  [/past(el|éis) de (vento|feira)/gi, (k, G, m, a, b) => (a === 'el' ? 'folhado' : 'folhados') + ' de ' + b],
+  [/past(el|éis) de (vento|feira)/gi, (k, G, m, a, b) => (m[0] === 'P' ? 'F' : 'f') + (a === 'el' ? 'olhado' : 'olhados') + ' de ' + b],
   [/(?:arroz (?:e|com) feijão|feijão com arroz)/gi, (k, G, m) => (PRATO[k] ? (m[0] === 'A' || m[0] === 'F' ? Cx(PRATO[k]) : PRATO[k]) : m)],
   [/feijão tropeiro/gi, (k, G, m) => (m[0] === 'F' ? 'Ensopado' : 'ensopado')], [/\btropeiro\b/g, () => 'ensopado', 1],
   [/a mangueira do quintal/g, k => (/^(AO|MX|AU)$/.test(k) ? 'a mangueira do quintal' : 'a árvore do quintal')],
@@ -208,7 +208,7 @@ const poe = (S, t) => { if (S.size > 400) S.clear(); S.add(t); return t; };
 X.livre = t => (typeof t === 'string' ? poe(LIVRE, t) : t && typeof t.t === 'string' ? (poe(LIVRE, t.t), t) : t);
 // o noticiário do futuro que vem do Brasil, e a festa junina que virou mundial, são do Brasil mesmo
 const PULA = /^📰 Do Brasil|festa junina (?:virou|mundial)|Noruega pediu ajuda/;
-const temNome = (G, n) => G.npcs.some(p => p && p.first === n);
+const temNome = (G, n) => G.npcs.some(p => p && p.first && (p.first === n || p.first.endsWith(' ' + n)));
 const inicio = (s, i) => { const a = s.slice(0, i).replace(/["“”'‘’«(\[\s\u2013\u2014¦•\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]+$/u, ''); return !a || /[.!?:…>]$/.test(a); };
 // o nome sorteado para o vizinho não pode ser o do seu marido nem o do seu filho
 const daCasa = n => { const G = B.G; return G.me.first === n || G.npcs.some(p => p && p.first === n && /^(mae|pai|irmao|filho|neto|conjuge|noivo|namorado|sogro|cunhado|melhoramigo)$/.test(p.rel)); };
@@ -223,15 +223,24 @@ const titulo = (s, k) => {
   const N = B.NAMES[g] || {}, eh = n => (k === 'PT' ? temNome(B.G, n) || NOMES.PT.m.includes(n) || NOMES.PT.f.includes(n) || GENTE.m.includes(n) : (N.m || []).includes(n) || (N.f || []).includes(n));
   return s.replace(RT, (m, a, q, n, i) => { if (!eh(n)) return m; const r = t[q === 'Dona' ? 1 : 0].replace('$', n); return a + (g === 'it' && inicio(s, i + a.length) ? Cx(r) : r); });
 };
+// time do coração e nome de obra não são comida: o Pão de Queijo continua Pão de Queijo em Roma
+const MINI = /^(?:d[aeo]s?|e|o|os|as?|n[ao]s?|em|com|sem|para|pra|por|um|uma|ao|à)$/;
+const guardaNomes = (s, PR) => {
+  const g = m => { PR.push(m); return '\uE000' + (PR.length - 1) + '\uE001'; };
+  s = s.replace(/“([^“”]{3,60})”/g, (m, x) => { const w = x.split(' ').filter(p => !MINI.test(p)); return w.length > 1 && w.every(p => /^[A-ZÀ-Ý0-9]/.test(p)) ? g(m) : m; });
+  s = s.replace(/Pão de Queijo(?: de Chuteira)?(?![A-Za-zÀ-ÿ])/g, g);
+  return s.replace(/((?:^|[^A-Za-zÀ-ÿ])(?:[Oo]|[DdNn]o|[Pp]elo|[Aa]o|Clube) )(Acarajé)(?![A-Za-zÀ-ÿ])/g, (m, a, n) => a + g(n));
+};
 const troca = (t, G) => {
   const k = G.country, eu = br(G);
   let s = t;
   if (!eu) s = s.replace(/Farofa Elétrica/g, 'Pipoca Elétrica').replace(/(Dra?\.|Doutora?) Pamonha/g, '$1 Panqueca');
+  const PR = []; if (eu) s = guardaNomes(s, PR);
   for (const f of FR) { if (f[2] && eu) continue; f[0].lastIndex = 0; if (f[0].test(s)) { f[0].lastIndex = 0; s = s.replace(f[0], (...a) => f[1](k, G, ...a)); } }
   // nome próprio no meio da frase: bicho e brinquedo
   if (/[A-Z]/.test(s)) s = s.replace(RNB, (m, a, n, i) => { if (eu || temNome(G, n) || inicio(s, i + a.length)) return m; return a + '\u0001' + NOMEB[n] + '\u0002'; });
   s = s.replace(RW, (m, a, ...r) => {
-    const i = r.findIndex((x, j) => j < M.length && x !== undefined); if (i < 0) return m;
+    const i = r.findIndex((x, j) => j < M.length && x !== undefined); if (i < 0 || a === '@') return m;
     const w = r[i], d = M[i], v = d.t[3][k] === undefined ? d.t[2] : d.t[3][k]; if (!v) return m;
     const pos = r[M.length], ac = d.n === 'a', cima = w[0] !== w[0].toLowerCase();
     if (d.n === 'n' && cima && w !== w.toUpperCase() && (temNome(G, w) || (NOMEB[w] && !inicio(s, pos + a.length)))) return m;
@@ -242,6 +251,7 @@ const troca = (t, G) => {
     return a + o;
   });
   s = s.replace(/[\u0001\u0002]/g, '');
+  if (PR.length) s = s.replace(/\uE000(\d+)\uE001/g, (m, i) => PR[+i]);
   if (B.COUNTRIES[k].lang !== 'pt') s = s.replace(RN, (m, a, q, n) => (eu && /^(Tia|Tio|Vó|Vô|Prima|Primo)$/.test(q)) || temNome(G, n) ? m : a + q + ' ' + localiza(n, GENTE.f.includes(n) ? 'f' : 'm', k));
   if (!eu && B.COUNTRIES[k].lang !== 'pt') s = s.replace(RNS, (m, a, n) => (temNome(G, n) ? m : a + localiza(n, SOLTO.f.includes(n) ? 'f' : 'm', k)));
   return titulo(s, k);

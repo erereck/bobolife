@@ -7,7 +7,8 @@ const R$ = x => B.fmt(x);
 
 // autônomos, bicos e informais: sem chefe de verdade, sem colegas de firma (mesma lista do work.js)
 const INFORMAL = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app', 'feirante', 'vendedor_brigadeiro', 'panfleteiro', 'pescador', 'diarista', 'lavador_carro', 'passeador_caes', 'baba', 'professor_particular', 'recreador_festa', 'entregador_bike',
-  'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som']);
+  'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som',
+  'pedreiro', 'pintor', 'tatuador', 'fotografo', 'personal_trainer', 'modelo', 'duble_corpo']);
 
 // estado do pacote: G.tp, criado na hora e completado campo a campo (saves antigos e parciais funcionam)
 const TP = G => {
@@ -224,7 +225,7 @@ B.on('year', G => {
   if (ps && B.chance((ps.tpN || 0) < 5 ? 0.3 : 0.1)) { // depois de cinco cenas a pessoa já ficou conhecida: aparece bem menos
     ps.tpN = (ps.tpN || 0) + 1;
     if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
-    else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`]), '', { e: 1 });
+    else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`, `${nome(ps)} riu da piada ${doChefe(b)} antes do final. O final era triste.`, `${nome(ps)} imprimiu o e-mail de parabéns ${doChefe(b)} e pendurou na parede. Era uma resposta automática.`]), '', { e: 1 });
   }
 
   // fofoqueiro: a fofoca circula pela firma e às vezes chega à sala da chefia

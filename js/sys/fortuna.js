@@ -76,7 +76,7 @@ const visita = (id, icon, title, cond, text, op, setup) => {
     }) });
 };
 const bom = (t, o) => Object.assign({ t, c: 'good' }, o), kar = n => B.stat('karma', n), hap = n => B.stat('hap', n);
-const filho = G => B.kids().filter(k => k.alive !== false && !k.away && k.age >= 10).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
+const filho = (G, max = 130) => B.kids().filter(k => k.alive !== false && !k.away && k.age >= 10 && k.age <= max).sort((a, b) => (b.bond || 0) - (a.bond || 0))[0];
 
 visita('gestor', '💼', 'Alguém para cuidar disso', G => { const s = st(G); return !s.g && G.year - (s.gf || -9) >= 1; },
   (G, c) => fp('gest', [
@@ -133,14 +133,14 @@ visita('buffet', '🎈', 'A casa ao lado', G => !!G.home || !!G.rent,
   () => fp('buffet', ['A casa ao lado da sua virou bufê infantil. São três festas por dia, e o palhaço ensaia de manhã.', 'Abriu um bufê infantil encostado no seu quarto. Você já sabe a música do “parabéns” em quatro versões, uma delas em ritmo de cobrança.']), [
     ['Comprar o bufê e fechar', 0.04, () => { hap(3); kar(-3); return 'Veio o silêncio. No sábado, um menino de gravata-borboleta tocou a sua campainha com um presente na mão e o convite certo.'; }],
     ['Comprar o bufê e liberar para o bairro', 0.05, () => { kar(6); hap(5); return bom('Agora toda criança do bairro faz festa de graça. São cinco por dia. Você ganhou uma cadeira fixa perto dos brigadeiros.'); }],
-    ['Comprar tampões de ouvido', 40, () => 'Funcionam para tudo, menos para a galinha do coral.']
+    ['Comprar tampões de ouvido', 40, () => 'Os tampões funcionam para tudo, menos para a galinha do coral.']
   ]);
-visita('quanto', '🍽️', 'Quanto vocês têm', G => !!filho(G),
+visita('quanto', '🍽️', 'Quanto vocês têm', G => !!filho(G, 24),
   (G, c) => `No jantar, ${c.k.first} perguntou quanto dinheiro vocês têm. Pararam os garfos. Até a geladeira fez silêncio.`, [
     ['Dizer o número', 0, (G, c) => { B.bond(c.k, 3); return `${c.k.first} pediu para você repetir mais devagar. Depois perguntou se podia repetir o pudim.`; }],
     [(G, c) => `Abrir uma conta para ${c.k.first}`, 0.06, (G, c, v) => { B.bond(c.k, 8); if (B.npcCash) B.npcCash(c.k, v); return `${c.k.first} agradeceu, foi para o quarto e ficou rondando o assunto por uma semana. No domingo, perguntou se podia devolver metade.`; }],
     [(G, c) => `Arrumar um emprego para ${c.k.first}`, 0, (G, c) => { B.bond(c.k, -3); kar(2); return `Você disse “o bastante” e, na segunda-feira, ${c.k.first} estava varrendo uma papelaria. Voltou com o primeiro salário num envelope e não deixou ninguém encostar.`; }]
-  ], G => { const k = filho(G); return k ? { k } : null; });
+  ], G => { const k = filho(G, 24); return k ? { k } : null; });
 visita('aposta', '🎩', 'O bilionário da mesa ao lado', null,
   () => fp('aposta', ['Um homem de três celulares te reconheceu no restaurante. “Aposto que eu gasto a minha fortuna fazendo o bem antes de você gastar a sua.” O garçom parou para ouvir.', 'Uma senhora de pérolas te desafiou na sobremesa: quem doar mais até dezembro escolhe o nome do iate do outro.']), [
     ['Aceitar a aposta', 0.22, () => { kar(12); hap(8); B.fame(4); B.memory('Ganhou uma aposta de quem doava mais', '🎩'); return bom('Você ganhou por uma creche. O iate da outra parte agora se chama “Boleto”. Todo mundo achou justo, inclusive o iate.', { c: 'good big' }); }],

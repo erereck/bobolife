@@ -202,12 +202,12 @@ arco('briga', {
     { t: 'Que gato?', k: 'q', r: '{ab:Os dois|As duas} pararam de falar com você também. Por um minuto, estiveram de acordo.', d: { a: -3, b: -3 } }
   ],
   mei: ['Oito meses de briga do gato. {a} e {b} se sentam em pontas opostas {dlu} e mandam recado por você. Um dos recados foi “passa o sal”. Não tinha sal.', 'Briga do gato, oitavo mês. {a} levou uma amostra de tinta marrom. {b} levou uma foto do gato, em preto e branco.'],
-  h2: 'O gato da briga voltou', t2: 'O gato voltou', x2: 'Faz um ano que {a} e {b} não se falam. Hoje cedo o gato apareceu {nlu}, molhado, e sentou no meio {ab:dos dois|das duas}.',
+  h2: 'O gato da briga voltou', t2: 'O gato voltou', x2: 'Faz tempo que {a} e {b} não se falam. Hoje cedo o gato apareceu {nlu}, molhado, e sentou no meio {ab:dos dois|das duas}.',
   op2: [{ t: 'Chamar {ab:os dois|as duas} para ver de perto', k: 'list' }, { t: 'Arrumar uma toalha pro gato', k: 'bran' }, { t: 'Não se meter', k: 'frio' }],
   fim: {
     list: { r: 'De perto, o gato é listrado. Marrom e cinza. {a} disse “tá vendo?”. {b} disse “tá vendo?”. Foram embora {ab:juntos|juntas}, discutindo o nome do gato.', d: { a: 5, b: 5, t: 3, hap: 6 }, pj: 'o gato marrom e cinza', ob: 'um pelo do gato, colado com fita', lb: 'do gato marrom e cinza', me: 'O gato era listrado',
       ec: '{a} pintou a sala e mandou foto. {b} respondeu: “Bonito esse cinza.” A turma ficou acordada até tarde.' },
-    bran: { r: 'Seco, o gato é branco. Tinha um ano de poeira de obra em cima dele. {ab:Os dois|As duas} olharam pra você como se a culpa fosse sua.', d: { a: 4, b: 4, t: 3, hap: 6 }, pj: 'o gato branco', ob: 'a toalha do gato', lb: 'do gato que era branco', me: 'O gato era branco',
+    bran: { r: 'Seco, o gato é branco. Tinha muita poeira de obra em cima dele. {ab:Os dois|As duas} olharam pra você como se a culpa fosse sua.', d: { a: 4, b: 4, t: 3, hap: 6 }, pj: 'o gato branco', ob: 'a toalha do gato', lb: 'do gato que era branco', me: 'O gato era branco',
       ec: 'No meio de uma discussão séria, daquelas de família, alguém da turma perguntou baixinho: “Já secaram o gato?” A discussão acabou ali.' },
     frio: { r: 'O gato foi embora. No dia seguinte {a} guardou o lugar {de b}, {b} sentou, e foi assim. Nunca pediram desculpa. Nunca explicaram.', d: { a: 3, b: 3, t: 2, hap: 3 }, pj: 'a briga do gato, que ninguém explica', ob: 'a lista de recados que você levou de um lado pro outro', lb: 'do ano dos recados', me: '{a} e {b} fizeram as pazes sem avisar',
       ec: '{a} e {b} ficaram um mês sem se falar. Ninguém perguntou o motivo. Na turma, quando isso acontece, olham embaixo da mesa e procuram o gato.' }

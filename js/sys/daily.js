@@ -450,7 +450,7 @@ DY.open = async () => {
   if (same && i === 0) { const b = document.getElementById('btnContinue'); if (b) b.click(); return; }
   const go = same ? i === 1 : i === 0;
   if (!go) return;
-  if (alive && !await UI.confirm(same ? 'Recomeçar a vida do dia?' : 'Começar a vida do dia?', 'Sua vida em andamento será perdida.', same ? 'Recomeçar' : 'Nascer', 'Cancelar', '📅')) return;
+  if (alive && !await UI.confirm(same ? 'Recomeçar a vida do dia?' : 'Começar a vida do dia?', B.adeus(), same ? 'Recomeçar' : 'Nascer', 'Cancelar', '📅')) return;
   B.clearSave(); B.G = null;
   DY.start(key);
 };

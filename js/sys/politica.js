@@ -1340,7 +1340,7 @@ const aplicaDec = (G, x, i, mult = 1) => { // devolve { t, d }
   return { t: tx(t, c), d: r, c };
 };
 // linha do diário com o assunto na frente
-const diz = (h, t, c) => { if (B.lgt) B.lgt(t, { k: 'pol', n: h || '' }); B.log(t, c || ''); const G = B.G, b = G.log[G.log.length - 1], it = b && b.items[b.items.length - 1]; if (it && it.t === t && h && !t.toLowerCase().includes(h.toLowerCase())) it.h = h; };
+const diz = (h, t, c) => { if (B.lgt) B.lgt(t, { k: 'pol', n: h || '', ti: h && !t.toLowerCase().includes(h.toLowerCase()) ? h : '' }); B.log(t, c || ''); const G = B.G, b = G.log[G.log.length - 1], it = b && b.items[b.items.length - 1]; if (it && it.t === t && h && !t.toLowerCase().includes(h.toLowerCase())) it.h = h; };
 const decideJa = (G, x) => async () => {
   const s = st(G), m = mand(G); if (!m || !m.q.includes(x)) return null;
   const d = DEC[x.id], c = quemCtx(G, x); if (!c) { m.q.splice(m.q.indexOf(x), 1); return null; }

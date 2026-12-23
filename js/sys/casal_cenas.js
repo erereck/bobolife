@@ -24,7 +24,7 @@ const C = KX.C;
 const cena = (id, d) => {
   const acha = G => { try { return d.acha(G) || null; } catch (e) { console.error(id, e); return null; } };
   C[id] = { w: d.w || 1, acha, ev: B.ev({
-    id, min: 18, max: 110, p: 0, once: false, icon: d.icon, title: typeof d.title === 'function' ? d.title : d.title,
+    id, min: 18, max: 110, p: 0, once: false, icon: d.icon, dx: d.dx, title: typeof d.title === 'function' ? d.title : d.title,
     cond: G => !noSorteio() && livre(G) && !!acha(G),
     setup: G => acha(G),
     text: (G, x) => T(typeof d.text === 'function' ? d.text(G, x) : d.text, x),
@@ -180,7 +180,7 @@ RET.qua = { ic: '😴', h: 'O ronco', r: [
   { d: 6, t: 'Você tirou o tampão de ouvido no meio da noite, para conferir. O ronco continuava lá. Dormiu melhor.' }
 ] };
 
-cena('kx_alianca', { w: 1.6, icon: '💍', title: 'No ralo',
+cena('kx_alianca', { w: 1.6, icon: '💍', title: 'No ralo', dx: 'A aliança no ralo',
   acha: comPar((G, p, c) => p.rel === 'conjuge' && anosDe(G, c) >= 2 && G.me.age <= 72 && !real(G) && !feita(G, 'ali')),
   text: 'A sua aliança caiu no ralo da pia. Faz quatro minutos. %N está na sala e perguntou se está tudo bem.',
   op: [
@@ -241,7 +241,7 @@ cena('kx_guarda', { w: 14, icon: '🎒', title: 'De segunda a sexta',
 const guarda = (G, x, g) => { const c = reg(G, x.p.id); if (c && c.s) { c.s.g = g; c.s.gy = G.year; } };
 
 cena('kx_divide', { w: 9, icon: '📦', title: 'A última caixa',
-  acha: comEx((G, p, c, s) => !!c.b && s.dv == null && G.year - s.y <= 2),
+  acha: comEx((G, p, c, s) => !!c.b && s.dv == null && G.year - s.y <= 1 && !B.partner()),
   text: 'Vocês dividiram a casa. Os livros, as panelas e as contas foram fáceis. Em cima da mesa sobrou uma coisa só: %O.',
   op: [
     ['Ficar com isso', (G, x) => { divide(G, x, 0); return 'Ficou com você. Na casa nova, ocupa mais lugar do que ocupava.'; }],
@@ -286,7 +286,7 @@ KX.separado = G => {
   const z = sep(G); if (!z) return null;
   const { p, c, s } = z, d = G.year - s.y, folga = st(G).ly == null ? 9 : G.year - st(G).ly, k = menores(G, s)[0], varios = menores(G, s).length > 1, o = { a: c.t }, vivo = p.alive;
   const X = (t, kk) => tx(t, G, p, c, Object.assign({ k: kk }, o));
-  if (!s.d && d <= 2) return { ja: 1, fn: () => { s.d = G.year; return X(k ? B.freshPick('kx_dm', ['Primeiro domingo sem %M. Você cozinhou, pôs a mesa e comeu em pé, na pia, para não contar as cadeiras.', 'Primeiro domingo sem %M. Você arrumou o quarto que já estava arrumado e deixou um brinquedo fora do lugar.'.replace('um brinquedo', k.age < 12 ? 'um brinquedo' : 'um tênis')]).replace('%M', nomes(menores(G, s))) : B.freshPick('kx_ds', ['Primeiro domingo sozinh[o|a]. Às onze você já tinha lavado o banheiro, ligado para duas pessoas e cochilado. Eram onze e vinte.', 'Primeiro domingo sozinh[o|a]. Você fez meia receita de macarrão. Meio ovo é uma coisa difícil de medir.', 'Primeiro domingo sozinh[o|a]. Você comprou um jornal só para ter alguém lendo na sala.']), k); } };
+  if (!s.d && d <= 2 && (k || !B.partner())) return { ja: 1, fn: () => { s.d = G.year; return X(k ? B.freshPick('kx_dm', ['Primeiro domingo sem %M. Você cozinhou, pôs a mesa e comeu em pé, na pia, para não contar as cadeiras.', 'Primeiro domingo sem %M. Você arrumou o quarto que já estava arrumado e deixou um brinquedo fora do lugar.'.replace('um brinquedo', k.age < 12 ? 'um brinquedo' : 'um tênis')]).replace('%M', nomes(menores(G, s))) : B.freshPick('kx_ds', ['Primeiro domingo sozinh[o|a]. Às onze você já tinha lavado o banheiro, ligado para duas pessoas e cochilado. Eram onze e vinte.', 'Primeiro domingo sozinh[o|a]. Você fez meia receita de macarrão. Meio ovo é uma coisa difícil de medir.', 'Primeiro domingo sozinh[o|a]. Você comprou um jornal só para ter alguém lendo na sala.']), k); } };
   if (k && !s.g && d >= 2) return { ja: 1, fn: () => { s.g = 's'; s.gy = G.year; return X(`Você e %N combinaram uma semana em cada casa. ${varios ? 'Cada criança' : '%K'} ganhou duas escovas de dentes e uma mochila que nunca é desfeita.`, k); } };
   const sozinho = !B.partner();
   if (c.b && !s.n && d >= 1 && d <= 4 && sozinho && s.d !== G.year) return { ja: 1, fn: () => { s.n = 1; return X(BR[c.b[0]].sep); } };

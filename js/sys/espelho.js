@@ -933,7 +933,7 @@ if (B.css) B.css(`
 .vs-tabs{display:flex;gap:6px;overflow-x:auto;margin:8px -12px 0;padding:3px 12px 6px;scrollbar-width:none}
 .vs-tabs::-webkit-scrollbar{display:none}
 .vs-tab{flex:none;min-height:40px;padding:0 13px;border-radius:12px;background:var(--bg2);color:var(--tx);font:600 15px var(--f-t)}
-.vs-tab.on{background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.vs-tab.on{background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px light-dark(var(--ink),var(--sun))}
 .vs-h{margin:14px 4px 7px;font:600 16px var(--f-t);color:var(--tx);display:flex;gap:8px;align-items:baseline;justify-content:space-between}
 .vs-h small{font:600 12px var(--f-b);color:var(--tx2);text-align:right}
 .vs-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -942,8 +942,7 @@ if (B.css) B.css(`
 .vs-m .av{width:100%;height:100%;display:block}
 .vs-n{font:600 12px/1.15 var(--f-b);text-align:center;padding:0 3px;min-height:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-wrap:anywhere}
 .vs-n small{font-size:12px;color:var(--tx2);white-space:nowrap;margin-top:1px}
-.vs-o.on{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--sun);background:var(--card)}
-:root[data-theme=dark] .vs-o.on,:root[data-theme=dark] .vs-tab.on{box-shadow:0 0 0 3px var(--sun)}
+.vs-o.on{box-shadow:0 0 0 3px light-dark(var(--ink),var(--sun)),0 0 0 5px light-dark(var(--sun),transparent);background:var(--card)}
 .vs-o:active,.vs-c:active{transform:translateY(1px)}
 .vs-cs{display:flex;flex-wrap:wrap;gap:8px 7px;padding:4px}
 .vs-c{width:35px;height:35px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}
@@ -958,8 +957,7 @@ if (B.css) B.css(`
 .vs-moda b{font:600 17px/1.15 var(--f-t);margin-bottom:6px}
 .vs-moda .btn{min-height:36px}
 .vs-moda .btn:not(.primary){background:var(--ink);color:#fff}
-.vs-bar{position:sticky;bottom:-28px;z-index:4;margin:12px -12px -28px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:var(--card);border-top:3px solid var(--ink);box-shadow:0 -8px 20px rgba(0,0,0,.12)}
-:root[data-theme=dark] .vs-bar{border-top-color:var(--sun)}
+.vs-bar{position:sticky;bottom:-28px;z-index:4;margin:12px -12px -28px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:var(--card);border-top:3px solid light-dark(var(--ink),var(--sun));box-shadow:0 -8px 20px rgba(0,0,0,.12)}
 .vs-bar p{margin:0 0 7px;display:flex;justify-content:space-between;align-items:center;font:600 16px var(--f-t)}
 .vs-bar>div{display:flex;flex-wrap:wrap;gap:8px}
 .vs-bar .btn{flex:1 1 auto;min-height:44px}

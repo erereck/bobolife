@@ -335,7 +335,7 @@ B.on('year', G => {
   if (!G.flags.plan) { s.pY = null; s.cop = false; }
   if (s.pp && a >= 24) {
     s.pp = false;
-    if (G.evDone.ya_plano_saude == null && !G.flags.plan && !G.prison && !royal()) B.log(fora() ? 'Aos 24, você deixou de ser dependente no seguro saúde dos seus pais. Agora é a rede pública ou um seguro no seu nome.' : 'Aos 24, você deixou de ser dependente no plano de saúde dos seus pais. Agora é SUS ou plano no seu nome.');
+    if (G.evDone.ya_plano_saude == null && !G.flags.plan && !G.prison && !royal()) B.log(fora() ? 'Aos 24, você deixou de ser dependente no seguro saúde da família. Agora é a rede pública ou um seguro no seu nome.' : 'Aos 24, você deixou de ser dependente no plano de saúde da família. Agora é SUS ou plano no seu nome.');
   }
   // plano odontológico: anuidade
   if (s.od) { const c = P(ODONTO); if (a < 18 || !B.pay(c)) { s.od = false; if (a >= 18) B.log('Seu plano odontológico foi cancelado por falta de pagamento.', 'bad'); } }
@@ -844,15 +844,16 @@ B.disease = function (id) {
 // integração com eventos que já existem (para não duplicar nada)
 // ======================================================================
 const evById = id => B.EVENTS.find(e => e.id === id);
-const addCond = (id, f) => {
+const seFalta = (id, faz) => { if (!evById(id) && B.tarde) B.tarde(faz); else faz(); }; // o arquivo do evento pode chegar depois (as ondas do index.html)
+const addCond = (id, f) => seFalta(id, () => {
   const e = evById(id); if (!e) return;
   const c0 = e.cond;
   const w = G => { try { if (!f(G, st(G))) return false; } catch (er) { return false; } return !c0 || c0(G); };
   // o motor lê o código da condição para saber se o evento depende de emprego ou par: preserva o original
   w.toString = () => String(c0 || '');
   e.cond = w;
-};
-const afterChoice = (id, test, f) => {
+});
+const afterChoice = (id, test, f) => seFalta(id, () => {
   const e = evById(id); if (!e || !Array.isArray(e.choices)) return;
   e.choices.forEach((ch, i) => {
     if (!ch || typeof ch.fx !== 'function') return;
@@ -866,7 +867,7 @@ const afterChoice = (id, test, f) => {
       return r;
     };
   });
-};
+});
 const afterAuto = (id, f) => {
   const e = evById(id); if (!e || typeof e.fx !== 'function') return;
   const f0 = e.fx;

@@ -337,7 +337,7 @@ TB.publish = (title, kind, feat, extra) => {
     : `Você postou "${title}". Ficou ${qw}: ${B.short(views)} visualizações e ${ins(gain)}.`;
   if (extra) txt += ' ' + extra;
   if (lines.length) txt += ' ' + lines.join(' ');
-  txt += `\n💬 Comentário mais curtido: "${P(COMMENTS)()}"`;
+  txt += `\n💬 Comentário mais curtido: "${B.freshPick('tb_com', COMMENTS)()}"`;
   // react sem autorização às vezes rende strike
   if (N.k === 'react' && B.chance(0.05)) {
     const down = TB.addStrike();
@@ -398,7 +398,7 @@ TB.live = async () => {
   B.limit('tb_live', LIVE_MAX); B.bigUse();
   const v0 = Math.max(2, Math.round(t.subs * B.randf(0.004, 0.02) + B.rand(1, 25))), fanV = Math.round(Math.min(3e5, fanBase() * B.randf(0.005, 0.015)));
   const viewers = v0 + fanV, vSub = v0 + fanV * 0.25; // fã de fora assiste, mas nem todo mundo se inscreve
-  const mom = P(LIVE)();
+  const mom = B.freshPick('tb_live', LIVE)();
   let i = await UI().modal({ icon: '🔴', title: `AO VIVO · ${B.num(viewers)} assistindo`, text: mom, choices: [{ t: 'Rir de si mesm' + B.o(), sub: 'Carisma conta' }, { t: 'Fingir que nada aconteceu' }, { t: 'Encerrar a live correndo' }] });
   if (typeof i !== 'number' || i < 0 || i > 2) i = 1;
   if (!G.tube) return null;
@@ -428,7 +428,7 @@ const SUF = {
   unboxing: ['Abre Tudo', 'Unbox', 'Recebidos'], truecrime: ['Investiga', 'Mistérios', 'da Esquina'], react: ['Reage', 'React', 'Reacts'],
   pegadinha: ['Pegadinhas', 'Trollagem', 'Zoeira'], financas: ['Investe', 'Finanças', 'Invest'], pets: ['e Seus Bichos', 'Pet', 'Zoo'], musica: ['Covers', 'Acústico', 'Music']
 };
-const mkCreator = (t, subs) => { const g = B.chance(0.5) ? 'm' : 'f'; const first = B.firstName(g, B.G.country); return { g, first, name: `${first} ${P(SUF[t.niche] || SUF.vlog)}`, subs }; };
+const mkCreator = (t, subs, us) => { const g = B.chance(0.5) ? 'm' : 'f'; const first = B.freshName(g, B.G.country, us); us.t.add(first); return { g, first, name: `${first} ${P(SUF[t.niche] || SUF.vlog)}`, subs }; };
 const COLLAB_NO = [
   c => `${c.name} visualizou sua proposta e respondeu só "kkkk". Era um não.`,
   c => `O empresário ${B.gp(c, 'do', 'da')} ${c.name} pediu um "cachê de presença" do tamanho da sua conta bancária. Não rolou.`,
@@ -438,7 +438,7 @@ const COLLAB_T = ['24 horas trancados num quarto', 'Quem ri primeiro perde', 'Tr
 TB.collab = async () => {
   const G = B.G, t = G.tube; if (!t) return null;
   if (B.used('tb_collab') >= 1) return { t: 'Uma collab por ano. Ninguém aguenta tanto "fala, galera" junto.', icon: '🤝' };
-  const cands = [B.randf(0.15, 0.5), B.randf(0.8, 1.6), B.randf(4, 12)].map(m => mkCreator(t, Math.round(Math.max(150 * (1 + m), t.subs * m) + B.rand(0, 300))));
+  const us = {}, cands = [B.randf(0.15, 0.5), B.randf(0.8, 1.6), B.randf(4, 12)].map(m => mkCreator(t, Math.round(Math.max(150 * (1 + m), t.subs * m) + B.rand(0, 300)), us));
   const i = await UI().modal({ icon: '🤝', title: 'Collab com quem?', text: 'Criador pequeno aceita fácil. Gigante quase nunca responde — mas, quando responde...', choices: cands.map((c, k) => ({ t: `${c.name} · ${B.short(c.subs)} inscritos`, sub: ['Aceita fácil', 'Do seu tamanho', 'Difícil, mas vale ouro'][k] })).concat([{ t: 'Desistir' }]) });
   if (typeof i !== 'number' || i < 0 || i >= cands.length || !B.G.tube) return null;
   B.limit('tb_collab', 1);
@@ -448,9 +448,9 @@ TB.collab = async () => {
   const q = TB.score('h', true);
   const g = sub(Math.pow(c.subs, 0.55) * B.randf(1, 5) * Math.pow(q / 60, 1.5) + B.rand(20, 300));
   t.collabs++; t.burnout = B.clamp(t.burnout + 3); B.stat('hap', 3);
-  let txt = `Collab com ${c.name}! Vocês gravaram "${P(COLLAB_T)}" e você ganhou ${ins(g)}.`;
+  let txt = `Collab com ${c.name}! Vocês gravaram "${B.freshPick('tb_collab', COLLAB_T)}" e você ganhou ${ins(g)}.`;
   if (B.chance(0.3)) {
-    const f = B.newNpc({ rel: 'amigo', g: c.g, first: c.first, age: B.clamp(B.age() + B.rand(-4, 6), 12, 95), bond: B.rand(55, 75) });
+    const f = B.newNpc({ rel: 'amigo', g: c.g, first: c.first, age: B.clamp(B.age() + (B.age() < 18 ? B.rand(-1, 1) : B.rand(-4, 6)), B.age() < 18 ? 12 : 18, 95), bond: B.rand(55, 75) });
     f.job = 'BoboTuber';
     txt += ` Vocês viraram ${B.me().g === 'f' && c.g === 'f' ? 'amigas' : 'amigos'} de verdade — ${B.gp(c, 'ele', 'ela')} agora está na sua lista de pessoas.`;
   } else if (B.chance(0.12)) { t.rival = { name: c.name, g: c.g }; txt += ' Mas rolou um climão nos bastidores... isso ainda vai dar treta.'; }
@@ -749,9 +749,10 @@ B.on('year', G => {
     const v = TB.adRev(t, yv); t.lastEarn = v;
     if (v > 0) {
       B.earn(v); t.earnings += v; // anúncios: renda tributável
-      if (v >= B.price(5000)) B.log(`📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.`, 'good');
-      else if (v >= B.price(400)) B.log(`📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.`);
-      else B.log(`📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`);
+      // notícia no primeiro ano e quando muda muito; no resto, linha de cor (como as publis em fame.js)
+      const real = v / (G.cpi || 1), novo = !t.adLog || real > t.adLog * 2 || real < t.adLog / 3, c = v >= B.price(5000) ? 'good' : '';
+      const x = c ? `📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.` : v >= B.price(400) ? `📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.` : `📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`;
+      if (novo) { t.adLog = Math.max(1, Math.round(real)); B.log(x, c); } else B.cor({ k: 'anuncio', p: 1, fn: () => ({ t: x, c }) });
     }
   }
   // editor
@@ -766,7 +767,7 @@ B.on('year', G => {
   // polêmica esfria aos poucos
   if (t.cancel > 0) {
     const l = Math.round(t.subs * B.randf(0.02, 0.05) * t.cancel); t.subs = Math.max(0, t.subs - l); t.cancel--;
-    B.log(`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. ${t.cancel ? 'Tem gente guardando print.' : 'Finalmente, a internet achou outra pessoa pra cancelar.'}`, 'bad');
+    if (l > 0) B.log(t.cancel ? B.freshPick('tb_pol', [`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. Tem gente guardando print.`, `A polêmica do canal continua: menos ${B.short(l)} inscritos. Saiu um vídeo de duas horas explicando o caso, com gráfico.`]) : B.freshPick('tb_polf', [`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. Finalmente, a internet achou outra pessoa pra cancelar.`, `A polêmica do canal levou mais ${B.short(l)} inscritos e acabou numa terça, sem cerimônia. Na quarta, o assunto era um pudim.`, `Mais ${B.short(l)} inscritos foram embora por causa da polêmica. Quem ficou já não lembra o que foi, mas lembra que era sério.`]), 'bad');
   }
   // strikes expiram
   if (t.strikes > 0 && G.year - (t.strikeY || 0) >= 3) { t.strikes--; t.strikeY = G.year; B.log('Um strike antigo do seu canal expirou. Ficha (quase) limpa no BoboTube.', 'good'); }

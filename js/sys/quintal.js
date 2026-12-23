@@ -497,7 +497,7 @@ const veto = (k, f) => { const e = EV(k); if (!e || e._in) return; const c0 = e.
 const novaInf = G => !!(G && G.in && !G.in.old);
 for (const k of ['k_amigo_imaginario', 'if_amigo', 'ph_fb17']) veto(k, novaInf);
 veto('if_amigo_tchau', G => novaInf(G) && !!G.in.a);
-veto('s2_imaginario_1', G => !!(G.in && G.in.a) || G.evDone.in_ami != null); // quem respondeu “era só a cadeira” também não teve amigo imaginário
+(B.tarde || (f => f()))(() => veto('s2_imaginario_1', G => !!(G.in && G.in.a) || G.evDone.in_ami != null)); // quem respondeu “era só a cadeira” também não teve amigo imaginário
 // o mesmo assunto uma vez só por vida
 const PARES = [['k_dever_casa', 'sc_dever_cachorro'], ['hol_cosme_kid', 'rz_k_saquinho_doce'], ['k_gincana', 'sc_soletrando'], ['sc_quadrilha_par', 'k_festa_junina'], ['k_excursao', 'sc_zoologico'], ['k_dia_das_maes', 'sc_dia_maes_palco'], ['k_prova_surpresa', 'sc_substituto']];
 for (const [a, b] of PARES) { veto(a, G => novaInf(G) && G.me.age < 12 && G.evDone[b] != null); veto(b, G => novaInf(G) && G.me.age < 12 && G.evDone[a] != null); }

@@ -439,7 +439,7 @@ B.ev({
   id: 'rl_sogro_churrasco', min: 20, max: 75, p: 0.05,
   setup: () => inlawSet('m'),
   icon: '🥩', title: 'O teste da picanha',
-  text: (G, c) => `Churrasco na casa dos seus sogros. ${dona(c.s)} te entregou a faca e a picanha: "Corta aí pra gente." A conversa parou. É o teste definitivo de ${B.g('genro', 'nora')}.`,
+  text: (G, c) => `Churrasco na casa ${B.npcs('sogro').length > 1 ? 'dos seus sogros' : 'do seu sogro'}. ${dona(c.s)} te entregou a faca e a picanha: "Corta aí pra gente." A conversa parou. É o teste definitivo de ${B.g('genro', 'nora')}.`,
   choices: [
     { t: 'Cortar contra a fibra, com confiança', fx: (G, c) => { if (B.skill('culinaria') > 20 || B.chance(0.5)) { B.bond(c.s, 12); B.stat('hap', 4); return { t: `Fatias perfeitas. ${dona(c.s)} te olhou como quem olha um filho. Agora você tem lugar cativo do lado da churrasqueira.`, c: 'good' }; } B.bond(c.s, -5); return { t: `Você cortou a favor da fibra. A picanha virou chiclete. ${dona(c.s)} suspirou como quem perde a fé na humanidade.`, c: 'bad' }; } },
     { t: 'Devolver a faca com respeito', fx: (G, c) => { B.bond(c.s, 3); return `"Esse reino é seu, ${dona(c.s)}." Ele gostou da humildade. Você continua no banco de reservas da churrasqueira.`; } },
@@ -454,7 +454,7 @@ B.ev({
   text: (G, c) => `${dona(c.s)} pediu uma cópia da chave da sua casa "pra emergências". ${B.first(c.p)} já disse que sim antes de você abrir a boca.`,
   choices: [
     { t: 'Entregar a chave', fx: (G, c) => { B.bond(c.s, 8); if (B.chance(0.5)) { B.stat('hap', -2); return `Na terça seguinte você chegou em casa e ${dona(c.s)} tinha ${B.pick(['lavado suas cortinas', 'trocado os móveis de lugar', 'deixado uma lasanha e um bilhete com críticas à sua geladeira', 'dado comida pro seu peixe — de novo'])}. Emergência, segundo ${ele(c.s)}.`; } return `${Ele(c.s)} nunca usou a chave. Mas você sabe que a cópia está lá. Esperando.`; } },
-    { t: 'Dar uma chave que não abre nada', sub: 'malandragem', fx: (G, c) => { B.stat('karma', -2); B.stat('hap', 3); if (B.chance(0.3)) { B.bond(c.s, -15); return { t: `${Ele(c.s)} tentou usar num domingo. Não abriu. ${Ele(c.s)} sabe. ${Ele(c.s)} sempre sabe.`, c: 'bad' }; } return `${dona(c.s)} guardou a chave falsa no chaveiro com todo o carinho. Paz restaurada — e privacidade também.`; } },
+    { t: 'Dar uma chave que não abre nada', sub: 'malandragem', fx: (G, c) => { B.stat('karma', -2); B.stat('hap', 3); if (B.chance(0.3)) { B.bond(c.s, -15); return { t: `${dona(c.s)} tentou usar a chave num domingo. Não abriu. ${Ele(c.s)} sabe. ${Ele(c.s)} sempre sabe.`, c: 'bad' }; } return `${dona(c.s)} guardou a chave falsa no chaveiro com todo o carinho. Paz restaurada — e privacidade também.`; } },
     { t: 'Negar com jeitinho', fx: (G, c) => { B.bond(c.s, -6); B.bond(c.p, -3); return { t: `"Imagina, não precisa se incomodar!" ${dona(c.s)} entendeu o recado. E vai lembrar disso em todo aniversário.`, c: 'bad' }; } }
   ]
 });
@@ -821,7 +821,7 @@ B.ev({
 B.ev({
   id: 'rl_reencontro_turma', min: 28, max: 70, p: 0.05,
   cond: G => G.evDone.a_reencontro_turma == null && G.evDone.w_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)), // um reencontro de turma por vida
-  setup: () => ({ n: B.age() - 17 }),
+  setup: () => ({ n: B.age() - 18 }),
   icon: '🎓', title: 'Reencontro da turma',
   text: (G, c) => `Convite no zap: "Reencontro da turma do colégio — ${c.n} anos de formatura! 🎓" O grupo já tem 47 mensagens sobre quem engordou, quem ficou rico e quem casou com quem.`,
   choices: [

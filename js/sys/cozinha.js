@@ -208,8 +208,8 @@ const ownersAt = G => {
   return L;
 };
 // n receitas novas; late = save antigo ou herdeiro sem receita (ninguém "morreu antes" de você nascer)
-const roll = (G, n, late) => {
-  const s = G.cz, used = new Set(s.rec.map(r => r.d));
+const roll = (G, n, late, sem) => { // sem: pratos que acabaram de se perder não voltam na mesma hora pela mão de outro parente
+  const s = G.cz, used = new Set(s.rec.map(r => r.d).concat(sem || []));
   let dead = 0;
   for (let i = 0; i < n && s.rec.length < MAX_REC; i++) {
     const usedO = new Set(s.rec.map(r => r.o).filter(Boolean));
@@ -693,7 +693,7 @@ const herda = (G, old) => {
     r.p = Math.min(80, Math.max(0, kk[r0.id] || 0)); r.lw = 0; r.gen = (r.gen || 0) + 1;
     const alive = !!(r.o && G.npcs.some(p => p.id === r.o && p.alive));
     if (alive || knew || r.p > 0 || !r0.m) out.push(r);
-    else lost.push({ n: title(r), t: the(r), y: old.year });
+    else lost.push({ n: title(r), t: the(r), y: old.year, d: r.d });
   }
   // o prato assinatura de quem morreu vira receita da família
   const sg = sigOf(oc);
@@ -704,12 +704,12 @@ const herda = (G, old) => {
   const score = r => (r.p || 0) + (r.o && G.npcs.some(p => p.id === r.o && p.alive) ? 50 : 0) + (r.nova ? 40 : 0) - (r.gen || 0) * 5;
   out.sort((x, y) => score(y) - score(x));
   const keep = out.slice(0, MAX_REC);
-  for (const r of out.slice(MAX_REC)) lost.push({ n: title(r), t: the(r), y: old.year, cx: 1 });
+  for (const r of out.slice(MAX_REC)) lost.push({ n: title(r), t: the(r), y: old.year, cx: 1, d: r.d });
   keep.forEach(r => { delete r.nova; });
   s.rec = keep.slice();
   s.lost = lost.slice(-4);
   let nova = null;
-  if (keep.length < 2) { const n0 = s.rec.length; roll(G, 1, true); if (s.rec.length > n0) nova = s.rec[s.rec.length - 1]; }
+  if (keep.length < 2) { const n0 = s.rec.length; roll(G, 1, true, lost.map(x => x.d)); if (s.rec.length > n0) nova = s.rec[s.rec.length - 1]; }
   if (keep.length) {
     const sab = keep.filter(r => r.p > 0), fez = keep.filter(r => r.via && r.via.n === old.me.first);
     const pai = old.me.g === 'f' ? 'Sua mãe' : 'Seu pai';

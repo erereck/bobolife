@@ -377,7 +377,7 @@ const historia = async i => {
   const c = h.ca || ['', ''];
   const r = await UI().modal({ icon: h.tit.i, title: h.tit.n, html: `<p>${esc(h.n[0])} (${h.id2[0]} anos) e ${esc(h.n[1])} (${h.id2[1]} anos), ${esc(h.cid)}.</p>${[0, 1].map(q => (c[q] ? `<div class="vv-pp" style="margin:12px 0;font-size:17px">${esc(c[q])}<cite>${esc(h.n[q])}, aos 17</cite></div>` : '')).join('')}`, choices: [{ t: 'Ver a imagem' }, { t: 'Apagar esta história' }, { t: 'Fechar' }] });
   if (r === 0) return imagem(h);
-  if (r === 1 && await UI().confirm('Apagar?', 'A história e as duas cartas somem daqui.', 'Apagar', 'Cancelar', '🗑️')) { VV.dados().l.splice(i, 1); VV.guarda(); desenhaNovo(); }
+  if (r === 1 && await UI().confirm('Apagar?', 'A história e as duas cartas somem daqui.', 'Apagar', 'Cancelar', '🗑️')) { const d = VV.dados(), h = d.l.splice(i, 1)[0]; if (h) d.x = (d.x || []).concat(h.id).slice(-60); VV.guarda(); desenhaNovo(); }
 };
 
 const TOQUE = {

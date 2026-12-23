@@ -6,9 +6,16 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 
 ## O que tem dentro
 
-- **+2.900 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
+- **+3.000 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **As suas vidas**: uma estante com todas as vidas já vividas e um álbum do que ainda falta viver, com pistas em vez de respostas
+- **Sonhos**: de vez em quando o diário traz um sonho desenhado, feito da vida que você tem, e um deles volta em cinco fases da vida
+- **O Bobogram por dentro**: um feed por ano com gente da sua vida postando, respostas prontas e comentários que voltam décadas depois
+- **A fama tem preço**: boatos, gente em volta, uma curva que sobe e desce e um fã que guarda tudo num caderno
+- **O seu prédio**: visto em corte, com janelas para tocar, síndico, porteiro e uma guerra de vizinhos
+- **Vida salva de verdade**: o jogo pergunta antes de trocar uma vida por outra, guarda a que saiu e deixa levar uma cópia em arquivo ou código
+- **Abre rápido em internet lenta**: o bebê nasce com o que já chegou, e o resto do jogo entra em cena enquanto ele cresce (`node ferramentas/ondas.js --confere` prova que a vida sai igual)
 - **E se?**: quando a vida acaba, o jogo mostra a porta que você não abriu. Dá para ver um resumo do outro caminho, ou voltar e viver, sem perder a primeira vida
 - **A família tem memória**: cada vida deixa coisas em aberto para o herdeiro, as pessoas reconhecem o sobrenome pelo que ele fez, e um livro conta um parágrafo por geração
 - **A sua rua**: vizinhos e lojas que envelhecem com você, numa rua desenhada que muda com as décadas

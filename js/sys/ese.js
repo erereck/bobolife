@@ -48,6 +48,7 @@ let segura = false; // a vida estacionada está mudando de lugar: não pode sair
 const solta = () => {
   const G = B.G, L = (G && G.zs && G.zs.e) || [], ks = GAV.filter(i => bruto(PRE + i) != null);
   if (ks.length) { ks.sort((a, b) => ((L.find(e => e.s === a) || {}).w || 0) - ((L.find(e => e.s === b) || {}).w || 0)); apaga(PRE + ks[0]); return true; }
+  if (bruto('bobolife.sg.copia') != null) { apaga('bobolife.sg.copia'); return true; } // a vida de reserva (js/sys/seguro.js)
   if (bruto(ORIG) != null && !segura) { apaga(ORIG); return true; }
   return false;
 };

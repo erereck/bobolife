@@ -24,6 +24,7 @@ const UI = () => B.ui, esc = s => B.esc(s), cap = s => B.cap(s);
 const pick = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => B.rand(a, b), shuf = a => B.shuffle(a);
 const CASO = {}; for (const c of D.CASOS) CASO[c.id] = c;
 const NORM = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const INIS = {}, inicial = n => INIS[n] || (INIS[n] = NORM(n)[0].toUpperCase()); // a primeira letra, sem acento
 const lista = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '');
 
 // ======================================================================
@@ -178,7 +179,7 @@ const bate = (c, p, s) => { // a pessoa combina com a pista?
   if (k === 'ali') return c.s.indexOf(s) !== v;
   if (k === 'mot') return s.m === v;
   if (k === 'idade') return Math.abs(s.a - (c.y0 - v[1]) - v[0]) <= 1;
-  if (k === 'ini') return NORM(s.n)[0].toUpperCase() === v;
+  if (k === 'ini') return inicial(s.n) === v;
   if (k === 'foto') return false;
   return fato(s, k) === v;
 };
@@ -252,16 +253,16 @@ MQ.gera = gera;
 // CASO SOBRE VOCÊ
 // ======================================================================
 const geraEu = (G, ft) => {
-  const m = st(G), a0 = ft.a, y = ft.y, ini = NORM(G.me.first)[0].toUpperCase(), mao = m.eu.mao;
+  const m = st(G), a0 = ft.a, y = ft.y, ini = inicial(G.me.first), mao = m.eu.mao, us = {}; // us: os nomes já usados, contados uma vez só (são centenas de sorteios de nome)
+  const vale = p => p.alive && !p.away && p.age >= 14 && p.age <= 88 && situ(G, { y0: G.year }, { i: p.id }) === 'ok', turmas = GRUPOS.map(rs => G.npcs.filter(p => rs.includes(p.rel) && vale(p))).filter(L => L.length);
   for (let tent = 0; tent < 700; tent++) {
     const c = { i: 'eu', eu: ft.k, ey: y, ea: a0, y0: G.year, a0: G.me.age, pr: 0, cy: G.city, ct: G.country, r: -1 };
-    const vale = p => p.alive && !p.away && p.age >= 14 && p.age <= 88 && situ(G, { y0: G.year }, { i: p.id }) === 'ok';
-    const reais = []; for (const rs of GRUPOS) { const L = G.npcs.filter(p => rs.includes(p.rel) && vale(p)); if (L.length) reais.push(deNpc(pick(L))); }
+    const reais = turmas.map(L => deNpc(pick(L)));
     c.s = shuf(reais).slice(0, rnd(1, 2));
     const papeis = shuf(Object.keys(PAPEL).filter(k => !PAPEL[k][2]));
     while (c.s.length < 5) {
-      const g = B.chance(0.5) ? 'f' : 'm'; let n = B.freshName(g, G.country);
-      if (c.s.length === 4 || B.chance(0.3)) for (let i = 0; i < 80 && NORM(n)[0].toUpperCase() !== ini; i++) n = B.freshName(g, G.country);
+      const g = B.chance(0.5) ? 'f' : 'm'; let n = B.freshName(g, G.country, us);
+      if (c.s.length === 4 || B.chance(0.3)) for (let i = 0; i < 80 && inicial(n) !== ini; i++) n = B.freshName(g, G.country, us);
       c.s.push(inventa(G, papeis[c.s.length], { g, n, a: B.chance(0.45) ? B.clamp(G.me.age + rnd(-1, 1), 15, 88) : rnd(20, 80) }));
     }
     if (new Set(c.s.map(s => s.n)).size < 5 || c.s.some(s => s.n === G.me.first)) continue;

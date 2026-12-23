@@ -277,6 +277,7 @@ const assuntos = c => {
   const { f, v, gr, a, pa, bd, G, p } = c, out = [], fam = FAM.includes(gr), kid = pa < 12, jov = pa >= 12 && pa < 18, amigo = gr === 'amigo';
   const poe = (id, via, w, o) => { if (w > 0 && T[id] && podeOuvir(c, id) && !(T[id].fixo && !novoT(c, id))) out.push(Object.assign({ id, via, w: w * (novoT(c, id) ? 1 : 0.12) * B.randf(0.75, 1.25) }, o)); };
   const intimo = fam || amigo || gr === 'aman', aberto = intimo || ['ex', 'conh', 'colega'].includes(gr);
+  if (Z.mais) Z.mais(c, poe); // assunto que outro pacote traz (sono.js: contar um sonho)
   if (c.ch === 'prisao' || c.ch === 'zap0') { if (a >= 12) { poe('z1', 'eu', pa >= 5 ? 6 : 0); poe('z2', 'ela', 6); poe('z3', 'nos', 6); } if (!kid) poe('bm', 'leve', 5); if (intimo) { poe('am', 'nos', 3); poe('lt', 'eu', f.lt === 1 ? 5 : 0); if (!kid) poe('w3', 'nos', 3); } return out; }
   if (c.ch === 'marte') { poe('m1', 'eu', 7); poe('m2', 'nos', 7); if (!kid) poe('bm', 'ela', 5); poe('sn', 'leve', 2); return out; }
   if (gr === 'inimigo') { if (a >= 12 && pa >= 12) { poe('i1', 'nos', 6); poe('i2', 'eu', 6); poe('fg', 'leve', 4); } else poe('br', 'nos', 6); return out; }
@@ -493,6 +494,7 @@ const primeira = (S) => {
   const pres = ['prisao', 'marte', 'zap0'].includes(c.ch);
   if (br === 2 && gr !== 'inimigo') { S.clima = 1; fala(S, gaveta(Z.CLIMA, c) || sorteia(Z.CLIMA._, c), 1); return menuAssuntos(S); }
   if ((p.bond ?? 50) < 15 && gr !== 'inimigo' && pa >= 12 && gr !== 'ex') { S.clima = 1; fala(S, sorteia(Z.FRIO, c), 1); return menuAssuntos(S); }
+  if (Z.comeca && Z.comeca(c)) { fala(S, gaveta({ video: Z.ABREV, zap: Z.ABREZ }[c.ch] || Z.ABRE, c), 0); return menuAssuntos(S); } // você veio com assunto (sono.js)
   if (!pres && due.length && (due.some(m => /^(pr|ep|px)/.test(m[0]) || m[3] === 9) || B.chance(0.7)) && cobra(S, ordem(c, due))) return;
   if (!pres && B.chance(0.6) && vazamento(S)) return;
   if (some >= LONGE && a >= 14 && pa >= 14 && !c.mora && gr !== 'inimigo') { const v = { n: String(some) }; fala(S, gaveta(Z.SUMICO, Object.assign({}, c, { v: Object.assign({}, c.v, v) })), 0, v); return menuAssuntos(S); }

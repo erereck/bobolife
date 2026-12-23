@@ -120,7 +120,7 @@ const topMoments = (G, n, R) => (G.moments || [])
   .sort((a, b) => b.s - a.s).slice(0, n).map(x => x.m);
 P.topMoments = topMoments;
 // os n momentos que mais pesam, em ordem de idade (tela de morte e retrospectiva): os últimos da lista deixavam de fora o casamento e a taça
-const pesoMom = m => m.icon === '🕯️' ? (/^(Mãe|Pai|Marido|Esposa|Filh[oa]|Namorad[oa]|Noiv[oa]|Irm[ãa]o?) /.test(m.t) ? 7 : 2.5) : /^(Venceu o (Bobo|Master|reality|programa|câncer)|Casou-se|Formou-se em |Nasceu (o|a) filh|Realizou o sonho|Comprou a casa própria|Aposentou-se|Coroad|Eleit|Virou centen)/.test(m.t) ? 9 : BORING.test(m.t) ? 1 : ICW[m.icon] ?? 3;
+const pesoMom = m => m.icon === '🕯️' ? (/^(Mãe|Pai|Marido|Esposa|Filh[oa]|Namorad[oa]|Noiv[oa]|Irm[ãa]o?) /.test(m.t) ? 7 : 2.5) : /^(Venceu o (Bobo|Master|reality|programa|câncer)|Casou-se|Formou-se em |Nasceu (o|a) filh|Realizou o sonho|Comprou a casa própria|Aposentou-se|Coroad|Eleit|Virou centen)/.test(m.t) ? 9 : /^Mudou-se para/.test(m.t) && m.icon !== '🚚' ? 8 : BORING.test(m.t) ? 1 : ICW[m.icon] ?? 3;
 P.momentosDe = (lista, n) => {
   const l = (lista || []).filter(m => m && m.t); if (l.length <= n) return l;
   const top = new Set(l.map((m, i) => ({ m, s: pesoMom(m) + i / 1000 })).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.m));
@@ -355,7 +355,7 @@ P.obit = (G = B.G) => {
     const bestClips = clips.filter(x => x.k === 'm').length ? clips.filter(x => x.k === 'm') : clips;
     s4.push(clips.length ? `${fol}foi manchete ${vezes(clips.length)}. A mais lembrada: "${pick(bestClips).t}".` : `${fol}era reconhecid${o} até na fila do pão.`);
   }
-  if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}${hoje(nw, G)}, que os herdeiros prometem dividir "sem briga" (o advogado riu).`);
+  if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}${hoje(nw, G)}${(G.npcs || []).some(p => p.alive && /^(filho|neto|conjuge|irmao|mae|pai|sobrinho)$/.test(p.rel)) ? ', que os herdeiros prometem dividir "sem briga" (o advogado riu)' : ' e nenhum herdeiro. O advogado perguntou duas vezes'}.`);
   else if (nw < -1000) s4.push(`Deixa dívidas de ${money(-nw)}${hoje(-nw, G)} e um carnê das Casas Bobo em aberto.`);
   const fw = m => String(m.tg).split(' ')[0], np = t => String(t).replace(/\s*\([^)]*\)\s*$/, '');
   const fts = feats.filter(m => !['⛓️', '🌠'].includes(m.icon) && (ICW[m.icon] ?? 3) >= 6 && !YOU.test(m.tg)).filter((m, i, a) => a.findIndex(x => fw(x) === fw(m) || (/Carnaval/.test(x.tg) && /Carnaval/.test(m.tg))) === i).slice(0, 2).sort((a, b) => a.age - b.age);
@@ -396,7 +396,7 @@ P.obit = (G = B.G) => {
   if (B.trait('ansioso')) qa(2, 'Será que eu deixei o gás ligado?');
   if (fx.kidsN >= 3) qa(2, 'Quem mexeu no meu controle remoto?');
   if (age < 14) qa(4, 'Só mais cinco minutinhos!');
-  ['Só vou ali e já volto.', 'Tá, mas e o pão de queijo?', 'Eu avisei que esse negócio de envelhecer não ia dar certo.', 'Ninguém me avisou que era pra levar a vida a sério.'].forEach(t => qa(1, t));
+  ['Só vou ali e já volto.', 'Tá, mas e o pão de queijo?', 'Eu avisei que isso não ia dar certo.', 'Ninguém me avisou que era pra levar a vida a sério.'].forEach(t => qa(1, t));
   let qr = R() * Q.reduce((t, q) => t + q.w, 0), quote = Q[Q.length - 1].t;
   for (const q of Q) { qr -= q.w; if (qr <= 0) { quote = q.t; break; } }
   const qYear = G.birthYear + Math.max(age >= 15 ? 15 : 0, Math.floor(R() * Math.max(1, age)));
@@ -867,7 +867,7 @@ B.css(`
 .px-cols p{margin:0 0 7px}
 .px-cols p:first-child::first-letter{float:left;font-size:40px;line-height:.82;font-weight:800;padding:4px 5px 0 0}
 .px-q{margin:12px 0 4px;padding:8px 10px 8px 12px;border-left:4px solid #1c1530;background:rgba(28,21,48,.06);font-style:italic;font-size:15px;line-height:1.35}
-.px-q cite{display:block;font:700 11.5px/1.3 var(--f-b);font-style:normal;margin-top:4px;opacity:.75}
+.px-q cite{display:block;font:700 11.5px/1.3 var(--f-b);margin-top:4px;opacity:.75}
 .px-foot b{font-family:var(--f-b);font-weight:800;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
 .px-foot{display:grid;grid-template-columns:1.35fr 1fr;gap:0 14px;border-top:3px double #1c1530;margin-top:12px}
 .px-foot p{font-size:11px;line-height:1.3;margin:0 0 5px}

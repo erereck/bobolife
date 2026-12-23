@@ -49,7 +49,7 @@ const mostra = async (G, e) => {
 };
 const viver = async n => {
   const G = B.G, e = (G.zs.e || []).find(x => x.n === n); if (!e) return;
-  const ok = await UI().confirm(`Voltar aos ${e.a} anos?`, `A outra escolha já vai estar feita. A vida que acabou aqui fica guardada neste aparelho, e dá para voltar a ela pela sua ficha.`, `Voltar aos ${e.a}`, 'Agora não', '🚪');
+  const ok = await UI().confirm(`Voltar aos ${e.a} anos?`, `A outra escolha já vai estar feita. A vida que acabou aqui fica guardada neste aparelho${B.cloud && B.cloud.ready ? ' e na sua conta' : ''}, e dá para voltar a ela pela sua ficha.`, `Voltar aos ${e.a}`, 'Agora não', '🚪');
   if (!ok || B.G !== G) return;
   const r = await ZS.vive(n);
   if (r.erro) return aviso(r.erro === 'cheio' ? 'O aparelho está sem espaço para guardar duas vidas. Nada mudou.' : 'Esta porta não abriu. Nada mudou.');
@@ -61,17 +61,19 @@ const abreTela = d => { try { if (d === 'uni') UI().open(() => B.sys.school.view
 // ======================================================================
 // VOLTAR PARA A PRIMEIRA VIDA
 // ======================================================================
+// a primeira vida mora no aparelho em que a porta se abriu, e uma cópia vai para a conta (js/cloud.js)
+const busca = async () => { try { return !!(B.cloud && B.cloud.primeira && await B.cloud.primeira()); } catch (e) { return false; } };
 const volta = async pergunta => {
   const G = B.G, p = ZS.par(G); if (!p) return;
   if (pergunta && !await UI().confirm('Voltar para a primeira vida?', `Esta fica sem final, aos ${B.anos(G.me.age)}. A primeira está onde você deixou: no fim.`, 'Voltar', 'Ficar', '🚪')) return;
-  if (B.G !== G) return; if (!ZS.volta()) return aviso('A primeira vida não está neste aparelho.');
+  if (B.G !== G) return; if (!ZS.guardada(G)) await busca(); if (B.G !== G) return; if (!ZS.volta()) return aviso('A primeira vida ainda não chegou neste aparelho.');
   UI().close(); S().death();
 };
 const telaPrimeira = () => {
   const G = B.G, p = ZS.par(G); if (!p) return { title: 'A primeira vida', items: [{ empty: 'Só existe esta.' }] };
   const o = p.o, tem = ZS.guardada(G), fam = [o.sp && o.sp.m >= 2 ? `${B.anos(o.sp.m)} com ${o.sp.n}` : '', o.nk ? `${o.nk} filho${o.nk > 1 ? 's' : ''}` : ''].filter(Boolean).join(' e ');
   return { title: 'A primeira vida', top: `<div class="zs-top"><b>${esc(p.q)}</b><p>Lá, você viveu ${B.anos(o.a)}${o.tr ? ` e foi ${esc(low(o.tr))}` : ''}${fam ? `. Foram ${esc(fam)}` : ''}. Aqui, ainda não se sabe.</p></div>`,
-    items: [tem ? { icon: '🚪', t: 'Voltar para a primeira vida', s: 'Esta fica sem final', fn: () => volta(true) } : { icon: '🚪', t: 'Voltar para a primeira vida', s: 'Ela ficou em outro aparelho', dis: true },
+    items: [tem ? { icon: '🚪', t: 'Voltar para a primeira vida', s: 'Esta fica sem final', fn: () => volta(true) } : { icon: '🚪', t: 'Voltar para a primeira vida', s: B.cloud && B.cloud.ready ? 'Ela está em outro aparelho. Toque para buscar' : 'Ela ficou em outro aparelho', dis: !(B.cloud && B.cloud.ready), fn: async () => { if (await busca()) { UI().refresh(); volta(true); } else aviso('Ela não está na sua conta. Abra o jogo no aparelho em que você abriu a porta.'); } },
       { note: 'Uma vida paralela não abre lápide nova nem conta recorde. O que ela tiver de bom vai para o verso da lápide da primeira.' }] };
 };
 B.addMenu('me', { id: 'zs', order: 3, prison: true, space: true, busca: 'e se vida paralela outra vida voltar porta', cond: G => !!ZS.par(G), item: () => ({ icon: '🚪', t: 'A primeira vida', s: ZS.guardada(B.G) ? 'Está onde você deixou' : 'Ficou em outro aparelho', go: true, fn: () => UI().push(telaPrimeira) }) });
@@ -80,13 +82,18 @@ B.addMenu('me', { id: 'zs', order: 3, prison: true, space: true, busca: 'e se vi
 // A MORTE DO OUTRO LADO E O VERSO DA LÁPIDE
 // ======================================================================
 const cova = (G, p) => ((B.meta && B.meta.cemetery) || []).find(z => z.name === B.name(G.me) && z.died === p.o.y && z.age === p.o.a);
+const botao = bar => {
+  if (!bar || bar.querySelector('#zsVolta')) return;
+  bar.querySelectorAll('.btn').forEach(b => b.classList.remove('primary')); const seg = bar.querySelector('#dSeg'); if (seg) seg.remove();
+  const v = document.createElement('button'); v.type = 'button'; v.className = 'btn primary'; v.id = 'zsVolta'; v.textContent = 'Voltar à primeira'; v.onclick = () => { B.sfx('tap'); volta(false); }; bar.insertBefore(v, bar.firstChild);
+};
 const arruma = (G, p) => { // a tela de morte da paralela: volta em primeiro plano, e quem segue por aqui sabe o que deixa
   const el = document.getElementById('scr-death'), tomb = el.querySelector('.tomb'), tem = ZS.guardada(G); if (!tomb) return;
   tomb.insertAdjacentHTML('afterend', `<p class="zs-selo">🚪 O outro caminho. Vai para o verso da lápide.</p>`);
   const bar = el.querySelector('.dbar'), novo = el.querySelector('#dNew');
-  if (tem && bar) { bar.querySelectorAll('.btn').forEach(b => b.classList.remove('primary')); const seg = bar.querySelector('#dSeg'); if (seg) seg.remove(); const v = document.createElement('button'); v.type = 'button'; v.className = 'btn primary'; v.id = 'zsVolta'; v.textContent = 'Voltar à primeira'; v.onclick = () => { B.sfx('tap'); volta(false); }; bar.insertBefore(v, bar.firstChild); }
+  if (tem) botao(bar);
   const pergunta = (b, t, x, sim) => { let ok = false; b.addEventListener('click', async ev => { if (ok || !ZS.guardada(G)) return; ev.stopImmediatePropagation(); ev.preventDefault(); if (await UI().confirm(t, x, sim, 'Cancelar', '🚪') && B.G === G) { ok = true; b.click(); } }, true); };
-  el.querySelectorAll('[data-kid]').forEach(b => pergunta(b, 'Seguir por este lado?', `A família continua por aqui${p.o.hk ? ', e a do outro lado fica para trás' : ''}. A primeira vida sai do aparelho. A lápide fica.`, 'Seguir'));
+  el.querySelectorAll('[data-kid]').forEach(b => pergunta(b, 'Seguir por este lado?', `A família continua por aqui${p.o.hk ? ', e a do outro lado fica para trás' : ''}. A primeira vida não volta mais. A lápide fica.`, 'Seguir'));
   if (novo && p.o.hk) pergunta(novo, 'Nova vida?', 'A família da primeira vida também fica para trás. A lápide fica.', 'Nova vida');
 };
 B.quando(() => {
@@ -94,7 +101,7 @@ B.quando(() => {
   const d0 = X.death, w = function () {
     const G = B.G, p = G && G.dead && ZS.par(G); if (!p) return d0.apply(this, arguments);
     ZS.enterra(G); const r = d0.apply(this, arguments);
-    try { arruma(G, p); if (p.fim == null) ZS.passaBanco(G); } catch (e) { console.error('zs morte', e); }
+    try { arruma(G, p); if (!ZS.guardada(G)) busca().then(ok => { if (ok && B.G === G && UI().cur === 'death') botao(document.querySelector('#scr-death .dbar')); }); if (p.fim == null) ZS.passaBanco(G); } catch (e) { console.error('zs morte', e); }
     return r;
   };
   for (const k in d0) w[k] = d0[k]; w._zs = true; X.death = w;

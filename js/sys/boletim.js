@@ -222,7 +222,7 @@ const T_TOP = [
   c => `${c.BOL}: média ${c.m}. O ${c.bestN} em ${c.best} brilhou tanto que virou exemplo na reunião de pais.`,
   c => `${c.BOL}: média ${c.m}, e a nota mais baixa foi ${c.minN}. Na sala já tem gente te chamando de "${gg('o gênio', 'a gênia')}".`,
   c => (c.hatIn && c.hatV >= 70 ? `${c.BOL}: média ${c.m}. Até em ${c.hat}, a matéria que você odeia, deu ${c.hatN}. O ódio continua; a nota, não deixa.` : `${c.BOL}: média ${c.m}. Seus colegas já fazem fila pra pedir o caderno emprestado.`),
-  c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}. Seus colegas já fazem fila pra pedir o caderno emprestado.`,
+  c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}. Em dia de prova, a carteira do lado da sua virou lugar disputado.`,
   c => `${c.BOL}: média ${c.m}, com ${c.bestN} em ${c.best}. A coordenação pediu uma cópia "para inspirar as outras turmas".`
 ];
 const T_BOM = [

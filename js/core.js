@@ -50,7 +50,8 @@ B.ACHS = []; B.ach = d => { B.ACHS.push(d); return d; };
 B.JOBS = []; B.job = d => { B.JOBS.push(d); return d; };
 B.QUIZ = []; B.INTERVIEW = []; B.DRIVING = []; B.NEWS = [];
 B.hooks = { year: [], newLife: [], death: [], afterYear: [] };
-B.on = (k, fn, order = 50) => { B.hooks[k].push({ fn, order }); B.hooks[k].sort((a, b) => a.order - b.order); };
+let numArq = () => 1e9, ehTarde = () => false; // lugar do arquivo que está rodando na lista do index.html (a abertura, no fim deste arquivo, preenche)
+B.on = (k, fn, order = 50) => { B.hooks[k].push({ fn, order, q: numArq(), t: ehTarde() }); B.hooks[k].sort((a, b) => a.order - b.order || a.q - b.q); };
 B.run = (k, ...a) => { for (const h of B.hooks[k]) { if (B.G && B.G.dead && (k === 'year' || k === 'afterYear') && !h.fn.afterDeath) break; try { h.fn(B.G, ...a); } catch (e) { console.error('hook', k, e); } } };
 
 // ---------- estado ----------
@@ -188,12 +189,16 @@ B.takenNames = todos => {
   // todos: também quem já morreu, os vizinhos de antes e a gente da rua (js/sys/bairro.js)
   if (todos) {
     for (const n of (hm && hm.nms) || []) s.add(n);
+    for (const q of (G.ap && Array.isArray(G.ap.p) && G.ap.p) || []) for (const m of (q.m || []).concat(q.po || [])) if (m && m.p) s.add(m.p[0]);
     for (const p of (G.oc && Array.isArray(G.oc.p) && G.oc.p) || []) if (p && p.n) s.add(p.n);
     for (const r of (G.bz && Array.isArray(G.bz.r) && G.bz.r) || []) for (const h of r.h || []) if (h && h.p) { s.add(h.p[0]); if (h.q) s.add(h.q[0]); }
   }
   return s;
 };
-B.freshName = (g, c) => { const t = B.takenNames(1), t2 = B.takenNames(); let n; for (let i = 0; i < 26; i++) { n = B.firstName(g, c); if (!(i < 16 ? t : t2).has(n) && !(B.G && B.G.me && B.homonimo(n, B.G.me.last))) break; } return n; };
+// us: quem sorteia muitos nomes de uma vez passa o mesmo objeto e a lista de usados é montada uma vez só
+const famoso = (us, n) => { const h = us.h || (us.h = new Map()); let r = h.get(n); if (r === undefined) h.set(n, r = !!(B.G && B.G.me && B.homonimo(n, B.G.me.last))); return r; };
+const parDe = n => (/[oa]$/.test(n) ? n.slice(0, -1) + (n.endsWith('o') ? 'a' : 'o') : n); // Antônio e Antônia na mesma vida confundem
+B.freshName = (g, c, us = {}) => { const t = us.t || (us.t = B.takenNames(1)); let n; for (let i = 0; i < 26; i++) { n = B.firstName(g, c); if (!(i < 16 ? t.has(n) || t.has(parDe(n)) : (us.t2 || (us.t2 = B.takenNames())).has(n)) && !famoso(us, n)) break; } return n; };
 B.newNpc = (o = {}) => {
   if (ROMANCE.includes(o.rel)) o = Object.assign({}, o, { age: B.romanceAge(o.age) });
   if (!o.first && o.rel !== 'pet' && B.firstName && B.G) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'); o = Object.assign({}, o, { g, first: B.freshName(g, o.country || B.G.country || 'BR') }); }
@@ -325,7 +330,7 @@ B.menuItems = (where, arg, pos) => {
   }
   return out;
 };
-B.css = s => { if (typeof document === 'undefined' || !document.head) return; const st = document.createElement('style'); st.textContent = s; document.head.appendChild(st); };
+B.css = s => { if (typeof document === 'undefined' || !document.head) return; const st = document.createElement('style'), p = B.css.em; st.textContent = s; if (p) { p.after(st); B.css.em = st; } else document.head.appendChild(st); };
 B.MODES = [];  // modos de vida na criação: { id, icon, n, d }  → G.mode = id (veja hook newLife)
 B.DEATH = [];  // extras na tela de morte: { id, order?, html(G) => string, mount?(root, G) }
 B.TITLE = [];  // botões extras na tela inicial: { id, icon, t, fn }
@@ -383,66 +388,190 @@ B.loadSave = () => B.store.get(SAVE, null);
 B.clearSave = () => B.store.del(SAVE);
 
 // ---------- abertura ----------
-// O jogo tem perto de duzentos arquivos. O index.html roda na hora só a primeira onda (tela inicial e criar personagem). O resto fica no
-// <template id="resto"> e chega por aqui: baixa em segundo plano e roda na ordem da lista, porque pacote embrulha função de pacote.
-// Até o último arquivo rodar, o toque num botão que precisa do jogo inteiro fica guardado e é atendido no fim: nenhuma vida nasce nem continua pela metade.
-let inteiro = true; const depois = [];
-B.quando = fn => { if (inteiro) fn(); else depois.push(fn); }; // roda fn com o jogo inteiro carregado (na hora, se já estiver)
+// O jogo tem perto de duzentos arquivos e chega em três ondas:
+//   1. título: os <script> comuns do index.html (tela inicial e criar personagem);
+//   2. berço: o que um bebê brasileiro precisa para nascer e viver até os 4 anos;
+//   3. o resto: o que não mexe com ele nessa idade. Chega e entra em cena com o bebê já vivo.
+// As ondas 2 e 3 estão juntas no <template id="resto">, na ordem de sempre, porque pacote embrulha função de pacote. Quem diz qual arquivo é de
+// qual onda é o bloco <script id="ondas"> do index.html, que uma ferramenta escreve depois de provar que o arquivo pode esperar.
+// PACOTE NOVO: é só pôr o <script src> no template. Arquivo que não está no bloco (ou o bloco que cita arquivo que sumiu) desliga o berço: tudo
+// baixa e roda em fila, na ordem da lista, e nenhuma vida nasce antes do último arquivo. É mais lento para nascer e sempre certo.
+// Até chegar o que falta, o toque que precisa do jogo inteiro fica guardado e é atendido no fim: nada nasce, continua nem envelhece pela metade.
+let inteiro = true, falta = () => false; const depois = [], pend = [];
+// B.quando(fn): roda com o jogo inteiro carregado (na hora, se já estiver). noBerco: basta o que o bebê precisa
+B.quando = (fn, noBerco) => { if (inteiro) fn(); else depois.push({ fn, q: numArq(), b: noBerco }); };
+// B.tarde(fn): para o arquivo que remenda coisa de OUTRO arquivo que vem antes dele na lista. Roda na hora se todos os de antes já rodaram; se
+// algum ficou para a terceira onda, roda no lugar certo da ordem, quando ele chegar. Use com guarda: (B.tarde || (f => f()))(() => { … })
+B.tarde = fn => { const q = numArq(); if (falta(q)) pend.push({ fn, q }); else fn(); };
+B.falta = () => falta(numArq());
+// vida que nasceu no berço (G.ly): os pacotes que chegaram depois vivem agora, calados, o nascimento e os anos que perderam, cada um com a idade
+// e o ano certos (contadores, sementes e datas ficam como se eles estivessem aqui desde o parto). A ferramenta das ondas prova que não havia o que dizer
+B.completa = G => {
+  if (!G || !G.ly) return;
+  const teve = G.ly, dis = G.dis; delete G.ly; // teve: as doenças que estavam com ele em cada ano
+  const n = G.me.age, y = G.year, log = B.log, fila = G._queue, roda = k => { for (const h of B.hooks[k]) if (h.t) try { h.fn(G); } catch (e) { console.error('completa', k, e); } };
+  B.log = () => { };
+  try { for (let a = 0; a <= n; a++) { G.me.age = a; G.year = y - n + a; G._queue = []; G.dis = (a < n && teve[a]) || dis; if (!a) roda('newLife'); else { roda('year'); roda('afterYear'); } } }
+  finally { B.log = log; G._queue = fila; G.dis = dis; G.me.age = n; G.year = y; }
+};
 if (typeof document !== 'undefined' && document.documentElement) {
   // as fontes chegam por fora da fila: com o link comum no index.html, a tela ficava em branco esperando o Google
   const pre = document.querySelector('link[rel=preload][as=style]');
   if (pre) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = pre.href; document.head.appendChild(l); }
   B.css(`.abrindo #titleStats{font-size:0%;margin-bottom:13px}.abrindo #titleStats::before{content:attr(data-a);font-size:13px}
-.abrindo .btn.vez{animation:abre .5s ease-in-out infinite alternate}`);
-  const raiz = document.documentElement, el = id => document.getElementById(id), ct = el('btnContinue'), sv = B.loadSave();
-  if (ct && sv && !sv.dead) ct.hidden = false;
+.abrindo .vez{animation:abre .5s ease-in-out infinite alternate}`);
+  const raiz = document.documentElement, el = id => document.getElementById(id), ct = el('btnContinue'), sv = B.loadSave(), viva = s => !!s && !s.dead;
+  if (ct && viva(sv)) ct.hidden = false;
   raiz.classList.add('abrindo'); inteiro = false;
 
-  // o toque de quem foi rápido. "Nova vida" abre já, menos quando há uma vida em andamento para perder
-  let quer = null, boto = false, frase = 'Abrindo o jogo…';
-  const ja = b => { if (!boto || b.id !== 'btnNew') return false; const s = B.loadSave(); return !s || !!s.dead; };
-  const solta = () => { if (quer) quer.classList.remove('vez'); quer = null; };
-  const mostra = () => { const p = el('titleStats'); if (p) p.dataset.a = frase; if (quer && quer.id === 'crGo') quer.textContent = /^Abrindo/.test(frase) ? frase.replace('Abrindo o jogo', 'Arrumando o berço') : 'Esperando a internet…'; };
-  const pega = e => {
-    const b = e.target.closest && e.target.closest('.title-btns button,#crGo,#crFace'); if (!b) return;
-    solta(); if (ja(b)) return;
-    e.stopImmediatePropagation(); e.preventDefault(); quer = b; b.classList.add('vez'); mostra();
-  };
-  document.addEventListener('click', pega, true); mostra();
-  B.abriu = () => { boto = true; const b = quer; if (b && ja(b)) { solta(); b.click(); } }; // js/main.js chama quando a tela inicial responde
+  // que arquivo está rodando: -1 na primeira onda, o lugar na lista do template depois; o que se registra com o jogo andando vai para o fim
+  let solto = -1;
+  numArq = () => { const s = document.currentScript; return s && s._q != null ? s._q : solto; };
+  ehTarde = () => { const s = document.currentScript; return !!(s && s._m); };
 
-  // para quem roda na segunda onda a página "ainda está carregando": o que espera DOMContentLoaded espera o último arquivo, como nos <script> comuns
+  // o toque de quem foi rápido: { el: botão, fn: o que fazer no fim (sem fn, clica nele de novo) }
+  // berco: o bebê já pode nascer · ligando: a terceira onda está entrando em cena (um ou dois segundos sem mexer em nada)
+  let quer = null, boto = false, berco = false, ligando = false, ate = 0, frase = '', aviso = null, mata = null, mexeu = 0;
+  const jogando = () => !!(B.ui && B.ui.cur === 'game');
+  // no artefato, a vida guardada na conta pode chegar depois do berço: ninguém nasce por cima dela sem perguntar (js/cloud.js avisa quando já olhou; sem resposta, 12 s)
+  const sabe = () => !(window.claude && typeof window.claude.use === 'function') || !!(B.cloud && B.cloud.viu) || (boto && Date.now() - boto > 12000);
+  const ja = b => !!boto && (b.id === 'btnNew' ? !viva(B.loadSave()) : berco && !ligando && (b.id === 'btnQuick' ? sabe() && !viva(B.loadSave()) : b.id === 'crGo' ? sabe() : b.id === 'crFace'));
+  const larga = () => { if (quer && quer.el) quer.el.classList.remove('vez'); quer = null; }, solta = () => { larga(); mostra(); };
+  const guarda = (b, fn) => { larga(); quer = { el: b, fn }; if (b) b.classList.add('vez'); mostra(); if (jogando()) setTimeout(mostra, 260); };
+  let conta = () => 0;
+  const mostra = () => {
+    const p = el('titleStats'), f = frase || `Abrindo o jogo… ${conta()}%`; if (p) p.dataset.a = f;
+    if (!quer) { if (aviso) aviso.remove(); aviso = null; return; }
+    if (quer.el && quer.el.id === 'crGo') quer.el.textContent = frase ? 'Esperando a internet…' : f.replace('Abrindo o jogo', 'Arrumando o berço');
+    if (!jogando() || (!aviso && Date.now() - mexeu < 250)) return;
+    if (!aviso || !aviso.isConnected) { aviso = document.createElement('div'); aviso.className = 'toast'; const c = el('toasts'); if (c) c.appendChild(aviso); }
+    aviso.textContent = f.replace('Abrindo o jogo', 'Abrindo o resto da vida');
+  };
+  const pega = e => {
+    const t = e.target; if (!t || !t.closest) return; mexeu = Date.now();
+    let b;
+    if (!jogando()) { b = t.closest('.title-btns button,#crGo,#crFace'); if (!b) return; if (ja(b)) return solta(); }
+    else { if (!ligando && t.closest('#btnAge,#modal')) return solta(); b = t.closest('button,a,[role=button],[tabindex],.top-id') || t; } // no berço, só o +1 ano e as respostas
+    e.stopImmediatePropagation(); e.preventDefault(); guarda(b);
+  };
+  const tecla = e => { mexeu = Date.now(); if (jogando() && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#scr-game [tabindex]:not(button),#scr-game [role=button]:not(button)')) pega(e); };
+  document.addEventListener('click', pega, true); document.addEventListener('keydown', tecla, true);
+  B.abriu = () => { boto = Date.now(); mostra(); atende(); }; // js/main.js chama quando a tela inicial responde
+  const naTela = q => { const b = q.el && (q.el.isConnected ? q.el : q.el.id && el(q.el.id)); return b && !b.hidden && b.getClientRects().length ? b : null; }; // quem saiu da tela desistiu do toque
+  const atende = () => { const q = quer; if (q && !q.fn && q.el && ja(q.el)) { solta(); const b = naTela(q); if (b) b.click(); } };
+
+  // B.espera(fn, d): true = ainda não dá, e fn roda quando der. d: quem vai nascer. Sem d, é o +1 ano
+  B.espera = (fn, d) => {
+    if (inteiro || (berco && !ligando && (d ? sabe() && d.country === 'BR' && !d.mode : B.G.me.age < ate))) return false;
+    mexeu = Date.now(); guarda(d ? el(B.ui.cur === 'create' ? 'crGo' : 'btnQuick') : el('btnAge'), fn); return true;
+  };
+  // um ano no berço. Quem morreria aqui (é raro) espera o jogo inteiro, que é quem sabe fazer o velório: o ano volta atrás e é vivido no fim, com a mesma morte
+  B.umAno = fn => {
+    const s = inteiro ? null : JSON.stringify(Object.assign({}, B.G, { _queue: [] })), m = mata; mata = null;
+    B.ageUp(); if (m && !B.G.dead) B.die(m);
+    if (s && Array.isArray(B.G.ly)) B.G.ly[B.G.me.age] = JSON.parse(JSON.stringify(B.G.dis || []));
+    if (!s || !B.G.dead) return true;
+    mata = B.G.dead.cause; B.G = JSON.parse(s); B.save(); guarda(el('btnAge'), fn); return false;
+  };
+  B.noBerco = () => !inteiro;
+
+  // para quem roda depois da primeira onda a página "ainda está carregando": o que espera DOMContentLoaded espera o último arquivo, como nos <script> comuns
   const fila = [], ouve = document.addEventListener;
+  const roda = x => { if (x.ok) return; x.ok = true; try { x.fn.call(document, new Event('DOMContentLoaded')); } catch (e) { console.error('abertura', e); } };
+  const semVida = f => { const G = B.G; B.G = null; try { f(); } finally { B.G = G; } }; // os arquivos foram escritos para carregar antes de existir uma vida
+  const naOrdem = L => L.map((x, i) => [x, i]).sort((a, b) => a[0].q - b[0].q || a[1] - b[1]).map(x => x[0]);
   const fim = () => {
-    inteiro = true; delete document.readyState; delete document.addEventListener;
-    for (const f of fila.concat(depois)) try { f.call(document, new Event('DOMContentLoaded')); } catch (e) { console.error('abertura', e); }
-    raiz.classList.remove('abrindo'); document.removeEventListener('click', pega, true);
-    refaz();
-    const b = quer && el(quer.id); solta(); if (b && !b.hidden && b.offsetParent) { b.classList.remove('vez'); b.click(); }
+    solto = 1e9; inteiro = true; ligando = false; falta = () => false; delete document.readyState; delete document.addEventListener;
+    semVida(() => naOrdem(fila).concat(naOrdem(depois)).forEach(roda));
+    raiz.classList.remove('abrindo'); document.removeEventListener('click', pega, true); document.removeEventListener('keydown', tecla, true);
+    B.completa(B.G);
+    const q = quer; if (jogando()) B.ui.render(); else refaz(q);
+    solta(); const b = q && naTela(q); if (b) { if (q.fn) q.fn(); else b.click(); }
   };
   // a tela que estava aberta ganha o que os pacotes trouxeram, sem trocar a cara sorteada nem fechar o teclado de quem está digitando o nome
-  const refaz = () => {
+  const refaz = q => {
     const S = B.screens, cur = B.ui && B.ui.cur; if (!S) return;
     if (cur === 'title') {
       const av = el('titleAv'), tg = document.querySelector('#scr-title .tag'), a = av.innerHTML, t = tg.textContent; S.title(); tg.textContent = t; if (!B.loadSave()) av.innerHTML = a;
     } else if (cur === 'create') {
+      if (B.ui.sheetOpen && B.ui.sheetOpen()) return void setTimeout(refaz, 500); // escolhendo a cara
       const f = document.activeElement, cb = el('createBody');
-      if (f && cb.contains(f) && /^(INPUT|SELECT)$/.test(f.tagName) && !(quer && quer.id === 'crGo')) return void cb.addEventListener('focusout', () => setTimeout(refaz, 300), { once: true });
+      if (f && cb.contains(f) && /^(INPUT|SELECT)$/.test(f.tagName) && !(q && q.el && q.el.id === 'crGo')) return void cb.addEventListener('focusout', () => setTimeout(refaz, 300), { once: true });
       const y = cb.scrollTop; S.create(); cb.scrollTop = y;
     }
   };
+
+  // ---- a terceira onda entra em cena no lugar que é dela ----
+  // Cada trecho da lista que ficou para depois é uma vaga. Ao passar por ela, o carregador anota o tamanho de todas as listas do jogo (eventos, menus,
+  // tela de morte…), o último estilo da página, e põe um trampolim nas funções que alguém da vaga embrulha e alguém do berço embrulha em cima.
+  // Quando o arquivo chega, ele encontra tudo como estaria se tivesse rodado na vez dele. Os ganchos (B.on) se ordenam pelo lugar na lista.
+  const listas = f => { // toda lista em B.x, B.MENU.x, B.x.y e B.sys.x.y, uma vez só cada
+    const ja = new Set(), ve = o => { for (const k in o) { const a = o[k]; if (Array.isArray(a) && !ja.has(a)) { ja.add(a); f(a); } } };
+    ve(B); for (const k in B) { const o = B[k]; if (o && typeof o === 'object' && !Array.isArray(o) && !/^(G|meta|hooks|sys|cloud)$/.test(k)) ve(o); }
+    for (const k in B.sys) { const o = B.sys[k]; if (o && typeof o === 'object') ve(o); }
+  };
+  const casa = p => { const z = p.split('.'), k = z.pop(); let o = B; for (const x of z) o = o && o[x]; return o && typeof o[k] === 'function' ? { o, k } : null; };
+  const estilo = () => [...document.head.getElementsByTagName('style')].pop();
+  const vaga = v => {
+    v.tam = new Map(); listas(a => v.tam.set(a, a.length)); v.css = estilo();
+    v.fn = v.troca.map(casa).filter(Boolean).map(x => { let f = x.o[x.k]; const T = function () { return f.apply(this, arguments); }; x.o[x.k] = Object.assign(T, f); return { o: x.o, k: x.k, le: () => f, poe: g => { f = g; Object.assign(T, g); } }; });
+  };
+  const mais = new Map(); // quanto os arquivos tardios já acrescentaram no meio de cada lista
+  let dentro = null;
+  const entra = (s, v) => {
+    sai(); while (pend.length && pend[0].q < s._q) { const p = pend.shift(); semVida(() => roda(p)); }
+    const d = dentro = { s, v, G: B.G, cauda: [] }; B.G = null;
+    listas(a => { const p = (v.tam.get(a) || 0) + (mais.get(a) || 0); d.cauda.push([a, Math.min(p, a.length), a.length > p ? a.splice(p) : null]); });
+    for (const x of v.fn) { x.topo = x.o[x.k]; x.o[x.k] = x.le(); }
+    B.css.em = v.css;
+    Promise.resolve().then(sai); // logo que o arquivo termina, antes de qualquer toque ou relógio
+  };
+  const sai = () => {
+    const d = dentro; if (!d) return; dentro = null;
+    const vi = new Set();
+    for (const [a, p, c] of d.cauda) { vi.add(a); if (a.length !== p) mais.set(a, (mais.get(a) || 0) + a.length - p); if (c) for (const x of c) a.push(x); }
+    listas(a => { if (!vi.has(a)) mais.set(a, a.length); });
+    for (const x of d.v.fn) { x.poe(x.o[x.k]); x.o[x.k] = x.topo; }
+    const e = d.v.css; for (const w of d.v.todas) if (w.css === e) w.css = B.css.em; // vagas seguidas, sem estilo do berço entre elas, dividem a mesma âncora
+    B.css.em = null; B.G = d.G;
+  };
+
   const carrega = () => {
     const t = el('resto'), L = t ? [...t.content.querySelectorAll('script[src]')].map(s => s.getAttribute('src')) : [], n = L.length;
     if (!n) return void setTimeout(fim);
     Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
-    document.addEventListener = function (q, f) { if (q === 'DOMContentLoaded') fila.push(f); else ouve.apply(document, arguments); };
+    document.addEventListener = function (q, f) { if (q === 'DOMContentLoaded') fila.push({ fn: f, q: numArq() }); else ouve.apply(document, arguments); };
     const rl = document.createElement('link').relList, sabe = rl && rl.supports && rl.supports('preload');
+
+    // quem é de qual onda. Na dúvida, uma onda só. Com uma vida guardada também: ela precisa de tudo, e quanto antes
+    const nome = s => s.replace(/^js\/|\.js$/g, ''), marca = L.map(() => 0), vagas = []; let M = null;
+    try {
+      M = JSON.parse(el('ondas').textContent); const O = new Map(); for (const s of M.cedo.split(' ')) O.set(s, 1); for (const s of M.tarde.split(' ')) O.set(s, 2);
+      const novo = L.filter(s => !O.has(nome(s))); L.forEach((s, k) => { marca[k] = O.get(nome(s)) || 0; });
+      if (novo.length || O.size !== n) { M = null; console.info('Berço desligado: o bloco "ondas" do index.html não bate com a lista de arquivos.', novo.join(' ')); }
+    } catch (e) { M = null; }
+    const ondas = !!M && sabe && !viva(sv), onde = L.map(() => null);
+    if (ondas) {
+      for (let k = 0, v = null; k < n; k++) if (marca[k] === 2) { if (!v) vagas.push(v = { q: k, arq: [], troca: [], todas: vagas }); v.arq.push(nome(L[k])); onde[k] = v; } else { if (v) onde[k] = v; v = null; }
+      for (const v of vagas) v.troca = Object.keys(M.troca).filter(p => M.troca[p].split(' ').some(a => v.arq.includes(a)));
+      ate = M.ate; falta = q => !inteiro && q > vagas[0].q && !(ligando && q < 1e9);
+    }
+    const ordem = L.map((_, k) => k); if (ondas) ordem.sort((a, b) => marca[a] - marca[b] || a - b);
+    const nc = ondas ? marca.filter(m => m === 1).length : n;
+    if (ondas) Object.defineProperty(window, 'B', {
+      configurable: true, set() { }, get() { // o primeiro window.B de cada arquivo é a hora de arrumar a casa para ele
+        const s = document.currentScript; if (s && s._v) { const v = s._v; s._v = null; if (s._m) entra(s, v); else vaga(v); } return B;
+      }
+    });
+
     const veio = sabe ? [] : L.slice(), vez = []; // de cada arquivo: o endereço que chegou e quantas vezes foi pedido. Navegador velho, sem preload, roda direto, sem segunda chance
-    let i = 0, j = 0, vieram = 0, falhas = 0, sonda = -1, racha = false, chegou = Date.now(), pediu = chegou;
+    let i = 0, j = 0, vieram = 0, falhas = 0, sonda = -1, racha = false, chegou = Date.now(), pediu = chegou; // i: próximo a rodar, j: próximo a pedir (lugares em ordem)
+    const tudo = () => quer && !(quer.el && !quer.fn && /^(btnQuick|crGo|crFace)$/.test(quer.el.id)); // o toque guardado precisa do jogo inteiro
+    conta = () => { const q = berco || tudo() ? n : nc; return Math.floor(99 * Math.min(vieram, q) / q); };
     const diz = () => {
-      frase = racha ? 'Um pedaço do jogo se perdeu no caminho. Recarregue a página.' : navigator.onLine === false ? 'A internet sumiu. Quando ela voltar, eu continuo.'
-        : vez[i] > 5 ? 'Falta um pedaço do jogo. Continuo tentando; se a internet estiver boa, recarregue a página.' : falhas > 1 || Date.now() - chegou > 12000 ? 'A internet está devagar. Continuo tentando.'
-          : `Abrindo o jogo… ${Math.floor(99 * vieram / n)}%`; mostra();
+      const k = ordem.find((k, p) => p >= i && !veio[k]) ?? ordem[n - 1]; // o primeiro que ainda não chegou
+      frase = racha ? 'Um pedaço do jogo se perdeu no caminho. Recarregue a página.' : navigator.onLine === false && vieram < n ? 'A internet sumiu. Quando ela voltar, eu continuo.'
+        : vez[k] > 5 && !veio[k] ? 'Falta um pedaço do jogo. Continuo tentando; se a internet estiver boa, recarregue a página.' : falhas > 1 || (vieram < n && Date.now() - chegou > 12000) ? 'A internet está devagar. Continuo tentando.' : ''; mostra();
     };
     // baixa sem rodar; o que falha é pedido de novo, cada vez com mais calma (com ?r= porque o navegador não pede duas vezes o endereço que já falhou)
     const pede = k => {
@@ -451,24 +580,44 @@ if (typeof document !== 'undefined' && document.documentElement) {
       l.onerror = () => { l.remove(); if (veio[k]) return; falhas++; setTimeout(() => { if (!veio[k] && vez[k] === v) pede(k); }, Math.min(8000, 500 * 2 ** v)); };
       document.head.appendChild(l);
     };
-    const faltam = () => { for (let k = i; k < j; k++) if (!veio[k]) pede(k); };
+    const faltam = () => { for (let p = i; p < j; p++) if (!veio[ordem[p]]) pede(ordem[p]); };
+    const poe = (k, ok) => {
+      const s = document.createElement('script'); s.src = veio[k]; s.async = false; s._q = k; s._m = marca[k] === 2; s._v = onde[k];
+      s.onload = () => { sai(); ok(); };
+      s.onerror = () => { if (!ligando || (vez[k] = (vez[k] || 0) + 1) > 5) racha = true; else { veio[k] = L[k] + '?r=' + vez[k]; setTimeout(() => poe(k, ok), 400 * vez[k]); } }; // o navegador jogou fora o que já tinha baixado
+      document.body.appendChild(s);
+    };
+    // a terceira onda só entra depois de chegar inteira, um arquivo atrás do outro, e quando a pessoa não está no meio de um toque. Se ninguém nasceu e o que
+    // ela pediu precisa de tudo, não há o que esperar: roda conforme chega
+    const liga = () => {
+      if (!ligando) { if (B.G ? vieram < n || (!tudo() && Date.now() - mexeu < 700) : vieram < n && !tudo()) return; ligando = true; }
+      if (i >= n) { clearInterval(vigia); sai(); while (pend.length) { const p = pend.shift(); semVida(() => roda(p)); } Object.defineProperty(window, 'B', { value: B, writable: true, configurable: true, enumerable: true }); return void fim(); }
+      const k = ordem[i]; if (!veio[k] || rodando) return; rodando = true;
+      poe(k, () => { rodando = false; i++; liga(); });
+    };
+    let rodando = false;
+    const nasce = () => { // o último arquivo do berço rodou
+      for (const v of vagas) if (!v.tam) vaga(v);
+      solto = 1e9;
+      semVida(() => depois.filter(x => x.b).forEach(roda)); berco = true; mostra(); atende(); liga();
+    };
     // só entra na fila de rodar quem já chegou e não tem buraco na frente (async = false: rodam na ordem)
     const anda = () => {
-      while (veio[i]) {
-        const s = document.createElement('script'), k = i++; s.src = veio[k]; s.async = false;
-        s.onload = () => { if (k === n - 1 && !racha) { clearInterval(vigia); fim(); } };
-        s.onerror = () => { racha = true; };
-        document.body.appendChild(s);
-      }
+      while (i < nc && veio[ordem[i]]) { const p = i++; poe(ordem[p], () => { if (p === nc - 1 && !racha) { if (ondas) nasce(); else { clearInterval(vigia); fim(); } } }); }
+      if (berco) liga();
       if (j < i) j = i;
-      while (j < n && j < i + Math.min(8 + vieram, 40)) pede(j++); // começa com poucos por vez (o primeiro chega logo) e vai abrindo a mão
+      const teto = vieram < nc ? nc : n; // o resto só começa a baixar depois do berço
+      while (j < teto && j - vieram < Math.min(8 + vieram, 40)) pede(ordem[j++]); // começa com poucos por vez (o primeiro chega logo) e vai abrindo a mão
     };
     // por relógio, porque redesenhar a cada arquivo custava 1 s num celular simples. Vinte segundos sem chegar nada: pede de novo só o que trava a fila; se ele vier, os outros também tinham morrido
-    const vigia = setInterval(() => { diz(); if (i < n && Date.now() - pediu > 20000) { pediu = Date.now(); pede(sonda = i); } }, 400);
+    const vigia = setInterval(() => {
+      diz(); atende(); if (berco) liga();
+      if (vieram < n && Date.now() - pediu > 20000) { let p = i; while (p < j && veio[ordem[p]]) p++; if (p < j) { pediu = Date.now(); pede(sonda = ordem[p]); } }
+    }, 400);
     window.addEventListener('online', () => { if (!inteiro) faltam(); });
     anda();
   };
-  document.addEventListener('DOMContentLoaded', carrega);
+  mostra(); document.addEventListener('DOMContentLoaded', carrega);
 }
 
 })();

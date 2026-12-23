@@ -714,7 +714,9 @@ const FIXA = [
   [/^🦁 (Sua primeira declaração|Em abril, você entregou)/, (m, t, c, G) => {
     if (!B.enxuto() || !G.fz || !G.fz.ir) return t;
     const net = nIR(G), v = R$(Math.abs(net)), um = /primeira/.test(m[1]);
-    if (Math.abs(net) < P(150)) FM.papel('ir', t, '', { w: um ? 2 : 0, f: um ? 'a primeira declaração de Imposto de Renda deu zero' : 'o Leão bocejou', um: () => frase('ir1', [
+    if (Math.abs(net) < P(150)) FM.papel('ir', t, '', { w: um ? 2 : 0, f: um ? 'a primeira declaração de Imposto de Renda deu zero' : 'o Leão bocejou', um: () => frase(G.txLog ? 'ir1b' : 'ir1', G.txLog ? [
+      `Primeira declaração de Imposto de Renda. O Leão já conhecia você dos cachês. Levou vinte minutos e, desta vez, deu zero.`,
+      `Você entregou a sua primeira declaração de Imposto de Renda. O Leão já tinha passado antes, sem formulário. Deu zero, e você conferiu três vezes.`] : [
       `Primeira declaração de Imposto de Renda. Você reservou o domingo inteiro, café e silêncio. Levou vinte minutos e deu zero.`,
       `Você entregou a sua primeira declaração de Imposto de Renda e ficou olhando para a tela. Deu zero. Você esperava pelo menos uma música.`]) });
     else FM.papel('ir', t, c, { w: 3, f: net < 0 ? `o Leão devolveu ${v}` : `o Leão ficou com ${v}` });
@@ -975,7 +977,7 @@ const NM = [
     fail: c => frase('g15f', [`Você comprou um brinquedo para ${c.nm}. ${c.nm} preferiu a caixa, e vocês dois respeitaram isso.`, `${c.nm} dormiu no seu lugar do sofá o ano inteiro. No fim, quem recebeu atenção foi o sofá.`]) },
   { id: 'fm_vizinho', icon: '🚪', min: 20, w: 0.9, n: () => 'Saber o nome dos vizinhos', rw: () => { B.stat('hap', 2); B.stat('karma', 1); },
     win: () => frase('g16w', ['A vizinha da frente se chama Neide e também estava há seis anos sem coragem de perguntar.', 'Você aprendeu todos. Agora leva doze minutos para sair de casa.']),
-    fail: () => frase('g16f', ['Você perguntou o nome do vizinho. Ele disse com a chave na boca. Agora é “seu Mmf”.', 'Vocês continuam se chamando de “opa”. O nome do cachorro dele você sabe: Rodrigo.', 'Você fez um bolo para se apresentar. No caminho, o elevador demorou, e o bolo não resistiu.']) },
+    fail: () => frase('g16f', ['Você perguntou o nome do vizinho. Ele disse com a chave na boca. Agora é “seu Mmf”.', 'Vocês continuam se chamando de “opa”. O nome do cachorro dele você sabe: Rodrigo.', 'Você fez um bolo para se apresentar. Provou um pedaço, por garantia, e o bolo não chegou à porta.']) },
   { id: 'fm_alongar', icon: '🧎', min: 35, w: 1, n: () => 'Encostar a mão no pé', rw: () => B.stat('hea', 3),
     win: () => frase('g17w', ['Encostou em outubro. O pé levou um susto.', 'Você encostou a mão no pé e pediu para alguém tirar uma foto. Demoraram a achar o celular, e você aguentou.']),
     fail: () => frase('g17f', ['Você e o seu pé seguem se falando de longe.', 'Você chegou ao joelho. No joelho fez amizades e ficou.', 'Você encostou a mão no pé, sentad§, com o pé no banquinho. O júri está dividido.']) },
@@ -1005,7 +1007,7 @@ const NM = [
     fail: () => frase('g25f', ['Você matou um cacto. O moço da floricultura pediu para ver, por interesse profissional.', 'A planta sobreviveu ao ano. Em dezembro alguém te contou que era de plástico.', 'Você regou demais, depois de menos, depois pediu desculpa.']) },
   { id: 'fm_dois', icon: '🪑', min: 60, w: 1.4, n: () => 'Aprender uma coisa nova depois de velho', ok: () => true, rw: () => { B.stat('int', 2); B.stat('hap', 2); },
     win: () => frase('g26w', ['Você aprendeu a assobiar com dois dedos. O bairro inteiro sabe.', 'Você aprendeu a fazer nó de marinheiro. Já amarrou a cortina, o portão e um genro.']),
-    fail: () => frase('g26f', ['Você se matriculou em sapateado. O vizinho de baixo se matriculou em reclamação.', 'Você começou a aprender mandarim. Sabe pedir água e água.']) }
+    fail: () => frase('g26f', ['Você se matriculou em sapateado. A vizinhança se matriculou em reclamação.', 'Você começou a aprender mandarim. Sabe pedir água e água.']) }
 ];
 if (MD && MDEF) {
   const fix = f => function () { const r = f.apply(this, arguments); return typeof r === 'string' ? r.replace('mesm§', 'mesm' + B.o()).replace('§', B.o()) : r; };

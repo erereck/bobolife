@@ -166,7 +166,7 @@ B.ev({
     { t: 'Comprar uma moto esportiva', fx: () => { const c = B.price(85000); if (!B.pay(c)) return { t: 'Você queria uma moto, mas comprou um capacete e ficou nisso.', c: 'bad' }; B.addItem({ kind: 'carro', name: 'Moto da crise', icon: '🏍️', value: c, price: c, cond: 100 }); B.stat('hap', 12); return { t: 'Você comprou uma moto esportiva e uma jaqueta de couro. Sentiu-se com 25 anos.', c: 'good' }; } },
     { t: 'Fazer um mochilão', fx: () => { B.stat('hap', 14); B.incFlag('trips'); return { t: 'Você fez um mochilão pela América do Sul e postou 900 fotos.', c: 'good' }; } },
     { t: 'Fazer terapia e aceitar', fx: () => { B.stat('hap', 6); B.stat('int', 2); return 'Você aceitou a passagem do tempo com serenidade. Que maturidade!'; } },
-    { t: 'Pintar o cabelo de azul', fx: () => { B.stat('look', B.rand(-5, 5)); B.stat('hap', 8); return `Você pintou o cabelo de azul. ${B.kids().length ? 'Seus filhos' : 'Seus amigos'} fingem que não te conhecem.`; } }
+    { t: 'Pintar o cabelo de azul', fx: () => { B.stat('look', B.rand(-5, 5)); B.stat('hap', 8); const k = B.kids(); return `Você pintou o cabelo de azul. ${k.length === 1 ? B.gp(k[0], 'Seu filho finge', 'Sua filha finge') : k.length ? 'Seus filhos fingem' : 'Seus amigos fingem'} que não te conhece${k.length === 1 ? '' : 'm'}.`; } }
   ]
 });
 // "não conta pros seus pais": só para quem está presente (pai ausente não conta)
@@ -236,10 +236,10 @@ B.ev({
 });
 B.ev({
   id: 'w_aposentar_pergunta', min: 65, max: 65, p: 1, cond: G => !!G.job && !G.flags.retired, icon: '🏖️', title: 'Aposentadoria',
-  text: 'Você chegou aos 65. Seus colegas perguntam se não está na hora de pendurar o crachá.',
+  text: () => 'Você chegou aos 65. ' + (B.temFirma() ? 'Seus colegas perguntam se não está na hora de pendurar o crachá.' : 'A clientela pergunta se não está na hora de parar, e já marca a semana que vem.'),
   choices: [
     { t: 'Me aposentar', fx: () => B.sys.career.retire() },
-    { t: 'Continuar trabalhando', fx: () => 'Você disse que só sai da empresa carregad' + B.o() + '. O RH anotou.' }
+    { t: 'Continuar trabalhando', fx: () => (B.temFirma() ? 'Você disse que só sai da empresa carregad' + B.o() + '. O RH anotou.' : 'Você disse que só para quando acabar a clientela. A clientela achou ótimo.') }
   ]
 });
 B.ev({

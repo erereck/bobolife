@@ -285,7 +285,9 @@ VH.telaFica = () => {
     if (B.used('vh_fica') >= 2) return { t: 'Por este ano está bom. Coisa pequena também cansa.', icon: '🍃', keep: true };
     if (d.cost && G.money < P(d.cost)) return { t: `Faltou dinheiro: custa ${R$(P(d.cost))}.`, icon: '💸', keep: true };
     const r = await d.fx(G, p, k); if (!r) return null;
-    if (d.cost) B.money(-P(d.cost)); B.limit('vh_fica', 9); k.d = G.year; S('hap', 5); return Object.assign({ icon: d.ic, c: 'good' }, typeof r === 'string' ? { t: r } : r);
+    if (d.cost) B.money(-P(d.cost)); B.limit('vh_fica', 9); k.d = G.year; S('hap', 5);
+    // no diário, a linha diz qual das coisas pequenas foi
+    const o = Object.assign({ icon: d.ic, c: 'good' }, typeof r === 'string' ? { t: r } : r); if (o.t && !o.nolog) { B.log(o.t, o.c || ''); if (B.diario && B.diario.assunto) B.diario.assunto({ dx: d.t(G, p) }, o); o.nolog = true; } return o;
   }) }); }
   if (fe.length) { it.push({ h: 'Resolvido', r: `${fe.length} de ${ks.length}` }); fe.forEach(k => { const d = dF(k.i), p = k.p && B.npc(k.p); it.push({ icon: '✔️', t: d.feito(G, p, k), s: `em ${k.d}` }); }); }
   return { title: 'O que fica', items: it };

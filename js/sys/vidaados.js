@@ -136,7 +136,8 @@ const kidFala = () => { const k = B.kids().filter(x => x.age >= 6); return k.len
 // ANIVERSÁRIOS E BODAS (diário; o popup raro com escolha é o "Data esquecida" que já existe)
 // ======================================================================
 const BOD = { 1: 'papel', 2: 'algodão', 3: 'couro', 5: 'madeira', 10: 'estanho', 15: 'cristal', 20: 'porcelana', 25: 'prata', 30: 'pérola', 35: 'coral', 40: 'esmeralda', 45: 'rubi', 50: 'ouro', 55: 'ametista', 60: 'diamante', 65: 'safira', 70: 'vinho', 75: 'brilhante' };
-const famila = () => (B.npcs('neto').length ? 'os netos' : B.kids().length ? 'os filhos' : 'os amigos');
+const elas = (L, m, f) => (L.every(x => x.g === 'f') ? f : m);
+const famila = () => (B.npcs('neto').length > 1 ? elas(B.npcs('neto'), 'os netos', 'as netas') : B.kids().length > 1 ? elas(B.kids(), 'os filhos', 'as filhas') : B.kids().length ? 'a família e os amigos' : 'os amigos');
 const BOD_T = {
   1: p => `Bodas de papel: um ano de ${cas(p)}! Você deu a ${F(p)} um cartão escrito à mão; ${F(p)} te deu um caderninho com a capa "nossas contas". Romance de gente adulta.`,
   2: p => `Bodas de algodão: dois anos de casamento com ${F(p)}. Vocês trocaram jogos de toalha de presente, porque as do enxoval já viraram pano de chão.`,

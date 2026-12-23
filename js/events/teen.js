@@ -440,7 +440,7 @@ B.ev({
   choices: [
     { t: 'Maratona de filme de terror', fx: (G, c) => { B.bond(real(c), 4);
       if (L(medroso() ? 0.3 : 0.6)) { S('hap', 5); return ok('Três filmes de terror seguidos. Ninguém ficou com medo, todo mundo jura. Todo mundo dormiu de luz acesa.'); }
-      S('hap', -2); return 'Alguém derrubou a pipoca na hora do susto e o grito coletivo acordou o prédio. Você dormiu de luz acesa até o fim do mês.'; } },
+      S('hap', -2); return 'Alguém derrubou a pipoca na hora do susto e o grito coletivo acordou a vizinhança. Você dormiu de luz acesa até o fim do mês.'; } },
     { t: 'Brigadeiro de panela às 3h da manhã', fx: (G, c) => { B.bond(real(c), 5); B.skill('culinaria', 1); S('hap', 4); S('hea', -1);
       return ok('Brigadeiro de panela, colheres compartilhadas e conversas profundas sobre o sentido da vida. Às 4h, todo mundo sabia o crush de todo mundo.'); } },
     { t: 'Dormir às 23h', fx: (G, c) => { S('hea', 2); pop(-2); if (!c.a.tmp) B.bond(c.a, -2);

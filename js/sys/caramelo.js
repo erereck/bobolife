@@ -25,12 +25,9 @@ const META = 'bobolife.meta.v1';
 VB.st = () => (B.meta && B.meta.vb) || null;
 VB.cur = () => { const s = VB.st(); return s && s.cur ? s.cur : null; };
 VB.livros = () => { const s = VB.st(); return (s && s.l) || []; };
-let nuvemT = 0;
-const nuvem = () => { try { const C = B.cloud; if (C && C.ready && C.db) C.db.doc(C.base + 'bobometa').set({ t: Date.now(), m: JSON.stringify(B.meta) }).catch(() => {}); } catch (e) { } };
 VB.salva = ja => {
   B.store.set(META, B.meta);
-  if (!B.cloud || !B.cloud.ready) return;
-  clearTimeout(nuvemT); if (ja) nuvem(); else nuvemT = setTimeout(nuvem, 8000);
+  if (B.cloud && B.cloud.schedule) B.cloud.schedule(ja ? 1 : 8000); // quem escreve na nuvem é só o js/cloud.js, que soma antes de gravar
 };
 const casa0 = () => { if (!B.meta.vb) B.meta.vb = { cur: null, l: [], n: 0, vi: [] }; return B.meta.vb; };
 

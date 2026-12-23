@@ -947,7 +947,7 @@ const ultimaConversa = (G, p, pl, r, junto) => {
   ]);
   if (fora(G) && !casa) return alz
     ? `📱 Na última chamada de vídeo, ${quem(p)} já não sabia direito quem estava na tela, mas sorriu o tempo todo e mandou um beijo para "aquela pessoa bonita". Você aceitou o beijo.`
-    : `📱 Na última chamada de vídeo, ${quem(p)} passou dez minutos mostrando o teto, porque a câmera estava ao contrário, e no fim disse: "Tô te vendo direitinho, viu?". Foi a última conversa, e você também estava vendo ${ele(p)} direitinho.`;
+    : fp('ult_fora', [`📱 Na última chamada de vídeo, ${quem(p)} passou dez minutos mostrando o teto, porque a câmera estava ao contrário, e no fim disse: "Tô te vendo direitinho, viu?". Foi a última conversa, e você também estava vendo ${ele(p)} direitinho.`, `📱 A última chamada de vídeo com ${quem(p)} caiu três vezes. Na quarta, ${ele(p)} atendeu dizendo: "Deixa, eu já vi que você está bem." E ficou na linha mais uma hora.`]);
   if (alz) {
     const dia = casa ? 'Numa das últimas manhãs' : pl === 'ilpi' || pl === 'ilpp' ? 'Na última visita à casa de repouso' : 'Na última visita';
     return gen ? fp('ult_alz', [
@@ -1028,7 +1028,7 @@ const casaDestino = (G, iv, p) => {
     return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} para pagar as contas do fim. O que sobrou entrou nas economias, e a samambaia da varanda foi morar com você.`;
   }
   if (h && h.alive) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com ${irm(h)}, ficou com ${gp(h, 'ele', 'ela')}, por acordo de todo mundo. Quase todo mundo.`;
-  if (pobre) return `${K.A} era alugad${K.o} havia ${B.rand(20, 40)} anos. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
+  if (pobre) return `${K.A} era alugad${K.o} havia décadas. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
   // só quem não deixou uma fortuna precisou vender o imóvel para pagar a casa de repouso
   if (vendeuAntes(iv)) return `${K.A} já tinha sido vendid${K.o} para pagar a casa de repouso, e ${ele(p)} dizia que tinha sido o melhor negócio da vida: "troquei escada por bingo".`;
   const cuidou = irs.find(x => st(G).ir[x.id] === 'a');

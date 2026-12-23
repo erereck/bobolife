@@ -152,7 +152,7 @@ QL.detalhe = (id, sorte) => {
       const go = body.querySelector('#qlGo');
       if (go) go.onclick = async () => {
         B.sfx('tap');
-        if (B._qlTemVida() && !(await UI().confirm('Começar outra vida?', 'Sua vida em andamento será perdida.', 'Começar', 'Cancelar', v.ic))) return;
+        if (B._qlTemVida() && !(await UI().confirm('Começar outra vida?', B.adeus(), 'Começar', 'Cancelar', v.ic))) return;
         go.disabled = true; UI().close(); QL.comeca(id, o);
       };
       const ou = body.querySelector('#qlOut'); if (ou) ou.onclick = () => { B.sfx('tap'); QL.sorteia(); };

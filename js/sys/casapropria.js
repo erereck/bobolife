@@ -861,7 +861,7 @@ const livre = G => !G.prison && !B.away() && !G.dead;
 
 // feirão de imóveis: o empurrão para quem ainda paga aluguel
 B.ev({ id: 'cp_feirao', min: 24, max: 50, p: 0.03,
-  cond: G => livre(G) && !royalNow(G) && !!G.rent && !imoveis(G).length && renda(G) > 0,
+  cond: G => livre(G) && !royalNow(G) && !!G.rent && !imoveis(G).length && renda(G) > 0 && B.comum(G),
   fx: G => {
     const br = isBR(G);
     return fresh('cp_fei', [
