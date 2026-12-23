@@ -72,7 +72,7 @@ D('palavra', { preso: 1, f: [8, 64], w: 2, c: 'noite', h: 4,
 
 D('prova', { f: [13, 72], w: 2, c: 'febre', h: 2, n: 'cupim',
   s: G => ({ v: { id: B.anos(G.me.age), alu: B.inSchool() && G.me.age < 20 ? 1 : 0, form: (G.edu && G.edu.level || 0) >= 2 ? 1 : 0 } }),
-  l: ['Você sonhou com uma prova para a qual não tinha estudado. A matéria era Nuvens II.'],
+  l: ['Você sonhou com uma prova para a qual não tinha estudado. A matéria era Nuvens II.', 'Você sonhou com uma prova em branco. Todo mundo já tinha entregado, menos você.', 'Você sonhou que tinha prova, e só o seu lápis sabia.'],
   a: c => c.v.alu ? 'Hoje tem prova. Ninguém avisou você, mas avisaram o seu lápis, que está muito nervoso. A matéria é Nuvens II.' : 'Ligaram da escola. Faltou uma prova, e ela é hoje. Você tem {$id} e o uniforme ainda serve, na manga. A matéria é Nuvens II.',
   o: [['Colar', 'b', 'Você tentou colar de você, e não deixou.', [250, 220]], ['Responder com sinceridade', 'e', 'Você escreveu “não sei” e tirou dez.', [138, 330]]],
   b: 'Você olha para o lado. Na outra carteira está você aos sete anos, com o braço em volta da folha. “Estuda”, cochicha.',
@@ -135,7 +135,7 @@ D('mercado', { f: [20, 55], w: 4, c: 'febre', h: 3, n: 'mico',
 
 D('festa', { f: [24, 88], w: 2.5, c: 'noite', h: 3, n: 'ganso',
   s: G => { const a = vivo(G, ['amigo', 'melhoramigo', 'conhecido', 'primo', 'irmao'], p => p.age >= 18 && (p.bond || 0) < 58 && (p.bond || 0) >= 12 && !(G.am && Array.isArray(G.am.ids) && G.am.ids.includes(p.id) && p.bond > 50)); return a && { a }; },
-  l: ['Você sonhou que chegava ao aniversário de {a} com nove anos de atraso.'],
+  l: ['Você sonhou que chegava ao aniversário de {a} com nove anos de atraso.', 'Você sonhou com o aniversário de {a}. Estavam todos lá, e ninguém tinha cortado o bolo.'],
   a: 'Você chega à festa de {a} com o presente na mão e nove anos de atraso. Ninguém foi embora. Ninguém cortou o bolo.',
   o: [['Pedir desculpa', 'b', '“Você só foi buscar gelo”, disseram.', [212, 200]], ['Entregar o presente', 'e', 'O presente era um telefone tocando.', [104, 300]]],
   b: '“Desculpa do quê?”, pergunta {a}. “Você só foi buscar gelo.”',
@@ -231,9 +231,12 @@ const DIA = {
     'Na esquina, {a} freia. “Eu fico por aqui”, diz. “A bicicleta você devolve depois.”', 'Naquele dia você foi a pé, pelo caminho mais comprido.']
 };
 const dia = i => c => DIA[c.v.k][i];
+// a linha do diário muda de uma vida para outra; a cena é a mesma
+const DIA0 = { tampa: ['Você sonhou com {a:seu} na cozinha. Estava tudo no lugar.', 'Você sonhou com {a:seu}, de pano de prato no ombro.'], radio: ['Você sonhou com {a:seu} na mesa da sala, de óculos e chave de fenda.', 'No sonho, {a:seu} pediu para você segurar a lanterna.'] };
+const dia0 = c => { const k = c.v.k, L = [DIA[k][0]].concat(DIA0[k] || []); return L.length > 1 && B.fresco ? L[B.fresco('so_d' + k, L.map((x, i) => i))] : L[0]; };
 D('visita', { f: [7, 130], w: 0, c: 'luto', h: 3, luto: 1, quem: DELES,
   v: (p, ja, G) => { const k = (/^(conjuge|noivo)$/.test(p.rel) ? ['cama'] : /^(irmao|melhoramigo|namorado)$/.test(p.rel) ? ['rua'] : ['tampa', 'radio']).filter(x => !ja.includes(x)); return k.length > (p.rel === 'avo' ? G.npcs.filter(q => q.alive && !q.away && (q.rel === 'mae' || q.rel === 'pai')).length : 0) ? { k: B.pick(k) } : null; }, // guarda um dia para cada um dos pais
-  l: [dia(0)], a: c => DIA[c.v.k][1] + ' Você sabe que tem alguma coisa errada e resolve não lembrar.',
+  l: [dia0], a: c => DIA[c.v.k][1] + ' Você sabe que tem alguma coisa errada e resolve não lembrar.',
   o: c => [[DIA[c.v.k][2], 'b', DIA[c.v.k][4], DIA[c.v.k][5]], ['Só ficar olhando', 'e', '“Que foi?”, {a:ele} perguntou. Você disse que nada.', c.v.k === 'cama' ? [226, 200] : [200, 180]]],
   b: dia(3), e: '{a:Ele} sente o olhar, como sempre sentia. “Que foi?”, pergunta. “Nada”, você diz. É a maior mentira que você já contou, e {a:ele} deixa passar.', z: dia(6), m: dia(7) });
 

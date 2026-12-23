@@ -196,9 +196,11 @@ const leia = (G, o) => {
   return { a, m, g, sc: z[0], t: g(z[1]), x: o.k === 'h' && o.i < 4 ? m(z[2]) : '', R };
 };
 
+// Firefox até o 124 não tem Intl.Segmenter: aí uma expressão regular separa os emojis
+const figuras = s => (Intl.Segmenter ? Array.from(new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(s), x => x.segment) : s.match(/[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*(?:\u200D\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*)*|[^]/gu) || []);
 const cena = (sc, o = {}) => {
-  const [f, e] = sc.split(':'), E = [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(e || '')];
-  return `<div class="rd-ce rd-${f}${o.p ? ' rd-p' : ''}" aria-hidden="true">${o.av ? `<i class="rd-eu">${o.av}</i>` : ''}${E.map((x, i) => `<i style="--i:${i}">${x.segment}</i>`).join('')}${o.b || f === 'cam' ? `<small>${o.b || '● CÂM 1 03:12'}</small>` : ''}</div>`;
+  const [f, e] = sc.split(':'), E = figuras(e || '');
+  return `<div class="rd-ce rd-${f}${o.p ? ' rd-p' : ''}" aria-hidden="true">${o.av ? `<i class="rd-eu">${o.av}</i>` : ''}${E.map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}${o.b || f === 'cam' ? `<small>${o.b || '● CÂM 1 03:12'}</small>` : ''}</div>`;
 };
 const P = (c, t) => `<p class="rd-${c}">${esc(t)}</p>`;
 const fala = (n, t) => `<p class="rd-co"><b>${esc(n)}</b> ${esc(t)}</p>`;

@@ -117,12 +117,12 @@ const prof = G => {
 };
 const capitulo = G => como(G, () => {
   const s = st(G), me = G.me, N = G.npcs, fs = N.filter(p => p.rel === 'filho');
-  const am = N.find(p => p.rel === 'conjuge' && p.alive) || N.filter(p => p.rel === 'conjuge').pop();
+  const anos = p => (p.alive ? G.year : p.deathYear || G.year) - G.birthYear - (p.married || 0), am = N.filter(p => p.rel === 'conjuge').sort((a, b) => anos(b) - anos(a) || b.alive - a.alive)[0];
   const y0 = s.i ? s.i[1] : G.birthYear, k = { n: me.first, l: me.last, g: me.g, ge: ge(G), b: G.birthYear, d: G.year, a: me.age, y0, ih: s.i ? s.i[0] : 0, ci: G.dynasty && G.dynasty.lives && G.dynasty.lives.length ? G.city : (s.ci || G.city), co: G.country || 'BR', av: Object.assign({}, me.av) };
   const j = prof(G); if (j) k.j = j;
   if (am) k.p = [am.first, am.g]; else if ((G.flags.marriages || 0) > 0) k.pd = 1;
   if (fs.length) { k.k = fs.length; if (fs.every(p => p.g === 'f')) k.kf = 1; }
-  if (G.dream && X.SO[G.dream]) k.s = [G.dream, G.dreamDone || 0];
+  if (G.dream && X.SO[G.dream] && (G.dreamDone || sonhoVago(G))) k.s = [G.dream, G.dreamDone || 0];
   // até quatro feitos: os que têm cena primeiro, sem repetir demais a mesma fama
   const cot = {}; k.f = s.d.slice().sort((a, b) => (X.F[b[0]].q ? 1 : 0) - (X.F[a[0]].q ? 1 : 0) || a[1] - b[1]).filter(x => { const t = X.F[x[0]].t; cot[t] = (cot[t] || 0) + 1; return cot[t] <= 2; }).slice(0, 4).sort((a, b) => a[1] - b[1]);
   if (s.f && s.f.ge === k.ge) k.fr = 1; else if (s.f) k.fl = s.f.l;
@@ -147,6 +147,8 @@ const brigado = G => {
   return (h && L.find(p => p.id === h[3] && (p.bond ?? 50) < 60)) || L.filter(p => (p.bond ?? 50) < 38).sort((a, b) => a.bond - b.bond)[0];
 };
 const terra = G => { try { return B.sys.travel.born(G) || 'BR'; } catch (e) { return G.country || 'BR'; } };
+// quem teve par não deixa o cartão "sem destinatário" na gaveta
+const sonhoVago = G => !!(G.dream && !G.dreamDone && X.SO[G.dream]) && !(G.dream === 'amor' && ((G.flags.marriages || 0) > 0 || G.npcs.some(p => ['conjuge', 'noivo', 'namorado'].includes(p.rel))));
 const gaveta = G => como(G, () => {
   const s = st(G), me = G.me, sem = me.first + G.birthYear, dono = { n: me.first, g: me.g, ge: ge(G), co: G.country || 'BR' }, novas = [];
   if (me.age >= 18) {
@@ -155,7 +157,7 @@ const gaveta = G => como(G, () => {
     const O = s.o.slice().sort((a, b) => cod(sem + a[0]) - cod(sem + b[0]));
     const fonte = x => novas.push(Object.assign({ k: x[0], y: x[1] }, x[2] || {}, dono));
     if (!novas.length && O.length) fonte(O.shift());
-    if (G.dream && !G.dreamDone && X.SO[G.dream]) novas.push(Object.assign({ k: 'so', id: G.dream, y: G.year, a: me.age }, dono)); else if (O.length) fonte(O.shift());
+    if (sonhoVago(G)) novas.push(Object.assign({ k: 'so', id: G.dream, y: G.year, a: me.age }, dono)); else if (O.length) fonte(O.shift());
     if (!novas.length && me.age >= 30) {
       const fu = duravel(G), K = ['livro', 'oculos'].concat(fu ? ['aposta'] : []).filter(k => !s.u.includes(k) && !s.p.some(p => p.k === k)), k = K.length && pega(K, sem + 'k');
       if (k) novas.push(Object.assign({ k, y: k === 'livro' ? Math.max(G.birthYear + 12, G.year - 18 - cod(sem) % 20) : G.year - 1 - cod(sem) % 9 }, k === 'aposta' ? { b: fu.id, y: Math.max(fu.y0, G.year - 1 - cod(sem) % 9) } : {}, dono));
@@ -275,7 +277,7 @@ if (D && D.ordena) {
 // ======================================================================
 // O DIÁRIO
 // ======================================================================
-SZ.depois = (G, anos, t, c) => { const s = st(G); s.fo.push([G.year + anos, t, c || '']); s.fo = s.fo.slice(-4); };
+SZ.depois = (G, anos, t, c, id) => { const s = st(G); s.fo.push([G.year + anos, t, c || ''].concat(id == null ? [] : [id])); s.fo = s.fo.slice(-4); };
 const lista = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '');
 SZ.lista = lista;
 const linhaGaveta = G => {
@@ -305,16 +307,20 @@ B.on('afterYear', G => {
   try {
     const s = st(G);
     // a infância da primeira geração: alguém no ônibus
-    if (ge(G) === 1 && !s.on && G.me.age >= 8 && G.me.age <= 11 && !G.prison && !reino(G) && (G.me.age === 11 || B.chance(0.45)) && pesoAno(G) <= 6) {
+    const fo = B.frescor && B.frescor.fio ? B.frescor.fio('onibus') : 8; // quase metade das vidas; nas outras, a família fica sabendo pelo livro
+    if (ge(G) === 1 && !s.on && fo && G.me.age >= fo && G.me.age <= 12 && !G.prison && !reino(G) && pesoAno(G) <= 6) {
+      if (B.frescor) B.frescor.anota('e:sz_on');
       s.on = { a: G.me.age, y: G.year, i: B.fresco ? B.fresco('sz_on', X.ON.map((_, i) => i)) : 0 };
-      B.log(`No ônibus 318, uma pessoa que você nunca viu sentou do seu lado, acertou o seu nome e disse: “${X.ON[s.on.i].s}” Desceu antes de você responder.`); return;
+      B.log(`No ônibus 318, uma pessoa que você nunca viu sentou do seu lado, acertou o seu nome e disse: “${X.ON[s.on.i].s}” ${B.freshPick('sz_onf', ['Desceu antes de você responder.', 'Deu sinal e desceu sem olhar para trás.', 'Quando você virou para perguntar, o banco estava vazio.', 'No ponto seguinte já tinha sumido no meio das mochilas.'])}`); return;
     }
     if (!livre(G) || G.me.age < 12) return;
     const n = pesoAno(G);
     // quem ia receber a carta morreu antes dela: o envelope fica, e a família passa a ter dois lados
     for (const p of s.p) if (p.k === 'carta' && !p.ok && !p.mo) { const t = G.npcs.find(z => z.id === p.wi); if (t && !t.alive) { p.mo = 1; if (ge(G) === p.ge + 1) SZ.depois(G, 1, tx(`O envelope {dN} para ${p.w} continua na gaveta. Agora não tem mais para quem entregar.`, { q: p }, G)); } }
+    s.fo = s.fo.filter(z => z[3] == null || G.npcs.some(p => p.id === z[3] && p.alive)); // quem ia responder morreu antes
     if (s.fo.length && s.fo[0][0] <= G.year) { const x = s.fo.find(z => z[0] <= G.year); if (n <= 7 || G.year - x[0] >= 2) { s.fo = s.fo.filter(z => z !== x); B.log(x[1], x[2]); s.ll = G.year; return; } }
     if (ge(G) < 2 || !s.c.length) return;
+    if (ge(G) === 2 && !s.on && !reino(G)) { const k = SZ.fundador(G); if (k && k.b) { const a = 8 + cod(k.n) % 4; s.on = { a, y: k.b + a, i: cod(k.n + k.b) % X.ON.length }; } } // fundador que não viu a cena em vida: ela contava
     if (s.ng && G.year > s.i[1] && (n <= 6 || G.year - s.i[1] >= 2)) { delete s.ng; const t = linhaGaveta(G); if (t) { B.log(t); s.ll = G.year; return; } }
     if (s.nh && !s.ng && G.year - s.i[1] >= 2 && n <= 7) { delete s.nh; B.log(linhaCasa(G)); s.ll = G.year; return; }
     if (s.ng || luto(G)) return;

@@ -9,6 +9,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="preload" as="style">
+<script>
+// Internet ruim, primeira onda. O arquivo que falhou é pedido de novo no lugar dele na fila (document.write), antes de o seguinte rodar. Falhou quatro vezes:
+// a página recarrega sozinha UMA vez (a trava fica na sessão e só sai quando a primeira onda chega inteira) e, se ainda faltar, avisa e espera um toque.
+// Das outras ondas cuida o js/core.js, que usa daqui só a faixa: faltou(texto), e faltou('') tira
+(function () {
+  var d = document, K = 'bobolife.volta', vez = {}, faixa, texto = '', fim = false, ult = Date.now();
+  function trava(v) { try { if (v == null) return sessionStorage.getItem(K); if (v) sessionStorage.setItem(K, v); else sessionStorage.removeItem(K); return sessionStorage.getItem(K) === v; } catch (e) { return v == null ? '1' : false; } }
+  window.faltou = function (t) {
+    if (t === texto) return; texto = t; if (faixa) faixa.remove(); faixa = null; if (!t) return;
+    faixa = d.createElement('div'); faixa.setAttribute('role', 'alert');
+    faixa.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:999;max-width:420px;margin:0 auto;padding:12px 14px;border:3px solid #fff;border-radius:18px;background:#1e1b2e;color:#fff;font:700 16px/1.35 Nunito,system-ui,sans-serif;text-align:center';
+    faixa.innerHTML = '<div></div><button type="button" style="margin-top:10px;min-height:46px;padding:8px 22px;border:0;border-radius:99px;background:#ffc83d;color:#1e1b2e;font:inherit">Tentar de novo</button>';
+    faixa.firstChild.textContent = t; d.body.appendChild(faixa);
+  };
+  // na janela, antes de tudo: enquanto o jogo abre, js/core.js segura os toques da página
+  addEventListener('click', function (e) { if (faixa && faixa.contains(e.target)) { e.stopImmediatePropagation(); if (e.target.tagName === 'BUTTON') location.reload(); } }, true);
+  function quebrou() {
+    fim = true; window.stop(); addEventListener('online', function () { location.reload(); });
+    var so = !trava() && trava('1') && navigator.onLine !== false; if (so) setTimeout(function () { location.reload(); }, 2500);
+    faltou(so ? 'Um pedaço do jogo não chegou. Vou tentar de novo.' : 'Um pedaço do jogo não chegou. O que está salvo continua salvo.');
+  }
+  addEventListener('error', function (e) {
+    var t = e.target, css = t && t.rel === 'stylesheet' && /css\/app/.test(t.href), u, n; if (!t || !(css || (!fim && t.tagName === 'SCRIPT' && t.src && t._q == null))) return;
+    u = (css ? t.href : t.src).split('?')[0]; n = vez[u] = (vez[u] || 1) + 1;
+    if (css) { if (n < 9) setTimeout(function () { var l = t.cloneNode(); l.href = u + '?r=' + n; t.after(l); t.remove(); }, 400 * (n - 1)); } else if (n < 5) d.write('<scr' + 'ipt src="' + u + '?r=' + n + '"></scr' + 'ipt>'); else quebrou();
+  }, true);
+  d.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') { ult = Date.now(); if (!fim) faltou(''); } }, true);
+  var r = setInterval(function () { if (!fim && Date.now() - ult > 25000) faltou('A internet está devagar. O jogo ainda está chegando.'); }, 1000);
+  d.addEventListener('DOMContentLoaded', function () { clearInterval(r); if (!fim) { fim = true; faltou(''); trava(''); } });
+})();
+</script>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -313,6 +344,15 @@
 <script src="js/sys/vidas_tela.js"></script>
 <script src="js/sys/feed_txt.js"></script>
 <script src="js/sys/feed.js"></script>
+<script src="js/sys/datas.js"></script>
+<script src="js/sys/datas_folhinha.js"></script>
+<script src="js/sys/datas_mimos.js"></script>
+<script src="js/sys/fantasma_txt.js"></script>
+<script src="js/sys/fantasma_cena.js"></script>
+<script src="js/sys/fantasma.js"></script>
+<script src="js/sys/gato_txt.js"></script>
+<script src="js/sys/gato_arte.js"></script>
+<script src="js/sys/gato.js"></script>
 <script src="js/sys/ese.js"></script>
 <script src="js/sys/ese_txt.js"></script>
 <script src="js/sys/ese_tela.js"></script>
@@ -329,7 +369,7 @@
 {
  "ate": 4,
  "cedo": "events/kids ai data/more events/raiz events/school2 events/holidays events/flavor events/phases sys/relations sys/pets2 sys/daily sys/heirloom sys/growth sys/goals sys/military sys/ach2 sys/home sys/kids2 sys/destiny sys/album sys/escola sys/cidades events/infancia sys/saude2 sys/cidadania sys/cozinha sys/time sys/rival sys/diario sys/futuro sys/espelho sys/sitiocena sys/sitiotxt sys/sitio sys/sitiotela sys/misterio_casos sys/misterio sys/arvore_txt sys/arvore sys/descoberta sys/comodo_des sys/comodo_obj sys/comodo_cena sys/comodo_txt sys/comodo sys/paisagem_cidades sys/paisagem_arte sys/paisagem_cena sys/paisagem sys/quintal sys/quintal_cenas sys/frescor sys/frescor_caras sys/frescor_linhas sys/bairro_txt sys/bairro_arte sys/bairro music sys/ambiente sys/menus ext",
- "tarde": "events/adults events/extra events/stories mini events/teen events/young events/mid events/old events/work events/stories2 sys/royal sys/travel sys/heist sys/zap sys/tube sys/spy sys/space sys/press mini2 sys/hobbies2 sys/funeral sys/senior sys/boletim sys/facul sys/cursos sys/trampo sys/volante sys/financas sys/emprego sys/vidaados sys/gravidez sys/amizades sys/mei sys/casapropria sys/cuidar sys/voluntario sys/livro sys/festas sys/reality sys/futebol_cenas sys/futebol mini3 sys/prisao sys/lendasArte sys/lendas sys/lendasContos sys/caramelo sys/caramelo_arte sys/caramelo_textos sys/caramelo_cenas sys/musica_som sys/musica_letras sys/musica sys/cartaz sys/cinema sys/politica sys/oficio_casos1 sys/oficio_casos2 sys/oficio_casos3 sys/oficio_casos4 sys/oficio_casos5 sys/oficio_casos6 sys/oficio_casos7 sys/oficio_casos8 sys/oficio_casos9 sys/oficio sys/esportes_lances sys/esportes_cenas sys/esportes sys/carnaval_arte sys/carnaval_textos sys/carnaval sys/empresa_arte sys/empresa_txt sys/empresa_casos sys/empresa sys/ciencia_txt sys/ciencia_folha sys/ciencia sys/encontro sys/filme_cena sys/filme_txt sys/filme sys/filme_tela sys/modos sys/modos_arte sys/modos_tela sys/modos_vidas sys/modos_regras sys/modos_tras sys/longas sys/longas_fases sys/dois sys/dois_textos sys/dois_tela sys/quintal_jogo sys/frescor_sis sys/frescor_eco sys/postal_arte sys/postal_txt sys/postal sys/fortuna sys/fliperama_jogos sys/fliperama_arte sys/fliperama_tela sys/fliperama sys/conversa_txt sys/conversa_mem sys/conversa sys/avos sys/avos_netos sys/avos_fios sys/avos_cenas sys/adolescencia sys/adolescencia_arcos sys/adolescencia_lata sys/firma sys/saga_txt sys/saga sys/saga_cenas sys/exterior sys/exterior_paises sys/exterior_vida sys/casal_txt sys/casal sys/casal_cenas sys/predio_txt sys/predio_arte sys/predio sys/sono_txt sys/sono_volta sys/sono_cena sys/sono sys/fama_txt sys/fama sys/seguro sys/vidas_txt sys/vidas sys/vidas_tela sys/feed_txt sys/feed sys/ese sys/ese_txt sys/ese_tela",
+ "tarde": "events/adults events/extra events/stories mini events/teen events/young events/mid events/old events/work events/stories2 sys/royal sys/travel sys/heist sys/zap sys/tube sys/spy sys/space sys/press mini2 sys/hobbies2 sys/funeral sys/senior sys/boletim sys/facul sys/cursos sys/trampo sys/volante sys/financas sys/emprego sys/vidaados sys/gravidez sys/amizades sys/mei sys/casapropria sys/cuidar sys/voluntario sys/livro sys/festas sys/reality sys/futebol_cenas sys/futebol mini3 sys/prisao sys/lendasArte sys/lendas sys/lendasContos sys/caramelo sys/caramelo_arte sys/caramelo_textos sys/caramelo_cenas sys/musica_som sys/musica_letras sys/musica sys/cartaz sys/cinema sys/politica sys/oficio_casos1 sys/oficio_casos2 sys/oficio_casos3 sys/oficio_casos4 sys/oficio_casos5 sys/oficio_casos6 sys/oficio_casos7 sys/oficio_casos8 sys/oficio_casos9 sys/oficio sys/esportes_lances sys/esportes_cenas sys/esportes sys/carnaval_arte sys/carnaval_textos sys/carnaval sys/empresa_arte sys/empresa_txt sys/empresa_casos sys/empresa sys/ciencia_txt sys/ciencia_folha sys/ciencia sys/encontro sys/filme_cena sys/filme_txt sys/filme sys/filme_tela sys/modos sys/modos_arte sys/modos_tela sys/modos_vidas sys/modos_regras sys/modos_tras sys/longas sys/longas_fases sys/dois sys/dois_textos sys/dois_tela sys/quintal_jogo sys/frescor_sis sys/frescor_eco sys/postal_arte sys/postal_txt sys/postal sys/fortuna sys/fliperama_jogos sys/fliperama_arte sys/fliperama_tela sys/fliperama sys/conversa_txt sys/conversa_mem sys/conversa sys/avos sys/avos_netos sys/avos_fios sys/avos_cenas sys/adolescencia sys/adolescencia_arcos sys/adolescencia_lata sys/firma sys/saga_txt sys/saga sys/saga_cenas sys/exterior sys/exterior_paises sys/exterior_vida sys/casal_txt sys/casal sys/casal_cenas sys/predio_txt sys/predio_arte sys/predio sys/sono_txt sys/sono_volta sys/sono_cena sys/sono sys/fama_txt sys/fama sys/seguro sys/vidas_txt sys/vidas sys/vidas_tela sys/feed_txt sys/feed sys/datas sys/datas_folhinha sys/datas_mimos sys/fantasma_txt sys/fantasma_cena sys/fantasma sys/gato_txt sys/gato_arte sys/gato sys/ese sys/ese_txt sys/ese_tela",
  "troca": {
   "sys.ach.titles": "sys/royal sys/tube sys/spy sys/space",
   "fireEvent": "sys/space",
@@ -343,7 +383,7 @@
   "popup": "sys/musica sys/empresa sys/ciencia sys/modos",
   "log": "sys/encontro sys/modos_regras sys/longas",
   "killNpc": "sys/encontro sys/modos_regras",
-  "screens.title": "sys/modos_tela",
+  "screens.title": "sys/modos_tela sys/gato",
   "ui.render": "sys/modos_tela sys/modos_regras",
   "sys.acts.viewFun": "sys/postal",
   "sys.people.view": "sys/conversa",

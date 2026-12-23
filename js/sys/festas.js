@@ -792,11 +792,13 @@ const AVISO = {
   ],
   21: [
     () => '🎂 Vinte e um: velho demais pra festa de criança, novo demais pra festa com discurso. A turma acha que é a idade perfeita pra um bar. (Ações → Minha festa)',
-    () => '🎂 21 anos! Tudo o que você podia aos 18, agora com uma dorzinha nas costas de vez em quando. Festa? Em Ações → Minha festa.'
+    () => '🎂 21 anos! Tudo o que você podia aos 18, agora com uma dorzinha nas costas de vez em quando. Festa? Em Ações → Minha festa.',
+    () => '🎂 Vinte e um anos. O bolo veio com uma vela só, por economia. Quem quiser mais que uma vela organiza em Ações → Minha festa.'
   ],
   30: [
     () => '🎂 Trinta. A crise dos 30 chegou pontualmente à meia-noite: você olhou pro teto e fez um balanço da vida. Pra mudar de assunto, dá pra organizar uma festa em Ações → Minha festa.',
-    () => '🎂 Trintou! No grupo, alguém já mandou "vai ter festa ou vai fingir que tem 29?". A resposta fica em Ações → Minha festa.'
+    () => '🎂 Trintou! No grupo, alguém já mandou "vai ter festa ou vai fingir que tem 29?". A resposta fica em Ações → Minha festa.',
+    () => '🎂 Trinta anos. Você ganhou uma panela boa e ficou feliz de verdade com a panela. Se quiser festa também, é em Ações → Minha festa.'
   ],
   40: [
     () => `🎂 Quarenta! Junto com os parabéns veio o pedido ${g('do primeiro exame de próstata', 'da primeira mamografia')}, entregue pelo médico com sorriso de quem já viu de tudo. A festa (essa é mais divertida) fica em Ações → Minha festa.`,

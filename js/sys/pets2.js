@@ -763,7 +763,7 @@ B.ev({ id: 'pt_pet_parque', min: 16, max: 75, p: 0.035, setup: need('Cachorro'),
 
 // 40. coelho rói os fios
 B.ev({ id: 'pt_coelho_fios', min: 8, max: 100, p: 0.05, setup: need('Coelho'), icon: '🔌', dx: 'O coelho e o fio da internet', title: 'Sem internet',
-  text: (G, c) => `${c.p.first} roeu o fio da internet bem na hora da sua ${B.hasJob() ? 'reunião mais importante do ano' : B.inSchool() || B.age() < 18 ? 'prova online' : 'chamada de vídeo com a família'}.`,
+  text: (G, c) => `${c.p.first} roeu o fio da internet bem na hora da sua ${B.officeJob() ? 'reunião mais importante do ano' : B.inSchool() || B.age() < 18 ? 'prova online' : 'chamada de vídeo com a família'}.`,
   choices: [
     { t: 'Proteger todos os fios com conduíte', fx: () => { B.money(-B.price(150)); return 'Agora sua casa parece um bunker, mas a internet sobrevive.'; } },
     { t: 'Comprar feno e brinquedos de roer', fx: (G, c) => { B.money(-B.price(80)); B.bond(c.p, 4); ptd(c.p).toys.push('Kit de roer'); return ok(`${c.p.first} trocou os fios por galhinhos de maçã. Todo mundo saiu ganhando.`); } },

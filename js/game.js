@@ -145,7 +145,7 @@ B.newLife = (o = {}) => {
     id: 'me', first: o.first || B.freshName(g, country), last, g, age: 0, alive: true,
     hap: B.rand(60, 100), hea: B.rand(70, 100), int: B.clamp(Math.round((mom.int + dad.int) / 2 + B.rand(-25, 25))), look: B.clamp(Math.round((mom.look + dad.look) / 2 + B.rand(-25, 25))),
     av, traits: o.traits || B.rollTraits(2), orient: o.orient || B.pickW([{ k: 'h', w: 86 }, { k: 'g', w: 7 }, { k: 'b', w: 7 }]).k,
-    birth: { d: B.rand(1, 28), m: B.rand(1, 12) }
+    birth: o.birth || { d: B.rand(1, 28), m: B.rand(1, 12) }
   };
   if (B.trait('genio')) G.me.int = B.clamp(G.me.int + 20);
   if (B.trait('atleta')) G.me.hea = B.clamp(G.me.hea + 10);
@@ -580,7 +580,7 @@ B.continueAs = kidId => {
   G.me.sign = B.zodiac(G.me.birth.d, G.me.birth.m);
   G.money = Math.round(money) + gift;
   // menor de idade não gasta a herança: fica com os responsáveis (poupança da infância) e é entregue aos 18
-  if (kid.age < 18 && G.money > 0) { const keep = Math.min(G.money, B.price(500)); G.kidSave = G.money - keep; G.money = keep; G.flags.kidSaveHer = true; }
+  if (kid.age < 18 && G.money > 0) { const keep = Math.min(G.money, B.price(500)); G.kidSave = G.money - keep; G.money = keep; G.flags.kidSaveHer = G.kidSave / (G.cpi || 1); }
   // árvore: velho jogador vira pai/mãe falecido (com a profissão que teve de verdade)
   const parentOld = B.person({ rel: old.me.g === 'f' ? 'mae' : 'pai', g: old.me.g, first: old.me.first, last: old.me.last, age: old.me.age, av: old.me.av, bond: kid.bond, job: oldProf });
   parentOld.alive = false; parentOld.deathAge = old.me.age; parentOld.cause = old.dead ? old.dead.cause : '';
@@ -663,11 +663,16 @@ B.continueAs = kidId => {
     if (av.length === 1) return { t: av[0].g === 'f' ? 'Sua avó' : 'Seu avô', pl: false };
     return { t: 'Seus responsáveis', pl: true };
   };
+  // a poupança dos 18 é herança quando pelo menos metade veio dela (save antigo guarda só true)
+  B.kidHer = G => { const h = (G.flags || {}).kidSaveHer; return h === true || !!h && h * (G.cpi || 1) >= (G.kidSave || 0) * 0.5; };
   B.on('afterYear', G => {
-    if (G.kidSaveY > 0) { const q = guardioes(G); B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança.${G.me.age < 18 && !G.flags.kidSaveDito ? ' Você recebe tudo aos 18.' : ''}`); G.flags.kidSaveDito = 1; G.kidSaveY = 0; }
+    if (G.kidSaveY > 0 && G.me.age >= 18 && G.kidSave > 0) G.kidSaveY = 0; // é entregue logo abaixo
+    // a poupança vira linha na primeira vez e, depois, só quando a quantia do ano mais que dobra
+    if (G.kidSaveY > 0) { const q = guardioes(G), dito = +G.flags.kidSaveDito || 0; if (G.kidSaveY > dito * 2) { B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança.${G.me.age < 18 && !dito ? ' Você recebe tudo aos 18.' : ''}`); G.flags.kidSaveDito = G.kidSaveY; } G.kidSaveY = 0; }
     if (G.me.age >= 18 && G.kidSave > 0) {
-      const v = G.kidSave; G.kidSave = 0; B._kidRelease = true; try { B.money(v); } finally { B._kidRelease = false; }
-      if (G.flags.kidSaveHer) { delete G.flags.kidSaveHer; B.log(`Você fez 18 e a herança que estava com seus responsáveis finalmente é sua: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good'); }
+      const v = G.kidSave, her = B.kidHer(G); G.kidSave = 0; B._kidRelease = true; try { B.money(v); } finally { B._kidRelease = false; }
+      delete G.flags.kidSaveHer;
+      if (her) { B.log(`Você fez 18 e a herança que estava com seus responsáveis finalmente é sua: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good'); }
       else { const q = guardioes(G); B.log(q.t === 'Seus responsáveis' ? `Você fez 18 e recebeu a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).` : `${q.t} te ${q.pl ? 'entregaram' : 'entregou'} a poupança da infância: ${B.fmt(v)}! Use com sabedoria (ou não).`, 'good'); }
       if (v > B.price(50000)) B.memory('Recebeu a poupança da infância: ' + B.fmt(v), '🐷');
     }

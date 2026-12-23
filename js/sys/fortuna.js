@@ -240,7 +240,7 @@ B.ev({ id: 'eq_divida', p: 0, once: false, min: 21, max: 95, icon: '🧾', dx: '
   ]),
   choices: [
     { t: (G, c) => (c && c.d ? `Aceitar a vaga de ${(B.G.me.g === 'f' && B.fem ? B.fem(c.d.name) : c.d.name).toLowerCase()}` : 'Aceitar a vaga'), sub: 'começa na segunda, e a dívida vira parcela', cond: (G, c) => !!(c && c.d) && !G.job, fx: (G, c) => { const r = B.sys.career.hire(c.d, ''), p = caderno(G, c, 0.35); return bom(`${c.h.n} conhecia alguém que conhecia uma vaga. ${p} ${G.job ? 'Você começa na segunda, às sete.' : (r && r.t) || ''} O café acabou antes da última conta.`); } },
-    { t: 'Fazer o plano do caderno', sub: 'parcela fixa, sem juros, e vida simples', cond: G => renda(G), fx: (G, c) => bom(`${fp('plano', ['Vocês ligaram para o banco no viva-voz, os dois falando junto.', `O banco pôs vocês na espera, com uma música de flauta. ${c.h.n} assobiou junto até o gerente ceder.`, `${c.h.n} leu o contrato em voz alta, com as letras pequenas, até o gerente pedir para parar.`, 'O gerente reconheceu a voz antes do bom-dia. Dessa vez foi ele que propôs o desconto.'])} ${caderno(G, c, 0.35)}`) },
+    { t: 'Fazer o plano do caderno', sub: 'parcela fixa, sem juros, e vida simples', cond: G => renda(G), fx: (G, c) => bom(`${fp('plano', ['Vocês ligaram para o banco no viva-voz, falando ao mesmo tempo.', `O banco pôs vocês na espera, com uma música de flauta. ${c.h.n} assobiou junto até o gerente ceder.`, `${c.h.n} leu o contrato em voz alta, com as letras pequenas, até o gerente pedir para parar.`, 'O gerente reconheceu a voz antes do bom-dia. Dessa vez foi ele que propôs o desconto.'])} ${caderno(G, c, 0.35)}`) },
     { t: 'Vender o que der', sub: 'e parcelar o que sobrar', cond: G => vende(G), fx: (G, c) => { const L = (G.assets || []).filter(a => a.kind !== 'casa' && a.kind !== 'planta' && a.value > B.price(3000) && !(a.loan > 0)).sort((a, b) => b.value - a.value), a = L[0]; if (!a) return 'Vocês procuraram e não tinha nada que alguém quisesse comprar.'; const v = Math.round(a.value * 0.75); G.assets = G.assets.filter(x => x !== a); B.money(v); const p = G.money < 0 ? caderno(G, c, 0.3) : 'Deu para zerar a conta.'; return bom(`Foi embora: ${a.name}, por ${B.fmt(v)}. ${p} ${c.h.n} disse que coisa se compra de novo e sono, não.`); } },
     { t: 'Aceitar a vaquinha da família', sub: 'zera a conta e rende assunto por anos', cond: G => G.money > -B.price(60000) && B.npcs(['irmao', 'filho', 'mae', 'pai']).filter(p => p.alive !== false && !p.away && p.age >= 21 && (p.bond || 0) >= 35).length >= 2, fx: (G, c) => { const L = B.npcs(['irmao', 'filho', 'mae', 'pai']).filter(p => p.alive !== false && !p.away && p.age >= 21 && (p.bond || 0) >= 35); B.money(Math.max(0, -G.money) + B.price(200)); L.forEach(p => B.bond(p, -3)); G.lifestyle = 'simples'; st(G).pl = G.year; st(G).vq = [G.year, L[0].id]; hap(4); return bom('Cada um pôs um pouco num pote de sorvete, sem dizer quanto. A conta zerou. O pote voltou vazio e lavado, para o caso de precisar.'); } },
     { t: 'Ir ao mutirão de renegociação', sub: 'fila comprida, desconto grande', cond: (G, c) => !renda(G) && !(c && c.d), fx: (G, c) => bom(`${fp('mutirao', [`O mutirão era num ginásio, com senha, pipoqueiro e cadeira de plástico. ${c.h.n} levou almofada.`, `Vocês pegaram a senha 418. No painel, chamavam a 12. ${c.h.n} abriu a marmita e o caderno.`, `A moça do guichê olhou os papéis, olhou para ${c.h.n} e disse que aquilo já era caso de carinho.`])} ${caderno(G, c, 0.6)}`) },
@@ -260,7 +260,7 @@ B.on('year', G => {
   const s = st(G);
   // vermelho
   if (a >= 18 && v && !G.prison) s.r = (s.r || 0) + 1; else if (s.r) delete s.r;
-  if (s.r >= 3 && a >= 21 && !parado(G) && !luto(G) && pops(G) <= 2 && (G._queue || []).length < 3 && G.year - (s.dv || -99) >= 6) { if (fire('eq_divida')) { s.dv = G.year; return; } }
+  if (s.r >= 3 && a >= 21 && !B.rico(G) && !parado(G) && !luto(G) && pops(G) <= 2 && (G._queue || []).length < 3 && G.year - (s.dv || -99) >= 6) { if (fire('eq_divida')) { s.dv = G.year; return; } }
   if (s.ob.length) anoObra(G, s);
   if (!rico(G)) return;
   tropeca(G, s);
@@ -281,5 +281,25 @@ B.DEATH.push({ id: 'eq', order: 33, html: G => {
     return `<div class="ce-death"><h3>🏗️ O que ficou de pé</h3>${L.slice(0, 4).map(o => `<p>${eDe(o).ic} <b>${esc(o.n)}</b>, ${o.p}. ${esc(eDe(o).ok[o.z].split('. ')[0].replace(/\.$/, ''))}.</p>`).join('')}${L.length > 4 ? `<p class="ce-df">E mais ${L.length - 4}.</p>` : ''}</div>`;
   } catch (e) { console.error('fortuna', e); return ''; }
 } });
+// ======================================================================
+// CENAS QUE DEPENDEM DO BOLSO E DA FAMA
+// ======================================================================
+// contar moeda, pegar ônibus cheio e procurar bico não combinam com milionário nem com estrela; ser parado na rua como desconhecido não combina com quem é famoso
+const SO = (ids, ok) => ids.split(' ').forEach(id => { const e = B.EVENTS.find(x => x.id === id), c0 = e && e.cond; if (!e) return console.error('fortuna: sem a cena', id); e.cond = G => (!c0 || c0(G)) && ok(G); });
+const carr = G => G.career || {};
+SO('a_assalto a_bootcamp a_carteira a_conselho_ponto a_dinamica_grupo a_food_truck a_mochilao a_paquera_onibus a_promo_passagem hm_conta_luz hol_natal_bico_noel md_carro_familia md_churras_vizinho md_consorcio ol_viagem_sonhos pt_passeador pt_racao'
+  + ' gr_esquema rz_cobrador_troco rz_feira_xepa rz_fila_banco rz_onda_calor rz_onibus_lotado rz_pagode_laje rz_promo_mercado rz_radio_sorteio rz_simpatia_emprego rz_tampinha rz_testemunha_ponto rz_vendedor_trem s_figurante_1 tr_aula_lingua tr_bico tr_promo_passagem tr_upgrade tr_visita_casa'
+  + ' ya_brecho ya_caronas ya_carro_1 ya_cartao_1 ya_coach_1 ya_concurso ya_conta_bar ya_crise_25 ya_intercambio ya_largar_tudo ya_lista_presentes ya_marmita ya_movel_caixa ya_parede_fina ya_vaga_falsa rl_comparacao_irmao', G => B.comum(G));
+SO('hb_patrocinio', G => B.comum(G)); // R$ 600 e um saco de pão por semana
+SO('hb_tecnico', G => !B.astro(G) && !B.rico(G));
+// bico de fim de semana e vaga que o cunhado arranjou: só para quem ainda não vive do palco nem tem meio milhão guardado
+SO('wk_bico_garcom ph_vaga', G => (G.fame || 0) < 30 && B.netWorth(G) / (G.cpi || 1) < 5e5);
+SO('a_dinamica_grupo rz_simpatia_emprego tr_bico a_bootcamp hol_natal_bico_noel ya_concurso ya_vaga_falsa pt_passeador', G => (G.fame || 0) < 30 && !(carr(G).fb && carr(G).fb.stage === 'pro') && !(carr(G).pol && carr(G).pol.office));
+SO('a_auditorio a_influencer a_sosia a_volta_estudar cr_seguranca hm_nb_fofoca rz_reporter_tv s_masterbobo_1 s_vovoinf_1 tb_encontro ya_festival', G => !B.astro(G));
+SO('s_banda_1 ol_coral', G => !carr(G).music && !B.astro(G)); // quem já canta não estreia na garagem
+// parente que toca a campainha sem avisar, ou que precisa de companhia no hospital hoje à noite, mora perto: quem vive fora do país tem as visitas de travel.js e os telefonemas de cuidar.js
+SO('ya_avo_hospital md_hosp_1 ya_mae_surpresa s2_primo_1 rl_irmao_sofa rl_comparacao_irmao pt_galinha', G => !(B.sys.exterior && B.sys.exterior.imig && B.sys.exterior.imig(G)));
+SO('s2_varzea_1', G => !carr(G).fb);
+SO('s_vereador_1 a_eleicao', G => !carr(G).pol); // quem está na urna não assiste à eleição pela janela
 F._t = { tropeca, faz, EVS, OBRA, TROP, tira, caderno };
 })();

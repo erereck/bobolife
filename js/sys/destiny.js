@@ -259,7 +259,7 @@ const readOut = (G, k, intro) => {
 };
 
 B.ev({
-  id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.07, icon: '🔮', dx: 'A vidente', title: 'A vidente da quermesse',
+  id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.06, icon: '🔮', dx: 'A vidente', title: 'A vidente da quermesse',
   cond: G => free(G) && budget(G) && !(G.dst && G.dst.v) && !(G.hol && G.hol.y === G.year),
   setup: G => {
     if (!free(G) || !budget(G) || (G.dst && G.dst.v) || (G.hol && G.hol.y === G.year)) return null; // um feriado por ano (mesma regra do pacote de feriados)
@@ -627,7 +627,7 @@ B.ev({
 const NICK_LINES = [
   { ok: G => !G.prison, t: (G, n) => B.freshPick('dst_ap', [`No churrasco de domingo, alguém ainda te chamou de "${n.n}". Você nem lembra mais quem começou.`, `Uma criança da família perguntou quem era "${n.n}". Cinco adultos apontaram para você ao mesmo tempo.`, `Chegou um convite de aniversário endereçado a "${n.n}". Chegou certo.`]) },
   { ok: (G, n) => !G.prison && G.me.age - n.a >= 15 && G.me.age <= 70, t: (G, n) => `No reencontro da turma da escola, ${G.me.age - n.a} anos depois, ninguém lembrava o seu nome, mas todo mundo lembrava de "${n.n}".` },
-  { ok: (G, n) => !G.prison && B.temFirma(G), t: (G, n) => n.ok ? `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Agora o escritório inteiro só te chama assim.` : `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Você fingiu que não era com você.` },
+  { ok: (G, n) => !G.prison && B.temFirma(G), t: (G, n) => n.ok ? `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Agora ${B.mesa(G) ? 'o escritório inteiro' : 'a equipe inteira'} só te chama assim.` : `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Você fingiu que não era com você.` },
   { ok: G => !G.prison && (G.npcs || []).some(p => p.alive && p.rel === 'filho' && p.age >= 7), t: (G, n) => { const k = (G.npcs || []).filter(p => p.alive && p.rel === 'filho' && p.age >= 7).sort((a, b) => a.age - b.age)[0]; return `${pg(k, 'Seu filho', 'Sua filha')} ${k.first} descobriu que te chamavam de "${n.n}" na escola. Pronto: acabou a sua moral dentro de casa.`; } },
   { ok: G => !G.prison, t: (G, n) => `Na padaria, o balconista te reconheceu: "Ô, ${n.n}! Lembra de mim? Da escola!". Você não lembrava. Ele lembrava de tudo.` },
   { ok: G => !!G.prison, t: (G, n) => `${G.me.g === 'f' ? 'Uma colega' : 'Um colega'} de cela estudou na sua escola e espalhou como te chamavam por lá. Agora o pavilhão inteiro te chama de "${n.n}".` },

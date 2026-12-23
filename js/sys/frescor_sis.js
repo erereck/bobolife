@@ -39,7 +39,7 @@ CF.troca('metas', d => d.title === 'Metas para o ano' && Array.isArray(d.choices
     ['Escrever “comunicação”', 'Você escreveu “melhorar a comunicação”. Metade da firma escreveu a mesma coisa, sem ninguém combinar.'], 'O RH arquivou. Você, não.'),
   M(escola, '✏️', 'Vinte linhas', a => `Primeira redação do ano: “O que vou fazer diferente em ${a}”. São vinte linhas. Você já gastou quatro dizendo que o tema é muito importante para a sociedade.`,
     ['Contar das férias', 'Você contou das férias em vinte linhas. Voltou com nota boa e um bilhete: “e o diferente?”.'], 'Virou redação, com título e tudo.'),
-  M(G => id(G) >= 16, '📒', a => `A agenda de ${a - 1}`, a => `Você achou a agenda do ano passado. Janeiro está todo preenchido, com letra caprichada. De 9 de fevereiro em diante, folha em branco. A de ${a} já está em cima da mesa.`,
+  M(G => id(G) >= 16 && !(B.sys.special && B.sys.special.busy && B.sys.special.busy(G, 'job').length) && !B.astro(G), '📒', a => `A agenda de ${a - 1}`, a => `Você achou a agenda do ano passado. Janeiro está todo preenchido, com letra caprichada. De 9 de fevereiro em diante, folha em branco. A de ${a} já está em cima da mesa.`,
     ['Aproveitar as folhas em branco', 'As folhas em branco viraram lista de mercado até outubro. Nunca uma agenda sua durou tanto.'], 'Escrito a caneta, em 1º de janeiro.'),
   M(G => id(G) >= 16 && pes(V.amigo(14)), '🧾', 'O guardanapo', (a, p) => `${F(p)} guardou o guardanapo da virada passada, com a sua promessa escrita e assinada. Nenhum dos dois cumpriu nada. “Melhor de três”, propôs ${F(p)}, e pediu outro guardanapo.`.replace('Nenhum dos dois', B.gpar(p, 'Nenhum dos dois', 'Nenhuma das duas')),
     ['Assinar em branco', 'Você assinou em branco. É o contrato mais honesto que você já fez.'], (a, p) => `${F(p)} dobrou o guardanapo e guardou na carteira.`),
@@ -105,7 +105,7 @@ CF.troca('metas', d => d.title === 'Metas para o ano' && Array.isArray(d.choices
     ['Apagar a foto', 'Você foi apagar e não teve coragem. Virou foto de perfil.'], 'Na foto, você continua apontando.'),
   M(G => id(G) >= 30 && G.npcs.some(p => p && !p.alive && ['mae', 'pai', 'avo', 'conjuge'].includes(p.rel) && saudoso(G, p)) && { p: B.pick(G.npcs.filter(p => p && !p.alive && ['mae', 'pai', 'avo', 'conjuge'].includes(p.rel) && saudoso(G, p))) }, '🍽️', 'O lugar na mesa', (a, p) => `Na ceia, alguém contou os pratos e pôs um a mais, por hábito. Era o lugar ${V.de(p)}. Ficou posto. ${p.g === 'f' ? 'Ela' : 'Ele'} sempre perguntava a mesma coisa à meia-noite: “e este ano, vai fazer o quê?”.`,
     (a, p) => ['Responder “o de sempre”', `Era o que você respondia, e era o que fazia ${p.g === 'f' ? 'ela' : 'ele'} rir.`], 'Dito em voz baixa, à meia-noite.')
-], { outro: 0.6 });
+], { outro: 0.6, cede: [2, 0.6] });
 
 // ======================================================================
 // RETROSPECTIVA DA DÉCADA
@@ -188,7 +188,7 @@ const E = (q, i, t, x, sab) => ({ q: G => (V.livre() ? q(G) : null), f: (def, c,
   const v = z => (typeof z === 'function' ? z(G, c.p) : z), k = def.choices.length - 1, u = def.choices[k];
   return { icon: i, title: v(t), text: v(x), choices: def.choices.slice(0, k).concat([Object.assign({}, u, { fx: () => { u.fx(); return v(sab); } })]) };
 } });
-CF.troca('pos', d => d.title === 'E agora?' && Array.isArray(d.choices) && d.choices.length === 4, [
+CF.troca('pos', d => d.title === 'E agora?' && !d.feito && Array.isArray(d.choices) && d.choices.length === 4, [
   E(() => pes(V.mae()), '🗞️', 'Em cima da mesa da cozinha', 'Sua mãe deixou na mesa da cozinha, sem comentar nada, um folheto de faculdade, um de curso técnico e a página de empregos do jornal. Depois foi regar as plantas, bem devagar.', 'Você deixou os três folhetos na mesa e foi dormir. Sua mãe parou de regar as plantas, que já boiavam.'),
   E(G => id(G) <= 21, '🥳', 'A mesma pergunta, onze vezes', 'Na festa de formatura, onze parentes fizeram a mesma pergunta em quarenta minutos. O décimo segundo está vindo na sua direção com um pratinho na mão. Melhor ter uma resposta.', '“Vou descansar um ano”, você disse. O tio do pratinho disse que também queria e ficou para o segundo bolo.'),
   E(G => id(G) <= 19 && !G.job && !(G.career && (G.career.special || G.career.music || G.career.act || G.career.fb)), '⏰', 'Segunda-feira, seis e meia', 'O despertador tocou às seis e meia, por costume. Você já estava com a mochila na mão quando lembrou: acabou a escola. Ficou em pé no meio do quarto, sem lugar nenhum para ir.', 'Você largou a mochila, desligou o despertador e voltou a dormir. Pretende repetir por um ano.'),
@@ -278,7 +278,7 @@ if (U) {
   novo((s, G) => id(G) >= 20 && V.livre(), () => ({ title: 'Bom dia, 5h12', text: 'Alguém que você conheceu numa fila manda “bom dia” com flor piscando, todo dia, às 5h12, há dois anos. Hoje são 9h40 e não chegou nada.', choices: [
     { t: 'Mandar um bom-dia primeiro', fx: () => { B.stat('karma', 4); B.stat('hap', 3); return '“Bom dia! Troquei de óculos, não achava a flor.” A flor chegou às 9h43. No dia seguinte, às 5h12, vieram duas.'; } },
     { t: 'Dormir mais um pouco', fx: () => { B.stat('hea', 1); return 'Você dormiu até as dez. No outro dia, às 5h12, a flor piscou de novo. Você nunca tinha ficado feliz de acordar a essa hora.'; } }] }));
-  novo((s, G) => id(G) >= 30, () => ({ title: 'Figurinha errada', text: 'Alguém avisou no grupo do prédio antigo que o seu Osvaldo morreu. Você foi mandar “meus sentimentos” e saiu a figurinha do bebê dançando.', choices: [
+  novo((s, G) => id(G) >= 30, () => ({ title: 'Figurinha errada', text: 'Alguém avisou num grupo antigo que morreu o dono da papelaria. Você foi mandar “meus sentimentos” e saiu a figurinha do bebê dançando.', choices: [
     { t: 'Pedir desculpa', fx: () => { B.stat('hap', -3); return 'Você escreveu um parágrafo inteiro. A viúva respondeu: “ele ia rir muito”. E mandou o bebê de volta.'; } },
     { t: 'Jogar o celular longe', fx: () => { B.stat('hap', -2); return 'Caiu no sofá, com a tela para cima. O bebê ainda dançava. Você pegou o celular dez minutos depois, com a ponta dos dedos.'; } }] }));
 }

@@ -164,7 +164,7 @@ const makeTurma = (G, s) => {
   const list = [];
   for (let i = 0; i < n; i++) list.push(mkMember({ g: gs[i] }));
   s.made = G.year; s.lastNew = G.year;
-  B.log(`Você virou ${B.g('frequentador', 'frequentadora')} do banco da praça e, sem perceber, ganhou uma turma: ${nomesTurma(list)}. Dominó às terças, fofoca todo dia. (Ações → Melhor idade)`, 'good');
+  B.log(`Você virou ${B.g('frequentador', 'frequentadora')} do banco da praça e, sem perceber, ganhou uma turma: ${nomesTurma(list)}. ${B.freshPick('sn_praca', ['Dominó às terças, fofoca todo dia.', 'Já guardam o seu lugar com uma sacola.', 'Ninguém combina a hora, e todo mundo chega às quatro.', 'O assunto é sempre quem faltou.'])} (Ações → Melhor idade)`, 'good');
   B.memory('Ganhou uma turma no banco da praça', '🪑');
 };
 // mortes e afastamentos da turma
@@ -841,7 +841,7 @@ ev({
     const p = B.npc(e.id); return p ? { p } : null;
   },
   icon: '🕊️', title: 'Homenagem',
-  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.pick(['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó durante um mês inteiro', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}. Saudade que vira conversa boa.`; }
+  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.pick(['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó durante um mês inteiro', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' Saudade que vira conversa boa.', ' Depois apareceu uma história que ninguém conhecia.', ' Teve quem jurasse ouvir a risada de sempre.', ''])}`; }
 });
 
 // ---------- aniversários com a turma (diário) ----------

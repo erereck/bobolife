@@ -24,6 +24,7 @@ const promover = () => { const j = B.G.job, d = j && !j.custom ? B.jobDef(j.id) 
 const O = () => B.o().toUpperCase();
 // menores de idade: decisões de adulto passam pelos pais, e dinheiro grande vai pra poupança
 const menor = () => B.age() < 18;
+const resp = () => { const ps = B.parents().filter(p => !p.away); return ps.length > 1 ? 'seus pais' : ps.length ? B.gp(ps[0], 'seu pai', 'sua mãe') : 'quem cuida de você'; };
 const poupanca = (o = 'cuidaram de tudo') => (menor() ? ` Como você ainda é menor de idade, seus pais ${o} e guardaram boa parte na poupança até você fazer 18.` : '');
 // mora fora da casa dos pais (casa própria, aluguel, república, ou casado)
 const moraFora = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || ((f.a_morou_sozinho || f.republica) && !f.ya_voltou_pais) || B.spouse()); };
@@ -192,7 +193,7 @@ cap(K, 1, {
   min: 5, max: 14, p: 0.035, icon: '📸', dx: 'O gato intruso na foto', title: 'Um intruso na foto',
   text: () => `Revendo as fotos do seu aniversário de ${B.age()} anos, você reparou: lá no fundo, em cima do muro, um gato frajola com uma mancha preta em formato de bigode, olhando direto pra câmera. Ninguém lembra de gato nenhum na festa.`,
   choices: [
-    { t: 'Mostrar pra família', fx: () => { avanca(K, 1); return 'Todo mundo riu: "Gato de vizinho." Só sua avó ficou olhando a foto por tempo demais, sem dizer nada.'; } },
+    { t: 'Mostrar pra família', fx: () => { avanca(K, 1); return 'Todo mundo riu: "Gato de vizinho." Só ' + B.vovo('uma tia') + ' ficou olhando a foto por tempo demais, sem dizer nada.'; } },
     { t: 'Abrir uma pasta secreta: "CASO BIGODE"', fx: () => { avanca(K, 1); put(K, 'pasta'); return 'A pasta "CASO BIGODE" tem uma foto e um desenho seu do suspeito. Por enquanto.'; } },
     { t: 'Achar que é só um gato', fx: () => { fim(K); return 'Era só um gato. Provavelmente. Você nunca mais olhou o fundo de uma foto.'; } }
   ]
@@ -223,7 +224,7 @@ cap(K, 4, {
   text: (G, c) => `Espalhando todas as fotos da sua vida no chão, você finalmente viu o padrão: o gato aparece sempre nos dias em que alguma coisa deu certo. ${c.p ? `${B.first(c.p)} ronronou no seu colo, como quem confirma.` : 'Nessa noite, ele apareceu no muro de casa, esperando você decidir o que fazer com o segredo.'}`,
   choices: [
     { t: 'Montar um álbum só com as aparições dele', fx: () => { fim(K); S('hap', 10); B.addItem({ kind: 'item', name: 'Álbum "Caso Bigode"', icon: '📔', value: P(500) }); B.memory('Montou o álbum do gato que aparece em todas as fotos', '🐈'); return ok('O álbum ficou lindo: 47 fotos, 47 gatos. Na última página, deixada em branco, apareceu uma foto que você não tirou: você, hoje, sorrindo. E ele no fundo.'); } },
-    { t: () => (menor() ? 'Contar a história num programa de mistérios (com seus pais)' : 'Vender a história pra um programa de mistérios'), fx: () => { fim(K); const v = menor() ? P(3000) : P(15000); B.money(v); B.fame(5); B.memory('Contou na TV a história do gato que aparece em todas as fotos', '📺'); return ok(`O "Bobo Mistério" fez um especial de uma hora e ${menor() ? `pagou um cachê de ${R$(v)}, com seus pais assinando a autorização e guardando quase tudo na poupança` : `te pagou ${R$(v)}`}. Na hora da exibição, o gato apareceu em todos os televisores do país por três segundos. Audiência recorde.`); } },
+    { t: () => (menor() ? `Contar a história num programa de mistérios (com ${resp()})` : 'Vender a história pra um programa de mistérios'), fx: () => { fim(K); const v = menor() ? P(3000) : P(15000); B.money(v); B.fame(5); B.memory('Contou na TV a história do gato que aparece em todas as fotos', '📺'); return ok(`O "Bobo Mistério" fez um especial de uma hora e ${menor() ? `pagou um cachê de ${R$(v)}, com ${resp()} assinando a autorização e guardando quase tudo na poupança` : `te pagou ${R$(v)}`}. Na hora da exibição, o gato apareceu em todos os televisores do país por três segundos. Audiência recorde.`); } },
     { t: 'Deixar o mistério em paz', fx: (G, c) => { fim(K); S('hap', 6); S('karma', 2); if (c.p) B.bond(c.p, 10); B.memory('Deixou em paz o gato das fotos (ele continua aparecendo)', '🐈'); return ok('Você guardou as fotos e nunca mais procurou. Ele continua aparecendo: em formaturas, casamentos e churrascos. Tem gente que tem anjo da guarda. Você tem um gato.'); } }
   ]
 });
@@ -438,14 +439,14 @@ cap(K, 3, {
   p: 0.65,
   setup: () => {
     const p = petVolta(K);
-    if (B.hasJob()) return { p, lugar: 'job', f: B.pick(['O BARCO DELE É UMA LANCHA', 'ELE NÃO LEU O RELATÓRIO', 'ESSA REUNIÃO PODIA SER UM E-MAIL']) };
+    if (B.temFirma()) return { p, lugar: 'job', f: B.pick(['O SEU BARCO É UMA LANCHA', 'NINGUÉM LEU O RELATÓRIO', 'ESSA REUNIÃO PODIA SER UM E-MAIL']) };
     if (B.inSchool()) return { p, lugar: 'escola', f: B.pick(['ELE NÃO CORRIGE OS TRABALHOS', 'A PROVA TÁ NA GAVETA DA SALA DOS PROFESSORES', 'ELE ESQUECEU A MATÉRIA']) };
     if (!emPredio(B.G)) return { p, lugar: 'rua', f: B.pick(['O PRESIDENTE DA ASSOCIAÇÃO GASTOU A VERBA DA FESTA EM CHURRASCO', 'QUEM PARA NA FRENTE DA GARAGEM DOS OUTROS É O PRESIDENTE']) };
     return { p, lugar: 'condo', f: B.pick(['O SÍNDICO GASTOU O FUNDO DE RESERVA EM PISCINA DE BOLINHA', 'QUEM PARA NA VAGA DOS OUTROS É O SÍNDICO']) };
   },
   icon: '🗣️', title: 'Sinceridade em público',
   text: (G, c) => {
-    const pre = c.lugar === 'job' ? `Você levou ${nm()} pro trabalho no "Dia do Pet". Na reunião, quando o chefe disse "estamos todos no mesmo barco"`
+    const pre = c.lugar === 'job' ? `Você levou ${nm()} pro trabalho no "Dia do Pet". Na reunião, quando a chefia disse "estamos todos no mesmo barco"`
       : c.lugar === 'escola' ? `Você levou ${nm()} pra uma apresentação de Ciências. Quando o professor disse "isso vai cair na prova"`
       : c.lugar === 'rua' ? `Você levou ${nm()} pra reunião da associação de moradores. Quando o presidente disse "as contas estão em dia"`
       : `Você levou ${nm()} pra reunião do condomínio. Quando o síndico disse "as contas estão em dia"`;
@@ -611,7 +612,7 @@ const pista = () => { const d = SUS[culp()].d; const i = soma(K, 'pistas', 1) - 
 const exF = () => (B.hasJob() ? '' : 'Mesmo longe daquela firma, você não largou o caso. ');
 const abre = () => { avanca(K, 1); put(K, 'culpado', B.pick(Object.keys(SUS))); put(K, 'pistas', 0); };
 cap(K, 1, {
-  min: 20, max: 65, p: 0.035, cond: () => B.temFirma(),
+  min: 20, max: 65, p: 0.035, cond: () => B.temFirma() && B.mesa(),
   icon: '🎂', dx: 'O sumiço do bolo na firma', title: 'O crime da copa',
   text: 'Tragédia na firma: o bolo de aniversário do Seu Agenor, que fazia 30 anos de casa, sumiu da geladeira da copa. Sobraram a caixa, um garfo e um bilhete: "Estava delicioso." O RH está em choque. Alguém precisa resolver este caso.',
   choices: [
@@ -953,7 +954,7 @@ cap(K, 3, {
 });
 cap(K, 4, {
   p: 0.7, icon: '💐', dx: 'O dia do casamento', title: 'O grande dia',
-  text: () => `Dia do casamento d${pr()} com ${par()}. ${get(K, 'salvou') ? 'Graças a você, tudo no lugar.' : 'Tudo meio improvisado, mas de pé.'} Igreja enfeitada, convidados suando, a tia chorando antes de começar. E você, de ${B.g('terno alugado', 'vestido que custou um rim')}, com uma missão: o discurso de ${B.g('padrinho', 'madrinha')}.`,
+  text: () => `Dia do casamento d${pr()} com ${par()}. ${get(K, 'salvou') ? 'Graças a você, tudo no lugar.' : 'Tudo meio improvisado, mas de pé.'} Igreja enfeitada, convidados suando, a tia chorando antes de começar. E você, de ${B.rico() ? B.g('terno feito sob medida', 'vestido feito sob medida') : B.g('terno alugado', 'vestido que custou um rim')}, com uma missão: o discurso de ${B.g('padrinho', 'madrinha')}.`,
   choices: [
     { t: 'Fazer um discurso emocionante', fx: () => {
       fim(K);
@@ -1279,7 +1280,7 @@ cap(K, 3, {
   choices: [
     { t: 'Perder a paciência de vez', fx: () => { avanca(K, 3); S('hap', -3); return `Você soltou o verbo na sala. ${Pr()} ouviu calad${pg('o', 'a')}, foi pro quarto (que era o seu escritório) e tocou moda de viola triste a noite inteira. Golpe baixo.`; } },
     { t: 'Rir da situação', fx: () => { avanca(K, 3); S('hap', 5); return 'Você riu tanto que chorou. A casa virou uma república caótica e, sinceramente, nunca foi tão animada.'; } },
-    { t: 'Convocar uma reunião de família', fx: () => { avanca(K, 3); return 'A tia veio, a avó ligou por vídeo, o tio mandou áudio de cinco minutos. Ninguém resolveu nada, mas teve bolo.'; } }
+    { t: 'Convocar uma reunião de família', fx: () => { avanca(K, 3); return 'A tia veio, ' + B.vovo('uma prima') + ' ligou por vídeo, o tio mandou áudio de cinco minutos. Ninguém resolveu nada, mas teve bolo.'; } }
   ]
 });
 cap(K, 4, {

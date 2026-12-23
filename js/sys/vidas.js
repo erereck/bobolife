@@ -386,7 +386,7 @@ if (B.DEATH) B.DEATH.push({
   id: 'cl', order: 26,
   html: G => {
     CL.registra(G); const s = G.cl || {}, L = (s.nv || []).map(CL.nomeFig).filter(Boolean), fe = (s.fe || []).map(k => X.CAPAS.find(c => c.k === k)).filter(Boolean), n = CL.total();
-    if (!n) return ''; const m = L.slice(0, 4).map(x => `${x[0]}\u00a0${esc(x[1])}`).join(' · '), r = L.length - 4;
+    if (!n || !(L.length || fe.length)) return ''; const m = L.slice(0, 4).map(x => `${x[0]}\u00a0${esc(x[1])}`).join(' · '), r = L.length - 4;
     return `<div class="cl-dx">${L.length ? `<p><b>${L.length === 1 ? 'Uma figurinha nova' : L.length + ' figurinhas novas'}</b> ${m}${r > 0 ? ` e mais ${r}` : ''}</p>` : ''}${fe.map(c => `<p class="cl-dfe">${c.i} A capa ${esc(c.n)} chegou à metade. Uma das figurinhas dela é sobre você.</p>`).join('')}<button type="button" class="btn cl-dbt" data-clabre="${fe.length ? fe[0].k : L.length ? 'album' : ''}">📚 As suas vidas · ${n}</button></div>`;
   },
   mount: root => root.querySelectorAll('[data-clabre]').forEach(b => { b.onclick = () => { B.sfx('tap'); if (CL.abre) CL.abre(b.dataset.clabre); }; })

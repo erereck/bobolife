@@ -238,9 +238,9 @@ B.on('newLife', (G, legacy, old) => {
   try {
     const cap = old.ig.cap, lu = IG.LU[old.ig.lu] || IG.LU.muro, f = old.me.g === 'f', dq = f ? 'da sua mãe' : 'do seu pai';
     const ms = (old.am.ids || []).map(i => (old.npcs || []).find(p => p.id === i)).filter(p => p && p.alive && AMIG.includes(p.rel)), ano = cap.o;
-    const papel = `“${cap.f}”`, crianca = G.me.age < 7;
-    if (ms.length) B.log(`Um mês depois do enterro, ${ms[0].first}, da turma “${old.am.nm}”, tocou a campainha com uma lata enferrujada no colo. Era para abrir em ${ano}. “A gente não quis esperar sem ${f ? 'ela' : 'ele'}.” ${crianca ? 'Leram para você o papel' : 'No papel'} ${dq}, com letra de 15 anos: ${papel}`, 'good');
-    else B.log(`Numa gaveta ${dq} havia um mapa feito à mão. Você ${crianca ? 'cresceu olhando para ele e um dia ' : ''}cavou ${lu.es}. Era uma lata de biscoito. Dentro, um papel com letra de 15 anos: ${papel}`, 'good');
+    const papel = `“${cap.f}”`, crianca = G.me.age < 7, ia = B.clamp(cap.y - old.birthYear || 15, 13, 18);
+    if (ms.length) B.log(`Um mês depois do enterro, ${ms[0].first}, da turma “${old.am.nm}”, tocou a campainha com uma lata enferrujada no colo. Era para abrir em ${ano}. “A gente não quis esperar sem ${f ? 'ela' : 'ele'}.” ${crianca ? 'Leram para você o papel' : 'No papel'} ${dq}, com letra de ${ia} anos: ${papel}`, 'good');
+    else B.log(`Numa gaveta ${dq} havia um mapa feito à mão. Você ${crianca ? 'cresceu olhando para ele e um dia ' : ''}cavou ${lu.es}. Era uma lata de biscoito. Dentro, um papel com letra de ${ia} anos: ${papel}`, 'good');
     B.memory(`Recebeu a lata da turma ${dq}`, '🍪');
   } catch (e) { console.error('ig herança', e); }
 }, 66);

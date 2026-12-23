@@ -244,7 +244,11 @@ const linhaCusto = (G, p, r, pt) => {
   const divT = irs.length ? `, ${osIrm(irs)} ${um ? 'entrou' : 'entraram'} com outra` : '';
   const fora0 = irs.length ? `, fora o que ${osIrm(irs)} ${um ? 'mandou' : 'mandaram'}` : '';
   const para = r.pl === 'cui' ? cuidA(r) : 'a casa de repouso';
-  return fp('custo', [
+  return fp('custo' + (B.rico(G) ? 'r' : ''), B.rico(G) ? [
+    `🧾 ${R$(pt.me)} da sua conta foram para ${para} ${doP(p)} este ano${fora0}. É o único gasto do ano que você nunca pediu para rever.`,
+    `🧾 Conta do ano: ${R$(pt.me)} para ${para} ${doP(p)}${fora0}. ${Ele(p)} acha caro e manda você economizar.`,
+    `🧾 Mais um ano ${deA(para)} ${doP(p)}: a sua parte foi ${R$(pt.me)}${fora0}. O gerente do banco já reconhece essa transferência de longe.`
+  ] : [
     `🧾 ${oq} custou ${R$(pt.c)} no ano. A aposentadoria ${dele(p)} pagou uma parte${divT}, e a sua ficou em ${R$(pt.me)}.`,
     `🧾 Conta do ano: ${R$(pt.me)} saíram da sua conta para ${para} ${doP(p)}${fora0}. Você chama de "boleto do amor" e paga resmungando.`,
     `🧾 ${R$(pt.me)} da sua conta foram para ${para} ${doP(p)} este ano${fora0}. A viagem de férias virou um fim de semana na praia mais perto. Valeu a troca.`,
@@ -260,9 +264,9 @@ const CUIDA = ['cui', 'casa', 'irm', 'ilpi', 'ilpp'];
 const ILPI = ['fila', 'ilpi', 'ilpp'];
 const planoTxt = (G, p, r) => {
   if (real(G)) return 'Equipe da corte';
-  if (!r.pl && moraCom(G, p)) return 'Vocês moram juntos';
+  if (!r.pl && moraCom(G, p)) return B.gpar(p, 'Vocês moram juntos', 'Vocês moram juntas');
   switch (r.pl) {
-    case 'vis': return moraCom(G, p) ? 'Vocês moram juntos' : 'Visitas e rotina';
+    case 'vis': return moraCom(G, p) ? B.gpar(p, 'Vocês moram juntos', 'Vocês moram juntas') : 'Visitas e rotina';
     case 'cui': return `Com ${cuidW(r)}${r.cn ? ' (' + r.cn + ')' : ''}`;
     case 'casa': return 'Mora com você';
     case 'irm': { const h = B.npc(r.ih); return h && h.alive ? `Mora com ${irm(h)}` : 'Mora com a família'; }
@@ -896,12 +900,12 @@ const noticia = (G, p, r, lv) => {
     `A guarda trocou a lança por um braço oferecido em cada escada. ${Ele(p)} escolhe o guarda pelo assunto.`,
     'A poltrona real ganhou almofada, apoio de pé e uma sineta. A sineta está em uso constante.'
   ])}`;
-  if (G.prison) return `✉️ Carta da família: ${quem(p)} ${lv >= 2 ? 'agora precisa de alguém por perto o dia todo' : 'passou a precisar de ajuda ' + B.pick(AJUDA)}. Por enquanto, ${quemOlha(G, p)}.`;
-  if (a < 18) return `🧓 ${QuemN(p)}, passou a precisar de ajuda ${B.pick(AJUDA)}. Você virou ${g('o encarregado', 'a encarregada')} oficial do controle remoto e das receitas.`;
+  if (G.prison) return `✉️ Carta da família: ${quem(p)} ${lv >= 2 ? 'agora precisa de alguém por perto o dia todo' : 'passou a precisar de ajuda ' + fp('ajuda', AJUDA)}. Por enquanto, ${quemOlha(G, p)}.`;
+  if (a < 18) return `🧓 ${QuemN(p)}, passou a precisar de ajuda ${fp('ajuda', AJUDA)}. Você virou ${g('o encarregado', 'a encarregada')} oficial do controle remoto e das receitas.`;
   const cuida = CUIDA.includes(r.pl) || moraCom(G, p);
-  const quemC = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn}, já está lá` : r.pl === 'casa' ? `${ele(p)} já mora com você` : r.pl === 'irm' ? 'tem gente da família por perto o dia todo' : moraCom(G, p) ? 'vocês moram juntos' : 'a casa de repouso tem gente o dia todo';
+  const quemC = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn}, já está lá` : r.pl === 'casa' ? `${ele(p)} já mora com você` : r.pl === 'irm' ? 'tem gente da família por perto o dia todo' : moraCom(G, p) ? B.gpar(p, 'vocês moram juntos', 'vocês moram juntas') : 'a casa de repouso tem gente o dia todo';
   if (lv >= 2) return `🧓 ${Quem(p)}, aos ${p.age}, agora precisa de alguém por perto o dia todo.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl === 'vis' || r.pl === 'fila' ? ' Só as visitas já não dão conta.' + dica(G) : ' Está na hora de decidir quem cuida.' + dica(G)}`;
-  return `🧓 ${QuemN(p)}, ${p.age} anos, passou a precisar de ajuda ${B.pick(AJUDA)}.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl ? '' : dica(G)}`;
+  return `🧓 ${QuemN(p)}, ${p.age} anos, passou a precisar de ajuda ${fp('ajuda', AJUDA)}.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl ? '' : dica(G)}`;
 };
 B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;
@@ -958,7 +962,9 @@ const ultimaConversa = (G, p, pl, r, junto) => {
   if (casa) return fp('ult_casa', [
     `💬 Na última manhã, ${quem(p)} reclamou que o café estava fraco e pediu mais um pão. Você vai lembrar disso toda vez que passar um café.`,
     `💬 Na última noite, ${quem(p)} ficou até tarde vendo novela com você e comentando a roupa de todo mundo. Cochilou no sofá, como sempre, e você pôs a manta ${gp(p, 'nele', 'nela')}, como sempre.`,
-    `💬 No último domingo, ${quem(p)} fez questão de mexer a panela do almoço "só para conferir o sal". Conferiu, aprovou e disse que estava quase tão bom quanto o ${dele(p)}.`
+    `💬 No último domingo, ${quem(p)} fez questão de mexer a panela do almoço "só para conferir o sal". Conferiu, aprovou e disse que estava quase tão bom quanto o ${dele(p)}.`,
+    `💬 Na última semana, ${quem(p)} resolveu te ensinar, de novo, a dobrar lençol de elástico. Você ainda não sabe.`,
+    `💬 Na véspera, ${quem(p)} perguntou se você ia demorar no mercado. Você demorou, porque tinha fila. Quando voltou, tinha café pronto e pergunta sobre a fila.`
   ]);
   if (pl === 'ilpi' || pl === 'ilpp') return `💬 Na última visita à casa de repouso, ${quem(p)} te apresentou para uma amiga como "${gen ? g('meu filho, aquele', 'minha filha, aquela') : g('meu enteado, aquele', 'minha enteada, aquela')} que eu te falei". Você nunca vai saber o que foi falado, mas, pelo sorriso, foi coisa boa.`;
   if (G.me.age < 18) return `💬 Na última noite, ${quem(p)} passou no seu quarto para dar boa-noite e reclamar da bagunça. Você reclamou de volta. Foi a última conversa, e foi do jeitinho de vocês.`;
@@ -1012,19 +1018,19 @@ if (!(B.onNpcDeath && B.onNpcDeath._cu)) {
 
 // ---------- o inventário (no ano seguinte à morte do último dos pais): cartório, a casa, a arrumação ----------
 // dinheiro: nenhum. As economias já foram divididas pelo world.js na morte; aqui só se conta como foi.
-const vendeuAntes = iv => iv.est < P(300000) && (iv.pl === 'ilpp' || (iv.pl === 'ilpi' && iv.sv >= 2));
+const vendeuAntes = iv => !B.rico() && iv.est < P(300000) && (iv.pl === 'ilpp' || (iv.pl === 'ilpi' && iv.sv >= 2));
 const casaDestino = (G, iv, p) => {
   const K = CASA(G), irs = irmaos(G);
   const fam = G.flags && G.flags.hm_casaFam != null && G.flags.hm_casaFam >= iv.y;
   if (fam) return irs.length ? `${K.A} ficou com você, que morava lá, e ${osIrm(irs)} ${irs.length > 1 ? 'assinaram' : 'assinou'} a renúncia no cartório com um suspiro coletivo.` : '';
   if ((G.assets || []).some(x => x.kind === 'casa' && /Casa da infância/.test(x.name || ''))) return 'A casa da infância já era sua desde que você comprou, e continua com as marcas de altura no batente.';
   const h = iv.pl === 'irm' && iv.ih ? B.npc(iv.ih) : null;
-  const pobre = iv.est < P(20000) || (G.cls === 'pobre' && iv.est < P(200000));
+  const pobre = !B.rico(G) && (iv.est < P(20000) || (G.cls === 'pobre' && iv.est < P(200000))); // com filho milionário, ninguém pagou aluguel por décadas
   if (iv.pl === 'casa' || iv.j) {
     const favor = iv.pl !== 'casa' && (G.flags || {}).despejoY, sp = B.spouse && B.spouse();
     const fc = favor ? `onde ${sp ? 'vocês estavam' : 'você estava'} de favor desde o despejo` : `fechad${K.o} desde que ${ele(p)} foi morar com você`;
     if (pobre) return `${K.A} ${dele(p)}, ${fc}, era alugad${K.o}. Vocês devolveram a chave ao dono, que chorou mais que muita gente no velório.`;
-    if (iv.est >= P(150000)) return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} antes da partilha. O dinheiro entrou ${iv.n === 1 ? 'nas economias' : 'nas economias divididas'}, e a samambaia da varanda foi morar com você.`;
+    if (iv.est >= P(150000) || B.rico(G)) return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} antes da partilha. O dinheiro entrou ${iv.n === 1 ? 'nas economias' : 'nas economias divididas'}, e a samambaia da varanda foi morar com você.`;
     return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} para pagar as contas do fim. O que sobrou entrou nas economias, e a samambaia da varanda foi morar com você.`;
   }
   if (h && h.alive) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com ${irm(h)}, ficou com ${gp(h, 'ele', 'ela')}, por acordo de todo mundo. Quase todo mundo.`;
@@ -1034,7 +1040,7 @@ const casaDestino = (G, iv, p) => {
   const cuidou = irs.find(x => st(G).ir[x.id] === 'a');
   if (cuidou && B.chance(0.5)) return `${K.A} ficou com ${irm(cuidou)}, que cuidou de perto até o fim: ${irs.length > 1 ? 'os outros abriram mão da parte deles no cartório. Ninguém discutiu. Quase ninguém.' : 'você abriu mão da sua parte no cartório e só pediu para ficar com o rádio.'}`;
   const ecos = iv.n === 1 ? 'nas economias' : 'nas economias divididas';
-  if (iv.est >= P(300000)) return fora(G) ? `${K.A} foi vendid${K.o} antes da partilha, e o dinheiro entrou ${ecos}. Você assinou tudo no consulado, por procuração, e pediu para alguém passar a mão no batente da porta por você.`
+  if (iv.est >= P(300000) || B.rico(G)) return fora(G) ? `${K.A} foi vendid${K.o} antes da partilha, e o dinheiro entrou ${ecos}. Você assinou tudo no consulado, por procuração, e pediu para alguém passar a mão no batente da porta por você.`
     : `${K.A} foi vendid${K.o} antes da partilha, e o dinheiro entrou ${ecos}. No dia da entrega das chaves, você passou a mão no batente da porta e foi embora devagar.`;
   return fp('casa_v', [
     `${K.A} foi vendid${K.o} para quitar o que o fim da vida deixou: hospital, farmácia, a cadeira de banho e um carnê de colchão que ninguém sabia que existia. O que sobrou entrou ${ecos}.`,
@@ -1103,7 +1109,7 @@ const alvoAdulto = G => {
   return ps.sort((a, b) => s.p[b.id].d - s.p[a.id].d)[0] || null;
 };
 B.ev({
-  id: 'cu_adulto', min: 21, max: 85, p: 0.5,
+  id: 'cu_adulto', min: 21, max: 85, p: 0.2,
   cond: G => livre(G) && !real(G) && popLivre(G) && !!alvoAdulto(G),
   setup: G => { const p = alvoAdulto(G); if (!p) return null; const s = st(G); s.pop = G.year; s.popP = p.id; rec(G, p).nv = 0; return { p, k: B.rand(0, 2) }; },
   icon: '🧓', dx: (G, c) => `Cuidar de ${c.p.first}`, title: () => g('O adulto da casa', 'A adulta da casa'),

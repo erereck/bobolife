@@ -84,7 +84,7 @@ B.on('year', G => {
       a.value = Math.round(a.value * (a.classic ? 1.04 : 0.88));
       a.cond = B.clamp((a.cond ?? 95) - B.rand(2, 6));
       if (a.cat !== 'bike') B.money(-Math.round(a.value * 0.05)); // IPVA, seguro e manutenção (antes testava a.p, que nunca existia)
-      if (a.cond < 25 && B.chance(0.2)) { const sucata = Math.round(a.value * 0.1); B.log(`Seu veículo (${a.name}) quebrou de vez e foi pro ferro-velho. O desmanche pagou ${B.fmt(sucata)} pela sucata${a.loan > 0 ? `, e o resto do financiamento (${B.fmt(a.loan)}) continua na sua conta` : ''}.`, 'bad'); B.money(sucata - (a.loan || 0)); a.loan = 0; a.junk = true; }
+      if (a.cond < 25 && B.chance(0.2)) { const sucata = Math.round(a.value * 0.1); B.log(`Seu veículo (${String(a.name).replace(/ 0km$| \([^)]*\)$/, '')}) quebrou de vez e foi pro ferro-velho. O desmanche pagou ${B.fmt(sucata)} pela sucata${a.loan > 0 ? `, e o resto do financiamento (${B.fmt(a.loan)}) continua na sua conta` : ''}.`, 'bad'); B.money(sucata - (a.loan || 0)); a.loan = 0; a.junk = true; }
     } else if (a.vol) {
       a.value = Math.max(1, Math.round(a.value * Math.exp((a.dr || 0.04) - a.vol * a.vol / 2 + B.gauss(0, a.vol)))); // média = e^dr (sem ganho "de graça" pela volatilidade)
     } else if (a.dep != null) {
@@ -105,7 +105,7 @@ B.on('year', G => {
   const car = A.cars().find(c => c.cond > 5 && c.cat !== 'bike');
   const lk = car && (car.lic === 'moto' || /moto/i.test(car.name || '')) ? 'moto' : 'carro', hasL = !!G.licenses[lk];
   if (car && B.chance(hasL ? 0.025 : 0.06) && !G.prison && !(G.space && G.space.away)) {
-    B.popup({ icon: '💥', title: 'Acidente!', text: `Você bateu seu veículo (${car.name})${hasL ? '' : ' — e nem tem habilitação'}!`, choices: [{ t: 'Ver o estrago', fx: () => {
+    B.popup({ icon: '💥', title: 'Acidente!', text: `Você bateu seu veículo (${String(car.name).replace(/ 0km$| \([^)]*\)$/, '')})${hasL ? '' : ' — e nem tem habilitação'}!`, choices: [{ t: 'Ver o estrago', fx: () => {
       const r = Math.random();
       car.cond = B.clamp(car.cond - B.rand(20, 50));
       if (!hasL && B.chance(0.5)) { B.money(-B.price(3000)); B.incFlag('noLicenseCrash'); }

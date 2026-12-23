@@ -209,13 +209,13 @@ const moveFor = (key, tr) => {
 // textos: por que mudou
 const WHY = {
   esforcado: () => 'Tanto livro, tanta hora de estudo e de trabalho... alguma coisa mudou em você.',
-  preguicoso: () => 'O sofá já tem o formato exato do seu corpo. Vocês viraram uma coisa só.',
-  bondoso: () => 'De tanto fazer o bem, virou hábito. Até os pombos da praça te reconhecem.',
+  preguicoso: () => B.freshPick('gw_pre', ['O sofá já tem o formato exato do seu corpo. Vocês viraram uma coisa só.', 'Você combinou de começar na segunda. Não disse qual.', 'O controle remoto já sabe o caminho da sua mão.', 'Você pediu a comida, e depois pediu que alguém fosse até a porta.']),
+  bondoso: () => B.freshPick('gw_bon', ['De tanto fazer o bem, virou hábito. Até os pombos da praça te reconhecem.', 'Você segura o elevador até para quem ainda está na calçada.', 'Metade da vizinhança viaja e deixa a chave com você.', 'De tanto dizer “pode deixar que eu levo”, você já conhece o peso de cada sacola da rua.']),
   malandro: () => 'Tanto "esquema" e tanta lábia... você já não sai de uma conversa sem levar vantagem.',
   encrenqueiro: () => 'Briga aqui, confusão ali... a vizinhança já atravessa a rua quando te vê.',
   carismatico: () => 'Tanta festa, tanto papo e tanto amigo: você virou a alma de qualquer rolê.',
   timido: () => `Muito tempo sozinh${B.o()}: até pedir pizza por telefone já dá frio na barriga.`,
-  otimista: () => 'Anos seguidos de felicidade deixaram marca: você passou a enxergar o lado bom de tudo.',
+  otimista: () => B.freshPick('gw_oti', ['Anos seguidos de felicidade deixaram marca: você passou a enxergar o lado bom de tudo.', 'Choveu no seu passeio e você elogiou o cheiro da terra.', 'Você anda guardando os dias bons, e a gaveta encheu.']),
   ansioso: () => 'Foram perdas, sustos e preocupações demais. Sua cabeça não desliga mais.',
   atleta: () => 'Academia, corrida, treino... seu corpo já pede exercício sozinho.',
   aventureiro: () => 'Tanta viagem e tanta loucura viraram vício: a rotina já te dá coceira.',
@@ -250,7 +250,7 @@ const offerGain = (G, mv) => {
     text: `${(WHY[mv.key] || WHY[t] || (() => 'A vida está te mudando.'))()} Você sente que está ficando ${GR.adj(t)}.`,
     choices: [
       { t: 'Abraçar a mudança', fx: () => { const r = GR.gain(t, why); if (!r) return 'No fim, você continuou do mesmo jeito.'; B.stat('hap', 2); return { t: '🧬 ' + r, c: tcls(t, true) }; } },
-      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. Quem mora com você pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', `Você avisou a si mesm${B.o()} que não ia mudar. Você entendeu e não insistiu.`, 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
+      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. O espelho pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', `Você avisou a si mesm${B.o()} que não ia mudar. Você entendeu e não insistiu.`, 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
     ]
   });
 };

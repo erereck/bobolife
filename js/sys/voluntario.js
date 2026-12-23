@@ -321,6 +321,7 @@ const VOLTA = [
   c => `Retorno ${aoO(c.o)}: mudaram a escala, o grupo do ZapZap e a cor da parede, mas a garrafa de café é a mesma.`
 ];
 // a mesma causa, em outro país: ninguém te conhece, mas o serviço é igual
+const casaDe = G => (B.sys.travel && B.sys.travel.born && B.sys.travel.born(G) === G.country ? 'De volta ao país' : 'País novo');
 const NOVO_PAIS = [
   c => `Primeiro dia ${naO(c.o)}: você contou que já fazia isso ${noP(c.de)} e, em dez minutos, tinha crachá, tarefa e um apelido que ainda não entendeu.`,
   c => `Você chegou ${proO(c.o)} já sabendo metade do serviço. A outra metade era onde ficam as coisas, e isso ninguém traz de outro país.`,
@@ -374,7 +375,7 @@ VO.escolher = async c => {
   const mh = addHours(s, f === 2 ? B.rand(40, 80) : B.rand(8, 16), G, c);
   efeito(G, c, 1);
   if (!s.mk.c1) { s.mk.c1 = G.year; hist(CAUSAS[c].i, `Começou ${naO(cx.o)}`); }
-  else hist(CAUSAS[c].i, volta ? `Voltou ${proO(cx.o)}` : deFora ? `País novo, mesma causa: ${naO(cx.o)}` : antes ? `Trocou de causa: agora ${naO(cx.o)}` : `Nova causa: ${naO(cx.o)}`);
+  else hist(CAUSAS[c].i, volta ? `Voltou ${proO(cx.o)}` : deFora ? `${casaDe(G)}, mesma causa: ${naO(cx.o)}` : antes ? `Trocou de causa: agora ${naO(cx.o)}` : `Nova causa: ${naO(cx.o)}`);
   const t = volta ? vary('volta', VOLTA, cx) : deFora ? vary('novop', NOVO_PAIS, cx) : BOAS[c](cx);
   if (mh) setTimeout(() => marcoH(mh), 0);
   return { t, icon: CAUSAS[c].i, c: 'good', keep: true };
@@ -659,7 +660,7 @@ B.on('year', G => {
     if (!s.k) s.k = G.country;
     if (s.k !== G.country) {
       const dg = c === 'abrigo' && s.dog && s.dog.st === 1 ? s.dog : null;
-      linhas.push(`País novo, mesma causa: você achou ${aO(org(c, G))} e se apresentou já sabendo o serviço.${dg ? ` ${dg.n} ficou no canil 7 de lá, promovid${dg.g === 'f' ? 'a' : 'o'} a mascote, e abana o rabo pra sua foto na recepção.` : ''}`);
+      linhas.push(`${casaDe(G)}, mesma causa: você achou ${aO(org(c, G))} e se apresentou já sabendo o serviço.${dg ? ` ${dg.n} ficou no canil 7 de lá, promovid${dg.g === 'f' ? 'a' : 'o'} a mascote, e abana o rabo pra sua foto na recepção.` : ''}`);
       if (dg) dg.st = 4;
       passagem(G, s); abrePass(G, s, c);
     }
@@ -685,7 +686,7 @@ B.on('year', G => {
       }
       if (!feito && (s.nf || 0) < 2 && B.chance(f === 2 ? 0.06 : 0.025)) { linhas.push(novoAmigo(G, s, c)); feito = true; }
       if (!feito && (s.lv || 0) < 2 && B.chance(0.04)) {
-        const fr = B.friends().filter(p => !p.vo && p.age >= 14 && Math.abs(p.age - a) < 25 && aqui(G, p));
+        const fr = B.friends().filter(p => !p.vo && p.age >= 14 && Math.abs(p.age - a) < 25 && aqui(G, p) && !((G.am && G.am.lg) || {})[p.id]);
         if (fr.length) { const p = B.pick(fr); p.vo = c; B.bond(p, 6); s.lv = (s.lv || 0) + 1; linhas.push(vary('levou', LEVOU, { p, o: org(c, G) })); feito = true; }
       }
       // placa e chave da porta dos fundos são de quem fez os anos todos no mesmo lugar
@@ -894,7 +895,7 @@ const vvN = v => (v.br ? 'Dona ' + v.n : v.n);
 B.ev({
   id: 'vo_ilpi', min: 14, max: 99, p: 0.3,
   cond: G => livre(G) && naCausa(G, 'ilpi') && !G.vo.vv,
-  setup: G => { const v = { n: br(G) ? B.pick(VV_BR) : B.firstName('f', G.country), a: B.rand(88, 93), y: G.year, st: 1, k: 0, pr: B.pick(VV_PROF), br: br(G) ? 1 : 0, k: G.country }; st(G).vv = v; return { v }; },
+  setup: G => { const v = { n: br(G) ? (l => B.pick(l.length ? l : VV_BR))(VV_BR.filter(n => !G.npcs.some(p => p.alive && p.first === n))) : B.freshName('f', G.country), a: B.rand(88, 93), y: G.year, st: 1, k: 0, pr: B.pick(VV_PROF), br: br(G) ? 1 : 0, k: G.country }; st(G).vv = v; return { v }; },
   icon: '🫖', title: 'Uma contadora de causos',
   fx: (G, c) => { const v = c.v; hist('🫖', `Conheceu ${vvN(v)}, ${v.a} anos, contadora de causos`); return `${cap(naO(org('ilpi', G)))}, você conheceu ${vvN(v)}, ${v.a} anos, ex-${v.pr}, que conta uma história nova a cada visita e jura que todas são verdade. Ninguém confere: ninguém quer descobrir.`; }
 });
@@ -1035,7 +1036,7 @@ B.ev({
   fx: G => {
     const k = G.vo.kc === 'm' ? ['um moletom de dinossauro igualzinho ao que', 'o moletom', 'um moletom'] : G.vo.kc === 'r' ? ['uma blusa igualzinha à que', 'a blusa', 'uma blusa'] : ['um casaco igualzinho ao que', 'o casaco', 'um casaco'];
     hist('🧥', `Reencontrou ${k[1]} que doou`); B.stat('hap', 4);
-    return `No ponto de ônibus, uma criança vestia ${k[0]} você doou anos atrás. De longe, deu pra ler a etiqueta: ainda tinha o seu nome escrito com caneta de tecido, do tempo da escola. A criança achou estranho você sorrir tanto pra ${k[2]}.`;
+    return `Na calçada, uma criança vestia ${k[0]} você doou anos atrás. De longe, deu pra ler a etiqueta: ainda tinha o seu nome escrito com caneta de tecido, do tempo da escola. A criança achou estranho você sorrir tanto pra ${k[2]}.`;
   }
 });
 

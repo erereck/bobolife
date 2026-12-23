@@ -144,7 +144,7 @@ const ADEUS = {
     'Você soube por outra pessoa e não soube que cara fazer.',
     'Não deu tempo de fazer as pazes. Também não deu tempo de brigar de novo.',
     'Você ensaiou por anos o que ia dizer. Ficou ensaiado.',
-    'Você não foi ao velório. Passou na frente, de ônibus, duas vezes.',
+    'Você não foi ao velório. Perguntou quem tinha ido, duas vezes.',
     'Você lembrou primeiro das coisas ruins. As boas demoraram uma semana e chegaram todas juntas.'
   ]
 };
@@ -243,10 +243,10 @@ const R = [
     'O telefone ficou mudo a semana inteira, e você estranhou.'
   ])],
   // aqui a variação vem antes: press.js lê do nome da doença até o fim da linha
-  [/^Você foi diagnosticad[oa] com .+\.$/, t => (!CF.v.livre() || (B.chance(0.3) && !GRAVE.test(t)) || (B.G.me.age >= 13 && /acne|miopia|piolho|catapora|caxumba|conjuntivite|resfriad|gripe/i.test(t)) ? null : (GRAVE.test(t) && B.G.me.age >= 13 ? cauda('dgg', [
+  [/^Você foi diagnosticad[oa] com .+\.$/, t => (!CF.v.livre() || (B.chance(0.5) && !GRAVE.test(t)) || (B.G.me.age >= 13 && /acne|miopia|piolho|catapora|caxumba|conjuntivite|resfriad|gripe/i.test(t)) ? null : (GRAVE.test(t) && B.G.me.age >= 13 ? cauda('dgg', [
     'O resultado saiu numa terça.',
     'A doutora puxou a cadeira para mais perto.',
-    'Você abriu o envelope no estacionamento e ficou um tempo com o carro desligado.',
+    'Você abriu o envelope na calçada e ficou um tempo ali, com gente desviando.',
     'Você já tinha ensaiado ouvir outra coisa.',
     'Você pediu para a médica repetir, e ela repetiu devagar.',
     'A sala era pequena e tinha uma janela. Você olhou para a janela.',
@@ -257,9 +257,9 @@ const R = [
     'Descobriram numa terça, no posto, entre uma vacina e outra.',
     'Você ouviu a palavra difícil do colo de quem levou.'
   ]) : cauda('dg', [
-    'O resultado saiu numa terça.',
+    'O exame ficou pronto na quinta, e você só foi buscar na segunda.',
     'O médico virou a tela para você.',
-    'A doutora puxou a cadeira para mais perto.',
+    'A doutora disse o nome em latim e depois em português.',
     'Você achou que era cansaço.',
     'Você abriu o envelope no estacionamento.',
     'Foram duas horas de espera para uma resposta de um minuto.',
@@ -268,7 +268,7 @@ const R = [
     'O médico escreveu o nome num papel, e por milagre deu para ler.',
     'Na internet eram doze doenças. No consultório, uma.',
     'A enfermeira chamou o seu nome inteiro.',
-    'Você já tinha ensaiado ouvir outra coisa.'
+    'Você leu o laudo de trás para a frente, e deu na mesma.'
   ])) + ' ' + t)],
   [/^(Você fez 18 e a herança que estava com seus responsáveis finalmente é sua: .+!) Use com sabedoria \(ou não\)\.$/, (t, m) => `${m[1]} ` + cauda('h18', [
     'Use com sabedoria (ou não).',

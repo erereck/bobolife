@@ -417,7 +417,7 @@ const dog = () => npcDe(K);
 const dn = () => { const d = dog(); return d ? B.first(d) : 'Caramelo'; };
 cap(K, 1, {
   min: 16, max: 75, p: 0.03, icon: '🐕', title: 'Um caramelo te escolheu',
-  text: 'Um vira-lata caramelo começou a te seguir. Até o mercado. Até o ponto de ônibus. Até a porta do banheiro da rodoviária. Ele senta, te olha e espera, como quem sabe de algo que você não sabe.',
+  text: 'Um vira-lata caramelo começou a te seguir. Até o mercado. Até a padaria. Até a porta do banheiro da rodoviária. Ele senta, te olha e espera, como quem sabe de algo que você não sabe.',
   choices: [
     { t: 'Adotar e chamar de Caramelo', fx: () => { const p = B.addPet({ species: 'Cachorro', name: 'Caramelo', g: 'm', age: 3, bond: 75 }); avanca(K, 1); put(K, 'npc', p.id); put(K, 'adotou'); S('hap', 8); return ok('O Caramelo entrou em casa como se já conhecesse cada cômodo. Escolheu o melhor lugar do sofá e nunca mais saiu de lá.'); } },
     { t: 'Dar comida, mas não adotar', fx: () => { avanca(K, 1); S('karma', 2); return 'Você passou a andar com ração no bolso. Ele passou a dormir no seu capacho, feito porteiro de quatro patas.'; } },
@@ -1129,7 +1129,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.6, icon: '🪟', dx: 'O pato voltou', title: 'Ele voltou',
-  text: () => `${B.cap(B.anos(B.G.year - (get(K, 'y') || B.G.year - 1)))} depois, num dia importante (${B.age() < 18 ? 'a apresentação de fim de ano da escola' : B.hasJob() ? 'a reunião mais importante do ano' : 'uma entrevista de emprego'}), lá estava ele na janela: o pato da cicatriz. Ninguém sabe como chegou ao terceiro andar. Ele grasnou uma vez. Só uma. Pra você.`,
+  text: () => `${B.cap(B.anos(B.G.year - (get(K, 'y') || B.G.year - 1)))} depois, num dia importante (${B.age() < 18 ? 'a apresentação de fim de ano da escola' : B.hasJob() ? 'a reunião mais importante do ano' : B.comum() ? 'uma entrevista de emprego' : 'uma reunião com três advogados'}), lá estava ele na janela: o pato da cicatriz. Ninguém sabe como chegou ao terceiro andar. Ele grasnou uma vez. Só uma. Pra você.`,
   choices: [
     { t: 'Fingir que não viu', fx: () => { avanca(K, 2); return 'Você ignorou o pato. O pato não te ignorou: ficou na janela a tarde toda, julgando cada palavra sua.'; } },
     { t: 'Jogar milho (pão faz mal pra pato!)', fx: () => { avanca(K, 2); soma(K, 'paz', 1); return 'O pato comeu o milho, olhou pra você e, pela primeira vez, não bicou ninguém. Progresso.'; } },
@@ -1176,7 +1176,7 @@ const nm = () => get(K, 'nome') || 'Capitão Richard';
 const rota = () => get(K, 'rota');
 const perdeu = () => get(K, 'perdeu') || 0;
 cap(K, 1, {
-  min: 30, max: 85, p: 0.03,
+  min: 30, max: 85, p: 0.03, cond: () => !B.partner(),
   setup: () => { const g = gAmor(); const [n, d] = B.pick(PERF[g]); return { g, n, d }; },
   icon: '💘', dx: 'O amor virtual', title: 'Uma solicitação de amizade',
   text: (G, c) => `Uma solicitação de amizade no Bobogram: ${c.n}, ${c.d}. A foto parece capa de revista. A primeira mensagem: "Olá querid${B.o()}, eu ver seu perfil e meu coração bater forte. Deus abençoe."`,
@@ -1449,7 +1449,7 @@ const xo = () => B.gp(ex(), 'o', 'a');
 // o ex só continua chefe se você ainda estiver no mesmo emprego do capítulo 1
 const temEx = () => B.hasJob() && !!ex() && (!get(K, 'job') || B.G.job.id === get(K, 'job'));
 cap(K, 1, {
-  min: 22, max: 60, p: 0.035, cond: () => B.hasJob() && B.npcs('ex').length > 0,
+  min: 22, max: 60, p: 0.035, cond: () => B.temFirma() && B.mesa() && B.npcs('ex').length > 0,
   setup: () => { const p = one(B.npcs('ex')); return p ? { ex: p } : null; },
   icon: '😳', dx: 'Ex na chefia', title: (G, c) => B.gp(c.ex, 'O novo chefe', 'A nova chefe'),
   text: (G, c) => `Reunião geral: "Pessoal, conheçam ${B.gp(c.ex, 'o novo diretor', 'a nova diretora')}!" E entrou na sala... ${B.name(c.ex)}. ${B.gp(c.ex, 'Seu ex', 'Sua ex')}. ${B.gp(c.ex, 'Ele', 'Ela')} te viu, travou e derrubou café no próprio crachá.`,
@@ -1553,6 +1553,7 @@ cap(K, 4, {
 // ======================================================================
 {
 const K = 'baile';
+const semOutro = () => { const a = B.sys.avos, f = B.G.vh && a && a.fio && a.fio('amor'); return !B.partner() && !(f && !f.d && B.G.year - f.y <= 7); }; // o amor das palavras cruzadas (avos_fios.js) não corre junto
 const nm = () => get(K, 'nome') || 'Ademir';
 const ng = (m, f) => gg(get(K, 'g'), m, f);
 const tit = () => `${ng('Seu', 'Dona')} ${nm()}`;
@@ -1560,7 +1561,7 @@ const rv = () => `${B.g('Seu', 'Dona')} ${get(K, 'rival') || B.g('Osmar', 'Iolan
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); put(K, 'rival', c.r); put(K, 'pts', 0); };
 const idade = () => Math.max(60, B.age() + B.rand(-4, 4));
 cap(K, 1, {
-  min: 62, max: 90, p: 0.035, cond: () => !B.partner(),
+  min: 62, max: 90, p: 0.035, cond: semOutro,
   setup: () => { const g = gAmor(); const n = B.pick(VELHOS[g]); const r = B.pick(VELHOS[B.me().g].filter(x => x !== n)); return { g, n, r }; },
   icon: '💃', title: 'O Baile da Terceira Idade',
   text: (G, c) => `No Baile da Terceira Idade do Clube dos Comerciários, ${gg(c.g, 'Seu', 'Dona')} ${c.n} te tirou pra dançar um forró. Dois pra lá, dois pra cá, e ${gg(c.g, 'ele', 'ela')} disse no seu ouvido: "Faz 30 anos que eu não piso no pé de ninguém com tanto gosto."`,
@@ -1571,7 +1572,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.65, icon: '🎂', dx: 'Concorrência no baile', title: 'Concorrência no clube',
+  p: 0.65, cond: semOutro, icon: '🎂', dx: 'Concorrência no baile', title: 'Concorrência no clube',
   text: () => `Problema: ${rv()}, ${B.g('o galã', 'a diva')} do clube, também está de olho em ${tit()}. Leva bolo de fubá todo sábado e dança bolero como ninguém.`,
   choices: [
     { t: () => `Fazer aula de dança escondid${B.o()}`, fx: () => { avanca(K, 2); B.skill('danca', 10); soma(K, 'pts', 1); return `Três aulas por semana com um professor de 25 anos que te chama de "${B.g('campeão', 'campeã')}". Seus quadris voltaram aos 25 anos.`; } },
@@ -1580,7 +1581,7 @@ cap(K, 2, {
   ]
 });
 cap(K, 3, {
-  p: 0.65, icon: '🚌', title: 'Excursão pra Caldas Novas',
+  p: 0.65, cond: semOutro, icon: '🚌', title: 'Excursão pra Caldas Novas',
   text: () => `O clube organizou uma excursão de ônibus pra Caldas Novas. ${tit()} guardou um lugar do seu lado e trouxe uma garrafinha de licor de jabuticaba "pra viagem".`,
   choices: [
     { t: 'Sentar do lado e segurar a mão no túnel', fx: () => { avanca(K, 3); soma(K, 'pts', 1); S('hap', 8); return 'O túnel durou 12 segundos. A mão ficou dada pelas seis horas seguintes.'; } },

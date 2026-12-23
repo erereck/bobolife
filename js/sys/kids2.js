@@ -204,8 +204,9 @@ B.on('afterYear', G => {
     const d = kd(k); // adulto sem p.kd (herdeiro, save antigo) já nasce aqui com path 'old': não reescreve a história
     if (k.married && !k.rlMoved) k.rlMoved = true;
     if (k.age === 18 && !k.rlMoved && saiu18(G, k)) { k.rlMoved = true; d.saiu = G.year; }
+    if (!k.married && k.age >= 24 && k.age <= 40 && !d.m.casamento && !naVida({ id: 'casamento' }) && !royal(k) && B.chance(0.08)) { k.married = true; d.m.casamento = G.year; B.stat('hap', 6); } // nesta vida o casamento dos filhos vai para o diário
     // genro/nora para quem casou por outro caminho (sem par registrado)
-    if (k.married && k.age >= 18 && !k.kdSpouse && !royal(k)) { const s = makeSpouse(k); B.log(`${via()}${k.first} e ${s.first} oficializaram a união: você ganhou ${B.gp(s, 'um genro', 'uma nora')}.`); }
+    if (k.married && k.age >= 18 && !k.kdSpouse && !royal(k)) { const s = makeSpouse(k); B.log(`${via()}${k.first} e ${s.first} oficializaram a união: você ganhou ${B.gp(s, 'um genro', 'uma nora')}.`, 'good'); if (d.m.casamento === G.year) B.memory(`Casamento de ${k.first} e ${s.first}`, '💒', k.id); }
     if (!k.married && k.kdSpouse) divorceKid(k);
     if (royal(k) || k.age < 18) continue;
     // adulto sem história conhecida (neto que virou filho no legado) e sem ocupação: um emprego que não exige diploma
@@ -276,11 +277,13 @@ B.on('newLife', (G, legacy, old) => {
 // ======================================================================
 // FÁBRICA DE MARCOS (um por filho; no máximo 1 popup + 1 nota por ano somando todos)
 // ======================================================================
+// dos três grandes marcos dos filhos, dois viram cena em cada vida; o outro segue no diário, como já acontecia com quem ficava sem popup
+const GR = ['kd_enem', 'kd_formatura', 'kd_casamento'], naVida = d => !GR.includes('kd_' + d.id) || !B.frescor || !B.frescor.cota || B.frescor.cota('filhos', GR, B.chance(0.7) ? 2 : 1).includes('kd_' + d.id);
 const kev = def => {
   const auto = !def.choices;
   const cands = G => B.kids().filter(k => k.age >= def.ka && k.age <= def.kb && !did(k, def.id) && (def.royalOk || !royal(k)) && (!def.ok || def.ok(k, G)));
   const free = G => { const s = st(); return auto ? s.a !== G.year : s.p !== G.year; };
-  const ready = G => free(G) && (!def.here || here()) && (!def.cond || def.cond(G));
+  const ready = G => free(G) && naVida(def) && (!def.here || here()) && (!def.cond || def.cond(G));
   const e = {
     id: 'kd_' + def.id, min: def.min ?? 26, max: def.max ?? 115, once: false, prison: !!def.prison, space: !!def.space, icon: def.icon, // space: também acontece com você em Marte (texto adaptado)
     cond: G => ready(G) && cands(G).length > 0,
@@ -381,12 +384,12 @@ kev({
   ctx: k => {
     const d = kd(k);
     if (!B.chance(wantP(k))) { const t = pickTech(); return { kind: 'nao', t, tv: P$((t ? t.cost : 6000) * ((t && t.yrs) || 2)), plano: B.pick(['trabalhar e juntar dinheiro', `ser ${B.gp(k, 'influenciador', 'influenciadora')} de receitas de miojo`, 'abrir uma loja de capinhas de celular', 'tirar um "ano sabático" (no sofá)']) }; }
-    const m = pickMajor(k);
-    return { kind: B.chance(fedP(k, m, d.bonus)) ? 'fed' : 'priv', m, cost: P$(m.cost) };
+    const m = pickMajor(k), fed = B.chance(fedP(k, m, d.bonus));
+    return { kind: fed ? 'fed' : 'priv', m, cost: P$(m.cost), gr: fed ? B.freshPick('kd_enem', ['gritou tão alto que o vizinho mandou mensagem perguntando se tinha sido gol', 'atualizou a página mais onze vezes, para ver se mudava', 'leu o próprio nome em voz alta três vezes. Na terceira, acreditou', 'saiu correndo pela casa e voltou com um pé só de chinelo']) : '' };
   },
   text: (G, c) => {
     const k = c.k;
-    if (c.kind === 'fed') return c.far ? `Você soube pela tia, no grupo da família, que ${k.first} passou em ${c.m.name} na ${pubName()}. ${Ele(k)} não te contou. Mas você está orgulhos${B.o()} mesmo assim.` : `Saiu o resultado: ${k.first} passou em ${c.m.name} na ${pubName()}! ${Ele(k)} gritou tão alto que o vizinho mandou mensagem perguntando se tinha sido gol.`;
+    if (c.kind === 'fed') return c.far ? `Você soube pela tia, no grupo da família, que ${k.first} passou em ${c.m.name} na ${pubName()}. ${Ele(k)} não te contou. Mas você está orgulhos${B.o()} mesmo assim.` : `Saiu o resultado: ${k.first} passou em ${c.m.name} na ${pubName()}! ${Ele(k)} ${c.gr}.`;
     if (c.kind === 'priv') return c.far ? `${k.first} mandou, seco: "Não passei ${fedW()}. Passei em ${c.m.name} numa particular: ${R$(c.cost)} por ano. Faço o quê?" Foi a mensagem mais longa do semestre.` : `Saiu o resultado: ${k.first} não passou em ${c.m.name} ${fedW()}, mas foi aprovad${o(k)} numa faculdade particular. A mensalidade: ${R$(c.cost)} por ano. ${Ele(k)} te olha com cara de quem já fez a conta.`;
     return c.far ? `${k.first} avisou no grupo da família — não pra você, pro grupo — que faculdade não é pra ${ele(k)} agora. O plano é ${c.plano}.` : `${k.first} terminou a escola e anunciou: faculdade não é pra ${ele(k)} agora. O plano é ${c.plano}.`;
   },
@@ -431,7 +434,7 @@ kev({
   id: 'cnh', ka: 18, kb: 19, q: 0.6, here: true, royalOk: true, min: 30, icon: '🪪', title: 'Carteira de motorista',
   ok: k => !kd(k).cnh,
   ctx: () => ({ v: P$(3500), taxa: P$(900), car: temCarro() }),
-  text: (G, c) => c.far ? `${c.k.first} mandou o print do agendamento do exame de direção. Não disse mais nada. Talvez seja um pedido de ajuda.` : `${c.k.first} fez 18 anos e só fala de uma coisa: a carteira de motorista. "Agora eu posso, né?" ${c.car ? 'Você sentiu o seguro do carro subir só de ouvir.' : 'Nem tem carro em casa, mas o sonho é grande.'}`,
+  text: (G, c) => c.far ? `${c.k.first} mandou o print do agendamento do exame de direção. Não disse mais nada. Talvez seja um pedido de ajuda.` : `${c.k.first} ${c.k.age === 18 ? 'fez' : 'está com'} ${c.k.age} anos e só fala de uma coisa: a carteira de motorista. "Agora eu posso, né?" ${c.car ? 'Você sentiu o seguro do carro subir só de ouvir.' : 'Nem tem carro em casa, mas o sonho é grande.'}`,
   choices: [
     { t: (G, c) => `Pagar a autoescola (${R$(c.v)})`, cond: (G, c) => cash(c.v), fx: (G, c) => {
       if (!B.pay(c.v)) return { t: 'O dinheiro não fechou. Fica pro ano que vem.' };

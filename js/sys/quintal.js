@@ -416,7 +416,7 @@ const imag = f => ({ first: AMI[f.i].n, g: AMI[f.i].g, im: 1 });
 const amiVivo = G => { const a = est(G).a; return a && AMI[a.i] && !a.x ? a : null; };
 Q.ami = G => est(G).a || null;
 
-Q.pop({ id: 'ami', fixo: 1, min: 3, max: 6, p: 0.6, ic: '🪑', dx: 'Amigo imaginário', t: 'A cadeira vazia', ry: 1,
+Q.pop({ id: 'ami', fixo: 1, min: 3, max: 6, p: 0.2, ic: '🪑', dx: 'Amigo imaginário', t: 'A cadeira vazia', ry: 1,
   cond: G => !est(G).a && !(G.inf && G.inf.ami),
   setup: G => {
     const s = est(G), L = Object.keys(AMI).filter(k => !s.av || s.av.i !== k), n = B.fresco ? () => B.fresco('in_am', L.map((_, i) => i)) : () => B.rand(0, L.length - 1);
@@ -505,8 +505,8 @@ for (const [a, b] of PARES) { veto(a, G => novaInf(G) && G.me.age < 12 && G.evDo
 const MENOS = 0.45;
 for (const e of B.EVENTS) {
   if (!e || !e.choices || !/^(k_|sc_|rz_|if_)/.test(e.id) || (e.max == null ? 130 : e.max) > 17) continue;
-  let p0 = e.p; if (typeof p0 !== 'number') continue;
-  Object.defineProperty(e, 'p', { configurable: true, enumerable: true, set: v => { p0 = v; }, get: () => { const G = B.G; return typeof p0 === 'number' && G && G.me && G.me.age >= 5 && G.me.age < 12 && novaInf(G) ? p0 * MENOS : p0; } });
+  let p0 = e.p; if (typeof p0 !== 'number') continue; const g0 = (Object.getOwnPropertyDescriptor(e, 'p') || {}).get, le = () => (g0 ? g0.call(e) : p0); // chance que é função continua função (o dente de leite tinha ficado em zero)
+  Object.defineProperty(e, 'p', { configurable: true, enumerable: true, set: v => { p0 = v; }, get: () => { const G = B.G, p = le(); return typeof p === 'number' && G && G.me && G.me.age >= 5 && G.me.age < 12 && novaInf(G) ? p * MENOS : p; } });
 }
 // dos 5 aos 11, no máximo uma dessas por ano: a segunda cena do ano, se houver, é do quintal (ou capítulo de história)
 {

@@ -14,12 +14,13 @@ const pessoa = r => { const l = CL.lapide(r); return { l, av: l ? { id: 'c' + l.
 
 // A PRATELEIRA
 const LOMBO = ['#d9534f', '#2f7dd1', '#2f9e6b', '#8a5cd6', '#c9741a', '#3b4a6b', '#b8407a', '#177e89', '#6b5b3e', '#4c6b2f'];
+const gatoJ = n => (B.sys.gato && B.sys.gato.estante ? B.sys.gato.estante(n) : ''); // o último gato das sete vidas (js/sys/gato.js)
 const estante = L => {
   const n = L.length, tam = n <= 10 ? 0 : n <= 40 ? 1 : 2, alt = [118, 92, 66][tam], bs = L.slice().reverse().map((r, i) => {
     const h = parseInt(r.h, 36), w = [22 + r.a * 0.2, 13 + r.a * 0.14, 5 + r.a * 0.07][tam], a = alt - (h % 5) * [6, 4, 3][tam], nome = tam === 0 || (tam === 1 && w >= 17);
     return `<i class="cl-b${r.w >= 1e6 || r.fam >= 5 ? ' ouro' : ''}${r.mk === 'e' ? ' par' : ''}" data-h="${r.k}" style="width:${w.toFixed(1)}px;height:${a}px;background-color:${LOMBO[(h >> 3) % LOMBO.length]}">${nome ? `<em>${esc(r.n)}</em>` : ''}</i>`;
   }).join('');
-  return `<div class="cl-est t${tam}" role="img" aria-label="Estante com ${n === 1 ? 'um livro' : n + ' livros'}, um para cada vida. Quanto mais longa a vida, mais grosso o livro." style="--cl-a:${alt + 17}px">${bs}${n < 6 ? `<i class="cl-pl" aria-hidden="true">${n < 3 ? '🐈' : '🪴'}</i>` : ''}</div>`;
+  return `<div class="cl-est t${tam}" role="img" aria-label="Estante com ${n === 1 ? 'um livro' : n + ' livros'}, um para cada vida. Quanto mais longa a vida, mais grosso o livro." style="--cl-a:${alt + 17}px">${bs}${gatoJ(n) || (n < 6 ? `<i class="cl-pl" aria-hidden="true">${n < 3 ? '🐈' : '🪴'}</i>` : '')}</div>`;
 };
 const recordes = L => {
   const I = L.filter(r => r.mk !== 'e' && r.mk !== 'g'), F = I.filter(r => !r.pc), o = []; if (I.length < 2) return o;
@@ -47,7 +48,7 @@ let frases = null;
 const linhaDe = r => { const L = CL.vidas(); if (!frases || frases.L !== L) { const u = new Set(), m = {}; for (let i = L.length - 1, n = 0; i >= 0; i--, n++) { if (n % 30 === 0) u.clear(); m[L[i].k] = CL.linha(L[i], u); } frases = { L, m }; } return frases.m[r.k] || ''; };
 const prateleira = () => {
   const L = CL.vidas(), m = CL.M(), n = CL.total(), itens = [];
-  if (!n) return [{ html: `<div class="cl-vaz"><div class="cl-est t0" style="--cl-a:130px" aria-hidden="true"><i class="cl-pl">🐈</i></div><h4>Nenhuma vida terminada ainda</h4><p>${B.G && !B.G.dead ? `${esc(B.G.me.first)} continua por aí, então a prateleira pode esperar.` : 'Cada vida que você viver vira um livro aqui.'} Por enquanto, quem usa o espaço é o gato.</p></div>` }];
+  if (!n) return [{ html: `<div class="cl-vaz"><div class="cl-est t0" style="--cl-a:130px" aria-hidden="true">${gatoJ(0) || '<i class="cl-pl">🐈</i>'}</div><h4>Nenhuma vida terminada ainda</h4><p>${B.G && !B.G.dead ? `${esc(B.G.me.first)} continua por aí, então a prateleira pode esperar.` : 'Cada vida que você viver vira um livro aqui.'} Por enquanto, quem usa o espaço é o gato.</p></div>` }];
   itens.push({ html: estante(L) + `<p class="cl-res">${vidasN(n)}, ${CL.contas().anos.toLocaleString('pt-BR')} anos vividos${n === 1 ? '. O gato ainda tem espaço.' : ''}</p>` });
   if (m.q && (m.hv || 0) < 3) itens.push({ html: `<p class="cl-hon">${m.q === 1 ? 'Da vida que você já tinha vivido, o jogo só guardou a lápide' : `Das vidas que você já tinha vivido, o jogo só guardou ${m.q} lápides`} e as conquistas. ${m.r ? `Deu para recuperar ${m.r === 1 ? 'uma figurinha' : m.r + ' figurinhas'}.` : ''} O resto começa a contar agora.</p>` });
   const R = recordes(L); if (R.length) itens.push({ html: `<div class="cl-rec">${R.slice(0, recs ? 99 : 4).map(x => `<div><i aria-hidden="true">${x[0]}</i><span>${x[1]}</span><b>${esc(x[2])}</b></div>`).join('')}${R.length > 4 ? `<button type="button" data-clrec aria-expanded="${recs}">${recs ? 'Só os primeiros' : `Mais ${R.length - 4}`}</button>` : ''}</div>` });

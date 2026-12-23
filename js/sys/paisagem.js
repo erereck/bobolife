@@ -387,7 +387,7 @@ const monta = () => {
 const atual = ja => {
   if (!temDom() || !B.ui || B.ui.cur !== 'game' || !B.G || !B.G.me) return; if (!el && !monta()) return; if (fechada()) return; if (B.G.dead) return;
   let k; try { k = assina(B.G); } catch (e) { return; } if (k === chave) return; const nova = !chave || ja; chave = k; calaBoca();
-  clearTimeout(pend); if (nova) { pend = 0; pinta(); dica(); } else pend = setTimeout(() => { pend = 0; if (B.ui.cur === 'game') pinta(); }, 60);
+  clearTimeout(pend); if (nova) { pend = 0; const v = vez; if (larg) pinta(); else quadro(() => setTimeout(() => { if (v === vez) pinta(); })); dica(); } else pend = setTimeout(() => { pend = 0; if (B.ui.cur === 'game') pinta(); }, 60);
 };
 VI.atual = atual;
 const dica = () => { if (cfg().janelaDica || !B.G || B.G.me.age > 60) return; cfg().janelaDica = 1; if (B.saveMeta) B.saveMeta(); setTimeout(() => { if (dAtual && bolha && bolha.hidden && B.ui.cur === 'game') diz('Esta é a sua janela. Ela cresce com você, e quase tudo nela responde ao toque.', 50); }, 900); };
@@ -502,11 +502,11 @@ const guarda = async (G, J, btn) => {
 };
 B.DEATH.push({
   id: 'vi_janelas', order: 6,
-  html: G => { if (!G || !G.me) return ''; const n = seg(() => janelas(G).length, 0); return n < 2 ? '' : `<section class="vi_fim" aria-label="As janelas da sua vida"><h3>As janelas da sua vida</h3><div class="vi_tela" aria-hidden="true"></div><div class="vi_trilho" aria-hidden="true"><i class="vi_bar"></i></div><p class="vi_cap" aria-live="off"></p><div class="vi_bts"><button type="button" class="btn" data-vi="play">▶ Passar as janelas</button><button type="button" class="btn" data-vi="folha">Todas juntas</button><button type="button" class="btn" data-vi="guarda">Guardar imagem</button></div><div class="vi_folha" hidden></div></section>`; },
+  html: G => { if (!G || !G.me) return ''; const n = seg(() => janelas(G).length, 0); return n < 2 ? '' : `<section class="vi_fim" aria-label="As janelas da sua vida"><h3>As janelas da sua vida</h3><div class="vi_tela" aria-hidden="true"></div><div class="vi_trilho" aria-hidden="true"><i class="vi_bar"></i></div><p class="vi_cap" aria-live="off"></p><div class="vi_bts"><button type="button" class="btn" data-vi="play">▶ Passar</button><button type="button" class="btn" data-vi="folha">Todas juntas</button><button type="button" class="btn" data-vi="guarda" hidden>Guardar imagem</button></div><div class="vi_folha" hidden></div></section>`; },
   mount: (box, G) => {
     if (!temDom()) return; const J = janelas(G), sec = box.querySelector('.vi_fim'); if (!sec || J.length < 2) return; const dz = document.querySelector('#scr-death .dz'), alvo = dz && dz.querySelector('.ribbons'); if (alvo) alvo.insertAdjacentElement('afterend', box);
     const quieto = parado(); passa(sec, J, quieto ? J.length - 2 : 0, false);
-    sec.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (B.sfx) B.sfx('tap'); if (b.dataset.vi === 'play') { sec.classList.remove('acabou'); b.textContent = quieto ? 'Próxima janela' : '↺ Do começo'; passa(sec, J, quieto && sec._i < J.length - 1 && sec._q ? sec._i + 1 : 0, !quieto); sec._q = 1; } else if (b.dataset.vi === 'folha') folha(sec, J); else if (b.dataset.vi === 'guarda') guarda(G, J, b); else if (b.dataset.j) { passa(sec, J, +b.dataset.j, false); sec.scrollIntoView({ block: 'nearest' }); } });
+    sec.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (B.sfx) B.sfx('tap'); if (b.dataset.vi === 'play') { sec.classList.remove('acabou'); b.textContent = quieto ? 'Próxima janela' : '↺ Do começo'; passa(sec, J, quieto && sec._i < J.length - 1 && sec._q ? sec._i + 1 : 0, !quieto); sec._q = 1; } else if (b.dataset.vi === 'folha') { folha(sec, J); sec.querySelector('[data-vi=guarda]').hidden = sec.querySelector('.vi_folha').hidden; } else if (b.dataset.vi === 'guarda') guarda(G, J, b); else if (b.dataset.j) { passa(sec, J, +b.dataset.j, false); sec.scrollIntoView({ block: 'nearest' }); } });
     if (!quieto && 'IntersectionObserver' in window) { const ob = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); filme = setTimeout(() => { if (sec.isConnected && !sec._i) { const b = sec.querySelector('[data-vi=play]'); if (b) b.textContent = '↺ Do começo'; passa(sec, J, 1, true); } }, 1300); } }, { threshold: 0.75 }); ob.observe(sec.querySelector('.vi_tela')); }
   }
 });
@@ -567,7 +567,7 @@ B.css(`
 @keyframes vi_entra2{from{opacity:0}to{opacity:1}}
 .vi_trilho{height:4px;border-radius:4px;background:#ffffff1f;margin:8px 0 0;overflow:hidden}.vi_bar{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
 .vi_cap{margin:7px 0 10px;min-height:40px;color:#fff;font:600 13px/1.35 var(--f-b)}.vi_cap b{display:block;font:600 17px var(--f-t);color:var(--sun)}.vi_cap span{opacity:.85}
-.vi_bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vi_bts .btn{box-shadow:inset 0 0 0 2px #ffffff2e;margin:0;min-height:46px;font-size:15px;padding:8px 10px}.vi_bts .btn:first-child{grid-column:1/-1}
+.vi_bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vi_bts .btn{box-shadow:inset 0 0 0 2px #ffffff2e;margin:0;min-height:46px;font-size:15px;padding:8px 10px}.vi_bts .btn:last-child{grid-column:1/-1}
 .vi_folha{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.vi_folha[hidden]{display:none}
 .vi_m:last-child:nth-child(odd),.vi_m:first-child:nth-last-child(even),.vi_m:first-child:nth-last-child(even)~.vi_m:last-child{grid-column:1/-1}
 .vi_m{padding:0;background:none;color:#fff;text-align:left;cursor:pointer;min-width:0}.vi_mq{display:block;aspect-ratio:332/92;border-radius:7px;overflow:hidden;background:#2a2640}

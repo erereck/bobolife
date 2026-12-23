@@ -8,6 +8,8 @@
       no contexto do popup (c.cf), então salva, recarrega e valida como sempre.
    3. ECO. Raro, no máximo um por vida: alguém ou alguma coisa de uma vida sua que já acabou (frescor_eco.js).
 
+   4. FIOS. Cada vida sorteia quais histórias longas vai ter (turma, rua, rival, lata...). Ver CF.fio.
+
    Vida: G.cf = { id, u: marcas de 3 letras do que já apareceu nesta vida, ec: o eco desta vida }.
    Entre vidas: B.meta.cf = { v: [[id, u], ...] }, da mais recente para a mais antiga, com teto. Some sem problema ao apagar os dados. */
 'use strict';
@@ -15,11 +17,15 @@
 const B = window.B;
 if (!B || !B.on || !B.fireEvent) return;
 const CF = B.frescor = B.sys.frescor = {};
+// "sua avó" só se houver uma viva; senão, outra pessoa da casa ou da rua (textos antigos de js/events)
+// quem passou dos 24 sem nunca ter tido par: o encontro que a vida já oferece dá certo mais vezes (sem popup a mais)
+B.tarda = p => p + (B.G.me.age >= 24 && !B.G.npcs.some(n => /^(namorado|noivo|conjuge|ex|amante)$/.test(n.rel)) ? 0.19 : 0);
+B.vovo = (alt = 'a vizinha') => (B.npcs('avo').some(p => p.g === 'f') ? 'sua avó' : alt);
 
 // ======================================================================
 // MEMÓRIA
 // ======================================================================
-const NUNCA = 99, VIDAS = 9, TETO = 1500, NESTA = 420; // vidas lembradas, marcas somadas das vidas passadas, marcas da vida atual
+const NUNCA = 99, VIDAS = 24, TETO = 2700, NESTA = 480; // vidas lembradas, marcas somadas das vidas passadas, marcas da vida atual
 const ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const conta = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; h = (h ^ (h >>> 15)) >>> 0; return ABC[h & 63] + ABC[(h >>> 6) & 63] + ABC[(h >>> 12) & 63]; };
 const MARCAS = new Map(), marca = s => { let h = MARCAS.get(s); if (h === undefined) { if (MARCAS.size > 6000) MARCAS.clear(); MARCAS.set(s, h = conta(s)); } return h; }; // as mesmas milhares de chaves voltam todo ano
@@ -75,15 +81,55 @@ const hFim = G => { try { if (G && G.me && (G.dead || G.me.age % 4 === 0)) guard
 hFim.afterDeath = true;
 B.on('afterYear', hFim, 990);
 B.on('death', () => { try { guarda(); } catch (e) { console.error('frescor morte', e); } }, 90);
-B.on('newLife', () => { mem = null; }, 1);
+B.on('newLife', G => { mem = null; if (G) G.rt = {}; }, 1);
+
+// ======================================================================
+// OS FIOS DA VIDA (G.rt)
+// Toda vida tinha a mesma cena na rua aos 8, a mesma turma aos 12 e a mesma lata aos 15. Agora cada uma sorteia os seus fios aos 5 anos
+// (antes disso o jogo pode estar só com os arquivos do berço), e o fio da vida passada quase nunca volta na seguinte.
+// CF.fio(k): a idade em que o fio começa (1 = quando der), ou 0 se esta vida não tem. Save da 13 não tem G.rt e fica com todos, na idade de lá.
+// ======================================================================
+// e: eventos que abrem o fio (a memória entre vidas já lembra deles) · v: idade de sempre · a: idades possíveis, com peso
+const FIOS = {
+  turma: { e: ['ig_turma'], v: 12, a: [[12, 5], [13, 3], [14, 2]] }, rua: { e: ['bz_oito'], v: 8, a: [[7, 2], [8, 3], [9, 3], [10, 2]] },
+  rival: { e: ['pastel', 'vulcao', 'penalti', 'caneta', 'etiqueta', 'moletom'].map(k => 'rv_' + k) }, lata: { e: ['ig_lata'], v: 15, a: [[15, 5], [16, 3], [17, 2]] },
+  moda: { e: ['in_moda'] }, vaga: { e: ['ph_vaga'] }, amor: { e: ['ph_amor'] }, frase: { e: ['sz_frase'] },
+  onibus: { e: ['sz_on'], v: 8, a: [[7, 2], [8, 3], [9, 3], [10, 3], [11, 2]] }
+};
+const GRANDES = ['turma', 'rua', 'rival']; // toda vida tem um; uma em cada cinco tem dois
+const tece = (G, r) => {
+  const h = {}; for (const k in FIOS) h[k] = Math.min(...FIOS[k].e.map(i => ha('e:' + i))); // há quantas vidas
+  const vem = k => B.chance(h[k] <= 1 ? 0.2 : 0.6);
+  const L = GRANDES.map(k => [Math.pow(Math.random(), 1 / ([1, 0.15, 0.6][h[k]] || 1)), k]).sort((x, y) => y[0] - x[0]).slice(0, B.chance(0.2) ? 2 : 1).map(x => x[1]);
+  if (L.includes('turma') && B.chance(0.7)) L.push('lata');
+  for (const k of ['moda', 'vaga', 'amor', 'frase', 'onibus']) if (vem(k)) L.push(k);
+  for (const k of L) r[k] = FIOS[k].a ? B.pickW(FIOS[k].a, x => x[1])[0] : 1;
+  r.y = G.year;
+};
+CF.fio = k => {
+  const G = B.G, r = G && G.rt; if (!G || !G.me) return 0; if (!r) return FIOS[k].v || 1;
+  if (!r.y) { if (G.me.age < 5) return 0; tece(G, r); }
+  return r[k] || 0;
+};
+// de uma família de cenas (ids), as n que esta vida pode mostrar: sorteadas uma vez, as da vida passada quase nunca. Save da 13: todas.
+CF.cota = (k, ids, n) => {
+  const r = B.G && B.G.rt; if (!r) return ids; const c = r.c || (r.c = {});
+  return c[k] || (c[k] = ids.map(i => [Math.pow(Math.random(), 1 / ([1, 0.2, 0.6][ha('e:' + i)] || 1)), i]).sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]));
+};
+B.on('year', G => { if (G.rt && !G.rt.y && G.me.age >= 5) CF.fio('rua'); }, 3);
 
 // ======================================================================
 // A ORDEM DOS CANDIDATOS DO ANO (chamado por js/game.js)
 // ======================================================================
 const MARCO = 0.3;
 // peso de um popup pelo número de vidas desde a última vez (índice 0 = já saiu nesta vida)
-const PESO = [0.01, 0.015, 0.03, 0.06, 0.18, 0.3, 0.42, 0.55, 0.65, 0.75];
-const peso = e => { const v = ha('e:' + e.id); return (e.p ?? 0.05) * (PESO[v] ?? 1); };
+const PESO = [0.01, 0.015, 0.03, 0.05, 0.08, 0.11, 0.15, 0.19, 0.23, 0.28, 0.33, 0.38, 0.43, 0.48, 0.53, 0.58, 0.63, 0.68, 0.73, 0.78, 0.82, 0.86, 0.9, 0.94, 0.97];
+// a raiz achata a chance: evento de 0,02 disputa de verdade com o de 0,1 (antes a mesma centena de favoritos levava a vaga em toda vida)
+const leve = e => { const p = e.p ?? 0.05; return p <= 0.012 ? p * 4.5 : Math.sqrt(p); }; // herança da gata e bilhete dourado são raros de propósito: não entram no achatamento
+const peso = e => leve(e) * (PESO[ha('e:' + e.id)] ?? 1);
+// vida sem o fio do amor (ou da vaga): solteiro (ou sem emprego), quem puxa assunto é o encontro às cegas, o ex, o antigo chefe... eventos que já existiam e quase não saíam
+const CHAMA = { amor: ['a_app_encontro', 'a_paquera_onibus', 'a_crush_trabalho', 'rl_encontro_cegas', 'hol_namor_solteiro', 'a_ex_oi_sumida', 'ya_ex_mercado', 'pt_pet_parque', 'rz_casamento_caipira'], vaga: ['wk_ex_chefe'] };
+const chama = G => (G.rt && G.me.age >= 20 ? [].concat(!CF.fio('amor') && !B.partner() ? CHAMA.amor : [], !CF.fio('vaga') && !G.job ? CHAMA.vaga : []) : []);
 // marco da vida, capítulo de história e continuação (_2, _3...) não perdem a vez
 const fixo = e => !!e.chain || (e.p ?? 0.05) >= MARCO || /_[2-9]$/.test(e.id);
 // parte dos sorteados sempre deu em nada (a cena pede um gato, um cunhado...). Quem nunca viu a cena tropeça mais nisso do que quem
@@ -96,7 +142,7 @@ CF.sorteia = (L, mult = 1) => {
   const saiu = pops.filter(e => B.chance((e.p ?? 0.05) * mult) && (fixo(e) || !B.chance(q)));
   if (!saiu.length) return autos;
   // 2) quem não é marco cede a vaga para o mais novo da roda (sem repor; peso = chance do evento x tempo sem aparecer)
-  const roda = pops.filter(e => !fixo(e) && (e.p ?? 0.05) > 0).map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, peso(e))), e]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  const ch = chama(B.G), roda = pops.filter(e => !fixo(e) && (e.p ?? 0.05) > 0).map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, peso(e) * (ch.includes(e.id) ? 10 : 1))), e]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   const r = saiu.map(e => (fixo(e) ? e : roda.shift()));
   vez = { s: new Set(r.filter(e => !fixo(e))), l: roda };
   return r.concat(autos);
@@ -173,17 +219,20 @@ CF.caras = (id, L) => {
 // CARAS DE UM POPUP DE SISTEMA (metas, sonho, retrospectiva... os que não são evento)
 // B.frescor.troca(id, def => serve?, [{ q, f: (def, ctx, G) => { icon, title, text, html, choices } }, ...], { outro: chance })
 // outro: se só sobrou cara vista nesta vida ou na passada, essa chance de dar a vaga a um evento que você nunca viu.
+// cede: [quantas vezes na vida antes de começar a ceder, chance de ceder a vaga a um evento que você nunca viu]
 // ======================================================================
 const TROCAS = CF.TROCAS = [];
 CF.troca = (id, test, L, o = {}) => TROCAS.push({ id, test, L, o });
 // um evento de escolhas nunca visto que caiba neste ano (null se não houver)
 const novidade = G => {
   const a = G.me.age, L = B.EVENTS.filter(e => e.choices && !fixo(e) && (e.p ?? 0.05) > 0 && a >= (e.min ?? 0) && a <= (e.max ?? 130) && G.evDone[e.id] == null && (!G.prison || e.prison) && ha('e:' + e.id) === NUNCA && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })()));
-  const R = L.map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, e.p ?? 0.05)), e]).sort((x, y) => y[0] - x[0]);
+  const R = L.map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, leve(e))), e]).sort((x, y) => y[0] - x[0]);
   for (const [, e] of R.slice(0, 12)) if (B.fireEvent(e)) return e;
   return null;
 };
 CF.novidade = novidade;
+// popup de sistema que já saiu n vezes nesta vida dá a vaga, às vezes, a um evento que quase ninguém vê
+CF.cede = (k, n, p) => { const G = B.G, d = est(G), q = d.q || (d.q = {}); if ((q[k] || 0) >= n && G._queue.length < 3 && B.chance(p) && novidade(G)) return true; q[k] = (q[k] || 0) + 1; return false; };
 // a cara nova de um popup de sistema (o próprio def, se ninguém quis trocar; null se a vaga foi para um evento novo)
 const ASSUNTO = { metas: 'A meta do ano', retro: 'Os últimos dez anos', sonho: 'O seu grande sonho', sonho2: 'O seu grande sonho', pos: 'Depois da escola', caps1: 'A cápsula do tempo', caps2: 'A cápsula do tempo', caps3: 'A cápsula do tempo', pedido: 'O pedido de casamento' }; // no diário (diario.js)
 const vira = (def, preso) => {
@@ -193,6 +242,7 @@ const vira = (def, preso) => {
     if (!ids.length) return def;
     const melhor = Math.max(...ids.map(i => ha('s:' + T.id + '#' + i)));
     if (!preso && T.o.outro && melhor <= 2 && B.chance(T.o.outro) && novidade(G)) return null;
+    if (!preso && T.o.cede && CF.cede(T.id, ...T.o.cede)) return null;
     const n = CF.menos('s:' + T.id, ids), r = T.L[n].f(def, ctx[n], G);
     return r ? Object.assign({}, def, { dx: ASSUNTO[T.id] || null }, r, { _cf: T.id }) : def;
   } catch (e) { console.error('frescor troca', T.id, e); return def; }

@@ -637,7 +637,7 @@ const deathLine = (G, r) => {
   if (p >= 100) return `🕯️ ${Quem(O)} se foi, e ${dA(r)} ficou com você. No primeiro domingo sem ${ele(O)}, você fez do jeitinho ${dele(O)}, e a casa inteira ficou em silêncio.`;
   if (p >= 35) return `🕯️ Com a partida ${deQ(O)}, ${dA(r)} virou lembrança. Ninguém anotou as medidas. Você sabe mais ou menos, e vai ter que acertar o resto de memória.`;
   if (p >= 10 && typeof st(G).dom === 'number' && free(G)) return `🕯️ ${Quem(O)} se foi, e o avental ficou com você. ${cap(dA(r))} ainda não sai igual. Ninguém comenta, e todo mundo repete o prato.`;
-  return B.freshPick('cz_luto', [`🕯️ Com a partida ${deQ(O)}, ${dA(r)} ${dele(O)} virou lembrança. Ninguém anotou a receita. Fica o cheiro, na memória da família.`, `🕯️ Depois que ${quem(O)} se foi, a família tentou fazer ${dA(r)} três vezes. Falta alguma coisa, e todo mundo sabe o que é.`, `🕯️ Ninguém lembrou de pedir a receita a tempo: ${quem(O)} se foi e levou ${dA(r)} junto. No primeiro Natal, a travessa ficou vazia no lugar de sempre.`]);
+  return B.freshPick('cz_luto', [`🕯️ Com a partida ${deQ(O)}, ${dA(r)} ${dele(O)} virou lembrança. Ninguém anotou a receita. Fica o cheiro, na memória da família.`, `🕯️ Depois que ${quem(O)} se foi, a família tentou fazer ${dA(r)} três vezes. Falta alguma coisa, e todo mundo sabe o que é.`, `🕯️ Ninguém lembrou de pedir a receita a tempo: ${quem(O)} se foi e levou ${dA(r)} junto. No primeiro Natal, a travessa ficou vazia no lugar de sempre.`, `🕯️ Procuraram nas gavetas a receita ${deQ(O)}. Acharam três listas de mercado e nenhuma medida. ${cap(dA(r))} ficou na memória.`]);
 };
 B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;

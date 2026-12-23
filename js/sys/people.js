@@ -51,7 +51,7 @@ B.on('year', G => {
   // filhos crescem
   const K2 = B.sys.kids2;
   for (const k of B.kids()) {
-    if (k.age === 6 && !(G.evDone.a_primeiro_dia_aula >= a - 2)) B.log(`${B.first(k)} começou a ir para a escola.`);
+    if (k.age === 6 && !(G.evDone.a_primeiro_dia_aula >= a - 2)) B.log(B.freshPick('pp_escola', [`${B.first(k)} começou a ir para a escola.`, `Primeiro dia de aula de ${B.first(k)}. A mochila foi andando na frente.`, `${B.first(k)} entrou na escola sem olhar para trás. Você olhou pelos dois.`, `${B.first(k)} foi para a escola pela primeira vez e voltou com uma opinião sobre a merenda.`, `Começaram as aulas de ${B.first(k)}. Na lista de material tinha uma caixa de 36 cores e um item que ninguém sabe o que é.`]));
     // com o kids2, o caminho depois da escola (faculdade, técnico ou trabalho) é decidido lá: não sorteia cargo aqui
     if (k.age === 18) { B.log(`${B.first(k)} completou 18 anos${B.chance(0.5) ? ' e saiu de casa' : ''}.`); if (!K2) k.job = B.npcJob(k); }
     // netos: com o kids2, só de filho casado ou em união estável (20–45 anos), e o primeiro é o popup "Você virou vovó" de lá
@@ -71,7 +71,7 @@ B.on('year', G => {
     if (s.age >= 22 && s.age <= 45 && !s.married && B.chance(0.07)) {
       s.married = true;
       const c = B.newNpc({ rel: 'cunhado', country: terra, g: s.g === 'f' ? 'm' : 'f', age: s.age + B.rand(-4, 4), bond: B.rand(30, 70) });
-      B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.pick(['A festa teve até chuva de arroz.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos.'])}`);
+      B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.G.prison ? B.pick(['Guardaram um bem-casado para você. Passou por três revistas e chegou plano.', 'Chegou uma foto da festa. No verso, a família inteira assinou.', 'Um tio fez um discurso de 40 minutos, e mandaram para você por escrito.']) : B.freshPick('pp_irmcas', ['A festa teve até chuva de arroz.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos.', 'O bolo chegou depois dos noivos irem embora. Ninguém reclamou de repetir.', 'O padre errou um dos nomes e acertou na segunda. O vídeo ficou com as duas versões.', 'Na foto oficial, você saiu de olho fechado. Está na sala deles até hoje.'])}`);
     }
     if (s.married && s.age >= 24 && s.age <= 42 && B.chance(0.08)) {
       const n = B.newNpc({ rel: 'sobrinho', country: terra, age: 0, last: s.g === 'm' ? s.last : B.lastName(terra), av: B.mixAv(s.av, null), bond: B.rand(55, 85) });
@@ -560,7 +560,7 @@ P.tryBaby = (pt, bio) => {
   if (pt.bond < 40 && B.chance(0.6)) return { t: `${B.first(pt)} não quer ter filhos agora.`, icon: '🙅', c: 'bad' };
   const age = Math.max(B.age(), pt.age);
   if (B.chance(age > 42 ? 0.25 : 0.65)) return P.baby(pt, true, false, !bio);
-  return { t: B.freshPick('pp_naofoi', ['Vocês tentaram, mas não foi dessa vez.', 'O teste deu negativo. Vocês jantaram fora assim mesmo.', 'Ainda não. No caminho de casa, ninguém ligou o rádio.', 'Não foi este ano. O nome já está escolhido e pode esperar.', 'Mais um teste, mais um risco só. A farmácia já dá desconto.']), icon: '🍼' };
+  return { t: B.freshPick('pp_naofoi', ['Vocês tentaram, mas não foi dessa vez.', 'O teste deu negativo. Vocês jantaram fora assim mesmo.', 'O bebê ainda não veio. No caminho de casa, ninguém ligou o rádio.', 'Não foi este ano. O nome já está escolhido e pode esperar.', 'Mais um teste, mais um risco só. A farmácia já dá desconto.']), icon: '🍼' };
 };
 P.adopt = () => {
   if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };

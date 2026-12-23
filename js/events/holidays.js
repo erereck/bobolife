@@ -111,7 +111,7 @@ H({ ...NATAL, id: 'hol_natal_auto_escola', min: 4, max: 10, p: 0.04, icon: '⭐'
     { t: 'Ser ovelha', fx: () => { S('hap', 3);
       return 'Você foi a ovelha mais dedicada da história do teatro escolar. Fez "méééé" até no recreio da semana seguinte.'; } },
     { t: () => `Ser ${B.g('o José', 'a Maria')}`, fx: () => { B.skill('atuacao', 2);
-      if (L(0.55)) { S('hap', 5); return ok(`Você foi ${B.g('o José', 'a Maria')} e não esqueceu nenhuma fala. Sua avó gravou tudo de pé numa cadeira.`); }
+      if (L(0.55)) { S('hap', 5); return ok(`Você foi ${B.g('o José', 'a Maria')} e não esqueceu nenhuma fala. ${B.cap(B.vovo('uma tia'))} gravou tudo de pé numa cadeira.`); }
       S('hap', 2); return 'No meio da cena, o boneco da manjedoura escorregou e rolou palco abaixo. Você salvou com um mergulho digno de goleiro.'; } }
   ]
 });
@@ -182,12 +182,13 @@ H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, cond: G => !emig
   ]
 });
 
+const CHEFIA = () => { const p = B.npcs('chefe').find(x => x.alive); return p && p.g === 'f' ? 'a chefe' : 'o chefe'; };
 H({ ...NATAL, id: 'hol_natal_firma', min: 18, max: 65, p: 0.04, icon: '🥂', title: 'Confraternização da firma',
   cond: G => firma(G), // RH, financeiro e sorteio de brinde: só emprego de empresa
-  text: 'Confraternização de fim de ano da firma! Tem churrasco, sorteio de brindes, karaokê, e o chefe pegou o microfone antes mesmo do almoço.',
+  text: () => `Confraternização de fim de ano da firma! Tem churrasco, sorteio de brindes, karaokê, e ${CHEFIA()} pegou o microfone antes mesmo do almoço.`,
   choices: [
-    { t: 'Cantar um dueto com o chefe', fx: () => {
-      if (L(0.45 + B.skill('canto') / 200)) { perf(5); B.skill('canto', 1); S('hap', 5); return ok('Vocês fizeram um dueto épico de sofrência. O chefe te abraçou e disse "você vai longe". Ele não lembra, mas você lembra.'); }
+    { t: () => `Cantar um dueto com ${CHEFIA()}`, fx: () => {
+      if (L(0.45 + B.skill('canto') / 200)) { perf(5); B.skill('canto', 1); S('hap', 5); return ok(`Vocês fizeram um dueto épico de sofrência. ${B.cap(CHEFIA())} te abraçou e disse "você vai longe". Quem disse não lembra, mas você lembra.`); }
       S('hap', -3); return ruim('Você desafinou tanto que o cachorro do vizinho uivou junto. O vídeo circula no grupo da empresa até hoje.'); } },
     { t: 'Torcer no sorteio de brindes', fx: () => { const r = Math.random();
       if (r < sorte(0.08)) { B.addItem({ kind: 'item', name: 'TV de 55 polegadas do sorteio', icon: '📺', value: P(2500) }); S('hap', 8); return ok('Você ganhou a TV de 55 polegadas! Metade da firma passou a te odiar em silêncio.'); }
@@ -424,7 +425,7 @@ H({ ...CARN, id: 'hol_carn_retiro', min: 12, max: 25, p: 0.025, cond: BR, icon: 
       if (L(0.4)) { B.skill('violao', 3); const a = novoAmigo(); return ok(`Você voltou do retiro mais leve, sabendo três acordes no violão e com ${B.first(a)} de amig${B.gp(a, 'o', 'a')} nov${B.gp(a, 'o', 'a')}. A fogueira da última noite foi especial.`); }
       return `Quatro dias de paz, banho frio e pão caseiro. Você voltou renovad${o()} e com picadas de pernilongo em 37 lugares.`; } },
     { t: 'Ir pro bloco', fx: () => { S('hap', 6);
-      return 'Você escolheu o bloco. Sua avó acendeu uma velinha por você, "só por garantia".'; } },
+      return 'Você escolheu o bloco. ' + B.cap(B.vovo('uma tia')) + ' acendeu uma velinha por você, "só por garantia".'; } },
     { t: 'Retiro de dia, bloco de noite', fx: () => {
       if (L(0.5)) { S('hap', 8); return 'Você conciliou os dois por dois dias, até o coordenador do retiro te encontrar no bloco. Ele também estava lá. Ninguém comentou nada.'; }
       S('hea', -3); S('hap', 1); return ruim('Você tentou fazer as duas coisas e dormiu na roda de oração de segunda-feira. Roncando.'); } }
@@ -726,7 +727,7 @@ H({ ...NAMOR, id: 'hol_namor_solteiro', min: 20, max: 65, p: 0.04, icon: '💔',
   text: 'Dia dos Namorados e o seu único compromisso é com o sofá. O feed está lotado de casais segurando buquês de rosas.',
   choices: [
     { t: 'Abrir o Bobinder sem critério', fx: () => {
-      if (L(0.25 + (B.trait('carismatico') ? 0.1 : 0) + (B.me().look - 50) / 300)) { const p = novoAmor(); S('hap', 8); return ok(`Você deu match com ${B.name(p)} e marcaram um café. Conversaram por cinco horas. Ano que vem, quem posta foto de casal é você.`); }
+      if (L(B.tarda(0.3 + (B.trait('carismatico') ? 0.1 : 0) + (B.me().look - 50) / 300))) { const p = novoAmor(); S('hap', 8); return ok(`Você deu match com ${B.name(p)} e marcaram um café. Conversaram por cinco horas. Ano que vem, quem posta foto de casal é você.`); }
       S('hap', -2); return 'Seu encontro passou duas horas explicando criptomoedas. Você pediu a conta no meio de uma frase.'; } },
     { t: 'Ir na festa "Encalhados Anônimos"', fx: () => { const a = novoAmigo(); S('hap', 6);
       return ok(`Você ganhou uma pulseira verde de "disponível", zero romance e uma nova amizade com ${B.first(a)}. Saldo positivo.`); } },
@@ -1039,7 +1040,7 @@ H({ fam: 'setembro', id: 'hol_setembro_desfile', min: 7, max: 15, p: 0.04, icon:
       if (L(0.5 + B.skill('bateria') / 150)) { S('hap', 6); return ok('Você tocou caixa na fanfarra sem perder o ritmo e sua família gritou seu nome da calçada. Orgulho cívico máximo.'); }
       S('hap', 2); return 'Você deixou a baqueta cair no meio da avenida e foi buscar rolando entre os pés da banda. Desfile memorável.'; } },
     { t: 'Carregar a bandeira da escola', fx: () => { pop(3); S('hap', 5);
-      return ok(`Você foi ${B.g('escolhido', 'escolhida')} pra carregar a bandeira da escola. Marchou com tanta seriedade que sua avó achou que você ia entrar pro Exército.`); } },
+      return ok(`Você foi ${B.g('escolhido', 'escolhida')} pra carregar a bandeira da escola. Marchou com tanta seriedade que ${B.vovo()} achou que você ia entrar pro Exército.`); } },
     { t: 'Marchar no pelotão', fx: () => { S('hap', 2);
       if (L(0.5)) return 'Você marchou certinho, braço e perna no compasso. O professor fez sinal de positivo.';
       return 'Você marchou com o pé trocado o desfile inteiro e arrastou o pelotão junto. A turma toda errou, mas sincronizada.'; } },
@@ -1060,7 +1061,7 @@ H({ fam: 'setembro', id: 'hol_setembro_feriado', min: 20, max: 95, p: 0.02, icon
 });
 
 H({ fam: 'feriadao', cd: [3, 5], id: 'hol_feriadao_ponte', min: 20, max: 65, p: 0.03, icon: '🌉', title: 'Ponte de feriado',
-  cond: G => BR(G) && B.temFirma(G),
+  cond: G => BR(G) && B.temFirma(G) && B.mesa(G),
   text: 'O feriado caiu numa quinta-feira. A sexta está ali, sozinha, implorando pra ser "enforcada".',
   choices: [
     { t: 'Enforcar a sexta e pegar a estrada', fx: () => { perf(-2); S('hap', 7);
@@ -1380,8 +1381,10 @@ H({ fam: 'cirio', id: 'hol_cirio', min: 10, max: 90, p: 0.05, icon: '🕯️', t
   ]
 });
 
+// festa em outra cidade pede passagem: menor vai com a família, adulto vai se couber no bolso
+const daPraIr = G => (G.me.age < 18 ? G.cls !== 'pobre' : B.cash() >= B.price(4000));
 H({ fam: 'parintins', id: 'hol_parintins', min: 14, max: 80, p: 0.04, icon: '🐂', title: 'Festival de Parintins',
-  cond: G => BR(G) && (G.city === 'Manaus' || B.chance(0.35)),
+  cond: G => BR(G) && (G.city === 'Manaus' || (B.chance(0.35) && daPraIr(G))),
   text: G => `${G.city === 'Manaus' ? 'Junho no Amazonas: ' : ''}Festival Folclórico de Parintins! No Bumbódromo, o boi Garantido (vermelho) e o boi Caprichoso (azul) disputam quem conta a história mais bonita. Lá, ninguém é neutro.`,
   choices: [
     { t: 'Torcer pelo Garantido ❤️', fx: G => { const s = st(G); if (!s.boi) B.memory('Viu o Festival de Parintins', '🐂'); s.boi = 'garantido';
@@ -1396,7 +1399,7 @@ H({ fam: 'parintins', id: 'hol_parintins', min: 14, max: 80, p: 0.04, icon: '�
 });
 
 H({ fam: 'iemanja', id: 'hol_iemanja', min: 14, max: 90, p: 0.035, icon: '🌊', title: 'Festa de Iemanjá',
-  cond: G => BR(G) && (G.city === 'Salvador' || B.chance(0.25)),
+  cond: G => BR(G) && (G.city === 'Salvador' || (B.chance(0.25) && daPraIr(G))),
   text: G => G.city === 'Salvador'
     ? 'Dois de fevereiro no Rio Vermelho: dia da festa de Iemanjá. A praia está cheia de flores, cestos de oferendas, música e gente vestida de branco e azul.'
     : 'Você foi passar o começo de fevereiro em Salvador e chegou bem no dia da festa de Iemanjá, no Rio Vermelho: flores, cestos, música e gente vestida de branco e azul.',

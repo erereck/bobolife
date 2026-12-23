@@ -15,30 +15,31 @@ const mem = (t, i, id) => B.memory(t, i, id);
 // RAIA 4: aprender a nadar
 // ======================================================================
 FIM.raia = { ic: '🏊', t: 'Raia 4', s: f => ['', 'Você já entrou na água. Falta soltar a borda', 'Já boia. Falta o fundo', 'Já atravessa a piscina. Falta o mar'][f.c] || '', z: f => (f.c >= 4 ? ['Nadou até depois da arrebentação', 'Levou outra pessoa para o mar pela primeira vez', 'Boiou no mar, olhando para cima'][ult(f)] : 'Começou a aprender a nadar') };
+const CR = () => ['Cecília', 'Marina', 'Teresa', 'Alice', 'Joana'].find(n => n !== B.G.me.first && !B.G.npcs.some(p => p.first === n)) || 'Cecília'; // a colega de 7 anos não pode ter o nome da sua filha
 cena({ id: 'vh_raia1', ini: 'raia', min: 66, max: 84, fis: 1, w: 1.3, menu: ['Aprender a nadar', 'Turma das sete, com gente de 7 anos'], icon: '🏊', dx: 'Aula de natação', title: 'Turma de iniciantes',
   text: () => `Piscina pública, sete da manhã. A turma tem cinco crianças de 7 anos, você e uma touca que aperta. Você passou a vida inteira dizendo que só ia "molhar o pé". A professora Kátia mandou todo mundo sentar na borda.`,
   choices: [
-    { t: 'Entrar pela escadinha', fx: () => { anda('raia', 1, 0); S('hap', 4); S('hea', 1); return ok('Você passou a aula inteira com as duas mãos na borda. Cecília, de 7 anos, segurou do seu lado, por solidariedade.'); } },
+    { t: 'Entrar pela escadinha', fx: () => { anda('raia', 1, 0); S('hap', 4); S('hea', 1); return ok(`Você passou a aula inteira com as duas mãos na borda. ${CR()}, de 7 anos, segurou do seu lado, por solidariedade.`); } },
     { t: 'Pular de uma vez', fx: () => { anda('raia', 1, 1); S('hap', 6); return ok('Você pulou, bebeu meia piscina e apareceu do outro lado da raia sem saber como. As crianças aplaudiram. A professora pediu para não repetir.'); } },
-    { t: 'Assistir da arquibancada, de touca', fx: () => { anda('raia', 1, 2); return 'Você viu a aula inteira da arquibancada. Na saída, Cecília, de 7 anos, avisou: "Amanhã é na água, tá?"'; } }
+    { t: 'Assistir da arquibancada, de touca', fx: () => { anda('raia', 1, 2); return `Você viu a aula inteira da arquibancada. Na saída, ${CR()}, de 7 anos, avisou: "Amanhã é na água, tá?"`; } }
   ] });
 cena({ id: 'vh_raia2', fio: ['raia', 2], fis: 1, icon: '🛟', dx: 'Aula de boiar', title: 'Boiar',
   text: () => `${v('raia', 0) === 2 ? 'Dessa vez você entrou. ' : ''}"Para boiar é só não fazer nada", explicou a professora Kátia. Você nunca não fez nada na vida.`,
   choices: [
     { t: 'Confiar na mão da professora', fx: () => { anda('raia', 2, 0); S('hap', 7); B.skill('natacao', 5); return ok('Ela contou até dez com a mão nas suas costas. No doze, você perguntou se podia parar. Ela tinha tirado a mão no três.'); } },
     { t: 'Levar um espaguete de espuma', fx: () => { anda('raia', 2, 1); S('hap', 5); B.skill('natacao', 3); return ok('Você boiou abraçad' + o() + ' num espaguete amarelo por quarenta minutos. Dormiu nos últimos dez. O salva-vidas anotou como recorde.'); } },
-    { t: 'Apostar com Cecília quem boia mais', fx: () => { anda('raia', 2, 2); S('hap', 7); B.skill('natacao', 5); return ok('Cecília ganhou por seis minutos e contou o truque: "É só pensar no almoço." Você pensou em macarrão e parou de afundar.'); } }
+    { t: () => `Apostar com ${CR()} quem boia mais`, fx: () => { anda('raia', 2, 2); S('hap', 7); B.skill('natacao', 5); return ok(`${CR()} ganhou por seis minutos e contou o truque: "É só pensar no almoço." Você pensou em macarrão e parou de afundar.`); } }
   ] });
 cena({ id: 'vh_raia3', fio: ['raia', 3], fis: 1, icon: '🌊', dx: 'A travessia da piscina', title: 'Os treze metros sem pé',
-  text: () => `A raia 4 tem 25 metros. Nos primeiros doze dá pé. Nos outros treze, não. Cecília já atravessou e está do outro lado, de braços cruzados, esperando você.`,
+  text: () => `A raia 4 tem 25 metros. Nos primeiros doze dá pé. Nos outros treze, não. ${CR()} já atravessou e está do outro lado, de braços cruzados, esperando você.`,
   choices: [
-    { t: 'Ir direto, sem parar', fx: G => { const b = L(0.45 + G.me.hea / 200); anda('raia', 3, 0); S('hap', b ? 11 : 5); S('hea', b ? 2 : -1); B.skill('natacao', 8); if (b) mem('Atravessou uma piscina inteira a nado', '🏊'); return b ? ok('Você encostou na parede do outro lado e abriu os olhos. Cecília descruzou os braços: "Demorou." Depois deu a mão, molhada, para você apertar.') : 'No metro 19 você virou de costas e pediu um minuto. A piscina inteira esperou o seu minuto. Você chegou, por etapas.'; } },
+    { t: 'Ir direto, sem parar', fx: G => { const b = L(0.45 + G.me.hea / 200); anda('raia', 3, 0); S('hap', b ? 11 : 5); S('hea', b ? 2 : -1); B.skill('natacao', 8); if (b) mem('Atravessou uma piscina inteira a nado', '🏊'); return b ? ok(`Você encostou na parede do outro lado e abriu os olhos. ${CR()} descruzou os braços: "Demorou." Depois deu a mão, molhada, para você apertar.`) : 'No metro 19 você virou de costas e pediu um minuto. A piscina inteira esperou o seu minuto. Você chegou, por etapas.'; } },
     { t: 'Ir parando na corda', fx: () => { anda('raia', 3, 1); S('hap', 8); S('hea', 1); B.skill('natacao', 6); mem('Atravessou uma piscina inteira a nado', '🏊'); return ok('Foram quatro paradas. Numa delas você conversou com o senhor da raia 5, que também estava parado e também fingia que era de propósito.'); } },
     { t: 'Ir de costas, olhando o teto', fx: () => { anda('raia', 3, 2); S('hap', 9); S('hea', 1); B.skill('natacao', 6); mem('Atravessou uma piscina inteira a nado, de costas', '🏊'); return ok('O teto da piscina tem 41 telhas e uma pipa presa desde sabe-se lá quando. Você bateu a cabeça na chegada, e foi a pancada mais feliz do ano.'); } }
   ] });
 cena({ id: 'vh_raia4', fio: ['raia', 4], fis: 1, icon: '🏖️', title: 'Agora tem onda',
   setup: () => ({ p: one(netos(7, 40)) || B.partner() || one(B.friends()) || null }),
-  text: () => `A turma marcou uma excursão para a praia. Cecília, que agora é da turma grande, foi só para ver. Você já conhecia o mar, mas do tornozelo para baixo.`,
+  text: () => `A turma marcou uma excursão para a praia. ${CR()}, que agora é da turma grande, foi só para ver. Você já conhecia o mar, mas do tornozelo para baixo.`,
   choices: [
     { t: 'Ir até depois da arrebentação', fx: G => { fecha('raia', 4, 0); S('hap', 14); S('hea', G.me.hea > 45 ? 2 : -1); mem('Nadou no mar até depois da arrebentação', '🌊'); return ok('Depois da última onda o mar fica quieto. Você não sabia disso. Uma vida inteira olhando da areia, e ninguém tinha avisado.'); } },
     { t: (G, c) => `Levar ${N(c.p)} pela mão`, cond: (G, c) => !!c.p, fx: (G, c) => { fecha('raia', 4, 1); S('hap', 12); B.bond(c.p, 12); mem(`Entrou no mar de mão dada com ${N(c.p)}`, '🌊', c.p.id); return ok(`${N(c.p)} também só molhava o pé. Você disse: "É só pensar no almoço." ${B.gpar(c.p, 'Boiaram os dois', 'Boiaram as duas')}, falando de macarrão.`); } },
@@ -141,7 +142,8 @@ cena({ id: 'vh_banda3', fio: ['banda', 3], icon: '🪄', dx: 'Regendo a banda da
 // ======================================================================
 FIM.amor = { ic: '✏️', t: 'Palavras cruzadas', s: f => (f.c === 1 ? 'Alguém preenche as horizontais. Você, as verticais' : `Com ${N(B.npc(f.p) || { first: 'alguém' })}, às quintas, na mesa do fundo`), z: f => { const p = f.p && B.npc(f.p); return !p || f.c < 3 ? '' : f.v[2] === 1 ? `Achou ${N(p)} nas palavras cruzadas, e deu AMIZADE` : `Achou ${N(p)} nas palavras cruzadas, e deu NAMORAR`; } };
 const semPar = () => !B.partner() && !(B.sys.senior && B.G.sn && B.G.sn.crush && B.npc(B.G.sn.crush) && B.npc(B.G.sn.crush).alive);
-cena({ id: 'vh_amor1', ini: 'amor', min: 65, max: 86, w: 1.8, cond: () => semPar(), icon: '✏️', dx: 'Alguém nas suas palavras cruzadas', title: 'Só as horizontais',
+const noBaile = () => { const f = B.G.flags; return f.s_baile >= 1 && f.s_baile < 99 && B.G.year - (f.s_baile_y || 0) <= 4; };
+cena({ id: 'vh_amor1', ini: 'amor', min: 65, max: 86, w: 1.8, cond: () => semPar() && !noBaile(), icon: '✏️', dx: 'Alguém nas suas palavras cruzadas', title: 'Só as horizontais',
   text: () => `O jornal da padaria é de todo mundo. Faz um mês que alguém preenche as horizontais das palavras cruzadas, a lápis, e deixa as verticais em branco. Tem a letra bonita. E sempre erra nome de rio.`,
   choices: [
     { t: 'Preencher as verticais', fx: () => { anda('amor', 1, 0); S('hap', 6); return ok('Você fez as verticais e pôs o jornal no mesmo lugar. No dia seguinte, no canto da página, um tracinho a lápis: um sorriso.'); } },
@@ -275,10 +277,10 @@ cena({ id: 'vh_joe3', fio: ['joe', 3], icon: '🦿', dx: 'Operar o joelho', titl
 // PRÓXIMA PARADA: a sua voz no ônibus
 // ======================================================================
 FIM.voz = { ic: '🚌', t: 'A voz da linha 12', s: f => (f.c === 1 ? 'A cidade inteira desce quando você manda' : 'Querem trocar a sua voz por uma de computador'), z: f => 'Foi a voz da linha 12' };
-cena({ id: 'vh_voz1', ini: 'voz', min: 65, max: 85, w: 1.2, icon: '🎙️', dx: 'A voz do ônibus', title: 'Próxima parada',
+cena({ id: 'vh_voz1', ini: 'voz', min: 65, max: 85, w: 1.2, cond: G => !B.astro(G), icon: '🎙️', dx: 'A voz do ônibus', title: 'Próxima parada',
   text: () => `A empresa de ônibus abriu teste para a voz que anuncia as paradas. Você só foi acompanhar uma amiga. Pediram para você ler também, já que estava ali.`,
   choices: [
-    { t: 'Ler com calma', fx: () => { anda('voz', 1, 0); S('hap', 7); const x = P(1800); B.earn(x); return ok(`Você leu "próxima parada: hospital" de um jeito que dava vontade de melhorar. Passou, e ainda recebeu ${R$(x)}. A sua amiga ficou duas semanas sem falar com você, e só andou de metrô.`); } },
+    { t: 'Ler com calma', fx: () => { anda('voz', 1, 0); S('hap', 7); const x = P(1800); B.earn(x); return ok(`Você leu "próxima parada: hospital" de um jeito que dava vontade de melhorar. Passou, e ainda recebeu ${R$(x)}. A sua amiga ficou duas semanas sem falar com você, e só andou a pé.`); } },
     { t: 'Ler como se fosse novela', fx: () => { anda('voz', 1, 1); S('hap', 8); const x = P(1800); B.earn(x); return ok(`"Próxima parada... Rua das Flores", você disse, e o técnico de som tirou o fone para secar o olho. Passou, e ainda recebeu ${R$(x)}.`); } },
     { t: 'Avisar para tomarem cuidado com o degrau', fx: () => { anda('voz', 1, 2); S('hap', 7); const x = P(1800); B.earn(x); return ok(`Não estava no texto. Deixaram na gravação, e você recebeu ${R$(x)}. As quedas no degrau diminuíram, e aumentou o número de gente que responde "obrigado" para o alto-falante.`); } }
   ] });
@@ -428,7 +430,7 @@ cena({ id: 'vh_xad3', fio: ['xad', 3], rei: 1, icon: '♚', dx: 'O fim do xadrez
 // BANCO DE IMAGENS
 // ======================================================================
 FIM.img = { ic: '🖼️', t: 'O seu sorriso', s: () => 'Está em onze cartazes, um deles de pomada', z: f => (f.c >= 2 ? 'Virou cartaz de pomada' : '') };
-cena({ id: 'vh_img1', ini: 'img', min: 65, max: 88, w: 1, icon: '📸', dx: 'A sua foto nos cartazes', title: 'Sorriso profissional',
+cena({ id: 'vh_img1', ini: 'img', min: 65, max: 88, w: 1, cond: G => !B.astro(G), icon: '📸', dx: 'A sua foto nos cartazes', title: 'Sorriso profissional',
   text: () => `Na praça, um fotógrafo pagou ${R$(P(350))} para você sorrir segurando um tablet desligado. Isso foi em março. Agora você está no cartaz de um plano de saúde, de um prédio na planta e de uma pomada.`,
   choices: [
     { t: 'Reclamar da pomada', fx: () => { anda('img', 1, 0); B.earn(P(350)); S('hap', 4); return 'O contrato dizia "usos diversos". Você pediu para ver os outros usos. Tem um na Finlândia. Ninguém soube traduzir, mas você parece muito feliz.'; } },
@@ -449,7 +451,7 @@ cena({ id: 'vh_img2', fio: ['img', 2], icon: '🧴', dx: 'Reconheceram você do 
 const FRASE = ['"Quem é que vai querer café?"', '"Eu avisei."', '"Pode ir, eu tranco."'];
 const barb = () => B.npcs('pet').find(p => p.species === 'Papagaio' && p.vhp);
 FIM.pap = { ic: '🦜', t: 'Barbosa', s: () => 'Está aprendendo a falar com a sua voz', z: f => (f.c >= 2 ? `Ensinou um papagaio a dizer ${FRASE[f.v[1]]}` : '') };
-cena({ id: 'vh_pap1', ini: 'pap', min: 66, max: 88, w: 1.1, cond: () => !B.npcs('pet').some(p => p.species === 'Papagaio') && B.npcs('pet').length < 5, icon: '🦜', dx: 'O papagaio herdado', title: 'Herança falante',
+cena({ id: 'vh_pap1', ini: 'pap', min: 66, max: 88, w: 1.1, cond: G => B.sys.home.predio(G) && !B.npcs('pet').some(p => p.species === 'Papagaio') && B.npcs('pet').length < 5, icon: '🦜', dx: 'O papagaio herdado', title: 'Herança falante',
   text: () => `Dona Quitéria, do quarto andar, se foi aos 96 e deixou para você, por escrito, o papagaio. Barbosa tem 30 anos e fala com a voz dela: "Fecha o gás!" Papagaio vive mais que muita dívida.`,
   choices: [
     { t: 'Ficar com ele', fx: () => { const p = B.addPet({ species: 'Papagaio', name: 'Barbosa', g: 'm', age: 30, maxAge: 78, bond: 55 }); p.vhp = 1; anda('pap', 1, 0, { p: p.id }); S('hap', 6); return ok('Na primeira noite, às onze em ponto, Dona Quitéria mandou você fechar o gás. Você levantou e fechou. Estava aberto.'); } },

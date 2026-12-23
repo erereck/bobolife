@@ -150,13 +150,13 @@ B.on('year', G => {
 
 // eventos centrais do motor
 // quem estuda ou trabalha não some um ano no quartel: faz o Tiro de Guerra nos fins de semana
-const tiroGuerra = () => { const G = B.G; return G.job ? 'O trabalho' : ['facul', 'tecnico', 'medio'].includes(G.edu.stage) ? 'Os estudos' : ''; };
+const tiroGuerra = () => { const G = B.G; const c = G.career || {}; return G.job ? 'O trabalho' : c.fb || c.act || (c.music && !c.music.kid) ? 'A carreira' : ['facul', 'tecnico', 'medio'].includes(G.edu.stage) ? 'Os estudos' : ''; };
 B.ev({
   id: 'w_alistamento', min: 18, max: 18, p: 1, cond: G => G.me.g === 'm' && G.country === 'BR', icon: '🎖️', title: 'Alistamento militar',
   text: 'Você completou 18 anos e precisa se alistar no Exército, como manda a lei.',
   choices: [
-    { t: 'Torcer pela dispensa', fx: () => { if (B.chance(0.85)) return 'Você foi dispensado por "excesso de contingente". Ganhou um certificado e foi pra casa.'; B.setFlag('militar'); B.stat('hea', 6); B.stat('hap', -6); return tiroGuerra() ? `Você foi convocado para o Tiro de Guerra: instrução nos fins de semana, cabelo raspado e acordar às 5h no sábado. ${tiroGuerra()} continua${B.G.job ? '' : 'm'}.` : 'Você foi convocado! Um ano de quartel, cabelo raspado e acordar às 5h.'; } },
-    { t: 'Querer servir', fx: () => { B.setFlag('militar'); B.stat('hea', 8); B.stat('karma', 2); B.skill('luta', 8); B.memory('Serviu o Exército', '🎖️'); return tiroGuerra() ? `Você serviu no Tiro de Guerra, nos fins de semana, sem largar o resto (${tiroGuerra().toLowerCase()} continua${B.G.job ? '' : 'm'}). Aprendeu a arrumar a cama em 30 segundos.` : 'Você serviu o Exército por um ano. Aprendeu a arrumar a cama em 30 segundos.'; } }
+    { t: 'Torcer pela dispensa', fx: () => { if (B.chance(0.85)) return 'Você foi dispensado por "excesso de contingente". Ganhou um certificado e foi pra casa.'; B.setFlag('militar'); B.stat('hea', 6); B.stat('hap', -6); return tiroGuerra() ? `Você foi convocado para o Tiro de Guerra: instrução nos fins de semana, cabelo raspado e acordar às 5h no sábado. ${tiroGuerra()} continua${tiroGuerra() === 'Os estudos' ? 'm' : ''}.` : 'Você foi convocado! Um ano de quartel, cabelo raspado e acordar às 5h.'; } },
+    { t: 'Querer servir', fx: () => { B.setFlag('militar'); B.stat('hea', 8); B.stat('karma', 2); B.skill('luta', 8); B.memory('Serviu o Exército', '🎖️'); return tiroGuerra() ? `Você serviu no Tiro de Guerra, nos fins de semana, sem largar o resto (${tiroGuerra().toLowerCase()} continua${tiroGuerra() === 'Os estudos' ? 'm' : ''}). Aprendeu a arrumar a cama em 30 segundos.` : 'Você serviu o Exército por um ano. Aprendeu a arrumar a cama em 30 segundos.'; } }
   ]
 });
 B.ev({

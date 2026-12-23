@@ -815,7 +815,7 @@ B.job({
 B.job({
   id: 'manicure', name: 'Manicure', icon: '💅', cat: 'Beleza',
   req: { edu: 1, int: 10, look: 15, minAge: 18 },
-  ladder: [['Manicure iniciante', 16000], ['Manicure', 21000], ['Manicure de agenda lotada', 30000], ['Dono de esmalteria', 50000]],
+  ladder: [['Manicure iniciante', 16000], ['Manicure', 21000], ['Manicure de agenda lotada', 30000], ['Gerente de esmalteria', 50000]],
   stress: 1, pt: false, concurso: false, skill: 'desenho',
   desc: 'Ouvir a vida inteira da cliente enquanto tira a cutícula sem tirar sangue. Quase sempre.'
 });
@@ -945,7 +945,7 @@ B.job({
 B.job({
   id: 'despachante', name: 'Despachante', icon: '📑', cat: 'Escritório', br: true,
   req: { edu: 2, int: 35, look: 0, minAge: 18 },
-  ladder: [['Auxiliar de despachante', 21000], ['Despachante', 32000], ['Despachante com escritório próprio', 48000], ['Lenda da papelada', 70000]],
+  ladder: [['Auxiliar de despachante', 21000], ['Despachante', 32000], ['Despachante-chefe', 48000], ['Lenda da papelada', 70000]],
   stress: 1, pt: false, concurso: false,
   desc: 'Enfrentar a fila do órgão público para que os outros não precisem. A capa de super-herói é opcional; o carimbo, não.'
 });
@@ -953,7 +953,7 @@ B.job({
 B.job({
   id: 'corretor_seguros', name: 'Corretor de seguros', icon: '🛡️', cat: 'Finanças',
   req: { edu: 2, int: 35, look: 15, minAge: 18 },
-  ladder: [['Corretor trainee', 22000], ['Corretor de seguros', 36000], ['Corretor sênior', 60000], ['Dono de corretora', 110000]],
+  ladder: [['Corretor trainee', 22000], ['Corretor de seguros', 36000], ['Corretor sênior', 60000], ['Diretor de corretora', 110000]],
   stress: 2, pt: false, concurso: false,
   desc: 'Convencer as pessoas a pagar todo mês por algo que elas torcem para nunca usar.'
 });
@@ -969,7 +969,7 @@ B.job({
 B.job({
   id: 'instrutor_autoescola', name: 'Instrutor de autoescola', icon: '🚘', cat: 'Transporte',
   req: { edu: 2, int: 30, look: 0, minAge: 21, license: 'carro' },
-  ladder: [['Instrutor de autoescola', 26000], ['Instrutor sênior', 33000], ['Coordenador de autoescola', 42000], ['Dono de autoescola', 65000]],
+  ladder: [['Instrutor de autoescola', 26000], ['Instrutor sênior', 33000], ['Coordenador de autoescola', 42000], ['Diretor de autoescola', 65000]],
   stress: 3, pt: false, concurso: false,
   desc: 'Ter um pedal de freio só seu e envelhecer cinco anos a cada baliza.'
 });
@@ -985,7 +985,7 @@ B.job({
 B.job({
   id: 'cerimonialista', name: 'Cerimonialista', icon: '💍', cat: 'Comunicação',
   req: { edu: 2, int: 35, look: 25, minAge: 21 },
-  ladder: [['Assistente de cerimonial', 20000], ['Cerimonialista', 35000], ['Cerimonialista de casamento de luxo', 65000], ['Dono de empresa de eventos', 115000]],
+  ladder: [['Assistente de cerimonial', 20000], ['Cerimonialista', 35000], ['Cerimonialista de casamento de luxo', 65000], ['Diretor de eventos', 115000]],
   stress: 3, pt: false, concurso: false,
   desc: 'Garantir que a noiva entre na hora, que o tio não pegue o microfone e que o bem-casado chegue a todas as mesas.'
 });
@@ -1002,7 +1002,7 @@ B.job({
 B.job({
   id: 'tecnico_refrigeracao', name: 'Técnico de refrigeração', icon: '❄️', cat: 'Indústria',
   req: { edu: 3, major: ['t_eletrica', 't_mecanica'], int: 30, look: 0, minAge: 18 },
-  ladder: [['Ajudante de refrigeração', 22000], ['Técnico de ar-condicionado', 33000], ['Técnico sênior de refrigeração', 48000], ['Dono de empresa de climatização', 72000]],
+  ladder: [['Ajudante de refrigeração', 22000], ['Técnico de ar-condicionado', 33000], ['Técnico sênior de refrigeração', 48000], ['Gerente de climatização', 72000]],
   stress: 2, pt: false, concurso: false,
   desc: 'No verão, sua agenda é mais disputada que ingresso de show. No inverno, ninguém se lembra de você.'
 });
@@ -1026,7 +1026,7 @@ B.job({
 B.job({
   id: 'instalador_solar', name: 'Instalador de energia solar', icon: '☀️', cat: 'Construção',
   req: { edu: 3, major: ['t_eletrica'], int: 30, look: 0, minAge: 18 },
-  ladder: [['Ajudante de instalação solar', 22000], ['Instalador de painéis solares', 33000], ['Projetista de energia solar', 52000], ['Dono de empresa de energia solar', 85000]],
+  ladder: [['Ajudante de instalação solar', 22000], ['Instalador de painéis solares', 33000], ['Projetista de energia solar', 52000], ['Gerente de energia solar', 85000]],
   stress: 1, pt: false, concurso: false,
   desc: 'Passar o dia no telhado, debaixo do sol, para que os outros paguem menos por ele.'
 });
@@ -1043,7 +1043,7 @@ B.job({
 B.job({
   id: 'prof_cursinho', name: 'Professor de cursinho', icon: '📐', cat: 'Educação',
   req: { edu: 4, major: ['matematica', 'fisica', 'quimica', 'biologia', 'historia', 'letras', 'filosofia'], int: 55, look: 0, minAge: 21 },
-  ladder: [['Plantonista de dúvidas', 26000], ['Professor de cursinho', 45000], ['Professor-celebridade do cursinho', 85000], ['Dono de cursinho', 150000]],
+  ladder: [['Plantonista de dúvidas', 26000], ['Professor de cursinho', 45000], ['Professor-celebridade do cursinho', 85000], ['Diretor de cursinho', 150000]],
   stress: 2, pt: false, concurso: false, skill: 'atuacao',
   desc: 'Ensinar logaritmo com paródia de funk e fazer 300 adolescentes rirem às 7h da manhã.'
 });

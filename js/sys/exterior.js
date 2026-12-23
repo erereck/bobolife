@@ -129,6 +129,7 @@ const Cx = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fem = s => s.replace(/[A-Za-zÀ-ÿ]+/g, w => { const f = FEM[w.toLowerCase()]; return f ? (w[0] !== w[0].toLowerCase() ? Cx(f) : f) : w; });
 const pais = G => { const c = B.COUNTRIES[G.country]; return c ? c.name : 'país'; };
 // frases inteiras que a palavra solta estragaria. [regex, troca(k, G, ...grupos)]; nb: só para quem não nasceu no Brasil
+const ASIA = k => k === 'JP' || k === 'KR', RAJ = /Natal|ceia|padre|missa|Páscoa|panetone|relógio da igreja/;
 const FR = [
   [/fritar past(?:el|éis)/gi, () => 'mexer a panela'],
   [/past(el|éis) de (vento|feira)/gi, (k, G, m, a, b) => (m[0] === 'P' ? 'F' : 'f') + (a === 'el' ? 'olhado' : 'olhados') + ' de ' + b],
@@ -143,7 +144,7 @@ const FR = [
   [/quadrilha da festa/gi, () => 'dança da festa'], [/danç(ar|ou|ando) quadrilha/gi, (k, G, m, a) => 'danç' + a + ' em roda'],
   [/fogueira de São João/gi, (k, G, m) => (k === 'PT' || k === 'ES' ? m : 'fogueira de junho')],
   [/quermesse d[ao] (?:paróquia|igreja|bairro)/gi, () => 'quermesse'],
-  [/Capivalda|capivarês|capivarinhas/g, (k, G, w) => (k === 'AR' || k === 'JP' ? w : w[0] === 'C' ? 'Bigode' : w === 'capivarês' ? 'bichês' : 'miniaturas')], [/a do pavê/g, () => 'a do tio'],
+  [/Capivalda|capivarês|capivarinhas/g, (k, G, w) => (k === 'AR' || k === 'JP' ? w : w[0] === 'C' ? 'Bigode' : w === 'capivarês' ? 'bichês' : 'miniaturas')], [/a do pavê/g, () => 'a do tio'], [/pavê do Natal/g, (k, G, m) => (k === 'PT' || k === 'AO' ? m : 'bolo do Natal')], [/à missa/g, (k, G, m) => (k === 'JP' ? 'ao templo' : m)],
   [/até o carnaval/gi, (k, G, m) => (CARN.has(k) ? m : 'até fevereiro')], [/desde o carnaval/gi, (k, G, m) => (CARN.has(k) ? m : 'desde fevereiro')], [/fantasia de carnaval/gi, (k, G, m) => (CARN.has(k) ? m : 'fantasia de Halloween')],
   [/(perguntaram sobre o )?carnaval( no exterior)?/gi, (k, G, m, a, b, i, s) => (a || b || CARN.has(k) || (br(G) && /brasileir/.test(s)) ? m : m === 'CARNAVAL' ? 'FERIADÃO' : 'feriadão')],
   [/12 de junho/g, () => '14 de fevereiro'],
@@ -174,18 +175,23 @@ const FR = [
   [/pro interior de Goiás/g, () => 'pro interior', 1],
   [/uma bandeira do Brasil/g, k => 'uma bandeira ' + TR().doP(k), 1],
   [/Brasil campeão/g, () => 'o país campeão', 1], [/\b([Oo]) Brasil (inteiro|ganhou|parou|todo|conheceu|perdeu|caiu|ficou)/g, (k, G, m, a, b) => a + ' país ' + b, 1], [/\b(n|d)o Brasil(?= todo| inteiro)/g, (k, G, m, a) => a + 'o país', 1], [/maior ([^.]{3,30}) do Brasil/g, (k, G, m, a) => 'maior ' + a + ' do país', 1], [/te liberou\. Brasil\.\.\./g, () => 'te liberou. A burocracia tem coração.', 1], [/todo brasileiro (sabe|reconhece)/g, (k, G, m, a) => 'todo mundo ' + a, 1], [/Pesquisa brasileira/g, k => 'Pesquisa ' + TR().dem(k, 'f'), 1],
-  [/Princesa Paçoca/g, () => 'Princesa Pipoca', 1]
+  [/Princesa Paçoca/g, () => 'Princesa Pipoca', 1],
+  // Japão e Coreia: a mesa cheia é a do Ano-Novo; árvore, luzinha e Papai Noel existem lá e ficam como estão
+  [/(^|[^A-Za-zÀ-ÿ])([Nn]a|[Dd]a|[Àà]|[Aa]|[Uu]ma|[Dd]uas) ceia(s?)(?: de Natal)?(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b, p) => (ASIA(k) ? a + ({ na: 'no', Na: 'No', da: 'do', Da: 'Do', à: 'ao', À: 'Ao', a: 'o', A: 'O', uma: 'um', Uma: 'Um', duas: 'dois', Duas: 'Dois' }[b]) + (p ? ' jantares' : ' jantar') : m), 1],
+  [/((?:^|[^A-Za-zÀ-ÿ])(?:[Nn]o|[Oo]|[Dd]o|[Dd]e|[Aa]o|[Uu]m|[Pp]elo|[Pp]rimeiro|[Úú]ltimo|[Pp]róximo|[Cc]ada|[Oo]utro|[Tt]odo|[Ss]eu|[Pp]ro) |^|["“])Natal(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, i, s) => (ASIA(k) && !/Noel|[Áá]rvore de N|pisca-pisca|luzinha|enfeite/.test(s) ? a + 'Ano-Novo' : m), 1],
+  [/ovo de Páscoa/g, (k, G, m) => (ASIA(k) ? 'ovo de chocolate' : m), 1], [/almoço de Páscoa/g, (k, G, m) => (ASIA(k) ? 'almoço de domingo' : m), 1], [/panetone/g, (k, G, m) => (k === 'JP' ? 'mochi' : k === 'KR' ? 'bolo de arroz' : m), 1],
+  [/(^|[^A-Za-zÀ-ÿ])([Mm])issa(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b) => (k === 'JP' ? a + (b === 'M' ? 'Cerimônia' : 'cerimônia') : m), 1], [/(^|[^A-Za-zÀ-ÿ])padre(?![A-Za-zÀ-ÿ])/g, (k, G, m, a) => (k === 'JP' ? a + 'monge' : m), 1], [/relógio da igreja/g, (k, G, m) => (k === 'JP' ? 'relógio do templo' : m), 1]
 ];
 // nome de bicho e de brinquedo que já nasceu lá fora
 const NOMEB = { Paçoca: 'Pipoca', Farofa: 'Flocos', Brigadeiro: 'Bombom', Feijão: 'Botão', Torresmo: 'Bacon', Cocada: 'Baunilha', Rapadura: 'Canela', Tapioca: 'Nuvem', Quindim: 'Pudim', Jabuticaba: 'Amora', Fubá: 'Trigo', Pamonha: 'Panqueca', Cuscuz: 'Nacho', Paçoquinha: 'Pipoquinha' };
 // gente de rua e de vizinhança com nome pronto no texto
 const GENTE = {
   m: 'Nonato Zé Agenor Osmar Valdir Jurandir Anselmo Valdemar Juvenal Bené Ronaldo Joaquim Ademar Nilo Nestor Clóvis Paulo Aderbal Ademir Arlindo Osvaldo Carmo Cícero Belarmino Tião Lindolfo Jailson Ubiratan Teodoro Gilberto Olegário Gilmar Olavo Nicanor Quincas Otávio Tonho Nelson Adalto Nésio Joca Durval Rui Abílio Benedito Arnaldo Edivaldo Wellington Ernesto Sebastião Juvêncio Damião Beto Domingos Baltazar Amadeu Benvindo Florisval Deoclécio Waldir Odair Ditinho Amaro Zeferino Belmiro Naldo Honório Célio Lauro Jorge Evaristo Olímpio Dirceu Nivaldo Rubens Genival Ariosto Waldemar Nélio Biu Edinaldo Abdias Onofre Ary Juca Chico Amâncio Anacleto Ovídio Walter Genésio Lourival Josué Heráclito Carlão Edvaldo Arlindo'.split(' '),
-  f: 'Cotinha Marlene Cida Zuleica Lurdes Neide Cleide Zuleide Cordélia Hilda Rosângela Neusa Lurdinha Iolanda Odete Célia Quitéria Nair Neuza Benta Nena Filó Kátia Beatriz Heloísa Marisa Leonor Dita Vera Iracy Carmem Iracema Conceição Nastácia Hermengarda Marta Ivete Zezé Dulce Nilce Gertrudes Cleonice Filomena Creuza Zefa Amélia Edwiges Zulmira Lindaura Bete Glorinha Firmina Clóris Fabrícia Osmarina Nalda Honória Laura Sônia Zoraide Eunice Marilda Arlete Celina Marluce Ivone Alzira Lourdes Mirtes Aurora Dalva Socorro Nilda Berta Glicéria Elza Wanda Sueli Matilde Lúcia Creusa Aparecida'.split(' ')
+  f: 'Cotinha Marlene Cida Zuleica Lurdes Neide Cleide Zuleide Cordélia Hilda Rosângela Neusa Lurdinha Iolanda Odete Célia Quitéria Nair Neuza Benta Nena Filó Kátia Beatriz Heloísa Marisa Leonor Dita Vera Iracy Carmem Iracema Conceição Nastácia Hermengarda Marta Ivete Zezé Dulce Nilce Gertrudes Cleonice Filomena Creuza Zefa Amélia Edwiges Zulmira Lindaura Bete Glorinha Firmina Clóris Fabrícia Osmarina Nalda Honória Laura Sônia Zoraide Eunice Marilda Arlete Celina Marluce Ivone Alzira Lourdes Mirtes Aurora Dalva Socorro Nilda Berta Glicéria Elza Wanda Sueli Matilde Lúcia Creusa Aparecida Zilda Cidinha Dirce Diva Celeste Ercília'.split(' ')
 };
 
 // ---------- a máquina (montada na primeira vida fora do Brasil) ----------
-const SOLTO = { m: ['Juninho', 'Wesley', 'Jailson', 'Reginaldo', 'Marcão', 'Ricardão', 'Valdemar', 'Tonho', 'Osvaldo', 'Cleiton', 'Valdir', 'Genival', 'Agenor'], f: ['Aparecida', 'Jurema', 'Cotinha', 'Creusa', 'Ivone', 'Larissa', 'Sueli', 'Neide', 'Dirce', 'Zuleide', 'Marlene'] };
+const SOLTO = { m: ['Jefferson', 'Wellington', 'Maicon', 'Rodinei', 'Juninho', 'Wesley', 'Jailson', 'Reginaldo', 'Marcão', 'Ricardão', 'Valdemar', 'Tonho', 'Osvaldo', 'Cleiton', 'Valdir', 'Genival', 'Agenor'], f: ['Kelly', 'Gleyce', 'Jéssica', 'Daiane', 'Marinete', 'Aparecida', 'Jurema', 'Cotinha', 'Creusa', 'Ivone', 'Larissa', 'Sueli', 'Neide', 'Dirce', 'Zuleide', 'Marlene'] };
 const TIT = { PT: ['Sr. $', 'Dona $'], es: ['Don $', 'Doña $'], it: ['signor $', 'signora $'], fr: ['Monsieur $', 'Madame $'], ja: ['$-san', '$-san'], ko: ['$-ssi', '$-ssi'], bo: ['Dom $', 'Dona $'], en: ['$', '$'], de: ['$', '$'] };
 const RT = /(^|[^A-Za-zÀ-ÿ])(Seu|Dona) ([A-ZÀ-Ý][A-Za-zÀ-ÿ]+(?:-[a-zà-ÿ]+)?)(?![A-Za-zÀ-ÿ])/g;
 let M = null, RAP = null, RW = null, RN = null, RNB = null, RNS = null;
@@ -200,7 +206,7 @@ const monta = () => {
   RN = new RegExp(L0 + '(Seu|Dona|Tia|Tio|Vó|Vô|Prima|Primo|Dr\\.|Dra\\.|Doutor|Doutora|Professora|Professor|Padre|Mestre) (' + nomes + ')' + L1, 'g');
   RNS = new RegExp(L0 + '(' + SOLTO.m.concat(SOLTO.f).join('|') + ')' + L1, 'g');
   RNB = new RegExp(L0 + '(' + Object.keys(NOMEB).join('|') + ')' + L1, 'g');
-  RAP = /p[ãa]o de queijo|p[ãa]es de queijo|p[ãa]ezinhos de|coxinha|past(?:el|éis)|brigadeiro|feijoada|farofa|picanha|feij[ãõ]|miojo|guaran|caipirinha|cachaça|esfi|moqueca|quindi|bolo de|bolos de|canjica|tapioca|açaí|goiabada|requeij|mandioca|jabuticaba|rapadura|paçoca|paçoquinha|cocada|caldo de|chimarr|vatap|acaraj|pamonha|x-tudo|cajuzinho|pé de moleque|torresmo|coalho|polvilho|canastra|pagode|forró|axé|sofrência|truco|jogo do bicho|lotérica|quermesse|junina|bloquinho|bloco de|réveillon|saci|curupira|loira do banh|vestibular|cursinho|cartóri|CPF|CNPJ|CNH|IPTU|IPVA|FGTS|CLT|Serasa|Detran|Procon|Receita Fed|bolsa fam|carteira de tr|carteira ass|título de el|décimo ter|13º|orelh|camel|trombadinha|flanelinha|boteco|laje|puxadinho|rodízio|benzedeira|capivara|bem-te-vi|sanhaço|beija-flor|urubu|paróquia|sertanej|quadrilha|São João|carnaval|12 de junho|boleto|novela das|Brasil|sabiá|gaúcho|inss-|Pantanal|música bras|sambar|despachante|NESTOR|mangueira|tropeiro|pavê|Finados|Bahia|Nordeste|Caldas Novas|No meio de Minas|Varginha|Porto Seguro|Porto de Gal|Jericoa|Maragogi|Gramado|Paraty|Ouro Preto|Noronha|Manaus|Porto Alegre|Recife|Curitiba|Goiân|Goiás|Belém|Fortaleza|SUS|UPA|INSS|ENEM|\bRG\b|\bPix\b|Fubá|Cuscuz|(?:Seu|Dona|Tia|Tio|Vó|Vô|Prima|Primo|Dra?\.|Doutora?|Professora?|Padre|Mestre) [A-ZÀ-Ú]/i;
+  RAP = /p[ãa]o de queijo|p[ãa]es de queijo|p[ãa]ezinhos de|coxinha|past(?:el|éis)|brigadeiro|feijoada|farofa|picanha|feij[ãõ]|miojo|guaran|caipirinha|cachaça|esfi|moqueca|quindi|bolo de|bolos de|canjica|tapioca|açaí|goiabada|requeij|mandioca|jabuticaba|rapadura|paçoca|paçoquinha|cocada|caldo de|chimarr|vatap|acaraj|pamonha|x-tudo|cajuzinho|pé de moleque|torresmo|coalho|polvilho|canastra|pagode|forró|axé|sofrência|truco|jogo do bicho|lotérica|quermesse|junina|bloquinho|bloco de|réveillon|saci|curupira|loira do banh|vestibular|cursinho|cartóri|CPF|CNPJ|CNH|IPTU|IPVA|FGTS|CLT|Serasa|Detran|Procon|Receita Fed|bolsa fam|carteira de tr|carteira ass|título de el|décimo ter|13º|orelh|camel|trombadinha|flanelinha|boteco|laje|puxadinho|rodízio|benzedeira|capivara|bem-te-vi|sanhaço|beija-flor|urubu|paróquia|sertanej|quadrilha|São João|carnaval|12 de junho|boleto|novela das|Brasil|sabiá|gaúcho|inss-|Pantanal|música bras|sambar|despachante|NESTOR|mangueira|tropeiro|pavê|à missa|Finados|Bahia|Nordeste|Caldas Novas|No meio de Minas|Varginha|Porto Seguro|Porto de Gal|Jericoa|Maragogi|Gramado|Paraty|Ouro Preto|Noronha|Manaus|Porto Alegre|Recife|Curitiba|Goiân|Goiás|Belém|Fortaleza|SUS|UPA|INSS|ENEM|\bRG\b|\bPix\b|Fubá|Cuscuz|(?:Seu|Dona|Tia|Tio|Vó|Vô|Prima|Primo|Dra?\.|Doutora?|Professora?|Padre|Mestre) [A-ZÀ-Ú]/i;
   RAP = new RegExp(RAP.source + '|' + SOLTO.m.concat(SOLTO.f).join('|'), 'i');
 };
 const FEITO = new Set(), LIVRE = new Set(); let onde = '';
@@ -260,7 +266,7 @@ const tr = X.tr = t => {
   const G = B.G; if (typeof t !== 'string' || t.length < 3 || !fora(G)) return t;
   if (!RW) monta();
   { const o = G.country + (G.me.first || '') + G.birthYear; if (o !== onde) { onde = o; FEITO.clear(); LIVRE.clear(); } }
-  if (!RAP.test(t) || FEITO.has(t) || LIVRE.has(t) || PULA.test(t)) return t;
+  if (!(RAP.test(t) || (ASIA(G.country) && RAJ.test(t))) || FEITO.has(t) || LIVRE.has(t) || PULA.test(t)) return t;
   try { return poe(FEITO, troca(t, G)); } catch (e) { console.error('exterior', e); return t; }
 };
 const trH = h => (typeof h === 'string' && fora(B.G) ? h.replace(/(^|>)([^<]+)/g, (m, a, x) => a + tr(x)) : h);
@@ -317,9 +323,13 @@ B.quando(() => B.DEATH.forEach(d => { const h = d.html; if (h) d.html = G => trH
 // ======================================================================
 const EV = X.EV = id => B.EVENTS.find(e => e.id === id);
 const soBR = (id, ok) => { const e = EV(id); if (!e || e._exb) return; e._exb = 1; const c0 = e.cond; e.cond = function (G) { return (!fora(G) || !!(ok && ok(G))) && (!c0 || c0.apply(this, arguments)); }; };
+// no Japão e na Coreia o Natal é bolo, luzinha e casal; a mesa cheia da família é a do Ano-Novo
+X.semCeia = G => !!G && (G.country === 'JP' || G.country === 'KR');
+X.CEIA = ['hol_natal_auto_escola', 'hol_natal_peru', 'hol_natal_sogra', 'hol_natal_idoso', 'hol_natal_panetone', 'tn_natal_duplo', 'rl_padrinho_batismo', 'k_natal_tios', 'md_natal', 'rz_amigo_onca', 'rz_a_pave', 'k_pascoa', 'hol_pascoa_ovo', 'hol_pascoa_caca', 'hol_pascoa_almoco', 'hol_pascoa_teen'];
 X.BLOQ = ['s_bike_1', 'ol_aparecida', 'a_excursao', 'hol_saci_escola', 'k_festa_junina', 'rz_a_pamonha', 'rz_a_jogo_firma', 'k_bbb'];
 B.quando(() => {
   X.BLOQ.forEach(id => soBR(id));
+  X.CEIA.forEach(id => soBR(id, G => !X.semCeia(G)));
   soBR('k_carnaval_bloco', G => CARN.has(G.country));
 });
 
@@ -344,7 +354,7 @@ const npc0 = B.newNpc; if (npc0) B.newNpc = function (o) {
   return npc0.call(this, o);
 };
 const pet0 = B.addPet; if (pet0) B.addPet = function (o) {
-  const G = B.G; if (fora(G) && !br(G)) { o = Object.assign({}, o); if (NOMEB[o.name]) o.name = NOMEB[o.name]; else if (!o.name) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'), P = PET[G.country] || PET[B.COUNTRIES[G.country].lang]; if (P) { const L = P[g === 'f' ? 1 : 0].split(' ').filter(n => !temNome(G, n)); if (L.length) { o.g = g; o.name = B.pick(L); } } } }
+  const G = B.G; if (fora(G) && !br(G)) { o = Object.assign({}, o); if (NOMEB[o.name]) o.name = NOMEB[o.name]; else if (B.COUNTRIES[G.country].lang !== 'pt' && SOLTO.m.concat(SOLTO.f).includes(o.name)) o.name = localiza(o.name, SOLTO.f.includes(o.name) ? 'f' : 'm', G.country); else if (!o.name) { const g = o.g || (B.chance(0.5) ? 'm' : 'f'), P = PET[G.country] || PET[B.COUNTRIES[G.country].lang]; if (P) { const L = P[g === 'f' ? 1 : 0].split(' ').filter(n => !temNome(G, n)); if (L.length) { o.g = g; o.name = B.pick(L); } } } }
   return pet0.call(this, o);
 };
 

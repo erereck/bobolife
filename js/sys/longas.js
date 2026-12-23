@@ -83,15 +83,24 @@ B.uiDe = k => {
 const bloco = G => { const b = G.log[G.log.length - 1]; return b && b.age === G.me.age ? b : null; };
 const LEAO = /^🦁 O Leão levou (.+?) de imposto/;
 const log0 = B.log;
+const redesenha = () => { if (B.diario && B.diario.noAno()) return; const L = typeof document !== 'undefined' && document.getElementById && document.getElementById('log'); if (L) L._len = -1; };
+const doAno = LG.doAno = k => { const b = bloco(B.G); return (b && b.items.find(i => i.an && i.an[0] === k)) || null; };
+// o que se repete no mesmo ano (treino, festinha) ocupa uma linha só: { ano: chave, d: dados, jun: (velhos, novos) => [texto, dados] }. O cartão já mostrou cada um
+const umaPorAno = (r0, t, d0) => {
+  NOTA.delete(t); const v = doAno(d0.ano);
+  if (v) { const n = d0.jun ? d0.jun(v.an[1], d0.d) : [t, d0.d]; v.t = n[0]; v.an[1] = n[1]; redesenha(); return; }
+  const r = r0(), b1 = bloco(B.G), it = b1 && b1.items.slice().reverse().find(i => i.t === t); if (it) it.an = [d0.ano, d0.d || 0]; return r;
+};
 B.log = function (t, c) {
   const G = B.G, d0 = typeof t === 'string' && G && !G.dead ? NOTA.get(t) || (LEAO.test(t) ? { k: 'leao', v: LEAO.exec(t)[1] } : null) : null;
+  if (d0 && d0.ano) return umaPorAno(() => log0.apply(this, arguments), t, d0);
   // cena de gabinete: o cartão já contou. No diário fica uma por ano para quem tem outras vidas, três para quem só governa
   if (d0 && d0.k === 'gab') { NOTA.delete(t); const b = bloco(G); if (b && b.items.filter(i => i.gb).length >= (cheia(G) ? 1 : 3)) return; const r = log0.apply(this, arguments); const it = b && b.items.find(i => i.t === t); if (it) it.gb = 1; return r; }
   const r = log0.apply(this, arguments);
   if (d0) try {
     NOTA.delete(t); const b = bloco(G); if (!b) return r;
     for (let i = b.items.length - 1; i >= 0; i--) if (b.items[i].t === t) { if (d0.ti && !b.items[i].h && !t.includes(d0.ti)) b.items[i].h = d0.ti; b.items[i].f = [Object.assign({}, d0, { o: t }, /good/.test(c || '') ? { c: 1 } : /bad/.test(c || '') ? { c: -1 } : {}, /big/.test(c || '') && !d0.ab ? { x: 1 } : {})]; break; }
-    if (!(B.diario && B.diario.noAno())) { funde(G); const L = typeof document !== 'undefined' && document.getElementById && document.getElementById('log'); if (L) L._len = -1; }
+    if (!(B.diario && B.diario.noAno())) { funde(G); redesenha(); }
   } catch (e) { console.error('longas diário', e); }
   return r;
 };

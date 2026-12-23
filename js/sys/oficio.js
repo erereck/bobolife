@@ -167,7 +167,7 @@ operador_maquinas | na fábrica
 marceneiro | na marcenaria`);
 poe('portaria', `porteiro zelador recepcionista sindico_profissional | na portaria
 ascensorista | no elevador
-manobrista | no estacionamento`);
+manobrista | no estacionamento | comercio`);
 poe('ciencia', `cientista quimico | no laboratório
 astronauta | no centro espacial
 meteorologista | no instituto
@@ -745,7 +745,7 @@ const voltaHeranca = G => {
   const p = L.shift(); if (!L.length) delete s.he; const f = fimDe(p); if (!f || idadeDe(p, G) > 90) return false;
   s.ly = G.year; B.stat('hap', 3);
   const nome = s.hn || 'quem veio antes', x = cxP(p);
-  anota(`${cenaDe(G.country !== p.o, 'perto')} Era ${p.n}, que ${nome} conheceu no trabalho em ${p.y}: ${quemDe(p)}. ` + B.freshPick('oc_her', [`Soube tarde demais. Deixou com você ${f.l ? fill(f.l, x) : 'um abraço'} e a história inteira, contada em pé.`, `Perguntou se você era da família. Quando você disse que sim, te entregou ${f.l ? fill(f.l, x) : 'um abraço'} e ficou sem jeito.`, `Queria agradecer e chegou atrasad${p.g === 'f' ? 'a' : 'o'}. Agradeceu a você e te deu ${f.l ? fill(f.l, x) : 'um abraço'}. Você voltou para casa sem saber onde pôr.`]), 'good', '');
+  anota(`${cenaDe(G.country !== p.o, 'perto')} Era ${p.n}, que ${nome} conheceu no trabalho em ${p.y}: ${quemDe(p)}. ` + B.freshPick('oc_her', [`Soube tarde demais. Deixou com você ${f.l ? fill(f.l, x) : 'um abraço'} e a história inteira, contada em pé.`, `Perguntou se você era da família. Quando você disse que sim, te entregou ${f.l ? fill(f.l, x) : 'um abraço'} e ficou sem jeito.`, `Queria agradecer e chegou atrasad${p.g === 'f' ? 'a' : 'o'}. Agradeceu a você e te deu ${f.l ? fill(f.l, x) : 'um abraço'}. Você voltou para casa sem saber onde pôr.`].map((t, i) => (!p.v || i === 1 ? t : i ? `Já tinha agradecido em vida, disse, e ainda achava pouco. Te deu ${f.l ? fill(f.l, x) : 'um abraço'}, e você voltou para casa sem saber onde pôr.` : `Deixou com você ${f.l ? fill(f.l, x) : 'um abraço'} e a história inteira, contada em pé.`))), 'good', '');
   return true;
 };
 
@@ -836,7 +836,7 @@ B.on('newLife', (G, legado, old) => {
   D = null;
   if (!legado || !old || !old.oc || !Array.isArray(old.oc.p)) return;
   const L = old.oc.p.filter(p => { const f = fimDe(p); return f && f.l && !foi(p) && (f.b == null ? 1 : f.b) >= 0 && p.a + (old.year - p.y) <= 78; }).sort((a, b) => ((b.k || 0) * 5 + (b.m || 0) * 2 + b.v) - ((a.k || 0) * 5 + (a.m || 0) * 2 + a.v)).slice(0, 2);
-  if (L.length) { const s = st(G); s.he = L.map(p => ({ i: p.i, f: p.f, n: p.n, g: p.g, a: p.a, y: p.y, t: p.t, o: p.o })); s.hn = old.me.first; }
+  if (L.length) { const s = st(G); s.he = L.map(p => ({ i: p.i, f: p.f, n: p.n, g: p.g, a: p.a, y: p.y, t: p.t, o: p.o, v: p.v })); s.hn = old.me.first; }
 });
 
 // ======================================================================
@@ -867,7 +867,7 @@ B.css(`
 .oc-re{margin:6px 4px 10px;font-weight:700;font-size:15px;text-align:center;line-height:1.35}
 .row.oc-op .ri{font:600 18px var(--f-t);color:var(--tx)}.row.oc-op .rt b{font-weight:700;font-size:15px;line-height:1.3}
 .row.oc-op.hot{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--card))}.row.oc-op .rr{color:var(--good);font-size:16px}
-.row.oc-go{background:light-dark(var(--ink),var(--tom));color:#fff;border-color:light-dark(var(--ink),var(--tom))}.row.oc-go .ri{background:rgba(255,255,255,.14)}.row.oc-go .rt small{color:light-dark(rgba(255,255,255,.72),#fff)}
+.row.oc-go{background:light-dark(var(--ink),var(--tom-d));color:#fff;border-color:light-dark(var(--ink),var(--tom-d))}.row.oc-go .ri{background:rgba(255,255,255,.14)}.row.oc-go .rt small{color:light-dark(rgba(255,255,255,.72),#fff)}
 .row.oc-x{background:none;border-style:dashed;margin-top:12px}.row.oc-op.slim,.row.oc-x{min-height:48px;padding:6px 10px}.row.oc-op.slim .ri,.row.oc-x .ri{width:34px;height:34px;font-size:16px;border-radius:10px}
 .row.oc-dp .rt b{font-weight:600;font-style:italic}.row.oc-pl{border-radius:4px;margin-bottom:-1px}.row.oc-pl .ri{background:none;color:var(--tx2);font-size:13px;border-right:1px solid var(--line);border-radius:0}.row.oc-pl .rr{color:var(--tx);font-variant-numeric:tabular-nums}
 .oc-map svg,.oc-viz svg,.oc-pan svg{display:block;width:100%;height:auto;max-height:180px}.oc-map,.oc-viz{margin-bottom:10px}.oc-viz{background:var(--bg2);border-radius:14px;padding:6px}

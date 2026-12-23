@@ -1055,7 +1055,7 @@ B.ev({
     : 'O curso noturno acabou. Você tem um certificado novinho na mão e uma pergunta na cabeça: e agora?',
   choices: [
     { t: 'Ter certeza de que valeu a pena', cond: (G, c) => c.k === 'virou', fx: () => { S('hap', 10); S('hea', 4); B.memory(`Mudou de carreira aos ${B.age() - 1}`, '🔀'); return ok('Você acorda sem raiva do despertador. Os ex-colegas perguntam "como você teve coragem?". Você responde com um emoji de sol.'); } },
-    { t: 'Sentir saudade do salário antigo', cond: (G, c) => c.k === 'virou', fx: () => { S('hap', -2); return 'Você passou na frente do antigo escritório e sentiu saudade... do vale-refeição. Só dele.'; } },
+    { t: 'Sentir saudade do salário antigo', cond: (G, c) => c.k === 'virou', fx: () => { S('hap', -2); return 'Você passou na frente do antigo trabalho e sentiu saudade... do vale-refeição. Só dele.'; } },
     { t: 'Pular de vez pra nova área', cond: (G, c) => c.k === 'noite', fx: () => {
       const x = virada(B.pick(PLANO_B));
       if (!x) { S('hap', -3); return 'Você mandou 30 currículos. Recebeu duas respostas automáticas e um convite pra vender seguro. Fica pra próxima.'; }
@@ -1256,7 +1256,7 @@ B.ev({
   icon: '🎄', title: 'Quem faz o Natal?',
   text: 'Chegou dezembro e a pergunta que divide famílias: na casa de quem vai ser o Natal? Todo mundo olhou pra você. Ninguém piscou.',
   choices: [
-    { t: () => `Fazer na sua casa (${R$(P(1500))})`, fx: () => { B.money(-P(1500)); S('hap', 4); familia().forEach(p => B.bond(p, 4)); return ok('Natal pra 23 pessoas. O amigo secreto deu briga, a avó dormiu às 22h e sobrou peru pra três semanas. Sucesso absoluto.'); } },
+    { t: () => `Fazer na sua casa (${R$(P(1500))})`, fx: () => { B.money(-P(1500)); S('hap', 4); familia().forEach(p => B.bond(p, 4)); return ok('Natal pra 23 pessoas. O amigo secreto deu briga, alguém dormiu no sofá às 22h e sobrou peru pra três semanas. Sucesso absoluto.'); } },
     { t: 'Propor que cada um leve um prato', fx: () => { S('hap', 3); return 'O "cada um leva um prato" resultou em quatro maioneses, três farofas e nenhum prato principal. Foi ótimo mesmo assim.'; } },
     { t: () => `Viajar "por coincidência" (${R$(P(3000))})`, cond: () => B.cash() >= P(3000), fx: () => { B.money(-P(3000)); S('hap', 6); familia().forEach(p => B.bond(p, -4)); return 'Você viajou "por coincidência" no Natal e mandou foto de praia no grupo. Silêncio ensurdecedor.'; } }
   ]
@@ -1279,7 +1279,7 @@ B.ev({
   choices: [
     { t: 'Ir com a camiseta da época', fx: (G, c) => { B.money(-c.v); S('hap', 12); S('hea', -2); return ok('Você cantou todas de olho fechado, braço pra cima e lágrima no olho. O vocalista está grisalho. Você também. Ninguém liga.'); } },
     { t: 'Assistir à live no sofá', fx: () => { S('hap', 5); return 'Você assistiu à live de pijama, cantando alto. O vizinho bateu na parede. No ritmo.'; } },
-    { t: 'Ir e tentar subir no palco', fx: (G, c) => { B.money(-c.v); if (L(0.2)) { B.fame(1); B.followers(B.rand(500, 5000)); S('hap', 14); return ok('O vocalista te chamou pro palco! Você cantou o refrão errado, mas com muita emoção. O vídeo rodou o Bobogram.'); } S('hap', 4); return 'O segurança te devolveu gentilmente pra plateia. Duas vezes. Na terceira, já te chamava pelo nome.'; } }
+    { t: 'Ir e tentar subir no palco', fx: (G, c) => { B.money(-c.v); if (L(0.2)) { B.fame(1); B.followers(B.rand(500, 5000)); S('hap', 14); return ok('O vocalista te chamou pro palco! Você cantou o refrão errado, mas com muita emoção. O vídeo rodou o Bobogram.'); } S('hap', 4); return B.astro(G) ? 'O segurança te reconheceu, pediu uma foto e te devolveu gentilmente pra plateia. Regra é regra.' : 'O segurança te devolveu gentilmente pra plateia. Duas vezes. Na terceira, já te chamava pelo nome.'; } }
   ]
 });
 
@@ -1299,7 +1299,7 @@ B.ev({
   icon: '📼', title: 'No meu tempo...',
   text: (G, c) => `Você se pegou dizendo "no meu tempo era melhor" pra ${c.w}. A frase saiu sozinha, igualzinha às que os seus pais diziam.`,
   choices: [
-    { t: 'Contar a história da locadora', fx: (G, c) => { S('hap', 4); if (c.k) B.bond(c.k, 2); return `Você explicou que antigamente a gente alugava filme numa loja e tinha que rebobinar. ${B.cap(c.w)} achou que era lenda urbana.`; } },
+    { t: 'Contar como se escolhia filme', fx: (G, c) => { S('hap', 4); if (c.k) B.bond(c.k, 2); return `Você explicou que antigamente a família passava quarenta minutos escolhendo um filme e dormia nos primeiros dez. ${B.cap(c.w)} achou que era lenda urbana.`; } },
     { t: 'Aceitar que virou seus pais', fx: () => { S('hap', 2); S('int', 1); return 'Você aceitou. Comprou até um chinelo igual ao do seu pai e uma garrafa térmica de estimação.'; } },
     { t: 'Admitir que hoje é melhor', fx: () => { S('int', 2); S('hap', 1); return 'Você pensou bem: antigamente não tinha delivery, ar-condicionado nem Bobflix. No seu tempo era pior. Você é que era mais jovem.'; } }
   ]

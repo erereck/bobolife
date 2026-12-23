@@ -691,7 +691,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
   setup: G => ({ r: umResp(G), v: one(avos(G)) }),
   fx: (G, c) => {
     const s = inf(G), a = idade(G); s.fy = G.year; s.nf = (s.nf || 0) + 1;
-    const anos = anosTxt(a), r = c.r, BRs = br(G);
+    const anos = anosTxt(a), r = c.r, BRs = br(G), pd = B.sys.home && B.sys.home.paisPredio ? B.sys.home.paisPredio(G) : false;
     // tema: o desenho favorito, quando já existe, ganha a primeira chance
     let tema;
     if (s.des && (!s.fd || B.chance(0.35))) { tema = `“${s.des}”`; s.fd = 1; } else tema = fresh('tema', TEMAS);
@@ -712,14 +712,14 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     else if (!BRs) ab = fresh('f_fora', [
       `Sua festa de ${anos} foi ${moda(G)}: ${parabens(G)}, docinhos da confeitaria da esquina e meia dúzia de crianças falando ao mesmo tempo.`,
       `Festa de ${anos} na sala de casa, com balões, chapéu de cone e ${parabens(G).replace('o parabéns', 'o parabéns cantado')} por uma família que desafina em qualquer língua.`,
-      `Sua festa de ${anos} foi num parquinho da cidade, com piquenique na grama, bolo de padaria e os vizinhos de prédio como convidados.`,
+      `Sua festa de ${anos} foi num parquinho da cidade, com piquenique na grama, bolo de padaria e os vizinhos ${pd ? 'de prédio' : 'de rua'} como convidados.`,
       `Festa de ${anos} ${moda(G)}, no quintal de um vizinho: bexigas, suco de caixinha e crianças que você só conhecia de vista e que viraram amigas na mesma tarde.`
     ]);
     else if (pobre(G)) ab = fresh('f_pobre', [
-      `Sua festa de ${anos} foi no quintal, com mesa de plástico emprestada do bar da esquina e bexiga soprada até alguém ficar tonto.`,
-      `Festa de ${anos} no quintal: ${quemOu(G, r)} fez o bolo de madrugada, a vizinha emprestou as cadeiras e o varal virou decoração com bandeirinha.`,
+      `Sua festa de ${anos} foi ${pd ? 'no corredor do andar' : 'no quintal'}, com mesa de plástico emprestada do bar da esquina e bexiga soprada até alguém ficar tonto.`,
+      `Festa de ${anos} ${pd ? 'na sala' : 'no quintal'}: ${quemOu(G, r)} fez o bolo de madrugada, a vizinha emprestou as cadeiras e o varal virou decoração com bandeirinha.`,
       `Sua festa de ${anos} teve cachorro-quente, refrigerante de dois litros e um bolo que ${quemOu(G, r)} decorou com confeito colorido e muita fé.`,
-      `Festa de ${anos} na laje, com caixa de som emprestada, pipoca no saco de papel e a criançada da rua inteira, convidada ou não.`
+      `Festa de ${anos} ${pd ? 'na garagem do prédio' : 'na laje'}, com caixa de som emprestada, pipoca no saco de papel e a criançada da rua inteira, convidada ou não.`
     ]);
     else if (rico(G)) ab = fresh('f_rico', [
       `Sua festa de ${anos} foi num buffet infantil com cama elástica, piscina de bolinhas e monitores que sabiam o nome de todas as crianças.`,
@@ -732,7 +732,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
       `Sua festa de ${anos} foi no salão de festas alugado do bairro, com brigadeiro enrolado na véspera pela família inteira.`,
       c.v ? `Sua festa de ${anos} foi no quintal ${gp(c.v, 'do seu avô', 'da sua avó')} ${F(c.v)}, com bolo de brigadeiro, cachorro-quente e a vizinhança inteira pulando o muro.` : null,
       `Festa de ${anos} na sala de casa, com os móveis encostados na parede, docinhos em forminha e trinta pessoas onde cabem doze.`,
-      `Sua festa de ${anos} foi no salão do prédio, com bolo de padaria, refrigerante quente e uma piñata que resistiu a quinze crianças e um adulto.`
+      `Sua festa de ${anos} foi ${pd ? 'no salão do prédio' : 'na garagem de casa, sem o carro'}, com bolo de padaria, refrigerante quente e uma piñata que resistiu a quinze crianças e um adulto.`
     ]);
     const tm = tema.startsWith('“') ? ` Tema: ${tema}, o seu desenho favorito, claro.` : ` O tema foi ${tema}.`;
     // o momento da festa, pela idade
@@ -1095,7 +1095,7 @@ IF.ids = IDS;
       const m0 = p.money; p.money = 0;
       try { d0.apply(this, arguments); } finally { p.money = m0; }
       if (v <= 0) return;
-      G.kidSave = (G.kidSave || 0) + v; G.flags.kidSaveHer = true;
+      G.kidSave = (G.kidSave || 0) + v; if (G.flags.kidSaveHer !== true) G.flags.kidSaveHer = (G.flags.kidSaveHer || 0) + v / (G.cpi || 1);
       G.lifeEarned = (G.lifeEarned || 0) + v;
       const a = G.me.age, quemM = `${seuRel(p)} ${F(p)}`, com = guarda(G, p), x = R$(v);
       const fase = a < 4 ? 'você ainda é bebê' : a < 12 ? 'você ainda é criança' : `você ainda é menor de idade`;

@@ -208,7 +208,7 @@ B.ev({
   text: 'Você arrumou um amigo imaginário chamado Seu Bigode. Ele usa cartola e só come biscoito recheado.',
   choices: [
     { t: 'Levar o Seu Bigode pra todo lado', fx: () => { S('hap', 4); B.setFlag('k_amigo_imaginario', true); return 'A família agora coloca um prato a mais no almoço de domingo. O Seu Bigode nunca lava a louça.'; } },
-    { t: 'Apresentar à família', fx: () => { S('hap', 3); B.setFlag('k_amigo_imaginario', true); return 'Sua avó disse que o Seu Bigode é mais educado que o seu tio.'; } },
+    { t: 'Apresentar à família', fx: () => { S('hap', 3); B.setFlag('k_amigo_imaginario', true); return B.cap(B.vovo()) + ' disse que o Seu Bigode é mais educado que muito adulto.'; } },
     { t: 'Demitir o Seu Bigode', fx: () => { S('hap', -2); S('int', 2); return 'Você demitiu seu amigo imaginário por justa causa. Ele levou os biscoitos.'; } }
   ]
 });
@@ -455,7 +455,7 @@ B.ev({
   text: () => `Peça de teatro da escola: você foi escalad${B.o()} como Árvore Nº 3.`,
   choices: [
     { t: 'Ser a melhor árvore da história', fx: () => { B.skill('atuacao', 3); S('hap', 3); if (B.chance(0.3)) tal('atuacao');
-      return 'Você não piscou por 40 minutos. A crítica (sua avó) disse que foi a árvore mais convincente que já viu.'; } },
+      return 'Você não piscou por 40 minutos. A crítica (' + B.vovo() + ') disse que foi a árvore mais convincente que já viu.'; } },
     { t: 'Improvisar falas', fx: () => {
       if (charme(0.4)) { B.skill('atuacao', 5); pop(4); tal('atuacao'); return ok('A Árvore Nº 3 roubou a cena com uma piada sobre fotossíntese. Aplausos de pé!'); }
       pop(-2); return 'A árvore começou a falar e a protagonista chorou. Na próxima peça você vai ser pedra.'; } },
@@ -981,7 +981,7 @@ B.ev({
       if (charme(0.4)) { S('hap', 3); return ok('"E o seu emprego, tio?" A mesa explodiu de rir. A tia anotou pra usar depois.'); }
       S('hap', -3); return 'O silêncio foi tão grande que deu pra ouvir o pavê derretendo.'; } },
     { t: () => `Inventar ${B.g('uma namorada', 'um namorado')} no Canadá`, fx: () => {
-      if (L(0.6)) { B.setFlag('k_namoro_canada'); S('hap', 2); return 'Todo mundo acreditou. Agora a avó pergunta todo Natal pelo seu amor canadense.'; }
+      if (L(0.6)) { B.setFlag('k_namoro_canada'); S('hap', 2); return 'Todo mundo acreditou. Agora ' + B.vovo('uma tia') + ' pergunta todo Natal pelo seu amor canadense.'; }
       S('hap', -4); return ruim('O primo pesquisou o nome que você inventou. É de um jogador de hóquei de 52 anos.'); } },
     { t: 'Comer pavê em silêncio', fx: () => { S('hea', -1); S('hap', 2); return '"É pavê ou pa-comê?", perguntou o tio. Você comeu três pratos sem dizer uma palavra. Estratégia impecável.'; } }
   ]
@@ -1052,7 +1052,7 @@ const canal = (tipo, sk, bom, meh) => () => {
     return ok(`${bom} Foram ${B.num(f)} novos inscritos!`);
   }
   const f = B.rand(12, 300); B.followers(f); S('hap', 2);
-  return `${meh} ${f} inscritos, três deles sua avó, cada um com uma conta diferente.`;
+  return `${meh} ${f} inscritos, três deles ${B.vovo()}, cada um com uma conta diferente.`;
 };
 
 B.ev({
@@ -1195,7 +1195,7 @@ B.ev({
 
 B.ev({
   id: 'k_tio_churrasco', min: 13, max: 17, p: 0.07, icon: '🍖', title: 'Churrasco de domingo',
-  setup: need('p', tio),
+  setup: need('p', () => tio() || one(B.npcs(['avo', 'irmao']).filter(p => p.age >= 18))), // quase ninguém nasce com tio cadastrado
   text: (G, c) => `No churrasco de domingo, ${seu(c.p)} ${B.first(c.p)} te entregou o espeto: "agora é contigo, chefe".`,
   choices: [
     { t: 'Assar com maestria', fx: (G, c) => { B.skill('culinaria', B.rand(3, 6));
@@ -1244,7 +1244,7 @@ B.ev({
     { t: () => B.g('Festão com DJ e mesa de doces', 'Festa com valsa, vestido e DJ'), fx: () => { S('hap', 10); pop(5); B.followers(B.rand(50, 300)); B.memory('Festa de 15 anos', '👑');
       return ok(B.g('O DJ tocou de tudo, o avô dançou funk e a pista lotou. A festa virou referência no bairro.', 'Valsa, troca de sapato, fumaça de gelo seco e o avô dançando funk. Inesquecível.')); } },
     { t: 'Uma viagem', fx: () => { S('hap', 8); S('hea', -1); B.memory('Viagem de 15 anos', '✈️'); return ok('Você trocou a festa por uma viagem a Porto Bobo Seguro. Voltou com 300 fotos e uma insolação.'); } },
-    { t: 'O dinheiro no Pix', fx: () => { const v = ganha(B.rand(3000, 8000)); S('hap', 3); return `Você ficou com ${v}. Seu eu do futuro agradece. Sua avó, que já tinha comprado roupa nova pra festa, não.`; } }
+    { t: 'O dinheiro no Pix', fx: () => { const v = ganha(B.rand(3000, 8000)); S('hap', 3); return `Você ficou com ${v}. Seu eu do futuro agradece. ${B.cap(B.vovo('sua tia'))}, que já tinha comprado roupa nova pra festa, não.`; } }
   ]
 });
 
@@ -1357,8 +1357,8 @@ B.ev({
   id: 'k_pombo', min: 12, max: 17, p: 0.04, icon: '🐦', title: 'Sorte grande?',
   cond: esc,
   fx: () => {
-    if (L(0.3)) { const v = ganha(B.rand(10, 50)); return ok(`Um pombo fez cocô na sua cabeça no dia da foto da turma. Uma hora depois você achou ${v} no chão. A avó tinha razão: é sorte.`); }
-    S('look', -1); return 'Um pombo fez cocô na sua cabeça bem no dia da foto da turma. Sua avó garantiu que é sorte. Até agora, nada.';
+    if (L(0.3)) { const v = ganha(B.rand(10, 50)); return ok(`Um pombo fez cocô na sua cabeça no dia da foto da turma. Uma hora depois você achou ${v} no chão. ${B.cap(B.vovo())} tinha razão: é sorte.`); }
+    S('look', -1); return 'Um pombo fez cocô na sua cabeça bem no dia da foto da turma. ' + B.cap(B.vovo()) + ' garantiu que é sorte. Até agora, nada.';
   }
 });
 

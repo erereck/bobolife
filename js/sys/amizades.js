@@ -471,7 +471,7 @@ ev({
 const VIAGEM = [
   c => c.b && `Viagem da turma ${c.d[0]}: gente demais num carro de cinco lugares, ${F(c.a)} no comando da playlist e ${F(c.b)} ${B.gp(c.b, 'enjoado', 'enjoada')} desde o pedágio. Voltaram sem nenhuma foto boa e com histórias pra dez anos.`,
   c => `A turma finalmente fez a viagem planejada desde ${c.y0 + 1}: casa alugada ${c.d[1]}, chuva todos os dias e um campeonato de truco que terminou em briga e abraço.`,
-  c => c.b && `Viagem da turma ${c.d[0]}: ${F(c.a)} esqueceu a mala no posto, ${F(c.b)} perdeu o chinelo no mar e você voltou da cor de um camarão. Melhor viagem da vida (até a próxima).`,
+  c => c.b && `Viagem da turma ${c.d[0]}: ${F(c.a)} esqueceu a mala no posto, ${F(c.b)} perdeu o chinelo no caminho e você voltou da cor de um camarão. Melhor viagem da vida (até a próxima).`,
   c => c.G.me.age >= 40 && `Viagem da turma ${c.d[0]}, versão adulta: todo mundo dormindo às dez da noite, ${F(c.a)} levou o próprio travesseiro e ${vcs(c.ps)} passaram o café da manhã comparando dor nas costas.`,
   c => c.G.me.age >= 58 && `Excursão da turma ${c.d[0]}: ônibus fretado, ${F(c.a)} puxando "parabéns" pro motorista, que não fazia aniversário, e a noite acabou às nove com chá de camomila.`
 ];
@@ -607,7 +607,7 @@ ev({
 const FORA = ['Portugal', 'Canadá', 'Irlanda', 'Japão', 'Austrália', 'Alemanha', 'Chile'];
 ev({
   id: 'am_longe', min: 24, max: 60, p: 0.04, once: false, icon: '🧳',
-  cond: G => amigos().filter(p => !longe(p) && p.age >= 22 && p.age <= 62).length >= 2 && Object.keys(st().lg).length < 2 && (st().n.lg | 0) < 2 && (G.evDone || {}).a_amigo_exterior !== G.me.age,
+  cond: G => amigos().filter(p => !longe(p) && p.age >= 22 && p.age <= 62).length >= 2 && Object.keys(st().lg).filter(id => st().ids.includes(id)).length < 2 && (st().n.lg | 0) < 2 && (G.evDone || {}).a_amigo_exterior !== G.me.age,
   setup: G => {
     const m = one(amigos().filter(p => !longe(p) && p.age >= 22 && p.age <= 62)); if (!m) return null;
     const tc = st().ct || G.country, cs = ((B.COUNTRIES[tc] || {}).cities || []).filter(x => x !== G.city && x !== st().cid);
@@ -646,12 +646,13 @@ ev({
   }
 });
 // quem sumiu volta / quem mora longe volta de vez
+const jaVoltou = p => st().mk.some(m => m[1] === 'volta' && m[2] === p.id); // a mesma pessoa não some e reaparece duas vezes com festa
 ev({
   id: 'am_volta', min: 26, max: 80, p: 0.06, once: false, icon: '🔁',
-  cond: G => (st().n.vt | 0) < 2 && ((G.evDone || {}).rl_amigo_some_volta == null || (G.evDone || {}).rl_amigo_some_volta < G.me.age - 1) && (sumidos().some(p => G.year - (st().sm[p.id] || G.year) >= 3) || amigos().some(p => longe(p) && G.year - st().lg[p.id][2] >= 6)),
+  cond: G => (st().n.vt | 0) < 2 && ((G.evDone || {}).rl_amigo_some_volta == null || (G.evDone || {}).rl_amigo_some_volta < G.me.age - 1) && (sumidos().some(p => G.year - (st().sm[p.id] || G.year) >= 3 && !jaVoltou(p)) || amigos().some(p => longe(p) && G.year - st().lg[p.id][2] >= 6)),
   setup: G => {
     const s = st(G);
-    const sm = sumidos().filter(p => G.year - (s.sm[p.id] || G.year) >= 3), lg = amigos().filter(p => longe(p) && G.year - s.lg[p.id][2] >= 6);
+    const sm = sumidos().filter(p => G.year - (s.sm[p.id] || G.year) >= 3 && !jaVoltou(p)), lg = amigos().filter(p => longe(p) && G.year - s.lg[p.id][2] >= 6);
     const k = sm.length && (!lg.length || B.chance(0.5)) ? 'sm' : 'lg';
     const m = one(k === 'sm' ? sm : lg); if (!m) return null;
     return { m, k, n: G.year - (k === 'sm' ? s.sm[m.id] : s.lg[m.id][2]), b: one(perto().filter(p => p !== m)), G };
@@ -662,9 +663,9 @@ ev({
     if (c.k === 'sm') {
       m.rel = 'amigo'; m.bond = Math.max(m.bond || 0, 48); delete s.sm[m.id]; mk('volta', m.id);
       return { t: vary('volta', [
-        () => `${F(m)}, que tinha sumido do grupo havia ${B.anos(c.n)}, reapareceu com um "gente, tô ${B.gp(m, 'vivo', 'viva')}" e uma foto de ${B.gp(m, 'bigode novo', 'cabelo novo')}, cachorro novo e o mesmo sorriso. Em uma hora, parecia que nunca tinha saído.`,
-        () => `Depois de ${B.anos(c.n)} sem dar sinal, ${F(m)} apareceu no churrasco da turma com uma torta e um pedido de desculpas. Ninguém pediu explicação. ${c.b ? F(c.b) + ' só puxou uma cadeira.' : 'A turma só puxou uma cadeira.'}`,
-        () => `${F(m)} voltou pro grupo ${NM()} como quem volta da padaria: "e aí, o que eu perdi?". Perdeu ${B.anos(c.n)} de piada interna. A turma resumiu tudo em quarenta áudios.`
+        () => `${F(m)}, que tinha sumido do grupo havia uns ${B.anos(c.n)}, reapareceu com um "gente, tô ${B.gp(m, 'vivo', 'viva')}" e uma foto de ${B.gp(m, 'bigode novo', 'cabelo novo')}, cachorro novo e o mesmo sorriso. Em uma hora, parecia que nunca tinha saído.`,
+        () => `Depois de uns ${B.anos(c.n)} sem dar sinal, ${F(m)} apareceu no churrasco da turma com uma torta e um pedido de desculpas. Ninguém pediu explicação. ${c.b ? F(c.b) + ' só puxou uma cadeira.' : 'A turma só puxou uma cadeira.'}`,
+        () => `${F(m)} voltou pro grupo ${NM()} como quem volta da padaria: "e aí, o que eu perdi?". Perdeu uns ${B.anos(c.n)} de piada interna. A turma resumiu tudo em quarenta áudios.`
       ], c), c: 'good' };
     }
     const lugarAntes = deLugar(m);
@@ -683,7 +684,7 @@ ev({
   setup: G => {
     const a = G.me.age;
     const nomesT = new Set(naTurma().map(p => p.first).concat(G.me.first));
-    const ex = one(B.friends().filter(p => !isMembro(p) && !p.snTurma && !nomesT.has(p.first) && p.age >= a - 8 && p.age <= a + 10 && p.age >= 18));
+    const ex = one(B.friends().filter(p => !isMembro(p) && !longe(p) && !p.snTurma && !nomesT.has(p.first) && p.age >= a - 8 && p.age <= a + 10 && p.age >= 18));
     return { ex, b: one(perto()), G };
   },
   fx: (G, c) => {
@@ -854,7 +855,7 @@ reencontro('am_vinte', 20, 0.55, (G, c) => {
   const ps = amigos();
   const t = vary('r20', [
     () => `${Ext(c.n)} anos de turma ${NM()}! ${Vcs(ps)} alugaram uma chácara pra comemorar${c.far.length ? `, e ${nomes(c.far)} ${vieram(c.far)} de longe só pra isso` : ''}. Teve a piada interna de sempre (${piada()}), gente dormindo às dez e um brinde "aos próximos vinte".`,
-    () => !G.royal && `Festa de ${ext(c.n)} anos da turma: ${lista(ps.filter(p => p !== volta).map(F).concat('você'))}, na mesma mesa de bar onde tudo começou. O bar mudou de dono três vezes; a turma, nenhuma.${volta && volta.rel === 'amigo' ? ` Até ${F(volta)}, que andava sumid${oP(volta)}, apareceu e foi recebid${oP(volta)} com um grito.` : ''}`,
+    () => !G.royal && !c.far.length && `Festa de ${ext(c.n)} anos da turma: ${lista(ps.filter(p => p !== volta).map(F).concat('você'))}, na mesma mesa de bar onde tudo começou. O bar mudou de dono três vezes; a turma, nenhuma.${volta && volta.rel === 'amigo' ? ` Até ${F(volta)}, que andava sumid${oP(volta)}, apareceu e foi recebid${oP(volta)} com um grito.` : ''}`,
     () => G.royal && `${Ext(c.n)} anos de turma ${NM()}, comemorados no salão de baile do palácio: ${lista(ps.map(F).concat('você'))}, a playlist do colégio real e o mordomo jurando que não dançou. Dançou. Tem vídeo.`
   ], { G });
   B.memory(`${Ext(c.n)} anos da turma “${s.nm}”`, '🥂');
@@ -867,7 +868,8 @@ reencontro('am_trinta', 30, 0.55, (G, c) => {
     ? `${Ext(c.n)} anos de turma ${NM()}. Na mesa, ${lista(ps.map(F).concat('você'))}, mais grisalhos e mais barulhentos. Teve uma cadeira vazia com um copo cheio, ${mt.length === 1 ? 'pra ' + F(mt[0]) : 'pra ' + nomes(mt)}. Ninguém precisou explicar.`
     : vary('r30', [
       () => `${Ext(c.n)} anos de turma ${NM()}: ${lista(ps.map(F).concat('você'))}, juntos de novo pra contar as mesmas histórias com detalhes cada vez mais inventados. ${F(ps[0])} jura que a pizza de ${s.y0 + 2} tinha um metro.`,
-      () => `A turma fez ${ext(c.n)} anos e ganhou um álbum de verdade, de papel, montado por ${F(ps[0])}. Na última página, uma foto em branco com a legenda: "a dos quarenta anos".`
+      () => `A turma fez ${ext(c.n)} anos e ganhou um álbum de verdade, de papel, montado por ${F(ps[0])}. Na última página, uma foto em branco com a legenda: "a dos quarenta anos".`,
+      () => `${Ext(c.n)} anos de turma ${NM()}. ${F(ps[0])} fez a conta: disseram “vamos marcar” umas novecentas vezes e marcaram onze. Esta foi a décima segunda.`
     ], { G });
   B.memory(`${Ext(c.n)} anos da turma “${s.nm}”`, '🥂');
   return { t: (femG(ps) ? t.replace('juntos de novo', 'juntas de novo').replace('mais grisalhos e mais barulhentos', 'mais grisalhas e mais barulhentas') : t) + veioDeLonge(G), c: 'good' };
@@ -877,7 +879,7 @@ reencontro('am_cinquenta', 50, 0.6, (G, c) => {
   const s = st(G);
   B.memory(`${Ext(c.n)} anos da turma “${s.nm}”`, '🎖️');
   const atr = c.n - 50;
-  return { t: `${atr > 0 ? `Bodas de ouro da turma ${NM()}, comemoradas com ${atr === 1 ? 'um ano' : ext(atr) + ' anos'} de atraso: ${ext(c.n)} anos de grupo.` : `Bodas de ouro da turma ${NM()}: cinquenta anos de grupo.`} ${ps.length === 1 ? `Você e ${F(ps[0])} comemoraram com bolo de padaria e café sem açúcar, ${B.gpar(ps[0], 'os dois', 'as duas')} rindo da mesma piada de sempre (${piada()})` : `${Vcs(ps)} comemoraram com bolo de padaria, café sem açúcar e a mesma piada de sempre (${piada()})`}. ${c.mt.length ? ` Teve um brinde ${c.mt.length === 1 ? B.gp(c.mt[0], 'pro', 'pra') + ' ' + F(c.mt[0]) : 'pra quem já foi: ' + nomes(c.mt)}.` : ''} O neto de alguém filmou. Vai ser o vídeo mais assistido da família.`, c: 'good' };
+  return { t: `${atr > 0 ? `Bodas de ouro da turma ${NM()}, comemoradas com ${atr === 1 ? 'um ano' : ext(atr) + ' anos'} de atraso: ${ext(c.n)} anos de grupo.` : `Bodas de ouro da turma ${NM()}: cinquenta anos de grupo.`} ${ps.length === 1 ? `Você e ${F(ps[0])} comemoraram com bolo de padaria e café sem açúcar, ${B.gpar(ps[0], 'os dois', 'as duas')} rindo da mesma piada de sempre (${piada()})` : `${Vcs(ps)} comemoraram com bolo de padaria, café sem açúcar e a mesma piada de sempre (${piada()})`}. ${c.mt.length ? ` Teve um brinde ${c.mt.length === 1 ? B.gp(c.mt[0], 'pro', 'pra') + ' ' + F(c.mt[0]) : 'pra quem já foi: ' + nomes(c.mt)}.` : ''} ${vary('r50f', [() => 'O neto de alguém filmou. Vai ser o vídeo mais assistido da família.', () => 'Na saída, a despedida levou quarenta minutos.', () => 'Alguém propôs repetir no mês que vem, e desta vez marcaram a data.', () => 'Ninguém lembrou de tirar foto.'], { G })}`, c: 'good' };
 });
 
 // saudade de quem partiu (1 ou 2 linhas por pessoa, anos depois; divide a vaga de "luto" do ano com o phases.js)
@@ -1243,10 +1245,10 @@ B.on('newLife', (G, legacy, old) => {
 // ======================================================================
 const EV = id => B.EVENTS.find(e => e && e.id === id);
 // tag: um wrapper de cada tipo por evento (dá pra ter a troca de amigo e a checagem de presença no mesmo evento)
-const wrapSetup = (id, f, tag = 's') => {
+const wrapSetup = (id, f, tag = 's', semTurma) => {
   const e = EV(id), k = '_am_' + tag; if (!e || e[k]) return;
   const s0 = e.setup;
-  e.setup = function (G) { const c = s0 ? s0.apply(this, arguments) : {}; if (!c || !G || !temTurma(G)) return c; try { return f(G, c); } catch (er) { console.error('am ' + id, er); return c; } };
+  e.setup = function (G) { const c = s0 ? s0.apply(this, arguments) : {}; if (!c || !G || !(semTurma || temTurma(G))) return c; try { return f(G, c); } catch (er) { console.error('am ' + id, er); return c; } };
   e[k] = true;
 };
 const afterChoice = (id, re, f) => {
@@ -1293,10 +1295,10 @@ const ganchos = () => {
   afterChoice('a_padrinho', /^Aceitar/, (G, c) => { if (c && c.f && isMembro(c.f)) { const s = st(G); s.fpad = (Array.isArray(s.fpad) ? s.fpad : []).concat(c.f.id).slice(-6); } });
   // amigo que se muda para fora (adults.js)
   wrapSetup('a_amigo_exterior', (G, c) => {
-    const r = trocaAmigo(G, c, 'f', p => !longe(p) && p.age >= 22, 0.6); if (!r) return null;
-    if (isMembro(r.f) && typeof r.l === 'string') { const pl = r.l.replace(/^pr[ao] /, ''); st(G).lg[r.f.id] = [pl, 1, G.year]; st(G).n.lg = (st(G).n.lg | 0) + 1; mk('lg', r.f.id); }
+    const r = trocaAmigo(G, c, 'f', p => !longe(p) && p.age >= 22, 0.6); if (!r || longe(r.f)) return null;
+    if (r.f && typeof r.l === 'string') { st(G).lg[r.f.id] = [r.l.replace(/^pr[ao] /, ''), 1, G.year]; if (isMembro(r.f)) { st(G).n.lg = (st(G).n.lg | 0) + 1; mk('lg', r.f.id); } } // vale também para quem não é da turma: não volta para o churrasco do mês seguinte
     return r;
-  });
+  }, 's', true);
   // bebê de amigo (young.js): o primeiro da turma fica registrado
   wrapSetup('ya_amigo_bebe', (G, c) => {
     const r = trocaAmigo(G, c, 'f', p => !st(G).bb.includes(p.id) && p.age >= 20 && p.age <= 46, 0.6); if (!r) return null;
@@ -1314,7 +1316,7 @@ const ganchos = () => {
   wrapSetup('a_amigo_internado', (G, c) => trocaAmigo(G, c, 'f', p => p.age >= 60, 0.7) || c);
   // "o último da turma" do colégio (old.js) não repete o da sua turma de amigos
   // eventos que pedem o amigo do lado (mudança, maratona, chá de bebê...): quem da turma mora longe, ou você longe da turma, não aparece
-  for (const id of PRESENCA) wrapSetup(id, (G, c) => (npcsDe(c).some(p => isMembro(p) && AMIG.includes(p.rel) && (longe(p) || euLonge(G))) ? null : c), 'perto');
+  for (const id of PRESENCA) wrapSetup(id, (G, c) => (npcsDe(c).some(p => AMIG.includes(p.rel) && (longe(p) || (isMembro(p) && euLonge(G)))) ? null : c), 'perto', true);
   // pedido, despedida de solteiro e lista de presentes: só pra quem da turma ainda não casou (e quem vai casar fica registrado)
   for (const [id, casa] of [['rl_pedido_flashmob', 0], ['rl_despedida_solteiro', 1], ['ya_lista_presentes', 1]]) wrapSetup(id, (G, c) => {
     const m = npcsDe(c).find(p => isMembro(p) && AMIG.includes(p.rel)); if (!m) return c;
@@ -1323,8 +1325,8 @@ const ganchos = () => {
     return c;
   }, 'sol');
   // bebê de amigo: fica registrado quem da turma tem filho (e quem foi o primeiro)
-  for (const id of ['ya_cha_bebe', 'ya_festa_1ano']) wrapSetup(id, (G, c) => {
-    const m = c.f && isMembro(c.f) && AMIG.includes(c.f.rel) ? c.f : null; if (!m || c.k) return c;
+  for (const id of ['ya_cha_bebe', 'ya_festa_1ano', 'rl_padrinho_batismo']) wrapSetup(id, (G, c) => {
+    const f = c.f || c.s, m = f && isMembro(f) && AMIG.includes(f.rel) ? f : null; if (!m || c.k) return c;
     const s = st(G); if (!s.bb.includes(m.id)) { if (!s.bb.length && !s.bb0 && !temFilho()) mk('bb', m.id); s.bb.push(m.id); }
     return c;
   }, 'bb');

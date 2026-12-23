@@ -870,7 +870,7 @@ B.ev({
   id: 'tn_fase_1', min: 13, max: 16, p: 0.05, icon: '🎭', dx: 'A crise de “quem sou eu?”', title: 'Quem sou eu?',
   text: 'Crise de identidade: você se olhou no espelho e decidiu que precisa de uma personalidade nova. Urgente.',
   choices: [
-    { t: 'Fase emo: franja no olho e tudo preto', fx: () => { saga('fase', 'emo'); B.skill('escrita', 2); S('hap', 3); return 'Franja cobrindo meio rosto, unha preta e poemas tristes no caderno. Sua avó pergunta toda semana se você está doente.'; } },
+    { t: 'Fase emo: franja no olho e tudo preto', fx: () => { saga('fase', 'emo'); B.skill('escrita', 2); S('hap', 3); return 'Franja cobrindo meio rosto, unha preta e poemas tristes no caderno. ' + B.cap(B.vovo()) + ' pergunta toda semana se você está doente.'; } },
     { t: 'Fase fitness', fx: () => { saga('fase', 'fitness'); S('hea', 4); return 'Agora você fala "bora", conta proteína e posta foto na academia da praça. A família não aguenta mais ouvir a palavra "shape".'; } },
     { t: 'Fase intelectual de cafeteria', fx: () => { saga('fase', 'cult'); S('int', 3); return 'Boina, livro de capa preta debaixo do braço e opinião forte sobre filme francês que você nunca viu. Muito cult.'; } },
     { t: 'Fase k-pop', fx: () => { saga('fase', 'kpop'); B.skill('danca', 4); S('hap', 4); return 'Você decorou 14 coreografias, aprendeu 30 palavras em coreano e montou um altar de fotocards. Lá em casa ninguém entende, mas todo mundo apoia.'; } }
@@ -1349,7 +1349,7 @@ B.ev({
       if (charme(0.35)) { saga('inter', 'vai'); S('hap', 6); S('karma', 1); return ok('Rifa de bolo, vaquinha online e venda de trufa. Faltou um pouco, mas uma tia completou. Você vai!'); }
       const v = ganha(B.rand(100, 300)); return `A vaquinha arrecadou ${v}, o que dá pra chegar até a rodoviária. O intercâmbio fica pra próxima, mas o dinheiro ficou com você.`; } },
     { t: 'Pagar com o próprio dinheiro', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); saga('inter', 'vai'); S('hap', 5); return 'Você esvaziou as economias. Doeu no bolso, mas a mala já está pronta.'; } },
-    { t: 'Deixar pra lá', fx: () => 'Você decidiu que o intercâmbio pode esperar. Por enquanto, o mais longe que você vai é a casa da sua avó. Que também é longe.' }
+    { t: 'Deixar pra lá', fx: () => 'Você decidiu que o intercâmbio pode esperar. Por enquanto, o mais longe que você vai é a casa ' + (B.vovo('') ? 'da sua avó' : 'de uma tia') + '. Que também é longe.' }
   ]
 });
 

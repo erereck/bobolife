@@ -378,7 +378,7 @@ const exRecente = G => { const s = S(G); if (!s || !s.pt || s.ptY == null || G.y
 // ======================================================================
 const ECO = {
   facul: ['vocês apostaram quem se formava primeiro', 'vocês fizeram uma trégua que durou até a primeira nota', 'você fingiu que não conhecia {ele|ela} por quatro anos'],
-  carro: ['vocês levaram a mesma multa, no mesmo radar', 'vocês compararam parcela de carro num posto de gasolina', 'você subiu o vidro na cara {dele|dela}'],
+  carro: ['vocês levaram a mesma multa, no mesmo radar', 'vocês compararam seguro de carro num posto de gasolina', 'você subiu o vidro na cara {dele|dela}'],
   casa: ['vocês trocaram de sofá por engano', 'vocês receberam um prêmio de jardinagem sem se olhar', 'vocês deixaram o bairro sem luz com pisca-pisca'],
   casamento: ['vocês anularam um casamento que nunca existiu', 'você cobrou a janta de quem não era seu cônjuge', 'um advogado cuidou do casamento errado de vocês'],
   filho: ['vocês fotografaram dois berços, tremendo', 'vocês mandaram pesar dois bebês até dar empate', 'vocês se viram pelo vidro do berçário'],
@@ -490,7 +490,7 @@ const houve = (s, x) => !!(s.pd && s.pd[x]);
 const PLANOS = [['pastel', 4], ['vulcao', 4], ['penalti', 4], ['caneta', 1], ['etiqueta', 1], ['moletom', 1]];
 const ADULTA = ['caneta', 'etiqueta', 'moletom']; // quem não ganhou rival na escola ainda pode ganhar pela primeira que aparecer
 const sorteia = (G, old) => {
-  const s = G.rv = { v1: 1, q: B.chance(old ? 0.5 : 0.76) ? 1 : 0, h: [], u: {}, fg: 50 };
+  const s = G.rv = { v1: 1, q: B.chance(old ? 0.5 : 0.95) ? 1 : 0, h: [], u: {}, fg: 50 };
   if (s.q) { const pl = B.pickW(PLANOS, x => x[1])[0], d = OR[pl]; s.pl = pl; s.pa = pl === 'pastel' || pl === 'vulcao' || pl === 'penalti' ? B.rand(d.min, d.max - 3) : d.min; }
   return s;
 };
@@ -555,7 +555,7 @@ for (const kind of ['pastel', 'vulcao', 'penalti', 'caneta', 'etiqueta', 'moleto
   def({
     id: 'rv_' + kind, min: o.min, max: o.max, chain: true, icon: o.ic,
     p: G => { const s = S(G), a = G.me.age; return s.pl === kind ? (a >= s.pa ? 0.6 : 0) : ADULTA.includes(kind) && (ADULTA.includes(s.pl) || a >= 17) ? 0.5 : a >= Math.max(10, s.pa + 3) ? 0.35 : 0; },
-    cond: G => { const s = S(G); return !!s && !!s.q && !s.o && !G.prison && !B.away() && o.ok(G); },
+    cond: G => { const s = S(G); return !!s && !!s.q && !s.o && !!(B.frescor && B.frescor.fio ? B.frescor.fio('rival') : 1) && !G.prison && !B.away() && o.ok(G); },
     setup: G => {
       const s = S(G), x = {};
       if (s.o) return null; // duas origens no mesmo ano: fica a primeira
@@ -640,7 +640,7 @@ cena('carro', {
   txt: (k, c) => `Primeira semana com ${c.moto ? 'a moto' : 'o carro'}: ${c.car}${c.usado ? ', ainda com o cheiro de quem veio antes' : ', ainda com plástico no banco'}. No sinal, encostou ${c.moto ? 'outra igual' : 'outro igual'}, um tom mais bonito. ${c.moto ? 'A viseira' : 'O vidro'} ${c.moto ? 'subiu' : 'desceu'}: %R. "Mesma loja, %N?" ${ult(k)}.`,
   ch: [
     { t: 'Acelerar quando abrir', b: 3, f: 8, fx: k => { B.money(-P$(200)); }, r: () => `O sinal abriu e [os dois|as duas] arrancaram como se valesse taça. Valeu multa: ${B.fmt(P$(200))}, no mesmo radar, com sete décimos de diferença. %R mandou emoldurar a {dele|dela}. {Ele|Ela} passou antes.` },
-    { t: 'Encostar no posto e comparar', b: 11, f: -3, r: 'Vocês compararam consumo, barulho e parcela. A sua parcela era menor. %R anotou o nome do seu vendedor e foi brigar com o {dele|dela}.' },
+    { t: 'Encostar no posto e comparar', b: 11, f: -3, r: 'Vocês compararam consumo, barulho e seguro. O seu seguro era menor. %R anotou o nome do seu corretor e foi brigar com o {dele|dela}.' },
     { t: (k, c) => (c.moto ? 'Abaixar a viseira' : 'Subir o vidro'), b: -4, f: -8, r: (k, c) => (c.moto ? 'Você abaixou a viseira devagar. %R fez igual, no mesmo ritmo, e ficou assim, te imitando, até o sinal abrir.' : 'Você subiu o vidro sem pressa. Vidro elétrico faz um barulhinho comprido, e %R acompanhou o barulhinho na buzina até o sinal abrir.') }
   ]
 });

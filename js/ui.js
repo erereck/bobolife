@@ -264,13 +264,13 @@ UI.pump = async () => {
 UI.deathSoon = () => { if (UI._dying) return; UI._dying = true; setTimeout(() => { UI._dying = false; UI.close(); B.screens.death(); }, 500); };
 
 // ---------- telas ----------
-UI.show = id => { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'scr-' + id)); UI.cur = id; $('app').scrollTop = 0; };
+UI.show = id => { $('app').scrollTop = 0; document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'scr-' + id)); UI.cur = id; }; // rola antes de trocar: depois, a página seria calculada à toa
 
 // ---------- render principal ----------
 let lastCount = 0;
 UI.render = () => {
   const G = B.G; if (!G || UI.cur !== 'game') return;
-  const me = G.me, y0 = rolando ? rolando.y : $('log').scrollTop; // lido antes de mexer na tela: depois, custaria um cálculo de página inteiro
+  const me = G.me, y0 = rolando ? rolando.y : $('log')._anos ? $('log').scrollTop : 0; // lido antes de mexer na tela: depois, custaria um cálculo de página inteiro
   $('meAv').innerHTML = B.avatar(me);
   $('meName').textContent = B.name(me);
   $('meSub').textContent = `${B.anos(me.age).replace(" ", "\u00a0")}\u00a0· ${UI.status()}`;

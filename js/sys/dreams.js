@@ -21,7 +21,7 @@ D.LIST = [
   { id: 'ator', icon: '🎬', n: 'Brilhar na TV ou no cinema', chk: G => C().act && C().act.lvl >= 3 },
   { id: 'politico', icon: '🏛️', get n() { return gg('Ser eleito para um cargo', 'Ser eleita para um cargo'); }, chk: G => C().pol && C().pol.terms >= 1 },
   { id: 'casa', icon: '🏡', n: 'Ter a casa própria quitada', chk: G => G.assets.some(a => a.kind === 'casa' && !a.loan) },
-  { id: 'amor', icon: '💘', n: 'Encontrar o amor da vida', chk: G => G.npcs.some(p => p.alive && p.rel === 'conjuge' && p.bond >= 85) },
+  { id: 'amor', icon: '💘', n: 'Encontrar o amor da vida', chk: G => G.npcs.some(p => p.alive && (p.rel === 'conjuge' || p.rel === 'noivo' || (p.rel === 'namorado' && p.together >= 10)) && p.bond >= 85) },
   { id: 'topo', icon: '💼', n: 'Chegar ao topo da carreira', chk: G => f('topCareer') },
   { id: 'empresa', icon: '🏪', n: 'Ter um negócio de sucesso', chk: G => (G.biz || []).some(b => real(b.value) >= 1e6) },
   { id: 'cem', icon: '💯', n: 'Viver até os 100 anos', chk: G => G.me.age >= 100 },
@@ -35,7 +35,7 @@ D.def = id => D.LIST.find(d => d.id === id);
 D.MAXAGE = { atleta: 25, doutor: 55, medico: 45, familia: 45, ator: 60, artista: 60, politico: 70, topo: 60, empresa: 70, aventura: 70, viajar: 75 };
 D.choose = (G, again) => {
   const a = G.me.age;
-  const ok = d => d.id !== G.dream && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
+  const ok = d => d.id !== G.dream && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && (d.id !== 'amor' || !B.partner()) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
   const opts = B.shuffle(D.LIST.filter(ok)).slice(0, 4);
   if (opts.length < 2) return;
   B.popup({

@@ -62,7 +62,7 @@ const novaBriga = (G, p) => {
   const L = Object.keys(BR).filter(k => !fora.has(k));
   return L.length ? B.fresco ? B.fresco('kx_b', L) : B.pick(L) : B.pick(Object.keys(BR));
 };
-const novaMania = G => { const u = st(G).u, L = Object.keys(MN).filter(k => !u.includes(k) && !(k === 'naoir' && G.country === 'JP')); return L.length ? (B.fresco ? B.fresco('kx_m', L) : B.pick(L)) : null; };
+const novaMania = G => { const u = st(G).u, L = Object.keys(MN).filter(k => !u.includes(k) && !(k === 'naoir' && (G.country === 'JP' || B.rico(G)))); return L.length ? (B.fresco ? B.fresco('kx_m', L) : B.pick(L)) : null; };
 const poeBriga = (G, c, id, lado, y) => { usa(G, id); c.b = [id, lado ? 1 : 0, y == null ? G.year : y, 0, G.year, 0]; return c.b; };
 const poeMania = (G, c, id, y) => { usa(G, id); if (!Array.isArray(c.m)) c.m = []; if (c.m.some(z => z[0] === id)) return; c.m.push([id, y == null ? G.year : y, 0, G.year]); };
 // o registro do casal. Quem já vivia junto antes deste pacote (save antigo, herança) ganha uma história pronta, sem linha nenhuma

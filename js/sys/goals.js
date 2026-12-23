@@ -102,7 +102,7 @@ const D = [
     base: G => ({ jid: G.job.id, lvl: G.job.lvl, r: G.job.raise || 0 }),
     prog: (G, c) => [G.job && G.job.id === c.jid && ((G.job.raise || 0) > c.r + 0.001 || G.job.lvl > c.lvl) ? 1 : 0, 1],
     rw: () => B.stat('hap', 2), win: () => 'O contracheque engordou e você comemorou com um pastel de queijo extra.',
-    fail: () => B.freshPick('gl_f_aumento', ['O aumento ficou para "quando a empresa melhorar". A empresa nunca melhora.', 'Você ensaiou o pedido de aumento no espelho o ano inteiro. O espelho achou justo.', 'Você pediu aumento e ganhou mais tarefas, que o chefe chamou de "reconhecimento".', 'O aumento não veio. Veio uma cesta com panetone, em julho, e ninguém explicou.']) },
+    fail: () => B.freshPick('gl_f_aumento', ['O aumento ficou para "quando a empresa melhorar". A empresa nunca melhora.', 'Você ensaiou o pedido de aumento no espelho o ano inteiro. O espelho achou justo.', 'Você pediu aumento e ganhou mais tarefas, que a chefia chamou de "reconhecimento".', 'O aumento não veio. Veio uma cesta com panetone, em julho, e ninguém explicou.']) },
   { id: 'musica', icon: '🎤', min: 10, w: 1.3, ok: G => !!(G.career && G.career.music), n: () => 'Lançar 2 músicas', how: 'Carreira → música',
     base: G => ({ b: (G.career.music.singles || 0) + (G.career.music.albums || 0) }),
     prog: (G, c) => { const m = G.career && G.career.music; return [m ? Math.max(0, (m.singles || 0) + (m.albums || 0) - c.b) : 0, 2]; },

@@ -102,15 +102,24 @@ X.practice = async k => {
     const v = B.skill(k);
     if (v >= 100 && !B.flag('master_' + k)) { B.setFlag('master_' + k); B.memory('Dominou ' + s.name, s.icon); }
     const capped = v < 100 && v >= B.skillCap();
-    return { t: `${X.practiceLine(k)} ${s.name}: ${v}.${capped ? ' Pra melhorar mais, só crescendo um pouco.' : ''}`, icon: s.icon, c: 'good' };
+    const li = TREINO[k] && B.sys.longas && B.sys.longas.doAno('tr_' + k); // segundo treino do ano: a mesma cena, com o nível novo
+    const t = `${li ? li.t.split(` ${s.name}: `)[0] : X.practiceLine(k)} ${s.name}: ${v}.${capped ? ' Pra melhorar mais, só crescendo um pouco.' : ''}`;
+    return { t: B.lgt ? B.lgt(t, { ano: 'tr_' + k }) : t, icon: s.icon, c: 'good' };
   });
 };
-X.practiceLine = k => ({
-  canto: 'Você cantou no chuveiro até a água acabar.', violao: 'Você tocou a mesma música de luau pela 300ª vez.', piano: 'Você praticou escalas. Os vizinhos reclamaram.', bateria: 'Você tocou bateria e o prédio inteiro tremeu.',
-  danca: 'Você dançou na frente do espelho até suar.', desenho: 'Você desenhou um retrato. Ficou parecendo uma batata, mas uma batata expressiva.', escrita: 'Você escreveu um capítulo do seu romance.',
-  fotografia: 'Você fotografou o pôr do sol. Igual a todos, mas é o SEU pôr do sol.', atuacao: 'Você ensaiou cenas dramáticas na frente do espelho.', programacao: 'Você programou por horas. 90% do tempo foi procurando um ponto e vírgula.',
-  culinaria: 'Você cozinhou um prato novo. Ninguém passou mal!', xadrez: 'Você jogou xadrez online e perdeu para uma criança de 9 anos. Aprendeu muito.', futebol: 'Você jogou pelada no campinho até escurecer.',
-  luta: 'Você treinou socos no saco de areia imaginando seu ex.', natacao: 'Você nadou várias piscinas sem se afogar.', ingles: 'Você assistiu série sem legenda e entendeu 40%.',
+// as artes de quem vira estrela são treinadas todo ano: cada uma tem mais de uma cena
+const TREINO = {
+  canto: () => ['Você cantou no chuveiro até a água acabar.', 'Você treinou uma nota só, a tarde inteira. O cachorro da rua já sabe qual é.', 'Você gravou a sua voz e ouviu. Depois gravou de novo, sem ouvir.', 'Você cantou de frente para a parede, como mandam. A parede não comentou.', `Você aqueceu a voz no elevador. Subiu sozinh${B.o()}.`],
+  atuacao: () => ['Você ensaiou cenas dramáticas na frente do espelho.', 'Você chorou de propósito em quatro minutos. O seu recorde era seis.', 'Você recitou um monólogo na fila do pão. Abriram caminho.', 'Você treinou cair sem se machucar. Caiu bem. Levantar ainda precisa de ensaio.', 'Você passou o dia fingindo que era outra pessoa. Um vizinho cumprimentou a outra pessoa.'],
+  futebol: () => ['Você jogou pelada no campinho até escurecer.', 'Você chutou a mesma bola na mesma parede trezentas vezes. A parede ganhou.', 'Você treinou só com a perna ruim. Agora tem uma perna ruim e cansada.', `Você jogou descalç${B.o()} contra gente de chuteira. Voltou com as canelas roxas e um gol.`],
+  danca: () => ['Você dançou na frente do espelho até suar.', 'Você decorou uma coreografia inteira ao contrário, porque aprendeu olhando de frente.']
+};
+X.practiceLine = k => TREINO[k] ? B.freshPick('pr_' + k, TREINO[k]()) : ({
+  violao: 'Você tocou a mesma música de luau pela 300ª vez.', piano: 'Você praticou escalas. Os vizinhos reclamaram.', bateria: 'Você tocou bateria e o prédio inteiro tremeu.',
+  desenho: 'Você desenhou um retrato. Ficou parecendo uma batata, mas uma batata expressiva.', escrita: 'Você escreveu um capítulo do seu romance.',
+  fotografia: 'Você fotografou o pôr do sol. Igual a todos, mas é o SEU pôr do sol.', programacao: 'Você programou por horas. 90% do tempo foi procurando um ponto e vírgula.',
+  culinaria: 'Você cozinhou um prato novo. Ninguém passou mal!', xadrez: 'Você jogou xadrez online e perdeu para uma criança de 9 anos. Aprendeu muito.',
+  luta: B.age() < 16 ? 'Você treinou socos no saco de areia imaginando a prova de matemática.' : 'Você treinou socos no saco de areia imaginando seu ex.', natacao: 'Você nadou várias piscinas sem se afogar.', ingles: 'Você assistiu série sem legenda e entendeu 40%.',
   espanhol: 'Você praticou espanhol cantando reggaeton.', japones: 'Você aprendeu kanjis e animes ficaram mais divertidos.', marcenaria: 'Você fez uma prateleira. Ela está torta, mas de pé.', jardinagem: 'Você plantou temperos na janela. O manjericão sobreviveu.'
 })[k] || 'Você praticou.';
 
@@ -306,6 +315,8 @@ X.emigrate = async k => {
   if (langSkill && B.skill(langSkill) < 30) B.stat('hap', -6);
   B.incFlag('countries');
   B.memory((B.sys.travel && B.sys.travel.born && B.sys.travel.born(G) === k ? 'Voltou ' : 'Mudou-se ') + praLa, c.flag); // lido por filme.js, album.js, travel.js e senior.js
+  const casa = B.sys.travel && B.sys.travel.chegou ? B.sys.travel.chegou(G) : '';
+  if (casa) return { t: (ptTxt + ' ' + casa).trim(), icon: c.flag, c: 'good' };
   return { t: `Você se mudou ${B.praCid(G.city)}, ${c.name} ${c.flag}! ${langSkill && B.skill(langSkill) < 30 ? 'Você não entende nada do que falam, mas sorri e acena.' : 'Vida nova!'}${ptTxt}`, icon: c.flag, c: 'good' };
 };
 

@@ -199,7 +199,7 @@ B.ev({
   id: 'a_burnout', min: 30, max: 60, p: 0.05,
   cond: G => B.hasJob(),
   icon: '🔋', dx: 'Burnout', title: 'Bateria no vermelho',
-  text: G => `Você respondeu ${B.temFirma(G) ? 'e-mail de trabalho' : 'cliente'} no domingo, durante o almoço de família, com a boca cheia de farofa. Algo não está certo.`,
+  text: G => `Você respondeu ${B.temFirma(G) ? (B.mesa(G) ? 'e-mail de trabalho' : 'mensagem da chefia') : 'cliente'} no domingo, durante o almoço de família, com a boca cheia de farofa. Algo não está certo.`,
   choices: [
     { t: 'Tirar férias de verdade', fx: () => { B.stat('hap', 10); B.stat('hea', 5); perf(-2); return { t: 'Você desligou as notificações por 20 dias. O mundo não acabou. ' + (B.sys.emprego && B.sys.emprego.aut(B.G) ? 'Os clientes também sobreviveram' : 'A firma também não') + ', o que foi meio ofensivo.', c: 'good' }; } },
     { t: () => `Começar terapia (${R$(P(1500))})`, cond: () => B.cash() >= P(1500), fx: () => { B.money(-P(1500)); B.stat('hap', 7); B.setFlag('a_terapia'); return { t: 'A terapeuta perguntou "e como você se sente com isso?" e você chorou 50 minutos. Melhor dinheiro gasto no ano.', c: 'good' }; } },
@@ -280,7 +280,7 @@ B.ev({
   icon: '🚌', title: 'Clima no ônibus',
   text: (G, c) => `No ônibus lotado, alguém ${c.cena}. Rolou um clima entre o ponto 4 e o ponto 9.`,
   choices: [
-    { t: 'Puxar papo', fx: () => { const p = (B.trait('carismatico') || B.trait('romantico')) ? 0.6 : B.trait('timido') ? 0.25 : 0.4; if (B.chance(p)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês conversaram até perder o ponto ${B.gpar(n, 'juntos', 'juntas')}. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}!`, c: 'good' }; } B.stat('hap', -4); return { t: 'Você disse "oi" no exato momento em que o motorista freou. Caiu no colo de um senhor. Romance cancelado.', c: 'bad' }; } },
+    { t: 'Puxar papo', fx: () => { const p = (B.trait('carismatico') || B.trait('romantico')) ? 0.6 : B.trait('timido') ? 0.25 : 0.4; if (B.chance(B.tarda(p))) { const n = novoAmor(); B.stat('hap', 10); return { t: `Vocês conversaram até perder o ponto ${B.gpar(n, 'juntos', 'juntas')}. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}!`, c: 'good' }; } B.stat('hap', -4); return { t: 'Você disse "oi" no exato momento em que o motorista freou. Caiu no colo de um senhor. Romance cancelado.', c: 'bad' }; } },
     { t: 'Passar o @ do Bobogram', fx: () => { if (B.chance(0.45)) { B.stat('hap', 5); B.followers(1); B.setFlag('a_crush_bobogram'); return 'Te seguiu de volta e curtiu uma foto sua de oito anos atrás. Isso é praticamente um noivado.'; } B.stat('hap', -2); return 'Vácuo. Seu story de "nada acontece por acaso" ficou meio passivo-agressivo.'; } },
     { t: 'Fingir que está dormindo', fx: () => { B.stat('hap', -1); return 'Você fingiu dormir tão bem que passou do ponto de verdade. Acordou no terminal.'; } }
   ]
@@ -292,9 +292,9 @@ B.ev({
   icon: '💘', title: 'Match no Bobinder',
   text: 'Deu match no Bobinder! A pessoa parece ótima nas fotos. Talvez ótima demais. Vocês marcaram de sair.',
   choices: [
-    { t: 'Barzinho clássico', fx: () => { const r = Math.random(); if (r < sorte(0.35)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Química instantânea! ${B.first(n)} ri das suas piadas ruins. É amor ou pena, e você aceita os dois.`, c: 'good' }; } if (r < 0.7) { B.stat('hap', -3); return 'A pessoa era 15 anos mais velha que as fotos e passou a noite falando do ex. Pelo menos a batata frita era boa.'; } const v = P(180); B.money(-v); B.stat('hap', -5); return { t: `Na hora da conta, a pessoa foi ao banheiro e nunca mais voltou. Você pagou ${R$(v)} e ganhou uma história.`, c: 'bad' }; } },
-    { t: 'Cinema (pra não precisar conversar)', fx: () => { if (B.chance(sorte(0.4))) { const n = novoAmor(); B.stat('hap', 8); return { t: `No escuro, as mãos se encostaram no balde de pipoca. Clássico. ${B.first(n)} topou um segundo encontro, e um terceiro...`, c: 'good' }; } B.stat('hap', -2); return 'O filme era de terror e você gritou mais que a mocinha. Não rolou segundo encontro.'; } },
-    { t: 'Propor trilha às 5h da manhã', fx: () => { B.stat('hea', 3); if (B.chance(B.trait('aventureiro') ? 0.6 : 0.25)) { const n = novoAmor(); B.stat('hap', 10); return { t: `Quem topa trilha às 5h no primeiro encontro é pra casar. Você e ${B.first(n)} viram o sol nascer ${B.gpar(n, 'juntos', 'juntas')}.`, c: 'good' }; } return `A pessoa desmarcou às 4h58. Você foi sozinh${B.o()} e viu o sol nascer ao lado de um mico-leão. Foi bonito mesmo assim.`; } }
+    { t: 'Barzinho clássico', fx: () => { const r = Math.random(); if (r < B.tarda(sorte(0.35))) { const n = novoAmor(); B.stat('hap', 10); return { t: `Química instantânea! ${B.first(n)} ri das suas piadas ruins. É amor ou pena, e você aceita os dois.`, c: 'good' }; } if (r < 0.7) { B.stat('hap', -3); return 'A pessoa era 15 anos mais velha que as fotos e passou a noite falando do ex. Pelo menos a batata frita era boa.'; } const v = P(180); B.money(-v); B.stat('hap', -5); return { t: `Na hora da conta, a pessoa foi ao banheiro e nunca mais voltou. Você pagou ${R$(v)} e ganhou uma história.`, c: 'bad' }; } },
+    { t: 'Cinema (pra não precisar conversar)', fx: () => { if (B.chance(B.tarda(sorte(0.4)))) { const n = novoAmor(); B.stat('hap', 8); return { t: `No escuro, as mãos se encostaram no balde de pipoca. Clássico. ${B.first(n)} topou um segundo encontro, e um terceiro...`, c: 'good' }; } B.stat('hap', -2); return 'O filme era de terror e você gritou mais que a mocinha. Não rolou segundo encontro.'; } },
+    { t: 'Propor trilha às 5h da manhã', fx: () => { B.stat('hea', 3); if (B.chance(B.tarda(B.trait('aventureiro') ? 0.6 : 0.25))) { const n = novoAmor(); B.stat('hap', 10); return { t: `Quem topa trilha às 5h no primeiro encontro é pra casar. Você e ${B.first(n)} viram o sol nascer ${B.gpar(n, 'juntos', 'juntas')}.`, c: 'good' }; } return `A pessoa desmarcou às 4h58. Você foi sozinh${B.o()} e viu o sol nascer ao lado de um mico-leão. Foi bonito mesmo assim.`; } }
   ]
 });
 
@@ -324,12 +324,12 @@ B.ev({
 
 B.ev({
   id: 'a_crush_trabalho', min: 20, max: 45, p: 0.05,
-  cond: G => B.hasJob() && !B.partner(),
+  cond: G => B.temFirma(G) && !B.partner(), // setor ao lado, RH e chat da empresa: quem trabalha por conta não tem
   icon: '☕', title: 'Crush do trabalho',
   text: 'Tem alguém novo no setor ao lado que ri das suas piadas no cafezinho. Seu coração faz reunião de alinhamento toda vez que essa pessoa passa.',
   choices: [
-    { t: 'Chamar pra tomar um café', fx: () => { if (B.chance(B.trait('romantico') || B.trait('carismatico') ? 0.55 : 0.4)) { const n = novoAmor(); B.setFlag('a_romance_firma'); B.stat('hap', 10); return { t: `O café virou almoço, o almoço virou jantar. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}. O RH finge que não sabe.`, c: 'good' }; } B.stat('hap', -3); return '"Claro! Vou chamar o pessoal todo!" E assim nasceu o café mais coletivo e menos romântico da história.'; } },
-    { t: 'Mandar um emoji ambíguo no chat da firma', fx: () => { if (B.chance(0.3)) { const n = novoAmor(); B.setFlag('a_romance_firma'); B.stat('hap', 8); return { t: `Você mandou 🌹. Recebeu 🌹 de volta. Você e ${B.first(n)} são o primeiro casal formado via Bobo Teams.`, c: 'good' }; } B.stat('hap', -6); perf(-2); return { t: 'Você mandou 🌹 sem querer no canal geral da empresa. 340 pessoas viram. O diretor reagiu com 👀.', c: 'bad' }; } },
+    { t: 'Chamar pra tomar um café', fx: () => { if (B.chance(B.tarda(B.trait('romantico') || B.trait('carismatico') ? 0.55 : 0.4))) { const n = novoAmor(); B.setFlag('a_romance_firma'); B.stat('hap', 10); return { t: `O café virou almoço, o almoço virou jantar. ${B.first(n)} agora é ${B.gp(n, 'seu namorado', 'sua namorada')}. O RH finge que não sabe.`, c: 'good' }; } B.stat('hap', -3); return '"Claro! Vou chamar o pessoal todo!" E assim nasceu o café mais coletivo e menos romântico da história.'; } },
+    { t: 'Mandar um emoji ambíguo no chat da firma', fx: () => { if (B.chance(B.tarda(0.3))) { const n = novoAmor(); B.setFlag('a_romance_firma'); B.stat('hap', 8); return { t: `Você mandou 🌹. Recebeu 🌹 de volta. Você e ${B.first(n)} são o primeiro casal formado via Bobo Teams.`, c: 'good' }; } B.stat('hap', -6); perf(-2); return { t: 'Você mandou 🌹 sem querer no canal geral da empresa. 340 pessoas viram. O diretor reagiu com 👀.', c: 'bad' }; } },
     { t: 'Guardar pra si e sofrer em silêncio', fx: () => { B.stat('hap', -2); B.skill('escrita', 2); return 'Você escreveu um poema no bloco de notas do celular e nunca mostrou. Talvez seja melhor assim. Talvez não.'; } }
   ]
 });
@@ -421,7 +421,7 @@ B.ev({
   id: 'a_tentacao', min: 30, max: 60, p: 0.04,
   cond: G => B.temFirma(G),
   setup: () => { const p = B.partner(); return p ? { p, cg: gAmor() } : null; },
-  icon: '🔥', title: 'Tentação no escritório',
+  icon: '🔥', title: 'Tentação no trabalho',
   text: (G, c) => `${c.cg === 'f' ? 'Uma colega nova' : 'Um colega novo'} começou a te mandar mensagens com muitos emojis de fogo. Detalhe: você está com ${quem(c.p)}.`,
   choices: [
     { t: 'Cortar na hora', fx: (G, c) => { B.stat('karma', 4); B.bond(c.p, 3); return `Você respondeu "sou comprometid${B.o()} 😊💍". Clareza é tudo.`; } },
@@ -1302,7 +1302,7 @@ B.ev({
   text: 'Chegou a hora de pensar em sair de casa. Os anúncios chamam de "aconchegante" um apê de 18 m² com o vaso sanitário dentro do box.',
   choices: [
     { t: () => `Alugar uma quitinete sozinh${B.o()}`, cond: G => !!G.job && !!B.sys.career && B.sys.career.salary(G) >= P(28000), fx: G => { B.money(-P(6000)); B.stat('hap', 10); B.setFlag('a_morou_sozinho', G.year); if (!G.home && !G.rent) { G.rent = { name: 'Quitinete', cost: 9000 }; B.setFlag('movedOut'); } B.memory('Saiu da casa dos pais', '🔑'); return { t: 'Liberdade! Você jantou cereal por três semanas seguidas e foi feliz.', c: 'good' }; } },
-    { t: 'Dividir apê com amigos', cond: G => !!G.job || B.netWorth(G) > P(30000), fx: G => { B.money(-P(3000)); B.stat('hap', 6); B.setFlag('a_morou_sozinho', G.year); B.setFlag('a_republica'); if (!G.home && !G.rent) { G.rent = { name: 'República', cost: 7000 }; B.setFlag('movedOut'); } return 'Dividir apê é assim: alguém sempre come seu iogurte, mas alguém sempre tem carregador.'; } },
+    { t: 'Dividir apê com amigos', cond: G => (!!G.job || B.netWorth(G) > P(30000)) && !B.npcs(['noivo', 'conjuge']).length, fx: G => { B.money(-P(3000)); B.stat('hap', 6); B.setFlag('a_morou_sozinho', G.year); B.setFlag('a_republica'); if (!G.home && !G.rent) { G.rent = { name: 'República', cost: 7000 }; B.setFlag('movedOut'); } return 'Dividir apê é assim: alguém sempre come seu iogurte, mas alguém sempre tem carregador.'; } },
     { t: 'Ficar e juntar dinheiro', fx: () => { const v = P(4000); B.money(v); B.stat('hap', -3); B.parents().filter(p => !p.away).forEach(p => B.bond(p, 3)); return `Você economizou ${R$(v)}. Em troca, ainda ouve "vai sair com essa roupa?" toda vez.`; } }
   ]
 });

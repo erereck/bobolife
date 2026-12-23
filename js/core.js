@@ -22,6 +22,8 @@ B.uid = () => Math.random().toString(36).slice(2, 10);
 B.gauss = (m = 0, sd = 1) => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
 // ---------- formatação ----------
+// ponto de milhar feito à mão: a primeira chamada de toLocaleString segurava o Nascer por até 0,2 s em celular fraco
+const mil = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 B.fmt = n => {
   n = Math.round(n || 0);
   const neg = n < 0; let a = Math.abs(n), s;
@@ -29,7 +31,7 @@ B.fmt = n => {
   if (a >= 1e12) s = big(a / 1e12, 'tri');
   else if (a >= 1e9) s = big(a / 1e9, 'bi');
   else if (a >= 1e7) s = (a / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' mi';
-  else s = a.toLocaleString('pt-BR');
+  else s = mil(a);
   return (neg ? '-' : '') + 'R$ ' + s;
 };
 // valor em reais de hoje (o ano em que a família começou: nominal ÷ inflação acumulada)
@@ -37,7 +39,7 @@ B.real = (v, G = B.G) => (v || 0) / ((G && G.cpi) || 1);
 B.fmtReal = (v, G) => B.fmt(B.real(v, G));
 // "≈ R$ X em valores de hoje", só quando a inflação acumulada já distorce o número (senão, string vazia)
 B.hoje = (v, G = B.G) => ((G && G.cpi) || 1) >= 1.1 ? `≈ ${B.fmtReal(v, G)} em valores de hoje` : '';
-B.num = n => Math.round(n).toLocaleString('pt-BR');
+B.num = n => { n = Math.round(n); return Math.abs(n) < 1e15 ? mil(n) : n.toLocaleString('pt-BR'); };
 B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e12) return Math.round(n / 1e12).toLocaleString('pt-BR') + 'tri'; if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'bi'; if (a >= 999500) return (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
 const colaReal = s => (s.indexOf('R$ ') < 0 ? s : s.replace(/R\$ (?=[\d-])(\S+)(?: (mi|bi|tri)\b)?/g, (m, n, u) => 'R$\u00a0' + n + (u ? '\u00a0' + u : ''))); // o valor não quebra no meio da linha
 B.esc = s => colaReal(String(s ?? '')).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -330,7 +332,15 @@ B.menuItems = (where, arg, pos) => {
   }
   return out;
 };
-B.css = s => { if (typeof document === 'undefined' || !document.head) return; const st = document.createElement('style'), p = B.css.em; st.textContent = s; if (p) { p.after(st); B.css.em = st; } else document.head.appendChild(st); };
+// aparelho que não conhece light-dark() ou color-mix() joga a declaração inteira fora, e uma cor simples escrita antes não salva: com var() dentro ele só descobre na hora de pintar.
+// Por isso a troca é no texto. light-dark(a,b) vira o par de css/app.css; color-mix(in srgb,X 20%,Y) vira o X com 20% de tinta, ou o X inteiro se ele não for uma cor do :root
+const sabeCor = c => typeof CSS === 'undefined' || !CSS.supports || CSS.supports('color', c), semLD = !sabeCor('light-dark(#000,#fff)'), semCM = !sabeCor('color-mix(in srgb,#000 50%,#fff)');
+const cssVelho = s => {
+  if (semLD) for (let i; (i = s.lastIndexOf('light-dark(')) >= 0;) { let n = 0, v = 0, j = i + 10; for (; j < s.length; j++) { const c = s[j]; if (c === '(') n++; else if (c === ')' && !--n) break; else if (c === ',' && n === 1 && !v) v = j; } s = s.slice(0, i) + `var(--cl,${s.slice(i + 11, v)}) var(--es,${s.slice(v + 1, j)})` + s.slice(j + 1); }
+  if (semCM) s = s.replace(/color-mix\(in srgb,\s*(#\w{6}|var\((--[\w-]+)\)) ([\d.]+)%,(?:[^()]|\([^()]*\))*\)/g, (m, x, v, p) => { const h = v ? getComputedStyle(document.documentElement).getPropertyValue(v).trim() : x; return /^#\w{6}$/.test(h) ? h + Math.round(p * 2.55).toString(16).padStart(2, '0') : x; });
+  return s;
+};
+B.css = s => { if (typeof document === 'undefined' || !document.head) return; const st = document.createElement('style'), p = B.css.em; st.textContent = semLD || semCM ? cssVelho(s) : s; if (p) { p.after(st); B.css.em = st; } else document.head.appendChild(st); };
 B.MODES = [];  // modos de vida na criação: { id, icon, n, d }  → G.mode = id (veja hook newLife)
 B.DEATH = [];  // extras na tela de morte: { id, order?, html(G) => string, mount?(root, G) }
 B.TITLE = [];  // botões extras na tela inicial: { id, icon, t, fn }
@@ -565,13 +575,14 @@ if (typeof document !== 'undefined' && document.documentElement) {
     });
 
     const veio = sabe ? [] : L.slice(), vez = []; // de cada arquivo: o endereço que chegou e quantas vezes foi pedido. Navegador velho, sem preload, roda direto, sem segunda chance
-    let i = 0, j = 0, vieram = 0, falhas = 0, sonda = -1, racha = false, chegou = Date.now(), pediu = chegou; // i: próximo a rodar, j: próximo a pedir (lugares em ordem)
+    let i = 0, j = 0, vieram = 0, falhas = 0, sonda = -1, travou = 0, chegou = Date.now(), pediu = chegou; // i: próximo a rodar, j: próximo a pedir (lugares em ordem)
     const tudo = () => quer && !(quer.el && !quer.fn && /^(btnQuick|crGo|crFace)$/.test(quer.el.id)); // o toque guardado precisa do jogo inteiro
     conta = () => { const q = berco || tudo() ? n : nc; return Math.floor(99 * Math.min(vieram, q) / q); };
     const diz = () => {
       const k = ordem.find((k, p) => p >= i && !veio[k]) ?? ordem[n - 1]; // o primeiro que ainda não chegou
-      frase = racha ? 'Um pedaço do jogo se perdeu no caminho. Recarregue a página.' : navigator.onLine === false && vieram < n ? 'A internet sumiu. Quando ela voltar, eu continuo.'
-        : vez[k] > 5 && !veio[k] ? 'Falta um pedaço do jogo. Continuo tentando; se a internet estiver boa, recarregue a página.' : falhas > 1 || (vieram < n && Date.now() - chegou > 12000) ? 'A internet está devagar. Continuo tentando.' : ''; mostra();
+      const nunca = travou > 5 || (vez[k] > 5 && !veio[k]), sem = navigator.onLine === false && vieram < n; if (window.faltou) window.faltou(nunca && !sem ? 'Um pedaço do jogo não chegou. Continuo tentando.' : ''); // com botão de recarregar
+      frase = navigator.onLine === false && vieram < n ? 'A internet sumiu. Quando ela voltar, eu continuo.'
+        : nunca ? 'Falta um pedaço do jogo.' : falhas > 1 || (vieram < n && Date.now() - chegou > 12000) ? 'A internet está devagar. Continuo tentando.' : ''; mostra();
     };
     // baixa sem rodar; o que falha é pedido de novo, cada vez com mais calma (com ?r= porque o navegador não pede duas vezes o endereço que já falhou)
     const pede = k => {
@@ -583,8 +594,9 @@ if (typeof document !== 'undefined' && document.documentElement) {
     const faltam = () => { for (let p = i; p < j; p++) if (!veio[ordem[p]]) pede(ordem[p]); };
     const poe = (k, ok) => {
       const s = document.createElement('script'); s.src = veio[k]; s.async = false; s._q = k; s._m = marca[k] === 2; s._v = onde[k];
-      s.onload = () => { sai(); ok(); };
-      s.onerror = () => { if (!ligando || (vez[k] = (vez[k] || 0) + 1) > 5) racha = true; else { veio[k] = L[k] + '?r=' + vez[k]; setTimeout(() => poe(k, ok), 400 * vez[k]); } }; // o navegador jogou fora o que já tinha baixado
+      s.onload = () => { sai(); travou = 0; ok(); };
+      // o navegador jogou fora o que já tinha baixado e o segundo pedido falhou: tenta este mesmo até vir. Os outros esperam a vez, e nenhuma vida se perde
+      s.onerror = () => { s.remove(); travou++; const v = vez[k] = (vez[k] || 0) + 1; veio[k] = L[k] + '?r=' + v; setTimeout(() => poe(k, ok), Math.min(8000, 400 * v)); };
       document.body.appendChild(s);
     };
     // a terceira onda só entra depois de chegar inteira, um arquivo atrás do outro, e quando a pessoa não está no meio de um toque. Se ninguém nasceu e o que
@@ -601,9 +613,9 @@ if (typeof document !== 'undefined' && document.documentElement) {
       solto = 1e9;
       semVida(() => depois.filter(x => x.b).forEach(roda)); berco = true; mostra(); atende(); liga();
     };
-    // só entra na fila de rodar quem já chegou e não tem buraco na frente (async = false: rodam na ordem)
+    // um de cada vez: só entra na página quem já chegou, e depois que o de antes rodou (o seguinte não pode passar na frente de um que falhou)
     const anda = () => {
-      while (i < nc && veio[ordem[i]]) { const p = i++; poe(ordem[p], () => { if (p === nc - 1 && !racha) { if (ondas) nasce(); else { clearInterval(vigia); fim(); } } }); }
+      if (i < nc && veio[ordem[i]] && !rodando) { rodando = true; poe(ordem[i], () => { rodando = false; if (++i < nc) return anda(); if (ondas) nasce(); else { clearInterval(vigia); fim(); } }); }
       if (berco) liga();
       if (j < i) j = i;
       const teto = vieram < nc ? nc : n; // o resto só começa a baixar depois do berço

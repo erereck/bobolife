@@ -47,7 +47,7 @@ cena('kx_briga', { w: 14, title: (G, x) => BR[x.b].o.T, icon: '🏠',
 
 // ---------- como nasce uma mania ----------
 const COM_CENA = Object.keys(MN).filter(k => MN[k].sc), PEGA_C = { moeda: 1, galo: 1, norberto: 1, poente: 1 };
-cena('kx_mania', { w: 1.8, title: (G, x) => MN[x.m].sc.T, icon: '🏠',
+cena('kx_mania', { w: 0.75, title: (G, x) => MN[x.m].sc.T, icon: '🏠',
   acha: comPar((G, p, c) => { if (anosDe(G, c) < 1 || (c.m || []).length >= c.n) return null; const u = st(G).u, L = COM_CENA.filter(k => !u.includes(k)); if (!L.length) return null; const s = st(G); if (!L.includes(s.mn)) s.mn = B.fresco ? B.fresco('kx_m', L) : B.pick(L); return { m: s.mn, ic: MN[s.mn].ic }; }),
   text: (G, x) => MN[x.m].sc.t,
   op: ['a', 'b', 'c'].map((k, i) => [(G, x) => MN[x.m].sc[k][0], (G, x) => {
@@ -373,7 +373,7 @@ const escolhe = (G, e, geral, prazo) => {
   if (prazo) return s && s.py === G.year ? null : C[L.sort((a, b) => PRAZO.indexOf(a) - PRAZO.indexOf(b))[0]];
   const urg = L.some(id => URGENTE[id]), ha = s && s.py != null ? G.year - s.py : 99;
   if (ha < (urg ? 1 : 2)) return null; // no máximo uma cena por ano: a resposta da primeira ainda está na fila
-  if (geral && !urg && !(L.includes('kx_briga') ? B.chance(0.8) : ha >= 4 ? B.chance(0.6) : B.chance(0.25))) return null;
+  if (geral && !urg && !(L.includes('kx_briga') ? B.chance(0.8) : ha >= 4 ? B.chance(0.42) : B.chance(0.16))) return null;
   if (e.id === 'rl_ninho_vazio' && L.includes('kx_ninho')) return C.kx_ninho;
   if (e.id === 'a_tentacao' && L.includes('kx_tentacao')) return C.kx_tentacao;
   // cena que saiu na vida passada, sozinha na fila, às vezes deixa o lugar para o popup de sempre

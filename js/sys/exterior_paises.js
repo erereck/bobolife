@@ -429,7 +429,7 @@ Dormir ali mesmo|Você acordou com a marca do tapete no rosto e onze cascas em v
 ultimotrem;🚉;O último trem;20-60
 O último trem saiu à meia-noite e dezoito. Você chegou à meia-noite e dezenove, em ótima forma.
 Esperar o primeiro, das cinco|Às três da manhã, a cidade é sua e de um senhor que lava a calçada. Ele te emprestou o banquinho.|hap+3 hea-1
-Pegar um táxi|O taxímetro subia mais rápido que o prédio da sua empresa. Você desceu dois quarteirões antes, por princípio.|$-300 hap+1
+Pegar um táxi|O taxímetro subia mais rápido que elevador de hotel. Você desceu dois quarteirões antes, por princípio.|$-300 hap+1
 Ir a pé|Duas horas e dez. Você descobriu que mora numa cidade muito bonita e muito comprida.|hap+4 hea+1
 
 ~A máquina da esquina passou a vender bebida quente. O inverno começou oficialmente às 7h12.

@@ -57,7 +57,7 @@ B.ev({ id: 'x_cliente_chato', min: 16, max: 75, p: 0.15, once: false, cond: G =>
   ] });
 B.ev({ id: 'x_reuniao', min: 18, max: 75, p: 0.12, once: false, cond: G => ['Escritório', 'Finanças', 'Tecnologia', 'Comunicação', 'Engenharia'].includes(cat(G)), icon: '📊',
   fx: () => { perf(B.rand(-2, 2)); return B.pick(['Você participou de uma reunião de 3 horas para decidir a data da próxima reunião.', 'Seu chefe falou "sinergia" 14 vezes numa única apresentação. Você contou.', 'Você deixou o microfone aberto na call e todos ouviram você cantando pagode.', 'O ar-condicionado do escritório foi ajustado para "Polo Norte". Você trabalhou de cachecol.']); } });
-B.ev({ id: 'x_obra', min: 16, max: 70, p: 0.14, once: false, cond: G => ['Construção', 'Serviços gerais', 'Indústria', 'Campo'].includes(cat(G)), icon: '🧱', dx: 'Dia puxado na obra', title: 'Dia puxado',
+B.ev({ id: 'x_obra', min: 16, max: 70, p: 0.14, once: false, cond: G => ['Construção', 'Serviços gerais', 'Indústria', 'Campo'].includes(cat(G)) && (G.fame || 0) < 50, icon: '🧱', dx: G => (cat(G) === 'Construção' ? 'Dia puxado na obra' : 'Dia puxado no serviço'), title: 'Dia puxado',
   text: G => ({ 'Construção': 'Sol de 40 graus e o cliente quer o serviço pronto hoje. Ele diz isso da sombra.', 'Campo': 'Sol de 40 graus, chuva marcada para a tarde e trabalho para três dias. Você tem até o almoço.', 'Indústria': 'Pedido urgente: a meta do mês virou a meta de hoje, e a máquina mais velha escolheu a data para fazer barulho.' }[cat(G)] || 'Faltou metade da equipe, e o serviço dos dois lados ficou com você. Está fazendo 40 graus.'),
   choices: [
     { t: 'Dar o sangue', fx: G => { perf(6); B.stat('hea', -3); B.money(B.price(500)); return { t: ({ 'Construção': 'Serviço entregue! O cliente pagou um extra e um churrasco no fim do dia.', 'Campo': 'A última caixa entrou no galpão junto com o primeiro pingo. Teve um extra e um café que ninguém quis largar.', 'Indústria': 'A meta saiu às seis em ponto. Teve um extra, e a máquina ganhou um nome: Dona Neide.' }[cat(G)] || 'Você fez o serviço de dois e ainda sobrou bom humor. Teve um extra e um pedido de desculpas em forma de marmita.'), c: 'good' }; } },
@@ -67,7 +67,7 @@ B.ev({ id: 'x_homeoffice', min: 20, max: 70, p: 0.08, once: false, cond: G => !!
   fx: () => B.pick(['Você trabalhou de pijama a semana inteira. Produtividade: discutível. Conforto: máximo.', 'Um gato entrou pela janela, pisou no teclado e mandou um e-mail para a diretoria. Ninguém entendeu, mas acharam inovador.', 'Seu vizinho começou uma reforma bem na hora da sua apresentação.']) });
 
 // ---------- faculdade ----------
-B.ev({ id: 'x_trote', min: 17, max: 30, p: 0.5, cond: G => G.edu.stage === 'facul' && G.edu.year === 0, icon: '🎨', title: 'Trote',
+B.ev({ id: 'x_trote', min: 17, max: 30, p: 0.5, cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) <= 1 && G.evDone.sc_trote == null, icon: '🎨', title: 'Trote',
   text: () => `Primeira semana de faculdade: os veteranos querem te pintar inteir${B.o()} e te mandar pedir dinheiro no semáforo.`,
   choices: [
     { t: 'Entrar na brincadeira', fx: () => { const p = B.newNpc({ rel: 'amigo', age: B.age() + B.rand(0, 3), bond: 60 }); B.stat('hap', 5); return { t: `Você ficou azul por 3 dias, mas fez amizade com ${B.name(p)}.`, c: 'good' }; } },

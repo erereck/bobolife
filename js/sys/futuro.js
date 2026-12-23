@@ -1093,7 +1093,7 @@ B.on('year', G => {
     // às vezes a novidade chega como escolha (fu_primeiro, fu_plebis); senão, vira uma linha
     const c = nova.c, a = G.me.age, pode = !nova.r && noBR(G) && !rei(G) && !(B.anoCheio && B.anoCheio(G));
     if (pode && nova.id === 'biscoito' && a >= 16) s.pd = nova.id;
-    else if (pode && c.sim && a >= 14 && (!c.cs || c.cs(G)) && (!c.c || (a >= 18 && G.money >= P(c.c) * 2)) && (s.pn || 0) < 2 && B.chance(0.85)) s.pd = nova.id;
+    else if (pode && c.sim && a >= 14 && (!c.cs || c.cs(G)) && (!c.c || (a >= 18 && G.money >= P(c.c) * 2)) && (s.pn || 0) < 2 && B.chance(0.6)) s.pd = nova.id;
     s.ch = nova.id;
   }
   if (fim && G.me.age >= 9) {

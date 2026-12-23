@@ -242,14 +242,14 @@ const irLine = (G, p, net) => {
   if (net < 0) {
     const m = motivo(p), lote = B.pick(LOTE);
     return fresh('fz_irr', [
-      `Com ${m.t()}, deu restituição de ${x}, que caiu na conta no ${lote} lote. Você conferiu o app quatro vezes por dia até cair.`,
+      `Com ${m.t()}, deu restituição de ${x}, que caiu na conta no ${lote} lote. ${G.prison ? 'A notícia chegou por carta, com a conta feita a lápis.' : 'Você conferiu o app quatro vezes por dia até cair.'}`,
       `${B.cap(m.t())} ${m.pl ? 'renderam' : 'rendeu'} ${x} de restituição, paga no ${lote} lote. O Leão devolveu um pedacinho.`,
       `A Receita aceitou o desconto ${m.t('de')} e devolveu ${x} no ${lote} lote. Dinheiro que já era seu, mas parece presente.`,
-      `Restituição de ${x} no ${lote} lote, graças ${m.t('a')}. Você já sabe onde vai gastar: em nada, porque tem boleto.`
+      `Restituição de ${x} no ${lote} lote, graças ${m.t('a')}. ${G.prison ? 'Na cantina do presídio, isso compra muito biscoito.' : B.rico(G) ? 'Quem cuida das suas contas mandou a notícia com um emoji de festa.' : 'Você já sabe onde vai gastar: em nada, porque tem boleto.'}`
     ]);
   }
   if (net > 0) {
-    const cota = net >= P(3000) ? ', parcelados em 8 quotas' : ', pagos à vista no DARF';
+    const cota = B.rico(G) ? ', pagos de uma vez só' : net >= P(3000) ? ', parcelados em 8 quotas' : ', pagos à vista no DARF';
     const alivio = p.rest > 0 ? `, já descontado o abatimento ${motivo(p).t('de')}` : '';
     return fresh('fz_irp', [
       `Somando o salário com ${fTxt(p)}, a renda pulou de faixa: deu ${x} de imposto a pagar${cota}${alivio}. O Leão mandou lembranças.`,
@@ -296,7 +296,7 @@ B.on('year', G => {
   const pre = G.prison ? 'Mesmo atrás das grades, seu advogado entregou a declaração do Imposto de Renda. ' : B.away() ? 'Lá do espaço, por procuração, você entregou a declaração do Imposto de Renda. A Receita não aceitou "estava em órbita" como desculpa. ' : !isBR(G) ? 'Mesmo morando fora, você acertou o Imposto de Renda do último ano no Brasil. ' : first ? `Sua primeira declaração do Imposto de Renda! Você achou o informe de rendimentos no e-mail, baixou o programa da Receita e entregou em abril. ` : fresh('fz_irpre', ['Em abril, você entregou a declaração do Imposto de Renda. ', 'Imposto de Renda entregue no último dia, às onze e quarenta da noite. ', 'Você passou um sábado procurando recibo de dentista para o Imposto de Renda. ', 'A declaração do Imposto de Renda saiu em maio, com café e uma calculadora emprestada. ', 'Imposto de Renda: você digitou tudo duas vezes, porque o programa fechou sozinho na primeira. ', 'Este ano você fez o Imposto de Renda em março e contou para todo mundo. ', 'Chegou a época da pasta azul: Imposto de Renda. ', 'Você pediu ajuda a um primo que entende de Imposto de Renda. Ele entendia de ligar para outro primo. ']);
   // no diário: a primeira, as grandes, as que mudam de sinal e, no resto, uma a cada nove anos (a tela mostra todas)
   const sg = Math.sign(Math.abs(net) >= P(150) ? net : 0);
-  const notavel = first || G.prison || B.away() || !isBR(G) || (Math.abs(net) >= P(3000) && G.year - (s.ir.logY || 0) >= 6) || (sg !== 0 && G.year - (s.ir.logY || 0) >= (sg !== s.ir.logS ? 5 : 9));
+  const notavel = first || (G.prison && G.year - (s.ir.logY || 0) >= 5) || B.away() || !isBR(G) || (Math.abs(net) >= P(3000) && G.year - (s.ir.logY || 0) >= 6) || (sg !== 0 && G.year - (s.ir.logY || 0) >= (sg !== s.ir.logS ? 5 : 9));
   if (notavel || B.chance(0.06)) { s.ir.logY = G.year; s.ir.logS = sg; B.log('🦁 ' + pre + irLine(G, p, net), net < 0 ? 'good' : net > 0 ? 'bad' : '', !sg && { so: 1 }); }
 }, 49);
 // o imposto a pagar de abril entra no "Imposto de renda" do resumo do ano (o money.js escreve o do salário na ordem 50)
@@ -482,7 +482,7 @@ B.on('year', G => {
         cc.fat = { y: G.year, v: S, st: 'aberta', it: pickItens() };
         cc.pts = (cc.pts || 0) + Math.round(S / (G.cpi || 1) / 5);
         let said = false;
-        if (cc.pts >= 20000 && G.year - (cc.milY || 0) >= 9) {
+        if (cc.pts >= 20000 && G.year - (cc.milY || 0) >= 9 && !B.rico(G)) {
           cc.pts -= 20000; cc.milY = G.year; B.stat('hap', 4); said = true;
           const d = fresh('fz_destino', ['Salvador', 'Fortaleza', 'Florianópolis', 'Porto Seguro', 'Maceió', 'Natal', 'Foz do Iguaçu', 'Bonito'].filter(c => c !== G.city));
           B.log(fresh('fz_milhas', [

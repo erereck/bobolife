@@ -358,13 +358,18 @@ const R_TOP = [
   (P, c, a) => `${P.Q} ${P.v('mandou', 'mandaram')} foto do boletim no grupo da família. A tia respondeu "puxou a mim", sem nenhuma prova.`,
   (P, c, a) => (B.trait('genio') ? `${P.Q} ${P.v('olhou', 'olharam')} o boletim e ${P.v('disse', 'disseram')}: "não fez mais que a obrigação". Mas ${P.v('guardou', 'guardaram')} uma cópia na carteira.` : `${P.Q} ${P.v('leu', 'leram')} o boletim três vezes, sempre em voz alta, sempre pra uma visita diferente.`),
   (P, c, a) => (a >= 13 ? `${P.Q} ${P.v('liberou', 'liberaram')} o passeio do fim de semana sem nem perguntar com quem. Boletim bom é passaporte.` : `${P.Q} ${P.v('comemorou', 'comemoraram')} com sorvete de massa no domingo. Duas bolas, que é a cotação oficial de boletim bom.`),
-  (P, c, a) => (B.G.royal ? `O boletim foi lido em voz alta pelo mordomo no jantar do palácio. ${P.Q} ${P.v('aplaudiu', 'aplaudiram')} de pé, como manda o protocolo.` : `${P.Q} ${P.v('prometeu', 'prometeram')} um presente pela média ${c.m}. O presente foi um "parabéns" e um abraço apertado. Valeu igual.`)
+  (P, c, a) => (B.G.royal ? `O boletim foi lido em voz alta pelo mordomo no jantar do palácio. ${P.Q} ${P.v('aplaudiu', 'aplaudiram')} de pé, como manda o protocolo.` : `${P.Q} ${P.v('prometeu', 'prometeram')} um presente pela média ${c.m}. O presente foi um "parabéns" e um abraço apertado. Valeu igual.`),
+  (P, c, a) => `${P.Q} ${P.v('tirou', 'tiraram')} cópia do boletim "por segurança". Foi para a pasta dos documentos importantes, entre a certidão e a garantia da geladeira.`,
+  (P, c, a) => `${P.Q} ${P.v('chegou', 'chegaram')} meia hora antes na reunião de pais, só para sentar na frente.`,
+  (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim em silêncio e ${P.v('perguntou', 'perguntaram')} o que você queria jantar. Isso nunca acontecia numa quarta.`
 ];
 const R_BOM = [
   (P, c, a) => `${P.Q} ${P.v('mostrou', 'mostraram')} o boletim pra vizinha "sem querer", três vezes na mesma semana.`,
   (P, c, a) => `${P.Q} ${P.v('assinou', 'assinaram')} o boletim sem nem pôr os óculos. Boletim azul não precisa de investigação.`,
   (P, c, a) => `"Dá pra melhorar, mas tá bom", ${P.v('disse', 'disseram')} ${P.q}, ${/^Último/.test(c.BOL) ? 'já perguntando qual é o plano agora' : 'já de olho no 10 do ano que vem'}.`,
-  (P, c, a) => `${P.Q} ${P.v('comemorou', 'comemoraram')} com pizza no sábado: meia calabresa, meia orgulho.`
+  (P, c, a) => `${P.Q} ${P.v('comemorou', 'comemoraram')} com pizza no sábado: meia calabresa, meia orgulho.`,
+  (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} as notas em voz alta, como quem confere bilhete de loteria. Deu quase tudo.`,
+  (P, c, a) => `${P.Q} ${P.v('guardou', 'guardaram')} o boletim na gaveta das contas pagas. É o maior elogio daquela gaveta.`
 ];
 const R_OK = [
   (P, c, a) => `${P.Q} ${P.v('assinou', 'assinaram')} o boletim e ${P.v('perguntou', 'perguntaram')}, sem tirar os olhos da TV, se você estava precisando de alguma coisa. Você disse que não. Ninguém insistiu.`,
@@ -480,7 +485,7 @@ B.on('year', G => {
   else if ((why === 'ciclo' || why === 'fluxo') && (red.length >= 5 || m < 40)) { b.x = 'c'; kind = 'cc'; b.k2 = why; }
   else if (!red.length) { b.x = 'a'; kind = m >= 85 ? 'top' : m >= 70 ? 'bom' : 'ok'; }
   else if (red.length >= 5 || m < 40) { b.x = 'c'; kind = 'cc'; }
-  else if (!trans && !pal && a >= 10 && red.length <= 3 && G.year - (s.pp ?? -99) >= 3 && B.chance(0.6)) { b.x = 'p'; kind = 'pend'; }
+  else if (!trans && !pal && a >= 10 && red.length <= 3 && G.year - (s.pp ?? -99) >= 3 && B.chance(B.frescor && B.frescor.ha('e:bl_recup') === 1 ? 0.3 : 0.55)) { b.x = 'p'; kind = 'pend'; }
   else { b.x = resolveRec(G, b, eff); b.rec = 1; kind = b.x === 'r' ? 'rec' : 'cc'; }
   b.o = obs(b, subs(pre.st));
   s.b = b;

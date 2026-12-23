@@ -1052,7 +1052,7 @@ PL.viewCamp = () => {
   let q = '';
   if (cp.st === 'cofre') {
     q = 'Quem paga a campanha?';
-    cofres(o).forEach((c, i) => { const custo = P$(c.c), da = G.money >= custo; add({ icon: ['📦', '👛', '💼', '🐷'][i], t: c.t, s: c.c ? (da ? `${B.fmt(custo)} · verba ${cp.v + c.v}` : `${B.fmt(custo)}: não cabe no bolso`) : `${c.s} · verba ${cp.v}`, dis: !da, fn: da ? () => { if (c.c && !B.pay(custo)) return; cp.v += c.v; vai(G, cp, 'slogan', fbk(fp('cof' + i, FB_COF[i]), c.d), c.d); } : null }); });
+    cofres(o).forEach((c, i) => { const custo = P$(c.c), da = G.money >= custo; add({ icon: ['📦', '👛', '💼', '🐷'][i], t: c.t, s: c.c ? (da ? `${B.fmt(custo)} · verba ${cp.v + c.v}` : `${B.fmt(custo)}: não cabe no bolso`) : `${c.s} · verba ${cp.v}`, dis: !da, fn: da ? () => { if (c.c && !B.pay(custo)) return; if (c.c) cp.bol = custo; cp.v += c.v; vai(G, cp, 'slogan', fbk(fp('cof' + i, FB_COF[i]), c.d), c.d); } : null }); });
   } else if (cp.st === 'slogan') {
     q = 'Escolha o slogan. Vai para o santinho.';
     (cp.so || sorteiaSlogan(G, cp)).forEach(t => add({ icon: '💬', t, fn: () => { cp.sl = t; vai(G, cp, 'jingle', fbk(fp('fsl', ['A gráfica imprimiu cem mil. Agora é esse mesmo.', 'O marqueteiro leu em voz alta e fechou os olhos. Ninguém soube interpretar.', 'Testaram o slogan com doze pessoas. Onze sorriram e uma pediu o endereço.', 'O slogan já está num adesivo de para-choque. O para-choque é do marqueteiro.']), 1), 1); } }));
@@ -1182,6 +1182,7 @@ const aplica = G => {
   // a candidatura do ano inteiro cabe na linha do resultado
   const blE = G.log[G.log.length - 1], tiraL = re => { const i = blE ? blE.items.findIndex(x => typeof x.t === 'string' && re.test(x.t)) : -1; return i >= 0 ? blE.items.splice(i, 1)[0].t : ''; };
   const larg = (tiraL(/^Você renunciou ao mandato de .+ para ser candidat/).match(/mandato de (.+?) para ser/) || [])[1], conc = tiraL(/^Você se lançou candidat/) ? `${larg ? `largou o mandato de ${larg}, ` : ''}concorreu ${art(partOf(p), 'pelo', 'pela')} ${partOf(p).s} e ` : '';
+  const bolso = cp.bol ? ` Do seu bolso saíram ${B.fmt(cp.bol)}.` : ''; // o dinheiro da campanha aparece no diário
   const mesmo = p.endY === cp.y && p.endOff === o.k, mand0 = s.m && s.m.o === o.k ? s.m : null;
   s.el.push([cp.y, o.k, r.won ? 1 : 0, r.v != null ? r.v : Math.round(r.pct * 10) / 10]); if (s.el.length > 14) s.el.shift();
   G.flags.politicalXP = (G.flags.politicalXP || 0) + 5;
@@ -1189,7 +1190,7 @@ const aplica = G => {
   if (!r.won) {
     B.stat('hap', -8);
     if (o.prop && r.pos <= VAGAS[o.k] + 3) s.sup = { o: o.k, y: cp.y, n: r.pos - VAGAS[o.k] };
-    B.log(o.prop ? `Você ${conc}teve ${num(r.v)} votos para ${cargoL(o.k)} e ficou em ${r.pos}º lugar. Eram ${VAGAS[o.k]} vagas.${s.sup && s.sup.y === cp.y ? ` Ficou de ${['', 'primeir', 'segund', 'terceir'][s.sup.n]}${B.o()} suplente.` : ''}` : `Você ${conc}perdeu a eleição para ${cargoL(o.k)}${r.tur === 2 ? ' no segundo turno' : ''}, com ${pc(r.pct)} dos votos. ${cap(opDe(G, cp.op[0]).full)} venceu.`, 'bad');
+    B.log((o.prop ? `Você ${conc}teve ${num(r.v)} votos para ${cargoL(o.k)} e ficou em ${r.pos}º lugar. Eram ${VAGAS[o.k]} vagas.${s.sup && s.sup.y === cp.y ? ` Ficou de ${['', 'primeir', 'segund', 'terceir'][s.sup.n]}${B.o()} suplente.` : ''}` : `Você ${conc}perdeu a eleição para ${cargoL(o.k)}${r.tur === 2 ? ' no segundo turno' : ''}, com ${pc(r.pct)} dos votos. ${cap(opDe(G, cp.op[0]).full)} venceu.`) + bolso, 'bad');
     if (mesmo || (s.m && s.m.fim)) encerra(G);
     return;
   }
@@ -1212,7 +1213,7 @@ const aplica = G => {
   if (s.pr.length > 14) s.pr.splice(0, s.pr.length - 14);
   if (r.ped) s.ped = r.ped;
   mesa(G);
-  B.log(`Você ${conc}foi ${mesmo ? 'reeleit' : 'eleit'}${B.o()} ${cargoL(o.k)}${r.tur === 2 ? ' no segundo turno' : ''}, com ${pctTxt(cp, r)}! Prometeu ${listaP(cp.pr)}.`, 'good big');
+  B.log(`Você ${conc}foi ${mesmo ? 'reeleit' : 'eleit'}${B.o()} ${cargoL(o.k)}${r.tur === 2 ? ' no segundo turno' : ''}, com ${pctTxt(cp, r)}! Prometeu ${listaP(cp.pr)}.${bolso}`, 'good big');
 };
 
 // ---------- a tela da apuração ----------
@@ -1294,7 +1295,8 @@ const encerra = G => {
   const ok = meus.filter(x => x.s === 1).sort((a, b) => PROM[b.k].d - PROM[a.k].d), no = meus.filter(x => x.s === 2).sort((a, b) => PROM[b.k].d - PROM[a.k].d);
   if (ok.length || no.length) {
     const ap = T(ok.length && (!no.length || PROM[ok[0].k].d >= PROM[no[0].k].d || chance(0.4)) ? PROM[ok[0].k].ap[0] : PROM[no[0].k].ap[1]);
-    if (ap !== s.ap) { s.ap = ap; B.cor({ k: 'pol', p: 2, fn: () => fp('apel', [`Na padaria, já te chamam de "${ap}". Pegou.`, `Alguém gritou "${ap}!" do outro lado da rua. Você olhou. Foi um erro.`, `O seu apelido agora é ${ap}. Está até no contato do celular da sua família.`, `Um carro passou buzinando: "${ap}!" Não deu para saber se era carinho.`]) }); }
+    const jp = s.apu || (s.apu = []), novo = ap !== s.ap && !jp.includes(ap) && jp.length < 4; s.ap = ap;
+    if (novo) { jp.push(ap); B.cor({ k: 'pol', p: 2, fn: () => fp('apel', [`Na padaria, já te chamam de "${ap}". Pegou.`, `Alguém gritou "${ap}!" do outro lado da rua. Você olhou. Foi um erro.`, `O seu apelido agora é ${ap}. Está até no contato do celular da sua família.`, `Um carro passou buzinando: "${ap}!" Não deu para saber se era carinho.`]) }); }
   }
   s.m = null; s.vi = null; s.gb = [];
 };

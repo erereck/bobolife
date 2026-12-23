@@ -343,7 +343,7 @@ grp({ id: 'trampo', min: 14, max: 90, p: 0.1, cd: 3, icon: '💼', cond: G => !!
     () => 'Você atende o telefone do trabalho com uma voz que nem a sua mãe reconheceria.',
     () => 'O ar-condicionado do trabalho rendeu mais discussões que qualquer projeto do ano.',
     () => 'Você decorou o horário exato em que o café do trabalho está fresco. É o seu superpoder.',
-    () => `Você ganhou o apelido de "${B.pick(['Furacão', 'Planilha', 'Wi-Fi', 'Turbo', 'Cafezinho', 'Sorriso'])}" no trabalho e nunca mais se livrou dele.`,
+    () => `Você ganhou o apelido de "${B.pick(['Furacão', B.mesa() ? 'Planilha' : 'Sirene', 'Wi-Fi', 'Turbo', 'Cafezinho', 'Sorriso'])}" no trabalho e nunca mais se livrou dele.`,
     () => 'Você mandou "bom dia" no grupo do trabalho e ninguém respondeu. Às 11h, três pessoas responderam ao mesmo tempo.',
     c => `Domingo à noite bateu aquela sensação de segunda-feira. Coisas da vida de ${c.t}.`,
     () => { const b = chefe(); return b && `${gp(b, 'Seu chefe', 'Sua chefe')}, ${F(b)}, disse que "a porta está sempre aberta". A porta vive fechada.`; },
@@ -565,7 +565,7 @@ grp({ id: 'casa', min: 18, max: 110, p: 0.06, cd: 3, icon: '🏠', cond: G => mo
     () => moraSozinho(B.G) && `Você dançou sozinh${o()} pela sala ao som de músicas antigas. Ninguém viu. Ainda bem.`,
     () => !!B.G.home && 'Ter casa própria significa que agora a goteira é problema seu. Só seu.',
     () => !!B.G.home && !predio(B.G) && `Você virou ${g('o vizinho', 'a vizinha')} que reclama da árvore do outro vizinho.`,
-    () => !!B.G.rent && 'O dono do imóvel te mandou mensagem e seu coração parou. Era só um "bom dia".',
+    () => !!B.G.rent && !rico(B.G) && 'O dono do imóvel te mandou mensagem e seu coração parou. Era só um "bom dia".',
     () => { const G = B.G, v = vizNome(); return !!G.rent && predio(G) && (v ? `Você descobriu que ${v}, do andar de cima, tem um hobby: arrastar móveis às 23h.` : 'Você descobriu que o vizinho de cima tem um hobby: arrastar móveis às 23h.'); }
   ] });
 

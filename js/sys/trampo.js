@@ -76,7 +76,7 @@ const garantirChefe = (G, avisa) => {
   return b;
 };
 
-const nomeColega = g => { let n = B.firstName(g, B.G.country); for (let i = 0; i < 6 && B.G.npcs.some(q => q.alive && q.first === n); i++) n = B.firstName(g, B.G.country); return n; };
+const nomeColega = g => B.freshName(g, B.G.country); // nem o seu nome nem o de alguém que você já conhece
 const novoColega = k => {
   const G = B.G, g = B.chance(0.5) ? 'm' : 'f';
   const p = B.newNpc({ rel: 'colega', g, first: nomeColega(g), age: B.clamp(B.age() + B.rand(-7, 7), 18, 60), bond: k === 'rival' ? B.rand(28, 42) : B.rand(50, 70) });
@@ -110,7 +110,7 @@ const entrada = (G, defer) => {
   const c = elencoNovo(), a = c[0], b2 = c[1];
   const novo = !(G.job && G.job.yrs > 0);
   let txt = novo
-    ? B.freshPick('tp_entrada', [`No primeiro dia, ${nome(a)} te mostrou onde fica o café e o jeito certo de usar a impressora. Vocês ainda não sabem, mas vão se ver muito.`, `No primeiro dia na mesa nova, ${nome(a)} já te apresentou ao grupo do almoço. Você entrou sem saber que existia um grupo.`, `${nome(a)} sentou do seu lado e explicou a firma inteira em dez minutos. Quase tudo estava certo.`])
+    ? B.noLugar(B.freshPick('tp_entrada', [`No primeiro dia, ${nome(a)} te mostrou onde fica o café e o jeito certo de usar a impressora. Vocês ainda não sabem, mas vão se ver muito.`, `No primeiro dia na mesa nova, ${nome(a)} já te apresentou ao grupo do almoço. Você entrou sem saber que existia um grupo.`, `${nome(a)} sentou do seu lado e explicou a firma inteira em dez minutos. Quase tudo estava certo.`]))
     : `Na sua equipe, quem segura as pontas é ${nome(a)}, que sabe onde fica cada pasta e cada fofoca.`;
   if (b2 && SEGUNDO[b2.tpK]) txt += ' ' + SEGUNDO[b2.tpK](b2);
   if (!defer) B.log(txt, '');
@@ -224,7 +224,7 @@ B.on('year', G => {
   const ps = porK(G, 'puxasaco')[0];
   if (ps && B.chance((ps.tpN || 0) < 5 ? 0.3 : 0.1)) { // depois de cinco cenas a pessoa já ficou conhecida: aparece bem menos
     ps.tpN = (ps.tpN || 0) + 1;
-    if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
+    if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(!B.mesa(G) ? B.freshPick('tp_ideia_o', [`${nome(ps)} contou para ${oChefe(b)} uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só da ideia.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} já contava como “a gente” resolveu, e ${oChefe(b)} só ouviu o “eu”.`, `${nome(ps)} repetiu, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} elogiou ${B.gp(ps, 'ele', 'ela')}.`]) : B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
     else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`, `${nome(ps)} riu da piada ${doChefe(b)} antes do final. O final era triste.`, `${nome(ps)} imprimiu o e-mail de parabéns ${doChefe(b)} e pendurou na parede. Era uma resposta automática.`]), '', { e: 1 });
   }
 
@@ -239,7 +239,7 @@ B.on('year', G => {
   const px = porK(G, 'peixe')[0];
   if (px && B.chance(0.25)) {
     B.stat('hap', -1);
-    B.log(B.freshPick('tp_peixe', [`${nome(px)} esquentou sardinha no micro-ondas da copa. O andar inteiro trabalhou de janela aberta até as cinco.`, `O RH colou um aviso na copa: "proibido esquentar peixe". ${nome(px)} leu, concordou e esquentou bacalhau.`, `${nome(px)} trouxe tilápia "bem leve, quase sem cheiro". O elevador discordou por uma semana.`, `${oChefe(b, true)} marcou a reunião semanal para quinta, às 13h, no horário da marmita de ${nome(px)}. Ninguém acredita que foi coincidência.`]), '');
+    B.log(B.noLugar(B.freshPick('tp_peixe', [`${nome(px)} esquentou sardinha no micro-ondas da copa. O andar inteiro trabalhou de janela aberta até as cinco.`, `O RH colou um aviso na copa: "proibido esquentar peixe". ${nome(px)} leu, concordou e esquentou bacalhau.`, `${nome(px)} trouxe tilápia "bem leve, quase sem cheiro". O elevador discordou por uma semana.`, `${oChefe(b, true)} marcou a reunião semanal para quinta, às 13h, no horário da marmita de ${nome(px)}. Ninguém acredita que foi coincidência.`])), '');
   }
 
   // gente boa: vira amigo de verdade quando o laço já é forte e a convivência dura
@@ -317,7 +317,7 @@ const almoco = () => {
   if (!B.pay(P(40))) return { t: 'Sem dinheiro nem para o self-service. Você comeu o pão do armário e chamou de "jejum estratégico".', icon: '🍞', c: 'bad' };
   const p = B.pick(c);
   B.stat('hap', B.rand(2, 4));
-  if (p.tpK === 'gentebom' || p.rel !== 'colega') { B.bond(p, 4); return { t: B.freshPick('tp_almoco_bom', [`${nome(p)} dividiu a sobremesa com você e perguntou como andava a sua vida de verdade. Vocês falaram de tudo, menos de trabalho.`, `${nome(p)} pediu o prato do dia "porque você indicou" e elogiou como se você tivesse cozinhado.`, `Almoço com ${nome(p)}: uma hora de risada, dez minutos de comida e nenhum minuto de planilha.`]), icon: '🍱', c: 'good' }; }
+  if (p.tpK === 'gentebom' || p.rel !== 'colega') { B.bond(p, 4); return { t: B.freshPick('tp_almoco_bom', [`${nome(p)} dividiu a sobremesa com você e perguntou como andava a sua vida de verdade. Vocês falaram de tudo, menos de trabalho.`, `${nome(p)} pediu o prato do dia "porque você indicou" e elogiou como se você tivesse cozinhado.`, `Almoço com ${nome(p)}: uma hora de risada, dez minutos de comida e nenhum minuto de ${B.mesa() ? 'planilha' : 'serviço'}.`]), icon: '🍱', c: 'good' }; }
   if (p.tpK === 'fofoqueiro') { B.bond(p, 2); return { t: B.freshPick('tp_almoco_fof', [`${nome(p)} contou, entre um pastel e outro, que a diretoria vai trocar o sistema de ponto. Ninguém perguntou. Você ficou sabendo primeiro.`, `${nome(p)} sussurrou que o gerente de outro setor está fazendo curso de "liderança com o corpo". Você fingiu não ouvir e pediu mais molho.`, `${nome(p)} revelou, no meio da salada, que o café da firma vai ficar mais fraco. A salada, aliás, também estava.`]), icon: '🍱' }; }
   if (p.tpK === 'puxasaco') { B.bond(p, 1); return { t: B.freshPick('tp_almoco_puxa', [`${nome(p)} passou o almoço inteiro falando bem ${doChefe(b)}, que nem estava lá. Você pagou a sua parte e a da paciência.`, `${nome(p)} tirou foto do prato e mandou para ${oChefe(b)} "por engano". Recebeu três corações de volta.`, `${nome(p)} levou uma marmita extra "caso ${oChefe(b)} apareça". Não apareceu. A marmita voltou fria e esperançosa.`]), icon: '🍱' }; }
   if (p.tpK === 'peixe') { B.bond(p, 3); return { t: B.freshPick('tp_almoco_peixe', [`${nome(p)} pediu peixe frito "para variar". Não variou nada, mas a conversa foi ótima.`, `${nome(p)} explicou que leva peixe de casa porque "é a única marmita que ninguém rouba". Faz sentido.`, `No restaurante, ${nome(p)} pediu moqueca e contou a história de cada peixe que já esquentou na copa. Foi um almoço longo.`]), icon: '🐟', c: 'good' }; }

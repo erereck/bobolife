@@ -119,6 +119,7 @@ const ensaia = g => {
 };
 const NAO = { outro: ['Isto não é uma cópia', 'O jogo não reconheceu este conteúdo como uma vida do BoboLife. Nada mudou.'], ruim: ['Cópia estragada', 'Falta um pedaço, ou alguém mexeu nela. Se tiver outra, tente a outra. Nada mudou.'], nova: ['Cópia do futuro', 'Ela saiu de uma versão mais nova do jogo. Recarregue a página e tente de novo. Nada mudou.'], cheio: ['Não coube', 'O navegador está sem espaço para esta vida. Nada mudou.'] };
 const unzipLim = async z => { // um arquivo pequeno não pode virar um gigante na memória
+  if (typeof DecompressionStream === 'undefined') return CL().unzip(z, LIM);
   const r = new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(), P = []; let n = 0;
   for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > LIM) throw new Error('grande'); P.push(value); } return new Blob(P).text();
 };

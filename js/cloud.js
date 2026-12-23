@@ -133,12 +133,49 @@ const doc = n => CL.db.doc(CL.base + n);
 const prazo = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('lento')), ms))]);
 const pega = async n => { const s = await prazo(doc(n).get(), 10000); if (s && s.metadata && s.metadata.fromCache) throw new Error('lento'); return s; }; // cópia velha do navegador não serve para decidir
 const bytes = s => { let n = s.length; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c > 2047) n += 2; else if (c > 127 || c === 34 || c === 92) n++; } return n; }; // como o banco conta, já com as aspas escapadas
+// o iPhone só ganhou CompressionStream no iOS 16.4: até lá o gzip é feito aqui, no mesmo formato, e a vida vai e volta entre aparelho velho e novo (teste: node, zlib dos dois lados)
+const crc = u => { let c = -1; for (let i = 0; i < u.length; i++) { c ^= u[i]; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); } return ~c; };
+const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+const LX = i => (i < 8 || i > 27 ? 0 : (i >> 2) - 1), DX = i => (i < 4 ? 0 : (i >> 1) - 1);
+const abreGz = (u, lim) => { // o gzip inteiro -> bytes
+  let i = 10, bit = 0, n = 0, out = new Uint8Array(Math.max(1024, u.length * 6)); const f = u[3];
+  if (u[0] !== 31 || u[1] !== 139) throw new Error('gzip');
+  if (f & 4) i += 2 + u[i] + u[i + 1] * 256; if (f & 8) while (u[i++]); if (f & 16) while (u[i++]); if (f & 2) i += 2;
+  const b = k => { let r = 0; for (let q = 0; q < k; q++) { if (i >= u.length) throw new Error('curto'); r |= ((u[i] >> bit) & 1) << q; if (++bit > 7) { bit = 0; i++; } } return r; };
+  const arv = L => { const c = new Uint16Array(16), o = new Uint16Array(16), s = new Uint16Array(L.length); for (const l of L) c[l]++; c[0] = 0; for (let k = 1; k < 16; k++) o[k] = o[k - 1] + c[k - 1]; L.forEach((l, k) => { if (l) s[o[l]++] = k; }); return { c, s }; };
+  const le = t => { let c = 0, p = 0, x = 0; for (let k = 1; k < 16; k++) { c |= b(1); const q = t.c[k]; if (c - q < p) return t.s[x + c - p]; x += q; p = (p + q) << 1; c <<= 1; } throw new Error('codigo'); };
+  const cabe = k => { if (n + k > (lim || 1e9)) throw new Error('grande'); if (n + k > out.length) { const o = new Uint8Array(Math.max(n + k, out.length * 2)); o.set(out); out = o; } };
+  for (let fim = 0; !fim;) {
+    fim = b(1); const t = b(2); let A, D;
+    if (!t) { if (bit) { bit = 0; i++; } const k = u[i] + u[i + 1] * 256; i += 4; if (i + k > u.length) throw new Error('curto'); cabe(k); out.set(u.subarray(i, i + k), n); n += k; i += k; continue; }
+    if (t === 1) { A = arv(Array.from({ length: 288 }, (_, k) => (k < 144 ? 8 : k < 256 ? 9 : k < 280 ? 7 : 8))); D = arv(Array(30).fill(5)); }
+    else if (t === 2) {
+      const a = b(5) + 257, d = b(5) + 1, h = b(4) + 4, O = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], C = Array(19).fill(0), L = []; for (let k = 0; k < h; k++) C[O[k]] = b(3); const T = arv(C);
+      while (L.length < a + d) { const s = le(T); if (s < 16) L.push(s); else { const v = s === 16 ? L[L.length - 1] : 0; for (let k = s === 16 ? 3 + b(2) : s === 17 ? 3 + b(3) : 11 + b(7); k--;) L.push(v); } }
+      A = arv(L.slice(0, a)); D = arv(L.slice(a));
+    } else throw new Error('bloco');
+    for (;;) { const s = le(A); if (s < 256) { cabe(1); out[n++] = s; } else if (s === 256) break; else { const k = LB[s - 257] + b(LX(s - 257)), q = le(D), d = DB[q] + b(DX(q)); if (d > n) throw new Error('longe'); cabe(k); for (let z = 0; z < k; z++, n++) out[n] = out[n - d]; } }
+  }
+  if (bit) i++; out = out.subarray(0, n); if ((u[i] | u[i + 1] << 8 | u[i + 2] << 16 | u[i + 3] << 24) !== crc(out)) throw new Error('soma'); return out;
+};
+const fazGz = u => { // bytes -> gzip, com a tabela fixa: sai uns 25% maior que o do navegador
+  const N = u.length, o = [31, 139, 8, 0, 0, 0, 0, 0, 0, 3]; let ac = 0, nb = 0; const T = new Int32Array(32768).fill(-1), P = new Int32Array(N);
+  const p = (v, k) => { ac |= v << nb; nb += k; while (nb > 7) { o.push(ac & 255); ac >>>= 8; nb -= 8; } }, h = (v, k) => { let r = 0; for (let q = 0; q < k; q++) r |= ((v >> q) & 1) << (k - 1 - q); p(r, k); };
+  const S = s => (s < 144 ? h(48 + s, 8) : s < 256 ? h(256 + s, 9) : s < 280 ? h(s - 256, 7) : h(s - 88, 8)), H = i => ((u[i] << 10) ^ (u[i + 1] << 5) ^ u[i + 2]) & 32767;
+  p(1, 1); p(1, 2);
+  for (let i = 0; i < N;) {
+    let m = 0, d = 0; if (i + 2 < N) for (let j = T[H(i)], q = 0; j >= 0 && i - j < 32768 && q < 24; j = P[j], q++) { let k = 0; while (k < 258 && i + k < N && u[j + k] === u[i + k]) k++; if (k > m) { m = k; d = i - j; } }
+    const pula = m > 3 ? m : 1; if (m > 3) { let a = 28; while (LB[a] > m) a--; S(257 + a); p(m - LB[a], LX(a)); let c = 29; while (DB[c] > d) c--; h(c, 5); p(d - DB[c], DX(c)); } else S(u[i]);
+    for (let k = 0; k < pula; k++, i++) if (i + 2 < N) { const x = H(i); P[i] = T[x]; T[x] = i; }
+  }
+  S(256); p(0, 7); for (const v of [crc(u), N]) for (let k = 0; k < 32; k += 8) o.push((v >>> k) & 255);
+  return new Uint8Array(o);
+};
 const zip = async s => {
-  if (typeof CompressionStream === 'undefined') return null;
-  const b = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  const b = typeof CompressionStream === 'undefined' ? fazGz(new TextEncoder().encode(s)) : new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   let r = ''; for (let i = 0; i < b.length; i += 8192) r += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(r);
 };
-const unzip = async z => new Response(new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const unzip = async (z, lim) => typeof DecompressionStream === 'undefined' ? new TextDecoder().decode(abreGz(Uint8Array.from(atob(z), c => c.charCodeAt(0)), lim)) : new Response(new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 CL.zip = zip; CL.unzip = unzip;
 const embrulha = async s => {
   const z = await zip(s).catch(() => null); if (z && z.length < TETO) return { z };

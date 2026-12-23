@@ -40,7 +40,7 @@ const lados = (G, p, o, y) => (p.g ? V(G, p, Object.assign({ A: p.g.a, B: p.g.b 
 const grana = v => Math.max(1, Math.round(B.price(v) / 10)) * 10, mil = x => (x < 0 ? 'menos ' : '') + B.fmt(Math.round(B.price(Math.abs(x) * 1000) / 100) * 100);
 
 // NASCE UM PRÉDIO
-const nomes = p => new Set(p.m.map(m => m.p && m.p[0]).concat(p.po && p.po.p ? p.po.p[0] : []));
+const nomes = p => new Set(p.m.map(m => m.p && m.p[0]).concat(p.m.flatMap(m => (m.hs || []).map(h => h[2])), p.po && p.po.p ? p.po.p[0] : []));
 const batiza = (p, g) => { const u = nomes(p); let n = ''; for (let i = 0; i < 14; i++) { n = B.freshName(g, p.co); if (!u.has(n)) break; } return n; };
 const mania = p => { const L = MS.filter(t => !p.m.some(m => m.t === t && !m.st)); return fresco('ap_ma', L.length ? L : MS); };
 const gente = (p, i, y, t) => { t = t || mania(p); const g = CH(0.5) ? 'f' : 'm', I = X.M[t].id; return { i, t, p: [batiza(p, g), g, y - B.rand(I[0], I[1])], y, a: 0, hs: [] }; };
@@ -79,7 +79,7 @@ const passa = (G, p, y) => {
   const ev = [], diz = (c, o, w = 3, t) => { ev.push({ c, w, t: T(t || um('ap_e' + c, X.E[c]), V(G, p, o, y)) }); }, meu = st(G).sd && p.si === -1, aqui = atual1(G) === p;
   p.m.forEach((m, j) => {
     if (m.nb) return; const id = m.p ? y - m.p[2] : 0;
-    if (m.st) { if (y - m.y >= 1 && CH(0.6)) { const o = m.p; Object.assign(m, gente(p, m.i, y), { hs: m.hs, st: 0 }); if (CH(0.35)) m.s = segredo(p); else delete m.s; delete m.sk; if (o) reg(m, y, 'mu'); const h = p.g && (p.g.a === j || p.g.b === j); if (h) ev.push({ c: 'he' + p.g.k, w: 5, h: gn(p.g.k), t: T(X.E.he[0], V(G, p, { A: j }, y)) }); else diz('mu', { A: j }); } return; }
+    if (m.st) { if (y - m.y >= 1 && CH(0.6)) { const o = m.p; Object.assign(m, gente(p, m.i, y), { hs: m.hs, st: 0 }); if (CH(0.35)) m.s = segredo(p); else delete m.s; delete m.sk; if (o) reg(m, y, 'mu'); const h = p.g && (p.g.a === j || p.g.b === j); if (h) ev.push({ c: 'he' + p.g.k, w: 5, h: gn(p.g.k), t: T(um('ap_he', X.E.he), V(G, p, { A: j }, y)) }); else diz('mu', { A: j }); } return; }
     if (m.fx && id < 97) return;
     if (morre(id)) { diz('mo', { A: j, i: id }, 4); reg(m, y, 'mo', m.p[0]); m.st = 1; m.y = y; delete m.fx; if (p.si === j) p.si = -2; }
     else if (!m.fx && y - m.y > 3 && CH(0.028)) { diz('sa', { A: j }); reg(m, y, 'sa', m.p[0]); m.st = 1; m.y = y; if (p.si === j) p.si = -2; }
@@ -128,7 +128,7 @@ const pauta = (G, p) => {
   const M = L.filter(k => !p.no.includes(k)), R = X.REGRA.map((_, i) => i).filter(i => !p.rg.some(r => r.k === 'regra' && r.v === i) && !p.no.includes('r' + i)); let k = volta && CH(0.6) ? 'volta' : fresco('ap_pa', (M.length ? M : L).concat(R.length ? ['regra', 'regra2'] : [])); if (k === 'regra2') k = 'regra';
   const c = { k }; if (k === 'regra') c.r = fresco('ap_rr', R); if (k === 'nome') c.nn = B.pick(X.NOME.map((_, i) => i).filter(i => i !== p.n)); return c;
 };
-const vPauta = (G, p, c) => { const o = {}; if (c.nn != null) { o.N2 = X.NOME[c.nn][0]; o.M = predioN(o.N2); } if (p.po.v || p.po.p) o.V = pes(G, p, p.po.v || p.po.p); return o; };
+const vPauta = (G, p, c) => { const o = {}; if (c.nn != null) { o.N2 = X.NOME[c.nn][0]; o.M = predioN(o.N2); } if (/^(elev|piscina|horta)$/.test(c.k)) o.O = c.o ?? c.u; if (p.po.v || p.po.p) o.V = pes(G, p, p.po.v || p.po.p); return o; };
 const dados = c => X.PAUTA[c.k], nmPauta = c => (c.k === 'regra' ? 'Uma regra nova' : dados(c).nm);
 const aprova = (G, p, c, y = G.year) => {
   c.n0 = nome(p); const d = dados(c), r = { k: c.k, y };
@@ -158,7 +158,7 @@ const falar = (G, p, c, lado) => {
   return { icon: '', title: T(nmPauta(c), V(G, p, vPauta(G, p, c))), text: t, html: html(G, p, c, t), choices: L.map((k, i) => ({ t: T(X.ARG[k].b, v), cls: i ? undefined : 'primary', fx: () => { const ok = k === f ? CH(0.93) : CH(0.18); if (ok) m.a = Math.min(9, (m.a || 0) + 1); return fecha(G, p, c, lado, ok, X.ARG[k][ok ? 's' : 'n']); } })) };
 };
 
-// CENAS: uma a cada três anos, no máximo, sempre no lugar de um popup avulso
+// CENAS: uma a cada cinco anos, quatro por vida, no máximo, sempre no lugar de um popup avulso
 const C = AP.C = [], POR = {};
 const cena = d => {
   C.push(d); const tx = (z, G, c) => (typeof z === 'function' ? z(G, c) : z), val = (G, c, p) => (d.v ? d.v(G, c, p) : p ? V(G, p, c) : c);
@@ -168,11 +168,12 @@ const cena = d => {
 };
 const serve = (G, d) => { const s = st(G), a = G.me.age; if (a < d.min || a > d.max || (s.c[d.id] && !(d.rep && G.year - s.c[d.id] >= d.rep))) return false; const p = atual1(G); if (!p && !d.fora) return false; try { return !!d.ok(G, p, s); } catch (e) { console.error('predio', d.id, e); return false; } };
 const solto = x => x.choices && !x.chain && !x.bz && !x.vhCena && (x.p ?? 0.05) < 0.3 && !/_[2-9]$/.test(x.id);
+const ROL = ['fim', 'assembleia', 'elevador', 'bilhete', 'segredo', 'portaria'].map(k => 'ap_' + k); // cada vida mostra duas ou três destas
 const doAno = (G, nb) => {
-  if (!G || G.dead || G.prison || B.away() || G.me.age < 6) return null; const s = st(G), L = C.filter(d => serve(G, d)); if (!L.length) return null;
+  if (!G || G.dead || G.prison || B.away() || G.me.age < 6) return null; const s = st(G), q = CF && CF.cota && CF.cota('predio', ROL, B.rand(2, 3)), L = C.filter(d => serve(G, d) && (!q || !ROL.includes(d.id) || q.includes(d.id) || (d.id === 'ap_assembleia' && sou(G, atual1(G), s)))); if (!L.length) return null;
   const pr = L.filter(d => d.pri).sort((a, b) => b.pri - a.pri)[0]; if (pr) return pr; const lst = G.year - (s.uc ?? -99);
-  if (G.me.age < 18 || lutoAgora(G) || lst < (nb ? 1 : 3) || (!nb && ((s.nc || 0) >= 11 || !CH(0.4)))) return null;
-  const N = L.filter(d => !d.pri), as = N.find(d => d.id === 'ap_assembleia'); if (!N.length) return null; const id = as && CH(0.6) ? as.id : fresco('ap_cn', N.map(q => q.id)); return N.find(d => d.id === id);
+  if (G.me.age < 18 || lutoAgora(G) || lst < (nb ? 3 : 5) || (s.nc || 0) >= 4 || (!nb && !CH(0.35))) return null;
+  const N = L.filter(d => !d.pri), as = N.find(d => d.id === 'ap_assembleia'); if (!N.length) return null; const id = as && CH(0.3) ? as.id : fresco('ap_cn', N.map(q => q.id)); return N.find(d => d.id === id);
 };
 const CF = B.frescor;
 if (CF && CF.sorteia) {
@@ -191,7 +192,7 @@ const alguem = (p, f) => { const L = p.m.map((m, j) => j).filter(j => !p.m[j].st
 const adulto = G => G.me.age >= 18;
 
 // 1. criança, sem ninguém olhando
-cena({ id: 'ap_crianca', min: 6, max: 11, pri: 9, icon: '🤫', title: 'Ninguém olhando', dx: 'Uma tarde no prédio', ok: (G, p, s) => p.inf && G.me.age !== 8 && !s.cr && CH(G.me.age > 9 ? 0.85 : 0.3) && !G.npcs.some(x => !x.alive && x.deathYear === G.year),
+cena({ id: 'ap_crianca', min: 6, max: 11, pri: 9, icon: '🤫', title: 'Ninguém olhando', dx: 'Uma tarde no prédio', ok: (G, p, s) => p.inf && G.me.age !== ((B.frescor && B.frescor.fio && B.frescor.fio('rua')) || 8) && !s.cr && CH(G.me.age > 9 ? 0.5 : 0.18) && !G.npcs.some(x => !x.alive && x.deathYear === G.year),
   mk: (G, p) => { const L = Object.keys(X.G).filter(k => pares(p, k).length && !(p.g && p.g.k === k)), k = []; while (k.length < 3 && L.length) { const x = fresco('ap_cr', L); k.push(x); L.splice(L.indexOf(x), 1); } if (k.length < 3) return null; const o = {}; k.forEach(q => { o[q] = B.pick(pares(p, q)); }); return { k, o, tx: fresco('ap_in', [0, 1, 2]) }; },
   text: (G, c) => X.INFANCIA[c.tx],
   ch: [0, 1, 2].map(j => [(G, c) => { const p = entra(G), [a, b] = c.o[c.k[j]]; return p ? T(X.G[c.k[j]].c.b, V(G, p, { A: a, B: b })) : ''; }, (G, c, p, s) => {
@@ -216,7 +217,7 @@ cena({ id: 'ap_fim', min: 18, max: 105, pri: 5, rep: 12, icon: '🏳️', dx: 'O
 
 // 4. a assembleia
 cena({ id: 'ap_assembleia', min: 18, max: 95, rep: 4, icon: '', dx: 'Assembleia', title: (G, c) => nmPauta(c), ok: (G, p) => G.year - p.as >= 3 && p.si !== -1 && vivos(p).length >= 4 && !faz(G, 'a_assembleia_condominio', 2) && !faz(G, 'hm_nb_reuniao', 2),
-  mk: (G, p) => { const c = pauta(G, p), L = B.shuffle(p.m.map((m, j) => j).filter(j => !p.m[j].st && p.m[j].p)); c.u = L[0]; c.vs = p.m.map(() => null); c.vs[c.u] = -1; const q = L.slice(1), h = CH(0.5) ? 1 : 0; q.forEach((j, i) => { c.vs[j] = i % 2 ? 1 - h : h; }); c.i = fresco('ap_ini', X.INI.map((_, i) => i)); return c; },
+  mk: (G, p) => { const c = pauta(G, p), L = B.shuffle(p.m.map((m, j) => j).filter(j => !p.m[j].st && p.m[j].p)); c.u = L.find(j => j !== p.si) ?? L[0]; c.vs = p.m.map(() => null); c.vs[c.u] = -1; const q = L.filter(j => j !== c.u), h = CH(0.5) ? 1 : 0; q.forEach((j, i) => { c.vs[j] = i % 2 ? 1 - h : h; }); if (/^(elev|piscina|horta)$/.test(c.k)) c.o = q[0]; const pr = c.o ?? (/^(camera|regra)$/.test(c.k) ? p.si : -1); if (c.vs[pr] === 0) { const t = q.find(j => c.vs[j] === 1); if (t != null) c.vs[t] = 0; c.vs[pr] = 1; } c.i = fresco('ap_ini', X.INI.map((_, i) => i)); return c; },
   text: (G, c) => X.INI[c.i] + ' ' + (c.k === 'regra' ? `{S} propõe ${X.REGRA[c.r].t}.` : dados(c).t),
   v: (G, c, p) => (p ? V(G, p, Object.assign(vPauta(G, p, c), { A: c.u })) : c),
   ch: [['Votar a favor', (G, c, p) => fecha(G, p, c, 1), { pr: 1 }], ['Votar contra', (G, c, p) => fecha(G, p, c, 0)], ['Pedir a palavra', (G, c, p) => palavra(G, p, c)],
@@ -259,7 +260,7 @@ cena({ id: 'ap_multa', min: 24, max: 100, pri: 4, icon: '🧾', title: 'Infraç�
   ch: [[() => X.MULTA.e[0][0], (G, c) => { B.money(-grana(90)); hap(3); return { t: X.MULTA.e[0][1], icon: '🧾', c: 'good' }; }, { pr: 1 }], [() => X.MULTA.e[1][0], (G, c) => { hap(4); return { t: X.LEI[c.k].x, icon: '⚖️', c: 'good' }; }], [() => X.MULTA.e[2][0], () => { hap(2); return { t: X.MULTA.e[2][1], icon: '🗳️' }; }]] });
 
 // DIVIDIR APÊ
-const emRep = G => { const f = G.flags || {}, a = G.me.age; if (a < 17 || a > 34 || G.home || G.prison || B.away()) return false; return G.rent ? /rep[úu]blica|quarto em/i.test(G.rent.name || '') : !!(f.republica && G.edu && G.edu.stage === 'facul'); };
+const emRep = G => { const f = G.flags || {}, a = G.me.age; if (a < 17 || a > 34 || G.home || G.prison || B.away() || G.npcs.some(p => p.alive && (p.rel === 'conjuge' || p.rel === 'filho'))) return false; return G.rent ? /rep[úu]blica|quarto em/i.test(G.rent.name || '') : !!(f.republica && G.edu && G.edu.stage === 'facul'); };
 const pr2 = (G, a) => pes(G, { co: G.country }, a), eDe = (v, L, a) => { v['m' + L] = X.RM[a[3]].w; return v; };
 const vRep = (G, c) => { const g = (st(G).rp || {}).g || [], v = { U: { n: 'você', g: G.me.g } }; for (const L of ['A', 'B', 'C']) if (typeof c[L] === 'number' && g[c[L]]) { v[L] = pr2(G, g[c[L]]); eDe(v, L, g[c[L]]); } for (const k in c) if (v[k] == null) v[k] = c[k]; return v; };
 const repAno = (G, s) => {

@@ -180,13 +180,15 @@ S.unitYear = G => {
 };
 
 S.afterHS = () => {
+  // quem já é jogador, cantor ou estrela não está procurando o que fazer da vida
+  const c = B.G.career || {}, ja = B.astro() || !!(c.fb && c.fb.stage === 'pro') || !!(c.music && !c.music.kid && c.music.fans >= 1e5);
   B.popup({
-    icon: '🎓', title: 'E agora?', text: 'Você terminou a escola! O mundo adulto bate à porta. O que você vai fazer?',
+    icon: '🎓', title: 'E agora?', feito: ja, text: ja ? 'Você terminou a escola. Tirou a foto de beca entre um compromisso e outro, e a agenda do mês que vem já está cheia. Mesmo assim, onze parentes perguntaram: e agora?' : 'Você terminou a escola! O mundo adulto bate à porta. O que você vai fazer?',
     choices: [
       { t: B.G.country !== 'BR' ? 'Prestar a prova de admissão e ir pra faculdade' : 'Fazer ENEM e ir pra faculdade', fx: () => { setTimeout(() => B.ui.open(S.viewUni), 300); return null; } },
       { t: 'Fazer um curso técnico', fx: () => { setTimeout(() => B.ui.open(S.viewTech), 300); return null; } },
       { t: 'Procurar emprego', fx: () => { setTimeout(() => B.ui.open(B.sys.career.viewJobs), 300); return null; } },
-      { t: 'Tirar um ano sabático', fx: () => { B.stat('hap', 10); return 'Você decidiu dar um tempo e curtir a vida. Bobflix e sono não faltarão.'; } }
+      { t: ja ? 'Seguir só com a carreira' : 'Tirar um ano sabático', fx: () => { B.stat('hap', 10); return ja ? 'Você guardou o diploma e foi trabalhar. A família disse que estudo ninguém tira, e pediu um autógrafo no canudo.' : 'Você decidiu dar um tempo e curtir a vida. Bobflix e sono não faltarão.'; } }
     ]
   });
 };

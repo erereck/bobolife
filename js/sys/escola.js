@@ -546,7 +546,7 @@ B.ev({
 B.ev({
   id: 'es_eco_apelido', min: 30, max: 60, p: 0.03, icon: '🏷️',
   cond: () => !!st().ap && trio().length > 0,
-  setup: () => ({ p: B.pick(trio()) }),
+  setup: () => { const p = B.pick(trio()); return p ? { p } : null; },
   fx: (G, c) => `${F(c.p)} ressuscitou no grupo antigo o apelido "${st().ap}". Em dez minutos, a turma inteira estava assinando assim. Vocês têm ${G.me.age} anos.`
 });
 

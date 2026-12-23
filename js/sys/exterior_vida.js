@@ -197,7 +197,7 @@ if (A && typeof A.emigrate === 'function' && !A.emigrate._ex) {
 }
 
 // ---------- o convite: uma em cada cinco vidas no Brasil recebe um, uma vez só ----------
-X.convida = G => G.country === 'BR' && G.me.age >= 21 && G.me.age <= 44 && G.evDone.ex_convite == null && X.hash(G.me.first + G.birthYear + (G.gen || 1)) % 5 === 0 && B.cash() >= P(19000) && !(G.flags && G.flags.countries) && X.nasceu(G) === 'BR';
+X.convida = G => G.country === 'BR' && G.me.age >= 21 && G.me.age <= 44 && G.evDone.ex_convite == null && X.hash(G.me.first + G.birthYear + (G.gen || 1)) % 5 === 0 && B.cash() >= P(19000) && !(G.flags && G.flags.countries) && X.nasceu(G) === 'BR' && B.comum(G);
 const vai = async k => await B.sys.acts.emigrate(k) || { t: 'Você tirou a mala de cima do armário, olhou o tamanho dela e devolveu.' };
 cap({ id: 'ex_convite', w: 9, volta: 1, min: 21, max: 44, icon: '🛫', title: 'Um áudio de quatro minutos', cond: X.convida,
   setup: G => { const k = B.pick(['PT', 'PT', 'US', 'JP', 'IT', 'DE', 'ES', 'GB', 'CA', 'AU', 'FR', 'AR']), T = TR(); return { k, la_: T.noP(k) }; },

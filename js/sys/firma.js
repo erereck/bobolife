@@ -77,7 +77,8 @@ const JB = {
   motorista_onibus: { lu: ['o', 'volante do 407'] }, caminhoneiro: { lu: ['a', 'boleia'] }, gari: { af: ['a', 'garagem'], ca: ['o', 'vestiário'], cx: ['o', 'armário'], fo: 'arm', as: ['o', 'banco'], lu: ['o', 'fundo do caminhão'], mq: ['a', 'prensa do caminhão'] }, carteiro: { af: ['a', 'agência'], ca: ['a', 'copa'], lu: ['a', 'sua rota'], mq: ['a', 'balança'] }, motoboy: { ca: ['a', 'calçada'], as: ['o', 'meio-fio'], lu: ['a', 'sua vaga de moto'] }, piloto: { ca: ['a', 'sala da tripulação'] }, comissario_bordo: { ca: ['a', 'sala da tripulação'] },
   engenheiro_civil: { cx: ['a', 'mochila'], fo: 'moc', nv: ['estagiário', 'estagiária'] }, arquiteto: { af: ['o', 'escritório'], ca: ['a', 'copa'], cx: ['a', 'gaveta'], fo: 'gav', as: ['a', 'cadeira'], lu: ['a', 'sua prancheta'], nv: ['estagiário', 'estagiária'], mq: ['a', 'impressora'], jan: 1 },
   barbeiro: { af: ['a', 'barbearia'] }, cabeleireiro: { af: ['o', 'salão'] }, manicure: { af: ['o', 'salão'] }, esteticista: { af: ['a', 'clínica'] }, costureiro: { af: ['o', 'ateliê'], lu: ['a', 'sua máquina'] }, personal_trainer: { af: ['a', 'academia'] },
-  seguranca: { lu: ['o', 'seu posto'] }, vigia: { lu: ['o', 'seu posto'] }, coveiro: { af: ['o', 'cemitério'], lu: ['a', 'casinha do portão'] }, ascensorista: { lu: ['o', 'elevador'] }, recepcionista: { lu: ['o', 'balcão da recepção'] }, manobrista: { af: ['o', 'estacionamento'], cx: ['a', 'mochila'], fo: 'moc' }
+  seguranca: { lu: ['o', 'seu posto'] }, vigia: { lu: ['o', 'seu posto'] }, coveiro: { af: ['o', 'cemitério'], lu: ['a', 'casinha do portão'] }, ascensorista: { lu: ['o', 'elevador'] }, recepcionista: { lu: ['o', 'balcão da recepção'] }, manobrista: { af: ['o', 'estacionamento'], cx: ['a', 'mochila'], fo: 'moc', as: ['o', 'banquinho'], lu: ['o', 'quadro das chaves'], mq: ['a', 'cancela'] },
+  salva_vidas: { af: ['o', 'clube'], ca: ['a', 'beira da piscina'], as: ['a', 'cadeira alta'], lu: ['a', 'cadeira alta'], mq: ['o', 'aspirador da piscina'] }, bombeiro_militar: { af: ['o', 'quartel'], ca: ['o', 'refeitório'], cx: ['o', 'armário'], fo: 'arm', as: ['o', 'banco'], lu: ['o', 'seu beliche'], mq: ['a', 'sirene'] }, agente_penitenciario: { af: ['o', 'presídio'], cx: ['o', 'armário'], fo: 'arm', lu: ['o', 'seu posto'], mq: ['o', 'portão eletrônico'] }
 };
 const AUTON = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app', 'feirante', 'vendedor_brigadeiro', 'panfleteiro', 'pescador', 'diarista', 'lavador_carro', 'passeador_caes', 'baba', 'professor_particular', 'recreador_festa', 'entregador_bike', 'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som']);
 const lugarDe = id => {
@@ -85,6 +86,20 @@ const lugarDe = id => {
   return Object.assign({ k }, LG[k], JB[id] || {});
 };
 FM.lugar = lugarDe;
+// B.onde(): a chave do lugar em LG ('obra', 'coz', 'port'…), ou '' sem emprego da tabela. B.mesa(): passa o dia sentado, com impressora e reunião
+const SEM_MESA = new Set(['servente', 'instalador_internet', 'operador_drone', 'locutor', 'provador_colchao', 'testador_toboagua', 'monitor_colonia', 'instrutor_autoescola', 'astronauta']), COM_MESA = new Set(['recepcionista', 'arquiteto', 'sindico_profissional']);
+B.onde = (G = B.G) => (G && G.job && !G.job.custom && B.jobDef(G.job.id) ? lugarDe(G.job.id).k : '');
+B.mesa = (G = B.G) => !!(G && G.job) && !SEM_MESA.has(G.job.id) && (COM_MESA.has(G.job.id) || ['', 'esc', 'pub', 'lab', 'ens'].includes(B.onde(G)));
+const of0 = B.officeJob; B.officeJob = (G = B.G) => of0(G) && B.mesa(G); // cargo da área que passa o dia na obra, na rua ou no palco não é de escritório
+// a mesma frase no lugar certo: para quem não tem mesa, o escritório vira a cozinha, o barracão, a guarita…
+B.noLugar = (t, G = B.G) => {
+  if (typeof t !== 'string' || !G || !G.job || B.mesa(G)) return t;
+  const W = lugarDe(G.job.id), c = W.k === 'coz' ? W.af : W.ca, oa = w => (w[0] === 'a' ? 'a' : 'o'), PR = { do: do_, no: no_, o: o_, da: do_, na: no_, a: o_ };
+  const sub = w => (m, p, r) => { const s = PR[p.toLowerCase()](w); return (p[0] === p[0].toUpperCase() ? cap(s) : s) + (typeof r === 'string' ? r.slice(0, -1) + oa(w) : ''); };
+  return t.replace(/\b([dn]?o) escritório( inteiro| vazio)?/gi, (m, p, r) => sub(r && W.k === 'hosp' ? ['a', 'equipe'] : W.af)(m, p, r)).replace(/\b([DdNn]a|[Aa]) copa\b( nunca esteve tão movimentada| foi interditada)?/g, sub(c))
+    .replace(/\b([dn]?a) impressora\b/gi, sub(W.mq)).replace(/\bO andar inteiro\b/, `${cap(o_(W.af))} inteir${oa(W.af)}`).replace(/\bplanilha\b/g, 'lista')
+    .replace('apagou a pasta compartilhada inteira', BEST[W.k] || BEST.port).replace(/\b(uma estagiária nova|um estagiário novo)\b/, m => (m[2] === 'a' ? 'uma ' + W.nv[1] : 'um ' + W.nv[0]) + (/^novat/.test(W.nv[0]) ? '' : m[2] === 'a' ? ' nova' : ' novo'));
+};
 const o_ = w => w[0] + ' ' + w[1], do_ = w => (w[0] === 'a' ? 'da ' : 'do ') + w[1], no_ = w => (w[0] === 'a' ? 'na ' : 'no ') + w[1];
 
 // emprego que vale para o pacote: gente comum. Farda, mandato, palco grande, realeza, prisão e espaço têm pacote próprio
@@ -506,7 +521,7 @@ const AV = [
   ['dedet', 'esc pub', 1, x => `Dedetização ${x.naf}: todo mundo para casa ao meio-dia. Foi a tarde mais elogiada da década.`],
   ['incen', 'esc pub lab', 1, x => `Simulado de incêndio. Você desceu doze andares de escada, esperou na calçada e voltou para uma reunião que não tinha parado.`],
   ['pombo', 'esc pub lab ens', 1, x => `Um pombo entrou na sala de reunião e ficou quarenta minutos. Foi o único que não pediu a palavra.`],
-  ['elev', 'esc pub port', 1, x => `O elevador parou com você, ${x.c} e o bolo de aniversário ${x.dch}. Uma hora depois, abriram a porta. Não havia mais bolo.`],
+  ['elev', 'esc pub recepcionista porteiro zelador ascensorista sindico_profissional', 1, x => `O elevador parou com você, ${x.c} e o bolo de aniversário ${x.dch}. Uma hora depois, abriram a porta. Não havia mais bolo.`],
   ['oi', 'esc pub lab', 1, x => { guarda(x.G, 'oi'); return `Às três da tarde, a impressora imprimiu sozinha uma folha com a palavra “oi”. Ninguém assumiu. Responderam “oi” e deixaram na bandeja.`; }],
   ['consul', 'esc', 1, x => `Contrataram uma consultoria para descobrir por que as pessoas saíam das reuniões. A apresentação durou quatro horas. Saiu todo mundo.`],
   ['predio', 'esc pub', 2, x => `${x.c} voltou das férias e bateu ponto no andar errado por dois dias. A outra empresa elogiou o trabalho.`],
@@ -560,10 +575,14 @@ const AV = [
   ['bezerro', 'campo', 1, x => `Um bezerro nasceu às três da manhã e resolveu que você era da família. Vai atrás de você até a porta do banheiro.`],
   ['espant', 'campo', 1, x => `Vestiram o espantalho com um casaco seu. Os pássaros continuaram vindo. ${x.Ch} deu bom-dia para ele duas vezes.`],
   // portaria e vigilância
-  ['sofa', 'port', 1, x => `Entregaram um sofá por engano, e ele passou três semanas ${x.nlu}. Quando vieram buscar, houve abaixo-assinado.`],
-  ['sonho', 'port', 1, x => `Alguém desceu de pijama às duas da manhã para contar um sonho. Você estava no sonho. Estava trabalhando.`],
-  ['carta', 'port', 2, x => `Chegou carta para quem se mudou faz vinte anos. Você escreveu “mudou-se” e, embaixo, “boa sorte”.`],
-  ['limao', 'port', 1, x => `Faltou luz e você subiu quatorze andares com a compra de uma moradora. Eram dois limões. Ela te deu um.`],
+  // (além do lugar, vale o nome da profissão: sofá, pijama e carta são de prédio com morador)
+  ['sofa', 'porteiro zelador sindico_profissional ascensorista', 1, x => `Entregaram um sofá por engano, e ele passou três semanas ${x.nlu}. Quando vieram buscar, houve abaixo-assinado.`],
+  ['sonho', 'porteiro zelador ascensorista', 1, x => `Alguém desceu de pijama às duas da manhã para contar um sonho. Você estava no sonho. Estava trabalhando.`],
+  ['carta', 'porteiro zelador sindico_profissional ascensorista', 2, x => `Chegou carta para quem se mudou faz vinte anos. Você escreveu “mudou-se” e, embaixo, “boa sorte”.`],
+  ['limao', 'porteiro zelador ascensorista', 1, x => `Faltou luz e você subiu quatorze andares com a compra de uma moradora. Eram dois limões. Ela te deu um.`],
+  ['vagas', 'manobrista', 1, x => `Você pôs quarenta carros onde cabem trinta. Quando o primeiro quis sair, saíram todos, um por um, e voltaram em outra ordem.`],
+  ['esquec', 'manobrista', 2, x => `Um cliente esqueceu o carro com você por onze meses. Você deu a partida nele toda sexta. No Natal chegou um cartão, endereçado ao carro.`],
+  ['ronda', 'vigia seguranca', 1, x => `Você passou a noite vigiando uma porta. De manhã descobriram que ela não dava em lugar nenhum. Continua no roteiro da ronda.`],
   // por conta própria
   ['vizin', 'aut', 1, x => `A concorrência montou o ponto bem do lado do seu. No fim do mês vocês dividiam o guarda-sol, o troco e um inimigo em comum.`],
   ['desemp', 'aut', 1, x => `Alguém que tinha sumido por dois anos voltou e pediu “o de sempre”. Você lembrou. A pessoa ficou de olho cheio d'água por causa disso.`],
@@ -725,7 +744,7 @@ const FIXA = [
   [/^🦁 .*?(R\$ [\d.]+)/, (m, t, c, G) => { if (!/^🦁 (O Leão levou|Imposto de renda sobre|Você juntou os recibos|Deu )/.test(t) || !B.enxuto()) return t; FM.papel('ir', t, c, { w: 3, f: `o Leão ficou com ${m[1]} do que entrou por fora` }); return null; }],
   // a aposentadoria de um colega tinha uma frase só; e é ela que começa a história de quem volta para o café
   [/^(\S+) se aposentou\. Ganhou da firma um relógio de parede, um bolo de fubá e jurou nunca mais abrir uma planilha\.( Vocês continuam se falando\.)?$/, (m, t, c, G) => {
-    if (!vale(G)) return t;
+    if (!vale(G)) return B.mesa(G) ? t : t.replace('jurou nunca mais abrir uma planilha', 'prometeu nunca mais acordar antes das nove');
     const x = ctx(G), p = G.npcs.find(q => q.first === m[1] && q.alive && /^Aposentad/.test(q.job || '')), g = p ? p.g : 'm';
     if (x.W.k !== 'aut' && !x.s.ar.volta) x.s.ar.volta = [0, G.year, { n: m[1], g, id: p ? p.id : null }];
     return frase('apo', [
@@ -750,8 +769,15 @@ const FIXA = [
       `${m[1]} guardou para você o último pedaço de bolo ${x.dca}, embrulhado e com nome. É assim que começa uma amizade.`]);
   }],
   // frases de escritório ditas de quem trabalha de capacete, de avental ou na rua
-  [/dentro do escritório\.$/, (m, t, c, G) => { if (!vale(G)) return t; const x = ctx(G); return ['esc', 'pub'].includes(x.W.k) ? t : t.replace('dentro do escritório', x.nca); }]
+  [/dentro do escritório\.$/, (m, t, c, G) => (!G.job || B.mesa(G) ? t : t.replace('dentro do escritório', no_(lugarDe(G.job.id).ca)))]
 ];
+// cenas de qualquer emprego que falam em escritório, copa e planilha: a frase vai para o lugar de quem está lendo
+for (const id of ['wk_peixe', 'wk_fofoca', 'wk_vaquinha', 'wk_estagiario', 'a_aumento', 'hol_copa_expediente']) {
+  const e = B.EVENTS.find(z => z.id === id); if (!e) { console.error('firma: cena que não existe', id); continue; }
+  const T1 = f => (typeof f === 'function' ? function () { return B.noLugar(f.apply(this, arguments)); } : typeof f === 'string' && /escritório|copa|planilha/.test(f) ? () => B.noLugar(f) : f);
+  const R1 = f => function () { const r = f.apply(this, arguments); if (r && typeof r.t === 'string') r.t = B.noLugar(r.t); return B.noLugar(r); };
+  e.text = T1(e.text); e.title = T1(e.title); if (e.fx) e.fx = R1(e.fx); (e.choices || []).forEach(c => { c.t = T1(c.t); if (c.fx) c.fx = R1(c.fx); });
+}
 const log1 = B.log;
 const logCru = function (t, c) { return log1.call(B, t, c); };
 let SAI = null; // saída do emprego em andamento: as linhas de “ex-colega” esperam para ver se a gaveta tem algo a dizer
@@ -1142,7 +1168,7 @@ const sorteia = G => {
     if (N.length) L.push([ab.length ? 2.2 : 4, 'a', novo('arc', N)]);
   }
   // cenas soltas: as do lugar pesam mais que as que servem para qualquer um, e as vistas em outras vidas ficam para o fim
-  const V = AV.filter(v => !s.u.includes(v[0]) && x.yrs >= v[2] && (v[1] === '' ? W !== 'aut' : v[1].split(' ').includes(W))), prop = V.filter(v => v[1]), ger = V.filter(v => !v[1]);
+  const V = AV.filter(v => !s.u.includes(v[0]) && x.yrs >= v[2] && (v[1] === '' ? W !== 'aut' : v[1].split(' ').some(k => k === W || k === G.job.id))), prop = V.filter(v => v[1]), ger = V.filter(v => !v[1]);
   const P1 = prop.length && (!ger.length || Math.random() < 0.7) ? prop : ger; if (P1.length) { const id = novo('av', P1.map(v => v[0])); L.push([W === 'aut' ? 4 : 1.8, 'v', P1.find(v => v[0] === id)]); }
   const n = firmas(s); if (n >= 4 && W !== 'aut' && s.cf.length) { const c = s.cf.slice(-3), a = c[Math.floor(Math.random() * c.length)], H = HOP.filter(h => !(s.hv || []).includes(h[0]) && (!h[2] || h[2](x, n, a))); if (H.length) L.push([4, 'h', B.pick(H), n, a]); }
   return L.length ? B.pickW(L, z => z[0]) : null;
@@ -1168,7 +1194,8 @@ B.on('afterYear', G => {
     if (s.ly === G.year || luto(G)) return;
     // dez, vinte, trinta, quarenta anos no mesmo lugar: sai sempre, uma vez cada
     const m = [40, 30, 20, 10].find(k => x.yrs >= k && x.yrs <= k + 2 && !(s.mk || []).includes(k + s.s));
-    if (m && G.evDone.wk_tempo_casa !== G.me.age && !(B.anoCheio && B.anoCheio(G))) { s.mk = (s.mk || []).concat(m + s.s).slice(-5); s.ly = G.year; B.log((x.W.k === 'aut' ? MARCA : MARCOS)[m](x), 'good'); return; }
+    if (m && x.yrs === m + 1 && G.evDone.wk_tempo_casa === G.me.age - 1) s.mk = (s.mk || []).concat(m + s.s).slice(-5); // o bolo do RH já contou os dez anos no ano passado
+    else if (m && G.evDone.wk_tempo_casa !== G.me.age && !(B.anoCheio && B.anoCheio(G))) { s.mk = (s.mk || []).concat(m + s.s).slice(-5); s.ly = G.year; B.log((x.W.k === 'aut' ? MARCA : MARCOS)[m](x), 'good'); return; }
     const d = s.ly == null ? 3 : G.year - s.ly, n = pesoAno(G); if (d < 2 && Math.random() < 0.5) return;
     const z = sorteia(G); if (!z) return;
     // de tempos em tempos a história sai de qualquer jeito, se o ano não estiver cheio; nos outros anos disputa o espaço com o resto da vida

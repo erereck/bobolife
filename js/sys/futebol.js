@@ -558,7 +558,8 @@ const simula = (G, S, f, y) => {
 // =====================================================================
 const mercado = (G, S, t) => SP.TIERS[t].sal * clamp(0.82 + (skT(G) - NEED[t]) / 90 + (S.nt - 6.4) / 8 + (S.val === G.year || S.val === G.year - 1 ? 0.12 : 0), 0.65, 1.55);
 const red = v => { const p = Math.pow(10, Math.max(3, Math.floor(Math.log10(Math.max(v, 1))) - 1)); return Math.round(v / p) * p; };
-const contrato = (G, S, t, sal, an) => { S.con = { ate: G.year + an - 1, sal: Math.round(sal) }; };
+// perto do fim ninguém assina por três anos: o contrato termina, no máximo, no ano em que o corpo manda parar
+const contrato = (G, S, t, sal, an) => { if (G.me.age >= 33) an = Math.min(an, Math.max(1, (S.pos === 'gol' ? 41 : 38) - G.me.age)); S.con = { ate: G.year + an - 1, sal: Math.round(sal) }; };
 const podeFora = G => G.me.age >= 18 && !G.royal && !longe(G);
 const escolheClube = (G, S, t, no) => {
   const casa = patria(G), aqui = G.country, tem = k => doPais(G, k).filter(x => divDe(G, x) === t && x !== S.cid && !(no || []).includes(x));
@@ -601,10 +602,10 @@ const EMP = { BR: 'no Brasil', PT: 'em Portugal', US: 'nos Estados Unidos', AR: 
 const EM = k => EMP[k] || 'em ' + ((B.COUNTRIES[k] || {}).name || 'outro país');
 const PRA = k => EM(k).replace(/^em /, 'para ').replace(/^n(os?|a) /, 'para $1 ');
 const mudaPais = async (G, c, tec) => {
-  let tx = '';
+  let tx = mudaCidade(G, c);
   if (c.k && c.k !== G.country && B.COUNTRIES[c.k]) {
     const k = B.COUNTRIES[c.k], pt = B.partner(), volta = c.k === patria(G);
-    if (pt && pt.rel === 'conjuge') tx = ` ${B.first(pt)} foi junto, com três malas e uma panela.`;
+    if (pt && pt.rel === 'conjuge') tx = ` ${B.first(pt)} ${B.freshPick('ft_junto', ['foi junto, com três malas e uma panela', 'foi junto e fez a lista do que não cabia no avião', 'foi junto: já tinha pesquisado o mercado mais perto da casa nova'])}.`;
     else if (pt) {
       const i = await UI().modal({ icon: '🧳', title: 'E o namoro?', text: `${B.first(pt)} ficou olhando o contrato em cima da mesa. ${c.ci} fica longe.`, choices: [{ t: `Chamar ${B.first(pt)} para ir junto`, cls: 'primary' }, { t: 'Terminar com carinho antes de ir' }] });
       if (i === 0 && CH(clamp((pt.bond || 50) / 100 + (pt.rel === 'noivo' ? 0.25 : 0.1), 0.1, 0.95))) { B.bond(pt, 6); pt.livesWith = true; tx = ` ${B.first(pt)} topou e foi junto.`; }
@@ -616,8 +617,18 @@ const mudaPais = async (G, c, tec) => {
     B.setFlag('movedOut'); B.incFlag('countries'); S0lin(G);
     try { if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G); } catch (e) { }
     B.memory(volta ? `Voltou ${PRA(c.k)}, contratad${B.o()} pelo ${c.s}` : `Foi ${tec ? 'treinar' : 'jogar'} ${EM(c.k)}, no ${c.s}`, k.flag);
+    const ch = volta && B.sys.travel && B.sys.travel.chegou ? B.sys.travel.chegou(G) : ''; if (ch) tx += ' ' + ch;
   }
   return tx;
+};
+// clube de outra cidade do mesmo país: a pessoa vai morar perto dele (o imóvel antigo fica em Bens)
+const mudaCidade = (G, c) => {
+  if (!c.ci || c.k !== G.country || (c.cs || []).includes(G.city) || G.me.age < 18 || G.prison) return '';
+  const casa = (G.assets || []).find(x => x.kind === 'casa' && x.city === c.ci);
+  G.city = c.ci; if (casa) { G.home = casa.uid; G.rent = null; } else { G.home = null; G.rent = { name: 'Apartamento mobiliado perto do CT', cost: 48000, city: c.ci }; }
+  B.setFlag('movedOut'); S0lin(G);
+  try { if (B.sys.cidades && B.sys.cidades.track) B.sys.cidades.track(G); if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G); } catch (e) { }
+  return casa ? ` Você foi morar no seu imóvel ${B.emCid(c.ci).replace(/^(no|em) /, (m, p) => (p === 'no' ? 'do ' : 'de '))}.` : ` Casa nova ${B.emCid(c.ci)}, perto do CT, com os móveis de outra pessoa.`;
 };
 const S0lin = G => { if (G.ft) delete G.ft.lin; };
 const registraSaida = (G, S, tp) => { if (!S.cid || !S.cl) return; S.hs.push({ c: S.cid, a: S.cl.a, b: G.year, s: tp, t: S.tor, j: S.cl.j, g: S.cl.g, ti: S.cl.ti }); if (S.hs.length > 14) S.hs.splice(1, 1); };
@@ -735,8 +746,8 @@ SP.fbAno = G => {
     if (sk < NEED[f.tier] - 13 && f.tier > 0 && f.tier !== 2 || sk < NEED[f.tier] - 20 && f.tier > 0) {
       const t = Math.min(f.tier - 1, 2), id = escolheClube(G, S, t), velho = club(S.cid).s; registraSaida(G, S, S.tor >= 70 ? 'amor' : 'livre');
       const c = club(id), tr = club(S.cid); entra(G, S, f, id, t, mercado(G, S, t), 2);
-      if (c.k && c.k !== G.country) mudaPaisAuto(G, c);
-      B.log(`O ${velho} não renovou. Quem ligou foi o ${c.s}, e você atendeu no segundo toque.`, 'bad');
+      let mv = ''; if (c.k && c.k !== G.country) mudaPaisAuto(G, c); else mv = mudaCidade(G, c);
+      B.log(`O ${velho} não renovou. Quem ligou foi o ${c.s}, e você atendeu no segundo toque.${mv}`, 'bad');
     } else { contrato(G, S, f.tier, Math.max(mercado(G, S, f.tier) * (S.emp === 'g' ? 0.95 : 1), SP.TIERS[f.tier].sal * 0.65), R(2, 3)); S.ren = G.year; }
   }
   // corpo
@@ -748,7 +759,7 @@ SP.fbAno = G => {
   if (S.pro && S.pro.b && !S.pro.f && G.year - S.pro.y >= 4 && CH(0.4)) { S.pro.f = 1; B.cor({ k: 'ft', p: 2, fn: () => S.pro.b === 2 ? `⚽ ${S.pro.n} fez um gol de escanteio e apontou para a câmera: "Esse ${g('o senhor', 'a senhora')} me ensinou." Você assistiu em pé.` : `⚽ ${S.pro.n} estourou de vez. Numa entrevista, disse que você ensinou "quase tudo". Fez uma pausa no quase.` }); }
   if (f.called === G.year && G.year % 4 === 2 && SP.copaRes(G) == null) { const e = EV('ft_copa'); if (e) B.fireEvent(e); }
 };
-const mudaPaisAuto = (G, c) => { const volta = c.k === patria(G), k = B.COUNTRIES[c.k]; if (!k) return; G.country = c.k; G.city = c.ci || PK(k.cities); const casa = volta && (G.assets || []).find(x => x.kind === 'casa'); if (casa) { G.home = casa.uid; G.rent = null; } else { G.home = null; G.rent = { name: 'Apartamento mobiliado perto do CT', cost: 48000, city: G.city }; } B.incFlag('countries'); S0lin(G); try { B.sys.home.sync(G); } catch (e) { } B.memory(volta ? `Voltou ${PRA(c.k)}` : `Foi jogar ${EM(c.k)}, no ${c.s}`, k.flag); };
+const mudaPaisAuto = (G, c) => { const volta = c.k === patria(G), k = B.COUNTRIES[c.k]; if (!k) return; G.country = c.k; G.city = c.ci || PK(k.cities); const casa = volta && (G.assets || []).find(x => x.kind === 'casa'); if (casa) { G.home = casa.uid; G.rent = null; } else { G.home = null; G.rent = { name: 'Apartamento mobiliado perto do CT', cost: 48000, city: G.city }; } B.incFlag('countries'); S0lin(G); try { B.sys.home.sync(G); } catch (e) { } B.memory(volta ? `Voltou ${PRA(c.k)}` : `Foi jogar ${EM(c.k)}, no ${c.s}`, k.flag); const ch = volta && B.sys.travel && B.sys.travel.chegou ? B.sys.travel.chegou(G) : ''; if (ch) B.log(ch, 'good'); };
 const aposenta = (G, S, f, sozinho) => {
   registraSaida(G, S, S.tor >= 55 ? 'amor' : 'livre'); f.stage = 'aposentado'; if (/^Jogador/.test(G.career.special || '')) G.career.special = null;
   S.fim = G.year; S.pr = []; S.s = null; S.les = null; S.dsp = S.dsp || 0; cola(G, S, 'des', G.year);

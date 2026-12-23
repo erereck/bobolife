@@ -1139,7 +1139,7 @@ B.ev({
 
 B.ev({
   id: 'sc_calourada', min: 17, max: 40, p: 0.3, icon: '🎉', title: 'Calourada',
-  cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) === 0,
+  cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) <= 1, // a escola vira o ano antes do sorteio: no primeiro ano ele já chega valendo 1
   text: () => `Calourada de ${curso()}! Tema da festa: "Anos 2000". Ingresso com desconto para quem vier fantasiad${B.o()}.`,
   choices: [
     { t: () => `Ir fantasiad${B.o()} caprichando`, fx: () => {
@@ -1152,7 +1152,7 @@ B.ev({
 
 B.ev({
   id: 'sc_trote', min: 17, max: 40, p: 0.3, icon: '🖌️', title: 'Trote dos veteranos',
-  cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) === 0 && G.evDone.x_trote == null,
+  cond: G => G.edu.stage === 'facul' && (G.edu.year || 0) <= 1 && G.evDone.x_trote == null,
   text: 'Na porta do prédio, um grupo de veteranos espera os calouros com tinta guache, um megafone e a "tradicional" lista de tarefas. Uma veterana avisa no megafone: "É opcional, tá? Ninguém é obrigado."',
   choices: [
     { t: 'Topar só a parte divertida', fx: () => { pop(4); S('hap', 4); return 'Você deixou pintarem um bigode de guache, cantou o grito do curso desafinado e ganhou um apelido carinhoso. Diversão sem humilhação, do jeito que tem que ser.'; } },
@@ -1510,7 +1510,7 @@ B.ev({
   text: 'Seu primeiro artigo científico voltou da revista. O revisor 1 amou. O revisor 2 escreveu quatro páginas, pediu mais três experimentos e sugeriu citar onze artigos... todos dele mesmo.',
   choices: [
     { t: 'Responder tudo com paciência', fx: () => {
-      if (estudo(0.1 + (B.flag('sc_artigo_pts') || 0) * 0.05)) { artigo(); S('int', 4); nota(5); return ok('Depois de quatro meses e três rodadas, o artigo foi ACEITO! Seu nome numa revista científica para sempre. Sua avó imprimiu e colou na geladeira.'); }
+      if (estudo(0.1 + (B.flag('sc_artigo_pts') || 0) * 0.05)) { artigo(); S('int', 4); nota(5); return ok('Depois de quatro meses e três rodadas, o artigo foi ACEITO! Seu nome numa revista científica para sempre. ' + B.cap(B.vovo('alguém da família')) + ' imprimiu e colou na geladeira.'); }
       S('hap', -5); return 'Rejeitado na terceira rodada. O revisor 2 venceu desta vez. Você mandou para outra revista e respirou fundo.'; } },
     { t: 'Responder com ironia elegante', fx: () => {
       if (L(0.3)) { artigo(); S('hap', 4); return ok('Sua resposta foi tão educadamente ácida que o editor riu e aceitou o artigo por cima do revisor 2.'); }

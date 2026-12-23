@@ -800,7 +800,7 @@ MI.golpe = o => {
     let i = 0, right = 0, fell = 0, threw = 0, g = null, lock = false;
     const T = stage(S, o, {
       hud: '<div class="m3-bar"><i class="m3-b"></i></div>', cls: 'm3-gp', body: `<div class="m3-dots">${'<i></i>'.repeat(n)}</div>`,
-      foot: '<div class="m3-gb"><button class="btn m3-g1" type="button" style="background:var(--tom);color:#fff">👈 É golpe</button><button class="btn good m3-g0" type="button">De verdade 👉</button></div>',
+      foot: '<div class="m3-gb"><button class="btn m3-g1" type="button" style="background:var(--tom-d);color:#fff">👈 É golpe</button><button class="btn good m3-g0" type="button">De verdade 👉</button></div>',
       pts: () => right
     });
     const st = T.st, d = doc(), bEl = S.q('.m3-b'), dots = S.qa('.m3-dots i');
@@ -895,6 +895,7 @@ M3.play = async (k, o) => {
   const rep = !!G && B.used('m3_' + k) > 0, t0 = Date.now();
   if (G) B.limit('m3_' + k, 99);
   let sk = false, r = 0, solta = null;
+  if (typeof requestAnimationFrame === 'function') await new Promise(z => { requestAnimationFrame(() => setTimeout(z)); setTimeout(z, 250); }); // o toque responde primeiro; montar o minijogo segura o celular fraco
   try {
     const p = f(Object.assign({}, o, NOVO[k] ? { auto: rep ? 2 : 1 } : null));
     if (!NOVO[k]) pular(rep, () => { sk = true; if (solta) solta(0); }, ANTIGO[k]);

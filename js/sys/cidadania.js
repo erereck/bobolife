@@ -419,7 +419,7 @@ B.on('year', G => {
     s.tit = 1;
     if (!noBrasil(G)) { s.ext = G.year - 1; B.log(`${a === 18 ? 'Aos 18, você' : 'Você'} tirou o título de eleitor no consulado brasileiro, entre um carimbo e outro. Morando fora, ele vale para votar em presidente.`); }
     else if (G.flags && G.flags.tr_cid_BR && born(G) !== 'BR') B.log(`Com a cidadania brasileira no bolso, você tirou o título de eleitor. Primeira fila de cartório como brasileir${o()} oficial.`);
-    else if (a === 18) B.log(B.freshPick('ci_t18', TIT18)(), '', { com: /^Você completou 18 anos/, t: 'O título de eleitor veio junto.' });
+    else if (a === 18) B.log(B.freshPick('ci_t18', TIT18)(), '', { com: /^Você completou 18 anos/, t: B.freshPick('ci_t18c', ['O título de eleitor veio junto.', 'Na mesma semana chegou o título de eleitor.', 'De presente, o governo mandou um título de eleitor.', 'O título de eleitor já estava pronto, com a pior foto disponível.']) });
     else B.log(`Você regularizou o alistamento eleitoral que tinha ficado pra trás e saiu do cartório com o título na mão.`);
   }
   // eleição deste ano

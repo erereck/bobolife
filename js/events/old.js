@@ -326,9 +326,9 @@ ev({
   icon: '🏠', title: 'Vem morar com a gente?',
   text: (G, c) => `${B.cap(filhoW(c.k))} sugeriu, com todo o cuidado do mundo: "E se você viesse morar com a gente?"`,
   choices: [
-    { t: 'Aceitar e levar as plantas', fx: (G, c) => { B.bond(c.k, 8); S('hap', 4); S('hea', 2); return ok('Você se mudou com 37 vasos, um rádio de pilha e opinião sobre tudo. Na primeira semana, já tinha reorganizado a cozinha deles.'); } },
+    { t: 'Aceitar e levar as plantas', fx: (G, c) => { B.bond(c.k, 8); S('hap', 4); S('hea', 2); return ok('Você foi passar uma temporada, com 37 vasos, um rádio de pilha e opinião sobre tudo. Na primeira semana, já tinha reorganizado a cozinha deles. No terceiro mês sentiu falta do seu sofá e voltou com 38 vasos.'); } },
     { t: 'Recusar: "daqui só saio pra passear"', fx: (G, c) => { B.bond(c.k, 3); S('hap', 3); return `Você agradeceu e ficou na sua casa, do seu jeito, com o sofá afundado no formato exato do seu corpo. ${nm(c.k)} passou a te visitar mais.`; } },
-    { t: () => `Ir pra um residencial sênior chique (${R$(P(30000))})`, cond: () => B.cash() >= P(30000), fx: (G, c) => { B.money(-P(30000)); S('hap', 8); const n = velho(c.g); novoAmigo(c.g, n, 70); return ok(`Tem hidroginástica, baile às sextas e uma rede de fofoca mais rápida que a internet. No primeiro dia, você já fez amizade com ${seu(c.g, n)}.`); } }
+    { t: () => `Passar uma temporada num residencial sênior chique (${R$(P(30000))})`, cond: () => B.cash() >= P(30000), fx: (G, c) => { B.money(-P(30000)); S('hap', 8); const n = velho(c.g); novoAmigo(c.g, n, 70); return ok(`Tem hidroginástica, baile às sextas e uma rede de fofoca mais rápida que a internet. No primeiro dia, você já fez amizade com ${seu(c.g, n)}. A temporada acabou, e a amizade veio junto na mala.`); } }
   ]
 });
 
@@ -1059,6 +1059,7 @@ const reeN = () => SG_REE.get('n') || 'Lourdes';
 const reeG = (m, f) => gg(SG_REE.get('g'), m, f);
 ev({
   id: 'ol_reencontro_1', min: 62, max: 92, p: 0.03,
+  cond: G => { const p = conjMorto(); return !p || G.year - (p.deathYear || 0) >= 2; }, // luto recente não é hora de bilhete da escola
   setup: () => { const g = prefG(); return { g, n: velho(g) }; },
   icon: '💌', dx: 'Um amor antigo na internet', title: 'Uma solicitação de amizade',
   text: (G, c) => `Solicitação de amizade no Bobogram: ${c.n}. Seu amor de juventude, o do bilhete na carteira da escola e do primeiro baile. Na foto, cabelo branco e o mesmo sorriso.`,

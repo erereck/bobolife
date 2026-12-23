@@ -147,6 +147,8 @@ B.on('year', G => {
   const s = st(G), a = G.me.age;
   if (G.job || a < 18 || B.inSchool()) s.nj = null; else if (s.nj == null) s.nj = a;
   if (B.partner() || a < 17) s.np = null; else if (s.np == null) s.np = a;
+  // vida sem o fio da vaga e sem abrir menu nenhum há 4 anos (G.ln.a): o emprego ainda pode chegar, por telefone e no diário, sem popup
+  if (a <= 55 && a - (s.nj ?? a) >= 3 && B.frescor && B.frescor.fio && !B.frescor.fio('vaga') && G.ln && G.ln.a != null && G.year - G.ln.a >= 4 && desemp(G) && B.chance(0.08)) { const d = one(vagas(G)), r = d && CR().hire(d, B.freshPick('ph_tel', ['por indicação de um conhecido de um conhecido', 'porque alguém passou o seu telefone adiante', 'depois de uma conversa de fila que foi longe demais'])); if (r && r.t) B.log(r.t, 'good'); }
   for (const k of ECO) {
     if (!temFlag(G, k) || s.fs[k] != null) continue;
     s.fs[k] = G.year - 1; // o popup que gravou a flag foi respondido depois dos ganchos do ano passado
@@ -655,7 +657,7 @@ const indicador = G => {
 };
 B.ev({
   id: 'ph_vaga', min: 18, max: 55, p: 0.15, once: false, chain: true,
-  cond: G => desemp(G) && semJobHa(G) >= 2 && (st(G).vj == null || G.me.age - st(G).vj >= 6) && (st(G).vjn || 0) < 3
+  cond: G => desemp(G) && semJobHa(G) >= 2 && !!(B.frescor && B.frescor.fio ? B.frescor.fio('vaga') : 1) && (st(G).vj == null || G.me.age - st(G).vj >= 6) && (st(G).vjn || 0) < 3
     && !(B.sys.special && B.sys.special.agendaFull && B.sys.special.agendaFull(G, 'job')),
   setup: G => {
     const d = one(vagas(G)); if (!d) return null;
@@ -697,7 +699,7 @@ const CURSOS = [['culinária', 'A receita desandou, mas a conversa não.'], ['da
 const FILAS = ['do pão', 'da lotérica', 'do banco', 'da farmácia', 'do cartório'];
 B.ev({
   id: 'ph_amor', min: 20, max: 45, p: 0.15, once: false, chain: true,
-  cond: G => livre(G) && plebeu(G) && !B.partner() && !B.npcs('amante').length && semParHa(G) >= 3 && (st(G).va == null || G.me.age - st(G).va >= 5) && (st(G).van || 0) < 3,
+  cond: G => livre(G) && plebeu(G) && !B.partner() && !B.npcs('amante').length && semParHa(G) >= 3 && !!(B.frescor && B.frescor.fio ? B.frescor.fio('amor') : 1) && (st(G).va == null || G.me.age - st(G).va >= 5) && (st(G).van || 0) < 3,
   setup: G => {
     const PP = B.sys.people, gg = PP && PP.prefG ? PP.prefG() : (G.me.g === 'm' ? 'f' : 'm');
     const age = B.clamp(G.me.age + num(-5, 6), 18, 70);
@@ -730,7 +732,7 @@ B.ev({
         `${F(p)} disse "achei que você nunca ia chamar". O primeiro encontro durou seis horas e só acabou porque a lanchonete fechou. Vocês estão namorando! 💘`
       ]));
     } },
-    { t: 'Deixar passar', fx: () => { S('hap', -1); return B.pick(['Você sorriu, se despediu e foi embora. Às vezes a vida pergunta, e a gente responde "hoje não".', 'Você ficou de mandar mensagem e não mandou. Não foi medo, foi... tá bom, foi um pouco de medo.']); } }
+    { t: 'Deixar passar', fx: () => { S('hap', -1); return B.freshPick('ph_amor_nao', ['Você sorriu, se despediu e foi embora. Às vezes a vida pergunta, e a gente responde "hoje não".', 'Você ficou de mandar mensagem e não mandou. Não foi medo, foi... tá bom, foi um pouco de medo.', 'Você disse que tinha um compromisso. Tinha: a sua novela, às nove.', 'Vocês se despediram com um aperto de mão comprido demais. Você pensou nisso até o ponto do ônibus.', 'Você guardou o número num papel e o papel num casaco. O casaco foi para a doação em julho.']); } }
   ]
 });
 

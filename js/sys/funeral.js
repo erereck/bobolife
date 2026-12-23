@@ -64,11 +64,11 @@ const LINES = {
   tio: (p, x) => x.pick(['Perguntou para todo mundo se você "deixou alguma coisa".', 'Cochilou na cadeira e roncou bem na hora da oração.']),
   primo: (p, x) => x.pick(['Perguntou do testamento antes mesmo de dar os pêsames.', 'Trouxe a família inteira e ainda levou docinho para casa num guardanapo.']),
   sobrinho: (p, x) => x.pick(['Lembrou que você dava as melhores mesadas, escondido dos pais.', `Contou que você foi ${x.g('o tio', 'a tia')} que ensinou todos os palavrões que ${pg(p, 'ele', 'ela')} sabe.`]),
-  cunhado: (p, x) => x.pick(['Comentou o preço do caixão em voz alta. Duas vezes.', 'Ficou responsável pelo café e errou a mão no açúcar, como em todo Natal.']),
+  cunhado: (p, x) => x.pick(['Comentou o preço do caixão em voz alta. Duas vezes.', 'Ficou responsável pelo café e errou a mão no açúcar, como em todo almoço de família.']),
   sogro: (p, x) => x.pick(['Chorou mais que todo mundo. Ninguém esperava, muito menos você.', 'Admitiu, finalmente, que você era uma boa escolha. Tarde, mas admitiu.']),
   inimigo: (p, x) => x.pick(['Veio conferir pessoalmente. Saiu com uma cara estranha, quase de saudade.', 'Mandou flores. As mais baratas da floricultura, mas mandou.']),
   chefe: (p, x) => x.pick(['Perguntou se você tinha deixado a senha do computador anotada em algum lugar.', `Fez um discurso curto, chamou você de "colaborador${x.g('', 'a')} exemplar" e errou o seu sobrenome.`]),
-  colega: (p, x) => x.pick(['Veio pelo café, ficou pelo pão de queijo e saiu falando bem de você.', `Contou que você salvou o emprego ${pg(p, 'dele', 'dela')} numa sexta-feira às 17h59.`]),
+  colega: (p, x) => x.pick(['Veio pelo café, ficou pelo pão de queijo e saiu falando bem de você.', (p.met || 0) >= 18 && (B.G.jobsHad || []).length ? `Contou que você salvou o emprego ${pg(p, 'dele', 'dela')} numa sexta-feira às 17h59.` : 'Contou que você emprestou uma caneta e nunca pediu de volta. Trouxe a caneta.']),
   enteado: (p, x) => `Disse que você foi mais ${x.g('pai', 'mãe')} do que muita gente.`,
   padrasto: p => `Ficou num cantinho, ${pg(p, 'emocionado', 'emocionada')}, segurando um lenço que já não dava conta.`,
   conhecido: (p, x) => x.turma(p) ? LINES.amigo(p, x) : (p.bond ?? 50) >= 50 ? x.pick(['Fazia tempo que vocês não se viam. Ficou até o fim e ajudou a guardar as cadeiras.', 'Contou uma história sua que nem a família conhecia. Duas pessoas anotaram.', 'Disse que vinha só por cinco minutos. Foi quem apagou a luz.']) : 'Ninguém sabe direito de onde conhecia você, mas comeu muito bem e se emocionou de verdade.',
@@ -145,7 +145,9 @@ const tribute = (G, x, sp) => {
 // ======================================================================
 // monta o velório (determinístico por vida: redesenhar não muda nada)
 // ======================================================================
+const semSalao = (G, l) => { let p = true; try { p = B.sys.home.predio(G); } catch (e) { } return p ? l : l.filter(s => !/salão de festas do prédio/.test(s)); };
 const PLACES = ['na capela do bairro, com café ralo e bolacha de maisena', 'no salão de festas do prédio, com pão de queijo liberado', 'no clube do bairro, logo depois do bingo', 'na casa da família (favor tirar o sapato)', 'na igrejinha da esquina, com o coral desafinado da paróquia'];
+FN.semSalao = semSalao;
 FN.build = (G = B.G) => {
   const me = G.me, F = me.first, fem = me.g === 'f', age = me.age, fame = G.fame || 0, cpi = G.cpi || 1;
   const R = rng(hash(['velorio', B.name(me), G.birthYear, G.year, (G.dead && G.dead.cause) || '', age].join('|')));
@@ -165,7 +167,7 @@ FN.build = (G = B.G) => {
   else {
     // mesmo lugar anunciado no jornal (se o jornal anunciou), inclusive para gente famosa
     try { const ob = B.sys.press && B.sys.press.obit ? B.sys.press.obit(G) : null; const mm = ob && /O velório será (.+?)\.(?:\s|$)/.exec((ob.paras || []).join(' ')); if (mm) place = mm[1]; } catch (e) { }
-    if (!place) place = fame >= 70 ? 'no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão' : age < 14 ? 'na quadra da escola, decorada com balões e cartazes feitos pela turma' : x.pick(PLACES);
+    if (!place) place = fame >= 70 ? 'no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão' : age < 14 ? 'na quadra da escola, decorada com balões e cartazes feitos pela turma' : x.pick(semSalao(G, PLACES));
   }
 
   // quem foi

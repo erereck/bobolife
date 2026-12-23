@@ -9,6 +9,11 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **+3.000 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **Ficar mais um pouco**: depois da despedida, cinco visitas à casa ao longo de trinta anos, com dois gestos por vez e consequência para quem ficou
+- **Ser gato**: sete vidas de um minuto jogadas com o dedo, e a última é na sala de uma vida que você já viveu
+- **O jogo sabe que dia é**: amigo-secreto das suas vidas no Natal, folhinha do ano na virada, 1º de abril, Dia do Saci e o seu aniversário
+- **Cada vida com a sua história**: turma, rua, rival e outros fios são sorteados, então duas vidas seguidas não contam a mesma infância
+- **Funciona em aparelho antigo**: iOS 15.4, Chrome 100 e Firefox 115 em diante (`node ferramentas/velho.js` acusa o que não tiver reserva)
 - **As suas vidas**: uma estante com todas as vidas já vividas e um álbum do que ainda falta viver, com pistas em vez de respostas
 - **Sonhos**: de vez em quando o diário traz um sonho desenhado, feito da vida que você tem, e um deles volta em cinco fases da vida
 - **O Bobogram por dentro**: um feed por ano com gente da sua vida postando, respostas prontas e comentários que voltam décadas depois

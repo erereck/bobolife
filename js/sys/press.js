@@ -185,7 +185,7 @@ const HEADS = [
   [/família numerosa/, c => [`Morre ${c.N}, que deixa ${c.fx.kidsN} filhos e um grupo de zap incontrolável`, 'A ceia de Natal da família agora precisa de dois salões de festa.']],
   [/^Romântic/, c => [`Morre ${c.N}: ${c.fx.mar} casamentos e nenhum arrependimento (oficialmente)`, 'Os ex se reuniram no velório e montaram um grupo de apoio.']],
   [/^Viajante/, c => [`${c.N} parte para a última viagem — sem direito a bagagem de mão`, 'A companhia aérea cobrou a marcação de assento mesmo assim.']],
-  [/^Workaholic/, c => [`Morre ${c.N}; a resposta automática do e-mail diz que volta na segunda`, B.G && B.G.job && !B.temFirma() ? 'A clientela perguntou se quinta-feira continua marcada.' : 'O chefe pediu para alguém "cobrir" as tarefas até o fim do mês.']],
+  [/^Workaholic/, c => [`Morre ${c.N}; a resposta automática do e-mail diz que volta na segunda`, B.G && !B.G.job ? 'Na gaveta, a família achou uma lista de pendências. Faltavam duas.' : B.G && !B.temFirma() ? 'A clientela perguntou se quinta-feira continua marcada.' : 'A chefia pediu para alguém "cobrir" as tarefas até o fim do mês.']],
   [/^Sortud/, c => [`A sorte acabou: morre ${c.N}, ${c.g('o ganhador', 'a ganhadora')} da Mega-Bobo`, 'Lotéricas da cidade fecham as portas por cinco minutos em homenagem.']],
   [/^Centenári/, c => [`Morre ${c.N}, aos ${c.age}; médicos ainda tentam entender como`, 'O segredo da longevidade, segundo a família: pão com manteiga e zero academia.']],
   [/Partiu cedo/, c => [c.age < 14 ? `Cidade se despede de ${c.N}, de apenas ${B.anos(c.age)}` : `${c.N} parte aos ${c.age} e deixa todo mundo sem entender nada`, c.age < 14 ? 'A escola inteira fez um cartaz gigante. A professora chorou e deu ponto extra para todo mundo.' : 'Amigos garantem que ainda tinha muita besteira para fazer.']],
@@ -263,7 +263,7 @@ P.obit = (G = B.G) => {
   const adjs = (me.traits || []).map(t => TRAIT_ADJ[t] && TRAIT_ADJ[t][fem ? 1 : 0]).filter(Boolean);
   const adjTxt = adjs.length ? joinE(adjs.slice(0, 2)) : g('cheio de opinião', 'cheia de opinião');
   const adjKid = joinE((me.traits || []).map(t => TRAIT_ADJ[t] && TRAIT_ADJ[t][1]).filter(Boolean).slice(0, 2)) || 'cheia de opinião';
-  const parents = joinE([mae, pai].filter(Boolean).map(B.first));
+  const parents = joinE((G.npcs || []).filter(p => p.rel === 'mae').concat((G.npcs || []).filter(p => p.rel === 'pai' && !p.away)).slice(0, 2).map(B.first));
   const gen = (G.gen || 1) > 1 && G.dynasty ? ` Representava a ${G.gen}ª geração da família ${G.dynasty.name}.` : '';
   paras.push(pick([
     `Nascid${o} ${emC(bornCity)}, em ${G.birthYear}, numa ${CLS[G.cls] || 'família como outra qualquer'}, ${F} era ${g('filho', 'filha')} de ${parents || 'pais que preferem não ser identificados'}. Desde pequen${o} se mostrava ${adjTxt} — o que explica muita coisa.${gen}`,
@@ -375,7 +375,7 @@ P.obit = (G = B.G) => {
       : (G.royal && ['monarch', 'heir'].includes(G.royal.st)) ? 'O velório será na Catedral Real da Bobônia, com a Guarda Real de luvas brancas.' : null;
     if (vSp) s5.push(vSp);
     else if ((G.fame || 0) >= 70 && nw >= -1000) s5.push(pick(['O velório será no ginásio da cidade, com telão, cordão de isolamento e fila dobrando o quarteirão.', 'O velório será transmitido ao vivo no Bobogram, com o filtro de cachorrinho desativado.', 'A família pede que, em vez de flores, mandem coxinhas.']));
-    else s5.push(nw < -1000 ? 'Em vez de flores, a família aceita Pix.' : pick(['O velório será no salão de festas do prédio, com pão de queijo liberado.', 'O velório será na quadra da escola, ao som de sertanejo de sofrência.', 'O velório será transmitido ao vivo no Bobogram, com o filtro de cachorrinho desativado.', 'O velório será na casa da família. Favor tirar o sapato.', 'O velório será no clube do bairro, logo depois do bingo.', 'A família pede que, em vez de flores, mandem coxinhas.', 'Traje do velório: esporte fino. Chinelo só se for de marca.']));
+    else s5.push(nw < -1000 ? 'Em vez de flores, a família aceita Pix.' : pick(((B.sys.funeral || {}).semSalao || ((g, l) => l))(G, ['O velório será no salão de festas do prédio, com pão de queijo liberado.', 'O velório será na quadra da escola, ao som de sertanejo de sofrência.', 'O velório será transmitido ao vivo no Bobogram, com o filtro de cachorrinho desativado.', 'O velório será na casa da família. Favor tirar o sapato.', 'O velório será no clube do bairro, logo depois do bingo.', 'A família pede que, em vez de flores, mandem coxinhas.', 'Traje do velório: esporte fino. Chinelo só se for de marca.'])));
   }
   paras.push(s5.join(' '));
 
@@ -738,7 +738,7 @@ P.lifeHead = (G = B.G) => {
   if (pt && !G.prison) pool.push(`${N} e ${B.first(pt)} são ${pt.g === 'f' && isF(G) ? 'flagradas' : 'flagrados'} de mãos dadas na feira`);
   if (B.kids && B.kids().length && !G.prison) pool.push(`${N} leva os filhos ao parque e é ${o === 'a' ? 'cercada' : 'cercado'} por fãs (e por pombos)`);
   if (G.job) pool.push(`${N} chega atrasad${o} ao trabalho e culpa o trânsito; chefe finge acreditar`);
-  if (me.age >= 65) pool.push(`${N} aprende a mandar áudio e não para mais; grupo da família pede socorro`);
+  if (me.age >= 65 && !G.prison) pool.push(`${N} aprende a mandar áudio e não para mais; grupo da família pede socorro`);
   B.shuffle(pool).forEach(t => C.push({ t, k: 'g' }));
   return C.find(c => fresh(c.t)) || C[C.length - 1];
 };

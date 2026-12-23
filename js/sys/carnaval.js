@@ -953,7 +953,7 @@ if (B.css) B.css(`
 .cv-en .ri{width:58px!important;height:58px!important;background:#3b3166!important}
 .cv-en .rt b{font:600 16px/1.2 var(--f-t)!important}
 .cv-en .rt small{white-space:pre-line;margin-top:4px}
-.cv-esc .ri,.row .ri:has(.cv-pav){background:none!important;overflow:visible}
+.cv-esc .ri{background:none!important;overflow:visible}.row .ri:has(.cv-pav){background:none!important;overflow:visible}
 .cv-passos{display:flex;gap:4px;margin:0 0 10px}
 .cv-passos i{flex:1;padding:6px 2px;border-radius:99px;background:var(--bg2);color:var(--tx2);font:600 12px var(--f-t);text-align:center}
 .cv-passos i.on{background:#7a1f4d;color:#fff}

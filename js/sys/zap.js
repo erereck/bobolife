@@ -136,7 +136,7 @@ const COND = {
   single: () => B.age() >= 16 && !B.partner(),
   par: () => !!B.partner(), married: () => !!B.spouse(),
   pet: () => B.npcs('pet').length > 0, avo: () => B.npcs('avo').length > 0, mae: () => B.npcs('mae').length > 0,
-  job: () => B.hasJob(), prison: () => B.inPrison(), mid: () => B.age() >= 30, young: () => B.age() < 60, kidsmall: () => B.kids().some(k => k.age < 12)
+  job: () => B.hasJob(), mesa: () => B.mesa(), prison: () => B.inPrison(), mid: () => B.age() >= 30, young: () => B.age() < 60, kidsmall: () => B.kids().some(k => k.age < 12)
 };
 const condOk = c => !c || String(c).split(' ').every(k => COND[k] && COND[k]());
 
@@ -349,11 +349,11 @@ FILL.trab = [
   ['chefe', '@h23:47 Pessoal, só lembrando: reunião amanhã às 7h. Não precisa responder. (Respondam.)', 0, 'cobra'],
   ['chefe', '@h06:02 Bom dia, time!!! 🚀 Hoje é dia de bater meta!!!', 0, 'bomdia'],
   ['chefe', 'Quem puder vir sábado, ótimo. Quem não puder, venha também 🙂', 0, 'cobra'],
-  ['chefe', 'Vamos marcar uma call rápida pra alinhar o alinhamento.', 0, 'cobra'],
+  ['chefe', 'Vamos marcar uma call rápida pra alinhar o alinhamento.', 'mesa', 'cobra'],
   ['chefe', 'Lembrando que aqui somos uma família 💙 (o reajuste não vai sair este ano)', 0, 0],
   ['chefe', '{eu}, me chama no privado.', 0, 'cobra'],
   ['chefe', '@a long|(áudio da chefia dirigindo, explicando o planejamento estratégico e xingando um motoboy)', 0, 'audio'],
-  ['chefe', '@h22:15 Alguém tem aquela planilha? Aquela. Vocês sabem qual.', 0, 'cobra'],
+  ['chefe', '@h22:15 Alguém tem aquela planilha? Aquela. Vocês sabem qual.', 'mesa', 'cobra'],
   ['chefe', 'Parabéns ao time pelo resultado do mês! 👏 Como prêmio, teremos... mais metas!', 0, 0],
   ['chefe', '@h23:58 Tive uma ideia aqui. Amanhã eu explico. Durmam bem 😉', 0, 'cobra'],
   ['colega', 'Alguém pode cobrir meu turno sábado? Pago um pastel 🥟', 0, 'turno'],
@@ -367,22 +367,22 @@ FILL.trab = [
   ['colega', 'Vaquinha pro presente da chefia: {preco:20} cada. (Nem sabe meu nome, mas tudo bem.)', 0, 'pix'],
   ['any', ['Esse grupo é só pra assuntos de trabalho, por favor 🙏', '>any @s 🐸|sapo de gravata'], 0, 'zoeira'],
   ['colega', ['@d', 'desculpa, grupo errado 😳'], 0, 0],
-  ['colega', 'Alguém me ajuda com a impressora? Ela tá piscando uma luz vermelha e eu tô com medo.', 0, 'pergunta'],
+  ['colega', 'Alguém me ajuda com a impressora? Ela tá piscando uma luz vermelha e eu tô com medo.', 'mesa', 'pergunta'],
   ['colega', 'Hoje é aniversário da {nomef} do RH! Bolo às 15h na copa 🎂', 0, 'churras'],
   ['any', 'Lembrete do RH: o ponto eletrônico NÃO aceita a justificativa “tava no trânsito mental”.', 0, 0],
   ['colega', 'Quem vai no happy hour? A primeira rodada é de quem foi promovido (ninguém) 🍻', 0, 'role'],
   ['colega', '@f 🍱|Minha marmita hoje. Arroz, feijão e esperança.', 0, 'foto'],
-  ['colega', 'Alguém viu meu grampeador? Ele tem meu nome numa etiqueta e valor sentimental.', 0, 0],
-  ['colega', 'Reunião que podia ser um e-mail, parte 37 🫠', 0, 'zoeira'],
+  ['colega', 'Alguém viu meu grampeador? Ele tem meu nome numa etiqueta e valor sentimental.', 'mesa', 0],
+  ['colega', 'Reunião que podia ser um e-mail, parte 37 🫠', 'mesa', 'zoeira'],
   ['any', 'Amanhã tem treinamento obrigatório de “como usar o sistema novo”. O sistema novo não funciona.', 0, 'cobra'],
-  ['colega', '{eu}, você cobre minha reunião das 14h? É só fazer cara de quem entendeu.', 0, 'turno'],
+  ['colega', '{eu}, você cobre minha reunião das 14h? É só fazer cara de quem entendeu.', 'mesa', 'turno'],
   ['colega', '@a 1:20|(sussurrando: “gente, o chefe tá de mau humor, hoje não é dia de pedir nada”)', 0, 'audio'],
   ['any', 'Quem estacionou na vaga do diretor? Ele está chegando. Repito: ELE ESTÁ CHEGANDO 🚗', 0, 0],
   ['chefe', 'Pessoal, temos um novo desafio: fazer mais com menos. Começando pelo café.', 0, 'cobra'],
-  ['colega', 'Alguém sabe fazer a planilha somar sozinha? Tô somando na calculadora há 3 anos', 0, 'pergunta'],
+  ['colega', 'Alguém sabe fazer a planilha somar sozinha? Tô somando na calculadora há 3 anos', 'mesa', 'pergunta'],
   ['colega', 'Hoje tem bolo de aniversário de alguém que eu não conheço. Vou, claro 🎂', 0, 'zoeira'],
   ['any', 'O Wi-Fi caiu. Por favor, ninguém entre em pânico. Já estamos em pânico.', 0, 0],
-  ['colega', '@f 🪴|A planta do escritório morreu. Fizemos um minuto de silêncio.', 0, 'foto'],
+  ['colega', '@f 🪴|A planta do escritório morreu. Fizemos um minuto de silêncio.', 'mesa', 'foto'],
   ['chefe', '@h21:30 Sei que é tarde, mas alguém consegue “só dar uma olhadinha”?', 0, 'cobra']
 ];
 FILL.amor = [
@@ -1457,6 +1457,7 @@ const urgent = S => {
   const rec = Array.isArray(S.urgL) ? S.urgL : (S.urgL = []);
   const novos = opts.filter(u => !rec.includes(URG.indexOf(u)));
   if (novos.length) opts = novos; else rec.length = 0;
+  if (B.frescor && B.frescor.cede && B.frescor.cede('zapu', 2, 0.55)) { S.pop = G.year; return; } // a vaga vai para um evento que você nunca viu (js/sys/frescor.js)
   const u = B.frescor ? URG[B.frescor.menos('zapu', opts.map(x => URG.indexOf(x)))] : B.pick(opts), d = u.mk(S); if (!d) return;
   const dead0 = G.npcs.filter(p => !p.alive).length;
   const valid = () => B.G === G && !G.dead && !G.prison && G.npcs.filter(p => !p.alive).length === dead0; // mensagem engraçada logo depois de um luto? não
@@ -1474,7 +1475,7 @@ const init = (S, quiet) => {
     const mem = S.c.fam ? members('fam', S.c.fam) : [];
     const a = mem.find(m => ['mae', 'pai', 'avo'].includes(m.r));
     const who = !a ? null : a.r === 'mae' ? 'Sua mãe' : a.r === 'pai' ? 'Seu pai' : a.g === 'f' ? 'Sua avó' : 'Seu avô';
-    const ja = B.flag('k_celular'); // o celular da prima (evento de infância) já chegou antes
+    const ja = B.flag('k_celular') || (G.evDone && G.evDone.k_celular_primeiro != null); // o celular da prima (evento de infância) já chegou antes
     B.log(ja ? (who ? `📱 Você instalou o ZapZap no celular da tela trincada. ${who} já te adicionou no grupo da família. Começou.` : '📱 Você instalou o ZapZap no celular da tela trincada. Ninguém te mandou nada ainda. Paz.')
       : who ? `📱 Você ganhou seu primeiro celular! ${who} já te adicionou no grupo da família do ZapZap. Começou.` : '📱 Você ganhou seu primeiro celular e instalou o ZapZap. Ninguém te mandou nada ainda. Paz.');
   }

@@ -151,7 +151,7 @@ O.add('portaria', [
     c: { t: 'Três toques no interfone: é ele. Dois: já foi. Um: é pizza. {n}, do 602, dormiu a primeira noite inteira em meses. O sinal foi usado mais duas vezes, e depois nunca mais.', v: ['O um toque ainda se usa. É pizza mesmo.', 'Mudou-se para longe. No interfone novo ninguém sabia o código, e {n} ensinou a todos os porteiros, turno por turno.'], q: 'Um toque era pizza. Dois era paz. O três eu quase não lembro mais.', l: 'um interfone velho' },
     b: { b: -1, t: 'Você entregou o buquê. {n} segurou com a ponta dos dedos, leu o cartão, subiu de escada. Na segunda, o 602 estava vazio.', v: ['Reconheceu você e atravessou a rua na sua direção, devagar. “Você não sabia”, disse. Você tinha pensado naquilo todos os sábados.'], q: 'Eu disse uma frase no portão, sem olhar. Devia ter olhado. A gente se entende melhor pelos olhos.', l: 'um cartão de floricultura rasgado em quatro' } } },
 
-{ id: 'po_chave', ic: '🎒', t: 'A chave no pescoço', ga: 'A criança do 304 chega da escola às cinco. A casa fica vazia até as oito.', so: '#porta manobrista ascensorista animador_condominio', h: '17h05', q: ['a criança do 304', 7, 10],
+{ id: 'po_chave', ic: '🎒', t: 'A chave no pescoço', ga: 'A criança do 304 chega da escola às cinco. A casa fica vazia até as oito.', so: '#porta ascensorista animador_condominio', h: '17h05', q: ['a criança do 304', 7, 10],
   e: [
     { p: '{n}, do 304, chega às cinco, com a chave num cordão. Diz “boa tarde”, sobe e volta em quatro minutos: “vim ver se chegou carta”. Não chega carta às cinco. Os pais chegam às oito.', o: [
       ['Precisar de ajuda para separar a correspondência', 'c', null, '{n} separou por andar, por tamanho e por “parece triste”. As contas ficaram todas na mesma pilha.'],

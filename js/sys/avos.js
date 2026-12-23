@@ -276,7 +276,7 @@ VH.geraFica = geraFica;
 const vale = (G, k) => { const d = dF(k.i); if (!d) return false; if (k.p) { const p = B.npc(k.p); if (!p) return false; if (!p.alive && !d.morto) return false; } return true; };
 B.on('year', G => {
   if (G.dead || (G.vh && G.vh.k) || !livre(G)) return;
-  if (G.me.age >= 75 || (G.me.age >= 69 && (G.me.hea || 0) < 32)) { const n = geraFica(G).length; if (n) B.log(`Procurando uma pilha na gaveta da cozinha, você achou uma lista com a sua letra: ${n} coisas pequenas que ficaram para depois. (Ações → Melhor idade → O que fica.)`); }
+  if (G.me.age >= 75 || (G.me.age >= 69 && (G.me.hea || 0) < 32)) { const n = geraFica(G).length; if (n) B.log(`${B.freshPick('vh_onde', ['Procurando uma pilha na gaveta da cozinha', 'Procurando o manual da geladeira', 'Num envelope de exame antigo', 'Dentro de um livro que você nunca terminou'])}, você achou uma lista com a sua letra: ${n} coisas pequenas que ficaram para depois. (Ações → Melhor idade → O que fica.)`); }
 }, 92);
 VH.telaFica = () => {
   const G = B.G, ks = geraFica(G).filter(k => k.d || vale(G, k)), ab = ks.filter(k => !k.d), fe = ks.filter(k => k.d), it = [];

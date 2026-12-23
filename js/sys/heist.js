@@ -549,7 +549,7 @@ B.ev({ id: 'cr_celular', min: 18, max: 85, p: 0.03, cond: free,
   choices: [
     { t: 'Rastrear pelo aplicativo', fx: () => { if (B.chance(0.45)) { const v = B.price(B.rand(200, 450)); B.money(-v); return { t: `O mapa mostrou o celular numa feira do rolo. Você comprou ele de volta por ${B.fmt(v)}. Pelo menos veio com capinha nova.`, c: 'good' }; } B.money(-B.price(2500)); return { t: 'O celular aparecia num lugar diferente a cada minuto. Você desistiu quando ele apareceu no meio do mar e comprou outro.', c: 'bad' }; } },
     { t: 'Correr atrás do suspeito', fx: () => { if (B.chance(0.35 + (B.trait('atleta') ? 0.15 : 0))) { B.stat('hap', 2); return 'Você alcançou o suspeito: era o seu primo. O celular estava no seu outro bolso o tempo todo.'; } B.money(-B.price(2500)); B.stat('hap', -5); return { t: 'Você correu três quarteirões atrás da pessoa errada, perdeu o show e teve que comprar outro celular.', c: 'bad' }; } },
-    { t: 'Comprar outro e seguir a vida', fx: () => { B.money(-B.price(2500)); B.stat('hap', -3); return `Você comprou outro celular em 12 vezes. ${B.npcs('avo').some(p => p.g === 'f') ? 'Sua avó ligou pra perguntar' : 'Meia agenda ligou pra perguntar'} por que você mudou de número.`; } }
+    { t: 'Comprar outro e seguir a vida', fx: () => { B.money(-B.price(2500)); B.stat('hap', -3); return `Você comprou outro celular${B.rico() ? '' : ' em 12 vezes'}. ${B.npcs('avo').some(p => p.g === 'f') ? 'Sua avó ligou pra perguntar' : 'Meia agenda ligou pra perguntar'} por que você mudou de número.`; } }
   ] });
 
 B.ev({ id: 'cr_heroi', min: 16, max: 80, p: 0.03, cond: free,
@@ -597,7 +597,7 @@ B.ev({ id: 'cr_vizinho', min: 18, max: 90, p: 0.03, cond: free,
   choices: [
     { t: 'Chamar a polícia', fx: () => { H.meet(); B.stat('hap', -2); return `${N().O} ${N().n} em pessoa apareceu com seis viaturas. Dentro do tapete: outro tapete. O vizinho coleciona tapetes persas e agora não te dá mais bom-dia.`; } },
     { t: 'Investigar pelo olho mágico', fx: () => { B.stat('hap', 4); return { t: 'Mistério resolvido: ele faz bolo de rolo gigante de madrugada pra vender na feira. Te deu um pedaço em troca do seu silêncio.', c: 'good' }; } },
-    { t: 'Voltar a dormir', fx: () => 'Você voltou a dormir. No dia seguinte, ele estava lavando o tapete no quintal, cantando sertanejo.' }
+    { t: 'Voltar a dormir', fx: () => 'Você voltou a dormir. No dia seguinte, ele estava lavando o tapete na calçada, cantando sertanejo.' }
   ] });
 
 B.ev({ id: 'cr_carteira', min: 12, max: 90, p: 0.03, cond: free,
@@ -622,7 +622,7 @@ B.ev({ id: 'cr_retrato', min: 16, max: 80, p: 0.025, cond: free,
     { t: 'Abraçar a fama', fx: () => { B.fame(1); B.followers(B.rand(500, 3000)); B.stat('hap', 4); return { t: 'Você postou "fui eu? 👀" no Bobogram, ganhou milhares de seguidores e até um convite de casamento. Cuidado com as coxinhas.', c: 'good' }; } }
   ] });
 
-B.ev({ id: 'cr_palestra', min: 12, max: 60, p: 0.03, cond: G => free(G) && (B.inSchool() || !!G.job),
+B.ev({ id: 'cr_palestra', min: 12, max: 60, p: 0.03, cond: G => free(G) && (B.inSchool() || B.temFirma(G)),
   icon: '🎤', title: 'Palestra de segurança',
   text: () => `${N().O} ${N().n} veio dar uma palestra ${B.inSchool() ? 'na sua escola' : 'no seu trabalho'} sobre golpes: "Nunca passe código por telefone! E nunca compre bilhete premiado na rua!" Os slides têm clip-art do século passado.`,
   choices: [

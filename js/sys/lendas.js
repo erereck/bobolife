@@ -277,12 +277,10 @@ B.DEATH.push({
   html: G => {
     const s = G.ln; let h = '';
     if (s && s.f && s.f.length) h = `<h3 class="ln-dh">${s.f.length === 1 ? 'Um momento lendário' : `${s.f.length} momentos lendários`} nesta vida</h3><div class="ln-dfs">${s.f.slice(0, 6).map(id => DEF[id] ? figura(DEF[id], { n: 1, b: 1 }) : '').join('')}</div><p class="ln-dp">${M().bau ? 'Alguma coisa vai chegar à próxima vida dentro de um baú.' : ''}</p>`;
-    const ab = MOLD.filter(liberada).length;
-    return h || ab ? `<div class="ln-dx">${h}<button class="btn ln-dbt" data-lnalb>🎴 Álbum de lendas · ${total()} de ${LISTA.length}</button></div>` : '';
+    return h ? `<div class="ln-dx">${h}</div>` : '';
   },
   mount: (root, G) => {
     pintaLapide();
-    root.querySelectorAll('[data-lnalb]').forEach(b => b.onclick = () => { B.sfx('tap'); LN.abre(); });
     root.querySelectorAll('[data-lnf]').forEach(b => b.onclick = () => { B.sfx('tap'); UI().open(verFig(b.dataset.lnf)); });
   }
 });
@@ -420,7 +418,7 @@ button.ln-f{cursor:pointer}button.ln-f:active{transform:scale(.96)}button.ln-f:f
 .ln-f .ln-art{display:block;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#fff}
 .ln-f .ln-nome{display:flex;align-items:center;justify-content:center;min-height:2.3em;margin-top:3px;font:600 12px/1.12 var(--f-t);background:#fffdf6;border-radius:5px;padding:2px 3px;color:#2a2540;overflow-wrap:anywhere}
 .ln-num{position:absolute;left:5px;top:5px;z-index:1;background:#fffdf6;color:#2a2540;font:600 11px/1 var(--f-t);padding:3px 5px 3px 4px;border-radius:6px 0 7px 0}
-.ln-x{position:absolute;right:2px;top:2px;z-index:2;background:var(--tom);color:#fff;font:600 13px/1 var(--f-t);padding:4px 7px;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.ln-x{position:absolute;right:2px;top:2px;z-index:2;background:var(--tom-d);color:#fff;font:600 13px/1 var(--f-t);padding:4px 7px;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .ln-novo{position:absolute;right:4px;bottom:38px;z-index:2;background:#ffc83d;color:#2a2540;font:700 11px/1 var(--f-t);padding:4px 8px;border-radius:8px;transform:rotate(-8deg)}
 .ln-f.falta{background:transparent;box-shadow:inset 0 0 0 2px #cdbf9b}
 .ln-f.falta .ln-art{background:#efe4c6}.ln-f.falta .ln-nome{background:transparent;color:#7a6f55}.ln-f.falta .ln-num{background:#efe4c6;color:#7a6f55}

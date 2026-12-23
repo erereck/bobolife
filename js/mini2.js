@@ -61,7 +61,7 @@ B.css(`
 .m2-tg{position:absolute;left:50%;top:84%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:3px dashed var(--tx2);opacity:.55;pointer-events:none}
 .m2-hl{position:absolute;left:0;right:0;top:84%;height:4px;margin-top:-2px;background:var(--tom);opacity:.75;pointer-events:none}
 .m2-nt{position:absolute;left:50%;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:700 22px var(--f-t);color:#1e1b2e;will-change:transform;pointer-events:none}
-.m2-c0{background:var(--sun);color:#1e1b2e}.m2-c1{background:var(--teal);color:#fff}.m2-c2{background:var(--tom);color:#fff}
+.m2-c0{background:var(--sun);color:#1e1b2e}.m2-c1{background:var(--teal);color:#fff}.m2-c2{background:var(--tom-d);color:#fff}
 .m2-nt.hit{animation:m2-hit .22s ease-out forwards}
 .m2-nt.miss{opacity:.3}
 @keyframes m2-hit{to{opacity:0;scale:1.8}}
@@ -1045,7 +1045,7 @@ const liveShow = async () => {
 
 // ---------- ⌨️ Hora extra produtiva (empregos de escritório/TI) ----------
 const OFFICE = ['Tecnologia', 'Escritório', 'Finanças', 'Jurídico', 'Comunicação'];
-const officeJob = G => { const j = G.job; if (!j || j.custom) return false; const d = B.jobDef(j.id); return !!d && OFFICE.includes(d.cat); };
+const officeJob = G => { const j = G.job; if (!j || j.custom) return false; const d = B.jobDef(j.id); return !!d && OFFICE.includes(d.cat) && (!B.mesa || B.mesa(G)); };
 M2.officeJob = officeJob;
 const typingOvertime = async () => {
   const G = B.G;

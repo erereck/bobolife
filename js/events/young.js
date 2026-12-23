@@ -459,7 +459,7 @@ EV({
   icon: '📈', title: 'Day trade',
   text: () => `Inspirad${B.o()} pelo coach, você baixou um app de day trade. Gráficos coloridos, setinhas piscando e um botão verde gigante escrito COMPRAR.`,
   choices: [
-    { t: () => `Apostar ${R$(P(3000))}`, fx: () => { if (B.chance(sorte(0.25))) { const v = P(B.rand(2000, 6000)); B.money(v); B.stat('hap', 6); return ok(`Você lucrou ${R$(v)}! Por pura sorte. Agora acha que é gênio, o que é o primeiro passo pro prejuízo.`); } B.money(-P(3000)); B.stat('hap', -6); return ruim('Você comprou na alta, vendeu na baixa e terminou o dia explicando "volatilidade" pra sua avó.'); } },
+    { t: () => `Apostar ${R$(P(3000))}`, fx: () => { if (B.chance(sorte(0.25))) { const v = P(B.rand(2000, 6000)); B.money(v); B.stat('hap', 6); return ok(`Você lucrou ${R$(v)}! Por pura sorte. Agora acha que é gênio, o que é o primeiro passo pro prejuízo.`); } B.money(-P(3000)); B.stat('hap', -6); return ruim('Você comprou na alta, vendeu na baixa e terminou o dia explicando "volatilidade" pra ' + B.vovo('sua tia') + '.'); } },
     { t: 'Usar o simulador', fx: () => { B.stat('int', 2); return 'No simulador você perdeu um milhão de reais de mentirinha em três dias. Lição aprendida a preço de banana.'; } },
     { t: 'Desinstalar e tomar um sorvete', fx: () => { B.stat('hap', 3); return ok('Você desinstalou o app, tomou um sorvete e não perdeu nada. Rentabilidade: 100% de paz.'); } }
   ]
@@ -548,7 +548,7 @@ EV({
 
 EV({
   id: 'ya_caronas', min: 18, max: 35, p: 0.04, cd: 4,
-  cond: () => !!carro() && B.friends().length > 0,
+  cond: G => !!carro() && !!(G.licenses && G.licenses.carro) && B.friends().length > 0,
   setup: () => { const f = amigo(); return f ? { f } : null; },
   icon: '🚙', title: 'Motorista da turma',
   text: (G, c) => `Desde que você tem carro, virou motorista oficial da turma. ${B.first(c.f)} já te chama de "motora" e senta no banco da frente sem perguntar.`,
@@ -797,9 +797,9 @@ EV({
 
 EV({
   id: 'ya_festa_1ano', min: 22, max: 35, p: 0.04,
-  setup: () => { const k = sobrinho(0, 2); if (k) return { k }; const f = amigo(); return f ? { f } : null; },
+  setup: () => { const k = sobrinho(1, 1); if (k) return { k }; const f = amigo(); return f ? { f } : null; },
   icon: '🎈', title: 'Festa de um aninho',
-  text: (G, c) => (c.k ? `A festa de um ano de ${B.first(c.k)}, ${B.gp(c.k, 'seu sobrinho', 'sua sobrinha')},` : `A festa de um ano do bebê de ${quem(c.f)}`) + ' tem buffet, 200 convidados, tema "fundo do mar" e um bolo de quatro andares. O aniversariante vai dormir na metade.',
+  text: (G, c) => (c.k ? `A festa de um ano de ${B.first(c.k)}, ${B.gp(c.k, 'seu sobrinho', 'sua sobrinha')},` : `A festa de um ano do bebê de ${quem(c.f)}`) + ` tem buffet, 200 convidados, tema "fundo do mar" e um bolo de quatro andares. ${c.k ? B.gp(c.k, 'O aniversariante', 'A aniversariante') : 'O bebê'} vai dormir na metade.`,
   choices: [
     { t: () => `Levar um presente caprichado (${R$(P(300))})`, fx: (G, c) => { B.money(-P(300)); B.bond(c.k || c.f, 8); return 'O bebê ignorou o presente e brincou duas horas com a caixa. Mesmo assim, você ganhou pontos com a família.'; } },
     { t: 'Ir pela mesa de docinhos', fx: (G, c) => { B.stat('hap', 4); B.stat('hea', -1); B.bond(c.k || c.f, 3); return 'Você comeu 14 brigadeiros, levou lembrancinha e dançou a música do tubarão com as crianças. Noite completa.'; } },
@@ -1103,7 +1103,7 @@ EV({
   id: 'ya_avo_zap', min: 18, max: 35, p: 0.05, cd: 4,
   setup: () => { const a = avo(); return a ? { a } : null; },
   icon: '🌻', title: 'Bom dia com flores',
-  text: (G, c) => `${Quem(c.a)} aprendeu a usar o ZapZap. Agora te manda 30 imagens de "bom dia" com flores brilhantes, áudios de nove minutos e a notícia de que o ovo faz mal e faz bem na mesma semana.`,
+  text: (G, c) => `${Quem(c.a)} descobriu as figurinhas do ZapZap. Agora te manda 30 imagens de "bom dia" com flores brilhantes, áudios de nove minutos e a notícia de que o ovo faz mal e faz bem na mesma semana.`,
   choices: [
     { t: 'Responder tudo com figurinha', fx: (G, c) => { B.bond(c.a, 4); return `Você responde cada bom dia com uma figurinha de gatinho. ${B.first(c.a)} acha que vocês têm longas conversas.`; } },
     { t: 'Ligar em vez de responder', fx: (G, c) => { B.bond(c.a, 10); B.stat('hap', 3); return ok('Vocês conversaram por uma hora. Você soube de três vizinhos, uma novela e da receita do bolo de fubá. Melhor que qualquer podcast.'); } },

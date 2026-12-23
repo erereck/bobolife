@@ -105,7 +105,7 @@ SP.viewMusic = () => {
       { icon: '💿', t: 'Gravar um álbum', s: m.label ? 'A gravadora paga o estúdio' : B.fmt(B.price(25000)) + ' de estúdio', fn: () => UI().act(() => SP.release(true)) },
       { icon: '🎤', t: m.fans > 20000 ? 'Fazer uma turnê' : 'Fazer um show', s: 'Minijogo de ritmo', fn: () => UI().act(SP.show) },
       { icon: '📹', t: 'Gravar videoclipe', s: B.fmt(B.price(40000)), fn: () => UI().act(SP.clip) },
-      { icon: '🎚️', t: 'Ensaiar', s: 'Melhora suas habilidades', fn: () => UI().act(() => { if (!B.limit('rehearse', 2)) return null; const k = ['canto', 'violao', 'piano', 'bateria'].sort((a, b) => B.skill(b) - B.skill(a))[0]; B.skill(k, B.rand(3, 7)); return { t: `Você ensaiou horas. ${B.SKILLS[k].name}: ${B.skill(k)}.`, icon: '🎚️', c: 'good' }; }) },
+      { icon: '🎚️', t: 'Ensaiar', s: 'Melhora suas habilidades', fn: () => UI().act(() => { if (!B.limit('rehearse', 2)) return null; const k = ['canto', 'violao', 'piano', 'bateria'].sort((a, b) => B.skill(b) - B.skill(a))[0]; B.skill(k, B.rand(3, 7)); const t = `Você ensaiou horas. ${B.SKILLS[k].name}: ${B.skill(k)}.`; return { t: B.lgt ? B.lgt(t, { ano: 'tr_' + k }) : t, icon: '🎚️', c: 'good' }; }) },
       { icon: '✏️', t: 'Mudar nome artístico', fn: () => UI().act(async () => { const n = await UI().ask('Nome artístico', 'Como você quer ser chamad' + B.o() + '?', m.stage || ''); if (!n) return null; m.stage = n.replace(/[<>]/g, '').slice(0, 24); return { t: `Agora você é ${m.stage}!`, icon: '✨', keep: true }; }) },
       { icon: '🚪', t: 'Largar a música', fn: () => UI().act(async () => { if (!await UI().confirm('Largar a música?', 'Seus fãs vão sentir saudade.', 'Largar', 'Cancelar')) return null; CR().music = null; return { t: 'Você pendurou o microfone.', icon: '🎤' }; }) }
     ]
@@ -122,27 +122,46 @@ SP.viewKidMusic = () => {
       { icon: '🎂', t: 'Cantar em festa infantil', s: 'Até 2 por ano', fn: () => UI().act(SP.kidParty) },
       { icon: '📺', t: 'Concurso de calouros mirins', s: 'A Voz Bobinha Kids · minijogo', fn: () => UI().act(SP.kidContest) },
       { icon: '🎵', t: 'Gravar musiquinha infantil', s: '1 por ano', fn: () => UI().act(SP.kidSong) },
-      { icon: '🎚️', t: 'Ensaiar', s: 'Melhora suas habilidades', fn: () => UI().act(() => { if (!B.limit('rehearse', 2)) return null; const k = ['canto', 'danca'].sort((x, y) => B.skill(y) - B.skill(x))[0]; B.skill(k, B.rand(2, 5)); return { t: `Você ensaiou com a escova de cabelo como microfone. ${B.SKILLS[k].name}: ${B.skill(k)}.`, icon: '🎚️', c: 'good' }; }) },
+      { icon: '🎚️', t: 'Ensaiar', s: 'Melhora suas habilidades', fn: () => UI().act(() => { if (!B.limit('rehearse', 2)) return null; const k = ['canto', 'danca'].sort((x, y) => B.skill(y) - B.skill(x))[0]; B.skill(k, B.rand(2, 5)); const t = `Você ensaiou com a escova de cabelo como microfone. ${B.SKILLS[k].name}: ${B.skill(k)}.`; return { t: B.lgt ? B.lgt(t, { ano: 'tr_' + k }) : t, icon: '🎚️', c: 'good' }; }) },
       { icon: '✏️', t: 'Mudar nome artístico', fn: () => UI().act(async () => { const n = await UI().ask('Nome artístico', 'Como você quer ser chamad' + B.o() + '?', m.stage || ''); if (!n) return null; m.stage = n.replace(/[<>]/g, '').slice(0, 24); return { t: `Agora você é ${m.stage}!`, icon: '✨', keep: true }; }) },
       quit
     ]
   };
 };
+// o ano mirim cabe numa linha do diário: a primeira cena inteira e o resto em poucas palavras. Vitória e febre continuam com linha própria
+const junMirim = (a, b) => {
+  const o = (a.o || []).concat([[b.k, b.x]]), v = (a.v || 0) + (b.v || 0), f = (a.f || 0) + (b.f || 0), n = o.filter(x => x[0] === 'fe').length, l = o.filter(x => x[0] !== 'fe').map(x => x[1]);
+  if (n && !(a.k === 'fe' && l.length)) l.unshift(a.k === 'fe' ? 'cantou em outra festa' : n > 1 ? 'cantou em duas festas' : 'cantou numa festa');
+  const ga = [v > 0 && B.fmt(v), f >= 1 && plusF(f)].filter(Boolean).join(' e ');
+  return [`${a.c} ${B.G.year % 2 ? 'No mesmo ano, você' : 'Você também'} ${l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]}.${ga ? ` Ao todo, ${ga}.` : ''}`, Object.assign({}, a, { o, v, f })];
+};
+const mirim = (c, fim, k, x, v, f) => { const t = c + fim; return B.lgt ? B.lgt(t, { ano: 'mir', d: { c, k, x, v, f }, jun: junMirim }) : t; };
+SP.mirim = mirim;
+const CRIANCA = [['o', 'Pedrinho'], ['a', 'Duda'], ['o', 'Cauã'], ['a', 'Malu'], ['o', 'Nino'], ['a', 'Bia'], ['o', 'Téo'], ['a', 'Lorena']];
 SP.kidParty = () => {
   const m = CR().music;
   if (!B.limit('kidparty', 2)) return { t: 'Sua agenda de festinhas está lotada até o ano que vem.', icon: '📅' };
   const t = SP.talent(), pay = B.price(Math.round(B.rand(80, 400) * (0.6 + t / 80)));
   const g = SP.addFans(m, B.rand(5, 25) + t / 3); B.money(pay); B.stat('hap', 3);
-  return { t: B.freshPick('kidparty', ['Você cantou "Parabéns" em ritmo de axé e a festa inteira dançou.', 'Você animou o aniversário de 5 anos do Pedrinho. Ele chorou de emoção (ou porque o balão estourou).', 'Show na festa da escola! As tias tiraram 300 fotos.', 'Você cantou numa festa de gêmeos. Um pediu bis. O outro pediu silêncio.', 'O palhaço da festa faltou, e você fez os dois papéis. O nariz ficou grande.', 'Faltou luz no meio do show. Você continuou no escuro, e as crianças acharam que fazia parte.', 'A aniversariante dormiu na segunda música. A mãe dela pediu o seu telefone na hora.', 'Você cantou em cima de um banquinho. O banquinho foi muito elogiado.']) + ` Cachê: ${B.fmt(pay)}.` + (g >= 1 ? ` ${plusF(g)}.` : ''), icon: '🎂', c: 'good' };
+  const cr = B.pick(CRIANCA);
+  const cena = B.freshPick('kidparty', ['Você cantou “Parabéns” em ritmo de axé e a festa inteira dançou.', `Você animou o aniversário de ${B.rand(3, 7)} anos d${cr[0]} ${cr[1]}. Teve choro de emoção (ou porque o balão estourou).`, 'Show na festa da escola! As tias tiraram 300 fotos.', 'Você cantou numa festa de gêmeos. Um pediu bis. O outro pediu silêncio.', 'O palhaço da festa faltou, e você fez os dois papéis. O nariz ficou grande.', 'Faltou luz no meio do show. Você continuou no escuro, e as crianças acharam que fazia parte.', 'A aniversariante dormiu na segunda música. A mãe dela pediu o seu telefone na hora.', 'Você cantou em cima de um banquinho. O banquinho foi muito elogiado.',
+    'O pai do aniversariante pediu para cantar com você. Cantou por quarenta minutos.', 'A festa era de um ano. A plateia tinha três dentes e dormiu na hora certa.', 'Você cantou depois do bolo. Metade da plateia estava debaixo da mesa.', 'Um menino pediu a mesma música nove vezes. Na nona, quem chorou foi a mãe dele.', 'A caixa de som pegou a rádio do vizinho. As crianças comemoraram um gol no meio da sua música.', 'Contrataram você e um mágico para a mesma hora. O mágico sumiu primeiro.', 'O cachorro da casa uivou no tom certo. Pediram bis só para ele.']);
+  return { t: mirim(cena, ` Cachê: ${B.fmt(pay)}.` + (g >= 1 ? ` ${plusF(g)}.` : ''), 'fe', '', pay, g), icon: '🎂', c: 'good' };
 };
 SP.kidContest = async () => {
   const m = CR().music;
   if (!B.limit('kidcontest', 1)) return { t: 'Um concurso por ano. Os jurados precisam se recuperar.', icon: '⏳' };
+  // quem já venceu volta como convidado: ninguém ganha o mesmo programa cinco vezes
+  if (m.vk) { const g = SP.addFans(m, B.rand(300, 2000)); B.fame(1);
+    // a cena inteira e, para a linha do ano, a mesma cena em poucas palavras
+    const V = B.freshPick('kid_volta', [['Quem já venceu não concorre de novo. Você voltou para entregar o troféu, que é maior do que você e do que quem ganhou.', 'entregou o troféu da Voz Bobinha Kids, maior do que você e do que quem ganhou'], ['Você abriu o programa cantando a música do ano em que venceu. Os candidatos olhavam para o seu sapato, para copiar.', 'abriu a Voz Bobinha Kids, com os candidatos de olho no seu sapato'], ['Puseram você na cadeira de jurado, com duas almofadas. Você deu dez para todo mundo e não te chamaram mais para essa parte.', 'foi do júri da Voz Bobinha Kids e deu dez para todo mundo'], ['Você cantou no intervalo da final. Uma candidata pediu um conselho, e você disse para ela fazer xixi antes.', 'cantou no intervalo da final da Voz Bobinha Kids'], ['Você voltou ao programa para uma homenagem. Passaram um vídeo seu de três anos atrás, e você se achou uma criança.', 'viu uma homenagem a você na Voz Bobinha Kids']]);
+    return { t: mirim(V[0], g >= 1 ? ` ${plusF(g)}.` : '', 'cc', V[1], 0, g), icon: '📺', c: 'good' }; }
   const r = await B.mini.timing({ title: '🎤 A Voz Bobinha Kids', sub: 'Acerte o tempo da música três vezes!', rounds: 3, speed: 1.1 });
   const score = SP.talent() + r * 15 + B.rand(-15, 15);
-  if (score >= 70) { const g = SP.addFans(m, B.rand(2000, 15000)), prize = B.price(10000); m.awards++; B.money(prize); B.fame(4); B.memory('Venceu o programa A Voz Bobinha Kids', '🏆'); return { t: `VOCÊ VENCEU O PROGRAMA "A VOZ BOBINHA KIDS"! O jurado chorou, a plateia chorou, sua avó desmaiou. ${g >= 1 ? plusF(g) + ' e ' : ''}${B.fmt(prize)} (que seus pais correram pra guardar).`, icon: '🏆', c: 'good big', confetti: true }; }
-  if (score >= 45) { const g = SP.addFans(m, B.rand(300, 2000)); B.fame(1); return { t: `${B.freshPick('kid_final', ['Você chegou à final e perdeu para uma criança que cantava ópera.', 'Você chegou à final e ficou em segundo. Ganhou um menino de quatro anos que esqueceu a letra e chorou no tom.', 'Você chegou à final e perdeu no desempate para dois gêmeos, que contaram como um só.'])} ${g >= 1 ? 'Mesmo assim: ' + plusF(g) + '.' : 'Pelo menos a merenda do camarim era boa.'}`, icon: '📺', c: 'good' }; }
-  return { t: 'Você foi eliminad' + B.o() + ' na primeira fase. O jurado disse que você tem futuro (no coral da escola).', icon: '📺', c: 'bad' };
+  if (score >= 70) { const g = SP.addFans(m, B.rand(2000, 15000)), prize = B.price(10000); m.awards++; m.vk = 1; B.money(prize); B.fame(4); B.memory('Venceu o programa A Voz Bobinha Kids', '🏆'); return { t: `VOCÊ VENCEU O PROGRAMA "A VOZ BOBINHA KIDS"! O jurado chorou, a plateia chorou, ${B.npcs('avo').some(p => p.g === 'f') ? 'sua avó desmaiou' : 'o moço do som desmaiou'}. ${g >= 1 ? plusF(g) + ' e ' : ''}${B.fmt(prize)} (que seus pais correram pra guardar).`, icon: '🏆', c: 'good big', confetti: true }; }
+  if (score >= 45) { const g = SP.addFans(m, B.rand(300, 2000)); B.fame(1); const V = B.freshPick('kid_final', [['Você chegou à final e perdeu para uma criança que cantava ópera.', 'perdeu a final da Voz Bobinha Kids para uma criança que cantava ópera'], ['Você chegou à final e ficou em segundo. Ganhou um menino de quatro anos que esqueceu a letra e chorou no tom.', 'ficou em segundo na Voz Bobinha Kids, atrás de um menino que chorou no tom'], ['Você chegou à final e perdeu no desempate para dois gêmeos, que contaram como um só.', 'perdeu a final da Voz Bobinha Kids para dois gêmeos, que contaram como um só'], ['Você chegou à final e perdeu para um menino que imitava galinha. Foi justo.', 'perdeu a final da Voz Bobinha Kids para um menino que imitava galinha']]);
+    return { t: mirim(V[0], g >= 1 ? ` Mesmo assim: ${plusF(g)}.` : ' Pelo menos a merenda do camarim era boa.', 'cc', 'chegou à final da Voz Bobinha Kids', 0, g), icon: '📺', c: 'good' }; }
+  return { t: mirim('Você foi eliminad' + B.o() + ' na primeira fase. ' + B.freshPick('kid_fora', ['O jurado disse que você tem futuro (no coral da escola).', 'O jurado virou a cadeira e depois desvirou.', 'Você cantou bem. A menina de cinco anos que veio depois cantou e sapateou.']), '', 'cc', 'caiu na primeira fase da Voz Bobinha Kids', 0, 0), icon: '📺', c: 'bad' };
 };
 SP.kidSong = () => {
   const G = B.G, m = CR().music;

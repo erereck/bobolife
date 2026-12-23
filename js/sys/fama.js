@@ -138,7 +138,7 @@ const cobra = (x, b) => { // o que o boato cobra, anos depois
 };
 const caiu = x => x.s.px >= 28 && x.G.fame <= x.s.px - 10 && x.G.year - x.s.pxY >= 4;
 const LN = [
-  { k: 'rua', f: 3, c: x => !x.s.m.rua && x.G.year - x.s.y0 <= 3, t: x => { x.s.m.rua = x.G.year; if (x.tp === 'mu') try { x.mus = B.sys.musica.nome(x.G); } catch (e) { x.mus = ''; } return { t: (x.tp === 'pl' && x.s.of === 'presidente' ? X.RUA.pz[0] : frase('rua_' + x.tp, (X.RUA[x.tp] || []).concat(X.RUA.qq)))(x), c: 'good' }; } },
+  { k: 'rua', f: 3, c: x => !x.s.m.rua && x.G.year - x.s.y0 <= 3 && ((x.G.fame || 0) < 75 || x.s.of === 'presidente'), t: x => { x.s.m.rua = x.G.year; if (x.tp === 'mu') try { x.mus = B.sys.musica.nome(x.G); } catch (e) { x.mus = ''; } return { t: (x.tp === 'pl' && x.s.of === 'presidente' ? X.RUA.pz[0] : frase('rua_' + x.tp, (X.RUA[x.tp] || []).concat(X.RUA.qq)))(x), c: 'good' }; } },
   { k: 'ass', f: 2, c: x => !agenda(x.G) && !x.s.as && x.G.fame >= 45 && x.G.me.age >= 16, t: x => { const G = x.G, p = alguem(G); x.s.as = Object.assign(p, { b: G.year - B.rand(29, 41), y0: G.year }); if (G.year - x.s.y0 > 15) return `Você ficou sem ninguém para atender o telefone e deu três entrevistas numa manhã, uma delas para um vendedor de colchão. À tarde contratou ${p.n}.`; return frase('ass0', [
     `Ligaram de três jornais no mesmo dia, e você atendeu os três. No dia seguinte contratou ${p.n}, que atende no seu lugar e não diz nada, com muita educação.`,
     `Você respondeu a um repórter “depende” e saiu na capa. No dia seguinte contratou ${p.n}, que cuida das suas frases e, principalmente, das que você não diz.`]); } },
@@ -439,7 +439,7 @@ cena('fa_mi_18', { min: 18, max: 18, cond: (G, s) => !!s.mi && s.mi.v > 0, icon:
     { t: 'Perguntar se valeu a pena', fx: (G, c) => { B.parents().forEach(p => B.bond(p, 5)); hap(3); return boa(`Ninguém respondeu na hora. De manhã havia um bilhete na geladeira: “${c.q.pl ? 'a gente também estava aprendendo' : 'eu também estava aprendendo'}. Você trabalhava muito bem. Devia ter brincado mais.”`); } }
   ] });
 B.on('year', G => {
-  if (!G || G.dead || !G.fa || !G.fa.mi || G.me.age !== 18 || !(G.kidSave > 0) || (G.flags && G.flags.kidSaveHer) || !vale(G) || G.evDone.fa_mi_18 != null) return;
+  if (!G || G.dead || !G.fa || !G.fa.mi || G.me.age !== 18 || !(G.kidSave > 0) || B.kidHer(G) || !vale(G) || G.evDone.fa_mi_18 != null) return;
   st(G).mi.v = G.kidSave; semSorte(() => fire1.call(B, CN.fa_mi_18, true));
 }, 91);
 

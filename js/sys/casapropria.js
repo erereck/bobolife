@@ -374,7 +374,7 @@ const VIST_USADO = [
   'você achou uma infiltração atrás do armário. O dono disse que "sempre esteve ali, faz parte do charme".',
   'tudo certo, menos a descarga, que pede duas tentativas e um pouco de fé.',
   'a tomada da cozinha é 110, a do quarto é 220 e a do banheiro ninguém sabe.',
-  'o antigo dono deixou de presente um sofá, três vasos de planta e um ímã de geladeira de Aparecida.'
+  'o antigo dono deixou de presente um sofá, três vasos de planta e um ímã de geladeira em forma de abacaxi.'
 ];
 const VIST_NOVO = [
   'você listou 14 defeitos; a construtora consertou 9 e chamou os outros 5 de "característica do acabamento".',

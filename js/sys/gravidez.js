@@ -130,12 +130,13 @@ const barrigaSolidaria = other => {
 const viaDe = (G, p) => {
   if (royal()) return 'real';
   if (p.g === 'eu' && preso(G)) return 'pris';
-  if (!br(G)) return G.flags.plan && p.g !== 'bs' ? 'seg' : 'pub';
-  if (p.g === 'bs') return 'sus';
+  const part = B.rico(G); // patrimônio de sobra: clínica particular, em qualquer país
+  if (!br(G)) return G.flags.plan && p.g !== 'bs' ? 'seg' : part ? 'part' : 'pub';
+  if (p.g === 'bs') return part ? 'part' : 'sus';
   const s = G.sd || {};
-  if (G.flags.plan) return s.pY != null && s.pY < p.y ? 'plano' : 'car';
+  if (G.flags.plan) return s.pY != null && s.pY < p.y ? 'plano' : part ? 'part' : 'car';
   if (p.g === 'eu' && s.pp && G.me.age < 24) return 'pais';
-  return 'sus';
+  return part ? 'part' : 'sus';
 };
 const planoN = G => (br(G) ? 'plano de saúde' : 'seguro saúde');
 const VIA_LBL = {
@@ -145,14 +146,15 @@ const VIA_LBL = {
   pais: ['Plano de saúde dos seus pais', 'Você ainda é dependente, e o plano cobre obstetrícia'],
   pub: ['Rede pública local', 'Consultas e parto no hospital público da cidade'],
   seg: ['Seguro saúde', 'Consultas e parto pelo seguro'],
+  part: ['Clínica particular', 'Consultas, exames e o parto com o mesmo obstetra'],
   real: ['Médico da Casa Real', 'Ultrassom com tapete vermelho'],
   pris: ['Enfermaria do presídio', 'Consultas com escolta']
 };
 const destino = (G, v) => ({
   sus: 'a maternidade pública do bairro', car: 'a maternidade pública (o plano ainda estava na carência)', pais: 'a maternidade do plano',
-  plano: 'a maternidade do plano', seg: 'o hospital do seguro', pub: `o hospital público de ${G.city || 'sua cidade'}`, real: 'a ala real da maternidade', pris: 'o hospital, com escolta'
+  plano: 'a maternidade do plano', seg: 'o hospital do seguro', pub: `o hospital público de ${G.city || 'sua cidade'}`, part: 'a maternidade particular', real: 'a ala real da maternidade', pris: 'o hospital, com escolta'
 }[v] || 'a maternidade');
-const temPlano = v => ['plano', 'pais', 'seg', 'real'].includes(v);
+const temPlano = v => ['plano', 'pais', 'seg', 'part', 'real'].includes(v);
 
 // ======================================================================
 // 1. A NOTÍCIA — wrapper em baby(): o nascimento biológico vira gestação
@@ -165,7 +167,7 @@ const reacaoPar = (x, p) => {
     `${F(x)} chorou, riu, chorou de novo e foi pesquisar carrinho de bebê às duas da manhã.`,
     `${F(x)} ligou pra mãe ${dele(x)} antes de você terminar a frase.`,
     `${F(x)} te abraçou tão forte que os óculos de alguém foram parar no chão.`,
-    p.pl && `Depois de tantos meses tentando, ${F(x)} só conseguiu dizer "é sério?" umas quinze vezes.`
+    p.pl && !B.G.npcs.some(k => k.rel === 'filho' && k.age <= 1) && `Depois de tantos meses tentando, ${F(x)} só conseguiu dizer "é sério?" umas quinze vezes.`
   ]);
 };
 const reacaoEu = () => fresh('reu', [
@@ -704,8 +706,8 @@ const partoDef = (G, p) => {
     const pub = ['sus', 'car', 'pub', 'pris'].includes(v);
     const a = acompanhante(p), canta = a && a.par ? `${F(a.p)} cantando errado` : 'a equipe cantarolando';
     choices.push({ t: 'Parto normal', fx: fx('n', h => fresh('h_n', [`Depois de ${B.rand(6, 14)} horas de trabalho de parto, ${h}.`, `Foram ${B.rand(6, 14)} horas de força, respiração de cachorrinho e promessas de nunca mais. Até que ${h}.`, `O trabalho de parto foi longo, a anestesia chegou na hora certa e ${h}.`])) });
-    if (pub) choices.push({ t: 'Pedir uma cesárea', fx: fx('pc', h => `Você pediu cesárea, e a plantonista explicou com toda a calma: na rede pública, só com indicação médica, e você não tinha nenhuma. Foi normal mesmo, e foi rápido: ${h}.`) });
-    else choices.push({ t: v === 'real' ? 'Cesárea, com o médico da Casa Real' : 'Cesárea, pelo plano', fx: fx('c', h => fresh('h_c', [`Centro cirúrgico gelado, um pano azul na frente e, de repente, um choro: ${h}.`, `Cesárea marcada para as sete da manhã, com pontualidade de relógio suíço: às 7h32, ${h}.`])) });
+    if (pub) choices.push({ t: 'Pedir uma cesárea', fx: fx('pc', h => fresh('h_pc', [`Você pediu cesárea, e a plantonista explicou com toda a calma: na rede pública, só com indicação médica, e você não tinha nenhuma. Foi normal mesmo, e foi rápido: ${h}.`, `“Cesárea, só com indicação”, disse a plantonista, e segurou a sua mão. Enquanto você pensava num argumento, ${h}.`, `Você pediu cesárea três vezes. Na terceira, a enfermeira avisou que já dava para ver a cabeça. Foi parto normal, e ${h}.`])) });
+    else choices.push({ t: v === 'real' ? 'Cesárea, com o médico da Casa Real' : v === 'part' ? 'Cesárea, com hora marcada' : 'Cesárea, pelo plano', fx: fx('c', h => fresh('h_c', [`Centro cirúrgico gelado, um pano azul na frente e, de repente, um choro: ${h}.`, `Cesárea marcada para as sete da manhã, com pontualidade de relógio suíço: às 7h32, ${h}.`])) });
     choices.push({ t: pub ? 'Parto humanizado, com a doula voluntária da maternidade' : `Parto humanizado com doula · ${R$(P$(1800))}`, cond: () => pub || B.cash() >= P$(1800), fx: fx('h', h => fresh('h_h', [`Luz baixa, música calminha, a doula fazendo massagem nas suas costas e ${canta} a sua música preferida. ${cap(h)}.`, `Banqueta de parto, bola de pilates, chuveiro quentinho e uma doula que parecia saber tudo da vida. ${cap(h)}.`])) });
     if (v === 'car') choices.push({ t: `Pagar o parto particular · ${R$(P$(18000))}`, cond: () => B.cash() >= P$(18000), fx: fx('part', h => `Você pagou o parto particular e ganhou suíte com frigobar e cardápio de hotel. ${cap(h)}.`) });
   } else if (p.g === 'par') {
@@ -799,7 +801,7 @@ const licenca = (G, kind, p, x) => {
     if (r === 'fora') return `Morando ${emPais(G)}, ${fresh('ado9', ['você seguiu as regras de licença de lá, e descobriu que criança faz birra no mesmo idioma em qualquer país.', 'a licença veio com um formulário de onze páginas. A criança desenhou em nove.'])}`;
     return null;
   }
-  if ((r === 'nada' || (r === 'aut' && !G.job)) && B.sys.longas && B.sys.longas.ativas && B.sys.longas.ativas(G).length) return fresh('lgP', [`A sua agenda não tem licença. Você riscou duas semanas a caneta, e na terceira ${bb} foi junto.`, `Você desmarcou o que dava por ${bb}. O que não dava, você fez com uma fralda no ombro, e ninguém comentou.`]);
+  if ((r === 'nada' || (r === 'aut' && !G.job)) && B.sys.longas && B.sys.longas.ativas && B.sys.longas.ativas(G).length) return fresh('lgP', [`A sua agenda não tem licença. Você riscou duas semanas a caneta, e na terceira ${bb} foi junto.`, `Por causa d${bb}, você desmarcou o que dava. O que não dava, você fez com uma fralda no ombro, e ninguém comentou.`]);
   if (kind === 'mat') {
     if (r === 'clt') { perf(-B.rand(0, 2)); return `Licença-maternidade de ${ec ? '180 dias (a empresa é Empresa Cidadã)' : '120 dias'}, com estabilidade no emprego até cinco meses depois do parto. ${voltaTxt()}`; }
     if (r === 'pub') { perf(-B.rand(0, 1)); return `Como servidora, licença-maternidade de 180 dias. ${voltaTxt()}`; }
@@ -920,6 +922,8 @@ const chegada = (G, s) => {
 // ======================================================================
 // 7. O ANO: gestação → parto, fila da adoção e o primeiro ano dos bebês
 // ======================================================================
+// pré-natal e parto particulares: a conta sai uma vez só, e a linha diz quanto foi
+const contaPart = (G, v) => { if (v !== 'part') return ''; const c = P$(30000); B.money(-c); return ` Com o parto, a conta deu ${R$(c)}.`; };
 const preNatalTxt = (G, p, v) => {
   const x = p.g === 'eu' ? null : gesN(p);
   const alto = p.g === 'eu' && G.me.age >= 40 ? ' Pela idade, o acompanhamento foi o de "alto risco", que é só o nome: deu tudo certo.' : '';
@@ -927,7 +931,7 @@ const preNatalTxt = (G, p, v) => {
     if (preso(G)) return `Pelas cartas, você acompanhou o pré-natal de ${x} mês a mês: uma foto de ultrassom por envelope.`;
     if (away()) return `De Marte, você acompanhou o pré-natal de ${x} por vídeo, com vinte minutos de atraso a cada "chutou!".`;
     const y = par(p);
-    return `${x} fez o pré-natal ${v === 'sus' ? 'no posto do SUS' : v === 'real' ? 'com o médico da Casa Real' : `no hospital público de ${G.city || 'sua cidade'}`}, e ${voces(y)} ${pl(y, 'foram', 'foi')} a todas as consultas, com bloquinho de anotações e perguntas demais.`;
+    return `${x} fez o pré-natal ${v === 'sus' ? 'no posto do SUS' : v === 'real' ? 'com o médico da Casa Real' : v === 'part' ? 'numa clínica particular' : `no hospital público de ${G.city || 'sua cidade'}`}, e ${voces(y)} ${pl(y, 'foram', 'foi')} a todas as consultas, com bloquinho de anotações e perguntas demais.${contaPart(G, v)}`;
   }
   if (p.g === 'par') {
     if (preso(G)) return `Pelas cartas, você acompanhou o pré-natal de ${x} mês a mês: uma foto de ultrassom por envelope.`;
@@ -935,15 +939,17 @@ const preNatalTxt = (G, p, v) => {
     if (v === 'sus') return fresh('pp_sus', [`O pré-natal de ${x} foi no posto do SUS, e você foi a todas as consultas (cochilou em duas, na sala de espera).`, `No pré-natal de ${x}, no posto, você decorou a caderneta da gestante e corrigiu a data de uma vacina. Era a sua que estava errada.`, `${x} fez o pré-natal no posto. Você levou uma pasta com divisórias, e a enfermeira pediu para tirar foto da pasta.`]);
     if (v === 'real') return `O pré-natal de ${x} teve médico da Casa Real e boletim diário para a imprensa.`;
     if (v === 'pub') return fresh('pp_pub', [`${x} fez o pré-natal no hospital público de ${G.city || 'sua cidade'}, e você virou especialista em achar vaga no estacionamento.`, `O pré-natal de ${x} foi no hospital público de ${G.city || 'sua cidade'}. Na sala de espera, você montou o mesmo quebra-cabeça de doze peças em todas as consultas.`, `Você foi com ${x} a todas as consultas no hospital público de ${G.city || 'sua cidade'}. Na segunda, a recepcionista já guardava uma cadeira.`, `No pré-natal de ${x}, em ${G.city || 'sua cidade'}, você ouviu o coração do bebê e pediu para ouvir de novo. A fila atrás de vocês esperou.`]);
+    if (v === 'part') return fresh('pp_part', [`${x} fez o pré-natal numa clínica particular, e você foi a todas as consultas. A sala de espera tinha três sofás e uma orquídea que ninguém sabia se era de verdade.`, `No pré-natal de ${x}, o obstetra deu o número do próprio celular. Você ligou duas vezes, as duas para perguntar a mesma coisa.`]) + contaPart(G, v);
     return `${x} fez o pré-natal pelo ${planoN(G)}${v === 'car' ? ' (o parto, por causa da carência de 300 dias, vai ser na maternidade pública)' : ''}, ${fresh('pp_pl', ['e você aprendeu a ler exame de sangue melhor que muito médico. Pelo menos acha que aprendeu.', 'e você guardou todos os ultrassons na geladeira, presos com ímã. Na terceira consulta, faltou porta.', 'e você fez tantas perguntas que o obstetra passou a marcar as consultas de vocês por último.'])}`;
   }
   const T = {
-    sus: fresh('pn_sus', ['Pré-natal no posto do SUS: sete consultas, uma pilha de exames, as vacinas em dia e a caderneta da gestante morando na sua bolsa.', 'No posto de saúde, a enfermeira do pré-natal já te chamava pelo nome e perguntava do enjoo antes do "bom dia".']),
+    sus: fresh('pn_sus', ['Pré-natal no posto do SUS: sete consultas, uma pilha de exames, as vacinas em dia e a caderneta da gestante morando na sua bolsa.', 'No posto de saúde, a enfermeira do pré-natal já te chamava pelo nome e perguntava do enjoo antes do "bom dia".', 'Pré-natal no posto: você decorou a fila, a balança e o cartaz da amamentação, que tem um erro de crase desde sempre.', 'O pré-natal foi no posto de saúde. Na sala de espera, cada barriga tinha uma teoria sobre o formato da sua.', 'Sete consultas no posto de saúde, e em todas alguém pediu para ouvir o coração do bebê "só mais um pouquinho". Era você.']),
     plano: fresh('pn_pl', ['Pré-natal pelo plano: obstetra de consultório chique, exame todo mês e um ultrassom 3D em que o bebê parecia uma batata simpática.', 'Pelo plano, você conheceu a sala de espera mais confortável da cidade, e a com as revistas mais velhas também.']),
     car: 'Você assinou o plano no meio da história: as consultas foram pelo plano, mas o parto ainda tinha carência de 300 dias. A maternidade vai ser a pública.',
     pais: 'Pré-natal pelo plano dos seus pais, que descobriram no mesmo dia que iam ser avós e que o plano cobria obstetrícia.',
     pub: `Pré-natal no hospital público de ${G.city || 'sua cidade'}${fresh('pn_pub', [lingua(G) !== 'pt' && B.sys.exterior && B.sys.exterior.imig && B.sys.exterior.imig(G) ? ', com uma enfermeira que te ensinou a palavra "contração" na língua local' : ', com consultas marcadas e fila organizada', ', sempre com a mesma parteira, que media a sua barriga e perguntava do seu trabalho na mesma ordem', '. Você levava uma lista de perguntas e saía com outra, da médica'])}.`,
     seg: `Pré-natal pelo seguro saúde, em ${G.city || 'sua cidade'}, com uma papelada que você assinou sem entender metade.`,
+    part: fresh('pn_part', ['Pré-natal numa clínica particular: hora marcada que era mesmo a hora, ultrassom em 3D e um bebê que parecia uma batata simpática.', 'No pré-natal particular, a recepcionista decorou o seu nome, o seu enjoo e o biscoito que você aguentava.']) + contaPart(G, v),
     real: 'O pré-natal foi com o médico da Casa Real, que mede a barriga com fita métrica banhada a ouro e dá boletim diário à imprensa.',
     pris: 'Pré-natal na enfermaria do presídio, com escolta até o ultrassom e uma colega de cela que tricotou um sapatinho com linha de cadarço.'
   };

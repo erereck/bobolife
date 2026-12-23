@@ -330,7 +330,7 @@ ev({ id: 'rz_casamento_caipira', min: 14, max: 60, p: 0.02, icon: '👰', title:
     { t: 'Atuar com emoção', fx: () => { B.skill('atuacao', 5); S('hap', 5); return 'Você chorou no "sim", jogou um buquê de milho e fez discurso. Metade da festa se emocionou, a outra metade pediu bis.'; } },
     { t: 'Fugir no meio da cerimônia', sub: 'como manda a tradição', fx: (G, c) => { S('hea', 2); if (L(0.5)) { S('hap', 5); return ok(`Você fugiu correndo, o "delegado" correu atrás e a festa inteira torceu. Capturad${o()} perto da barraca de canjica. Casamento realizado com sucesso.`); } S('hap', 3); return `Você fugiu tão bem que ninguém te achou. A festa teve que casar ${c.n} com o "delegado". Parecem felizes.`; } },
     { t: 'Exigir dote em paçoca', fx: () => { if (tem('malandro') || L(0.45)) { S('hap', 4); return ok('Você negociou um dote de quarenta paçocas e um pé de moleque. Fechou o casamento como quem fecha negócio na bolsa.'); } return 'A família ofereceu só três paçocas. Você aceitou. O amor não tem preço, mas tem tabela.'; } },
-    { t: 'Flertar de verdade com seu par', cond: () => B.age() >= 15 && !B.partner(), fx: (G, c) => { if (B.chance(tem('romantico') ? 0.5 : 0.25)) { const p = B.newNpc({ rel: 'namorado', g: c.gp, first: c.n, age: menor() ? B.clamp(B.age() + B.rand(-1, 1), 14, 17) : Math.max(18, B.age() + B.rand(-2, 2)), bond: 65 }); p.together = 0; B.incFlag('partners'); S('hap', 8); return ok(`O casamento era de mentira, mas o namoro com ${B.first(p)} começou de verdade. A quermesse inteira jura que foi o "padre".`); } return 'Você flertou de verdade. Seu par achou que fazia parte do teatro e te deu uma paçoca. Fica a paçoca.'; } }
+    { t: 'Flertar de verdade com seu par', cond: () => B.age() >= 15 && !B.partner(), fx: (G, c) => { if (B.chance(B.tarda(tem('romantico') ? 0.5 : 0.25))) { const p = B.newNpc({ rel: 'namorado', g: c.gp, first: c.n, age: menor() ? B.clamp(B.age() + B.rand(-1, 1), 14, 17) : Math.max(18, B.age() + B.rand(-2, 2)), bond: 65 }); p.together = 0; B.incFlag('partners'); S('hap', 8); return ok(`O casamento era de mentira, mas o namoro com ${B.first(p)} começou de verdade. A quermesse inteira jura que foi o "padre".`); } return 'Você flertou de verdade. Seu par achou que fazia parte do teatro e te deu uma paçoca. Fica a paçoca.'; } }
   ] });
 
 ev({ id: 'rz_pagode_laje', min: 16, max: 80, p: 0.03, cd: 6, icon: '🪘', title: 'Pagode na laje',
@@ -347,7 +347,7 @@ ev({ id: 'rz_churrasco_futebol', min: 16, max: 90, p: 0.03, cd: 6, icon: '⚽', 
   text: (G, c) => `No churrasco de domingo, ${c.n} falou mal do seu time na frente de todo mundo. A picanha ficou em segundo plano.`,
   choices: [
     { t: 'Rebater com estatísticas', fx: (G, c) => { if (B.me().int > 60 || L(0.4)) { S('hap', 5); if (c.p) B.bond(c.p, -2); return ok('Você citou artilharia, títulos e até o goleiro reserva de trinta anos atrás. A mesa ficou em silêncio. Vitória por nocaute técnico.'); } S('hap', -3); return ruim('Você errou o ano do título e perdeu toda a credibilidade. Agora o assunto da família é "o ano que você errou".'); } },
-    { t: 'Mudar de assunto: política', fx: (G, c) => { S('hap', -4); if (c.p) B.bond(c.p, -3); return ruim('Você achou que política ia acalmar. Foram três horas de discussão, um primo saiu do grupo da família e a avó chorou de rir.'); } },
+    { t: 'Mudar de assunto: política', fx: (G, c) => { S('hap', -4); if (c.p) B.bond(c.p, -3); return ruim('Você achou que política ia acalmar. Foram três horas de discussão, um primo saiu do grupo da família e alguém chorou de rir na cozinha.'); } },
     { t: 'Virar a carne em silêncio', fx: () => { B.skill('culinaria', 2); S('karma', 1); S('hap', 2); return 'Você ignorou a provocação e salvou a picanha do fogo. Ninguém lembra do debate, mas todo mundo lembra da picanha. Sabedoria.'; } },
     { t: 'Provocar de volta', fx: (G, c) => { if (tem('encrenqueiro') || B.chance(0.45)) { if (c.p) B.bond(c.p, -5); S('hap', -2); return ruim('A discussão escalou até alguém ameaçar ir embora levando a farofa. Ninguém merece um domingo sem farofa.'); } if (c.p) B.bond(c.p, 3); S('hap', 4); return ok(`Sua provocação foi tão boa que até ${c.f} riu. A paz voltou, temperada com zoeira.`); } }
   ] });
@@ -580,7 +580,7 @@ ev({ id: 'rz_et_milharal', min: 14, max: 95, p: 0.015, icon: '🛸', title: 'Cí
   ] });
 
 ev({ id: 'rz_boi_estrada', min: 18, max: 85, p: 0.02, icon: '🐂', title: 'Boi na pista',
-  text: () => `${temCarro() ? 'Dirigindo pela estrada' : 'No ônibus da viagem pro interior'}, um boi parou no meio da pista e ficou te encarando com uma calma que você nunca vai ter.`,
+  text: () => `${temCarro() && B.G.licenses && B.G.licenses.carro ? 'Dirigindo pela estrada' : 'No ônibus da viagem pro interior'}, um boi parou no meio da pista e ficou te encarando com uma calma que você nunca vai ter.`,
   choices: [
     { t: 'Buzinar', fx: () => { S('hap', -1); return 'Você buzinou. O boi bocejou. Chegaram mais quatro bois pra ver que barulho era aquele. Agora é uma reunião.'; } },
     { t: 'Descer e negociar', fx: () => { if (L(0.5)) { S('hap', 5); return ok('Você conversou com o boi com muito respeito. Ele saiu da pista. O fazendeiro viu tudo e te deu um queijo pela diplomacia.'); } S('hap', 3); return 'O boi lambeu seu braço e não saiu da pista. Mas agora vocês são amigos.'; } },
@@ -710,7 +710,7 @@ ev({ id: 'rz_fiado', min: 18, max: 95, p: 0.025, cond: () => B.comum(), icon: '�
   choices: [
     { t: 'Pendurar a compra do mês', fx: G => { const v = P(B.rand(200, 500)); B.setFlag('rz_fiado_v', v); B.setFlag('rz_fiado_y', G.year); S('hap', 3); return `Você pendurou ${R$(v)} no caderninho. O Seu Zé anotou com uma caneta presa num barbante. Você sente o peso da responsabilidade (e das sacolas).`; } },
     { t: 'Pagar à vista, como sempre', fx: () => { S('karma', 2); S('hap', 1); return 'Você pagou à vista. O Seu Zé ficou emocionado e te deu um pirulito. Cliente assim está em extinção.'; } },
-    { t: 'Pendurar no nome do primo', fx: () => { S('karma', -4); if (L(0.5)) { S('hap', 1); return 'Você pendurou no nome do primo. Ele nunca soube. Você nunca esqueceu. A culpa veio de brinde.'; } S('hap', -4); return ruim('O Seu Zé conhece seu primo. E sua mãe. E sua avó. Em uma hora, a família inteira sabia.'); } }
+    { t: 'Pendurar no nome do primo', fx: () => { S('karma', -4); if (L(0.5)) { S('hap', 1); return 'Você pendurou no nome do primo. Ele nunca soube. Você nunca esqueceu. A culpa veio de brinde.'; } S('hap', -4); return ruim('O Seu Zé conhece seu primo. E a sua rua. E o grupo do ZapZap da sua rua. Em uma hora, a família inteira sabia.'); } }
   ] });
 
 ev({ id: 'rz_fiado_cobra', min: 19, max: 99, p: 0.35, once: false, cond: G => !!G.flags.rz_fiado_v && G.year - (G.flags.rz_fiado_y || 0) >= 1, icon: '📒', dx: 'A cobrança do fiado', title: 'O caderninho voltou',
@@ -772,7 +772,7 @@ ev({ id: 'rz_t_giria_pai', min: 13, max: 17, p: 0.04, icon: '🤙', title: 'Gír
 ev({ id: 'rz_t_rifa_formatura', min: 15, max: 17, p: 0.04, cond: () => B.inSchool(), icon: '🎓', title: 'Rifa da formatura',
   text: 'A comissão de formatura te entregou trinta números de rifa pra vender. O prêmio é um kit churrasco e uma cesta de chocolates.',
   choices: [
-    { t: 'Empurrar pra família toda', fx: () => { pais(-1); S('hap', 2); return 'Você vendeu 28 números pra família. Sua avó comprou dez e perguntou se dava pra ganhar duas vezes. Os outros dois sumiram no universo.'; } },
+    { t: 'Empurrar pra família toda', fx: () => { pais(-1); S('hap', 2); return 'Você vendeu 28 números pra família. ' + B.cap(B.vovo('uma tia')) + ' comprou dez e perguntou se dava pra ganhar duas vezes. Os outros dois sumiram no universo.'; } },
     { t: 'Vender no ônibus com discurso', fx: () => { if (tem('carismatico') || L(0.45)) { S('hap', 5); return ok('Seu discurso sobre "o sonho da formatura" emocionou o ônibus. Vendeu tudo em três paradas e ainda ganhou aplausos.'); } S('hap', -2); return `Você travou no "boa tarde, senhores passageiros". Vendeu um número, pra você mesm${o()}.`; } },
     { t: () => `Comprar tudo você mesm${o()}`, fx: () => { const v = P(60); if (!B.pay(v)) return 'Você não tinha dinheiro pra comprar a rifa inteira. Vendeu pro tio, que comprou com cara de quem está fazendo caridade.'; if (B.chance(sorte(0.5))) { S('hap', 4); return ok('Você comprou os trinta números e ganhou! Kit churrasco e chocolates. Tecnicamente você comprou o próprio prêmio.'); } return 'Você comprou os trinta números. Saiu um número de outra pessoa. A matemática não perdoa.'; } }
   ] });

@@ -116,20 +116,20 @@ const COD = IG.COD = {
     ca: 'Na hora dos votos, {a} mexeu a boca, sem som: “abacate”. Nas fotos do altar você aparece de costas, com os ombros tremendo.',
     lu: 'No minuto de silêncio {de p}, {a} cochichou “abacate”. Vocês saíram com a mão na boca. A família achou que era choro. No fim, era.' }
 };
-// t: na tela · ad: como chega ao reencontro · pl: uma tarde no lugar de sempre · ob: o que põe na lata
+// t: na tela · ad: como chega ao reencontro · a4: e ao de quarenta anos · pl: uma tarde no lugar de sempre · ob: o que põe na lata
 const PP = IG.PP = {
-  plano: { t: 'tem um plano', ad: 'chegou com um plano. Faltava a mesma parte de sempre', pl: '{p} apresentou um plano em três etapas. A segunda era “aí a gente vê”.', ob: 'um mapa sem legenda' },
-  atraso: { t: 'chega depois', ad: 'chegou quarenta minutos depois e perguntou se tinha perdido alguma coisa', pl: 'Marcaram às três. {p} chegou às cinco e quis saber por que vocês tinham começado sem avisar.', ob: 'um relógio parado' },
-  conta: { t: 'divide a conta até o centavo', ad: 'dividiu a conta até o centavo e cobrou um lanche de {y0}', pl: 'A conta do lanche não fechou por um centavo. {p} ficou até escurecer procurando o centavo.', ob: 'uma moeda, com recibo' },
-  riso: { t: 'ri na hora errada', ad: 'começou a rir no meio do brinde e levou a mesa junto', pl: '{p} começou a rir no meio de uma notícia séria. Em dois minutos {vcs} estavam no chão e ninguém lembrava a notícia.', ob: 'um nariz de palhaço amassado' },
-  comida: { t: 'sempre tem comida na mochila', ad: 'tirou do bolso um pacote de biscoito, sem explicar, e todo mundo pegou um', pl: '{p} tirou da mochila uma travessa de arroz e {n} garfos. Nunca conta de onde vem.', ob: 'um biscoito embrulhado em guardanapo' },
-  nao: { t: 'diz que não vai, e vai', ad: 'tinha avisado que não ia. Foi {p:o primeiro|a primeira} a chegar', pl: '{p} avisou que hoje não ia dar. Quando você chegou, já estava lá.', ob: 'um bilhete: “não vou pôr nada”' },
-  guarda: { t: 'guarda tudo: ingresso, bilhete, canudo', ad: 'trouxe uma pasta com todos os ingressos, em ordem, e um canudo de {y0}', pl: '{p} guardou o guardanapo de hoje. Escreveu a data e a palavra “vento”.', ob: 'um envelope com dezessete ingressos' },
-  desg: { t: 'chega contando uma desgraça', ad: 'chegou contando uma desgraça que, no fim, era com o vizinho', pl: '{p} chegou contando uma tragédia. Vocês ouviram de mão na boca até entender que era a novela.', ob: 'uma receita de remédio vencida' },
-  calado: { t: 'fala pouco, e todo mundo escuta', ad: 'passou a noite quase sem falar. Na sobremesa disse “foi bom”, e a mesa inteira ficou quieta', pl: '{p} passou a tarde sem dizer nada. Na hora de ir embora falou uma frase. A turma repetiu a semana inteira.', ob: 'um papel dobrado em oito' },
-  briga: { t: 'discute com máquina', ad: 'discutiu com a máquina do estacionamento e perdeu', pl: '{p} passou vinte minutos discutindo com a máquina de refrigerante. A máquina ganhou. Tem revanche na sexta.', ob: 'uma ficha que a máquina engoliu e devolveu' },
-  pombo: { t: 'tem medo de pombo', ad: 'trocou de mesa por causa de um pombo', pl: 'Um pombo pousou {nlu}. {p} já estava do outro lado da rua, acenando.', ob: 'uma pena, dentro de três sacos' },
-  letra: { t: 'canta a letra errada, com certeza', ad: 'cantou parabéns com a letra errada e convenceu metade da mesa', pl: '{p} cantou uma música inteira com a letra errada. Alguém corrigiu. A versão {dele p} é melhor.', ob: 'uma letra de música, toda errada, passada a limpo' }
+  plano: { t: 'tem um plano', ad: 'chegou com um plano. Faltava a mesma parte de sempre', a4: 'chegou com o plano dos cinquenta anos. A etapa do meio segue em aberto', pl: '{p} apresentou um plano em três etapas. A segunda era “aí a gente vê”.', ob: 'um mapa sem legenda' },
+  atraso: { t: 'chega depois', ad: 'chegou quarenta minutos depois e perguntou se tinha perdido alguma coisa', a4: 'chegou na hora. Ninguém estava pronto para isso, nem a toalha da mesa', pl: 'Marcaram às três. {p} chegou às cinco e quis saber por que vocês tinham começado sem avisar.', ob: 'um relógio parado' },
+  conta: { t: 'divide a conta até o centavo', ad: 'dividiu a conta até o centavo e cobrou um lanche de {y0}', a4: 'dividiu a conta até o centavo e deu o centavo que sobrou de gorjeta, com cerimônia', pl: 'A conta do lanche não fechou por um centavo. {p} ficou até escurecer procurando o centavo.', ob: 'uma moeda, com recibo' },
+  riso: { t: 'ri na hora errada', ad: 'começou a rir no meio do brinde e levou a mesa junto', a4: 'tentou fazer um discurso sério e não passou da segunda palavra. Riu até o garçom', pl: '{p} começou a rir no meio de uma notícia séria. Em dois minutos {vcs} estavam no chão e ninguém lembrava a notícia.', ob: 'um nariz de palhaço amassado' },
+  comida: { t: 'sempre tem comida na mochila', ad: 'tirou do bolso um pacote de biscoito, sem explicar, e todo mundo pegou um', a4: 'tirou do bolso dois pacotes de biscoito, um deles sem açúcar, e continuou sem explicar', pl: '{p} tirou da mochila uma travessa de arroz e {n} garfos. Nunca conta de onde vem.', ob: 'um biscoito embrulhado em guardanapo' },
+  nao: { t: 'diz que não vai, e vai', ad: 'tinha avisado que não ia. Foi {p:o primeiro|a primeira} a chegar', a4: 'avisou três vezes que não ia. A reserva estava no nome {dele p}', pl: '{p} avisou que hoje não ia dar. Quando você chegou, já estava lá.', ob: 'um bilhete: “não vou pôr nada”' },
+  guarda: { t: 'guarda tudo: ingresso, bilhete, canudo', ad: 'trouxe uma pasta com todos os ingressos, em ordem, e um canudo de {y0}', a4: 'trouxe a pasta dos ingressos, agora com índice, e pediu o guardanapo de todo mundo', pl: '{p} guardou o guardanapo de hoje. Escreveu a data e a palavra “vento”.', ob: 'um envelope com dezessete ingressos' },
+  desg: { t: 'chega contando uma desgraça', ad: 'chegou contando uma desgraça que, no fim, era com o vizinho', a4: 'contou três desgraças antes de sentar. Nenhuma era deste século', pl: '{p} chegou contando uma tragédia. Vocês ouviram de mão na boca até entender que era a novela.', ob: 'uma receita de remédio vencida' },
+  calado: { t: 'fala pouco, e todo mundo escuta', ad: 'passou a noite quase sem falar. Na sobremesa disse “foi bom”, e a mesa inteira ficou quieta', a4: 'falou duas frases a noite inteira. A segunda foi “eu também”, e alguém precisou de guardanapo', pl: '{p} passou a tarde sem dizer nada. Na hora de ir embora falou uma frase. A turma repetiu a semana inteira.', ob: 'um papel dobrado em oito' },
+  briga: { t: 'discute com máquina', ad: 'discutiu com a máquina do estacionamento e perdeu', a4: 'discutiu com o cardápio de celular e ganhou: trouxeram um de papel', pl: '{p} passou vinte minutos discutindo com a máquina de refrigerante. A máquina ganhou. Tem revanche na sexta.', ob: 'uma ficha que a máquina engoliu e devolveu' },
+  pombo: { t: 'tem medo de pombo', ad: 'trocou de mesa por causa de um pombo', a4: 'pediu mesa longe da janela. Falou em corrente de ar. Era um pombo', pl: 'Um pombo pousou {nlu}. {p} já estava do outro lado da rua, acenando.', ob: 'uma pena, dentro de três sacos' },
+  letra: { t: 'canta a letra errada, com certeza', ad: 'cantou parabéns com a letra errada e convenceu metade da mesa', a4: 'cantou parabéns com a letra errada, e dessa vez a mesa inteira já sabia a versão {dele p}', pl: '{p} cantou uma música inteira com a letra errada. Alguém corrigiu. A versão {dele p} é melhor.', ob: 'uma letra de música, toda errada, passada a limpo' }
 };
 // o seu papel, segundo a turma (pelos traços)
 const EU = [['genio', 'corrige a placa da rua'], ['preguicoso', 'já chega procurando onde sentar'], ['malandro', 'conhece alguém que resolve'], ['timido', 'ri baixo e é quem mais ri'], ['carismatico', 'faz amizade com quem veio reclamar do barulho'], ['encrenqueiro', 'começou, seja lá o que for'],
@@ -392,15 +392,17 @@ const dispara = IG.dispara = (G, i, vagas) => {
 };
 // arco que ficou para trás (preso, viagem, mudou de país, a turma se desfez): some sem alarde
 const desiste = (G, s) => { if (s.arc && (id(G) > 19 || G.year - s.arc.y > 4 || [0, 1, 2].some(i => { const p = acha(s.arc.p[i]); return !p || !p.alive || !(AMIG.includes(p.rel) || PAR.includes(p.rel)); }))) delete s.arc; };
+const fio = k => (B.frescor && B.frescor.fio ? B.frescor.fio(k) : { turma: 12, lata: 15 }[k]); // js/sys/frescor.js: a idade em que começa, 0 se esta vida não tem
 const teen = G => {
   const a = id(G);
-  if (!(G.am && G.am.nm)) { if (podeFormar(G) && B.chance(a === 12 ? 0.75 : a === 13 ? 0.9 : 1)) dispara(G, 'ig_turma', 0); return; }
-  if (!tem(G)) { if (a <= 17) adota(G); return; }
+  const quando = fio('turma'); // nem toda vida tem a turma da adolescência; a de amizades.js continua podendo nascer mais tarde
+  if (!(G.am && G.am.nm)) { if (quando && a >= quando && podeFormar(G)) dispara(G, 'ig_turma', 0); return; }
+  if (!tem(G)) { if (a <= 17 && quando) adota(G); return; }
   const s = st(G);
   desiste(G, s);
   if (euLonge(G)) return;
   const L = IG.lata;
-  if (a >= 15 && a <= 17 && L && L.pode(G) && L.enterra(G)) return;
+  if (fio('lata') && a >= fio('lata') && a <= 17 && L && L.pode(G) && L.enterra(G)) return;
   if (s.arc) {
     const A = ARC[s.arc.k];
     if (G.year - s.arc.y >= (s.arc.du || 1)) { if (A && dispara(G, `ig_${A.k}_2`, 1)) return; }
@@ -552,7 +554,7 @@ const reune = (G, n) => {
   vieram.slice(0, 3).forEach((p, i) => {
     const pf = prof(p), d = PP[s.pp[p.id]], lg = am.lg[p.id];
     if (lg && i > 0) L.push(tx(lg[1] ? `{p} atravessou um oceano e chegou perguntando que horas eram.` : `{p} veio de ${lg[0]} e disse que era caminho.`, { p }));
-    else L.push(tx(`{p}${pf ? ', ' + pf + ',' : ''} ${d ? d.ad : 'não mudou nada, na própria opinião'}.`, { p }));
+    else L.push(tx(`{p}${pf ? ', ' + pf + ',' : ''} ${d ? (n >= 40 && d.a4) || d.ad : 'não mudou nada, na própria opinião'}.`, { p }));
   });
   const mt = fora.filter(p => !p.alive), sm = fora.filter(p => p.alive && SUMIU.includes(p.rel));
   if (mt.length) L.push(tx(mt.length === 1 ? 'Ninguém sentou no lugar {de p}.' : `Ninguém sentou nos lugares de ${lista(mt.map(p => p.first))}.`, { p: mt[0] }));

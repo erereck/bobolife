@@ -180,9 +180,9 @@ B.css(`
 .qt-l li span{flex:none;width:26px;text-align:center;font-size:19px}
 .qt-x .btn{display:block;width:100%;min-height:50px;margin:8px 0 0;background:#fff;color:#1e1b2e;font-size:16px;line-height:1.25;text-align:center}
 .qt-x .btn.esc{background:#ffffff1f;color:#fff}
-.qt-x .btn.pri{background:var(--tom);color:#fff}
+.qt-x .btn.pri{background:var(--tom-d);color:#fff}
 .qt-r{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 8px}
-.qt-r button{width:92px;height:92px;border-radius:50%;background:var(--tom);color:#fff;box-shadow:0 0 0 5px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .1s;margin:8px}
+.qt-r button{width:92px;height:92px;border-radius:50%;background:var(--tom-d);color:#fff;box-shadow:0 0 0 5px #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .1s;margin:8px}
 .qt-r button:active{transform:scale(.92) rotate(-14deg)}
 .qt-r b{font:700 32px/1 var(--f-t)}
 .qt-r small{font:700 13px/1.1 var(--f-t);letter-spacing:1px}

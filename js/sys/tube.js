@@ -434,6 +434,12 @@ const COLLAB_NO = [
   c => `O empresário ${B.gp(c, 'do', 'da')} ${c.name} pediu um "cachê de presença" do tamanho da sua conta bancária. Não rolou.`,
   c => `${c.name} disse que adoraria, "mas a agenda está cheia até ${B.G.year + 3}".`
 ];
+// quem já é famoso leva outro tipo de não
+const COLLAB_NO_F = [
+  c => `${c.name} disse que tem medo de dividir a tela com você e sumir no canto. Era um não.`,
+  c => `O empresário ${B.gp(c, 'do', 'da')} ${c.name} exigiu que o nome dos dois tivesse o mesmo tamanho na capa. O seu tem mais letras. Não rolou.`,
+  COLLAB_NO[2]
+];
 const COLLAB_T = ['24 horas trancados num quarto', 'Quem ri primeiro perde', 'Trocamos de canal por um dia', 'Provando comidas estranhas do mercado', 'Desafio do sotaque', 'Respondendo perguntas sem mentir'];
 TB.collab = async () => {
   const G = B.G, t = G.tube; if (!t) return null;
@@ -444,7 +450,7 @@ TB.collab = async () => {
   B.limit('tb_collab', 1);
   const c = cands[i];
   const p = B.clamp(0.3 + 0.45 * Math.min(1.5, (t.subs + 100) / c.subs) + (G.fame || 0) / 400 + (B.trait('carismatico') ? 0.1 : 0), 0.08, 0.95);
-  if (!B.chance(p)) { B.stat('hap', -2); return { t: P(COLLAB_NO)(c), icon: '📭', c: 'bad' }; }
+  if (!B.chance(p)) { B.stat('hap', -2); return { t: P(B.astro(G) ? COLLAB_NO_F : COLLAB_NO)(c), icon: '📭', c: 'bad' }; }
   const q = TB.score('h', true);
   const g = sub(Math.pow(c.subs, 0.55) * B.randf(1, 5) * Math.pow(q / 60, 1.5) + B.rand(20, 300));
   t.collabs++; t.burnout = B.clamp(t.burnout + 3); B.stat('hap', 3);
@@ -1029,7 +1035,7 @@ B.ev({
 B.ev({
   id: 'tb_tio_curso', min: 13, p: 0.04, cond: has(3000),
   setup: () => { const p = B.pick(B.npcs(['tio', 'primo', 'irmao']).filter(x => x.age >= 18)); return p ? { p } : null; },
-  icon: '🧔', dx: 'O tio que virou coach no canal', title: 'Participação especial',
+  icon: '🧔', dx: 'O parente que virou coach no canal', title: 'Participação especial',
   text: (G, c) => `${B.gp(c.p, 'Seu', 'Sua')} ${B.relName(c.p).toLowerCase()} ${B.first(c.p)} quer aparecer no seu canal pra divulgar o curso ${B.gp(c.p, 'dele', 'dela')} de "${P(['trading de figurinha da Copa', 'investimento em consórcio de jet ski', 'como ganhar dinheiro dormindo (literalmente)', 'coaching quântico de churrasco'])}".`,
   choices: [
     { t: 'Deixar aparecer', fx: (G, c) => { B.bond(c.p, 6); if (B.chance(0.5)) { const g = sub(pct(0.01, 0.04)); return ok(`Virou o vídeo mais engraçado do canal. Ninguém comprou o curso, mas todo mundo pediu parte 2 (${ins(g)}).`); } B.stat('karma', -2); const l = sub(-pct(0.01, 0.03)); return bad(`Seus inscritos acharam que era golpe. Era. ${ins(l)}.`); } },

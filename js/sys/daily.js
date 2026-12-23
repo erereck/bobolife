@@ -11,6 +11,7 @@ B.css(`
 .dy-nm{font:600 24px/1.1 var(--f-t);margin:0 0 4px}
 .dy-sub{color:var(--tx2);font-weight:700;font-size:14px;margin:0 0 6px}
 .dy-tr{margin:4px 0 8px}
+.dy-tm{font-weight:700;font-size:15px;line-height:1.35;margin:6px 8px 8px}
 .dy-goal{background:var(--sun);color:var(--ink);border-radius:16px;padding:10px 12px;margin:8px 2px 10px;box-shadow:0 0 0 3px var(--ink)}
 .dy-goal small{display:block;font:800 11px var(--f-b);letter-spacing:.08em;opacity:.75}
 .dy-goal b{display:block;font:600 19px/1.2 var(--f-t);margin:2px 0}
@@ -53,9 +54,41 @@ DY.withSeed = (seed, fn) => {
   try { return fn(); } finally { Math.random = orig; }
 };
 
+// ---------- calendário: que dia é hoje, de verdade ----------
+// CAL.relogio é a ÚNICA porta do relógio para as datas (js/sys/datas*.js também): para testar, troque-a. Nada daqui entra numa vida em andamento
+const CAL = B.sys.calendario = { relogio: () => new Date() };
+// relógio impossível, ou de antes de o jogo existir: null, e ninguém enfeita nada
+CAL.agora = () => { try { const d = CAL.relogio(), y = d.getFullYear(); return y >= 2026 && y < 2200 ? d : null; } catch (e) { return null; } };
+const nDia = CAL.num = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+CAL.semana = (y, m, d) => (nDia(y, m, d) + 4) % 7; // 0 = domingo
+CAL.pascoa = y => {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - (c % 4)) % 7, z = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  return [Math.floor(z / 31), (z % 31) + 1]; // [mês, dia]
+};
+// { k: a data, i: em que dia dela estamos (0 = o primeiro) } ou null. Quando duas caem juntas, ganha a mais rara
+CAL.qual = (y, m, d) => {
+  const s = CAL.semana(y, m, d), [pm, pd] = CAL.pascoa(y), p = nDia(y, m, d) - nDia(y, pm, pd), md = m * 100 + d, dom2 = !s && d > 7 && d < 15, carn = p >= -50 && p <= -46, e = (k, i = 0) => ({ k, i });
+  if (md >= 1220 && md <= 1226) return e('natal', d - 20);
+  if (md >= 1230) return e('virada', d - 30);
+  if (md <= 102) return e('virada', d + 1);
+  if (md > 1226) return e('reis', d - 27);
+  if (md <= 106) return e('reis', d);
+  if (md === 229) return Object.assign(e('bissexto'), { carn });
+  if (carn) return e('carnaval', p + 50);
+  if (md === 401) return e('abril');
+  if (p >= -2 && p <= 0) return e('pascoa', p + 2);
+  if (dom2 && m === 5) return e('maes');
+  if (dom2 && m === 8) return e('pais');
+  if (md === 612) return e('namorados');
+  if (d === 13 && s === 5) return e('sexta13');
+  if (md >= 613 && md <= 630) return e('junina', d - 13);
+  const k = { 907: 'patria', 1012: 'criancas', 1031: 'saci', 1212: 'niver' }[md];
+  return k ? e(k) : null;
+};
+
 // ---------- datas (locais) ----------
 const pad = n => String(n).padStart(2, '0');
-DY.key = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+DY.key = (d = CAL.agora() || new Date(2026, 0, 1)) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 DY.today = () => DY.key();
 const parse = k => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const shift = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return DY.key(d); };
@@ -205,6 +238,29 @@ DY.pickGoal = (key, sp) => {
   for (let i = 0; i < n; i++) { const g = goal(order[(pos + i) % n]); if (!g.ok || safe(() => g.ok(sp), true)) return g.id; }
   return order[pos];
 };
+// nas datas grandes o bebê do dia nasce na data: t frase, m metas que combinam, n nome [dele, dela], c cidades. Sai da chave do dia, igual para todo mundo
+const TEMA = {
+  vespera: { t: 'Parto às 23h58 do dia 24. A ceia esfriou, e a família nunca deixou isso passar.', m: ['familia', 'kids4', 'feliz'] },
+  natal: { t: 'Natal, em Natal, e o nome é {Natalino|Natália}. Um presente por ano, valendo pelos dois.', m: ['familia', 'santo', 'neto'], n: ['Natalino', 'Natália'], c: ['Natal'] },
+  fim: { t: 'Parto às 23h59 de 31 de dezembro. No segundo minuto de vida, já era outro ano.', m: ['viagens', 'zerado', 'feliz'] },
+  ano: { t: 'Primeiro bebê do ano na cidade. Saiu no jornal com a touca torta.', m: ['idoso90', 'sonho', 'seguidores'] },
+  carnaval: { t: 'Parto em pleno carnaval. Quem atendeu estava de pirata.', m: ['cas3', 'feliz', 'estrela', 'solteiro'], c: ['Salvador', 'Recife', 'Rio de Janeiro'] },
+  bissexto: { t: '29 de fevereiro. Aos oitenta, vão ter sido vinte bolos.', m: ['idoso90', 'neto'] },
+  abril: { t: 'Primeiro de abril. Metade da família só acreditou no dia 2.', m: ['santo', 'vilao', 'estrela'] },
+  maes: { t: 'Dia das Mães. O presente chegou às quatro da manhã, gritando.', m: ['kids4', 'neto', 'familia'] },
+  namorados: { t: 'Doze de junho. Nunca vai achar mesa em restaurante no próprio aniversário.', m: ['solteiro', 'cas3', 'recasou'], n: ['Valentim', 'Valentina'] },
+  joao: { t: 'Noite de São João. Veio ao mundo com uma sanfona na sala ao lado.', m: ['kids4', 'familia', 'mestre'], n: ['João', 'Joana'], c: ['Caruaru'] },
+  sexta13: { t: 'Sexta-feira 13, quarto 13. Contaram os dedinhos duas vezes.', m: ['idoso90', 'noprison85'] },
+  patria: { t: 'Sete de setembro, com fanfarra na porta da maternidade. Dormiu até o bumbo.', m: ['eleito', 'concurso'] },
+  criancas: { t: 'Dia das Crianças. Levou a data a sério, como se vê pela meta.', m: ['semtrabalho'] },
+  saci: { t: 'Dia do Saci. No mesmo minuto, sumiu um sapato da maternidade.', m: ['vilao', 'negativo', 'solteiro'] },
+  niver: { t: 'Doze de dezembro, aniversário do BoboLife. Coincidência, segundo o BoboLife.', m: ['zerado', 'sonho'] }
+};
+const temaDe = key => {
+  const [y, m, d] = key.split('-').map(Number), f = CAL.qual(y, m, d); if (!f) return null;
+  const k = f.k === 'natal' ? (d === 24 ? 'vespera' : d === 25 ? 'natal' : '') : f.k === 'virada' ? (d === 31 ? 'fim' : d === 1 ? 'ano' : '') : f.k === 'junina' ? (d === 24 ? 'joao' : '') : f.k === 'carnaval' && f.i > 3 ? '' : f.k;
+  return TEMA[k] ? Object.assign({ y, d, mes: m }, TEMA[k]) : null;
+};
 const cache = {};
 DY.spec = key => {
   key = validKey(key) ? key : DY.today();
@@ -220,7 +276,14 @@ DY.spec = key => {
       const av = B.avGen();
       return { date: key, g, country, city, first, last, cls, traits, av };
     });
-    sp.goal = DY.pickGoal(key, sp);
+    const T = temaDe(key);
+    if (T) {
+      if (T.c) { if (sp.country !== 'BR') [sp.first, sp.last] = DY.withSeed('dt|' + key, () => [B.firstName(sp.g, 'BR'), B.lastName('BR')]); sp.country = 'BR'; sp.city = T.c[(T.y + T.d) % T.c.length]; }
+      if (T.n) sp.first = T.n[sp.g === 'f' ? 1 : 0];
+      sp.birth = { d: T.d, m: T.mes }; sp.tema = gx(T.t, sp.g);
+    }
+    const mt = T && T.m.map((_, i) => goal(T.m[(T.y + T.d + i) % T.m.length])).find(g => g && (!g.ok || safe(() => g.ok(sp), true)));
+    sp.goal = mt ? mt.id : DY.pickGoal(key, sp);
     cache[key] = sp;
   }
   return JSON.parse(JSON.stringify(cache[key]));
@@ -271,6 +334,7 @@ const mark = (G, sp) => {
   G.daily = { date: sp.date, goal: sp.goal, done: false, at: null, try: e.tries, cs: [G.country] };
   G.me.av = Object.assign({}, sp.av);
   const g = goal(sp.goal);
+  if (sp.tema) B.log(sp.tema);
   B.log(`📅 Vida do dia ${dm(sp.date)}: hoje todo mundo nasceu exatamente como você. Meta: ${g.icon} ${DY.gname(g, G.me.g)}.`, 'big');
   prune();
   B.saveMeta();
@@ -284,7 +348,7 @@ DY.start = key => {
   // a família inteira (pais, irmãos, atributos, aniversário) também sai igual para todo mundo: o nascimento roda com a semente do dia
   B.newLife = function (o) {
     B.newLife = orig;
-    G = DY.withSeed('bobolife-daily-life|' + sp.date, () => orig.call(this, o));
+    G = DY.withSeed('bobolife-daily-life|' + sp.date, () => orig.call(this, sp.birth ? Object.assign({}, o, { birth: sp.birth }, /-02-29$/.test(sp.date) ? { year: +sp.date.slice(0, 4) } : {}) : o));
     try { mark(G, sp); } catch (e) { console.error('daily mark', e); }
     return G;
   };
@@ -423,7 +487,7 @@ B.DEATH.push({
 
 // ---------- tela inicial ----------
 const untilMidnight = () => {
-  const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+  const n = CAL.agora() || new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
   const min = Math.max(1, Math.round((m - n) / 60000)), h = Math.floor(min / 60);
   return h ? `${h}h${pad(min % 60)}` : `${min} min`;
 };
@@ -439,7 +503,7 @@ DY.open = async () => {
   const tr = sp.traits.map(t => B.TRAITS[t] ? `<span class="trait" title="${esc(B.TRAITS[t].d)}">${B.TRAITS[t].icon} ${esc(traitName(t, sp.g))}</span>` : '').join('');
   const html = `<div class="dy-card"><div class="dy-nm">${esc(sp.first + ' ' + sp.last)}</div>`
     + `<div class="dy-sub">${sp.g === 'f' ? 'Menina' : 'Menino'} · ${C.flag} ${esc(sp.city)}, ${esc(C.name)} · família ${esc(cls)}</div>`
-    + `<div class="dy-tr">${tr}</div>`
+    + (sp.tema ? `<div class="dy-tm">${esc(sp.tema)}</div>` : '') + `<div class="dy-tr">${tr}</div>`
     + `<div class="dy-goal"><small>META DO DIA</small><b>${g.icon} ${esc(DY.gname(g, sp.g))}</b><em>${g.when === 'death' ? 'Avaliada na hora da morte' : 'Vale a qualquer momento da vida'}</em></div>`
     + (e && e.done ? `<div class="dy-ok">✅ Você já cumpriu a meta de hoje (aos ${esc(e.at != null ? e.at : e.age)} anos). Jogar de novo é só pela glória.</div>` : e && e.tries ? `<div class="dy-st">Tentativas hoje: ${esc(e.tries)}</div>` : '')
     + `<div class="dy-st">🔥 Sequência: ${st} dia${st === 1 ? '' : 's'} · 🏅 ${tot} meta${tot === 1 ? '' : 's'} cumprida${tot === 1 ? '' : 's'}</div>`

@@ -638,13 +638,13 @@ B.ev({
 B.ev({
   id: 'rl_ninho_vazio', min: 42, max: 75, p: 0.08,
   cond: () => { const ks = B.kids(); return !!B.spouse() && ks.length > 0 && ks.every(k => k.age >= 18); },
-  setup: () => { const p = B.spouse(); return p ? { p } : null; },
+  setup: () => { const p = B.spouse(), ks = B.kids(); return p ? { p, k: ks.length === 1 ? ks[0] : null } : null; },
   icon: '🪺', title: 'Ninho vazio',
-  text: (G, c) => `Os filhos cresceram e a casa ficou silenciosa demais. Você e ${B.first(c.p)} se olharam no sofá: "E agora, o que a gente faz?"`,
+  text: (G, c) => `${c.k ? `${B.first(c.k)} cresceu` : 'Os filhos cresceram'} e a casa ficou silenciosa demais. Você e ${B.first(c.p)} se olharam no sofá: "E agora, o que a gente faz?"`,
   choices: [
     { t: (G, c) => `Aprender dança de salão ${B.gpar(c.p, 'juntos', 'juntas')}`, fx: (G, c) => { B.bond(c.p, 10); B.stat('hea', 2); B.stat('hap', 6); B.skill('danca', 5); return { t: 'Vocês pisaram no pé um do outro por três meses. No quarto mês, ganharam um concurso de forró no clube. O professor chorou.', c: 'good' }; } },
-    { t: 'Adotar um pet', fx: (G, c) => { const sp = B.pick(['Cachorro', 'Gato']); const pet = B.addPet({ species: sp, age: B.rand(0, 3) }); B.stat('hap', 8); B.bond(c.p, 4); return { t: `Vocês adotaram ${pet.first}, ${sp === 'Gato' ? B.gp(pet, 'um gato', 'uma gata') : B.gp(pet, 'um cachorro', 'uma cachorra')} de abrigo. Em uma semana, ${pet.first} já tinha mais fotos no celular que os filhos.`, c: 'good' }; } },
-    { t: 'Transformar o quarto dos filhos em academia', fx: () => { B.stat('hap', 5); B.stat('hea', 3); B.kids().forEach(k => B.bond(k, -2)); return 'Em 48 horas, o quarto virou academia. Os filhos ficaram ofendidos. A esteira virou cabide em duas semanas.'; } }
+    { t: 'Adotar um pet', fx: (G, c) => { const sp = B.pick(['Cachorro', 'Gato']); const pet = B.addPet({ species: sp, age: B.rand(0, 3) }); B.stat('hap', 8); B.bond(c.p, 4); return { t: `Vocês adotaram ${pet.first}, ${sp === 'Gato' ? B.gp(pet, 'um gato', 'uma gata') : B.gp(pet, 'um cachorro', 'uma cachorra')} de abrigo. Em uma semana, ${pet.first} já tinha mais fotos no celular que ${c.k ? B.first(c.k) : 'os filhos'}.`, c: 'good' }; } },
+    { t: (G, c) => `Transformar o quarto ${c.k ? `de ${B.first(c.k)}` : 'dos filhos'} em academia`, fx: (G, c) => { B.stat('hap', 5); B.stat('hea', 3); B.kids().forEach(k => B.bond(k, -2)); return `Em 48 horas, o quarto virou academia. ${c.k ? `${B.first(c.k)} se ofendeu` : 'Os filhos ficaram ofendidos'}. A esteira virou cabide em duas semanas.`; } }
   ]
 });
 
@@ -812,7 +812,7 @@ B.ev({
   icon: '🙈', title: 'Encontro às cegas',
   text: (G, c) => `${Quem(c.f)} jura que tem "a pessoa perfeita" pra você e já marcou um encontro às cegas. "Confia em mim", disse ${ele(c.f)}, que nunca acertou nem o sabor da pizza.`,
   choices: [
-    { t: 'Ir ao encontro', fx: (G, c) => { const r = Math.random(); if (r < 0.4) { B.G.npcs.push(c.n); c.n.rel = 'namorado'; c.n.together = 0; c.n.bond = 62; B.bond(c.f, 8); B.stat('hap', 10); B.memory(`Começou a namorar ${c.n.first} (encontro às cegas)`, '🙈'); return { t: `${c.n.first} chegou atrasad${o(c.n)}, derrubou o guardanapo e riu de si mesm${o(c.n)}. Você se encantou na hora. ${B.first(c.f)} vai cobrar o crédito pelo resto da vida.`, c: 'good' }; } if (r < 0.75) { B.stat('hap', -3); return { t: `${c.n.first} passou o jantar inteiro falando do ex. E do ex do ex. Você pediu a conta antes da sobremesa.`, c: 'bad' }; } B.G.npcs.push(c.n); c.n.rel = 'amigo'; B.stat('hap', 3); return `Vocês não se apaixonaram, mas descobriram que torcem pro mesmo time. Viraram parceiros de estádio.`; } },
+    { t: 'Ir ao encontro', fx: (G, c) => { const r = Math.random(); if (r < B.tarda(0.4)) { B.G.npcs.push(c.n); c.n.rel = 'namorado'; c.n.together = 0; c.n.bond = 62; B.bond(c.f, 8); B.stat('hap', 10); B.memory(`Começou a namorar ${c.n.first} (encontro às cegas)`, '🙈'); return { t: `${c.n.first} chegou atrasad${o(c.n)}, derrubou o guardanapo e riu de si mesm${o(c.n)}. Você se encantou na hora. ${B.first(c.f)} vai cobrar o crédito pelo resto da vida.`, c: 'good' }; } if (r < 0.75) { B.stat('hap', -3); return { t: `${c.n.first} passou o jantar inteiro falando do ex. E do ex do ex. Você pediu a conta antes da sobremesa.`, c: 'bad' }; } B.G.npcs.push(c.n); c.n.rel = 'amigo'; B.stat('hap', 3); return `Vocês não se apaixonaram, mas descobriram que torcem pro mesmo time. Viraram parceiros de estádio.`; } },
     { t: 'Recusar educadamente', fx: (G, c) => { B.bond(c.f, -2); return `${B.first(c.f)} ficou chatead${o(c.f)}. Diz que "a pessoa perfeita" agora namora outra pessoa. Que pena (ou não).`; } },
     { t: 'Mandar o primo no seu lugar', sub: 'caos', fx: (G, c) => { B.stat('hap', 4); B.bond(c.f, -3); return `Você mandou seu primo no seu lugar. Ele está com ${c.n.first} até hoje. Você vai ser ${B.g('padrinho', 'madrinha')} do casamento.`; } }
   ]
@@ -958,7 +958,7 @@ B.ev({
 B.ev({
   id: 'rl_irmao_sofa', min: 18, max: 60, p: 0.04,
   cond: () => casa(),
-  setup: () => { const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18 && !x.royal)); return s ? { s } : null; }, // irmão da realeza (que pode ser o monarca) não pede sofá
+  setup: () => { const s = pickOf(B.npcs('irmao').filter(x => x.age >= 18 && !x.royal && !x.married)); return s ? { s } : null; }, // irmão da realeza (que pode ser o monarca) não pede sofá
   icon: '🛋️', title: 'Uns dias no sofá',
   text: (G, c) => `${Quem(c.s)} brigou com ${B.pick(['o senhorio', 'quem dividia o apê', 'a vida'])} e pediu pra ficar "uns dias" no seu sofá. Chegou com uma mochila, um violão e um peixe beta chamado Godofredo.`,
   choices: [

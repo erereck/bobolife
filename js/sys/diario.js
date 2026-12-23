@@ -262,12 +262,14 @@ const SUMIU = [
   l => `Você e ${l} foram parando de se falar, sem briga nem despedida.`,
   l => `O "vamos marcar" com ${l} ficou só no "vamos marcar". O contato se perdeu.`,
   l => `A última mensagem que você mandou para ${l} foi "saudades, hein!". Ninguém marcou nada, e o contato se perdeu.`,
-  l => `Você percebeu que não fala com ${l} há meses. Faltou assunto, sobrou preguiça, e o contato se perdeu.`
+  l => `Você percebeu que não fala com ${l} há meses. Faltou assunto, sobrou preguiça, e o contato se perdeu.`,
+  l => `Você ainda sabe de cor o telefone de ${l}, mas perdeu o motivo para ligar. O contato foi junto.`,
+  l => `Cada ano você e ${l} respondem mais devagar. Neste, ninguém respondeu, e o contato se perdeu.`
 ];
 const JUNTA = [
   [/^Você foi diagnosticad[oa] com (.+)\.$/, l => `Você foi diagnosticad${B.o()} com ${l}.`],
   [/^Mensalidades de (.+? de .+?: R\$.+) este ano\.$/, l => `Mensalidades do ano: ${l.replace(/: (R\$ [\d.,]+( mi| bi)?)/g, ' ($1)')}.`],
-  [/^Você e (.+) perderam o contato\.$/, l => SUMIU[B.fresco('sumiu', [0, 1, 2, 3, 4])](l), 1],
+  [/^Você e (.+) perderam o contato\.$/, l => SUMIU[B.fresco('sumiu', SUMIU.map((_, i) => i))](l), 1],
   [/^(?:Você se recuperou|Alta médica: você está livre|Exame limpo: nem sinal|Página virada: você se curou) de ((?!catarata).+)\.$/, l => `Você se recuperou de ${l}.`]
 ];
 const junta = its => {

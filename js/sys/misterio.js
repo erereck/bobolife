@@ -394,7 +394,7 @@ const descobre = (G, c, morto) => {
 const abreCaso = (G, c, pre) => {
   const m = st(G), x = ctx(G, c), k = cs(c);
   m.c = c; m.n++;
-  const dica = m.dk ? '' : G.me.age < 13 ? ' Você pegou a cortiça da cozinha e uma caixa de alfinetes: o quadro está em Ações.' : ' Você pendurou um quadro de cortiça atrás da porta: está em Ações.';
+  const dica = m.dk ? '' : G.me.age < 13 ? ' Você pegou a cortiça da cozinha e uma caixa de alfinetes: o quadro está em Ações.' : B.freshPick('mq_dk', [' Você pendurou um quadro de cortiça atrás da porta: está em Ações.', ' Em casa você disse que a cortiça era para recados. O quadro está em Ações.', ' Você gastou meio rolo de barbante num quadro de cortiça, e ele está em Ações.']);
   m.dk = 1;
   B.log((pre || '') + (c.cn ? `Deu no jornal de ${c.cn}, onde você já morou. ` : '') + T(k.abre, x) + dica);
 };
@@ -935,7 +935,7 @@ B.css(`
 .mq-fi i{font-style:normal;flex:none;width:20px;text-align:center}
 .mq-bs{display:flex;gap:7px}
 .mq-b{flex:1;min-height:46px;border-radius:13px;background:var(--bg2);border:1.5px solid var(--line);font:600 14px/1.1 var(--f-t);color:var(--tx);padding:6px 4px}
-.mq-b.p{background:var(--tom);border-color:var(--tom);color:#fff}
+.mq-b.p{background:var(--tom-d);border-color:var(--tom-d);color:#fff}
 .mq-b:disabled,.mq-m:disabled{opacity:.48}
 .mq-ms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .mq-m{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;text-align:left;min-height:58px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);padding:8px 10px;color:var(--tx)}

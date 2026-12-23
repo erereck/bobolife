@@ -30,9 +30,10 @@ const lkOf = x => (x && (x.lic === 'moto' || /moto/i.test(x.name || ''))) ? 'mot
 const ehMoto = x => lkOf(x) === 'moto';
 // artigo pelo nome do veículo: "a Moto 150cc usada", "a Picape cabine dupla", "o Fuscobo 1978"
 const fem = x => /^(moto|picape|limusine|van|kombi|caminhonete|lambreta|scooter)/i.test((x && x.name) || '');
-const oV = x => (fem(x) ? 'a ' : 'o ') + x.name;
-const doV = x => (fem(x) ? 'da ' : 'do ') + x.name;
-const noV = x => (fem(x) ? 'na ' : 'no ') + x.name;
+const nmV = x => String(x.name).replace(/ 0km$| \([^)]*\)$/, '');
+const oV = x => (fem(x) ? 'a ' : 'o ') + nmV(x);
+const doV = x => (fem(x) ? 'da ' : 'do ') + nmV(x);
+const noV = x => (fem(x) ? 'na ' : 'no ') + nmV(x);
 const OV = x => B.cap(oV(x));
 const veics = G => (G.assets || []).filter(a => a.kind === 'carro' && a.cat !== 'bike');
 const naRua = G => veics(G).filter(a => !a.vlPatio);

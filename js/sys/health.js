@@ -20,7 +20,7 @@ const VOLTA = { apendicite: 99, caxumba: 99, catapora: 99, catarata: 99, calvici
 
 // doenças leves (sem diagnóstico formal no diário): frases variadas, sorteadas sem repetir na vida
 const LEVE = {
-  gripe: () => [`Você pegou uma gripe daquelas: três dias de cama, chá com mel e ${B.age() < 18 ? 'novela da tarde com a família' : 'atestado amassado no bolso'}.`, 'Gripe forte: você passou uma semana espirrando em sequências de sete, como quem conta.', 'A gripe que estava rodando a cidade chegou em você. Você perdeu o paladar e a dignidade, nessa ordem.', 'Gripe: febre, cobertor no calor de 30 graus e uma canja que resolveu mais que o remédio.', 'Você ficou gripad' + B.o() + ' e descobriu que o lenço de papel acaba sempre na hora errada.', 'Uma gripe te derrubou por quatro dias. No quinto, você jurou que nunca mais sairia de cabelo molhado. Mentira.'],
+  gripe: () => [`Você pegou uma gripe daquelas: três dias de cama, chá com mel e ${B.G.prison ? 'cobertor fino dobrado em três' : B.age() < 18 ? 'novela da tarde com a família' : B.G.job && !B.G.job.custom ? 'atestado amassado no bolso' : 'novela da tarde no sofá'}.`, 'Gripe forte: você passou uma semana espirrando em sequências de sete, como quem conta.', 'A gripe que estava rodando a cidade chegou em você. Você perdeu o paladar e a dignidade, nessa ordem.', 'Gripe: febre, cobertor no calor de 30 graus e uma canja que resolveu mais que o remédio.', 'Você ficou gripad' + B.o() + ' e descobriu que o lenço de papel acaba sempre na hora errada.', 'Uma gripe te derrubou por quatro dias. No quinto, você jurou que nunca mais sairia de cabelo molhado. Mentira.'],
   resfriado: () => ['Um resfriado chato: nariz entupido de um lado só, que trocava de lado quando você deitava.', 'Você passou uma semana resfriad' + B.o() + ', falando "bom dia" com voz de taquara rachada.', 'Resfriado de troca de estação: espirro, coriza e uma caixa de lenço que virou sua melhor amiga.', 'Você pegou um resfriado no ar-condicionado e passou o resto do mês culpando o ar-condicionado.', 'Nariz vermelho, garganta arranhando: o resfriado anual chegou, pontual como boleto.']
 };
 // quem leva a criança ao médico: só quem está presente (pai que sumiu não leva)
@@ -91,7 +91,7 @@ B.on('year', G => {
     if ((id === 'depressao' || id === 'ansiedade') && me.hap < 30) pp *= 4;
     if (id === 'osteoporose' && me.g === 'f') pp *= 1.8;
     if (id === 'diabetes' && G.flags.junk) pp *= 2;
-    if (id === 'dengue' && G.country !== 'BR') pp *= 0.2;
+    if (id === 'dengue' && G.country !== 'BR') pp *= B.sys.travel && B.sys.travel.frio && B.sys.travel.frio(G) ? 0 : 0.2; // mosquito não mora na neve
     if (B.chance(pp)) {
       if (LEVE[id]) { // gripe e resfriado: pegam sem o "diagnosticado" de sempre; uma frase variada no máximo a cada 3 anos
         n++;

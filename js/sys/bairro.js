@@ -4,7 +4,7 @@
    você sem pedir nada: no máximo uma linha do diário a cada dois anos (B.cor) e, de tempos em tempos, uma cena com escolha, que OCUPA
    a vaga de um popup avulso já sorteado (a conta de popups do ano não sobe). O resto da história fica na tela "A rua", em Bens.
    Quem se muda muda de rua; a rua antiga continua andando sozinha e é atualizada quando você volta.
-   Aos 8 anos você mexe em uma coisa da rua. Ela fica (s.o) e reaparece em eco, na volta, no desenho e na tela de morte.
+   Entre os 7 e os 10 anos, em parte das vidas (B.frescor.fio), você mexe em uma coisa da rua. Ela fica (s.o) e reaparece em eco, na volta, no desenho e na tela de morte.
 
    G.bz = { r: [ruas], i: rua atual (-1 sem rua), o: o feito dos oito anos, c: {cena: ano}, uc: ano da última cena, ul: ano da última linha,
             eu: o que a rua já comentou da sua vida, pa: o feito de quem veio antes de você }
@@ -21,6 +21,8 @@ const UI = () => B.ui, esc = s => B.esc(s), LOTES = [0, 1, 2, 3, 5], CH = p => B
 const st = (G = B.G) => { if (!G.bz || typeof G.bz !== 'object') G.bz = {}; const s = G.bz; if (!Array.isArray(s.r)) s.r = []; if (!s.c) s.c = {}; if (s.i == null) s.i = -1; return s; };
 BZ.st = st;
 const fresco = (k, L) => (B.fresco ? B.fresco(k, L) : B.pick(L));
+const fio = () => (B.frescor && B.frescor.fio ? B.frescor.fio('rua') : 8); // a idade em que esta vida mexe na rua (0: não mexe), js/sys/frescor.js
+const idadeO = (G, o) => (o && o.y != null ? o.y - G.birthYear : 8);
 
 // ======================================================================
 // TEXTO: fichas com artigo, preposição e gênero
@@ -28,7 +30,7 @@ const fresco = (k, L) => (B.fresco ? B.fresco(k, L) : B.pick(L));
 const ART = { d: ['do ', 'da '], n: ['no ', 'na '], a: ['ao ', 'à '] }, SEM = { d: 'de ', n: 'em ', a: 'a ' };
 const T = BZ.T = (s, v) => String(s).replace(/\{([A-Za-z]+\d?)(?::([^|}]*)\|([^}]*))?\}/g, (m, k, a, b) => {
   if (a != null) return (/^[A-Z]{2}$/.test(k) ? v[k[0]] && v[k[1]] && v[k[0]].g === 'f' && v[k[1]].g === 'f' : v[k] && v[k].g === 'f') ? b : a;
-  const q = v[k]; if (q != null) return typeof q === 'object' ? (q.art ? (q.g === 'f' ? 'a ' : 'o ') : '') + q.n : q;
+  const q = v[k] ?? (k === 'i8' ? 8 : null); if (q != null) return typeof q === 'object' ? (q.art ? (q.g === 'f' ? 'a ' : 'o ') : '') + q.n : q;
   let x = k.match(/^([dna])([A-Z])(1?)$/);
   if (x && v[x[2]]) { const o = v[x[2]]; return (o.art || o.t || x[3] ? ART[x[1]][o.g === 'f' ? 1 : 0] : SEM[x[1]]) + (x[3] ? o.f : o.n); }
   x = k.match(/^([A-Z])1$/); if (x && v[x[1]]) return v[x[1]].f;
@@ -179,7 +181,7 @@ const ate = (G, r) => { for (let y = (r.ys || G.year) + 1; y <= G.year; y++) pas
 const sai = (G, r) => { r.y1 = G.year; const h = r.h[5]; if (h && h.nb) { delete h.nb; delete h.kd; } };
 // save de antes desta versão: quem já passou dos 8 ganha a rua da infância (e um degrau gasto)
 const antiga = (G, s, k) => {
-  const t = B.sys.travel, co = (t && t.born && t.born(G)) || G.country, nt = (G.cd && G.cd.natal) || G.city, kp = /^p@/.test(k || '') && co === G.country ? k : 'p@' + nt, r = nova(G, kp, { co }); s.r.push(r); s.o = { k: 'degrau', y: G.birthYear + 8, i: 4, I: inicial(G), D: r.d[0] };
+  const t = B.sys.travel, co = (t && t.born && t.born(G)) || G.country, nt = (G.cd && G.cd.natal) || G.city, kp = /^p@/.test(k || '') && co === G.country ? k : 'p@' + nt, r = nova(G, kp, { co }); s.r.push(r); if (fio()) s.o = { k: 'degrau', y: G.birthYear + 8, i: 4, I: inicial(G), D: r.d[0] };
   if (kp !== k) { const y1 = G.birthYear + Math.max(18, Math.min(G.me.age, 21)); for (let y = r.ys + 1; y <= y1; y++) passa(G, r, y); r.ys = y1; r.y1 = y1; }
 };
 const entra = G => {
@@ -223,7 +225,7 @@ const ecos = G => {
   if (!(e & 4) && o.m && O.x && G.year - o.m >= O.x[0] && CH(0.4)) return { b: 4, t: T(O.x[1], v) };
   return null;
 };
-const vOito = (G, r) => { const s = st(G), o = s.o || {}, h = r.h[o.i], z = antigo(G, r), v = base(G, r); v.I = o.I || ''; if (o.K) v.K = pes(G, r, o.K); v.n = o.y != null ? G.year - o.y : 0; if (o.D) v.D = o.D; v.A = h && h.p ? pes(G, r, h.p) : z ? pes(G, r, z) : { n: 'Um vizinho', g: 'm', f: 'vizinho' }; v.Z = z ? pes(G, r, z) : v.A; return v; };
+const vOito = (G, r) => { const s = st(G), o = s.o || {}, h = r.h[o.i], z = antigo(G, r), v = base(G, r); v.I = o.I || ''; if (o.K) v.K = pes(G, r, o.K); v.n = o.y != null ? G.year - o.y : 0; v.i8 = idadeO(G, o); if (o.D) v.D = o.D; v.A = h && h.p ? pes(G, r, h.p) : z ? pes(G, r, z) : { n: 'Um vizinho', g: 'm', f: 'vizinho' }; v.Z = z ? pes(G, r, z) : v.A; return v; };
 B.on('year', G => {
   if (!G || !G.me || G.dead) return; const s = st(G);
   if (G.prison) { (s.eu || (s.eu = {})).pr = 1; }
@@ -234,7 +236,7 @@ B.on('year', G => {
   const ev = r.ys < y ? passa(G, r, y) : []; r.ys = y; meuNegocio(G, r);
   if (G.me.age < 5) return;
   // cena que nasce do que aconteceu
-  for (const e of ev) { if (e.c === 'he' && G.me.age >= 16) s.pt = { i: e.i, y }; if (e.m && e.tp === 'fof' && e.c !== 'he' && G.me.age >= 14 && !s.c.bz_caderno) { s.cd = { A: enc(e.v.A), y }; e.x = 1; } }
+  for (const e of ev) { if (e.c === 'he' && G.me.age >= 16) s.pt = { i: e.i, y }; if (e.m && e.tp === 'fof' && e.c !== 'he' && G.me.age >= 14 && !s.c.bz_caderno && CH(0.6)) { s.cd = { A: enc(e.v.A), y }; e.x = 1; } }
   if (r.vo != null && r.vo >= 3 && !(s.eu && s.eu.pr)) { const n = r.vo, z = antigo(G, r), ult = LOTES.map(i => r.h[i]).filter(Boolean).flatMap(h => h.hs.filter(x => x[0] > y - n)).sort((a, b) => b[0] - a[0])[0]; delete r.vo; if (z) linha('volta', 4, `Você voltou para a ${nomeRua(r)}, ${B.anos(n)} depois. ${T(B.freshPick ? B.freshPick('bz_viz', X.VIS_Z) : X.VIS_Z[0], { Z: pes(G, r, z), n: G.me.age })}${ult ? ' ' + lePasso(r, ult) : ''}`); return; }
   delete r.vo;
   const eu = daVida(G, r); if (eu) return void linha(eu.k, 4, eu.t);
@@ -258,7 +260,7 @@ const meuNegocio = (G, r) => {
 };
 
 // ======================================================================
-// CENAS: no máximo uma a cada oito anos, sempre no lugar de um popup avulso
+// CENAS: no máximo três por vida, com 14 anos entre uma e outra, sempre no lugar de um popup avulso
 // ======================================================================
 const C = BZ.C = [], POR = {};
 const cena = d => {
@@ -272,7 +274,7 @@ const lutoAgora = G => G.npcs.some(p => !p.alive && p.deathYear === G.year && ['
 const doAno = G => {
   if (!G || G.dead || G.prison || B.away() || G.me.age < 7) return null; const s = st(G), L = C.filter(d => serve(G, d)); if (!L.length) return null;
   const p = L.filter(d => d.pri).sort((a, b) => b.pri - a.pri)[0]; if (p) return p.id;
-  if ((s.nc || 0) >= 5 || G.year - (s.uc ?? -99) < 8 || lutoAgora(G) || !CH(0.3)) return null; const N = L.filter(d => !d.pri); return N.length ? fresco('bz_cn', N.map(d => d.id)) : null;
+  if ((s.nc || 0) >= 3 || G.year - (s.uc ?? -99) < 14 || lutoAgora(G) || !CH(0.3)) return null; const q = CF && CF.cota && CF.cota('rua', C.filter(d => !d.pri).map(d => d.id), 3), N = L.filter(d => !d.pri && (!q || q.includes(d.id))); return N.length ? fresco('bz_cn', N.map(d => d.id)) : null;
 };
 const MORNO = /^(rz|a|pt|md|wk|hm_nb|hol|k|sc|cr|ol|sn|p|ph|es|ya|gr)_/;
 const CF = B.frescor;
@@ -282,7 +284,7 @@ if (CF && CF.sorteia) {
     const r = s0.apply(this, arguments);
     try {
       const G = B.G, id = doAno(G), e = id && POR[id]; if (!e) return r; const d = C.find(x => x.id === id);
-      if (d.ja) e.p = 1; // só acontece aos 8: passa na conta do quintal.js, que segura a segunda cena comum do ano
+      if (d.ja) e.p = 1; // só acontece num ano da infância: passa na conta do quintal.js, que segura a segunda cena comum do ano
       const solto = x => x.choices && !x.chain && !x.bz && !x.vhCena && (x.p ?? 0.05) < 0.3 && !/_[2-9]$/.test(x.id);
       let i = r.findIndex(x => solto(x) && MORNO.test(x.id)); if (i < 0 && d.pri) i = r.findIndex(solto); if (i < 0) return d.ja ? [e].concat(r) : r;
       const n = r.slice(); n.splice(i, 1); return [e].concat(n);
@@ -302,26 +304,27 @@ const cv = (G, r, o) => { const v = base(G, r); for (const k in o) if (o[k] != n
 const FEITOS = ['placa', 'mao', 'gol', 'tampa', 'lata', 'tenis', 'pato'];
 const MUDOU = (a, b) => { let i = 0; while (a[i] === b[i]) i++; let k = 0; while (k < a.length - i && k < b.length - i && a[a.length - 1 - k] === b[b.length - 1 - k]) k++; const n = Math.max(a.length - i - k, b.length - i - k); return n <= 1 ? 'uma letra' : n === 2 ? 'duas letras' : 'umas letras'; };
 const inicial = G => (String(G.me.first || 'B').normalize('NFD').replace(/[^A-Za-z]/g, '')[0] || 'B').toUpperCase();
+const daqui = (s, r) => { s.r.forEach(x => delete x.inf); r.inf = 1; }; // a rua da infância é a do feito, mesmo para quem se mudou antes
 const fez = (k, G, c, r, s) => {
-  const O = X.OITO[k]; s.o = { k, y: G.year, i: c.i, I: c.I, D: c.D }; r.inf = 1; const h = r.h[c.i]; if (h) h.fx = 1;
+  const O = X.OITO[k]; s.o = { k, y: G.year, i: c.i, I: c.I, D: c.D }; daqui(s, r); const h = r.h[c.i]; if (h) h.fx = 1;
   if (k === 'placa') r.nv = 1; if (k === 'lata') { const f = r.h[1]; s.o.K = c.Kp; f.kf = 1; f.fx = 1; f.q = c.Kp; }
-  if (O.mem) B.memory(O.mem, O.ic); hap(4); return { t: O.r, icon: O.ic, c: 'good' };
+  if (O.mem) B.memory(T(O.mem, c), O.ic); hap(4); return { t: O.r, icon: O.ic, c: 'good' };
 };
-cena({ id: 'bz_oito', min: 8, max: 8, pri: 9, ja: 1, icon: '🌞', title: '{R0}, três da tarde', ok: (G, r, s) => !s.o,
+cena({ id: 'bz_oito', min: 7, max: 10, pri: 9, ja: 1, icon: '🌞', title: '{R0}, três da tarde', ok: (G, r, s) => !s.o && !!fio() && G.me.age >= fio(),
   mk: (G, r, s) => {
     const L = FEITOS.slice(), k = []; while (k.length < 3) { const x = fresco('bz_oi', L); k.push(x); L.splice(L.indexOf(x), 1); }
     const cs = gente(r).filter(i => !X.T[r.h[i].t].l && i !== 1), i = cs.length ? B.pick(cs) : B.pick(gente(r)), f = r.h[1]; const g = CH(0.5) ? 'f' : 'm', q = f && f.q && Math.abs(f.q[2] - G.birthYear) <= 3 ? f.q : [nomeNovo(r, g, r.co), g, G.birthYear + B.rand(-1, 1)];
-    return Object.assign(cv(G, r, { A: i }), { k, i, I: inicial(G), Kp: q, K: { n: q[0], f: q[0], g: q[1] }, letras: MUDOU(X.RUA[r.n][0], X.RUA[r.n][1]), tx: B.rand(0, X.OITO_T.length - 1) });
+    return Object.assign(cv(G, r, { A: i }), { k, i, I: inicial(G), Kp: q, K: { n: q[0], f: q[0], g: q[1] }, letras: MUDOU(X.RUA[r.n][0], X.RUA[r.n][1]), tx: B.rand(0, X.OITO_T.length - 1), i8: G.me.age });
   },
   text: (G, c) => X.OITO_T[c.tx],
-  ch: [0, 1, 2].map(j => [(G, c) => X.OITO[c.k[j]].b, (G, c, r, s) => fez(c.k[j], G, c, r, s)]).concat([[() => X.OITO.degrau.b, (G, c, r, s) => { s.o = { k: 'degrau', y: G.year, i: 4, I: c.I, D: c.D }; r.inf = 1; hap(3); return { t: X.OITO.degrau.r, icon: '🪜' }; }]]) });
+  ch: [0, 1, 2].map(j => [(G, c) => X.OITO[c.k[j]].b, (G, c, r, s) => fez(c.k[j], G, c, r, s)]).concat([[() => X.OITO.degrau.b, (G, c, r, s) => { s.o = { k: 'degrau', y: G.year, i: 4, I: c.I, D: c.D }; daqui(s, r); hap(3); return { t: X.OITO.degrau.r, icon: '🪜' }; }]]) });
 
 // ---------- 2. a volta ----------
 const volta = { cond: (G, s) => { const o = s.o, r = infancia(s); return !!(o && r && !o.v && s.eq !== 3 && G.country === r.co && !G.prison && !B.away()); } };
 const voltaMk = (G, r0, s) => { const r = infancia(s); if (!r) return null; const f = mora(G, r) && !(r.vs && G.year - r.vs <= 1) ? 1 : 0; if (!mora(G, r)) ate(G, r); const v = vOito(G, r); v.fica = f; v.n0 = G.year - s.o.y; return v; };
 const voltaFim = (G, c, s, j) => {
   const o = s.o, O = X.OITO[o.k]; o.v = j; let t; if (j === 3) { o.m = G.year; t = O.m[1]; } else t = c.fica ? O.F[j - 1][1] : j === 1 ? O.c : O.q;
-  B.memory(c.fica ? `Defendeu o que fez na rua aos 8 anos` : `Voltou à rua da infância`, O.ic); hap(8); return { t, icon: O.ic, c: 'good big' };
+  B.memory(c.fica ? `Defendeu o que fez na rua aos ${idadeO(G, o)} anos` : `Voltou à rua da infância`, O.ic); hap(8); return { t, icon: O.ic, c: 'good big' };
 };
 const oO = G => X.OITO[(st(G).o || { k: 'degrau' }).k];
 cena({ id: 'bz_volta', min: 30, max: 90, pri: 6, fora: 1, icon: '🏘️', title: '{R}', ok: (G, r, s) => volta.cond(G, s) && (G.me.age >= 60 ? CH(0.3) : G.me.age >= 38 ? CH(0.11) : CH(0.04)), mk: voltaMk,
@@ -450,7 +453,7 @@ const ficha = (G, r, id) => {
   if (id === 'cao') return { t: r.d[0], s: T(X.CAO_T[(r.sd + y) % X.CAO_T.length], base(G, r)) };
   if (id === 'arv') { const L = X.ARV_T[r.av]; return { t: r.av === 0 ? 'O toco' : 'A árvore', s: L[r.sd % L.length] }; }
   if (id === 'pl') return { t: nomeRua(r), s: r.eq === 1 ? 'A rua é sua. Os vizinhos continuam reclamando do síndico, que agora é você.' : r.inf ? 'A rua onde você cresceu.' : `Você mora${aqui ? '' : 'va'} aqui desde ${r.y0}.` };
-  if (id === 'o') { const v = vOito(G, r); return { t: 'Seu, dos 8 anos', s: T(X.OITO[s.o.k].t, v) }; }
+  if (id === 'o') { const v = vOito(G, r); return { t: `Seu, dos ${v.i8} anos`, s: T(X.OITO[s.o.k].t, v) }; }
   const i = +id; if (i === 4) return aqui ? { t: r.pd ? 'Seu prédio' : 'Sua casa', s: r.pd ? X.PRED[r.sd % 2] : X.CASA[r.sd % 3] } : { t: 'Onde você morava', s: `De ${r.y0} a ${r.y1 || y}. Trocaram a cortina.` };
   const h = r.h[i]; if (!h) return { t: 'Terreno', s: 'Mato e uma bola.' }; const bg = r.b && r.b.e > 0 && r.b.e < 4 && (r.b.a === i || r.b.b === i) && r.h[r.b.a].p && r.h[r.b.b].p ? T(X.BRIGA[r.b.k].s[r.b.e - 1], cvY(G, r, y)) : '';
   return { t: titulo(G, r, i, y), s: estado(G, r, i, y), b: bg, h: h.hs.slice(-4).map(x => [x[0], lePasso(r, x)]), bate: aqui && G.me.age >= 5 && !h.nb && !h.mb && h.st !== 1 && h.st !== 3 && (h.st !== 2 || h.t === 'fec') && h.vy !== G.year, foi: aqui && h.vy === G.year };
@@ -468,7 +471,7 @@ const bate = (G, r, i) => {
   if ((s.hv || 0) !== G.year) { s.hv = G.year; s.hn = 0; } if (++s.hn <= 2) hap(1); return t;
 };
 let sel = null;
-const LAB = { cao: 'O cachorro da rua', arv: 'A árvore', pl: 'A placa da rua', o: 'O que você fez aos 8 anos' };
+const LAB = { cao: 'O cachorro da rua', arv: 'A árvore', pl: 'A placa da rua', o: 'O que você fez quando era criança' };
 // alvo pequeno (o cachorro, a placa) cresce até caber um dedo, sem sair do desenho
 const dedo = q => { const w = Math.max(q.w, 46), h = Math.max(q.h, 42), x = Math.min(RA.W - w, Math.max(0, q.x - (w - q.w) / 2)), y = Math.min(RA.H - h, Math.max(0, q.y - (h - q.h) / 2)); return { x, y, w, h }; };
 const botoes = (G, r) => { const y = mora(G, r) ? G.year : r.ys, tq = RA.toque || {}, L = [0, 1, 2, 3, 4, 5].map(i => Object.assign({ id: String(i), a: i === 4 ? 'Sua casa' : r.h[i] ? titulo(G, r, i, y) : 'Terreno' }, RA.lote(i))); for (const k of ['arv', 'cao', 'pl', 'o']) if (tq[k]) L.push(Object.assign({ id: k, a: LAB[k] }, dedo(tq[k]))); return L.map(b => `<button type="button" data-bz="${b.id}" aria-label="${esc(b.a)}" style="left:${(b.x / RA.W * 100).toFixed(2)}%;top:${(b.y / RA.H * 100).toFixed(2)}%;width:${(b.w / RA.W * 100).toFixed(2)}%;height:${(b.h / RA.H * 100).toFixed(2)}%"></button>`).join(''); };
