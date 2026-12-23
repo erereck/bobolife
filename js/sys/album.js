@@ -306,7 +306,11 @@ const scan = (G = B.G, quiet) => {
     // primeiro amor
     if (!has(a, 'amr') && age >= 13) {
       const pt = npcsOf(G, ['namorado', 'noivo']).find(p => p.alive && (p.age | 0) >= 13);
-      if (pt) once(G, a, 'amr', { quiet, o: who(pt, pt.age) });
+      if (pt) {
+        // o álbum passa na virada: vale a idade em que o namoro começou; quem já namorou antes não está no primeiro amor
+        const d = Math.min(3, pt.together | 0, age - 13), outro = ((G.flags && G.flags.partners) | 0) > 1 || npcsOf(G, ['ex', 'excon', 'conjuge']).length > 0;
+        once(G, a, 'amr', { age: age - d, quiet, o: who(pt, (pt.age | 0) - d), s: outro ? 'n' : 0 });
+      }
       else if (npcsOf(G, ['conjuge']).length) mark(a, 'amr');
     }
     // primeiro emprego
@@ -391,7 +395,7 @@ AL.caption = (ph, own) => {
       break;
     }
     case 'net': { const kg = o && String(o[0])[0] === 'f'; t = `${kg ? 'Primeira neta' : 'Primeiro neto'}${nm ? ': ' + nm : ''}`; break; }
-    case 'amr': t = 'Primeiro amor'; if (nm) sub = `com ${nm}`; break;
+    case 'amr': t = s === 'n' ? 'Um novo amor' : 'Primeiro amor'; if (nm) sub = `com ${nm}`; break;
     case 'bod': t = 'Bodas de ouro'; if (nm) sub = `com ${nm}`; break;
     case 'cs': t = 'Casa própria!'; sub = s; break;
     case 'car': { const moto = /^moto\|/.test(s); t = moto ? 'Primeira moto' : 'Primeiro carro'; sub = s.replace(/^moto\|/, ''); break; }

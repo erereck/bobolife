@@ -1329,8 +1329,8 @@ const liga = el => { if (!el || !el.querySelectorAll) return; el.querySelectorAl
 const recorre = G => {
   const P = G.prison; if (!P || !B.limit('appeal', 1)) return { t: 'O recurso deste ano já foi.', icon: '⚖️' };
   if (!B.pay(P$(40000))) return { t: 'O advogado ouviu até a parte do pagamento.', icon: '💸' };
-  if (B.chance(0.3)) { const r = Math.min(P.left, B.rand(1, 3)); P.left -= r; if (P.left <= 0) { G.prison = null; B.memory('Saiu da prisão', '🔓'); solto(G, 'recurso'); return { t: 'O recurso foi aceito e a pena acabou ali mesmo. O advogado te devolveu a caneta como lembrança.', icon: '⚖️', c: 'good big', confetti: true }; } return keep({ t: `O recurso foi aceito: ${B.anos(r)} a menos. Estava tudo numa vírgula da página 31.`, icon: '⚖️', c: 'good' }); }
-  return keep({ t: 'O recurso foi negado em duas linhas. O recibo do advogado tinha nove.', icon: '⚖️', c: 'bad' });
+  if (B.chance(0.3)) { const r = Math.min(P.left, B.rand(1, 3)); P.left -= r; if (P.left <= 0) { G.prison = null; B.memory('Saiu da prisão', '🔓'); solto(G, 'recurso'); return { t: `O recurso foi aceito e a pena acabou ali mesmo. O advogado cobrou ${R$(P$(40000))} e te deu a caneta de lembrança.`, icon: '⚖️', c: 'good big', confetti: true }; } return keep({ t: `O recurso foi aceito: ${B.anos(r)} a menos. Estava tudo numa vírgula da página 31. A vírgula custou ${R$(P$(40000))}.`, icon: '⚖️', c: 'good' }); }
+  return keep({ t: `O recurso foi negado em duas linhas. O recibo do advogado, de ${R$(P$(40000))}, tinha nove.`, icon: '⚖️', c: 'bad' });
 };
 const pv0 = K.prisonView;
 K.prisonView = () => {

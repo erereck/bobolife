@@ -99,6 +99,7 @@ const T = [
   ['décimo terceiro|13º', 'décimos terceiros', 'bônus de fim de ano/bônus de fim de ano', { PT: 0, IT: 0, ES: 0, AR: 0, MX: 0, AO: 0 }],
   ['despachante', 'despachantes', 'agente/agentes', {}],
   ['orelhão', 'orelhões', 'telefone público/telefones públicos', {}],
+  ['feira do rolo', 'feiras do rolo', 'feira de usados/feiras de usados', {}],
   ['camelô', 'camelôs', 'vendedor de rua/vendedores de rua', {}],
   ['trombadinha', 'trombadinhas', 'ladrãozinho/ladrõezinhos', {}],
   ['flanelinha', 'flanelinhas', 'guardador de carros/guardadores de carros', {}],
@@ -129,7 +130,7 @@ const Cx = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fem = s => s.replace(/[A-Za-zÀ-ÿ]+/g, w => { const f = FEM[w.toLowerCase()]; return f ? (w[0] !== w[0].toLowerCase() ? Cx(f) : f) : w; });
 const pais = G => { const c = B.COUNTRIES[G.country]; return c ? c.name : 'país'; };
 // frases inteiras que a palavra solta estragaria. [regex, troca(k, G, ...grupos)]; nb: só para quem não nasceu no Brasil
-const ASIA = k => k === 'JP' || k === 'KR', RAJ = /Natal|ceia|padre|missa|Páscoa|panetone|relógio da igreja/;
+const ASIA = k => k === 'JP' || k === 'KR', RAJ = /Natal|ceia|padre|missa|Páscoa|panetone|relógio da igreja/, RAT = /[Ii]grej|capela|freira|batizado|[Tt]erço|ao culto/;
 const FR = [
   [/fritar past(?:el|éis)/gi, () => 'mexer a panela'],
   [/past(el|éis) de (vento|feira)/gi, (k, G, m, a, b) => (m[0] === 'P' ? 'F' : 'f') + (a === 'el' ? 'olhado' : 'olhados') + ' de ' + b],
@@ -180,7 +181,14 @@ const FR = [
   [/(^|[^A-Za-zÀ-ÿ])([Nn]a|[Dd]a|[Àà]|[Aa]|[Uu]ma|[Dd]uas) ceia(s?)(?: de Natal)?(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b, p) => (ASIA(k) ? a + ({ na: 'no', Na: 'No', da: 'do', Da: 'Do', à: 'ao', À: 'Ao', a: 'o', A: 'O', uma: 'um', Uma: 'Um', duas: 'dois', Duas: 'Dois' }[b]) + (p ? ' jantares' : ' jantar') : m), 1],
   [/((?:^|[^A-Za-zÀ-ÿ])(?:[Nn]o|[Oo]|[Dd]o|[Dd]e|[Aa]o|[Uu]m|[Pp]elo|[Pp]rimeiro|[Úú]ltimo|[Pp]róximo|[Cc]ada|[Oo]utro|[Tt]odo|[Ss]eu|[Pp]ro) |^|["“])Natal(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, i, s) => (ASIA(k) && !/Noel|[Áá]rvore de N|pisca-pisca|luzinha|enfeite/.test(s) ? a + 'Ano-Novo' : m), 1],
   [/ovo de Páscoa/g, (k, G, m) => (ASIA(k) ? 'ovo de chocolate' : m), 1], [/almoço de Páscoa/g, (k, G, m) => (ASIA(k) ? 'almoço de domingo' : m), 1], [/panetone/g, (k, G, m) => (k === 'JP' ? 'mochi' : k === 'KR' ? 'bolo de arroz' : m), 1],
-  [/(^|[^A-Za-zÀ-ÿ])([Mm])issa(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b) => (k === 'JP' ? a + (b === 'M' ? 'Cerimônia' : 'cerimônia') : m), 1], [/(^|[^A-Za-zÀ-ÿ])padre(?![A-Za-zÀ-ÿ])/g, (k, G, m, a) => (k === 'JP' ? a + 'monge' : m), 1], [/relógio da igreja/g, (k, G, m) => (k === 'JP' ? 'relógio do templo' : m), 1]
+  [/(^|[^A-Za-zÀ-ÿ])([Mm])issa(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b) => (k === 'JP' ? a + (b === 'M' ? 'Cerimônia' : 'cerimônia') : m), 1], [/(^|[^A-Za-zÀ-ÿ])padre(?![A-Za-zÀ-ÿ])/g, (k, G, m, a) => (k === 'JP' ? a + 'monge' : m), 1], [/relógio da igreja/g, (k, G, m) => (k === 'JP' ? 'relógio do templo' : m), 1],
+  // Japão: igreja vira templo só com o artigo junto e sem adjetivo no feminino logo depois ("a igreja enfeitada" fica)
+  [/Igreja enfeitada(?=, convidados)/g, (k, G, m) => (k === 'JP' ? 'Templo enfeitado' : m), 1], [/A igreja enfeitada que ela viu era a da/g, (k, G, m) => (k === 'JP' ? 'O templo enfeitado que ela viu era o da' : m), 1], [/não via desde o batizado/g, (k, G, m) => (k === 'JP' ? 'não via desde a pré-escola' : m), 1],
+  [/à igreja \/ templo/g, (k, G, m) => (k === 'JP' ? 'ao templo' : m), 1],
+  [/(^|[^A-Za-zÀ-ÿ])([Nn]a|[Dd]a|[Àà]|[Aa]|[Uu]ma|[Nn]uma|[Pp]ela|[Pp]ra) ([Ii])grej(?:a|inha)(?! (?:matriz|barroca|enfeitada|pequena|cheia|vazia|antiga|lotada|toda|inteira|passaria))(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b, i) => (k === 'JP' ? a + ({ na: 'no', Na: 'No', da: 'do', Da: 'Do', à: 'ao', À: 'Ao', a: 'o', A: 'O', uma: 'um', Uma: 'Um', numa: 'num', Numa: 'Num', pela: 'pelo', Pela: 'Pelo', pra: 'pro', Pra: 'Pro' }[b]) + (i === 'I' ? ' Templo' : ' templo') : m), 1],
+  [/(^|[^A-Za-zÀ-ÿ])([Dd]a|[Nn]a|[Aa]) capela(?![A-Za-zÀ-ÿ])/g, (k, G, m, a, b, i, s) => (k === 'JP' && !/trás $/.test(s.slice(0, i + a.length)) ? a + b + ' sala de velório' : m), 1], [/(^|[^A-Za-zÀ-ÿ])freira(?![A-Za-zÀ-ÿ])/g, (k, G, m, a) => (k === 'JP' ? a + 'monja' : m), 1],
+  [/((?:^|[^A-Za-zÀ-ÿ])(?:[Uu]m|[Nn]um|[Nn]o|[Pp]ra um|as fotos do|foto do|lembrancinhas do)) batizado(?= muito|[.,]| e pediram|$)/g, (k, G, m, a, i, s) => (k === 'JP' && !/padre|monge|padrinho|criança|batizado de quem/.test(s) ? a + ' almoço de família' : m), 1],
+  [/([Uu]m|[Oo]|bala,) terço(?= no retrovisor| não deu| está funcionando|, um baralho| e um recorte)/g, (k, G, m, a) => (k === 'JP' ? a + ' amuleto' : m), 1], [/ao culto e/g, (k, G, m) => (k === 'JP' ? 'ao templo e' : m), 1]
 ];
 // nome de bicho e de brinquedo que já nasceu lá fora
 const NOMEB = { Paçoca: 'Pipoca', Farofa: 'Flocos', Brigadeiro: 'Bombom', Feijão: 'Botão', Torresmo: 'Bacon', Cocada: 'Baunilha', Rapadura: 'Canela', Tapioca: 'Nuvem', Quindim: 'Pudim', Jabuticaba: 'Amora', Fubá: 'Trigo', Pamonha: 'Panqueca', Cuscuz: 'Nacho', Paçoquinha: 'Pipoquinha' };
@@ -206,7 +214,7 @@ const monta = () => {
   RN = new RegExp(L0 + '(Seu|Dona|Tia|Tio|Vó|Vô|Prima|Primo|Dr\\.|Dra\\.|Doutor|Doutora|Professora|Professor|Padre|Mestre) (' + nomes + ')' + L1, 'g');
   RNS = new RegExp(L0 + '(' + SOLTO.m.concat(SOLTO.f).join('|') + ')' + L1, 'g');
   RNB = new RegExp(L0 + '(' + Object.keys(NOMEB).join('|') + ')' + L1, 'g');
-  RAP = /p[ãa]o de queijo|p[ãa]es de queijo|p[ãa]ezinhos de|coxinha|past(?:el|éis)|brigadeiro|feijoada|farofa|picanha|feij[ãõ]|miojo|guaran|caipirinha|cachaça|esfi|moqueca|quindi|bolo de|bolos de|canjica|tapioca|açaí|goiabada|requeij|mandioca|jabuticaba|rapadura|paçoca|paçoquinha|cocada|caldo de|chimarr|vatap|acaraj|pamonha|x-tudo|cajuzinho|pé de moleque|torresmo|coalho|polvilho|canastra|pagode|forró|axé|sofrência|truco|jogo do bicho|lotérica|quermesse|junina|bloquinho|bloco de|réveillon|saci|curupira|loira do banh|vestibular|cursinho|cartóri|CPF|CNPJ|CNH|IPTU|IPVA|FGTS|CLT|Serasa|Detran|Procon|Receita Fed|bolsa fam|carteira de tr|carteira ass|título de el|décimo ter|13º|orelh|camel|trombadinha|flanelinha|boteco|laje|puxadinho|rodízio|benzedeira|capivara|bem-te-vi|sanhaço|beija-flor|urubu|paróquia|sertanej|quadrilha|São João|carnaval|12 de junho|boleto|novela das|Brasil|sabiá|gaúcho|inss-|Pantanal|música bras|sambar|despachante|NESTOR|mangueira|tropeiro|pavê|à missa|Finados|Bahia|Nordeste|Caldas Novas|No meio de Minas|Varginha|Porto Seguro|Porto de Gal|Jericoa|Maragogi|Gramado|Paraty|Ouro Preto|Noronha|Manaus|Porto Alegre|Recife|Curitiba|Goiân|Goiás|Belém|Fortaleza|SUS|UPA|INSS|ENEM|\bRG\b|\bPix\b|Fubá|Cuscuz|(?:Seu|Dona|Tia|Tio|Vó|Vô|Prima|Primo|Dra?\.|Doutora?|Professora?|Padre|Mestre) [A-ZÀ-Ú]/i;
+  RAP = /p[ãa]o de queijo|p[ãa]es de queijo|p[ãa]ezinhos de|coxinha|past(?:el|éis)|brigadeiro|feijoada|farofa|picanha|feij[ãõ]|miojo|guaran|caipirinha|cachaça|esfi|moqueca|quindi|bolo de|bolos de|canjica|tapioca|açaí|goiabada|requeij|mandioca|jabuticaba|rapadura|paçoca|paçoquinha|cocada|caldo de|chimarr|vatap|acaraj|pamonha|x-tudo|cajuzinho|pé de moleque|torresmo|coalho|polvilho|canastra|pagode|forró|axé|sofrência|truco|jogo do bicho|lotérica|quermesse|junina|bloquinho|bloco de|réveillon|saci|curupira|loira do banh|vestibular|cursinho|cartóri|CPF|CNPJ|CNH|IPTU|IPVA|FGTS|CLT|Serasa|Detran|Procon|Receita Fed|bolsa fam|carteira de tr|carteira ass|título de el|décimo ter|13º|feira do rolo|orelh|camel|trombadinha|flanelinha|boteco|laje|puxadinho|rodízio|benzedeira|capivara|bem-te-vi|sanhaço|beija-flor|urubu|paróquia|sertanej|quadrilha|São João|carnaval|12 de junho|boleto|novela das|Brasil|sabiá|gaúcho|inss-|Pantanal|música bras|sambar|despachante|NESTOR|mangueira|tropeiro|pavê|à missa|Finados|Bahia|Nordeste|Caldas Novas|No meio de Minas|Varginha|Porto Seguro|Porto de Gal|Jericoa|Maragogi|Gramado|Paraty|Ouro Preto|Noronha|Manaus|Porto Alegre|Recife|Curitiba|Goiân|Goiás|Belém|Fortaleza|SUS|UPA|INSS|ENEM|\bRG\b|\bPix\b|Fubá|Cuscuz|(?:Seu|Dona|Tia|Tio|Vó|Vô|Prima|Primo|Dra?\.|Doutora?|Professora?|Padre|Mestre) [A-ZÀ-Ú]/i;
   RAP = new RegExp(RAP.source + '|' + SOLTO.m.concat(SOLTO.f).join('|'), 'i');
 };
 const FEITO = new Set(), LIVRE = new Set(); let onde = '';
@@ -266,7 +274,7 @@ const tr = X.tr = t => {
   const G = B.G; if (typeof t !== 'string' || t.length < 3 || !fora(G)) return t;
   if (!RW) monta();
   { const o = G.country + (G.me.first || '') + G.birthYear; if (o !== onde) { onde = o; FEITO.clear(); LIVRE.clear(); } }
-  if (!(RAP.test(t) || (ASIA(G.country) && RAJ.test(t))) || FEITO.has(t) || LIVRE.has(t) || PULA.test(t)) return t;
+  if (!(RAP.test(t) || (ASIA(G.country) && RAJ.test(t)) || (G.country === 'JP' && RAT.test(t))) || FEITO.has(t) || LIVRE.has(t) || PULA.test(t)) return t;
   try { return poe(FEITO, troca(t, G)); } catch (e) { console.error('exterior', e); return t; }
 };
 const trH = h => (typeof h === 'string' && fora(B.G) ? h.replace(/(^|>)([^<]+)/g, (m, a, x) => a + tr(x)) : h);

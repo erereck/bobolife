@@ -483,11 +483,11 @@ B.ev({
   // bodas só depois de uns bons anos de casamento
   setup: () => { const p = B.spouse(); if (!p) return null; const anos = p.married != null ? B.age() - p.married : p.together; return anos == null || anos >= 10 ? { p } : null; },
   icon: '💒', title: 'Bodas',
-  text: (G, c) => `Você e ${B.first(c.p)} estão ${B.g('juntos', B.gp(c.p, 'juntos', 'juntas'))} há tanto tempo que a família quer comemorar as bodas.`,
+  text: (G, c) => B.pick([`Você e ${B.first(c.p)} estão ${B.g('juntos', B.gp(c.p, 'juntos', 'juntas'))} há tanto tempo que a família quer comemorar as bodas.`, `Alguém da família criou um grupo chamado “Bodas”, com você e ${B.first(c.p)} dentro. Já tem lista de convidados. Só falta vocês quererem.`]),
   choices: [
-    { t: () => `Festa com renovação de votos (${R$(P(15000))})`, cond: () => B.cash() >= P(15000), fx: (G, c) => { B.money(-P(15000)); B.bond(c.p, 15); B.stat('hap', 12); B.memory(`Renovou os votos com ${B.first(c.p)}`, '💒'); return { t: `Teve DJ, bolo de três andares e um tio chorando no microfone. ${B.first(c.p)} disse "sim" de novo, sem hesitar.`, c: 'good' }; } },
-    { t: () => `Voltar ao lugar da lua de mel (${R$(P(6000))})`, cond: () => B.cash() >= P(6000), fx: (G, c) => { B.money(-P(6000)); B.bond(c.p, 12); B.stat('hap', 10); return { t: 'O hotel da lua de mel virou um prédio comercial, mas vocês riram do mesmo jeito de antes.', c: 'good' }; } },
-    { t: 'Jantar simples em casa', fx: (G, c) => { B.bond(c.p, 7); B.stat('hap', 5); return 'Macarrão, vinho barato e as mesmas piadas de sempre. Exatamente como tinha que ser.'; } }
+    { t: () => `Festa com renovação de votos (${R$(P(15000))})`, cond: () => B.cash() >= P(15000), fx: (G, c) => { B.money(-P(15000)); B.bond(c.p, 15); B.stat('hap', 12); B.memory(`Renovou os votos com ${B.first(c.p)}`, '💒'); return { t: B.pick([`Teve DJ, bolo de três andares e um tio chorando no microfone. ${B.first(c.p)} disse "sim" de novo, sem hesitar.`, `Tocaram a valsa duas vezes, porque na primeira ${B.first(c.p)} pisou no seu pé. O "sim" saiu junto, sem ninguém combinar.`]), c: 'good' }; } },
+    { t: () => `Voltar ao lugar da lua de mel (${R$(P(6000))})`, cond: () => B.cash() >= P(6000), fx: (G, c) => { B.money(-P(6000)); B.bond(c.p, 12); B.stat('hap', 10); return { t: B.pick(['O hotel da lua de mel virou um prédio comercial, mas vocês riram do mesmo jeito de antes.', 'O quarto era o mesmo. O colchão também. Vocês dormiram mal e voltaram felizes.']), c: 'good' }; } },
+    { t: 'Jantar simples em casa', fx: (G, c) => { B.bond(c.p, 7); B.stat('hap', 5); return B.pick(['Macarrão, vinho barato e as mesmas piadas de sempre. Exatamente como tinha que ser.', 'Arroz, ovo e a toalha boa, aquela que ninguém pode usar. Caiu molho. Ninguém levantou para limpar.']); } }
   ]
 });
 

@@ -259,7 +259,7 @@ const gerar = (G, f, bud) => {
     // "na faixa de até": se o orçamento alcança o piso da categoria, o preço não passa dele
     if (pr > bud && bud >= lo * fe) pr = Math.max(lo * fe, bud * B.randf(0.94, 1));
     const nm = B.pick(NOMES[best] || NOMES.apto);
-    const ed = f.t === 'apto' ? B.pick(EDIF) : null;
+    const ed = f.t === 'apto' ? B.pick(G.country === 'BR' ? EDIF : EDIF.filter(x => !/Palmeiras|Ipês/.test(x))) : null;
     const kp = f.t, pool = k => (PRO[k] || []).filter(x => !used.has(x) && okCidade(G, x)), poolC = k => (CON[k] || []).filter(x => !used.has(x));
     const pro = B.pick(est !== 'usado' && B.chance(0.5) ? pool(est) : pool(kp)) || B.pick(PRO[kp]);
     // prédio novo não tem elevador velho, infiltração antiga nem fiação de ninho

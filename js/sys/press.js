@@ -412,7 +412,7 @@ P.obit = (G = B.G) => {
   const house = (G.assets || []).find(a => a.kind === 'casa');
   if (house) ad(2, `Aluga-se: ${lc1(house.name)}${house.si ? '' : ' ' + emC(city)}. Acompanha o fantasma de ${F}, que não paga condomínio, mas rega as plantas.`);
   const pet = fx.petsAlive[0];
-  if (pet) ad(2.5, `Procura-se: lar para ${pet.first}, que era de ${F}. Acostumad${pet.g === 'f' ? 'a' : 'o'} a dormir na cama e a comer picanha.`);
+  if (pet) ad(2.5, `Procura-se: lar para ${pet.first}, que era de ${F}. Acostumad${pet.g === 'f' ? 'a' : 'o'} ${/^(Cachorro|Gato)$/.test(pet.species) ? 'a dormir na cama e a comer picanha' : pet.species === 'Papagaio' ? 'a dar palpite e a ficar com a última palavra' : 'a ser o centro da sala'}.`);
   if ((sk.violao || 0) >= 30) ad(2, `Vende-se: violão de ${F}. Só toca três acordes, mas toca com emoção.`);
   else if ((sk.piano || 0) >= 30) ad(2, `Vende-se: piano de ${F}. Desafinado só no dó (e no ré, e no mi).`);
   if (nw < -1000) ad(3, `Procura-se: herdeiro corajoso para assumir as dívidas de ${F}. Paga-se em pão de queijo.`);

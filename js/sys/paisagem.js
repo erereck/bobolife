@@ -533,7 +533,8 @@ B.css(`
 .vi_bolha.esq{left:8px;transform:none}.vi_bolha.dir{left:auto;right:42px;transform:none}
 #vi.fechada{height:15px;background:var(--ink);overflow:visible;contain:none;z-index:2}
 #vi.fechada .vi_in,#vi.fechada .vi_cv{display:none}
-#vi.fechada .vi_seta{left:0;right:0;width:100%;height:44px;top:-10px;align-items:center;justify-content:center;padding:0 0 9px;color:var(--sun)}
+#vi.fechada .vi_seta{left:0;right:0;width:100%;height:44px;top:-14px;align-items:center;justify-content:center;padding:0 0 1px;color:var(--sun)}
+#vi.fechada~#ticker::after{bottom:-14px}
 #vi.fechada .vi_seta svg{background:none;transform:rotate(180deg);padding:0;width:16px;height:16px}
 .vi_t *{transform-box:fill-box}
 .vi_s{transform:translateY(17px)}

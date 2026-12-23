@@ -673,8 +673,8 @@ B.ev({
   cond: G => okG(G) && !(G.hb && G.hb.coach) && KEYS.some(k => B.skill(k) >= 20),
   setup: G => {
     const k = bestHobby(null, 20); if (!k) return null;
-    const g = B.chance(0.5) ? 'm' : 'f', set = (B.NAMES && B.NAMES.pt) || { m: ['Bobão'], f: ['Bobona'] };
-    return { k, co: { k, f: B.pick(set[g]), g }, fee: B.price(2500) };
+    const g = B.chance(0.5) ? 'm' : 'f';
+    return { k, co: { k, f: B.freshName(g, G.country), g }, fee: B.price(2500) };
   },
   icon: '🧑‍🏫', title: (G, c) => B.gp(c.co, 'Um técnico apareceu', 'Uma técnica apareceu'),
   text: (G, c) => `${B.gp(c.co, 'O ex-campeão', 'A ex-campeã')} ${c.co.f} viu você praticando ${TOUR[c.k].nm} e disse: "Tem talento. Mas falta método. Comigo, você chega ao Mundial."`,
@@ -833,7 +833,7 @@ B.ev({
     } },
     { t: 'O bolo de fubá da receita da vó', fx: G => {
       consume('culinaria');
-      const vo = B.npcs('avo')[0]; if (vo) B.bond(vo, 4);
+      const vo = B.npcs('avo').find(p => p.g === 'f'); if (vo) B.bond(vo, 4);
       const s = B.skill('culinaria'), pl = B.chance(0.25 + s / 200) ? 1 : B.chance(0.5) ? B.rand(2, 3) : 0;
       if (!pl) { B.stat('hap', -1); return { t: `O bolo saiu meio solado. ${vo ? 'Sua avó disse que faltou "amor e mais um ovo".' : 'As juradas disseram que faltou "o toque da vó".'}` }; }
       B.stat('hap', pl === 1 ? 6 : 3); const x = award('culinaria', 0, pl);

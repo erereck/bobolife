@@ -393,6 +393,7 @@ svg{--tg:0}
 .seg button{min-width:44px}
 #ticker{position:relative;overflow-x:clip;overflow-y:visible;z-index:1}
 #ticker::after{content:'';position:absolute;inset:-7px 0}
+#log{isolation:isolate} /* o cabeçalho do ano rola por baixo da área de toque da faixa, e não por cima */
 #sheetBack,#createBack{font-size:34px;line-height:1}
 /* conquista que chega com popup aberto fica na faixa do topo, sem tapar o título */
 :is(#modal,#mini).on~#toasts{top:max(6px,env(safe-area-inset-top))}
@@ -511,6 +512,7 @@ svg{--tg:0}
   #scr-game>.ticker{grid-row:1;align-self:start;z-index:1}
   #scr-game>#log{grid-row:1/4;min-height:0;padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}
   #scr-game>.ticker:not([hidden])~#log{margin-top:29px}
+  #scr-game>#ticker::after{bottom:-14px}
   .sheet-card{height:97%}
   .sheet-b{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   .modal{padding:8px max(18px,env(safe-area-inset-left))}

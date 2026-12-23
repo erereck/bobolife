@@ -24,6 +24,7 @@ const casaPropria = G => ['casa', 'aluguel'].includes(HM.where(G));
 // QUEM É QUEM (as fichas de texto)
 const num = (p, i) => String((p.f - (i >> 1)) * 100 + p.sx[i % 2]);
 const nome = p => (p.nv != null ? X.NOME[p.nv] : X.NOME[p.n])[0];
+const nomesDe = co => X.NOME.map((_, i) => i).filter(i => (co === 'BR' ? X.NOME[i][2] !== 2 : X.NOME[i][2])); // o Conde de Salamanca não mora em Hamburgo
 const predioN = s => ({ n: s, g: 'm', art: 1 });
 const vivos = p => p.m.filter(m => !m.st && m.p);
 const naJanela = (p, i) => p.m.find(m => m.i === i);
@@ -48,7 +49,7 @@ const segredo = p => { const L = X.SEG.map((_, i) => i).filter(i => !p.m.some(m 
 const KIND = { fofoca: 'fof', barulho: 'mus', prest: 'fur', sindico: 'reg' }, DEKIND = { fof: 'fofoca', mus: 'barulho', reg: 'sindico', fur: 'prest' };
 const nova = (G, k) => {
   const s = st(G), y = G.year, h = G.hm, meu = casaPropria(G) && G.me.age >= 18 && h && h.apt ? h.apt : B.rand(2, 12) * 100 + B.rand(1, 4), F = Math.floor(meu / 100), u = meu % 100;
-  const lin = Math.min(4, Math.max(B.rand(1, 3), 5 - F)), col = u % 2 ? 0 : 1, ns = X.NOME.map((_, i) => i).filter(i => !s.p.some(p => p.n === i || p.nv === i));
+  const lin = Math.min(4, Math.max(B.rand(1, 3), 5 - F)), col = u % 2 ? 0 : 1, ns = nomesDe(G.country).filter(i => !s.p.some(p => p.n === i || p.nv === i));
   const p = { k, n: fresco('ap_no', ns), co: G.country, sd: B.rand(1, 9999), y0: y, ys: y, f: F + lin, sx: col ? [u - 1, u] : [u, u + 1], e: lin * 2 + col, m: [], rg: [], no: [], el: {}, cor: B.rand(0, 5), as: y - B.rand(1, 3), sy: y - B.rand(0, 1) };
   if (G.me.age <= 11 && !s.p.some(q => q.inf)) { p.inf = 1; if (G.me.age <= 5) p.y0 = G.birthYear; }
   const cima = p.e - 2, livres = B.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(i => i !== p.e && i !== cima)); p.x = livres.pop();
@@ -126,7 +127,7 @@ const pauta = (G, p) => {
   if (!p.ob && !(p.nova && y - p.nova < 20)) L.push('fachada'); if (!(p.el.nv && y - p.el.nv < 18)) L.push('elev'); if (!p.po.t) L.push('totem'); else if (volta) L.push('volta');
   if (p.nv == null) L.push('nome'); for (const k of ['vagas', 'acad', 'camera'].concat(tem('horta') || tem('piscina') ? [] : TERR)) if (!tem(k)) L.push(k);
   const M = L.filter(k => !p.no.includes(k)), R = X.REGRA.map((_, i) => i).filter(i => !p.rg.some(r => r.k === 'regra' && r.v === i) && !p.no.includes('r' + i)); let k = volta && CH(0.6) ? 'volta' : fresco('ap_pa', (M.length ? M : L).concat(R.length ? ['regra', 'regra2'] : [])); if (k === 'regra2') k = 'regra';
-  const c = { k }; if (k === 'regra') c.r = fresco('ap_rr', R); if (k === 'nome') c.nn = B.pick(X.NOME.map((_, i) => i).filter(i => i !== p.n)); return c;
+  const c = { k }; if (k === 'regra') c.r = fresco('ap_rr', R); if (k === 'nome') c.nn = B.pick(nomesDe(p.co || 'BR').filter(i => i !== p.n)); return c;
 };
 const vPauta = (G, p, c) => { const o = {}; if (c.nn != null) { o.N2 = X.NOME[c.nn][0]; o.M = predioN(o.N2); } if (/^(elev|piscina|horta)$/.test(c.k)) o.O = c.o ?? c.u; if (p.po.v || p.po.p) o.V = pes(G, p, p.po.v || p.po.p); return o; };
 const dados = c => X.PAUTA[c.k], nmPauta = c => (c.k === 'regra' ? 'Uma regra nova' : dados(c).nm);

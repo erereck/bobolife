@@ -170,6 +170,36 @@ const BOD_T2 = {
   25: p => `Bodas de prata: vinte e cinco anos de ${cas(p)}! Não teve festa, mas teve mesa de bar, duas porções de pastel e ${F(p)} fazendo um brinde desajeitado "aos próximos vinte e cinco".`,
   30: p => `Bodas de pérola: trinta anos de casamento com ${F(p)}. Vocês fizeram as contas das brigas da década e ${pl(p, 'cada um', 'cada uma')} saiu ${pl(p, 'convencido', 'convencida')} de que ganhou a maioria.`
 };
+// mais variantes, para a mesma linha não voltar em toda vida
+const BOD_T3 = {
+  1: [p => `Bodas de papel: um ano de ${cas(p)}. ${F(p)} te deu uma folha em branco, dobrada em quatro: "É para o resto". Está na geladeira.`,
+    p => `Bodas de papel: um ano com ${F(p)}. Vocês acharam um pedaço do bolo do casamento no fundo do congelador. Provaram. Já não era bolo.`],
+  2: [p => `Bodas de algodão: dois anos com ${F(p)}. A camiseta velha que era sua agora é ${dele(p)}. Ninguém assinou nada.`,
+    p => `Bodas de algodão: dois anos de ${cas(p)}. ${F(p)} lavou a roupa branca com uma meia vermelha. Vocês comemoraram de rosa.`],
+  3: [p => `Bodas de couro: três anos de ${cas(p)}. ${F(p)} te deu um chinelo de couro. Faz barulho, e agora ninguém chega de surpresa na cozinha.`,
+    p => `Bodas de couro: três anos com ${F(p)}. O sofá que imitava couro começou a descascar. Vocês acharam justo e cortaram o bolo em cima dele.`],
+  5: [p => `Bodas de madeira: cinco anos com ${F(p)}. Vocês montaram uma estante a quatro mãos. Sobraram três parafusos e nenhuma briga séria.`,
+    p => `Bodas de madeira: cinco anos de ${cas(p)}. ${F(p)} riscou a data atrás da porta do armário, onde só vocês olham.`],
+  10: [p => `Bodas de estanho: dez anos com ${F(p)}. A família deu uma panela de estanho. Vocês agradeceram e jantaram fora.`,
+    p => `Bodas de estanho: dez anos de ${cas(p)}. ${F(p)} ainda conta a história do pedido de casamento. Em dez anos, ela ganhou chuva, um cachorro e plateia.`],
+  15: [p => `Bodas de cristal: quinze anos com ${F(p)}. Vocês brindaram com copo de requeijão, para não arriscar o cristal.`,
+    p => `Bodas de cristal: quinze anos de ${cas(p)}. Pelo barulho da chave na porta, você já sabe como foi o dia ${dele(p)}.`],
+  20: [p => `Bodas de porcelana: vinte anos com ${F(p)}. Um prato caiu na hora do brinde. Vocês contaram os que sobraram: cinco, de doze.`,
+    p => `Bodas de porcelana: vinte anos de ${cas(p)}. ${F(p)} fez um discurso curto: "Achei que ia ser difícil. Foi." E te passou o bolo.`],
+  25: [p => `Bodas de prata: vinte e cinco anos com ${F(p)}. Vocês repetiram a foto do casamento, na mesma pose. Levou quatro tentativas e uma cadeira.`,
+    p => `Bodas de prata: vinte e cinco anos de ${cas(p)}. A prata apareceu primeiro no cabelo ${dele(p)}. ${Ele(p)} diz que foi no seu.`],
+  30: [p => `Bodas de pérola: trinta anos com ${F(p)}. Deu para comprar uma pérola. Uma. Está numa caixinha, e todo mês alguém confere.`,
+    p => `Bodas de pérola: trinta anos de ${cas(p)}. Vocês passaram o jantar quase sem falar. Foi um ótimo jantar.`],
+  35: [p => `Bodas de coral: trinta e cinco anos de ${cas(p)}. ${F(p)} entendeu outro coral e chamou seis pessoas para cantar na sala. Ficaram para jantar.`],
+  40: [p => `Bodas de esmeralda: quarenta anos com ${F(p)}. Esmeralda não deu. Vocês pintaram o portão de verde.`],
+  45: [p => `Bodas de rubi: quarenta e cinco anos de ${cas(p)}. ${F(p)} te chamou pelo nome inteiro, como no casamento. Você ficou pensando no que tinha feito de errado.`],
+  50: [p => `Bodas de ouro: cinquenta anos de ${cas(p)}. A aliança não sai mais do dedo de ${F(p)}. Já tentaram com sabão. ${Ele(p)} não ajudou.`],
+  55: [p => `Bodas de ametista: cinquenta e cinco anos de ${cas(p)}. ${F(p)} começou uma frase, você terminou, e ninguém lembrou qual era o assunto.`],
+  60: [p => `Bodas de diamante: sessenta anos com ${F(p)}. Perguntaram o segredo. Você disse "paciência", e ${ele(p)} disse "o quê?". As duas respostas valem.`],
+  65: [p => `Bodas de safira: sessenta e cinco anos de ${cas(p)}. ${F(p)} comprou uma lâmpada com dez anos de garantia. Vocês guardaram a nota.`],
+  70: [p => `Bodas de vinho: setenta anos com ${F(p)}. Vocês abriram a garrafa guardada desde o casamento. Tinha virado vinagre. Temperou muito bem a salada.`],
+  75: [p => `Bodas de brilhante: setenta e cinco anos de ${cas(p)}. ${F(p)} apagou a vela antes do parabéns. Disse que não ia ficar esperando.`]
+};
 const MEM_BOD = { 25:['Bodas de prata com ', '🥈'], 40: ['Bodas de esmeralda com ', '💚'], 50: ['Bodas de ouro com ', '🥇'], 60: ['Bodas de diamante com ', '💎'], 70: ['Bodas de vinho com ', '🍷'] };
 // preso ou em Marte: carta, dia de visita ou videochamada (nada de visita íntima)
 const longe = (G, p, n, bod, x) => G.prison
@@ -182,7 +212,7 @@ const bodas = (G, p, r, n) => {
   const b = Array.isArray(r.b) ? r.b : (r.b = []);
   if (!b.includes(n)) b.push(n);
   if (G.prison || B.away()) { B.log(longe(G, p, n, true), 'good'); return; }
-  B.log(fp('bod' + n, [BOD_T[n], BOD_T2[n]].filter(Boolean).map(f => f(p, r, G))), 'good');
+  B.log(fp('bod' + n, [BOD_T[n], BOD_T2[n]].concat(BOD_T3[n]).filter(Boolean).map(f => f(p, r, G))), 'good');
   B.bond(p, 3); B.stat('hap', 3);
   if (MEM_BOD[n]) B.memory(MEM_BOD[n][0] + F(p), MEM_BOD[n][1], p.id);
 };

@@ -657,7 +657,7 @@ const indicador = G => {
 };
 B.ev({
   id: 'ph_vaga', min: 18, max: 55, p: 0.15, once: false, chain: true,
-  cond: G => desemp(G) && semJobHa(G) >= 2 && !!(B.frescor && B.frescor.fio ? B.frescor.fio('vaga') : 1) && (st(G).vj == null || G.me.age - st(G).vj >= 6) && (st(G).vjn || 0) < 3
+  cond: G => desemp(G) && semJobHa(G) >= 2 && !!(B.frescor && B.frescor.fio ? B.frescor.fio('vaga') : 1) && !st(G).vjn
     && !(B.sys.special && B.sys.special.agendaFull && B.sys.special.agendaFull(G, 'job')),
   setup: G => {
     const d = one(vagas(G)); if (!d) return null;

@@ -9,9 +9,9 @@ const B = window.B;
 if (!B || !B.sys) return;
 const X = B.sys.predioTxt = {};
 
-// O NOME DO PRÉDIO: [como todo mundo chama, o que aparece quando você toca na placa]
+// O NOME DO PRÉDIO: [como todo mundo chama, o que aparece quando você toca na placa, onde: nada = só no Brasil · 1 = em qualquer país · 2 = só fora]
 X.NOME = [
-  ['Solar dos Príncipes', 'O folheto tinha três torres e um lago. Construíram uma torre. O lago aparece quando chove.'],
+  ['Solar dos Príncipes', 'O folheto tinha três torres e um lago. Construíram uma torre. O lago aparece quando chove.', 1],
   ['Riviera Francesa', 'O corretor disse que dava para ver o mar. Dá, no calendário da portaria.'],
   ['Golden Tower', 'O nome é em inglês e o interfone é de 1986.'],
   ['Palazzo Reale', 'Tem um leão de gesso de cada lado da porta. Um deles perdeu o focinho numa mudança.'],
@@ -19,12 +19,17 @@ X.NOME = [
   ['Arquiduque da Boêmia', 'O arquiduque nunca existiu. O retrato dele está no hall.'],
   ['Villaggio Toscana', 'Cada andar tem o nome de um vinho. O seu tem o nome de um vinagre.'],
   ['Jardins de Viena', 'Tem um vaso na entrada. O plural é do marketing.'],
-  ['Portal do Éden', 'A maçã de bronze do hall some todo ano e volta na semana seguinte.'],
-  ['Grand Splendor', 'A letra S da fachada caiu. Quem chega de táxi pede o Grand Plendor.'],
+  ['Portal do Éden', 'A maçã de bronze do hall some todo ano e volta na semana seguinte.', 1],
+  ['Grand Splendor', 'A letra S da fachada caiu. Quem chega de táxi pede o Grand Plendor.', 1],
   ['Rainha do Adriático', 'O elevador social tem uma âncora. O de serviço tem um balde.'],
-  ['Mirante das Colinas', 'O mirante virou depósito. As colinas viraram outro prédio.'],
+  ['Mirante das Colinas', 'O mirante virou depósito. As colinas viraram outro prédio.', 1],
   ['Conde de Salamanca', 'O vizinho da frente se chama Visconde de Salamanca, e é mais alto.'],
-  ['Acrópole Residence', 'As colunas da entrada são ocas. Moram pombos nelas.']
+  ['Acrópole Residence', 'As colunas da entrada são ocas. Moram pombos nelas.'],
+  ['Bloco B', 'Nunca existiu bloco A. Já procuraram.', 2],
+  ['Edifício Central', 'Fica na ponta do bairro. No projeto, era o centro.', 2],
+  ['Número Sete', 'É o número nove da rua. Sete é o nome.', 2],
+  ['Edifício Panorama', 'A vista dá para outro prédio, que se chama Boa Vista.', 2],
+  ['Pátio do Relógio', 'O relógio acerta duas vezes por dia. O prédio combina tudo para essas horas.', 2]
 ];
 X.PLACA2 = 'Antes se chamava {N0}. As cartas ainda chegam com o nome antigo, e chegam mais rápido.';
 

@@ -141,6 +141,8 @@ B.css(`
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dt-par{--dt-f:#22393a;--dt-z:#fff1;color:#fff}}
 @media(max-height:660px){.dt-qu svg{margin:-20px 0 0}.dt-g{min-height:92px}.dt-fl{min-height:312px}.dt-par .dt-bts{margin:26px auto 0}}
 @media(max-height:740px){[data-texto] :is(.dt-qu svg,.dt-pg,.dt-pe,.dt-fl li:nth-child(3)){display:none}[data-texto] .dt-g{min-height:80px}[data-texto] .dt-g strong{font-size:58px}[data-texto] .dt-fl{min-height:300px}}
+@media(max-height:660px){[data-texto] .dt-cs{margin:10px 0 0}[data-texto] .dt-cs .dt-ca{width:38px;height:38px}[data-texto] .dt-fl.fim h3{font-size:23px;margin-bottom:4px}[data-texto] .dt-fl.fim p{margin-bottom:6px}[data-texto] .dt-ns{margin-bottom:2px}[data-texto] .dt-ns span{padding:1px 0}}
+@media(max-height:860px){[data-texto="2"] .dt-pe{display:none}[data-texto="2"] .dt-g{min-height:80px}}
 `);
 const cara = p => `<span class="dt-ca" aria-hidden="true">${B.avatar(p)}</span>`;
 const caras = D => D.L.slice(0, 5).map(gente);
