@@ -197,7 +197,8 @@ const leia = (G, o) => {
 };
 
 // Firefox até o 124 não tem Intl.Segmenter: aí uma expressão regular separa os emojis
-const figuras = s => (Intl.Segmenter ? Array.from(new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(s), x => x.segment) : s.match(/[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*(?:\u200D\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*)*|[^]/gu) || []);
+let SG = null; // montar um separador custa mais que usar
+const figuras = s => (Intl.Segmenter ? Array.from((SG = SG || new Intl.Segmenter('pt', { granularity: 'grapheme' })).segment(s), x => x.segment) : s.match(/[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*(?:\u200D\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*)*|[^]/gu) || []);
 const cena = (sc, o = {}) => {
   const [f, e] = sc.split(':'), E = figuras(e || '');
   return `<div class="rd-ce rd-${f}${o.p ? ' rd-p' : ''}" aria-hidden="true">${o.av ? `<i class="rd-eu">${o.av}</i>` : ''}${E.map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}${o.b || f === 'cam' ? `<small>${o.b || '● CÂM 1 03:12'}</small>` : ''}</div>`;
@@ -285,7 +286,7 @@ FD.posta = (a, i) => {
 const viewPost = i => () => {
   const G = B.G, s = st(G), p = i < 0 ? s.p0 : s.p[i]; if (!p) return null;
   const L = legenda(p), w = B.npc(p.w), v = p.v && B.npc(p.v[2]), nome = x => B.first(x) + (x.alive ? '' : ' 🤍'), mor = [w, v].filter(x => x && !x.alive).length;
-  return { title: i < 0 ? 'O primeiro post' : String(p.y), top: `<div class="rd">${mini(G, p, 1)}${p.t ? P('su', `${p.t} · ${p.y}`) : ''}${P('t rd-gr', L[0])}${P('l', `${B.short(p.l)} curtidas${w && p.l > 5e3 ? mo('. A mais antiga é de $n', { a: w, d: 1 }) : ''}`)}${w ? fala(nome(w), L[1](w)) : ''}${v ? fala(nome(v), voz(v, mo(T.V[p.v[0]].c[p.v[1]], { a: v }))) : ''}${p.f >= 0 ? fala('@' + ['ju.da.silva', 'tio_do_churras', 'naosouumrobo', 'marcia.oficial2'][p.y % 4], mo(T.FAS[p.f])) : p.f < 0 ? fala('@user' + (8273600 + p.y), mo(T.BOTS[-1 - p.f])) : ''}${p.r ? fala('Você', p.r) : ''}${i < 0 && mor && s.x.fim ? P('su', mo(mor > 1 ? T.FIM.m : T.FIM.m1, { k: mor })) : ''}</div>`,
+  return { title: i < 0 ? 'O primeiro post' : String(p.y), top: `<div class="rd">${mini(G, p, 1)}${p.t ? P('su', `${p.t} · ${quando(G, p)}`) : ''}${P('t rd-gr', L[0])}${P('l', `${B.short(p.l)} curtidas${w && p.l > 5e3 ? mo('. A mais antiga é de $n', { a: w, d: 1 }) : ''}`)}${w ? fala(nome(w), L[1](w)) : ''}${v ? fala(nome(v), voz(v, mo(T.V[p.v[0]].c[p.v[1]], { a: v }))) : ''}${p.f >= 0 ? fala('@' + ['ju.da.silva', 'tio_do_churras', 'naosouumrobo', 'marcia.oficial2'][p.y % 4], mo(T.FAS[p.f])) : p.f < 0 ? fala('@user' + (8273600 + p.y), mo(T.BOTS[-1 - p.f])) : ''}${p.r ? fala('Você', p.r) : ''}${i < 0 && mor && s.x.fim ? P('su', mo(mor > 1 ? T.FIM.m : T.FIM.m1, { k: mor })) : ''}</div>`,
     items: i < 0 && s.x.fim === -1 ? [{ h: 'Responder' }, ...T.FIM.o.map((t, j) => ({ icon: '💬', t, fn: () => UI().act(() => { s.x.fim = j + 1; p.r = t; B.stat('hap', 4); return { t: mo(T.FIM.d, { i: G.year - p.y }), icon: '📱' }; }) }))] : [] };
 };
 const viewMorto = id => () => {
@@ -301,6 +302,8 @@ const perfil = (G, s) => {
       { h: 'A conta' }, ...F.conta()] };
 };
 
+// o primeiro post costuma ser uma lembrança: a data é a dela
+const quando = (G, p) => { const m = p.c === 'p0' && (G.moments || []).find(z => z.t === p.t); return m && m.year < p.y ? `${m.year}, postado em ${p.y}` : p.y; };
 const viewP0 = () => {
   const G = B.G, L = []; if (G.social) return null;
   for (const m of G.moments.slice().reverse()) { const a = assunto(m); if (a && L.length < 3 && !TRISTE.test(a.c) && !L.some(z => z.t === a.t)) L.push(a); }
@@ -389,7 +392,7 @@ B.addMenu('acts', { id: 'rd_mae', order: 46, min: 3, max: 12, grupo: 'gente', co
 
 B.DEATH.push({ id: 'rd', order: 25.7, html: G => {
   const p = G && G.rd && G.rd.p0; if (!p) return '';
-  try { const w = B.npc(p.w), L = legenda(p); return `<div class="rd">${caixa('', mini(G, p, 1) + P('su', `${p.t} · ${p.y}`) + P('t rd-gr', L[0]) + (w ? fala(B.first(w) + (w.alive ? '' : ' 🤍'), L[1](w)) : '') + (p.r ? fala(`Você, ${G.year - p.y} anos depois`, p.r) : ''))}</div>`; } catch (e) { console.error('rede fim', e); return ''; }
+  try { const w = B.npc(p.w), L = legenda(p); return `<div class="rd">${caixa('', mini(G, p, 1) + P('su', `${p.t} · ${quando(G, p)}`) + P('t rd-gr', L[0]) + (w ? fala(B.first(w) + (w.alive ? '' : ' 🤍'), L[1](w)) : '') + (p.r ? fala(`Você, ${G.year - p.y} anos depois`, p.r) : ''))}</div>`; } catch (e) { console.error('rede fim', e); return ''; }
 } });
 
 B.css(`.rd{margin:0 0 4px}.rd-tb{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--bg2)}.rd-tb button{flex:1;min-height:44px;border-radius:11px;font:600 16px var(--f-t);color:var(--tx2)}.rd-tb button[aria-selected=true]{background:var(--card);color:var(--tx);box-shadow:inset 0 -3px 0 var(--sun-d)}

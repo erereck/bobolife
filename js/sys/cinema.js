@@ -456,7 +456,7 @@ const JEITO = {
   silencio: [['Não dizer nada', 'Você não disse nada por um minuto e dez'], ['Só olhar', 'Você olhou. Alguém na equipe pediu desculpas sem saber por quê'], ['Respirar e esperar', 'Você respirou fundo e deixou a sala desconfortável'], ['Sussurrar uma palavra e parar', 'Você sussurrou uma palavra só, e era a errada, e funcionou']],
   riso: [['Fazer rindo', 'Você riu na parte mais triste'], ['Transformar em comédia', 'Você tropeçou na cadeira de propósito, e na segunda vez sem querer'], ['Rir até virar outra coisa', 'Você começou a rir e parou num lugar esquisito'], ['Fazer careta para a câmera', 'Você olhou para a câmera como quem olha para a cunhada']],
   fisico: [['Se jogar no chão', 'Você se jogou no chão com convicção e sem joelheira'], ['Pular uma janela que não existe', 'Você pulou a janela imaginária e derrubou um refletor de verdade'], ['Fazer a cena correndo no lugar', 'Você correu no lugar até o personagem suar'], ['Subir na cadeira', 'Você subiu na cadeira, e a cadeira, que era giratória, girou']],
-  charme: [['Olhar por cima do ombro', 'Você olhou por cima do ombro e a luz ajudou'], ['Falar baixinho e sorrir de lado', 'Você sorriu de lado e alguém abaixou a prancheta'], ['Paquerar o objeto de cena', 'Você tratou o objeto de cena como se fosse a pessoa mais interessante da festa'], ['Ajeitar o cabelo e deixar o silêncio trabalhar', 'Você ajeitou o cabelo com uma calma que não tem aluguel']]
+  charme: [['Olhar por cima do ombro', 'Você olhou por cima do ombro e a luz ajudou'], ['Falar baixinho e sorrir de lado', 'Você sorriu de lado e alguém abaixou a prancheta'], ['Puxar papo com o objeto de cena', 'Você tratou o objeto de cena como se fosse a pessoa mais interessante da festa'], ['Ajeitar o cabelo e deixar o silêncio trabalhar', 'Você ajeitou o cabelo com uma calma que não tem aluguel']]
 };
 // reação da direção: amou, normal passou, normal não passou, odiou
 const REACAO = {
@@ -499,7 +499,7 @@ const GRAVA = [
     ['Conversar antes e combinar tudo', '', { q: 5, c: 8 }, 'Vocês combinaram cada segundo e riram do alho. De longe, parecia destino.'],
     ['Deixar acontecer', '', { q: 6, c: 3 }, 'Aconteceu de primeira. {D} esqueceu de mandar parar.', 0.6, { q: -4, c: -5 }, 'Vocês bateram a testa. Duas vezes. O microfone captou.'],
     ['Pedir beijo técnico atrás do chapéu', '', { q: 1 }, 'Um chapéu, uma sombra, um violino. O público suspirou pelo chapéu.']] },
-  { id: 'camarim', v: 'nsfht', p: '*', i: '🚪', t: 'O camarim', x: 'O seu camarim tem uma cadeira, um espelho rachado e um senhor dormindo que ninguém conhece.', o: [
+  { id: 'camarim', v: 'nsfht', p: '*', i: '🚪', t: 'O camarim', x: 'O seu camarim tem uma cadeira, um espelho rachado e um senhor dormindo que já estava lá.', o: [
     ['Deixar o senhor dormir', '', { f: 3, ka: 3 }, 'Era o dono da produtora, escondido da própria reunião. Ele nunca esqueceu.', 0.35, { f: 1, ka: 3 }, 'Ele acordou no último dia, agradeceu e foi embora com o seu roupão.'],
     ['Exigir camarim melhor', '', { f: 2, d: -2 }, 'Conseguiram um com janela. A janela dá para outro camarim.', 0.5, { f: -2, d: -5 }, 'A produção anotou o pedido no espelho rachado, com batom.'],
     ['Se arrumar no carro', '', { q: 1 }, 'Você decorou o texto no banco de trás e saiu com a marca do cinto no figurino.']] },
@@ -641,7 +641,7 @@ GRAVA.push(
     ['Cantar junto', '', { q: 6, f: 4 }, 'Virou um dueto. {D} manteve a câmera ligada e cortou o diálogo.'],
     ['Oferecer dinheiro', 'custa {v}', { q: 3, m: -300 }, 'Ele aceitou, parou e avisou os vizinhos. Na tomada seguinte havia nove vassouras.']] },
   { id: 'sonho', v: 'nsfhk', p: '*', i: '💭', t: 'Um sonho da direção', x: '{D} sonhou com a cena e agora ela se passa debaixo d\'água. O orçamento continua em terra.', o: [
-    ['Embarcar na ideia', '', { q: 7, d: 6 }, 'Vocês gravaram num aquário de restaurante, de perto, com as lagostas olhando.', 0.6, { q: -5, d: 4 }, 'Ficou parecendo um banheiro com vazamento. {D} chorou de emoção.'],
+    ['Embarcar na ideia', '', { q: 7, d: 6 }, 'Vocês gravaram num aquário de restaurante, de perto, com as lagostas olhando.', 0.6, { q: -5, d: 4 }, 'Ficou parecendo um banheiro com vazamento. {D} pediu para fazer igual em casa.'],
     ['Fingir que o ar é água', '', { q: 5, k: 2 }, 'Você andou devagar e soltou bolhas com a boca. Funcionou mais do que devia.'],
     ['Perguntar o que {D} jantou', '', { q: 2, d: -4, f: 3 }, 'Era feijoada. A cena voltou para a sala.']] },
   { id: 'sumiu', v: 'nsfht', p: '*', i: '🕳️', t: 'Falta uma pessoa', x: '{c} não apareceu. A cena é um diálogo.', o: [
@@ -1016,7 +1016,7 @@ const apoioNovo = (G, p, h) => {
 const acha = (G, vs, filtro, p, velha) => { // velha: vale história já oferecida, desde que nunca gravada
   const c = cn(G), a = age(), m = marcado(G), mesa = new Set((c.of && c.of.l || []).map(o => o.h)), fez = new Set(c.w.map(w => w[H_]));
   const idade = h => p !== 'L' || h.v === 'd' || ((!h.mi || a >= h.mi) && (!h.mx || a <= h.mx));
-  const cabe = h => vs.includes(h.v) && !mesa.has(h.i) && idade(h) && (h.fl !== '18' || a >= 18) && (filtro ? filtro(h) : a < 18 || !(/i/.test(h.fl) && !'dt'.includes(h.v)) && !(/j/.test(h.fl) && a > 28 && h.v !== 'd'));
+  const cabe = h => vs.includes(h.v) && !mesa.has(h.i) && idade(h) && (a >= 18 || h.fl !== '18' && (h.g !== 'rom' || /j/.test(h.fl)) && !/Três Portas|Casal Procura|Cabaré|Viúv/.test(h.t)) && (filtro ? filtro(h) : a < 18 || !(/i/.test(h.fl) && !'dt'.includes(h.v)) && !(/j/.test(h.fl) && a > 28 && h.v !== 'd'));
   const l0 = HIST.filter(h => cabe(h) && (velha ? !fez.has(h.i) && !feito(c, h.i) : !usado(c, h.i))); let l = l0; if (!l.length) return null;
   if (m && m.k !== 'V' && B.chance(0.5)) { const q = l.filter(h => h.g === m.k); if (q.length) l = q; }
   // espalha os veículos antes de sortear a história
@@ -1133,7 +1133,7 @@ const novaObra = (G, o) => {
 const totalObras = G => tem(G) ? G.cn.w.length + (G.cn.n0 || 0) : 0;
 
 // ---------- a gravação ----------
-const serveDecisao = (G, o, d) => { const v = hist(o.h).v, a = age(); if (d.kid ? a >= 12 || a > (d.mx || 11) : a < 12) return false; if (!(d.v === '*' || d.v.includes(v))) return false; if (!(d.p === '*' || d.p.includes(o.p))) return false; if (a < 18 && ['beijo', 'nudez', 'peso', 'duble', 'cavalo'].includes(d.id)) return false; if (d.id === 'beijo' && !['rom', 'dra', 'com', 'epo'].includes(hist(o.h).g)) return false; return true; };
+const serveDecisao = (G, o, d) => { const v = hist(o.h).v, a = age(); if (d.kid ? a >= 12 || a > (d.mx || 11) : a < 12) return false; if (!(d.v === '*' || d.v.includes(v))) return false; if (!(d.p === '*' || d.p.includes(o.p))) return false; if (a < 18 && ['beijo', 'nudez', 'peso', 'dieta', 'duble', 'cavalo'].includes(d.id)) return false; if (d.id === 'beijo' && !['rom', 'dra', 'com', 'epo'].includes(hist(o.h).g)) return false; return true; };
 const troca = (G, o, t) => dirTx(t, o.d, G).split('{c}').join(o.co >= 0 ? coN(G, o.co) : 'o colega').split('{v}').join(B.fmt(B.price(o._v || 900))).replace(/(^|[.!?] )o colega/g, '$1O colega');
 const efeito = (G, o, e) => { // aplica os efeitos de uma escolha; devolve a qualidade
   if (e.d) dMexe(G, o.d, e.d); if (e.c && o.co >= 0) coBond(G, o.co, e.c); if (e.h) B.stat('hea', e.h); if (e.f) B.stat('hap', e.f); if (e.fa) B.fame(e.fa); if (e.k) B.skill('atuacao', e.k); if (e.ka) B.stat('karma', e.ka); if (e.m) B.money(B.price(e.m));
@@ -1170,7 +1170,7 @@ const ondeEsta = (G, w) => ({ n: 'A novela', s: 'A série', f: 'O filme', h: 'O 
 const DENOVO = [
   [q => `, de novo no papel de ${q}`, q => `, e ${q} voltou com outro corte de cabelo`, q => `. ${B.cap(q)} ganhou um passado e uma irmã`],
   [q => `. ${B.cap(q)} já tem bordão`, q => `. Agora ${q} tem uma cadeira com o nome bordado`, q => `. Pediram para ${q} chorar mais e andar menos`],
-  [q => `. O figurino de ${q} precisou ser refeito`, q => `. ${B.cap(q)} se casou, enviuvou e casou de novo, tudo antes do intervalo`, q => `. Trocaram o cenário inteiro, e ${q} fingiu que não viu`],
+  [q => `. O figurino de ${q} precisou ser refeito`, q => `. ${B.cap(q)} se casou, enviuvou e casou de novo, tudo antes do intervalo`, q => `. Trocaram o cenário inteiro, e ${q} saiu até na foto da equipe`],
   [q => `. Nem os roteiristas lembram de onde ${q} veio`, q => `. ${B.cap(q)} já fez de tudo, inclusive a própria autópsia`, q => `. Você atende quando chamam por ${q} na rua`]
 ];
 const voltaLinha = (G, w) => { const h = hist(w[H_]), n = w[N_] || 1, q = papelTxt(G, w).split(',')[0]; return `gravou ${h.v === 's' ? `a ${n}ª temporada de “${tit(G, w)}”` : `“${tit(G, w)}”, ${VEI[h.v].a}`}${(L => L[(w[S_] || 0) % L.length])(DENOVO[Math.min(n, 5) - 2])(q)}`.replace(/ de o /g, ' do ').replace(/ de a /g, ' da '); };
@@ -1551,7 +1551,7 @@ SP.viewAct = () => {
     for (const o of l) it.push(linhaConvite(G, o));
     if (!l.length) it.push({ empty: us ? 'Você já respondeu a todos os convites deste ano.' : 'Nenhum convite este ano.' });
     else if (us >= 2 || cheio) it.push({ note: us >= 2 ? 'Dois trabalhos por ano é o limite. Os outros roteiros ficam na gaveta.' : 'O seu ano já está cheio de compromissos. Ano que vem o telefone toca de novo.' });
-    if (i < 16) it.push({ note: i < 12 ? 'Seus pais leem os contratos e guardam o cachê. Papéis maiores, quando você crescer.' : 'Papel principal em novela e filme, só a partir dos 16.' });
+    if (i < 16) it.push({ note: i < 12 ? B.osPais() + ' leem os contratos e guardam o cachê. Papéis maiores, quando você crescer.' : 'Papel principal em novela e filme, só a partir dos 16.' });
     else if (teto(G) < 3) it.push({ note: G.career.pol && G.career.pol.office ? 'Durante o mandato, só participações.' : 'Sua agenda tem duas carreiras cheias, então só cabem participações.' });
     if (!c.w.length) it.push({ note: `Aparência, fama e a habilidade Atuação ajudam no teste. Dá para treinar em Ações, Hobbies.` });
   }
@@ -1687,7 +1687,7 @@ const dirige = S => {
 // ---------- dar aula ----------
 const AULAS = [
   ['Chorar com um olho só', ['A turma inteira chorou. Um aluno chorou com o olho de trás, segundo ele.', 'Três conseguiram. Os outros precisaram sentar.']], ['Morrer em cena', ['Morreram dezoito pessoas em quarenta minutos. O zelador pediu um aviso da próxima vez.', 'Um aluno morreu tão bem que chamaram o SAMU. O SAMU aplaudiu.']],
-  ['O silêncio', ['Vocês ficaram uma hora em silêncio. Foi a aula mais elogiada e a mais barata.', 'Aos doze minutos alguém riu. Aos treze, todos. Você deu nota dez.']], ['Beijo técnico', ['Você demonstrou com uma laranja. A laranja se apaixonou.', 'Ninguém quis ir primeiro. Vocês treinaram o aperto de mão técnico.']],
+  ['A pausa', ['Vocês ficaram uma hora em silêncio. Foi a aula mais elogiada e a mais barata.', 'Aos doze minutos alguém riu. Aos treze, todos. Você deu nota dez.']], ['Beijo técnico', ['Você demonstrou com uma laranja. A laranja se apaixonou.', 'Ninguém quis ir primeiro. Vocês treinaram o aperto de mão técnico.']],
   ['Dizer “eu te amo” sem dizer', ['Uma aluna ofereceu a última empada. Você encerrou a aula ali.', 'Teve gente que descascou uma tangerina para o outro. Você anotou para usar.']], ['Lidar com o não', ['Você disse não para todos, um por um, com carinho. Dois agradeceram.', 'Você contou os seus nãos em ordem. Faltou tempo, e lousa.']]
 ];
 const aula = async () => {
@@ -1709,12 +1709,12 @@ const entrega = async (cv, nome, titulo) => {
   } catch (e) { baixou = false; }
   const pode = !!(file && navigator.canShare && navigator.share && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
   const i = await UI().modal({ icon: '', title: titulo, html: `<div class="cn-fim" style="width:min(80%,260px)"><img src="${url}" alt="${esc(titulo)}" style="display:block;width:100%;border-radius:4px"></div><p class="cn-d">${baixou ? 'O download deve ter começado. Se não, segure' : 'Segure'} o dedo na imagem para salvar.</p>`, choices: pode ? [{ t: '📤 Compartilhar' }, { t: 'Fechar' }] : [{ t: 'Fechar' }], res: true });
-  if (pode && i === 0) try { await navigator.share({ files: [file], title: titulo, text: titulo + ' · BoboLife' }); } catch (e) { }
+  if (pode && i === 0) try { await navigator.share({ files: [file], text: B.convida('🎬 ' + titulo) }); } catch (e) { }
 };
 const falhou = e => { console.error('cinema imagem', e); if (UI().toast) UI().toast('Não consegui gerar a imagem.', '⚠️'); };
 const salvaCartaz = async (G, w) => {
   if (typeof document === 'undefined') return;
-  try { const im = await carrega(CZ.svg(dadosCartaz(G, w), { w: 960 })), cv = document.createElement('canvas'); cv.width = 960; cv.height = 1440; cv.getContext('2d').drawImage(im, 0, 0, 960, 1440); await entrega(cv, `bobolife-${slug(tit(G, w))}.png`, tit(G, w)); } catch (e) { falhou(e); }
+  try { const im = await carrega(CZ.svg(dadosCartaz(G, w), { w: 960 })), cv = document.createElement('canvas'); cv.width = 960; cv.height = 1440; cv.getContext('2d').drawImage(im, 0, 0, 960, 1440); await entrega(B.assina(cv), `bobolife-${slug(tit(G, w))}.png`, tit(G, w)); } catch (e) { falhou(e); }
 };
 const salvaParede = async (G, btn) => {
   if (typeof document === 'undefined') return;
@@ -1729,7 +1729,7 @@ const salvaParede = async (G, btn) => {
     x.font = `700 32px ${F0}`; const R = resumo(G), aw = (G.career && (G.career.act || (G.cn && G.cn.ab)) || {}).awards || R.o; x.fillText([pl(R.n, 'trabalho', 'trabalhos'), `${l[0][Y_]} a ${l[n - 1][Y_]}`, aw ? pl(aw, 'Bobo de Ouro', 'Bobos de Ouro') : ''].filter(Boolean).join(' · '), W / 2, 146); x.shadowBlur = 0;
     const ims = await Promise.all(l.map(w => carrega(CZ.svg(dadosCartaz(G, w), { w: PW }))));
     ims.forEach((im, i) => { const li = Math.floor(i / col), naL = Math.min(col, n - li * col), larg = naL * PW + (naL - 1) * gap, X = (W - larg) / 2 + (i % col) * (PW + gap), Y = topo + li * (PH + gap); x.save(); x.translate(X + PW / 2, Y + PH / 2); x.rotate(gira(i + 2) * Math.PI / 180); x.shadowColor = 'rgba(30,5,0,.55)'; x.shadowBlur = 16; x.shadowOffsetY = 7; x.fillStyle = '#222'; x.fillRect(-PW / 2, -PH / 2, PW, PH); x.shadowColor = 'transparent'; x.drawImage(im, -PW / 2, -PH / 2, PW, PH); x.fillStyle = 'rgba(255,246,205,.85)'; x.rotate(-0.05); x.fillRect(-34, -PH / 2 - 12, 68, 26); x.restore(); });
-    x.fillStyle = '#ffe9c4'; x.font = `800 28px ${F0}`; x.fillText('BoboLife', W / 2, H - 34);
+    x.fillStyle = '#ffe9c4'; x.font = `800 34px ${F0}`; x.fillText(B.MARCA, W / 2, H - 34);
     await entrega(cv, `bobolife-parede-${slug(nome)}.png`, `A parede de ${nome}`);
   } catch (e) { falhou(e); } finally { if (btn) btn.disabled = false; }
 };

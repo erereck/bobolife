@@ -309,6 +309,9 @@ const session = (name, opt, setup) => new Promise(resolve => {
     if (CUR === S) CUR = null;
     try { const a = d.activeElement; if (a && a !== d.body && root.contains(a)) a.blur(); } catch (e) { }
     ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
+    // quem ainda estava batendo o dedo quando o jogo fechou não pode apertar o que ficou atrás dele
+    const ate = pnow() + 300, barra = e => { if (e.isTrusted && pnow() < ate) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } }, EV = ['pointerdown', 'click'];
+    EV.forEach(k => window.addEventListener(k, barra, true)); setTimeout(() => EV.forEach(k => window.removeEventListener(k, barra, true)), 320);
     resolve(v === undefined ? fb : v);
   };
   S.quit = () => { let v = fb; try { if (S.onQuit) v = S.onQuit(); } catch (e) { console.error('mini2', e); } S.end(v); };
@@ -356,6 +359,7 @@ const session = (name, opt, setup) => new Promise(resolve => {
   // tela final: mostra o resultado e só resolve ao tocar em Continuar (ou após 30 s)
   S.finish = (v, o) => {
     if (S.done) return;
+    if (B.m1 && B.m1.varia) o = B.m1.varia(o); // a mesma cena não termina sempre com a mesma frase (js/mini.js)
     S.stopLoop();
     S.timers.forEach(id => clearTimeout(id)); S.timers.clear();
     S.onQuit = () => v;
@@ -400,7 +404,7 @@ MI.memory = o => {
       if (!done) cards.forEach(c => c.classList.add('up'));
       const res = done
         ? (sc === 2
-          ? { icon: '🐘', title: 'Memória de elefante!', text: `Todos os ${pairs} pares em ${fmtS(secs)}, com ${plural(errors, 'erro', 'erros')}.`, sound: 'good' }
+          ? { icon: '🐘', title: 'Memória de elefante!', text: `Todos os ${pairs} pares em ${fmtS(secs)}, ${errors ? 'com ' + plural(errors, 'erro', 'erros') : 'sem errar nenhum'}.`, sound: 'good' }
           : { icon: '🧠', title: 'Completou!', text: `${pairs} pares em ${fmtS(secs)}, com ${plural(errors, 'erro', 'erros')}. Dá pra melhorar, mas a vó ficaria orgulhosa.`, sound: 'good' })
         : { icon: '😵', title: 'Deu branco!', text: `O tempo acabou com ${found} de ${pairs} pares encontrados. A memória foi tomar um cafezinho.`, sound: 'bad' };
       S.after(done ? 550 : 1100, () => S.finish(sc, res));
@@ -897,10 +901,10 @@ const ARC = [
   { k: 'race', icon: '🚗', n: 'Racha na Estrada de Terra', d: 'Desvie da vaca', o: { title: '🚗 Racha na Estrada de Terra' }, u: p => `${p} pts` },
   { k: 'jokenpo', icon: '✊', n: 'Jokenpô Master', d: 'Melhor de 3', o: { title: '✊ Jokenpô Master' }, u: p => (p >= 2 ? '2 × 0' : p ? '2 × 1' : '—') },
   { k: 'darts', icon: '🎯', n: 'Dardos Malucos', d: '3 dardos, alvo inquieto', o: { title: '🎯 Dardos Malucos' }, u: p => `${p} pts` },
-  { k: 'timing', icon: '⏱️', n: 'Reflexo Relâmpago', d: 'Pare na faixa amarela', o: { title: '⏱️ Reflexo Relâmpago', sub: 'Pare a agulha na faixa amarela. 3 rodadas!', rounds: 3, speed: 1.3 }, pts: r => clamp(Math.round(num(r)), 0, 2), u: p => (['Errou', 'Bom', 'Perfeito'][p] || String(p)) },
-  { k: 'simon', icon: '🔆', n: 'Gênio Bobo', d: 'Repita a sequência', o: { title: '🔆 Gênio Bobo', sub: 'Memorize as luzes e repita.', rounds: 8 }, pts: r => Math.round(num(r)), u: p => `nível ${p}` },
-  { k: 'maze', icon: '🏃', n: 'Fuga da Cadeia', d: 'Labirinto com guardas', o: { title: '🏃 Fuga da Cadeia (arcade)', sub: 'Use as setas e fuja dos guardas!' }, pts: r => (r ? 1 : 0), u: p => (p ? 'Escapou!' : '—') },
-  { k: 'penalty', icon: '⚽', n: 'Pênalti Fliperama', d: '5 cobranças', o: { title: '⚽ Pênalti Fliperama', sub: 'Escolha o canto!', n: 5 }, pts: r => Math.round(num(r)), u: p => plural(p, 'gol', 'gols') }
+  { k: 'timing', icon: '⏱️', n: 'Reflexo Relâmpago', d: 'Pare na faixa amarela', o: { title: '⏱️ Reflexo Relâmpago', sub: 'Pare na faixa amarela. 3 rodadas!', rounds: 3, speed: 1.3, auto: 0 }, pts: r => clamp(Math.round(num(r)), 0, 2), u: p => (['Errou', 'Bom', 'Perfeito'][p] || String(p)) },
+  { k: 'simon', icon: '🔆', n: 'Gênio Bobo', d: 'Repita a sequência', o: { title: '🔆 Gênio Bobo', sub: 'Memorize as luzes e repita.', rounds: 8, auto: 0 }, pts: r => Math.round(num(r)), u: p => `nível ${p}` },
+  { k: 'maze', icon: '🏃', n: 'Fuga da Cadeia', d: 'Labirinto com guardas', o: { title: '🏃 Fuga da Cadeia (arcade)', sub: 'Arraste o dedo ou use as setas.', auto: 0 }, pts: r => (r ? 1 : 0), u: p => (p ? 'Escapou!' : '—') },
+  { k: 'penalty', icon: '⚽', n: 'Pênalti Fliperama', d: '5 cobranças', o: { title: '⚽ Pênalti Fliperama', sub: 'Toque no canto do gol.', n: 5, auto: 0 }, pts: r => Math.round(num(r)), u: p => plural(p, 'gol', 'gols') }
 ];
 const arcGames = () => ARC.filter(g => B.mini && typeof B.mini[g.k] === 'function');
 const arcRec = () => { if (!B.meta.arcade || typeof B.meta.arcade !== 'object') B.meta.arcade = {}; return B.meta.arcade; };
@@ -1081,7 +1085,7 @@ const jkPerson = async p => {
   if (l && l.quit) { B.bond(p, -1); return { t: `Você desistiu do jokenpô no meio. ${B.first(p)} te chamou de ${gw('arregão', 'arregona')}.`, icon: '✊' }; }
   if (win) { B.stat('hap', 3); B.bond(p, 2); return { t: `Você venceu ${B.first(p)} no jokenpô e fez a dancinha da vitória. ${B.first(p)} já pediu revanche.`, icon: '✊', c: 'good' }; }
   B.bond(p, 3); B.stat('hap', 1);
-  return { t: `${B.first(p)} venceu no jokenpô e ${pk(['vai jogar isso na sua cara por meses.', 'já postou no status do ZapZap.', 'comemorou como se fosse final de Copa.'])}`, icon: '✊' };
+  return { t: `${B.first(p)} venceu no jokenpô e ${pk(['vai jogar isso na sua cara por meses.', B.age() < 11 ? `já contou para ${p.age < 15 ? 'o recreio inteiro' : 'a família inteira'}.` : 'já postou no status do ZapZap.', 'comemorou como se fosse final de Copa.'])}`, icon: '✊' };
 };
 
 // ---------- menus ----------

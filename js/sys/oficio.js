@@ -768,8 +768,8 @@ const ABRE = [
   (n, onde) => `Foram ${n}. O discurso da casa durou dois minutos e tinha um erro de português. Aí começou a chegar gente.`,
   (n, onde) => `${B.cap(n)} de serviço cabem numa caixa de papelão. Você já estava com ela na mão quando bateram na porta.`
 ];
-const ABRE_CASA = [n => `A aposentadoria saiu numa terça. Na quarta, sem aviso, a sua calçada encheu.`, n => `Você achou que ninguém ia lembrar do último dia. Aí a campainha tocou, e não parou mais.`];
-const FECHA = ['O bolo não deu para todo mundo. Ninguém tinha ido pelo bolo.', 'Na hora da foto, ninguém sabia quem era parente de quem. Ficou uma foto boa.', 'Você tinha preparado três frases. Usou nenhuma.', 'Alguém perguntou quem organizou. Ninguém tinha organizado.'];
+const ABRE_CASA = [n => `A aposentadoria saiu numa terça. Na quarta, sem aviso, a sua calçada encheu.`, n => `Você achou que o último dia ia passar batido. Aí a campainha tocou, e não parou mais.`];
+const FECHA = ['O bolo não deu para todo mundo. Quem ficou sem ganhou o segundo abraço.', 'Na hora da foto, as duas famílias se misturaram. Ficou uma foto boa.', 'Você tinha preparado umas frases. Usou nenhuma.', 'Alguém perguntou quem organizou. Ninguém tinha organizado.'];
 const despedida = (G, jobId) => {
   const s = st(G); if (s.fe) return false;
   const L = convida(G); if (!L.length) return false;
@@ -805,10 +805,10 @@ const velorio = G => {
   const L = s.p.filter(p => { const f = fimDe(p); return f && f.l && !foi(p) && (f.b == null ? 1 : f.b) >= 0 && idadeDe(p, G) <= 92 && idadeDe(p, G) >= 5; }).sort((a, b) => nota(b) - nota(a)).slice(0, 4).sort((a, b) => a.y - b.y);
   const c = s.c.slice().sort((a, b) => (b.k || 0) - (a.k || 0) || a.y - b.y)[0];
   if (!L.length && !c) return '';
-  const JEI = [(o) => `Deixou ${o} do lado das flores e não explicou para ninguém.`, (o) => `Trouxe ${o}. Quem perguntou ouviu a história inteira.`, (o) => `Pôs ${o} na mesa do café e ficou por perto, tomando conta.`, (o) => `Chegou cedo, com ${o} na mão, e foi das últimas pessoas a sair.`];
+  const JEI = [(o) => `Deixou ${o} do lado das flores e não explicou.`, (o) => `Trouxe ${o}. Quem perguntou ouviu a história inteira.`, (o) => `Pôs ${o} na mesa do café e ficou por perto, tomando conta.`, (o) => `Chegou cedo, com ${o} na mão, e foi das últimas pessoas a sair.`];
   const h0 = hash(G.me.first + G.year);
   const conta = c ? causoTxt(Object.assign({}, c), 3) : '';
-  return `<div class="oc-ve"><h3>🧰 Gente do serviço</h3>${L.length ? `<p>${L.length === 1 ? 'Uma pessoa que ninguém da família conhecia ficou até o fim.' : 'Apareceu gente que ninguém da família conhecia.'}</p>${gente(G, L, (p, f, x) => JEI[(h0 + L.indexOf(p)) % JEI.length](fill(f.l, x)))}` : ''}${conta ? `<p>Alguém lembrou do causo, do jeito que você contava: <i>“${esc(conta)}”</i></p>` : ''}</div>`;
+  return `<div class="oc-ve"><h3>🧰 Gente do serviço</h3>${L.length ? `<p>${L.length === 1 ? 'Uma pessoa desconhecida da família ficou até o fim.' : 'Apareceu gente nova para a família inteira.'}</p>${gente(G, L, (p, f, x) => JEI[(h0 + L.indexOf(p)) % JEI.length](fill(f.l, x)))}` : ''}${conta ? `<p>Alguém lembrou do causo, do jeito que você contava: <i>“${esc(conta)}”</i></p>` : ''}</div>`;
 };
 B.DEATH.push({ id: 'oficio', order: 26, html: G => { try { return velorio(G); } catch (e) { console.error('oc velorio', e); return ''; } } });
 

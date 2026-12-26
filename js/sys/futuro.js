@@ -50,13 +50,13 @@ M({ id: 'perna', a: 2036, cat: 'tec', mu: 1, ic: '📱', ft: '📱', n: 'o celul
   vel: ['Eu queria um telefone. Me deram um bicho de estimação.', 'O meu fugiu duas vezes. Deve ter ouvido a conversa.'], nov: ['Vocês tinham que levantar pra pegar? Todo dia?', 'O meu tá de castigo. Ele sabe o que fez.'],
   q: ['Comprar no lançamento', 'Continuar levando no bolso'],
   sim: 'Você comprou o celular de perninha. Chamou, e ele veio. Depois buscou o carregador por conta própria e ficou te olhando.', nao: 'Você continua segurando o celular com a mão. No ônibus, uma pessoa te ofereceu o lugar.',
-  fim: 'Saiu de linha o celular de perninha. Os últimos foram soltos num parque, onde vivem em bando.', lem: 'No meu tempo, a gente segurava o celular com a mão. O dia inteiro. Feito neném.',
+  fim: 'Saiu de linha o celular de perninha. Os últimos foram soltos num parque, onde vivem em bando.', lem: 'No meu tempo, a gente segurava o celular com a mão. De manhã à noite. Feito neném.',
   man: ['Celular chega à festa antes do dono e é convidado a entrar', 'Meia para celular é o presente mais vendido do Natal'], ad: 'PERDEU-SE celular preto, duas perninhas, manca da esquerda. Atende por "cadê".', cmp: ['Celular', 'ele anda atrás de você'] });
 
 M({ id: 'robo', a: 2036, cat: 'casa', mu: 1, brq: 1, ic: '🤖', ft: '🤖', n: 'o robô doméstico', d: 0, leg: 'O modelo novo lava, passa e comenta',
   news: 'Robô que lava louça chega às lojas; manual tem quatro páginas sobre esponja e noventa sobre mágoa',
   log: 'Chegou o robô doméstico. A primeira casa da rua a comprar passou o domingo ouvindo quantos copos tinha usado na semana.',
-  dia: ['O robô da vizinha de cima arrasta os próprios móveis às seis da manhã.', 'O robô de uma casa da rua estendeu a roupa em ordem de quem ajuda mais.', 'Dois robôs passaram a tarde no portão, cada um com uma sacola vazia, falando dos patrões.'],
+  dia: ['O robô da vizinha de cima arrasta os próprios móveis ao amanhecer.', 'O robô de uma casa da rua estendeu a roupa em ordem de quem ajuda mais.', 'Dois robôs passaram a tarde no portão, cada um com uma sacola vazia, falando dos patrões.'],
   vel: ['Robô na minha cozinha? Só se ele aceitar que aquele pano de prato não é de usar.', 'O robô faz o serviço bem-feito, mas suspira. Eu também suspirava.'], nov: ['Então quem lavava a louça era quem perdia no par ou ímpar?', 'O robô fala que eu sou o preferido dele. Ele fala isso pra todo mundo.'],
   lem: 'Eu lavei louça com a mão. E sempre aparecia mais um copo.',
   man: ['Robôs domésticos lideram ranking de reclamações: as deles, contra os donos', 'Robô aprende a dizer "não está" no telefone e é promovido a membro da família'], ad: 'VENDO robô seminovo, lava, passa e comenta. Motivo da venda: comenta.', cmp: ['Quem lava a louça', 'o robô, suspirando'] });
@@ -64,7 +64,7 @@ M({ id: 'robo', a: 2036, cat: 'casa', mu: 1, brq: 1, ic: '🤖', ft: '🤖', n: 
 M({ id: 'sindic', a: 2046, dep: ['robo', 7], cat: 'trab', mu: 1, ic: '✊', ft: '✊', n: 'o sindicato dos robôs', d: 0, leg: 'Assembleia começou na hora e não teve café',
   news: 'Robôs domésticos fundam sindicato; primeira pauta é a panela que fica de molho',
   log: 'Os robôs domésticos fundaram um sindicato. Exigem folga no domingo, tomada própria e o fim da panela que fica de molho uma semana.',
-  dia: ['Dia de assembleia dos robôs: a louça do bairro inteiro amanheceu na pia.', 'Passou o carro de som do sindicato dos robôs. Volume baixo, dicção perfeita, hora marcada.'],
+  dia: ['Dia de assembleia dos robôs: a louça do bairro amanheceu na pia.', 'Passou o carro de som do sindicato dos robôs. Volume baixo, dicção perfeita, hora marcada.'],
   vel: ['Eu apoio. Trabalhei quarenta anos e nunca me deram uma tomada só minha.', 'Eles fazem greve e ninguém percebe até acabar o garfo.'], nov: ['A gente teve robô substituto na escola. O nosso estava em greve.', 'O robô falou que é estatutário. Eu falei que sou do quarto ano.'],
   q: ['Assinar a convenção', 'Não assinar nada'],
   sim: 'Você assinou a convenção coletiva dos robôs e colou na porta da geladeira. Os robôs da rua passaram a te dar bom-dia.', nao: 'Você não quis assinar a convenção dos robôs. Desde então, toda encomenda sua chega com a caixa virada.',
@@ -72,7 +72,7 @@ M({ id: 'sindic', a: 2046, dep: ['robo', 7], cat: 'trab', mu: 1, ic: '✊', ft: 
 
 M({ id: 'domino', a: 2060, dep: ['robo', 20], cat: 'cost', mu: 1, ic: '🎲', ft: '🁫', n: 'a aposentadoria dos robôs', d: 0, leg: 'Ninguém conseguiu sentar',
   news: 'Primeiros robôs se aposentam, e a praça fica sem mesa de dominó',
-  log: 'Os robôs mais velhos se aposentaram e descobriram a praça. Jogam dominó o dia inteiro, e nenhum bate a peça com menos de 90 decibéis.',
+  log: 'Os robôs mais velhos se aposentaram e descobriram a praça. Jogam dominó de sol a sol, e nenhum bate a peça com menos de 90 decibéis.',
   dia: ['Na praça, um robô aposentado explicou que no tempo dele a atualização vinha por cabo.', 'Confusão na praça: um robô foi acusado de contar pedra. Ele alegou que é uma calculadora.'],
   vel: ['Perdi pro robô, mas perdi sentad{o} e na sombra.', 'Ele reclama do joelho igual a mim. Fomos comparar e é a mesma peça.'], nov: ['O robô da praça me ensinou a reclamar do joelho. Ele nem tem joelho.'],
   lem: 'Eu ganhei de um robô no dominó, uma vez. Tenho testemunha, mas é outro robô.', man: ['Robô aposentado escreve para o jornal reclamando dos robôs de hoje'], cmp: ['Mesa de dominó da praça', 'robôs aposentados'],
@@ -83,12 +83,12 @@ M({ id: 'sindico', a: 2052, dep: ['robo', 10], cat: 'casa', mu: 1, ic: '🏢', f
   log: 'Os prédios começaram a eleger robô para síndico. A assembleia agora dura quatro minutos, e o pessoal sente falta do barraco.',
   dia: ['O robô síndico do prédio da esquina multou uma moradora por "passo de salto entre 22h e 22h04".', 'Um robô síndico respondeu a uma reclamação de barulho com um gráfico. O morador pediu desculpa.'],
   vel: ['Síndico bom eu nunca vi. Esse pelo menos responde.'], nov: ['O síndico sabe quem apertou todos os botões do elevador. Ele tem a lista.'],
-  fim: 'Os robôs síndicos pediram demissão em massa. A carta conjunta tinha uma linha: "Era o grupo do prédio".', lem: 'Teve uma época em que o síndico era justo. Ninguém aguentou.',
+  fim: 'Os robôs síndicos pediram demissão em massa. A carta conjunta tinha uma linha: "Era o grupo do prédio".', lem: 'Teve uma época em que o síndico era justo. Durou um mandato.',
   man: ['Robô síndico descobre para onde ia a taxa extra; prédio finge surpresa'], cmp: ['Síndico', 'um robô, sem segundo turno'] });
 
 M({ id: 'cadeira', a: 2032, cat: 'casa', mu: 1, ic: '🪑', ft: '🪑', n: 'a Cadeira de Roupa', d: [14, 26], c: 280, leg: 'Capacidade: onze camisetas e um arrependimento',
   news: 'Indústria assume e lança a Cadeira de Roupa, para a peça que não está limpa nem suja',
-  log: 'As lojas passaram a vender a Cadeira de Roupa, para a peça que já foi usada e ainda não está suja. Não serve para sentar. Aguenta onze camisetas.',
+  log: 'As lojas passaram a vender a Cadeira de Roupa, para a peça que já foi usada e ainda não está suja. Não serve para sentar. Aguenta a semana inteira.',
   dia: ['Uma visita sentou na Cadeira de Roupa achando que era cadeira. O clima pesou.', 'Saiu a Cadeira de Roupa de casal. Já tem gente discutindo de quem é a pilha.'],
   vel: ['Eu tenho uma dessas desde os quinze anos. A minha era cadeira.', 'Comprei e já lotou. Voltei a usar a poltrona.'], nov: ['Roupa da cadeira é limpa ou suja? A professora disse que é filosofia.'],
   sim: 'Você comprou a Cadeira de Roupa. Em uma semana ela lotou, e você voltou a usar a outra, a de sentar.', nao: 'Você continua usando a cadeira comum, como faziam os seus antepassados.',
@@ -108,7 +108,7 @@ M({ id: 'pote', a: 2033, cat: 'lei', ic: '🥡', ft: '🥡', n: 'a Lei do Pote',
 M({ id: 'janela', a: 2038, cat: 'casa', mu: 1, ic: '🪟', ft: '🪟', n: 'a janela por assinatura', d: [14, 26], c: 1100, leg: 'Plano básico: praia com chuva',
   news: 'Janela que mostra a praia chega aos apartamentos; plano básico mostra a praia com chuva',
   log: 'Chegou a janela por assinatura: a pessoa escolhe a vista e paga por mês. No plano mais barato, de dez em dez minutos passa um anúncio no mar.',
-  dia: ['Um prédio inteiro atrasou a mensalidade, e todas as janelas voltaram a dar para o muro.', 'Um vizinho assinou "neve" e está há três dias de cachecol no sofá.'],
+  dia: ['Um prédio atrasou a mensalidade, e todas as janelas voltaram a dar para o muro.', 'Um vizinho assinou "neve" e está há três dias de cachecol no sofá.'],
   vel: ['Eu deixo no muro. Já me acostumei com ele.'], nov: ['Na casa do meu amigo tem dinossauro. Na nossa tem uma árvore. Todo dia a mesma árvore.'],
   q: ['Assinar o pôr do sol', 'Ficar com o que tem lá fora'],
   sim: 'Você assinou o pôr do sol. Agora ele acontece às 18h, às 21h e sempre que chega visita.', nao: 'A sua janela continua mostrando o que tem do outro lado. As visitas perguntam se é o plano básico.',
@@ -118,7 +118,7 @@ M({ id: 'janela', a: 2038, cat: 'casa', mu: 1, ic: '🪟', ft: '🪟', n: 'a jan
 M({ id: 'chuveiro', a: 2039, cat: 'casa', mu: 1, brq: 1, ic: '🚿', ft: '🚿', n: 'o chuveiro que dá nota', d: [12, 24], c: 420, leg: 'A média nacional é 4,2',
   news: 'Chuveiro avalia quem canta no banho; média nacional é 4,2',
   log: 'Saiu um chuveiro que dá nota para quem canta no banho. Numa casa da rua, pararam de se falar depois de um 3,5.',
-  dia: ['O chuveiro do vizinho gritou "afinou!" às sete da manhã. A rua inteira ficou feliz por ele.', 'Alguém da rua tomou banho em silêncio. O chuveiro perguntou se estava tudo bem.'],
+  dia: ['O chuveiro do vizinho gritou "afinou!" às sete da manhã. A rua ficou feliz por ele.', 'Alguém da rua tomou banho em silêncio. O chuveiro perguntou se estava tudo bem.'],
   vel: ['Me deu 2,8 e cortou a água quente. Mas no refrão eu fui bem.'], nov: ['Vou tirar dez no chuveiro antes de tirar na escola.'],
   sim: 'Você instalou o chuveiro e estreou sem aquecer a voz. Ele esperou você acabar e disse "vamos por partes".', nao: 'Você canta no banho sem nota nenhuma. Só os vizinhos têm opinião.',
   fim: 'Recolheram os chuveiros que dão nota. O país voltou a se achar afinado em menos de uma semana.', lem: 'O chuveiro me deu 7,3 uma vez. Eu tinha um quadro disso no corredor.',
@@ -183,7 +183,7 @@ M({ id: 'espelho', a: 2041, cat: 'casa', mu: 1, ic: '🪞', ft: '🪞', n: 'o es
 M({ id: 'pastel', a: 2032, cat: 'com', ic: '🥟', ft: '🥟', n: 'a Lei do Recheio', d: [12, 24], leg: 'O laudo saiu com catupiry de prova',
   news: 'Pastel terá 70% de recheio por lei; vento passa a ser vendido separado',
   log: 'Virou lei: pastel de feira tem que ter 70% de recheio. O vento agora é vendido à parte, em saquinho, para quem sente falta.',
-  dia: ['Na feira, um fiscal abriu um pastel com paquímetro. A fila inteira prendeu a respiração.', 'Um pastel de carne foi reprovado com 64%. A barraca recorreu.'],
+  dia: ['Na feira, um fiscal abriu um pastel com paquímetro. A fila prendeu a respiração.', 'Um pastel de carne foi reprovado com 64%. A barraca recorreu.'],
   vel: ['Pastel sem vento não queima a boca direito.'], nov: ['Vocês pagavam por um pastel com ar dentro? Por quê?'],
   q: ['Comer um dentro da lei', 'Comprar o saquinho de vento'],
   sim: 'Você comeu um pastel com 70% de recheio. Precisou sentar.', nao: 'Você compra o vento no saquinho e coloca no pastel, escondid{o}.',
@@ -192,7 +192,7 @@ M({ id: 'pastel', a: 2032, cat: 'com', ic: '🥟', ft: '🥟', n: 'a Lei do Rech
 
 M({ id: 'cafecano', a: 2045, cat: 'com', ic: '☕', ft: '🚰', n: 'o café encanado', d: [12, 22], c: 800, leg: 'À direita, sem açúcar. Dizem.',
   news: 'Cidades recebem café encanado; na primeira manhã, faltou pressão no quinto andar',
-  log: 'Chegou o café encanado: na torneira da esquerda, água; na da direita, café. Vem coado e já adoçado, e ninguém assume quem escolheu o açúcar.',
+  log: 'Chegou o café encanado: na torneira da esquerda, água; na da direita, café. Vem coado e já adoçado, e quem escolheu o ponto do açúcar pediu para não ser identificado.',
   dia: ['Faltou café na rua por três horas. Mandaram um caminhão-pipa e uma psicóloga.', 'Vazou café na esquina. Nunca se viu tanta gente solidária com um cano.', 'Fizeram manutenção na rede de café, e o bairro inteiro dormiu depois do almoço.'],
   vel: ['Café de cano tem gosto de cano. Passa um no coador, que esse eu não tomo.'], nov: ['A água da piscina da escola ficou marrom, e a professora nadou a aula toda.'],
   q: ['Ligar a casa na rede', 'Ficar com o coador de pano'],
@@ -210,7 +210,7 @@ M({ id: 'manga', a: 2033, cat: 'com', ic: '🥭', ft: '🥭', n: 'a manga sem fi
 
 M({ id: 'abacate', a: 2034, cat: 'com', mu: 1, ic: '🥑', ft: '🥑', n: 'o abacate que avisa', d: [10, 20], leg: 'Faltavam nove minutos',
   news: 'Abacate manda mensagem quando fica maduro; prazo para comer continua sendo de onze minutos',
-  log: 'Os abacates passaram a mandar mensagem quando chegam no ponto. A pessoa tem onze minutos para aparecer em casa.',
+  log: 'Os abacates passaram a mandar mensagem quando chegam no ponto. A pessoa tem uma tarde para aparecer em casa, e nem um minuto a mais.',
   dia: ['Uma reunião importante parou no meio: o abacate de alguém tinha acabado de amadurecer.', 'Um abacate mandou mensagem no grupo errado. Vieram oito pessoas com colher.'],
   vel: ['Eu aperto e pronto. Aperto, erro, e pronto.'], nov: ['O abacate mandou "é agora", e o ônibus inteiro ficou com pena da moça.'],
   sim: 'O seu abacate avisou às 3h14 da manhã. Você comeu em pé, no escuro, com a sensação do dever cumprido.', nao: 'Você continua apertando abacate na feira. Errou os últimos quinze.',
@@ -221,13 +221,13 @@ M({ id: 'chuchu', a: 2046, cat: 'com', ic: '🥒', ft: '🥒', n: 'o chuchu com 
   log: 'Um laboratório conseguiu dar gosto ao chuchu. Quem provou descreveu como "mais chuchu".',
   dia: ['No restaurante por quilo, o chuchu com gosto ganhou uma plaquinha. Continuou inteiro na bandeja.'], vel: ['Eu preferia ele quieto.'], nov: ['Tem gosto de segunda-feira.'],
   sim: 'Você provou o chuchu novo. Pensou um pouco. Pôs sal.', nao: 'O seu chuchu continua com o gosto do que estiver do lado no prato.',
-  fim: 'Tiraram de linha o chuchu com gosto. Ninguém notou a mudança, nem o chuchu.', lem: 'Eu provei o chuchu com gosto. Depois te conto. Não tem muito o que contar.', cmp: ['Chuchu', 'com gosto (de chuchu)'] });
+  fim: 'Tiraram de linha o chuchu com gosto. A mudança passou despercebida, inclusive pelo chuchu.', lem: 'Eu provei o chuchu com gosto. Depois te conto. Não tem muito o que contar.', cmp: ['Chuchu', 'com gosto (de chuchu)'] });
 
 M({ id: 'picanha', a: 2039, cat: 'com', brq: 1, ic: '🥩', ft: '🌳', n: 'a picanheira', d: 0, leg: 'Dá melhor em sol pleno e perto de brasa',
   news: 'Pesquisadores colhem a primeira picanha de árvore; a capa de gordura vem na casca',
   log: 'Chegou às floriculturas a picanheira, a árvore que dá carne. Cresce em vaso, gosta de sol e se encolhe quando alguém acende carvão perto.',
   dia: ['A picanheira de um vizinho carregou, e ele saiu distribuindo maminha "porque ia estragar no pé".', 'Caiu uma picanha madura em cima de um carro. O dono do carro ficou com ela.', 'Passarinho descobriu a picanheira da rua. Agora é gordo e não canta mais.'],
-  vel: ['O boi dava menos trabalho. Ninguém tinha que regar o boi.'], nov: ['Se dá em árvore, então conta como salada.'],
+  vel: ['O boi dava menos trabalho. O boi não precisava de rega.'], nov: ['Se dá em árvore, então conta como salada.'],
   lem: 'Eu vi carne nascer em árvore. E vi gente pedir mal passada para a árvore.', man: ['Vegetarianos se dividem sobre a picanheira; metade já está com o prato na mão', 'Primeira geada do ano salga a safra de linguiça'], ad: 'MUDAS de picanheira, fraldinha e coxão mole. Não vendo para quem gosta bem passado.', cmp: ['Churrasco', 'colhido no quintal'] });
 
 M({ id: 'biscoito', a: 2037, cat: 'cost', ic: '🍪', ft: '🍪', n: 'o Plebiscito do Biscoito', d: 0, leg: 'Mesário foi flagrado com migalha',
@@ -238,7 +238,7 @@ M({ id: 'biscoito', a: 2037, cat: 'cost', ic: '🍪', ft: '🍪', n: 'o Plebisci
 
 M({ id: 'sirene', a: 2033, cat: 'rua', ic: '🥖', ft: '🥖', n: 'a sirene do pão quente', d: [16, 30], leg: 'Moradores negam ter corrido',
   news: 'Padarias instalam sirene para avisar que saiu pão; trânsito para em 40 segundos',
-  log: 'As padarias ganharam uma sirene que toca quando sai pão quente. O bairro inteiro anda na mesma direção, sem correr, fingindo coincidência.',
+  log: 'As padarias ganharam uma sirene que toca quando sai pão quente. O bairro anda na mesma direção, no passo de quem só estava indo para aquele lado.',
   dia: ['A sirene do pão tocou no meio de um velório. Ficaram o padre e o falecido.', 'A sirene do pão tocou por engano. Trinta pessoas voltaram para casa sem se olhar.'],
   vel: ['Antes a gente sabia pelo cheiro. Vocês perderam o nariz.'], nov: ['O cachorro uiva junto e depois vai na frente.'],
   q: ['Correr quando tocar', 'Ir antes, por conta própria'],
@@ -247,7 +247,7 @@ M({ id: 'sirene', a: 2033, cat: 'rua', ic: '🥖', ft: '🥖', n: 'a sirene do p
 
 M({ id: 'medida', a: 2036, cat: 'com', ic: '🥄', ft: '🥄', n: 'a tabela das medidas de vó', d: 0, leg: 'Um punhado, em escala real',
   news: '"A olho" vira unidade oficial de medida; um fio equivale a 0,8 dedo',
-  log: 'As medidas de vó entraram no sistema oficial. As receitas trazem "um fio", "a olho" e "até dar ponto", com uma tabela que ninguém entende.',
+  log: 'As medidas de vó entraram no sistema oficial. As receitas trazem "um fio", "a olho" e "até dar ponto", com uma tabela que só a vó entende.',
   dia: ['Caiu na prova: quantos punhados cabem em dois bocados?', 'Uma padaria foi multada por vender "um tiquinho" com peso de "um bocado".'], vel: ['Eu disse a vida inteira que era assim. Agora tem selo.'], nov: ['Tirei zero porque escrevi "uma pitada", e era "um tico".'],
   lem: 'Quando eu era criança, a receita vinha em gramas. Ninguém acertava.', cmp: ['Óleo na receita', 'um fio (0,8 dedo)'] });
 
@@ -262,7 +262,7 @@ M({ id: 'boleto', a: 2043, cat: 'com', brq: 1, ic: '🧾', ft: '🧾', n: 'o bol
 M({ id: 'passa', a: 2032, cat: 'lei', ic: '🍚', ft: '⚠️', n: 'o aviso de uva-passa', d: [10, 20], leg: 'O triângulo obrigatório',
   news: 'Arroz com uva-passa terá que trazer aviso na tampa, com foto de pessoa decepcionada',
   log: 'Virou obrigatório avisar quando tem uva-passa no arroz. A travessa traz um triângulo amarelo e a foto de uma pessoa decepcionada.',
-  dia: ['Num almoço de família, acharam uma travessa sem o triângulo. Ninguém assumiu a autoria.'], vel: ['No meu arroz tem e vai continuar tendo.'], nov: ['Eu li o aviso. Mesmo assim, a minha mão tremeu.'],
+  dia: ['Num almoço de família, acharam uma travessa sem o triângulo. Os suspeitos lavaram a própria louça.'], vel: ['No meu arroz tem e vai continuar tendo.'], nov: ['Eu li o aviso. Mesmo assim, a minha mão tremeu.'],
   q: ['Etiquetar a travessa', 'Servir sem avisar'], cs: G => G.me.age >= 14,
   sim: 'Você colou o triângulo na travessa do Natal. Sobrou arroz, mas a confiança voltou.', nao: 'Você serviu sem avisar. O olhar da família atravessou a mesa de ponta a ponta.',
   fim: 'Caiu a exigência do aviso de uva-passa. Voltou a ser cada um por si.', lem: 'O arroz vinha com aviso. Éramos um povo civilizado.', cmp: ['Uva-passa no arroz', 'com aviso na tampa'] });
@@ -295,7 +295,7 @@ M({ id: 'duble', a: 2040, cat: 'trab', mu: 1, ic: '🎭', ft: '👥', n: 'o dubl
 M({ id: 'cochilo', a: 2037, cat: 'trab', mu: 1, ic: '😴', ft: '😴', n: 'o cochilo remunerado', d: [14, 28], leg: 'Expediente normal, às 13h10',
   news: 'Cochilo de 20 minutos entra no contrato de trabalho; redes somem das lojas',
   log: 'O cochilo depois do almoço virou direito de quem trabalha. Das 13h às 13h20 não se vende, não se atende e não se liga para ninguém.',
-  dia: ['Às 13h10 a cidade ficou tão quieta que dava para ouvir um rádio a três ruas daqui.', 'Um cirurgião respeitou o cochilo e só pediu o bisturi às 13h20. O paciente também estava dormindo.'],
+  dia: ['Às 13h10 a cidade ficou tão quieta que dava para ouvir um rádio do outro lado do rio.', 'Um cirurgião respeitou o cochilo e só pediu o bisturi às 13h20. O paciente também estava dormindo.'],
   vel: ['Eu já fazia. Chamavam de preguiça, agora chamam de direito.'], nov: ['Na escola também tem. A professora dorme primeiro.'], cs: G => G.me.age >= 16,
   sim: 'Você cochilou dentro da lei e acordou sem saber o dia, o ano e o próprio cargo.', nao: 'Você trabalha durante o cochilo dos outros. Rende muito e não tem para quem contar.',
   fim: 'O cochilo remunerado saiu do contrato. As pessoas voltaram a dormir de olho aberto.', lem: 'A gente dormia no trabalho com firma reconhecida.', man: ['Ronco em horário de cochilo gera primeira advertência verbal, sussurrada'], cmp: ['Depois do almoço', 'vinte minutos de cochilo, por lei'] });
@@ -369,7 +369,7 @@ M({ id: 'gambiar', a: 2036, cat: 'trab', ic: '🔧', ft: '🔧', n: 'a disciplin
 // ---------- rua e transporte ----------
 M({ id: 'onibus', a: 2034, cat: 'rua', ic: '🚌', ft: '🚌', n: 'o ônibus pontual', d: [8, 18], leg: 'O veículo, às 7h12',
   news: 'Ônibus passa na hora e causa pânico no ponto; ninguém estava pronto',
-  log: 'Os ônibus passaram a chegar na hora marcada. No primeiro dia saíram todos vazios, porque ninguém acreditou.',
+  log: 'Os ônibus passaram a chegar na hora marcada. No primeiro dia saíram todos vazios, por falta de fé.',
   dia: ['O ônibus das 7h12 passou às 7h12. Um senhor no ponto tirou o chapéu.', 'Um motorista chegou um minuto adiantado e ficou parado, pedindo desculpa pela janela.'],
   vel: ['Ônibus na hora não dá tempo de fazer amizade.'], nov: ['E antes, o que vocês faziam no ponto? Ficavam em pé olhando pra esquerda?'],
   q: ['Confiar no horário', 'Chegar dez minutos antes'],
@@ -433,7 +433,7 @@ M({ id: 'jaca', a: 2035, cat: 'rua', ic: '🍈', ft: '🍈', n: 'o seguro contra
 
 M({ id: 'semaforo', a: 2037, cat: 'rua', mu: 1, ic: '🚦', ft: '🚦', n: 'o roxo do semáforo', d: [6, 12], leg: '"Imagina, pode ir"',
   news: 'Semáforo ganha a cor roxa, que significa "vai você, imagina"',
-  log: 'Os semáforos ganharam uma quarta cor, o roxo: "vai você". Nos cruzamentos mais educados, ninguém saiu do lugar até as seis da tarde.',
+  log: 'Os semáforos ganharam uma quarta cor, o roxo: "vai você". Nos cruzamentos mais educados, um ficou cedendo a vez para o outro até as seis da tarde.',
   dia: ['No roxo da avenida, dois motoristas desceram para insistir pessoalmente. Hoje são compadres.'], vel: ['Roxo, pra mim, é um verde machucado.'], nov: ['Os dois carros ficaram fazendo sinal com a mão. Um deles já dormiu.'],
   fim: 'Tiraram o roxo dos semáforos. Sobrou a gentileza de sempre: a buzina.', lem: 'O semáforo tinha roxo. Eu perdi um casamento num roxo.', cmp: ['Semáforo', 'tem o roxo: "vai você"'] });
 
@@ -448,19 +448,19 @@ M({ id: 'elevador', a: 2036, cat: 'tec', mu: 1, ic: '🛗', ft: '🛗', n: 'o el
   log: 'Os elevadores novos puxam assunto, para poupar os vizinhos. Só sabem falar do tempo, como os vizinhos.',
   dia: ['Um elevador perguntou "vai descer?" no térreo. Ficaram os dois sem graça.', 'O elevador do prédio da esquina contou uma fofoca do sexto andar no sétimo.'],
   vel: ['Ele me perguntou da família. Subi e desci duas vezes só pra terminar de contar.'], nov: ['Eu apertei todos os botões pra ouvir o fim da história.'],
-  fim: 'Calaram os elevadores. Voltou aquele silêncio antigo, com todo mundo lendo a placa de peso máximo.', lem: 'O elevador conversava. Foi ele que me deu os pêsames da minha tia.', cmp: ['No elevador', 'ele puxa assunto'] });
+  fim: 'Calaram os elevadores. Voltou o hábito antigo de ler a placa de peso máximo com muito interesse.', lem: 'O elevador conversava. Foi ele que me deu a notícia da minha tia.', cmp: ['No elevador', 'ele puxa assunto'] });
 
 // ---------- clima e bichos ----------
 M({ id: 'mormaco', a: 2034, cat: 'clima', ic: '🥵', ft: '🥵', n: 'o Mormaço', d: 0, leg: 'O ventilador apenas empurra',
   news: 'Calendário ganha quinta estação: o Mormaço começa em janeiro e termina quando quiser',
   log: 'Reconheceram a quinta estação do ano, o Mormaço. Começa em janeiro, sem vento, e acaba quando a última pessoa para de dizer "tá abafado".',
-  dia: ['Primeiro dia de Mormaço. O gato da vizinha escorreu da cadeira.', 'Mormaço forte: teve gente encostando a testa no azulejo do mercado.', 'Fim do Mormaço. Bateu um vento às 16h20, e a rua inteira saiu para ver.'],
+  dia: ['Primeiro dia de Mormaço. O gato da vizinha escorreu da cadeira.', 'Mormaço forte: teve gente encostando a testa no azulejo do mercado.', 'Fim do Mormaço. Bateu um vento às 16h20, e a rua saiu para ver.'],
   vel: ['Isso aí sempre teve. Só não tinha nome, tinha palavrão.'], nov: ['Eu nasci no Mormaço. Por isso eu sou assim, meio devagar.'],
   lem: 'Eu sou do tempo das quatro estações. E olha que duas já eram verão.', man: ['Mormaço chega adiantado e pega ventilador desprevenido', 'Moda Mormaço: a tendência é encostar em parede fria'], cmp: ['Estações do ano', 'cinco, com o Mormaço'] });
 
 M({ id: 'chuva', a: 2044, cat: 'clima', mu: 1, ic: '🌧️', ft: '🌧️', n: 'a chuva com hora marcada', d: [8, 18], leg: 'Atrasou dezoito minutos, no trânsito',
   news: 'Chuva passa a ter hora marcada: terça e quinta, às 16h, com tolerância de quinze minutos',
-  log: 'Conseguiram marcar hora para a chuva: terça e quinta, às 16h. Na primeira terça ela se atrasou, e ninguém teve coragem de reclamar.',
+  log: 'Conseguiram marcar hora para a chuva: terça e quinta, às 16h. Na primeira terça ela chegou às 17h, sem pedir desculpa.',
   dia: ['A chuva das 16h caiu às 16h. Não tinha roupa nenhuma no varal, e mesmo assim alguém gritou "a roupa!".', 'Trocaram a chuva de quinta para sexta sem avisar. Os guarda-chuvas da cidade se sentiram usados.'],
   vel: ['O meu joelho avisava de graça.'], nov: ['A aula acaba às 16h. Quem marcou essa chuva não gosta da gente.'],
   fim: 'A chuva parou de cumprir horário. Veio num sábado, no meio do churrasco, como nos velhos tempos.', lem: 'Chovia terça e quinta. Às 16h. A gente dava bronca se ela atrasasse.', cmp: ['Chuva', 'terça e quinta, às 16h'] });
@@ -468,7 +468,7 @@ M({ id: 'chuva', a: 2044, cat: 'clima', mu: 1, ic: '🌧️', ft: '🌧️', n: 
 M({ id: 'rio', a: 2048, cat: 'clima', brq: 1, ic: '🏞️', ft: '🐟', n: 'o rio limpo', d: 0, leg: 'Reginaldo, em foto de arquivo',
   news: 'Rio da cidade é declarado limpo; peixe reaparece e ganha o nome de Reginaldo',
   log: 'Limparam o rio da cidade. No primeiro domingo tinha gente de boia, gente de terno e um peixe, que já tem nome: Reginaldo.',
-  dia: ['Apareceu um segundo peixe no rio. A cidade inteira está dando espaço para os dois.', 'Um senhor vai ao rio todo dia e só põe os pés. Disse que está recuperando o atrasado.'],
+  dia: ['Apareceu um segundo peixe no rio. A cidade está dando espaço para os dois.', 'Um senhor vai ao rio todo dia e só põe os pés. Disse que está recuperando o atrasado.'],
   vel: ['Passei cinquenta anos atravessando essa ponte sem respirar. Hoje parei no meio.'], nov: ['Vocês tinham um rio, e jogavam coisa nele?'],
   lem: 'Eu vi o rio ficar limpo. Entrei de roupa e tudo.', man: ['Peixe Reginaldo é visto acompanhado; cidade respeita o momento', 'Rio lota no domingo; capivaras pedem para o pessoal chegar para lá'], cmp: ['O rio da cidade', 'passa-se de boia'],
   faz: { ic: '🏊', t: 'Tomar banho no rio', s: 'Aos domingos, com o Reginaldo', min: 5, br: 1, h: 4, r: ['Você entrou devagar, desconfiad{o}, e saiu duas horas depois com os dedos enrugados.', 'Uma senhora entrou do seu lado, molhou a nuca e não disse nada por uns dez minutos. Depois disse "pois é".', 'Você viu o Reginaldo. Ele não te viu, ou fingiu.', 'Tinha criança pulando da ponte e avó gritando que não era para pular da ponte. A cidade voltou a ter um rio.', 'Você boiou até a altura do shopping. Do carro, ninguém olhava para o rio. De dentro do rio, dava dó dos carros.'] } });
@@ -488,21 +488,21 @@ M({ id: 'areia', a: 2035, cat: 'clima', ic: '🏖️', ft: '⛱️', n: 'a areia
 
 M({ id: 'pernil', a: 2036, cat: 'clima', mu: 1, ic: '🦟', ft: '🦟', n: 'o pernilongo sem zumbido', d: [2, 4], leg: 'Imagem captada tarde demais',
   news: 'Cientistas tiram o zumbido do pernilongo; três semanas depois, povo pede de volta',
-  log: 'Tiraram o zumbido do pernilongo. No começo foi um alívio. Depois ninguém dormiu mais, porque agora ele pode estar em qualquer lugar.',
-  dia: ['Teve gente sentada na cama às três da manhã, de chinelo na mão, procurando no escuro um pernilongo mudo.'], vel: ['Eu prefiro inimigo que se apresenta.'], nov: ['Eu durmo de óculos de natação, por garantia.'],
-  fim: 'Devolveram o zumbido ao pernilongo. Às três da manhã, o país ouviu aquele fininho no ouvido e sorriu.', lem: 'Teve um ano em que pernilongo não fazia barulho. Eu envelheci dez.', cmp: ['Pernilongo', 'não faz barulho (pior)'] });
+  log: 'Tiraram o zumbido do pernilongo. No começo foi um alívio. Depois veio a insônia geral, porque agora ele pode estar em qualquer lugar.',
+  dia: ['Teve gente sentada na cama no meio da noite, de chinelo na mão, procurando no escuro um pernilongo mudo.'], vel: ['Eu prefiro inimigo que se apresenta.'], nov: ['Eu durmo de óculos de natação, por garantia.'],
+  fim: 'Devolveram o zumbido ao pernilongo. Na primeira noite, o país ouviu aquele fininho no ouvido e sorriu.', lem: 'Teve um ano em que pernilongo não fazia barulho. Eu envelheci dez.', cmp: ['Pernilongo', 'não faz barulho (pior)'] });
 
 M({ id: 'carame', a: 2034, cat: 'clima', ic: '🐕', ft: '🐕', n: 'o caramelo de raça', d: 0, leg: 'No campo "pai", um ponto de interrogação',
   news: 'Vira-lata caramelo ganha certificado de raça; no campo "origem", consta "apareceu aí"',
   log: 'O caramelo virou raça reconhecida, com certificado e tudo. No campo "origem" está escrito "apareceu aí".',
   dia: ['Na exposição de raças, o caramelo saiu no meio do julgamento para seguir uma moça com pão. Ganhou.', 'Um caramelo com certificado foi visto dormindo no meio da rua. O carro esperou, por causa do certificado.'],
-  vel: ['O meu tinha três donos e um horário em cada padaria.'], nov: ['O nosso tem pedigree: veio atrás do pão.'],
+  vel: ['O meu tinha vários donos e um horário em cada padaria.'], nov: ['O nosso tem pedigree: veio atrás do pão.'],
   lem: 'Eu sou do tempo em que o caramelo era de graça.', cmp: ['Cachorro de raça', 'caramelo, com certificado'] });
 
 M({ id: 'coleira', a: 2037, cat: 'tec', mu: 1, brq: 1, ic: '🐾', ft: '🐶', n: 'a coleira tradutora', d: [16, 30], leg: '"Ei", declarou o animal',
   news: 'Coleira traduz o que o cachorro diz; 97% das frases são "ei"',
   log: 'Chegou a coleira que traduz bicho. Os cachorros dizem "ei", "ei, você" e "é ele de novo". Os gatos, até agora, disseram "sem comentários".',
-  dia: ['O cachorro do vizinho aprendeu a dizer "ei" mais baixo depois das dez. É um doce.', 'A coleira de um gato da rua traduziu quatro minutos de silêncio. O dono pediu desculpa.'],
+  dia: ['O cachorro do vizinho aprendeu a dizer "ei" mais baixo depois das dez. É um doce.', 'A coleira de um gato da rua traduziu um bocejo e deu dois parágrafos. O dono pediu desculpa.'],
   vel: ['Trinta anos conversando com cachorro, e agora ele responde. Preferia antes.'], nov: ['Ele não estava pedindo comida. Ele estava pedindo opinião.'],
   fim: 'Recolheram as coleiras tradutoras, a pedido dos gatos.', lem: 'Eu ouvi o que o cachorro pensava de mim. Foi melhor do que eu merecia.', man: ['Traduzido, galo confessa: "Eu também queria dormir"'], cmp: ['Conversa com o cachorro', 'ele responde "ei"'] });
 
@@ -528,7 +528,7 @@ M({ id: 'queimada', a: 2035, cat: 'esp', ic: '🏐', ft: '🏐', n: 'a queimada 
 
 M({ id: 'var', a: 2036, cat: 'casa', mu: 1, brq: 1, ic: '🟨', ft: '📹', n: 'o VAR doméstico', d: [12, 24], leg: 'A toalha, em ângulo invertido',
   news: 'VAR doméstico promete resolver briga de casal; em 70% dos lances, a toalha estava mesmo na cama',
-  log: 'Chegou o VAR doméstico: três câmeras na sala e um árbitro que revê o lance. Nas casas da rua, já tem gente desenhando uma telinha no ar com o dedo.',
+  log: 'Chegou o VAR doméstico: uma câmera em cada canto da sala e um árbitro que revê o lance. Nas casas da rua, já tem gente desenhando uma telinha no ar com o dedo.',
   dia: ['Uma vizinha pediu VAR sobre quem deixou a luz acesa. Foram quatro minutos de análise. Tinha sido ela.', 'O VAR de uma casa da rua anulou um pedido de desculpa por falta de intenção.'],
   vel: ['Quarenta anos de discussão sem câmera nenhuma. Eu tinha razão e ninguém precisava ver.'], nov: ['O VAR mostrou quem quebrou o vaso. Retiro o que eu falei do gato.'],
   fim: 'Tiraram o VAR doméstico do ar, a pedido dos casais. Foi a primeira coisa em que os dois concordaram de imediato.', lem: 'Em casa tinha VAR. Eu perdi todas, e em câmera lenta.', man: ['VAR doméstico: casal concorda com a decisão e juiz desconfia'], cmp: ['Briga de casal', 'vai para o VAR'] });
@@ -536,7 +536,7 @@ M({ id: 'var', a: 2036, cat: 'casa', mu: 1, brq: 1, ic: '🟨', ft: '📹', n: '
 // ---------- ZapZap, Pix e namoro ----------
 M({ id: 'audio', a: 2032, cat: 'zap', mu: 1, ic: '🎙️', ft: '🎙️', n: 'o áudio com índice', d: [8, 16], leg: 'Capítulo 3: "Voltando ao assunto"',
   news: 'ZapZap exige índice em áudio com mais de três minutos; notas de rodapé são opcionais',
-  log: 'O ZapZap passou a exigir índice em áudio de mais de três minutos. Alguém do grupo da família mandou um de onze, com prefácio.',
+  log: 'O ZapZap passou a exigir índice em áudio de mais de um minuto. Alguém do grupo da família mandou um com prefácio, capítulos e nota de rodapé.',
   dia: ['Chegou no grupo um áudio com índice de quatorze itens. O sete se chama "Enfim".', 'Um áudio de nove minutos ganhou segunda edição, revista e ampliada.'],
   vel: ['Eu falo o que tiver que falar. Depois vocês encadernam.'], nov: ['Pula pro capítulo quatro, que é onde falam do meu aniversário.'], cs: G => G.me.age >= 11,
   q: ['Fazer o índice', 'Mandar sem índice'],
@@ -562,7 +562,7 @@ M({ id: 'cheiro', a: 2041, cat: 'zap', mu: 1, brq: 1, ic: '👃', ft: '🍲', n:
 
 M({ id: 'risco', a: 2033, cat: 'zap', mu: 1, ic: '✔️', ft: '✔️', n: 'o terceiro risquinho', d: [8, 16], leg: 'Os três risquinhos, às 23h48',
   news: 'ZapZap cria terceiro risquinho: "leu, pensou em responder e desistiu"; divórcios sobem 12%',
-  log: 'Saiu o terceiro risquinho do ZapZap: a pessoa leu, pensou em responder e desistiu. O país inteiro precisou conversar.',
+  log: 'Saiu o terceiro risquinho do ZapZap: a pessoa leu, pensou em responder e desistiu. Teve casal que precisou sentar para conversar.',
   dia: ['No grupo da escola, uma pergunta simples recebeu 31 terceiros risquinhos.'], vel: ['Quem quer falar comigo liga. Aí eu não atendo, mas liga.'], nov: ['Dei terceiro risquinho na minha avó. Ela veio até aqui.'], cs: G => G.me.age >= 11,
   q: ['Deixar os três aparecerem', 'Só ler com o modo avião'],
   sim: 'Você assumiu os três risquinhos. As pessoas certas entenderam. As outras fizeram um grupo.', nao: 'Você só lê mensagem em modo avião, dentro do armário. Está tudo sob controle.',
@@ -571,7 +571,7 @@ M({ id: 'risco', a: 2033, cat: 'zap', mu: 1, ic: '✔️', ft: '✔️', n: 'o t
 M({ id: 'fiado', a: 2033, cat: 'zap', ic: '📒', ft: '📒', n: 'o Pix Fiado', d: [6, 14], leg: 'O caderninho, página 40',
   news: 'Pix Fiado estreia com caderninho digital e a mensagem "acerto na sexta"',
   log: 'O Pix ganhou a opção "fiado". O dinheiro não vai, mas fica anotado num caderninho digital, com letra de dono de venda.',
-  dia: ['O caderninho do Pix Fiado mandou um lembrete para o bairro inteiro: "Gente."'], vel: ['Fiado é com quem me olha no olho.'], nov: ['O meu cofrinho deve três reais pra mim.'], cs: G => G.me.age >= 16,
+  dia: ['O caderninho do Pix Fiado mandou um lembrete para o bairro: "Gente."'], vel: ['Fiado é com quem me olha no olho.'], nov: ['O meu cofrinho deve três reais pra mim.'], cs: G => G.me.age >= 16,
   q: ['Abrir um caderninho', 'Só pagar à vista'],
   sim: 'Você abriu o seu caderninho de Pix Fiado. Em uma semana já tinha "volto logo" escrito em duas páginas.', nao: 'Você só paga na hora, sem fiado. Na venda, te chamam pelo sobrenome.',
   fim: 'Perguntaram quando iam acertar o Pix Fiado. O serviço respondeu "amanhã" e nunca mais foi visto.', lem: 'Eu devia no Pix Fiado. Ainda devo. Só não tem mais quem cobre.', cmp: ['Fiado', 'só amanhã, com comprovante'] });
@@ -580,7 +580,7 @@ M({ id: 'ligar', a: 2034, cat: 'zap', mu: 1, ic: '☎️', ft: '☎️', n: 'a p
   news: 'Ligar sem avisar vira infração; mães estão isentas',
   log: 'Virou infração telefonar sem mandar mensagem antes. As mães são isentas e já estão ligando para contar.',
   dia: ['Tocou um telefone no ônibus. Ninguém atendeu, e todo mundo conferiu se estava vivo.'], vel: ['Telefone tocava e a gente corria pra atender. Podia ser qualquer um. Era uma festa.'], nov: ['Tocou e a gente congelou. Era engano.'],
-  fim: 'Voltou a ser permitido ligar do nada. Ninguém ligou.', lem: 'Ligar pra alguém dava multa. A minha família quebrou o banco.', cmp: ['Telefone tocando', 'quem ousou?'] });
+  fim: 'Voltou a ser permitido ligar do nada. O telefone continua quieto.', lem: 'Ligar pra alguém dava multa. A minha família quebrou o banco.', cmp: ['Telefone tocando', 'quem ousou?'] });
 
 M({ id: 'estrela', a: 2034, cat: 'zap', mu: 1, ic: '⭐', ft: '⭐', n: 'a nota dos ex no Bobinder', d: [12, 24], leg: '"Recomendo, mas não volto"',
   news: 'Bobinder abre avaliação de ex; "recomendo, mas não volto" é o comentário mais curtido',
@@ -652,7 +652,7 @@ M({ id: 'medico', a: 2033, cat: 'cost', mu: 1, ic: '🩺', ft: '🩺', n: 'a let
   news: 'Médicos passam a escrever com letra legível; farmacêuticos perdem o superpoder',
   log: 'Letra legível virou obrigatória para médico. O povo leu a receita pela primeira vez e viu que estava escrito "beba água" desde sempre.',
   dia: ['Na farmácia, o atendente leu uma receita de médico em voz alta, de primeira, e precisou sentar um pouco.'], vel: ['Com letra bonita eu desconfio do diagnóstico.'], nov: ['A doutora desenha melhor do que escreve. Ela me receitou um sol.'],
-  fim: 'A letra dos médicos voltou ao normal. Os farmacêuticos foram vistos estalando os dedos.', lem: 'Deu pra ler receita de médico por uns anos. Era tudo "repouso". Ninguém contou pra gente.', cmp: ['Receita médica', 'dá para ler ("beba água")'] });
+  fim: 'A letra dos médicos voltou ao normal. Os farmacêuticos foram vistos estalando os dedos.', lem: 'Deu pra ler receita de médico por uns anos. Era tudo "repouso". E a gente achando que era grave.', cmp: ['Receita médica', 'dá para ler ("beba água")'] });
 
 M({ id: 'novela', a: 2032, cat: 'cost', ic: '📺', ft: '💋', n: 'a novela "Amor de Laje"', d: [28, 46], leg: 'Dona Zuleica, em sua terceira volta',
   news: 'Novela "Amor de Laje" é renovada para sempre; autor admite que perdeu o final',
@@ -666,8 +666,8 @@ M({ id: 'novela', a: 2032, cat: 'cost', ic: '📺', ft: '💋', n: 'a novela "Am
 
 M({ id: 'locad', a: 2036, cat: 'cost', mu: 1, brq: 1, ic: '📼', ft: '📼', n: 'a volta da locadora', d: [10, 22], leg: 'A sobrancelha do atendente',
   news: 'Locadora volta com sucesso: três filmes por semana e o julgamento do atendente',
-  log: 'Cansado de escolher entre quarenta mil filmes, o povo trouxe a locadora de volta. São três opções por semana e um atendente que levanta a sobrancelha.',
-  dia: ['O atendente da locadora disse "esse?" para uma família inteira. Eles levaram outro.'], vel: ['Eu rebobino até hoje, por educação.'], nov: ['O moço falou "esse?", e eu troquei.'],
+  log: 'Cansado de escolher entre quarenta mil filmes, o povo trouxe a locadora de volta. É uma prateleira por semana e um atendente que levanta a sobrancelha.',
+  dia: ['O atendente da locadora disse "esse?" para uma família de seis. Eles levaram outro.'], vel: ['Eu ainda rebobino, por educação.'], nov: ['O moço falou "esse?", e eu troquei.'],
   fim: 'Fechou a última locadora. O atendente apagou a luz, olhou a prateleira e disse: "Eu avisei sobre aquele".', lem: 'O atendente da locadora sabia mais de mim do que a minha família. E discordava de tudo.', cmp: ['Escolher um filme', 'três opções e um atendente que julga'],
   faz: { ic: '📼', t: 'Alugar um filme na locadora', s: 'O atendente vai opinar', min: 7, c: 14, r: ['Você pegou a comédia. O atendente disse "é, tem dia que pede". Você ainda pensa nisso.', 'Você pegou o filme de três horas em preto e branco. O atendente te deu a mão. Você dormiu em nove minutos.', 'O atendente escondeu o filme que você queria e disse que tinha saído. Fez bem.', 'Você devolveu com um dia de atraso. A multa foi ouvir o final de outro filme.', 'Você perguntou se era bom. Ele disse "depende da pessoa", olhou para você, e aquilo foi uma resposta.'] } });
 
@@ -691,7 +691,7 @@ M({ id: 'bone', a: 2032, cat: 'cost', mu: 1, ic: '🧢', ft: '🌻', n: 'o boné
   log: 'O boné solar virou febre, porque carrega o celular enquanto a pessoa anda. No ponto de ônibus, todo mundo fica virado para o mesmo lado, feito girassol.',
   dia: ['Passou uma nuvem, e metade dos bonés solares da rua ficou com 3%.'], vel: ['Eu fico no sol por gosto. Agora dizem que é carga rápida.'], nov: ['Tô com 4%. Preciso ir lá fora.'],
   sim: 'Você comprou o boné solar. Seu celular vive em 100% e a sua nuca, em 180 graus.', nao: 'Você continua brigando por tomada, como as gerações anteriores.',
-  fim: 'O boné solar saiu de moda. A moda agora é ficar na sombra, com 12%.', lem: 'A gente carregava o celular na cabeça. Ficava todo mundo virado pro sol, em silêncio. Era bonito.', cmp: ['Moda de rua', 'boné solar, todos virados para o sol'] });
+  fim: 'O boné solar saiu de moda. A moda agora é ficar na sombra, com 12%.', lem: 'A gente carregava o celular na cabeça. Ficava todo mundo virado pro sol, igual lagartixa. Era bonito.', cmp: ['Moda de rua', 'boné solar, todos virados para o sol'] });
 
 M({ id: 'ruga', a: 2045, cat: 'cost', mu: 1, ic: '👵', ft: '👵', n: 'a moda da ruga', d: [8, 18], leg: 'Tendência: pé de galinha natural',
   news: 'Ruga entra na moda; jovens fazem curso para franzir a testa',
@@ -725,7 +725,7 @@ M({ id: 'fofoca', a: 2037, cat: 'lei', ic: '🤫', ft: '🗞️', n: 'a fofoca c
 
 M({ id: 'mesa', a: 2035, cat: 'lei', ic: '🍟', ft: '🍟', n: 'a nova mesa das crianças', d: [14, 28], leg: 'Um advogado, disputando a batata',
   news: 'Mesa das crianças passa a aceitar até 40 anos; na dos adultos sobram dois tios e um silêncio',
-  log: 'Mudou a regra do almoço de família: a mesa das crianças agora vai até os 40 anos. Na dos adultos ficaram dois tios e um assunto de dentista.',
+  log: 'Mudou a regra do almoço de família: a mesa das crianças agora vai até os 40 anos. Na dos adultos ficaram dois tios e um assunto de encanamento.',
   dia: ['No almoço de domingo, a mesa das crianças pediu mais uma cadeira, reforçada.'], vel: ['Pedi transferência. Lá tem batata frita.'], nov: ['Tem gente de barba na nossa mesa.'], cs: G => G.me.age >= 13 && G.me.age <= 40,
   q: ['Sentar com as crianças', 'Ficar com os adultos'],
   sim: 'Você sentou na mesa das crianças. Comeu melhor, riu mais e saiu com uma tatuagem de chiclete.', nao: 'Você ficou na mesa dos adultos. Falaram de colesterol por duas horas, e você tinha opinião.',
@@ -769,21 +769,21 @@ M({ id: 'cabine', a: 2047, cat: 'rua', mu: 1, brq: 1, ic: '🤫', ft: '📞', n:
 M({ id: 'renova', a: 2050, cat: 'lei', mu: 1, brq: 1, ic: '💍', ft: '💍', n: 'o casamento renovável', d: [20, 36], leg: 'Ambos passaram no exame de vista',
   news: 'Casamento passa a ter renovação a cada cinco anos, com foto nova e exame de vista',
   log: 'O casamento agora se renova a cada cinco anos, feito carteira de motorista: foto nova, exame de vista e um "vamos, né?".',
-  dia: ['No cartório, um casal esqueceu de renovar e namorou três dias. Dizem que foi ótimo.'], vel: ['O meu é do antigo. Vitalício, sem garantia.'], nov: ['Os pais do meu amigo renovaram. Teve bolo e prova de baliza.'],
+  dia: ['No cartório, um casal esqueceu de renovar e passou o fim de semana namorando. Dizem que foi ótimo.'], vel: ['O meu é do antigo. Vitalício, sem garantia.'], nov: ['Os pais do meu amigo renovaram. Teve bolo e prova de baliza.'],
   fim: 'O casamento voltou a valer para sempre, sem renovação. Muita gente foi renovar mesmo assim, por causa do bolo.', lem: 'Casamento vencia. A gente ia lá, tirava foto e dizia "vamos, né?".', cmp: ['Casamento', 'renova a cada cinco anos, com exame de vista'],
   faz: { ic: '💍', t: 'Renovar o casamento', s: 'Foto nova, exame de vista e um "vamos, né?"', min: 18, c: 210, par: 1, h: 6, cada: 5, r: [p => `No exame de vista, pediram para você ler a última linha. Você leu ${B.gp(p, 'o rosto dele', 'o rosto dela')}. Valeu.`, p => `${p.first} disse "vamos, né?". Você disse "vamos". A atendente carimbou. Tem cinco anos aí.`, p => `A foto da renovação saiu com ${B.G.me.g === 'f' && p.g === 'f' ? 'as duas' : 'os dois'} de olho fechado. ${p.first} não deixou tirar outra.`, p => `Perguntaram se havia alguma reclamação do período. ${p.first} abriu uma pasta. Depois riu e fechou.`] } });
 
 M({ id: 'hotel', a: 2056, cat: 'cost', mu: 1, brq: 1, ic: '🏨', ft: '🏨', n: 'o Hotel 2026', d: [16, 32], leg: 'O quarto temático "Só mais um episódio"',
   news: 'Hotel 2026 abre com fila: hóspede segura o celular com a mão e espera o entregador no portão',
   log: 'Abriu o Hotel 2026, para quem quer viver como antigamente. O hóspede segura o celular com a mão, esquece a senha e espera o entregador no portão.',
-  dia: ['No Hotel 2026, um hóspede passou o domingo inteiro escolhendo um filme. Saiu renovado.'], vel: ['Fui e pedi pra trocar de quarto. Era igualzinho à minha casa.'], nov: ['Tinha um fio que ia do telefone até a parede. O telefone morava preso!'],
+  dia: ['No Hotel 2026, um hóspede passou o domingo escolhendo um filme. Saiu renovado.'], vel: ['Fui e pedi pra trocar de quarto. Era igualzinho à minha casa.'], nov: ['Tinha um fio que ia do telefone até a parede. O telefone morava preso!'],
   fim: 'Fechou o Hotel 2026. No lugar, vão abrir o Hotel 2056, com tudo que sobrou da reforma.', lem: 'Fizeram um hotel da época em que nasci. Cobravam caro pelo que eu fazia de graça.', cmp: ['Férias de quem tem saudade', 'Hotel 2026, diária completa'],
   faz: { ic: '🏨', t: 'Passar o fim de semana no Hotel 2026', s: 'Viver como antigamente', min: 8, c: 1300, h: 5, r: ['O quarto tinha uma gaveta de fios. Você ficou meia hora procurando um que servisse. Nenhum servia. Perfeito.', 'O café da manhã era pão na chapa em frente a uma tela, sem olhar para ninguém. Você reparou que tinha gente bonita na mesa do lado.', 'O garçom perguntou "débito ou crédito?" com um sotaque de época impecável.', 'Às 23h, o hotel mandava um "oi, sumido, tá acordado?" para todos os quartos. Teve gente que respondeu.', 'Você passou uma hora na atração "Reunião que podia ser um e-mail". O ator que fazia o chefe era muito bom.'] } });
 
 M({ id: 'fio', a: 2060, cat: 'cost', mu: 1, brq: 1, ic: '🔌', ft: '🔌', n: 'o Museu do Fio', d: 0, leg: 'Fone embolado, autor desconhecido',
   news: 'Museu do Fio abre as portas; fone embolado emociona visitantes',
-  log: 'Abriu o Museu do Fio. Na sala principal tem um fone embolado de verdade, e cada visitante ganha três minutos para tentar.',
-  dia: ['Um senhor desembolou o fone do Museu do Fio. Tiveram que embolar de novo, com um especialista.'], vel: ['Reconheci um carregador ali. Tenho certeza de que era meu.'], nov: ['Quer dizer que as coisas moravam ligadas na parede?'],
+  log: 'Abriu o Museu do Fio. Na sala principal tem um fone embolado de verdade, e cada visitante ganha uma cadeira e uma ficha para tentar.',
+  dia: ['Um senhor desembolou o fone do Museu do Fio. Tiveram que embolar de novo, com um especialista.', 'Uma excursão da escola parou uma hora na frente de um telefone de disco, no Museu do Fio. Ninguém sabia por onde começar.', 'Sumiu uma extensão do Museu do Fio. Acharam na copa dos funcionários, ligada na cafeteira.', 'O Museu do Fio abriu uma ala só de carregador que parece que serve e não serve.'], vel: ['Reconheci um carregador ali. Tenho certeza de que era meu.'], nov: ['Quer dizer que as coisas moravam ligadas na parede?'],
   lem: 'Na minha casa tinha uma gaveta só de fio. A gente não sabia de quê e não jogava fora.', cmp: ['Gaveta dos fios', 'está no museu'],
   faz: { ic: '🔌', t: 'Visitar o Museu do Fio', s: 'Três minutos com o fone embolado', min: 6, c: 45, r: ['Você quase desembolou o fone. No último segundo, ele se embolou sozinho, na frente de todo mundo.', 'Na sala dos carregadores, um guia perguntou se alguém sabia de que era aquele. Ninguém nunca soube.', 'Tinha uma tomada de três pinos atrás do vidro, com uma vela do lado.', 'Uma criança perguntou para que servia a extensão. Você explicou. Ela pediu desculpa em nome dos dois.', 'O áudio do museu era o barulho de alguém tropeçando num fio. Você se emocionou.'] } });
 
@@ -814,7 +814,7 @@ M({ id: 'violao', a: 2090, cat: 'cost', mu: 1, ic: '🎸', ft: '🎸', n: 'o toc
   fim: 'Caiu a credencial do violão. Voltou a tocar quem trouxe.', lem: 'Precisava de credencial pra tocar em roda. Eu tocava escondid{o}, no banheiro da festa.', cmp: ['Tocar violão na roda', 'só com credencial'] });
 M({ id: 'demora', a: 2084, cat: 'com', mu: 1, ic: '🐌', ft: '🍲', n: 'o restaurante demorado', d: [16, 34], brq: 1, leg: 'O prato, previsto para o fim da tarde',
   news: 'Restaurante Demorado faz sucesso: prato leva três horas e o garçom puxa uma cadeira',
-  log: 'Abriu um restaurante em que o prato demora três horas de propósito. O garçom puxa uma cadeira, e a mesa do lado vira conhecida.',
+  log: 'Abriu um restaurante em que o prato demora a tarde toda, e é de propósito. O garçom puxa uma cadeira, e a mesa do lado vira conhecida.',
   dia: ['No Restaurante Demorado, serviram uma mesa em vinte minutos por engano. O cliente pediu para falar com o gerente.'], vel: ['Três horas de almoço era domingo na casa da minha mãe.'], nov: ['A comida demorou tanto que eu fiquei com fome de verdade. É diferente.'],
   fim: 'Fechou o Restaurante Demorado. O aviso está sendo impresso com calma.', lem: 'A gente pagava pra esperar a comida. Eu fiz três amigos e nunca lembro do que comi.', cmp: ['Almoço fora', 'demora três horas, de propósito'],
   faz: { ic: '🐌', t: 'Almoçar no Restaurante Demorado', s: 'Reserve a tarde', min: 6, c: 140, h: 4, r: ['Na primeira hora você olhou o relógio. Na segunda, a janela. Na terceira, as pessoas. Aí chegou a comida.', 'O garçom sentou, contou do irmão, chorou um pouco e perguntou o ponto da carne.', 'A mesa do lado emprestou um baralho. Vocês juntaram as mesas antes do prato chegar.', 'A sopa chegou às 16h40, quente. O salão inteiro fez "ahhh".'] } });
@@ -827,7 +827,7 @@ M({ id: 'poeira', a: 2100, cat: 'casa', mu: 1, ic: '🧹', ft: '🧹', n: 'a poe
 M({ id: 'papel', a: 2078, cat: 'zap', mu: 1, brq: 1, ic: '✉️', ft: '✉️', n: 'a volta da carta', d: [16, 34], leg: 'Selo novo, cola antiga',
   news: 'Carta de papel volta à moda, e o país redescobre a própria letra',
   log: 'A carta de papel voltou. Demora quatro dias, vem com a letra da pessoa, e não dá para saber se foi lida.',
-  dia: ['Chegou carta para uma vizinha, e a rua inteira passou o dia curiosa. Ela só abriu de noite.'], vel: ['Eu tinha esquecido que a minha letra é igual à da minha mãe.'], nov: ['Eu escrevi, dobrei e agora é só esperar? E se eu mudar de ideia?'],
+  dia: ['Chegou carta para uma vizinha, e a rua passou o dia curiosa. Ela só abriu de noite.'], vel: ['Eu tinha esquecido que a minha letra é igual à da minha mãe.'], nov: ['Eu escrevi, dobrei e agora é só esperar? E se eu mudar de ideia?'],
   fim: 'As cartas saíram de moda de novo. Ficaram as que cada um guardou.', lem: 'Tenho uma caixa de cartas. Ninguém mais sabe ler cursiva, então são só minhas.', cmp: ['Mensagem importante', 'por carta, quatro dias depois'],
   faz: { ic: '✉️', t: 'Escrever uma carta', s: 'À mão, para alguém de quem você gosta', min: 8, pes: 1, c: 6, h: 4, r: [p => `Você escreveu três páginas para ${p.first}. A mão doeu na segunda. A resposta chegou nove dias depois, com quatro.`, p => `Você rasgou a carta duas vezes e mandou a terceira. ${p.first} disse que leu em pé, no portão mesmo.`, p => `Você não sabia como terminar a carta para ${p.first} e terminou com o tempo que estava fazendo. ${B.gp(p, 'Ele', 'Ela')} guardou.`, p => `${p.first} respondeu à sua carta corrigindo um acento. Embaixo, escreveu "saudade", com a letra tremida.`] } });
 Object.assign(ANTES, { 'Almoço fora': 'com pressa e o celular na mesa', 'Embaixo da cama': 'poeira e uma meia', 'Mensagem importante': '"oi", e depois nada' });
@@ -1146,7 +1146,7 @@ B.on('newLife', (G, legado, old) => {
   if (o.pc && !o.pc.e) s.pc = Object.assign({}, o.pc);
   if (G.me.age >= 8) {
     const V = vivas(G).filter(e => e.y0 <= G.birthYear + 3 && aqui(G, e.c) && ANTES[(e.c.cmp || [])[0]]).slice(-2);
-    if (V.length) B.log(`Você nasceu em ${G.birthYear}, quando já existia ${lista(V.map(e => e.c.n))}. O mundo de antes, só de ouvir falar.`);
+    if (V.length) { const l = lista(V.map(e => e.c.n)), um = V.length === 1; B.log([`Você nasceu em ${G.birthYear}, quando já existia ${l}. O mundo de antes, só de ouvir falar.`, `${cap(l)}: para você, isso sempre existiu. Foi preciso alguém mais velho explicar que um dia não.`, `Quando você nasceu, em ${G.birthYear}, ${l} já não ${um ? 'era' : 'eram'} assunto. Quem conta como era antes costuma parar no meio, procurando a palavra.`][((G.gen || 2) - 2) % 3]); }
   }
 }, 61);
 
@@ -1499,7 +1499,7 @@ const chamou = G => G.fu && G.fu.pd && !fora(G);
 B.ev({ id: 'fu_primeiro', min: 14, max: 110, p: 1, once: false, icon: '✨', cond: G => chamou(G) && G.fu.pd !== 'biscoito' && !!viva(G, G.fu.pd),
   setup: G => { const e = viva(G, G.fu.pd); if (!e) return null; G.fu.pdok = 1; G.fu.pd = null; return { id: e.id }; },
   title: (G, c) => nomeDe(POR[c.id]),
-  text: (G, c) => { const e = viva(G, c.id); return `${T(POR[c.id].log, e, G)}\n\n${B.freshPick('fu_pq', ['Na sua rua, ainda ninguém. Você pode ser a primeira pessoa.', 'Os vizinhos estão esperando alguém ir primeiro, para depois dar opinião.', 'Na sua casa, o assunto dividiu a mesa.', 'Já perguntaram duas vezes o que você acha disso.'])}`; },
+  text: (G, c) => { const e = viva(G, c.id); return `${T(POR[c.id].log, e, G)}\n\n${B.freshPick('fu_pq', ['Na sua rua, por enquanto, só curiosos. Você pode ser a primeira pessoa.', 'Os vizinhos estão esperando alguém ir primeiro, para depois dar opinião.', 'Na sua casa, o assunto dividiu a mesa.', 'Já perguntaram duas vezes o que você acha disso.'])}`; },
   choices: [
     { t: (G, c) => (POR[c.id].q || [])[0] || 'Entrar nessa', fx: (G, c) => toma(c.id, 1, 1) || 'A novidade passou antes de você decidir.' },
     { t: (G, c) => (POR[c.id].q || [])[1] || 'Continuar do jeito antigo', fx: (G, c) => toma(c.id, -1, 1) || 'A novidade passou antes de você decidir.' },
@@ -1520,7 +1520,7 @@ B.ev({ id: 'fu_plebis', min: 16, max: 115, p: 1, once: false, icon: '🍪', cond
 B.ev(B.evCap({ id: 'fu_briga', min: 12, max: 100, p: 0.08, once: false, icon: '🍽️', dx: 'O almoço que virou debate', title: 'O almoço esquentou',
   cond: G => !!G.fu && !fora(G) && velhos(G).length > 0 && novos(G, 7, 22).length > 0 && vivas(G).some(e => !e.r && aqui(G, e.c) && G.year > e.y0 && String((e.c.nov || [])[0]).length > 14),
   setup: G => { const v = B.pick(velhos(G)), n = B.pick(novos(G, 7, 22)), e = v && B.pick(vivas(G).filter(x => !x.r && aqui(G, x.c) && G.year > x.y0 && String((x.c.nov || [])[0]).length > 14 && !(st(G).bg || []).includes(x.id) && !jaSaiu(G, T(x.c.vel[0], x, G, v)))); if (!v || !n || !e) return null; const s = st(G); s.bg = (s.bg || []).concat(e.id); return { v, n, id: e.id, a: T(e.c.vel[0], e, G, v), b: T(e.c.nov[0], e, G, n) }; },
-  text: (G, c) => `O assunto era ${POR[c.id].n}. ${Seu(c.v)} começou: "${c.a}" ${Seu(c.n)} não deixou passar: "${c.b}" A travessa parou no ar, e a mesa inteira olhou para você.`,
+  text: (G, c) => `O assunto era ${POR[c.id].n}. ${Seu(c.v)} começou: "${c.a}" ${Seu(c.n)} não deixou passar: "${c.b}" A travessa parou no ar, e agora esperam o seu voto.`,
   choices: [
     { t: (G, c) => `Ficar do lado ${doSeu(c.v)}`, fx: (G, c) => { B.bond(c.v, 7); B.bond(c.n, -3); st(G).m = B.clamp((st(G).m || 0) - 1, -9, 9); return B.freshPick('fu_bg1', [`${c.v.first} serviu o seu prato primeiro. ${c.n.first} disse que era marmelada, e não estava falando da sobremesa.`, `Você disse que antes era melhor. ${c.n.first} pediu um exemplo. Você ainda está pensando.`, `${c.v.first} ganhou, e contou a vitória para três pessoas pelo telefone, que tocou sem avisar.`]); } },
     { t: (G, c) => `Ficar do lado ${doSeu(c.n)}`, fx: (G, c) => { B.bond(c.n, 7); B.bond(c.v, -3); st(G).m = B.clamp((st(G).m || 0) + 1, -9, 9); return B.freshPick('fu_bg2', [`${c.n.first} fez um sinal de vitória com a colher. ${c.v.first} disse que não estava mais com fome e comeu duas vezes.`, `${c.v.first} falou "vocês vão ver". Ninguém sabe quando, mas vamos ver.`, `Você deu razão a ${c.n.first}. ${c.v.first} anotou isso em algum lugar da cabeça, com data.`]); } },
@@ -1555,7 +1555,7 @@ B.ev({ id: 'fu_greve', min: 18, max: 110, p: 0.16, icon: '✊', title: 'Greve do
 // ======================================================================
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-const ADS = ['VENDE-SE esteira, usada uma vez, em janeiro.', 'PROCURA-SE uma tampa. Só a tampa. O pote está bem.', 'TROCO cunhado que entende de tudo por um que entende de encanamento.', 'DOA-SE sofá. O gato vem junto e não aceita visita.', 'ALUGO vaga de garagem para quem souber sair dela.', 'DÃO-SE mudas e conselhos. As mudas pegam.', 'COMPRO silêncio aos domingos, das 7h às 9h. Tratar com a rua inteira.', 'FAÇO companhia em fila de banco. Trago assunto.', 'PERDEU-SE um guarda-chuva preto. O dono sabe que não vai achar.', 'AULAS de violão. Já sei quatro acordes.'];
+const ADS = ['VENDE-SE esteira, usada uma vez, em janeiro.', 'PROCURA-SE uma tampa. Só a tampa. O pote está bem.', 'TROCO cunhado que entende de tudo por um que entende de encanamento.', 'DOA-SE sofá. O gato vem junto e não aceita visita.', 'ALUGO vaga de garagem para quem souber sair dela.', 'DÃO-SE mudas e conselhos. As mudas pegam.', 'COMPRO silêncio aos domingos, das 7h às 9h. Tratar com a rua.', 'FAÇO companhia em fila de banco. Trago assunto.', 'PERDEU-SE um guarda-chuva preto. O dono sabe que não vai achar.', 'AULAS de violão. Já sei quatro acordes.'];
 const ERRO = ['A receita de bolo de ontem saiu com cimento no lugar do fermento. Pedimos desculpa a quem já fez.', 'O senhor que apareceu na foto como "vítima" estava só dormindo.', 'Onde se leu "amanhã não chove", leia-se "recolham a roupa".', 'O horóscopo de Touro saiu em Gêmeos. Quem se separou por causa disso pode voltar.', 'A palavra cruzada de domingo não tinha solução. Agradecemos os telefonemas.', 'O nome do entrevistado é Valmir, e não "Senhor Valmir Obrigado".'];
 const ERRA = { ovo: t => 'o ovo ' + t, plu: t => (t === 'planeta' ? 'Plutão é planeta' : 'Plutão não é planeta'), tom: t => 'a tomada tem ' + t, aco: t => (/^"/.test(t) ? 'o certo é ' + t : t) };
 const TEMPO = ['Sol, nuvens e uma dúvida sobre a roupa no varal.', 'Calor de manhã, calor à tarde e, à noite, a lembrança do calor.', 'Pancada de chuva na saída do trabalho, pontual.', 'Friozinho às 6h, casaco na mão às 11h.', 'Tempo bom para lavar o carro, o que vai estragar o tempo.'];
@@ -1737,9 +1737,9 @@ const verJornal = () => ({ title: `Jornal de ${B.G.birthYear}`, top: capa(B.G, B
 
 const verPg2 = () => ({ title: 'Página 2', top: capa(B.G, B.G.year, 2), items: [] });
 // o jornal em texto, para mandar no grupo
-const emTexto = G => { const s = capa(G, G.year), h = (s.match(/fu-head">([^<]*)/) || [])[1] || '', C = compara(G, G.birthYear, G.year), L = C.slice(0, 1).concat(C.slice(1, 6)); const D = x => x.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); return `🗞️ ${jornal(G)}, ${G.year}\n${D(h).toUpperCase()}\n\n${G.birthYear} × ${G.year}\n${L.map(x => `${x.f ? '🥖' : x.ic || '🔁'} ${x.k}: ${x.a} → ${x.b}`).join('\n')}\n\nMinha vida no BoboLife`; };
+const emTexto = G => { const s = capa(G, G.year), h = (s.match(/fu-head">([^<]*)/) || [])[1] || '', C = compara(G, G.birthYear, G.year), L = C.slice(0, 1).concat(C.slice(1, 6)); const D = x => x.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); return `🗞️ ${jornal(G)}, ${G.year}\n${D(h).toUpperCase()}\n\n${G.birthYear} × ${G.year}\n${L.map(x => `${x.f ? '🥖' : x.ic || '🔁'} ${x.k}: ${x.a} → ${x.b}`).join('\n')}`; };
 FU.emTexto = emTexto;
-const manda = async () => { const t = emTexto(B.G); let ok = false; try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); ok = true; } } catch (e) { ok = false; } if (ok) UI().toast('Copiado. Agora é só colar no grupo da família.', '📋'); else await UI().modal({ icon: '🗞️', title: 'Para mandar no grupo', html: `<pre class="fu-pre">${esc(t)}</pre>`, choices: [{ t: 'Fechar' }] }); };
+const manda = () => B.copia(B.convida(emTexto(B.G)), 'Copiado. Agora é só colar no grupo da família.');
 const V = FU.view = () => {
   const G = B.G, preso = fora(G); st(G);
   const L = vivas(G).filter(e => aqui(G, e.c)).reverse(), items = [];

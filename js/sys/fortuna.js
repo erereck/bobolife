@@ -227,16 +227,16 @@ const QTS = ['', '', '', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'no
 const caderno = (G, c, desc) => {
   const d = Math.max(0, -G.money), v = Math.round(d * (1 - desc)), antes = G.loan && G.loan.left > 0 ? G.loan.left : 0, an = B.clamp(Math.ceil((v + antes) / B.price(8000)), 3, 10); if (!d) return '';
   B.money(d + B.price(200)); G.loan = { left: antes + v, yearly: Math.round((antes + v) / an), cad: c.h.n }; G.lifestyle = G.lifestyle === 'luxo' ? 'normal' : 'simples'; st(G).pl = G.year; hap(6);
-  return `A dívida de ${B.fmt(d)} virou ${B.fmt(v)}, em ${QTS[an]} parcelas de ${B.fmt(Math.round((antes + v) / an))} por ano, sem juros${antes ? ' e já com o empréstimo antigo dentro' : ''}. ${(st(G).cn = (st(G).cn || 0) + 1) === 1 ? 'O caderno ficou na porta da geladeira, com um ímã de abacaxi.' : fp('caderno', ['O caderno voltou para a porta da geladeira. O ímã de abacaxi já sabia o lugar.', 'O caderno ganhou folha nova e capa de plástico, na porta da geladeira.', `${c.h.n} pôs o caderno na geladeira, do lado de dentro, perto da manteiga. “Assim você olha.”`])}`;
+  return `A dívida de ${B.fmt(d)} virou ${B.fmt(v)}, em ${QTS[an]} parcelas de ${B.fmt(Math.round((antes + v) / an))} por ano, sem juros${antes ? ' e já com o empréstimo antigo dentro' : ''}. ${(st(G).cn = (st(G).cn || 0) + 1) === 1 ? 'O caderno ficou pendurado na cozinha, com um ímã de abacaxi.' : fp('caderno', ['O caderno voltou para a porta da geladeira. O ímã de abacaxi já sabia o lugar.', 'O caderno ganhou folha nova e capa de plástico, na porta da geladeira.', `${c.h.n} pôs o caderno na geladeira, do lado de dentro, perto da manteiga. “Assim você olha.”`])}`;
 };
 B.ev({ id: 'eq_divida', p: 0, once: false, min: 21, max: 95, icon: '🧾', dx: 'As suas dívidas na mesa', title: 'A mesa da cozinha',
   cond: G => !parado(G) && !G.royal && G.money < -B.price(3000),
   setup: G => { const d = vaga(G); return { h: ajuda(G), d, n: Math.max(3, st(G).r || 3) }; },
   text: (G, c) => fp('mesa', [
     `${B.cap(c.h.q || c.h.n)} apareceu com um caderno, uma calculadora e um bolo. Abriu os seus boletos na mesa, por ordem de tamanho. “São ${c.n} anos no vermelho”, disse. “Hoje a gente começa pelo menorzinho.”`,
-    `Você deixou uma conta cair no chão, e ${c.h.q || c.h.n} pegou. Leu, sentou e pediu para ver as outras. Eram três sacolas. “Põe água para o café”, disse ${c.h.f ? 'ela' : 'ele'}, e arregaçou as mangas.`,
+    `Você deixou uma conta cair no chão, e ${c.h.q || c.h.n} pegou. Leu, sentou e pediu para ver as outras. Vieram em sacola de mercado. “Põe água para o café”, disse ${c.h.f ? 'ela' : 'ele'}, e arregaçou as mangas.`,
     `Depois de ${c.n} anos no vermelho, ${c.h.q || c.h.n} chegou sem avisar, tirou a fruteira da mesa e pôs os boletos no lugar. “A gente não sai daqui até isto caber numa folha.”`,
-    `${B.cap(c.h.q || c.h.n)} achou os seus boletos dentro do forno. Você explicou que ninguém procura lá. ${c.h.f ? 'Ela' : 'Ele'} pôs todos na mesa, ainda mornos, e pegou uma caneta.`
+    `${B.cap(c.h.q || c.h.n)} achou os seus boletos dentro do forno. Você explicou que era o último lugar em que o cobrador ia olhar. ${c.h.f ? 'Ela' : 'Ele'} pôs todos na mesa, ainda mornos, e pegou uma caneta.`
   ]),
   choices: [
     { t: (G, c) => (c && c.d ? `Aceitar a vaga de ${(B.G.me.g === 'f' && B.fem ? B.fem(c.d.name) : c.d.name).toLowerCase()}` : 'Aceitar a vaga'), sub: 'começa na segunda, e a dívida vira parcela', cond: (G, c) => !!(c && c.d) && !G.job, fx: (G, c) => { const r = B.sys.career.hire(c.d, ''), p = caderno(G, c, 0.35); return bom(`${c.h.n} conhecia alguém que conhecia uma vaga. ${p} ${G.job ? 'Você começa na segunda, às sete.' : (r && r.t) || ''} O café acabou antes da última conta.`); } },
@@ -300,6 +300,11 @@ SO('s_banda_1 ol_coral', G => !carr(G).music && !B.astro(G)); // quem já canta 
 // parente que toca a campainha sem avisar, ou que precisa de companhia no hospital hoje à noite, mora perto: quem vive fora do país tem as visitas de travel.js e os telefonemas de cuidar.js
 SO('ya_avo_hospital md_hosp_1 ya_mae_surpresa s2_primo_1 rl_irmao_sofa rl_comparacao_irmao pt_galinha', G => !(B.sys.exterior && B.sys.exterior.imig && B.sys.exterior.imig(G)));
 SO('s2_varzea_1', G => !carr(G).fb);
+const LIVRE = G => !(carr(G).pol && carr(G).pol.office) && !G.royal && !(G.cx && G.cx.on);
+SO('s_bike_1 s_bike_2 s_bike_3 s_bike_4 s_bike_5', G => LIVRE(G) && !(carr(G).fb && carr(G).fb.stage === 'pro')); // cinco anos de estrada não cabem num mandato, num trono nem numa temporada
+SO('tn_tattoo_1 a_mochilao', G => LIVRE(G) && B.comum(G)); // "debaixo deste teto" é para quem mora debaixo dele de favor; quem tem mandato não some três dias de carona
+SO('ya_cartao_1', G => LIVRE(G) && (G.fame || 0) < 30 && B.netWorth(G) / (G.cpi || 1) < 3e5); // primeiro cartão, com limite de estagiário
+SO('pt_capivara', G => B.comum(G)); // no ponto de ônibus
 SO('s_vereador_1 a_eleicao', G => !carr(G).pol); // quem está na urna não assiste à eleição pela janela
 F._t = { tropeca, faz, EVS, OBRA, TROP, tira, caderno };
 })();

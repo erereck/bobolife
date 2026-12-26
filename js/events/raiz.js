@@ -18,7 +18,8 @@ const ganha = v => { B.money(v); return R$(v); };
 // gasto pequeno do dia a dia: se não tiver dinheiro, alguém pagou (não gera dívida)
 const gasta = v => { const x = Math.min(v, Math.max(0, B.cash())); if (x > 0) B.money(-x); return x; };
 const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
-const one = (kinds, f) => { const l = B.npcs(kinds).filter(p => !p.away && (!f || f(p))); return l.length ? B.pick(l) : null; };
+const soMoto = () => !(B.G.assets || []).some(a => a && a.kind === 'carro' && !/moto/i.test(a.name || ''));
+const one = (kinds, f) => { const l = B.npcs(kinds).filter(p => B.perto(p) && (!f || f(p))); return l.length ? B.pick(l) : null; };
 const quem = p => `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()} ${B.first(p)}`;
 const Quem = p => B.cap(quem(p));
 const doQuem = p => `d${B.gp(p, 'o', 'a')} ${quem(p)}`; // "do seu tio X" / "da sua tia Y"
@@ -267,7 +268,7 @@ ev({ id: 'rz_black_friday', min: 14, max: 90, p: 0.03, cd: 5, icon: '🏷️', t
   text: (G, c) => `Black Friday! ${B.cap(c.it)} que custava ${R$(c.v)} na terça agora está "de ${R$(c.v * 2)} por ${R$(Math.round(c.v * 1.05))}". Tudo pela metade do dobro.`,
   choices: [
     { t: 'Comprar mesmo assim', cond: () => !menor(), fx: (G, c) => { const v = Math.round(c.v * 1.05); if (!B.pay(v)) return ruim('O cartão recusou. Foi o único desconto real do dia.'); B.addItem({ kind: 'item', name: B.cap(c.it.replace(/^(uma|um) /, '')), icon: '📦', value: Math.round(v * 0.6) }); S('hap', tem('gastador') ? 8 : 4); return `Você comprou ${c.it} e se sentiu mais ${g('esperto', 'esperta')} que o sistema. O sistema discorda.`; } },
-    { t: 'Pedir pros seus pais comprarem', cond: () => menor(), fx: (G, c) => { S('hap', -1); return `Você mandou o link ${B.parents().some(x => !x.away) ? 'pros seus pais' : 'pra família'} com três corações e a palavra "PROMOÇÃO" em caixa alta. A resposta veio em dez segundos: "Junta a mesada." Pelas contas, ${c.it} sai em 2047.`; } },
+    { t: () => { const p = B.parents().filter(x => !x.away); return p.length === 1 ? `Pedir pr${p[0].g === 'f' ? 'a sua mãe' : 'o seu pai'} comprar` : p.length ? 'Pedir pros seus pais comprarem' : 'Pedir pra família comprar'; }, cond: () => menor(), fx: (G, c) => { S('hap', -1); return `Você mandou o link ${(p => (p.length === 1 ? (p[0].g === 'f' ? 'pra sua mãe' : 'pro seu pai') : p.length ? 'pros seus pais' : 'pra família'))(B.parents().filter(x => !x.away))} com três corações e a palavra "PROMOÇÃO" em caixa alta. A resposta veio em dez segundos: "Junta a mesada." Pelas contas, ${c.it} sai em 2047.`; } },
     { t: 'Printar e denunciar a "Black Fraude"', fx: () => { viral(50, 800); S('karma', 2); S('hap', 3); return ok('Seu print "tudo pela metade do dobro" rodou o Bobogram. A loja respondeu com um emoji de sorriso nervoso.'); } },
     { t: 'Comprar qualquer coisa pra não perder', fx: () => { const v = gasta(P(B.rand(40, 150))); S('hap', tem('gastador') ? 6 : 2); const it = B.pick(['um descascador de banana elétrico', 'um pijama de dinossauro tamanho GG', 'um umidificador em forma de pinguim', 'doze meias com estampa de pizza']); return v ? `Você comprou ${it} por ${R$(v)}. Desconto é desconto.` : `Você ia comprar ${it}, mas o saldo não deixou. Ele te ama.`; } },
     { t: 'Não comprar nada e se sentir superior', fx: () => { S('hap', tem('economico') ? 8 : 3); return 'Você passou o dia com um sorriso de superioridade. Economia: 100%. Satisfação: incalculável.'; } }
@@ -330,7 +331,7 @@ ev({ id: 'rz_casamento_caipira', min: 14, max: 60, p: 0.02, icon: '👰', title:
     { t: 'Atuar com emoção', fx: () => { B.skill('atuacao', 5); S('hap', 5); return 'Você chorou no "sim", jogou um buquê de milho e fez discurso. Metade da festa se emocionou, a outra metade pediu bis.'; } },
     { t: 'Fugir no meio da cerimônia', sub: 'como manda a tradição', fx: (G, c) => { S('hea', 2); if (L(0.5)) { S('hap', 5); return ok(`Você fugiu correndo, o "delegado" correu atrás e a festa inteira torceu. Capturad${o()} perto da barraca de canjica. Casamento realizado com sucesso.`); } S('hap', 3); return `Você fugiu tão bem que ninguém te achou. A festa teve que casar ${c.n} com o "delegado". Parecem felizes.`; } },
     { t: 'Exigir dote em paçoca', fx: () => { if (tem('malandro') || L(0.45)) { S('hap', 4); return ok('Você negociou um dote de quarenta paçocas e um pé de moleque. Fechou o casamento como quem fecha negócio na bolsa.'); } return 'A família ofereceu só três paçocas. Você aceitou. O amor não tem preço, mas tem tabela.'; } },
-    { t: 'Flertar de verdade com seu par', cond: () => B.age() >= 15 && !B.partner(), fx: (G, c) => { if (B.chance(B.tarda(tem('romantico') ? 0.5 : 0.25))) { const p = B.newNpc({ rel: 'namorado', g: c.gp, first: c.n, age: menor() ? B.clamp(B.age() + B.rand(-1, 1), 14, 17) : Math.max(18, B.age() + B.rand(-2, 2)), bond: 65 }); p.together = 0; B.incFlag('partners'); S('hap', 8); return ok(`O casamento era de mentira, mas o namoro com ${B.first(p)} começou de verdade. A quermesse inteira jura que foi o "padre".`); } return 'Você flertou de verdade. Seu par achou que fazia parte do teatro e te deu uma paçoca. Fica a paçoca.'; } }
+    { t: () => (menor() ? 'Convidar seu par para uma maçã do amor' : 'Flertar de verdade com seu par'), cond: () => B.age() >= 15 && !B.partner(), fx: (G, c) => { if (B.chance(B.tarda(tem('romantico') ? 0.5 : 0.25))) { const p = B.newNpc({ rel: 'namorado', g: c.gp, first: c.n, age: menor() ? B.clamp(B.age() + B.rand(-1, 1), 14, 17) : Math.max(18, B.age() + B.rand(-2, 2)), bond: 65 }); p.together = 0; B.incFlag('partners'); S('hap', 8); return ok(`O casamento era de mentira, mas o namoro com ${B.first(p)} começou de verdade. A quermesse inteira jura que foi o "padre".`); } return 'Você falou sério. Seu par achou que fazia parte do teatro e te deu uma paçoca. Fica a paçoca.'; } }
   ] });
 
 ev({ id: 'rz_pagode_laje', min: 16, max: 80, p: 0.03, cd: 6, icon: '🪘', title: 'Pagode na laje',
@@ -415,7 +416,7 @@ ev({ id: 'rz_casamento_docinhos', min: 18, max: 85, p: 0.025, icon: '💒', titl
   ] });
 
 ev({ id: 'rz_cha_revelacao', min: 20, max: 70, p: 0.02, icon: '🎈', title: 'Chá revelação',
-  setup: () => { const p = one(['primo', 'irmao', 'amigo', 'melhoramigo'], x => x.age >= 18); return { n: p ? doQuem(p) : 'do seu primo Rodinei' }; },
+  setup: () => { const p = one(['primo', 'amigo', 'melhoramigo'], x => x.age >= 18); return { n: p ? doQuem(p) : 'do seu primo Rodinei' }; },
   text: (G, c) => `No chá revelação ${c.n}, o plano era estourar um balão gigante cheio de confete rosa ou azul. O balão não estourou. Todo mundo olhou pra você, que estava mais perto.`,
   choices: [
     { t: 'Estourar com um garfo', fx: () => { if (L(0.6)) { S('hap', 5); return ok('Você estourou com um garfo e uma chuva de confete cobriu tudo. Foi lindo. Até hoje sai confete do seu cabelo.'); } S('hap', -1); return ruim(`O balão estourou na sua cara. Você passou o resto da festa surd${o()} de um ouvido e brilhando.`); } },
@@ -428,7 +429,7 @@ ev({ id: 'rz_carnaval_fora', min: 16, max: 75, p: 0.025, cond: G => G.country ==
   choices: [
     { t: 'Comprar abadá', fx: () => { const v = P(B.rand(200, 500)); if (!B.pay(v)) { S('hap', 4); return 'O abadá estava fora do orçamento. Você foi de pipoca e se divertiu igual.'; } S('hap', 8); return ok(B.chance(0.5) ? 'Você perdeu um tênis, reencontrou um amigo de infância e voltou pra casa com um colar havaiano. Melhor festa do ano.' : `Você pulou atrás do trio por seis horas e voltou sem voz, sem um brinco e absolutamente realizad${o()}.`); } },
     { t: 'Ir de pipoca, sem abadá', fx: () => { S('hap', 6); S('hea', -1); return 'Você foi atrás do trio sem corda e sem cerimônia. Dançou seis horas, levou trinta pisões e cantou até perder a voz.'; } },
-    { t: 'Vender água no isopor', fx: () => { const v = P(B.rand(200, 800)); B.money(v); S('hea', -2); return ok(`Você montou um isopor e vendeu água a noite toda. Faturou ${R$(v)} e ainda dançou nos intervalos.`); } },
+    { t: 'Vender água no isopor', cond: G => B.comum(G), fx: () => { const v = P(B.rand(200, 800)); B.money(v); S('hea', -2); return ok(`Você montou um isopor e vendeu água a noite toda. Faturou ${R$(v)} e ainda dançou nos intervalos.`); } },
     { t: 'Ficar em casa', fx: () => { S('hap', 2); return 'Você ficou em casa. O trio passou três vezes na sua rua. Você dançou na sala do mesmo jeito.'; } }
   ] });
 
@@ -560,7 +561,7 @@ ev({ id: 'rz_cobra_quintal', min: 6, max: 90, p: 0.02, cond: G => !emPredio(G), 
     { t: 'Subir na mesa e gritar', fx: () => { S('hap', -2); return 'Você subiu na mesa e gritou tão alto que a cobra fugiu de susto. O vizinho veio ver, riu e disse que era uma cobrinha inofensiva. Mais assustada que você.'; } }
   ] });
 
-ev({ id: 'rz_capivara', min: 8, max: 95, p: 0.02, icon: '🦫', title: 'Capivara na rua',
+ev({ id: 'rz_capivara', min: 8, max: 95, p: 0.02, cond: G => !(G.petlife && G.petlife.capi), icon: '🦫', title: 'Capivara na rua',
   text: 'Uma capivara parou no meio da sua rua e travou o trânsito. Ela não tem pressa. Ela nunca teve pressa.',
   choices: [
     { t: 'Tirar uma selfie', fx: () => { viral(tem('fotogenico') ? 1000 : 100, tem('fotogenico') ? 8000 : 2500); S('hap', 4); return B.g('Vocês saíram ótimos na foto', 'Vocês saíram ótimas na foto') + '. Ela com cara de monge zen, você com cara de quem precisa aprender com ela.'; } },
@@ -674,7 +675,7 @@ ev({ id: 'rz_cabeleireiro', min: 12, max: 90, p: 0.025, icon: '💇', title: 'S�
     { t: 'Agradecer e chorar em casa', fx: () => { S('look', -B.rand(1, 5)); S('hap', -3); return 'Você disse "ficou ótimo" e ainda deu gorjeta. Em casa, chorou no banho. "O cabelo cresce", você repete pra si mesm' + o() + '.'; } },
     { t: 'Reclamar na hora', fx: () => { if (L(0.4)) { S('look', 3); return ok('Ele ouviu com humildade e arrumou. Ficou melhor do que o planejado. Agora ele é seu cabeleireiro pra vida.'); } S('look', -4); return ruim('Ele "consertou". Ficou mais curto e mais torto. Você saiu de boné, e o boné era emprestado.'); } },
     { t: 'Assumir o visual com confiança', fx: () => { if (tem('otimista') || tem('carismatico') || L(0.4)) { S('look', 4); S('hap', 4); return ok('Você assumiu o corte com tanta confiança que virou tendência. Três pessoas pediram o mesmo corte.'); } S('look', -2); return 'Você assumiu com confiança. A confiança durou até a primeira foto da família.'; } },
-    { t: 'Postar e pedir opinião', fx: () => { viral(20, 500); return `Você pediu opinião sincera. Vieram 87 comentários, quarenta com emoji de risada e um da sua tia: "${g('Lindo', 'Linda')} como sempre". Tia não conta.`; } }
+    { t: 'Postar e pedir opinião', cond: () => B.age() >= 13, fx: () => { viral(20, 500); return `Você pediu opinião sincera. Vieram 87 comentários, quarenta com emoji de risada e um da sua tia: "${g('Lindo', 'Linda')} como sempre". Tia não conta.`; } }
   ] });
 
 ev({ id: 'rz_mudanca_amigo', min: 18, max: 60, p: 0.025, icon: '📦', title: 'Ajuda na mudança',
@@ -828,7 +829,7 @@ auto('rz_a_feriado_ponte', 18, 70, 0.04, '📅', () => { S('hap', 3); const ch =
 auto('rz_a_cachorro_chinelo', 4, 95, 0.04, '🩴', (G, c) => `${B.first(c.d)} roubou um pé do seu chinelo e enterrou no quintal. Agora você tem um chinelo de um pé só e um mistério arqueológico.`, { world: true, setup: () => { const d = temCachorro(); return d ? { d } : null; } });
 B.evCap(auto('rz_a_obra_rua', 20, 95, 0.03, '🚧', () => { S('hap', -2); return B.pick(['A prefeitura abriu um buraco na sua rua "por quinze dias". Já faz um ano. O buraco tem CEP, nome e um cachorro que mora dentro.', 'A obra da sua rua parou porque encontraram outra obra mais antiga embaixo. Chamaram arqueólogos.', 'A placa da obra na sua rua diz "previsão de término" com um ano que já passou faz tempo. Ninguém tem coragem de atualizar.']); }, { cd: 8 }), { tema: 'obra', tcd: 6 }); // tema "obra" com a_obra_infinita (adults.js)
 auto('rz_a_carro_som', 16, 95, 0.05, '📢', () => { S('hap', -1); return B.pick(['Um carro de som de candidato passou catorze vezes na sua rua tocando um jingle com melodia de funk. Você acordou cantando o número dele.', `O carro de som do candidato a ${B.G.year % 4 === 0 ? 'vereador' : 'deputado'} parou embaixo da sua janela às 7h de um domingo. Você decidiu votar em qualquer outro, por princípio.`, LONGE_MAR.has(B.G.city) ? 'Um candidato apertou sua mão, beijou o bebê da vizinha e prometeu praia pra sua cidade, que fica a centenas de quilômetros do mar.' : 'Um candidato apertou sua mão, beijou o bebê da vizinha e prometeu neve pra sua cidade "até o fim do mandato".']); }, { cd: 6, cond: G => G.year % 2 === 0 });
-auto('rz_a_mecanico', 18, 85, 0.03, '🔧', () => { const v = P(B.rand(400, 1200)); if (B.cash() < v) return 'O mecânico ouviu o barulho do seu carro, coçou o queixo e disse: "Ihhh..." Com a conta no vermelho, você decidiu que o barulho agora faz parte da personalidade do carro.'; B.money(-v); return ruim(`O mecânico ouviu o barulho do seu carro, coçou o queixo e disse: "Ihhh..." Esse "ihhh" custou ${R$(v)}.`); }, { cd: 6, cond: () => temCarro() });
+auto('rz_a_mecanico', 18, 85, 0.03, '🔧', () => { const v = P(B.rand(400, 1200)); if (B.cash() < v) return `O mecânico ouviu o barulho ${soMoto() ? 'da sua moto' : 'do seu carro'}, coçou o queixo e disse: "Ihhh..." Com a conta no vermelho, você decidiu que o barulho agora faz parte da personalidade ${soMoto() ? 'da moto' : 'do carro'}.`; B.money(-v); return ruim(`O mecânico ouviu o barulho ${soMoto() ? 'da sua moto' : 'do seu carro'}, coçou o queixo e disse: "Ihhh..." Esse "ihhh" custou ${R$(v)}.`); }, { cd: 6, cond: () => temCarro() });
 auto('rz_a_prova_vida', 65, 110, 0.05, '🏦', () => { S('hap', 2); return `Você foi fazer a prova de vida no banco. O atendente olhou o documento, olhou pra você e disse: "Nossa, ${g('vivíssimo', 'vivíssima')}!" Você aceitou como elogio.`; });
 auto('rz_a_pamonha', 10, 95, 0.03, '🌽', () => { gasta(P(10)); S('hap', 2); return 'O carro da pamonha passou anunciando "pamonhas, pamonhas, pamonhas fresquinhas". Você não resistiu. Ninguém resiste.'; });
 auto('rz_a_tv_tapinha', 40, 110, 0.03, '📺', () => 'A TV começou a falhar e você deu dois tapinhas do lado. Voltou na hora. A tecnologia muda, a técnica permanece.');

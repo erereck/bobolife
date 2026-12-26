@@ -753,7 +753,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'tn_ficar_festa', min: 14, max: 18, p: 0.05, icon: '💃', title: 'Clima na festa',
+  id: 'tn_ficar_festa', min: 14, max: 17, p: 0.05, icon: '💃', title: 'Clima na festa',
   cond: () => !B.partner(),
   setup: () => { const g = gCrush(); return { g, n: nome(g) }; },
   text: (G, c) => `Na festa de aniversário de um amigo, ${c.n} não para de te olhar e veio puxar papo perto da mesa de salgadinhos.`,
@@ -761,7 +761,7 @@ B.ev({
     { t: 'Chamar pra dançar', fx: (G, c) => { B.skill('danca', 2);
       if (charme(0.5)) {
         if (L(0.4)) { namora(c.g, c.n); S('hap', 9); return ok(`Vocês dançaram, riram e trocaram Bobogram. Uma semana depois, estavam namorando.`); }
-        novo('conhecido', { g: c.g, first: c.n, bond: 65 }); S('hap', 6); return ok('Vocês dançaram a noite toda e ficaram. Não virou namoro, mas virou história boa pra contar.'); }
+        novo('conhecido', { g: c.g, first: c.n, bond: 65 }); S('hap', 6); return ok('Vocês dançaram todas as músicas, e nas lentas de mão dada. Não virou namoro, mas virou história boa pra contar.'); }
       S('hap', -3); return `Você pisou no pé de ${c.n} quatro vezes na mesma música. ${gg(c.g, 'Ele', 'Ela')} foi pegar um refrigerante e não voltou.`; } },
     { t: 'Conversar a noite toda', fx: (G, c) => { novo('amigo', { g: c.g, first: c.n, bond: 65 }); S('hap', 4); return 'Vocês conversaram até a festa acabar, sobre tudo e sobre nada. Saíram de lá com uma amizade e um "quem sabe".'; } },
     { t: 'Fugir pro banheiro de nervoso', fx: (G, c) => { S('hap', -2); return `Você passou 30 minutos no banheiro ensaiando um "oi". Quando saiu, ${c.n} já tinha ido embora. Pelo menos o "oi" ficou perfeito.`; } }

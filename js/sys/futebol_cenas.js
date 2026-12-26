@@ -293,7 +293,7 @@ c('gvento', 'G', 'Vento contra', 'O seu último tiro de meta voltou sozinho e vi
 c('bancog', 'G', 'Veio do banco', '{T} te deixou no banco o jogo todo. Aos {m}, <o titular engoliu|a titular engoliu> uma mosca e pediu para sair.', [
   ['Entrar sem aquecer', 'R', 2, 'x', 'Primeira bola, primeira defesa. A luva ainda estava com a etiqueta. No contra-ataque, saiu o gol.', 'Você entrou fri<o|a>. A bola estava quente.', null, { mor: 6 }],
   ['Pedir a bola e sair driblando', 'A', 3, 'x', 'Você driblou na própria área e começou a jogada do gol. {T} envelheceu e renovou a confiança.', 'Você pediu a bola. O ataque {dr} entendeu primeiro.', null, { mor: 4 }],
-  ['Perguntar onde cada um se posiciona', 'T', 1, 'x', 'Ninguém sabia responder. Você arrumou a zaga em vinte segundos e {T} anotou tudo.', 'Explicaram tudo muito bem, durante o gol deles.', null, { mor: 8 }]], { k: 'x' });
+  ['Perguntar onde cada um se posiciona', 'T', 1, 'x', 'A pergunta ficou no ar. Você arrumou a zaga com umas tampinhas de garrafa e {T} guardou as tampinhas.', 'Explicaram tudo muito bem, durante o gol deles.', null, { mor: 8 }]], { k: 'x' });
 c('gprorro', 'G', 'Prorrogação', 'São cento e doze minutos. Ninguém corre mais, e por isso todo mundo chuta de longe.', [
   ['Defender de longe e de perto', 'R', 2, 'x', 'Foram três de longe e uma de muito perto, com a barriga. Na última, {A} já estava lá na frente.', 'O chute saiu sem força, veio devagar e entrou pedindo licença.'],
   ['Deitar na bola e descansar pelo time', 'T', 1, 'x', 'Você deitou em cima da bola e dez pessoas respiraram. Foi o que faltava para uma última jogada.', 'Você deitou em cima da bola. Marcaram, e cobraram rápido.'],

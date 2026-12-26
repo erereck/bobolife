@@ -18,7 +18,7 @@ LN.pagina('Coisas que acontecem na rua', 'Na calçada, na praça, no ponto de ô
 // ======================================================================
 L({
   id: 'fila', n: 'A fila de nada', m: 'Entrou numa fila que não dava em nada', r: 0, min: 16,
-  t: () => 'Tinha uma fila de uns oitenta metros atravessando a praça. Você entrou, porque fila desse tamanho sempre dá em alguma coisa. Meia hora depois, perguntou à pessoa da frente para que era. “Eu ia te perguntar.” A fila inteira foi virando a cabeça, um por um, até a ponta.',
+  t: () => 'Tinha uma fila de uns oitenta metros atravessando a praça. Você entrou, porque fila desse tamanho sempre dá em alguma coisa. Meia hora depois, perguntou à pessoa da frente para que era. “Eu ia te perguntar.” A fila foi virando a cabeça, um por um, até a ponta.',
   de: (G, c, q) => `A fila de oitenta metros estava de novo na praça, dando no mesmo muro. Desta vez passaram uma prancheta para assinar. O primeiro nome da lista é ${q.nome}, ${q.ano}. ${q.d}`,
   op: [
     ['Ir ver a ponta', () => P('Na ponta havia um senhor de pasta na mão, de frente para o muro. Às nove da manhã ele tinha parado ali para amarrar o sapato. Quando levantou, já eram onze pessoas atrás, e ele ficou com vergonha de sair.', [
@@ -27,12 +27,12 @@ L({
     ])],
     ['Ficar e puxar conversa', () => F('Vocês ficaram até as sete da noite. Dali saíram dois namoros, uma sociedade num carrinho de pastel e um grupo de truco que se encontra toda quinta, no mesmo muro, em fila.')]
   ],
-  d: 'Oitenta metros de fila, um muro na ponta e ninguém com coragem de sair primeiro.', obj: ['🎟️', 'a senha 213 de uma fila que não dava em nada'],
+  d: 'Oitenta metros de fila, um muro na ponta e uma teimosia coletiva.', obj: ['🎟️', 'a senha 213 de uma fila que não dava em nada'],
   onde: 'Costuma se formar em praça grande, perto do meio-dia, quando alguém para sem motivo.'
 });
 L({
   id: 'verde', n: 'O homenzinho verde', m: 'Conheceu o homenzinho verde do semáforo', r: 0, min: 8,
-  t: () => `O sinal de pedestres acendeu e ninguém atravessou. Você chegou perto para olhar: a luz estava lá, o homenzinho verde não. Ele estava sentado no meio-fio, do tamanho de um saleiro, comendo ${br('um pão de queijo', 'um biscoito')} com as duas mãos.`,
+  t: () => `O sinal de pedestres acendeu e a calçada continuou parada. Você chegou perto para olhar: a luz estava lá, o homenzinho verde não. Ele estava sentado no meio-fio, do tamanho de um saleiro, comendo ${br('um pão de queijo', 'um biscoito')} com as duas mãos.`,
   de: (G, c, q) => `O homenzinho verde saiu do semáforo outra vez, em horário de almoço. “Você conhece ${q.nome}?”, perguntou, de boca cheia. “Ficou de me trazer um guardanapo em ${q.ano}.” ${q.d}`,
   op: [
     ['Cobrir o turno dele', () => F(`Você ficou na faixa de braços meio soltos e uma perna na frente, naquela pose. Cento e quarenta pessoas atravessaram com segurança. Ele voltou, deu dois tapinhas na sua canela e nunca mais você pegou sinal fechado naquela esquina.`, { karma: 2 })],
@@ -60,14 +60,14 @@ L({
 });
 L({
   id: 'minuto', n: 'O minuto sem assunto', m: 'Ouviu a cidade inteira se calar', r: 0, min: 9, s: comQuem,
-  t: () => 'Às quatro e doze da tarde a cidade inteira ficou sem assunto. Ninguém combinou. As buzinas pararam, a britadeira parou para o café, os bebês olharam para o teto. Dava para ouvir um portão batendo do outro lado do rio. Se você falasse agora, todo mundo ouviria.',
+  t: () => 'Às quatro e doze da tarde a cidade ficou sem assunto, sem combinar. As buzinas pararam, a britadeira parou para o café, os bebês olharam para o teto. Dava para ouvir um portão batendo do outro lado do rio. Se você falasse agora, todo mundo ouviria.',
   de: (G, c, q) => `Às quatro e doze a cidade calou inteira outra vez. Os mais velhos contam que em ${q.ano} foi ${q.nome} quem falou no meio do silêncio, e o bairro ainda discute o que foi. ${q.d}`,
   op: [
     ['Dizer “boa tarde”', () => F('Passaram uns dois segundos. Aí veio, de perto, de longe, de dentro dos prédios, a resposta da cidade toda, no mesmo tom: “boa tarde”. Depois alguém buzinou e acabou.')],
     [(G, c) => `Dizer o nome de ${nm(c.p)}`, (G, c) => F(`“${nm(c.p)}.” A cidade ouviu. A uns quatro quilômetros dali, de boca cheia, ${nm(c.p)} respondeu: “oi?”. Teve gente que aplaudiu.`, { p: c.p })],
     ['Perguntar se alguém viu suas chaves', () => F('O silêncio ficou mais fundo. Então uma voz de mulher, lá da zona norte, respondeu: “já olhou no bolso do outro casaco?”. Estavam lá.')]
   ],
-  d: 'Às quatro e doze, por um minuto, ninguém na cidade teve o que dizer.', obj: ['🤫', 'um frasco de silêncio, lacrado, que faz barulho quando chacoalha'],
+  d: 'Às quatro e doze, por um minuto, a cidade ficou sem ter o que dizer.', obj: ['🤫', 'um frasco de silêncio, lacrado, que faz barulho quando chacoalha'],
   onde: 'Uma tarde qualquer, entre a buzina e a britadeira.'
 });
 L({
@@ -151,7 +151,7 @@ L({
   t: () => 'O elevador parou entre o 7 e o 8 e a porta abriu mesmo assim. Um corredor igual aos outros, carpete bege, com metade da altura. A plaquinha dizia 7½. Lá do fundo gritaram: “fecha a porta que entra corrente de ar!”.',
   de: (G, c, q) => `7½ de novo. No quadro de avisos do corredor tem uma foto 3x4 de ${q.nome}, com a legenda “visita ilustre, ${q.ano}”. ${q.d} Gritaram para fechar a porta.`,
   op: [
-    ['Sair e bater na primeira porta', () => P('Abriu um senhor da altura do seu cotovelo, de roupão. “Ah, é do 8? Vocês andam pesado.” Atrás dele, uma família inteira jantava olhando para o teto.', [
+    ['Sair e bater na primeira porta', () => P('Abriu um senhor da altura do seu cotovelo, de roupão. “Ah, é do 8? Vocês andam pesado.” Atrás dele, uma família jantava olhando para o teto.', [
       ['Pedir desculpa em nome do 8', () => F('Você deixou um tapete grosso com o pessoal do 8, sem explicar. No fim do ano chegou um cartão do 7½, desse tamaninho, com todo mundo sorrindo.', { karma: 2 })],
       ['Ficar para o jantar', () => F('Você ficou para o jantar: meia porção de tudo, e deu certinho. A conversa estava boa quando chegou na metade e acabou. Lá embaixo tinha passado uma hora no relógio e meia em você.')]
     ])],
@@ -162,16 +162,16 @@ L({
 });
 L({
   id: 'sonho', n: 'O sonho do bairro', m: 'Apareceu no sonho do bairro inteiro', r: 0, min: 12,
-  t: () => 'Na padaria, a moça do caixa te olhou torto. O porteiro também. No fim da manhã você entendeu: o bairro inteiro sonhou com você na mesma noite, o mesmo sonho. Você subia numa mesa, pedia silêncio e ia dizer uma coisa muito importante. Aí os despertadores tocaram.',
+  t: () => 'Na padaria, a moça do caixa te olhou torto. O porteiro também. No fim da manhã você entendeu: o bairro sonhou com você na mesma noite, o mesmo sonho. Você subia numa mesa, pedia silêncio e ia dizer uma coisa muito importante. Aí os despertadores tocaram.',
   de: (G, c, q) => `O bairro inteiro sonhou com você na mesma noite. A dona da banca, que anota tudo, foi conferir no caderno: “em ${q.ano} foi com ${q.nome}. Também acordamos antes do fim”. ${q.d}`,
   op: [
     ['Inventar o que ia dizer', () => P('Juntou gente na calçada. Alguém trouxe uma mesa.', [
       ['“Vai ficar tudo bem”', () => F('Fez-se um suspiro só. Um homem de gravata chorou no ombro do entregador de gás. No dia seguinte o bairro amanheceu mais educado, e isso durou até quarta.', { karma: 2 })],
       ['“O banheiro é no fim do corredor”', () => F('Silêncio. Depois uma senhora bateu na testa: “ERA ISSO”. Todo mundo concordou que era isso. Uma paz enorme tomou conta da rua.')]
     ])],
-    ['Perguntar que roupa você usava', () => F('Cada um lembrava de uma cor, mas todos falaram do chapéu. Você nunca teve chapéu. Três meses depois lá estava ele, numa loja qualquer, do seu número. “Demorou”, disse o vendedor.')]
+    ['Perguntar que roupa você usava', () => F('Cada um lembrava de uma cor, mas todos falaram do chapéu. Você nunca teve chapéu. No outono, lá estava ele, numa loja qualquer, do seu número. “Demorou”, disse o vendedor.')]
   ],
-  d: 'Todo mundo sonhou com a mesma pessoa e acordou antes da melhor parte.', obj: ['🎩', 'um chapéu que o bairro inteiro já tinha visto em sonho'],
+  d: 'Todo mundo sonhou com a mesma pessoa e acordou antes da melhor parte.', obj: ['🎩', 'um chapéu que o bairro já tinha visto em sonho'],
   onde: 'Desconfie da manhã em que todo mundo te olhar torto na padaria.'
 });
 L({
@@ -196,7 +196,7 @@ L({
   de: (G, c, q) => `“${q.nome.toUpperCase()}!”, gritou o papagaio assim que você entrou. O dono pediu desculpa: “Ele só fala do que já passou. Essa pessoa esteve aqui em ${q.ano}”. ${q.d}`,
   op: [
     ['Perguntar algo que só você sabe', () => P('“O vaso azul”, disse o papagaio. “Foi você. Botaram a culpa no gato.”', [
-      ['Negar', () => F('“Terça-feira, quatro da tarde”, completou ele. O bar inteiro olhou para você. O gato, que nem era do bar, também.')],
+      ['Negar', () => F('“Terça-feira, quatro da tarde”, completou ele. O bar olhou para você. O gato, que nem era do bar, também.')],
       ['Comprar o silêncio com girassol', () => F('O papagaio comeu o girassol devagar e mudou de assunto. Toda vez que você passa na porta, ele grita “BONITO VASO” e pisca.')]
     ])],
     ['Apostar um almoço contra ele', () => F('Você perguntou de um jogo de 1962. Ele recitou os onze de cada lado, o juiz e o que o juiz tinha comido antes. Você pagou o almoço. Ele pediu pastel.')]
@@ -371,7 +371,7 @@ LN.pagina('O tempo fora do lugar', 'Segundo os cálculos, isso ainda não aconte
 // ======================================================================
 L({
   id: 'hora25', n: 'A décima terceira badalada', m: 'Ganhou uma décima terceira hora', r: 1, min: 12, rei: 1,
-  t: () => 'À meia-noite o relógio da igreja bateu treze. A rua parou no meio do gesto: um cachorro no ar, um homem espirrando, uma moto inclinada na curva. Só você andava. Uma hora inteira sobrando, sem dono.',
+  t: () => 'À meia-noite o relógio da igreja bateu treze. A rua parou no meio do gesto: um cachorro no ar, um homem espirrando, uma moto inclinada na curva. Só você andava. Uma hora sobrando, sem dono.',
   de: (G, c, q) => `O relógio bateu treze e a rua parou. Desta vez havia um bilhete preso no cachorro, que estava no ar: “já tentei acordar o padre, não adianta. ${q.nome}, ${q.ano}”. ${q.d}`,
   op: [
     ['Dormir mais uma hora', () => F('Foi o melhor sono da história. Quando o mundo voltou, você levantou com cara de férias. Até hoje perguntam que creme você usa.', { look: 2, hea: 2 })],
@@ -413,7 +413,7 @@ L({
 });
 L({
   id: 'pedido', n: 'Mesa 4', m: 'Recebeu o estrogonofe da mesa 4', r: 0, min: 42, s: G => ({ n: 24 + (G.me.birth ? (G.me.birth.d % 9) : 3) }),
-  t: (G, c) => `Em ${G.year - c.n} você esperou quarenta minutos por um estrogonofe, desistiu e foi embora. Hoje, ${c.n} anos depois, tocaram a campainha. Um garçom de cabelo branco, bandeja na mão, sem fôlego: “Mesa 4? Desculpa a demora. Você saiu antes da batata”.`,
+  t: (G, c) => `Em ${G.year - c.n} você cansou de esperar um estrogonofe, desistiu e foi embora. Hoje, ${c.n} anos depois, tocaram a campainha. Um garçom de cabelo branco, bandeja na mão, sem fôlego: “Mesa 4? Desculpa a demora. Você saiu antes da batata”.`,
   de: (G, c, q) => `Tocaram a campainha: um garçom de cabelo branco, com uma bandeja. “Mesa 4? ${q.nome}?” Você disse que não. Ele conferiu a comanda, de ${q.ano}, e sentou no degrau. ${q.d} “Quer? Já que eu estou aqui.”`,
   op: [
     ['Comer ali mesmo, na porta', () => F('Estava quente. E bom, o que dá mais raiva. O garçom ficou em pé, de pano no braço, olhando cada garfada. Quando acabou, dobrou o avental e disse que agora podia se aposentar.')],

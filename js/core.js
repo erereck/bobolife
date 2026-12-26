@@ -45,6 +45,8 @@ const colaReal = s => (s.indexOf('R$ ') < 0 ? s : s.replace(/R\$ (?=[\d-])(\S+)(
 B.esc = s => colaReal(String(s ?? '')).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 B.anos = n => n === 1 ? '1 ano' : n + ' anos';
+// o que alguém digitou ou colou num campo, até n letras: sem < > { } |, sem letra invisível nem marca que vira o texto do avesso, sem torre de acentos nem emoji pela metade. Sobrou só isso: vazio
+B.digitado = (s, n = 24) => { s = String(s ?? '').slice(0, n * 4 + 200); try { s = s.normalize('NFC'); } catch (e) { } s = s.replace(/<3/g, '❤️').replace(/\s+/g, ' ').replace(/[<>{}|\u115f\u1160\u2800\u3164\uffa0\p{Cs}]|(?!\u200d)[\p{Cc}\p{Cf}]/gu, '').replace(/(\p{M}{3})\p{M}+/gu, '$1').trim(); let r = ''; for (const c of s) { if (r.length + c.length > n) break; r += c; } r = r.replace(/\u200d+$/, '').trim(); return /[^\s\u200d\ufe0f\p{M}]/u.test(r) ? r : ''; };
 
 // ---------- registros de conteúdo ----------
 B.EVENTS = []; B.ev = d => { B.EVENTS.push(d); return d; };
@@ -84,7 +86,7 @@ B.setStat = (k, v) => { B.G.me[k] = B.clamp(v); };
 // menor de idade não recebe bolada: a maior parte vai pra poupança da infância (entregue aos 18)
 // o que fica na mão tem teto (antes, 25% de qualquer valor: herança de milhões deixava R$ 2,7 mi no bolso de um bebê)
 B.money = d => { const G = B.G; d = Math.round(d);
-  if (d > 0 && G.me && G.me.age < 18 && !B._kidRelease) { const th = B.price(G.me.age < 16 ? 500 : 5000); if (d > th) { const keep = Math.round(th + Math.min((d - th) * (G.me.age < 16 ? 0.25 : 0.5), B.price(G.me.age < 16 ? 2000 : 20000))); G.kidSave = (G.kidSave || 0) + (d - keep); G.kidSaveY = (G.kidSaveY || 0) + (d - keep); G.lifeEarned = (G.lifeEarned || 0) + (d - keep); d = keep; } } G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
+  if (d > 0 && G.me && G.me.age < 18 && !B._kidRelease) { const th = B.price(G.me.age < 16 ? 500 : 5000); if (d > th) { const keep = Math.round(th + Math.min((d - th) * (G.me.age < 16 ? 0.25 : 0.5), B.price(G.me.age < 16 ? 2000 : 6000))); G.kidSave = (G.kidSave || 0) + (d - keep); G.kidSaveY = (G.kidSaveY || 0) + (d - keep); G.lifeEarned = (G.lifeEarned || 0) + (d - keep); d = keep; } } G.money += d; G._deltas.money = (G._deltas.money || 0) + d; if (d > 0) G.lifeEarned = (G.lifeEarned || 0) + d; return G.money; };
 B.canPay = x => B.G.money >= x;
 B.pay = x => { if (B.G.money < x) return false; B.money(-x); return true; };
 B.karma = d => B.stat('karma', d);
@@ -222,6 +224,8 @@ B.partner = () => B.G.npcs.find(p => p.alive && ['namorado', 'noivo', 'conjuge']
 B.spouse = () => B.G.npcs.find(p => p.alive && p.rel === 'conjuge');
 B.parents = () => B.npcs(['mae', 'pai']);
 // quem cuida e paga as contas de quem é menor, com o verbo certo: B.quemCria('paga', 'pagam') → "sua mãe paga", "seus pais pagam"
+B.dosPais = () => { const s = B.quemCria('', '').trim(); return (/^seus/.test(s) ? 'dos ' : /^seu/.test(s) ? 'do ' : /^sua/.test(s) ? 'da ' : 'de ') + s; }; // "dos seus pais", ou "da sua mãe" quando só ficou ela
+B.maeOu = alt => (B.npcs('mae').length ? 'sua mãe' : B.npcs('pai').length ? 'seu pai' : alt); // quem dá palpite de mãe quando a mãe já morreu
 B.quemCria = (um, varios) => { const L = B.parents().filter(p => !p.away); return L.length > 1 ? 'seus pais ' + varios : (L.length ? (L[0].g === 'f' ? 'sua mãe ' : 'seu pai ') : 'quem cuida de você ') + um; };
 // mora na mesma casa que esse pai ou essa mãe (com eles, ou eles com você): nada de ligar, mandar foto "do que você perde" ou se mudar
 B.moraCom = p => {
@@ -284,10 +288,10 @@ B.fem = t => { let stop = false; return String(t).split(' ').map(p => { if (stop
 B.jt = t => B.G && B.G.me && B.G.me.g === 'f' ? B.fem(t) : t;
 B.hasJob = () => !!B.G.job;
 // "no Rio de Janeiro", "do Recife", "para o Porto"; o resto é "em/de/para"
-const CID_O = { 'Rio de Janeiro': 1, Recife: 1, Porto: 1, Cairo: 1 };
-B.emCid = c => (CID_O[c] ? 'no ' : 'em ') + c;
-B.deCid = c => (CID_O[c] ? 'do ' : 'de ') + c;
-B.praCid = c => (CID_O[c] ? 'para o ' : 'para ') + c;
+const CID_O = { 'Rio de Janeiro': 1, Recife: 1, Porto: 1, Cairo: 1, 'Cidade do México': 2 };
+B.emCid = c => ['em ', 'no ', 'na '][CID_O[c] || 0] + c;
+B.deCid = c => ['de ', 'do ', 'da '][CID_O[c] || 0] + c;
+B.praCid = c => ['para ', 'para o ', 'para a '][CID_O[c] || 0] + c;
 // emprego com chefe, colega e RH: quem trabalha por conta própria não tem
 B.temFirma = (G = B.G) => !!(G && G.job) && !(B.sys.emprego && B.sys.emprego.aut && B.sys.emprego.aut(G));
 B.jobTitle = () => { const j = B.G.job; if (!j) return null; if (j.custom) return j.custom; const d = B.jobDef(j.id); return d ? B.jt(d.ladder[Math.min(j.lvl, d.ladder.length - 1)][0]) : '—'; };
@@ -343,6 +347,7 @@ const cssVelho = s => {
 B.css = s => { if (typeof document === 'undefined' || !document.head) return; const st = document.createElement('style'), p = B.css.em; st.textContent = semLD || semCM ? cssVelho(s) : s; if (p) { p.after(st); B.css.em = st; } else document.head.appendChild(st); };
 B.MODES = [];  // modos de vida na criação: { id, icon, n, d }  → G.mode = id (veja hook newLife)
 B.DEATH = [];  // extras na tela de morte: { id, order?, html(G) => string, mount?(root, G) }
+B.PORTAS = []; // portas da tela de morte: { id, order, icon, t, s?, cond?(G), fn?(G) }. O resto está em js/ext.js
 B.TITLE = [];  // botões extras na tela inicial: { id, icon, t, fn }
 
 // ---------- morte / prisão ----------
@@ -374,9 +379,59 @@ B.confetti = () => {};
 const SAVE = 'bobolife.save.v1', META = 'bobolife.meta.v1';
 // navegador sem espaço (ou que bloqueia o armazenamento): o que não coube fica aqui, e a vida segue inteira enquanto a página estiver aberta
 const naMemoria = {};
+// o iPhone só ganhou gzip próprio no iOS 16.4: até lá ele é feito aqui, no mesmo formato, e a vida vai e volta entre aparelho velho e novo (teste: node, zlib dos dois lados)
+let TC = null;
+const crc = u => { if (!TC) TC = Int32Array.from({ length: 256 }, (_, i) => { for (let k = 0; k < 8; k++) i = (i >>> 1) ^ (i & 1 ? 0xEDB88320 : 0); return i; }); let c = -1; for (let i = 0; i < u.length; i++) c = (c >>> 8) ^ TC[(c ^ u[i]) & 255]; return ~c; };
+const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+const LX = i => (i < 8 || i > 27 ? 0 : (i >> 2) - 1), DX = i => (i < 4 ? 0 : (i >> 1) - 1);
+const abreGz = (u, lim) => { // o gzip inteiro -> bytes
+  let i = 10, bit = 0, n = 0, out = new Uint8Array(Math.max(1024, u.length * 6)); const f = u[3];
+  if (u[0] !== 31 || u[1] !== 139) throw new Error('gzip');
+  if (f & 4) i += 2 + u[i] + u[i + 1] * 256; if (f & 8) while (u[i++]); if (f & 16) while (u[i++]); if (f & 2) i += 2;
+  const b = k => { let r = 0; for (let q = 0; q < k; q++) { if (i >= u.length) throw new Error('curto'); r |= ((u[i] >> bit) & 1) << q; if (++bit > 7) { bit = 0; i++; } } return r; };
+  const arv = L => { const c = new Uint16Array(16), o = new Uint16Array(16), s = new Uint16Array(L.length); for (const l of L) c[l]++; c[0] = 0; for (let k = 1; k < 16; k++) o[k] = o[k - 1] + c[k - 1]; L.forEach((l, k) => { if (l) s[o[l]++] = k; }); return { c, s }; };
+  const le = t => { let c = 0, p = 0, x = 0; for (let k = 1; k < 16; k++) { c |= b(1); const q = t.c[k]; if (c - q < p) return t.s[x + c - p]; x += q; p = (p + q) << 1; c <<= 1; } throw new Error('codigo'); };
+  const cabe = k => { if (n + k > (lim || 1e9)) throw new Error('grande'); if (n + k > out.length) { const o = new Uint8Array(Math.max(n + k, out.length * 2)); o.set(out); out = o; } };
+  for (let fim = 0; !fim;) {
+    fim = b(1); const t = b(2); let A, D;
+    if (!t) { if (bit) { bit = 0; i++; } const k = u[i] + u[i + 1] * 256; i += 4; if (i + k > u.length) throw new Error('curto'); cabe(k); out.set(u.subarray(i, i + k), n); n += k; i += k; continue; }
+    if (t === 1) { A = arv(Array.from({ length: 288 }, (_, k) => (k < 144 ? 8 : k < 256 ? 9 : k < 280 ? 7 : 8))); D = arv(Array(30).fill(5)); }
+    else if (t === 2) {
+      const a = b(5) + 257, d = b(5) + 1, h = b(4) + 4, O = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], C = Array(19).fill(0), L = []; for (let k = 0; k < h; k++) C[O[k]] = b(3); const T = arv(C);
+      while (L.length < a + d) { const s = le(T); if (s < 16) L.push(s); else { const v = s === 16 ? L[L.length - 1] : 0; for (let k = s === 16 ? 3 + b(2) : s === 17 ? 3 + b(3) : 11 + b(7); k--;) L.push(v); } }
+      A = arv(L.slice(0, a)); D = arv(L.slice(a));
+    } else throw new Error('bloco');
+    for (;;) { const s = le(A); if (s < 256) { cabe(1); out[n++] = s; } else if (s === 256) break; else { const k = LB[s - 257] + b(LX(s - 257)), q = le(D), d = DB[q] + b(DX(q)); if (d > n) throw new Error('longe'); cabe(k); for (let z = 0; z < k; z++, n++) out[n] = out[n - d]; } }
+  }
+  if (bit) i++; out = out.subarray(0, n); if ((u[i] | u[i + 1] << 8 | u[i + 2] << 16 | u[i + 3] << 24) !== crc(out)) throw new Error('soma'); return out;
+};
+const fazGz = (u, X = 24) => { // bytes -> gzip, com a tabela fixa: sai uns 25% maior que o do navegador
+  const N = u.length, o = [31, 139, 8, 0, 0, 0, 0, 0, 0, 3]; let ac = 0, nb = 0; const T = new Int32Array(32768).fill(-1), P = new Int32Array(N);
+  const p = (v, k) => { ac |= v << nb; nb += k; while (nb > 7) { o.push(ac & 255); ac >>>= 8; nb -= 8; } }, h = (v, k) => { let r = 0; for (let q = 0; q < k; q++) r |= ((v >> q) & 1) << (k - 1 - q); p(r, k); };
+  const S = s => (s < 144 ? h(48 + s, 8) : s < 256 ? h(256 + s, 9) : s < 280 ? h(s - 256, 7) : h(s - 88, 8)), H = i => ((u[i] << 10) ^ (u[i + 1] << 5) ^ u[i + 2]) & 32767;
+  p(1, 1); p(1, 2);
+  for (let i = 0; i < N;) {
+    let m = 0, d = 0; if (i + 2 < N) for (let j = T[H(i)], q = 0; j >= 0 && i - j < 32768 && q < X; j = P[j], q++) { let k = 0; while (k < 258 && i + k < N && u[j + k] === u[i + k]) k++; if (k > m) { m = k; d = i - j; } }
+    const pula = m > 3 ? m : 1; if (m > 3) { let a = 28; while (LB[a] > m) a--; S(257 + a); p(m - LB[a], LX(a)); let c = 29; while (DB[c] > d) c--; h(c, 5); p(d - DB[c], DX(c)); } else S(u[i]);
+    for (let k = 0; k < pula; k++, i++) if (i + 2 < N) { const x = H(i); P[i] = T[x]; T[x] = i; }
+  }
+  S(256); p(0, 7); for (const v of [crc(u), N]) for (let k = 0; k < 32; k += 8) o.push((v >>> k) & 255);
+  return new Uint8Array(o);
+};
+B.gz = { faz: fazGz, abre: abreGz };
+// APERTADO. O que não coube no navegador é guardado inteiro em gzip, 15 bits por letra: a vida de 300 mil letras passa a ocupar umas 75 mil.
+// Começa por \u0001, que não é JSON: quem lê o armário sem B.store passa o texto por B.store.abre
+const aperta = s => { const u = fazGz(new TextEncoder().encode(s), 6); let r = '\u0001', L = [], a = 0, n = 0; for (let i = 0; i < u.length; i++) { a = (a << 8) | u[i]; n += 8; if (n > 14) { n -= 15; L.push(((a >>> n) & 32767) + 32); a &= (1 << n) - 1; if (L.length > 8000) { r += String.fromCharCode.apply(null, L); L = []; } } } if (n) L.push(((a << (15 - n)) & 32767) + 32); return r + String.fromCharCode.apply(null, L); };
+const solta = s => { const u = new Uint8Array(Math.floor((s.length - 1) * 15 / 8)); let a = 0, n = 0, k = 0; for (let i = 1; i < s.length; i++) { a = (a << 15) | (s.charCodeAt(i) - 32); n += 15; while (n > 7) { n -= 8; u[k++] = (a >>> n) & 255; a &= (1 << n) - 1; } } return new TextDecoder().decode(abreGz(u)); };
 B.store = {
-  get(k, def) { try { const v = naMemoria[k] || localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
-  set(k, v) { let s; try { s = JSON.stringify(v); localStorage.setItem(k, s); delete naMemoria[k]; return true; } catch (e) { if (s) naMemoria[k] = s; return false; } },
+  aperta, abre: s => (s && s[0] === '\u0001' ? solta(s) : s),
+  get(k, def) { try { const v = naMemoria[k] || B.store.abre(localStorage.getItem(k)); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+  set(k, v) {
+    let s; const poe = t => { localStorage.setItem(k, t); delete naMemoria[k]; return true; };
+    try { s = JSON.stringify(v); return poe(s); } catch (e) { if (/Security|Type/.test(e.name)) s = s && [s]; } // aba que bloqueia o armazenamento: nem tenta apertar
+    try { if (s && !s.pop && s.length > 2000) return poe(aperta(s)); } catch (e) { /* nem apertado */ }
+    if (s) naMemoria[k] = s.pop ? s[0] : s; return false;
+  },
   del(k) { delete naMemoria[k]; try { localStorage.removeItem(k); } catch (e) { } }
 };
 B.meta = B.store.get(META, null) || { ach: {}, cemetery: [], settings: { sound: true, ai: false, fast: false }, lives: 0, dynasty: null };
@@ -386,12 +441,12 @@ B.saveMeta = () => { const ok = B.store.set(META, B.meta); if (!ok && !B.semEspa
 B.save = () => {
   if (!B.G) return; const s = Object.assign({}, B.G); s._queue = []; s._pending = B.packQueue && !B.G.dead ? B.packQueue(B.G) : [];
   let como = B.store.set(SAVE, s) ? '' : 'cheio';
-  // não coube: guarda a mesma vida com o diário resumido; nem assim? fica na memória e a tela avisa (js/ui.js)
+  // não coube nem apertada: guarda a mesma vida com o diário resumido; nem assim? fica na memória e a tela avisa (js/ui.js)
   if (como && s.log) {
     const curto = n => s.log.length > n + 1 && B.store.set(SAVE, Object.assign({}, s, { log: s.log.slice(0, 1).concat(s.log.slice(-n)) }));
     if (curto(45) || curto(12)) como = 'resumo'; else B.store.set(SAVE, s);
   }
-  if (como !== B.semEspaco) { const antes = B.semEspaco; B.semEspaco = como; if (B.ui && B.ui.avisaEspaco) B.ui.avisaEspaco(como, antes); }
+  if (como !== B.semEspaco) { const antes = B.semEspaco; B.semEspaco = como; if (B.ui && B.ui.avisaEspaco) B.ui.avisaEspaco(como, antes); } else if (como && B.ui && B.ui.tarja) B.ui.tarja(); // a conta pode ter caído nesse meio-tempo
 };
 B.semEspaco = ''; // '' tudo certo · 'resumo' diário encurtado no aparelho · 'cheio' só na memória
 B.loadSave = () => B.store.get(SAVE, null);
@@ -424,7 +479,15 @@ B.completa = G => {
   try { for (let a = 0; a <= n; a++) { G.me.age = a; G.year = y - n + a; G._queue = []; G.dis = (a < n && teve[a]) || dis; if (!a) roda('newLife'); else { roda('year'); roda('afterYear'); } } }
   finally { B.log = log; G._queue = fila; G.dis = dis; G.me.age = n; G.year = y; }
 };
+// no site comum dá para guardar o jogo no aparelho (sw.js e js/sys/bolso.js). No artefato do claude.ai, em página dentro de outra ou na dúvida: não.
+// Em localhost só com localStorage['bobolife.bolso'] = '1', para ninguém testar arquivo guardado achando que é o que acabou de editar
+B.site = () => { try { const l = location; return !window.claude && window.top === window && window.origin !== 'null' && !/claude|anthropic/i.test(l.hostname) && (l.protocol === 'https:' || (/^(localhost|127\.0\.0\.1)$/.test(l.hostname) && localStorage.getItem('bobolife.bolso') === '1')); } catch (e) { return false; } };
+// o endereço público, para tudo que sai daqui para um amigo (js/sys/convite.js). Nunca o da página em que o jogo está: dentro do claude.ai ele não abre para mais ninguém
+B.URL = 'https://erereck.github.io/bobolife/'; B.ONDE = B.URL.slice(8, -1); B.MARCA = 'BoboLife · ' + B.ONDE;
 if (typeof document !== 'undefined' && document.documentElement) {
+  // página guardada no aparelho (sw.js): cada endereço vem como _/<versão>/js/…, e quem abre o resto é doAparelho
+  const guardada = /\/_\/\w+\/js\//.test((document.currentScript || {}).src || '');
+  B.guardada = guardada;
   // as fontes chegam por fora da fila: com o link comum no index.html, a tela ficava em branco esperando o Google
   const pre = document.querySelector('link[rel=preload][as=style]');
   if (pre) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = pre.href; document.head.appendChild(l); }
@@ -546,11 +609,30 @@ if (typeof document !== 'undefined' && document.documentElement) {
     B.css.em = null; B.G = d.G;
   };
 
+  // Página guardada no aparelho (sw.js): está tudo aqui, então entram todos de uma vez. O navegador lê vários ao mesmo tempo e roda na ordem da lista
+  // (num celular simples, 2,4 s; um depois do outro, 3,9). Se um não vier ou não se ler, a ordem se perdeu: sw.js confere a caixa e a página abre de novo.
+  // Nada nasceu nem foi salvo até aqui, porque tudo espera o último arquivo
+  const doAparelho = L => {
+    const K = 'bobolife.estragou', n = L.length; let foi = 0, mal = false, vezes = 0; try { vezes = +sessionStorage.getItem(K) || 0; } catch (e) { vezes = 9; }
+    const estragou = () => {
+      if (mal) return; mal = true; clearInterval(vigia); const abre = () => { if (vezes < 3) location.reload(); else if (window.larga && window.larga()) return; else if (window.faltou) window.faltou('Um pedaço do jogo não abriu. O que está salvo continua salvo.'); };
+      try { sessionStorage.setItem(K, vezes + 1); const c = new MessageChannel(); c.port1.onmessage = abre; navigator.serviceWorker.controller.postMessage({ confere: 1 }, [c.port2]); setTimeout(abre, 15000); } catch (e) { abre(); }
+    };
+    conta = () => Math.floor(99 * foi / n); const vigia = setInterval(mostra, 400);
+    window.addEventListener('error', e => { if (!inteiro && /SyntaxError/.test(e.message || '')) estragou(); });
+    L.forEach((u, k) => {
+      const s = document.createElement('script'); s.src = u; s.async = false; s._q = k; s.onerror = estragou;
+      s.onload = () => { if (mal || ++foi < n) return; clearInterval(vigia); try { sessionStorage.removeItem(K); } catch (e) { /* nada */ } fim(); };
+      document.body.appendChild(s);
+    });
+  };
+
   const carrega = () => {
     const t = el('resto'), L = t ? [...t.content.querySelectorAll('script[src]')].map(s => s.getAttribute('src')) : [], n = L.length;
     if (!n) return void setTimeout(fim);
     Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
     document.addEventListener = function (q, f) { if (q === 'DOMContentLoaded') fila.push({ fn: f, q: numArq() }); else ouve.apply(document, arguments); };
+    if (guardada) return doAparelho(L);
     const rl = document.createElement('link').relList, sabe = rl && rl.supports && rl.supports('preload');
 
     // quem é de qual onda. Na dúvida, uma onda só. Com uma vida guardada também: ela precisa de tudo, e quanto antes
@@ -586,15 +668,20 @@ if (typeof document !== 'undefined' && document.documentElement) {
     };
     // baixa sem rodar; o que falha é pedido de novo, cada vez com mais calma (com ?r= porque o navegador não pede duas vezes o endereço que já falhou)
     const pede = k => {
-      const v = vez[k] = (vez[k] || 0) + 1, l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = L[k] + (v > 1 ? '?r=' + v : '');
-      l.onload = () => { if (veio[k]) return; veio[k] = l.href; vieram++; chegou = pediu = Date.now(); falhas = 0; if (k === sonda) { sonda = -1; faltam(); } anda(); };
-      l.onerror = () => { l.remove(); if (veio[k]) return; falhas++; setTimeout(() => { if (!veio[k] && vez[k] === v) pede(k); }, Math.min(8000, 500 * 2 ** v)); };
+      const v = vez[k] = (vez[k] || 0) + 1, g = leva, l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = L[k] + (v > 1 ? '?r=' + v : '');
+      l.onload = () => { if (veio[k] || g !== leva) return; veio[k] = l.href; vieram++; chegou = pediu = Date.now(); falhas = 0; if (k === sonda) { sonda = -1; faltam(); } anda(); };
+      l.onerror = () => { l.remove(); if (veio[k] || g !== leva) return; falhas++; setTimeout(() => { if (!veio[k] && vez[k] === v) pede(k); }, Math.min(8000, 500 * 2 ** v)); };
       document.head.appendChild(l);
     };
     const faltam = () => { for (let p = i; p < j; p++) if (!veio[ordem[p]]) pede(ordem[p]); };
+    // a página de entrar no Wi-Fi responde "deu certo" e manda HTML no lugar do arquivo: o navegador aceita, engasga no primeiro < e não roda nada.
+    // Os que ainda não rodaram podem ter vindo iguais: pede todos de novo. Outro erro de escrita ganha duas chances e depois segue sem o arquivo, como sempre foi
+    let torto = 0, prova = false, leva = 0; window.addEventListener('error', e => { if (rodando && e.message && /SyntaxError/.test(e.message)) torto = /</.test(e.message) ? 2 : 1; });
+    // leva: o que foi pedido antes do refugo e chega depois também não vale. prova: só este é pedido até ele vir de verdade
+    const refugo = () => { for (let p = i + 1; p < n; p++) { const k = ordem[p]; veio[k] = 0; if (vez[k]) vez[k]++; } vieram = j = i + 1; sonda = -1; leva++; prova = true; };
     const poe = (k, ok) => {
-      const s = document.createElement('script'); s.src = veio[k]; s.async = false; s._q = k; s._m = marca[k] === 2; s._v = onde[k];
-      s.onload = () => { sai(); travou = 0; ok(); };
+      const s = document.createElement('script'); s.src = veio[k]; torto = 0; s.async = false; s._q = k; s._m = marca[k] === 2; s._v = onde[k];
+      s.onload = () => { sai(); if (torto && sabe && (torto > 1 || travou < 2)) { if (torto > 1) refugo(); return s.onerror(); } travou = 0; prova = false; ok(); };
       // o navegador jogou fora o que já tinha baixado e o segundo pedido falhou: tenta este mesmo até vir. Os outros esperam a vez, e nenhuma vida se perde
       s.onerror = () => { s.remove(); travou++; const v = vez[k] = (vez[k] || 0) + 1; veio[k] = L[k] + '?r=' + v; setTimeout(() => poe(k, ok), Math.min(8000, 400 * v)); };
       document.body.appendChild(s);
@@ -619,17 +706,27 @@ if (typeof document !== 'undefined' && document.documentElement) {
       if (berco) liga();
       if (j < i) j = i;
       const teto = vieram < nc ? nc : n; // o resto só começa a baixar depois do berço
-      while (j < teto && j - vieram < Math.min(8 + vieram, 40)) pede(ordem[j++]); // começa com poucos por vez (o primeiro chega logo) e vai abrindo a mão
+      while (!prova && j < teto && j - vieram < Math.min(8 + vieram, 40)) pede(ordem[j++]); // começa com poucos por vez (o primeiro chega logo) e vai abrindo a mão
     };
     // por relógio, porque redesenhar a cada arquivo custava 1 s num celular simples. Vinte segundos sem chegar nada: pede de novo só o que trava a fila; se ele vier, os outros também tinham morrido
     const vigia = setInterval(() => {
-      diz(); atende(); if (berco) liga();
+      diz(); atende(); anda();
       if (vieram < n && Date.now() - pediu > 20000) { let p = i; while (p < j && veio[ordem[p]]) p++; if (p < j) { pediu = Date.now(); pede(sonda = ordem[p]); } }
     }, 400);
     window.addEventListener('online', () => { if (!inteiro) faltam(); });
     anda();
   };
-  mostra(); document.addEventListener('DOMContentLoaded', carrega);
+  // Logo depois de uma publicação o navegador ainda tem arquivos da versão de antes (o site manda guardar por dez minutos) e pode juntar com a lista nova.
+  // Versão que este aparelho nunca abriu e arquivo que saiu do guardado sem perguntar ao site: confirma todos com o site e abre de novo, antes de rodar o resto.
+  // A anotação precisa pegar antes de recarregar, senão isto daria voltas
+  const VS = raiz.dataset.v, NOTA = 'bobolife.versao', anota = () => { try { localStorage.setItem(NOTA, VS); return localStorage.getItem(NOTA) === VS; } catch (e) { return false; } };
+  const mista = () => { try { return !!VS && !guardada && B.site() && localStorage.getItem(NOTA) !== VS && performance.getEntriesByType('resource').some(r => /\/(js|css)\/[^?]+$/.test(r.name) && r.transferSize === 0 && r.decodedBodySize > 0); } catch (e) { return false; } };
+  const confirma = async () => {
+    const F = [...document.querySelectorAll('script[src^="js/"],link[href^="css/"]'), ...el('resto').content.querySelectorAll('script[src]')].map(x => x.getAttribute('src') || x.getAttribute('href')); let i = 0;
+    const leva = async () => { while (i < F.length) if (!(await fetch(F[i++], { cache: 'no-cache' })).ok) throw 0; };
+    frase = 'Chegou versão nova. Arrumando a casa…'; mostra(); await Promise.all(Array.from({ length: 10 }, leva)); if (!anota()) throw 0; location.reload();
+  };
+  mostra(); document.addEventListener('DOMContentLoaded', () => { if (mista()) confirma().catch(() => { frase = ''; carrega(); }); else { carrega(); if (VS && !guardada && B.site()) B.quando(anota); } });
 }
 
 })();

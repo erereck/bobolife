@@ -106,7 +106,7 @@ const rendaBens = (G, skip) => {
 const rendaBanco = (G, skip) => renda(G) + rendaBens(G, skip);
 // nome marcado pela falência (money.js: 5 anos)
 const falAte = G => (G.flags && G.flags.falY ? G.flags.falY + 5 : 0);
-const serasaTxt = G => (falAte(G) > G.year ? `Depois da falência, o nome fica marcado no Serasa por cinco anos: financiamento, só a partir de ${falAte(G)}.` : 'Com o nome no Serasa, o banco nem abriu a pasta.');
+const serasaTxt = G => (falAte(G) > G.year ? `Depois da falência, o nome fica marcado no Serabobo por cinco anos: financiamento, só a partir de ${falAte(G)}.` : 'Com o nome no Serabobo, o banco nem abriu a pasta.');
 const parcelaDe = a => (a.cp && a.cp.am ? Math.round(Math.min(a.cp.s, a.cp.am) + a.cp.r * a.cp.s) : (a.yearly || 0));
 const comprometido = (G, skip) => (G.assets || []).reduce((t, a) => t + (a !== skip && a.loan > 0 ? parcelaDe(a) : 0), 0) + (G.loan && G.loan.left > 0 ? (G.loan.yearly || 0) : 0);
 const maxPrazo = G => PRAZOS.filter(n => G.me.age + n <= 80).pop() || 0;
@@ -283,15 +283,15 @@ const visitar = () => {
   const oque = f.t === 'apto' ? (f.e === 'planta' ? 'três apartamentos na planta' : `três apartamentos ${f.e === 'novo' ? 'novos' : 'usados'}`) : `três casas ${f.e === 'novo' ? 'novas' : 'usadas'}`;
   const fim = fresh('cp_vis', [
     f.t === 'casa' ? `${ele} chamou todas de "oportunidade única", e a terceira de "oportunidade única mesmo".` : `${ele} chamou todos de "oportunidade única", e o terceiro de "oportunidade única mesmo".`,
-    f.t === 'casa' ? `${ele} falou "essa aqui não dura uma semana" em todas as três.` : `${ele} falou "esse aqui não dura uma semana" em todos os três.`,
-    `No carro, ${c.n} contou a vida inteira e ainda vendeu uma rifa.`,
+    f.t === 'casa' ? `${ele} falou "essa aqui não dura uma semana" em todas as três.` : `${ele} falou "esse aqui não dura uma semana" em todos.`,
+    `No carro, ${c.n} contou dois casamentos e uma mudança e ainda vendeu uma rifa.`,
     `Em ${f.t === 'casa' ? 'cada uma' : 'cada um'}, ${c.n} abriu a janela e disse "sente essa ventilação" com os olhos fechados.`,
     f.e === 'planta' ? `${ele} mostrou a maquete com uma caneta laser e a voz de quem narra final de campeonato.` : `${ele} pediu para você "imaginar com os seus móveis". Você imaginou com os móveis do dono.`
   ]);
   // o que passou do orçamento (só acontece quando nem o mais barato daquele tipo cabe): o texto não promete o que não mostra
   const acima = s.v.l.filter(h => h.price > bud), menor = Math.min(...s.v.l.map(h => h.price));
   let t;
-  if (piso) t = `🚗 ${Cn} olhou o seu extrato, respirou fundo e mostrou ${oque} ${em(G.city)}, os mais em conta que tinha. ${fim}`;
+  if (piso) t = `🚗 ${Cn} olhou o seu extrato, respirou fundo e mostrou ${oque} ${em(G.city)}, ${f.t === 'casa' ? 'as' : 'os'} mais em conta que tinha. ${fim}`;
   else if (acima.length === s.v.l.length) t = `🚗 ${Cn} procurou ${oque} ${em(G.city)} na faixa de até ${R$(bud)} e não achou: ${f.t === 'casa' ? 'a mais em conta' : 'o mais em conta'} começa em uns ${R$(menor)}. Mostrou ${f.t === 'casa' ? 'essas' : 'esses'} mesmo, "para você ir sonhando".${f.t === 'casa' ? ' Apartamento sai mais barato.' : ''} ${fim}`;
   else if (acima.length) t = `🚗 ${Cn} te levou para ver ${oque} ${em(G.city)}, na faixa de até ${R$(bud)}. ${f.t === 'casa' ? (acima.length === 1 ? 'Uma delas passa' : 'Duas delas passam') : (acima.length === 1 ? 'Um deles passa' : 'Dois deles passam')} do orçamento: desse tipo, não tinha nada mais barato. ${fim}`;
   else t = `🚗 ${Cn} te levou para ver ${oque} ${em(G.city)}, na faixa de até ${R$(bud)}. ${fim}`;
@@ -373,8 +373,8 @@ const VIST_USADO = [
   'o engenheiro bateu em todas as paredes como quem procura passagem secreta e aprovou o imóvel.',
   'você achou uma infiltração atrás do armário. O dono disse que "sempre esteve ali, faz parte do charme".',
   'tudo certo, menos a descarga, que pede duas tentativas e um pouco de fé.',
-  'a tomada da cozinha é 110, a do quarto é 220 e a do banheiro ninguém sabe.',
-  'o antigo dono deixou de presente um sofá, três vasos de planta e um ímã de geladeira em forma de abacaxi.'
+  'a tomada da cozinha é 110, a do quarto é 220 e a do banheiro é surpresa.',
+  'o antigo dono deixou de presente um sofá, um vaso de planta e um ímã de geladeira em forma de abacaxi.'
 ];
 const VIST_NOVO = [
   'você listou 14 defeitos; a construtora consertou 9 e chamou os outros 5 de "característica do acabamento".',
@@ -385,11 +385,11 @@ const VIST_NOVO = [
 // fora do Brasil: papelada local (sem cartório, ITBI nem boleto)
 const CART_FORA = [
   'A papelada veio num idioma que nem o tradutor do celular entendeu direito. Você assinou onde o corretor apontou.',
-  'O funcionário do registro carimbou tudo duas vezes e disse que era "rapidinho". Foram três semanas.',
+  'O funcionário do registro carimbou tudo duas vezes e disse que era "rapidinho". Foi quase um mês.',
   'Você precisou traduzir a certidão de nascimento, autenticar a tradução e traduzir a autenticação.'
 ];
 const CART = [
-  'O cartório pediu três cópias autenticadas de um documento que você já tinha autenticado.',
+  'O cartório pediu cópia autenticada de um documento que você já tinha autenticado.',
   'O cartório pediu a certidão de nascimento "atualizada", como se você tivesse nascido de novo.',
   'No cartório, reconheceram a firma da sua firma reconhecida.',
   'A senha do cartório era 147. Chamaram a 52. Você levou lanche.'
@@ -576,7 +576,7 @@ B.on('year', G => {
         if (casal) v = Math.round(v / 2);
         if (v > 0) {
           B.money(-v); c.cd = v; c.cdY = G.year;
-          if (!c.cdl) { c.cdl = 1; B.log(`🏢 ${isBR(G) ? 'Primeiro boleto anual' : 'Primeira conta anual'} do condomínio: ${R$(v)}${casal ? ' (a sua metade)' : ''}. ${fresh('cp_cond', ['Portaria, faxina das áreas comuns e uma assembleia por mês sobre a cor do portão.', 'Inclui a portaria, a limpeza e o direito vitalício de reclamar no grupo do prédio.', 'Portaria, limpeza e um fundo de reserva que ninguém sabe onde está.'])}`); }
+          if (!c.cdl) { c.cdl = 1; B.log(`🏢 ${isBR(G) ? 'Primeiro boleto anual' : 'Primeira conta anual'} do condomínio: ${R$(v)}${casal ? ' (a sua metade)' : ''}. ${fresh('cp_cond', ['Portaria, faxina das áreas comuns e uma assembleia por mês sobre a cor do portão.', 'Inclui a portaria, a limpeza e o direito vitalício de reclamar no grupo do prédio.', 'Portaria, limpeza e um fundo de reserva muito reservado.'])}`); }
         }
       }
     } catch (e) { console.error('cp ano 71', e); }
@@ -750,7 +750,7 @@ const viewBuscar = () => {
   const bits = [];
   bits.push(R > 0 ? `Renda ${sp ? `de ${voc2(sp)}` : 'comprovada'}${rb > 0 ? ', com o que as aplicações e os aluguéis rendem' : ''}: ${R$(R)} por ano. O banco aceita parcela de até ${R$(lim)} por ano (30%).` : 'Sem renda comprovada (salário, aposentadoria, aplicação ou aluguel), o banco não financia.');
   bits.push(`Na conta: ${R$(Math.max(0, G.money))}${fg ? ` · FGTS: ${R$(fg)}` : ''}${cur && !cur.fam ? ` · o imóvel onde você mora pode entrar na troca` : ''}.`);
-  if (G.flags.serasa) bits.push(falAte(G) > G.year ? `Nome marcado pela falência: financiamento, só a partir de ${falAte(G)}.` : 'Nome no Serasa: financiamento, só depois de limpar o nome.');
+  if (G.flags.serasa) bits.push(falAte(G) > G.year ? `Nome marcado pela falência: financiamento, só a partir de ${falAte(G)}.` : 'Nome no Serabobo: financiamento, só depois de limpar o nome.');
   if (br) {
     const m = faixaMCB(G, { k: 'apto', price: 0, addr: G.city }, cur && !cur.fam ? cur : null);
     if (m.fx) bits.push(`Minha Casa Bobo: você se encaixa na faixa ${m.fx.n} (juros de ${pct(m.fx.r)} ao ano, imóvel de até ${R$(P(m.fx.teto) * cityF(G))}).`);
@@ -866,7 +866,7 @@ B.ev({ id: 'cp_feirao', min: 24, max: 50, p: 0.03,
     const br = isBR(G);
     return fresh('cp_fei', [
       `🏘️ Você passou num feirão de imóveis "só para olhar". Saiu com 14 panfletos, uma caneta, um chaveiro em forma de casinha e a certeza de que o aluguel é dinheiro jogado fora.${br ? ' (Em Bens, "Comprar a casa própria".)' : ''}`,
-      `🏘️ No feirão de imóveis, um corretor te ofereceu "a última unidade" três vezes, cada vez de um prédio diferente. Você pegou o cafezinho e o folheto.`,
+      `🏘️ No feirão de imóveis, um corretor te ofereceu "a última unidade" de um prédio, e depois a de outro, e a de outro. Você pegou o cafezinho e o folheto.`,
       `🏘️ Você fez uma simulação de financiamento no celular, na fila do mercado. A parcela assustou, o aluguel também. Empate técnico.`
     ]);
   } });

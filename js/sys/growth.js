@@ -250,7 +250,7 @@ const offerGain = (G, mv) => {
     text: `${(WHY[mv.key] || WHY[t] || (() => 'A vida está te mudando.'))()} Você sente que está ficando ${GR.adj(t)}.`,
     choices: [
       { t: 'Abraçar a mudança', fx: () => { const r = GR.gain(t, why); if (!r) return 'No fim, você continuou do mesmo jeito.'; B.stat('hap', 2); return { t: '🧬 ' + r, c: tcls(t, true) }; } },
-      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. O espelho pediu recontagem.', 'Você voltou a ser você no mesmo dia. Ninguém tinha percebido a saída.', `Você avisou a si mesm${B.o()} que não ia mudar. Você entendeu e não insistiu.`, 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
+      { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. O espelho pediu recontagem.', 'Você voltou a ser você no mesmo dia. A saída durou menos que o café.', `Você avisou a si mesm${B.o()} que não ia mudar. Você entendeu e não insistiu.`, 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }
     ]
   });
 };
@@ -373,7 +373,7 @@ B.ev({
       if (B.chance(0.5)) { B.cure('ansiedade'); return okc(`A fila demorou, mas o psicólogo do posto era ótimo.${sp(GR.lose('ansioso', 'Terapia'))}`); }
       return 'A fila andou devagar e você desistiu no meio. Mas pelo menos deu o primeiro passo.';
     } },
-    { t: 'Achar que é frescura', fx: () => { B.stat('hap', -3); return { t: 'Você desistiu e voltou a conversar com o teto às 3 da manhã.', c: 'bad' }; } }
+    { t: 'Achar que é frescura', fx: () => { B.stat('hap', -3); return { t: 'Você desistiu e voltou a conversar com o teto sobre o mesmo assunto.', c: 'bad' }; } }
   ]
 });
 
@@ -385,7 +385,7 @@ B.ev({
     { t: 'Passar a andar na linha', fx: () => {
       const r = B.trait('encrenqueiro') ? GR.lose('encrenqueiro', 'Quase-acidente') : B.trait('aventureiro') ? GR.lose('aventureiro', 'Quase-acidente', { swap: false }) : '';
       if (!r) { B.stat('karma', 2); B.stat('hea', 2); }
-      return okc(`Você passou a olhar três vezes antes de atravessar e a pensar duas antes de arrumar confusão.${sp(r)}`);
+      return okc(`Você passou a olhar para os dois lados até em rua sem saída e a pensar duas antes de arrumar confusão.${sp(r)}`);
     } },
     { t: 'Viver como se não houvesse amanhã', fx: () => { B.stat('hap', 6); return okc(`A vida é curta e você acabou de provar isso. Hora de aproveitar!${sp(GR.gain('aventureiro', 'Quase-acidente'))}`); } },
     { t: 'Nunca mais sair de casa', fx: () => { B.stat('hap', -4); return { t: `Você passou a pedir tudo por aplicativo e a desconfiar de qualquer caminhão.${sp(GR.gain('ansioso', 'Quase-acidente'))}`, c: 'bad' }; } }
@@ -396,7 +396,7 @@ B.ev({
   id: 'gr_mentor', min: 11, max: 24, p: 0.04, cond: G => !B.trait('esforcado') && !G.prison && (B.inSchool() || !!G.job),
   setup: G => ({ esc: B.inSchool(), who: B.inSchool() ? B.pick(['Um professor', 'Uma professora']) : B.pick(['Um colega mais experiente', 'Uma colega mais experiente']) }),
   icon: '🌱', dx: (G, c) => (c.esc ? 'Uma conversa depois da aula' : 'Uma conversa no fim do expediente'), title: 'Alguém acreditou em você',
-  text: (G, c) => `${c.who} te chamou ${c.esc ? 'depois da aula' : 'no fim do expediente'}: "Você tem potencial. E eu vou te cobrar por isso." Ninguém nunca tinha dito isso.`,
+  text: (G, c) => `${c.who} te chamou ${c.esc ? 'depois da aula' : 'no fim do expediente'}: "Você tem potencial. E eu vou te cobrar por isso." Você anotou a data.`,
   choices: [
     { t: 'Aceitar o desafio', fx: (G, c) => {
       B.stat('int', 3);
@@ -404,7 +404,7 @@ B.ev({
       else if (G.job) G.job.perf = B.clamp((G.job.perf || 50) + 5);
       return okc(`Você começou a entregar tudo no prazo (e até antes).${sp(GR.gain('esforcado', 'Um mentor acreditou'))}`);
     } },
-    { t: 'Dizer "vou pensar"', fx: () => { B.stat('hap', 1); return 'Você ficou de pensar. Está pensando até hoje.'; } }
+    { t: 'Dizer "vou pensar"', fx: () => { B.stat('hap', 1); return 'Você ficou de pensar. Continua no "vou ver".'; } }
   ]
 });
 
@@ -417,7 +417,7 @@ B.ev({
       if (B.chance(0.6)) { B.stat('hap', 8); const r = B.chance(0.5) ? GR.gain('carismatico', 'Venceu o medo do palco') : GR.lose('timido', 'Venceu o medo do palco'); return okc(`Você travou nos primeiros segundos... e depois arrasou. Aplausos de pé!${sp(r)}`); }
       B.stat('hap', -4); return { t: `Você esqueceu tudo, ficou vermelh${B.o()} e saiu do palco de costas. Mas sobreviveu.`, c: 'bad' };
     } },
-    { t: 'Fingir dor de barriga', fx: () => `Você passou a apresentação inteira trancad${B.o()} no banheiro. Seguro, mas meio triste.` }
+    { t: 'Fingir dor de barriga', fx: () => `Você passou a apresentação trancad${B.o()} no banheiro. Seguro, mas meio triste.` }
   ]
 });
 
@@ -443,7 +443,7 @@ B.ev({
       const r = G.karma >= 60 && B.chance(0.7) ? GR.gain('bondoso', 'Ajudou quem precisava') : '';
       return okc(`Você ficou encharcad${B.o()}, mas recolheu tudo. Ela te deu um abraço e uma bala de goma.${sp(r)}`);
     } },
-    { t: 'Seguir em frente', fx: () => { B.stat('karma', -3); return { t: 'Você seguiu, mas a cena ficou na sua cabeça o dia inteiro.', c: 'bad' }; } }
+    { t: 'Seguir em frente', fx: () => { B.stat('karma', -3); return { t: 'Você seguiu, mas a cena ficou na sua cabeça até a hora de dormir.', c: 'bad' }; } }
   ]
 });
 
@@ -454,7 +454,7 @@ B.ev({
   text: (G, c) => `${c.f ? B.first(c.f) : 'Um colega'} te desafiou a correr uma meia maratona daqui a seis meses. Você não corre nem atrás do ônibus.`,
   choices: [
     { t: 'Treinar de verdade', fx: G => {
-      if (G.me.hea >= 55 && B.chance(0.7)) { B.stat('hea', 5); G.fit = Math.min(14, (G.fit || 0) + 5); return okc(`Seis meses de treino depois, você cruzou a linha de chegada chorando e mancando. Medalha no peito!${sp(GR.gain('atleta', 'Meia maratona'))}`); }
+      if (G.me.hea >= 55 && B.chance(0.7)) { B.stat('hea', 5); G.fit = Math.min(14, (G.fit || 0) + 5); return okc(`Seis meses de treino depois, você cruzou a linha de chegada mancando, junto com um senhor fantasiado de banana. Medalha no peito!${sp(GR.gain('atleta', 'Meia maratona'))}`); }
       B.stat('hea', -3); B.stat('hap', -2); return { t: 'Você treinou duas semanas e torceu o tornozelo descendo do meio-fio.', c: 'bad' };
     } },
     { t: () => `Correr fantasiad${B.o()} de banana`, fx: () => { B.stat('hap', 6); return okc('Você completou 5 km e virou o meme oficial da prova.'); } },
@@ -465,10 +465,10 @@ B.ev({
 B.ev({
   id: 'gr_fila', min: 16, max: 80, p: 0.04, cond: G => !G.prison,
   icon: '🥖', dx: 'Furaram a fila', title: 'Furaram a fila',
-  text: 'Na padaria lotada, alguém passou na sua frente com a maior cara de pau, bem na hora do pão quentinho.',
+  text: 'Na fila do pão, alguém passou na sua frente com a maior cara de pau, bem na hora do pão quentinho.',
   choices: [
     { t: 'Tirar satisfação', fx: () => {
-      if (B.chance(0.5)) { B.stat('hap', 4); return okc('Você reclamou alto e a padaria inteira te apoiou. O fura-fila voltou pro fim, envergonhado.'); }
+      if (B.chance(0.5)) { B.stat('hap', 4); return okc('Você reclamou alto e a padaria te apoiou. O fura-fila voltou pro fim, envergonhado.'); }
       B.stat('hea', -2); B.stat('karma', -2);
       const r = B.chance(0.5) ? GR.gain('encrenqueiro', 'Briga na padaria') : '';
       return { t: `A discussão virou bate-boca, que virou empurra-empurra. Você saiu sem pão e com fama.${sp(r)}`, c: 'bad' };
@@ -498,9 +498,9 @@ B.ev({
   choices: [
     { t: 'Organizar a vizinhança', fx: () => {
       if (B.chance(B.trait('timido') ? 0.45 : 0.7)) { B.stat('hap', 6); B.stat('karma', 2); return okc(`Você juntou todo mundo, fez um churrasco com a carne que ia estragar e virou ${B.sys.home && B.sys.home.predio && B.sys.home.predio(B.G) ? B.g('o síndico honorário', 'a síndica honorária') : B.g('o xerife honorário da rua', 'a xerife honorária da rua')}.${sp(GR.gain('carismatico', 'Liderou no apagão'))}`); }
-      B.stat('hap', 1); return 'Você tentou organizar, mas ninguém ouviu: estavam todos procurando sinal no telhado.';
+      B.stat('hap', 1); return 'Você tentou organizar, mas falou para as paredes: estavam todos procurando sinal no telhado.';
     } },
-    { t: 'Ficar no quarto com uma lanterna', fx: () => { B.stat('int', 1); return 'Você leu um livro inteiro à luz de lanterna. Nada mal, na verdade.'; } }
+    { t: 'Ficar no quarto com uma lanterna', fx: () => { B.stat('int', 1); return 'Você leu um livro à luz de lanterna, do prólogo ao preço. Nada mal, na verdade.'; } }
   ]
 });
 

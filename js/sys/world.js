@@ -118,7 +118,13 @@ B.on('year', G => {
         '🏆 O Brasil é campeão da Copa! A carreata passou na sua rua três vezes, e nas três você estava em cima do carro.',
         '🏆 O BRASIL É CAMPEÃO DA COPA! O vizinho que nunca te deu bom-dia te levantou no colo. Na segunda-feira, voltou a não dar bom-dia.',
         '🏆 O Brasil é campeão da Copa do Mundo! O gol do título saiu no último minuto, e o seu grito chegou na rua de baixo antes do replay.',
-        '🏆 O BRASIL É CAMPEÃO DA COPA! Decretaram ponto facultativo, mas o país já estava facultando desde a semifinal.'
+        '🏆 O BRASIL É CAMPEÃO DA COPA! Decretaram ponto facultativo, mas o país já estava facultando desde a semifinal.',
+        '🏆 O BRASIL É CAMPEÃO DA COPA! Nasceram onze crianças com o nome do goleiro no hospital mais próximo. Duas eram meninas.',
+        '🏆 O Brasil ganhou a Copa! Alguém tocou o hino de panela, da janela, e o prédio da frente respondeu a segunda parte.',
+        '🏆 O BRASIL É CAMPEÃO DO MUNDO! Você tinha apostado contra, por superstição. Nunca ficou tão feliz de perder um engradado.',
+        '🏆 É CAMPEÃO! Na hora do gol faltou luz no bairro. Vocês comemoraram pelo grito do bairro do lado.',
+        '🏆 O Brasil é campeão da Copa! A rua pintada em maio vai ficar assim até a tinta desistir.',
+        '🏆 O BRASIL É CAMPEÃO DA COPA! O feriado durou três dias e, no quarto, ninguém lembrava a senha do computador.'
       ]), 'good'); }
       else if (B.chance(0.5)) { G.flags.quiz_copa_fora = G.year; B.cor({ k: 'copa', p: 2, fn: () => B.freshPick('copa_out', [
         'A Seleção caiu nas quartas de final da Copa. O país inteiro de luto por 3 dias.',
@@ -126,7 +132,12 @@ B.on('year', G => {
         'Copa do Mundo! O bairro inteiro parou pra ver o jogo no telão da padaria.',
         'O Brasil caiu na semifinal. A rua pintada de verde e amarelo ficou lá, desbotando em silêncio, até o fim do ano.',
         'Eliminação na Copa com gol no último minuto. Você desligou a TV e ficou olhando pra parede como quem perdeu um parente.',
-        'A Seleção caiu cedo na Copa e o álbum de figurinhas ficou com três páginas vazias. Você completou mesmo assim, por honra.'
+        'A Seleção caiu cedo na Copa e o álbum de figurinhas ficou com três páginas vazias. Você completou mesmo assim, por honra.',
+        'O Brasil saiu da Copa. A moça da padaria tirou as bandeirinhas uma por uma, bem devagar, e vendeu sonho pela metade do preço.',
+        'O Brasil caiu nas oitavas. A TV comprada em dez vezes para a Copa ainda tem nove.',
+        'Copa do Mundo: a Seleção perdeu para um país que você teve que procurar no mapa. Agora você sabe onde fica.',
+        'O Brasil foi eliminado da Copa. Na segunda, cento e tantos milhões de técnicos voltaram ao trabalho anterior.',
+        'A Seleção caiu na Copa com um gol contra. O zagueiro pediu desculpas à mãe, em rede nacional.'
       ]) }); }
     }
   }
@@ -226,7 +237,7 @@ B.ev({
   ]
 });
 B.ev({
-  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.a_reencontro_turma == null && G.evDone.rl_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)), icon: '🎓', title: 'Reencontro da turma',
+  id: 'w_reencontro_turma', min: 35, max: 60, p: 0.06, cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.a_reencontro_turma == null && G.evDone.rl_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)), setup: G => (G.evDone.a_reencontro_turma != null || G.evDone.rl_reencontro_turma != null ? null : {}), icon: '🎓', title: 'Reencontro da turma',
   text: () => `Seus colegas de escola organizaram um reencontro de ${Math.max(15, Math.round((B.age() - 18) / 5) * 5)} anos de formatura.`,
   choices: [
     { t: 'Ir e se exibir', fx: G => { const rich = B.netWorth() > B.price(2e6); B.stat('hap', rich ? 10 : -4); return rich ? { t: 'Você chegou de carro importado e todo mundo quis seu contato. Vingança servida fria.', c: 'good' } : { t: 'Todo mundo estava mais bem-sucedido que você. Até o que comia cola.', c: 'bad' }; } },
@@ -257,7 +268,7 @@ B.evCap(B.ev({
   text: () => `"Alô, ${B.g('vô', 'vó')}? Sou eu, seu neto! Estou preso e preciso de um Pix urgente!"`,
   choices: [
     { t: 'Fazer o Pix', cond: (G, c) => !c || c.n, fx: () => { const v = B.price(B.rand(1000, 8000)); B.money(-v); return { t: `Era golpe. Você perdeu ${B.fmt(v)}.`, c: 'bad' }; } },
-    { t: '"Neto? Eu nem tenho neto!"', cond: (G, c) => !!c && !c.n, fx: () => { B.stat('hap', 4); return 'Silêncio do outro lado. O golpista pediu desculpas pelo engano, desejou boa tarde e desligou. Você contou a história pra rua inteira.'; } },
+    { t: '"Neto? Eu nem tenho neto!"', cond: (G, c) => !!c && !c.n, fx: () => { B.stat('hap', 4); return 'Silêncio do outro lado. O golpista pediu desculpas pelo engano, desejou boa tarde e desligou. Você contou a história pra rua toda.'; } },
     { t: 'Desligar na cara', fx: () => 'Você desligou e ainda deu uma bronca no golpista. Malandragem de quem já viveu muito.' },
     { t: 'Enrolar o golpista por 1 hora', fx: () => { B.stat('hap', 5); return 'Você contou a história da sua vida inteira pro golpista até ele desligar chorando.'; } }
   ]
@@ -301,7 +312,7 @@ B.on('afterYear', G => {
     <div class="kv"><span>🧠 Inteligência</span><span>${from.int} → ${arrow(from.int, me.int)}</span></div>
     <div class="kv"><span>💰 Patrimônio</span><span>${B.fmt(nw)}</span></div>
     <div style="margin-top:10px;font-weight:800">Os momentos da década</div>
-    ${ms.length ? ms.map(m => `<div style="padding:3px 0">${m.icon} <b>${m.age}a</b> · ${B.esc(m.t)}</div>`).join('') : '<div style="padding:3px 0;color:var(--tx2)">Uma década tranquila. Às vezes isso é bom.</div>'}
+    ${ms.length ? ms.map(m => `<div style="padding:3px 0">${m.icon} <b>${m.age}a</b> · ${B.esc(m.t.replace(/, aos \d+ anos$/, ''))}</div>`).join('') : '<div style="padding:3px 0;color:var(--tx2)">Uma década tranquila. Às vezes isso é bom.</div>'}
   </div>`;
   B.popup({ icon: '🎞️', title: `Retrospectiva: ${NAMES[a] || 'a década'}`, html, choices: [{ t: a >= 60 ? 'Que vida, hein?' : 'Bora pra próxima década!' }] });
 }, 93);

@@ -55,7 +55,7 @@ const TRACO = {
   fofoqueiro: p => `${B.gp(p, 'Fofoqueiro', 'Fofoqueira')} · sabe das coisas antes do RH`,
   puxasaco: () => 'Puxa-saco · ri de todas as piadas da chefia',
   rival: () => 'Rival · de olho na mesma vaga que você',
-  peixe: () => 'Marmita de peixe · a copa inteira sabe quando é quinta'
+  peixe: () => 'Marmita de peixe · a copa sabe quando é quinta'
 };
 const tracoTxt = p => ((p.rel === 'amigo' || p.rel === 'melhoramigo') ? `${B.gp(p, 'Amigo', 'Amiga')} de verdade · ` : '') + (TRACO[p.tpK] ? TRACO[p.tpK](p) : 'Colega');
 const HUMOR = ['🌩️ Humor: tempestade', '☁️ Humor: nublado', '⛅ Humor: morno', '🌤️ Humor: ensolarado', '☀️ Humor: radiante'];
@@ -110,7 +110,7 @@ const entrada = (G, defer) => {
   const c = elencoNovo(), a = c[0], b2 = c[1];
   const novo = !(G.job && G.job.yrs > 0);
   let txt = novo
-    ? B.noLugar(B.freshPick('tp_entrada', [`No primeiro dia, ${nome(a)} te mostrou onde fica o café e o jeito certo de usar a impressora. Vocês ainda não sabem, mas vão se ver muito.`, `No primeiro dia na mesa nova, ${nome(a)} já te apresentou ao grupo do almoço. Você entrou sem saber que existia um grupo.`, `${nome(a)} sentou do seu lado e explicou a firma inteira em dez minutos. Quase tudo estava certo.`]))
+    ? B.noLugar(B.freshPick('tp_entrada', [`No primeiro dia, ${nome(a)} te mostrou onde fica o café e o jeito certo de usar a impressora. Vocês ainda não sabem, mas vão se ver muito.`, `No primeiro dia, ${nome(a)} já te apresentou ao grupo do almoço. Você entrou sem saber que existia um grupo.`, `${nome(a)} sentou do seu lado e explicou a firma com um desenho no guardanapo. O organograma ficou parecido com uma briga.`]))
     : `Na sua equipe, quem segura as pontas é ${nome(a)}, que sabe onde fica cada pasta e cada fofoca.`;
   if (b2 && SEGUNDO[b2.tpK]) txt += ' ' + SEGUNDO[b2.tpK](b2);
   if (!defer) B.log(txt, '');
@@ -128,8 +128,8 @@ const saida = G => {
   B.npcs('colega').forEach(p => { if (p.age >= 18) p.rel = 'conhecido'; });
   t.ex = t.ex.slice(-8);
   t.cast = []; t.firma = false; t.saiuY = G.year;
-  if (nomes.length === 1) B.log(B.freshPick('tp_saida1', [`${nomes[0]} virou ex-colega. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${nomes[0]} ficou só no status: "saudade dessa gente".`, `${nomes[0]} agora é ex-colega. De longe, vocês ainda trocam curtida em foto de almoço.`]), '');
-  else if (nomes.length) B.log(B.freshPick('tp_saidaN', [`${listaNomes(nomes)} viraram ex-colegas. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${listaNomes(nomes)} ficaram só no status: "saudade dessa gente".`, `${listaNomes(nomes)} agora são ex-colegas. Vocês ainda curtem as fotos uns dos outros, de longe.`]), '');
+  if (nomes.length === 1) B.log(B.freshPick('tp_saida1', [`${nomes[0]} virou ex-colega. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${nomes[0]} ficou só no status: "saudade dessa gente".`, `${nomes[0]} agora é ex-colega. De longe, vocês ainda trocam curtida em foto de almoço.`, `${nomes[0]} virou ex-colega. A última conversa de vocês foi sobre a impressora.`, `${nomes[0]} virou ex-colega e ficou com a sua caneca boa. Você só notou em casa.`, `Agora ${nomes[0]} é ex-colega. No primeiro dia sem crachá, vocês almoçaram na mesma hora, em cantos diferentes da cidade.`, `Sem crachá, ${nomes[0]} e você descobriram que nunca tinham falado de outra coisa que não fosse o chefe. Tentaram. Foi curto.`]), '');
+  else if (nomes.length) B.log(B.freshPick('tp_saidaN', [`${listaNomes(nomes)} viraram ex-colegas. O grupo da firma no ZapZap ainda tem vida, mas só para dar parabéns.`, `Sem crachá, ${listaNomes(nomes)} ficaram só no status: "saudade dessa gente".`, `${listaNomes(nomes)} agora são ex-colegas. Vocês ainda curtem as fotos uns dos outros, de longe.`, `${listaNomes(nomes)} viraram ex-colegas. Marcaram um almoço por mês. O primeiro mês ainda não chegou.`, `Agora ${listaNomes(nomes)} são ex-colegas. Você saiu de sete grupos do ZapZap e ficou em um: o das piadas.`, `Sem crachá, ${listaNomes(nomes)} passaram a ter sobrenome na sua agenda.`]), '');
   amigos.forEach(p => B.log(`${nome(p)} não virou ex-colega: virou ${B.gp(p, 'amigo', 'amiga')} sem crachá. O almoço agora é no fim de semana.`, 'good'));
 };
 
@@ -174,7 +174,7 @@ C.promote = function (G, d, byTime) {
     const b = chefeOf();
     const txt = B.freshPick('tp_rival_sobe', [
       `${nome(rv)} virou ${low(rv.job)} no seu lugar. ${oChefe(b, true)} disse que "a decisão foi técnica", que é a forma educada de dizer "a gente gostou mais ${dele(rv)}".`,
-      `Saiu a promoção, e o nome no e-mail não era o seu: ${nome(rv)} subiu para ${low(rv.job)}. ${oChefe(b, true)} garantiu que você "está muito perto". Perto de quê, ninguém explicou.`
+      `Saiu a promoção, e o nome no e-mail não era o seu: ${nome(rv)} subiu para ${low(rv.job)}. ${oChefe(b, true)} garantiu que você "está muito perto". Faltou dizer de quê.`
     ]);
     if (!B.softPop({ icon: '📉', title: `${nome(rv)} foi promovid${oa(rv)} no seu lugar`, text: txt, choices: [
       { t: 'Dar os parabéns com cara de paisagem', fx: () => { B.stat('hap', -2); return `Você deu os parabéns com o sorriso de quem engoliu um chiclete. ${nome(rv)} agradeceu como se fosse piada sua.`; } },
@@ -186,7 +186,7 @@ C.promote = function (G, d, byTime) {
   // você subiu: o rival fica de cara feia
   const r = promo0.apply(this, arguments);
   B.bond(rv, -10); rv.tpRp = B.clamp((rv.tpRp || 50) - 4, 0, 100);
-  if (B.chance(0.5)) B.log(B.freshPick('tp_rival_aplaude', [`${nome(rv)} aplaudiu a sua promoção com as duas mãos e uma cara que não combinava com as palmas.`, `${nome(rv)} mandou "parabéns!!!" no grupo da equipe. Com três exclamações e nenhum emoji.`, `${nome(rv)} disse que você "mereceu muito" e passou o resto da semana de óculos escuros dentro do escritório.`]), '', { so: 1 });
+  if (B.chance(0.5)) B.log(B.freshPick('tp_rival_aplaude', [`${nome(rv)} aplaudiu a sua promoção com as duas mãos e uma cara que não combinava com as palmas.`, `${nome(rv)} mandou "parabéns!!!" no grupo da equipe. Muita exclamação e nenhum emoji.`, `${nome(rv)} disse que você "mereceu muito" e passou o resto da semana de óculos escuros dentro do escritório.`]), '', { so: 1 });
   return r;
 };
 
@@ -224,22 +224,22 @@ B.on('year', G => {
   const ps = porK(G, 'puxasaco')[0];
   if (ps && B.chance((ps.tpN || 0) < 5 ? 0.3 : 0.1)) { // depois de cinco cenas a pessoa já ficou conhecida: aparece bem menos
     ps.tpN = (ps.tpN || 0) + 1;
-    if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(!B.mesa(G) ? B.freshPick('tp_ideia_o', [`${nome(ps)} contou para ${oChefe(b)} uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só da ideia.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} já contava como “a gente” resolveu, e ${oChefe(b)} só ouviu o “eu”.`, `${nome(ps)} repetiu, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} elogiou ${B.gp(ps, 'ele', 'ela')}.`]) : B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
-    else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} no aniversário de ninguém. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Ninguém sabe se ${ele(ps)} dorme.`, `${nome(ps)} riu da piada ${doChefe(b)} antes do final. O final era triste.`, `${nome(ps)} imprimiu o e-mail de parabéns ${doChefe(b)} e pendurou na parede. Era uma resposta automática.`]), '', { e: 1 });
+    if (B.chance(0.4)) { j.perf = B.clamp(j.perf - 1); B.log(!B.mesa(G) ? B.freshPick('tp_ideia_o', [`${nome(ps)} contou para ${oChefe(b)} uma ideia que era sua. ${oChefe(b, true)} adorou. A ideia foi promovida; você, não.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} já contava como “a gente” resolveu, e ${oChefe(b)} só ouviu o “eu”.`, `${nome(ps)} repetiu, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} elogiou ${B.gp(ps, 'ele', 'ela')}.`]) : B.freshPick('tp_ideia', [`${nome(ps)} apresentou na reunião, com slide e tudo, uma ideia que era sua. ${oChefe(b, true)} adorou. Ninguém lembrou de você, só o slide.`, `Você resolveu o problema na quinta. Na sexta, ${nome(ps)} mandou o e-mail contando como "a gente" resolveu, com ${oChefe(b)} em cópia e você fora dela.`, `${nome(ps)} repetiu na reunião, mais alto, a frase que você tinha acabado de dizer. ${oChefe(b, true)} anotou o nome ${B.gp(ps, 'dele', 'dela')}.`, `${nome(ps)} pediu a sua planilha "só pra dar uma olhada". Ela voltou com outra capa e outra assinatura.`]), 'bad'); }
+    else B.log(B.freshPick('tp_puxa', [`${nome(ps)} chamou ${oChefe(b)} de "${B.gp(b, 'visionário', 'visionária')}" no grupo da equipe. ${oChefe(b, true)} respondeu com um joinha de bom humor.`, `${nome(ps)} trouxe bolo caseiro para ${oChefe(b)} num dia que não era aniversário. A equipe comeu o bolo e o orgulho.`, `${nome(ps)} chegou antes ${doChefe(b)} e saiu depois ${doChefe(b)} o ano inteiro. Dizem que ${ele(ps)} mora no almoxarifado.`, `${nome(ps)} riu da piada ${doChefe(b)} antes do final. O final era triste.`, `${nome(ps)} imprimiu o e-mail de parabéns ${doChefe(b)} e pendurou na parede. Era uma resposta automática.`]), '', { e: 1 });
   }
 
   // fofoqueiro: a fofoca circula pela firma e às vezes chega à sala da chefia
   const f = fofOf(G);
   if (f && B.chance(0.25)) {
     if (B.chance(0.5)) { B.bond(b, -3); B.log(`${nome(f)} contou no cafezinho que você ${B.pick(COISAS(G))}. A história chegou na sala ${doChefe(b)} antes do seu almoço.`, 'bad'); }
-    else { B.bond(b, 2); B.log(B.freshPick('tp_fofboa', [`${nome(f)} espalhou pela firma que você segurou a equipe num prazo impossível. Foi exagero, mas ${oChefe(b)} ficou sabendo.`, `${nome(f)} contou para três andares que você resolveu sozinh${B.o()} o problema do cliente. Você só reiniciou o computador. ${oChefe(b, true)} mandou um joinha.`, `${nome(f)} espalhou na firma que uma concorrente queria te contratar. Não queria. ${oChefe(b, true)} te tratou bem o mês inteiro.`, `${nome(f)} jurou na copa que você nunca errou um relatório. Você lembrou de quatro e ficou em silêncio.`]), 'good'); }
+    else { B.bond(b, 2); B.log(B.freshPick('tp_fofboa', [`${nome(f)} espalhou pela firma que você segurou a equipe num prazo impossível. Foi exagero, mas ${oChefe(b)} ficou sabendo.`, `${nome(f)} contou para o prédio que você resolveu sozinh${B.o()} o problema do cliente. Você só reiniciou o computador. ${oChefe(b, true)} mandou um joinha.`, `${nome(f)} espalhou na firma que uma concorrente queria te contratar. Não queria. ${oChefe(b, true)} te tratou bem o mês inteiro.`, `${nome(f)} jurou na copa que você nunca errou um relatório. Você lembrou de quatro e tomou um gole de café.`]), 'good'); }
   }
 
   // marmita de peixe: o cheiro é eterno
   const px = porK(G, 'peixe')[0];
   if (px && B.chance(0.25)) {
     B.stat('hap', -1);
-    B.log(B.noLugar(B.freshPick('tp_peixe', [`${nome(px)} esquentou sardinha no micro-ondas da copa. O andar inteiro trabalhou de janela aberta até as cinco.`, `O RH colou um aviso na copa: "proibido esquentar peixe". ${nome(px)} leu, concordou e esquentou bacalhau.`, `${nome(px)} trouxe tilápia "bem leve, quase sem cheiro". O elevador discordou por uma semana.`, `${oChefe(b, true)} marcou a reunião semanal para quinta, às 13h, no horário da marmita de ${nome(px)}. Ninguém acredita que foi coincidência.`])), '');
+    B.log(B.noLugar(B.freshPick('tp_peixe', [`${nome(px)} esquentou sardinha no micro-ondas da copa. O andar inteiro trabalhou de janela aberta até as cinco.`, `O RH colou um aviso na copa: "proibido esquentar peixe". ${nome(px)} leu, concordou e esquentou bacalhau.`, `${nome(px)} trouxe tilápia "bem leve, quase sem cheiro". O elevador discordou por uma semana.`, `${oChefe(b, true)} marcou a reunião semanal para quinta, às 13h, no horário da marmita de ${nome(px)}. Coincidência, segundo a ata.`])), '');
   }
 
   // gente boa: vira amigo de verdade quando o laço já é forte e a convivência dura
@@ -258,7 +258,7 @@ B.on('year', G => {
   if (rv) {
     rv.tpRp = B.clamp((rv.tpRp || 50) + B.rand(-4, 6), 0, 100);
     B.bond(rv, -1);
-    if (rv.tpRp > j.perf + 8 && B.chance(0.3)) { B.stat('hap', -1); B.log(B.freshPick('tp_rival_ano', [`${nome(rv)} começou a falar em "próximo ciclo" no e-mail da equipe. Você sentiu o cheiro de concorrência.`, `${nome(rv)} mudou a foto do perfil para uma de terno, apertando a mão de ninguém. É campanha.`, `${nome(rv)} passou a mandar relatório na sexta às 23h, com ${oChefe(b)} em cópia. Você entendeu o recado.`]), 'bad'); }
+    if (rv.tpRp > j.perf + 8 && B.chance(0.3)) { B.stat('hap', -1); B.log(B.freshPick('tp_rival_ano', [`${nome(rv)} começou a falar em "próximo ciclo" no e-mail da equipe. Você sentiu o cheiro de concorrência.`, `${nome(rv)} mudou a foto do perfil para uma de terno, apertando uma mão cortada da foto. É campanha.`, `${nome(rv)} passou a mandar relatório na sexta às 23h, com ${oChefe(b)} em cópia. Você entendeu o recado.`]), 'bad'); }
   }
 
   // saída de colega: aposentadoria ou outro emprego, com elegância (quem era próximo continua na sua vida)
@@ -268,8 +268,8 @@ B.on('year', G => {
     t.cast = t.cast.filter(id => id !== p.id); t.ex.push({ id: p.id, k: p.tpK || '', y: G.year }); t.ex = t.ex.slice(-8);
     const amigo = p.tpK !== 'rival' && p.bond >= 65; p.rel = amigo ? 'amigo' : 'conhecido';
     if (aposenta) { p.job = B.gp(p, 'Aposentado', 'Aposentada'); B.log(`${nome(p)} se aposentou. Ganhou da firma um relógio de parede, um bolo de fubá e jurou nunca mais abrir uma planilha.${amigo ? ' Vocês continuam se falando.' : ''}`, ''); return; }
-    if (p.tpK === 'rival') { B.log(`${nome(p)} pediu demissão. Ninguém mais disputa a sua promoção. Você não sabe se é alívio ou tédio.`, ''); return; }
-    B.log(B.freshPick('tp_despedida', [`${nome(p)} saiu da firma com bolo de cenoura, cartão de despedida e um discurso de quatro minutos sobre "novos ciclos". Você chorou um pouquinho.`, `Despedida de ${nome(p)}: a firma inteira assinou o cartão e só o estagiário escreveu "boa sorte" sem erro.`, `${nome(p)} foi para outra empresa e mandou um "tudo de bom" no grupo. Até ${oChefe(b)} curtiu.`]) + (amigo ? ` Vocês prometeram manter contato e, dessa vez, é verdade.` : ''), amigo ? 'good' : '');
+    if (p.tpK === 'rival') { B.log(`${nome(p)} pediu demissão. A promoção agora tem um candidato só. Você não sabe se é alívio ou tédio.`, ''); return; }
+    B.log(B.freshPick('tp_despedida', [`${nome(p)} saiu da firma com bolo de cenoura, cartão de despedida e um discurso de quatro minutos sobre "novos ciclos". Você ficou com o grampeador de lembrança.`, `Despedida de ${nome(p)}: a firma inteira assinou o cartão e só o estagiário escreveu "boa sorte" sem erro.`, `${nome(p)} foi para outra empresa e mandou um "tudo de bom" no grupo. Até ${oChefe(b)} curtiu.`]) + (amigo ? ` Vocês prometeram manter contato e, dessa vez, é verdade.` : ''), amigo ? 'good' : '');
   });
   if (!elenco(G).length && B.chance(0.45)) {
     const novo = novoColega(B.pick(['gentebom', 'fofoqueiro', 'peixe', 'puxasaco']));
@@ -281,7 +281,7 @@ B.on('year', G => {
     const velho = b; velho.rel = 'conhecido';
     const novo = B.newNpc({ rel: 'chefe', age: B.rand(30, 60), bond: B.rand(40, 55) }); novo.job = 'Chefe'; novo.tpH = 0;
     t.bosses.push(novo.id); t.bosses = t.bosses.slice(-12); t.azedoYrs = 0; t.sala = null;
-    B.log(`${oChefe(velho, true)} foi transferid${oa(velho)} para outra unidade. Chegou ${nome(novo)}, que abriu a primeira reunião dizendo que "a casa agora é nossa". A casa era de outra pessoa até ontem.`, '');
+    B.log(B.freshPick('tp_troca', [`${oChefe(velho, true)} foi transferid${oa(velho)} para outra unidade. Chegou ${nome(novo)}, que abriu a primeira reunião dizendo que "a casa agora é nossa". A casa era de outra pessoa até ontem.`, `${oChefe(velho, true)} foi para outra unidade e levou a cadeira boa. No lugar veio ${nome(novo)}, que passou a primeira semana procurando uma cadeira.`, `Trocaram a chefia: saiu ${nome(velho)}, entrou ${nome(novo)}. O bolo de despedida e o de boas-vindas foram o mesmo bolo.`, `${nome(novo)} assumiu a sala que era de ${nome(velho)}. A plaquinha da porta levou quatro meses para concordar.`]), '');
     B.memory(`${nome(novo)} virou ${B.gp(novo, 'seu novo chefe', 'sua nova chefe')}`, '👔', novo.id);
   }
 }, 45);
@@ -303,8 +303,8 @@ B.on('afterYear', G => {
   const p = B.pick(c), v = P(80);
   if (B.pay(v)) {
     B.bond(p, 6);
-    B.log(B.freshPick('tp_amigo_secreto', [`No amigo secreto da firma, você tirou ${nome(p)} e deu uma caneca escrita "a melhor parte do dia" (${R$(v)}, com chocolate). ${nome(p)} usa a caneca até hoje, e você não sabe se é elogio.`, `No amigo secreto da firma, você tirou ${nome(p)}. Gastou ${R$(v)} num kit de café e acertou em cheio: ${ele(p)} chorou na frente de todo mundo e culpou a cebola do salgadinho.`, `Amigo secreto da firma: você tirou ${nome(p)} e fez a descrição mais longa da história ("gosta de café, odeia segunda, tem um coração enorme"). O presente custou ${R$(v)}. A descrição valeu mais.`].concat(B.sys.firma ? B.sys.firma.amigo(nome(p), R$(v)) : [])), 'good');
-  } else { B.bond(p, 2); B.log(`No amigo secreto da firma, você tirou ${nome(p)}. Sem dinheiro, deu um bombom e um bilhete. ${ele(p, true)} leu o bilhete duas vezes.`, 'good'); }
+    B.log(B.freshPick('tp_amigo_secreto', [`No amigo secreto da firma, você tirou ${nome(p)} e deu uma caneca escrita "a melhor parte do dia" (${R$(v)}, com chocolate). ${nome(p)} não larga a caneca, e você não sabe se é elogio.`, `No amigo secreto da firma, você tirou ${nome(p)}. Gastou ${R$(v)} num kit de café e acertou em cheio: ${ele(p)} ficou de olho cheio e culpou a cebola do salgadinho.`, `Amigo secreto da firma: você tirou ${nome(p)} e fez a descrição mais longa da história ("gosta de café, odeia segunda, tem um coração enorme"). O presente custou ${R$(v)}. A descrição valeu mais.`, `No amigo secreto da firma, você tirou ${nome(p)} e disfarçou tão mal que todo mundo soube em novembro. O presente, de ${R$(v)}, foi uma planta. A planta mora na mesa ${ele(p) === 'ela' ? 'dela' : 'dele'}.`, `Você tirou ${nome(p)} no amigo secreto da firma. Gastou ${R$(v)} num par de meias com abacates, e no dia seguinte ${ele(p)} veio trabalhar de bermuda, para mostrar.`, `Amigo secreto da firma: ${nome(p)} saiu com o seu presente de ${R$(v)}, e você saiu com um porta-retratos, com a foto de outra família ainda dentro.`].concat(B.sys.firma ? B.sys.firma.amigo(nome(p), R$(v)) : [])), 'good');
+  } else { B.bond(p, 2); B.log(`No amigo secreto da firma, você tirou ${nome(p)}. Sem dinheiro, deu um bombom e um bilhete. ${ele(p, true)} guardou o bilhete no crachá.`, 'good'); }
 }, 60);
 
 // ======================================================================
@@ -409,7 +409,7 @@ B.ev({ id: 'tp_fofoca_chefe', min: 18, max: 70, p: 0.06, once: false,
   ] });
 B.evCap(B.EVENTS.find(e => e.id === 'tp_fofoca_chefe'), { cd: 3 });
 
-const LUGARES = ['na padaria', 'na fila do banco', 'no ponto de ônibus', 'no casamento de um primo', 'no corredor do supermercado', 'na sala de espera do dentista'];
+const LUGARES = ['na padaria', 'na fila do banco', 'no ponto de ônibus', 'no casamento de um primo', 'no corredor do supermercado', 'na fila da vacina'];
 B.ev({ id: 'tp_reencontro_chefe', min: 28, max: 80, p: 0.03, once: false,
   cond: G => !firma(G) && !G.prison && !B.away() && TP(G).bosses.length > 0 && TP(G).saiuY != null && G.year - TP(G).saiuY >= 3,
   setup: G => { const t = TP(G); const ids = t.bosses.filter(id => { const p = B.npc(id); return p && p.alive && p.rel === 'conhecido'; }); if (!ids.length) return null; const p = B.npc(B.pick(ids)); return p ? { p, onde: B.pick(LUGARES) } : null; },

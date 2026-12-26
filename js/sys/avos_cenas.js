@@ -86,7 +86,7 @@ cena({ id: 'vh_bis2', min: 72, max: 120, w: 3, rei: 1, cond: G => VH.bisnetos(G)
 // O CORPO, COM HUMOR
 // ======================================================================
 cena({ id: 'vh_bala', min: 66, max: 96, w: 1.6, rei: 1, cond: G => G.dis.length > 0, icon: '🍬', dx: 'Bala no lugar do remédio', title: 'O comprimido e a bala de hortelã',
-  text: () => `Arrumando a bolsa, você descobriu: faz três semanas que toma uma bala de hortelã às oito da manhã, com água, e guarda o comprimido no bolso, para depois do almoço. E tem se sentido ótim${o()}.`,
+  text: () => `Arrumando a bolsa, você descobriu: faz um mês que toma uma bala de hortelã às oito da manhã, com água, e guarda o comprimido no bolso, para depois do almoço. E tem se sentido ótim${o()}.`,
   choices: [
     { t: 'Contar tudo para a médica', fx: () => { S('hea', 3); S('hap', 5); return ok('A médica riu até tirar os óculos. Depois refez os exames, cortou um remédio que já não precisava e manteve a bala. "Uma por dia", escreveu na receita, com carimbo.'); } },
     { t: 'Voltar para o comprimido e fingir que nada houve', fx: () => { S('hea', 2); return `Funcionou, menos a parte de fingir. A moça da farmácia perguntou por que sobraram vinte e um comprimidos. Você ofereceu uma bala.`; } },
@@ -96,18 +96,18 @@ cena({ id: 'vh_quatro', min: 66, max: 96, w: 1.6, icon: '🌃', title: 'O clube 
   text: () => `Você acordou às quatro, sem motivo, como em todo dia. Mas hoje abriu a janela. Tinha mais seis janelas acesas. Na do prédio da frente, alguém levantou uma xícara na sua direção.`,
   choices: [
     { t: 'Levantar a sua', fx: G => { const p = B.newNpc({ rel: 'amigo', age: B.clamp(G.me.age + B.rand(-9, 6), 55, 95), bond: 58 }); S('hap', 9); mem(`Conheceu ${N(p)} por uma janela acesa às quatro da manhã`, '🌃', p.id); return ok(`Virou costume. Meses depois, na fila do pão, uma pessoa fez o gesto da xícara com a mão vazia. Era ${N(p)}. Vocês já se conheciam fazia muito tempo.`); } },
-    { t: 'Descer e ver quem mais está na rua', fx: () => { S('hap', 8); S('hea', 1); return ok('Tinha o padeiro, uma enfermeira voltando, um rapaz que brigou em casa e um cachorro que não brigou com ninguém. O padeiro abriu a porta dos fundos. Pão das quatro é outro pão.'); } },
+    { t: 'Descer e ver quem mais está na rua', fx: () => { S('hap', 8); S('hea', 1); return ok('Tinha o padeiro, uma enfermeira voltando, um rapaz que brigou em casa e um cachorro em paz com todo mundo. O padeiro abriu a porta dos fundos. Pão das quatro é outro pão.'); } },
     { t: 'Aproveitar o silêncio para aprender uma coisa', fx: () => { S('int', 3); S('hap', 6); B.skill('escrita', 3); return ok('Você decidiu que o que se faz às quatro não conta como obrigação. Em seis meses leu dezenove livros. De dia, continua dizendo que não tem tempo para ler.'); } }
   ] });
 cena({ id: 'vh_quarto', min: 66, max: 95, w: 1.5, icon: '🏥', dx: 'Segredos no hospital', title: 'Leito 2', setup: G => { const gg = G.me.g; return { gg, nm: (gg === 'f' ? 'Dona ' : 'Seu ') + B.freshName(gg, G.country) }; },
   text: (G, c) => `Dois dias de observação no hospital, só por cautela. No leito ao lado, ${c.nm}, que ronca, reclama da gelatina e, às duas da manhã, no escuro, disse: "Posso contar uma coisa? É que eu nunca mais vou ver você."`,
   choices: [
-    { t: 'Ouvir', fx: (G, c) => { S('hap', 7); S('hea', 2); S('karma', 3); return ok(`Levou uma hora. Você não vai contar para ninguém, foi o combinado. De manhã, ${c.nm} dormia sem roncar pela primeira vez.`); } },
-    { t: 'Contar uma também', fx: (G, c) => { const p = B.newNpc({ rel: 'amigo', g: c.gg, first: c.nm.replace(/^(Seu|Dona) /, ''), age: B.clamp(G.me.age + B.rand(-8, 8), 60, 96), bond: 62 }); S('hap', 9); S('hea', 2); mem(`Trocou segredos com ${N(p)} no leito 2`, '🏥', p.id); return ok(`Trocaram um por um até clarear. Na alta, viram que moram a três quadras. Os dois ficaram vermelhos. Agora são obrigados a ser amigos.`.replace('Os dois ficaram', c.gg === 'f' ? 'As duas ficaram' : 'Os dois ficaram').replace('vermelhos', c.gg === 'f' ? 'vermelhas' : 'vermelhos').replace('obrigados a ser amigos', c.gg === 'f' ? 'obrigadas a ser amigas' : 'obrigados a ser amigos')); } },
+    { t: 'Ouvir', fx: (G, c) => { S('hap', 7); S('hea', 2); S('karma', 3); return ok(`Levou uma hora. O combinado é que o segredo fica no quarto 8. De manhã, ${c.nm} dormia sem roncar pela primeira vez.`); } },
+    { t: 'Contar uma também', fx: (G, c) => { const p = B.newNpc({ rel: 'amigo', g: c.gg, first: c.nm.replace(/^(Seu|Dona) /, ''), age: B.clamp(G.me.age + B.rand(-8, 8), 60, 96), bond: 62 }); S('hap', 9); S('hea', 2); mem(`Trocou segredos com ${N(p)} no leito 2`, '🏥', p.id); return ok(`Trocaram um por um até clarear. Na alta, viram que pegam o mesmo ônibus. Os dois ficaram vermelhos. Agora são obrigados a ser amigos.`.replace('Os dois ficaram', c.gg === 'f' ? 'As duas ficaram' : 'Os dois ficaram').replace('vermelhos', c.gg === 'f' ? 'vermelhas' : 'vermelhos').replace('obrigados a ser amigos', c.gg === 'f' ? 'obrigadas a ser amigas' : 'obrigados a ser amigos')); } },
     { t: 'Propor uma troca: gelatina por silêncio', fx: (G, c) => { S('hap', 6); S('hea', 2); return ok(`${c.nm} aceitou, comeu duas gelatinas e cumpriu por onze minutos. Depois contou assim mesmo. Era boa. Valia a gelatina.`); } }
   ] });
 cena({ id: 'vh_tubo', min: 66, max: 92, w: 1.2, rei: 1, icon: '🧲', dx: 'O samba da ressonância', title: 'Ressonância',
-  text: () => `Você está dentro de um tubo, com ordem de não se mexer por trinta minutos. A máquina faz TUM, TUM, TÁ. TUM, TUM, TÁ. É um samba. Ninguém avisou que era um samba.`,
+  text: () => `Você está dentro de um tubo, com ordem de não se mexer por trinta minutos. A máquina faz TUM, TUM, TÁ. TUM, TUM, TÁ. É um samba. Faltou avisar no preparo.`,
   choices: [
     { t: 'Sambar só com o dedão', fx: () => { S('hap', 7); S('hea', 1); return ok('A técnica falou pelo alto-falante: "O pé." Você parou. Depois ela falou de novo, mais baixo: "Pode ser só o dedão." Os exames deram bons e um pouco tremidos.'); } },
     { t: 'Compor a letra de cabeça', fx: () => { S('hap', 8); S('int', 1); return ok('"Ô, abre essa porta, doutora / que o meu coração já saiu." Você cantou na sala de espera. Uma senhora de avental entrou com a segunda voz.'); } },
@@ -125,7 +125,7 @@ cena({ id: 'vh_escorredor', min: 67, max: 94, w: 1.5, rei: 1, icon: '🍝', dx: 
   choices: [
     { t: '"Me passa o pingadeiro"', fx: (G, c) => { B.bond(c.n, 8); S('hap', 7); marca('pingadeiro', 1); return ok(`${N(c.n)} foi direto e trouxe o escorredor. Fazia mais sentido mesmo. Desde então, na família inteira, aquilo é o pingadeiro.`); } },
     { t: 'Fazer mímica de macarrão', fx: (G, c) => { B.bond(c.n, 7); S('hap', 6); return ok(`${N(c.n)} chutou chuveiro, chuva, choro e cabelo de anjo. O macarrão passou do ponto, e virou jogo: domingo tem campeonato, valendo a palavra que alguém esquecer primeiro.`); } },
-    { t: 'Esperar a palavra voltar', fx: (G, c) => { B.bond(c.n, 5); S('hap', 5); return `Ninguém teve pressa. Vocês olharam a água ferver. A palavra voltou às três da manhã, inteira, e você sentou na cama e disse em voz alta: "Escorredor."`; } }
+    { t: 'Esperar a palavra voltar', fx: (G, c) => { B.bond(c.n, 5); S('hap', 5); return `A pressa ficou do lado de fora. Vocês olharam a água ferver. A palavra voltou de madrugada, inteira, e você sentou na cama e disse em voz alta: "Escorredor."`; } }
   ] });
 VH.ECO.pingadeiro = { min: 1, t: h => `Você pediu o pingadeiro numa loja, e a vendedora não entendeu. Você explicou: de escorrer macarrão. Foi aí que descobriu que a palavra não existe. ${h.quem === 'sua mãe' ? 'Sua mãe' : 'Seu pai'} inventou, e ninguém nunca teve coragem de contar.` };
 cena({ id: 'vh_pelada', min: 65, max: 80, w: 1.4, fis: 1, icon: '🟨', dx: 'O futebol dos setenta', title: 'Correr dá cartão',
@@ -133,29 +133,29 @@ cena({ id: 'vh_pelada', min: 65, max: 80, w: 1.4, fis: 1, icon: '🟨', dx: 'O f
   choices: [
     { t: 'Correr', fx: () => { S('hap', 11); S('hea', -1); mem(`Levou cartão vermelho por correr, aos ${B.me().age}`, '🟥'); return ok('Foram quatro passos de corrida e um golaço. Anulado. Você levou o vermelho e saiu de braços abertos, com a torcida, seis pessoas, gritando o seu nome.'); } },
     { t: 'Andar com muita vontade', fx: () => { const b = L(0.5); S('hap', b ? 10 : 5); S('hea', 1); return b ? ok('Foi a jogada mais lenta da história do futebol. O goleiro teve tempo de pensar na vida. A bola entrou chorando, e vocês comemoraram andando até o meio do campo.') : 'O goleiro chegou primeiro, também andando, e agradeceu a espera. No fim, trocaram as camisas e o telefone do ortopedista.'; } },
-    { t: 'Passar para quem nunca fez gol', fx: () => { S('hap', 9); S('karma', 3); return ok('Era Seu Lindolfo, setenta e nove anos, zero gols. Ele fechou o olho e chutou. O time inteiro correu para abraçar. Seis cartões. O juiz também correu.'); } }
+    { t: 'Passar para quem nunca fez gol', fx: () => { S('hap', 9); S('karma', 3); return ok('Era Seu Lindolfo, setenta e nove anos, zero gols. Ele fechou o olho e chutou. O time correu para abraçar. Seis cartões. O juiz também correu.'); } }
   ] });
 
 // ======================================================================
 // A RUA E A CIDADE
 // ======================================================================
 cena({ id: 'vh_fila', min: 65, max: 88, w: 1.4, icon: '🎫', title: 'Fila profissional',
-  text: () => `Você estava na fila preferencial, senha 14, quando uma pessoa ofereceu ${R$(P(80))} pelo seu lugar. Outra ofereceu ${R$(P(110))}. Você percebeu que passou a vida inteira fazendo de graça uma coisa que tem preço.`,
+  text: () => `Você estava na fila preferencial, senha 14, quando uma pessoa ofereceu ${R$(P(80))} pelo seu lugar. Outra ofereceu ${R$(P(110))}. Você percebeu que passou a vida fazendo de graça uma coisa que tem preço.`,
   choices: [
     { t: 'Abrir um negócio de guardar lugar', fx: () => { const x = P(4200); B.earn(x); S('hap', 7); return ok(`Você tem cadeira dobrável, garrafa térmica e tabela: cartório é mais caro. No fim do ano, tinha feito ${R$(x)} e onze amizades.`); } },
-    { t: 'Dar o lugar para quem está com criança chorando', fx: () => { S('karma', 4); S('hap', 7); return ok('A criança parou de chorar na hora, por educação. A fila inteira começou a ceder a vez. Ninguém foi atendido por vinte minutos, e nunca se viu fila mais feliz.'); } },
+    { t: 'Dar o lugar para quem está com criança chorando', fx: () => { S('karma', 4); S('hap', 7); return ok('A criança parou de chorar na hora, por educação. A fila inteira começou a ceder a vez. O caixa ficou vinte minutos parado, e nunca se viu fila mais feliz.'); } },
     { t: 'Organizar a fila por urgência', fx: () => { S('hap', 6); B.karma(2); return ok('Você perguntou a cada um o que ia fazer e reordenou todo mundo. O gerente saiu para ver o que era. Ofereceu um colete. Você aceitou o colete.'); } }
   ] });
 cena({ id: 'vh_orelhao', min: 66, max: 95, w: 1.3, icon: '📞', title: 'O telefone com fio tocou',
-  text: () => `Na parede da farmácia tem o último telefone com fio da cidade. Ninguém tirou porque ninguém lembrou. Hoje, quando você passou, ele tocou.`,
+  text: () => `Na parede da farmácia tem o último telefone com fio da cidade. Sobreviveu por esquecimento. Hoje, quando você passou, ele tocou.`,
   choices: [
     { t: 'Atender', fx: () => { S('hap', 9); mem('Atendeu o último telefone com fio da cidade', '📞'); return ok('"É da farmácia?", perguntou uma voz. Você olhou a vitrine e disse que era. Leu o preço do xarope, desejou melhoras e desligou. No dia seguinte, no mesmo horário, tocou de novo: "Melhorei."'); } },
-    { t: 'Deixar tocar e olhar quem mais para', fx: () => { S('hap', 6); return ok('Pararam nove pessoas. Ninguém com menos de quarenta sabia que aquilo fazia barulho. Um menino perguntou por que ele ficava amarrado. Você disse que ele já tinha fugido uma vez.'); } },
+    { t: 'Deixar tocar e olhar quem mais para', fx: () => { S('hap', 6); return ok('Pararam nove pessoas. Só os mais velhos sabiam que aquilo fazia barulho. Um menino perguntou por que ele ficava amarrado. Você disse que ele já tinha fugido uma vez.'); } },
     { t: 'Ligar dele para a sua casa', fx: () => { S('hap', 7); return ok('Você ainda sabia fazer. Do outro lado, a caixa postal atendeu com a sua voz de vinte anos atrás. Vocês conversaram um pouco. Ela não mudou nada.'); } }
   ] });
 cena({ id: 'vh_palavra', min: 68, max: 98, w: 1.3, rei: 1, icon: '📖', title: 'Palavra em extinção',
-  text: () => `Uma pesquisadora da universidade grava gente que ainda usa palavras que estão sumindo. Ela descobriu que só existem três pessoas no país que falam "cafundó" sem achar graça. Você é uma. Ela pode salvar uma palavra sua no dicionário.`,
-  choices: [0, 1, 2].map(i => ({ t: ['"Desenxabido"', '"Supimpa"', 'Uma que a sua família inventou'][i], fx: () => { marca('palavra', i); S('hap', 8); S('int', 1); mem('Salvou uma palavra no dicionário', '📖'); return ok(['Você explicou: é quem vai à festa e parece que foi à missa errada. Entrou no dicionário assim, com as suas palavras e o seu nome no exemplo.', 'Ela perguntou se era irônico. "Não", você disse, "é supimpa mesmo." Ela riscou "em desuso". O dicionário inteiro ficou mais animado naquela página.', 'É "borocar": sentar na beira da cama de manhã, sem fazer nada, por uns dez minutos. A pesquisadora ficou quieta. "Eu faço isso", disse. Não tinha palavra até então.'][i]); } })) });
+  text: () => `Uma pesquisadora da universidade grava gente que ainda usa palavras que estão sumindo. Ela descobriu que só existe meia dúzia de pessoas no país que falam "cafundó" sem achar graça. Você é uma. Ela pode salvar uma palavra sua no dicionário.`,
+  choices: [0, 1, 2].map(i => ({ t: ['"Desenxabido"', '"Supimpa"', 'Uma que a sua família inventou'][i], fx: () => { marca('palavra', i); S('hap', 8); S('int', 1); mem('Salvou uma palavra no dicionário', '📖'); return ok(['Você explicou: é quem vai à festa e parece que foi à missa errada. Entrou no dicionário assim, com as suas palavras e o seu nome no exemplo.', 'Ela perguntou se era irônico. "Não", você disse, "é supimpa mesmo." Ela riscou "em desuso". O dicionário ficou mais animado naquela página.', 'É "borocar": sentar na beira da cama de manhã, sem fazer nada, por uns dez minutos. A pesquisadora ficou quieta. "Eu faço isso", disse. Não tinha palavra até então.'][i]); } })) });
 VH.ECO.palavra = { min: 2, t: (h, i) => `Você foi procurar uma palavra no dicionário e parou em outra: ${['"desenxabido: quem vai à festa e parece que foi à missa errada"', '"supimpa: ver supimpa mesmo"', '"borocar: sentar na beira da cama de manhã, sem fazer nada"'][i]}. A fonte, em letra miúda, é ${h.quem}, ${h.n}.` };
 cena({ id: 'vh_rua', min: 72, max: 100, w: 1.3, cond: G => (G.me.karma ?? 50) >= 60 || (G.fame || 0) >= 25, icon: '🪧', dx: 'A rua com o seu nome', title: 'Falta só um detalhe',
   text: G => `Um vereador quer dar o seu nome a uma rua. Trouxe a placa pronta: "Rua ${G.me.first} ${G.me.last}". Ficou linda. "Só tem um detalhe", disse ele, olhando para o chão. "Pela lei, precisa ser depois." Depois do quê, ele não quis dizer.`,
@@ -178,12 +178,12 @@ cena({ id: 'vh_aluguel', min: 66, max: 88, w: 1.3, icon: '💒', title: () => g(
   choices: [
     { t: 'Aceitar, sem cobrar, e chorar de verdade', fx: () => { S('hap', 11); S('karma', 3); mem(`Foi ${g('avô', 'avó')} por um dia, num casamento de gente que mal conhecia`, '💒'); return ok('Você não precisou fingir. Na hora da foto da família, puxaram você pela mão. No verso, escreveram o seu nome e, embaixo, "da parte dos dois".'); } },
     { t: 'Aceitar e dar bronca no noivo', fx: () => { S('hap', 9); return ok('O pacote completo inclui implicância. Você achou o noivo magro, a comida fria e a música alta. A noiva chorou de saudade. Pediram o seu telefone para os batizados.'); } },
-    { t: 'Indicar uma pessoa que está precisando', fx: () => { const p = amigo(62); if (p) B.bond(p, 12); S('hap', 7); S('karma', 3); return ok(`Você indicou ${p ? N(p) : 'uma vizinha do terceiro andar'}, que andava sem ninguém para visitar. O casal aparece lá todo domingo, há meses. Você tem um pouco de ciúme, e acha bom.`); } }
+    { t: 'Indicar uma pessoa que está precisando', fx: () => { const p = amigo(62); if (p) B.bond(p, 12); S('hap', 7); S('karma', 3); return ok(`Você indicou ${p ? N(p) : 'uma vizinha do terceiro andar'}, que andava com os domingos vazios. O casal aparece lá todo domingo, há meses. Você tem um pouco de ciúme, e acha bom.`); } }
   ] });
 cena({ id: 'vh_cinema', min: 65, max: 95, w: 1.3, icon: '🎞️', dx: 'O último dia do cinema', title: 'Última sessão',
   text: () => `O cinema de rua fecha hoje. Última sessão, às nove. Na bilheteria está a mesma mulher que uma vez deixou você entrar sem idade. Ela olhou para você, olhou o relógio e disse: "Agora já pode."`,
   choices: [
-    { t: 'Assistir até o último nome dos créditos', fx: () => { S('hap', 9); mem('Foi a última pessoa a sair do cinema da rua', '🎞️'); return ok('Você leu tudo, até quem cuidou dos cavalos. Quando a luz acendeu, ninguém tinha levantado. O projecionista passou os créditos de novo.'); } },
+    { t: 'Assistir até o último nome dos créditos', fx: () => { S('hap', 9); mem('Foi a última pessoa a sair do cinema da rua', '🎞️'); return ok('Você leu tudo, até quem cuidou dos cavalos. Quando a luz acendeu, a sala continuava sentada. O projecionista passou os créditos de novo.'); } },
     { t: 'Sentar na poltrona do primeiro beijo', fx: () => { S('hap', 9); return ok('Fila G, número 12. Tinha uma pessoa na G 13. Vocês não se conheciam, mas cada um estava ali pelo mesmo motivo. Dividiram a pipoca e não viram o filme.'); } },
     { t: 'Pedir uma poltrona de lembrança', fx: () => { S('hap', 8); B.addItem({ name: 'Poltrona de cinema G12', icon: '🎞️', value: P(300) }); return ok('Ela deu a poltrona G 12, com chiclete e tudo. Está na sua sala, virada para a janela. A programação varia: ontem passou um homem brigando com um guarda-chuva.'); } }
   ] });
@@ -192,20 +192,20 @@ cena({ id: 'vh_trote', min: 65, max: 90, w: 1.3, icon: '☎️', title: 'Trote',
   choices: [
     { t: 'Cair direitinho', fx: () => { S('hap', 8); return ok('"Está, por quê?" "Então corre atrás dela!" Explodiram de rir. Você riu também, e do outro lado ficou um silêncio, até alguém dizer: "Ele gostou!"'.replace('Ele', g('Ele', 'Ela'))); } },
     { t: 'Dar nota e corrigir a técnica', fx: () => { S('hap', 9); return ok('"Cinco. Você riu antes da hora." Na sexta seguinte ligaram de novo, com outra voz, e chegaram a sete. Você está treinando uma geração.'); } },
-    { t: 'Ligar de volta às seis da manhã', fx: () => { S('hap', 9); return ok('"Bom dia, aqui é da companhia de água. Encham todos os baldes, que vai faltar." Encheram dezenove. A mãe deles ligou para agradecer: nunca viu os três de pé tão cedo.'); } }
+    { t: 'Ligar de volta às seis da manhã', fx: () => { S('hap', 9); return ok('"Bom dia, aqui é da companhia de água. Encham todos os baldes, que vai faltar." Encheram dezenove. A mãe deles ligou para agradecer: nunca viu os meninos de pé tão cedo.'); } }
   ] });
 cena({ id: 'vh_sebo', min: 65, max: 95, w: 1.2, rei: 1, icon: '📚', dx: 'O seu livro no sebo', title: 'A dedicatória', setup: () => ({ p: one(B.npcs(['ex', 'excon', 'irmao', 'primo', 'amigo', 'filho', 'inimigo']).filter(p => p.age >= 30 && !p.away)) }),
   text: (G, c) => `Num sebo, você abriu um livro ao acaso e reconheceu a letra. Era a sua: "Para ${c.p ? N(c.p) : 'Helena'}, para nunca esquecer." Está à venda por ${R$(P(9))}.`,
   choices: [
     { t: 'Comprar e mandar de novo', fx: (G, c) => { S('hap', 7); if (c.p) B.bond(c.p, 14); B.money(-P(9)); return ok(`Você acrescentou uma linha: "Segunda tentativa." ${c.p ? N(c.p) : 'Helena'} ligou, morrendo de vergonha. Jura que emprestou. Dessa vez, disse, o livro dorme na cabeceira.`); } },
     { t: 'Deixar para outra pessoa achar', fx: () => { S('hap', 7); S('karma', 1); return ok('Você riscou o nome e escreveu: "Para quem abrir, para nunca esquecer." Voltou na semana seguinte. Já tinham levado.'); } },
-    { t: 'Ver o que sublinharam', fx: () => { S('hap', 6); S('int', 1); return ok('Tinha uma frase só, sublinhada três vezes, na página 88. Você leu, fechou o livro e entendeu uma briga de décadas atrás. Comprou só por isso.'); } }
+    { t: 'Ver o que sublinharam', fx: () => { S('hap', 6); S('int', 1); return ok('Tinha uma frase só sublinhada, com força, na página 88. Você leu, fechou o livro e entendeu uma briga de décadas atrás. Comprou só por isso.'); } }
   ] });
 cena({ id: 'vh_fachada', min: 68, max: 98, w: 1.1, icon: '🎨', dx: 'A cor da estação antiga', title: 'Que cor era?',
-  text: () => `Vão restaurar o prédio antigo da estação, e não sobrou nenhuma foto colorida. O arquiteto juntou as pessoas mais velhas do bairro para perguntar a cor original. Já tem três votos para verde, dois para rosa, e uma briga.`,
+  text: () => `Vão restaurar o prédio antigo da estação, e não sobrou nenhuma foto colorida. O arquiteto juntou as pessoas mais velhas do bairro para perguntar a cor original. Já tem um voto para verde, um para rosa, e uma briga.`,
   choices: [
     { t: '"Era amarelo"', fx: () => { S('hap', 7); return ok('Você disse com tanta certeza que os outros começaram a lembrar do amarelo. Pintaram. Rasparam uma parede dos fundos no mês seguinte: era azul. Ficou amarelo, e agora sempre foi.'); } },
-    { t: '"Era azul, mas eu era criança"', fx: () => { S('hap', 9); S('karma', 2); mem('Lembrou a cor da estação', '🎨'); return ok('O arquiteto raspou a parede dos fundos ali mesmo. Azul. A sala inteira ficou quieta, olhando aquele pedacinho do tamanho de um selo. Alguém disse: "O céu era mais baixo."'); } },
+    { t: '"Era azul, mas eu era criança"', fx: () => { S('hap', 9); S('karma', 2); mem('Lembrou a cor da estação', '🎨'); return ok('O arquiteto raspou a parede dos fundos ali mesmo. Azul. A sala ficou quieta, olhando aquele pedacinho do tamanho de um selo. Alguém disse: "O céu era mais baixo."'); } },
     { t: 'Propor um andar de cada cor', fx: () => { S('hap', 8); return ok('O arquiteto riu, depois parou de rir, depois desenhou. A estação ficou verde, rosa e amarela. Vem gente de fora tirar foto, e cada um da reunião aponta para o andar que acertou.'); } }
   ] });
 cena({ id: 'vh_triciclo', min: 66, max: 84, w: 1.2, fis: 1, icon: '🛺', title: 'Triciclo elétrico',
@@ -213,14 +213,14 @@ cena({ id: 'vh_triciclo', min: 66, max: 84, w: 1.2, fis: 1, icon: '🛺', title:
   choices: [
     { t: 'Buzinar e ir', fx: () => { const b = L(0.7); S('hap', 11); if (!b) S('hea', -3); mem('Desceu a ladeira da igreja a trinta e um por hora', '🛺'); return ok(b ? 'Você passou pela praça, pelo guarda e por um enterro, que abriu caminho. Parou sozinh' + o() + ' na porta da padaria. "O de sempre", pediu, com o cabelo para trás.' : 'Você passou pela praça, pelo guarda e pela barraca de melancia. Ralou o cotovelo e ganhou uma melancia, porque ela já estava aberta mesmo.'); } },
     { t: 'Oferecer carona', fx: () => { S('hap', 9); const p = amigo(55); if (p) B.bond(p, 8); return ok(`Cabe uma pessoa no cesto. ${p ? N(p) : 'A vizinha'} foi a primeira, abraçando a bolsa e rezando. Na volta pediu para ir pela descida de novo.`); } },
-    { t: 'Fazer entrega de remédio no bairro', fx: () => { S('hap', 8); S('karma', 3); B.earn(P(2600)); return ok('A farmácia topou. Você conhece todas as campainhas e todas as histórias. A entrega demora quarenta minutos por casa, e ninguém nunca reclamou.'); } }
+    { t: 'Fazer entrega de remédio no bairro', fx: () => { S('hap', 8); S('karma', 3); B.earn(P(2600)); return ok('A farmácia topou. Você conhece todas as campainhas e todas as histórias. A entrega demora quarenta minutos por casa, contando o café.'); } }
   ] });
 cena({ id: 'vh_domino', min: 66, max: 95, w: 1.2, icon: '🕵️', dx: 'As peças de dominó sumidas', title: 'Falta o duplo cinco',
   text: () => `Some uma peça de dominó da praça por semana. Já foram sete. Hoje sumiu o duplo cinco, e a turma está se olhando. Você tem uma suspeita, uma lupa e a tarde livre.`,
   choices: [
     { t: 'Interrogar todo mundo, em separado', fx: () => { S('hap', 8); return ok('Você ouviu oito depoimentos e quatro receitas. Nada sobre a peça, mas agora sabe quem votou em quem desde sempre. Preferia não saber.'); } },
     { t: 'Seguir o pombo', fx: () => { S('hap', 10); mem('Descobriu que o ladrão do dominó era um pombo', '🕊️'); return ok('Era o pombo manco. No telhado da igreja tinha um ninho inteiro calçado com dominó, muito bem nivelado. Vocês deixaram. Compraram outro jogo e, por respeito, põem o duplo cinco no beiral.'); } },
-    { t: 'Confessar, para acabar com a briga', fx: () => { S('hap', 7); S('karma', 2); return ok('Você disse que foi você. Perdoaram em dez minutos. No dia seguinte, outras três pessoas confessaram também. A verdade continua solta por aí.'); } }
+    { t: 'Confessar, para acabar com a briga', fx: () => { S('hap', 7); S('karma', 2); return ok('Você disse que foi você. Perdoaram em dez minutos. No dia seguinte, outras pessoas confessaram também. A verdade continua solta por aí.'); } }
   ] });
 
 // ======================================================================
@@ -229,7 +229,7 @@ cena({ id: 'vh_domino', min: 66, max: 95, w: 1.2, icon: '🕵️', dx: 'As peça
 cena({ id: 'vh_etiqueta', min: 68, max: 95, w: 1.5, rei: 1, cond: () => B.npcs(['filho', 'neto', 'sobrinho']).filter(p => p.age >= 12).length >= 2, icon: '🏷️', dx: 'Etiquetas da herança', title: 'Etiqueta embaixo do vaso', setup: () => { const k = p => 'filho neto sobrinho'.indexOf(p.rel), v = B.shuffle(B.npcs(['filho', 'neto', 'sobrinho']).filter(p => p.age >= 12)).sort((a, b) => k(a) - k(b)); return { p: v[0], q: v[1] }; },
   text: (G, c) => `Limpando a estante, você virou o vaso azul e achou uma etiqueta: "${N(c.p)}". Embaixo do relógio, outra: "${N(c.q)}". Embaixo da cristaleira, as duas, uma por cima da outra.`,
   choices: [
-    { t: 'Trocar todas as etiquetas de lugar', fx: (G, c) => { S('hap', 10); return ok(`No domingo, ${N(c.p)} foi discretamente conferir o vaso e deu com o nome do cachorro. ${N(c.q)} achou, embaixo do relógio: "Eu vi." Ninguém comeu direito, e você nunca se divertiu tanto.`); } },
+    { t: 'Trocar todas as etiquetas de lugar', fx: (G, c) => { S('hap', 10); return ok(`No domingo, ${N(c.p)} foi discretamente conferir o vaso e deu com o nome do carteiro. ${N(c.q)} achou, embaixo do relógio: "Eu vi." O almoço esfriou, e você nunca se divertiu tanto.`); } },
     { t: 'Dar tudo agora, em vida', fx: (G, c) => { B.bond(c.p, 10); B.bond(c.q, 10); S('hap', 8); S('karma', 2); return ok(`O vaso foi com ${N(c.p)}, e o relógio, com ${N(c.q)}. A cristaleira ninguém quis carregar. A sua sala ganhou espaço, e agora dá para ver a planta que estava atrás disso tudo.`); } },
     { t: 'Pôr uma etiqueta em você', fx: (G, c) => { B.bond(c.p, 8); B.bond(c.q, 8); S('hap', 10); return ok(`Você almoçou com uma etiqueta na testa: "Alguém?" ${N(c.p)} e ${N(c.q)} ficaram roxos. Depois disputaram, sério, na escala da semana. Você ficou para a terça e a quinta.`.replace('ficaram roxos', B.gpar2(c.p, c.q, 'ficaram roxos', 'ficaram roxas'))); } }
   ] });
@@ -255,11 +255,11 @@ cena({ id: 'vh_historia', min: 70, max: 98, w: 1.8, cond: () => B.friends().some
     { t: 'Contar junto, um pedaço cada um', fx: (G, c) => { B.bond(c.p, 15); S('hap', 9); mem(`Aprendeu de cor a história do trem de ${N(c.p)}`, '🚂', c.p.id); return ok(`Quando ${N(c.p)} para, você continua de onde parou. Já não dá para saber de quem é a história. Hoje um menino ouviu e perguntou se vocês tinham viajado juntos. Os dois disseram que sim.`.replace('Os dois disseram', B.gpar(c.p, 'Os dois disseram', 'As duas disseram'))); } }
   ] });
 cena({ id: 'vh_garrafa', min: 67, max: 94, w: 1.4, cond: () => B.friends().filter(p => p.age >= 60).length >= 2, icon: '🍾', title: 'A garrafa do último', setup: () => { const v = B.shuffle(B.friends().filter(p => p.age >= 60)); return { p: v[0], q: v[1] }; },
-  text: (G, c) => `No fim de uma festa antiga, você, ${N(c.p)}, ${N(c.q)} e a turma compraram uma garrafa cara, com uma regra: quem ficar por último abre e brinda pelos outros. Hoje ela está na mesa, com pó, e ninguém tira o olho.`,
+  text: (G, c) => `No fim de uma festa antiga, você, ${N(c.p)}, ${N(c.q)} e a turma compraram uma garrafa cara, com uma regra: quem ficar por último abre e brinda pelos outros. Hoje ela está na mesa, com pó, no meio de uma roda de olhos.`,
   choices: [
     { t: 'Abrir agora, com todo mundo', fx: (G, c) => { B.bond(c.p, 12); B.bond(c.q, 12); S('hap', 12); mem('Abriu a garrafa do último antes da hora', '🍾'); return ok(`Tinha virado vinagre. Vocês brindaram assim mesmo, fazendo careta, cada um pelo outro, em voz alta e na cara. Se tivessem esperado, alguém ia beber aquilo sem ter com quem reclamar.`); } },
     { t: 'Trocar o rótulo: "quem ficar por último lava os copos"', fx: (G, c) => { B.bond(c.p, 9); B.bond(c.q, 9); S('hap', 9); return ok(`A regra nova foi aprovada por aclamação. ${N(c.q)} disse que, sendo assim, não tinha pressa nenhuma de ganhar, nem de perder.`); } },
-    { t: 'Guardar de volta e comprar outra', fx: (G, c) => { B.money(-P(60)); B.bond(c.p, 8); B.bond(c.q, 8); S('hap', 8); return ok(`A cara voltou para o armário. A barata foi aberta, e durou quarenta minutos. "Essa é a do penúltimo", batizou ${N(c.p)}. Já marcaram a do antepenúltimo.`); } }
+    { t: 'Guardar de volta e comprar outra', fx: (G, c) => { B.money(-P(60)); B.bond(c.p, 8); B.bond(c.q, 8); S('hap', 8); return ok(`A cara voltou para o armário. A barata foi aberta, e não chegou ao café. "Essa é a do penúltimo", batizou ${N(c.p)}. Já marcaram a do antepenúltimo.`); } }
   ] });
 cena({ id: 'vh_lata', min: 65, max: 96, w: 1.3, icon: '🥫', dx: 'O seu envelope de criança', title: 'A lata da turma',
   text: G => `Uma obra na escola achou uma lata enterrada em ${G.birthYear + 8} por uma turma de 8 anos. Dentro, trinta envelopes: "Para eu abrir quando for velho." Um deles tem o seu nome, com uma letra virada ao contrário.`,
@@ -303,7 +303,7 @@ cena({ id: 'vh_pris1', prison: true, min: 65, max: 100, w: 2, icon: '🗝️', d
     { t: 'Dizer que, se soubesse, não estava ali', fx: () => { S('hap', 5); return 'Riram, e ninguém saiu da fila. "É por isso mesmo", disse o primeiro. "Quem acertou tudo não sabe explicar."'; } }
   ] });
 cena({ id: 'vh_pris2', prison: true, min: 65, max: 100, w: 2, icon: '🍅', title: 'Um tomateiro no pátio',
-  text: () => `Numa rachadura do pátio, onde bate sol das onze ao meio-dia, nasceu um tomateiro. Ninguém plantou. O guarda mandou arrancar até sexta. Hoje é terça, e você é a única pessoa ali que já teve horta.`,
+  text: () => `Numa rachadura do pátio, onde bate sol das onze ao meio-dia, nasceu um tomateiro. Veio por conta própria. O guarda mandou arrancar até sexta. Hoje é terça, e você é a única pessoa ali que já teve horta.`,
   choices: [
     { t: 'Pedir ao guarda até a primeira fruta', fx: () => { S('hap', 8); B.skill('jardinagem', 5); return ok('Ele deu um mês. Vieram dois tomates. Um foi dividido em quarenta, com uma régua. O outro você deixou na mesa do guarda, sem bilhete.'); } },
     { t: 'Mudar para um balde de tinta', fx: () => { S('hap', 7); B.skill('jardinagem', 5); return ok('O balde anda pelo pátio atrás do sol, empurrado por quem estiver mais perto. Tem gente que nunca cuidou de nada na vida e pergunta por ele antes de dormir.'); } },

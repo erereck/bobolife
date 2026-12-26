@@ -122,6 +122,7 @@ const historia = C.historia = (G = B.G, ate = G.year, lite) => {
   const s = st(G), out = [], vistos = new Set(), ditos = new Set(), agora = ate >= G.year;
   const add = (id, k, tk, dado, o, w, titulo, y, nd) => { if (vistos.has(id)) return; vistos.add(id); const F = T.OB[tk]; const l = Array.isArray(F) ? F : [F], h0 = hash(id + s.s); let t = ''; for (let z = 0; z < l.length; z++) { try { t = l[(h0 + z) % l.length](dado || {}); } catch (e) { t = ''; } if (t && !ditos.has(t.replace(/\d+/g, '#'))) break; } ditos.add(t.replace(/\d+/g, '#')); out.push({ id, k, o: o || {}, t: titulo, s: t, w, y, nd: nd || (/^(O|A|Os|As) /.test(titulo) ? lcf(titulo) : titulo) }); };
   const M = (G.moments || []).filter(m => m.year <= ate), P2 = id => G.npcs.find(p => p.id === id), acha = re => { for (const m of M) { const q = re.exec(m.t); if (q) return [m, q]; } return null; };
+  if (B.sys.atelie && B.sys.atelie.naCasa) B.sys.atelie.naCasa(G, ate).forEach(q => add(q.id, q.k, q.tk, q.dado, q.o, q.w, q.t, q.y)); // os quadros que você pintou (atelie.js)
   // casamentos
   const div = {}; for (const m of M) { const q = /^Divorciou-se de (.+?)$/.exec(m.t); if (q) (div[q[1]] = div[q[1]] || []).push(m.year); }
   let nCas = 0;
@@ -177,7 +178,7 @@ const historia = C.historia = (G = B.G, ate = G.year, lite) => {
   // família grande, bichos que já foram, relíquias
   seguro(() => { const f = (((G.ar || {}).s || {}).ft || []).filter(x => x.y <= ate).pop(); if (f && f.q && f.q.length > 1) add('turma', 'turma', 'turma', { y: f.y, l: f.l || 'família' }, { l: lug(String(f.l || 'praia')), p: f.q.slice(0, 13).map(x => decAv(String(x[1] || 'm0000000'), x[2] || 30)) }, 92, 'O encontrão da família', f.y, 'a foto do encontrão'); });
   G.npcs.filter(p => p.rel === 'pet' && p.alive === false && (PSP[p.species] || /Papagaio|Calopsita|Porquinho|Furão|Capivara/i.test(p.species || '')) && (p.deathYear ?? ate) <= ate && ate - (p.deathYear ?? ate) < 45).slice(-2).forEach((p, i) => add('urna:' + p.id, 'urna', 'urna', { n: p.first, y: p.deathYear ?? ate, a: B.anos(p.age || 1), g: p.g }, { c: ['#5f8fa8', '#a8705f', '#7a9a5f'][hash(p.id) % 3] }, 62 - i * 8, p.first, p.deathYear, `a urna de ${p.first}`));
-  const RK = { relogio: 'relogio', anel: 'anel', coxinha: 'coxinha', caderno: 'caderno', violao: 'violao', radio: 'radio', terco: 'terco', espada: 'espada', costura: 'costura', panela: 'panela', foto: 'fotopb', chapeu: 'chapeu', moeda: 'moeda', bule: 'bule', lps: 'lps' };
+  const RK = { relogio: 'relogio', anel: 'anel', coxinha: 'coxinha', caderno: 'caderno', violao: 'violao', radio: 'radio', terco: 'terco', espada: 'espada', costura: 'costura', panela: 'panela', foto: 'fotopb', chapeu: 'chapeu', moeda: 'moeda', bule: 'bule', lps: 'lps', xp_ilha: 'sapatinho', xp_trem: 'maleta', xp_balao: 'fotopb', xp_rio: 'chapeu', xp_caverna: 'pedra', xp_museu: 'fossil' };
   seguro(() => { B.sys.heirloom.list(G).slice(0, 4).forEach((r, i) => { const h = Array.isArray(r.story) ? r.story[r.story.length - 1] : ''; add('rel:' + r.id, RK[r.k] || 'caderno', 'relicario', { t: cap(r.n), s: String((typeof h === 'string' && h.length > 8 ? h : h && h.t) || `Está na família desde ${r.y0}.`).replace(/^\d{4} · /, '') }, {}, 75 - i * 6, cap(r.n), r.y0, r.nl ? `${r.a || 'o'} ${r.nl}` : null); }); });
   // música de quarto, robô, coisas do futuro
   const sk = G.skills || {}, ag = ate - G.birthYear;
@@ -209,7 +210,8 @@ const idUnico = svg => String(svg).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s
 const geladeira = (G, ate = G.year) => {
   const l = [], s = st(G); const ks = G.npcs.filter(p => ['filho', 'neto'].includes(p.rel) && p.alive !== false).map(p => ({ p, a: idadeEm(G, p, ate) })).filter(x => x.a >= 3 && x.a <= 12).sort((a, b) => a.a - b.a);
   if (G.me.age < 12 && ate >= G.year && G.me.age >= 3) ks.push({ p: G.me, a: G.me.age });
-  ks.slice(0, 3).forEach(({ p, a }) => l.push({ k: 'des', id: 'gd:' + p.id, v: hash(p.id + (ate >> 1)) % 5, s: hash(p.id + ate), n: p.first, a: B.anos(a), eu: p === G.me }));
+  const dz = B.sys.atelie && B.sys.atelie.naGeladeira && B.sys.atelie.naGeladeira(G, ate); if (dz) { l.push({ k: 'des', id: 'gdz', dz: dz.d, v: 0, s: 1, n: G.me.first, a: B.anos(dz.a), eu: true }); const i = ks.findIndex(x => x.p === G.me); if (i >= 0) ks.splice(i, 1); } // o desenho de verdade, feito com o dedo
+  ks.slice(0, dz ? 2 : 3).forEach(({ p, a }) => l.push({ k: 'des', id: 'gd:' + p.id, v: hash(p.id + (ate >> 1)) % 5, s: hash(p.id + ate), n: p.first, a: B.anos(a), eu: p === G.me }));
   (G.moments || []).filter(m => m.year <= ate && /^Viajou (pra|para|pro) /.test(m.t)).slice(-3).forEach((m, i) => { const n = m.t.replace(/^Viajou (pra|para|pro)( as| os| o| a)? /, '').replace(/ \(.*?\)/, ''); l.push({ k: 'ima', id: 'gi:' + m.year, v: lug(m.t), n }); });
   l.push({ k: 'bol', id: 'gb' }); return l;
 };
@@ -235,7 +237,7 @@ const dadosCena = C.dados = (G = B.G, o = {}) => {
   if (prov) { if (prov[0] === 'parede') { d.par = prov[1]; d.parA = 0; } else if (prov[0] === 'quadro') d.quadro = [prov[1]].concat(q.filter(x => x !== prov[1])).slice(0, MAXQ[L.t] || 2); else if (prov[0] === 'enfeite') d.enfeite = [prov[1]].concat(e.filter(x => x !== prov[1])).slice(0, MAXE[L.t] || 2); else d.pz = Object.assign({}, pz, { [prov[0]]: [prov[1], prov[2] || 0, prov[3] || ''] }); }
   const temGel = ['sala', 'quiti'].includes(L.t);
   d.ob = H.map(x => ({ id: x.id, k: x.k, o: s.qb[x.id] ? Object.assign({}, x.o, { qb: 1 }) : x.o }));
-  if (!temGel && C.daSala(L.t)) { const g0 = geladeira(G).filter(x => x.k === 'des'); if (g0.length) d.ob.splice(Math.min(5, d.ob.length), 0, { id: 'muralc', k: 'mural', o: { s: g0[0].v } }); }
+  if (!temGel && C.daSala(L.t)) { const g0 = geladeira(G).filter(x => x.k === 'des'); if (g0.length) d.ob.splice(Math.min(5, d.ob.length), 0, { id: 'muralc', k: 'mural', o: { s: (g0.find(x => !x.dz) || g0[0]).v } }); }
   if (temGel) { d.gel = geladeira(G); d.apx = !!(G.moments || []).find(m => /geladeira apaixonada/i.test(m.t)); }
   d.chin = chinelos(G, L); d.pets = (L.t === 'cela' ? [] : petsC(G)).map((p, i) => ({ s: bicho(p), c: hash(p.id) % 5, i: p.id })).filter(p => p.s);
   d.marcas = L.t === 'sala' ? marcasDe(G, nmin(G), G.year).map(m => ({ c: m.c, h: m.h.map(x => x[1]) })) : [];
@@ -279,6 +281,8 @@ const fala = C.fala = (G, id) => {
   if (id === 'rabisco') { const n = s.gz ? s.gz[1] : ''; return p('Arte na parede', (s.gz && s.gz[2] ? T.FIXO.rabiscom : T.FIXO.rabisco)({ n }), s.gz && !s.gz[2] ? [['Pôr moldura · ' + B.fmt(P(45)), () => { if (!B.pay(P(45))) return semGrana(P(45)); s.gz[2] = 1; toca(G); return { toast: `A arte de ${n} ganhou moldura`, icon: '🖼️' }; }], ['Limpar', () => { delete s.gz; toca(G); return { toast: 'Saiu quase tudo', icon: '🧽' }; }]] : []); }
   if (id === 'gel') return p('Bilhete na geladeira', bilhete(G));
   if (/^g[dib]/.test(id)) { const g = geladeira(G).find(x => x.id === id); if (!g) return p('A geladeira', bilhete(G)); const tk = { des: g.eu ? 'meudes' : 'des', ima: 'ima', bol: 'bol' }[g.k]; return p({ des: 'Desenho na geladeira', ima: 'Ímã de viagem', bol: 'O boleto' }[g.k], pica(T.OB[tk], id + s.s)({ n: g.n, a: g.a })); }
+  if (id === 'gdz') { const g = G.dz && G.dz.gl; return p('O seu desenho', g ? `Aos ${B.anos(g.a)}, você desenhou isto. ${g.v[0][1]} garante: “${g.v[0][2]}”.${g.rp ? '' : ' Ninguém perguntou o que era.'}` : '', [['Ver de perto', () => B.ui.push(B.sys.atelie.viewGeladeira)]]); }
+  if (/^dz:/.test(id)) { const h = historia(G, G.year, true).find(x => x.id === id), o = G.dz && G.dz.ob.find(x => 'dz:' + x.i === id); return h && o ? p(h.t, h.s, [['Ver de perto', () => B.ui.push(B.sys.atelie.viewObra(o.i))], ['Tirar da parede', () => { o.on = 'g'; toca(G); return { toast: 'Voltou para o ateliê', icon: '🎨' }; }]]) : p('', ''); }
   if (id === 'muralc') return p('Desenhos da família', pica(T.OB.mural, s.s));
   if (/^pet/.test(id)) { const x = B.npc(id.slice(3)); return x ? p(x.first, pica(x.g === 'f' ? T.PETF : T.PET, x.id + G.year)(x)) : p('', ''); }
   const h = historia(G, G.year, true).find(x => x.id === id); if (!h) return p('', '');
@@ -397,7 +401,7 @@ const viewTudo = () => {
 const GOS = ['v', 'm', 'p', 'b', 'x'];
 const gostoDe = p => (p.age > 58 && hash(p.id) % 3 ? 'v' : GOS[hash(p.id + 'g') % 5]);
 const OPOSTO = { v: 'm', m: 'x', p: 'v', b: 'm', x: 'm' };
-const convid = G => { const L = lugar(G), aqui = new Set(morando(G, L.t).map(p => p.id)), ord = { mae: 1, pai: 1, filho: 2, irmao: 3, amigo: 4, neto: 5, sogro: 3, sogra: 3, avo: 2, namorado: 2, ex: 6, chefe: 7, primo: 5, tio: 5 }; return G.npcs.filter(p => p.alive && !p.away && !aqui.has(p.id) && ord[p.rel] && p.age >= 5).sort((a, b) => ord[a.rel] - ord[b.rel] || (b.bond || 0) - (a.bond || 0)).slice(0, 12); };
+const convid = G => { const L = lugar(G), aqui = new Set(morando(G, L.t).map(p => p.id)), ord = { mae: 1, pai: 1, filho: 2, irmao: 3, amigo: 4, neto: 5, sogro: 3, sogra: 3, avo: 2, namorado: 2, ex: 6, chefe: 7, primo: 5, tio: 5 }; return G.npcs.filter(p => p.alive && !p.away && !aqui.has(p.id) && ord[p.rel] && p.age >= 5 && (G.me.age > 17 || ord[p.rel] < 6 && p.rel !== 'namorado')).sort((a, b) => ord[a.rel] - ord[b.rel] || (b.bond || 0) - (a.bond || 0)).slice(0, 12); };
 const comenta = C.comenta = (G, p) => {
   const s = st(G), c = cena(G, { hr: 0 }), ids = new Set(c.hits.map(h => h.id)), gs = gostoDe(p), V = T.VIS, out = [], op = [], u = (k, l, a) => B.freshPick('dc_' + k, l)(a), u0 = (k, l) => B.freshPick('dc_' + k, l), fam = ['mae', 'pai', 'filho', 'irmao', 'avo', 'neto'].includes(p.rel);
   const qt = !C.daSala(lugar(G).t); out.push(qt ? u('chq', V.chegaq, { n: p.first }) : u(fam ? 'chf' : 'ch', fam ? V.chegaf : V.chega, { n: p.first }));
@@ -512,11 +516,11 @@ const salva = C.salva = async G => {
       const im = await carrega(L[i].svg), y = top + i * (H + lg), a = `${L[i].c.y} · ${B.anos(L[i].c.a)}`; x.drawImage(im, 0, y, W, H); x.fillStyle = '#26232f'; x.font = `800 30px ${F}`; x.fillText(a, 28, y + H + 42); const w = x.measureText(a).width; x.font = `600 24px ${F}`; x.fillStyle = '#7a6d5a'; let t = L[i].c.n; while (x.measureText(t).width > W - w - 90 && t.length > 6) t = t.slice(0, -2); x.fillText(t, 28 + w + 18, y + H + 42);
       x.fillStyle = '#3c3648'; const ls = ['']; for (const p of legDec(G, L, i).split(' ')) { const u = ls[ls.length - 1]; if (x.measureText(u + ' ' + p).width > W - 60 && u) ls.push(p); else ls[ls.length - 1] = u ? u + ' ' + p : p; } if (ls.length > 2) ls[1] = ls[1].replace(/[,.]?$/, '…'); ls.slice(0, 2).forEach((q, n) => x.fillText(q, 28, y + H + 74 + n * 29));
     }
-    x.textAlign = 'center'; x.fillStyle = '#7a6d5a'; x.font = `800 26px ${F}`; x.fillText('BoboLife', W / 2, HH - 24);
+    x.textAlign = 'center'; x.fillStyle = '#7a6d5a'; x.font = `800 34px ${F}`; x.fillText(B.MARCA, W / 2, HH - 24);
     const nome = `bobolife-casa-${String(G.me.first).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')}.jpg`, blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); let file = null; const u = URL.createObjectURL(blob);
     try { file = new File([blob], nome, { type: 'image/jpeg' }); } catch (e) { file = null; } const a = document.createElement('a'); a.href = u; a.download = nome; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
     const pode = !!(file && navigator.canShare && navigator.share && seguro(() => navigator.canShare({ files: [file] }), false)); const i = await UI().modal({ icon: '', title: 'A casa, década a década', html: `<div style="height:42vh;overflow:auto;border-radius:12px"><img src="${u}" alt="Tira com todas as salas" style="display:block;width:100%"></div><p style="margin-top:10px">Se o download não começou, segure o dedo na imagem.</p>`, choices: pode ? [{ t: 'Compartilhar' }, { t: 'Fechar' }] : [{ t: 'Fechar' }] });
-    if (pode && i === 0) try { await navigator.share({ files: [file], title: 'A casa de ' + nm }); } catch (e) { } setTimeout(() => URL.revokeObjectURL(u), 8000);
+    if (pode && i === 0) try { await navigator.share({ files: [file], text: B.convida('🏠 A casa de ' + nm + ', década a década.') }); } catch (e) { } setTimeout(() => URL.revokeObjectURL(u), 8000);
   } catch (e) { console.error('comodo imagem', e); UI().toast('Não consegui gerar a imagem.', '⚠️'); }
 };
 
@@ -543,7 +547,7 @@ C.vira = vira;
 B.on('newLife', (G, her, old) => {
   G.dc = null; const s = st(G);
   if (her && old) seguro(() => {
-    const os = st(old), G0 = B.G; let l = []; B.G = old; try { l = historia(old, old.year, true).filter(o => !os.x[o.id] || os.x[o.id] === 1).filter(o => !/^(rel:|fil:|net|pais|desk|brin|bolak|banda|skt|obra|robo|aqua|gaio|andador|marca|flam|cadroupa|figu|pote)/.test(o.id)).sort((a, b) => b.w - a.w); } finally { B.G = G0; }
+    const os = st(old), G0 = B.G; let l = []; B.G = old; try { l = historia(old, old.year, true).filter(o => !os.x[o.id] || os.x[o.id] === 1).filter(o => !/^(rel:|fil:|dz:|net|pais|desk|brin|bolak|banda|skt|obra|robo|aqua|gaio|andador|marca|flam|cadroupa|figu|pote)/.test(o.id)).sort((a, b) => b.w - a.w); } finally { B.G = G0; }
     const jaF = new Set(), nm = old.me.first, c = l.slice(0, 7).map(o => ({ k: o.k, o: limpa(o), t: o.t, n: o.nd, s: /^her:/.test(o.id) ? o.s.replace(/^Era de [^.]+\. /, '') : outroOlhar(o, nm, jaF), de: /^her:/.test(o.id) ? (os.hr[+o.id.slice(4)] || {}).de : undefined }));
     if (c.length) { if (c.length <= 3) s.hr = c.map(x => Object.assign(x, { de: x.de || nm })); else s.hp = { y: G.year, de: nm, l: c }; }
     if (G.home && old.home === G.home && G.me.age >= 18) { s.p = JSON.parse(JSON.stringify(os.p || {})); s.q = (os.q || []).slice(0, 8); s.s = os.s; s.ky = os.ky; s.k = keyOf(G); s.kt = lugar(G).t; if (os.gz) s.gz = os.gz.slice(); if (os.bt != null) s.bt = os.bt; }

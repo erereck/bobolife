@@ -3,6 +3,7 @@
 (function () {
 const B = window.B;
 const cat = G => { const d = G.job && B.jobDef(G.job.id); return d ? d.cat : ''; };
+const consultorio = G => !!G.job && /^(cuidador_idosos|agente_saude|dermatologista|psiquiatra|dentista|farmaceutico|veterinario|nutricionista|psicologo|personal_trainer)$/.test(G.job.id);
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp(j.perf + d); };
 const C = () => B.G.career || {};
 // menor de idade: contrato e cachê passam pelos pais (o core já guarda parte na poupança)
@@ -12,7 +13,7 @@ const kidNota = () => (B.age() < 18 ? ' (Como você é menor de idade, seus pais
 B.ev({ id: 'x_plantao', min: 20, max: 75, p: 0.18, once: false, cond: G => cat(G) === 'Saúde', icon: '🚑', title: 'Plantão caótico',
   text: 'Plantão de 24 horas. Chegou um paciente que engoliu um controle remoto "sem querer".',
   choices: [
-    { t: 'Resolver com calma e técnica', fx: () => { perf(6); B.stat('hea', -2); return { t: 'Você salvou o paciente e o controle. Ele já está zapeando de novo.', c: 'good' }; } },
+    { t: 'Resolver com calma e técnica', fx: G => { perf(6); B.stat('hea', -2); return { t: consultorio(G) ? 'Você chamou a ambulância e segurou a mão dele até ela chegar. No caminho, ele mudou de canal duas vezes.' : 'Você salvou o paciente e o controle. Ele já está zapeando de novo.', c: 'good' }; } },
     { t: 'Chamar o especialista', fx: () => { perf(1); return 'O especialista chegou 3 horas depois, mas resolveu. Ninguém morreu, todo mundo cansou.'; } },
     { t: 'Fingir que é fim de turno', fx: () => { perf(-8); B.stat('karma', -3); return { t: 'O chefe da equipe viu você saindo de fininho. Advertência na sua ficha funcional.', c: 'bad' }; } }
   ] });
@@ -89,7 +90,7 @@ B.ev({ id: 'x_tcc', min: 20, max: 40, p: 0.7, cond: G => { const m = B.majorDef(
   ] });
 B.ev({ id: 'x_greve', min: 17, max: 30, p: 0.08, cond: G => G.edu.stage === 'facul' && G.edu.public, icon: '📢',
   fx: () => { B.stat('hap', 3); return 'Os professores da federal entraram em greve. Você ganhou 3 meses de "férias" e um calendário bagunçado.'; } });
-B.ev({ id: 'x_calourada', min: 17, max: 30, p: 0.25, once: false, cond: G => G.edu.stage === 'facul', icon: '🎉',
+B.ev({ id: 'x_calourada', min: 18, max: 30, p: 0.25, once: false, cond: G => G.edu.stage === 'facul', icon: '🎉',
   fx: () => { B.stat('hap', 4); return B.pick(['A calourada teve banda cover, cerveja quente e muito amor.', 'Você foi à festa da Atlética e acordou com um apito no bolso.', 'A festa à fantasia do curso teve 14 pessoas vestidas de "Onde Está o Bobo?".']); } });
 
 // ---------- pets ----------
@@ -160,7 +161,7 @@ B.ev({ id: 'x_debate', min: 18, max: 90, p: 0.35, once: false, cond: G => C().po
   ] });
 const SPElection = G => B.sys.special && B.sys.special.OFFICES && B.sys.special.OFFICES.some(o => G.year % 4 === o.cyc);
 B.ev({ id: 'x_mandato', min: 18, max: 95, p: 0.2, once: false, cond: () => C().pol && C().pol.office, icon: '🏛️', title: 'Pressão no gabinete',
-  text: 'Um empresário te oferece um "presente" em troca de um voto favorável num projeto.',
+  text: () => `Um empresário te oferece um "presente" em troca de ${/prefeito|governador|presidente/.test(C().pol.office) ? 'uma assinatura sua num contrato' : 'um voto favorável num projeto'}.`,
   choices: [
     { t: 'Recusar e denunciar', fx: () => { C().pol.pop = B.clamp(C().pol.pop + 8); B.stat('karma', 8); B.fame(2); return { t: 'Você denunciou o esquema e virou símbolo de honestidade. Aprovação nas alturas!', c: 'good' }; } },
     { t: 'Aceitar o "presente"', fx: () => { const v = B.price(B.rand(100000, 900000)); B.money(v); B.stat('karma', -12); C().pol.corrupt = (C().pol.corrupt || 0) + 1; if (B.sys.politica) B.sys.politica.propina(v); return { t: `Você recebeu ${B.fmt(v)} dentro de um urso de pelúcia. O urso nunca mais fechou o zíper.`, c: 'bad' }; } },

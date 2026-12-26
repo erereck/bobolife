@@ -333,7 +333,7 @@ X.ACASO = {
   caixa: { onde: ['gar', 'qua'], ic: '🧰', h: 'Faltou uma peça',
     t: ['Faltou uma peça no protótipo. Ela existe, custa caro e só vende em caixa de quinhentas.', 'O projeto parou por causa de uma peça de quatro centavos com frete de duzentos.', 'A loja de peças fechou. O dono se aposentou e levou com ele a única pessoa que sabia o nome da peça.'],
     op: [['Comprar a caixa de quinhentas', 'cu', ['Chegaram as quinhentas. Sobraram 499, que hoje seguram portas, mesas e um casamento.', 'Você comprou. Era do outro lado.'], { cu: 700, pr: 8 }],
-      ['Improvisar com um clipe', '', ['O clipe funcionou melhor que a peça. Você nunca vai contar isso para a loja.', 'O clipe aguentou. Você colou um bilhete: "provisório". Ele está lá até hoje.'], { pr: 5, q: -2 }],
+      ['Improvisar com um clipe', '', ['O clipe funcionou melhor que a peça. Você nunca vai contar isso para a loja.', 'O clipe aguentou. Você colou um bilhete: "provisório". O bilhete já amarelou.'], { pr: 5, q: -2 }],
       ['Desmontar o liquidificador', '', ['O liquidificador doou uma peça e a dignidade. A vitamina, a partir daí, foi com garfo.', 'A peça serviu. O que sobrou do liquidificador faz um barulho novo.'], { pr: 7, q: 1, hap: -1 }]], a: 1 },
   corte: { onde: ['emp'], ic: '📉', h: 'Cortaram o orçamento',
     t: ['A diretoria cortou o orçamento do seu projeto e elogiou muito o projeto.', 'O financeiro perguntou se a invenção podia ser "a mesma, só que sem as peças".', 'Trocaram o seu laboratório por uma sala de inovação. Ela tem um puff e nenhuma tomada.'],
@@ -356,7 +356,7 @@ X.ACASO = {
       ['Pagar um lanche', '', [c => `Um pastel e um caldo de cana. ${c.OEst} disse que estava ótimo e anotou a data.`, c => `Você pagou o lanche. ${c.OEst} guardou o guardanapo, por algum motivo.`], { pr: 12, q: 4 }],
       ['Dizer que era o seu plano', '', [c => `Você disse "exatamente como eu calculei". ${c.OEst} olhou para o café no chão e não falou nada.`, c => `Você assumiu a descoberta com muita naturalidade. ${c.OEst} pediu para mudar de sala.`], { pr: 12, q: 4, karma: -5, mag: 1 }]], a: 1 },
   pivo: { onde: ['gar', 'uni', 'emp', 'qua'], ic: '🔀', h: 'Deu certo, mas em outra coisa', inv: 1,
-    t: [c => `O protótipo não resolve ${c.oProb}. Em compensação, resolveu ${c.oNovo}, que ninguém tinha pedido.`, c => `Nos testes, ${c.N} falhou em tudo o que devia fazer. Mas ${c.oNovo} acabou. Coincidência não é.`],
+    t: [c => `O protótipo não resolve ${c.oProb}. Em compensação, resolveu ${c.oNovo}, que nem estava no projeto.`, c => `Nos testes, ${c.N} falhou em tudo o que devia fazer. Mas ${c.oNovo} acabou. Coincidência não é.`],
     op: [[c => `Mudar de problema: virou ${c.nNovo}`, '', [c => `Você riscou o título no caderno e escreveu outro: ${c.nNovo}. Metade da ciência foi feita assim.`, c => `Acaba de nascer ${c.nNovo}. Você vai dizer que era o plano desde o começo.`], { piv: 1, pr: 10, q: 8 }],
       ['Insistir na ideia original', '', ['Você insistiu. O protótipo entendeu o recado e passou a fazer mal as duas coisas.', 'Teimosia também é método. Você voltou para a bancada, sem olhar para trás.'], { pr: 2, q: 3 }]], a: 1 },
   bum: { onde: ['gar', 'uni', 'emp', 'qua'], ic: '💥', h: 'O protótipo fez "tec"',
@@ -385,7 +385,7 @@ X.ACASO = {
   esquec: { onde: ['gar', 'uni', 'emp', 'qua'], ic: '📓', h: 'Sumiu o caderno do projeto',
     t: ['Sumiu o caderno com todas as anotações do projeto. O último a ver foi você, que não viu.', 'O caderno do projeto caiu na feijoada. As páginas 12 a 40 agora têm louro.'],
     op: [['Refazer de memória', '', ['Você refez de memória e, sem querer, corrigiu dois erros.', 'Você refez tudo. O caderno apareceu no dia seguinte, com cara de quem não fez nada.'], { pr: -3, q: 6 }],
-      ['Seguir sem ele', '', ['Sem caderno, vai no instinto. O instinto pediu mais cola.', 'Você seguiu sem anotar nada. Se der certo, ninguém vai saber por quê.'], { pr: 4, q: -4 }]], a: 1 }
+      ['Seguir sem ele', '', ['Sem caderno, vai no instinto. O instinto pediu mais cola.', 'Você seguiu sem anotar nada. Se der certo, vai ter que chamar de sorte.'], { pr: 4, q: -4 }]], a: 1 }
 };
 
 // trabalhar no projeto (até duas vezes por ano)
@@ -490,7 +490,7 @@ X.TESTE = [
   (N, d) => `Depois do teste d${N}, você escreveu no caderno: ${d}.`,
   (N, d) => `Dia de teste d${N}. Funcionou, e ${d}.`,
   (N, d) => `O teste d${N} foi um sucesso, tirando um detalhe: ${d}.`,
-  (N, d) => `Você ligou ${N}, deu três passos para trás e anotou: ${d}.`
+  (N, d) => `Você ligou ${N}, deu um passo prudente para trás e anotou: ${d}.`
 ];
 X.CONSERTA = [
   'Você consertou o defeito. Levou meses, e agora ninguém vai saber que ele existiu, o que é uma pena.',
@@ -513,7 +513,7 @@ X.RECURSO = [
 // ======================================================================
 X.VENDA = {
   0: [c => `${c.Nc} chegou às lojas e ficou lá. Venderam-se ${c.v}, e ${c.pares} foram para a sua família.`, c => `Saiu o balanço d${c.N}: ${c.v} vendid${c.x === 'a' ? 'as' : 'os'}, com três devoluções e um bilhete de "coragem".`, c => `${c.Nc} encalhou. O dono da loja usa um para segurar a porta e diz que segura muito bem.`, c => `Ninguém comprou ${c.N}. Quer dizer, ${c.v} pessoas compraram, e uma ligou para saber como desliga.`, c => `A loja pôs ${c.N} na vitrine e, em março, na vitrine de trás.`, c => `${c.Nc} foi parar na seção de presente para cunhado. Nem lá.`, c => `A fábrica ligou para dar parabéns pel${c.N} e, no mesmo telefonema, para avisar que parou de fazer.`],
-  1: [c => `${c.Nc} encontrou o seu público: umas ${c.v} pessoas, muito educadas, que se conhecem todas pelo nome.`, c => `${c.Nc} vende pouco, mas vende sempre. Ninguém sabe explicar quem compra em agosto.`, c => `Uma loja de ferragens do interior pediu mais uma caixa d${c.N}. Depois pediu outra. Você não perguntou nada.`, c => `${c.Nc} pegou numa cidade só. Lá tem em toda casa, e ninguém de fora entende.`, c => `Um grupo de ${c.v} pessoas não vive sem ${c.N}. Fazem encontro anual, com crachá.`, c => `${c.Nc} vendeu ${c.v} no primeiro ano, quase tudo para a mesma rua.`],
+  1: [c => `${c.Nc} encontrou o seu público: umas ${c.v} pessoas, muito educadas, que se conhecem todas pelo nome.`, c => `${c.Nc} vende pouco, mas vende sempre. O mistério é quem compra em agosto.`, c => `Uma loja de ferragens do interior pediu mais uma caixa d${c.N}. Depois pediu outra. Você não perguntou nada.`, c => `${c.Nc} pegou numa cidade só. Lá tem em toda casa, e ninguém de fora entende.`, c => `Um grupo de ${c.v} pessoas não vive sem ${c.N}. Fazem encontro anual, com crachá.`, c => `${c.Nc} vendeu ${c.v} no primeiro ano, quase tudo para a mesma rua.`],
   2: [c => `${c.Nc} virou moda. De repente todo mundo tem, e ${c.e}.`, c => `Aconteceu: ${c.N} esgotou. No ônibus, duas pessoas discutiam qual cor é melhor. Você só fez uma.`, c => `${c.Nc} virou o presente do Natal. A sua família ganhou nove.`],
   3: [c => `${c.Nc} mudou o país. Tem na escola, no hospital e na casa da sogra, e ${c.e}.`, c => `Já não se vive sem ${c.N}. Você viu num filme, e ninguém no cinema achou estranho.`]
 };

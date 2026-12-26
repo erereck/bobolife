@@ -54,7 +54,7 @@ const PRED = /apart|apto|quitinete|kitnet|flat|cobertura|studio|estúdio|loft/i;
 // Mesmo campo (G.paisPredio) e mesma regra que adults.js usa.
 const CAPS = /São Paulo|Rio de Janeiro|Belo Horizonte|Salvador|Recife|Fortaleza|Porto Alegre|Curitiba|Brasília|Lisboa|Nova York/;
 const paisPredio = G => { if (typeof G.paisPredio !== 'boolean') G.paisPredio = B.chance(CAPS.test(G.city || '') ? 0.6 : 0.35); return G.paisPredio; };
-HM.paisPredio = (G = B.G) => !!(G && paisPredio(G));
+HM.paisPredio = (G = B.G) => !!(G && !palacio(G) && paisPredio(G));
 // quem está no mesmo país que você. O par está sempre junto; quem você deixou na terra natal liga por vídeo.
 // Morando fora: os filhos que vieram com você (menores na mudança) ou nasceram lá, quem é de lá e quem você conheceu depois de chegar.
 const PARES = ['conjuge', 'noivo', 'namorado'], AMIGOS = ['amigo', 'melhoramigo', 'colega', 'ficante', 'mentor', 'vizinho'];
@@ -114,7 +114,7 @@ const kindLine = (G, nb, arr) => cap(kindN(nb, G)) + ({
   fofoca: arr ? ' de carteirinha: já sabia seu nome, sua profissão e seu signo antes mesmo de desencaixotar a própria mudança.' : ' de carteirinha: já sabia seu nome, sua profissão e seu signo antes de você descarregar a última caixa.',
   barulho: ' de nascença: na primeira noite, ligou o liquidificador à meia-noite e cantou sertanejo no chuveiro até 1h.',
   prest: ' até demais: apareceu com bolo de fubá, uma caixa de ferramentas e a oferta de "dar uma olhadinha" no seu chuveiro.',
-  sindico: predio(G) ? ': te entregou em mãos o regulamento interno, 48 páginas, com marca-texto nas partes que você "certamente vai descumprir".' : ': mediu a sua calçada com trena e anotou tudo numa cadernetinha.'
+  sindico: predio(G) ? ': te entregou em mãos o regulamento interno, 48 páginas, com marca-texto nas partes que você "certamente vai descumprir".' : ': mediu a sua calçada com trena e tirou foto do rodapé.'
 })[nb.kind];
 const CATS = [['Bigode', 'm'], ['Biscoito', 'm'], ['Cacau', 'm'], ['Tigrado', 'm'], ['Chico', 'm'], ['Paçoca', 'f'], ['Sardinha', 'f'], ['Bolacha', 'f'], ['Princesa', 'f'], ['Pipoca', 'f']];
 const mkNb = G => {
@@ -289,7 +289,7 @@ B.on('year', G => {
     // a casa largada aparece no diário de tempos em tempos (no máximo a cada 7 anos), sem repetir a frase na mesma vida até esgotar
     if (G.year - (s.lgY || 0) >= 7 && B.chance(0.35)) {
       s.lgY = G.year;
-      const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou três portas e apagou duas luzes. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e ninguém teve coragem de procurar. A casa está pedindo socorro.'];
+      const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou a porta dos quartos e trocou a lâmpada por uma mais fraca. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e a expedição foi adiada por falta de voluntários. A casa está pedindo socorro.', '🏚️ A lâmpada do corredor queimou em março. Em setembro, você já anda ali de olho fechado.', '🏚️ Uma formiga passou por você na cozinha e não desviou. Em Bens → Minha casa dá para retomar o território.', '🏚️ O balde da goteira já tem lugar fixo na sala, e as visitas perguntam se é decoração.', '🏚️ A porta do armário saiu na sua mão. Você encostou de volta e pendurou um aviso: "puxe com fé".', '🏚️ O chuveiro só esquenta se alguém abrir a torneira da pia. A casa virou um trabalho em equipe. (Bens → Minha casa)'];
       B.log(B.freshPick ? B.freshPick('hm_largada', L) : B.pick(L), 'bad', { so: 1 });
     }
   }
@@ -488,7 +488,7 @@ HM.party = async () => {
   ].filter(Boolean);
   const mult = G.lifestyle === 'luxo' ? 2.5 : G.lifestyle === 'simples' ? 0.7 : 1;
   const costOf = t => Math.round(P(t.c) * mult / 10) * 10;
-  const i = await UI().modal({ icon: '🎉', title: 'Festa em casa', text: w === 'pais' ? 'Na casa dos seus pais. Com as regras dos seus pais.' : 'Uma por ano. Que tipo de festa?', choices: types.map(t => ({ t: `${t.icon} ${t.n} · ${R$(costOf(t))}` })).concat([{ t: 'Cancelar' }]) });
+  const i = await UI().modal({ icon: '🎉', title: 'Festa em casa', text: w === 'pais' ? `Na casa ${B.dosPais()}. Com as regras ${B.dosPais()}.` : 'Uma por ano. Que tipo de festa?', choices: types.map(t => ({ t: `${t.icon} ${t.n} · ${R$(costOf(t))}` })).concat([{ t: 'Cancelar' }]) });
   const ty = types[i]; if (!ty) return null;
   return HM.doParty(ty.k, costOf(ty));
 };
@@ -566,7 +566,7 @@ HM.tidy = () => {
 HM.bills = () => {
   const G = B.G, s = sync(G);
   if (where(G) !== 'pais') return null;
-  if (B.used('hm_contas') >= 1) return { t: 'Você já ajudou nas contas este ano. Seus pais agradecem (e já contaram para a família toda).', icon: '🧾' };
+  if (B.used('hm_contas') >= 1) return { t: 'Você já ajudou nas contas este ano. A casa agradece (e já contou para a família toda).', icon: '🧾' };
   const v = Math.round(Math.min(P(20000), Math.max(P(1200), income(G) * 0.06)) / 10) * 10;
   if (!B.pay(v)) return { t: `Ajudar nas contas seria uns ${R$(v)}. Por enquanto, você ajuda lavando a louça.`, icon: '💸' };
   B.limit('hm_contas', 1);
@@ -602,7 +602,7 @@ HM.moveOut = async () => {
   const s = sync(G);
   const nbt = takeIntro(G, s);
   const head = x.own ? `Você se mudou para o seu imóvel (${x.own.name}).` : `Você alugou: ${x.n}, ${B.emCid(G.city)}. Liberdade (e boletos)!`;
-  const tail = wasPais ? (B.npcs('mae').some(p => !p.away) ? ' Sua mãe chorou, encheu o carro de marmita congelada e perguntou se você vai voltar pro almoço de domingo.' : ' A casa dos seus pais ficou mais silenciosa, e a sua, mais bagunçada.') : '';
+  const tail = wasPais ? (B.npcs('mae').some(p => !p.away) ? ' Sua mãe disse que estava ótima, encheu o carro de marmita congelada e perguntou se você vai voltar pro almoço de domingo.' : ` A casa ${B.dosPais()} ficou mais silenciosa, e a sua, mais bagunçada.`) : '';
   return { t: `📦 ${head}${tail}${nbt ? ' ' + nbt : ''}`, icon: '📦', c: 'good' };
 };
 
@@ -611,9 +611,9 @@ HM.moveOut = async () => {
 // ======================================================================
 const placeOf = G => {
   const w = where(G), h = myHouse(G);
-  if (w === 'casa') return { icon: h.icon || '🏠', n: h.name, d: h.fam ? 'Herdada dos seus pais' : 'Casa própria' + (h.loan ? ' (financiada)' : ''), city: G.city };
+  if (w === 'casa') return { icon: h.icon || '🏠', n: h.name, d: h.fam ? 'Casa da família' : 'Casa própria' + (h.loan ? ' (financiada)' : ''), city: G.city };
   if (w === 'aluguel') return { icon: '🔑', n: G.rent.name, d: `Aluguel · ${R$(P(G.rent.cost || 0))}/ano`, city: G.rent.city || G.city };
-  if (w === 'pais') return { icon: '🏡', n: paisPredio(G) ? 'Apartamento dos seus pais' : 'Casa dos seus pais', d: 'Com os pais: sem aluguel, com supervisão', city: G.city };
+  if (w === 'pais') return { icon: '🏡', n: (paisPredio(G) ? 'Apartamento ' : 'Casa ') + B.dosPais(), d: `Com ${B.quemCria('', '').trim()}: sem aluguel, com supervisão`, city: G.city };
   if (w === 'palacio') return { icon: '🏰', n: 'Palácio Real', d: 'Ala da família real: criados, protocolo e nenhum boleto', city: G.city };
   const hf = comFilho(G); if (hf) return { icon: '🏡', n: `Casa d${quemCasa(hf)}`, d: 'Um quarto só seu, café passado e palpite de graça na cozinha', city: G.city };
   if (G.flags && G.flags.despejoY) return { icon: '📦', n: 'De favor na casa de um parente', d: 'Com as caixas da mudança no corredor, até as contas voltarem ao azul', city: G.city };
@@ -627,7 +627,7 @@ HM.view = () => {
   items.push({ icon: '✨', t: 'Astral da casa', s: astralLabel(s.astral), r: s.astral + '%', meter: { v: s.astral } });
   if (w === 'pais') {
     items.push({ h: 'Casa dos pais' });
-    items.push({ icon: '🧹', t: 'Arrumar o quarto', s: B.used('hm_quarto') ? 'Já arrumou este ano' : 'Sua mãe vai estranhar', dis: !!B.used('hm_quarto'), fn: () => UI().act(HM.tidy) });
+    items.push({ icon: '🧹', t: 'Arrumar o quarto', s: B.used('hm_quarto') ? 'Já arrumou este ano' : cap(B.quemCria('vai estranhar', 'vão estranhar')), dis: !!B.used('hm_quarto'), fn: () => UI().act(HM.tidy) });
     items.push({ icon: '🧾', t: 'Ajudar nas contas', s: B.used('hm_contas') ? 'Já ajudou este ano' : 'Luz, internet e gás', dis: !!B.used('hm_contas'), fn: () => UI().act(HM.bills) });
     items.push({ icon: '🎉', t: 'Dar uma festa', s: B.used('houseparty') ? 'Já teve festa este ano' : 'Com as regras da casa', dis: !!B.used('houseparty'), fn: () => UI().act(HM.party) });
     items.push({ icon: '📦', t: 'Sair de casa', s: 'Alugar um canto (conforme a renda)', go: true, fn: () => UI().act(HM.moveOut) });
@@ -659,7 +659,7 @@ HM.view = () => {
 };
 B.addMenu('assets', { id: 'hm_casa', order: 5, min: 18, top: true, item: G => {
   const s = sync(G), w = where(G);
-  const sub = w === 'pais' ? 'Com os pais' : w === 'palacio' ? 'Palácio Real' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : longeDosPais(G) ? 'Quarto provisório' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
+  const sub = w === 'pais' ? `Com ${B.quemCria('', '').trim()}` : w === 'palacio' ? 'Palácio Real' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : longeDosPais(G) ? 'Quarto provisório' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
   return { icon: '🏡', t: 'Minha casa', s: sub, go: true, fn: () => UI().push(HM.view) };
 } });
 
@@ -710,7 +710,7 @@ H({ id: 'hm_nb_madrugada', need: 'nb', cd: 6, p: 0.04, max: 95,
   cond: (G, s) => s.nb.kind === 'barulho' || B.chance(0.35),
   setup: (G, s) => ({ som: B.pick(s.nb.kind === 'barulho' ? SONS_B : SONS), pr: predio(G) }),
   icon: '🌙', dx: 'O barulho do vizinho', title: 'Barulho na madrugada',
-  text: (G, c) => { const nb = NB(G, c) || {}; return `São 3h da manhã e, ${c.pr ? 'do apartamento de cima' : 'da casa ao lado'}, vem ${c.som}. É ${nb.first ? nbN(nb) : 'o vizinho'}. De novo.`; },
+  text: (G, c) => { const nb = NB(G, c) || {}; return `Você quase dormiu e, ${c.pr ? 'do apartamento de cima' : 'da casa ao lado'}, vem ${c.som}. É ${nb.first ? nbN(nb) : 'o vizinho'}. De novo.`; },
   choices: [
     { t: 'Deixar um bilhete educado (com indireta)', fx: live((G, c, nb) => {
       if (B.chance(0.5)) { nbBond(nb, 3); S('hap', 2); return ok(`${nbN(nb)} respondeu no mesmo bilhete: "Desculpa! Passa aqui pra um café." O barulho diminuiu. A caligrafia ${dele(nb)} é linda.`); }
@@ -721,7 +721,7 @@ H({ id: 'hm_nb_madrugada', need: 'nb', cd: 6, p: 0.04, max: 95,
     { t: 'Revidar com funk no último volume', fx: live((G, c, nb) => {
       S('karma', -2); nbBond(nb, -6);
       if (B.chance(0.5)) { S('hea', -2); S('hap', -1); return 'Duelo sonoro até as 5h. Às 5h01, um cachorro da rua uivou e os dois pararam, por respeito.'; }
-      S('hap', 3); return `Você venceu: ${nbN(nb)} ${c.pr ? 'bateu no chão' : 'bateu na parede'} pedindo trégua. Mas agora a ${c.pr ? 'portaria inteira' : 'rua inteira'} te olha torto.`; }) },
+      S('hap', 3); return `Você venceu: ${nbN(nb)} ${c.pr ? 'bateu no chão' : 'bateu na parede'} pedindo trégua. Mas agora a ${c.pr ? 'portaria inteira' : 'vizinhança'} te olha torto.`; }) },
     { t: () => `Comprar protetor de ouvido (${R$(P(40))})`, fx: () => { B.money(-P(40)); S('hap', 1); return 'Você dormiu como um bebê. Perdeu o despertador, o ônibus e a primeira reunião, mas dormiu como um bebê.'; } }
   ] });
 
@@ -739,7 +739,7 @@ H({ id: 'hm_nb_emprestado', need: 'nb', cd: 8, p: 0.035, max: 95,
       nbBond(nb, -6); s.lend = { l: c.l, y: G.year };
       return ruim(`${Ele(nb)} jurou que já tinha devolvido. Não tinha. Agora ${ele(nb)} te evita no ${lugar(G)}.`); }) },
     { t: 'Deixar pra lá', fx: live((G, c, nb, s) => { s.lend = { l: c.l, y: G.year }; S('karma', 1); nbBond(nb, 2); return `Você decidiu que ${oItem(c.l)} agora é um investimento na boa vizinhança.`; }) },
-    { t: (G, c) => { const nb = NB(G, c); return `Pegar uma coisa ${nb ? dele(nb) : 'dele'} "emprestada" de volta`; }, fx: live((G, c, nb, s) => { S('karma', -2); nbBond(nb, -2); s.lend = { l: c.l, y: G.year }; return `Você pegou o guarda-sol ${dele(nb)} "emprestado". Ninguém toca no assunto. Vocês vivem em equilíbrio, tipo Guerra Fria com utensílios domésticos.`; }) }
+    { t: (G, c) => { const nb = NB(G, c); return `Pegar uma coisa ${nb ? dele(nb) : 'dele'} "emprestada" de volta`; }, fx: live((G, c, nb, s) => { S('karma', -2); nbBond(nb, -2); s.lend = { l: c.l, y: G.year }; return `Você pegou o guarda-sol ${dele(nb)} "emprestado". O assunto é evitado no portão. Vocês vivem em equilíbrio, tipo Guerra Fria com utensílios domésticos.`; }) }
   ] });
 
 H({ id: 'hm_nb_devolve', need: 'nb', cd: 2, p: 0.3, max: 95,
@@ -816,7 +816,7 @@ const catA = (nb, m, f) => nb.cat && nb.cat[1] === 'f' ? f : m;
 H({ id: 'hm_nb_gato', need: 'nb', p: 0.03, max: 95,
   icon: '🐈', title: (G, c) => { const nb = NB(G, c); return nb ? catA(nb, 'O gato do vizinho', 'A gata do vizinho') : 'Visita felina'; },
   text: (G, c) => { const nb = NB(G, c); if (!nb) return 'Um gato decidiu que a sua casa é a casa dele.';
-    return `${catN(nb)}, ${catA(nb, 'o gato', 'a gata')} de ${nbN(nb)}, decidiu que a sua casa agora é a casa ${catA(nb, 'dele', 'dela')}. Entra pela janela, dorme no seu sofá e te olha como se você fosse ${g('o hóspede', 'a hóspede')}.`; },
+    return `${catN(nb)}, ${catA(nb, 'o gato', 'a gata')} de ${nbN(nb)}, decidiu que a sua casa agora é a casa ${catA(nb, 'dele', 'dela')}. Entra pela janela, dorme no seu sofá e te trata como ${g('o hóspede', 'a hóspede')}.`; },
   choices: [
     { t: 'Devolver todo dia', fx: live((G, c, nb) => { nbBond(nb, 3); S('hap', -1); return `Você devolveu ${catN(nb)} 47 vezes. ${catN(nb)} voltou 48.`; }) },
     { t: () => `Assumir a guarda compartilhada (${R$(P(150))} de ração)`, fx: live((G, c, nb, s) => { B.money(-P(150)); nbBond(nb, 5); S('hap', 5); astral(s, 3); return ok(`Agora ${catN(nb)} tem dois lares, duas vasilhas e nenhum compromisso. Você e ${nbN(nb)} dividem a conta do veterinário.`); }) },
@@ -849,12 +849,12 @@ H({ id: 'hm_nb_fofoca', need: 'nb', cd: 6, p: 0.035, max: 95,
   cond: (G, s) => s.nb.kind === 'fofoca' || B.chance(0.25),
   setup: G => ({ boato: B.pick(BOATOS)(), pr: predio(G) }),
   icon: '🗣️', dx: 'A fofoca da vizinhança', title: 'Rádio vizinhança',
-  text: (G, c) => { const nb = NB(G, c); return `${nb ? nbN(nb) : 'Alguém'} espalhou pela ${c.pr ? 'portaria' : 'rua'} inteira ${c.boato}. Já tem gente te dando parabéns ${c.pr ? 'no elevador' : 'na padaria'}.`; },
+  text: (G, c) => { const nb = NB(G, c); return `${nb ? nbN(nb) : 'Alguém'} espalhou pela ${c.pr ? 'portaria' : 'rua'} inteira ${c.boato}. Já tem gente te dando parabéns ${c.pr ? 'na portaria' : 'na padaria'}.`; },
   choices: [
     { t: 'Desmentir publicamente', fx: live((G, c, nb) => {
       if (B.chance(0.5)) { S('hap', -2); return 'Você desmentiu. Agora a vizinhança acha que você está desmentindo justamente porque é verdade.'; }
       return `Desmentido aceito. ${nbN(nb)} já está espalhando outra coisa sobre outra pessoa.`; }) },
-    { t: 'Confirmar tudo, só para ver o caos', fx: live((G, c, nb) => { S('hap', 4); S('karma', -1); nbBond(nb, 3); return `Você confirmou com cara séria. Em uma semana, a história tinha três versões, um vilão e um final feliz. ${nbN(nb)} nunca te admirou tanto.`; }) },
+    { t: 'Confirmar tudo, só para ver o caos', fx: live((G, c, nb) => { S('hap', 4); S('karma', -1); nbBond(nb, 3); return `Você confirmou com cara séria. Em uma semana, a história tinha trilha sonora, um vilão e um final feliz. ${nbN(nb)} nunca te admirou tanto.`; }) },
     { t: (G, c) => { const nb = NB(G, c); return `Plantar uma fofoca sobre ${nb ? nbG(nb, 'o vizinho', 'a vizinha') : 'o vizinho'}`; }, fx: live((G, c, nb) => {
       S('karma', -3); nbBond(nb, -8);
       if (B.chance(0.5)) { S('hap', 3); return `A fofoca pegou. Pela primeira vez em décadas, ${nbN(nb)} provou do próprio veneno.`; }
@@ -908,12 +908,12 @@ H({ id: 'hm_cupim', need: 'own', cd: 12, p: 0.025, max: 99,
   icon: '🐜', title: 'Cupim!',
   text: (G, c) => `Você encostou n${c.alvo[0]} e ${c.alvo[1]} desmanchou feito biscoito de polvilho. Cupim. Eles estão por toda parte e, pelo jeito, estão com fome.`,
   choices: [
-    { t: (G, c) => `Dedetizar a casa toda (${R$(c.c)})`, cond: (G, c) => B.cash() >= c.c, fx: (G, c) => { if (!B.pay(c.c)) return 'Sem dinheiro para a dedetização.'; const h = myHouse(G); if (h) h.cond = B.clamp((h.cond ?? 80) + 3); astral(st(G), -1); return `Resolvido, mas a casa ficou três dias com cheiro de veneno e você dormiu na casa de ${quemAbriga()}.`; } },
+    { t: (G, c) => `Dedetizar a casa toda (${R$(c.c)})`, cond: (G, c) => B.cash() >= c.c, fx: (G, c) => { if (!B.pay(c.c)) return 'Sem dinheiro para a dedetização.'; const h = myHouse(G); if (h) h.cond = B.clamp((h.cond ?? 80) + 3); astral(st(G), -1); return `Resolvido, mas a casa ficou com cheiro de veneno e você dormiu na casa de ${quemAbriga()}.`; } },
     { t: 'Tentar uma receita caseira da internet', fx: G => { const s = st(G), h = myHouse(G);
       if (B.chance(0.4)) { astral(s, 1); return ok('Vinagre, cravo e reza forte. Inacreditavelmente, funcionou.'); }
       astral(s, -7); if (h) h.cond = B.clamp((h.cond ?? 80) - 5); return ruim('Os cupins adoraram o cravo. Agora eles comem a estante e ainda saem cheirosos.'); } },
     { t: G => { const nb = st(G).nb; return `Pedir ajuda ${nb ? nbG(nb, 'ao vizinho', 'à vizinha') : 'ao vizinho'}`; }, cond: G => { const s = st(G); return !!(s.nb && s.nb.kind === 'prest'); }, fx: G => { const s = st(G), nb = s.nb; if (!nb) return 'Você resolveu sozinh' + o() + ', do jeito que deu.'; nbBond(nb, 4); return ok(`${nbN(nb)} trouxe um produto "que nem vendem mais" e resolveu em uma tarde. Você preferiu não perguntar por que não vendem mais.`); } },
-    { t: 'Fechar o armário e fingir que não viu', fx: G => { const s = st(G), h = myHouse(G); astral(s, -10); if (h) h.cond = B.clamp((h.cond ?? 80) - 8); S('hap', -2); return ruim('Você decidiu não pensar nisso. Os cupins também decidiram não pensar em você e seguiram comendo.'); } }
+    { t: 'Fechar o armário e fingir que é papel de parede', fx: G => { const s = st(G), h = myHouse(G); astral(s, -10); if (h) h.cond = B.clamp((h.cond ?? 80) - 8); S('hap', -2); return ruim('Você decidiu não pensar nisso. Os cupins também decidiram não pensar em você e seguiram comendo.'); } }
   ] });
 
 H({ id: 'hm_conta_luz', need: 'own', cd: 10, p: 0.025, max: 99,
@@ -921,7 +921,7 @@ H({ id: 'hm_conta_luz', need: 'own', cd: 10, p: 0.025, max: 99,
     return { v: Math.round(P(B.rand(900, 2500)) / 10) * 10, causa: refs.includes('piscina') ? 'a bomba da piscina, ligada sem parar desde o verão' : B.pick(['o chuveiro elétrico no modo "inverno siberiano"', 'a geladeira de 1998, que consome como uma fábrica', 'o ar-condicionado, ligado desde o Carnaval']),
       solar: !!(h && !predio(G) && !h.hmSolar), cs: Math.round(P(18000) * scale(G) / 100) * 100 }; },
   icon: '⚡', title: 'A conta de luz',
-  text: (G, c) => `A conta de luz chegou: ${R$(c.v)}. Você leu três vezes, conferiu se não era a conta do quarteirão inteiro e sentou no chão.`,
+  text: (G, c) => `A conta de luz chegou: ${R$(c.v)}. Você leu, releu, conferiu se não era a conta do quarteirão e sentou no chão.`,
   choices: [
     { t: 'Investigar o culpado', fx: (G, c) => { const s = st(G), nb = s.nb;
       if (nb && B.chance(0.35)) { B.money(-Math.round(c.v / 2)); nbBond(nb, -5); return `O culpado era ${nbN(nb)}: tinha puxado um "gato" do seu relógio para ligar um aquário de 600 litros. ${Ele(nb)} pagou metade da conta e ainda te deu um peixe de presente (que você devolveu).`; }
@@ -938,7 +938,7 @@ H({ id: 'hm_conta_luz', need: 'own', cd: 10, p: 0.025, max: 99,
 H({ id: 'hm_infiltracao', need: 'own', cd: 12, p: 0.025, max: 99,
   setup: G => ({ onde: B.pick(['da sala', 'da cozinha', 'do quarto']), c: Math.round(P(4000) * scale(G) / 100) * 100, rent: !myHouse(G) }),
   icon: '🌧️', dx: 'A parede com infiltração', title: 'A parede chora',
-  text: (G, c) => `Depois de uma semana de chuva, a parede ${c.onde} começou a "suar". Agora ela tem bolhas, cheiro de porão e uma mancha que cresce em silêncio, igual a uma dívida.`,
+  text: (G, c) => `Depois de uma semana de chuva, a parede ${c.onde} começou a "suar". Agora ela tem bolhas, cheiro de porão e uma mancha que cresce todo mês, igual a uma dívida.`,
   choices: [
     { t: (G, c) => `Impermeabilizar direito (${R$(c.c)})`, cond: (G, c) => B.cash() >= c.c, fx: (G, c) => { if (!B.pay(c.c)) return 'Sem dinheiro para impermeabilizar. A parede segue chorando.'; const h = myHouse(G); astral(st(G), 4);
       if (h) { h.cond = B.clamp((h.cond ?? 80) + 6); return ok('O impermeabilizador explicou por 40 minutos o que é "capilaridade". Você não entendeu nada, mas a parede secou.'); }
@@ -946,7 +946,7 @@ H({ id: 'hm_infiltracao', need: 'own', cd: 12, p: 0.025, max: 99,
     { t: 'Ligar para o proprietário', cond: (G, c) => c.rent, fx: G => { const s = st(G);
       if (B.chance(0.5)) { astral(s, 2); return ok('O proprietário mandou um pedreiro em só três meses! Recorde no ramo.'); }
       astral(s, -5); return ruim('O proprietário disse que "isso é normal, é a casa respirando". A casa respira mofo.'); } },
-    { t: 'Pintar por cima e fingir que não viu', fx: G => { B.money(-P(150)); astral(st(G), -4); S('hea', -1); return 'Você pintou. A mancha voltou em duas semanas, agora com textura.'; } },
+    { t: 'Pintar por cima e fingir que é textura', fx: G => { B.money(-P(150)); astral(st(G), -4); S('hea', -1); return 'Você pintou. A mancha voltou em duas semanas, agora com textura.'; } },
     { t: 'Pendurar um quadro bem grande na frente', fx: G => { astral(st(G), -3); S('hap', 1); return 'Problema resolvido. Visualmente. O nariz das visitas discorda.'; } }
   ] });
 
@@ -956,7 +956,7 @@ H({ id: 'hm_assombrada', need: 'own', p: 0.02, max: 99,
   choices: [
     { t: () => `Chamar uma benzedeira (${R$(P(100))})`, fx: () => { B.money(-P(100)); S('hap', 2); return 'Dona Zuleide benzeu os cômodos com arruda e disse que a casa "tem uma energia muito canalizada". Ela estava mais certa do que imaginava: era o encanamento.'; } },
     { t: () => `Chamar um encanador (${R$(P(700))})`, fx: G => { B.money(-P(700)); astral(st(G), 3); return 'O encanador abriu a parede, achou um cano cheio de ar e disse: "Seu fantasma tá aqui, ó." Sem o TUM, a casa ficou silenciosa demais. Você sente falta.'; } },
-    { t: 'Fazer uma live caça-fantasma no Bobogram', fx: () => { B.followers(B.rand(200, 5000)); S('hap', 4); return ok('Duas horas de live no escuro. No clímax, o cano fez "fiiiiuuu" e o chat foi à loucura. Um encanador comentou "é ar na tubulação". Ninguém acreditou nele.'); } },
+    { t: 'Fazer uma live caça-fantasma no Bobogram', fx: () => { B.followers(B.rand(200, 5000)); S('hap', 4); return ok('Duas horas de live no escuro. No clímax, o cano fez "fiiiiuuu" e o chat foi à loucura. Um encanador comentou "é ar na tubulação". Foi expulso do chat.'); } },
     { t: 'Batizar o fantasma e conviver', fx: () => { S('hap', 2); return 'Você batizou o fantasma de Valdemar. Quando o cano faz TUM, você diz "boa noite, Valdemar". Ele nunca reclama de nada.'; } }
   ] });
 
@@ -1000,7 +1000,7 @@ H({ id: 'hm_pais_teto', need: 'pais', p: 0.06, min: 20, max: 40,
     { t: 'Negociar como adulto', fx: (G, c) => {
       if (B.chance(0.3 + B.me().int / 250)) { B.bond(c.p, 2); return ok(`Você apresentou uma contraproposta em tópicos. ${c.p.rel === 'mae' ? 'Ela' : 'Ele'} aceitou metade e ainda elogiou sua "postura de reunião".`); }
       S('hap', -3); return `${c.p.rel === 'mae' ? 'Ela' : 'Ele'} ouviu tudo, balançou a cabeça e respondeu: "Debaixo do meu teto." Fim da negociação.`; } },
-    { t: 'Começar a procurar apartamento', fx: G => { B.setFlag('hm_procura', G.year); S('hap', 2); return 'Você abriu três sites de aluguel e fechou os três. Mas a sensação de independência durou a tarde toda. (Para sair de casa: Bens → Minha casa.)'; } }
+    { t: 'Começar a procurar apartamento', fx: G => { B.setFlag('hm_procura', G.year); S('hap', 2); return 'Você abriu um site de aluguel, viu o preço e fechou. Mas a sensação de independência durou a tarde toda. (Para sair de casa: Bens → Minha casa.)'; } }
   ] });
 
 // preso: a casa espera (única coisa de casa que acontece na prisão)
@@ -1012,6 +1012,6 @@ H({ id: 'hm_espera', need: 'prison', prison: true, once: false, p: 0.6, max: 120
     astral(s, -10);
     if (nb && nb.kind === 'fofoca') return `🏡 Lá fora, sua casa está esperando. ${nbN(nb)} rega suas plantas, pega suas cartas e conta para todo mundo onde você está, com detalhes que nem você sabia.`;
     if (nb && (nb.kind === 'prest' || nb.bond >= 60)) return `🏡 Lá fora, sua casa está esperando. ${nbN(nb)} rega suas plantas, varre a calçada e manda dizer que guardou um pedaço de bolo para a sua volta.`;
-    return '🏡 Lá fora, sua casa está esperando. Ninguém mexeu em nada, nem as aranhas, que agora se consideram donas do banheiro.';
+    return '🏡 Lá fora, sua casa está esperando. Está tudo no lugar, inclusive as aranhas, que agora se consideram donas do banheiro.';
   } });
 })();

@@ -31,10 +31,11 @@ B.css(`
 .ql-c.lar b{font-size:20px}
 .ql-c.lar span.f{font-size:15px}
 .ql-e{color:#e0a100;letter-spacing:1px}
-.ql-e i{font-style:normal;color:var(--line);filter:brightness(.82)}
+.ql-e i{font-style:normal;color:var(--tx2);opacity:.55}
 .ql-d .ar{border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--bg2)}
 .ql-go{position:sticky;bottom:-28px;z-index:2;margin-top:4px;padding:10px 0 8px;background:linear-gradient(transparent,var(--bg) 26%)}
 .ql-d .f{font-size:17px;line-height:1.4;margin:12px 2px 4px;font-weight:700}
+@media(orientation:landscape) and (max-height:500px){.ql-g{grid-template-columns:repeat(3,1fr)}.ql-c.lar{display:grid;grid-template-columns:38% 1fr;grid-template-rows:1fr auto auto 1fr;padding:0}.ql-c.lar .ar{grid-row:1/5;aspect-ratio:16/8;height:100%}.ql-c.lar b{align-self:end}.ql-d .ar{float:left;width:40%;margin:0 16px 8px 0}.ql-d :is(.ql-m,.rg){overflow:hidden}.ql-d .ql-q,.ql-d .ql-go{clear:both}}
 .ql-d .rg{margin:0 2px 6px;color:var(--tx2);font-size:15px;line-height:1.45}
 .ql-m{list-style:none;margin:8px 0 0;padding:0}
 .ql-m li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:var(--bg2);border-radius:12px;margin-bottom:6px;font-size:15px;line-height:1.35}
@@ -53,7 +54,7 @@ B.css(`
 .ql-v p{margin:0;min-height:3em;max-width:300px;font-weight:700;font-size:16px;line-height:1.4}
 .ql-v .t{width:220px;height:10px;border-radius:9px;background:#0002;overflow:hidden}
 .ql-v .t i{display:block;height:100%;width:0;background:var(--tom);border-radius:9px}
-button.chip.ql-chip{font-family:var(--f-b);background:var(--sun);color:var(--ink);border-color:var(--sun-d);min-height:26px;line-height:1.3}
+button.chip.ql-chip{font-family:var(--f-b);background:var(--sun);color:var(--ink);border-color:var(--sun-d);min-height:26px;line-height:1.3;position:relative}.ql-chip::after{content:'';position:absolute;inset:-9px 0}
 .ql-en{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ql-en button{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:14px;padding:8px 4px;font:600 13px/1.2 var(--f-t);min-height:74px;justify-content:center}
 .ql-en button span{font-size:24px;line-height:1.1}

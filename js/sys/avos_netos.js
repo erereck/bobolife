@@ -37,7 +37,7 @@ VH.JEITO = [
     '{N} escondeu um sapo no seu balde de roupa. O nome dele é Doutor.',
     '{N} deu nome às três lagartixas da sua parede. Agora você também sente quando falta uma.',
     '{N} veio almoçar com dois cachorros que estavam "só de passagem". Passaram a noite.'] },
-  { id: 'drama', c: ['morre três vezes por dia no tapete da sala', 'narra a própria vida em voz alta', 'conta uma ida ao banco como se fosse naufrágio'], l: [
+  { id: 'drama', c: ['morre de hora em hora no tapete da sala', 'narra a própria vida em voz alta', 'conta uma ida ao banco como se fosse naufrágio'], l: [
     '{N} morreu no seu tapete às três, às quatro e às quatro e dez. Na última, pediu suco.',
     '{N} terminou um namoro de nove dias e passou doze de luto no seu sofá.',
     '{N} contou no almoço como foi renovar o documento. Teve gente na mesa que chorou.'] },
@@ -120,7 +120,7 @@ VH.PERG = [
     ['Porque já nasce sabendo metade', '{N} olhou para o cachorro com mais respeito e pediu um conselho sobre a escola.', 'Adotei um de treze anos. Já sabia tudo mesmo. Me ensinou o que deu em dois invernos.'],
     ['Porque o coração dele bate mais depressa', '{N} pôs a mão no peito do cachorro, contou e pediu para ele ir mais devagar.', 'Medi o meu correndo atrás de ônibus e entendi. Agora saio de casa quinze minutos antes.'],
     ['Não sei, e acho errado', '{N} disse que ia reclamar. Perguntou com quem.', 'Reclamei com todo mundo, e ninguém resolveu. Então, no sábado, eu passeio com os velhinhos do abrigo. Eles acham que está resolvido.']] },
-  { id: 'mentira', ic: '🖍️', p: 'Mentir para deixar a pessoa feliz é mentira?', on: 'depois de você elogiar um retrato seu com três pernas', a: [
+  { id: 'mentira', se: G => !(G.mt && G.mt.k === 'verdade'), ic: '🖍️', p: 'Mentir para deixar a pessoa feliz é mentira?', on: 'depois de você elogiar um retrato seu com três pernas', a: [
     ['É, mas com desconto', '{N} perguntou de quanto. Fecharam em quarenta por cento.', 'Uso a tabela até hoje. Para sogra são setenta por cento. Chefe paga inteira.'],
     ['É. E você desenhou três pernas', '{N} contou, coçou a cabeça e explicou que uma era o rabo.', 'Você falou a verdade sobre as três pernas. Por isso, quando dizia que estava bom, eu acreditava. Só em você.'],
     ['O que você acha?', '"Depende se a pessoa perguntou", disse {N}, e pediu o desenho de volta para apagar uma perna.', 'Continuo achando que depende se a pessoa perguntou. Passei em duas entrevistas e perdi um namoro com isso.']] },

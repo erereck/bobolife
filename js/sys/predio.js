@@ -163,7 +163,7 @@ const falar = (G, p, c, lado) => {
 const C = AP.C = [], POR = {};
 const cena = d => {
   C.push(d); const tx = (z, G, c) => (typeof z === 'function' ? z(G, c) : z), val = (G, c, p) => (d.v ? d.v(G, c, p) : p ? V(G, p, c) : c);
-  POR[d.id] = B.ev({ id: d.id, p: 0, min: d.min, max: d.max, once: false, bz: 1, ap: 1, dx: d.dx, icon: d.icon, title: (G, c) => { const p = entra(G); return d.fora || p ? T(tx(d.title, G, c), val(G, c, p)) : 'O prédio'; }, text: (G, c) => { const p = entra(G); return d.fora || p ? T(tx(d.text, G, c), val(G, c, p)) : 'O prédio seguiu a vida.'; }, cond: G => serve(G, d),
+  POR[d.id] = B.ev({ id: d.id, p: 0, min: d.min, max: d.max, once: false, bz: 1, ap: 1, dx: d.dx, icon: d.icon, title: (G, c) => { const p = entra(G); return d.fora || p ? T(tx(d.title, G, c), val(G, c, p)) : 'O prédio'; }, text: (G, c) => { const p = entra(G), E = B.sys.exterior; if (!(d.fora || p)) return 'O prédio seguiu a vida.'; const t = T(tx(d.text, G, c), val(G, c, p)); return d.fora && E && E.livre ? E.livre(t) : t; }, cond: G => serve(G, d),
     setup: G => { const s = st(G), p = entra(G); if (!p && !d.fora) return null; const c = d.mk(G, p, s); if (!c) return null; s.c[d.id] = G.year; s.uc = G.year; if (!d.pri) s.nc = (s.nc || 0) + 1; return c; },
     choices: d.ch.map(x => ({ t: (G, c) => { const p = entra(G); return T(tx(x[0], G, c), val(G, c, p)); }, cls: x[2] && x[2].pr ? 'primary' : undefined, cond: x[2] && x[2].se, fx: (G, c) => { const p = entra(G); if (!p && !d.fora) return 'Você já não mora mais lá. O prédio decidiu sem você.'; const v = val(G, c, p), z = x[1](G, c, p, st(G)); if (!z) return null; const o = typeof z === 'string' ? { t: z } : z; return o.t ? Object.assign({}, o, { t: T(o.t, v) }) : o; } })) });
 };
@@ -214,7 +214,7 @@ cena({ id: 'ap_desc', min: 20, max: 105, pri: 8, fora: 1, icon: '☎️', dx: (G
 cena({ id: 'ap_fim', min: 18, max: 105, pri: 5, rep: 12, icon: '🏳️', dx: 'O fim da guerra', title: (G, c) => 'A ' + X.G[c.k].n, ok: (G, p) => p.g && !p.g.cr && p.g.e >= 3 && G.year - p.y0 >= 6 && G.year - p.g.y0 >= 8 && !p.m[p.g.a].st && !p.m[p.g.b].st && CH(0.3),
   mk: (G, p) => ({ k: p.g.k, A: p.g.a, B: p.g.b, n: G.year - p.g.y0, mi: p.g.mu && G.year - p.y0 === G.year - p.g.y0 ? 1 : 0, j: fresco('ap_f' + p.g.k, [0, 1]), q: B.rand(0, 1), G: { n: X.G[p.g.k].n, g: 'f', art: 1 } }),
   text: (G, c) => X.FIM.t[c.q] + (c.mi ? X.G[c.k].mu : X.G[c.k].f[c.j]),
-  ch: [0, 1, 2].map(j => [(G, c) => X.FIM[c.mi ? 'm' : 'e'][j][0], (G, c, p) => { fimGuerra(p, G.year); hap(4); if (c.mi && !j) { gosta(p, c.A, 2); gosta(p, c.B, 2); } return { t: X.FIM[c.mi ? 'm' : 'e'][j][1], icon: X.G[c.k].ic, c: 'good' }; }]) });
+  ch: [0, 1, 2].map(j => [(G, c) => X.FIM[c.mi ? 'm' : 'e'][j][0], (G, c, p) => { fimGuerra(p, G.year); hap(4); if (c.mi && !j) { gosta(p, c.A, 2); gosta(p, c.B, 2); } const r = X.FIM[c.mi ? 'm' : 'e'][j][1]; return { t: Array.isArray(r) ? B.freshPick('ap_fim', r) : r, icon: X.G[c.k].ic, c: 'good' }; }]) });
 
 // 4. a assembleia
 cena({ id: 'ap_assembleia', min: 18, max: 95, rep: 4, icon: '', dx: 'Assembleia', title: (G, c) => nmPauta(c), ok: (G, p) => G.year - p.as >= 3 && p.si !== -1 && vivos(p).length >= 4 && !faz(G, 'a_assembleia_condominio', 2) && !faz(G, 'hm_nb_reuniao', 2),
@@ -242,7 +242,7 @@ const posse = (G, p, intro, de) => {
   const v = V(G, p, { cx: mil(sd.cx), A: alguem(p) }), t = T((intro ? intro + ' ' : '') + (de ? X.POSSE2 : um('ap_ps', X.POSSE)), v);
   return { nolog: 1, next: { icon: '📋', title: B.g('O síndico é você', 'A síndica é você'), text: t, dx: 'O seu primeiro ato', choices: op.map((k, i) => ({ t: X.LEI[k].b, cls: i ? undefined : 'primary', fx: () => {
     p.rg = p.rg.filter(r => !(r.k === 'lei' && r.eu)); p.rg.push({ k: 'lei', v: k, y: G.year, eu: 1 }); s.lei = { v: k, F: G.me.last || G.me.first, y: G.year, k: p.k, N: nome(p), o: p.po.p && !p.po.t ? p.po.p[0] : '' }; hap(4);
-    if (!de) B.memory(T(B.g('Virou síndico {dN}', 'Virou síndica {dN}'), v), '📋'); return { t: T(`Você assumiu a prancheta {dN} e baixou a Lei {F}: ${X.LEI[k].a.charAt(0).toLowerCase() + X.LEI[k].a.slice(1)}. ${X.LEI[k].r}`, v), icon: '📋', c: 'good', dx: '' };
+    if (!de) B.memory(T(B.g('Virou síndico {dN}', 'Virou síndica {dN}'), v), '📋'); return { t: T(`Você ${de ? 'continua com' : 'assumiu'} a prancheta {dN} e ${de ? 'reescreveu' : 'baixou'} a Lei {F}: ${X.LEI[k].a.charAt(0).toLowerCase() + X.LEI[k].a.slice(1)}. ${X.LEI[k].r}`, v), icon: '📋', c: 'good', dx: '' };
   } })) } };
 };
 const assume = (G, p, intro) => { const s = st(G); s.sd = { k: p.k, y0: G.year, cx: B.rand(-2, 9), ap: 55, n: 1, u: [] }; p.si = -1; p.sy = G.year; B.setFlag('a_sindico', G.year); return posse(G, p, intro); };
@@ -319,7 +319,7 @@ B.on('year', G => {
   const vo = p.vo; delete p.vo;
   if (vo) { const v = V(G, p, { n: vo }); linha('volta', 4, T(`Você voltou a morar {nN}, {n} anos depois. ${p.po.t ? X.PO.tot[1] : p.inf ? X.PO.volta.replace('{i}', String(Math.max(4, p.y0 - G.birthYear + 5))) : '{P} te deu boa-noite pelo nome, como se fosse ontem.'}`, v)); return; }
   // quem acaba de chegar fica sabendo onde mora e que guerra é essa
-  if (p.g && !p.ap && y > p.y0 && G.me.age >= 6) { p.ap = 1; if (y - p.y0 < 9 || p.inf) { diz1(G, T(`O seu prédio se chama ${nome(p)}. ` + X.G[p.g.k].s[p.g.e - 1], lados(G, p)), gn(p.g.k)); return; } }
+  if (p.g && !p.ap && y > p.y0) { p.ap = 1; if (y - p.y0 < 9 || p.inf) { diz1(G, T(`O seu prédio se chama ${nome(p)}. ` + X.G[p.g.k].s[p.g.e - 1], lados(G, p)), gn(p.g.k)); return; } }
   if (y - (s.ul ?? -9) < 2) return;
   // a sua lei e as regras do prédio, valendo
   const L = ev.filter(e => e.w < 6), lei = p.rg.find(r => r.k === 'lei' && r.eu); if (lei && p.si !== -1 && y - lei.y >= 3 && s.lei && CH(0.22)) L.push({ c: 'lei', w: 4, t: T(X.LEI_ECO.replace('{x}', X.LEI[lei.v].e), V(G, p, { F: s.lei.F, A: alguem(p) })) });
@@ -437,7 +437,7 @@ B.on('newLife', (G, leg, old) => {
 }, 82);
 // na despedida
 B.DEATH.push({ id: 'ap', order: 59, sub: () => 'o prédio', html: G => { try {
-  const s = G.ap; if (!s) return ''; const L = [], l = s.lei, c = s.cr; if (l) L.push(`A Lei ${l.F} continua valendo no ${l.N}: ${X.LEI[l.v].a.charAt(0).toLowerCase() + X.LEI[l.v].a.slice(1)}. Ninguém mais lembra por quê, e ninguém deixa mudar.`);
+  const s = G.ap; if (!s) return ''; const L = [], l = s.lei, c = s.cr; if (l) L.push(`A Lei ${l.F} continua valendo no ${l.N}: ${X.LEI[l.v].a.charAt(0).toLowerCase() + X.LEI[l.v].a.slice(1)}. O motivo se perdeu, e a lei ficou.`);
   if (c && c.k && !c.f) { const p = s.p && s.p.find(q => q.inf); if (p && p.g && p.g.cr) L.push(T('A {gn} continua {nN}, desde {y0}. Ninguém nunca descobriu quem começou. Você tinha {i} anos.', { gn: X.G[c.k].n, N: predioN(nome(p)), y0: c.y, i: c.i })); }
   return L.length ? `<div class="bz-d"><h3>O prédio</h3>${L.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : '';
 } catch (e) { console.error('predio fim', e); return ''; } } });

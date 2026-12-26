@@ -21,7 +21,7 @@ const nomeia = bn => ({ t: `“${bn}”`, k: 'n', r: 'Ganhou “{bn}”. {b} já
 arco('banda', {
   ic: '🎸', n: 'A banda que só ensaiou o nome', min: 13, cond: G => !flag('k_banda'),
   cast: (G, c) => Object.assign(c, dura()),
-  t1: 'O nome da banda', x1: '{a} tem um violão de quatro cordas, {b} tem um balde e {c} tem opinião. Faz três semanas que a banda se reúne {nlu} e só discute o nome. Hoje tem votação.',
+  t1: 'O nome da banda', x1: '{a} tem um violão de quatro cordas, {b} tem um balde e {c} tem opinião. Faz um mês que a banda se reúne {nlu} e só discute o nome. Hoje tem votação.',
   op1: [nomeia('Último Aviso'), nomeia('Avisa Minha Mãe'), nomeia('Sem Refrão'),
     { t: 'Escrever outro nome', k: 'n', r: 'Sua ideia ganhou: “{bn}”. {b} já desenhou o logotipo em três cadernos. Música, nenhuma.', d: { t: 2, hap: 4 },
       pede: async () => ({ bn: limpa(await B.ui.ask('O nome da banda', 'Vai para o balde, para o caderno e, um dia, para o cartaz.', '', { icon: '🎸', max: 26, placeholder: 'Nome da banda', ok: 'Batizar' }), 26) || 'Depois a Gente Vê' }) }],
@@ -99,7 +99,7 @@ arco('chapa', {
   h2: 'A eleição do {gr}', t2: 'Dia de votação', x2: 'As pesquisas dão empate. Foram feitas por {b}, no ônibus. Dá tempo de uma última coisa.',
   op2: [{ t: 'Subir num banco e discursar', k: disputa(0.45) }, { t: 'Passar nas salas e só ouvir', k: disputa(0.55) }, { t: 'Deixar {c} falar', k: 'emp' }],
   fim: {
-    ganp: { r: 'Vocês ganharam por onze votos. Chegaram vinte e quatro rolos. Sumiram até quinta. O mandato inteiro foi uma escala de guarda na porta do banheiro.', d: { hap: 7, pop: 8, t: 4 }, pj: 'a escala de guarda do papel higiênico', ob: 'o último rolo do mandato', lb: 'do mandato na porta do banheiro', me: 'A Chapa 3 ganhou a eleição', f: G => { if (G.es) G.es.gremio = { y: G.year, c: 'presidente' }; },
+    ganp: { r: 'Vocês ganharam por onze votos. Chegaram vinte e quatro rolos. Sumiram até quinta. O mandato foi uma escala de guarda na porta do banheiro.', d: { hap: 7, pop: 8, t: 4 }, pj: 'a escala de guarda do papel higiênico', ob: 'o último rolo do mandato', lb: 'do mandato na porta do banheiro', me: 'A Chapa 3 ganhou a eleição', f: G => { if (G.es) G.es.gremio = { y: G.year, c: 'presidente' }; },
       ec: 'No banheiro de um restaurante caro, faltava papel. {a} levantou a mão pro garçom: “Boa noite. Chapa 3.” Ele não entendeu nada e trouxe quatro rolos.' },
     ganr: { r: 'Vocês ganharam por onze votos. O recreio passou pra meia hora. A aula de sexta passou a acabar meia hora mais tarde. A Chapa 3 andou uma semana de capuz.', d: { hap: 4, pop: 2, t: 4 }, pj: 'a meia hora da Chapa 3', ob: 'o crachá da Chapa 3', lb: 'da semana em que a Chapa 3 andou de capuz', me: 'A Chapa 3 ganhou a eleição', f: G => { if (G.es) G.es.gremio = { y: G.year, c: 'presidente' }; },
       ec: 'Prometeram que a reunião de condomínio ia ganhar meia hora de debate. Você votou contra com as duas mãos. Ninguém sabia que era trauma de mandato.' },
@@ -209,7 +209,7 @@ arco('briga', {
       ec: '{a} pintou a sala e mandou foto. {b} respondeu: “Bonito esse cinza.” A turma ficou acordada até tarde.' },
     bran: { r: 'Seco, o gato é branco. Tinha muita poeira de obra em cima dele. {ab:Os dois|As duas} olharam pra você como se a culpa fosse sua.', d: { a: 4, b: 4, t: 3, hap: 6 }, pj: 'o gato branco', ob: 'a toalha do gato', lb: 'do gato que era branco', me: 'O gato era branco',
       ec: 'No meio de uma discussão séria, daquelas de família, alguém da turma perguntou baixinho: “Já secaram o gato?” A discussão acabou ali.' },
-    frio: { r: 'O gato foi embora. No dia seguinte {a} guardou o lugar {de b}, {b} sentou, e foi assim. Nunca pediram desculpa. Nunca explicaram.', d: { a: 3, b: 3, t: 2, hap: 3 }, pj: 'a briga do gato, que ninguém explica', ob: 'a lista de recados que você levou de um lado pro outro', lb: 'do ano dos recados', me: '{a} e {b} fizeram as pazes sem avisar',
+    frio: { r: 'O gato foi embora. No dia seguinte {a} guardou o lugar {de b}, {b} sentou, e foi assim. Nunca pediram desculpa. Nunca explicaram.', d: { a: 3, b: 3, t: 2, hap: 3 }, pj: 'a briga do gato, sem explicação conhecida', ob: 'a lista de recados que você levou de um lado pro outro', lb: 'do ano dos recados', me: '{a} e {b} fizeram as pazes sem avisar',
       ec: '{a} e {b} ficaram um mês sem se falar. Ninguém perguntou o motivo. Na turma, quando isso acontece, olham embaixo da mesa e procuram o gato.' }
   }
 });
@@ -237,7 +237,7 @@ arco('ponte', {
         rec[5].xi = p.id;
       },
       ec: '{x} mandou o cronograma do churrasco da turma. Onze páginas. A página 4 é sobre {a}.', ecok: (G, c) => IG.daTurma(B.npc(c.xi)) },
-    sem: { r: 'Vocês apresentaram. A banca perguntou quem tinha feito os cálculos, e ninguém soube responder. Nota oito. {x} viu tudo do corredor e foi embora antes do fim.', c: '', d: { hap: -2, int: 1 }, pj: 'a conta que ninguém soube explicar', ob: 'um palito da ponte', lb: 'da ponte que vocês apresentaram sem {x}', me: 'Nota oito com a ponte {de x}',
+    sem: { r: 'Vocês apresentaram. A banca perguntou quem tinha feito os cálculos, e os três apontaram para lados diferentes. Nota oito. {x} viu tudo do corredor e foi embora antes do fim.', c: '', d: { hap: -2, int: 1 }, pj: 'a conta que ninguém soube explicar', ob: 'um palito da ponte', lb: 'da ponte que vocês apresentaram sem {x}', me: 'Nota oito com a ponte {de x}',
       ec: ENG + 'Você passou devagar. Aguentou.', em: 14 },
     cai: { r: 'A ponte caiu com um estrondo que parou a feira. A banca aplaudiu. Dez em barulho, quatro em ponte. {x} saiu do banheiro para ver o que era e riu, pela primeira vez desde março.', d: { hap: 6, t: 3, pop: 3 }, pj: 'a nota dez em barulho', ob: 'o terceiro quilo', lb: 'da ponte que caiu com o terceiro quilo', me: 'A ponte de palito caiu, nota dez em barulho',
       ec: ENG + 'Embaixo, em letra pequena: “Testada com quatro quilos.”', em: 14 }
@@ -299,7 +299,7 @@ arco('bilhete', {
   ic: '📖', n: 'O bilhete da página 88', min: 13, cast: (G, c) => Object.assign(c, dura(), { y: G.year - B.rand(48, 54) }),
   h1: 'O bilhete no livro da biblioteca', t1: 'Página 88', x1: 'Dentro de um livro da biblioteca, {a} achou um bilhete de {y}: “Domingo, às quatro, no banco do chafariz. Se você não vier, eu entendo.” Pelo carimbo, ninguém pegou o livro desde então.',
   op1: [
-    { t: 'Procurar quem devolveu o livro', k: 'pr', r: 'A ficha tem um nome só: Aurora. Vocês acharam onze Auroras na cidade. {b} ligou para todas e ganhou três convites para almoçar.', d: { int: 2, t: 2 } },
+    { t: 'Procurar quem devolveu o livro', k: 'pr', r: 'A ficha tem um nome só: Aurora. Vocês acharam onze Auroras na cidade. {b} ligou para todas e ganhou convite para almoçar em duas.', d: { int: 2, t: 2 } },
     { t: 'Ir ao banco no domingo, às quatro', k: 'ba', r: 'Vocês foram. No banco havia um senhor com um saco de pipoca. Ninguém disse nada. No domingo seguinte, ele estava lá de novo.', d: { hap: 3, t: 2 } },
     { t: 'Responder e devolver o livro à estante', k: 're', r: 'Vocês escreveram “eu vim” e puseram o livro de volta. Três semanas depois, a resposta não estava mais lá.', d: { hap: 3, t: 2 } }
   ],
@@ -412,7 +412,7 @@ pv({
   me: 'Cozinhou para a turma pela primeira vez',
   op: [
     { t: 'Pôr todos os pacotes na panela', d: { hap: 5, t: 3, sk: ['culinaria', 3] }, r: 'Macarrão cresce. Ninguém tinha avisado. Comeram na sexta e no sábado. No domingo, {a} levou um pote para casa sem ninguém oferecer.' },
-    { t: 'Fazer a receita da família, de memória', d: { hap: 6, t: 4, sk: ['culinaria', 5] }, r: 'Você lembrou de tudo, menos do sal. {b} repetiu três vezes assim mesmo e só contou em dezembro.' },
+    { t: 'Fazer a receita da família, de memória', d: { hap: 6, t: 4, sk: ['culinaria', 5] }, r: 'Você lembrou de tudo, menos do sal. {b} repetiu o prato assim mesmo e só contou em dezembro.' },
     { t: 'Dar uma panela para cada um', d: { hap: 6, t: 5, sk: ['culinaria', 2] }, r: 'Uma panela por pessoa, uma opinião por panela e um pano de prato que não está mais entre nós. Comeram em pé, e ninguém quis ir embora.' }
   ]
 });

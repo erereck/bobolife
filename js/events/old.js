@@ -28,7 +28,7 @@ const VELHOS = {
   f: ['Aparecida', 'Conceição', 'Glória', 'Jandira', 'Leonor', 'Lourdes', 'Marlene', 'Nair', 'Terezinha', 'Zuleide', 'Dalva', 'Ivone']
 };
 // nome de idoso que ninguém vivo da sua vida já usa (sem dois "Seu Lindolfo" no mesmo banco da praça)
-const velho = g => { const G = B.G, vivos = new Set(G && G.me ? [G.me.first, ...G.npcs.filter(p => p.alive).map(p => p.first)] : []); const T = G && B.COUNTRIES[G.country], N = T && T.lang !== 'pt' && B.NAMES[T.lang], V = (N && N[g]) || VELHOS[g]; const L = V.filter(n => !vivos.has(n)); return B.pick(L.length ? L : V); };
+const velho = (g, k) => { const G = B.G, vivos = new Set(G && G.me ? [G.me.first, ...G.npcs.filter(p => p.alive).map(p => p.first)] : []); const T = G && B.COUNTRIES[k || G.country], N = T && T.lang !== 'pt' && B.NAMES[T.lang], V = (N && N[g]) || VELHOS[g]; const L = V.filter(n => !vivos.has(n)); return B.pick(L.length ? L : V); };
 const gRand = () => (B.chance(0.5) ? 'm' : 'f');
 const prefG = () => (B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (B.me().g === 'm' ? 'f' : 'm'));
 const idadeVelha = () => B.clamp(B.age() + B.rand(-6, 5), 58, 104);
@@ -756,7 +756,7 @@ ev({
 ev({
   id: 'ol_passarinhos', min: 60, max: 110, p: 0.035,
   icon: '🐦', dx: 'Os passarinhos da janela', title: 'Visitas na janela',
-  text: 'Você pendurou um mamão na árvore do quintal. Agora tem sanhaço, bem-te-vi, sabiá e um beija-flor que se acha dono do lugar.',
+  text: G => `Você pendurou um mamão ${B.sys.home && B.sys.home.predio && B.sys.home.predio(G) ? 'na grade da varanda' : 'na árvore do quintal'}. Agora tem sanhaço, bem-te-vi, sabiá e um beija-flor que se acha dono do lugar.`,
   choices: [
     { t: 'Dar nome pra todos', fx: () => { S('hap', 6); return ok('O bem-te-vi é o Juvenal, a sabiá é a Dona Cotinha e o beija-flor é o Delegado. Você narra as brigas deles como se fosse novela. A sabiá te acorda às 4h, mas é da família.'); } },
     { t: () => `Comprar binóculo e um guia de aves (${R$(P(400))})`, cond: () => B.cash() >= P(400), fx: () => { B.money(-P(400)); S('int', 3); S('hap', 5); return ok('Você já identificou 27 espécies e anota tudo num caderno. Um biólogo da universidade pediu pra ver as suas anotações.'); } },
@@ -775,7 +775,7 @@ ev({
       S('hap', 12);
       return ok(B.chance(0.5) ? 'Você venceu o karaokê da piscina cantando aquele sertanejo clássico que o navio inteiro sabia de cor. O capitão te deu uma medalha de plástico e um aperto de mão.' : 'Você enjoou nos dois primeiros dias e depois não saiu mais do bufê. Voltou três quilos mais pesad' + o() + ' e falando "buongiorno" pra todo mundo.');
     } },
-    { t: () => `Fazer o minicruzeiro de 3 dias (${R$(P(3500))})`, cond: () => B.cash() >= P(3500), fx: () => { B.money(-P(3500)); B.incFlag('trips'); S('hap', 7); return ok('Três dias até Búzios e de volta. Deu tempo de tomar sol, perder no bingo do navio e fazer amizade com um casal de Juiz de Fora.'); } },
+    { t: () => `Fazer o minicruzeiro de 3 dias (${R$(P(3500))})`, cond: () => B.cash() >= P(3500), fx: () => { B.money(-P(3500)); B.incFlag('trips'); S('hap', 7); return ok(`Três dias${B.G.country === 'BR' ? ' até Búzios' : ', ida'} e de volta. Deu tempo de tomar sol, perder no bingo do navio e fazer amizade com um casal ${B.G.country === 'BR' ? 'de Juiz de Fora' : 'que discutia por causa do mapa'}.`); } },
     { t: 'Fazer um "cruzeiro" de barca até a ilha mais próxima', fx: () => { S('hap', 4); return ok('Quarenta minutos de barca, um pastel e vento no cabelo. Até hoje você chama aquilo de "meu cruzeiro".'); } },
     { t: 'Assistir a vídeos de cruzeiro no BoboTube', fx: () => { S('hap', 1); return `Você assistiu a quatro horas de vídeos de cruzeiro deitad${o()} na rede. Quase sentiu o enjoo.`; } }
   ]
@@ -783,7 +783,8 @@ ev({
 
 ev({
   id: 'ol_viagem_sonhos', min: 65, max: 90, p: 0.03,
-  setup: () => { const d = B.pick([['Paris', 'por Paris', 'pra Paris', 'a Torre Eiffel', 25000], ['Japão', 'pelo Japão', 'pro Japão', 'as cerejeiras do Japão', 35000], ['Egito', 'pelo Egito', 'pro Egito', 'as pirâmides do Egito', 30000], ['Roma', 'por Roma', 'pra Roma', 'o Coliseu', 25000], ['Peru', 'pelo Peru', 'pro Peru', 'Machu Picchu', 18000]]); return { lugar: d[0], por: d[1], pra: d[2], vista: d[3], v: P(d[4]), n: neto(18, 45) }; },
+  setup: G => { const ja = [G.country].concat(((G.cd && G.cd.morou) || []).map(x => x.k)); // ninguém sonha a vida inteira em conhecer o país onde já morou
+    const d = B.pick([['Paris', 'por Paris', 'pra Paris', 'a Torre Eiffel', 25000, 'FR'], ['Japão', 'pelo Japão', 'pro Japão', 'as cerejeiras do Japão', 35000, 'JP'], ['Egito', 'pelo Egito', 'pro Egito', 'as pirâmides do Egito', 30000], ['Roma', 'por Roma', 'pra Roma', 'o Coliseu', 25000, 'IT'], ['Peru', 'pelo Peru', 'pro Peru', 'Machu Picchu', 18000]].filter(x => !x[5] || !ja.includes(x[5]))); return { lugar: d[0], por: d[1], pra: d[2], vista: d[3], v: P(d[4]), n: neto(18, 45) }; },
   icon: '✈️', title: 'A viagem dos sonhos',
   text: (G, c) => `Você sempre sonhou em conhecer ${c.vista}. Foi uma vida inteira de "um dia eu vou". O dia pode ser agora.`,
   choices: [
@@ -1060,7 +1061,7 @@ const reeG = (m, f) => gg(SG_REE.get('g'), m, f);
 ev({
   id: 'ol_reencontro_1', min: 62, max: 92, p: 0.03,
   cond: G => { const p = conjMorto(); return !p || G.year - (p.deathYear || 0) >= 2; }, // luto recente não é hora de bilhete da escola
-  setup: () => { const g = prefG(); return { g, n: velho(g) }; },
+  setup: G => { const g = prefG(), T = B.sys.travel; return { g, n: velho(g, T && T.born && T.born(G)) }; }, // o amor da escola tem nome da terra onde você estudou
   icon: '💌', dx: 'Um amor antigo na internet', title: 'Uma solicitação de amizade',
   text: (G, c) => `Solicitação de amizade no Bobogram: ${c.n}. Seu amor de juventude, o do bilhete na carteira da escola e do primeiro baile. Na foto, cabelo branco e o mesmo sorriso.`,
   choices: [
@@ -1155,7 +1156,7 @@ ev({
 
 ev({
   id: 'ol_amigo_ligacao', min: 65, max: 100, p: 0.035,
-  setup: () => { const f = one(B.friends().filter(x => x.bond < 55)); if (f) return { f, nome: nm(f), g: f.g }; const g = gRand(); return { f: null, nome: velho(g), g }; },
+  setup: () => { const AM = B.sys && B.sys.amizades, f = one(B.friends().filter(x => x.bond < 55 && (x.met ?? 0) < B.age() - 20 && !(AM && AM.isMembro(x)))); if (f) return { f, nome: nm(f), g: f.g }; const g = gRand(); return { f: null, nome: velho(g), g }; },
   icon: '📞', title: 'Adivinha quem é!',
   text: (G, c) => `O telefone tocou. Do outro lado, uma voz que você não ouvia havia décadas: "Adivinha quem é!". Era ${c.nome}, ${gg(c.g, 'amigo', 'amiga')} dos tempos de ${B.pick(['escola', 'primeiro emprego', 'bairro antigo', 'time de vôlei'])}.`,
   choices: [

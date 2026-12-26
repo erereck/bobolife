@@ -252,7 +252,7 @@ const final = () => {
   UI().show('qt'); const x = $('qtT'); if (x) x.scrollTop = 0;
   $('qtX').onclick = () => { B.sfx('tap'); QL.abre(); };
   $('qtO2').onclick = () => { B.sfx('tap'); V = sorteia(); mostra(); };
-  $('qtS').onclick = async () => { try { await navigator.clipboard.writeText(texto(v)); UI().toast('História copiada', '📋'); } catch (e) { UI().toast('Este navegador não deixou copiar.', '⚠️'); } };
+  $('qtS').onclick = () => B.copia(B.convida(texto(v)), 'História copiada');
   $('qtF').onclick = async () => { B.sfx('tap'); if (B._qlTemVida() && !(await UI().confirm('Começar outra vida?', B.adeus(), 'Começar', 'Cancelar', '⏪'))) return; QL._tr = resumo(v); QL.comeca('tras', { g: v.g, first: v.n, last: v.u, country: 'BR', city: B.pick(B.COUNTRIES.BR.cities), cls: '', traits: [], av: Object.assign({}, v.av) }); };
 };
 const abre = async () => {

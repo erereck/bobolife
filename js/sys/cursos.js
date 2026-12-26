@@ -158,7 +158,7 @@ CS.enroll = c => act(() => {
     const P = pais(), v = (pl, sg) => (P.pl ? pl : sg);
     t = B.freshPick('cs_kidin', [
       `Você pediu tanto que ${P.q.toLowerCase()} te ${v('matricularam', 'matriculou')} em ${c.n}. ${dur}, e a mensalidade de ${val} por ano sai do bolso ${v('deles', P.q === 'Sua mãe' ? 'dela' : 'dele')}.`,
-      `${P.q} te ${v('matricularam', 'matriculou')} em ${c.n}. ${dur}, ${val} por ano, e a frase "isso é um investimento" já foi dita três vezes.`,
+      `${P.q} te ${v('matricularam', 'matriculou')} em ${c.n}. ${dur}, ${val} por ano, e a frase "isso é um investimento" já virou resposta para tudo em casa.`,
       `Matrícula feita em ${c.n}! ${P.q} ${v('pagam', 'paga')} ${val} por ano e ${v('esperam', 'espera')}, no mínimo, um certificado na porta da geladeira.`
     ]);
   }
@@ -205,11 +205,11 @@ const finish = (G, s, c) => {
 const progLines = c => c.cat === 'online' ? [
   `${c.n}: você assistiu às aulas em velocidade 2x e entendeu em 0,5x. Mas avançou.`,
   `${c.n}: mais um módulo concluído, com direito a selo de "Parabéns, aluno dedicado!" que a plataforma dá para todo mundo.`,
-  `${c.n}: você pausou a aula para fazer um café e voltou três dias depois. Ainda assim, andou.`
+  `${c.n}: você pausou a aula para fazer um café e voltou na semana seguinte. Ainda assim, andou.`
 ] : [
   `${c.n}: mais um período de caderno, prova e café frio.`,
   `${c.n}: a turma inteira passou de módulo e você também, por pouco.`,
-  `${c.n} avançou. O professor disse "bem" duas vezes, o que é muito.`,
+  `${c.n} avançou. O professor disse "bem", o que, para ele, é muito.`,
   `${c.n}: período cheio de listas. Você sobreviveu a todas.`
 ];
 const abandonLines = (G, c) => c.cat === 'online' ? [

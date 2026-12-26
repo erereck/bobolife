@@ -338,7 +338,7 @@ QL.vida({
 const PAO = 5; // um pão de queijo vale cinco reais de hoje
 const pdq = () => QL.e('semgrana') && !QL.vivendo;
 const fmt0 = B.fmt;
-const emPao = v => { if (v > 0 && v < 2.5 * ((B.G && B.G.cpi) || 1)) return 'meio pão'; const k = Math.round(v / (PAO * ((B.G && B.G.cpi) || 1))), a = Math.abs(k); return (k < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' mi de' : a.toLocaleString('pt-BR')) + (a === 1 ? ' pão' : ' pães'); };
+const emPao = v => { if (v > 0 && v < 2.5 * ((B.G && B.G.cpi) || 1)) return 'meio pão'; const k = Math.round(v / (PAO * ((B.G && B.G.cpi) || 1))), a = Math.abs(k); return (k < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' mi de' : B.num(a)) + (a === 1 ? ' pão' : ' pães'); };
 B.fmt = function (v) { return pdq() ? emPao(v || 0) : fmt0.apply(this, arguments); };
 const semReal = t => (typeof t === 'string' ? t.replace(/R\$\s?(\d[\d.]*)(,\d+)?( mil| mi(?:lhões|lhão)?| bi)?/g, (m, a, b, c) => { let v = +a.replace(/\./g, ''); if (b && c) v = +(a.replace(/\./g, '') + '.' + b.slice(1)); if (c) v *= /mil$/.test(c) ? 1e3 : /mi/.test(c) ? 1e6 : 1e9; return emPao(v); }) : t);
 const log0 = B.log; B.log = function (t, c, dica) { return pdq() ? log0.call(this, semReal(t), c, dica) : log0.apply(this, arguments); };

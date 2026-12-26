@@ -386,7 +386,7 @@ const QUEM = {
 const quem = p => { const f = QUEM[p.rel], s = f ? f(p) : B.gp(p, 'um conhecido', 'uma conhecida'); return p.rel === 'mae' || p.rel === 'pai' ? s : `${s} ${B.first(p)}`; };
 // indicação: alguém próximo, adulto e empregado (desempregado, aposentado e estudante não indicam)
 const indicador = G => {
-  const L = B.npcs(Object.keys(QUEM)).filter(p => !p.away && p.age >= 22 && p.age <= 66 && p.job && !/^(Desempregad|Aposentad|Estudante|Do lar)/.test(p.job) && (p.bond == null || p.bond >= 45));
+  const L = B.npcs(Object.keys(QUEM)).filter(p => !p.away && p.age >= 22 && p.age <= 66 && p.job && (!B.sys.home || !B.sys.home.perto || B.sys.home.perto(G, p)) && !/^(Desempregad|Aposentad|Estudante|Do lar)/.test(p.job) && (p.bond == null || p.bond >= 45));
   return L.length && B.chance(0.45) ? B.pick(L) : null;
 };
 // experiência: empregos de verdade que já teve, se algum foi da mesma área e se fez estágio na faculdade
@@ -677,7 +677,7 @@ const NAO_EFET = [
 const SEGURO = [
   (n, v) => `O seguro-desemprego pagou ${n} parcelas de ${R$(v)}. Não é salário, mas segurou o arroz com feijão.`,
   (n, v) => `Depois de duas idas à agência e uma senha que não funcionava, saíram ${n} parcelas do seguro-desemprego, de ${R$(v)} cada.`,
-  (n, v) => `${n} parcelas de ${R$(v)} do seguro-desemprego caíram ao longo do ano. Você aprendeu a fazer um real render como ninguém.`
+  (n, v) => `${n} parcelas de ${R$(v)} do seguro-desemprego caíram ao longo do ano. Você aprendeu a fazer um real render por quatro.`
 ];
 const NAO_LIGOU = [
   co => `Chegou o e-mail ${deCo(co)}: "Agradecemos o interesse, mas seguimos com outro perfil." O seu currículo ficou guardado no "banco de talentos", que ninguém nunca abriu.`,

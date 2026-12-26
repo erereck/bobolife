@@ -435,7 +435,7 @@ const famaDe = G => {
   if (s.fm && X.FAMA[s.fm]) { const p0 = pontos(V, s.fm); if (p0 >= 0.45 && (!m || m.p < p0 + 0.3)) return s.fm; }
   return m ? m.id : null;
 };
-const SEMFAMA = ['de quem ninguém fala nada, por enquanto', 'que a rua ainda está estudando', 'que chegaram agora e já pediram a senha do Wi-Fi'];
+const SEMFAMA = ['com a ficha em branco, por enquanto', 'que a rua ainda está estudando', 'que chegaram agora e já pediram a senha do Wi-Fi'];
 const famaTxt = G => { const f = famaDe(G); return f ? X.FAMA[f].t : SEMFAMA[hash(sobren(G)) % SEMFAMA.length]; };
 const osS = G => `Os ${sobren(G)}`;
 const lema = G => { const s = st(G).s; if (s.lm) return s.lm; const f = famaDe(G), h = hash(sobren(G)); return f ? X.FAMA[f].lm[h % 2] : X.LEMA0[h % X.LEMA0.length]; };
@@ -676,7 +676,7 @@ const cabeEnc = G => (G.me.age < 18 ? 'Quem marca é gente grande. Peça para al
 const escolha = (d, L) => UI().modal(Object.assign({ choices: L.map(t => ({ t })) }, d));
 const marcaEnc = async G => {
   const rico = real(G) > 2e6, L = Object.keys(X.LUGAR).filter(k => !X.LUGAR[k].rico || rico), n = vivos(G).length;
-  const i = await UI().modal({ icon: '🎪', title: 'Onde vai ser?', text: `São ${n} parentes confirmados e uns três que ninguém convidou.`, choices: L.map(k => ({ t: `${X.LUGAR[k].t}${X.LUGAR[k].c ? ' · ' + B.fmt(B.price(X.LUGAR[k].c)) : ''}`, s: X.LUGAR[k].d })).concat([{ t: 'Deixar para depois' }]) });
+  const i = await UI().modal({ icon: '🎪', title: 'Onde vai ser?', text: `São ${n} parentes confirmados e uns que vieram com o vento.`, choices: L.map(k => ({ t: `${X.LUGAR[k].t}${X.LUGAR[k].c ? ' · ' + B.fmt(B.price(X.LUGAR[k].c)) : ''}`, s: X.LUGAR[k].d })).concat([{ t: 'Deixar para depois' }]) });
   if (i == null || i >= L.length) return null;
   const lg = L[i], c = B.price(X.LUGAR[lg].c);
   if (c && !B.pay(c)) return { t: 'O dinheiro não deu nem para o sinal. O grupo da família ofereceu apoio moral.', icon: '💸', toast: true, nolog: true };
@@ -691,7 +691,7 @@ const marcaEnc = async G => {
     const r = await escolha({ icon: '🍗', title: s.br.n > 1 ? 'A briga de sempre' : 'Nasce uma briga', text: her + (s.br.n > 1 ? B.freshPick('ar_brigai', X.BRIGAI) : B.freshPick('ar_brigan', X.BRIGAN))(b.a.first, b.b.first, b.q) + (s.br.n > 1 ? ` É o ${s.br.n}º encontrão com esse assunto.` : '') }, op);
     if (r === 0 || r === 1) { const x = r ? b.b : b.a, y = r ? b.a : b.b; B.bond(x, 9); B.bond(y, -8); linha = B.freshPick('ar_lado', [`Você ficou do lado de ${x.first}. ${y.first} serviu o seu café frio.`, `Você deu razão a ${x.first}. ${y.first} trocou de mesa levando a sobremesa.`, `${x.first} ganhou reforço, e ${y.first} ganhou assunto para o ano inteiro.`, `Você defendeu ${x.first} com argumentos. ${y.first} respondeu com um silêncio de duas horas.`]); }
     else if (r === 3) { s.bf = (s.bf || []).concat(s.br.t).slice(-9); delete s.br; B.bond(b.a, 14); B.bond(b.b, 14); B.stat('hap', 4); linha = `${X.BRIGA[b.t].fim} ${b.a.first} e ${b.b.first} se abraçaram, sem graça. No próximo, vão ter de arrumar outro assunto.`; B.memory(`Acabou com a briga entre ${b.a.first} e ${b.b.first}`, '🕊️'); }
-    else linha = `Quando perguntaram a sua opinião sobre ${b.q}, você estava com a boca cheia. Ninguém insistiu.`;
+    else linha = `Quando perguntaram a sua opinião sobre ${b.q}, você estava com a boca cheia. Passaram para o próximo.`;
   }
   const f = tiraFoto(G, lg, cm), t = `Encontrão dos ${sobren(G)}: ${n + 1} pessoas${cm ? `, camiseta “${cm}”` : ''}. ${linha}`.trim();
   if ((s.en.n || 1) <= 2) B.memory(`Reuniu a família ${sobren(G)} num encontrão`, '🎪');
@@ -704,7 +704,7 @@ B.evCap(B.ev({
   icon: '🎪', title: 'Vai ter encontrão',
   text: (G, c) => `${cap(seu(c.p))} criou o grupo “ENCONTRÃO DOS ${sobren(G).toUpperCase()}”. Já são ${c.n} mensagens, nove figurinhas de bom dia e nenhuma data.`,
   choices: [
-    { t: 'Ir e levar a maionese', fx: G => { const cm = frases(G)[0], f = tiraFoto(G, 'quintal', cm), b = briga(G); if (b) st(G).s.br.n++; const t = `Você foi ao encontrão da família e saiu com três potes que não são seus.${b ? ' ' + (st(G).s.br.n > 1 ? B.freshPick('ar_brigai', X.BRIGAI) : B.freshPick('ar_brigan', X.BRIGAN))(b.a.first, b.b.first, b.q) : ''}`; return { t, c: 'good', html: fotoHtml(G, f) + `<p class="ar-p">${esc(t)}</p>` }; } },
+    { t: 'Ir e levar a maionese', fx: G => { const cm = frases(G)[0], f = tiraFoto(G, 'quintal', cm), b = briga(G); if (b) st(G).s.br.n++; const t = `Você foi ao encontrão da família e saiu com uns potes que não são seus.${b ? ' ' + (st(G).s.br.n > 1 ? B.freshPick('ar_brigai', X.BRIGAI) : B.freshPick('ar_brigan', X.BRIGAN))(b.a.first, b.b.first, b.q) : ''}`; return { t, c: 'good', html: fotoHtml(G, f) + `<p class="ar-p">${esc(t)}</p>` }; } },
     { t: 'Mandar a maionese e não ir', fx: (G, c) => { B.bond(c.p, -3); return 'A maionese foi, você não. Ela fez muito sucesso e agora tem mais convite do que você.'; } }
   ]
 }), { cd: 14, max: 2, tema: 'festafam', tcd: 6 });
@@ -720,7 +720,7 @@ const retrato = (g, n) => {
   return cara(p);
 };
 const VELA = '<svg viewBox="0 0 100 100" class="av" aria-hidden="true"><path d="M50 22q12 14 0 25-12-11 0-25z" fill="#ffc83d"/><path d="M50 32q5 7 0 13-5-6 0-13z" fill="#fff6df"/><path d="M50 46v8" stroke="#5a4a36" stroke-width="2.500"/><rect x="41" y="53" width="18" height="30" rx="3" fill="#fbf3df" stroke="#c9b68f" stroke-width="2"/><path d="M41 60q5 6 9 0t9 1" fill="none" stroke="#e3d3ac" stroke-width="3"/><ellipse cx="50" cy="85" rx="20" ry="4.500" fill="#c9b68f"/></svg>';
-const FAIXA = { '-4': 'Tataravós', '-3': 'Bisavós', '-2': 'Avós', '-1': 'Pais e tios', 0: 'Sua geração', 1: 'Filhos e sobrinhos', 2: 'Netos', 3: 'Bisnetos', 4: 'Tataranetos' };
+const FAIXA = { '-6': 'Mais lá atrás', '-4': 'Tataravós', '-3': 'Bisavós', '-2': 'Avós', '-1': 'Pais e tios', 0: 'Sua geração', 1: 'Filhos e sobrinhos', 2: 'Netos', 3: 'Bisnetos', 4: 'Tataranetos' };
 const nome1 = n => (n.eu ? 'Você' : marca(n.fl, 'm') && !n.f ? '?' : n.f);
 const noHtml = (g, n, p) => {
   const x = p.x - 38, y = p.y;
@@ -892,7 +892,7 @@ const viewPessoa = k => {
   if (h) { const c = contaHist(h, n); if (c) S.push(c.t); }
   if (marca(n.fl, 'c')) S.push(X.COMUNS[+marca(n.fl, 'c') || 0]);
   const F = fatos(g, n); if (F.length) S.push(F.join(' '));
-  if (n.v) { S.push(`${gk(n.g, 'Ele', 'Ela')} ${feito(V.tg, n.g, n.f + V.y0)}. ${V.j && !/^(Aposent|Desempr|Estud)/.test(V.j) ? `Era ${minus(V.j)}. ` : ''}${V.w > 1000 ? `Deixou o equivalente a ${B.fmt(V.w * (G.cpi || 1))} de hoje.` : V.w < -1000 ? 'Deixou dívida, e a família chama isso de lembrança.' : 'Não deixou dinheiro, mas deixou assunto.'}`); }
+  if (n.v) { S.push(`${gk(n.g, 'Ele', 'Ela')} ${feito(V.tg, n.g, n.f + V.y0)}. ${V.j && !/^(Aposent|Desempr|Estud)/.test(V.j) ? `Era ${minus(V.j.replace(/^Ex-/, ''))}. ` : ''}${V.w > 1000 ? `Deixou o equivalente a ${B.fmt(V.w * (G.cpi || 1))} de hoje.` : V.w < -1000 ? 'Deixou dívida, e a família chama isso de lembrança.' : 'Não deixou dinheiro, mas deixou assunto.'}`); }
   const e = elo(g, n); if (e) S.push(e);
   if (marca(n.fl, 'y') && !m) S.push(`Voltou para a árvore em ${marca(n.fl, 'y')}.`);
   if (n.v || n.eu) { const T = tgObj(V.tg); const L = FEITO.filter(t => T[t]).slice(0, 8); if (L.length) it.push({ h: n.eu ? 'O que você já fez' : 'O que essa vida deixou' }, { html: `<div class="ar-fe">${L.map(t => `<div>${X.TAG[t].y ? `<svg viewBox="0 0 24 24" aria-hidden="true">${X.SIMB[X.TAG[t].y[0]]('var(--tx)', 'var(--card)')}</svg>` : '<i>•</i>'}<span>${esc(cap(feitoTag(t, T[t], n.g)))}</span></div>`).join('')}</div>` }); }
@@ -946,7 +946,7 @@ const viewTrad = () => {
       { icon: '🗄️', t: 'Aposentar a tradição', s: 'Dá para inventar outra depois', fn: async () => { if (await UI().confirm('Aposentar a tradição?', `${T.t} acaba aqui, depois de ${tr.n} ${tr.n === 1 ? 'vez' : 'vezes'}. Alguém vai reclamar.`, 'Aposentar', 'Deixar quieto', '🗄️')) { delete s.tr; B.save(); UI().refresh(); } } });
   } else {
     const L = Object.keys(X.TRAD), h = hash(sobren(G)) + IDEIA * 4, op = [0, 1, 2, 3].map(i => L[(h + i) % L.length]);
-    it.push({ note: G.me.age < 8 ? 'A família ainda não tem tradição. Quando você crescer mais um pouco, pode inventar uma.' : 'A família ainda não tem tradição. Alguém precisa inventar a primeira e fingir que sempre foi assim.' });
+    it.push({ note: G.me.age < 8 ? 'A família ainda não tem tradição. Quando você crescer mais um pouco, pode inventar uma.' : 'A família ainda não tem tradição. Alguém precisa inventar a primeira e, no ano seguinte, dizer "como sempre".' });
     if (G.me.age >= 8) { op.forEach(id => it.push({ icon: X.TRAD[id].i, t: X.TRAD[id].t, s: X.TRAD[id].d, fn: () => UI().act(() => { s.tr = { id, y0: G.year, n: 1, ly: G.year, q: G.me.first }; B.stat('hap', 4); B.memory(`Inventou uma tradição de família: ${minus(X.TRAD[id].t)}`, X.TRAD[id].i); return { t: `Está criada a tradição: ${minus(X.TRAD[id].t)}. ${vivos(G).length ? 'No primeiro ano, metade achou bobagem. A outra metade já perguntou quando é a próxima.' : 'No primeiro ano, foi só você. Toda tradição começa meio sem graça.'}`, icon: X.TRAD[id].i, c: 'good', keep: true }; }) })); it.push({ icon: '🎲', t: 'Outras ideias', fn: () => { IDEIA++; UI().refresh(); } }); }
   }
   it.push({ h: 'A lenda da família' });

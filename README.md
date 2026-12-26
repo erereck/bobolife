@@ -9,6 +9,26 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **+3.000 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **Vida em roda**: um celular, de duas a seis pessoas e uma vida só. Cada escolha é de alguém, e no fim o jogo diz de quem foi a culpa
+- **Desenhar com o dedo**: o desenho dos seis anos vai para a geladeira e volta décadas depois, e o ateliê leva a leilão, a falsários e a um museu das suas vidas
+- **O circo**: chega à cidade uma vez na vida, e dá para ir embora com ele, com número, trupe e cartaz desenhado
+- **Palco aberto**: a piada é escolhida entre as coisas que aconteceram de verdade naquela vida, e o tempo da pausa é com o dedo
+- **Televisão**: um programa de perguntas valendo dinheiro e, para quem tem fama, um sofá com convidados da própria vida
+- **Grandes aventuras**: oito histórias de escolhas (ilha, trem noturno, balão, caverna…) com três coisas na mochila e alguém da família junto
+- **Bancada de gambiarras**: junte duas coisas quaisquer, batize, venda ou guarde, e veja o que o mundo faz com aquilo em trinta anos
+- **Fundar um país**: no quintal, com bandeira, ministros da família e leis que voltam para cobrar
+- **O álbum da Copa**: a cada quatro anos, com pacotinho, bafo e a figurinha que nunca vem
+- **Ser ET** e **Ser a casa**: sete dias disfarçado de gente, ou cem anos parado vendo cinco famílias passarem
+- **A cidade das suas vidas**: cada vida que termina vira um prédio, e com três dá para nascer nela
+- **Quem conta a sua vida**: sete narradores para o diário (a avó, um locutor de futebol, a vizinha da janela…), cada um com um segredo
+- **Viva a minha vida**: mande o começo de uma vida por link. Quem abre nasce no mesmo berço, e no fim vocês comparam o que cada um fez com ele
+- **O gibi da sua vida**: uma página de quadrinhos por década com o que aconteceu de verdade, para guardar como imagem
+- **Mundos tortos**: oito mundos em que uma regra é outra (os cachorros falam, o dinheiro é batata, ninguém mente) e o resto continua igual
+- **O que contaram de você**: o que você fez dá a volta na rua e chega diferente, e dá para ver quem mudou o quê
+- **Todo dia é dia de alguma coisa**: 366 datas inventadas na folhinha da tela inicial, algumas com o que fazer num toque
+- **Um poder que não serve para nada**: uma vida em cada seis descobre um, até o dia em que ele serve
+- **As cenas têm som**: a plateia ri (ou o grilo canta), o tambor rufa antes do salto e a porta da casa range mais a cada década, tudo gerado no navegador
+- **A vida desenhada**: os grandes momentos em quarenta quadros, com o rosto de quem estava lá
 - **Ficar mais um pouco**: depois da despedida, cinco visitas à casa ao longo de trinta anos, com dois gestos por vez e consequência para quem ficou
 - **Ser gato**: sete vidas de um minuto jogadas com o dedo, e a última é na sala de uma vida que você já viveu
 - **O jogo sabe que dia é**: amigo-secreto das suas vidas no Natal, folhinha do ano na virada, 1º de abril, Dia do Saci e o seu aniversário
@@ -21,6 +41,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **O seu prédio**: visto em corte, com janelas para tocar, síndico, porteiro e uma guerra de vizinhos
 - **Vida salva de verdade**: o jogo pergunta antes de trocar uma vida por outra, guarda a que saiu e deixa levar uma cópia em arquivo ou código
 - **Abre rápido em internet lenta**: o bebê nasce com o que já chegou, e o resto do jogo entra em cena enquanto ele cresce (`node ferramentas/ondas.js --confere` prova que a vida sai igual)
+- **No bolso**: no site dá para instalar no celular e jogar sem internet. A versão nova chega em segundo plano, inteira, e só entra na próxima abertura
 - **E se?**: quando a vida acaba, o jogo mostra a porta que você não abriu. Dá para ver um resumo do outro caminho, ou voltar e viver, sem perder a primeira vida
 - **A família tem memória**: cada vida deixa coisas em aberto para o herdeiro, as pessoas reconhecem o sobrenome pelo que ele fez, e um livro conta um parágrafo por geração
 - **A sua rua**: vizinhos e lojas que envelhecem com você, numa rua desenhada que muda com as décadas
@@ -47,7 +68,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Sua casa por dentro**: decore a sala, toque nos objetos para ouvir a história e veja a mesma casa década a década
 - **Várias carreiras na mesma vida**: o ano vira uma história só, e um caderno guarda tudo a que você faltou
 - **O filme da sua vida**: no fim, cada vida vira um filme de um minuto, com gênero, trilha, cartaz e uma cena depois dos créditos
-- **Vidas prontas**: 26 começos diferentes, do berço no circo ao divórcio com papagaio, e uma vida que anda de trás para a frente
+- **Vidas prontas**: 31 começos diferentes, do berço no circo ao país de uma pessoa só, passando pelo divórcio com papagaio, e uma vida que anda de trás para a frente
 - **Um dia de serviço**: 277 casos para as 180 profissões, com gente que volta décadas depois
 - **Negócio da família**, **escola de samba** com desfile e apuração, e **laboratório** com 2.016 invenções patenteáveis
 - **Álbum de lendas**: 60 momentos raros para colecionar entre as vidas
@@ -58,13 +79,14 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **ZapZap**: os grupos da família, amigos e trabalho reagem a tudo que acontece na sua vida
 - **O Grande Golpe**: monte a equipe de comparsas trapalhões e tente o assalto do século
 - **Fliperama do Bairro**: seis máquinas de um dedo só, com recordes que passam de geração em geração, e mais 22 minijogos (quiz, ritmo, memória, pescaria, pênaltis, baliza, pipa, caça-golpe…)
+- **Novidades com botão**: a cada versão, uma página leva direto até o que chegou, ou diz com que idade dá (`js/sys/novidades.js`)
 - **Fácil de achar**: menus em seções, "Pra resolver" com o que está pendente e uma busca que entende erro de digitação
 - **Pessoas**: família que cresce, sogros, amigos, app de namoro Bobinder, casamento, filhos, netos e bichos com truques e concursos
-- **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serasa e falência. Quem fica rico demais pode reabrir o cinema da praça; quem fica anos no vermelho ganha uma visita com caderno e bolo
+- **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serabobo e falência. Quem fica rico demais pode reabrir o cinema da praça; quem fica anos no vermelho ganha uma visita com caderno e bolo
 - **Conforto**: letra maior, contraste alto, menos movimento, volumes separados e jogo inteiro pelo teclado
 - **Vida do Dia**: todo mundo nasce com o mesmo personagem e a mesma meta no dia
 - **Na morte**: túmulo com título da vida, gráficos, linha do tempo, primeira página de jornal e cartão para baixar em PNG
-- **+230 conquistas**, desafios, cemitério com recordes de todas as gerações
+- **295 conquistas** (de fugir com o circo a perder a Presidência para uma criança de pijama), desafios, cemitério com recordes de todas as gerações
 - Música de fundo procedural (opcional) e efeitos sonoros sintetizados
 
 ## Jogar
@@ -77,9 +99,23 @@ npx serve .
 python -m http.server 8000
 ```
 
-O progresso fica salvo no navegador (localStorage). Em Ajustes dá para copiar um código de save e levar a vida para outro aparelho.
+O progresso fica salvo no navegador (localStorage). Em Ajustes dá para copiar um código de save e levar a vida para outro aparelho. Com o navegador quase cheio, a vida é guardada apertada; se nem assim couber, o jogo avisa e uma tarja fica na tela até voltar a salvar.
 
 > Save na nuvem e eventos/biografia escritos por IA só funcionam quando o jogo roda como artifact no claude.ai; fora de lá o jogo segue normal sem eles.
+
+## Publicar
+
+```bash
+node ferramentas/ondas.js            # só se entrou arquivo novo; no fim já refaz a lista abaixo
+node ferramentas/versao.js           # SEMPRE, por último, antes do commit: refaz a lista de arquivos de sw.js
+node ferramentas/versao.js --site=https://endereço/bobolife/   # uns minutos depois: o que está no ar é o que a lista diz?
+```
+
+`sw.js` guarda no aparelho uma versão completa por vez (uns 50 MB no Chrome, contando o código que ele já deixa compilado) e confere a soma de cada arquivo. Quem esquecer de refazer a lista não quebra o jogo de ninguém, mas quem já tem o jogo guardado fica na versão de antes até a lista ser refeita.
+
+**Emergência** (o jogo guardado deu problema e é preciso que todo mundo volte a baixar da internet): `node ferramentas/versao.js --desliga`, commit e push. Em cada aparelho isso apaga o jogo guardado na abertura seguinte, sem tocar na vida salva. Rodar `node ferramentas/versao.js` liga de novo.
+
+Em `localhost` nada é guardado, para ninguém testar arquivo velho; para testar o jogo guardado: `localStorage['bobolife.bolso'] = '1'` e recarregar.
 
 ## Estrutura
 
@@ -90,6 +126,7 @@ JavaScript puro, sem build nem dependências. Cada arquivo registra conteúdo no
 - `js/events/*.js` — pacotes de eventos e histórias
 - `js/data/*.js` — países, nomes, profissões, quiz, notícias
 - `js/ui.js`, `js/screens.js` — interface
+- `sw.js`, `js/sys/bolso.js`, `manifest.webmanifest`, `icones/` — instalar e abrir sem internet (só no site; no claude.ai não fazem nada)
 - `js/ext.js` — ponte que pluga os menus dos pacotes nas telas
 
 Todas as marcas, pessoas e programas citados no jogo são paródias fictícias.

@@ -44,6 +44,9 @@ const act = fn => () => UI().act(fn);
 const pais = (G = B.G) => ((B.COUNTRIES || {})[G.country] || { name: 'outro país' }).name;
 const EM_PAIS = { PT: 'em Portugal', US: 'nos Estados Unidos', AR: 'na Argentina', JP: 'no Japão', IT: 'na Itália', FR: 'na França', DE: 'na Alemanha', ES: 'na Espanha', MX: 'no México', GB: 'no Reino Unido', CA: 'no Canadá', AO: 'em Angola', KR: 'na Coreia do Sul', AU: 'na Austrália' };
 const emPais = (G = B.G) => EM_PAIS[G.country] || `em ${pais(G)}`;
+// quem nasceu e mora no mesmo país não tira a licença "de lá"
+const nativo = G => { try { return B.sys.travel.born(G) === G.country; } catch (e) { return false; } };
+const licNat = bb => fresh('natL', ['Você tirou a licença, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'A licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.', 'Na licença, a vizinha apareceu com uma sopa e um conselho. A sopa estava boa.']);
 // "de" + artigo: do bebê, dos gêmeos, das gêmeas, da criança
 const de = s => String(s).replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ');
 const lingua = (G = B.G) => (B.lang ? B.lang(G.country) : 'pt');
@@ -115,9 +118,10 @@ const acompanhante = p => {
 };
 // barriga solidária: parente de até 4º grau (regra do conselho de medicina) ou amiga com autorização
 const barrigaSolidaria = other => {
-  const pr = B.npcs(['irmao', 'primo']).filter(x => x.g === 'f' && x.age >= 21 && x.age <= 42);
+  const H = B.sys.home, ca = x => x.g === 'f' && x.age >= 21 && x.age <= 42 && (!H || !H.perto || H.perto(B.G, x)); // quem mora em outro país não faz o pré-natal aqui
+  const pr = B.npcs(['irmao', 'primo']).filter(ca);
   if (pr.length) { const x = B.pick(pr); return { id: x.id, nm: F(x), d: `${x.rel === 'irmao' ? 'sua irmã' : 'sua prima'} ${F(x)}` }; }
-  const am = B.friends().filter(x => x.g === 'f' && x.age >= 21 && x.age <= 42 && x.bond >= 55);
+  const am = B.friends().filter(x => ca(x) && x.bond >= 55);
   if (am.length) { const x = B.pick(am); return { id: x.id, nm: F(x), d: `sua amiga ${F(x)}`, ami: 1 }; }
   const s = st(), nm = (s.bsc && s.bsc.o === other.id && s.bsc.nm) || B.freshName('f', B.G.country);
   s.bsc = { o: other.id, nm };
@@ -667,7 +671,7 @@ const inicioTxt = (G, p, v) => {
   const ge = p.g === 'eu' ? null : gesN(p);
   const dest = `Destino: ${destino(G, v)}.`;
   if (r < 0.1) {
-    const onde = B.pick(['na fila do banco', 'no meio do almoço de domingo', 'dentro do Ubobo, que nunca correu tanto', 'no caixa do supermercado, em cima das compras', 'na festa de aniversário de um sobrinho, na hora do parabéns']);
+    const onde = B.pick(['na fila do banco', 'no meio do almoço de domingo', 'dentro do Ubobo, que nunca correu tanto', 'no caixa do supermercado, em cima das compras', 'na festa de aniversário de um vizinho, na hora do parabéns']);
     if (p.g === 'eu') return `A bolsa estourou ${onde}! ${a ? `${an} saiu correndo com a mala da maternidade, pronta desde o sexto mês.` : 'Você chamou um carro e foi, com a mala pronta desde o sexto mês.'} ${dest}`;
     return `A bolsa de ${ge} estourou ${onde}! Você saiu correndo com a mala da maternidade e esqueceu o próprio sapato. ${dest}`;
   }
@@ -681,7 +685,7 @@ const inicioTxt = (G, p, v) => {
     `Três da manhã, uma cólica diferente, depois outra, e o aplicativo de contar contrações não deixou dúvida: é hoje. ${a ? `${an} dirigiu até a maternidade respeitando cada quebra-molas, devagar até demais.` : 'Você chamou um carro e avisou: "sem quebra-molas, por favor".'} ${dest}`,
     `A barriga desceu, o sono sumiu e, numa terça-feira chuvosa, a bolsa rompeu no tapete da sala. ${a ? `${an} ligou pra metade da família antes de lembrar de ligar o carro.` : 'Você ligou pra maternidade e pegou a mala.'} ${dest}`
   ]);
-  if (p.g === 'bs') return `${ge} ligou às quatro da manhã: "é hoje". ${cap(voces(x))} ${pl(x, 'chegaram', 'chegou')} à maternidade antes dela. ${dest}`;
+  if (p.g === 'bs') return fresh('ini_bs', [`${ge} ligou às quatro da manhã: "é hoje". ${cap(voces(x))} ${pl(x, 'chegaram', 'chegou')} à maternidade antes dela. ${dest}`, `${ge} mandou uma mensagem só: “podem vir”. ${cap(voces(x))} ${pl(x, 'responderam', 'respondeu')} já de dentro do carro, com a cadeirinha montada do lado errado. ${dest}`, `No meio do almoço, ${ge} ligou e disse, muito calma, que a bolsa tinha estourado. Quem perdeu a calma foi do lado de cá. ${dest}`]);
   return fresh('ini_par', [
     `${ge} te acordou às quatro da manhã com a frase mais assustadora do mundo: "acho que é hoje". ${dest}`,
     `No meio da novela das nove, ${ge} apertou o seu braço e disse, muito calma: "pega a mala". Você não estava nada ${g('calmo', 'calma')}. ${dest}`,
@@ -798,21 +802,23 @@ const licenca = (G, kind, p, x) => {
     }
     if (r === 'pj') { perf(-1); return 'Como PJ, a licença foi o intervalo entre uma entrega e outra. Mas você bloqueou a agenda das 17h às 19h, que é a hora do lanche, do banho e da história.'; }
     if (r === 'aut') return 'Sem carteira assinada, você parou o quanto o bolso deixou: duas semanas de adaptação, e depois a rotina se ajeitou do jeito que deu.';
-    if (r === 'fora') return `Morando ${emPais(G)}, ${fresh('ado9', ['você seguiu as regras de licença de lá, e descobriu que criança faz birra no mesmo idioma em qualquer país.', 'a licença veio com um formulário de onze páginas. A criança desenhou em nove.'])}`;
+    if (r === 'fora') return nativo(G) ? fresh('adoN', ['A licença da adoção veio com um formulário de onze páginas. A criança desenhou em nove.', 'Você tirou a licença da adoção para conhecer as manias da criança. A criança tirou para conhecer as suas.']) : `Morando ${emPais(G)}, ${fresh('ado9', ['você seguiu as regras de licença de lá, e descobriu que criança faz birra no mesmo idioma em qualquer país.', 'a licença veio com um formulário de onze páginas. A criança desenhou em nove.'])}`;
     return null;
   }
-  if ((r === 'nada' || (r === 'aut' && !G.job)) && B.sys.longas && B.sys.longas.ativas && B.sys.longas.ativas(G).length) return fresh('lgP', [`A sua agenda não tem licença. Você riscou duas semanas a caneta, e na terceira ${bb} foi junto.`, `Por causa d${bb}, você desmarcou o que dava. O que não dava, você fez com uma fralda no ombro, e ninguém comentou.`]);
+  if ((r === 'nada' || (r === 'aut' && (!G.job || G.job.cx))) && B.sys.longas && B.sys.longas.ativas && B.sys.longas.ativas(G).length) return fresh('lgP', [`A sua agenda não tem licença. Você riscou duas semanas a caneta, e na terceira ${bb} foi junto.`, `Por causa d${bb}, você desmarcou o que dava. O que não dava, você fez com uma fralda no ombro, e ninguém comentou.`]);
   if (kind === 'mat') {
     if (r === 'clt') { perf(-B.rand(0, 2)); return `Licença-maternidade de ${ec ? '180 dias (a empresa é Empresa Cidadã)' : '120 dias'}, com estabilidade no emprego até cinco meses depois do parto. ${voltaTxt()}`; }
     if (r === 'pub') { perf(-B.rand(0, 1)); return `Como servidora, licença-maternidade de 180 dias. ${voltaTxt()}`; }
     if (r === 'ml') { perf(-B.rand(0, 1)); return 'Licença-maternidade de 180 dias, como manda o regulamento. A farda passou seis meses no armário e voltou meio apertada.'; }
     if (r === 'pj') { perf(-2); B.stat('hea', -2); return `Como PJ, licença não existe: o salário-maternidade do INSS ajuda (se você contribui), mas os clientes não esperam 120 dias. Você respondeu e-mail amamentando e fez reunião com ${bb} no colo e a câmera desligada.`; }
+    if (r === 'aut' && G.job && G.job.cx) return fresh('cxM', [`No circo, a licença foi do tamanho da entressafra. Quando a lona subiu de novo, ${bb} já dormia com a banda ensaiando.`, `Você parou por três cidades. Na quarta, ${bb} assistiu ao espetáculo da coxia, no colo de quem estivesse de folga.`]);
     if (r === 'aut') { B.stat('hea', -1); return fresh('autM', ['Sem carteira assinada, a licença durou o quanto o bolso deixou: três semanas. Depois, você voltou ao batente com a cabeça no trabalho e o coração em casa.', `Por conta própria, a licença foi do tamanho da reserva: um mês e pouco. Você voltou com ${bb} no carrinho, do lado do serviço.`, 'Sem licença paga, você avisou a clientela e parou por quarenta dias. Um cliente mandou fralda. Outro perguntou se domingo dava.']); }
     if (r === 'est') return 'Estágio não tem licença-maternidade garantida: a empresa liberou um mês, e você emendou com as férias da faculdade.';
     if (r === 'pt') return fresh('ptM', [`No trabalho de meio período, você combinou uma pausa de alguns meses e voltou quando ${bb} deixou.`, 'Meio período, licença de meio tamanho: você parou uns meses, e guardaram a sua vaga e a sua caneca.', `Você parou por uns meses. Na volta, trabalhava meio período fora e um período e meio com ${bb}.`]);
-    if (r === 'fora') return G.country === 'US' ? fresh('usM', ['Nos Estados Unidos, licença paga depende da empresa: a sua deu seis semanas. O resto foi na base do café.', `A empresa deu seis semanas de licença. Na sétima, você voltou com ${bb} no fundo de tela e uma bombinha de leite na bolsa.`, 'A licença paga durou seis semanas, e você emendou com as férias de dois anos. Descanso, só no nome.']) : `Morando ${emPais(G)}, ${fresh('fora9', ['você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.', 'a licença foi a de lá. A vizinha apareceu com uma sopa e um conselho, e você só entendeu a sopa.', 'você tirou a licença de lá, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'a licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.'])}`;
+    if (r === 'fora') return G.country === 'US' ? fresh('usM', ['Nos Estados Unidos, licença paga depende da empresa: a sua deu seis semanas. O resto foi na base do café.', `A empresa deu seis semanas de licença. Na sétima, você voltou com ${bb} no fundo de tela e uma bombinha de leite na bolsa.`, 'A licença paga durou seis semanas, e você emendou com as férias de dois anos. Descanso, só no nome.']) : nativo(G) ? licNat(bb) : `Morando ${emPais(G)}, ${fresh('fora9', ['você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.', 'a licença foi a de lá. A vizinha apareceu com uma sopa e um conselho, e você só entendeu a sopa.', 'você tirou a licença de lá, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'a licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.'])}`;
     if (r === 'facul') return 'A faculdade te deu o regime de exercícios domiciliares, que é direito de estudante gestante: três meses de trabalhos mandados de casa, entre uma mamada e outra.';
     if (r === 'escola') return 'A escola te deu o regime de exercícios domiciliares, que é direito de estudante gestante: três meses de lição feita em casa, entre uma mamada e outra.';
+    if ((B.G.biz || []).length) return fresh('bizM', ['Você é a chefia, então pediu licença a si mesma. Concedeu. Depois ligou todo dia para saber como estava.', `Com a empresa no seu nome, a licença durou até a primeira ligação do contador. Quem atendeu foi ${bb}.`]);
     return fresh('mat0', ['Sem emprego no momento, a licença foi integral: a única chefe agora usa fralda e não respeita horário.', `Sem trabalho fora, você ficou em tempo integral com ${bb}. O expediente começa às três da manhã.`]);
   }
   // paternidade (pai ou pai na barriga solidária) e mãe não gestante
@@ -830,7 +836,7 @@ const licenca = (G, kind, p, x) => {
   if (r === 'pj') { perf(-1); return `Como PJ, ninguém te deu licença: o tempo com ${bb} foi o intervalo entre uma call e outra. Você trocou fralda de fone no ouvido e o microfone, felizmente, no mudo.`; }
   if (r === 'aut') return fresh('autP', [`Sem carteira assinada, você tirou três dias de folga e no quarto já estava trabalhando, com uma foto ${de(bb)} de papel de parede.`, 'Por conta própria, a licença foi uma semana sem atender o telefone. Na segunda-feira, havia dezenove mensagens e um parabéns.', `Você se deu a licença ${g('sozinho', 'sozinha')}: cinco dias, renovados por mais dois, sem consultar ninguém.`]);
   if (r === 'est') return `${g('Estagiário', 'Estagiária')} não tem licença garantida: você negociou uma semana de folga e compensou depois.`;
-  if (r === 'fora') return G.country === 'US' ? fresh('usP', ['Nos Estados Unidos, licença paga depende da empresa: a sua deu duas semanas, e você agradeceu como se fossem dois anos.', `A empresa deu duas semanas de licença. No primeiro dia de volta, você ninou um relatório sem perceber.`, `Foram duas semanas de licença. Na reunião de volta, perguntaram o que você tinha feito, e você mostrou 312 fotos ${de(bb)}.`]) : `Morando ${emPais(G)}, ${fresh('fora9', ['você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.', 'a licença foi a de lá. A vizinha apareceu com uma sopa e um conselho, e você só entendeu a sopa.', 'você tirou a licença de lá, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'a licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.'])}`;
+  if (r === 'fora') return G.country === 'US' ? fresh('usP', ['Nos Estados Unidos, licença paga depende da empresa: a sua deu duas semanas, e você agradeceu como se fossem dois anos.', `A empresa deu duas semanas de licença. No primeiro dia de volta, você ninou um relatório sem perceber.`, `Foram duas semanas de licença. Na reunião de volta, perguntaram o que você tinha feito, e você mostrou 312 fotos ${de(bb)}.`]) : nativo(G) ? licNat(bb) : `Morando ${emPais(G)}, ${fresh('fora9', ['você seguiu as regras de licença de lá, e descobriu que bebê chora no mesmo idioma em qualquer país.', 'a licença foi a de lá. A vizinha apareceu com uma sopa e um conselho, e você só entendeu a sopa.', 'você tirou a licença de lá, contou os dias no calendário da cozinha e perdeu a conta na segunda semana.', 'a licença veio por carta, com carimbo. Você leu às quatro da manhã, com ' + bb + ' no colo.'])}`;
   if (r === 'facul' || r === 'escola') return `Você trancou meio semestre de sono: as aulas continuaram, mas o caderno agora tem desenho de mamadeira na margem.`;
   if (r === 'pt') return fresh('ptP', [`No trabalho de meio período, você trocou de turno pra ficar com ${bb} nas manhãs.`, `Você juntou as folgas do meio período e ficou duas semanas inteiras com ${bb} no peito, dormindo ${g('sentado', 'sentada')}.`, 'Um colega cobriu os seus horários por dez dias. Você paga em sábados até hoje.']);
   return `Sem emprego no momento, você virou ${g('pai', 'mãe')} em tempo integral: o turno da madrugada é todo seu.`;
@@ -910,7 +916,7 @@ const chegada = (G, s) => {
     t = `Depois do estágio de convivência (visitas no abrigo, passeios de fim de semana e muita conversa com a psicóloga), ${F(k)}, de ${B.anos(k.age)}, veio morar ${com}. Chegou com uma mochila e foi direto escolher a própria escova de dente.`;
   } else {
     const [a, b] = ks, fem = a.g === 'f' && b.g === 'f';
-    t = `${F(a)} e ${F(b)}, ${fem ? 'irmãs' : 'irmãos'} de ${a.age} e ${B.anos(b.age)}, chegaram juntos, como tinha que ser. No primeiro jantar, ${fem ? 'as duas' : 'os dois'} dividiram o último pedaço de bolo sem ninguém pedir.`;
+    t = `${F(a)} e ${F(b)}, ${fem ? 'irmãs' : 'irmãos'} de ${a.age} e ${B.anos(b.age)}, chegaram juntos, como tinha que ser. No primeiro jantar, ${fem ? 'as duas' : 'os dois'} dividiram o último pedaço de bolo sem briga.`;
     if (fem) t = t.replace('chegaram juntos', 'chegaram juntas');
   }
   if (!ad.qt) t += ' O quarto ainda estava pela metade; ficou pronto em uma semana, com ajuda de todo mundo.';
@@ -931,7 +937,7 @@ const preNatalTxt = (G, p, v) => {
     if (preso(G)) return `Pelas cartas, você acompanhou o pré-natal de ${x} mês a mês: uma foto de ultrassom por envelope.`;
     if (away()) return `De Marte, você acompanhou o pré-natal de ${x} por vídeo, com vinte minutos de atraso a cada "chutou!".`;
     const y = par(p);
-    return `${x} fez o pré-natal ${v === 'sus' ? 'no posto do SUS' : v === 'real' ? 'com o médico da Casa Real' : v === 'part' ? 'numa clínica particular' : `no hospital público de ${G.city || 'sua cidade'}`}, e ${voces(y)} ${pl(y, 'foram', 'foi')} a todas as consultas, com bloquinho de anotações e perguntas demais.${contaPart(G, v)}`;
+    return `${x} fez o pré-natal ${v === 'sus' ? 'no posto do SUS' : v === 'real' ? 'com o médico da Casa Real' : v === 'part' ? 'numa clínica particular' : `no hospital público de ${G.city || 'sua cidade'}`}, e ${voces(y)} ${pl(y, 'foram', 'foi')} a todas as consultas${B.freshPick('gv_consulta', [', com bloquinho de anotações e perguntas demais', '. Na terceira, a recepção já guardava lugar', ', sempre meia hora antes, com lanche para a sala de espera inteira'])}.${contaPart(G, v)}`;
   }
   if (p.g === 'par') {
     if (preso(G)) return `Pelas cartas, você acompanhou o pré-natal de ${x} mês a mês: uma foto de ultrassom por envelope.`;

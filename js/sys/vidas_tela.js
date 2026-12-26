@@ -5,10 +5,10 @@
 const B = window.B, CL = B && B.sys && B.sys.vidas;
 if (!CL || !CL.vidas) return;
 const X = CL.X, COD = X.COD, UI = () => B.ui, S = () => B.screens, esc = s => B.esc(String(s));
-let aba = 0, todas = false, recs = false;
+let aba = null, todas = false, recs = false;
 const POUCAS = 24;
 
-const vidasN = n => (n === 1 ? '1 vida' : `${n.toLocaleString('pt-BR')} vidas`);
+const vidasN = n => (n === 1 ? '1 vida' : `${B.num(n)} vidas`);
 const MARCA = { p: 'vida pronta', d: 'desafio', v: 'vida do dia', e: 'vida paralela', g: 'modo deus', h: 'herança da família' };
 const pessoa = r => { const l = CL.lapide(r); return { l, av: l ? { id: 'c' + l.name, age: l.age, g: l.g, av: l.av, alive: false, first: l.name } : null }; };
 
@@ -37,7 +37,8 @@ const recordes = L => {
   return o;
 };
 const redondo = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v)))); return Math.round(v / p) * p; };
-const abreVida = r => {
+const cidade = () => (B.sys.minhaCidade && B.sys.minhaCidade.itens ? B.sys.minhaCidade : null); // js/sys/minhacidade_tela.js: a aba da rua
+const abreVida = CL.abreVida = r => {
   const { l } = pessoa(r), SC = S(), v = l && SC.viewGrave ? SC.viewGrave(l) : { title: r.n, items: [{ html: `<div class="cl-so"><span aria-hidden="true">📕</span><h4>${esc(r.n)}, ${B.anos(r.a)}</h4><p>${esc(linhaDe(r))}</p></div>` }, { note: r.mk === 'e' ? 'Foi uma vida paralela: a lápide é a da primeira, e o outro lado está escrito no verso.' : 'A lápide já se apagou, para dar lugar às mais novas. O livro continua aqui.' }] };
   const fig = [...new Map(r.c.map(c => [String(CL.figDe(c)), c])).values()].map(CL.nomeFig).filter(Boolean);
   v.items = (l ? [{ html: `<p class="cl-lin">${esc(linhaDe(r))}</p>` }] : []).concat(v.items); if (fig.length) v.items.push({ h: 'O que esta vida pôs no álbum' }, { html: `<div class="cl-chs">${fig.map(x => `<span>${x[0]} ${esc(x[1])}</span>`).join('')}</div>` });
@@ -49,14 +50,14 @@ const linhaDe = r => { const L = CL.vidas(); if (!frases || frases.L !== L) { co
 const prateleira = () => {
   const L = CL.vidas(), m = CL.M(), n = CL.total(), itens = [];
   if (!n) return [{ html: `<div class="cl-vaz"><div class="cl-est t0" style="--cl-a:130px" aria-hidden="true">${gatoJ(0) || '<i class="cl-pl">🐈</i>'}</div><h4>Nenhuma vida terminada ainda</h4><p>${B.G && !B.G.dead ? `${esc(B.G.me.first)} continua por aí, então a prateleira pode esperar.` : 'Cada vida que você viver vira um livro aqui.'} Por enquanto, quem usa o espaço é o gato.</p></div>` }];
-  itens.push({ html: estante(L) + `<p class="cl-res">${vidasN(n)}, ${CL.contas().anos.toLocaleString('pt-BR')} anos vividos${n === 1 ? '. O gato ainda tem espaço.' : ''}</p>` });
+  itens.push({ html: estante(L) + `<p class="cl-res">${vidasN(n)}, ${B.num(CL.contas().anos)} anos vividos${n === 1 ? '. O gato ainda tem espaço.' : ''}</p>` });
   if (m.q && (m.hv || 0) < 3) itens.push({ html: `<p class="cl-hon">${m.q === 1 ? 'Da vida que você já tinha vivido, o jogo só guardou a lápide' : `Das vidas que você já tinha vivido, o jogo só guardou ${m.q} lápides`} e as conquistas. ${m.r ? `Deu para recuperar ${m.r === 1 ? 'uma figurinha' : m.r + ' figurinhas'}.` : ''} O resto começa a contar agora.</p>` });
   const R = recordes(L); if (R.length) itens.push({ html: `<div class="cl-rec">${R.slice(0, recs ? 99 : 4).map(x => `<div><i aria-hidden="true">${x[0]}</i><span>${x[1]}</span><b>${esc(x[2])}</b></div>`).join('')}${R.length > 4 ? `<button type="button" data-clrec aria-expanded="${recs}">${recs ? 'Só os primeiros' : `Mais ${R.length - 4}`}</button>` : ''}</div>` });
   else if (n === 1 && L[0]) itens.push({ html: `<p class="cl-hon">Vida mais longa, mais curta, mais rica e mais pobre: ${esc(L[0].n)}. Por enquanto.</p>` });
   itens.push({ h: 'Da mais nova para a mais antiga' });
   for (const r of L.slice(0, todas ? 999 : POUCAS)) { const p = pessoa(r); itens.push({ [p.av ? 'av' : 'icon']: p.av || '📕', cls: 'cl-v', t: `${r.n}, ${r.a}`, s: linhaDe(r) + (MARCA[r.mk] && r.mk !== 'h' ? ` (${MARCA[r.mk]})` : ''), go: true, fn: () => UI().push(() => abreVida(r)) }); }
   if (!todas && L.length > POUCAS) itens.push({ icon: '📚', t: `Mostrar mais ${L.length - POUCAS}`, s: 'As vidas mais antigas', fn: () => { todas = true; UI().refresh(); } });
-  if (m.fn) itens.push({ note: `E mais ${vidasN(m.fn)} de antes disso. Os livros viraram papel, mas ${m.fa.toLocaleString('pt-BR')} anos e todas as figurinhas continuam contando.` });
+  if (m.fn) itens.push({ note: `E mais ${vidasN(m.fn)} de antes disso. Os livros viraram papel, mas ${B.num(m.fa)} anos e todas as figurinhas continuam contando.` });
   return itens;
 };
 
@@ -71,6 +72,7 @@ const albumV = () => {
   itens.push({ html: `<p class="cl-res">${CL.figs()} de ${CL.todas} figurinhas${ag.size ? `. ${esc(G.me.first)} já juntou <b>${ag.size === 1 ? 'mais uma' : 'mais ' + ag.size}</b>, que ${ag.size === 1 ? 'entra' : 'entram'} no álbum quando a vida acabar` : CL.total() ? '' : '. Elas entram no álbum quando uma vida termina'}.</p><div class="cl-cps">${X.CAPAS.map(c => capaTile(c, ag)).join('')}</div>` });
   itens.push({ h: 'Outras coleções' });
   if (LN && LN.view && LN.total) itens.push({ icon: '🎴', t: 'Lendas', s: `${LN.total()} de ${LN.LISTA.length}. As histórias que quase ninguém vive`, go: true, fn: () => UI().push(LN.view) });
+  if (B.sys.atelie && B.sys.atelie.itemMuseu) itens.push(B.sys.atelie.itemMuseu()); // os quadros de todas as vidas (atelie_museu.js)
   if (A && S().viewAch) itens.push({ icon: '🏆', t: 'Conquistas', s: `${Object.keys(B.meta.ach || {}).length} de ${A.length}`, go: true, fn: () => UI().push(S().viewAch) });
   return itens;
 };
@@ -114,15 +116,17 @@ const liga = el => {
   const em = (s, f) => el.querySelectorAll(s).forEach(b => { b.onclick = e => { if (B.sfx) B.sfx('tap'); f(b, e); }; });
   em('[data-clcp]', b => UI().push(CL.verCapa(b.dataset.clcp))); em('[data-clfig]', b => UI().push(verFig(b.dataset.clfig[0], +b.dataset.clfig.slice(1)))); em('[data-clrec]', () => { recs = !recs; UI().refresh(); });
   em('[data-claba]', b => { if (aba === +b.dataset.claba) return; aba = +b.dataset.claba; UI().refresh(); el.scrollTop = 0; const t = el.querySelector(`[data-claba="${aba}"]`); if (t) t.focus({ preventScroll: true }); });
+  if (aba === 2 && cidade()) cidade().liga(el);
   // tocar no livro abre a vida; em livro fininho vale o mais perto do dedo. Para teclado e leitor de tela, a lista logo abaixo faz o mesmo
   const est = el.querySelector('.cl-est[role]'); if (est) est.onclick = e => { let m = null, d = 1e9; est.querySelectorAll('.cl-b').forEach(b => { const q = b.getBoundingClientRect(), x = Math.max(q.left - e.clientX, 0, e.clientX - q.right), y = Math.max(q.top - e.clientY, 0, e.clientY - q.bottom), z = x * x + y * y; if (z < d) { d = z; m = b; } }); const r = m && d < 900 && CL.vidas().find(v => v.k === m.dataset.h); if (r) { if (B.sfx) B.sfx('tap'); UI().push(() => abreVida(r)); } };
 };
 CL.view = () => {
   CL.monta();
+  const CI = cidade(); if (aba == null) aba = CI && CL.total() ? 2 : 0; if (aba === 2 && !CI) aba = 0;
   const ab = (i, t) => `<button type="button" data-claba="${i}" aria-pressed="${aba === i}"${aba === i ? ' class="on"' : ''}>${t}</button>`;
-  return { title: 'As suas vidas', top: `<div class="seg cl-abas" role="group" aria-label="O que ver">${ab(0, 'Prateleira')}${ab(1, `Álbum · ${CL.figs()} de ${CL.todas}`)}</div>`, items: aba ? albumV() : prateleira(), mount: liga };
+  return { title: 'As suas vidas', top: `<div class="seg cl-abas" role="group" aria-label="O que ver">${CI ? ab(2, 'Cidade') : ''}${ab(0, 'Prateleira')}${ab(1, CI ? `Álbum <small>${CL.figs()}/${CL.todas}</small>` : `Álbum · ${CL.figs()} de ${CL.todas}`)}</div>`, items: aba === 2 ? CI.itens() : aba ? albumV() : prateleira(), mount: liga };
 };
-CL.abre = onde => { todas = false; recs = false; aba = onde ? 1 : 0; UI().open(CL.view); if (onde && X.CAPAS.some(c => c.k === onde)) UI().push(CL.verCapa(onde)); };
+CL.abre = onde => { todas = false; recs = false; aba = onde === 'cidade' ? 2 : onde ? 1 : null; if (cidade()) cidade().solta(); UI().open(CL.view); if (onde && X.CAPAS.some(c => c.k === onde)) UI().push(CL.verCapa(onde)); };
 const troca = () => { const SC = S(); if (SC && !(SC.viewCem && SC.viewCem._cl)) { SC.viewCem = () => { return CL.view(); }; SC.viewCem._cl = true; } };
 troca(); if (B.quando) B.quando(troca);
 
@@ -142,7 +146,7 @@ if (typeof document !== 'undefined' && document.addEventListener && document.get
 
 // ESTILO
 B.css(`
-.cl-abas{margin:4px 0 8px;flex-wrap:nowrap}.cl-abas button{white-space:nowrap;flex:1 1 auto}
+.cl-abas{margin:4px 0 8px;flex-wrap:nowrap}.cl-abas button{white-space:nowrap;flex:1 1 auto}.cl-abas small{font-size:.8em;opacity:.75}
 .cl-est{display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;padding:0 8px;border-radius:14px 14px 6px 6px;cursor:pointer;background:repeating-linear-gradient(180deg,light-dark(#efe3cf,#2c2536) 0 calc(var(--cl-a) - 9px),light-dark(#a9743f,#6d4a2c) calc(var(--cl-a) - 9px) calc(var(--cl-a) - 2px),light-dark(#7f5429,#4a311c) calc(var(--cl-a) - 2px) var(--cl-a));border:3px solid light-dark(#a9743f,#6d4a2c);border-top-width:7px}
 .cl-b{position:relative;display:block;flex:none;border-radius:3px 3px 1px 1px;margin-bottom:9px;background-image:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,rgba(0,0,0,.22));box-shadow:inset 0 7px 0 -4px rgba(255,255,255,.45),inset 0 -9px 0 -6px rgba(255,255,255,.35)}
 .cl-b.ouro{box-shadow:inset 0 8px 0 -3px #ffd45e,inset 0 -10px 0 -5px #ffd45e}

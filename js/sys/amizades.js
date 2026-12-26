@@ -133,6 +133,7 @@ const NOMES = [
   ['Os Sem Juízo', 'As Sem Juízo'], ['Clube do Pastel', 'Clube do Pastel'], ['Conselho dos Desocupados', 'Conselho das Desocupadas'],
   ['Patrulha da Pizza', 'Patrulha da Pizza'], ['Só os Brabos', 'Só as Brabas'], ['Fundão Eterno', 'Fundão Eterno']
 ];
+let evita = ''; // nome da turma de quem partiu: a do herdeiro não pode ser a mesma
 const NOMES_REAL = [['Herdeiros do Recreio', 'Herdeiras do Recreio'], ['Os Plebeus de Coração', 'As Plebeias de Coração'], ['Távola Redonda do Zap', 'Távola Redonda do Zap']];
 // p: precisa de um membro · ad: só se a turma nasceu adulta · tn: só adolescente · rl: só realeza · nr: nunca na realeza
 const PIADA = [
@@ -199,7 +200,7 @@ const formar = (G, modo) => {
   s.y0 = modo === 'legado' ? G.year - B.clamp(a - 18, 1, 25) : G.year; s.a0 = a - (G.year - s.y0);
   s.cid = G.city; s.ct = G.country;
   s.ori = real(G) ? 'real' : modo === 'legado' ? 'legado' : ps.some(p => trio.includes(p.id)) ? 'escola' : (G.edu && (G.edu.stage === 'facul' || ((G.edu.level || 0) >= 4 && a <= 27))) ? 'facul' : G.job ? 'trampo' : 'bairro';
-  const fem = femG(ps), lst = real(G) ? NOMES_REAL : NOMES;
+  const fem = femG(ps), lst = (real(G) ? NOMES_REAL : NOMES).filter(x => !evita || !x.includes(evita));
   s.nm = B.pick(lst)[fem ? 1 : 0];
   s.pj = escolhePiada(G, ps, teen);
   mk('f', 0, 0, s.y0);
@@ -218,9 +219,9 @@ const textoFormacao = (G, ps, novos) => {
     () => `Sem ninguém combinar, você, ${nomes(ps)} viraram uma turma ${ORI[s.ori]}. O grupo no ZapZap ganhou nome, “${s.nm}”, e a primeira piada interna: ${piada()}.`
   ], c) + dica;
   return vary('form', [
-    () => `Sem ninguém combinar nada, você, ${nomes(ps)} viraram uma turma. Nasceu o grupo “${s.nm}” no ZapZap, com direito a piada interna que ninguém de fora entende: ${piada()}.`,
+    () => `Foi acontecendo, e um dia você, ${nomes(ps)} eram uma turma. Nasceu o grupo “${s.nm}” no ZapZap, com direito a uma piada interna que não tem tradução: ${piada()}.`,
     () => `${F(c.a)} criou o grupo “${s.nm}”, adicionou você, ${nomes(ps.slice(1))} e mandou: "agora é oficial". A primeira piada interna nasceu no mesmo dia: ${piada()}.`,
-    c2 => s.ori === 'escola' && `Do recreio pro resto da vida: você, ${nomes(ps)} viraram uma turma de verdade. O grupo “${s.nm}” já tem regra (proibido áudio de mais de um minuto, ninguém respeita) e piada interna: ${piada()}.`,
+    c2 => s.ori === 'escola' && `Do recreio pro resto da vida: você, ${nomes(ps)} viraram uma turma de verdade. O grupo “${s.nm}” já tem regra (proibido áudio de mais de um minuto, desrespeitada no mesmo dia) e piada interna: ${piada()}.`,
     c2 => novos.length && novos.length < ps.length && `${F(ps.find(p => !novos.includes(p)))} apresentou ${nomes(novos)} pra você, e em poucos meses vocês eram uma turma só: “${s.nm}”. A piada interna veio de brinde: ${piada()}.`
   ], c) + dica;
 };
@@ -306,10 +307,11 @@ const despedida = (G, s) => {
     const rival = s.br && (s.br.a === p.id || s.br.b === p.id) ? B.npc(s.br.a === p.id ? s.br.b : s.br.a) : null;
     const c = { p, b, rival, G };
     if (SUMIU.includes(p.rel)) {
+      if (!membros().some(x => x.alive)) continue;
       // lembrança um ano depois (a notícia em si já saiu no ano da morte)
       const t0 = vary('lembra_sumido', [
         () => `Faz um ano que ${F(p)} partiu. ${Ele(p)} andava sumid${oP(p)} do grupo ${NM()}, e mesmo assim a turma ainda relê, de vez em quando, as mensagens antigas, de quando ${ele(p)} respondia.`,
-        () => `Um ano sem ${F(p)}. Fazia tempo que ${ele(p)} não aparecia no grupo ${NM()}, e no dia ${b ? F(b) + ' escreveu' : 'alguém escreveu'}: "a gente devia ter insistido mais". Ninguém discordou.`,
+        () => `Um ano sem ${F(p)}. Fazia tempo que ${ele(p)} não aparecia no grupo ${NM()}, e no dia ${b ? F(b) + ' escreveu' : 'alguém escreveu'}: "a gente devia ter insistido mais". Teve quem respondesse só com um joinha.`,
         () => `${F(p)}, que tinha sumido do grupo ${NM()} bem antes de partir, ganhou uma homenagem atrasada: a turma trocou a foto do grupo por uma ${dele(p)}, da época em que ${ele(p)} ainda mandava áudio de cinco minutos.`
       ], c);
       if (t0) { B.log(t0, 'bad'); B.stat('hap', -2); }
@@ -321,9 +323,9 @@ const despedida = (G, s) => {
         () => `${b ? F(b) : 'Alguém da turma'} contou no dia de visita: ${F(p)} se foi. Na saída, você pediu ${b ? 'pra ' + ele(b) : 'pra turma'} levar uma flor no seu nome.`
       ], c)
       : vary('desp', [
-        () => `No grupo ${NM()}, ninguém teve coragem de apagar o número de ${F(p)}. A última mensagem ${dele(p)} continua lá: ${B.pick(ULT_MSG)}.`,
-        () => `A turma se despediu de ${F(p)} do jeito ${dele(p)}: relembrando no velório ${piada()}, rindo e chorando ao mesmo tempo.`,
-        () => `${F(p)} se foi, e o churrasco de fim de ano vai ter uma cadeira vazia. ${b ? F(b) : 'A turma'} já avisou: "ninguém senta ali".`,
+        () => `No grupo ${NM()}, o número de ${F(p)} continua salvo. A última mensagem ${dele(p)} continua lá: ${B.pick(ULT_MSG)}.`,
+        () => `A turma se despediu de ${F(p)} do jeito ${dele(p)}: relembrando no velório ${piada()}, até a funerária pedir para falar mais baixo.`,
+        () => `${F(p)} se foi, e o churrasco de fim de ano vai ter uma cadeira vazia. ${b ? F(b) : 'A turma'} já avisou: "ali fica o casaco, e o casaco não sai".`,
         () => rival && rival.alive && `Na despedida de ${F(p)}, ${F(rival)} chorou mais que todo mundo. ${B.gpar2 ? B.gpar2(p, rival, 'Os dois', 'As duas') : 'Os dois'} nunca chegaram a fazer as pazes.`
       ], c);
     if (t) { B.log(t, 'bad'); B.stat('hap', -B.rand(2, 5)); }
@@ -337,12 +339,13 @@ const ultimo = (G, s, recem) => {
   const ms = membros(); if (ms.some(p => p.alive)) return false;
   const mt = ms.filter(p => !p.alive); if (mt.length < 2) return false;
   s.ult = G.year; mk('ult');
+  recem = mt.reduce((a, p) => ((p.deathYear || 0) > (a.deathYear || 0) ? p : a), recem);
   const c = { p: recem, mt, G }, tot = s.ids.length + 1, outros = mt.filter(p => p !== recem);
   B.log(G.prison
     ? `Chegou na prisão a notícia: ${F(recem)} se foi, e agora a turma ${NM()} é só você. Você riscou ${tot} tracinhos na parede da cela, um pra cada um da turma, e contou baixinho a piada interna (${piada()}). Riu sozinh${B.o()}. Riu por ${tot}.`
     : vary('ult', [
-      () => `Com a partida de ${F(recem)}, você ficou sendo a última pessoa da turma ${NM()}. O grupo no ZapZap continua lá, com ${tot} nomes e só uma pessoa que responde. Às vezes você manda um bom-dia mesmo assim, como se ${nomes(outros.concat(recem))} ainda fossem responder. Alguém tem que manter a turma de pé.`,
-      () => `${F(recem)} se foi, e agora a turma ${NM()} é só você. Você abriu a foto de ${s.y0}, todo mundo sorrindo na escada, e relembrou em voz alta, pra sala vazia, ${piada()}. Riu sozinh${B.o()}. Riu por ${tot}.`
+      () => `Com a partida de ${F(recem)}, você ficou sendo a última pessoa da turma ${NM()}. O grupo no ZapZap continua lá, com ${tot} nomes e só uma pessoa que responde. Às vezes você manda um bom-dia mesmo assim, para o caso de ${nomes(outros.concat(recem))} responderem. Alguém tem que manter a turma de pé.`,
+      () => `${F(recem)} se foi, e agora a turma ${NM()} é só você. Você abriu a foto de ${s.y0}, todo mundo sorrindo na escada, e contou de novo, pra sala vazia, ${piada()}. Riu sozinh${B.o()}. Riu por ${tot}.`
     ], c), 'bad');
   B.memory(`${B.g('Último', 'Última')} da turma “${s.nm}”`, '🕯️');
   return true;
@@ -482,7 +485,7 @@ const VIAGEM_REAL = [
 const VIAGEM_SEM = [
   c => `Era pra ser a viagem da turma ${c.d[0]}, mas o dinheiro só deu pra um bate-volta até a praia mais perto. ${F(c.a)} levou farofa, você levou o guarda-sol, e foi ótimo mesmo assim.`,
   c => `A viagem ${c.d[0]} ficou pra quando alguém enriquecer. No lugar dela, a turma passou o domingo no açude, com melancia gelada e uma boia pra todo mundo. ${F(c.a)} dormiu na boia e foi parar do outro lado.`,
-  c => `A vaquinha da viagem ${c.d[0]} fechou em valor de pastel. Vocês comeram o pastel, planejaram o roteiro inteiro num guardanapo e ${F(c.a)} guardou o guardanapo.`
+  c => `A vaquinha da viagem ${c.d[0]} fechou em valor de pastel. Vocês comeram o pastel, planejaram o roteiro num guardanapo e ${F(c.a)} guardou o guardanapo.`
 ];
 ev({
   id: 'am_viagem', rit: 1, min: 18, max: 80, p: 0.05, once: false, icon: '🏖️',
@@ -503,7 +506,7 @@ const NIVER_OK = [
   c => `Aniversário ${de(c.a)}: você mandou parabéns à meia-noite em ponto, com um áudio desafinado. ${F(c.a)} disse que foi o melhor presente. (Foi o único até as sete da manhã.)`,
   c => c.b && `No aniversário ${de(c.a)}, a turma fez a festa surpresa mais óbvia do mundo: ${F(c.a)} viu o bolo no carro ${de(c.b)} três horas antes e fingiu surpresa com talento de novela.`,
   c => `${F(c.a)} fez ${c.a.age} anos e a turma mandou fazer um bolo com a foto mais feia ${dele(c.a)}. ${Ele(c.a)} comeu a própria cara com dignidade.`,
-  c => `No seu aniversário de ${c.G.me.age}, a turma ${NM()} apareceu sem avisar, com bolo de padaria, vela de número errado e o "parabéns" cantado em três ritmos diferentes.`,
+  c => `No seu aniversário de ${c.G.me.age}, a turma ${NM()} apareceu sem avisar, com bolo de padaria, vela de número errado e o "parabéns" cantado em ritmos que não se conheciam.`,
   c => c.G.me.age >= 18 && `Aniversário ${de(c.a)} no bar de sempre. O garçom já sabe: mesa grande, ${F(c.a)} na ponta e a conta dividida em uma discussão de quarenta minutos.`
 ];
 const NIVER_ESQ = [
@@ -528,7 +531,7 @@ ev({
 const ZAP = [
   c => `O grupo ${NM()} ficou quatro meses em silêncio. Aí ${F(c.a)} mandou um meme às 3h12 e, em dez minutos, eram 200 mensagens. Ninguém dorme nessa turma.`,
   c => `${F(c.a)} mandou no grupo, às três da manhã: "gente, vocês lembram ${c.lembra}?". Às 3h01 estava todo mundo online. Suspeito.`,
-  c => c.G.year - c.y0 >= 3 && `O grupo da turma fez ${B.anos(c.G.year - c.y0)}. ${F(c.a)} achou a primeira mensagem, um "e aí, bora?" que ninguém respondeu, e isso rendeu oitenta figurinhas.`,
+  c => c.G.year - c.y0 >= 3 && `O grupo da turma fez ${B.anos(c.G.year - c.y0)}. ${F(c.a)} achou a primeira mensagem, um "e aí, bora?" no vácuo, e isso rendeu oitenta figurinhas.`,
   c => c.G.me.age < 55 && `Silêncio total no grupo ${NM()} desde o carnaval. Você mandou "tá todo mundo vivo?" e recebeu ${c.ps.length} figurinhas de esqueleto dançando. Turma saudável.`,
   c => `${F(c.a)} mudou a foto do grupo pra uma foto de ${c.y0 + 1}. Todo mundo reclamou da própria cara e ninguém deixou trocar.`,
   c => `Alguém mandou no grupo a piada interna de sempre (${piada()}) e a turma inteira riu como se fosse a primeira vez. Não era a primeira vez. Nem a centésima.`,
@@ -591,7 +594,7 @@ ev({
   fx: (G, c) => {
     const s = st(G), m = c.m;
     const t = vary('cas', [
-      () => c.b && !longe(m) && `${F(m)} casou! A turma ${NM()} ocupou uma mesa inteira, ${F(c.b)} pegou o buquê sem querer e você dançou a música da cordinha com a avó de alguém.`,
+      () => c.b && !longe(m) && `${F(m)} casou! A turma ${NM()} ocupou a mesa perto do bufê, ${F(c.b)} pegou o buquê sem querer e você dançou a música da cordinha com a avó de alguém.`,
       () => c.b && !longe(m) && `Casamento ${de(m)}: a turma chegou atrasada, sentou do lado da caixa de som e foi a última a ir embora. ${F(c.b)} fez um discurso sem ser convidad${oP(c.b)}.`,
       () => longe(m) && `${F(m)} casou ${emLugar(m)}, e a turma assistiu pela transmissão no celular, cada um na sua casa, de roupa de festa da cintura pra cima.`,
       () => !longe(m) && `${F(m)} casou numa cerimônia pequena, no quintal. A turma ${NM()} cuidou da decoração: ficou torta, colorida e perfeita.`
@@ -620,11 +623,11 @@ ev({
     const t = c.fora ? vary('lg_fora', [
       () => `${F(m)} vai morar ${emLugar(m)}. A turma fez a despedida no aeroporto, com cartaz e tudo. No grupo, o nome ${dele(m)} ganhou uma bandeirinha nova.`,
       () => `${F(m)} conseguiu um emprego ${emLugar(m)} e se mudou com duas malas e o violão. No grupo ${NM()}, ${ele(m)} prometeu: "nada muda". Mudou o fuso, só.`,
-      () => c.b && `Despedida ${de(m)}, que se mudou ${praLugar(m)}: churrasco, discurso ${de(c.b)} e uma camiseta da turma pra ${ele(m)} usar "lá fora". ${F(m)} chorou no portão de embarque e mandou foto do avião.`
+      () => c.b && `Despedida ${de(m)}, que se mudou ${praLugar(m)}: churrasco, discurso ${de(c.b)} e uma camiseta da turma pra ${ele(m)} usar "lá fora". ${F(m)} foi de cara firme até o detector de metais.`
     ], c) : vary('lg_cid', [
-      () => `${F(m)} passou num concurso em ${c.place} e se mudou. A despedida foi no bar de sempre; teve discurso, choro e ninguém lembra o que disse.`,
+      () => `${F(m)} passou num concurso em ${c.place} e se mudou. A despedida foi no bar de sempre; teve discurso, choro e uma conta que demorou a fechar.`,
       () => `${F(m)} foi transferid${oP(m)} pra ${c.place}. A turma ajudou na mudança: quatro horas de caixa, uma geladeira entalada na porta e uma promessa de "todo feriado eu volto".`,
-      () => `${F(m)} se mudou pra ${c.place} por causa de um amor novo. A turma aprovou a pessoa por videochamada, com sabatina de quarenta minutos.`
+      () => `${F(m)} se mudou pra ${c.place} por causa de um amor novo. A turma aprovou a pessoa por videochamada, com sabatina e segunda chamada.`
     ], c);
     B.bond(m, 3); B.stat('hap', -2);
     return t;
@@ -640,8 +643,8 @@ ev({
     const s = st(G), m = c.m;
     m.rel = 'conhecido'; B.bond(m, -15); s.sm[m.id] = G.year; mk('some', m.id);
     return vary('some', [
-      () => `${F(m)} sumiu: parou de responder o grupo ${NM()}, faltou no churrasco, visualiza e não responde. Ninguém sabe se foi o emprego novo, o amor novo ou o celular.`,
-      () => `${F(m)} saiu do grupo da turma sem dar tchau. Apareceu pra todo mundo "${F(m)} saiu" e o grupo ficou um dia inteiro em silêncio, que é o jeito da turma de ficar magoada.`
+      () => `${F(m)} sumiu: parou de responder o grupo ${NM()}, faltou no churrasco, visualiza e não responde. As apostas estão divididas entre o emprego novo, o amor novo e o celular quebrado.`,
+      () => `${F(m)} saiu do grupo da turma sem dar tchau. Apareceu pra todo mundo "${F(m)} saiu" e o grupo passou um dia sem mandar nem bom-dia, que é o jeito da turma de ficar magoada.`
     ], c);
   }
 });
@@ -664,8 +667,8 @@ ev({
       m.rel = 'amigo'; m.bond = Math.max(m.bond || 0, 48); delete s.sm[m.id]; mk('volta', m.id);
       return { t: vary('volta', [
         () => `${F(m)}, que tinha sumido do grupo havia uns ${B.anos(c.n)}, reapareceu com um "gente, tô ${B.gp(m, 'vivo', 'viva')}" e uma foto de ${B.gp(m, 'bigode novo', 'cabelo novo')}, cachorro novo e o mesmo sorriso. Em uma hora, parecia que nunca tinha saído.`,
-        () => `Depois de uns ${B.anos(c.n)} sem dar sinal, ${F(m)} apareceu no churrasco da turma com uma torta e um pedido de desculpas. Ninguém pediu explicação. ${c.b ? F(c.b) + ' só puxou uma cadeira.' : 'A turma só puxou uma cadeira.'}`,
-        () => `${F(m)} voltou pro grupo ${NM()} como quem volta da padaria: "e aí, o que eu perdi?". Perdeu uns ${B.anos(c.n)} de piada interna. A turma resumiu tudo em quarenta áudios.`
+        () => `Depois de uns ${B.anos(c.n)} sem dar sinal, ${F(m)} apareceu no churrasco da turma com uma torta e um pedido de desculpas. A torta explicou o que dava. ${c.b ? F(c.b) + ' só puxou uma cadeira.' : 'A turma só puxou uma cadeira.'}`,
+        () => `${F(m)} voltou pro grupo ${NM()} como quem volta da padaria: "e aí, o que eu perdi?". Perdeu uns ${B.anos(c.n)} de piada interna. A turma resumiu tudo em áudio, e o resumo ficou maior.`
       ], c), c: 'good' };
     }
     const lugarAntes = deLugar(m);
@@ -673,7 +676,7 @@ ev({
     B.bond(m, 6);
     return { t: vary('voltou', [
       () => `${F(m)} voltou ${lugarAntes} de vez, com sotaque novo e saudade velha. A turma fez faixa no desembarque: "BEM-VIND${oP(m).toUpperCase()} DE VOLTA, ${F(m).toUpperCase()}".`,
-      () => `Depois de ${B.anos(c.n)} longe, ${F(m)} voltou pra ficar. No primeiro churrasco, ${ele(m)} pediu "o de sempre" e ninguém sabia mais o que era. Inventaram na hora.`
+      () => `Depois de ${B.anos(c.n)} longe, ${F(m)} voltou pra ficar. No primeiro churrasco, ${ele(m)} pediu "o de sempre" e o garçom era outro. Inventaram um "de sempre" na hora.`
     ], c), c: 'good' };
   }
 });
@@ -752,7 +755,7 @@ ev({
     for (const p of [c.x, c.y]) { if (SUMIU.includes(p.rel)) { p.rel = 'amigo'; delete s.sm[p.id]; } p.bond = Math.max(p.bond || 0, 50); }
     s.br = null; mk('paz', c.x.id, c.y.id); B.stat('hap', 5);
     return { t: vary('paz', [
-      () => `Depois de ${B.anos(c.n)}, ${F(c.x)} e ${F(c.y)} se esbarraram ${c.onde}. Um "foi mal" de cada lado, um abraço desajeitado e o grupo ${NM()} voltou a ser um só. Ninguém nunca mais falou do assunto. Todo mundo lembra.`,
+      () => `Depois de ${B.anos(c.n)}, ${F(c.x)} e ${F(c.y)} se esbarraram ${c.onde}. Um "foi mal" de cada lado, um abraço desajeitado e o grupo ${NM()} voltou a ser um só. O assunto foi enterrado, com endereço.`,
       () => `${F(c.x)} mandou no grupo antigo: "saudade de quando a gente era um grupo só". ${F(c.y)} respondeu com a figurinha da turma. Em uma semana, ${B.gpar2 ? B.gpar2(c.x, c.y, 'os dois', 'as duas') : 'os dois'} estavam dividindo a mesma porção de batata no bar.`
     ], c), c: 'good' };
   }
@@ -782,7 +785,7 @@ ev({
     return { t: vary('bb', [
       () => `${F(m)} foi ${B.gp(m, 'o primeiro', 'a primeira')} da turma a ter filho: ${c.bg === 'm' ? 'um menino' : 'uma menina'}. A turma ${NM()} chegou na maternidade em bando, com balão, e foi expulsa pela enfermeira em seis minutos. A foto de todo mundo chorando no vidro já é histórica.`,
       () => c.b && `${F(m)} teve ${c.bg === 'm' ? 'um menino' : 'uma menina'} e virou ${B.gp(m, 'o primeiro pai', 'a primeira mãe')} da turma. ${F(c.b)} se autoproclamou ${B.gp(c.b, 'padrinho', 'madrinha')} "de consideração" e já comprou um macacão minúsculo do time.`,
-      () => `Primeiro bebê da turma ${NM()}: ${c.bg === 'm' ? 'o filho' : 'a filha'} ${de(m)}. O churrasco de fim de ano agora termina às oito, "por causa da criança", e ninguém reclamou em voz alta.`
+      () => `Primeiro bebê da turma ${NM()}: ${c.bg === 'm' ? 'o filho' : 'a filha'} ${de(m)}. O churrasco de fim de ano agora termina às oito, "por causa da criança", e o som desliga com um dedo na boca.`
     ], c), c: 'good' };
   }
 });
@@ -826,7 +829,7 @@ const REUNIAO = ['a_reencontro_turma', 'rl_reencontro_turma', 'w_reencontro_turm
 const semReuniao = G => !REUNIAO.some(id => { const a = (G.evDone || {})[id]; return a != null && a >= G.me.age - 1; });
 const anosTurma = (G, n) => { const s = G.am; return !!(s && typeof s.y0 === 'number' && G.year - s.y0 >= n && G.year - s.y0 <= n + 3); };
 // você mora longe da turma: o reencontro tem uma viagem no meio
-const VEIO = [' Você pegou avião só pra isso e chegou com presente pra todo mundo e fuso pra três dias.', ' Você veio de outro país com uma mala de mão e voltou pagando excesso de bagagem.', ' Foram duas conexões pra chegar, e você cochilou na primeira meia hora. Ninguém reclamou.', ' Dessa vez a passagem foi comprada com seis meses de antecedência, e você contou os dias no calendário da cozinha.'];
+const VEIO = [' Você pegou avião só pra isso e chegou com presente pra todo mundo e fuso de sobra.', ' Você veio de outro país com uma mala de mão e voltou pagando excesso de bagagem.', ' Foram duas conexões pra chegar, e você cochilou na primeira meia hora. Roncou na segunda.', ' Dessa vez a passagem foi comprada com seis meses de antecedência, e você contou os dias no calendário da cozinha.'];
 const veioDeLonge = G => (!euLonge(G) ? '' : euFora(G) ? VEIO[ANIV.filter(([id]) => { const a = (G.evDone || {})[id]; return a != null && a < G.me.age; }).length % VEIO.length] : ` Você veio de ${G.city} só pra isso.`);
 const ANIV = [['am_dez', 10], ['am_vinte', 20], ['am_trinta', 30], ['am_cinquenta', 50]];
 const devido = G => ANIV.some(([id, n]) => (G.evDone || {})[id] == null && anosTurma(G, n)) && naTurma().length >= 1 && semReuniao(G) && !G.prison;
@@ -842,7 +845,7 @@ reencontro('am_dez', 10, 0.55, (G, c) => {
   return { t: vary('r10', [
     () => `${Ext(c.n)} anos de turma ${NM()}! ${F(c.a)} achou a primeira foto do grupo, de ${st().y0}, e a turma refez a pose no mesmo lugar. Antes: ${antes}. Agora: olheiras, boletos e a mesma risada.`,
     () => `A turma fez ${ext(c.n)} anos e comemorou com bolo e um vídeo montado por ${F(c.a)}: as piores fotos de cada um, em ordem cronológica. Você aparece de boca aberta em todas.`,
-    () => `${Ext(c.n)} anos de turma ${NM()}. ${F(c.a)} levou um bolo e uma vela só, porque ninguém concordou sobre a data certa. Cantaram do mesmo jeito.`,
+    () => `${Ext(c.n)} anos de turma ${NM()}. ${F(c.a)} levou um bolo e uma vela só, porque a data certa ainda está em discussão. Cantaram do mesmo jeito.`,
     () => `Fez ${ext(c.n)} anos que a turma ${NM()} existe. Marcaram às oito, chegaram às nove e meia, e ${F(c.a)} ainda disse “como sempre” ao ver você na porta.`,
     () => `No aniversário de ${ext(c.n)} anos da turma, cada um contou a primeira lembrança que tinha dos outros. ${F(c.a)} lembrava do seu tênis. Só do tênis.`
   ], c) + veioDeLonge(G), c: 'good' };
@@ -854,8 +857,8 @@ reencontro('am_vinte', 20, 0.55, (G, c) => {
   if (volta && B.chance(0.6)) { volta.rel = 'amigo'; volta.bond = Math.max(volta.bond || 0, 45); delete s.sm[volta.id]; mk('volta', volta.id); }
   const ps = amigos();
   const t = vary('r20', [
-    () => `${Ext(c.n)} anos de turma ${NM()}! ${Vcs(ps)} alugaram uma chácara pra comemorar${c.far.length ? `, e ${nomes(c.far)} ${vieram(c.far)} de longe só pra isso` : ''}. Teve a piada interna de sempre (${piada()}), gente dormindo às dez e um brinde "aos próximos vinte".`,
-    () => !G.royal && !c.far.length && `Festa de ${ext(c.n)} anos da turma: ${lista(ps.filter(p => p !== volta).map(F).concat('você'))}, na mesma mesa de bar onde tudo começou. O bar mudou de dono três vezes; a turma, nenhuma.${volta && volta.rel === 'amigo' ? ` Até ${F(volta)}, que andava sumid${oP(volta)}, apareceu e foi recebid${oP(volta)} com um grito.` : ''}`,
+    () => `${Ext(c.n)} anos de turma ${NM()}! ${Vcs(ps)} alugaram uma chácara pra comemorar${c.far.length ? `, e ${nomes(c.far)} ${vieram(c.far)} de longe só pra isso` : ''}. Teve a piada interna de sempre (${piada()}), gente dormindo às dez e um brinde "aos próximos vinte".${volta && volta.rel === 'amigo' ? ` Até ${F(volta)}, que andava sumid${oP(volta)}, apareceu, e chegou antes do gelo.` : ''}`,
+    () => !G.royal && !c.far.length && `Festa de ${ext(c.n)} anos da turma: ${lista(ps.filter(p => p !== volta).map(F).concat('você'))}, na mesma mesa de bar onde tudo começou. O bar já trocou de dono, de nome e de cardápio; a turma, só de cabelo.${volta && volta.rel === 'amigo' ? ` Até ${F(volta)}, que andava sumid${oP(volta)}, apareceu e foi recebid${oP(volta)} com um grito.` : ''}`,
     () => G.royal && `${Ext(c.n)} anos de turma ${NM()}, comemorados no salão de baile do palácio: ${lista(ps.map(F).concat('você'))}, a playlist do colégio real e o mordomo jurando que não dançou. Dançou. Tem vídeo.`
   ], { G });
   B.memory(`${Ext(c.n)} anos da turma “${s.nm}”`, '🥂');
@@ -865,11 +868,11 @@ reencontro('am_trinta', 30, 0.55, (G, c) => {
   const ps = amigos(); if (!ps.length) return null;
   const s = st(G), mt = c.mt;
   const t = mt.length
-    ? `${Ext(c.n)} anos de turma ${NM()}. Na mesa, ${lista(ps.map(F).concat('você'))}, mais grisalhos e mais barulhentos. Teve uma cadeira vazia com um copo cheio, ${mt.length === 1 ? 'pra ' + F(mt[0]) : 'pra ' + nomes(mt)}. Ninguém precisou explicar.`
+    ? `${Ext(c.n)} anos de turma ${NM()}. Na mesa, ${lista(ps.map(F).concat('você'))}, mais grisalhos e mais barulhentos. Teve uma cadeira vazia com um copo cheio, ${mt.length === 1 ? 'pra ' + F(mt[0]) : 'pra ' + nomes(mt)}. O garçom entendeu.`
     : vary('r30', [
       () => `${Ext(c.n)} anos de turma ${NM()}: ${lista(ps.map(F).concat('você'))}, juntos de novo pra contar as mesmas histórias com detalhes cada vez mais inventados. ${F(ps[0])} jura que a pizza de ${s.y0 + 2} tinha um metro.`,
-      () => `A turma fez ${ext(c.n)} anos e ganhou um álbum de verdade, de papel, montado por ${F(ps[0])}. Na última página, uma foto em branco com a legenda: "a dos quarenta anos".`,
-      () => `${Ext(c.n)} anos de turma ${NM()}. ${F(ps[0])} fez a conta: disseram “vamos marcar” umas novecentas vezes e marcaram onze. Esta foi a décima segunda.`
+      () => `A turma fez ${ext(c.n)} anos e ganhou um álbum de verdade, de papel, montado por ${F(ps[0])}. Na última página, uma foto em branco com a legenda: "a próxima".`,
+      () => `${Ext(c.n)} anos de turma ${NM()}. ${F(ps[0])} fez a conta: disseram “vamos marcar” umas novecentas vezes e marcaram umas dez. Esta conta como duas.`
     ], { G });
   B.memory(`${Ext(c.n)} anos da turma “${s.nm}”`, '🥂');
   return { t: (femG(ps) ? t.replace('juntos de novo', 'juntas de novo').replace('mais grisalhos e mais barulhentos', 'mais grisalhas e mais barulhentas') : t) + veioDeLonge(G), c: 'good' };
@@ -879,7 +882,7 @@ reencontro('am_cinquenta', 50, 0.6, (G, c) => {
   const s = st(G);
   B.memory(`${Ext(c.n)} anos da turma “${s.nm}”`, '🎖️');
   const atr = c.n - 50;
-  return { t: `${atr > 0 ? `Bodas de ouro da turma ${NM()}, comemoradas com ${atr === 1 ? 'um ano' : ext(atr) + ' anos'} de atraso: ${ext(c.n)} anos de grupo.` : `Bodas de ouro da turma ${NM()}: cinquenta anos de grupo.`} ${ps.length === 1 ? `Você e ${F(ps[0])} comemoraram com bolo de padaria e café sem açúcar, ${B.gpar(ps[0], 'os dois', 'as duas')} rindo da mesma piada de sempre (${piada()})` : `${Vcs(ps)} comemoraram com bolo de padaria, café sem açúcar e a mesma piada de sempre (${piada()})`}. ${c.mt.length ? ` Teve um brinde ${c.mt.length === 1 ? B.gp(c.mt[0], 'pro', 'pra') + ' ' + F(c.mt[0]) : 'pra quem já foi: ' + nomes(c.mt)}.` : ''} ${vary('r50f', [() => 'O neto de alguém filmou. Vai ser o vídeo mais assistido da família.', () => 'Na saída, a despedida levou quarenta minutos.', () => 'Alguém propôs repetir no mês que vem, e desta vez marcaram a data.', () => 'Ninguém lembrou de tirar foto.'], { G })}`, c: 'good' };
+  return { t: `${atr > 0 ? `Bodas de ouro da turma ${NM()}, comemoradas com ${atr === 1 ? 'um ano' : ext(atr) + ' anos'} de atraso: ${ext(c.n)} anos de grupo.` : `Bodas de ouro da turma ${NM()}: cinquenta anos de grupo.`} ${ps.length === 1 ? `Você e ${F(ps[0])} comemoraram com o bolo que tinha e café sem açúcar, ${B.gpar(ps[0], 'os dois', 'as duas')} rindo da mesma piada de sempre (${piada()})` : `${Vcs(ps)} comemoraram com bolo de padaria, café sem açúcar e a mesma piada de sempre (${piada()})`}. ${c.mt.length ? ` Teve um brinde ${c.mt.length === 1 ? B.gp(c.mt[0], 'pro', 'pra') + ' ' + F(c.mt[0]) : 'pra quem já foi: ' + nomes(c.mt)}.` : ''} ${vary('r50f', [() => 'O neto de alguém filmou. Vai ser o vídeo mais assistido da família.', () => 'Na saída, a despedida foi mais comprida que a festa.', () => 'Alguém propôs repetir no mês que vem, e desta vez marcaram a data.', () => 'Só na rua lembraram da foto.'], { G })}`, c: 'good' };
 });
 
 // saudade de quem partiu (1 ou 2 linhas por pessoa, anos depois; divide a vaga de "luto" do ano com o phases.js)
@@ -976,14 +979,14 @@ const churrasco = () => {
     } else {
       t = vary('ac_ch', [
         () => `Você chamou a turma pra um churrasco (${R$(cost)}). ${F(c.a)} ficou na churrasqueira, ${c.b ? F(c.b) + ' cuidou da música' : 'alguém cuidou da música'} e você cuidou de reclamar do ponto da carne. Sol, pagode e a mesma piada de sempre.`,
-        () => `Churrasco da turma na sua casa (${R$(cost)}). Choveu às três, todo mundo se espremeu debaixo do toldo e ninguém foi embora. ${F(c.a)} disse que foi o melhor de todos. Diz isso todo ano.`,
+        () => `Churrasco da turma na sua casa (${R$(cost)}). Choveu, todo mundo se espremeu debaixo do toldo e a festa rendeu mais. ${F(c.a)} disse que foi o melhor de todos. Diz isso todo ano.`,
         () => `Você bancou o churrasco da turma (${R$(cost)}). O vizinho reclamou do som às dez, foi convidado às dez e cinco e saiu às duas da manhã abraçado com ${F(c.a)}.`,
         () => `Churrasco na sua casa com a turma ${NM()} (${R$(cost)}): ${F(c.a)} trouxe uma linguiça "artesanal" de procedência duvidosa. Estava ótima. Ninguém pergunta mais nada.`,
-        () => c.b && `Churrasco da turma na sua laje (${R$(cost)}): ${F(c.a)} e ${F(c.b)} disputaram a churrasqueira no par ou ímpar, melhor de cinco. Enquanto isso, a carne passou do ponto. Ninguém ligou.`,
+        () => c.b && `Churrasco da turma na sua laje (${R$(cost)}): ${F(c.a)} e ${F(c.b)} disputaram a churrasqueira no par ou ímpar, melhor de cinco. Enquanto isso, a carne passou do ponto. Foi servida como "bem passada".`,
         () => `Você chamou a turma (${R$(cost)}) e, pela primeira vez na história, ninguém atrasou. ${F(c.a)} desconfiou tanto que conferiu a data no celular três vezes.`,
         () => `Churrasco da turma (${R$(cost)}): faltou gelo às quatro, sobrou farofa às nove e ${F(c.a)} dormiu na rede com o boné na cara. Um clássico.`,
         () => c.b && `No churrasco que você bancou (${R$(cost)}), ${F(c.b)} inventou um campeonato de dominó valendo a última coxinha de frango. A final durou quarenta minutos e terminou em acusação de roubo.`,
-        () => `Churrasco da turma ${NM()} na sua casa (${R$(cost)}): alguém trouxe o violão, ninguém sabia tocar, e ${vcs(c.ps)} cantaram a mesma música de sempre, em tons diferentes, até a vizinha bater palma da janela.`
+        () => `Churrasco da turma ${NM()} na sua casa (${R$(cost)}): alguém trouxe o violão, faltou quem soubesse tocar, e ${vcs(c.ps)} cantaram a mesma música de sempre, em tons diferentes, até a vizinha bater palma da janela.`
       ], c);
     }
     cnt('ch');
@@ -997,14 +1000,14 @@ const audio = p => {
   if (!B.limit('am_audio_' + p.id, 1)) return { t: `Você já mandou um áudio enorme pra ${F(p)} este ano. ${Ele(p)} ainda está ouvindo.`, icon: '🎙️' };
   const c = { p, G, longe: longe(p) || euLonge(G) };
   const t = vary('audio', [
-    () => `Você mandou um áudio de 5 minutos pra ${F(p)}. Começou com "rapidinho", passou por três assuntos e uma receita de bolo e terminou com "enfim, era isso". ${F(p)} respondeu com um de 7.`,
+    () => `Você mandou um áudio de 5 minutos pra ${F(p)}. Começou com "rapidinho", passou pelo joelho, pela vizinha e por uma receita de bolo e terminou com "enfim, era isso". ${F(p)} respondeu com um de 7.`,
     () => `Seu áudio de 5 minutos pra ${F(p)} tinha quatro minutos de barulho de ônibus e um de desabafo. ${F(p)} ouviu tudo e respondeu: "tô contigo, sempre".`,
     () => `${F(p)} ouviu seu áudio de 5 minutos em velocidade 2x e mesmo assim se emocionou no final. Disse que foi cisco.`,
     () => `Você gravou um áudio de 5 minutos pra ${F(p)}, apagou, gravou de novo e mandou o primeiro. ${F(p)} respondeu: "kkkkkk te amo, doid${B.o()}".`,
     () => c.longe && `Você mandou um áudio de 5 minutos pra ${F(p)}. Com a distância e o fuso, ${ele(p)} ouviu de madrugada e respondeu com um áudio sonolento de 6, que terminava em ronco.`,
     () => G.me.age >= 65 && `Você mandou um áudio de 5 minutos pra ${F(p)} e, no meio, esqueceu o que ia dizer. ${F(p)} respondeu que também não lembrava o que ia responder. Combinaram de se ligar.`,
     () => `Você mandou um áudio de 5 minutos pra ${F(p)} só pra contar uma fofoca. ${F(p)} respondeu em texto: "não ouvi, resume". Você mandou outro áudio, de 6.`,
-    () => `Seu áudio de 5 minutos pra ${F(p)} foi interrompido três vezes: pelo interfone, pelo cachorro e por uma panela no fogo. ${F(p)} disse que foi o melhor podcast da semana.`,
+    () => `Seu áudio de 5 minutos pra ${F(p)} foi interrompido pelo interfone, pelo cachorro e por uma panela no fogo. ${F(p)} disse que foi o melhor podcast da semana.`,
     () => `Você mandou um áudio de 5 minutos pra ${F(p)} lembrando de uma história da turma. No fim, ${ele(p)} respondeu: "não foi assim que aconteceu" e mandou a versão ${dele(p)}, de 9 minutos.`
   ], c);
   B.bond(p, B.rand(4, 8)); B.stat('hap', 2);
@@ -1227,15 +1230,17 @@ B.on('newLife', (G, legacy, old) => {
       const look = id => old.npcs.find(p => p.id === id) || null;
       const vivos = so.ids.map(look).filter(p => p && p.alive && AMIG.includes(p.rel));
       const quem = old.me.g === 'f' ? 'sua mãe' : 'seu pai', dq = old.me.g === 'f' ? 'da sua mãe' : 'do seu pai';
-      if (vivos.length) B.log(`Da turma “${so.nm}”, ${nomes(vivos)} ${vieram(vivos)} ao velório ${dq}. Contaram histórias que você nunca tinha ouvido, e uma delas envolvia ${piadaDe(so, look)}.${G.me.age < 10 ? ' E ainda te deram um pacote de bala escondido.' : ''}`);
-      else if (so.ids.length >= 3) B.log(`No velório ${dq} chegou uma coroa de flores com a faixa: "Da turma ${so.nm}". Ninguém sabe quem mandou: ${so.ids.some(id => (look(id) || {}).alive) ? 'fazia anos que a turma tinha perdido o contato' : 'a turma inteira já tinha ido antes'}. Você prefere acreditar que ${quem} deixou encomendada, só pra ter a última palavra.`);
+      const gi = ((G.gen || 2) - 2) % 3, um = vivos.length === 1;
+      if (vivos.length) B.log(`${[`Da turma “${so.nm}”, ${nomes(vivos)} ${vieram(vivos)} ao velório ${dq}. ${um ? 'Contou' : 'Contaram'} histórias que você nunca tinha ouvido, e uma delas envolvia ${piadaDe(so, look)}.`, `No velório ${dq}, ${nomes(vivos)}, da turma “${so.nm}”, ${um ? 'ficou' : 'ficaram'} do lado do café. Lá pelas tantas o assunto virou ${piadaDe(so, look)}, e metade da sala teve que rir baixinho.`, `Na saída do velório ${dq}, ${nomes(vivos)} ${um ? 'pôs' : 'puseram'} na sua mão uma foto velha: a turma “${so.nm}” inteira, e ninguém olhando para a câmera.`][gi]}${G.me.age < 10 ? ` E ainda ${um ? 'te deu' : 'te deram'} um pacote de bala escondido.` : ''}`);
+      else if (so.ids.length >= 3) B.log(gi ? `Entre as flores do velório ${dq} tinha um vaso pequeno, com um cartão: “Guarda o meu lugar. Turma ${so.nm}”. ${so.ids.some(id => (look(id) || {}).alive) ? 'A floricultura disse que foi pago em moeda, por alguém com pressa.' : 'Da turma, não tinha sobrado ninguém para mandar. A floricultura disse que estava pago havia anos.'}` : `No velório ${dq} chegou uma coroa de flores com a faixa: "Da turma ${so.nm}". Ninguém sabe quem mandou: ${so.ids.some(id => (look(id) || {}).alive) ? 'fazia anos que a turma tinha perdido o contato' : 'a turma inteira já tinha ido antes'}. Você prefere acreditar que ${quem} deixou encomendada, só pra ter a última palavra.`);
     }
     // herdeiro adulto: a turma dele já existe
     if (G.me.age >= 20 && G.me.age <= 80 && !temTurma(G)) {
-      const { ps } = formar(G, 'legado');
+      evita = (so && so.nm) || '';
+      let ps; try { ps = formar(G, 'legado').ps; } finally { evita = ''; }
       // aniversários da turma que já passaram (ela existe há anos) não são comemorados agora
       const k = G.year - G.am.y0; for (const [id, n] of ANIV) if (n <= k + 1) G.evDone[id] = G.me.age;
-      B.log(`A sua turma de sempre, “${G.am.nm}” (${nomes(ps)}), apareceu inteira pra te dar um abraço nesse dia difícil. Tem coisa que só amigo de longa data sabe fazer: ficar em silêncio do seu lado.`, 'good');
+      B.log([`A sua turma de sempre, “${G.am.nm}” (${nomes(ps)}), apareceu inteira pra te dar um abraço nesse dia difícil. Tem coisa que só amigo de longa data sabe fazer: ficar em silêncio do seu lado.`, `A sua turma, “${G.am.nm}” (${nomes(ps)}), levou você para casa depois de tudo, lavou a louça da semana e foi embora sem esperar obrigado.`, `No grupo da sua turma, “${G.am.nm}” (${nomes(ps)}), ninguém soube o que escrever. Meia hora depois estava todo mundo no seu portão.`, `“${G.am.nm}”, a sua turma (${nomes(ps)}), ocupou uma fileira inteira do velório e não disse uma frase pronta. Alguém trouxe um lanche que ninguém tinha pedido. Acabou em cinco minutos.`][((G.gen || 2) - 2) % 4], 'good');
     }
   } catch (e) { console.error('am legado', e); }
 }, 60);
@@ -1295,7 +1300,7 @@ const ganchos = () => {
   afterChoice('a_padrinho', /^Aceitar/, (G, c) => { if (c && c.f && isMembro(c.f)) { const s = st(G); s.fpad = (Array.isArray(s.fpad) ? s.fpad : []).concat(c.f.id).slice(-6); } });
   // amigo que se muda para fora (adults.js)
   wrapSetup('a_amigo_exterior', (G, c) => {
-    const r = trocaAmigo(G, c, 'f', p => !longe(p) && p.age >= 22, 0.6); if (!r || longe(r.f)) return null;
+    const r = trocaAmigo(G, c, 'f', p => !longe(p) && p.age >= 22 && (!B.sys.home || !B.sys.home.perto || B.sys.home.perto(G, p)), 0.6); if (!r || longe(r.f)) return null;
     if (r.f && typeof r.l === 'string') { st(G).lg[r.f.id] = [r.l.replace(/^pr[ao] /, ''), 1, G.year]; if (isMembro(r.f)) { st(G).n.lg = (st(G).n.lg | 0) + 1; mk('lg', r.f.id); } } // vale também para quem não é da turma: não volta para o churrasco do mês seguinte
     return r;
   }, 's', true);
@@ -1324,6 +1329,12 @@ const ganchos = () => {
     if (casa) { s.cas[m.id] = G.year; mk('cas', m.id); }
     return c;
   }, 'sol');
+  // vale também para o amigo de fora da turma: quem já casou não noiva outra vez anos depois, nem termina "o namoro" (relations.js)
+  for (const id of ['a_padrinho', 'ya_traje_padrinhos', 'rl_pedido_flashmob', 'rl_despedida_solteiro', 'ya_lista_presentes']) wrapSetup(id, (G, c) => {
+    const p = npcsDe(c).find(x => AMIG.includes(x.rel)); if (!p) return c;
+    if (p.cz == null) p.cz = G.year; else if (G.year - p.cz > 2) return null;
+    return c;
+  }, 'cz', true);
   // bebê de amigo: fica registrado quem da turma tem filho (e quem foi o primeiro)
   for (const id of ['ya_cha_bebe', 'ya_festa_1ano', 'rl_padrinho_batismo']) wrapSetup(id, (G, c) => {
     const f = c.f || c.s, m = f && isMembro(f) && AMIG.includes(f.rel) ? f : null; if (!m || c.k) return c;

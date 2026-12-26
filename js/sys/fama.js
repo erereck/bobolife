@@ -83,9 +83,12 @@ const obras = G => { try { return B.sys.cinema.obras(G); } catch (e) { return []
 const ativa = (G, k) => { const c = G.career || {}; return k === 'fb' ? !!(c.fb && c.fb.stage === 'pro') : k === 'mu' ? !!(c.music && !c.music.kid && (c.music.fans || 0) >= 30000 && G.me.age < 78) : k === 'mk' ? !!(c.music && c.music.kid) : k === 'pl' ? !!(c.pol && c.pol.office) : k === 'tb' ? !!G.tube : k === 'cn' ? obras(G).some(o => o.ano >= G.year - 4) : k === 'ob' ? G.me.age < 38 : true; };
 const epi = (G, s) => {
   let L = s.cs.slice(); if (L.includes('mu')) L = L.filter(k => k !== 'mk'); if (!L.length && G.social) L = ['re'];
+  if (L.length > 4 && L.includes('pl')) L = L.filter(k => k !== 'pl').slice(0, 3).concat('pl');
+  const cx = G.cx || {}, hu = G.hu || {}, tv = G.tw && G.tw.s, q = cx.yt >= 3 ? (cx.on ? 'é do circo' : 'era do circo') : hu.es ? 'conta a própria vida no palco' : tv && tv.ed >= 1 ? (tv.off ? 'tinha um programa' : 'tem um programa') : '';
+  if (q && !s.cs.length) return `${B.g('aquele', 'aquela')} que ${q}`;
   if (!L.length) return 'alguém que todo mundo conhece sem saber de onde';
   const x = { s, nov: L.includes('cn') && obras(G).some(o => /novela/i.test(o.v)) };
-  return `${B.g('aquele', 'aquela')} que ${lista(L.slice(0, 3).map(k => X.VB[k](x)[ativa(G, k) && (k !== 'pl' || G.career.pol.office === s.of) ? 0 : 1]))}`;
+  return `${B.g('aquele', 'aquela')} que ${lista(L.slice(0, 4).map(k => X.VB[k](x)[ativa(G, k) && (k !== 'pl' || G.career.pol.office === s.of) ? 0 : 1]))}`;
 };
 FA.epi = G => epi(G, st(G));
 const tipo = (G, s) => (s.cs.length ? s.cs.find(k => k !== 'mk') || s.cs[0] : G.social ? 're' : 'qq');
@@ -140,8 +143,8 @@ const caiu = x => x.s.px >= 28 && x.G.fame <= x.s.px - 10 && x.G.year - x.s.pxY 
 const LN = [
   { k: 'rua', f: 3, c: x => !x.s.m.rua && x.G.year - x.s.y0 <= 3 && ((x.G.fame || 0) < 75 || x.s.of === 'presidente'), t: x => { x.s.m.rua = x.G.year; if (x.tp === 'mu') try { x.mus = B.sys.musica.nome(x.G); } catch (e) { x.mus = ''; } return { t: (x.tp === 'pl' && x.s.of === 'presidente' ? X.RUA.pz[0] : frase('rua_' + x.tp, (X.RUA[x.tp] || []).concat(X.RUA.qq)))(x), c: 'good' }; } },
   { k: 'ass', f: 2, c: x => !agenda(x.G) && !x.s.as && x.G.fame >= 45 && x.G.me.age >= 16, t: x => { const G = x.G, p = alguem(G); x.s.as = Object.assign(p, { b: G.year - B.rand(29, 41), y0: G.year }); if (G.year - x.s.y0 > 15) return `Você ficou sem ninguém para atender o telefone e deu três entrevistas numa manhã, uma delas para um vendedor de colchão. À tarde contratou ${p.n}.`; return frase('ass0', [
-    `Ligaram de três jornais no mesmo dia, e você atendeu os três. No dia seguinte contratou ${p.n}, que atende no seu lugar e não diz nada, com muita educação.`,
-    `Você respondeu a um repórter “depende” e saiu na capa. No dia seguinte contratou ${p.n}, que cuida das suas frases e, principalmente, das que você não diz.`]); } },
+    `Ligaram de três jornais no mesmo dia, e você atendeu os três. No dia seguinte ${G.me.age < 18 ? 'a família ' : ''}contratou ${p.n}, que atende no seu lugar e não diz nada, com muita educação.`,
+    `Você respondeu a um repórter “depende” e saiu na capa. No dia seguinte ${G.me.age < 18 ? 'a família ' : ''}contratou ${p.n}, que cuida das suas frases e, principalmente, das que você não diz.`]); } },
   { k: 'ass_passa', f: 2, c: x => !!agenda(x.G) && !!x.s.as && !x.s.as.f, t: x => { const a = x.s.as, b = agenda(x.G); a.f = x.G.year; return `${a.n} passou a imprensa para ${b.n}: uma pasta, dois celulares e um conselho, “desconfie de quem liga sorrindo”.`; } },
   { k: 'ass_fim', f: 2, c: x => !!x.s.as && !x.s.as.f && x.G.year - x.s.as.b >= 69, t: x => { x.s.as.f = x.G.year; return `${x.s.as.n} se aposentou e deixou com você o celular do trabalho. São 312 contatos salvos como “NÃO ATENDER”. Um deles é o seu.`; } },
   { k: 'carta0', f: 2, c: x => !!x.s.fn && x.s.lk.carta0 === 0, t: x => { Object.assign(x.s.fn, { b: x.G.year - 14, y: x.G.year }); return `Chegou uma carta em papel de caderno. ${x.F.n}, 14 anos, ${B.deCid(x.s.fn.c)}, queria saber qual é o seu sanduíche. Você respondeu à mão: pão com manteiga.`; } },
@@ -413,12 +416,12 @@ cena('fa_caderno', { min: 58, max: 108, urg: 2, cond: (G, s) => !!s.fn && !s.cg 
     { t: 'Convidar para entrar e fazer dois sanduíches', fx: (G, c) => leu(G, c, `Você fez dois: ${c.s}. ${c.n} comeu devagar e virou o caderno para o seu lado. Você parou na linha de ${c.y}.`, 13) },
     { t: 'Pedir que termine primeiro', fx: (G, c) => { const s = st(G); s.cg = 2; s.cy = G.year; hap(6); return boa(`“Falta mesmo a última linha”, disse ${c.n}, e levou o caderno de volta. Você ficou na porta até o carro virar a esquina.`); } }
   ] });
-const leu = (G, c, ab, h) => { const s = st(G); s.cl = caderno(G).map(z => [z.y, z.t, z.p || 0]); s.cg = 1; s.cy = G.year; hap(h); B.memory(`O caderno de ${c.n}`, '📓'); const fim = `Você tinha esquecido. Ninguém mais sabia.`; return { t: `${ab} “${c.t}” ${fim}`, c: 'good', html: `<p>${esc(ab)}</p>${folha(caderno(G))}<p>${esc(fim)}</p>` }; };
+const leu = (G, c, ab, h) => { const s = st(G); s.cl = caderno(G).map(z => [z.y, z.t, z.p || 0]); s.cg = 1; s.cy = G.year; hap(h); B.memory(`O caderno de ${c.n}`, '📓'); const fim = `Você tinha esquecido. O caderno, não.`; return { t: `${ab} “${c.t}” ${fim}`, c: 'good', html: `<p>${esc(ab)}</p>${folha(caderno(G))}<p>${esc(fim)}</p>` }; };
 
 // ---------- quem foi famoso na infância ----------
 const oQue = G => { const c = G.career || {}; return c.music && c.music.kid ? 'cantando' : 'gravando'; };
 cena('fa_mi_festa', { min: 7, max: 13, urg: 1, cond: (G, s) => !!s.mi && G.me.age <= 13, icon: '🎈', title: 'Acharam que você não podia', dx: (G, c) => `O aniversário de ${c.f.n}`, setup: G => ({ f: alguem(G), q: oQue(G) }),
-  text: (G, c) => `A sua turma inteira foi ao aniversário de ${c.f.n}. Ninguém te chamou. “A gente achou que você ia estar ${c.q}.”`,
+  text: (G, c) => `A sua turma toda foi ao aniversário de ${c.f.n}. Ninguém te chamou. “A gente achou que você ia estar ${c.q}.”`,
   choices: [
     { t: 'Dizer que estava mesmo', fx: () => { hap(-3); return 'De noite você fez um aniversário no quarto, com três bonecos e um copo. Um dos bonecos chegou atrasado e pediu desculpas.'; } },
     { t: 'Fazer uma festa e chamar todo mundo', fx: (G, c) => { hap(8); return boa(`Vieram vinte e dois, e ninguém pediu para você cantar. ${c.f.n} trouxe um pedaço do bolo que tinha guardado para você. Estava duro e estava ótimo.`); } },
@@ -611,7 +614,7 @@ B.DEATH.push({ id: 'fa_caderno', order: 25.5, html: G => {
     const L = f ? caderno(G, true) : []; if (L.length < 3) return extra ? `<div class="fa-mo">${extra}</div>` : '';
     const velho = i > 82 && f.k, ab = velho ? (s.cg === 1 ? `O caderno que ${f.n} trouxe em ${s.cy} estava na sua cabeceira. No fim do velório, tinha uma linha a mais, com outra letra.` : `${g2(f.k, 'Um homem', 'Uma mulher')} que ninguém da família conhecia deixou um caderno espiral na mesa do café. Era ${g2(f, 'do pai', 'da mãe')} ${g2(f.k, 'dele', 'dela')}, ${f.n}, ${B.anos(i)}, que não aguentava mais a viagem.`)
       : s.cg === 2 ? `${f.n} voltou, como tinha combinado. Só faltava a última linha.` : s.cg === 1 ? `O caderno que ${f.n} trouxe em ${s.cy} estava na sua cabeceira. No fim do velório, tinha uma linha a mais.`
-      : `No fim do velório, ${g2(f, i < 30 ? 'um rapaz' : 'um homem', i < 30 ? 'uma moça' : 'uma mulher')} de ${B.anos(i)}, que ninguém da família conhecia, deixou um caderno espiral na mesa do café.${L.length > 3 ? ' Uma linha por década.' : ''}`;
+      : `No fim do velório, ${g2(f, i < 30 ? 'um rapaz' : 'um homem', i < 30 ? 'uma moça' : 'uma mulher')} de ${B.anos(i)}, que a família nunca tinha visto, deixou um caderno espiral na mesa do café.${L.length > 3 ? ' Uma linha por década.' : ''}`;
     if (velho) L[L.length - 1].t = X.FIMK(f);
     return `<div class="fa-mo"><h3>📓 O caderno de ${esc(f.n)}</h3><p>${esc(ab)}</p>${folha(L)}${extra}</div>`;
   } catch (e) { console.error('fama fim', e); return ''; }

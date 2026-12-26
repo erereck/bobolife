@@ -145,7 +145,7 @@ B.on('newLife', (G, legado) => {
   delete m.bau;
   const obj = DEF[b[0]].obj[1];
   if (legado) B.log(B.pick([`No meio da herança, embrulhado em jornal, veio ${obj}. O bilhete dizia: “não vale nada, não venda”.`, `Junto com os papéis da família veio ${obj}. Ninguém no cartório quis explicar.`]));
-  else { s.b = [b[0], b[1], b[2]]; if (m.rec) { s.b[3] = m.rec; delete m.rec; } B.log(B.freshPick('ln_bau_n', ['Na maternidade entregaram um baú pequeno, trancado, com o seu nome na etiqueta. Ninguém viu quem deixou.', 'Entre as flores e os balões do seu nascimento veio um baú trancado, sem remetente. O cartão só dizia: “é para depois”.', 'O porteiro do hospital subiu com um baú: “deixaram para o bebê”. Quem deixou? “Era a cara do bebê.”', 'No dia em que você nasceu, um motoboy entregou um baú com o seu nome completo. O nome tinha sido escolhido fazia dez minutos.', 'Seu berço veio com um baú trancado embaixo. A loja jura que não vende baú.', 'Um baú apareceu no carro que te trouxe da maternidade. A família achou que era de alguém da família. Todo mundo achou.'])); }
+  else { s.b = [b[0], b[1], b[2]]; if (m.rec) { s.b[3] = m.rec; delete m.rec; } B.log(B.freshPick('ln_bau_n', ['Na maternidade entregaram um baú pequeno, trancado, com o seu nome na etiqueta. No livro da recepção, o nome de quem deixou estava borrado.', 'Entre as flores e os balões do seu nascimento veio um baú trancado, sem remetente. O cartão só dizia: “é para depois”.', 'O porteiro do hospital subiu com um baú: “deixaram para o bebê”. Quem deixou? “Era a cara do bebê.”', 'No dia em que você nasceu, um motoboy entregou um baú com o seu nome completo. O nome tinha sido escolhido fazia dez minutos.', 'Seu berço veio com um baú trancado embaixo. A loja jura que não vende baú.', 'Um baú apareceu no carro que te trouxe da maternidade. A família achou que era de alguém da família. Todo mundo achou.'])); }
   B.saveMeta();
 }, 80);
 
@@ -198,12 +198,12 @@ LN.semeia = (G, k) => { const s = S(G); if (k === 'bola') s.bo = [G.me.age, G.ye
 
 // ---------- o baú ----------
 const ABRIU = [
-  ['O baú do dia em que você nasceu nunca teve chave. Hoje abriu sozinho, às três da tarde. Dentro havia', 'No fundo, um papel:', 'Cuida disso pra mim.'],
+  ['O baú do dia em que você nasceu nunca teve chave. Hoje abriu sozinho, com um estalo. Dentro havia', 'No fundo, um papel:', 'Cuida disso pra mim.'],
   ['Você bateu na porta do baú por educação, e ele abriu. Lá dentro, embrulhado em jornal velho, estava', 'O bilhete era curto:', 'Era meu. Agora é seu.'],
   ['De noite o baú fez “clec”. De manhã estava aberto, e no fundo havia', 'Colado na tampa por dentro:', 'Não precisa entender, só guarda.'],
   ['O gato do vizinho sentou em cima do baú, e isso, por algum motivo, era a chave. Dentro havia', 'Junto veio uma etiqueta:', 'Devolver quando der.'],
   ['Você perdeu um dente, o dente caiu na fechadura e o baú abriu. Lá dentro estava', 'Num guardanapo dobrado:', 'Você vai saber o que fazer. Eu não soube.'],
-  ['O baú abriu na hora do almoço, no meio do feijão, sem ninguém encostar. Guardava', 'A letra parecia a sua, só que mais velha:', 'Com carinho.']
+  ['O baú abriu na hora do almoço, no meio do feijão, por conta própria. Guardava', 'A letra parecia a sua, só que mais velha:', 'Com carinho.']
 ];
 B.ev({
   id: 'ln_bau', p: 0, once: true, min: 7, max: 60, cond: G => !!(G.ln && G.ln.b && !G.ln.b[4]) && !!DEF[G.ln.b[0]],
@@ -212,7 +212,7 @@ B.ev({
   text: (G, c) => `${ABRIU[c.k | 0][0]} ${c.o}. ${ABRIU[c.k | 0][1]} “${ABRIU[c.k | 0][2]} ${c.n}, ${c.y}.” ${c.d}${c.r ? ` Atrás, a mesma letra: “${c.r}${/[.!?…]$/.test(c.r) ? '”' : '”.'}` : ''}`,
   choices: [
     { t: 'Guardar embaixo da cama', fx: G => bau(G, 1, ['A lembrança do baú ficou embaixo da cama, do lado dos chinelos. De vez em quando você confere. Está sempre um pouco mais para a esquerda.', 'Você guardou o que veio no baú embaixo da cama. O monstro que morava lá mudou para o armário, por respeito.', 'Embaixo da cama, atrás dos chinelos, ficou o que veio no baú. Naquela noite você sonhou com uma casa onde nunca morou, e sabia onde ficava o banheiro.', 'Você escondeu tudo embaixo da cama. Quem faz a faxina jura que varre ali toda semana e nunca viu baú nenhum.']) },
-    { t: 'Levar para mostrar na escola', fx: G => bau(G, 2, ['Você mostrou na roda o que veio no baú. A sala ficou quieta de um jeito que nunca tinha ficado, e a aula terminou cinco minutos mais cedo, sem ninguém pedir.', 'Na escola, a lembrança do baú passou de mão em mão. Quando voltou para você, cada um tinha uma história diferente sobre ela. Todas pareciam verdade.', 'A professora olhou o que veio no baú, olhou você e perguntou, baixinho, em que ano você nasceu. Anotou a resposta e não explicou.', 'O zelador da escola viu o que você trouxe do baú e tirou o boné. “Fazia tempo”, disse ele, e voltou a varrer.']) },
+    { t: 'Levar para mostrar na escola', fx: G => bau(G, 2, ['Você mostrou na roda o que veio no baú. A sala ficou quieta de um jeito que nunca tinha ficado, e a aula terminou cinco minutos mais cedo, por falta de barulho.', 'Na escola, a lembrança do baú passou de mão em mão. Quando voltou para você, cada um tinha uma história diferente sobre ela. Todas pareciam verdade.', 'A professora olhou o que veio no baú, olhou você e perguntou, baixinho, em que ano você nasceu. Anotou a resposta e não explicou.', 'O zelador da escola viu o que você trouxe do baú e tirou o boné. “Fazia tempo”, disse ele, e voltou a varrer.']) },
     { t: 'Perguntar à pessoa mais velha da casa', fx: G => bau(G, 3, ['Você perguntou do baú à pessoa mais velha da casa. A resposta demorou. “Ah”, foi tudo o que disse. “Então voltou.” Depois foi passar um café e nunca mais tocou no assunto.', 'A pessoa mais velha da casa leu o papel do baú duas vezes. “Eu conheci alguém assim”, disse. “Ria igualzinho a você.”', '“Isso aí é antigo”, disse a pessoa mais velha da casa, olhando o que veio no baú. Virou o papel, viu o ano e guardou os óculos sem dizer mais nada.', 'A pessoa mais velha da casa pegou o que veio no baú, cheirou, devolveu e falou: “guarda bem, que um dia você vai querer mandar de volta”.']) }
   ]
 });
@@ -276,7 +276,7 @@ B.DEATH.push({
   id: 'ln', order: 24,
   html: G => {
     const s = G.ln; let h = '';
-    if (s && s.f && s.f.length) h = `<h3 class="ln-dh">${s.f.length === 1 ? 'Um momento lendário' : `${s.f.length} momentos lendários`} nesta vida</h3><div class="ln-dfs">${s.f.slice(0, 6).map(id => DEF[id] ? figura(DEF[id], { n: 1, b: 1 }) : '').join('')}</div><p class="ln-dp">${M().bau ? 'Alguma coisa vai chegar à próxima vida dentro de um baú.' : ''}</p>`;
+    if (s && s.f && s.f.length) h = `<h3 class="ln-dh">${s.f.length === 1 ? 'Um momento lendário' : `${s.f.length} momentos lendários`} nesta vida</h3><div class="ln-dfs">${s.f.slice(0, 6).map(id => DEF[id] ? figura(DEF[id], { n: 1, b: 1 }) : '').join('')}</div><p class="ln-dp">${M().bau ? ['Alguma coisa vai chegar à próxima vida dentro de um baú.', 'O baú da próxima vida ficou um pouco mais pesado.', 'Uma parte disso já está no baú da próxima vida, embrulhada em jornal.'][(s.f.length + (G.me.age || 0)) % 3] : ''}</p>`;
     return h ? `<div class="ln-dx">${h}</div>` : '';
   },
   mount: (root, G) => {
@@ -403,7 +403,7 @@ const liga = el => {
 LN.irPara = i => { pg = i; };
 LN.abre = () => { const n = novas(); pg = n.length ? DEF[n[n.length - 1]].zero ? 0 : DEF[n[n.length - 1]].pg + 1 : 0; UI().open(LN.view); };
 B.addMenu('me', { id: 'ln', order: 12, min: 5, prison: true, space: true, item: G => { const k = (S(G).f || []).length, nv = novas().length; return { icon: '🎴', t: 'Álbum de lendas', s: total() ? `${total()} de ${LISTA.length}${k ? ` · ${k} nesta vida` : ''}${nv ? ` · ${nv === 1 ? '1 nova' : nv + ' novas'}` : ''}` : 'Momentos que quase ninguém vive', go: true, busca: 'figurinha raro segredo coleção', fn: () => { const n = novas(); pg = n.length && !DEF[n[n.length - 1]].zero ? DEF[n[n.length - 1]].pg + 1 : pg; UI().push(LN.view); } }; } });
-B.TITLE.push({ id: 'ln', icon: '🎴', get t() { cemiterio(); const n = total(); return n ? `Lendas ${n}/${LISTA.length}` : 'Álbum de lendas'; }, fn: () => LN.abre() });
+B.TITLE.push({ id: 'ln', icon: '🎴', get t() { cemiterio(); const n = total(); return n ? `Lendas ${n}/${LISTA.length}` : 'Lendas'; }, fn: () => LN.abre() });
 
 // ======================================================================
 // VISUAL

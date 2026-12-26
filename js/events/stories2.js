@@ -1096,8 +1096,8 @@ const a = () => get(K, 'a') || 'Juvenal';
 const b = () => get(K, 'b') || 'Cidinha';
 cap(K, 1, {
   min: 60, max: 84, p: 0.035, setup: () => ({ n: one(B.npcs('neto').filter(x => x.age >= 7 && x.age <= 30)) }),
-  icon: '🛹', title: (G, c) => (c.n ? (B.gp(c.n, 'O skate do neto', 'O skate da neta')) : 'O skate na garagem'),
-  text: (G, c) => `${c.n ? `${B.gp(c.n, 'Seu neto', 'Sua neta')} ${B.first(c.n)} esqueceu` : 'Alguém esqueceu'} um skate na sua garagem. Você olhou pra ele. Ele olhou pra você. Seu joelho disse "não". Seu coração disse "a gente só vive uma vez" — e você já está bem adiantad${B.o()} nisso.`,
+  icon: '🛹', title: (G, c) => (c.n ? (B.gp(c.n, 'O skate do neto', 'O skate da neta')) : 'O skate na porta'),
+  text: (G, c) => `${c.n ? `${B.gp(c.n, 'Seu neto', 'Sua neta')} ${B.first(c.n)} esqueceu` : 'Alguém esqueceu'} um skate na sua porta. Você olhou pra ele. Ele olhou pra você. Seu joelho disse "não". Seu coração disse "a gente só vive uma vez" — e você já está bem adiantad${B.o()} nisso.`,
   choices: [
     { t: 'Subir no skate', fx: () => { avanca(K, 1); if (L(0.55 + (B.trait('atleta') ? 0.15 : 0))) { S('hap', 6); return ok('Três remadas, uma curva e nenhum tombo! Você sentiu o vento nos (poucos) cabelos.'); } S('hea', -3); return ruim('O skate foi pra frente e você foi pra trás. Nada quebrado, só o orgulho. E o vaso de samambaia.'); } },
     { t: () => `Comprar equipamento de proteção antes (${R$(P(300))})`, fx: () => { B.money(-P(300)); avanca(K, 1); S('int', 2); return 'Você assistiu a 40 tutoriais e comprou joelheira, cotoveleira, capacete e pomada pra dor. Agora sim.'; } },

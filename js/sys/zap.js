@@ -361,7 +361,7 @@ FILL.trab = [
   ['colega', 'O café da copa acabou. Repito: ACABOU O CAFÉ. Isso não é um teste ☕🚨', 0, 0],
   ['colega', 'Sextouuuuu 🎉🎉', 0, 'zoeira'],
   ['colega', 'Segunda-feira de novo? Parece que foi ontem que era segunda.', 0, 'zoeira'],
-  ['colega', 'Bolão da Mega-Bobo: {preco:10} por cabeça. Se ganharmos, ninguém aparece na segunda 🍀', 0, 'pix'],
+  ['colega', 'Bolão da Mega-Bobo: {preco:10} por cabeça. Se ganharmos, segunda-feira é feriado 🍀', 0, 'pix'],
   ['colega', 'O ar-condicionado tá em 16 graus de novo. Quem foi?! 🥶', 0, 0],
   ['colega', 'Alguém sabe se amanhã é ponto facultativo? Perguntando por todo mundo.', 0, 'pergunta'],
   ['colega', 'Vaquinha pro presente da chefia: {preco:20} cada. (Nem sabe meu nome, mas tudo bem.)', 0, 'pix'],
@@ -381,7 +381,7 @@ FILL.trab = [
   ['chefe', 'Pessoal, temos um novo desafio: fazer mais com menos. Começando pelo café.', 0, 'cobra'],
   ['colega', 'Alguém sabe fazer a planilha somar sozinha? Tô somando na calculadora há 3 anos', 'mesa', 'pergunta'],
   ['colega', 'Hoje tem bolo de aniversário de alguém que eu não conheço. Vou, claro 🎂', 0, 'zoeira'],
-  ['any', 'O Wi-Fi caiu. Por favor, ninguém entre em pânico. Já estamos em pânico.', 0, 0],
+  ['any', 'O Wi-Fi caiu. Por favor, mantenham a calma. Já estamos em pânico.', 0, 0],
   ['colega', '@f 🪴|A planta do escritório morreu. Fizemos um minuto de silêncio.', 'mesa', 'foto'],
   ['chefe', '@h21:30 Sei que é tarde, mas alguém consegue “só dar uma olhadinha”?', 0, 'cobra']
 ];
@@ -1146,8 +1146,8 @@ const mkFam = S => {
   const c = newChat('Família 🏡', '🏡', { x }); // emoji neutro: serve para qualquer formação de família
   const mem = members('fam', c);
   c.m = mem.filter(m => m.p).map(m => m.k);
-  const adm = admin('fam', mem);
-  welcome(S, 'fam', c, B.rand(2, 3), [`${adm} criou o grupo “Família 🏡”`, `${adm} adicionou você`]);
+  const adm = admin('fam', mem), velho = !S.s && B.G.gen > 1 && B.G.me.age >= 18; // herdeiro adulto já estava no grupo: ninguém dá boas-vindas
+  welcome(S, 'fam', c, velho ? 0 : B.rand(2, 3), velho ? ['As mensagens antigas ficaram no celular velho'] : [`${adm} criou o grupo “Família 🏡”`, `${adm} adicionou você`]);
   return c;
 };
 const mkAmi = (S, fr) => {
@@ -1257,7 +1257,7 @@ const sync = (S, quiet) => {
   else if (C.cond) delete C.cond;
   // pais da escola
   if (schoolKid()) { if (!C.esc) C.esc = mkEsc(S); }
-  else if (C.esc) { delete C.esc; if (!quiet) { const ks = B.kids().slice().sort((x, y) => x.age - y.age), cac = ks[0], bb = cac && cac.age < 6 ? cac : null, sai = bb && ks.find(k => k.age > 14); if (sai) B.log(`${B.first(sai)} saiu do fundamental e você saiu do grupo de pais da escola. Descanso curto: daqui a pouco é a vez de ${B.first(bb)}. 🎒`, 'good'); else if (!bb) B.log(`${cac && B.kids().length < 2 ? `${B.first(cac)} saiu` : cac && cac.g === 'f' ? 'Sua caçula saiu' : 'Seu caçula saiu'} do fundamental e você saiu do grupo de pais da escola. Libertação! 🎒`, 'good'); } }
+  else if (C.esc) { delete C.esc; if (!quiet) { const ks = B.kids().slice().sort((x, y) => x.age - y.age), cac = ks[0], bb = cac && cac.age < 6 ? cac : null, sai = bb && ks.find(k => k.age > 14); if (sai) B.log(`${B.first(sai)} saiu do fundamental e você saiu do grupo de pais da escola. Descanso curto: daqui a pouco é a vez de ${B.first(bb)}. 🎒`, 'good'); else if (!bb) B.log(`${cac && B.kids().length < 2 ? `${B.first(cac)} saiu` : cac && cac.g === 'f' ? 'Sua caçula saiu' : 'Seu caçula saiu'} do fundamental e você saiu do grupo de pais da escola. ${['Quatrocentas mensagens por semana sobre a cor da cartolina, e acabou.', 'Libertação!', 'Na última hora, alguém ainda perguntou se amanhã tinha aula.', 'A mãe que mandava áudio de seis minutos se despediu com um de nove.'][(G.gen || 1) % 4]} 🎒`, 'good'); } }
   // amor
   const pt = B.partner();
   if (pt) { if (!C.amor || C.amor.pid !== pt.id) C.amor = mkAmor(S, pt); else C.amor.nm = pt.first + ' ❤️'; }
@@ -1378,7 +1378,7 @@ const famLeft = S => {
     B.log(`${adm.r === 'mae' ? 'Sua mãe' : adm.r === 'pai' ? 'Seu pai' : adm.g === 'f' ? 'Sua avó' : 'Seu avô'} te adicionou de volta no grupo da família sem perguntar. Família é assim. 📱`);
     return;
   }
-  B.log(B.pick(LEFTLOG));
+  B.log(B.pick(LEFTLOG.filter(t => (!/^Sua mãe/.test(t) || B.npcs('mae').length) && (!/^Seu pai/.test(t) || B.npcs('pai').length))));
   B.parents().forEach(p => B.bond(p, -B.rand(1, 2)));
   B.stat('hap', 1);
 };
@@ -1392,7 +1392,7 @@ const secRisk = S => {
   const n = B.incFlag('zap_flagras');
   if (n === 1) {
     B.bond(p, -B.rand(15, 25));
-    B.log(`${B.first(p)} pegou seu celular e viu as mensagens de “${c.nm}”. Você disse que era sobre o pneu. Ninguém acreditou.`, 'bad');
+    B.log(`${B.first(p)} pegou seu celular e viu as mensagens de “${c.nm}”. Você disse que era sobre o pneu. O pneu estava ótimo.`, 'bad');
     c.nm = B.pick(['Borracharia do Zé', 'Grupo da Academia', 'Dentista (urgência)', 'Banco (não atender)']); // o contato foi "renomeado"
     return;
   }
@@ -1438,7 +1438,7 @@ const URG = [
     { t: 'Mandar “o que foi?”', fx: () => { B.bond(k, -1); return { t: B.freshPick('zp_filho', ['“nada, deixa”, seguido imediatamente da chave Pix.', '“como tira mancha de vinho de uma coisa que não é minha?” Você respondeu com três métodos e nenhuma pergunta.', '“qual é o meu tipo sanguíneo?” Você ligou na hora. Era para um joguinho.']) }; } }] }; } },
   { ok: S => S.c.cond && !S.c.cond.left, mk: () => ({ text: `Administração do condomínio: “ATENÇÃO, ${B.g('MORADOR', 'MORADORA')} DO SEU APARTAMENTO”`, choices: [
     { t: 'Abrir com medo', fx: () => { B.stat('hap', -1); return { t: 'Seu tapete estava “invadindo a área comum” em 3 centímetros. Foi registrado em ata.' }; } },
-    { t: 'Fingir que não viu', fx: () => { B.stat('karma', -1); return { t: 'Você ganhou uma advertência por escrito. Escrita à mão. Com caneta vermelha.' }; } }] }) },
+    { t: 'Fingir que não é com você', fx: () => { B.stat('karma', -1); return { t: 'Você ganhou uma advertência por escrito. Escrita à mão. Com caneta vermelha.' }; } }] }) },
   { ok: S => S.c.esc && !S.c.esc.left, mk: () => ({ text: 'Grupo dos pais da escola: 147 mensagens novas', choices: [
     { t: 'Ler tudo', fx: () => { B.stat('hap', -3); return { t: 'Era tudo pra decidir a cor do balão da festa junina. Venceu “amarelo” depois de 3 horas. Ninguém mudou de ideia.' }; } },
     { t: 'Ler só a última', fx: () => { B.stat('hap', 1); return { t: 'A última dizia “combinado então!”. Você nunca soube o quê.' }; } }] }) },
@@ -1613,7 +1613,7 @@ const RP = [
   { id: 'bomdia_g', ch: ['fam', 'cond'], t: 'Mandar “bom dia” 🌞', fx: X => {
     const fam = X.key === 'fam'; meSay(X, fam ? 'Bom dia, família! 🌞' : 'Bom dia, vizinhos! 🌞'); bondAll(X, 1);
     const a = other(X, fam ? 'avo' : 'mor'); if (a) say(X, a, fam ? 'Bom dia {eu} que Deus te abençoe 🙏🌹' : 'Bom dia!!! 🌻');
-    return T(fam ? (a ? `Você mandou bom dia. ${a.g === 'f' ? 'Sua avó' : 'Seu avô'} quase chorou.` : 'Você mandou bom dia. Sua mãe printou e mandou pra todo mundo.') : 'Só a Dona do 302 respondeu. Como sempre.', '🌞'); } },
+    return T(fam ? (a ? `Você mandou bom dia. ${a.g === 'f' ? 'Sua avó' : 'Seu avô'} respondeu com um áudio só de suspiro.` : 'Você mandou bom dia. Sua mãe printou e mandou pra todo mundo.') : 'Só a Dona do 302 respondeu. Como sempre.', '🌞'); } },
   { id: 'meme', ch: ['ami'], t: 'Mandar meme 😂', fx: X => { say(X, ME(), '@l bobo.link/meme|' + B.pick(MEMES)); bondAll(X, 2); B.stat('hap', 2); say(X, other(X), 'KKKKKKKKKKKKKK'); return T('Meme aprovado pelo grupo. Você é a lenda do dia.', '😂'); } },
   { id: 'marcar', ch: ['ami'], t: 'Bora marcar alguma coisa?', fx: X => {
     meSay(X, 'bora marcar alguma coisa?'); const a = other(X); say(X, a, 'bora!!'); say(X, other(X, 'any', a ? [a.k] : []), 'quando?'); X.c.msgs.push(sys('(ninguém marcou nada)')); B.stat('hap', 1);
@@ -1657,7 +1657,7 @@ const leave = async k => {
   const G = B.G, S = st(), c = S.c[k];
   if (!c || c.left || c.off || !isGroup(k)) return null;
   if (B.used('zap_sai_' + k)) return T('Você já saiu e voltou desse grupo este ano. Calma.', '🚪');
-  if (k === 'fam' && !await UI().confirm('Sair do grupo da família?', 'Essa decisão tem consequências. Sua mãe vai saber. Sua tia vai comentar no almoço.', 'Sair mesmo', 'Melhor não', '🚪')) return null;
+  if (k === 'fam' && !await UI().confirm('Sair do grupo da família?', `Essa decisão tem consequências. ${B.cap(B.maeOu('todo mundo'))} vai saber. Sua tia vai comentar no almoço.`, 'Sair mesmo', 'Melhor não', '🚪')) return null;
   B.limit('zap_sai_' + k, 1);
   const mem = members(k, c);
   c.left = G.year; c.un = 0;
@@ -1818,7 +1818,7 @@ Z.viewChat = k => {
 const menuItem = G => {
   if (G.prison) return { icon: '📵', t: 'ZapZap', s: 'Celular confiscado', fn: () => UI().act(() => ({ t: prisonJoke(), icon: '📵' })) };
   const S = ensure(), n = totalUn(S);
-  return { icon: '💬', t: 'ZapZap', s: n ? `${fmtUn(n)} ${n === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Nenhuma mensagem nova', r: n ? fmtUn(n) : '', hot: n > 0, go: true, fn: () => UI().push(Z.view) };
+  return { icon: '💬', t: 'ZapZap', s: n ? `${fmtUn(n)} ${n === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Nenhuma mensagem nova', r: n ? fmtUn(n) : '', hot: n > 0 && n <= 99, go: true, fn: () => UI().push(Z.view) }; // quem deixou passar de 99 não quer ver isso em vermelho todo ano
 };
 B.addMenu('acts', { id: 'zap', order: 12, min: 11, prison: true, top: true, item: G => menuItem(G) });
 B.addMenu('people', { id: 'zap', order: 12, min: 11, top: true, item: G => menuItem(G) });
@@ -1862,7 +1862,7 @@ B.on('newLife', (G, legacy, old) => {
 
 B.DEATH.push({ id: 'zap', order: 85, html: G => {
   const S = G.zap; if (!S || !S.tot) return '';
-  return `<div class="zap-death">💬 <b>ZapZap:</b> ${B.num(S.tot)} mensagens recebidas na vida, ${B.num(S.bd || 0)} delas de “bom dia”. ${S.out ? `Saiu do grupo da família ${S.out === 1 ? '1 vez' : S.out + ' vezes'}.` : `Nunca saiu do grupo da família. ${B.g('Herói', 'Heroína')}.`}</div>`;
+  return `<div class="zap-death">💬 <b>ZapZap:</b> ${B.num(S.tot)} mensagens recebidas na vida, ${B.num(S.bd || 0)} delas de “bom dia”. ${S.out ? `Saiu do grupo da família ${S.out === 1 ? '1 vez' : S.out + ' vezes'}.` : [`Nunca saiu do grupo da família. ${B.g('Herói', 'Heroína')}.`, 'Nunca saiu do grupo da família. Silenciou, e guarda esse segredo com a vida.', 'No grupo da família, foi sempre a última pessoa a visualizar.', 'Ficou no grupo da família até o fim, sem passar da metade de um áudio.'][S.tot % 4]}</div>`;
 } });
 
 // para testes/outros pacotes

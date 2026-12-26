@@ -115,7 +115,7 @@ const carimbo = G => (G.job ? G.job.id + '#' + (G.job.epS != null ? G.job.epS : 
 const coDe = G => { const c = G.ep && G.ep.cur; return c && G.job && c.id === G.job.id && c.co && c.co.n ? c.co : null; };
 
 // ---------- gente ----------
-const elenco = G => ((G.tp && G.tp.cast) || []).map(id => B.npc(id)).filter(p => p && p.alive && ['colega', 'amigo', 'melhoramigo'].includes(p.rel) && p.job && !/^(Aposentad|Desempregad)/.test(p.job));
+const elenco = G => ((G.tp && G.tp.cast) || []).map(id => B.npc(id)).filter(p => p && p.alive && !(G.am && G.am.lg && G.am.lg[p.id]) && ['colega', 'amigo', 'melhoramigo'].includes(p.rel) && p.job && !/^(Aposentad|Desempregad)/.test(p.job));
 const nomes = G => new Set(G.npcs.filter(p => p.alive).map(p => p.first).concat([G.me.first], Object.values((G.fm && G.fm.ar) || {}).map(a => a[2] && a[2].n)));
 // alguém de passagem: nome e gênero, sem virar NPC
 const alguem = (G, g) => { const s = nomes(G); if (B.takenNames) B.takenNames(true).forEach(n => s.add(n)); g = g || (B.chance(0.5) ? 'm' : 'f'); let n = B.firstName(g, G.country); for (let i = 0; i < 12 && s.has(n); i++) n = B.firstName(g, G.country); return { n, g }; };
@@ -357,7 +357,7 @@ const ARC = {
   cadeira: { w: x => x.W.k !== 'aut' && x.W.as[1] !== 'cadeira', n: 1, d: (G, x) => ({ a: x.as }), p: [
     { f: (G, x, d) => frase('cad0', [
       `Todo mundo tem lugar certo para sentar ${x.nca}. Você ficou com ${d.a}, que balança. Pôs um papelão dobrado embaixo e não contou para ninguém.`,
-      `${cap(d.a)} que sobrou para você ${x.nca} balançava. Um papelão dobrado resolveu. Ninguém viu, e agora todo mundo quer sentar ali.`]) },
+      `${cap(d.a)} que sobrou para você ${x.nca} balançava. Um papelão dobrado resolveu. Agora é a mais disputada da firma.`]) },
     { e: 7, f: (G, x, d) => frase('cad1', [
       `${cap(d.a)} já é seu lugar. Ninguém combinou. Quem chega depois descobre no primeiro dia, pelo silêncio.`,
       `Você faltou uma terça e deixaram ${d.a} vazi${W0(x.W.as)}, com um café na frente. Contaram na quarta, rindo. O café era de verdade.`]) },
@@ -406,7 +406,7 @@ const ARC = {
       `Quem faz o café ${x.daf} é ${DON(d)}, há dezenove anos. Sabe como cada um toma. No seu segundo mês, o seu já vinha certo.`,
       `${DON(d)}, do café, chamou você de “filh${x.o}” na frente ${x.dch}. Foi a sua primeira promoção de verdade.`]) },
     { e: 3, f: (G, x, d) => frase('caf1', [
-      `${DON(d)} tirou férias. Na segunda, ${x.c} fez o café. Na terça, a equipe inteira tomava chá.`,
+      `${DON(d)} tirou férias. Na segunda, ${x.c} fez o café. Na terça, a equipe tomava chá.`,
       `Compraram uma máquina de cápsula. ${DON(d)} olhou, desligou da tomada e fez o café. Ninguém falou mais da máquina.`]) },
     { e: 5, f: (G, x, d) => { guarda(G, 'guardanapo', { n: DON(d) }); return { c: 'good', t: frase('caf2', [
       `${DON(d)} se aposentou e entregou a medida do café para você, num guardanapo, olhando para os lados. São duas colheres e uma que você não conta para ninguém.`,
@@ -418,7 +418,7 @@ const ARC = {
 
   vaquinha: { w: x => x.W.k !== 'aut', n: 1, d: G => alguem(G), p: [
     { f: (G, x, d) => frase('vaq0', [
-      `Passou o envelope da vaquinha. Era para alguém que ninguém soube dizer quem é. Compraram bolo, vela e um cartão com vinte e três assinaturas.`,
+      `Passou o envelope da vaquinha. Era para alguém de outro andar, ou de outro ano. Compraram bolo, vela e um cartão com vinte e três assinaturas.`,
       `${d.n} cuida das vaquinhas num caderno de capa dura. Está tudo lá: nome, valor e uma coluna chamada “prometeu”.`]) },
     { e: 3, f: (G, x, d) => { guarda(G, 'envelope'); return { c: 'good', t: frase('vaq1', [
       `O envelope da vaquinha parou na sua mão por engano. Na frente, a lápis, estava o seu nome. Você fechou, passou adiante e treinou a cara de surpresa a semana inteira.`,
@@ -430,8 +430,8 @@ const ARC = {
 
   volta: { w: () => false, n: 0, d: G => alguem(G), p: [
     { f: (G, x, d) => frase('vol0', [
-      `${d.n} se aposentou e, na quinta seguinte, apareceu para tomar café. “Estava passando aqui perto.” Mora a dois ônibus de distância.`,
-      `Primeira quinta sem ${d.n}. Às dez, a porta abriu e era ${d.n}, de camisa passada, perguntando se tinha café.`]) },
+      `Numa quinta, ${d.n}, já de aposentadoria, apareceu para tomar café. “Estava passando aqui perto.” Mora a dois ônibus de distância.`,
+      `Quinta, dez horas, a porta abriu e era ${d.n}, que já se aposentou, de camisa passada, perguntando se tinha café.`]) },
     { e: 1, q: vivoD, f: (G, x, d) => frase('vol1', [
       `${d.n} continua vindo às quintas. O crachá não abre mais nada, então quem estiver mais perto abre com o seu.`,
       `Esqueceram de avisar ${d.n} que o café mudou para as nove. ${gp(d, 'Ele', 'Ela')} chegou às dez. Mudaram o café de volta para as dez.`]) },
@@ -459,7 +459,7 @@ const ARC = {
 
   ponto: { w: x => ['esc', 'pub', 'lab', 'fab', 'loja', 'hosp', 'ens', 'coz', 'port'].includes(x.W.k), n: 1, p: [
     { f: (G, x) => frase('pon0', [
-      `O relógio de ponto ${x.daf} adianta quatro minutos desde antes de você. Todo mundo chega correndo, e ninguém nunca reclamou na hora de sair.`,
+      `O relógio de ponto ${x.daf} adianta quatro minutos desde antes de você. É ruim às oito e ótimo às seis.`,
       `Você descobriu que o relógio de ponto toca um sininho se bater às 8h00 cravadas. Tem gente que espera na fila por causa disso.`]) },
     { e: 4, f: (G, x) => frase('pon1', [
       `Trocaram o relógio de ponto por um leitor de digital. Reconhece todo mundo, menos você. Você entra com o dedo de ${x.c}.`,
@@ -475,7 +475,7 @@ const ARC = {
       `Você entrou no bolão. ${d.n}, que cuida das apostas, explicou as regras: não muda número, não atrasa e não fala em ganhar.`]) },
     { e: 3, f: (G, x, d) => { guarda(G, 'bolao'); return { c: 'good', t: frase('bol1', [
       `O bolão acertou quatro números. Deu catorze reais para cada um. ${d.n} chorou. O bilhete foi emoldurado e a cópia ficou com você.`,
-      `Quatro acertos no bolão. Dividido, deu catorze reais. Vocês discutiram uma tarde inteira o que fazer com o dinheiro.`]) }; } },
+      `Quatro acertos no bolão. Dividido, deu catorze reais. Vocês discutiram uma tarde o que fazer com o dinheiro.`]) }; } },
     { e: 6, f: (G, x, d) => frase('bol2', [
       `Propuseram trocar os números do bolão. Houve votação, com urna. Perdeu por vinte e dois a um, e todo mundo sabe quem foi o um.`,
       `${d.n} passou o caderno do bolão para você. Junto vieram as regras: não muda número, não atrasa e não fala em ganhar.`]) }
@@ -500,7 +500,7 @@ FM.ARC = ARC; FM.APEL = APEL; FM.VISTA = VISTA;
 // ======================================================================
 const AV = [
   // qualquer lugar com equipe
-  ['disc', '', 1, x => `Festa de fim de ano ${x.dF}: ${x.ch} leu o discurso inteiro no papel, inclusive a parte em que estava escrito “pausa para emoção”.`],
+  ['disc', '', 1, x => `Festa de fim de ano ${x.dF}: ${x.ch} leu o discurso no papel, inclusive a parte em que estava escrito “pausa para emoção”.`],
   ['cesta', '', 1, x => `Sortearam uma cesta ${x.naf}. Ganhou quem organizou o sorteio, pela quarta vez. Pediram o vídeo.`],
   ['alarme', '', 1, x => `${x.c} esqueceu um despertador ligado ${x.ncx} e perdeu a chave. Toca todo dia às 14h10. Virou a hora do café.`],
   ['foto', '', 1, x => { guarda(x.G, 'foto', { n: x.c }); return `Tiraram a foto oficial da equipe. Você saiu de olho fechado, ${x.c} de costas e um entregador de pizza no meio, sorrindo. Foi a escolhida.`; }],
@@ -548,7 +548,7 @@ const AV = [
   ['bife', 'coz', 1, x => `Um cliente devolveu o bife três vezes. Na quarta, mandaram o primeiro de volta. “Agora sim.”`],
   ['velas', 'coz', 1, x => `A luz caiu no meio do jantar. Serviram tudo à luz de celular. Foi a noite mais elogiada do ano, e agora tem fila para repetir.`],
   ['critico', 'coz', 1, x => `Um crítico famoso jantou lá e só descobriram depois. Tinha ficado na mesa que balança. Deu quatro estrelas e um calço.`],
-  ['bolo2', 'coz', 1, x => `Festa para duzentas pessoas, bolo em dois carros. O segundo carro parou em outra festa, onde ninguém reclamou.`],
+  ['bolo2', 'coz', 1, x => `Festa para duzentas pessoas, bolo em dois carros. O segundo carro parou em outra festa, onde foi muito bem recebido.`],
   ['acucar', 'coz', 1, x => `${x.c} trocou o sal pelo açúcar num tacho de feijão. Um cliente pediu a receita. Está no cardápio.`],
   // saúde
   ['pinheiro', 'hosp', 1, x => `No plantão de Natal alguém montou um pinheiro com luvas cheias de ar. Ficou até o Carnaval, cada vez mais baixinho.`],
@@ -605,7 +605,7 @@ const MARCOS = {
     `Dez anos ${x.nM}. Você sabe qual degrau range, qual torneira mente e a que horas ${x.ch} está de bom humor.`,
     `Dez anos ${x.nM}. Quem chega novo pergunta para você onde fica tudo. Você responde sem olhar, apontando com o queixo.`,
     `Dez anos ${x.nM}. O que era para ser provisório ganhou aniversário, e desta vez compraram bolo.`,
-    `Dez anos ${x.nM}. Você já tem opinião formada sobre três marcas de café, duas chefias e uma torneira.`,
+    `Dez anos ${x.nM}. Você já tem opinião formada sobre marca de café, estilo de chefia e o jeito certo de fechar a torneira da copa.`,
     `Faz dez anos que você entrou ${x.nF} avisando em casa que era só por uns meses.`]),
   20: x => frase('m20', [
     `Vinte anos de casa. Já tem gente trabalhando com você que nasceu depois do seu crachá.`,
@@ -736,7 +736,7 @@ const FIXA = [
     if (Math.abs(net) < P(150)) FM.papel('ir', t, '', { w: um ? 2 : 0, f: um ? 'a primeira declaração de Imposto de Renda deu zero' : 'o Leão bocejou', um: () => frase(G.txLog ? 'ir1b' : 'ir1', G.txLog ? [
       `Primeira declaração de Imposto de Renda. O Leão já conhecia você dos cachês. Levou vinte minutos e, desta vez, deu zero.`,
       `Você entregou a sua primeira declaração de Imposto de Renda. O Leão já tinha passado antes, sem formulário. Deu zero, e você conferiu três vezes.`] : [
-      `Primeira declaração de Imposto de Renda. Você reservou o domingo inteiro, café e silêncio. Levou vinte minutos e deu zero.`,
+      `Primeira declaração de Imposto de Renda. Você reservou o domingo, uma garrafa de café e todas as canetas. Levou vinte minutos e deu zero.`,
       `Você entregou a sua primeira declaração de Imposto de Renda e ficou olhando para a tela. Deu zero. Você esperava pelo menos uma música.`]) });
     else FM.papel('ir', t, c, { w: 3, f: net < 0 ? `o Leão devolveu ${v}` : `o Leão ficou com ${v}` });
     return null;
@@ -872,7 +872,7 @@ cena('fm_c_ponto', { cond: G => casa(G) >= 1 && !['aut', 'palco'].includes(lugar
   choices: [
     { t: 'Bater', sub: 'arriscado', fx: (G, c) => { const p = c.id && B.npc(c.id); if (B.chance(0.75)) { if (p) B.bond(p, 6); B.stat('hap', 2); return boa(`Você bateu. ${c.n} chegou às nove, com a cara inchada e um pacote de pão de queijo. Explicou no almoço. Você faria de novo.`); } perf(-6); chf(-4); if (p) B.bond(p, 4); return boa(`${c.ch} era a pessoa atrás de você na fila. A bronca foi para duas pessoas, e o pão de queijo chegou no meio dela.`, 'bad'); } },
     { t: 'Avisar que vai haver um atraso', fx: (G, c) => { perf(1); return `Você contou para ${c.ch2} que ${c.n} ia se atrasar por causa de um problema em casa. Você não sabia se era. Era.`; } },
-    { t: 'Fingir que não viu', fx: (G, c) => { const p = c.id && B.npc(c.id); if (p) B.bond(p, -4); B.stat('hap', -2); return `Às onze você respondeu “nossa, só vi agora”. Os dois tracinhos estavam azuis desde as 7h52.`; } }
+    { t: 'Fingir que estava sem sinal', fx: (G, c) => { const p = c.id && B.npc(c.id); if (p) B.bond(p, -4); B.stat('hap', -2); return `Às onze você respondeu “nossa, só vi agora”. Os dois tracinhos estavam azuis desde as 7h52.`; } }
   ] });
 
 cena('fm_c_senha', { cond: G => casa(G) >= 2 && ['esc', 'pub', 'lab', 'loja', 'hosp', 'ens', 'port'].includes(lugarDe(G.job.id).k), icon: '🏖️', dx: 'Ligaram nas suas férias', title: 'Segundo dia de férias',
@@ -886,9 +886,9 @@ cena('fm_c_senha', { cond: G => casa(G) >= 2 && ['esc', 'pub', 'lab', 'loja', 'h
 
 cena('fm_c_telao', { cond: G => casa(G) >= 9 && lugarDe(G.job.id).k !== 'aut', icon: '📽️', dx: 'A homenagem na festa da firma', title: 'Apagaram a luz',
   setup: G => { const x = ctx(G), o = x.s.ob.find(z => z.y <= G.year - 5 && z.k !== 'cracha' && !/^d_/.test(z.k)); return { F: x.dF, y: o ? o.y : x.s.y0, o: o ? noO(o) : 'um copo de refrigerante', q: arc(G, 'cafe') && arc(G, 'cafe')[2].n ? DON(Object.assign({ g: 'f' }, arc(G, 'cafe')[2])) : null }; },
-  text: (G, c) => `Festa de fim de ano ${c.F}. Apagaram a luz para uma homenagem. No telão, uma foto sua de ${c.y}, com outro cabelo, segurando ${c.o}. Todo mundo olhou para você.`,
+  text: (G, c) => `Festa de fim de ano ${c.F}. Apagaram a luz para uma homenagem. No telão, uma foto sua de ${c.y}, com outro cabelo, segurando ${c.o}. Pediram discurso.`,
   choices: [
-    { t: 'Dizer umas palavras', fx: () => { B.stat('hap', 6); perf(2); return boa(`Você falou dois minutos. Citou quem já tinha ido embora, errou um nome e onze pessoas corrigiram ao mesmo tempo. Ninguém pegou o celular.`); } },
+    { t: 'Dizer umas palavras', fx: () => { B.stat('hap', 6); perf(2); return boa(`Você falou dois minutos. Citou quem já tinha ido embora, errou um nome e onze pessoas corrigiram ao mesmo tempo. Os celulares ficaram no bolso.`); } },
     { t: () => `“${B.g('Esse', 'Essa')} aí não sou eu.”`, fx: () => { B.stat('hap', 5); return `“${B.g('Esse', 'Essa')} aí não sou eu.” O telão passou para a foto seguinte: você, de frente, com crachá.`; } },
     { t: 'Perguntar quem tirou a foto', fx: (G, c) => { B.stat('hap', 4); return c.q ? boa(`Tinha sido ${c.q}, do café, que naquele ano levou a máquina de casa para gastar o filme. No fundo da foto dá para ver a garrafa térmica.`) : `Ninguém sabia. No chão da foto dá para ver a sombra de quem tirou, com o braço levantado. Passaram a noite comparando sombras.`; } }
   ] });
@@ -988,15 +988,15 @@ const NM = [
     fail: c => frase('g10f', [`${c.nm} disse que ia de patinete. Quem ficou com a bicicleta foi você, com cestinha e tudo.`, `Você foi mostrar como se fazia e caiu primeiro. ${c.nm} achou melhor esperar o ano que vem.`]) },
   { id: 'fm_celular', icon: '📵', min: 16, w: 1.1, n: () => 'Dormir com o celular fora do quarto', rw: () => { B.stat('hea', 2); B.stat('hap', 1); },
     win: () => frase('g11w', ['Você voltou a sonhar com coisas que não têm legenda.', 'O celular dorme na cozinha. De manhã vocês se cumprimentam.']),
-    fail: () => frase('g11f', ['O celular dormiu na sala por três noites. Na quarta, você dormiu na sala.', 'Você precisava do celular no quarto por causa do despertador. Comprou um despertador. Ele toca, e você confere a hora no celular.', 'Durou até a primeira madrugada em que você quis saber a idade de um ator.']) },
+    fail: () => frase('g11f', ['O celular dormiu na sala até quinta. Na sexta, você dormiu na sala.', 'Você precisava do celular no quarto por causa do despertador. Comprou um despertador. Ele toca, e você confere a hora no celular.', 'Durou até a primeira madrugada em que você quis saber a idade de um ator.']) },
   { id: 'fm_receita', icon: '🥘', min: 18, w: 1.2, ok: () => B.npcs(['mae', 'avo']).some(p => !p.away && p.g === 'f'), mk: () => comP(B.npcs(['mae', 'avo']).filter(p => !p.away && p.g === 'f').sort((a, b) => b.age - a.age)[0]), n: c => `Aprender uma receita com ${c.nm}`, rw: laco(7, 2),
     win: c => frase('g12w', [`A medida é “até ficar bom”. No quinto domingo, ${c.nm} provou, fez silêncio e foi buscar mais.`, `Você anotou tudo. ${c.nm} leu a folha, riscou metade e escreveu “alho” no fim.`]),
     fail: c => frase('g12f', [`${c.nm} ensinou a receita e disse que faltava uma coisa, mas não disse qual. Continua faltando.`, `Você seguiu a receita de ${c.nm} à risca. O bombeiro foi muito educado.`, `${c.nm} não deixou você chegar perto do fogão. Você aprendeu a lavar a panela.`]) },
   { id: 'fm_diario', icon: '📔', min: 14, w: 0.9, n: () => 'Escrever uma linha por dia', rw: () => { B.stat('int', 1); B.stat('hap', 1); },
-    win: () => frase('g13w', ['A linha de 14 de agosto diz só “sopa”. É a sua preferida.', 'Relendo em dezembro, você descobriu que o ano tinha sido bom. Na hora ninguém tinha contado.']),
+    win: () => frase('g13w', ['A linha de 14 de agosto diz só “sopa”. É a sua preferida.', 'Relendo em dezembro, você descobriu que o ano tinha sido bom. Na hora, esqueceram de te avisar.']),
     fail: () => frase('g13f', ['O caderno vai até 9 de janeiro. A última linha é “amanhã escrevo mais”.', 'Você escreveu uma linha por dia, durante um dia. Era comprida.', 'O caderno virou lista de compras. Em março tem um poema, entre o detergente e a cebola.']) },
   { id: 'fm_agua', icon: '💧', min: 12, w: 0.7, n: () => 'Beber dois litros de água por dia', rw: () => B.stat('hea', 2),
-    win: () => frase('g14w', ['Você conhece agora todos os banheiros da cidade, por nota.', 'A garrafa tem marquinha de hora em hora. Você ganha dela por quarenta minutos.']),
+    win: () => frase('g14w', ['Você conhece agora todos os banheiros da cidade, por nota.', 'A garrafa tem marquinha de hora em hora. Você ganha dela por muito.']),
     fail: () => frase('g14f', ['Você comprou uma garrafa de dois litros. Ela segura a porta da área de serviço.', 'Café tem água. Foi a sua defesa, e você não foi absolvid§.', 'O aplicativo te lembrava de beber água de hora em hora. Você bebeu a paciência dele.']) },
   { id: 'fm_cao', icon: '🐕', min: 14, w: 1.5, ok: () => B.npcs('pet').some(p => !p.away), mk: () => comP(B.npcs('pet').find(p => !p.away)), n: c => `Dar mais atenção para ${c.nm}`, rw: laco(8, 2),
     win: c => frase('g15w', [`${c.nm} agora te espera na porta. Antes esperava a comida.`, `${c.nm} ganhou uma hora do seu dia. Escolheu a das seis da manhã.`]),
@@ -1015,7 +1015,7 @@ const NM = [
     fail: c => frase('g19f', [`Você e ${c.nm} trocaram dezenove mensagens começando com “vamos marcar”. A vigésima é sua.`, `Você encontrou ${c.nm} no mercado, com pressa, os dois com sorvete derretendo. Durou um congelado.`]) },
   { id: 'fm_quebra', icon: '🧩', min: 30, w: 0.8, n: () => 'Terminar o quebra-cabeça de mil peças', rw: () => { B.stat('int', 1); B.stat('hap', 2); },
     win: () => frase('g20w', ['A mesa de jantar voltou a ser mesa em outubro. Todo mundo sentiu falta do castelo.', 'Você encaixou a última peça às duas da manhã e acordou a casa inteira para ver.']),
-    fail: () => frase('g20f', ['Novecentas e noventa e nove peças. Você já olhou embaixo de tudo, inclusive das visitas.', 'Você fez a borda e o céu ficou para depois. São seiscentas peças de céu.', 'Você montou o castelo inteiro e uma torre a mais, que não está na foto da caixa. Ninguém sabe explicar a torre.']) },
+    fail: () => frase('g20f', ['Novecentas e noventa e nove peças. Você já olhou embaixo de tudo, inclusive das visitas.', 'Você fez a borda e o céu ficou para depois. São seiscentas peças de céu.', 'Você montou o castelo inteiro e uma torre a mais, que não está na foto da caixa. A torre segue sem explicação.']) },
   { id: 'fm_acordar', icon: '⏰', min: 13, max: 24, w: 1.2, n: () => 'Acordar antes do despertador', rw: hap(2),
     win: () => frase('g21w', ['Você conheceu o sol de manhã. Ele é outro.', 'Você passou a acordar às 6h29. O despertador toca para ninguém e parece magoado.']),
     fail: () => frase('g21f', ['Você apertou “soneca” o equivalente a onze dias inteiros.', 'Você acordou antes do despertador uma vez. Era domingo, era quatro da manhã e era vontade de fazer xixi.', 'Você pôs o despertador do outro lado do quarto. Agora dorme do outro lado do quarto.']) },
@@ -1026,7 +1026,7 @@ const NM = [
     win: () => frase('g23w', ['Sua família entrou, olhou, saiu e entrou de novo, para conferir se era ali.', 'Você achou o chão. É de madeira.']),
     fail: () => frase('g23f', ['Você arrumou o quarto. Está tudo no armário. Ninguém pode abrir o armário.', 'A pilha de roupa na cadeira ganhou uma cadeira só para ela.']) },
   { id: 'fm_nao', icon: '🙅', min: 25, w: 1.1, n: () => 'Aprender a dizer não', rw: hap(3),
-    win: () => frase('g24w', ['O primeiro foi para um panfleto. O último, para uma rifa, uma festa e um cunhado, no mesmo dia.', 'Você disse “não posso” e não explicou. A pessoa agradeceu. Você está pensando nisso até hoje.']),
+    win: () => frase('g24w', ['O primeiro foi para um panfleto. O último, para uma rifa, uma festa e um cunhado, no mesmo dia.', 'Você disse “não posso” e não explicou. A pessoa agradeceu. Você passou o fim de semana ensaiando a explicação.']),
     fail: () => frase('g24f', ['Perguntaram se você conseguia ajudar numa mudança no sábado. Você está com dor nas costas e com uma geladeira que não é sua.', 'Você ia aprender a dizer não. Aí pediram para você dar uma palestra sobre isso, e você aceitou.', 'Você treinou no espelho. O espelho pediu um favor.']) },
   { id: 'fm_horta', icon: '🌿', min: 20, w: 0.9, n: () => 'Manter uma planta viva', rw: hap(2),
     win: () => frase('g25w', ['Ela deu um botão em novembro. Você mostrou a foto no trabalho como quem mostra um filho.', 'Está viva e enorme. Você tem um pouco de medo, mas ganhou a aposta.']),
@@ -1153,7 +1153,7 @@ const anda = (G, id) => {
   const x = ctx(G), s = st(G); let a = s.ar[id];
   if (!a) a = s.ar[id] = [0, G.year, ARC[id].d ? ARC[id].d(G, x) : {}];
   const p = ARC[id].p[a[0]]; if (!p) return null;
-  const r = p.f(G, x, a[2]); a[0]++; a[1] = G.year; if (a[0] >= ARC[id].p.length) a[2] = a[2] && a[2].n ? { n: a[2].n } : {};
+  const r = p.f(G, x, a[2]); a[0]++; a[1] = G.year; if (a[0] >= ARC[id].p.length) a[2] = a[2] && a[2].n ? { n: a[2].n, g: a[2].g } : {};
   s.ly = G.year; return r;
 };
 const abertos = s => Object.keys(s.ar).filter(k => ARC[k] && s.ar[k][0] < ARC[k].p.length);
@@ -1195,7 +1195,7 @@ B.on('afterYear', G => {
     // dez, vinte, trinta, quarenta anos no mesmo lugar: sai sempre, uma vez cada
     const m = [40, 30, 20, 10].find(k => x.yrs >= k && x.yrs <= k + 2 && !(s.mk || []).includes(k + s.s));
     if (m && x.yrs === m + 1 && G.evDone.wk_tempo_casa === G.me.age - 1) s.mk = (s.mk || []).concat(m + s.s).slice(-5); // o bolo do RH já contou os dez anos no ano passado
-    else if (m && G.evDone.wk_tempo_casa !== G.me.age && !(B.anoCheio && B.anoCheio(G))) { s.mk = (s.mk || []).concat(m + s.s).slice(-5); s.ly = G.year; B.log((x.W.k === 'aut' ? MARCA : MARCOS)[m](x), 'good'); return; }
+    else if (m && G.evDone.wk_tempo_casa !== G.me.age && !(B.anoCheio && B.anoCheio(G))) { s.mk = (s.mk || []).concat(m + s.s).slice(-5); s.ly = G.year; B.log((x.W.k === 'aut' || (B.sys.emprego && B.sys.emprego.aut(G)) ? MARCA : MARCOS)[m](x), 'good'); return; }
     const d = s.ly == null ? 3 : G.year - s.ly, n = pesoAno(G); if (d < 2 && Math.random() < 0.5) return;
     const z = sorteia(G); if (!z) return;
     // de tempos em tempos a história sai de qualquer jeito, se o ano não estiver cheio; nos outros anos disputa o espaço com o resto da vida
@@ -1306,7 +1306,7 @@ FM.itemFim = G => { const u = G && G.fm && G.fm.ult; if (!u) return []; const W 
 FM.amigo = (p, v) => [
   `Amigo secreto: você tirou ${p}, gastou ${v} e errou o tamanho por quatro números. ${p} usa mesmo assim, por educação e com cinto.`,
   `Amigo secreto: ${v} num jogo de copos para ${p}. ${p} te deu um jogo de copos. Vocês brindaram.`,
-  `Amigo secreto: você pagou ${v} no presente de ${p} e descreveu a pessoa com tanto carinho que três levantaram para receber.`,
+  `Amigo secreto: você pagou ${v} no presente de ${p} e descreveu a pessoa com tanto carinho que metade da sala se levantou para receber.`,
   `Amigo secreto: ${p} abriu o seu presente de ${v}, disse “não precisava” e olhou para o pacote do lado, que era maior.`
 ];
 
@@ -1341,7 +1341,7 @@ B.DEATH.push({ id: 'fm_gaveta', order: 47, html: G => {
   const s = G && G.fm; if (!s) return '';
   const vivo = s.s && s.ob && s.ob.length >= 4, u = vivo ? null : s.ult && s.ult.ob.length >= 4 ? s.ult : null; if (!vivo && !u) return '';
   const id = vivo ? s.id : u.id, W = lugarDe(id), ob = vivo ? s.ob : u.ob, co = vivo ? s.co : u.co;
-  const t = vivo ? `${cap(o_(W.cx))} ${do_(co)} ficou ${W.cx[0] === 'a' ? 'fechada' : 'fechado'} por um mês. Depois alguém abriu, com cuidado, e ninguém soube o que fazer com ${noO(ob[ob.length - 1])}.` : `A caixa ${do_(co)} ainda estava em cima do guarda-roupa, com ${lista(ob.slice(0, 3).map(noO))}.`;
+  const t = vivo ? `${cap(o_(W.cx))} ${do_(co)} ficou ${W.cx[0] === 'a' ? 'fechada' : 'fechado'} por um mês. Depois alguém abriu, com cuidado, e ${noO(ob[ob.length - 1])} ficou no armário dos achados.` : `A caixa ${do_(co)} ainda estava em cima do guarda-roupa, com ${lista(ob.slice(0, 3).map(noO))}.`;
   return `<div class="fm-mo"><h3>${icO(ob[0])} ${esc(cap(o_(W.cx)))} do trabalho</h3><div class="fm-cc">${ob.map(z => `<span title="${esc(noO(z))}">${icO(z)}</span>`).join('')}</div><p>${esc(t)}</p></div>`;
 } });
 

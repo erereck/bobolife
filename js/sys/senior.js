@@ -164,7 +164,7 @@ const makeTurma = (G, s) => {
   const list = [];
   for (let i = 0; i < n; i++) list.push(mkMember({ g: gs[i] }));
   s.made = G.year; s.lastNew = G.year;
-  B.log(`Você virou ${B.g('frequentador', 'frequentadora')} do banco da praça e, sem perceber, ganhou uma turma: ${nomesTurma(list)}. ${B.freshPick('sn_praca', ['Dominó às terças, fofoca todo dia.', 'Já guardam o seu lugar com uma sacola.', 'Ninguém combina a hora, e todo mundo chega às quatro.', 'O assunto é sempre quem faltou.'])} (Ações → Melhor idade)`, 'good');
+  B.log(`Você virou ${B.g('frequentador', 'frequentadora')} do banco da praça e, sem perceber, ganhou uma turma: ${nomesTurma(list)}. ${B.freshPick('sn_praca', ['Dominó às terças, fofoca todo dia.', 'Já guardam o seu lugar com uma sacola.', 'A hora nunca foi combinada, e às quatro a mesa está cheia.', 'O assunto é sempre quem faltou.'])} (Ações → Melhor idade)`, 'good');
   B.memory('Ganhou uma turma no banco da praça', '🪑');
 };
 // mortes e afastamentos da turma
@@ -349,7 +349,7 @@ const horta = G => {
     ], 2), icon: '🥬', c: 'good' };
   }
   return { t: varia('horta', [
-    'Você plantou alface, couve e uma pimenta que ninguém tem coragem de experimentar. A horta comunitária agradece.',
+    'Você plantou alface, couve e uma pimenta que já fez um homem adulto pedir leite. A horta comunitária agradece.',
     'Sua abóbora cresceu tanto que precisou de duas pessoas pra carregar. Foi parar na sopa da igreja.',
     a ? `Você e ${seu(a)} discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando ${B.gpar(a, 'os dois', 'as duas')}.` : 'Você e um vizinho discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.',
     'As formigas levaram metade das suas mudas. Você declarou guerra com borra de café e muita fé.'
@@ -455,7 +455,7 @@ const recruit = () => {
   if (!s.made) s.made = G.year;
   s.lastY = G.year; s.lastNew = G.year;
   S('hap', 4);
-  return { t: `Você sentou no banco da praça, comentou o calor e, em dez minutos, ${seu(p)}, ${quirk(p)}, já estava te contando a vida inteira. Entrou pra turma.`, icon: '🪑', c: 'good' };
+  return { t: `Você sentou no banco da praça, comentou o calor e, em dez minutos, ${seu(p)}, ${quirk(p)}, já estava te contando a vida. Entrou pra turma.`, icon: '🪑', c: 'good' };
 };
 // prosa com um membro da turma (tela da pessoa)
 const prosa = p => {
@@ -676,7 +676,7 @@ ev({
       if (d) { d.treated = true; return ok(`O médico olhou os resultados, ajustou a sua medicação pra ${B.DISEASES[d.id].name} e disse: "Continue assim." Você saiu se sentindo ${B.g('aprovado', 'aprovada')} no vestibular.`); }
       return ok('Resultados ótimos! O médico perguntou o seu segredo. Você respondeu "dominó e fofoca". Ele anotou.');
     } },
-    { t: 'Ir pensando só no café da padaria', fx: () => { S('hap', 5); S('hea', 1); return 'Você fez os exames pensando no pão na chapa. Saiu do laboratório com o algodão no braço e foi direto pra padaria pedir "o maior café com leite da casa e dois pães de queijo". O resultado do exame ninguém lembra; o do café, todo mundo.'; } },
+    { t: 'Ir pensando só no café da padaria', fx: () => { S('hap', 5); S('hea', 1); return 'Você fez os exames pensando no pão na chapa. Saiu do laboratório com o algodão no braço e foi direto pra padaria pedir "o maior café com leite da casa e dois pães de queijo". O resultado do exame ficou na gaveta; o do café, na camisa.'; } },
     { t: 'Comparar os resultados com a turma', cond: (G, c) => !!c.a && c.a.alive, fx: (G, c) => { S('hap', 4); S('hea', 2); bondTurma(3, 5); return ok(`Na praça, a turma abriu os envelopes como se fosse boletim. ${seu(c.a)} ganhou no colesterol, ${c.b ? seu(c.b) : 'você'} na glicose, e você levou o título de "melhor vitamina D do bairro". Teve até pódio no banco.`); } }
   ]
 });
@@ -738,7 +738,7 @@ ev({
       B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age, bond: 70 }); S('hap', 4);
       return 'Foi bonito lembrar, mas a chama virou uma fogueirinha de amizade. Quentinha, e já está ótimo.';
     } },
-    { t: 'Fingir que está dormindo, de vergonha', fx: (G, c) => { S('hap', 5); B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: 55 }); return `Você fingiu dormir as quatro horas de viagem. Na parada, ${gg(c.g, 'ele', 'ela')} cutucou o seu ombro: "Eu sei que é você. Ninguém ronca acordado desse jeito." Vocês riram até a volta.`; } }
+    { t: 'Fingir que está dormindo, de vergonha', fx: (G, c) => { S('hap', 5); B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: 55 }); return `Você passou a viagem de olho fechado, sem dormir. Na parada, ${gg(c.g, 'ele', 'ela')} cutucou o seu ombro: "Eu sei que é você. Ninguém ronca acordado desse jeito." Vocês riram até a volta.`; } }
   ]
 });
 
@@ -762,7 +762,7 @@ const VOOS_BR = ['Salvador', 'Recife', 'Fortaleza', 'Manaus', 'Natal', 'Maceió'
 ev({
   id: 'sn_aviao', min: 62, max: 92, p: 0.08,
   // só viagens de verdade contam (a excursão de ônibus tem contador próprio; em saves antigos, desconta as que somaram em trips)
-  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^Mudou-se para /.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.sn_aviao && G.me.hea >= 20,
+  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^Mudou-se para /.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.a_europa && !G.flags.sn_aviao && G.me.hea >= 20,
   setup: G => {
     const giver = one(B.npcs(['filho', 'neto']).filter(p => p.age >= 20 && !p.away));
     const pool = VOOS_BR.filter(c => c !== G.city);
@@ -826,8 +826,8 @@ ev({
   icon: '🕊️', dx: 'O velório na turma da praça', title: 'A turma se despede',
   text: (G, c) => `${c.par ? `${nm(c.p)}, o seu amor e parte da turma da praça,` : seu(c.p)} partiu aos ${c.p.deathAge ?? c.p.age} anos. No velório, ${c.tm.length ? `${nomesTurma(c.tm)} ${c.tm.length === 1 ? 'chegou' : 'chegaram'} junto com você, de roupa escura e olhos vermelhos` : 'você chegou cedo, de roupa escura e olhos vermelhos'}. Alguém trouxe flores da horta comunitária; alguém trouxe uma caixa de dominó.`,
   choices: [
-    { t: (G, c) => `Contar a história mais engraçada ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}`, fx: (G, c) => { S('hap', 3); S('karma', 2); bondTurma(2, 4); return ok(`Você contou ${STORIES[qIdx(c.p)](c.p)}. O velório inteiro riu no meio das lágrimas. A família agradeceu: "${Ele(c.p)} ia adorar."`); } },
-    { t: 'Jogar uma última partida de dominó em homenagem', fx: (G, c) => { S('hap', 2); bondTurma(4, 6); return ok(`Depois do enterro, ${c.tm.length ? 'a turma voltou' : 'você voltou'} pra praça e jogou uma partida com uma cadeira vazia na mesa. Ninguém sentou nela. Em cima, uma pedra de dominó, a dupla de seis, guardando o lugar ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}.`); } },
+    { t: (G, c) => `Contar a história mais engraçada ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}`, fx: (G, c) => { S('hap', 3); S('karma', 2); bondTurma(2, 4); return ok(`Você contou ${STORIES[qIdx(c.p)](c.p)}. Riram no meio das lágrimas, primeiro os netos. A família agradeceu: "${Ele(c.p)} ia adorar."`); } },
+    { t: 'Jogar uma última partida de dominó em homenagem', fx: (G, c) => { S('hap', 2); bondTurma(4, 6); return ok(`Depois do enterro, ${c.tm.length ? 'a turma voltou' : 'você voltou'} pra praça e jogou uma partida com uma cadeira vazia na mesa. Em cima dela, uma pedra de dominó, a dupla de seis, guardando o lugar ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}.`); } },
     { t: 'Fazer uma vaquinha pra uma plaquinha no banco', fx: (G, c) => { S('hap', 3); S('karma', 3); if (B.cash() >= P(100)) B.money(-P(100)); B.memory(`A turma da praça homenageou ${c.par ? nm(c.p) : seu(c.p)} com uma plaquinha no banco`, '🕊️', c.p.id); return ok(`A plaquinha ficou pronta em uma semana: "Aqui sentava ${c.par ? nm(c.p) : seu(c.p)}. Saudade da turma." Todo mundo que senta ali agora sabe. E a turma cumprimenta a plaquinha todo dia.`); } }
   ]
 });
@@ -841,7 +841,7 @@ ev({
     const p = B.npc(e.id); return p ? { p } : null;
   },
   icon: '🕊️', title: 'Homenagem',
-  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.pick(['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó durante um mês inteiro', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' Saudade que vira conversa boa.', ' Depois apareceu uma história que ninguém conhecia.', ' Teve quem jurasse ouvir a risada de sempre.', ''])}`; }
+  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.pick(['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó até o fim do mês', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' Saudade que vira conversa boa.', ' Depois apareceu uma história inédita, e das boas.', ' Teve quem jurasse ouvir a risada de sempre.', ''])}`; }
 });
 
 // ---------- aniversários com a turma (diário) ----------
@@ -850,7 +850,7 @@ ev({
   cond: G => [80, 85, 95, 100].includes(G.me.age) && !st().niv[G.me.age] && turma().length >= 1,
   setup: G => { const t = B.shuffle(turma()); st().niv[G.me.age] = 1; return t.length ? { a: t[0], b: t[1] || null } : null; },
   icon: '🎂', title: 'Parabéns na praça',
-  fx: (G, c) => { S('hap', 4); bondTurma(2, 3); return `A turma da praça comemorou os seus ${G.me.age} anos no banco de sempre: ${seu(c.a)} levou um bolo de padaria, ${c.b ? seu(c.b) : 'alguém'} trouxe refrigerante quente e todo mundo cantou parabéns desafinado. Os pombos ganharam o resto do bolo.`; }
+  fx: (G, c) => { S('hap', 4); bondTurma(2, 3); return `A turma da praça comemorou os seus ${G.me.age} anos no banco de sempre: ${seu(c.a)} levou um bolo de cenoura, ${c.b ? seu(c.b) : 'alguém'} trouxe refrigerante quente e todo mundo cantou parabéns desafinado. Os pombos ganharam o resto do bolo.`; }
 });
 
 // ---------- vida na praça (diário, sem popup) ----------
@@ -859,7 +859,7 @@ ev({
   cond: () => turma().length >= 1,
   setup: () => { const a = tm1(); return a ? { a } : null; },
   icon: '🗞️', title: 'Notícia da praça',
-  fx: (G, c) => { S('hap', 2); return `Na praça, ${seu(c.a)} trouxe a notícia da semana: ${B.pick(['o padeiro vai casar de novo', 'a farmácia da esquina vai virar loja de capinha de celular', 'o neto da vizinha passou em Medicina (ou em "medição", ninguém entendeu direito)', 'a prefeitura quer trocar os bancos da praça, e a turma já fez abaixo-assinado'])}. Em uma hora, o bairro inteiro sabia.`; }
+  fx: (G, c) => { S('hap', 2); return `Na praça, ${seu(c.a)} trouxe a notícia da semana: ${B.pick(['o padeiro vai casar de novo', 'a farmácia da esquina vai virar loja de capinha de celular', 'o neto da vizinha passou em Medicina (ou em "medição", ninguém entendeu direito)', 'a prefeitura quer trocar os bancos da praça, e a turma já fez abaixo-assinado'])}. Em uma hora, o bairro sabia.`; }
 });
 ev({
   id: 'sn_futebol', min: 60, max: 110, p: 0.05, cd: 5,

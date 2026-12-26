@@ -40,7 +40,7 @@ const peakFame = G => Math.max(G.fame || 0, ...((G.hist || []).map(h => h.fame |
 const bornC = G => fl(G, 'tr_born') || G.country;
 const paisesN = G => fl(G, 'countries') + (B.sys.travel && B.sys.travel.vistos ? B.sys.travel.vistos(G) : 0); // onde morou + onde passeou
 const abroad = G => !!(G.country && G.country !== bornC(G));
-const jobsN = G => new Set(G.jobsHad || []).size;
+const jobsN = G => new Set(G.jobsHad || []).size + (G.cx && G.cx.yt && !(G.jobsHad || []).includes('palhaco_circo') ? 1 : 0); // o circo também foi emprego
 const firedN = G => fl(G, 'fired') + (fl(G, 'a_demitido') ? 1 : 0) + (fl(G, 'wk_demitido') ? 1 : 0);
 const pets = G => (G.npcs || []).filter(p => p.rel === 'pet');
 const sk = (G, k) => (G.skills && G.skills[k]) || 0;
@@ -109,7 +109,7 @@ const P = [
   { id: 'semfilhos', tg: ['kids', 'netos'], m: 'n', never: true,
     say: () => 'Vejo noites bem dormidas, viagens de última hora e nenhuma fralda. Você não vai ter filhos.',
     lb: () => 'Não ter filhos', can: G => kidsN(G) === 0, now: G => kidsN(G) >= 1,
-    ok: () => 'Não teve filhos, e dormiu oito horas por noite a vida inteira. Acertou em cheio.',
+    ok: () => 'Não teve filhos, e dormiu oito horas por noite até o fim. Acertou em cheio.',
     no: G => `Teve ${kidsN(G) === 1 ? 'um filho' : kidsN(G) + ' filhos'}. Adeus, noites bem dormidas: a Madame errou feio.` },
   { id: 'netos', tg: ['netos'], m: 'g', w: 1.3,
     say: G => `Vejo uma criança te chamando de ${gg(G, 'vô', 'vó')} e pedindo bala escondido dos pais. Você vai ter netos!`,
@@ -132,10 +132,10 @@ const P = [
     ok: () => 'Passou de R$ 1 milhão de patrimônio. A Madame ligou pedindo um empréstimo.',
     no: G => B.netWorth(G) >= 1e6 ? 'O milhão até veio, mas chegou tarde: com o preço que anda o pão, já não é aquele milhão que ela viu.' : (G.hist || []).some(h => h && h.nw >= 1e6) ? 'O milhão passou pela conta, deu uma olhada e foi embora. Ela jura que viu.' : 'O milhão nunca veio. O dinheiro que ela viu era daquele de brinquedo, de jogo de tabuleiro.' },
   { id: 'serasa', tg: ['grana2'], m: 'b',
-    say: () => 'Vejo o seu nome numa lista... uma lista comprida... ih, é a do Serasa.',
-    lb: () => 'Ir parar no Serasa', can: G => !fl(G, 'serasa'), now: G => !!fl(G, 'serasa'),
-    ok: () => 'O nome foi parar no Serasa, sim. A Madame passou a cobrar a consulta adiantado.',
-    no: () => 'Nunca foi pro Serasa. Pagou todos os boletos, ou pelo menos os mais bravos.' },
+    say: () => 'Vejo o seu nome numa lista... uma lista comprida... ih, é a do Serabobo.',
+    lb: () => 'Ir parar no Serabobo', can: G => !fl(G, 'serasa'), now: G => !!fl(G, 'serasa'),
+    ok: () => 'O nome foi parar no Serabobo, sim. A Madame passou a cobrar a consulta adiantado.',
+    no: () => 'Nunca foi pro Serabobo. Pagou todos os boletos, ou pelo menos os mais bravos.' },
   { id: 'loteria', tg: ['sorte'], m: 'g', w: 0.3,
     say: () => 'Vejo seis números brilhando no céu... Você vai ganhar na loteria!',
     lb: () => 'Ganhar na loteria', can: G => !fl(G, 'lotteryWin'), now: G => !!fl(G, 'lotteryWin'),
@@ -260,7 +260,7 @@ const readOut = (G, k, intro) => {
 
 B.ev({
   id: 'ds_vidente', min: 12, max: 20, p: 0, yp: 0.06, icon: '🔮', dx: 'A vidente', title: 'A vidente da quermesse',
-  cond: G => free(G) && budget(G) && !(G.dst && G.dst.v) && !(G.hol && G.hol.y === G.year),
+  cond: G => free(G) && budget(G) && !(G.dst && G.dst.v) && !(G.hol && G.hol.y === G.year) && G.flags.s_vidente == null,
   setup: G => {
     if (!free(G) || !budget(G) || (G.dst && G.dst.v) || (G.hol && G.hol.y === G.year)) return null; // um feriado por ano (mesma regra do pacote de feriados)
     spend(G);
@@ -295,6 +295,7 @@ B.ev({
 });
 
 // acompanhamento: quando uma previsão se cumpre (ou uma "nunca" quebra), uma linha no diário
+const ondeFoi = G => { const T = B.sys.travel; return T && T.abroad && T.abroad(G) ? 'festa' : 'quermesse'; }; // quem se mudou de país não ouviu a vidente numa feira daqui
 const trackV = G => {
   const v = G.dst && G.dst.v; if (!v || !Array.isArray(v.p)) return;
   if (!Array.isArray(v.h)) v.h = v.p.map(() => 0);
@@ -305,7 +306,7 @@ const trackV = G => {
     v.h[i] = d.never ? -1 : 1;
     let say = ''; try { say = d.say(G); } catch (e) { say = ''; }
     if (!say) return;
-    B.log(d.never ? `🔮 Você lembrou da ${VID}, na quermesse de ${v.y}: “${say}” Pois é: essa ela errou.` : `🔮 Você lembrou da ${VID}, na quermesse de ${v.y}: “${say}” Não é que a danada acertou?`, d.never ? '' : 'good');
+    B.log(d.never ? `🔮 Você lembrou da ${VID}, na ${ondeFoi(G)} de ${v.y}: “${say}” Pois é: essa ela errou.` : `🔮 Você lembrou da ${VID}, na ${ondeFoi(G)} de ${v.y}: “${say}” Não é que a danada acertou?`, d.never ? '' : 'good');
   });
 };
 
@@ -499,7 +500,7 @@ const capText = (G, cap) => {
   let intro = `📦 ${yrs} anos depois, chegou no grupo da turma: "GENTE! A CÁPSULA!". Num sábado de sol, meio mundo se reuniu no pátio ${esc0}, com uma pá emprestada do zelador.`;
   if (G.prison) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0}. Como você estava pres${oo(G)}, mandaram as fotos por carta, com um bilhete: "Guardamos a sua parte."`;
   else if (B.away()) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0} e mandou o vídeo pra sua nave. Chegou com vinte minutos de atraso, mas chegou.`;
-  else if (abroad(G)) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0}. Você estava morando fora e acompanhou tudo por chamada de vídeo, às quatro da manhã.`;
+  else if (abroad(G)) intro = `📦 ${yrs} anos depois, a turma abriu a cápsula do tempo no pátio ${esc0}. Você estava morando fora e acompanhou tudo por chamada de vídeo, de pijama e com o café na mão.`;
   // o juramento era de 25 anos: se abriu depois, a turma assume o atraso
   if (yrs > 25) intro += ' O combinado era abrir em 25 anos, mas turma de escola nunca chega no horário.';
   let obj = ''; try { obj = ITEMS[cap.i] ? ITEMS[cap.i].op(G, cap) : ''; } catch (e) { obj = ''; }
@@ -550,7 +551,7 @@ const openCap = G => {
 // m/f: apelido · d: [diminutivo m, f] (para quem herdar) · why(G): como pegou · ok(G): faz sentido · w: peso
 const NICK = [
   { k: 'foguete', m: 'Foguete', f: 'Foguete', d: ['Foguetinho', 'Foguetinha'], w: 3, ok: G => B.trait('atleta'), why: () => 'Na gincana da escola, você correu tanto na prova do saco que chegou antes do apito.' },
-  { k: 'professor', m: 'Professor', f: 'Professora', d: ['Professorzinho', 'Professorinha'], w: 3, ok: G => B.trait('genio') || G.me.int >= 78, why: G => `Você corrigiu a professora de matemática na frente da turma inteira. E estava cert${oo(G)}.` },
+  { k: 'professor', m: 'Professor', f: 'Professora', d: ['Professorzinho', 'Professorinha'], w: 3, ok: G => B.trait('genio') || G.me.int >= 78, why: G => `Você corrigiu a professora de matemática na frente da turma. E estava cert${oo(G)}.` },
   { k: 'cdf', m: 'CDF', f: 'CDF', d: ['CDFzinho', 'CDFzinha'], w: 3, ok: G => B.trait('esforcado'), why: () => 'Você pediu dever de casa extra. Em voz alta. Na última aula de sexta-feira.' },
   { k: 'preguica', m: 'Preguiça', f: 'Preguiça', d: ['Preguicinha', 'Preguicinha'], w: 3, ok: G => B.trait('preguicoso'), why: () => 'Você dormiu na excursão: no ônibus, no museu e na fila do lanche. Tem foto das três.' },
   { k: 'prefeito', m: 'Prefeito', f: 'Prefeita', d: ['Prefeitinho', 'Prefeitinha'], w: 3, ok: G => B.trait('carismatico'), why: () => 'Você conhecia todo mundo da escola pelo nome, inclusive o pipoqueiro da porta e o gato da secretaria.' },
@@ -583,7 +584,7 @@ const NICK = [
   { k: 'pedevalsa', m: 'Pé de Valsa', f: 'Pé de Valsa', d: ['Pezinho de Valsa', 'Pezinho de Valsa'], w: 3, ok: G => sk(G, 'danca') >= 25, why: G => 'Na quadrilha da festa junina, você dançou tanto que puxou a fila inteira sozinh' + oo(G) + '.' },
   // acontecimentos (qualquer um)
   { k: 'bolacha', m: 'Bolacha', f: 'Bolacha', d: ['Bolachinha', 'Bolachinha'], w: 1, ok: () => true, why: () => 'Na aula de português, você defendeu por quarenta minutos que o certo é "bolacha", e não "biscoito". A turma votou contra. O apelido ficou.' },
-  { k: 'pacoca', m: 'Paçoca', f: 'Paçoca', d: ['Paçoquinha', 'Paçoquinha'], w: 1, ok: () => true, why: () => 'Você começou a vender paçoca no recreio pra juntar dinheiro e acabou comendo o estoque inteiro.' },
+  { k: 'pacoca', m: 'Paçoca', f: 'Paçoca', d: ['Paçoquinha', 'Paçoquinha'], w: 1, ok: () => true, why: () => 'Você começou a vender paçoca no recreio pra juntar dinheiro e acabou comendo o estoque.' },
   { k: 'pinguim', m: 'Pinguim', f: 'Pinguim', d: ['Pinguinzinho', 'Pinguinzinha'], w: 1, ok: () => true, why: () => 'Você escorregou no corredor molhado e deslizou de barriga até a porta da diretoria.' },
   { k: 'atchim', m: 'Atchim', f: 'Atchim', d: ['Atchinzinho', 'Atchinzinha'], w: 1, ok: () => true, why: () => 'Você espirrou no microfone bem no meio do minuto de silêncio da escola.' },
   { k: 'chiclete', m: 'Chiclete', f: 'Chiclete', d: ['Chicletinho', 'Chicletinha'], w: 1, ok: () => true, why: () => 'Você grudou chiclete no cabelo bem no dia da foto oficial da turma. No seu próprio cabelo.' },
@@ -612,9 +613,9 @@ B.ev({
     spend(G);
     return c;
   },
-  text: (G, c) => `${c.why} Pronto: no dia seguinte, a escola inteira só te chamava de "${c.n}". Até a tia da cantina.`,
+  text: (G, c) => `${c.why} Pronto: no dia seguinte, o seu nome virou "${c.n}" até na lista de chamada, a lápis.`,
   choices: [
-    { t: 'Abraçar o apelido', fx: (G, c) => { st(G).n = { n: c.n, k: c.k, a: G.me.age, ok: 1, m: 0 }; B.stat('hap', 3); if (G.edu) G.edu.pop = B.clamp((G.edu.pop ?? 50) + 3); return { t: `Você assumiu o "${c.n}" com orgulho: escreveu na mochila, no caderno e na carteira (essa última rendeu bilhete pros seus pais).`, c: 'good' }; } },
+    { t: 'Abraçar o apelido', fx: (G, c) => { st(G).n = { n: c.n, k: c.k, a: G.me.age, ok: 1, m: 0 }; B.stat('hap', 3); if (G.edu) G.edu.pop = B.clamp((G.edu.pop ?? 50) + 3); return { t: `Você assumiu o "${c.n}" com orgulho: escreveu na mochila, no caderno e na carteira (essa última rendeu bilhete pra casa).`, c: 'good' }; } },
     { t: 'Odiar com todas as forças', fx: (G, c) => { st(G).n = { n: c.n, k: c.k, a: G.me.age, ok: 0, m: 0 }; B.stat('hap', -3); return { t: `Você fez cara feia, reclamou na coordenação e pediu pra pararem. Foi o pior erro possível: agora o "${c.n}" pegou de vez.`, c: 'bad' }; } },
     { t: 'Tentar emplacar um apelido melhor', fx: (G, c) => { st(G).n = { n: c.n, k: c.k, a: G.me.age, ok: 0, m: 0 }; B.stat('hap', -1); return `Você tentou convencer a turma a te chamar de "${B.pick(['Lobo', 'Trovão', 'Fera', 'Relâmpago', 'Tigre'])}". A turma riu por dez minutos seguidos. Continuou "${c.n}".`; } }
   ]
@@ -626,10 +627,10 @@ B.ev({
 // o apelido volta de vez em quando (abraçado: até 3 vezes na vida; odiado: 1)
 const NICK_LINES = [
   { ok: G => !G.prison, t: (G, n) => B.freshPick('dst_ap', [`No churrasco de domingo, alguém ainda te chamou de "${n.n}". Você nem lembra mais quem começou.`, `Uma criança da família perguntou quem era "${n.n}". Cinco adultos apontaram para você ao mesmo tempo.`, `Chegou um convite de aniversário endereçado a "${n.n}". Chegou certo.`]) },
-  { ok: (G, n) => !G.prison && G.me.age - n.a >= 15 && G.me.age <= 70, t: (G, n) => `No reencontro da turma da escola, ${G.me.age - n.a} anos depois, ninguém lembrava o seu nome, mas todo mundo lembrava de "${n.n}".` },
+  { ok: (G, n) => !G.prison && G.me.age - n.a >= 15 && G.me.age <= 70, t: (G, n) => `No reencontro da turma da escola, ${G.me.age - n.a} anos depois, o seu nome tinha se perdido, mas todo mundo lembrava de "${n.n}".` },
   { ok: (G, n) => !G.prison && B.temFirma(G), t: (G, n) => n.ok ? `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Agora ${B.mesa(G) ? 'o escritório inteiro' : 'a equipe inteira'} só te chama assim.` : `Um ex-colega de escola virou cliente da sua empresa e te chamou de "${n.n}" no meio da reunião. Você fingiu que não era com você.` },
   { ok: G => !G.prison && (G.npcs || []).some(p => p.alive && p.rel === 'filho' && p.age >= 7), t: (G, n) => { const k = (G.npcs || []).filter(p => p.alive && p.rel === 'filho' && p.age >= 7).sort((a, b) => a.age - b.age)[0]; return `${pg(k, 'Seu filho', 'Sua filha')} ${k.first} descobriu que te chamavam de "${n.n}" na escola. Pronto: acabou a sua moral dentro de casa.`; } },
-  { ok: G => !G.prison, t: (G, n) => `Na padaria, o balconista te reconheceu: "Ô, ${n.n}! Lembra de mim? Da escola!". Você não lembrava. Ele lembrava de tudo.` },
+  { ok: G => !G.prison, t: (G, n) => `Na loja de material de construção, o balconista te reconheceu: "Ô, ${n.n}! Lembra de mim? Da escola!". Você não lembrava. Ele lembrava de tudo.` },
   { ok: G => !!G.prison, t: (G, n) => `${G.me.g === 'f' ? 'Uma colega' : 'Um colega'} de cela estudou na sua escola e espalhou como te chamavam por lá. Agora o pavilhão inteiro te chama de "${n.n}".` },
   { ok: G => !G.prison && G.me.age >= 60, t: (G, n) => `Aos ${G.me.age} anos, um amigo de infância ligou só pra perguntar: "E aí, ${n.n}, ainda tá viv${oo(G)}?". Tá.` },
   { ok: (G, n) => !G.prison && n.ok === 1 && (G.npcs || []).some(p => p.alive && p.rel === 'mae' && !p.away), t: (G, n) => `Você assinou o cartão de aniversário da sua mãe como "${n.n}". Ela riu e guardou junto dos seus desenhos de criança.` },
@@ -653,7 +654,12 @@ const nickFuneral = G => {
   const n = G && G.dst && G.dst.n; if (!n || !n.n) return '';
   const o = oo(G);
   if (G.me.age < 18) return `🏷️ A turma da escola levou um cartaz enorme, todo colorido: "SAUDADE, ${n.n.toUpperCase()}". Pra eles, você sempre vai ser ${n.n}.`;
-  if (n.ok === 0) return `🏷️ Você odiava ser chamad${o} de "${n.n}", mas a faixa da coroa de flores da turma da escola dizia exatamente isso: "Saudade eterna, ${n.n}". Ninguém teve coragem de trocar.`;
+  const vz = (G.me.age + n.n.length) % 3;
+  if (n.ok === 0 && vz === 1) return `🏷️ A turma da escola mandou uma coroa de flores para "${n.n}". A família corrigiu a faixa a caneta. A turma corrigiu de volta.`;
+  if (n.ok === 0 && vz === 2) return `🏷️ Você odiava "${n.n}". Três colegas da escola prometeram não usar no velório. Um aguentou até o café.`;
+  if (n.ok !== 0 && vz === 1) return `🏷️ No livro de presença, onze pessoas escreveram "para ${n.n}". A família levou um tempo para entender que era você.`;
+  if (n.ok !== 0 && vz === 2) return `🏷️ Alguém gritou "${n.n}!" no estacionamento, por costume. Cinco pessoas olharam para a porta.`;
+  if (n.ok === 0) return `🏷️ Você odiava ser chamad${o} de "${n.n}", mas a faixa da coroa de flores da turma da escola dizia exatamente isso: "Saudade eterna, ${n.n}". Ficou assim, em letra dourada.`;
   return `🏷️ Conhecid${o} por todos como "${n.n}": a turma da escola mandou uma coroa de flores com a faixa "Valeu, ${n.n}!". Metade do velório só te conhecia por esse nome.`;
 };
 DS.nickFuneral = nickFuneral;
@@ -739,7 +745,7 @@ B.on('newLife', (G, legacy, old) => {
 const FINAL = {
   3: 'Três de três! A Madame aumentou o preço da consulta e pendurou a sua foto na tenda: "cliente satisfeito".',
   2: 'Dois de três. Pra quem atende numa tenda entre a pescaria e o correio elegante, é um aproveitamento de dar inveja.',
-  1: 'Um de três. Relógio parado acerta duas vezes por dia; a Madame acertou uma vez numa vida inteira.',
+  1: 'Uma em três. Relógio parado acerta duas vezes por dia; a Madame acertou uma vez e emoldurou.',
   0: 'Zero de três. A Madame nega tudo e diz que leu a mão da pessoa de trás da fila.'
 };
 const vidHtml = G => {
@@ -751,7 +757,7 @@ const vidHtml = G => {
   if (!r.young && r.tot < 3) fin = r.hits === r.tot ? 'Acertou tudo o que previu. Pouca coisa, mas tudo.' : `Acertou ${r.hits} de ${r.tot}. Previsão de varejo dá nisso.`;
   if (!r.young && v.k === 2) fin += r.hits >= 2 ? ' E olha que você nem pagou.' : ' Pelo menos você não pagou nada.';
   return `<h3 class="ds-h">🔮 ${r.young ? "As previsões da vidente" : `A vidente acertou ${r.hits} de ${r.tot}`}</h3>
-  <p class="ds-sub">Na quermesse de ${esc(v.y)}, quando você tinha ${esc(v.a)} anos (${how}), a ${esc(VID)} previu:</p>
+  <p class="ds-sub">Na ${ondeFoi(B.G)} de ${esc(v.y)}, quando você tinha ${esc(v.a)} anos (${how}), a ${esc(VID)} previu:</p>
   <ul class="ds-list">${rows}</ul>
   <p class="ds-fin">${esc(fin)}</p>`;
 };

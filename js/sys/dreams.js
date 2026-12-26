@@ -22,11 +22,11 @@ D.LIST = [
   { id: 'politico', icon: '🏛️', get n() { return gg('Ser eleito para um cargo', 'Ser eleita para um cargo'); }, chk: G => C().pol && C().pol.terms >= 1 },
   { id: 'casa', icon: '🏡', n: 'Ter a casa própria quitada', chk: G => G.assets.some(a => a.kind === 'casa' && !a.loan) },
   { id: 'amor', icon: '💘', n: 'Encontrar o amor da vida', chk: G => G.npcs.some(p => p.alive && (p.rel === 'conjuge' || p.rel === 'noivo' || (p.rel === 'namorado' && p.together >= 10)) && p.bond >= 85) },
-  { id: 'topo', icon: '💼', n: 'Chegar ao topo da carreira', chk: G => f('topCareer') },
+  { id: 'topo', icon: '💼', n: 'Chegar ao topo da carreira', chk: G => f('topCareer') || f('president') || !!(C().act && C().act.lvl >= 5) || !!(C().music && C().music.hits >= 5) || !!(C().fb && (C().fb.ballon || (C().fb.stage !== 'base' && C().fb.caps >= 30))) },
   { id: 'empresa', icon: '🏪', n: 'Ter um negócio de sucesso', chk: G => (G.biz || []).some(b => real(b.value) >= 1e6) },
   { id: 'cem', icon: '💯', n: 'Viver até os 100 anos', chk: G => G.me.age >= 100 },
   { id: 'bondade', icon: '😇', n: 'Ser uma pessoa muito boa', chk: G => G.karma >= 90 && G.me.age >= 30 },
-  { id: 'aventura', icon: '🧗', n: 'Viver aventuras épicas', chk: G => ['everest', 'space', 'worldRecord', 'skydive', 'abducted'].filter(k => f(k)).length >= 2 },
+  { id: 'aventura', icon: '🧗', n: 'Viver aventuras épicas', chk: G => ['everest', 'space', 'worldRecord', 'skydive', 'abducted'].filter(k => f(k)).length + ((G.xp && G.xp.h) || []).length + (G.cx && G.cx.yt >= 3 ? 1 : 0) >= 2 },
   { id: 'genio', icon: '🧠', n: 'Ser a pessoa mais inteligente da sala', chk: G => G.me.int >= 98 }
 ];
 D.def = id => D.LIST.find(d => d.id === id);
@@ -35,7 +35,7 @@ D.def = id => D.LIST.find(d => d.id === id);
 D.MAXAGE = { atleta: 25, doutor: 55, medico: 45, familia: 45, ator: 60, artista: 60, politico: 70, topo: 60, empresa: 70, aventura: 70, viajar: 75 };
 D.choose = (G, again) => {
   const a = G.me.age;
-  const ok = d => d.id !== G.dream && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && (d.id !== 'amor' || !B.partner()) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
+  const ok = d => d.id !== G.dream && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && (d.id !== 'amor' || !(B.partner() || G.npcs.some(p => !p.alive && p.rel === 'conjuge'))) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
   const opts = B.shuffle(D.LIST.filter(ok)).slice(0, 4);
   if (opts.length < 2) return;
   B.popup({
@@ -49,7 +49,7 @@ D.choose = (G, again) => {
 B.on('afterYear', G => {
   const a = G.me.age;
   if (!G.dream && a >= 14 && a <= 30 && (!G.flags.dreamAsk || G.flags.dreamAsk <= a) && !G.prison && !G.dead) {
-    if (a === 14 || G.flags.dreamAsk === a) D.choose(G);
+    if (a === 14 || G.flags.dreamAsk === a) { if (a < 17 && B.anoCheio && B.anoCheio(G)) G.flags.dreamAsk = a + 1; else D.choose(G); } // com três popups no ano, a pergunta do sonho espera o seguinte
   }
   if (G.dream && !G.dreamDone && !G.dead) {
     const d = D.def(G.dream);
@@ -88,11 +88,7 @@ B.on('newLife', (G, legacy) => {
 D.tutorial = () => {
   if (B.meta.tut) return;
   B.meta.tut = true; B.saveMeta();
-  B.ui.modal({
-    icon: '👋', title: 'Antes do primeiro ano',
-    html: '🙂 Toque no seu <b>rosto</b>, lá em cima, para abrir a sua ficha.<br><br>✉️ Linha do diário com <b>borda tracejada</b> é um convite. Pode tocar.<br><br>🔤 Letra pequena? Em <b>☰ → Ajustes</b> tem texto maior, contraste e som.',
-    choices: [{ t: 'Agora sim 🎉', cls: 'primary' }]
-  });
+  B.ui.toast('Letra pequena? Dá para aumentar em ☰ → Ajustes.', '🔤'); // o resto está em Como jogar
 };
 
 // ficha: seu sonho

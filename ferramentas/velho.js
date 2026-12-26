@@ -63,7 +63,7 @@ const T = [
   ['filter no canvas ?', 52, 18, 49, 'sem o efeito', ['CanvasRenderingContext2D.prototype.filter'], null, /\b(ctx|cx|x|c)\.filter\s*=[^=]/g],
   ['OffscreenCanvas', 69, 16.4, 105, 'quebra', ['OffscreenCanvas']],
   ['AbortSignal.timeout e any', 116, 17.4, 124, 'quebra', ['AbortSignal.timeout', 'AbortSignal.any']],
-  ['inert', 102, 15.5, 112, 'tanto faz: só o teclado', ['HTMLElement.prototype.inert'], /ese_tela|filme_tela|sono|fantasma/],
+  ['inert', 102, 15.5, 112, 'tanto faz: só o teclado', ['HTMLElement.prototype.inert'], /ese_tela|filme_tela|sono|fantasma|televisao/],
   ['popover', 114, 17, 125, 'quebra: não abre', ['HTMLElement.prototype.popover', 'HTMLElement.prototype.showPopover'], null, /\bpopover(target)?=|showPopover/g],
   ['startViewTransition', 111, 18, 144, 'quebra', ['Document.prototype.startViewTransition']],
   ['requestIdleCallback', 47, N, 55, 'quebra', ['requestIdleCallback', 'cancelIdleCallback']],
@@ -93,6 +93,7 @@ function confere() {
     console.log(`${novo.length ? 'SEM RESERVA' : 'tudo bem   '}  ${t[0]}  (Chrome ${t[1]}, Safari ${t[2]}, Firefox ${t[3]}): ${t[4]}\n     ${(novo.length ? novo : sabido).slice(0, 12).join('  ')}`);
   }
   console.log(ruim ? `\n${ruim} coisa(s) sem caminho de reserva.` : '\nNada sem reserva para iPhone com iOS 15.4, Chrome 100 e Firefox 115.'); process.exitCode = ruim ? 1 : 0;
+  if (DIR === path.resolve(__dirname, '..')) console.log(require('./versao.js').versao('confere').diz);
 }
 
 // roda dentro da página, antes de tudo

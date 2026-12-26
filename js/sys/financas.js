@@ -254,13 +254,13 @@ const irLine = (G, p, net) => {
     return fresh('fz_irp', [
       `Somando o salário com ${fTxt(p)}, a renda pulou de faixa: deu ${x} de imposto a pagar${cota}${alivio}. O Leão mandou lembranças.`,
       `A declaração juntou o salário e ${fTxt(p)}, e a conta não fechou: ${x} de imposto a pagar${cota}${alivio}. Mais de uma fonte de renda, mais de um motivo para suspirar.`,
-      `O desconto do salário não contava com ${fTxt(p)}. Faltaram ${x}${cota}${alivio}. Você pagou com a cara de quem lê o extrato no ônibus.`
+      `O desconto do salário não contava com ${fTxt(p)}. Faltaram ${x}${cota}${alivio}. Você pagou e foi conferir o extrato de olho meio fechado.`
     ]);
   }
   return fresh('fz_ir0', [
     'O que foi descontado ao longo do ano bateu certinho: nem restituição, nem boleto. O Leão bocejou.',
     'Resultado: zero a pagar, zero a restituir. Emoção nenhuma, paz total.',
-    `O programa da Receita fez 47 perguntas, você respondeu 46 e a conta fechou em zero. Ninguém deve nada a ninguém.`,
+    `O programa da Receita fez 47 perguntas, você respondeu 46 e a conta fechou em zero. Vocês estão quites, até o ano que vem.`,
     `Saldo final: nem um centavo pra lá, nem pra cá. Você ficou ${B.g('levemente decepcionado', 'levemente decepcionada')}.`
   ]);
 };
@@ -293,11 +293,11 @@ B.on('year', G => {
   }
   if (net > 0) { B.money(-net); s.ir.paid = { y: G.year, v: net }; }
   else if (net < 0) B.money(-net);
-  const pre = G.prison ? 'Mesmo atrás das grades, seu advogado entregou a declaração do Imposto de Renda. ' : B.away() ? 'Lá do espaço, por procuração, você entregou a declaração do Imposto de Renda. A Receita não aceitou "estava em órbita" como desculpa. ' : !isBR(G) ? 'Mesmo morando fora, você acertou o Imposto de Renda do último ano no Brasil. ' : first ? `Sua primeira declaração do Imposto de Renda! Você achou o informe de rendimentos no e-mail, baixou o programa da Receita e entregou em abril. ` : fresh('fz_irpre', ['Em abril, você entregou a declaração do Imposto de Renda. ', 'Imposto de Renda entregue no último dia, às onze e quarenta da noite. ', 'Você passou um sábado procurando recibo de dentista para o Imposto de Renda. ', 'A declaração do Imposto de Renda saiu em maio, com café e uma calculadora emprestada. ', 'Imposto de Renda: você digitou tudo duas vezes, porque o programa fechou sozinho na primeira. ', 'Este ano você fez o Imposto de Renda em março e contou para todo mundo. ', 'Chegou a época da pasta azul: Imposto de Renda. ', 'Você pediu ajuda a um primo que entende de Imposto de Renda. Ele entendia de ligar para outro primo. ']);
+  const pre = () => G.prison ? 'Mesmo atrás das grades, seu advogado entregou a declaração do Imposto de Renda. ' : B.away() ? 'Lá do espaço, por procuração, você entregou a declaração do Imposto de Renda. A Receita não aceitou "estava em órbita" como desculpa. ' : !isBR(G) ? 'Mesmo morando fora, você acertou o Imposto de Renda do último ano no Brasil. ' : first && G.me.age < 45 ? `Sua primeira declaração do Imposto de Renda! Você achou o informe de rendimentos no e-mail, baixou o programa da Receita e entregou em abril. ` : fresh('fz_irpre', ['Em abril, você entregou a declaração do Imposto de Renda. ', 'Imposto de Renda entregue no último dia, com a internet já engasgando. ', 'Você passou um sábado procurando recibo de dentista para o Imposto de Renda. ', 'A declaração do Imposto de Renda saiu em maio, com café e uma calculadora emprestada. ', 'Imposto de Renda: você digitou tudo de novo, porque o programa fechou sozinho. ', 'Este ano você fez o Imposto de Renda em março e contou para todo mundo. ', 'Chegou a época da pasta azul: Imposto de Renda. ', 'Você pediu ajuda a um primo que entende de Imposto de Renda. Ele entendia de ligar para outro primo. ']);
   // no diário: a primeira, as grandes, as que mudam de sinal e, no resto, uma a cada nove anos (a tela mostra todas)
   const sg = Math.sign(Math.abs(net) >= P(150) ? net : 0);
   const notavel = first || (G.prison && G.year - (s.ir.logY || 0) >= 5) || B.away() || !isBR(G) || (Math.abs(net) >= P(3000) && G.year - (s.ir.logY || 0) >= 6) || (sg !== 0 && G.year - (s.ir.logY || 0) >= (sg !== s.ir.logS ? 5 : 9));
-  if (notavel || B.chance(0.06)) { s.ir.logY = G.year; s.ir.logS = sg; B.log('🦁 ' + pre + irLine(G, p, net), net < 0 ? 'good' : net > 0 ? 'bad' : '', !sg && { so: 1 }); }
+  if (notavel || B.chance(0.06)) { s.ir.logY = G.year; s.ir.logS = sg; B.log('🦁 ' + pre() + irLine(G, p, net), net < 0 ? 'good' : net > 0 ? 'bad' : '', !sg && { so: 1 }); }
 }, 49);
 // o imposto a pagar de abril entra no "Imposto de renda" do resumo do ano (o money.js escreve o do salário na ordem 50)
 B.on('year', G => { const s = G.fz; if (s && s.ir && s.ir.paid && s.ir.paid.y === G.year) G.yr.tax = (G.yr.tax || 0) + s.ir.paid.v; }, 51);
@@ -372,7 +372,7 @@ B.ev({
   cond: G => golpeOk(G) && capOk(G, 'mq', 15, 2) && B.chance(expo(G)),
   setup: G => { if (!popOk(G)) return null; markPop(G); capUse(G, 'mq'); const k = B.rand(2, 6) * 10 + 5; return { lugar: B.pick(['na barraca da praia', 'no food truck da esquina', 'com o entregador da farmácia', 'na barraquinha de churrasquinho da saída do estádio']), v: P(k), big: P(k * 100) }; },
   icon: '📟', title: 'A maquininha rachada',
-  text: (G, c) => `A maquininha de cartão ${c.lugar} estava com o visor rachado, bem em cima dos números. "Pode passar, deu ${R$(c.v)}!", disse o vendedor, já virando a máquina pra você.`,
+  text: (G, c) => `A maquininha de cartão ${c.lugar} estava com o visor rachado, bem em cima dos números. "Pode passar, deu ${R$(c.v)}!", disse o ${/farmácia/.test(c.lugar) ? 'entregador' : 'vendedor'}, já virando a máquina pra você.`,
   choices: [
     { t: 'Passar o cartão sem conferir', fx: (G, c) => {
       if (temCartao(G)) { golpe(G, true, 0); B.stat('hap', -3); return ruim(`A compra veio de ${R$(c.big)}: dois zeros a mais escondidos na rachadura. Como foi no crédito, você contestou no app e, depois de 40 dias e três protocolos, o banco estornou. ${confere()}`); }
@@ -380,7 +380,7 @@ B.ev({
       if (!v) { golpe(G, false); return `Foi no débito e a máquina tentou cobrar ${R$(c.big)}: dois zeros a mais escondidos na rachadura. Recusada por saldo insuficiente. ${B.pick(SEM_SALDO)}`; }
       B.money(-v); golpe(G, true, v); B.stat('hap', -5);
       return ruim(v < c.big ? `Foi no débito e a máquina cobrou ${R$(c.big)}: dois zeros a mais escondidos na rachadura. Só passaram ${R$(v)}, tudo o que havia na conta. ${confere()}` : `Foi no débito, e a compra saiu ${R$(v)}: dois zeros a mais escondidos na rachadura. Boletim de ocorrência feito, dinheiro perdido. ${confere()}`); } },
-    { t: 'Pedir pra ver o valor antes da senha', fx: (G, c) => { golpe(G, false); B.stat('hap', 2); return ok(`Você inclinou a máquina contra o sol e leu: ${R$(c.big)}. O vendedor "se enganou", cancelou e cobrou ${R$(c.v)}. Seus olhos de águia salvaram o mês.`); } },
+    { t: 'Pedir pra ver o valor antes da senha', fx: (G, c) => { golpe(G, false); B.stat('hap', 2); return ok(`Você inclinou a máquina contra o sol e leu: ${R$(c.big)}. O ${/farmácia/.test(c.lugar) ? 'entregador' : 'vendedor'} "se enganou", cancelou e cobrou ${R$(c.v)}. Seus olhos de águia salvaram o mês.`); } },
     { t: 'Pagar no Pix, pelo QR code', fx: G => { golpe(G, false); return ok('Você pagou no Pix e conferiu o valor e o nome do recebedor antes de confirmar. A maquininha rachada ficou só olhando.'); } },
     aulaCh(() => 'A professora do curso tinha avisado: "máquina rachada, olho dobrado". Você pediu a máquina na mão, leu cada número e pagou o valor certo.')
   ]
@@ -398,7 +398,7 @@ B.ev({
       B.money(-c.taxa); const ex = B.chance(0.5) ? leva(c.extra) : 0; if (ex) B.money(-ex); B.stat('hap', -6); golpe(G, true, c.taxa + ex);
       return ruim(ex ? `Você pagou a taxa e o site ainda pediu os dados do cartão "para o depósito". Dias depois, sumiram mais ${R$(ex)}. A Receita não cobra taxa para liberar restituição. Nunca.` : `Você pagou a taxa de ${R$(c.taxa)} e a restituição "liberada" nunca apareceu. A Receita não cobra taxa e não manda link por SMS.`); } },
     { t: 'Consultar no site oficial, digitando o endereço', fx: G => { golpe(G, false); B.stat('int', 1); return ok('No site oficial, nada de restituição retida, nem taxa nenhuma. Você apagou o SMS com o prazer de quem vence o chefão final.'); } },
-    { t: 'Mandar no grupo da família, em caixa-alta', fx: G => { golpe(G, false); B.stat('hap', 2); B.npcs(['mae', 'pai', 'irmao', 'filho', 'tio']).filter(p => p.age >= 12).slice(0, 4).forEach(p => B.bond(p, 1)); return ok('"GOLPE!!! NÃO CLIQUEM!!!" Em cinco minutos, três parentes confessaram que tinham recebido a mesma mensagem. Você salvou o patrimônio da família inteira.'); } },
+    { t: 'Mandar no grupo da família, em caixa-alta', fx: G => { golpe(G, false); B.stat('hap', 2); B.npcs(['mae', 'pai', 'irmao', 'filho', 'tio']).filter(p => p.age >= 12).slice(0, 4).forEach(p => B.bond(p, 1)); return ok('"GOLPE!!! NÃO CLIQUEM!!!" Em cinco minutos, meia família confessou que tinha recebido a mesma mensagem. Você salvou o patrimônio da família inteira.'); } },
     aulaCh(() => 'Você lembrou da aula: "órgão do governo não cobra taxa por mensagem". Bloqueou o número e ainda denunciou como spam.')
   ]
 });

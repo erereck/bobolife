@@ -218,7 +218,7 @@ O.add('cuidado', [
     c: { t: 'Você fez com {n} uma estante de porta velha e tijolo. Na porta ainda tinha o número da casa: 41. A biblioteca ficou se chamando Quarenta e Um.', v: ['A Quarenta e Um tem cadeira, abajur e um gato que não empresta o lugar.', 'É arquitet{o|a}. Projetou três bibliotecas. Em todas tem uma porta deitada, segurando livro.'], q: 'Aprendi que uma porta velha, deitada, segura cem livros. De pé, só segurava o vento.', l: 'um número 41 de latão' },
     b: { b: 0, t: 'Vocês venderam os livros para um sebo e dividiram o dinheiro. {n} gastou a parte {dele|dela} no mesmo sebo, no mesmo dia, comprando de volta os que pareciam bons.', v: ['Tem um sebo. Paga bem e não deixa ninguém jogar caixa na calçada.'], q: 'Vendi os livros de manhã e comprei de volta à tarde. Foi o meu primeiro prejuízo consciente.', l: 'uma etiqueta de sebo' } } },
 
-{ id: 'cu_enterro', ic: '🕯️', t: 'Ninguém veio', ga: 'Um enterro às três, sem uma pessoa sequer. Só alguém, atrasado, lá no portão.', so: 'coveiro', h: '15h00', q: ['a pessoa que chegou atrasada ao enterro vazio', 38, 58],
+{ id: 'cu_enterro', ic: '🕯️', t: 'Sala vazia', ga: 'Um enterro às três, sem uma pessoa sequer. Só alguém, atrasado, lá no portão.', so: 'coveiro', h: '15h00', q: ['a pessoa que chegou atrasada ao enterro vazio', 38, 58],
   e: [
     { p: 'Três da tarde. O caixão chegou, e mais ninguém. Na ficha só tem um nome: Osvaldo. Está tudo pronto. Você pode baixar agora. Do portão, vem correndo {n}, com um sapato na mão.', o: [
       ['Esperar, com o chapéu na mão', 'm', null, '{n} chegou sem ar. “Eu era do ônibus dele”, disse. “Do ônibus das seis. A gente nunca se falou.”'],

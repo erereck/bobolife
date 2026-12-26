@@ -11,8 +11,8 @@
      ok: G => 0 agora não · 1 pode · 2 combina com a fase · 3 é a hora,
      t: [G => frase ou nada, ...] })
 
-   Estado: G.de = { y: ano do último, o: convite que ainda abre, l: [já feitos nesta vida] }
-   Entre vidas: B.meta.de = { u_id: 1 já abriu, n_id: quantas vezes foi convidado } (chaves soltas: a nuvem junta dois aparelhos) */
+   Estado: G.de = { y: ano do último, o: convite que ainda abre, l: [já feitos nesta vida], w: aviso pedido que esperou um ano comprido }
+   Entre vidas: B.meta.de = { u_id: 1 já abriu, n_id: quantas vezes foi convidado, q_id: 1 a pessoa pediu para ser avisada (js/sys/novidades.js) } (chaves soltas: a nuvem junta dois aparelhos) */
 'use strict';
 (function () {
 const B = window.B;
@@ -25,8 +25,13 @@ DE.lista = L;
 const FOLGA = 4, VEZES = 2;
 const st = G => { if (!G.de || typeof G.de !== 'object') G.de = {}; if (!Array.isArray(G.de.l)) G.de.l = []; return G.de; };
 const M = () => { if (!B.meta) return {}; if (!B.meta.de || typeof B.meta.de !== 'object') B.meta.de = {}; return B.meta.de; };
-const marca = id => { const m = M(); if (m['u_' + id]) return false; m['u_' + id] = 1; return true; };
+const marca = id => { const m = M(); if (m['q_' + id]) { m['q_' + id] = 0; m['u_' + id] = 1; return true; } if (m['u_' + id]) return false; m['u_' + id] = 1; return true; };
 const grava = () => { if (B.saveMeta) B.saveMeta(); };
+// "Me avise", na página Novidades: o pedido passa na frente de todos, vale para a próxima vida se nesta não der, e acaba quando o diário avisa ou a tela é aberta
+DE.pedido = id => !!M()['q_' + id];
+DE.pede = (id, sim) => { const m = M(); if (sim) m['q_' + id] = 1; else if (m['q_' + id]) m['q_' + id] = 0; grava(); };
+const BILHETE = { dz: 'pintar um quadro', cx: 'ir ver o circo', hu: 'subir no palco do bar', tw: 'ir para a televisão', xp: 'viver uma grande aventura', iv: 'juntar duas coisas que não têm nada a ver', mn: 'fundar um país', kp: 'comprar o álbum da Copa', bt: 'descobrir o que andam contando de mim', gb: 'ler o gibi da minha vida' };
+const lembrete = c => { const x = BILHETE[c.id] || 'experimentar uma coisa nova'; return B.pick([`📌 O bilhete preso na geladeira ficou amarelo: “${x}”. A data era hoje.`, `📌 Você achou no bolso um papel com a sua letra: “${x}, quando der”. Pelo visto, já dá.`, `📌 Alguém riscou o calendário da cozinha e escreveu em cima: “${x}”. Foi você, faz tempo.`]); };
 
 // ---------- gente que aparece nas frases ----------
 const SEU = ['mae', 'pai', 'avo', 'tio', 'irmao', 'primo', 'filho', 'neto', 'conjuge', 'cunhado', 'sobrinho'];
@@ -250,8 +255,17 @@ DE.add({ id: 'hm', de: ['assets', 'hm_casa'], tela: /^Minha casa$/, ja: () => fa
 DE.add({ id: 'bb', de: ['career', '📺'], tela: /^Bobo Brother/, ja: G => !!(G.flags && (G.flags.bbbYear || G.flags.bbbWin)) || !!(G.rb && (G.rb.s || n(G.rb.h))),
   ok: G => entre(G, 18, 45) ? 1 : 0,
   t: [
-    () => '📺 Você passou o jantar inteiro falando de lado, para a câmera. Não tinha câmera. Tinha um filtro de barro.',
+    () => '📺 Você passou o jantar falando de lado, para a câmera. Não tinha câmera. Tinha um filtro de barro.',
     () => com(['irmao', 'conjuge', 'amigo', 'melhoramigo', 'mae'], p => `📺 ${Nome(p)} disse que você discutiu por causa da louça como quem quer ir para a final. Você perguntou se tinha dado audiência.`)
+  ] });
+
+// quem conta a vida mora nos Ajustes, onde ninguém passa por acaso
+DE.add({ id: 'nr', de: ['cfg', 'nr_cfg'], tela: /^Quem conta a sua vida$/, ja: () => !!(B.meta && B.meta.settings && B.meta.settings.nr),
+  ok: G => (B.sys.narrador && id(G) >= 9 ? 1 : 0),
+  t: [
+    () => com(['avo'], p => `🗣️ ${Nome(p)} contou o seu ano para as visitas. Na versão de lá, você era ${B.g('mais alto, mais corajoso', 'mais alta, mais corajosa')} e tinha comido tudo.`),
+    () => '🗣️ No meio da tarde, você se pegou narrando a própria vida em voz de locutor. Foi gol, e era só o lixo entrando na lixeira.',
+    () => '🗣️ A vizinha da janela resumiu o seu ano para a rua inteira. Ficou melhor do que o original.'
   ] });
 
 // ======================================================================
@@ -269,6 +283,7 @@ const cabe = G => { const b = G.log[G.log.length - 1]; return !!b && b.items.red
 DE.candidatos = (G = B.G) => {
   const s = st(G), m = M(), out = [];
   for (const c of L) {
+    if (m['q_' + c.id]) continue; // este sai pela promessa
     if (s.l.includes(c.id) || m['u_' + c.id] || (m['n_' + c.id] || 0) >= VEZES || (real(G) && !c.rei)) continue;
     try { const v = c.ok(G); if (v > 0 && !(c.ja && c.ja(G)) && acha(c)) out.push([c, v]); } catch (e) { console.error('convite', c.id, e); }
   }
@@ -279,25 +294,34 @@ const frase = (c, G) => {
   return I.length ? T[B.fresco ? B.fresco('de_' + c.id, I) : B.pick(I)] : '';
 };
 DE.convida = (G, c) => {
-  const t = frase(c, G); if (!t) return false;
+  const t = DE.pedido(c.id) ? lembrete(c) : frase(c, G); if (!t) return false;
   const s = st(G); apaga(G);
   B.log(t);
   const b = G.log[G.log.length - 1], it = b && b.items[b.items.length - 1]; if (!it || it.t !== t) return false;
-  it.k = 'c'; s.y = G.year; s.o = c.id; s.l.push(c.id);
-  const m = M(); m['n_' + c.id] = (m['n_' + c.id] || 0) + 1; grava();
+  it.k = 'c'; s.y = G.year; s.o = c.id; if (!s.l.includes(c.id)) s.l.push(c.id);
+  const m = M(); m['n_' + c.id] = (m['n_' + c.id] || 0) + 1; if (m['q_' + c.id]) m['q_' + c.id] = 0; grava();
   return true;
 };
+const NOVO = /^(hu|cx|xp|iv|tw|kp|dz|bp|nr|sp|mn|gb|mt|bt|hj)$/; // o que chegou na versão 15 passa na frente: quem já conhece o jogo encontra o que é novo
 const SORTE = [0, 0.1, 0.35, 0.75]; // espera a hora certa em vez de cumprir tabela
+// o aviso pedido em Novidades é promessa: sai no ano em que a porta abre. Ano comprido (a linha nasceria fora da tela) adia uma vez só, e a Copa não espera
+const promessa = (G, s) => {
+  if (G.prison || (B.away && B.away()) || (G.rs && G.rs.in) || luto(G)) return false;
+  const c = L.find(x => DE.pedido(x.id) && acha(x)); if (!c) return false;
+  if (!cabe(G) && c.id !== 'kp' && s.w !== c.id) { s.w = c.id; return false; }
+  delete s.w; return DE.convida(G, c);
+};
 B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;
   const s = st(G);
   if (s.o && G.year - s.y >= 2) apaga(G);
   if (id(G) % 6 === 0) confere(G);
-  if (quieto(G) || !cabe(G) || (s.y != null && G.year - s.y < FOLGA)) return;
+  if (promessa(G, s) || quieto(G) || !cabe(G)) return;
+  if (s.y != null && G.year - s.y < FOLGA) return;
   const C = DE.candidatos(G); if (!C.length) return;
   const topo = Math.max(...C.map(x => x[1])); if (!B.chance(SORTE[topo])) return;
   let P = C;
-  while (P.length) { const x = B.pickW(P, y => y[1] ** 3); if (DE.convida(G, x[0])) return; P = P.filter(y => y !== x); }
+  while (P.length) { const x = B.pickW(P, y => y[1] ** 3 * (NOVO.test(y[0].id) ? 4 : 1)); if (DE.convida(G, x[0])) return; P = P.filter(y => y !== x); }
 }, 1001); // depois de o diário fechar o ano: é a última linha
 B.on('death', G => { if (G) { confere(G); apaga(G); } }, 90);
 

@@ -113,7 +113,7 @@ const DEP = [
   ['Vanderleia do Zap', 'f', 'Explica cada proposta num áudio de dez minutos.'],
   ['Bolinha do Sacolão', 'm', 'Promete fiscalizar pessoalmente o preço do tomate.'],
   ['Doutora Glorinha', 'f', 'Médica do bairro, quer posto de saúde aberto de madrugada.'],
-  ['Neném do Forró', 'm', 'Fez a campanha inteira dançando forró no semáforo.'],
+  ['Neném do Forró', 'm', 'Fez campanha dançando forró no semáforo.'],
   ['Sueli da Planilha', 'f', 'Promete explicar o orçamento numa planilha colorida.'],
   ['Zezinho Trem-Bala', 'm', 'Quer um trem-bala até a cidade vizinha, que fica a 12 km.'],
   ['Mestre Jurandir da Capoeira', 'm', 'Quer roda de capoeira em toda escola.'],
@@ -137,7 +137,7 @@ const RES_L = [
   (c, sj) => `${sj} não se elegeu por ${B.rand(90, 900)} votos e já anunciou a pré-campanha da próxima.`,
   (c, sj) => `${sj} ficou de suplente. "Primeir${oc(c)} suplente", faz questão de corrigir.`,
   (c, sj) => `${sj} perdeu, mas ganhou ${B.num(B.rand(300, 2500))} seguidores no Bobogram durante a campanha. Já está vendendo curso.`,
-  (c, sj) => `${sj} não passou. No dia seguinte, estava na padaria agradecendo os votos, um por um, com santinho na mão.`
+  (c, sj) => `${sj} não passou. No dia seguinte, estava na calçada agradecendo os votos, um por um, com santinho na mão.`
 ];
 const RES_T = [
   (c, sj) => `${sj} teve 3 votos: o seu, o da mãe ${dele(c)} e um mistério.`,
@@ -181,7 +181,7 @@ const fecha = (G, el, code, cand, r) => {
     s.mul = (s.mul || 0) + t; s.fc = (s.fc || 0) + t;
     if (s.fc >= 3 && !s.can) {
       s.can = 1;
-      extra.push(`Com três ausências seguidas sem justificar nem pagar a multa (cada turno conta), o título foi cancelado. Para voltar a votar, é passar no cartório e quitar ${R$(devido(G, s))}.`);
+      extra.push(`Com três ausências seguidas sem justificar nem pagar a multa (cada turno conta), o título foi cancelado. Para voltar a votar, é passar no ${G.country === 'BR' ? 'cartório eleitoral' : 'consulado'} e quitar ${R$(devido(G, s))}.`);
     }
   }
   if (['v', 'c', 'x', 'n'].includes(code) && !s.first) {
@@ -231,7 +231,13 @@ const AUTO_F = [
   (y, m) => `Nas eleições de ${y}, você passou o domingo montando um guarda-roupa e só lembrou da urna com a última porta no lugar. Multa de ${m} e pendência no título.`,
   (y, m) => `Nas eleições de ${y}, você deixou pra votar no finzinho, parou pra comer um pastel e deu de cara com o portão da seção fechado. Saldo: multa de ${m} e título pendente.`,
   (y, m) => `Eleições de ${y}: você jurava que era no outro domingo. Não era. Multa de ${m} e uma pendência no título (tela Cidadania).`,
-  (y, m) => `Nas eleições de ${y}, você dormiu até as cinco e meia da tarde com a colinha no bolso do pijama. Ficou a multa de ${m}, pendente no título.`
+  (y, m) => `Nas eleições de ${y}, você dormiu até as cinco e meia da tarde com a colinha no bolso do pijama. Ficou a multa de ${m}, pendente no título.`,
+  (y, m) => `Nas eleições de ${y}, você foi até a escola certa e descobriu que o documento tinha ficado em casa. A fila do estacionamento decidiu por você. Multa de ${m} e título pendente.`,
+  (y, m) => `Eleições de ${y}: você acompanhou a apuração até o último município, reclamou do resultado e só na segunda lembrou que não tinha votado. Multa de ${m}, pendente no título.`,
+  (y, m) => `Nas eleições de ${y}, você entrou numa fila comprida e andou nela até o fim. Era da feira do pastel. A seção fechou, o título ficou pendente e a multa foi de ${m}.`,
+  (y, m) => `No domingo das eleições de ${y}, você prometeu ir “depois do almoço”. O almoço emendou no café. Multa de ${m} e pendência no título.`,
+  (y, m) => `Nas eleições de ${y}, você foi votar na escola de sempre. A seção tinha mudado de bairro havia dois anos. Multa de ${m} e título pendente (tela Cidadania).`,
+  (y, m) => `Eleições de ${y}: choveu, e você achou que o país podia esperar estiar. Não esperou. Multa de ${m} e título pendente.`
 ];
 const AUTO_O16 = [
   (y, a) => `Nas eleições de ${y}, aos ${a}, o voto era opcional e você deixou a estreia pra próxima. Dormiu até o meio-dia, sem culpa e sem multa.`,
@@ -253,7 +259,7 @@ const AUTO_S = [
   y => `Nas eleições de ${y}, com os direitos políticos suspensos pela condenação, você só acompanhou a apuração pelo rádio do pavilhão.`,
   y => `Nas eleições de ${y}, condenad${o()}, você ficou sem voto. ${B.g('Um', 'Uma')} colega de cela fez bolão do resultado valendo maços de bolacha.`,
   y => `Eleições de ${y}: preso provisório vota em seção especial, mas quem já foi condenado fica com os direitos políticos suspensos até o fim da pena. Era o seu caso.`,
-  y => `Nas eleições de ${y}, o pavilhão inteiro acompanhou a apuração por um radinho de pilha. Votar, ninguém votou: condenação suspende os direitos políticos.`,
+  y => `Nas eleições de ${y}, o pavilhão acompanhou a apuração por um radinho de pilha. Votar, ninguém votou: condenação suspende os direitos políticos.`,
   y => `Nas eleições de ${y}, você descobriu que o carro de som não entra em presídio. Foi a única vantagem de estar sem direitos políticos.`
 ];
 const AUTO_X = [
@@ -269,15 +275,17 @@ const AUTO_JX = [
 ];
 const AUTO_FX = [
   (y, m) => `Morando fora, você esqueceu das eleições de ${y} no Brasil e não justificou. Quando lembrou, já tinha pendência no título e multa de ${m}.`,
-  (y, m) => `As eleições de ${y} no Brasil caíram num domingo de faxina, e ninguém te lembrou de justificar. A conta chegou pelo aplicativo do título: ${m}.`,
+  (y, m) => `As eleições de ${y} no Brasil caíram num domingo de faxina, e justificar o voto ficou para depois. A conta chegou pelo aplicativo do título: ${m}.`,
   (y, m) => `Nas eleições de ${y}, você deixou para justificar a ausência no último dia. O último dia, com o fuso, tinha sido ontem. Multa de ${m}.`,
-  (y, m) => `Você acompanhou de longe a apuração das eleições de ${y}, opinou em três grupos e esqueceu de justificar o voto. Multa de ${m}.`
+  (y, m) => `Você acompanhou de longe a apuração das eleições de ${y}, opinou em tudo quanto é grupo e esqueceu de justificar o voto. Multa de ${m}.`
 ];
 const AUTO_K = [
   y => `Nas eleições de ${y}, com o título cancelado, você nem pôde votar. Pra regularizar, é quitar as multas no cartório (tela Cidadania).`,
   y => `Eleições de ${y}: título cancelado, nada de voto. Seus parentes votaram, ganharam o adesivo e postaram foto. Você só curtiu.`,
   y => `Nas eleições de ${y}, o título cancelado te deu um domingo livre. Você passou na frente da seção de propósito, só para ver a fila.`,
-  y => `Eleições de ${y}: o seu título continua cancelado, e o cartório continua fechando às cinco.`
+  y => `Eleições de ${y}: o seu título continua cancelado, e o cartório continua fechando às cinco.`,
+  y => `Nas eleições de ${y}, perguntaram em quem você votou. Você respondeu “é secreto”, e era: o título está cancelado.`,
+  y => `Eleições de ${y}: sem título, você ficou encarregad${o()} do almoço de quem foi votar. O feijão recebeu mais críticas do que os candidatos.`
 ];
 const AUTO_C = [
   y => `Nas eleições de ${y}, você digitou o seu próprio número. A foto que apareceu na tela da urna era você, sorrindo. Sensação indescritível.`,
@@ -412,7 +420,7 @@ B.on('year', G => {
     const can = !!s.can, v = quitar(G);
     B.log(can
       ? B.freshPick('ci_reg_c', [`Na hora de renovar o RG, pediram a quitação eleitoral e descobriram o título cancelado. Você foi ao cartório, pagou ${R$(v)} de multas atrasadas e voltou a ser eleitor${g('', 'a')}.`, `Você precisou de uma certidão, descobriu que o título estava cancelado e passou uma manhã no cartório eleitoral. Saiu ${R$(v)} mais pobre e com o título de volta.`])
-      : B.freshPick('ci_reg', [`Um aviso no aplicativo do título te lembrou da multa eleitoral. Você pagou ${R$(v)} na hora, antes que virasse assunto no almoço de domingo.`, `Você precisou de uma certidão e descobriu a pendência no título. Pagou ${R$(v)} de multa eleitoral e saiu do cartório em dia.`, `Um cadastro pediu a quitação eleitoral e apareceu a multa. Você pagou ${R$(v)} em cinco minutos e gastou o resto da tarde procurando o comprovante.`, `O cartório eleitoral mandou uma mensagem educada sobre a sua multa. Você pagou ${R$(v)} e respondeu "obrigad${o()}" para um robô.`]));
+      : B.freshPick('ci_reg', [`Um aviso no aplicativo do título te lembrou da multa eleitoral. Você pagou ${R$(v)} na hora, antes que virasse assunto no almoço de domingo.`, `Você precisou de uma certidão e descobriu a pendência no título. Pagou ${R$(v)} de multa eleitoral e saiu do cartório em dia.`, `Um cadastro pediu a quitação eleitoral e apareceu a multa. Você pagou ${R$(v)} em cinco minutos e gastou o resto da tarde procurando o comprovante.`, `O cartório eleitoral mandou uma mensagem educada sobre a sua multa. Você pagou ${R$(v)} e respondeu "obrigad${o()}" para um robô.`, `Você foi pagar a multa eleitoral: ${R$(v)}. A atendente digitou o seu nome, chamou uma colega para ver e disse só “eita”.`, `Você acertou a situação do título: ${R$(v)} de multa e uma foto nova, pior que a antiga.`, `Pediram “o comprovante da última votação”, e você não tinha. Pagou ${R$(v)} de multa e plastificou o comprovante novo.`]));
   }
   // alistamento obrigatório aos 18
   if (a >= 18 && !s.tit && !presoCond(G) && !royalOn(G) && !B.away()) {
@@ -739,7 +747,7 @@ B.ev({
   icon: '🧾', title: () => `Convocação: ${g('mesário', 'mesária')}`,
   text: (G, c) => c.de
     ? `De novo! A Justiça Eleitoral te convocou mais uma vez pra ser ${g('mesário', 'mesária')}. Pelo visto, você deixou boa impressão (ou ninguém mais atendeu o telefone).`
-    : `Chegou a carta da Justiça Eleitoral: você foi ${g('convocado', 'convocada')} pra ser ${g('mesário', 'mesária')} nas eleições deste ano. Tem treinamento, crachá e um domingo inteiro de seção eleitoral.`,
+    : `Chegou a carta da Justiça Eleitoral: você foi ${g('convocado', 'convocada')} pra ser ${g('mesário', 'mesária')} nas eleições deste ano. Tem treinamento, crachá e um domingo de seção eleitoral, das sete até a última urna.`,
   choices: [
     { t: 'Ir e encarar a seção', fx: (G, c) => {
       mesarioVai(G, st(G).el); S('hap', 2); S('int', 1); S('karma', 2);
@@ -783,7 +791,7 @@ const CASOS = [
 ];
 const juriElig = G => brasileiro(G) && livreBR(G) && !impedido(G) && !(G.record && G.record.length) && !st(G).jur && !(G.evDone && G.evDone.cr_juri != null) && !suspenso(G, G.year);
 const QUARTO = [
-  'A juíza parou a contagem no quarto voto igual, pra proteger o sigilo: ninguém vai saber se o seu decidiu.',
+  'A juíza parou a contagem no quarto voto igual: ninguém vai saber se o seu decidiu.',
   'O juiz parou de abrir as cédulas no quarto voto igual. Ninguém sabe quem votou o quê, nem você.'
 ];
 const veredito = (G, c, meu) => {
@@ -793,15 +801,15 @@ const veredito = (G, c, meu) => {
   s.jur = { y: G.year, cs: c.cs, v: r };
   B.memory(`Foi ${g('jurado', 'jurada')} no Tribunal do Júri`, '⚖️');
   S('int', 2); S('karma', 1);
-  const trab = G.job ? ' O dia não foi descontado do salário e ainda veio um certificado que conta como desempate em concurso público.' : ' De lembrança, um certificado que conta como desempate em concurso público.';
-  return `Na sala secreta, cada jurado depositou uma cédula de SIM ou NÃO. ${B.pick(QUARTO)} ${caso[r]}${trab}`;
+  const trab = G.job ? ' O dia não foi descontado do salário.' : ' De lembrança, um certificado que desempata concurso público.';
+  return `${B.pick(QUARTO)} ${caso[r]}${trab}`;
 };
 B.ev({
   id: 'ci_juri', min: 21, max: 69, p: 0.012, once: true,
   cond: G => juriElig(G) && popLivre(G),
   setup: G => { if (!juriElig(G) || !popLivre(G)) return null; st(G).lp = G.year; return { cs: B.rand(0, CASOS.length - 1) }; },
   icon: '⚖️', title: 'Júri popular',
-  text: (G, c) => { const k = CASOS[c.cs]; return `Intimação do fórum: você foi ${g('sorteado', 'sorteada')} pro Tribunal do Júri e caiu entre os 7 do conselho de sentença. ${k.g === 'f' ? 'A ré' : 'O réu'}, ${k.n}, é ${k.g === 'f' ? 'acusada' : 'acusado'} de tentativa de homicídio: ${k.fato}. ${k.def}`; },
+  text: (G, c) => { const k = CASOS[c.cs]; return `Você foi ${g('sorteado', 'sorteada')} para o Tribunal do Júri. ${k.g === 'f' ? 'A ré' : 'O réu'}, ${k.n}, é ${k.g === 'f' ? 'acusada' : 'acusado'} de tentativa de homicídio: ${k.fato}. ${k.def}`; },
   choices: [
     { t: 'Votar pela condenação', fx: (G, c) => veredito(G, c, 'c') },
     { t: 'Votar pela absolvição', fx: (G, c) => veredito(G, c, 'a') },

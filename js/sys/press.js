@@ -112,15 +112,18 @@ const profOf = G => {
 };
 
 // momentos que viram manchete
-const BORING = /^(Nasceu em|Fez 18|Deu os primeiros|Primeira palavra|Aprendeu a andar|Sonho:|Assumiu o legado)/;
+const BORING = /^(Nasceu em|Fez 18|Deu os primeiros|Primeira palavra|Aprendeu a andar|Sonho:|Assumiu o legado|\S+ perguntou:)/;
 const ICW = { '🏆': 10, '🇧🇷': 10, '🦄': 9, '💰': 8, '🍀': 8, '🚀': 8, '🎬': 8, '🏛️': 8, '🥇': 8, '🎯': 8, '🌠': 8, '💯': 8, '🎸': 7, '🎶': 7, '📺': 7, '🌟': 7, '🏃': 7, '⚽': 6, '💒': 6, '💡': 6, '📱': 6, '⛓️': 6, '🦖': 6, '👽': 6, '📹': 6, '📈': 5, '🎓': 5, '⭐': 5, '📜': 5, '👶': 4, '✈️': 4, '💍': 4, '🏖️': 4, '🔑': 4, '💼': 3, '🕯️': 1 };
+// js/sys/ach3.js conhece os marcos dos pacotes da versão 15: peso, frase de obituário e classificado
+const novo = (k, ...a) => { const f = B.sys.ach && B.sys.ach[k]; try { return f ? f(...a) : 0; } catch (e) { console.error('press ' + k, e); return 0; } };
+const icw = m => novo('peso', m) || (/^(Coroad[oa] (Rei|Rainha)|CAMPE|Eleit[oa] president)/.test(m.t) ? 11 : /^(Foi embora com o circo|Gravou o especial|Estreou o programa|A última noite no )/.test(m.t) || (m.icon === '🔑' && /^Herdou o /.test(m.t)) ? 9 : /^Viu o /.test(m.t) ? 4 : ICW[m.icon] ?? 3);
 const topMoments = (G, n, R) => (G.moments || [])
   .filter(m => m && m.t && m.icon !== '🕯️' && !BORING.test(m.t))
-  .map((m, i) => ({ m, s: (ICW[m.icon] ?? 3) + (R ? R() * 0.8 : i / 1000) }))
+  .map((m, i) => ({ m, s: icw(m) + (R ? R() * 0.8 : i / 1000) }))
   .sort((a, b) => b.s - a.s).slice(0, n).map(x => x.m);
 P.topMoments = topMoments;
 // os n momentos que mais pesam, em ordem de idade (tela de morte e retrospectiva): os últimos da lista deixavam de fora o casamento e a taça
-const pesoMom = m => m.icon === '🕯️' ? (/^(Mãe|Pai|Marido|Esposa|Filh[oa]|Namorad[oa]|Noiv[oa]|Irm[ãa]o?) /.test(m.t) ? 7 : 2.5) : /^(Venceu o (Bobo|Master|reality|programa|câncer)|Casou-se|Formou-se em |Nasceu (o|a) filh|Realizou o sonho|Comprou a casa própria|Aposentou-se|Coroad|Eleit|Virou centen)/.test(m.t) ? 9 : /^Mudou-se para/.test(m.t) && m.icon !== '🚚' ? 8 : BORING.test(m.t) ? 1 : ICW[m.icon] ?? 3;
+const pesoMom = m => m.icon === '🕯️' ? (/^(Mãe|Pai|Marido|Esposa|Filh[oa]|Namorad[oa]|Noiv[oa]|Irm[ãa]o?) /.test(m.t) ? 7 : 2.5) : /^(Venceu o (Bobo|Master|reality|programa|câncer)|Casou-se|Formou-se em |Nasceu (o|a) filh|Realizou o sonho|Comprou a casa própria|Aposentou-se|Coroad|Eleit|Virou centen|Herdou o |Estreou o programa|Gravou o especial|Foi embora com o circo|A última noite no )/.test(m.t) ? 9 : /^(Subiu|Contou piada) num palco pela primeira vez/.test(m.t) ? 8.5 : /^Mudou-se para/.test(m.t) && m.icon !== '🚚' ? 8 : BORING.test(m.t) ? 1 : icw(m);
 P.momentosDe = (lista, n) => {
   const l = (lista || []).filter(m => m && m.t); if (l.length <= n) return l;
   const top = new Set(l.map((m, i) => ({ m, s: pesoMom(m) + i / 1000 })).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.m));
@@ -139,7 +142,7 @@ P.paper = (G, fx) => {
   if (fx.peakFame >= 60) return { n: 'O Diário Bobo', s: 'O jornal mais lido do país (pela tia do zap)', big: true };
   if (c !== 'BR') return { n: FOREIGN[c] || 'The Daily Bobo', s: c === 'PT' || c === 'AO' ? 'Notícias fresquinhas desde ontem' : 'Edição em português, traduzida por um primo que fez intercâmbio' };
   if (fx.peakFame >= 25) return { n: 'Gazeta da Bobolândia', s: 'Notícia boa é notícia fresca. A nossa é de ontem.' };
-  return { n: 'Tribuna ' + deC(city), s: 'Desde sempre embrulhando peixe na feira' };
+  return { n: 'Tribuna ' + deC(city), s: ['Desde sempre embrulhando peixe na feira', 'Notícia fresca até o meio-dia', 'O jornal que o seu vizinho lê primeiro', 'Erra pouco, e sempre na página 4', 'Cruzadinha todo dia, notícia quando dá', 'Lido em todas as salas de espera'][hash(city + G.birthYear) % 6] };
 };
 
 // "morreu de infarto", "escorregou no sabonete e não resistiu"...
@@ -159,9 +162,12 @@ const causeClause = (G, c) => {
 // manchetes por título principal da vida: [regex no nome do título, (c) => [manchete, ironia]]
 const HEADS = [
   [/Bilionári/, c => [`Morre ${c.N}, ${c.g('o bilionário', 'a bilionária')} que não levou nada`, 'Herdeiros já brigam pelo controle remoto da mansão; o mordomo pediu aumento.']],
+  [/^(Rei|Rainha) da Bobônia/, c => [`Morre ${c.g('o Rei', 'a Rainha')} ${c.F}. A coroa vai para a oficina, por causa do amassado`, 'O Conselho Real decretou três dias de luto e um de sesta.']],
+  [/de circo$/, c => [`Desce a lona: morre ${c.N}, ${c.g('dono', 'dona')} de circo`, 'O mastro foi o último a ser desmontado. Um ficou esperando o outro começar.']],
+  [/^Comediante/, c => [`Morre ${c.N}. A plateia ainda esperou o final da piada`, 'Amigos garantem que a pausa era de propósito.']],
   [/^Presidente/, c => [`Morre ${c.g('o', 'a')} ex-presidente ${c.N}`, 'Bandeiras a meio-mastro; a oposição promete esperar três dias antes de criticar.']],
   [/do mundo$/, c => [/Melhor/.test(c.t) ? `Morre ${c.N}, ${c.g('o melhor jogador', 'a melhor jogadora')} do mundo (segundo a Bola de Ouro e a própria mãe)` : `Adeus, craque: morre ${c.N}, ${c.g('campeão', 'campeã')} do mundo`, 'Torcida faz um minuto de silêncio que dura 90; o juiz dá mais cinco de acréscimo.']],
-  [/^Jogador/, c => [`Morre ${c.N}, que pendurou as chuteiras de vez`, 'Ex-companheiros lembram: "Passar a bola, não passava. Mas era gente boa."']],
+  [/^(Jogador|Craque)/, c => [`Morre ${c.N}, que pendurou as chuteiras de vez`, 'Ex-companheiros lembram: "Passar a bola, não passava. Mas era gente boa."']],
   [/Estrela da música/, c => [`Silêncio no palco: morre ${c.N}, estrela da música`, 'Rádios tocam os sucessos em loop; vizinhos pedem trégua.']],
   [/hit só/, c => [`Morre ${c.N}, ${c.g('dono', 'dona')} daquele hit que você cantou sem querer`, 'O refrão segue grudado na cabeça do país. Especialistas dizem que é para sempre.']],
   [/Hollywood|Boboywood/, c => [`Fim do filme: morre ${c.N}, estrela de Boboywood`, 'A cena final foi gravada sem dublê e sem direito a segunda tomada.']],
@@ -173,27 +179,29 @@ const HEADS = [
   [/^Criminos/, c => [`Morre ${c.N}, ${c.g('freguês assíduo', 'freguesa assídua')} da delegacia`, 'O delegado lamenta: "Era praticamente da família. Tinha até caneca aqui."']],
   [/^Fugitiv/, c => [`Morre ${c.N}; polícia desconfia que é mais uma fuga`, 'O caixão será vigiado 24 horas por dia, por via das dúvidas.']],
   [/^Ex-detent/, c => [`Morre ${c.N}, que já tinha quitado a dívida com a sociedade (o carnê, não)`, 'Ex-colegas de cela mandaram uma coroa de flores feita de sabonete.']],
-  [/^Sant/, c => [`Morre ${c.N}; céu confirma a contratação`, `Vizinhos garantem que ${c.F} nunca furou fila nem buzinou à toa.`]],
+  [/^Sant/, c => c.pick([[`Morre ${c.N}; céu confirma a contratação`, `Vizinhos garantem que ${c.F} nunca furou fila nem buzinou à toa.`], [`Morre ${c.N}, que devolvia o troco`, `A caixa do mercado confirma: foram sete vezes, uma delas por vinte centavos.`], [`Morre ${c.N}, que sempre tinha um pacote de arroz sobrando`, `Os vizinhos descobriram ontem que o pacote de arroz deles também vinha dali.`], [`${c.N} morre sem dever um favor`, `Já os favores que ${c.F} fez, a redação parou de contar na segunda página.`]])],
   [/^Vil/, c => [`Morre ${c.N}. Vizinhos negam ter soltado fogos`, 'A família pede respeito. Os vizinhos pedem a nota fiscal dos fogos.']],
   [/startups/, c => [`Morre ${c.N}; startup informa que ${c.g('o fundador', 'a fundadora')} "pivotou para o além"`, 'Investidores pedem um minuto de silêncio e um relatório trimestral.']],
   [/^Empresári/, c => [`Morre ${c.N}, ${c.g('empresário', 'empresária')} que começou vendendo bala no semáforo (segundo a biografia)`, 'Funcionários ganham folga em homenagem — descontada do banco de horas.']],
   [/^Magnata/, c => [`Morre ${c.N}, ${c.g('o magnata', 'a magnata')} que tinha mais imóveis que amigos`, 'Corretores da cidade inteira compareceram ao velório. Com cartão de visita.']],
-  [/^Milionári/, c => [`Morre ${c.N}, ${c.g('o milionário', 'a milionária')} que guardava sacola de mercado dentro de sacola`, 'O banco enviou condolências e uma oferta de cartão para os herdeiros.']],
-  [/^Endividad/, c => [`Morre ${c.N}; Serasa perde ${c.g('um de seus maiores clientes', 'uma de suas maiores clientes')}`, 'Credores fazem fila no velório. Alguns trouxeram a maquininha.']],
+  [/^Milionári/, c => c.pick([0, 1, 2]) ? c.pick([[`Morre ${c.N}, que tinha milhões e pedia desconto`, 'O feirante das sextas fechou a barraca por uma hora. Ainda está calculando o prejuízo.'], [`Morre ${c.N}, ${c.g('dono', 'dona')} de uma fortuna e de um guarda-chuva só`, 'O gerente do banco chorou de verdade. Os colegas estranharam.']]) : [`Morre ${c.N}, ${c.g('o milionário', 'a milionária')} que guardava sacola de mercado dentro de sacola`, 'O banco enviou condolências e uma oferta de cartão para os herdeiros.']],
+  [/^Endividad/, c => [`Morre ${c.N}; Serabobo perde ${c.g('um de seus maiores clientes', 'uma de suas maiores clientes')}`, 'Credores fazem fila no velório. Alguns trouxeram a maquininha.']],
   [/^Gênio$/, c => [`Morre ${c.N}; QI médio do país cai três pontos`, 'Professores de ' + c.F + ' dizem que sempre souberam. Os colegas de turma, nem tanto.']],
   [/^(Musa|Galã)$/, c => [`Morre ${c.N}, ${c.g('o galã', 'a musa')} que fazia a fila do pão parar`, 'Espelhos do país inteiro amanheceram tristes.']],
   [/família numerosa/, c => [`Morre ${c.N}, que deixa ${c.fx.kidsN} filhos e um grupo de zap incontrolável`, 'A ceia de Natal da família agora precisa de dois salões de festa.']],
   [/^Romântic/, c => [`Morre ${c.N}: ${c.fx.mar} casamentos e nenhum arrependimento (oficialmente)`, 'Os ex se reuniram no velório e montaram um grupo de apoio.']],
   [/^Viajante/, c => [`${c.N} parte para a última viagem — sem direito a bagagem de mão`, 'A companhia aérea cobrou a marcação de assento mesmo assim.']],
-  [/^Workaholic/, c => [`Morre ${c.N}; a resposta automática do e-mail diz que volta na segunda`, B.G && !B.G.job ? 'Na gaveta, a família achou uma lista de pendências. Faltavam duas.' : B.G && !B.temFirma() ? 'A clientela perguntou se quinta-feira continua marcada.' : 'A chefia pediu para alguém "cobrir" as tarefas até o fim do mês.']],
+  [/^Workaholic/, c => c.pick([0, 1, 2]) ? c.pick([[`Morre ${c.N}, com férias vencidas`, 'Pelas contas do contador, dava para ir e voltar da praia por dois anos.'], [`Morre ${c.N}, que só ia terminar uma coisinha`, 'A coisinha está quase pronta. Um colega ficou de olhar na segunda.'], [`${c.N} sai mais cedo pela primeira vez`, 'No trabalho, ninguém soube quem apagava a luz. Ficou acesa.']]) : [`Morre ${c.N}; a resposta automática do e-mail diz que volta na segunda`, B.G && !B.G.job ? 'Na gaveta, a família achou uma lista de pendências. Faltavam duas.' : B.G && !B.temFirma() ? 'A clientela perguntou se quinta-feira continua marcada.' : 'A chefia pediu para alguém "cobrir" as tarefas até o fim do mês.']],
   [/^Sortud/, c => [`A sorte acabou: morre ${c.N}, ${c.g('o ganhador', 'a ganhadora')} da Mega-Bobo`, 'Lotéricas da cidade fecham as portas por cinco minutos em homenagem.']],
-  [/^Centenári/, c => [`Morre ${c.N}, aos ${c.age}; médicos ainda tentam entender como`, 'O segredo da longevidade, segundo a família: pão com manteiga e zero academia.']],
+  [/^Centenári/, c => c.pick([[`Morre ${c.N}, aos ${c.age}; médicos ainda tentam entender como`, 'O segredo da longevidade, segundo a família: pão com manteiga e zero academia.'], [`Morre ${c.N}, aos ${c.age}, depois de enterrar três médicos que mandaram cortar o sal`, 'O saleiro fica com a família.'], [`Aos ${c.age}, ${c.N} finalmente se atrasa`, 'Tinha consulta marcada para quinta. Ia reclamar da demora.']])],
   [/Partiu cedo/, c => [c.age < 14 ? `Cidade se despede de ${c.N}, de apenas ${B.anos(c.age)}` : `${c.N} parte aos ${c.age} e deixa todo mundo sem entender nada`, c.age < 14 ? 'A escola inteira fez um cartaz gigante. A professora chorou e deu ponto extra para todo mundo.' : 'Amigos garantem que ainda tinha muita besteira para fazer.']],
   [/^Astronauta/, c => [`${c.N} vai além do espaço desta vez`, 'A agência espacial confirma: "Foi a missão mais longa de todas."']],
-  [/sonho/, c => [`Morre ${c.N}, que realizou o sonho de ${c.dream || 'uma vida inteira'}`, 'A família garante que valeu cada parcela.']],
+  [/sonho/, c => [`Morre ${c.N}, que realizou o sonho de ${c.dream || 'uma vida inteira'}`, c.pick(['A família garante que valeu cada parcela.', 'Os amigos contam que, realizado o sonho, veio um ano inteiro sem assunto.', 'Contava como conseguiu em todo aniversário. Ninguém pedia, e todos sabiam o final.'])]],
+  [/^Bodas de ouro/, c => c.fx.spouse ? [`Morre ${c.N}, depois de cinquenta anos negando que roncava`, `${B.first(c.fx.spouse)} pediu um minuto de silêncio. Pedia isso toda noite.`] : [`Morre ${c.N}, que passou cinquenta anos com a mesma pessoa e o mesmo lado da cama`, 'A família achou o álbum do casamento. Metade dos convidados ninguém identificou.']],
   [/^Polític/, c => [`Morre ${c.N}, que prometeu asfaltar a rua (e quase asfaltou)`, 'A rua continua esburacada, mas agora tem uma placa com o nome de ' + c.F + '.']],
   [/^Vagabund/, c => [`Morre ${c.N}; sofá decreta luto oficial`, 'O controle remoto foi encontrado com as pilhas gastas e a consciência tranquila.']]
 ];
+P.HEADS = HEADS;
 const ODD = [
   [/sabonete/i, c => `Morre ${c.N} após escorregar no sabonete`, 'O fabricante emitiu nota: "O produto funcionou perfeitamente."'],
   [/azeitona/i, c => `Morre ${c.N}, ${c.g('engasgado', 'engasgada')} com uma azeitona`, 'Pizzarias da cidade retiram a azeitona do cardápio em sinal de respeito.'],
@@ -208,6 +216,22 @@ const TRAIT_ADJ = { otimista: ['otimista', 'otimista'], ansioso: ['ansioso', 'an
 const CLS = { pobre: 'família humilde', media: 'família de classe média', rica: 'família rica', milionaria: 'família milionária' };
 const STAGE = { creche: 'no último ano da creche', fund: 'no Ensino Fundamental', medio: 'no Ensino Médio', tecnico: 'no curso técnico', facul: 'na faculdade', pos: 'na pós-graduação' };
 
+// o que a pessoa foi no circo, no microfone, na televisão, no ateliê e na bancada: as frases, a mais forte primeiro
+const foiTambem = (G, g) => {
+  const L = [], c = G.cx || {}, h = G.hu || {}, w = G.tw || {}, s = w.s, z = G.dz || {}, X = B.sys.circo && B.sys.circo.X, cn = X && X.CIRCO && X.CIRCO[c.nm] ? X.CIRCO[c.nm][0] : 'circo', IV = B.sys.invencao, iv = ((G.iv && G.iv.l) || []).filter(I => I && !I.au), volta = iv.find(I => I.vo && /[OC]/.test(I.e || ''));
+  if (c.df || c.dn) L.push([9, `Foi ${g('dono', 'dona')} do ${cn} e dormia melhor no trailer 4 do que em qualquer hotel.`]);
+  else if (c.yt >= 3) L.push([7, `Passou ${c.yt} temporadas na estrada com o ${cn}, e o nome ainda está num poste por aí.`]);
+  if (G.royal && G.royal.wasMon && G.royal.reign >= 1) L.push([10, `Foi ${g('coroado Rei', 'coroada Rainha')} da Bobônia${G.royal.crowned >= 1 ? ' aos ' + B.anos(G.royal.crowned) : ' antes de aprender a andar'} e usou a coroa por ${B.anos(G.royal.reign)}. Ela beliscava a orelha.`]);
+  if (h.es || (h.h || []).some(x => x[1] === 2 || x[1] === 3)) L.push([h.es ? 8 : 6, 'Lotou um teatro contando a própria vida e deixou a família inteira com fama de engraçada.']);
+  else if (h.n >= 5) L.push([4, `Contou a própria vida no microfone em ${h.n} noites, e a família aprendeu a rir junto.`]);
+  if (s && s.ed >= 5) L.push([6, `Apresentou ${/^[OA]s? /.test(s.n) ? '' : 'o '}“${s.n}” por ${s.ed} edições. As reprises continuam às três da manhã.`]);
+  if ((w.q || []).some(x => x.r === 'g')) L.push([5, 'Zerou “O Último Centavo” e nunca gastou a moeda que veio junto.']);
+  if (volta && IV && IV.nome) L.push([6, `Inventou “${IV.nome(volta)}” anos antes de alguém precisar.`]);
+  if (z.n >= 8 || z.ve >= 3) L.push([z.ve >= 3 ? 5 : 3, `Pintou ${z.n} quadros${z.ve > 1 ? `, vendeu ${z.ve}` : ''} e nunca disse qual lado era para cima.`]);
+  L.push(...(novo('tambem', G, g) || []));
+  return L.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+};
+
 P.obit = (G = B.G) => {
   const me = G.me, F = me.first, N = B.name(me), fem = isF(G), o = fem ? 'a' : 'o', g = (m, w) => fem ? w : m;
   const age = me.age, cause = (G.dead && G.dead.cause) || 'causas naturais';
@@ -219,12 +243,13 @@ P.obit = (G = B.G) => {
   const paper = P.paper(G, fx);
   const dreamDef = G.dream && B.sys.dreams && B.sys.dreams.def ? B.sys.dreams.def(G.dream) : null;
   const dream = dreamDef ? lc1(ga(G, dreamDef.n)) : '';
-  const c = { N, F, g, o, age, fx, city, dream, t: main.n };
+  const c = { N, F, g, o, age, fx, city, dream, t: main.n, pick };
   const nw = fx.nw, prof = profOf(G);
   const kidTxt = k => k.length === 1 ? B.gp(k[0], 'um filho', 'uma filha') : `${k.length} ${k.every(x => x.g === 'f') ? 'filhas' : 'filhos'}`;
 
   // data e cabeçalho
-  const dd = 1 + Math.floor(R() * 28), mm = Math.floor(R() * 12);
+  let dd = 1 + Math.floor(R() * 28), mm = Math.floor(R() * 12); const nb = G.me.birth || { d: 1, m: 1 };
+  if (mm * 31 + dd < (nb.m - 1) * 31 + nb.d) { mm = nb.m - 1 + mm % (13 - nb.m); if (mm === nb.m - 1) dd = Math.max(dd, Math.min(28, nb.d)); } // a idade já conta o aniversário deste ano
   const wd = new Date(G.year, mm, dd).getDay();
   const date = `${DIAS[wd]}, ${dd} de ${MESES[mm]} de ${G.year}`;
   const edition = `Ano ${Math.max(1, G.year - 1931)} · Nº ${B.num(10000 + Math.floor(R() * 89999))}`;
@@ -238,8 +263,8 @@ P.obit = (G = B.G) => {
     const h = HEADS.find(x => x[0].test(main.n));
     if (h) [head, irony] = h[1](c);
     else {
-      head = pick([`Morre ${N}, que viveu ${B.anos(age)} sem incomodar ninguém (quase)`, `${theC(city)} se despede de ${N}`, `Morre ${N}${prof ? ', ' + lc1(prof) + ',' : ''} aos ${B.anos(age)}`]);
-      irony = pick(['A família pede discrição; a vizinhança já espalhou tudo no grupo do condomínio.', 'O grupo da família no zap está com 400 mensagens não lidas.', 'Amigos dizem que a ficha ainda está carregando. Parou nos 99%.', 'Especialistas resumem: "Foi uma vida e tanto. Meio boba, mas uma vida."']);
+      head = pick([`Morre ${N}, que viveu ${B.anos(age)} sem incomodar os vizinhos (quase)`, ...(age >= 14 ? [`Aos ${B.anos(age)}, ${N} deixa a conversa pela metade`, `Morre ${N}. ${g('Ele', 'Ela')} tinha acabado de fazer café`, `${N} foi ali e não volta`] : []), `${theC(city)} se despede de ${N}`, `Morre ${N}${prof ? ', ' + lc1(prof) + ',' : ''} aos ${B.anos(age)}`]);
+      irony = pick(['A família pede discrição; a vizinhança já espalhou tudo no grupo do condomínio.', 'O grupo da família no zap está com 400 mensagens não lidas.', 'Amigos dizem que a ficha ainda está carregando. Parou nos 99%.', ...(age >= 18 ? ['O vizinho de baixo notou o silêncio e não gostou.', 'A padaria separou dois pães, por costume.', 'Já apareceu mais de uma pessoa mais próxima.', 'Até o fechamento desta edição, ninguém tinha achado os óculos.', 'A família procura quem saiba a senha do celular.'] : []), 'Especialistas resumem: "Foi uma vida e tanto. Meio boba, mas uma vida."']);
     }
   }
   const leave = [];
@@ -251,10 +276,10 @@ P.obit = (G = B.G) => {
   const sub = fact + ' ' + irony;
 
   const kicker = odd ? 'Inacreditável' : paper.big ? 'Edição histórica' : (G.record || []).length >= 2 ? 'Polícia' : age < 18 ? 'Comoção' : pick(['Luto', 'Obituário', 'Adeus']);
-  const caption = F + ' em foto de arquivo' + pick([', provavelmente fingindo que estava tudo bem.', ', minutos antes de pedir mais uma coxinha.', ', na única foto em que não piscou.', ', ensaiando a pose para este momento.', ', no dia em que achou R$ 50 no bolso da calça.']);
+  const caption = F + ' em foto de arquivo' + pick([', provavelmente dizendo que era só um cisco.', ', minutos antes de pedir mais uma coxinha.', ', na única foto em que não piscou.', ', procurando quem estava chamando.', ', de olho fechado, como em todas as outras.', ...(age >= 16 ? [', achando que a foto era para o crachá.', ', com a camisa que a família pedia para jogar fora.'] : []), ', ensaiando a pose para este momento.', ', no dia em que achou R$ 50 no bolso da calça.']);
 
   // "Quem foi" — 3 a 5 parágrafos curtos
-  const feats = topMoments(G, 3, R).map(m => Object.assign({}, m, { tg: ga(G, m.t) }));
+  const feats6 = topMoments(G, 6, R).map(m => Object.assign({}, m, { tg: ga(G, m.t).replace(/^(Virou (?:herói|heroína) de bairro): /, '$1 com o nome de ').replace(/^(Descobriu um poder|Ganhou um bordão): /, '$1, ') })), feats = feats6.slice(0, 3);
   const paras = [];
   // 1) origem
   const born = (G.moments || []).find(m => /^Nasceu em /.test(m.t || ''));
@@ -268,7 +293,13 @@ P.obit = (G = B.G) => {
   paras.push(pick([
     `Nascid${o} ${emC(bornCity)}, em ${G.birthYear}, numa ${CLS[G.cls] || 'família como outra qualquer'}, ${F} era ${g('filho', 'filha')} de ${parents || 'pais que preferem não ser identificados'}. Desde pequen${o} se mostrava ${adjTxt} — o que explica muita coisa.${gen}`,
     `${F} veio ao mundo em ${G.birthYear}, ${emC(bornCity)}${parents ? ', ' + g('filho', 'filha') + ' de ' + parents : ''}. Cresceu numa ${CLS[G.cls] || 'família como outra qualquer'} e logo ficou conhecid${o} por ser ${adjTxt}.${gen}`,
-    `Quem conheceu ${F} na infância, ${emC(bornCity)}, lembra de uma criança ${adjKid}. ${mae ? 'A mãe, ' + B.first(mae) + (mae.alive ? ', jura' : ', jurava') : 'A família jura'} que ${g('ele', 'ela')} já nasceu reclamando do calor.${gen}`
+    `Quem conheceu ${F} na infância, ${emC(bornCity)}, lembra de uma criança ${adjKid}. ${mae ? 'A mãe, ' + B.first(mae) + (mae.alive ? ', jura' : ', jurava') : 'A família jura'} que ${g('ele', 'ela')} já nasceu reclamando do calor.${gen}`,
+    ...(age >= 8 ? [
+      `${F} nasceu ${emC(bornCity)}, em ${G.birthYear}${parents ? ', ' + g('filho', 'filha') + ' de ' + parents : ''}. Na primeira foto já aparece procurando o responsável.${gen}`,
+      `Sobre a infância de ${F}, ${emC(bornCity)}, há duas versões. A da família fala de uma criança ${adjKid}. A dos vizinhos fala de bola no telhado.${gen}`,
+      `Nascid${o} ${emC(bornCity)}, em ${G.birthYear}, ${F} passou a infância numa ${CLS[G.cls] || 'família como outra qualquer'}, numa casa com mais parente do que cadeira. Saiu de lá ${adjTxt}.${gen}`,
+      `${emC(bornCity).replace(/^./, x => x.toUpperCase())}, os vizinhos ainda lembram de uma criança ${adjKid} que perguntava o preço de tudo. Era ${F}${parents ? ', ' + g('filho', 'filha') + ' de ' + parents : ''}.${gen}`
+    ] : [])
   ]));
   // 2) estudo e trabalho
   const c2 = G.career || {}, e = G.edu || {};
@@ -280,28 +311,31 @@ P.obit = (G = B.G) => {
     const honrasAqui = !!(f.honors && gradM && (G.log || []).some(b => b.age === gradM.age && (b.items || []).some(it => /formou com honras/.test(it.t || ''))));
     const maeViu = !!(mae && gradM && (mae.alive || (mae.deathYear != null && mae.deathYear >= gradM.year)));
     const facV = [`Diplomad${o} em ${mj ? mj.name : 'algo que ninguém sabia explicar'}, usava o diploma principalmente para ganhar discussão em churrasco.`];
+    if (mj) facV.push(`Formou-se em ${mj.name} e passou o resto da vida respondendo pergunta de parente sobre o assunto.`, `Tinha diploma de ${mj.name}. O diploma ficava num canudo, o canudo ficava num armário, e a chave do armário vivia sumida.`, `Estudou ${mj.name} e lembrava com carinho de tudo, menos da matéria.`, `Formad${o} em ${mj.name}, guardou o convite da formatura e perdeu o diploma.`);
+    if (maeViu) facV.push(`Formou-se em ${mj.name}. A mãe mandou fazer três cópias do diploma: uma para a sala, uma para a vizinha ver e uma de reserva.`);
     if (maeViu) facV.unshift(`Formou-se em ${mj.name}${honrasAqui ? ' com honras' : ''}, diploma que a mãe emoldurou na sala.`);
     const eduS = pick([
-      ['Não teve muito estudo: "A escola da vida não dá diploma, mas dá calo", dizia.', 'Largou os estudos cedo e dizia ter se formado "na universidade da rua, com pós em boteco".'],
-      ['Parou no Ensino Fundamental, mas fazia conta de cabeça mais rápido que a calculadora do celular.', 'Estudou até o Fundamental e, mesmo assim, corrigia o português de todo mundo no grupo da família.'],
-      ['Terminou o Ensino Médio e jurou, por décadas, que "ano que vem" faria faculdade.', 'Concluiu o Ensino Médio e guardou o diploma na mesma pasta dos manuais de eletrodoméstico.', `Com o Ensino Médio completo, considerava-se "praticamente formad${o}" em qualquer assunto do zap.`],
-      ['Fez curso técnico e virou a pessoa que a família inteira chamava para consertar o roteador.', 'Formou-se no técnico e nunca mais pagou ninguém para trocar um chuveiro.'],
+      ['Não teve muito estudo: "A escola da vida não dá diploma, mas dá calo", dizia.', 'Largou os estudos cedo e dizia ter se formado "na universidade da rua, com pós em boteco".', 'Saiu da escola antes da hora e aprendeu o resto na fila do banco, com gente mais velha.'],
+      ['Parou no Ensino Fundamental, mas fazia conta de cabeça mais rápido que a calculadora do celular.', 'Estudou até o Fundamental e, mesmo assim, corrigia o português de todo mundo no grupo da família.', 'Parou no Fundamental e lia o jornal inteiro, inclusive os classificados. Agora está neles.'],
+      ['Terminou o Ensino Médio e jurou, por décadas, que "ano que vem" faria faculdade.', 'Concluiu o Ensino Médio e guardou o diploma na mesma pasta dos manuais de eletrodoméstico.', `Com o Ensino Médio completo, considerava-se "praticamente formad${o}" em qualquer assunto do zap.`, 'Fez até o Ensino Médio e usou a fórmula de Bhaskara uma vez, para impressionar. Não impressionou.', 'Do Ensino Médio guardou uma camiseta assinada pela turma e nenhuma fórmula.'],
+      ['Fez curso técnico e virou a pessoa que a família chamava para consertar o roteador.', 'Formou-se no técnico e nunca mais pagou para trocar um chuveiro.', 'Tinha curso técnico e uma caixa de ferramentas que não emprestava nem para a família.'],
       facV,
-      ['Fez mestrado e mencionava isso em toda conversa, mesmo quando ninguém perguntava.', 'Tinha mestrado e citava a própria dissertação até em fila de banco.'],
-      [`${g('Doutor', 'Doutora')} de verdade, fazia questão de ser chamad${o} assim até na fila da padaria.`, 'Fez doutorado e passou anos explicando à família o que pesquisava. Ninguém entendeu, mas todos se orgulhavam.']
+      ['Fez mestrado e mencionava isso em toda conversa, até na fila do pastel.', 'Tinha mestrado e citava a própria dissertação até em fila de banco.', 'Fez mestrado. A dissertação foi lida por quatro pessoas, e três eram da banca.'],
+      [`${g('Doutor', 'Doutora')} de verdade, fazia questão de ser chamad${o} assim até na fila da padaria.`, 'Fez doutorado e passou anos explicando à família o que pesquisava. Ninguém entendeu, mas todos se orgulhavam.', 'Fez doutorado em quatro anos e passou os outros dizendo que a tese estava "quase virando livro".', `Fez doutorado. Em casa, continuou sendo a pessoa chamada quando a impressora parava.`]
     ][Math.min(6, Math.max(0, e.level || 0))]);
     const js = fx.jobs.map(d => lc1(B.jt(d.name))), topo = d => { const n = (G.flags.bestLvl || {})[d.id] || 0, l = d.ladder && d.ladder[Math.min(n, d.ladder.length - 1)]; return n > 0 && l ? lc1(B.jt(l[0])) : ''; }; // o cargo mais alto daquele emprego
     const t1 = js.length ? topo(fx.jobs[fx.jobs.length - 1]) : '';
     if (js.length > 1 && t1) js[js.length - 1] = t1;
+    const l0 = js.length && fx.jobs[0].ladder && fx.jobs[0].ladder[0], j0 = l0 ? lc1(B.jt(l0[0])) : js[0]; // por onde entrou
     let jobS = '';
-    if (js.length === 1) jobS = `${t1 && t1 !== js[0] ? `Começou como ${js[0]} e chegou a ${t1}` : `Trabalhou como ${js[0]}`}${fx.fired ? ' e foi demitid' + o + ' ' + vezes(fx.fired) : ''}.`;
+    if (js.length === 1) jobS = t1 && t1 !== js[0] ? (fx.fired ? `Entrou como ${j0}, virou ${t1} e foi demitid${o} ${vezes(fx.fired)}.` : `Começou como ${j0} e chegou a ${t1}.`) : `Trabalhou como ${js[0]}${fx.fired ? ' e foi demitid' + o + ' ' + vezes(fx.fired) : ''}.`;
     else if (js.length === 2) jobS = `Trabalhou como ${js[0]} e como ${js[1]}${fx.fired ? ', e foi demitid' + o + ' ' + vezes(fx.fired) : ''}.`;
-    else if (js.length > 2) jobS = `Passou por ${js.length} empregos — de ${js[0]} a ${js[js.length - 1]} — e ${fx.fired ? 'foi demitid' + o + ' ' + vezes(fx.fired) : 'nunca foi demitid' + o + ' (diz a lenda)'}.`;
+    else if (js.length > 2) jobS = `Passou por ${js.length} empregos, de ${js[0]} a ${js[js.length - 1]}, e ${fx.fired ? 'foi demitid' + o + ' ' + vezes(fx.fired) : 'nunca foi demitid' + o + ' (diz a lenda)'}.`;
     const tails = [];
-    if (c2.fb && c2.fb.stage && c2.fb.stage !== 'base') tails.push(`Jogou futebol profissional${c2.fb.club ? ' no ' + c2.fb.club : ''} e comemorava gol até em pelada de churrasco.`);
+    if (c2.fb && c2.fb.stage && c2.fb.stage !== 'base') { const b = c2.fb, q = [f.worldCup ? `foi campe${o === 'a' ? 'ã' : 'ão'} do mundo` : '', b.ballon ? `ganhou ${b.ballon > 1 ? b.ballon + ' Bolas de Ouro' : 'uma Bola de Ouro'}` : '', b.caps >= 10 ? `vestiu a camisa da Seleção ${b.caps} vezes` : '', b.titles > 1 ? `levantou ${b.titles} taças` : ''].filter(Boolean); tails.push(`${q.length ? 'No futebol, ' + q.join(', ') : `Jogou futebol profissional${b.club ? ' no ' + b.club : ''}`} e comemorava gol até em pelada de churrasco.`); }
     if (c2.music && c2.music.hits) tails.push(`Emplacou ${c2.music.hits === 1 ? 'um hit' : c2.music.hits + ' hits'} — e cantava em todo karaokê, sem dó.`);
     if (c2.act && c2.act.lvl >= 3) tails.push('Brilhou na TV e nunca mais conseguiu ir ao mercado em paz.');
-    if (c2.pol && c2.pol.terms) tails.push(`Cumpriu ${c2.pol.terms === 1 ? 'um mandato' : c2.pol.terms + ' mandatos'} e prometeu, em todos, "a mudança que o povo merece".`);
+    if (c2.pol && c2.pol.terms) tails.push(c2.pol.terms > 3 ? `Foi eleit${o} ${vezes(c2.pol.terms)} e prometeu, em todas, "a mudança que o povo merece".` : c2.pol.terms === 1 ? `Foi eleit${o} uma vez, prometendo "a mudança que o povo merece".` : `Foi eleit${o} ${vezes(c2.pol.terms)} e prometeu, em todas, "a mudança que o povo merece".`);
     const jog = G.ob && Array.isArray(G.ob.jg) ? G.ob.jg : [], esp = jog.length && B.obD && B.obD.ESP && B.obD.ESP[jog[jog.length - 1].m];
     if (esp) tails.push(`Disputou os Jogos ${jog.length > 1 ? vezes(jog.length) + ' ' : ''}${esp.e} e guardou a credencial na gaveta dos talheres.`);
     const inv = G.ce && Array.isArray(G.ce.l) ? G.ce.l.filter(I => !I.au).length : 0;
@@ -309,14 +343,18 @@ P.obit = (G = B.G) => {
     if (!js.length && (G.biz || []).length) tails.push(`Tocou o próprio negócio, ${G.biz[0].name}, e nunca conseguiu folga com a chefia, que era ${g('ele mesmo', 'ela mesma')}.`);
     // quem viveu do palco, do campo ou do voto: a carreira vem primeiro, e o emprego comum vira "também"
     if (tails.length && js.length) jobS = js.length <= 2 ? `Também trabalhou como ${js.join(' e como ')}.` : `Também passou por ${js.length} empregos, de ${js[0]} a ${js[js.length - 1]}.`;
+    const nov = foiTambem(G, g); if (nov.length && !tails.length && !js.length) { jobS = nov.shift(); tails.push(''); }
     const nEsp = tails.length, ult = fx.jobs[fx.jobs.length - 1];
-    if (f.topCareer) tails.push(pick(['Chegou ao topo da carreira e passou a chamar todo mundo de "meu querido".', ult && ((ult.req && ult.req.edu) || 0) >= 3 ? 'Chegou ao topo da carreira e ganhou uma sala com vista — para o estacionamento.' : 'Chegou ao topo da carreira e continuou chegando dez minutos antes.']));
-    if (f.retired) tails.push(pick([`Aposentou-se e virou fiscal voluntári${o} de obras na calçada.`, 'Aposentou-se e passou a acordar às 5h só para não fazer nada.']));
+    if (f.topCareer) tails.push(pick(['Chegou ao topo da carreira e passou a chamar todo mundo de "meu querido".', ult && ((ult.req && ult.req.edu) || 0) >= 3 ? 'Chegou ao topo da carreira e ganhou uma sala com vista — para o estacionamento.' : 'Chegou ao topo da carreira e continuou chegando dez minutos antes.', 'Chegou ao topo da carreira. Lá em cima, contava, o café era o mesmo.', 'Chegou ao topo da carreira e descobriu que o topo tem mais reunião.', 'Chegou ao topo da carreira sem nunca aprender a usar a impressora.', 'Chegou ao topo da carreira e guardou até o fim o primeiro recibo de pagamento.']));
+    if (f.retired) tails.push(pick([`Aposentou-se e virou fiscal voluntári${o} de obras na calçada.`, 'Aposentou-se e passou a acordar às 5h só para não fazer nada.', 'Aposentou-se numa sexta. Na segunda, acordou na hora de sempre, vestiu a roupa do trabalho e foi comprar pão.', 'Depois de se aposentar, nunca mais soube que dia era. Perguntava na padaria.', 'Aposentou-se e continuou com opinião sobre o horário do ônibus, que já não pegava.']));
     if (!js.length && !tails.length && age >= 25) jobS = `Nunca se rendeu ao sistema: não teve um emprego formal sequer. "Sou ${g('empreendedor', 'empreendedora')} de mim mesm${o}", dizia, do sofá.`;
-    paras.push((nEsp ? [eduS, pick(tails.slice(0, nEsp)), jobS] : [eduS, jobS, tails.length ? pick(tails) : '']).filter(Boolean).join(' '));
+    const uma = nEsp ? pick(tails.slice(0, nEsp)) : tails.length ? pick(tails) : '', todas = nEsp > 1 ? tails.slice(0, nEsp) : [];
+    paras.push((nEsp ? [eduS, todas.length ? '' : uma, jobS] : [eduS, jobS, uma]).filter(Boolean).join(' '));
+    if (todas.length || nov.length) paras.push(todas.concat(nov.slice(0, 2)).join(' ')); // quem teve mais de uma vida pública não cabe numa frase só
   } else if (age >= 5) {
     const where = STAGE[e.stage];
     paras.push(where ? `Estava ${where}, e a professora garante: "Ia longe — ou, pelo menos, ia passar de ano."` : age >= 12 ? `Tinha largado a escola e jurava que ia ser ${g('influenciador', 'influenciadora')} digital.` : 'Ainda nem tinha começado a estudar direito, mas já sabia todas as músicas de abertura de desenho.');
+    const nov = foiTambem(G, g); if (nov.length) paras.push(nov.slice(0, 2).join(' '));
   }
   // 3) amor e família
   if (age >= 16) {
@@ -326,18 +364,18 @@ P.obit = (G = B.G) => {
     if (longo && antes) s3.push(`Nunca se casou no papel. Foram ${B.anos(antes.together)} com ${B.first(antes)} e ${longo.together} com ${B.first(longo)}. "Papel amassa", dizia.`);
     else if (antes) s3.push(`Nunca se casou no papel, mas passou ${B.anos(antes.together)} com ${B.first(antes)}. "Papel amassa", dizia.`);
     else if (longo) s3.push(longo.rel === 'noivo' ? `Nunca marcou a data do casamento: foram ${B.anos(longo.together)} com ${B.first(longo)}, e a aliança de noivado nunca saiu do dedo.` : `Nunca se casou no papel. Foram ${B.anos(longo.together)} de namoro com ${B.first(longo)}, e o convite "sai ano que vem".`);
-    else if (fx.mar === 0 && age >= 30) s3.push(pick(['Nunca se casou: "Compromisso, só com a cama", repetia.', 'Nunca se casou e dizia que era por opção — da outra parte também.']));
-    else if (fx.mar === 1 && fx.spouse) s3.push(`Foi casad${o} com ${B.first(fx.spouse)}, que agora herda a senha do Bobflix.`);
-    else if (fx.mar >= 2) s3.push(`Casou-se ${vezes(fx.mar)}${fx.div ? ' e se divorciou ' + vezes(fx.div) : ''} — "otimismo", segundo os amigos.`);
-    else if (fx.mar === 1 && fx.div >= 1) s3.push('Casou-se uma vez, divorciou-se uma vez e jurou "nunca mais" — por escrito, com firma reconhecida.');
-    else if (fx.mar >= 1 && fx.lateSpouse) { const nv = (G.npcs || []).filter(p => ['noivo', 'namorado'].includes(p.rel) && (p.together || 0) >= 1).sort((x, y) => y.together - x.together)[0]; s3.push(nv ? `Ficou viúv${o} de ${B.first(fx.lateSpouse)} e, quando já não esperava nada, abriu espaço no sofá para ${B.first(nv)}.` : `Ficou viúv${o} de ${B.first(fx.lateSpouse)} e nunca mais deixou ninguém mexer no controle remoto.`); }
+    else if (fx.mar === 0 && age >= 30) s3.push(pick(['Nunca se casou: "Compromisso, só com a cama", repetia.', 'Nunca se casou e dizia que era por opção — da outra parte também.', 'Nunca se casou e dormia no meio da cama, com convicção.', 'Nunca se casou. Tinha duas xícaras, para o caso.']));
+    else if (fx.mar === 1 && fx.spouse) { const y = B.first(fx.spouse); s3.push(pick([`Foi casad${o} com ${y}, que agora herda a senha do Bobflix.`, `Deixa ${y}, com quem foi casad${o} e dividia tudo, menos a sobremesa.`, `Deixa ${y}, que já dormiu no meio da cama e não gostou.`, `Foi casad${o} com ${y}. ${B.gpar(fx.spouse, 'Os dois', 'As duas')} tinham uma conta conjunta e duas versões de como se conheceram.`, `Foi casad${o} com ${y}. A última discussão foi sobre pano de prato, e ${y} diz que ganhou.`])); }
+    else if (fx.mar >= 2) s3.push(`Casou-se ${vezes(fx.mar)}${fx.div ? ' e se divorciou ' + vezes(fx.div) : ''}` + pick([' — "otimismo", segundo os amigos.', '. Usou o mesmo fotógrafo, que no fim já dava desconto.', '. A lista de presentes foi sempre a mesma. Sobraram quatro liquidificadores.']));
+    else if (fx.mar === 1 && fx.div >= 1) s3.push(pick(['Casou-se uma vez, divorciou-se uma vez e jurou "nunca mais" — por escrito, com firma reconhecida.', 'Casou-se uma vez, divorciou-se uma vez e recomendava as duas experiências.', 'Casou-se, divorciou-se e ficou com metade dos pratos. Achava que era a melhor metade.']));
+    else if (fx.mar >= 1 && fx.lateSpouse) { const nv = (G.npcs || []).filter(p => ['noivo', 'namorado'].includes(p.rel) && (p.together || 0) >= 1).sort((x, y) => y.together - x.together)[0]; s3.push(nv ? `Ficou viúv${o} de ${B.first(fx.lateSpouse)} e, quando já não esperava nada, abriu espaço no sofá para ${B.first(nv)}.` : (y => pick([`Ficou viúv${o} de ${y} e nunca mais deixou ninguém mexer no controle remoto.`, `Ficou viúv${o} de ${y} e continuou respondendo "a gente" quando perguntavam como ia.`, `Ficou viúv${o} de ${y} e dormiu até o fim do mesmo lado da cama.`, `Ficou viúv${o} de ${y} e continuou comprando o biscoito de que só ${y} gostava.`, `Ficou viúv${o} de ${y}. Na agenda, o aniversário de ${y} seguiu marcado, com lembrete um dia antes para comprar o presente.`]))(B.first(fx.lateSpouse))); }
     if (fx.partnersN >= 5) s3.push(`Teve ${fx.partnersN} namoros documentados (e outros que a família prefere esquecer).`);
     if (fx.kidsN) {
-      const kAll = (G.npcs || []).filter(p => p.rel === 'filho'), gk = fx.grand;
+      const kAll = (G.npcs || []).filter(p => p.rel === 'filho'), gk = fx.grand, praia = (G.assets || []).some(a => /praia/i.test(a.name)) ? '' : ' (que não existe)';
       const k = fx.kidsN === 1 ? (kAll[0] ? B.gp(kAll[0], 'um filho', 'uma filha') : 'um filho') : `${fx.kidsN} ${kAll.length === fx.kidsN && kAll.every(x => x.g === 'f') ? 'filhas' : 'filhos'}`;
       const gt = gk.length ? (gk.length === 1 ? B.gp(gk[0], ' e um neto', ' e uma neta') : ` e ${gk.length} netos`) : '';
-      s3.push(fx.kidsN === 1 && !gk.length && fx.kidsAlive.length ? `Teve ${k}, ` + pick(['que já perguntou quem fica com a casa de praia (que não existe).', 'que já saiu do grupo da família para resolver a herança com calma.', 'que promete não brigar no inventário. Nem teria com quem.']) : fx.kidsAlive.length ? `Teve ${k}${gt}, ` + pick(['que já disputam quem fica com a casa de praia (que não existe).', 'que já criaram um grupo no zap só para discutir a herança.', 'que prometem não brigar no inventário (ninguém acredita).']) : `Teve ${k}${gt}.`);
-    } else if (fx.kidsN === 0 && age >= 35) s3.push(pick(['Não teve filhos, mas tinha opiniões firmes sobre como criar os dos outros.', 'Não teve filhos: "Meus filhos são minhas plantas", dizia, enquanto elas morriam.']));
+      s3.push(fx.kidsN === 1 && !gk.length && fx.kidsAlive.length ? `Teve ${k}, ` + pick([`que já perguntou quem fica com a casa de praia${praia}.`, 'que já saiu do grupo da família para resolver a herança com calma.', 'que promete não brigar no inventário. Nem teria com quem.', `que achou guardados todos os boletins, inclusive os ruins.`, 'que ficou com a chave, as plantas e a senha do Wi-Fi.']) : fx.kidsAlive.length ? `Teve ${k}${gt}, ` + pick([`que já disputam quem fica com a casa de praia${praia}.`, 'que já criaram um grupo no zap só para discutir a herança.', 'que prometem não brigar no inventário (ninguém acredita).', `que descobriram no velório que ${kAll.concat(gk).every(x => x.g === 'f') ? 'cada uma era a preferida' : 'cada um era o preferido'}.`, 'que contam a mesma história de infância com culpados diferentes.', 'que já dividiram as lembranças e empacaram na panela de pressão.']) : `Teve ${k}${gt}.`);
+    } else if (fx.kidsN === 0 && age >= 35) s3.push(pick(['Não teve filhos, mas tinha opiniões firmes sobre como criar os dos outros.', 'Não teve filhos: "Meus filhos são minhas plantas", dizia, enquanto elas morriam.', `Não teve filhos e era ${g('o convidado', 'a convidada')} que dava o presente barulhento.`, 'Não teve filhos e guardava os brinquedos das visitas numa caixa com etiqueta.']));
     const pet = fx.petsAlive[0];
     if (pet && s3.length < 2) { const sp = String(pet.species || 'pet'); s3.push(`${pet.first}, ${/a$/.test(sp) ? 'a' : 'o'} ${sp.toLowerCase()} da casa, é quem mais vai sentir falta.`); }
     if (s3.length) paras.push(s3.slice(0, 2).join(' '));
@@ -352,21 +390,23 @@ P.obit = (G = B.G) => {
   if (fx.peakFame >= 40) {
     const clips = (G.press && G.press.clips) || [];
     const fol = fx.followers >= Math.max(1000, B.fameAudience(G.fame || 0) * 0.3) ? `Com ${fols(fx.followers)} no Bobogram, ` : 'Famos' + o + ', ';
-    const bestClips = clips.filter(x => x.k === 'm').length ? clips.filter(x => x.k === 'm') : clips;
+    const semVc = clips.filter(x => !YOU.test(x.t)), mom = semVc.filter(x => x.k === 'm'), bestClips = [mom.filter(x => /coroad[oa] r(ei|ainha)|eleit[oa] president|campe(ão|ã) do mundo/i.test(x.t)), mom.filter(x => /campe|Ouro|eleit|president|Prêmio|Boboywood|Copa|especial “|programa “|com o circo/i.test(x.t) && !/ Viu o | viu o /.test(x.t)), mom, semVc, clips].find(a => a.length) || clips;
     s4.push(clips.length ? `${fol}foi manchete ${vezes(clips.length)}. A mais lembrada: "${pick(bestClips).t}".` : `${fol}era reconhecid${o} até na fila do pão.`);
   }
-  if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}${hoje(nw, G)}${(G.npcs || []).some(p => p.alive && /^(filho|neto|conjuge|irmao|mae|pai|sobrinho)$/.test(p.rel)) ? ', que os herdeiros prometem dividir "sem briga" (o advogado riu)' : ' e nenhum herdeiro. O advogado perguntou duas vezes'}.`);
-  else if (nw < -1000) s4.push(`Deixa dívidas de ${money(-nw)}${hoje(-nw, G)} e um carnê das Casas Bobo em aberto.`);
+  if (fx.real >= 1e6) s4.push(`Deixa um patrimônio de ${money(nw)}${hoje(nw, G)}${(G.npcs || []).some(p => p.alive && /^(filho|neto|conjuge|irmao|mae|pai|sobrinho)$/.test(p.rel)) ? pick([', que os herdeiros prometem dividir "sem briga" (o advogado riu)', ' e uma coleção de sacolas dentro de sacola. Sobre as sacolas ainda não houve acordo', '. A família soube do valor pelo jornal', '. Primos de terceiro grau já ligaram para saber se estava tudo bem']) : ' e nenhum herdeiro. O advogado perguntou de novo'}.`);
+  else if (nw < -1000) s4.push(`Deixa dívidas de ${money(-nw)}${hoje(-nw, G)} ${pick([' e um carnê das Casas Bobo em aberto', ' e três cobradores que mandaram flores', '. O gerente do banco esteve no velório e não tocou no assunto'])}.`);
   const fw = m => String(m.tg).split(' ')[0], np = t => String(t).replace(/\s*\([^)]*\)\s*$/, '');
-  const fts = feats.filter(m => !['⛓️', '🌠'].includes(m.icon) && (ICW[m.icon] ?? 3) >= 6 && !YOU.test(m.tg)).filter((m, i, a) => a.findIndex(x => fw(x) === fw(m) || (/Carnaval/.test(x.tg) && /Carnaval/.test(m.tg))) === i).slice(0, 2).sort((a, b) => a.age - b.age);
-  if (s4.length < 2 && fts.length === 2 && age >= 14) s4.push(`Entre os grandes momentos: ${lcM(np(fts[0].tg))} (aos ${fts[0].age}) e ${lcM(np(fts[1].tg))} (aos ${fts[1].age}).`);
-  if (s4.length < 2 && G.karma >= 85) s4.push('Doava sangue, ajudava velhinhas a atravessar a rua e devolvia troco errado.');
-  else if (s4.length < 2 && G.karma <= 15) s4.push('Furava fila, estacionava em vaga de idoso e nunca devolveu um pote de sorvete emprestado.');
+  const ja = paras.join(' '), fts = feats6.filter(m => !['⛓️', '🌠'].includes(m.icon) && icw(m) >= 6 && !YOU.test(m.tg) && !OUTRO(m.tg) && !ja.includes(np(m.tg)) && !DITO.some(([a, b]) => a.test(m.tg) && b.test(ja))).filter((m, i, a) => a.findIndex(x => fw(x) === fw(m) || (/Carnaval/.test(x.tg) && /Carnaval/.test(m.tg))) === i).sort((a, b) => TIME.test(a.tg) - TIME.test(b.tg)).slice(0, 2).sort((a, b) => a.age - b.age);
+  if (s4.length < 2 && fts.length === 2 && age >= 14) s4.push(`Entre os grandes momentos: ${fez(np(fts[0].tg))} (aos ${fts[0].age}) e ${fez(np(fts[1].tg))} (aos ${fts[1].age}).`);
+  if (s4.length < 2 && G.karma >= 85) s4.push(pick(['Doava sangue, ajudava velhinhas a atravessar a rua e devolvia troco errado.', 'Devolvia o carrinho do mercado até na chuva.', 'Segurava a porta do elevador até para quem ainda estava na rua.']));
+  else if (s4.length < 2 && G.karma <= 15) s4.push(pick(['Furava fila, estacionava em vaga de idoso e nunca devolveu um pote de sorvete emprestado.', 'Apertava o botão de todos os andares e descia no segundo.', 'Pedia uma batata frita, "só uma", e comia metade.']));
   if (!s4.length && fx.earned > 0 && age >= 18) s4.push(`Ao longo da vida, ganhou ${money(fx.earned)} — o equivalente a ${B.num(Math.max(1, Math.round(fx.earned / (8 * cpi))))} coxinhas.`);
   if (s4.length) paras.push(s4.slice(0, 2).join(' '));
   // 5) fecho
   const s5 = [];
-  if (dreamDef && age >= 14) s5.push(`Sonhava em ${dream} — ${G.dreamDone ? 'e conseguiu, aos ' + B.anos(G.dreamDone) + '.' : pick(['mas deixou para a próxima encarnação.', 'mas a vida tinha outros planos (e boletos).', 'mas ficou só no quadro dos sonhos colado na geladeira.'])}`);
+  if (dreamDef && dreamDef.id === 'amor' && !G.dreamDone && fx.mar > 0) s5.push('Sonhava em encontrar o amor da vida. Casou enquanto procurava.');
+  else if (dreamDef && dreamDef.id === 'rico' && !G.dreamDone && nw >= 1e6) s5.push(`Sonhava em ${dream}. Ficou, numa época em que um milhão já não impressionava a padaria.`);
+  else if (dreamDef && age >= 14) s5.push(`Sonhava em ${dream} — ${G.dreamDone ? 'e conseguiu, aos ' + B.anos(G.dreamDone) + '.' + pick(['', ' Na semana seguinte, já estava reclamando do preço do tomate.', ' Contou no portão, com a mão no peito. A rua já sabia.']) : pick([...(age >= 30 ? ['mas respondia "ano que vem" com uma convicção que dava gosto.', 'e chegou a comprar a pasta para guardar os documentos.', 'mas sempre aparecia uma louça.'] : []), 'mas deixou para a próxima encarnação.', 'mas a vida tinha outros planos (e boletos).', 'mas ficou só no quadro dos sonhos atrás da porta do guarda-roupa.'])}`);
   s5.push(`${F} ${causeClause(G, cause)} aos ${age < 1 ? 'poucos meses de vida' : B.anos(age)}, ${emC(city)}.`);
   if (age < 14) s5.push(pick(['A despedida será na escola, com balões e o lanche favorito de ' + F + '.', 'Os amigos da rua vão soltar pipa em homenagem.']));
   else {
@@ -396,7 +436,7 @@ P.obit = (G = B.G) => {
   if (B.trait('ansioso')) qa(2, 'Será que eu deixei o gás ligado?');
   if (fx.kidsN >= 3) qa(2, 'Quem mexeu no meu controle remoto?');
   if (age < 14) qa(4, 'Só mais cinco minutinhos!');
-  ['Só vou ali e já volto.', 'Tá, mas e o pão de queijo?', 'Eu avisei que isso não ia dar certo.', 'Ninguém me avisou que era pra levar a vida a sério.'].forEach(t => qa(1, t));
+  ['Só vou ali e já volto.', 'Tá, mas e o pão de queijo?', 'Eu avisei que isso não ia dar certo.', 'Faltou avisar que era pra levar a vida a sério.', 'Deixa que eu levo.', 'Depois eu vejo isso.', 'Já comeu?', 'Eu só vim olhar.'].forEach(t => qa(1, t));
   let qr = R() * Q.reduce((t, q) => t + q.w, 0), quote = Q[Q.length - 1].t;
   for (const q of Q) { qr -= q.w; if (qr <= 0) { quote = q.t; break; } }
   const qYear = G.birthYear + Math.max(age >= 15 ? 15 : 0, Math.floor(R() * Math.max(1, age)));
@@ -406,7 +446,7 @@ P.obit = (G = B.G) => {
   const ads = [];
   const ad = (w, t) => ads.push({ w, t });
   const sk = G.skills || {};
-  ad(1.6, `Vende-se: coleção de figurinhas de ${F}, faltando só a dourada (ninguém nunca tirou). Tratar com a família.`);
+  ad(1, `Vende-se: coleção de figurinhas de ${F}, faltando só a dourada (existe, dizem). Tratar com a família.`);
   const car = (G.assets || []).find(a => a.kind === 'carro');
   if (car) ad(2, `Vende-se: ${car.name}. ${g('Dono cuidadoso', 'Dona cuidadosa')}: nunca passou dos 80 km/h (o radar discorda).`);
   const house = (G.assets || []).find(a => a.kind === 'casa');
@@ -416,16 +456,23 @@ P.obit = (G = B.G) => {
   if ((sk.violao || 0) >= 30) ad(2, `Vende-se: violão de ${F}. Só toca três acordes, mas toca com emoção.`);
   else if ((sk.piano || 0) >= 30) ad(2, `Vende-se: piano de ${F}. Desafinado só no dó (e no ré, e no mi).`);
   if (nw < -1000) ad(3, `Procura-se: herdeiro corajoso para assumir as dívidas de ${F}. Paga-se em pão de queijo.`);
-  if (G.job) { const jt = B.jobTitle(); if (jt && jt !== '—') ad(2, `Precisa-se: ${lc1(jt)} para a vaga deixada por ${F}. Requisito: aguentar o chefe.`); }
+  if (G.job) { const jt = B.jobTitle(); if (jt && jt !== '—') ad(2, `Precisa-se: ${lc1(jt)} para a vaga deixada por ${F}. ${G.cx && G.cx.on && G.cx.df ? 'Requisito: mandar no cachorro, que nunca obedeceu.' : pick(['Requisito: aguentar o chefe.', 'A cadeira já vem regulada.', 'Café incluso. O café é fraco.'])}`); }
   if ((f.books || 0) >= 5) ad(1.5, `Doa-se: ${f.books} livros de ${F}, quase todos com a orelha dobrada na página 12.`);
   if ((f.trips || 0) >= 3) ad(1.5, `Vende-se: mala de viagem com ${f.trips} viagens nas costas. A rodinha range, mas chega.`);
   if (fx.kidsN >= 3) ad(2, `Doa-se: berço que já embalou ${fx.kidsN} filhos de ${F}. Marcas de mordida de brinde.`);
   if (fx.mar >= 1) ad(1.5, `Vende-se: ${g('terno de casamento', 'vestido de noiva')} de ${F}, usado ${fx.mar === 1 ? 'uma única vez' : 'em ' + fx.mar + ' casamentos'}.`);
+  for (const x of novo('anuncios', G, g) || []) ad(x[0], x[1]);
   if (fx.peakFame >= 40) ad(2, `Vende-se: autógrafo de ${F}. Valorizou 300% desde ontem.`);
   if (f.escaped) ad(2.5, `Vende-se: colher que ${F} usou para cavar um túnel. Pouco uso, muita história.`);
   else if (fx.jailYears > 0) ad(1.5, `Doa-se: uniforme laranja de ${F}. Tamanho único, cheirinho de saudade.`);
   if (age < 14) { ad(2, `Vende-se: bicicleta de ${F}, com rodinhas e muitas histórias.`); ad(1.5, `Doa-se: coleção de cards de Bobomon de ${F}. Os brilhantes, não.`); }
   else {
+    const ay = Math.max(G.birthYear + 14, G.year - 1 - Math.floor(R() * 20));
+    ad(1, `Perdeu-se: a furadeira que ${F} emprestou em ${ay}. Quem está com ela sabe.`);
+    if (age < 25) { ad(1, `Procura-se: o outro pé das meias de ${F}. A família tem dezenove primeiros.`); ad(1, `Devolvem-se: três moletons que ${F} pegou emprestados. Um deles tem nome na gola.`); }
+    if (age >= 25) { ad(1, `Doam-se: catorze chaves de ${F}. Nenhuma abre nada na casa.`); ad(1, `Procura-se: a receita de ${F}. A que ficou com a vizinha está sem um ingrediente.`); ad(1, `Devolve-se: a travessa que ${F} pegou emprestada em ${ay}. A família não sabe de quem é.`); ad(1, `Doam-se: carregadores de ${F}, todos de aparelhos que não existem mais.`); }
+    if (age >= 25) { ad(1, `Vende-se: bicicleta de ${F}. Andou duas vezes, as duas em janeiro.`); if ((sk.violao || 0) < 30) ad(1, `Vende-se: violão de ${F}, com a revista “Aprenda em dez dias” aberta no terceiro dia.`); }
+    if (age >= 55) { ad(1, `Vaga: quarto lugar na mesa de dominó, que era de ${F}. É preciso saber perder.`); ad(1, `Vende-se: rádio de pilha de ${F}. Pega uma estação só, mas pega bem.`); }
     ad(1, `Compra-se: senha do Wi-Fi de ${F}. Ninguém nunca soube.`);
     ad(1, `Troca-se: 37 potes de sorvete com feijão dentro, herança de ${F}, por qualquer coisa.`);
     ad(1, `Leilão: a air fryer de ${F}. Lance inicial de ${money(Math.round(300 * cpi))}; herdeiros já brigam.`);
@@ -438,11 +485,13 @@ P.obit = (G = B.G) => {
     chosen.push(ads.splice(i, 1)[0].t);
   }
 
-  // tempo e horóscopo
-  const weather = `${city}: ${pick(['céu nublado com 90% de chance de saudade', 'sol entre nuvens e pancadas de fofoca à tarde', 'garoa fina de lágrimas pela manhã', 'tempo seco, igual ao humor do síndico', 'frente fria vinda do grupo da família', 'chuva de "meus pêsames" no zap ao longo do dia', 'neblina forte — ninguém lembra onde estacionou o carro'])}. Mínima de ${8 + Math.floor(R() * 14)}°C; máxima de "${pick(['que calor, hein', 'derrete o asfalto', 'pede um ventilador', 'mais quente que fofoca de velório'])}".`;
+  // tempo e horóscopo (a mínima respeita o clima da cidade: em Teresina ninguém amanhece com oito graus)
+  const fic = B.sys.cidades && B.sys.cidades.info ? B.sys.cidades.info(city) : null;
+  const tMin = fic ? (fic.cl === 'quente' || fic.r === 'Norte' ? 21 : fic.cl === 'frio' ? 7 : 12) : B.sys.travel && B.sys.travel.frio && B.sys.travel.frio(G) ? 2 : 11;
+  const weather = `${city}: ${pick(['céu nublado com 90% de chance de saudade', 'sol entre nuvens e pancadas de fofoca à tarde', 'garoa fina de lágrimas pela manhã', 'tempo seco, igual ao humor do síndico', 'frente fria vinda do grupo da família', 'chuva de "meus pêsames" no zap ao longo do dia', 'neblina forte — estacionamento vira caça ao tesouro', 'chuva às cinco, na hora em que todo mundo estendeu a roupa', 'sol de manhã, sol de tarde e alguém dizendo que vai chover', 'céu limpo, do tipo que a família chama de dia de lavar cortina', 'vento fraco, suficiente para levar um chapéu e nenhuma dívida'])}. Mínima de ${tMin + Math.floor(R() * (tMin > 15 ? 6 : 10))}°C; máxima de "${pick(['que calor, hein', ...(tMin > 6 ? ['derrete o asfalto', 'pede um ventilador'] : []), 'mais quente que fofoca de velório', 'deixa a janela aberta', 'leva um casaco, por via das dúvidas', 'a de ontem, com mais reclamação'])}".`;
   const sign = me.sign && me.sign[0];
-  const horo = sign ? `${sign}: dia péssimo para ${F}. Para os demais nativos, tudo ótimo.` : `Horóscopo: dia péssimo para ${F}. Para o resto, tudo ótimo.`;
-  const moon = pick(['Lua minguante, igual à conta bancária de todo mundo.', 'Lua cheia (de opinião).', 'Lua nova, mas com cara de usada.']);
+  const horo = sign ? `${sign}: ` + pick([`dia péssimo para ${F}. Para os demais nativos, tudo ótimo.`, `os astros pedem calma, e pedem desculpa a ${F}.`, `a coluna de ontem prometia um ótimo fim de semana para ${F}. A redação lamenta.`, ...(age >= 14 ? ['semana boa para viagens longas. Não era bem isso.', `hoje não é dia de começar nada. ${F} concorda.`, `número da sorte, ${7 + Math.floor(dd / 2)}. ${F} jogava sempre em outro.`] : [])]) : `Horóscopo: dia péssimo para ${F}. Para o resto, tudo ótimo.`;
+  const moon = pick(['Lua minguante, igual à conta bancária de todo mundo.', 'Lua cheia (de opinião).', 'Lua nova, mas com cara de usada.', 'Lua cheia. Os cachorros da rua confirmam.', 'Lua nova. Não dá para ver, mas a redação acredita.', 'Lua minguante. A conta de luz, crescente.', 'Lua crescente. O motivo está sendo apurado.']);
 
   return { paper: paper.n, slogan: paper.s, big: !!paper.big, edition, price, place: city, date, kicker, head, sub, caption, paras, quote, quoteBy, feats, ads: chosen, weather, horo, moon, main };
 };
@@ -583,7 +632,7 @@ P.drawCard = async (G, withAvatar = true) => {
     x.font = `800 26px ${FB}`; x.fillStyle = 'rgba(28,21,48,.7)'; x.fillText(ell(x, s.l.toUpperCase(), w - 30), X + w / 2, Y + 118);
   });
   // momentos marcantes
-  const ms = topMoments(G, 3);
+  const ms = topMoments(G, 3).sort((a, b) => a.age - b.age);
   if (ms.length) {
     x.textAlign = 'center'; x.fillStyle = INK; x.font = `600 34px ${FT}`; x.fillText('Momentos marcantes', CW / 2, 1110);
     x.textAlign = 'left';
@@ -594,10 +643,11 @@ P.drawCard = async (G, withAvatar = true) => {
     });
   }
   // rodapé: bobolife
-  x.textAlign = 'left'; x.font = `700 60px ${FT}`;
-  const w1 = x.measureText('bobo').width, w2 = x.measureText('life').width, sx = (CW - w1 - w2) / 2;
-  x.fillStyle = INK; x.fillText('bobo', sx, 1308);
-  x.fillStyle = TOM; x.fillText('life', sx + w1, 1308);
+  x.textAlign = 'left'; x.font = `700 32px ${FB}`; const w3 = x.measureText(B.ONDE).width + 22; x.font = `700 52px ${FT}`;
+  const w1 = x.measureText('bobo').width, w2 = x.measureText('life').width, sx = (CW - w1 - w2 - w3) / 2;
+  x.fillStyle = INK; x.fillText('bobo', sx, 1312);
+  x.fillStyle = TOM; x.fillText('life', sx + w1, 1312);
+  x.font = `700 32px ${FB}`; x.fillStyle = INK; x.fillText(B.ONDE, sx + w1 + w2 + 22, 1311);
   return cv;
 };
 const slug = s => String(s || 'vida').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'vida';
@@ -630,7 +680,7 @@ P.makeCard = async (G, btn) => {
       html: `<img class="px-cardimg" src="${esc(url)}" alt="${esc('Cartão da vida de ' + B.name(G.me))}"><p class="px-hint">${downloaded ? 'O download deve ter começado. Se não rolou, segure' : 'Segure'} o dedo na imagem (ou clique com o botão direito) para salvar.</p>`,
       choices
     });
-    if (canShare && i === 0) { try { await navigator.share({ files: [file], title: 'Minha vida no BoboLife', text: `${B.name(G.me)} · ${safeTitles(G)[0].n} — vivido no BoboLife` }); } catch (e) { } }
+    if (canShare && i === 0) { try { await navigator.share({ files: [file], text: B.convida(`🪦 ${B.name(G.me)}, ${B.anos(G.me.age)}: ${safeTitles(G)[0].n}.`) }); } catch (e) { } }
   } catch (e) {
     console.error('press card', e);
     if (B.ui && B.ui.toast) B.ui.toast('Não consegui desenhar o cartão.', '⚠️');
@@ -652,11 +702,16 @@ B.DEATH.push({
 // ======================================================================
 // durante a vida: manchetes sobre o jogador (fama >= 40)
 // ======================================================================
-const PRES = { Ganhou: 'ganha', Comprou: 'compra', Lançou: 'lança', Tocou: 'toca', Gravou: 'grava', Inventou: 'inventa', Virou: 'vira', Herdou: 'herda', Adotou: 'adota', Achou: 'acha', Saltou: 'salta', Ajudou: 'ajuda', Venceu: 'vence', Vendeu: 'vende', Escreveu: 'escreve', Perdeu: 'perde', Recebeu: 'recebe', Descobriu: 'descobre', Abriu: 'abre', Assumiu: 'assume', Saiu: 'sai', Fez: 'faz', Foi: 'é', Teve: 'tem', Viu: 'vê', Deu: 'dá', Tirou: 'tira', Começou: 'começa', Estreou: 'estreia', Viajou: 'viaja', Aprendeu: 'aprende', Passou: 'passa', Encontrou: 'encontra', Doou: 'doa', Criou: 'cria', Transformou: 'transforma', Negociou: 'negocia', Reuniu: 'reúne', Escolheu: 'escolhe', Concluiu: 'conclui', Trocou: 'troca', Quebrou: 'quebra', Escalou: 'escala', Sofreu: 'sofre', Renovou: 'renova', Ficou: 'fica', Bateu: 'bate', Entrou: 'entra', Conheceu: 'conhece', Mudou: 'muda', Guardou: 'guarda', Inspirou: 'inspira', Quase: 'quase', Devolveu: 'devolve', Sobreviveu: 'sobrevive', Correu: 'corre', Comeu: 'come', Bebeu: 'bebe', Prometeu: 'promete', Defendeu: 'defende', Ofereceu: 'oferece', Esqueceu: 'esquece', Cresceu: 'cresce', Fugiu: 'foge', Subiu: 'sobe', Dividiu: 'divide', Decidiu: 'decide', Conseguiu: 'consegue', Construiu: 'constrói', Destruiu: 'destrói', Partiu: 'parte', Dirigiu: 'dirige', Cumpriu: 'cumpre', Sumiu: 'some', Desistiu: 'desiste', Assistiu: 'assiste', Investiu: 'investe', Ouviu: 'ouve', Pediu: 'pede', Seguiu: 'segue', Resistiu: 'resiste', Disse: 'diz', Trouxe: 'traz', Veio: 'vem', Pôs: 'põe', Quis: 'quer', 'Aposentou-se': 'se aposenta', 'Casou-se': 'se casa', 'Divorciou-se': 'se divorcia', 'Formou-se': 'se forma', 'Mudou-se': 'se muda' };
+const PRES = { Zerou: 'zera', Levou: 'leva', Respondeu: 'responde', Corrigiu: 'corrige', Desceu: 'desce', Manteve: 'mantém', Ganhou: 'ganha', Comprou: 'compra', Lançou: 'lança', Tocou: 'toca', Gravou: 'grava', Inventou: 'inventa', Virou: 'vira', Herdou: 'herda', Adotou: 'adota', Achou: 'acha', Saltou: 'salta', Ajudou: 'ajuda', Venceu: 'vence', Vendeu: 'vende', Escreveu: 'escreve', Perdeu: 'perde', Recebeu: 'recebe', Descobriu: 'descobre', Abriu: 'abre', Assumiu: 'assume', Saiu: 'sai', Fez: 'faz', Foi: 'é', Teve: 'tem', Viu: 'vê', Deu: 'dá', Tirou: 'tira', Começou: 'começa', Estreou: 'estreia', Viajou: 'viaja', Aprendeu: 'aprende', Passou: 'passa', Encontrou: 'encontra', Doou: 'doa', Criou: 'cria', Transformou: 'transforma', Negociou: 'negocia', Reuniu: 'reúne', Escolheu: 'escolhe', Concluiu: 'conclui', Trocou: 'troca', Quebrou: 'quebra', Escalou: 'escala', Sofreu: 'sofre', Renovou: 'renova', Ficou: 'fica', Bateu: 'bate', Entrou: 'entra', Conheceu: 'conhece', Mudou: 'muda', Guardou: 'guarda', Inspirou: 'inspira', Quase: 'quase', Devolveu: 'devolve', Sobreviveu: 'sobrevive', Correu: 'corre', Comeu: 'come', Bebeu: 'bebe', Prometeu: 'promete', Defendeu: 'defende', Ofereceu: 'oferece', Esqueceu: 'esquece', Cresceu: 'cresce', Fugiu: 'foge', Subiu: 'sobe', Dividiu: 'divide', Decidiu: 'decide', Conseguiu: 'consegue', Construiu: 'constrói', Destruiu: 'destrói', Partiu: 'parte', Dirigiu: 'dirige', Cumpriu: 'cumpre', Sumiu: 'some', Desistiu: 'desiste', Assistiu: 'assiste', Investiu: 'investe', Ouviu: 'ouve', Pediu: 'pede', Seguiu: 'segue', Resistiu: 'resiste', Disse: 'diz', Trouxe: 'traz', Veio: 'vem', Pôs: 'põe', Quis: 'quer', 'Aposentou-se': 'se aposenta', 'Casou-se': 'se casa', 'Divorciou-se': 'se divorcia', 'Formou-se': 'se forma', 'Mudou-se': 'se muda' };
 const PART = /^(Promovid[oa]|Contratad[oa]|Eleit[oa]|Pres[oa]\b|Transferid[oa]|Homenagead[oa]|Abduzid[oa]|Processad[oa]|Convocad[oa]|Demitid[oa]|Condenad[oa]|Premiad[oa]|Indicad[oa])/;
 // minúscula só quando o momento começa com verbo/palavra comum ("Bidu brilhou na TV" fica como está)
 const OU = /^[A-ZÀ-Ý][a-zà-ÿ]{3,}ou$/; // pretérito de verbos em -ar: Estrelou, Recusou, Brilhou
-const YOU = /\b(te|você|Você|seu|sua|teu|tua|contigo)\b/; // momentos escritos em 2ª pessoa não viram manchete
+const OUTRO = t => (/^(?:Alguém|Os?|As?|Uma?) /.test(t) && !/^(?:O poder passou|A última noite no|O maior nome do cartaz)/.test(t)) || /^(\d+ milh|Canal |Boletim )| (voltou depois de|tocou de novo)/.test(t) || B.G.npcs.some(p => p.first && t.startsWith(p.first + ' ')); // quem fez foi outra pessoa: não cabe na lista do que você fez
+const DITO = [[/^Fundou /, /Fundou /], [/^(Descobriu um poder|Virou her)/, /poder inútil|segredo nenhum|ter um poder|de bairro\. A id/], [/^(Foi embora com o circo|Herdou o )/, /trailer 4|na estrada com o/], [/^(Fez a primeira expo|Vendeu o primeiro q)/, /Pintou \d+ quadros/], [/^Zerou /, /Zerou /]]; // o que o obituário já contou lá em cima não volta nos grandes momentos
+const YOU = /(?:^|[^\wÀ-ÿ])(te|[Vv]ocê|seu|sua|teu|tua|contigo)(?![\wÀ-ÿ])/; // momentos escritos em 2ª pessoa não viram manchete
+const TIME = /^Viu o .+ campeão pela primeira vez/;
+// "Bodas de ouro com X" → "comemorou as bodas de ouro com X": o momento contado com verbo, para caber numa frase com outro
+const fez = t => (/^(1º|Primeiro|Segundo|Terceiro) lugar /.test(t) ? 'ficou em ' + lc1(t) : /^O poder passou para /.test(t) ? 'passou o poder' + t.slice(14) : /^A última noite no /.test(t) ? 'fez a' + t.slice(1) : /^O maior nome do cartaz: /.test(t) ? 'teve o maior nome do cartaz, “' + t.slice(24) + '”' : /^Bodas /.test(t) ? 'comemorou as ' + lc1(t) : /^Campeã(o|s)? /.test(t) ? 'foi ' + lc1(t) : /^Casamento d/.test(t) ? 'viu o ' + lc1(t) : /^Formatura d/.test(t) ? 'foi à ' + lc1(t) : /^(Único|Primeiro|Último) (show|gol|prêmio)/.test(t) ? 'fez o ' + lc1(t) : /^(Medalha|Taça) /.test(t) ? 'ganhou a ' + lc1(t) : PART.test(t) ? 'foi ' + lc1(t) : lcM(t));
 const lcM = t => { if (/^(Primeiro|Segundo|Terceiro|Quarto|Quinto|Sexto|Último|Casamento|Título) /.test(t)) return 'o ' + lc1(t); if (/^(Primeira|Segunda|Terceira|Última|Formatura|Medalha|Festa|Viagem) /.test(t)) return 'a ' + lc1(t); const w = String(t).split(' ')[0].replace(/[,.:;!]+$/, ''); return PRES[w] || OU.test(w) || PART.test(t) || /^(Primeir[oa]|Nasceu|Medalha|Festa|Viagem|Canal|Gol|Sonho|Realizou|Concluiu|Mochilão|Fez|Foi|Passou|Ficou|Segund[oa]|Terceir[oa]|Quart[oa]|Quint[oa]|Último|Última|Casamento|Casou-se|Formou-se|Formatura|Aposentou-se|Campeão|Campeã|Título|Disco|Deixou)$/.test(w) ? lc1(t) : t; };
 P.momentHead = (N, t) => {
   t = String(t || '').trim(); let m;
@@ -667,7 +722,7 @@ P.momentHead = (N, t) => {
   const w = t.split(' ')[0].replace(/[,.:;!]+$/, '');
   if ((m = /^Tornou-se (.+)$/.exec(t))) return `${N} agora é ${m[1]}`;
   if (/^[A-Z][a-zà-ÿ]+( e um)? anos da turma/.test(t)) return `${N} comemora ${lc1(t)}`;
-  if (/^Foi [a-zà-ÿ]+r /.test(t)) return `${N} vai${t.slice(3)}`;
+  if (/^Foi (?:embora|[a-zà-ÿ]+r) /.test(t)) return `${N} vai${t.slice(3).replace(' e ficou ', ' e fica ')}`;
   if (PRES[w]) return `${N} ${PRES[w]}${t.slice(w.length)}`;
   if (OU.test(w)) return `${N} ${w.toLowerCase().slice(0, -2)}a${t.slice(w.length)}`;
   if (/^CAMPE/.test(t)) return `${N} é ${t.toLowerCase()}`;
@@ -687,7 +742,7 @@ P.lifeHead = (G = B.G) => {
   const all = G.moments || [];
   const ms = all.slice(Math.min(s.mIdx || 0, all.length)).filter(m => m.age >= age - 1 && m.icon !== '🕯️' && !BORING.test(m.t || '') && !YOU.test(m.t || ''));
   s.mIdx = all.length;
-  ms.sort((a, b) => (ICW[b.icon] ?? 3) - (ICW[a.icon] ?? 3)).slice(0, 2).forEach(m => { const h = P.momentHead(N, ga(G, m.t)); if (h) C.push({ t: h.replace(/[.!]+$/, '') + B.pick(TAILS), k: 'm' }); });
+  ms.sort((a, b) => icw(b) - icw(a)).slice(0, 2).forEach(m => { const h = P.momentHead(N, ga(G, m.t)); if (h) C.push({ t: h.replace(/[.!]+$/, '') + B.pick(TAILS), k: 'm' }); });
   // 2) coisas do diário (este ano e o anterior)
   const lines = (G.log || []).filter(b => b.age >= age - 1).flatMap(b => b.items.map(i => i.t || ''));
   const txt = lines.join(' | ');
@@ -734,9 +789,10 @@ P.lifeHead = (G = B.G) => {
     `Pesquisa revela: ${F} é ${o === 'a' ? 'a famosa' : 'o famoso'} que mais deixa mensagem no vácuo`,
     `${N} tenta passar despercebid${o} de boné e óculos escuros; não funciona`
   ];
+  if (me.age < 18) pool.splice(0, pool.length, ...pool.filter(t => !/harmoniza|3 da manhã|fila do banco|Ubobo/.test(t)));
   if (G.prison) pool.length = 0; // ninguém é flagrado na feira de dentro da cela
   if (pt && !G.prison) pool.push(`${N} e ${B.first(pt)} são ${pt.g === 'f' && isF(G) ? 'flagradas' : 'flagrados'} de mãos dadas na feira`);
-  if (B.kids && B.kids().length && !G.prison) pool.push(`${N} leva os filhos ao parque e é ${o === 'a' ? 'cercada' : 'cercado'} por fãs (e por pombos)`);
+  if (B.kids && B.kids().some(k => k.age <= 12 && !k.away) && !G.prison) pool.push(`${N} leva os filhos ao parque e é ${o === 'a' ? 'cercada' : 'cercado'} por fãs (e por pombos)`);
   if (G.job) pool.push(`${N} chega atrasad${o} ao trabalho e culpa o trânsito; chefe finge acreditar`);
   if (me.age >= 65 && !G.prison) pool.push(`${N} aprende a mandar áudio e não para mais; grupo da família pede socorro`);
   B.shuffle(pool).forEach(t => C.push({ t, k: 'g' }));
@@ -757,7 +813,9 @@ B.on('afterYear', G => {
   // manchete (1 a cada 3–5 anos, se famoso)
   if ((G.fame || 0) < 40 || age < 6) return;
   if (s.next == null) s.next = age + B.rand(0, 2);
-  if (age < s.next) return;
+  // Copa do mundo, coroa e presidência não esperam a vez: saem no jornal no mesmo ano (uma vez cada)
+  const novos = (G.moments || []).slice(Math.min(s.mIdx || 0, (G.moments || []).length)), grande = [[/^CAMPE/, /campe(ão|ã) do mundo/i], [/^Coroad[oa] R/, /coroad[oa] r(ei|ainha)/i], [/^Eleit[oa] president/, /eleit[oa] president/i]].some(([a, b]) => novos.some(m => m.age >= age - 1 && a.test(m.t || '')) && !s.clips.some(c => b.test(c.t)));
+  if (age < s.next && !grande) return;
   s.next = age + B.rand(3, 5);
   const h = P.lifeHead(G);
   if (!h || !h.t) return;

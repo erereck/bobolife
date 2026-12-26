@@ -70,7 +70,7 @@ T.V = {
  cas: 'Feliz em anunciar uma parceria com $q. Sem prazo.', fil: '$q entrou para o time. Ainda sem função definida.', job: 'Feliz em anunciar que agora sou $t. Não sei o que faz. Mas feliz em anunciar.', dem: 'Fui demitid{o|a} hoje. Cinco aprendizados: 1. fui demitid{o|a}.', apo: 'Feliz em anunciar que não tenho mais nada a anunciar.',
  ucs: 'Parabéns a $e pela fusão.', uej: 'Dica para $e, que agora é $t: descubra onde fica a impressora e quem manda nela.', upo: '$e agora é $t. Fui eu que ensinei a usar o grampeador.' },
  ri: {
- f: [['mesa:🎟️🥤', 'RIFA de um liquidificador. Três velocidades, duas funcionando. Corre dia 15.', 'Quero o número 7.', 'Anotado! Dia 15, sem falta.', 'rif'],
+ f: [['mesa:🎟️🥤', 'RIFA de um liquidificador. Tem velocidade média e tufão. Corre dia 15.', 'Quero o número 7.', 'Anotado! Dia 15, sem falta.', 'rif'],
  ['', 'O sorteio da rifa mudou de data por motivo de força maior. (Vendi cinco números.)', 'Quando é, então?', 'Estamos numa fase de transição.'],
  ['', 'Trabalhe de casa comigo! Só preciso de três pessoas. Cada uma só precisa de três pessoas.', 'Isso é uma pirâmide.', 'É um triângulo. A pirâmide é outra firma.'],
  ['mesa:🥡🥡🥡', 'Obrigad{o|a} a quem comprou pote. A quem não comprou: são trezentos potes. Eu durmo entre eles.', 'Quero um.', 'Só vendo o conjunto.'],
@@ -125,7 +125,7 @@ T.V = {
  cas: ['festa:🐢💍', 'Casei com $q. O Sebastião trouxe as alianças. Saiu de casa na terça.'], dem: 'Fui demitid{o|a}. Contei para o Sebastião. Ele parou de mastigar.', apo: 'Me aposentei. O Sebastião mostrou como se faz.', niv: '$i anos. O Sebastião me deu uma folha. Meia folha.',
  ucs: ['festa:🐢🎩', 'Fomos ao casamento de $e. O Sebastião dançou a lenta. As rápidas também, só que lentas.'] },
  ra: {
- f: [['', 'Fila do banco. 2 estrelas. Uma pelo ventilador, uma pela senhora que contou a cirurgia inteira.', 'Você está avaliando a fila?', 'Alguém precisa.'],
+ f: [['', 'Fila do banco. 2 estrelas. Uma pelo ventilador, uma pela senhora que contou a cirurgia, com pausa para suspense.', 'Você está avaliando a fila?', 'Alguém precisa.'],
  ['rua:👕🌬️', 'Vento de ontem à noite. 1 estrela. Não recomendo para quem tem varal.', 'A sua toalha está aqui.', 'Subiu para 2 estrelas.'],
  ['festa:🎂', 'Meu aniversário. 3 estrelas. Bolo ótimo, público de sempre.', 'Eu fui!', 'Você foi metade das estrelas.'],
  ['', 'Exame em jejum. 1 estrela. O café depois: 5.', 'E o resultado?', 'Colesterol, 4 estrelas.'],
@@ -308,7 +308,7 @@ T.ERA = [
 T.NETO = ['$n explicou que ninguém mais usa o Bobogram. Explicou devagar, com a mão no seu ombro.', '“Isso ainda existe?”, perguntou $n, olhando o seu Bobogram. Olhou mais um pouco. “Que calmo.”'];
 T.KID = [
  ['sala:🍼', '$e. Três quilos e duzentos. Chegou reclamando, como todo mundo da família.'], ['festa:🎂', '1 ano! Chorou no parabéns. Eu chorei depois, lavando a forma.'], ['sala:🗣️', 'Primeira palavra: “$k”. Eu esperava outra.'],
- ['noite:🌙', 'Dormiu a noite inteira. Fui ver três vezes se estava tudo bem. Agora está acordad[o|a].'], ['papel:🖍️', 'Perguntei o que era o desenho. “É você.” Tenho sete dedos e estou feliz.'], ['sala:🐄', 'Quatro minutos de silêncio na casa. Fui ver. A parede agora é uma vaca.'],
+ ['noite:🌙', 'Dormiu até as sete, sem escala. Fui ver se estava tudo bem. Fui de novo. Agora está acordad[o|a].'], ['papel:🖍️', 'Perguntei o que era o desenho. “É você.” Tenho sete dedos e estou feliz.'], ['sala:🐄', 'A casa ficou quieta por uns minutos. Fui ver. A parede agora é uma vaca.'],
  ['rua:🎒', 'Primeiro dia de aula. Um de nós chorou. $e já estava lá dentro.'], ['papel:🦷', 'Caiu um dente. A fada só tinha nota alta e ficou de passar no dia seguinte.'], ['mato:📸', '“$e, sorri para a foto.” Esta é a melhor de trinta.'],
  ['festa:🌳🌳🌳', 'Peça da escola. $e é a terceira árvore. A que está acenando.'], ['mesa:✖️', 'Dez anos. Já me corrige na tabuada.'], ['', 'Pediu para eu não postar mais nada. Estou postando que pediu.'], ['mato:📸', 'Doze. Acho que é a última foto antes de ter vergonha de mim. Tremeu. Fui eu.']
 ];
@@ -319,7 +319,7 @@ T.KIDV = { car: ['No telão da festa apareceu a careta de $y. Você não tinha a
 T.K13 = 'A conta era sua fazia nove minutos quando $p marcou você em $i fotos. Duas são de outra criança.';
 T.ML = {
  cur: ['$n respondeu, onze meses depois, àquela curtida das 3h07. Mandou um “👀”. Você está pensando no que responder desde quinta.', '$n curtiu uma foto sua de muitos anos atrás. Às 3h07. Vocês não falaram sobre isso.'],
- com: ['$n respondeu ao seu “bons tempos”: “foram”. Você leu a palavra de vários jeitos.'],
+ com: ['$n respondeu ao seu “bons tempos”: “foram”. Você leu a palavra de vários jeitos.', '$n respondeu ao seu “bons tempos” com uma foto: a mesma, tirada do outro lado.'],
  sog: ['{Seu sogro|Sua sogra} comentou, no almoço, quem tinha curtido a foto {dele|dela}. Foram onze nomes. {Ele|Ela} parou no seu lugar da mesa.', '{Seu sogro|Sua sogra} publicou outra foto e escreveu embaixo: “AGORA VAI TODO MUNDO VER”. Você viu. Curtiu na hora.'],
  fal: ['$n descobriu quem era @capivara_curiosa. Foi o ponto final: “ninguém põe ponto depois de kkk, [pai|mãe]”.'],
  blq: ['$n desbloqueou você. A primeira foto era a sua, dormindo no sofá, de boca aberta. A legenda: “em casa”.'],

@@ -53,7 +53,7 @@ K.caught = (c, extra = '') => new Promise(resolve => {
   if (minor && c.sev <= 2) {
     B.parents().forEach(p => B.bond(p, -12)); B.stat('hap', -6);
     G.record.push({ crime: low(c.t) + ' (menor)', age: G.me.age, years: 0 });
-    return resolve({ t: `${extra}A polícia te pegou e chamou seus pais. Você levou a maior bronca da sua vida e ficou de castigo por meses.`, icon: '🚓', c: 'bad' });
+    return resolve({ t: `${extra}A polícia te pegou e chamou ${B.osPais(1)}. Você levou a maior bronca da sua vida e ficou de castigo por meses.`, icon: '🚓', c: 'bad' });
   }
   if (yrs === 0) { const f = B.price(B.rand(500, 3000)); B.money(-f); return resolve({ t: `${extra}A polícia te pegou! Você pagou multa de ${B.fmt(f)} e prestou serviço comunitário.`, icon: '🚓', c: 'bad' }); }
   B.popup({
@@ -88,13 +88,14 @@ K.commit = async c => {
   if (G.flags.wanted) pc += 0.15;
   // prefixo do minijogo: um texto para quando dá certo e outro para quando a polícia pega (nada de "fechadura aberta como profissional!" e preso em seguida)
   let bonus = '', bonusPego = '';
-  if (c.mini === 'lock') { const r = await B.mini.timing({ title: c.icon + ' ' + c.t, sub: 'Pare o ponteiro na zona verde para abrir a fechadura!', speed: c.sev >= 4 ? 1.7 : 1.2 }); if (r >= 2) { pc -= 0.18; bonus = 'Fechadura aberta como um profissional! '; bonusPego = 'Você abriu a fechadura como um profissional, mas alguém viu tudo. '; } else if (r === 1) pc -= 0.06; else { pc += 0.2; bonus = 'Você fez barulho com a fechadura, mas ninguém apareceu. '; bonusPego = 'Você fez barulho com a fechadura... '; } }
+  if (c.mini === 'lock') { const r = await B.mini.timing({ title: c.icon + ' ' + c.t, sub: 'Pare o ponteiro na zona verde para abrir a fechadura!', speed: c.sev >= 4 ? 1.7 : 1.2 }); if (r >= 2) { pc -= 0.18; bonus = 'Fechadura aberta como um profissional! '; bonusPego = 'Você abriu a fechadura como um profissional, mas alguém viu tudo. '; } else if (r === 1) pc -= 0.06; else { pc += 0.2; bonus = 'Você fez barulho com a fechadura, mas a rua continuou dormindo. '; bonusPego = 'Você fez barulho com a fechadura... '; } }
   if (c.mini === 'simon') { const r = await B.mini.simon({ title: '💻 Invasão', sub: 'Repita a sequência do firewall', rounds: 5 }); if (r >= 5) { pc -= 0.2; bonus = 'Firewall derrubado! '; bonusPego = 'Você derrubou o firewall, mas deixou rastro. '; } else if (r < 3) { pc += 0.25; bonus = 'O firewall te detectou, mas ninguém conferiu o alerta. '; bonusPego = 'O firewall detectou você... '; } }
   B.stat('karma', c.karma);
   B.incFlag('crimes');
   if (B.chance(B.clamp(pc, 0.03, 0.95))) return K.caught(c, bonusPego);
   let loot = B.price(B.rand(c.loot[0], c.loot[1]));
   if (c.id === 'sonegar') loot = Math.round((B.hasJob() ? B.sys.career.salary() : B.price(80000)) * B.randf(0.1, 0.25));
+  if (B.age() < 18) loot = Math.round(loot * 0.15); // quem compra de menor paga merreca
   if (loot) B.money(loot);
   B.stat('hap', B.rand(1, 5));
   if (c.id === 'banco') { B.setFlag('bankRobber'); B.memory('Assaltou um banco', '🏦'); B.fame(5); }
@@ -262,12 +263,12 @@ B.ev({ id: 'p_tunel', min: 14, max: 90, p: 0.08, once: false, prison: true, cond
   choices: [
     { t: 'Fugir junto', fx: G => { if (B.chance(0.35)) { G.prison = null; G.flags.wanted = true; B.setFlag('escaped'); B.memory('Fugiu da prisão por um túnel', '🕳️'); return { t: 'Vocês saíram num bueiro do outro lado da rua. LIBERDADE! (Procurad' + B.o() + ', mas livre.)', c: 'good big' }; } P().left += 3; P().total += 3; return { t: 'O túnel foi dar direto na sala do diretor. +3 anos.', c: 'bad' }; } },
     { t: 'Dedurar o túnel', fx: G => { G.flags.goodBehavior = (G.flags.goodBehavior || 0) + 3; P().respect = B.clamp(P().respect - 30); B.stat('karma', -2); return { t: 'Você ganhou pontos com a direção e um inimigo mortal na cela.', c: 'bad' }; } },
-    { t: 'Fingir que não viu', fx: () => 'Você virou para o lado e continuou dormindo. Ele continua cavando.' }
+    { t: 'Fingir um ronco', fx: () => 'Você virou para o lado e continuou dormindo. Ele continua cavando.' }
   ] });
 B.ev({ id: 'p_carta', min: 12, max: 120, p: 0.15, once: false, prison: true, cond: G => !!G.prison, setup: () => { const p = B.pick(B.npcs(['mae', 'pai', 'filho', 'conjuge', 'melhoramigo', 'irmao', 'avo'])); return p ? { p } : null; }, icon: '✉️',
   fx: (G, c) => { B.stat('hap', 6); B.bond(c.p, 4); return { t: `Você recebeu uma carta ${B.gp(c.p, 'do seu', 'da sua')} ${B.relName(c.p).toLowerCase()}, ${B.first(c.p)}: "${B.pick(['Estamos te esperando aqui fora.', juv() ? 'Mandei um bolo, mas os monitores comeram.' : 'Mandei um bolo, mas os guardas comeram.', 'Se comporta, viu?', 'O cachorro sente sua falta.'])}"`, c: 'good' }; } });
 B.ev({ id: 'p_artesanato', min: 12, max: 120, p: 0.12, once: false, prison: true, cond: G => !!G.prison, icon: '🧺', title: 'Oficina de artesanato',
-  text: 'A prisão abriu uma oficina de artesanato. Dizem que ajuda na remição de pena.',
+  text: () => juv() ? 'A unidade abriu uma oficina de artesanato. Dizem que conta na avaliação.' : 'A prisão abriu uma oficina de artesanato. Dizem que ajuda na remição de pena.',
   choices: [
     { t: 'Fazer tapetes de crochê', fx: G => { B.skill('desenho', 3); if (B.chance(0.4) && P().left > 1) { P().left--; return { t: 'Seus tapetes fizeram sucesso na feira da prisão. Remição: -1 ano!', c: 'good' }; } return B.freshPick('p_tapete', ['Você fez um tapete torto, mas feito com amor.', 'Seu tapete era para ser redondo. Ganhou cantos por conta própria, e ficou melhor.', 'Você errou a conta dos pontos e o tapete virou um gorro. A ala disputou o gorro.']); } },
     { t: 'Esculpir sabonetes', fx: () => { B.skill('desenho', 4); B.stat('hap', 3); return B.freshPick('p_sabonete', ['Você esculpiu um sabonete em formato de pato. Obra-prima.', 'Você esculpiu um sabonete em formato de casa, com portinha. Ninguém teve coragem de usar.', 'Seu sabonete em formato de barco afundou no primeiro banho. O tema era realismo.', 'Você fez um busto do instrutor em sabonete de coco. O nariz ficou generoso, e ele pediu para levar.']); } }

@@ -47,7 +47,7 @@ SO.volta = (G, f = fase(idade(G))) => {
   const s = st(G), V = SO.V[s.r], d = V.f[f - 1], x = (d.s && d.s(G)) || {}, o = { i: 'volta', f }, c = { G, a: x.a || null, v: x.v || {} };
   if (x.a) o.a = x.a.id; if (x.v) o.v = x.v;
   if (f === 5) s.a = SO.atras(G);
-  let t = !s.n && f > 1 ? tx(V.k, c) : frase(s.r + f, V.l[f - 1], c);
+  let t = !s.n && f > 1 ? tx(idade(G) < 18 ? V.k.replace('era criança', 'era menor') : V.k, c) : frase(s.r + f, V.l[f - 1], c);
   if (s.n && f < 5 && !s.m && !G.prison && B.chance(SO.JUNTOS == null ? 0.025 : SO.JUNTOS)) {
     const p = SO.q.vivo(G, ['irmao', 'mae', 'pai', 'filho', 'conjuge', 'neto', 'avo'], q => q.age >= 6 && (q.bond || 0) >= 50);
     if (p) { o.m = p.id; s.m = 1; t = tx('Você sonhou outra vez com ' + NOME[s.r] + '. Na mesma manhã, {a:seu} contou que ' + V.j, { G, a: p }); B.memory(`Teve o mesmo sonho que ${p.first}, na mesma noite`, '💭', p.id); }
@@ -70,7 +70,7 @@ SO.poe = (G, d, x) => {
 };
 const qualquer = G => {
   let P = SO.candidatos(G); if (!P.length) return false;
-  const E = []; while (P.length && E.length < 3) { const x = B.pickW(P, y => y.w); E.push(x); P = P.filter(y => y !== x); }
+  const E = []; while (P.length && E.length < 6) { const x = B.pickW(P, y => y.w); E.push(x); P = P.filter(y => y !== x); }
   const id = B.fresco ? B.fresco('so', E.map(x => x.d.id)) : E[0].d.id, x = E.find(y => y.d.id === id) || E[0];
   return SO.poe(G, x.d, x.x);
 };

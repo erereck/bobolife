@@ -454,7 +454,7 @@ A.cena.mos = (s, e) => {
 // ======================================================================
 A.fx = () => ({ p: [], n: [], tr: 0 });
 A.solta = (fx, k, a, b, c, n, v = 160, g = 420) => { if (fx.p.length > 90) return; for (let i = 0; i < n; i++) { const an = Math.random() * 6.283, q = v * (0.35 + Math.random() * 0.75); fx.p.push({ k, x: a, y: b, vx: Math.cos(an) * q, vy: Math.sin(an) * q - v * 0.35, g, c: Array.isArray(c) ? c[i % c.length] : c, r: 2.4 + Math.random() * 3.4, t: 0, T: 0.45 + Math.random() * 0.4, a: an }); } };
-A.letra = (fx, t, a, b, c, z = 20) => { if (fx.n.length > 7) fx.n.shift(); fx.n.push({ t, x: lim(a, 46, W - 46), y: Math.max(92, b), c, z, u: 0 }); };
+A.letra = (fx, t, a, b, c, z = 20) => { if (fx.n.length > 7) fx.n.shift(); const m = Math.min(W / 2, Math.max(46, String(t).length * z * 0.3 + 6)); fx.n.push({ t, x: lim(a, m, W - m), y: Math.max(92, b), c, z, u: 0 }); };
 A.desenhaFx = (fx, dt) => {
   for (const p of fx.p) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; alfa(1 - p.t / p.T, () => { if (p.k === 'raio') { x.strokeStyle = p.c; x.lineWidth = 2.4; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.vx * 0.05 + p.r, p.y - p.vy * 0.025); x.lineTo(p.x - p.vx * 0.08, p.y - p.vy * 0.08); x.stroke(); } else if (p.k === 'caco') em(p.x, p.y, p.a + p.t * 9, 1, () => P([-p.r * 1.3, 0, 0, -p.r * 1.5, p.r * 1.2, p.r], p.c, 1, 1.4)); else if (p.k === 'bala') em(p.x, p.y, p.a + p.t * 7, 1, () => { P([-9, -4, -9, 4, 9, -4, 9, 4], '#fff', 1, 1.2); C(0, 0, 5, p.c, 1, 1.6); }); else C(p.x, p.y, p.r, p.c, 1, 1.4); }); }
   if (fx.p.length) fx.p = fx.p.filter(p => p.t < p.T);

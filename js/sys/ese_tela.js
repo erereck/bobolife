@@ -26,7 +26,7 @@ const secao = G => {
 };
 ZS.sub = G => { const p = ZS.par(G); if (p) return 'As duas vidas, lado a lado'; const L = (G.zs && G.zs.e) || [], e = L.slice().sort((a, b) => ZS.nota(b, G) - ZS.nota(a, G))[0]; return e ? e.q : ''; };
 if (B.DEATH) B.DEATH.push({ id: 'ese', order: 5, sub: G => ZS.sub(G), html: secao, mount: (el, G) => { el.querySelectorAll('[data-zs]').forEach(b => { b.onclick = () => { B.sfx('tap'); toque(el, G, b); }; }); } });
-const refaz = (el, G) => { el.innerHTML = secao(G); el.querySelectorAll('[data-zs]').forEach(b => { b.onclick = () => { B.sfx('tap'); toque(el, G, b); }; }); };
+const refaz = (el, G) => { el.innerHTML = B.DEATH.find(d => d.id === 'ese').html(G); el.querySelectorAll('[data-zs]').forEach(b => { b.onclick = () => { B.sfx('tap'); toque(el, G, b); }; }); };
 let para = null; // cancela a simulação em andamento
 const toque = async (el, G, b) => {
   const q = b.dataset.zs, n = b.closest('.zs-c').dataset.n, e = (G.zs.e || []).find(x => x.n === n); if (!e || B.G !== G) return;
@@ -84,7 +84,7 @@ B.addMenu('me', { id: 'zs', order: 3, prison: true, space: true, busca: 'e se vi
 const cova = (G, p) => ((B.meta && B.meta.cemetery) || []).find(z => z.name === B.name(G.me) && z.died === p.o.y && z.age === p.o.a);
 const botao = bar => {
   if (!bar || bar.querySelector('#zsVolta')) return;
-  bar.querySelectorAll('.btn').forEach(b => b.classList.remove('primary')); const seg = bar.querySelector('#dSeg'); if (seg) seg.remove();
+  bar.querySelectorAll('.btn').forEach(b => b.classList.remove('primary')); bar.classList.toggle('d3', !!bar.querySelector('#dSeg'));
   const v = document.createElement('button'); v.type = 'button'; v.className = 'btn primary'; v.id = 'zsVolta'; v.textContent = 'Voltar à primeira'; v.onclick = () => { B.sfx('tap'); volta(false); }; bar.insertBefore(v, bar.firstChild);
 };
 const arruma = (G, p) => { // a tela de morte da paralela: volta em primeiro plano, e quem segue por aqui sabe o que deixa

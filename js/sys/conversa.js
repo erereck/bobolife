@@ -278,7 +278,7 @@ const assuntos = c => {
   const poe = (id, via, w, o) => { if (w > 0 && T[id] && podeOuvir(c, id) && !(T[id].fixo && !novoT(c, id))) out.push(Object.assign({ id, via, w: w * (novoT(c, id) ? 1 : 0.12) * B.randf(0.75, 1.25) }, o)); };
   const intimo = fam || amigo || gr === 'aman', aberto = intimo || ['ex', 'conh', 'colega'].includes(gr);
   if (Z.mais) Z.mais(c, poe); // assunto que outro pacote traz (sono.js: contar um sonho)
-  if (c.ch === 'prisao' || c.ch === 'zap0') { if (a >= 12) { poe('z1', 'eu', pa >= 5 ? 6 : 0); poe('z2', 'ela', 6); poe('z3', 'nos', 6); } if (!kid) poe('bm', 'leve', 5); if (intimo) { poe('am', 'nos', 3); poe('lt', 'eu', f.lt === 1 ? 5 : 0); if (!kid) poe('w3', 'nos', 3); } return out; }
+  if (c.ch === 'prisao' || c.ch === 'zap0') { if (a >= 12) { poe('z1', 'eu', pa >= 5 ? 6 : 0); poe('z2', 'ela', 6); poe('z3', 'nos', 6); } if (!kid) poe('bm', 'leve', 5); if (intimo) { poe('am', 'nos', a >= 18 || (fam && gr !== 'par') ? 3 : 0); poe('lt', 'eu', f.lt === 1 ? 5 : 0); if (!kid) poe('w3', 'nos', 3); } return out; }
   if (c.ch === 'marte') { poe('m1', 'eu', 7); poe('m2', 'nos', 7); if (!kid) poe('bm', 'ela', 5); poe('sn', 'leve', 2); return out; }
   if (gr === 'inimigo') { if (a >= 12 && pa >= 12) { poe('i1', 'nos', 6); poe('i2', 'eu', 6); poe('fg', 'leve', 4); } else poe('br', 'nos', 6); return out; }
   if (gr === 'chefe') { poe('c1', 'leve', 5); if (G.job) poe('c2', 'nos', 6); poe('nt', 'leve', f.nt ? 4 : 0); poe('gv', 'eu', f.gv ? 7 : 0); poe('nm', 'eu', f.nm ? 3 : 0); poe('bm', 'ela', 4); return out; }
@@ -314,7 +314,7 @@ const assuntos = c => {
   if (gr === 'colega') { poe('c1', 'nos', 7); }
   if (gr === 'ex') { poe('x1', 'nos', 5); poe('x2', 'leve', 5); poe('x3', 'nos', G.me.age >= 25 ? 4 : 0); }
   // entre vocês
-  if (intimo && gr !== 'sogro' && gr !== 'cunh' && bd >= 45) poe('am', 'nos', gr === 'pai' || c.ge === 'S' ? 4 : 3);
+  if (intimo && gr !== 'sogro' && gr !== 'cunh' && bd >= 45 && (a >= 18 || (fam && gr !== 'par'))) poe('am', 'nos', gr === 'pai' || c.ge === 'S' ? 4 : 3);
   if (v.n) poe('lb', 'nos', 3);
   if ((intimo || gr === 'ex') && a >= 16) { poe('w3', 'nos', bd >= 40 && !kid ? 2.2 : 0); poe('w5', 'nos', pa >= 4 ? 2.4 : 0); poe('w6', 'nos', kid ? 0 : 1.9); }
   if (PAIS.concat('avo').includes(gr)) poe('or', 'nos', 3);
@@ -684,7 +684,7 @@ const DONA = ['Dalva', 'Ivone', 'Marli', 'Jussara', 'Neusa', 'Tereza'];
 Z.rele = id => () => {
   const G = B.G, p = B.npc(id), r = ler(G, id); if (!p) return null; const l = r.l;
   if (!l) return { title: p.first, items: [{ empty: 'Esta conversa não ficou guardada.' }] };
-  const z = l[2] === 'zap' || l[2] === 'marte', de = r.h ? `A última conversa de ${r.h} com você` : 'A última conversa de vocês', nota = p.alive ? '' : r.h ? `${p.first} guardou esta conversa. Agora ela é sua, vista do outro lado.` : 'Ninguém sabia que era a última.';
+  const z = l[2] === 'zap' || l[2] === 'marte', de = r.h ? `A última conversa de ${r.h} com você` : 'A última conversa de vocês', nota = p.alive ? '' : r.h ? `${p.first} guardou esta conversa. Agora ela é sua, vista do outro lado.` : 'Era a última, e parecia uma qualquer.';
   return { title: p.first, top: topo(p.alive ? p : Object.assign({}, p, { alive: true }), `${l[0]} · ${r.h ? 'você tinha ' + B.anos(Math.max(0, r.ha || 0)) : 'você tinha ' + B.anos(l[1])}`) + cena([[2, de + '.'], ...l[3]], z) + (nota ? `<p class="note">${esc(nota)}</p>` : ''), items: r.c ? [{ h: 'Depois' }, { icon: '💬', t: 'Ver o que você escreveu', s: B.num(r.w[0]) + (r.w[0] === 1 ? ' mensagem' : ' mensagens'), go: true, fn: () => { UI().push(cartas(id)); } }] : [] };
 };
 const cartas = id => () => { const G = B.G, p = B.npc(id), r = ler(G, id); if (!p) return null; return { title: p.first, top: topo(p, 'Depois') + cena(r.c || [], true, 1e9, '✓'), items: [] }; };

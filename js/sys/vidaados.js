@@ -220,31 +220,47 @@ const LEMBROU_C = [
   (p, n) => `${B.cap(anos(n))} de casamento com ${F(p)}: vocês reservaram a mesa de sempre, na pizzaria de sempre, e pediram a pizza de sempre. ${F(p)} disse que é exatamente por isso que ainda te aguenta.`,
   (p, n) => `Aniversário de casamento: ${F(p)} ganhou flores e você ganhou um cartão com a letra mais torta do mundo. ${B.cap(anos(n))}. Ninguém está contando. (${Os2(p)} estão contando.)`,
   (p, n) => `Vocês comemoraram ${anos(n)} de ${cas(p)} com jantar em casa e o álbum do casamento aberto na mesa. Riram dos penteados e se emocionaram de novo no discurso do padrinho.`,
-  (p, n) => `${F(p)} te acordou com café na cama pelos ${anos(n)} de casamento. O café estava frio; a intenção, quentíssima.`,
+  (p, n) => `${F(p)} te acordou com café na cama ${n > 1 ? 'pelos ' + anos(n) : 'pelo primeiro ano'} de casamento. O café estava frio; a intenção, quentíssima.`,
   (p, n) => B.age() >= 70 ? `${B.cap(anos(n))} de casamento: ${vcs2(p)} dançaram na sala ao som do rádio, devagarinho. O joelho só reclamou no dia seguinte.` : `${B.cap(anos(n))} de casamento: ${vcs2(p)} saíram pra dançar como no começo. Voltaram cedo, com dor no pé e a sensação de ter vinte anos.`,
-  (p, n) => `Aniversário de casamento com ${F(p)}: vocês trocaram presentes e, por coincidência, compraram a mesma coisa ${umOutro(p)}. ${B.cap(anos(n))} ${jt(p)} dá nisso.`
+  (p, n) => `Aniversário de casamento com ${F(p)}: vocês trocaram presentes e, por coincidência, compraram a mesma coisa ${umOutro(p)}. ${B.cap(anos(n))} ${jt(p)} dá nisso.`,
+  (p, n) => `${B.cap(anos(n))} de casamento com ${F(p)}. Jantaram em silêncio, cada garfo no seu ritmo, e na sobremesa disseram a mesma palavra ao mesmo tempo. Era “café”.`,
+  (p, n) => `${n > 1 ? 'Pelos ' + anos(n) : 'Pelo primeiro ano'} de ${cas(p)}, ${F(p)} mandou gravar a data numa plaquinha. Gravaram o dia errado. Agora vocês comemoram duas vezes.`,
+  (p, n) => `Aniversário de casamento: ${anos(n)}. ${F(p)} fez a receita do primeiro jantar de vocês. Queimou no mesmo lugar.`,
+  (p, n) => `Vocês fizeram ${anos(n)} de ${cas(p)} e passaram a noite discutindo quem falou “oi” primeiro. Não vai ser este ano que se resolve.`,
+  (p, n) => `${F(p)} deixou um bilhete no bolso do seu casaco ${n > 1 ? 'pelos ' + anos(n) : 'pelo primeiro ano'} de casamento: “obrigad${B.gp(p, 'o', 'a')} por fechar a janela”. Você achou a coisa mais romântica do ano.`,
+  (p, n) => `${B.cap(anos(n))} de casamento com ${F(p)}. Vocês foram ao cinema, dormiram os dois últimos terços do filme e concordaram que era bom.`
 ];
 const LEMBROU_N = [
   (p, n) => `${B.cap(anos(n))} de namoro com ${F(p)}: vocês voltaram ao lugar do primeiro encontro. Virou uma farmácia. Tiraram foto na porta mesmo assim.`,
   (p, n) => `Aniversário de ${anos(n)} de namoro: ${F(p)} montou uma playlist com uma música de cada mês de vocês. Tinha três sertanejos, um pagode e o jingle do carro da pamonha.`,
   p => `${F(p)} lembrou do aniversário de namoro antes de você e apareceu com um bolo de pote escrito "nós". Você comeu o "n".`,
-  (p, n) => `Vocês comemoraram ${anos(n)} de namoro com jantar fora e a pergunta de sempre da família: ${p.rel === 'noivo' ? '"E a data do casamento, sai quando?"' : '"E o casamento, sai quando?"'}`
+  (p, n) => `${B.cap(anos(n))} de namoro com ${F(p)}. Vocês releram as primeiras mensagens. Eram muitos pontos de exclamação para duas pessoas tão calmas.`,
+  (p, n) => `${n > 1 ? 'Pelos ' + anos(n) : 'Pelo primeiro ano'} de namoro, ${F(p)} te deu uma cópia da chave de casa num chaveiro de abacaxi. A chave já estava com você. O abacaxi é novo.`,
+  (p, n) => `${F(p)} e você fizeram ${anos(n)} de namoro numa fila de hospital, com um dedo torcido. O dedo era seu, a piada foi ${dele(p)}.`,
+  (p, n) => `Aniversário de namoro, ${anos(n)}: vocês tentaram repetir o primeiro prato que pediram. O restaurante mudou o cardápio, o dono e o ramo.`,  (p, n) => `Vocês comemoraram ${anos(n)} de namoro com jantar fora e a pergunta de sempre da família: ${p.rel === 'noivo' ? '"E a data do casamento, sai quando?"' : '"E o casamento, sai quando?"'}`
 ];
 const ESQUECI = [
-  (p, n, x) => `Você jurou que o aniversário de ${x} era na semana que vem. ${F(p)} te mostrou o calendário da cozinha, com a data circulada em vermelho. Duas vezes. Você levou o jantar, a sobremesa e o prejuízo.`,
+  (p, n, x) => `Você jurou que o aniversário de ${x} era na semana que vem. ${F(p)} te mostrou o calendário da cozinha, com a data circulada em vermelho e uma seta. Você levou o jantar, a sobremesa e o prejuízo.`,
   (p, n, x) => `No aniversário de ${x}, ${F(p)} passou o dia dando dicas: vestiu a roupa boa, acendeu vela, pôs a música de vocês. Você perguntou se tinha faltado luz. Dormiu no sofá.`,
-  (p, n, x) => `Você esqueceu o aniversário de ${x}. ${F(p)} passou o dia respondendo tudo com "tá". Foram três dias de cara feia e um buquê de desculpas.`,
-  (p, n, x) => `Você lembrou do aniversário de ${x} às 23h40, quando viu a cara de ${F(p)}. A floricultura 24 horas do posto salvou o ${x}. Por pouco.`,
-  (p, n, x) => `Você marcou ${B.hasJob() ? 'hora extra' : 'um churrasco com os amigos'} bem no aniversário de ${x}. ${F(p)} não falou nada. Nem precisava: a cara amarrada durou a semana inteira e só desamarrou com um pudim feito por você.`
+  (p, n, x) => `Você esqueceu o aniversário de ${x}. ${F(p)} passou o dia respondendo tudo com "tá". Foi quase uma semana de cara feia e um buquê de desculpas.`,
+  (p, n, x) => `No aniversário de ${x}, você chegou de mão abanando e ${F(p)} abriu a porta de roupa nova. Você elogiou a roupa. Foi pior.`,
+  (p, n, x) => `Você esqueceu o aniversário de ${x} e tentou dizer que era surpresa. ${F(p)} perguntou qual era a surpresa. Era essa.`,
+  (p, n, x) => `Você deu os parabéns a ${F(p)} pelo aniversário de ${x} com nove dias de atraso. ${Ele(p)} agradeceu com nove dias de atraso também.`,  (p, n, x) => `Você lembrou do aniversário de ${x} às 23h40, quando viu a cara de ${F(p)}. A floricultura 24 horas do posto salvou o ${x}. Por pouco.`,
+  (p, n, x) => `Você marcou ${B.hasJob() ? 'hora extra' : 'um churrasco com os amigos'} bem no aniversário de ${x}. ${F(p)} não falou nada. Nem precisava: a cara amarrada durou até sexta e só desamarrou com um pudim feito por você.`
 ];
 const ESQUECEU = [
   (p, n, x) => `${F(p)} esqueceu o aniversário de ${x}. Você fingiu que não ligava e ligou muito. ${Ele(p)} compensou com um jantar no fim de semana e um pedido de desculpas claramente ensaiado.`,
   p => `Desta vez, quem esqueceu a data foi ${F(p)}. Você ganhou um crédito eterno pra usar na próxima discussão. Vai usar.`,
-  (p, n, x) => `${F(p)} esqueceu o aniversário de ${x} e tentou disfarçar: "Eu sabia, só estava esperando a noite." Às 22h, apareceu com uma caixa de bombom comprada às pressas. Valeu pela cara de culpa.`
+  (p, n, x) => `${F(p)} esqueceu o aniversário de ${x} e tentou disfarçar: "Eu sabia, só estava esperando a noite." Às 22h, apareceu com uma caixa de bombom comprada às pressas. Valeu pela cara de culpa.`,
+  (p, n, x) => `${F(p)} esqueceu o aniversário de ${x}, e você resolveu não avisar para ver até onde ia. Foi até quinta.`,
+  (p, n, x) => `No aniversário de ${x}, você pôs a mesa com vela. ${F(p)} perguntou se tinha acabado a luz.`,
+  (p, n, x) => `${F(p)} esqueceu o aniversário de ${x}. Você contou para os amigos, e ${ele(p)} passou a tarde com o celular tremendo em cima da mesa.`
 ];
 const ESQUECERAM = [
   (p, n, x) => `Você e ${F(p)} esqueceram o aniversário de ${x} e só lembraram uma semana depois. Comemoraram com pastel na feira. Empate técnico.`,
-  (p, n, x) => `Ninguém lembrou do aniversário de ${x}: nem você, nem ${F(p)}. Quando perceberam, riram tanto que nem comemoraram. ${B.cap(anos(n))} ${jt(p)} e a mesma memória de peixinho.`
+  (p, n, x) => `Ninguém lembrou do aniversário de ${x}: nem você, nem ${F(p)}. Quando perceberam, riram tanto que nem comemoraram. ${B.cap(anos(n))} ${jt(p)} e a mesma memória de peixinho.`,
+  (p, n, x) => `Foi o aplicativo do banco que lembrou vocês do aniversário de ${x}, com uma oferta de crédito. Aceitaram a lembrança e recusaram o crédito.`,
+  (p, n, x) => `O aniversário de ${x} passou, e o garçom foi quem perguntou se estavam comemorando alguma coisa. Vocês se olharam. Estavam.`
 ];
 const aniversario = (G, p, r) => {
   const cs = casado(p, r), n = cs ? G.year - r.k : G.year - r.n;
@@ -268,7 +284,9 @@ const aniversario = (G, p, r) => {
 const QUASE = [
   p => `Você pôs a aliança de novo no dedo, só por hoje, e foi tomar café na padaria que ${F(p)} adorava.`,
   p => `Você comprou o bolo preferido de ${F(p)} e dividiu com os vizinhos, contando uma história ${dele(p)} pra cada um.`,
-  () => 'Você abriu o álbum do casamento e passou a tarde nele, devagar, página por página.'
+  () => 'Você abriu o álbum do casamento e passou a tarde nele, devagar, página por página.',
+  p => `Você fez o prato de que ${F(p)} gostava e, desta vez, acertou o sal.`,
+  p => `Você contou a alguém, na fila do pão, como conheceu ${F(p)}. A fila esperou a história acabar.`
 ];
 const MARCO_V = [25, 40, 50, 60];
 const marcoViuvo = G => G.npcs.some(p => !p.alive && p.rel === 'conjuge' && st(G).c[p.id] && typeof st(G).c[p.id].k === 'number' && MARCO_V.includes(G.year - st(G).c[p.id].k));
@@ -351,7 +369,7 @@ rotEv({
     const p = c.p, r = c.r, par = apPar(p, r), me = apMe(p, r);
     B.bond(p, 2);
     return { t: fp('apN', [
-      `${F(p)} começou a te chamar de "${me}" e você, sem perceber, passou a responder com "${par}". Pronto: virou oficial. A família finge que não ouve.`,
+      `${F(p)} começou a te chamar de "${me}" e você, sem perceber, passou a responder com "${par}". Pronto: virou oficial. A família pede para usarem só em casa.`,
       `O apelido nasceu num dia qualquer: você chamou ${F(p)} de "${par}" de brincadeira e ${ele(p)} devolveu com "${me}". Nunca mais ${os2(p)} usaram o nome de batismo dentro de casa.`,
       `${F(p)} salvou seu contato no celular como "${me} ❤️". Você salvou o contato ${dele(p)} como "${par}". Agora é assim que ${vcs2(p)} se chamam, até na frente do gerente do banco.`
     ]), c: 'good' };
@@ -385,7 +403,7 @@ rotEv({
     B.bond(p, 2); B.stat('hap', 2);
     return { t: fp('pjN', [
       `Nasceu uma piada interna: ${or}. Desde então, basta alguém dizer "${fr}" para ${vcs2(p)} caírem na risada e o resto da mesa ficar sem entender.`,
-      `Tudo começou com ${or}. Pronto: "${fr}" virou o código secreto de ${vcs2(p)}. Ninguém mais entende; ninguém precisa entender.`,
+      `Tudo começou com ${or}. Pronto: "${fr}" virou o código secreto de ${vcs2(p)}. Para o resto do mundo é grego, e está ótimo assim.`,
       `A frase "${fr}" entrou para o dicionário de ${vcs2(p)}, por causa de ${or}. Basta um olhar e a crise de riso começa.`
     ]), c: 'good' };
   }
@@ -417,7 +435,7 @@ rotEv({
     B.bond(p, 2); B.stat('hap', 1);
     return fp('srN', [
       `Você e ${F(p)} elegeram "${s}" como "a série de vocês". Regra sagrada: episódio novo, só com ${os2(p)} no sofá.`,
-      `Depois de três noites decidindo o que assistir, ${vcs2(p)} começaram "${s}" e não pararam mais. Virou "a série de vocês", com pipoca e pausa pra teoria.`
+      `Depois de uma semana decidindo o que assistir, ${vcs2(p)} começaram "${s}" e não pararam mais. Virou "a série de vocês", com pipoca e pausa pra teoria.`
     ]);
   }
 });

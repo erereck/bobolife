@@ -94,7 +94,7 @@ const MANIA = {
     { ap: ['Advogado do Diabo', 'Advogada do Diabo'], m: 'transforma qualquer aula em debate', t: x => `${ON(x)} propôs um debate e a sala virou tribunal. Você começou de um lado, terminou do outro e ganhou ponto pela "evolução".` }
   ],
   ef: [
-    { ap: 'Queimada', m: 'promete vôlei e dá queimada', t: x => `${ON(x)} prometeu vôlei e deu queimada, pela ${R(3, 9)}ª vez no mês. Você foi eliminad${B.o()} duas vezes e ${ele(x)} chamou isso de "conteúdo".` },
+    { ap: 'Queimada', m: 'promete vôlei e dá queimada', t: x => `${ON(x)} prometeu vôlei e deu queimada, pela ${R(3, 9)}ª vez no mês. Você foi eliminad${B.o()} logo de cara e ${ele(x)} chamou isso de "conteúdo".` },
     { ap: 'Apito', m: 'não tira o apito do pescoço nem na fila do lanche', t: x => `${ON(x)} apitou pra turma fazer fila, apitou pra turma sentar e apitou quando o sinal tocou. O sinal perdeu.` },
     { ap: 'Polichinelo', m: 'resolve qualquer bagunça com 20 polichinelos', t: x => `A turma fez bagunça e ${oN(x)} mandou todo mundo pagar 20 polichinelos. Você pagou 14 e jurou que foram 20.` },
     { ap: 'Cone', m: 'monta circuito com cone, bambolê e corda pra tudo', t: x => `${ON(x)} montou um circuito com cone, bambolê e corda. Você tropeçou no primeiro cone e terminou o resto por puro orgulho.` }
@@ -368,7 +368,7 @@ const ECO_TURMA = [
   ] },
   { ev: ['k_feira_ciencias', 'sc_feira_cultural'], L: [
     T((a, b) => `Na feira, ${F(a)} passou o dia explicando o projeto pros pais dos outros, e ${F(b)} ficou de guarda do lanche. Divisão justa de tarefas, segundo ${F(b)}.`),
-    T((a, b) => `${F(a)} decorou o estande da feira com tanto glitter que a escola inteira saiu brilhando. ${F(b)} ainda acha glitter na mochila.`)
+    T((a, b) => `${F(a)} decorou o estande da feira com tanto glitter que a escola saiu brilhando. ${F(b)} ainda acha glitter na mochila.`)
   ] },
   { ev: ['sc_formatura_9'], L: [
     T((a, b) => `Na foto oficial da formatura do 9º ano, você, ${F(a)} e ${F(b)} saíram de olho fechado. ${quem()} disse que estava ótima e não deixou tirar outra.`),
@@ -376,7 +376,7 @@ const ECO_TURMA = [
   ] },
   { ev: ['k_festa_junina'], br: true, sem: 'sc_quadrilha_par', L: [
     T((a, b) => `Na quadrilha da festa junina, ${F(a)} era seu par e girou pro lado errado. Levou a fila inteira junto, e a plateia aplaudiu como se fosse coreografia.`),
-    T((a, b, ef) => `Na festa junina, você dançou a quadrilha com ${F(a)}, e ${F(b)} errou o "anarriê" três vezes. ${ef ? ON(ef) : 'O professor'} chamou de "improviso". Nota dez no improviso.`),
+    T((a, b, ef) => `Na festa junina, você dançou a quadrilha com ${F(a)}, e ${F(b)} errou todo "anarriê". ${ef ? ON(ef) : 'O professor'} chamou de "improviso". Nota dez no improviso.`),
     T(a => `${F(a)} foi seu par na quadrilha e pisou no seu pé em todo "olha a cobra". No "é mentira", pediu desculpa.`)
   ] }
 ];
@@ -461,7 +461,7 @@ B.ev({
     { t: (G, c) => `Convidar ${oN(c.co)}, da coordenação`, cond: (G, c) => !!c.co, fx: (G, c) => {
       if (B.chance(0.5)) { B.stat('hap', 3); return ok(`${ON(c.co)} aceitou ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'}, com uma condição: nada de boné na foto oficial.`); }
       return `${ON(c.co)} disse que ${c.co.g === 'f' ? 'madrinha' : 'padrinho'} de formatura é coisa de família, mas prometeu aplaudir da primeira fila. Aplaudiu.`; } },
-    { t: 'Ir sem padrinho', fx: () => { B.stat('hap', -1); return 'Você foi sem padrinho e ninguém reparou, porque metade da turma também foi. A outra metade levou a família inteira.'; } }
+    { t: 'Ir sem padrinho', fx: () => { B.stat('hap', -1); return 'Você foi sem padrinho e passou batido, porque metade da turma também foi. A outra metade levou a família inteira.'; } }
   ]
 });
 // o 9º ano dura um ano só e os 14 anos têm muitos popups: se o convite não saiu no sorteio dos eventos,
@@ -481,12 +481,12 @@ B.ev({
     const p = c.p;
     if (!p) {
       if (!c.co) return 'Em vez de um parente, você convidou a tia da cantina pra ser sua madrinha de formatura. Ela chorou mais que você no ensaio.';
-      return `Em vez de um parente, você convidou ${oN(c.co)} pra ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'} de formatura. ${Ele(c.co)} chorou no ensaio e negou depois.`;
+      return `Em vez de um parente, você convidou ${oN(c.co)} pra ser ${c.co.g === 'f' ? 'sua madrinha' : 'seu padrinho'} de formatura. ${Ele(c.co)} treinou o passo na garagem, com a vassoura.`;
     }
     B.bond(p, 5); st().pad = p.id;
     return fresh('es_padrinho3', [
-      T(() => `Convite de ${padNome(p)} da formatura do Ensino Médio: ${seu(p)} ${F(p)} aceitou na hora e já avisou que vai discursar. Ensaiou no almoço de domingo, duas vezes.`),
-      T(() => `${B.cap(seu(p))} ${F(p)} aceitou ser ${padNome(p)} da sua formatura e perguntou o horário três vezes. Mesmo assim, vai chegar na hora do bolo.`),
+      T(() => `Convite de ${padNome(p)} da formatura do Ensino Médio: ${seu(p)} ${F(p)} aceitou na hora e já avisou que vai discursar. Ensaiou no almoço de domingo, até esfriar o arroz.`),
+      T(() => `${B.cap(seu(p))} ${F(p)} aceitou ser ${padNome(p)} da sua formatura e anotou o horário na mão. Mesmo assim, vai chegar na hora do bolo.`),
       T(() => `${B.cap(seu(p))} ${F(p)} topou ser ${padNome(p)} da formatura com uma condição: escolher a música da valsa. Escolheu uma de trinta anos atrás.`)
     ]);
   }
@@ -498,7 +498,7 @@ B.on('year', G => {
   const t = trio(); if (!t.length) return;
   const s = st(), pad = s.pad ? B.npc(s.pad) : null, padV = pad && pad.alive ? pad : null, a = B.pick(t);
   B.log(fresh('es_baile', [
-    T(() => `No baile de formatura, ${F(a)} chorou no discurso${padV ? ` e ${seu(padV)} ${F(padV)}, ${padNome(padV)} da noite, dançou a valsa com a turma inteira` : ' e dançou a valsa com a turma inteira'}. Vocês prometeram se ver toda semana.`),
+    T(() => `No baile de formatura, ${F(a)} perdeu a voz no discurso${padV ? ` e ${seu(padV)} ${F(padV)}, ${padNome(padV)} da noite, dançou a valsa com a turma inteira` : ' e dançou a valsa com a turma inteira'}. Vocês prometeram se ver toda semana.`),
     T(() => `Antes do baile, você e ${F(a)} tiraram a última foto de uniforme no portão da escola.${padV ? ` ${B.cap(seu(padV))} ${F(padV)} segurou o celular e cortou as cabeças. É a foto favorita de vocês.` : ' Saiu tremida, e é a sua favorita.'}`)
   ]));
   B.bond(a, 3);

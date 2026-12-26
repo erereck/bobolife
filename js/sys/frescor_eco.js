@@ -50,7 +50,7 @@ const cena = (id, tipo, d) => {
   });
 };
 cena('caderno', 'viva', { min: 11, i: '📓', dx: 'O caderno esquecido no ônibus', t: 'O caderno no banco', rosto: x => x.a,
-  x: (G, c) => `No ônibus, ${gente(c.x)} de uns ${c.x.a} anos sentou do seu lado, desceu três pontos antes e esqueceu um caderno no banco. Na capa: “${c.x.n}”. O nome, você nunca viu. A letra, já.`,
+  x: (G, c) => `No ônibus, ${gente(c.x)} de uns ${c.x.a} anos sentou do seu lado, desceu antes e esqueceu um caderno no banco. Na capa: “${c.x.n}”. O nome, você nunca viu. A letra, já.`,
   o: [
     { t: 'Descer e correr atrás', fx: (G, c) => { S('hap', 4); S('karma', 3); return ok(`Você alcançou ${c.x.f} na esquina. ${gg(c.x, 'Ele', 'Ela')} agradeceu, olhou para você um segundo a mais e perguntou: “a gente se conhece?”. O ônibus já tinha ido embora, e ninguém soube responder.`); } },
     { t: 'Abrir na última página', fx: (G, c) => { S('hap', 2); return `Na última página tinha uma lista de um item só: “${c.x.sonho || 'pão, pilha, coragem'}”. Você deixou o caderno com o motorista. No ponto final, ${gente(c.x)} já estava esperando.`; } }
@@ -102,7 +102,7 @@ linha('cachorro', 'viva', G => aqui(G) && G.me.age >= 8, x => `Um cachorro velho
 linha('finados', 'morta', G => aqui(G) && G.me.age >= 14, x => `No Dia de Finados, sobrou uma flor. Você deixou no túmulo do lado: “${x.n}, ${x.b}–${x.d}”. No caminho para o portão, voltou e ajeitou a flor.`);
 linha('engano', 'viva', G => aqui(G) && G.me.age >= 12, (x, G) => `Ligaram procurando ${x.n}. Você disse que era engano, desligou e ficou parad${B.o()} no meio da sala, com a impressão de que devia ter anotado o recado.`);
 linha('dedicatoria', 'tanto', G => aqui(G) && G.me.age >= 12, x => `Num livro usado, na primeira página, tinha uma dedicatória: “Para ${x.n}, que vai entender”. Você leu até o fim e entendeu.`);
-linha('foto_turma', 'nova', G => aqui(G) && G.me.age >= 6, x => `Na foto do passeio da escola apareceu ${gente(x)} de outra turma, bem do seu lado, com o braço no seu ombro. Atrás, alguém escreveu os nomes. ${gg(x, 'O dele', 'O dela')} era ${x.n}. Você não lembra de ninguém ali.`);
+linha('foto_turma', 'nova', G => aqui(G) && G.me.age >= 6, x => `Na foto do passeio da escola apareceu ${gente(x)} de outra turma, bem do seu lado, com o braço no seu ombro. Atrás, alguém escreveu os nomes. ${gg(x, 'O dele', 'O dela')} era ${x.n}. Você não lembra de um só nome ali.`);
 
 CF.eco = { CENAS, LINHAS, vidas, escolhe };
 CF.eco.tenta = (G, dir) => {

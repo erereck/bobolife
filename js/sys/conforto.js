@@ -170,7 +170,7 @@ const salva = () => { B.saveMeta(); CF.aplica(); if (B.ui) B.ui.refresh(); };
 const tres = (k, ops, atual, muda) => ops.map((t, i) => ({ t, on: atual === i, fn: () => { muda(i); } }));
 // linha com opções lado a lado: { seg: [{ t, on, fn }] }; fn da linha (busca e robôs) passa para a opção seguinte
 const linha = (icon, t, s, seg, mais) => Object.assign({ icon, t, s, seg, fn: () => { const i = seg.findIndex(x => x.on); seg[(i + 1) % seg.length].fn(); } }, mais);
-const G_AJ = [['tela', 'Tela e leitura'], ['som', 'Som e vibração'], ['jogo', 'Jeito de jogar'], ['dados', 'Sua vida salva'], ['fim', 'Apagar']];
+const G_AJ = [['novo', 'O que mudou'], ['tela', 'Tela e leitura'], ['som', 'Som e vibração'], ['jogo', 'Jeito de jogar'], ['dados', 'Sua vida salva'], ['fim', 'Apagar']];
 const ONDE = { music: 'som', m3_cfg: 'jogo', di_modo: 'jogo', vi_cfg: 'tela' };
 const semVida = d => { try { return [].concat(d.item(B.G || null) || []).map(it => Object.assign(it, { _m: d.id })); } catch (e) { return []; } };
 CF.itens = () => {

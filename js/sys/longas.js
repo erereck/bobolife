@@ -151,6 +151,8 @@ const MISTO = {
   si: ['Na reunião, olhou pela janela e avisou que ia chover.', 'No elevador, segurou a porta como quem segura porteira.', 'No restaurante, perguntou de quem era a galinha.'],
   ob: ['No aeroporto, fez a fila inteira alongar.', 'No aniversário, pesou o bolo.', 'Na escada rolante, ultrapassou pela esquerda e baixou o próprio tempo.']
 };
+const PRE = { fb: ['cn', 'mu'], mu: ['fb'], cn: ['fb'] }; // a primeira frase de cada um depende do outro ofício
+const misto = (k, cs) => fp('mis' + k, MISTO[k].filter((t, i) => !(PRE[k] && PRE[k][i]) || cs.includes(PRE[k][i])));
 const OBJ = { fb: 'uma chuteira', mu: 'um microfone embrulhado em meia', cn: x => { const f = x.F.find(z => z.k === 'gra' && z.pp); return f ? `o figurino ${f.pp}` : 'um bigode falso com etiqueta'; }, pol: 'onze santinhos', tec: 'um apito', com: 'um fone de ouvido do tamanho de um melão', cv: 'um esplendor de penas', ce: 'um aparelho que apitava', em: 'um rolo de etiquetas de preço', si: 'uma muda de couve, viva', ob: 'uma toalha de treino, em estado grave' };
 const MOLD = [
   ['sem', x => x.c.length >= 3, x => `Segunda você ${x.c[0]}. Terça, ${x.c[1]}. Quarta, ${x.c[2]}. Quinta não existiu.`],
@@ -159,7 +161,7 @@ const MOLD = [
   ['for', x => x.cs.length >= 2, x => `No formulário do dentista, em “profissão”, você escreveu ${lista(x.cs.map(k => CAR[k].n(x.G)))}. Sobrou espaço e você completou: “com sono”. Foi o ano em que você ${voce(x, 2)}.`],
   ['hot', x => x.c.length >= 2, x => `Em dezembro acharam três cartões de hotel no seu paletó: um de quando você ${x.c[0]}, um de quando ${x.c[1]} e um que ninguém explica.`],
   ['mot', () => true, x => `Seu motorista leu ${R(9, 14)} livros este ano, todos com o carro ligado, enquanto você ${voce(x)}. Ele recomenda o quarto.`],
-  ['mis', x => x.cs.length >= 2, x => `${(x.S.mi = x.S.mi || B.shuffle(x.cs.slice()).slice(0, 2).map(k => fp('mis' + k, MISTO[k])).join(' '))} Fora isso, você ${voce(x)}.`],
+  ['mis', x => x.cs.length >= 2, x => `${(x.S.mi = x.S.mi || B.shuffle(x.cs.slice()).slice(0, 2).map(k => misto(k, x.cs)).join(' '))} Fora isso, você ${voce(x)}.`],
   ['ele', x => x.cs.includes('fb') && x.cs.length >= 2, x => `Num mesmo elevador, um senhor te conhecia do gol, a filha dele te conhecia ${x.cs.includes('mu') ? 'do refrão' : 'da televisão'} e a neta achou que você consertava o elevador. Você ${voce(x)}. O elevador também parou.`],
   ['mal', x => x.cs.length >= 2, x => `Na alfândega, abriram a sua mala: ${lista(x.cs.slice(0, 3).map(k => (typeof OBJ[k] === 'function' ? OBJ[k](x) : OBJ[k])))}. O fiscal perguntou a sua profissão e a fila atrás sentou. Você ${voce(x, 2)}.`],
   ['par', x => !!x.P, x => `${x.P.first} pôs uma foto sua na geladeira, para não estranhar quando você chega. Embaixo, a lista das faltas justificadas: ${voce(x)}.`],
@@ -182,7 +184,7 @@ const MOLC = [
   ['csem', x => x.c.length >= 3, x => `Segunda você ${x.c[0]}. Terça, ${x.c[1]}. Quarta, ${x.c[2]}. Quinta não existiu.`],
   ['cmae', x => !!x.M, x => `${cap(suaMae(x.M))} tentou explicar à vizinha o que você faz da vida: ${voce(x)}. A vizinha perguntou se você já pensou em descansar.`],
   ['cfor', x => x.cs.length >= 2, x => `No cadastro da farmácia, em “profissão”, você escreveu ${lista(x.cs.map(k => CAR[k].n(x.G)))}. O sistema aceitou só a primeira. Foi o ano em que você ${voce(x, 2)}.`],
-  ['cmis', x => x.cs.length >= 2, x => `${(x.S.mi = x.S.mi || B.shuffle(x.cs.slice()).slice(0, 2).map(k => fp('mis' + k, MISTO[k])).join(' '))} Fora isso, você ${voce(x)}.`],
+  ['cmis', x => x.cs.length >= 2, x => `${(x.S.mi = x.S.mi || B.shuffle(x.cs.slice()).slice(0, 2).map(k => misto(k, x.cs)).join(' '))} Fora isso, você ${voce(x)}.`],
   ['cpor', x => x.cs.length >= 2, x => `Um guarda pediu para abrir o seu porta-malas: ${lista(x.cs.slice(0, 3).map(k => (typeof OBJ[k] === 'function' ? OBJ[k](x) : OBJ[k])))}. Ele fechou devagar e desejou boa viagem. No ano, você ${voce(x, 2)}.`],
   ['cpar', x => !!x.P, x => `${x.P.first} deixou um bilhete na geladeira: “jantar às oito, se você existir”. Naquele ano, você ${voce(x)}.`],
   ['ccri', x => !!x.K, x => `Na escola, ${x.K.first} desenhou a família e pôs você saindo pela porta. A professora elogiou o movimento. No ano, você ${voce(x)}.`],
@@ -261,6 +263,7 @@ const funde = LG.funde = G => {
   if (S.sc) txt = SECO[S.s % SECO.length](x);
   if (N.length === 2 && !S.nv && !novoA && (tg + limpa(resto[0].o || '')).length < 420) txt = (resto[0].ti && !(resto[0].o || '').includes(resto[0].ti) ? resto[0].ti + (/[?…]$/.test(resto[0].ti) ? ' ' : ': ') : '') + limpa(resto[0].o || '') || txt; // só duas coisas: as duas frases, inteiras
   if (S.nv || novoA) { S.nv = 1; const a = s.a; txt = `Dois compromissos marcaram a mesma hora e nenhum cedeu. Você contratou ${a.n}, que anda com um caderno de capa dura e não sorri antes das dez. Este ano, você ${voce(x)}.`; }
+  if (B.sys.exterior) txt = B.sys.exterior.tr(txt);
   const v = N.reduce((a, f) => a + (f.v || 0), 0), le = F.filter(f => f.k === 'leao').pop(), fim = ((anoS = S), v > 0 && (le || S.s % 2)) ? FIM_V[S.s % FIM_V.length](B.fmt(v), le && le.v, A) : ''; anoS = null;
   const partes = (S.s % 3 === 0 && !S.sc) || S.nv ? [txt, tg] : [tg, txt];
   if (S.ft == null && N.length >= 4 && livre(G)) S.ft = falta(G, x, N.length) || isca(G, A) || '';
@@ -276,7 +279,7 @@ B.on('year', G => {
 }, -999);
 // quem tem muita vida tem pouco espaço: antes de o ano aparecer na tela, a notícia solta que não muda nada dá lugar ao que ainda vem
 const cheia = G => ativas(G).length >= 2 || ((G.lg && G.lg.a) && ativas(G).length >= 1) || extras(G).length + ativas(G).length >= 3;
-const LEVE = i => !i.k && !i.f && !i.lg && !i.c && !/R\$|→|⟨|\d{4}:/.test(i.t) && !/^(🎂|💳|🦁|🏷️|📝|🎯|🧬|📦|🕯️|🌳|🔮)/.test(i.t);
+const LEVE = i => !i.k && !i.f && !i.lg && !i.c && !/R\$|→|⟨|\d{4}:/.test(i.t) && !/^(🎂|💳|🦁|🏷️|📝|🎯|🧬|📦|🕯️|🌳|🔮|👑)| se casou com |completou 18|foram morar junt|vai morar |se aposentou|contratou |mandato de /.test(i.t);
 const apara = G => {
   if (!B.enxuto() || G.dead || !cheia(G)) return; const b = bloco(G); if (!b) return; const alvo = 7 - ((G.yr && G.yr.npop) || 0) - (b.items.some(i => i.lg) ? 0 : 1);
   for (let k = b.items.length - 1; k >= 0 && b.items.length > alvo; k--) if (LEVE(b.items[k])) b.items.splice(k, 1);
@@ -531,7 +534,7 @@ const view = () => {
   let top = '';
   if (a) top += `<div class="lg-ag"><span aria-hidden="true">${B.avatar ? B.avatar({ id: 'lg' + a.b, first: a.n, g: a.g, age: idAg(G, a), av: a.av || (a.av = (v => ({ skin: v.skin, hair: v.hair, style: v.style, eye: v.eye, glasses: true }))(B.avGen())), alive: true }) : ''}</span><div><h4>${esc(a.n)}</h4><p>${a.fim ? 'Aposentadoria merecida. Ainda liga no dia 14.' : `Cuida da sua agenda desde ${a.y0}. ${esc(compro(G))}`}</p></div></div>`;
   if (s.cd && L.length) top += paginaHtml(G, L, a ? `O caderno de ${a.n}` : 'O caderno', ab.length ? `${ab.length === 1 ? 'Falta uma' : `Faltam ${ab.length}`}. Dá para riscar uma por ano.` : 'Nada em aberto.');
-  else if (a && L.length) items.push({ note: `${a.n} anda com um caderno de capa dura. Você perguntou o que tem dentro. “Ainda não terminei”, disse.` });
+  else if (a && L.length) items.push({ note: `${esc(a.n)} anda com um caderno de capa dura. Você perguntou o que tem dentro. “Ainda não terminei”, disse.` });
   if (s.cd && ab.length) { items.push({ h: 'Refazer o que faltou' }); ab.slice(0, 12).forEach(l => { const p = pes(G, l), m = p && !p.alive; items.push({ icon: FALTAS[l[1]].i, t: cap(faltaN(l)), s: ja ? 'No ano que vem' : m ? `${l[3]} não está mais aqui. Dá para ir assim mesmo` : p ? `${l[3]}, ${B.anos(p.age)} hoje` : `De ${l[0]}`, dis: ja, fn: ja ? null : () => UI().act(() => riscar(G, l)) }); }); }
   const vis = Object.keys(OB).filter(k => podeOb(G, k)), tem = Object.keys(obras(G)).filter(k => OB[k]);
   if (vis.length || tem.length) items.push({ h: 'O que dá para fazer com esse dinheiro' });

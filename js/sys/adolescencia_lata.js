@@ -51,7 +51,7 @@ const PA = {
     r: (G, c) => { const j = prof(c.p); return !j ? 'Leu, riu e disse que ninguém avisou que precisava de diploma.' : /^aposentad/.test(j) ? 'Está {pf}. “Agora vai”, disse.' : B.pick(['Hoje é {pf}. “Quase”, disse.', 'Hoje é {pf}. Leu duas vezes e disse que ainda dá tempo.']); },
     m: (G, c) => (prof(c.p) && !/^aposentad/.test(prof(c.p)) ? 'Foi {pf}. {a} disse que combinava mais.' : 'Ninguém disse nada por um tempo.') },
   vcasa: { w: () => 3, f: () => 'Aposto que {eu} casa antes de mim.', r: (G, c) => { const e = casei(G), o = G.am.cas[c.p.id] != null; return c.p.rel === 'conjuge' ? 'Deu empate. Foi na mesma festa, no mesmo altar.' : e && o ? 'Casaram {ep:os dois|as duas}. Passaram vinte minutos discutindo quem foi primeiro.' : e ? 'Acertou e cobrou a aposta ali mesmo. Ninguém lembrava quanto era.' : o ? 'Errou, e de aliança no dedo.' : 'A aposta continua de pé.'; }, m: () => 'Ninguém conferiu. {a} disse que {p} ganhou, e pronto.' },
-  gosto: { w: () => 3, z: 1, f: () => 'Eu gosto {de z}. Quem contar paga um lanche.', r: (G, c) => (c.z && IG.daTurma(c.z) ? (PAR.includes(c.p.rel) ? '{z} ficou da cor da ferrugem. {p} olhou para você e disse que a letra não era {dele p}.' : '{z} ficou da cor da ferrugem. A turma inteira deve um lanche.') : 'Leu, dobrou e pôs no bolso. {z} nunca soube.'), m: (G, c) => (c.z && IG.daTurma(c.z) ? '{z} pediu para ficar com o papel.' : c.a ? 'Ninguém contou. Todo mundo pagou o lanche.' : 'Você nunca contou. Comeu um lanche no caminho de volta.') },
+  gosto: { w: () => 3, z: 1, f: () => 'Eu gosto {de z}. Quem contar paga um lanche.', r: (G, c) => (c.z && IG.daTurma(c.z) ? (PAR.includes(c.p.rel) ? '{z} ficou da cor da ferrugem. {p} olhou para você e disse que a letra não era {dele p}.' : '{z} ficou da cor da ferrugem. A turma deve um lanche.') : 'Leu, dobrou e pôs no bolso. {z} nunca soube.'), m: (G, c) => (c.z && IG.daTurma(c.z) ? '{z} pediu para ficar com o papel.' : c.a ? 'Ninguém contou. Todo mundo pagou o lanche.' : 'Você nunca contou. Comeu um lanche no caminho de volta.') },
   gvoce: { w: (G, p) => { const o = G.me.orient, ok = o === 'b' || (o === 'g' ? p.g === G.me.g : p.g !== G.me.g); return ok ? 2.5 : 0; }, f: () => 'Gostei {de u} este ano inteiro. Já passou. Eu acho.',
     r: (G, c) => (PAR.includes(c.p.rel) ? 'Não passou. {p} tirou o papel da sua mão e guardou na carteira.' : 'Ninguém respirou. “Passou, gente”, disse {p}, olhando para o canteiro.'), m: (G, c) => (c.a ? 'Você leu em pé. {a} levou a turma para longe por uns minutos.' : 'Você leu em pé e guardou na carteira.') },
   trai: { w: (G, p) => (st(G).tr === p.id && !st(G).trv ? 99 : 0), f: () => 'Fui eu que votei na outra chapa. Eles prometeram pingue-pongue.', r: (G, c) => { st(G).trv = 1; return c.a ? '{a} levantou, andou até a esquina e voltou. “Teve pingue-pongue?” Não teve.' : 'Você perguntou se teve pingue-pongue. Não teve.'; }, m: (G, c) => { st(G).trv = 1; return c.a ? 'A turma riu até alguém perceber que não dava mais para brigar com {p}.' : 'Você riu alto. Depois lembrou que não dava mais para brigar com {p}.'; } },
@@ -63,10 +63,10 @@ const PA = {
   quant: { w: () => 4, x: () => gente().length + 1, f: c => `Que a gente continue sendo ${ext(c.x | 0)}.`, r: (G, c) => (c.pres >= c.x ? 'Continuam. {p} contou duas vezes, com o dedo.' : 'São ' + ext(c.pres) + '. {p} pôs a lata no lugar que faltava.'), m: (G, c) => (c.a ? '{a} contou em voz alta e parou antes do fim.' : 'Você contou. Deu um.') },
   chato: { w: () => 4, f: c => `Se eu ficar ${c.p.g === 'f' ? 'chata' : 'chato'}, me avisem.`, r: () => 'Avisaram.', m: () => 'Nunca ficou. Só um pouco, em viagem.' },
   altura: { w: () => 3, z: 1, f: c => `Quando abrirem isto, eu já vou ser mais ${c.p.g === 'f' ? 'alta' : 'alto'} que {z}.`, r: (G, c) => (IG.daTurma(c.z) ? 'Mediram ali mesmo, de costas. Não.' : 'Não deu para medir. {p} disse que ganhou.'), m: (G, c) => (IG.daTurma(c.z) ? '{z} disse que era, sim, e que sempre tinha sido.' : 'Ninguém mediu.') },
-  pao: { w: () => 3, f: () => 'Comprar pão.', r: () => 'Ninguém entendeu. {p} também não. Passaram vinte minutos tentando lembrar do pão.', m: (G, c) => (c.a ? 'Ninguém entendeu, e não dava mais para perguntar. Na volta, compraram pão.' : 'Não dava mais para perguntar. Na volta, você comprou pão.') },
+  pao: { w: () => 3, f: () => 'Comprar pão.', r: () => 'Nem {p} entendeu. Passaram vinte minutos tentando lembrar do pão.', m: (G, c) => (c.a ? 'Ninguém entendeu, e não dava mais para perguntar. Na volta, compraram pão.' : 'Não dava mais para perguntar. Na volta, você comprou pão.') },
   esq: { w: () => 3, f: () => 'Aposto que alguém vai esquecer onde a gente enterrou.', r: () => 'Foi {p} quem esqueceu.', m: () => 'Ninguém esqueceu.' }
 };
-const AUS = ['Não veio. Mandaram uma foto do papel. A resposta chegou três dias depois: “eu escrevi isso?”', 'Não veio. O papel seguiu pelo correio, com a letra {de a} no envelope.', 'Não veio. Leram assim mesmo e guardaram para entregar um dia.'];
+const AUS = ['Não veio. Mandaram uma foto do papel. A resposta chegou no domingo: “eu escrevi isso?”', 'Não veio. O papel seguiu pelo correio, com a letra {de a} no envelope.', 'Não veio. Leram assim mesmo e guardaram para entregar um dia.'];
 
 // ======================================================================
 // ENTERRAR (15 anos)
@@ -74,7 +74,7 @@ const AUS = ['Não veio. Mandaram uma foto do papel. A resposta chegou três dia
 const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const daEscola = G => hash(G.me.first + G.me.last + G.birthYear) % 4 === 0;
 { const e = B.EVENTS.find(x => x.id === 'ds_capsula'); if (e && !e._ig) { const c0 = e.cond; e.cond = G => daEscola(G) && !(G.ig && G.ig.cap) && (!c0 || c0(G)); e._ig = true; } }
-{ const e = B.EVENTS.find(x => x.id === 's2_capsula_1'); if (e && !e._ig) { const c0 = e.cond; e.cond = G => !(G.ig && G.ig.cap) && (!c0 || c0(G)); e._ig = true; } } // o mistério do envelope da professora também é uma cápsula
+{ const e = B.EVENTS.find(x => x.id === 's2_capsula_1'); if (e && !e._ig) { const c0 = e.cond; e.cond = G => !(G.ig && G.ig.cap) && !(G.dst && G.dst.c) && (!c0 || c0(G)); e._ig = true; } } // o mistério do envelope da professora também é uma cápsula
 L.pode = G => tem(G) && vivo(G) && !st(G).cap && !(G.dst && G.dst.c) && !euLonge(G) && perto().length >= 2;
 L.enterra = G => { const ok = IG.dispara(G, 'ig_lata', 0); if (ok && G.yr) G.yr.npop = (G.yr.npop || 0) + 1; return ok; };
 const objArco = G => st(G).done.map(d => { const F = IG.fimDe(d); return F && F.ob ? tx(F.ob, IG.doDone(G, d)) : ''; }).filter(Boolean);
@@ -94,7 +94,7 @@ B.ev({
     const a = B.pick(perto()), arc = objArco(G).slice(-2), ks = B.shuffle(Object.keys(OB)).slice(0, 4 - arc.length);
     return { a, op: arc.map(t => ['', t]).concat(ks.map(k => [k, OB[k][0]])), o: quando(G), fs: B.shuffle(Object.keys(FR)).slice(0, 3), q: B.pick(perto()) };
   },
-  text: (G, c) => tx('{a} apareceu {nlu} com uma lata de biscoito. Dentro, linha e agulha, como em toda lata de biscoito. Cada um põe uma coisa e uma frase, a turma enterra {es}, e ninguém abre antes de {ab}. O que você põe?', { a: c.a, ab: String(c.o) }),
+  text: (G, c) => tx('{a} apareceu {nlu} com uma lata de biscoito. Dentro, linha e agulha, como em toda lata de biscoito. Cada um põe uma coisa e uma frase, a turma enterra {es}, e só pode abrir em {ab}. O que você põe?', { a: c.a, ab: String(c.o) }),
   choices: [0, 1, 2, 3].map(i => ({
     t: (G, c) => (c.op[i] ? B.cap(c.op[i][1]) : ''), cond: (G, c) => !!c.op[i],
     fx: (G, c) => {
@@ -108,10 +108,10 @@ B.ev({
   }))
 });
 const ENTERRA = [ // [a turma escrevendo, o que faz a terceira pessoa (se houver), o silêncio do fim]
-  ['Você dobrou o papel em quatro. {a} demorou vinte minutos para escrever uma linha. {b} riu do próprio papel e não explicou. ', '{z} pediu outra folha. ', 'Ninguém mostrou nada.'],
-  ['{a} escreveu em letra de forma, para ninguém reconhecer, e assinou embaixo. {b} tampou o papel com a mão até o fim. ', '{z} perguntou se valia desenho. Valia. ', 'Você dobrou o seu duas vezes, por garantia.'],
-  ['{b} terminou em dez segundos. {a} riscou tudo e recomeçou no verso. ', '{z} ficou olhando a caneta, como se a culpa fosse dela. ', 'Você foi {o último|a última} a dobrar o papel. Ninguém perguntou nada.'],
-  ['{a} foi escrever de costas. {b} quis saber como se escreve “saudade” e jurou que era para outra coisa. ', '{z} soprou a tinta até secar. ', 'Os papéis entraram na lata sem ninguém olhar para ninguém.']
+  ['Você dobrou o papel em quatro. {a} demorou vinte minutos para escrever uma linha. {b} riu do próprio papel e não explicou. ', '{z} pediu outra folha. ', 'Os papéis entraram dobrados.'],
+  ['{a} escreveu em letra de forma, para disfarçar, e assinou embaixo. {b} tampou o papel com a mão até o fim. ', '{z} perguntou se valia desenho. Valia. ', 'Você dobrou o seu até não dar mais.'],
+  ['{b} terminou em dez segundos. {a} riscou tudo e recomeçou no verso. ', '{z} sacudiu a caneta, que não tinha culpa de nada. ', 'Você foi {o último|a última} a dobrar o papel. Esperaram você, sem pressa.'],
+  ['{a} foi escrever de costas. {b} quis saber como se escreve “saudade” e jurou que era para outra coisa. ', '{z} soprou a tinta até secar. ', 'Os papéis entraram na lata um por um, com todo mundo olhando para o chão.']
 ];
 const pronto = (G, cap, c) => {
   const ps = perto(), a = ps[0], b = ps[1], z = ps[2], v = B.freshPick('ig_enterra', ENTERRA);
@@ -119,7 +119,7 @@ const pronto = (G, cap, c) => {
 };
 const dito = (k, c) => tx(FR[k].t, { a: c.q }).replace(/“(.+?)”/g, '‘$1’'); // o código entre aspas dentro de uma frase entre aspas
 const frase = (G, c, cap) => ({
-  icon: '✍️', dx: 'A lata da turma', title: 'Agora a frase', text: `Você pôs ${cap.ob}. Falta a frase. Ninguém mostra a sua, ninguém lê a dos outros.`,
+  icon: '✍️', dx: 'A lata da turma', title: 'Agora a frase', text: `Você pôs ${cap.ob}. Falta a frase. A regra é não mostrar a sua nem espiar a dos outros.`,
   choices: c.fs.map(k => ({ t: '“' + dito(k, c) + '”', fx: () => { cap.f = dito(k, c); cap.fk = k; if (FR[k].c) cap.fa = c.q.id; return pronto(G, cap); } })).concat([{
     t: 'Escrever a minha', fx: async () => {
       const v = await B.ui.ask('A sua frase', `Só vai ser lida em ${cap.o}.`, '', { icon: '✍️', max: 90, placeholder: 'Escreva para a turma do futuro', ok: 'Dobrar o papel' });
@@ -158,7 +158,7 @@ const abrir = (G, cap, fora) => {
   // o diário guarda a sua frase e o papel que mais pesou
   const peso = r => { const p = IG.acha(r[0]); return (!p.alive ? 6 : 0) + (PAR.includes(p.rel) ? 4 : 0) + (/outra chapa|O gato|Gostei/.test(r[2]) ? 5 : 0) + (r[2] ? 1 : 0); };
   const m = rs.slice().sort((x, y) => peso(y) - peso(x))[0], mp = m && IG.acha(m[0]);
-  const t = `${a ? 'Vocês abriram' : 'Você abriu'} a lata de ${cap.y}. No seu papel: “${cap.f}” ${meu}` + (mp ? ` No papel de ${mp.first}: ${m[2] ? '“' + m[2] + '”' : 'nada, em branco.'} ${m[3]}` : '');
+  const t = `${a ? 'Vocês abriram' : 'Você abriu'} a lata de ${cap.y}. No seu papel: “${cap.f}”${/[.!?…]$/.test(cap.f) ? '' : '.'} ${meu}` + (mp ? ` No papel de ${mp.first}: ${m[2] ? '“' + m[2] + '”' : 'nada, em branco.'} ${m[3]}` : '');
   return { t, html: corpo(G, cap), title: `A lata de ${cap.y}`, icon: ' ', c: 'good' };
 };
 const rosto = (p, o) => { try { return B.avatar(p, o || {}); } catch (e) { return ''; } };

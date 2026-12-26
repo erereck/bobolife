@@ -666,9 +666,7 @@ const salvaQuadro = async (G, j, H) => {
     const s = podio(G, j, H).replace('<svg class="ob-svg" ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1320" '), img = new Image(), url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml;charset=utf-8' }));
     await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1320; cv.getContext('2d').drawImage(img, 0, 0, 1080, 1320); URL.revokeObjectURL(url);
-    const bl = await new Promise(r => cv.toBlob(r, 'image/png')), nm = 'podio-bobolife.png', fl = new File([bl], nm, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [fl] })) { try { await navigator.share({ files: [fl] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'), u = URL.createObjectURL(bl); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); UI().toast('Quadro salvo.', '🖼️');
+    if (await B.mandaImg(cv, 'podio-bobolife.png', 'Isto está na parede da sala, e a visita é obrigada a comentar.') === 'baixou') UI().toast('Quadro salvo.', '🖼️');
   } catch (e) { UI().toast('Não deu para salvar a imagem. O print funciona.', '📸'); }
 };
 const verQuadro = async (G, S, i, H) => {
@@ -730,7 +728,7 @@ const itPara = (G, S) => S && S.dc ? { icon: D.CLASSE[S.dc][0], t: classeCurta(S
   }) };
 const vEscolhe = () => {
   const G = B.G, S = st(G), a = G.me.age, dc = S && S.dc, it = [];
-  it.push({ note: a <= 17 ? 'Escolha um esporte. Treino às cinco da manhã, campeonato no fim do ano, e a cada quatro anos, para quase ninguém, as Olimpíadas.' : 'Dá para começar em qualquer idade. Quem começa cedo pode chegar às Olimpíadas. Quem começa tarde chega ao lanche dos veteranos, que é melhor.' });
+  it.push({ note: a <= 17 ? 'Escolha um esporte. Treino às cinco da manhã, campeonato no fim do ano, e a cada quatro anos, para meia dúzia, as Olimpíadas.' : 'Dá para começar em qualquer idade. Quem começa cedo pode chegar às Olimpíadas. Quem começa tarde chega ao lanche dos veteranos, que é melhor.' });
   for (const m of D.ORD) {
     const e = D.ESP[m], nao = dc && !e.cl.includes(dc), novo = a < idadeMin(m), tarde = a > e.fim - 4;
     it.push({ icon: e.ic, t: dc && e.cn && e.cn[dc] ? e.cn[dc] : e.n, s: novo ? `A partir dos ${idadeMin(m)} anos` : nao ? 'Os jogos ainda não abriram categoria para o seu caso' : e.g, r: tarde && !novo && !nao ? 'veteranos' : '', dis: novo || nao, go: true, fn: novo || nao ? null : () => UI().act(() => escolhe(m)) });
@@ -854,7 +852,7 @@ const vDepois = () => {
     const al = P.al, ia = al ? idAl(G, al) : 0; if (al && (ia >= 34 || al.ed >= 3 || (ia > 24 && al.p < 66))) { const v = al.n; novoAluno(G, S); it.push({ note: `${v} foi cuidar da vida, com o que aprendeu. Chegou gente nova na turma.` }); }
     const A = P.al; it.push({ h: TX(G, D.DEP[P.k].n, X) });
     if (A && y % 4 === 0 && A.p >= 70 && idAl(G, A) >= 16 && A.jy !== y) it.push({ icon: '✈️', t: `${A.n} nas Olimpíadas`, s: `Você vai junto para ${paraL(sede(y))}`, hot: true, go: true, fn: () => UI().act(() => jogosAluno(G)) });
-    if (P.sy !== y) it.push({ icon: D.DEP[P.k].i, t: P.k === 'com' ? (y % 4 === 0 ? `Comentar as Olimpíadas ${deSede(sede(y))}` : 'Entrar no ar') : P.k === 'prof' ? 'Abrir o ginásio' : 'Abrir o galpão', s: P.k === 'com' ? 'Às duas da manhã' : 'Às cinco da manhã', go: true, fn: () => UI().act(() => cenaPos(G)) });
+    if (P.sy !== y) it.push({ icon: D.DEP[P.k].i, t: P.k === 'com' ? (y % 4 === 0 ? `Comentar as Olimpíadas ${deSede(sede(y))}` : 'Entrar no ar') : P.k === 'prof' ? 'Abrir o ginásio' : 'Abrir o galpão', s: P.k === 'com' ? 'No meio da madrugada' : 'Às cinco da manhã', go: true, fn: () => UI().act(() => cenaPos(G)) });
     else it.push({ icon: D.DEP[P.k].i, t: P.k === 'com' ? 'Fora do ar' : 'Tudo fechado', s: 'Até o ano que vem', dis: true });
     if (A) it.push({ icon: idAl(G, A) >= 18 ? (A.g === 'f' ? '👩' : '👨') : A.g === 'f' ? '👧' : '👦', t: `${A.n}, ${B.anos(idAl(G, A))}`, s: A.p >= 88 ? 'Melhor do que você era' : A.p >= 70 ? 'Já é nível de Olimpíadas' : A.p >= 45 ? 'Está começando a dar trabalho' : 'Tropeça no próprio cadarço', r: A.ty === y ? '✓' : 'treinar', dis: A.ty === y, go: A.ty !== y, fn: A.ty === y ? null : () => UI().act(() => treinaAluno(G).then(() => null)) });
     if (P.r.length) it.push({ note: P.r.map(z => `${esc(z[0])}, ${z[1]}: ${z[2] <= 3 ? MED[z[2]] : z[2] + 'º lugar'}`).join(' · ') });

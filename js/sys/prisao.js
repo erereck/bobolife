@@ -607,11 +607,12 @@ PZ.causa = (G, c) => {
 B.ev(B.evCap({ id: 'pz_causa', min: 24, max: 84, p: 0.011, icon: '📬', title: 'Chegou uma intimação',
   cond: G => livre(G) && !real(G) && !deLuto(G) && G.me.hea > 25,
   setup: G => { const u = st(G).ca || [], L = CAUSAS.filter(x => !u.includes(x.k)), D = B.pick(L.length ? L : CAUSAS); st(G).ca = u.concat(D.k).slice(-6); return { D, n: vizinho(G) }; },
+  volta: (G, c) => { c.D = CAUSAS.find(x => c.D && x.k === c.D.k); return !!c.D; },
   text: (G, c) => `${c.D.x(c.n)} O caso é seu, e a cadeira do fórum também.`,
   choices: [
     { t: 'Ir ao tribunal', sub: 'Vale chamar testemunha', fx: (G, c) => PZ.causa(G, c) },
     { t: 'Bater na porta com um bolo', sub: 'Resolver entre vizinhos', fx: (G, c) => { B.money(-P$(45)); amansa(G, c.n, 14); B.stat('hap', 3); return { t: `Você bateu na porta com um bolo. ${c.n.N} disse que não ia desistir da ação por causa de um bolo. Desistiu na segunda fatia.`, c: 'good' }; } },
-    { t: 'Pagar logo e não aparecer', fx: (G, c) => { const m = P$(B.rand(10, 40) * 10); B.money(-m); amansa(G, c.n, -8); return { t: `Você pagou ${R$(m)} e não foi. ${c.n.N} foi, de roupa nova, e contou a história inteira para o escrivão.` }; } }
+    { t: 'Pagar logo e não aparecer', fx: (G, c) => { const m = P$(B.rand(10, 40) * 10); B.money(-m); amansa(G, c.n, -8); return { t: `Você pagou ${R$(m)} e não foi. ${c.n.N} foi, de roupa nova, e contou a história para o escrivão.` }; } }
   ] }, { cd: 16, max: 2, tema: 'forum', tcd: 6 }));
 
 // ======================================================================
@@ -868,7 +869,7 @@ const TRAZ = ['um pote de feijão que passou por três revistas', 'bolo de fubá
 const visita = (G, p) => {
   if (!B.limit('visit_' + p.id, 1)) return { t: `${F(p)} já veio este ano nesse dia especial. Os domingos normais continuam.`, icon: '🪑' };
   const s = st(G), longe = !perto(G, p);
-  if (longe) { B.bond(p, 3); B.stat('hap', 4); return keep({ t: `${F(p)} mora longe e pediu uma visita por vídeo. A imagem travou no meio de um sorriso, e ninguém reclamou.`, icon: '📹', c: 'good' }); }
+  if (longe) { B.bond(p, 3); B.stat('hap', 4); return keep({ t: `${F(p)} mora longe e pediu uma visita por vídeo. A imagem travou no meio de um sorriso, e ficou uma foto boa.`, icon: '📹', c: 'good' }); }
   if (p.id === s.fiel) { s.vs = s.vs || {}; s.vs[p.id] = dom(G, p) + 1; B.bond(p, 4); B.stat('hap', 6); return keep({ t: vary('visf', [() => `${F(p)} veio, como todo domingo. Hoje trouxe ${B.pick(TRAZ)}.`, () => `${F(p)} veio, e já conhece a fila inteira pelo nome. Guardam lugar para ${ele(p)}, e ${ele(p)} guarda para os outros.`, () => `${F(p)} veio mais cedo e ficou até o último minuto. Vocês não falaram nada de importante. Era o combinado.`, () => `${F(p)} veio e arrumou a gola da sua camisa por cima da mesa. O guarda olhou para o outro lado.`]), icon: '🫂', c: 'good' }); }
   if (!B.chance(Math.max(0.12, p.bond / 100))) return keep({ t: vary('naoveio', [() => `Você pôs a melhor camisa e esperou ${F(p)}. A cadeira da frente ficou vazia até o sinal.`, () => `${F(p)} não veio. Mandou dizer que era ${p.age < 18 ? 'semana de prova' : 'o trabalho'}. Podia ser.`, () => `${F(p)} chegou até o portão e voltou. Quem contou foi o guarda, com jeito.`]), icon: '🪑' });
   s.vs = s.vs || {}; s.vs[p.id] = dom(G, p) + 1; B.bond(p, 6); B.stat('hap', 6);
@@ -893,7 +894,7 @@ const viewPessoaV = id => () => {
     { icon: '🫂', t: perto(G, p) ? 'Pedir uma visita' : 'Visita por vídeo', s: p.bond >= 60 ? 'Vem com certeza, ou quase' : p.bond >= 30 ? 'Talvez venha' : 'Faz tempo que não aparece', dis: B.used('visit_' + id), fn: () => UI().act(() => visita(G, p)) },
     { icon: '✉️', t: 'Escrever uma carta', s: 'Uma por ano', dis: B.used('pz_carta' + id), fn: () => UI().act(() => escreve(G, p)) }];
   if (B.sys.conversa && B.sys.conversa.item) it.unshift(B.sys.conversa.item(p));
-  if (PARF.includes(p.rel) && p.bond < 30) it.push({ note: `Você e ${F(p)} estão por um fio. Carta ajuda. Verdade ajuda mais.` });
+  if (PARF.includes(p.rel) && p.bond < 30) it.push({ note: `Você e ${esc(F(p))} estão por um fio. Carta ajuda. Verdade ajuda mais.` });
   return { title: F(p), top: `<div class="prof"><div class="pa">${B.avatar(p)}</div><div><h4>${esc(B.name(p))}</h4><p>${esc(B.relName(p))} · ${B.anos(p.age)}</p><p>${n ? `${pl(n, 'visita', 'visitas')} nesta temporada` : 'Ainda não veio'}</p></div></div><div class="meters"><div class="meter"><span>Relação</span><span class="tr"><i style="width:${p.bond}%;background:var(--tom)"></i></span><span>${Math.round(p.bond)}%</span></div></div>`, items: it };
 };
 const PARF = ['conjuge', 'noivo', 'namorado'];
@@ -1213,7 +1214,7 @@ PZ.solto = solto;
 const dia1 = (G, rc, fiel, ns, kq, jv) => {
   const f = fiel && presente(fiel) ? fiel : null, k = kq && B.npc(kq.id), kid = k && presente(k) ? k : null;
   const port = kid && kq.r === 1 ? ` No portão, ${F(kid)} estava com a mão aberta. "Acabaram os dedos", disse.` : kid && kq.r === 2 ? ` No portão, ${F(kid)} olhou para as suas mãos. "E o presente da viagem?" Você abriu os braços. Serviu.` : kid ? ` No portão, ${F(kid)} te deu a mão e não soltou até em casa.` : '';
-  const q = f ? (ns >= 40 ? `${cap(quem(f))} tinha vindo ${B.num(ns)} domingos. Hoje era terça, e veio também.` : `${cap(quem(f))} foi te buscar.`) : 'Ninguém sabia o dia certo, então você voltou de ônibus, na janela.';
+  const q = f ? (ns >= 40 ? `${cap(quem(f))} tinha vindo ${B.num(ns)} domingos. ${st(G).d1 ? 'Já conhecia o portão de cor.' : 'Hoje era terça, e veio também.'}` : `${cap(quem(f))} foi te buscar.`) : 'A família tinha anotado o dia errado, então você voltou de ônibus, na janela.';
   const nn = !!f, vz = (st(G).d1 || 0) % 3;
   st(G).d1 = vz + 1;
   if (vz === 1) return { icon: '🌙', title: 'A contagem', valid: () => !B.G.prison && !B.G.dead,

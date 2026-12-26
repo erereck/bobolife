@@ -681,6 +681,53 @@ dr('Parar o carro sobre a faixa de pedestres na mudança do sinal é:', ['Infra�
 dr('O passageiro de moto também precisa usar capacete?', ['Sim, sempre', 'Não, só o piloto', 'Só em rodovias', 'Só se for criança']);
 dr('Qual é a função do airbag?', ['Amortecer o impacto em colisões, junto com o cinto', 'Substituir o cinto de segurança', 'Refrescar o carro', 'Avisar que a porta está aberta']);
 
+// barco, avião e moto têm a sua própria prova: antes, quem ia tirar arrais respondia sobre faixa de pedestres
+const pv = l => l.map(([q, ...a]) => ({ q, a }));
+B.PROVAS = {
+  barco: pv([
+    ['Olhando para a frente do barco, bombordo é o lado:', 'Esquerdo', 'Direito', 'De trás', 'Do bar'],
+    ['Boreste é o lado:', 'Direito, para quem olha para a proa', 'Esquerdo, para quem olha para a proa', 'De baixo', 'Que pega mais sol'],
+    ['Como se chama a parte da frente do barco?', 'Proa', 'Popa', 'Quilha', 'Focinho'],
+    ['A parte de trás do barco se chama:', 'Popa', 'Proa', 'Convés', 'Porta-malas'],
+    ['Quantos coletes salva-vidas o barco precisa levar?', 'Um para cada pessoa a bordo', 'Dois, para revezar', 'Um só, para quem não sabe nadar', 'Nenhum, se o mar estiver calmo'],
+    ['A velocidade de um barco é medida em:', 'Nós', 'Laços', 'Braçadas por minuto', 'Ondas por hora'],
+    ['Uma milha náutica tem cerca de:', '1.852 metros', '1.000 metros', '1.609 metros', '3.000 metros'],
+    ['Dois barcos a motor vêm de frente um para o outro. O certo é:', 'Cada um desviar para a sua direita', 'Cada um desviar para a sua esquerda', 'O menor mergulhar', 'Buzinar e manter o rumo'],
+    ['Alguém caiu na água. A primeira coisa a fazer é:', 'Jogar a boia e não perder a pessoa de vista', 'Pular atrás, de roupa', 'Dar ré com o motor ligado', 'Tirar uma foto para o seguro'],
+    ['A luz de navegação do lado direito do barco é:', 'Verde', 'Vermelha', 'Azul', 'Roxa, nos fins de semana'],
+    ['Perto de uma praia com banhistas, o barco a motor deve:', 'Manter distância e só se aproximar bem devagar, no lugar permitido', 'Passar rápido para não atrapalhar', 'Parar na areia, com licença', 'Fazer onda para as crianças'],
+    ['Antes de sair para o mar, é indispensável conferir:', 'A previsão do tempo e o combustível', 'O horóscopo', 'Se tem sinal de celular', 'A lista de músicas'],
+    ['Para que serve a âncora?', 'Manter o barco parado no lugar', 'Pescar peixe grande', 'Frear em emergência', 'Dar sorte']
+  ]),
+  piloto: pv([
+    ['O que mostra o altímetro?', 'A altitude do avião', 'A velocidade do vento', 'A idade do motor', 'O humor da torre'],
+    ['Um avião decola melhor quando o vento vem:', 'De frente', 'De trás', 'De lado', 'Do ar-condicionado'],
+    ['No voo, "estol" é:', 'A perda de sustentação da asa', 'Um tipo de pouso', 'O lanche de bordo', 'A pintura da cauda'],
+    ['Para que servem os flaps?', 'Dar mais sustentação em baixa velocidade', 'Espantar passarinho', 'Aumentar a velocidade máxima', 'Fechar a janela'],
+    ['No alfabeto do rádio, a letra B é:', 'Bravo', 'Banana', 'Bola', 'Beta'],
+    ['O chamado de emergência no rádio, dito três vezes, é:', 'Mayday', 'Socorro', 'Alô, torre', 'Ferrou'],
+    ['A caixa-preta de um avião é de que cor?', 'Laranja', 'Preta', 'Cinza', 'Transparente'],
+    ['O leme de direção faz o nariz do avião virar para:', 'Os lados', 'Cima e baixo', 'Dentro', 'O destino, sozinho'],
+    ['Quem autoriza pousos e decolagens num aeroporto controlado?', 'A torre de controle', 'O passageiro da janela', 'O piloto mais velho', 'A loja de pão de queijo'],
+    ['Mil pés são cerca de:', '300 metros', '1.000 metros', '30 metros', '500 pares de sapato'],
+    ['O manche, puxado para trás, faz o nariz do avião:', 'Subir', 'Descer', 'Virar à direita', 'Coçar'],
+    ['Antes do voo, o piloto anda em volta do avião para:', 'Conferir se está tudo em ordem', 'Tirar foto', 'Escolher o lado mais bonito', 'Se despedir'],
+    ['Nuvem de tempestade no meio da rota. O certo é:', 'Desviar', 'Atravessar bem depressa', 'Buzinar', 'Voar por dentro, com a luz acesa']
+  ]),
+  moto: pv([
+    ['Para frear bem, o motociclista usa:', 'Os dois freios juntos, com mais força no da frente', 'Só o de trás', 'Só o da frente, de uma vez', 'O pé no chão'],
+    ['Na curva, os olhos do motociclista devem ir para:', 'A saída da curva', 'A roda da frente', 'O retrovisor', 'O celular'],
+    ['De dia, o farol da moto deve ficar:', 'Aceso', 'Apagado', 'Piscando', 'Aceso só na chuva'],
+    ['A antena na frente da moto serve para:', 'Cortar linha de pipa antes que ela chegue no pescoço', 'Pegar rádio', 'Medir a altura do túnel', 'Pendurar a bandeirinha'],
+    ['Pilotar de chinelo é:', 'Infração: o calçado precisa ficar firme no pé', 'Permitido no verão', 'Permitido perto de casa', 'Recomendado para trocar a marcha'],
+    ['Os primeiros minutos de chuva são perigosos porque:', 'A água se mistura com o óleo e a sujeira da pista', 'A chuva começa mais forte', 'O capacete encolhe', 'O motor esfria'],
+    ['Tampa de bueiro molhada no caminho. O certo é:', 'Passar reto, sem frear nem inclinar em cima dela', 'Frear forte em cima dela', 'Acelerar e inclinar', 'Levantar os pés e torcer'],
+    ['Quem vai na garupa deve:', 'Acompanhar a inclinação e se segurar firme', 'Inclinar para o outro lado', 'Soltar as mãos na reta', 'Guiar com o joelho'],
+    ['O ponto cego de um caminhão é:', 'Onde o motorista não consegue te ver', 'Um buraco na estrada', 'O farol queimado', 'Um lugar bom para descansar do vento'],
+    ['Capacete que levou uma pancada forte deve ser:', 'Trocado', 'Pintado', 'Usado virado', 'Emprestado para a garupa']
+  ])
+};
+
 // =====================================================================
 // JORNAL DO ANO — manchetes (p = peso). Algumas mexem no mundo.
 // Mesmas regras de quiz.js: w_crise / w_boom / w_pandemia / w_copa = G.year
@@ -692,24 +739,34 @@ const semBoom = G => G.flags.w_boom !== G.year;
 const semCrise = G => G.flags.w_crise !== G.year;
 const crise = (hap = 0) => G => { G.flags.w_crise = G.year; if (hap) B.stat('hap', hap); };
 const boom = (hap = 0) => G => { G.flags.w_boom = G.year; if (hap) B.stat('hap', hap); };
-news('Crise aperta e brasileiros passam a dividir até o sachê de ketchup.', 0.3, { cond: semBoom, fx: crise() });
-news('Bobolsa despenca tanto que o gráfico sai da tela e cai no chão da corretora.', 0.3, { cond: semBoom, fx: crise(-2) });
-news('Economia aquecida: até o vendedor de picolé abriu filial e contratou gerente.', 0.3, { cond: semCrise, fx: boom() });
-news('Empregos sobrando: empresas passam a buscar candidatos de porta em porta, com bolo e café.', 0.3, { cond: semCrise, fx: boom(2) });
+news('Crise aperta e brasileiros passam a dividir até o sachê de ketchup.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Com a crise, rodízio passa a servir a carne por foto.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Bobolsa despenca tanto que o gráfico sai da tela e cai no chão da corretora.', 0.3 / 2, { cond: semBoom, fx: crise(-2) });
+news('Bobolsa cai três vezes no mesmo dia; na terceira, ninguém ajudou a levantar.', 0.3 / 2, { cond: semBoom, fx: crise(-2) });
+news('Economia aquecida: até o vendedor de picolé abriu filial e contratou gerente.', 0.3 / 2, { cond: semCrise, fx: boom() });
+news('Comércio vende tudo em dezembro e fecha em janeiro por falta do que vender.', 0.3 / 2, { cond: semCrise, fx: boom() });
+news('Empregos sobrando: empresas passam a buscar candidatos de porta em porta, com bolo e café.', 0.3 / 2, { cond: semCrise, fx: boom(2) });
+news('Empresa oferece vaga, plano de saúde e um sítio; candidato pede uns dias para pensar.', 0.3 / 2, { cond: semCrise, fx: boom(2) });
 
 // ---- surtos de doença ----
 const pandemia = (hea = 0) => G => { G.flags.w_pandemia = G.year; if (hea) B.stat('hea', hea); };
-news('Surto de Bobovírus: escritórios adotam o cumprimento de cotovelo e o abraço vira lenda.', 0.25, { fx: pandemia() });
-news('Virose misteriosa se espalha e "é uma virose" vira o diagnóstico oficial do ano.', 0.25, { fx: pandemia(-2) });
+news('Surto de Bobovírus: escritórios adotam o cumprimento de cotovelo e o abraço vira lenda.', 0.25 / 2, { fx: pandemia() });
+news('Com o novo surto de Bobovírus, o aperto de mão é aposentado outra vez.', 0.25 / 2, { fx: pandemia() });
+news('Virose misteriosa se espalha e "é uma virose" vira o diagnóstico oficial do ano.', 0.25 / 2, { fx: pandemia(-2) });
+news('Virose derruba metade do país; a outra metade cuida e cai na semana seguinte.', 0.25 / 2, { fx: pandemia(-2) });
 
 // ---- Copa do Mundo (anos em que G.year % 4 === 2), mesma trava de quiz.js ----
 const copaAberta = G => G.year % 4 === 2 && G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year && (!B.sys.special || !B.sys.special.selecao || B.sys.special.selecao(G).br); // manchete de Copa é da Seleção Brasileira: quem torce por outra seleção lê a dela no calendário (world.js)
-news('Gol de bicicleta no último minuto: o Brasil é campeão da Copa e o país vira um carnaval!', 0.3, { cond: copaAberta, fx: G => { G.flags.w_copa = G.year; B.stat('hap', 10); } });
-news('Seleção cai na semifinal da Copa e 2 milhões de cornetas encalham nas mãos dos ambulantes.', 0.35, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -3); } });
+news('Gol de bicicleta no último minuto: o Brasil é campeão da Copa e o país vira um carnaval!', 0.3 / 2, { cond: copaAberta, fx: G => { G.flags.w_copa = G.year; B.stat('hap', 10); } });
+news('Brasil é campeão da Copa com gol de canela; canela do autor vira monumento.', 0.3 / 2, { cond: copaAberta, fx: G => { G.flags.w_copa = G.year; B.stat('hap', 10); } });
+news('Seleção cai na semifinal da Copa e 2 milhões de cornetas encalham nas mãos dos ambulantes.', 0.35 / 2, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -3); } });
+news('Brasil para na semifinal da Copa; faixas de “campeão” são vendidas como toalha de mesa.', 0.35 / 2, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -3); } });
 
 // ---- outros efeitos ----
-news('Conta de luz chega com desconto inédito; famílias comemoram ligando todas as lâmpadas.', 0.3, { fx: G => { B.money(B.price(200)); } });
-news('Ciência comprova que o cochilo depois do almoço faz bem, e o país inteiro adere na hora.', 0.35, { fx: G => { B.stat('hea', 2); } });
+news('Conta de luz chega com desconto inédito; famílias comemoram ligando todas as lâmpadas.', 0.3 / 2, { fx: G => { B.money(B.price(200)); } });
+news('Chove demais, a represa transborda e a conta de luz chega menor.', 0.3 / 2, { fx: G => { B.money(B.price(200)); } });
+news('Ciência comprova que o cochilo depois do almoço faz bem, e o país inteiro adere na hora.', 0.35 / 2, { fx: G => { B.stat('hea', 2); } });
+news('Estudo recomenda caminhar depois do jantar; calçadas ficam congestionadas às oito.', 0.35 / 2, { fx: G => { B.stat('hea', 2); } });
 
 // ---- manchetes curiosas ----
 [

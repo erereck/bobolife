@@ -82,7 +82,7 @@ const NATAL = { fam: 'natal', cd: [3, 5] };
 
 H({ ...NATAL, id: 'hol_natal_carta', min: 4, max: 9, p: 0.05, icon: '✉️', title: 'Carta pro Papai Noel',
   text: G => G.cls === 'pobre'
-    ? 'Na escola, a professora ajudou a turma a escrever cartas pro Papai Noel dos Correios. Dizem que algum ajudante dele lê todas, uma por uma.'
+    ? 'Na escola, a professora ajudou a turma a escrever cartas pro Papai Noel e levou todas ao correio. Dizem que algum ajudante dele lê todas, uma por uma.'
     : 'Dezembro chegou e é hora da carta pro Papai Noel. Sua letra ainda é meio torta, mas a esperança é bem reta.',
   choices: [
     { t: 'Pedir o brinquedo mais caro da propaganda', fx: G => {
@@ -90,7 +90,7 @@ H({ ...NATAL, id: 'hol_natal_carta', min: 4, max: 9, p: 0.05, icon: '✉️', ti
       S('hap', 2); return 'Você ganhou a versão genérica: o "Robô Transformadô". Ele se transforma principalmente em peças soltas.'; } },
     { t: 'Pedir uma bicicleta', fx: () => {
       if (L(0.4)) { S('hap', 8); S('hea', 1); return ok('Ganhou a bicicleta! Você andou tanto no dia 25 que dormiu de capacete.'); }
-      S('hap', -1); return 'Você ganhou um par de rodinhas. A bicicleta, segundo seus pais, "vem no ano que vem".'; } },
+      S('hap', -1); const L1 = B.parents().filter(p => !p.away); return `Você ganhou um par de rodinhas. A bicicleta, segundo ${L1.length > 1 ? 'seus pais' : L1.length ? B.gp(L1[0], 'seu pai', 'sua mãe') : 'a sua família'}, "vem no ano que vem".`; } },
     { t: () => { const L = B.parents().filter(p => !p.away); return L.length === 1 ? `Pedir ${B.gp(L[0], 'pro seu pai', 'pra sua mãe')} trabalhar menos` : 'Pedir pros seus pais trabalharem menos'; }, cond: () => B.parents().some(p => !p.away), fx: () => {
       B.stat('karma', 3); bondAll(B.parents(), 5); S('hap', 6);
       const L = B.parents().filter(p => !p.away); return ok(`${L.length === 1 ? B.gp(L[0], 'Seu pai', 'Sua mãe') + ' leu a carta escondido e passou' : 'Seus pais leram a carta escondido e passaram'} o dia 25 inteirinho brincando com você. O Papai Noel é bom nessas coisas.`); } },
@@ -704,7 +704,7 @@ H({ ...PAIS, id: 'hol_pais_escola', min: 5, max: 12, p: 0.05, icon: '🎨', titl
 // =====================================================================
 const NAMOR = { fam: 'namorados', cd: [3, 5] };
 
-H({ ...NAMOR, id: 'hol_namor_casal', min: 16, max: 90, p: 0.045, icon: '💘', title: 'Dia dos Namorados',
+H({ ...NAMOR, id: 'hol_namor_casal', min: 18, max: 90, p: 0.045, icon: '💘', title: 'Dia dos Namorados',
   setup: () => { const p = B.partner(); return p ? { p } : null; },
   text: (G, c) => `12 de junho chegou. Restaurantes lotados, flores pelo triplo do preço e ${B.first(c.p)} fingindo que "nem liga pra essa data". (Liga.)`,
   choices: [
@@ -1175,7 +1175,7 @@ const ESPORTES = [['skate', null], ['ginástica artística', null], ['vôlei de 
 
 H({ ...OLI, id: 'hol_olimp', min: 12, max: 85, p: 0.07, icon: '🏅', title: 'Olimpíadas',
   cond: olimp,
-  setup: () => { const e = B.pick(ESPORTES); return { e: e[0], sk: e[1] }; },
+  setup: G => { const e = B.pick(ESPORTES.filter(x => !(x[1] && B.skill(x[1]) >= 15) && !(x[1] === 'futebol' && (G.career.fb || (G.tc && G.tc.t))))); return { e: e[0], sk: e[1] }; }, // só esporte que a pessoa não conhece
   text: (G, c) => `Olimpíadas! De repente, você virou especialista em ${c.e}. Uma semana atrás, você não sabia nem as regras.`,
   choices: [
     { t: 'Acordar às 4h pra ver a final', fx: () => { S('hea', -2);
@@ -1312,7 +1312,7 @@ H({ fam: 'mentira', id: 'hol_mentira', min: 8, max: 70, p: 0.03, icon: '🤥', t
     { t: 'Pregar uma peça na família', fx: G => {
       if (L(0.5)) { S('hap', 5); return G.me.age <= 14
         ? 'Você disse que tinha sido escolhid' + o() + ' pra estudar numa escola de magia. A família já estava pesquisando o preço do uniforme quando você gritou "primeiro de abril!".'
-        : 'Você anunciou que ia largar tudo pra virar artista de circo. A família já estava discutindo quem ia ficar com o seu quarto quando você gritou "primeiro de abril!".'; }
+        : 'Você anunciou que ia largar tudo pra virar artista de circo. A família já estava discutindo quem ia ficar com ' + (B.age() < 22 ? 'o seu quarto' : 'a sua air fryer') + ' quando você gritou "primeiro de abril!".'; }
       S('hap', -2); return 'Você disse que tinha ganhado na loteria. A família já estava dividindo o prêmio quando você revelou a pegadinha. Ninguém riu. Ninguém.'; } },
     { t: 'Desconfiar de tudo o dia inteiro', fx: () => { S('hap', 1);
       return 'Você desconfiou de tudo, até da previsão do tempo. Choveu. Você levou pro lado pessoal.'; } },

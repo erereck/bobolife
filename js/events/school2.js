@@ -598,7 +598,7 @@ B.ev({
   id: 'sc_reuniao_pais', min: 7, max: 18, p: 0.06, icon: '👨‍👩‍👧', title: 'Reunião de pais',
   cond: em('fund', 'medio'),
   setup: () => { const p = par(); return p ? { p } : null; },
-  text: (G, c) => `Hoje tem reunião de pais e ${seu(c.p)} vai conversar com a coordenação sobre você. Sua nota atual: ${nt()}.`,
+  text: (G, c) => `Hoje tem reunião de pais e ${seu(c.p)} vai conversar com a coordenação sobre você. Sua nota atual: ${(nt() / 10).toFixed(1).replace('.', ',')}.`,
   choices: [
     { t: 'Pedir pra não ir', fx: (G, c) => {
       if (L(0.25)) return 'Por milagre, a reunião foi cancelada por falta de luz. Você agradeceu aos céus e à companhia elétrica.';
@@ -878,7 +878,7 @@ B.ev({
       if (L(0.35 + (c.v.k === 'fuga' ? 0.1 : 0))) return 'Você jurou que era um primo seu, muito parecido. Não colou totalmente, mas o assunto morreu.';
       pop(-2); nota(-2); return ruim(`Na aula, ${c.v.n} comentou: "uns estudam, outros fazem show às 3h". A sala inteira olhou para você.`); } },
     { t: 'Chamar pra participar', fx: (G, c) => { B.setFlag('sc_vizprof_fim', true);
-      if (charme(0.4 + (c.v.k === 'amigo' ? 0.15 : 0))) { nota(3); pop(5); return ok(`${c.v.n} topou, cantou uma música romântica e foi a sensação da noite. Na segunda, piscou para você na chamada.`); }
+      if (charme(0.4 + (c.v.k === 'amigo' ? 0.15 : 0))) { nota(3); pop(5); return ok(`${c.v.n} topou, cantou uma música de abertura de novela e foi a sensação da noite. Na segunda, fez a chamada sem voz.`); }
       return `${c.v.n} recusou com educação e fechou a janela. Vizinhança cordial, fronteira fechada.`; } },
     { t: 'Pedir desculpas no portão', fx: (G, c) => { B.setFlag('sc_vizprof_fim', true); S('karma', 2); nota(1); return `Você pediu desculpas e ganhou um sermão de quinze minutos e um pedaço de bolo de cenoura. Ser vizinh${B.o()} de ${c.v.g === 'f' ? 'professora' : 'professor'} tem altos e baixos.`; } }
   ]
@@ -1367,7 +1367,7 @@ B.ev({
       const p = B.newNpc({ rel: 'amigo', country: c.v.k, g: cg(), age: B.age() + B.rand(-2, 2), bond: 65 });
       const aula = { PT: 'a diferença entre "bica" e "galão"', US: 'a fazer panqueca de verdade', JP: 'a dobrar origami e a fazer a reverência na medida certa' }[c.v.k] || 'umas palavras na língua local';
       return ok(`Você fez amizade com ${B.name(p)}, que te ensinou ${aula}. Saudade garantida.`); } },
-    { t: 'Viver na bolha brasileira', fx: (G, c) => { interMem(c); B.setFlag('sc_inter_fim', true); S('hap', 4); return 'Você achou um grupo de brasileiros e passou o semestre fazendo churrasco com carne importada e falando português. Voltou sabendo dizer "obrigado" e pouco mais.'; } },
+    { t: 'Viver na bolha brasileira', fx: (G, c) => { interMem(c); B.setFlag('sc_inter_fim', true); S('hap', 4); return 'Você achou um grupo de brasileiros e passou o semestre fazendo churrasco com carne importada e falando português. Voltou com o mesmo sotaque e três quilos a mais.'; } },
     { t: 'Viajar pelo país inteiro', fx: (G, c) => { interMem(c); B.setFlag('sc_inter_fim', true); B.money(-B.price(5000)); S('hap', 10); nota(-3); return `Você conheceu cada canto ${{ PT: 'de Portugal', US: 'dos Estados Unidos', JP: 'do Japão' }[c.v.k] || 'do país'} em trens, ônibus e albergues. O cartão de crédito chorou, mas as fotos...`; } }
   ]
 });
@@ -1588,7 +1588,7 @@ B.ev({
       return 'A empresa disse que "a vaga foi congelada". Você ganhou um aperto de mão virtual e uma lição sobre promessas corporativas.'; } }
   ]
 });
-function diploma(c) { B.memory(`Colação de grau: diploma de ${c.cur} em mãos`, '📜'); }
+function diploma(c) { B.memory(`Colação de grau: diploma ${c.cur === 'seu curso' ? 'da faculdade' : 'de ' + c.cur} em mãos`, '📜'); }
 
 // =====================================================================
 // PÓS-GRADUAÇÃO (mestrado e doutorado)

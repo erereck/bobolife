@@ -152,16 +152,17 @@ B.DEATH.push(BL);
 B.on('newLife', (G, legado, old) => {
   const g = legado && old && old.gh; if (!g || !g.f || !G || !G.me) return;
   const p = G.npcs.find(x => !x.alive && x.first === old.me.first && x.g === old.me.g && SEU[x.rel]) || {}, h = hash(old.me.first + G.me.first + G.year);
-  G.gh = { h: { a: X.HER[g.a] ? g.a : 'luz', s: g.s ? 1 : 0, r: p.rel || (old.me.g === 'f' ? 'mae' : 'pai'), g: old.me.g, i: p.id || '', v: G.year + 5 + h % 8, z: G.year + 21 + (h >> 4) % 9, e: 0 } };
+  const og = old.gh.h, ga = X.HER[g.a] ? g.a : 'luz'; // a mesma mania duas gerações seguidas: na segunda é só uma linha, na terceira é silêncio
+  G.gh = { h: { n: og && og.a === ga ? ((og.n || 0) + 1) % 3 : 0, a: ga, s: g.s ? 1 : 0, r: p.rel || (old.me.g === 'f' ? 'mae' : 'pai'), g: old.me.g, i: p.id || '', v: G.year + 5 + h % 8, z: G.year + 21 + (h >> 4) % 9, e: 0 } };
 }, 70);
-const casaH = (G, c) => { const h = (G && G.gh && G.gh.h) || { a: 'luz', s: 1, r: 'pai', g: 'm' }; return { z: X.HER[h.a] || X.HER.luz, c: Object.assign({ g: G.me.g, S: seu(h.r, h.g, '') }, c) }; };
+const casaH = (G, c) => { const h = (G && G.gh && G.gh.h) || { a: 'luz', s: 1, r: 'pai', g: 'm' }; return { z: X.HER[h.a] || X.HER.luz, c: Object.assign({ g: G.me.g, S: seu(h.r, h.g, '') + (G && ['mae', 'pai'].includes(h.r) && G.npcs.filter(p => p.rel === h.r).length > 1 && (G.npcs.find(p => p.id === h.i) || {}).first ? ' ' + G.npcs.find(p => p.id === h.i).first : '') }, c) }; };
 const diz = (G, k) => { const o = casaH(G); return tx(o.z[k], o.c); };
 const emCasa = G => !G.dead && !G.prison && !B.away() && seguro(() => { const t = CO.lugar(G).t; return t !== 'asilo' && t !== 'sem'; }, true);
 const EV = B.ev({ id: 'gh_visita', p: 0, min: 12, max: 115, icon: '🏠', cond: G => !!(G.gh && G.gh.h && G.gh.h.e === 1), title: G => diz(G, 't'), text: G => diz(G, 'x'), dx: G => diz(G, 't').toLowerCase(),
   choices: [0, 1, 2].map(i => ({ t: G => casaH(G).z.c[i][0], fx: G => { const o = casaH(G); return { t: tx(o.z.c[i][1], o.c), icon: X.ATO[(G.gh && G.gh.h && G.gh.h.a) || 'luz'].ic, nolog: 1 }; } })) });
 B.on('afterYear', G => {
   const h = G && G.gh && G.gh.h; if (!h || h.e > 2 || !emCasa(G)) return;
-  if (!h.e) { if (G.me.age > 6) { h.e = 1; B.log(diz(G, 'l')); } return; }
+  if (!h.e) { if (G.me.age > 6) { h.e = h.n ? 3 : 1; if (h.n !== 2) B.log(diz(G, h.n ? 'n' : 'l')); } return; }
   if (h.e === 1) { if (G.year < h.v || G.me.age < 12 || G._queue.length > 2) return; h.e = 2; G.yr.pops = (G.yr.pops || 0) + 1; B.fireEvent(EV); return; }
   if (G.year >= h.z) { h.e = 3; B.log(diz(G, h.s ? 's' : 'f')); }
 }, 60);
@@ -237,7 +238,7 @@ GH.abre = G => {
   };
   const fim = foi => {
     const u = Object.keys(st.U).sort((a, b) => (X.ATO[b].j || 0) - (X.ATO[a].j || 0) || (st.vz[b] || 0) - (st.vz[a] || 0) || st.U[a] - st.U[b]).slice(0, 3), g = { f: 1, s: foi, a: favorito(st), u, m: st.m || '', k: saidaDe(P) }; if (P.rua) g.r = 1; if (G.gh && G.gh.h) g.h = G.gh.h;
-    if (B.G === G) { G.gh = g; B.save(); } const y = A.lay(v), L = despede(P, v, st, foi); bt.innerHTML = '';
+    if (B.G === G) { G.gh = g; if (B.sys.ach && B.sys.ach.check) B.sys.ach.check(true); B.save(); } const y = A.lay(v), L = despede(P, v, st, foi); bt.innerHTML = '';
     if (foi) { tela.classList.add('gh-indo'); eu([y.sai[0], y.sai[1] - 66], 0.86); som([523, 659, 784, 1047], 0.05); if (P.outro) $('.gh-e2').style.opacity = 0; depois(() => { palco.classList.add('gh-claro'); $('.gh-e').style.opacity = 0; if (v.C) { cor = {}; cor[v.gente.length - 1] = { m: 'riso', b: 'acena' }; pintaG(); } }, 1500); depois(() => { palco.classList.remove('gh-claro'); v.vai = 0; v.dica = ''; v.aceso = 0; marcas(); }, 3300); }
     else { senta(); v.vai = 0; v.dica = ''; marcas(); som([392, 330, 262]); }
     diz2(L, ' gh-dev'); depois(() => { botoes([{ t: 'Voltar', c: 'gh-lev', fn: fecha }]); foca(); cabe(); }, foi ? 2600 : 900);

@@ -317,7 +317,7 @@ const quemFaltou = (c, G) => {
       () => `${F(f)}, que mora ${T.onde(f)}, mandou um áudio de ${min} minutos cantando parabéns, e a festa parou pra ouvir no viva-voz.`,
       () => `${F(f)} mora ${T.onde(f)} e não pôde vir: mandou um áudio chorando, outro rindo e um terceiro pedindo pra guardarem um pedaço de bolo.`,
       () => `${cap(T.deOnde(f))}, ${F(f)} mandou um áudio de ${min} minutos que começou com "não vou chorar" e terminou chorando.`,
-      () => T.fuso(f) ? `${F(f)} fez chamada de vídeo ${T.deOnde(f)}, de madrugada no fuso ${dele(f)}, e passou a festa inteira apoiad${oP(f)} na garrafa de refrigerante, em cima da mesa.` : `${F(f)} fez chamada de vídeo ${T.deOnde(f)} e passou a festa inteira apoiad${oP(f)} na garrafa de refrigerante, em cima da mesa, dando palpite em tudo.`
+      () => T.fuso(f) ? `${F(f)} fez chamada de vídeo ${T.deOnde(f)}, de madrugada no fuso ${dele(f)}, e passou a festa apoiad${oP(f)} na garrafa de refrigerante, em cima da mesa.` : `${F(f)} fez chamada de vídeo ${T.deOnde(f)} e passou a festa inteira apoiad${oP(f)} na garrafa de refrigerante, em cima da mesa, dando palpite em tudo.`
     ], {}));
   }
   if (c.video.length) {
@@ -339,7 +339,7 @@ const adultos = cv => uniq([cv.par].concat(cv.fam, cv.turma, cv.am, cv.col, cv.p
 const MOM_DISC = [
   c => { const p = c.pai || c.mae; if (!p || c.a > 21) return null; return `${p.rel === 'pai' ? 'Seu pai' : 'Sua mãe'} pegou o microfone "só pra dizer duas palavras" e falou vinte minutos sobre responsabilidade, boleto e "na minha época". Terminou ${gp(p, 'emocionado', 'emocionada')}, e você também, um pouco.`; },
   c => { const p = c.pai || c.mae; if (!p || c.a > 21) return null; return `No discurso, ${p.rel === 'pai' ? 'seu pai' : 'sua mãe'} mostrou uma foto sua de fralda pra todo mundo e disse que "parece que foi ontem". Pra você, parece que foi ontem também: a vergonha.`; },
-  c => { const p = c.pai || c.mae; if (!p || c.a <= 21 || c.a > 60) return null; return `${p.rel === 'pai' ? 'Seu pai' : 'Sua mãe'} fez o discurso de sempre: o dia em que você nasceu, com detalhes que ninguém pediu (o hospital, o trânsito, a primeira fralda). Foi aplaudid${oP(p)} de pé.`; },
+  c => { const p = c.pai || c.mae; if (!p || c.a <= 21 || c.a > 60) return null; return `${p.rel === 'pai' ? 'Seu pai' : 'Sua mãe'} fez o discurso de sempre: o dia em que você nasceu, com todos os detalhes (o hospital, o trânsito, a primeira fralda). Foi aplaudid${oP(p)} de pé.`; },
   c => { const p = c.pai || c.mae; if (!p || c.a <= 21 || c.a > 60) return null; return `${p.rel === 'pai' ? 'Seu pai' : 'Sua mãe'} pediu silêncio pro discurso, esqueceu o que ia dizer e improvisou: "eu tenho muito orgulho, e pronto". Foi o discurso mais curto e mais aplaudido da noite.`; },
   c => { const p = c.pai || c.mae; if (!p || c.a <= 60) return null; return `${p.rel === 'pai' ? 'Seu pai' : 'Sua mãe'}, aos ${p.age}, pediu o microfone e disse só: "ainda lembro de você pequenininh${o()}". Não sobrou ninguém sem lenço no salão.`; }
 ];
@@ -352,7 +352,7 @@ const MOM_TIA = [
 const MOM_BOLO = [
   c => `O bolo de ${c.andares} andares tombou no caminho da mesa. ${F(c.sv)} salvou o andar de cima com um mergulho de ${gp(c.sv, 'goleiro', 'goleira')}; o de baixo virou "pavê de emergência".`,
   () => 'O bolo chegou inclinado feito torre e, na hora do parabéns, desabou devagarinho, em câmera lenta. Todo mundo comeu de colher, direto da bandeja. Foi o melhor bolo da sua vida.',
-  c => `Na hora de cortar o bolo, a faca encontrou isopor: era bolo cenográfico. O de verdade estava na geladeira, e ninguém lembrou dele até ${c.dia ? 'o fim da tarde' : 'as duas da manhã'}.`,
+  c => `Na hora de cortar o bolo, a faca encontrou isopor: era bolo cenográfico. O de verdade ficou esquecido na geladeira até ${c.dia ? 'o fim da tarde' : 'a hora de lavar a louça'}.`,
   c => `${F(c.sv)} quis tirar uma foto do bolo de cima, subiu numa cadeira de plástico, e a cadeira não quis. ${Ele(c.sv)} saiu ${gp(c.sv, 'inteiro', 'inteira')}; o bolo, nem tanto.`
 ];
 const MOM_DJ = [
@@ -363,8 +363,8 @@ const MOM_DJ = [
 ];
 const MOM_PARABENS = [
   c => `Na hora do parabéns teve tudo: "É pique, é pique", "é hora, é hora", "rá-tim-bum" e ${c.par && c.par.rel === 'conjuge' ? 'o "com quem será" (já respondido no cartório, mas cantaram mesmo assim)' : c.par ? `o "com quem será" com o nome ${de(c.par)} gritado em coro` : 'o "com quem será" com três nomes diferentes gritados ao mesmo tempo'}.`,
-  () => 'O parabéns saiu em três tons diferentes e terminou no "É pique, é pique" mais demorado da história, com a festa inteira batendo palma fora do ritmo.',
-  c => `No "É pique, é pique", ${c.x ? F(c.x) : 'alguém'} puxou o "${B.me().first}, ${B.me().first}!" igual torcida de estádio, e o vizinho de três casas pra lá respondeu.`
+  () => 'O parabéns saiu em três tons diferentes e terminou no "É pique, é pique" mais demorado da história, com a festa batendo palma fora do ritmo.',
+  c => `No "É pique, é pique", ${c.x ? F(c.x) : 'alguém'} puxou o "${B.me().first}, ${B.me().first}!" igual torcida de estádio, e o vizinho da esquina respondeu.`
 ];
 // quem emigrou: duas línguas na mesma vela (ou a mesma língua com uma estrofe diferente)
 const MOM_PARABENS_FORA = [
@@ -388,16 +388,16 @@ const MOM_IDADE = {
   21: [
     () => 'Alguém lembrou que, em certos países, a maioridade é aos 21. Você comemorou a sua pela segunda vez, por garantia.',
     c => ['bar', 'tema'].includes(c.k) ? `Aos 21, você descobriu que já não aguenta virar a noite como aos 18: às três da manhã estava ${g('cochilando sentado', 'cochilando sentada')} no sofá, com a coxinha na mão.` : null,
-    () => 'Você ganhou três canecas com o número 21 e nenhuma ideia do que fazer com 21 anos. As canecas, pelo menos, vieram com café.',
+    () => 'Você ganhou uma coleção de canecas com o número 21 e nenhuma ideia do que fazer com 21 anos. As canecas, pelo menos, vieram com café.',
     c => `${c.x ? F(c.x) : 'Alguém'} pediu que você dissesse uma frase sábia sobre a vida adulta. Você disse "guardem a nota fiscal". Foi mais aplaudida do que merecia.`
   ],
   30: [
-    () => 'Lá pela meia-noite bateu a crise dos 30: você fez um balanço da vida em voz alta, em cima de uma cadeira de plástico. A conclusão foi "tá tudo bem" e mais um pedaço de bolo.',
+    () => 'Lá pela meia-noite bateu a crise dos 30: você fez um balanço da vida, em cima de uma cadeira de plástico. A conclusão foi "tá tudo bem" e mais um pedaço de bolo.',
     () => 'A crise dos 30 chegou na hora das velas: você olhou pro bolo e pensou "e agora?". Agora era cortar o bolo, e você cortou.',
     c => `${c.x ? F(c.x) : 'A turma'} te deu de presente um kit "crise dos 30": creme anti-idade, gel pra dor nas costas e um caderno escrito "metas (de novo)".`
   ],
   40: [
-    c => `${c.x ? F(c.x) : 'Alguém'} te deu um "vale-${g('exame de próstata', 'mamografia')}" com laço de fita. A festa inteira riu; você guardou o vale e, na segunda, marcou o exame.`,
+    c => `${c.x ? F(c.x) : 'Alguém'} te deu um "vale-${g('exame de próstata', 'mamografia')}" com laço de fita. A festa riu; você guardou o vale e, na segunda, marcou o exame.`,
     () => `A faixa dizia "A vida começa aos 40". Embaixo, alguém escreveu à caneta: "o check-up também". Você riu e, no dia seguinte, marcou ${g('o urologista', 'a mamografia')}.`,
     () => `Na roda dos quarentões, o assunto foi joelho, colesterol e ${g('o primeiro exame de próstata', 'a primeira mamografia')}. Você percebeu que virou adulto de verdade quando achou o assunto interessante.`
   ],
@@ -418,7 +418,7 @@ const MOM_IDADE = {
   80: [
     c => c.bis.length ? `A foto oficial teve quatro gerações: você no meio, ${c.bis[0].g === 'f' ? 'a bisneta' : 'o bisneto'} ${c.bis[0].n} no colo e alguém cortando a cabeça de todo mundo.` : null,
     c => c.nt.length >= 2 ? `Os netos fizeram um painel com fotos de todas as fases da sua vida. Teve foto ${g('de costeleta', 'de permanente')} que você jurava ter queimado.` : null,
-    c => c.k === 'jantar' ? 'Você assoprou as 80 velinhas em três tentativas, com a mesa inteira torcendo como em final de campeonato. Na terceira, teve até grito de gol.' : 'Você assoprou as 80 velinhas em três tentativas, com plateia torcendo como em final de campeonato. Na terceira, o salão veio abaixo.'
+    c => c.k === 'jantar' ? 'Você assoprou as 80 velinhas em parcelas, com a mesa toda torcendo como em final de campeonato. Na última, teve até grito de gol.' : 'Você assoprou as 80 velinhas em etapas, com plateia torcendo como em final de campeonato. Quando apagou a última, o salão veio abaixo.'
   ],
   90: [
     () => 'Não couberam 90 velas no bolo: veio um 9 e um 0. O detector de fumaça apitou mesmo assim, por respeito.',
@@ -431,7 +431,7 @@ const MOM_IDADE = {
   ]
 };
 const MOM_VIZ = {
-  fofoca: c => `${c.viz.nm}, ${vizW(c.viz)}, passou a festa anotando quem chegou, com quem e a que horas. Amanhã o bairro inteiro sabe.`,
+  fofoca: c => `${c.viz.nm}, ${vizW(c.viz)}, passou a festa anotando quem chegou, com quem e a que horas. Amanhã o bairro sabe.`,
   barulho: c => `${c.viz.nm}, ${vizW(c.viz)}, achou a festa silenciosa demais e trouxe a própria caixa de som. Ninguém pediu, todo mundo dançou.`,
   prest: c => `${c.viz.nm}, ${vizW(c.viz)}, passou metade da festa ajudando na churrasqueira e a outra metade lavando copo. Ninguém conseguiu impedir.`,
   sindico: c => `${c.viz.nm}, ${vizW(c.viz)}, passou a festa de olho no relógio: às ${c.dia ? 'seis' : 'dez'} em ponto lembrou da lei do silêncio e, quinze minutos depois, estava pedindo a receita do vinagrete.`
@@ -443,7 +443,7 @@ const MOM_COL = [
 ];
 const MOM_TURMA = [
   c => `A turma ${NMt(c.cv.tnm)} fez uma retrospectiva com fotos suas antigas no telão. Teve foto que você nem sabia que existia, e devia continuar sem saber.`,
-  c => `${F(c.tm)}, da turma, fez um brinde e esqueceu o que ia dizer no meio. A turma inteira completou a frase em coro, sem errar uma palavra.`,
+  c => `${F(c.tm)}, da turma, fez um brinde e esqueceu o que ia dizer no meio. A turma completou a frase em coro, sem errar uma palavra.`,
   c => c.k === 'surpresa'
     ? `A turma ${NMt(c.cv.tnm)}, que ensaiou o silêncio por meia hora no escuro, entregou um presente coletivo: um quadro com o print da primeira mensagem do grupo.`
     : `A turma ${NMt(c.cv.tnm)} chegou junta, atrasada e com um presente coletivo: um quadro com o print da primeira mensagem do grupo.`
@@ -493,8 +493,8 @@ const FECHO = {
   jantar: ['Foi pequeno, e foi do tamanho certo.', 'Ninguém postou nada, e foi melhor assim.'],
   familia: [
     c => c.cv.fam.length ? 'Foi a foto mais bonita do álbum da família.' : 'A foto foi parar na porta da geladeira, no lugar de honra.',
-    c => c.cv.fam.length >= 3 ? 'A família inteira foi embora com marmita de bolo e a promessa de repetir ano que vem.' : c.cv.video.length ? 'Todo mundo foi embora com marmita de bolo, e a família foi a última a desligar a chamada.' : 'Todo mundo foi embora com marmita de bolo e a promessa de repetir ano que vem.', 'Você dormiu cedo, de sapato, com um sorriso que durou a semana inteira.'],
-  surpresa: ['Você jura que desconfiava. Não desconfiava de nada.', () => `Você passou a semana inteira contando como foi ${g('enganado', 'enganada')} direitinho.`, 'Foi a melhor mentira que já te contaram.']
+    c => c.cv.fam.length >= 3 ? 'A família foi embora com marmita de bolo e a promessa de repetir ano que vem.' : c.cv.video.length ? 'Todo mundo foi embora com marmita de bolo, e a família foi a última a desligar a chamada.' : 'Todo mundo foi embora com marmita de bolo e a promessa de repetir ano que vem.', 'Você dormiu cedo, de sapato, com um sorriso que ainda estava lá no café da manhã.'],
+  surpresa: ['Você jura que desconfiava. Não desconfiava de nada.', () => `Você passou uns dias contando como foi ${g('enganado', 'enganada')} direitinho.`, 'Foi a melhor mentira que já te contaram.']
 };
 const fecho = (k, c) => vary('fe_' + k, FECHO[k] || FECHO.laje, c);
 
@@ -507,7 +507,7 @@ const momentos = (G, k, cv, extra = {}) => {
   const c = Object.assign({
     G, a, k, cv, par: cv.par, br,
     pai: cv.fam.find(p => p.rel === 'pai') || null, mae: cv.fam.find(p => p.rel === 'mae') || null,
-    tia: tiaN ? `Sua tia ${F(tiaN)}` : 'Uma tia que ninguém sabe de quem é',
+    tia: tiaN ? `Sua tia ${F(tiaN)}` : 'Uma tia sem dono conhecido',
     sv: one(ad) || null, dj: one(ad.filter(p => p.age <= 50 && !['mae', 'pai', 'avo'].includes(p.rel))) || null,
     x: one(ad.filter(p => p !== cv.par && !['mae', 'pai', 'avo'].includes(p.rel))) || one(ad.filter(p => p !== cv.par)) || cv.par || null,
     lugar: (() => { const em = lugarLaje(G).em; return em === 'na laje' ? 'a laje' : em === 'no quintal' ? 'o quintal' : em === 'no salão do prédio' ? 'o salão do prédio' : 'a casa'; })(),
@@ -588,7 +588,7 @@ const ESTILOS = G => {
   }
   if (a < 80) {
     const lj = lugarLaje(G);
-    L.push({ k: 'laje', icon: '🍖', n: a >= 70 ? (nf >= 2 ? 'Almoço de domingo com a família toda' : nf ? 'Almoço de domingo em família' : 'Almoço de domingo com quem é de casa') : lj.n, d: a >= 70 ? 'Feijoada, pudim e mesa comprida' : fora(G) ? 'Carne, farofa e quem estiver por perto' : nf >= 2 ? 'Carne, farofa, vinagrete e a família inteira' : 'Carne, farofa, vinagrete e quem sentir o cheiro', casa: !fora(G) });
+    L.push({ k: 'laje', icon: '🍖', n: a >= 70 ? (nf >= 2 ? 'Almoço de domingo com a família toda' : nf ? 'Almoço de domingo em família' : 'Almoço de domingo com quem é de casa') : lj.n, d: a >= 70 ? 'Feijoada, pudim e mesa comprida' : fora(G) ? 'Carne, farofa e quem estiver por perto' : nf >= 2 ? 'Carne, farofa, vinagrete e parente que não acaba' : 'Carne, farofa, vinagrete e quem sentir o cheiro', casa: !fora(G) });
   }
   if (a < 70) L.push({ k: 'bar', icon: '🍻', n: fora(G) ? (amigosLa(G).length ? 'Barzinho com os amigos de lá' : 'Barzinho perto de casa') : 'Barzinho com a turma', d: 'Mesa grande, comanda única e bolo de padaria' });
   L.push({ k: 'tema', icon: '🪩', n: a >= 70 ? 'Festa no salão, com tema' : 'Festa temática', d: 'Salão, decoração e fantasia obrigatória' });
@@ -788,37 +788,57 @@ const abre = (G, k, extra) => { const s = st(G); s.R = Object.assign({ a: G.me.a
 const AVISO = {
   18: [
     c => `🎂 ${paisW(c.ps)} já ${c.ps.length > 1 ? 'perguntaram' : 'perguntou'} se vai ter festa, quanto vai custar e se não dá pra ser "uma coisa simples". A festa se organiza em Ações → Minha festa.`,
-    c => `🎂 No grupo da turma, a pergunta do dia é "vai ter churrasco ou não vai?".${c.ps.length ? ` ${paisW(c.ps)} já ${c.ps.length > 1 ? 'ofereceram' : 'ofereceu'} ajuda com a conta.` : ''} Dá pra organizar em Ações → Minha festa.`
+    c => `🎂 No grupo da turma, a pergunta do dia é "vai ter churrasco ou não vai?".${c.ps.length ? ` ${paisW(c.ps)} já ${c.ps.length > 1 ? 'ofereceram' : 'ofereceu'} ajuda com a conta.` : ''} Dá pra organizar em Ações → Minha festa.`,
+    c => `🎂 Dezoito! ${c.ps.length ? `${paisW(c.ps)} ${c.ps.length > 1 ? 'já separaram' : 'já separou'} o álbum de fotos do banho para mostrar aos convidados` : 'Um vizinho já separou a caixa de som'}. Só falta a festa, em Ações → Minha festa.`,
+    () => '🎂 Dezoito anos. Uma vela em forma de 1 e outra em forma de 8, compradas com antecedência e guardadas ao contrário. A festa fica em Ações → Minha festa.',
+    () => '🎂 Você fez 18 e já tem quem queira DJ, quem queira brigadeiro e quem queira os dois. Quem decide é você: Ações → Minha festa.'
   ],
   21: [
     () => '🎂 Vinte e um: velho demais pra festa de criança, novo demais pra festa com discurso. A turma acha que é a idade perfeita pra um bar. (Ações → Minha festa)',
     () => '🎂 21 anos! Tudo o que você podia aos 18, agora com uma dorzinha nas costas de vez em quando. Festa? Em Ações → Minha festa.',
-    () => '🎂 Vinte e um anos. O bolo veio com uma vela só, por economia. Quem quiser mais que uma vela organiza em Ações → Minha festa.'
+    () => '🎂 Vinte e um anos. O bolo veio com uma vela só, por economia. Quem quiser mais que uma vela organiza em Ações → Minha festa.',
+    () => '🎂 Vinte e um. Em filme estrangeiro isso é uma coisa enorme. Aqui foi uma quinta-feira. Se quiser festa: Ações → Minha festa.',
+    () => '🎂 21 anos! O grupo combinou de comemorar “qualquer dia desses”. Para ter dia de verdade, Ações → Minha festa.',
+    () => '🎂 Você fez 21. Já dá para dizer “na minha época” com alguma dúvida. A festa fica em Ações → Minha festa.'
   ],
   30: [
     () => '🎂 Trinta. A crise dos 30 chegou pontualmente à meia-noite: você olhou pro teto e fez um balanço da vida. Pra mudar de assunto, dá pra organizar uma festa em Ações → Minha festa.',
-    () => '🎂 Trintou! No grupo, alguém já mandou "vai ter festa ou vai fingir que tem 29?". A resposta fica em Ações → Minha festa.',
-    () => '🎂 Trinta anos. Você ganhou uma panela boa e ficou feliz de verdade com a panela. Se quiser festa também, é em Ações → Minha festa.'
+    () => '🎂 Trintou! No grupo, alguém já mandou "vai ter festa ou vai continuar com 29?". A resposta fica em Ações → Minha festa.',
+    () => '🎂 Trinta anos. Você ganhou uma panela boa e ficou feliz de verdade com a panela. Se quiser festa também, é em Ações → Minha festa.',
+    () => '🎂 Trinta! O corpo mandou um aviso, por escrito, na região lombar. Festa, com cadeira: Ações → Minha festa.',
+    () => '🎂 Trinta anos. O aplicativo do banco mandou parabéns antes da família. Dá para reunir os dois lados em Ações → Minha festa.',
+    () => '🎂 Você fez 30 e recusou um convite para sair porque “amanhã tem coisa”. Não tinha. Se mudar de ideia, Ações → Minha festa.'
   ],
   40: [
     () => `🎂 Quarenta! Junto com os parabéns veio o pedido ${g('do primeiro exame de próstata', 'da primeira mamografia')}, entregue pelo médico com sorriso de quem já viu de tudo. A festa (essa é mais divertida) fica em Ações → Minha festa.`,
-    () => `🎂 Quarentou! ${familia().length ? 'A família quer' : 'Os amigos querem'} saber o tema da festa, e o seu joelho quer saber se vai ter cadeira. Tudo em Ações → Minha festa.`
+    () => `🎂 Quarentou! ${familia().length ? 'A família quer' : 'Os amigos querem'} saber o tema da festa, e o seu joelho quer saber se vai ter cadeira. Tudo em Ações → Minha festa.`,
+    () => '🎂 Quarenta anos. Você esticou o braço para ler o cartão de aniversário. Depois esticou mais. A festa fica em Ações → Minha festa.',
+    () => '🎂 Quarenta! Disseram que é aí que a vida começa. Você perguntou o que tinha sido aquilo até agora. Festa em Ações → Minha festa.',
+    () => '🎂 Você fez 40 e ganhou azeite de cinco pessoas que não se conhecem. É a idade do azeite. Quem quiser festa também vai em Ações → Minha festa.'
   ],
   50: [
     () => `🎂 Meio século! Agora você é oficialmente ${g('um cinquentão', 'uma cinquentona')}, com opinião sobre tudo e óculos pendurado no pescoço. Festa? Em Ações → Minha festa.`,
-    () => `🎂 Cinquenta! ${g('Cinquentão', 'Cinquentona')} e ${g('inteiro', 'inteira')}, segundo você; "quase", segundo o ortopedista. Dá pra comemorar em Ações → Minha festa.`
+    () => `🎂 Cinquenta! ${g('Cinquentão', 'Cinquentona')} e ${g('inteiro', 'inteira')}, segundo você; "quase", segundo o ortopedista. Dá pra comemorar em Ações → Minha festa.`,
+    () => '🎂 Cinquenta anos. Cantaram parabéns num tom alto demais, e foram até o fim assim, heroicos. Para a versão com banda: Ações → Minha festa.',
+    () => '🎂 Cinquenta! Deram a você uma camiseta escrita “50”. Você já está na idade de usar em casa. Festa em Ações → Minha festa.',
+    () => '🎂 Meio século. A vela em forma de 5 é a mesma dos seus cinco anos, e alguém guardou de propósito. A festa fica em Ações → Minha festa.'
   ],
   60: [
     () => '🎂 Sessenta! A carteirinha de meia-entrada chegou no mesmo dia que o convite pro baile da terceira idade. A sua festa, com ou sem baile, fica em Ações → Minha festa.',
-    () => '🎂 Sessentou! Fila preferencial liberada, autoridade pra dar conselho sem ninguém pedir e um bolo a caminho, se você quiser: Ações → Minha festa.'
+    () => '🎂 Sessentou! Fila preferencial liberada, autoridade pra dar conselho em fila de mercado e um bolo a caminho, se você quiser: Ações → Minha festa.',
+    () => '🎂 Sessenta anos. No ônibus, uma moça levantou para você sentar. Você olhou para trás, procurando a pessoa. Festa em Ações → Minha festa.',
+    () => '🎂 Sessenta! Você soprou as velas de uma vez, e teve gente anotando. A festa fica em Ações → Minha festa.',
+    () => '🎂 Você fez 60 e usou a fila preferencial pela primeira vez. Estava mais comprida que a outra. Festa em Ações → Minha festa.'
   ],
   70: [
     () => '🎂 Setenta anos! Você ainda acorda às seis sem precisar, e agora tem tempo de sobra pra planejar uma festa: Ações → Minha festa.',
-    c => `🎂 Setentou! ${c.nt ? 'Os netos já perguntaram se vai ter brigadeiro' : 'A vizinhança já perguntou se vai ter bolo'}. Dá pra organizar em Ações → Minha festa.`
+    c => `🎂 Setentou! ${c.nt ? 'Os netos já perguntaram se vai ter brigadeiro' : 'A vizinhança já perguntou se vai ter bolo'}. Dá pra organizar em Ações → Minha festa.`,
+    () => '🎂 Setenta anos. Perguntaram o segredo, e você inventou um na hora. Já tem gente comendo ameixa por sua causa. Festa: Ações → Minha festa.',
+    () => '🎂 Setenta! O bolo era sem açúcar, a pedido do médico. O segundo bolo foi pedido seu. A festa fica em Ações → Minha festa.'
   ],
-  80: [() => '🎂 Oitenta! Desta vez, quem organiza é você: nada de festa surpresa que todo mundo sabe. (Ações → Minha festa)'],
-  90: [() => '🎂 Noventa anos! O médico disse "parabéns, continue assim", como se fosse fácil. A festa fica em Ações → Minha festa.'],
-  100: [() => '🎂 CEM ANOS! O telefone não parou o dia inteiro. A festa do século (literalmente) fica em Ações → Minha festa.']
+  80: [() => '🎂 Oitenta! Desta vez, quem organiza é você: nada de festa surpresa que todo mundo sabe. (Ações → Minha festa)', () => '🎂 Oitenta anos. Leram um discurso com oitenta motivos para gostar de você. Repetiram dois. A festa fica em Ações → Minha festa.', () => '🎂 Oitenta! Você contou uma história de quando tudo era mato, e um rapaz perguntou se tinha foto. A festa fica em Ações → Minha festa.', () => '🎂 Você fez 80 e avisou que não queria presente. Conferiu todos os embrulhos mesmo assim. Festa em Ações → Minha festa.'],
+  90: [() => '🎂 Noventa anos! O médico disse "parabéns, continue assim", como se fosse fácil. A festa fica em Ações → Minha festa.', () => '🎂 Noventa. As velas não couberam, e o corpo de bombeiros agradeceu a preferência. A festa fica em Ações → Minha festa.', () => '🎂 Noventa anos! Alguém cantou parabéns devagar, por respeito. Você mandou apressar. Festa em Ações → Minha festa.'],
+  100: [() => '🎂 CEM ANOS! O telefone não parou o dia inteiro. A festa do século (literalmente) fica em Ações → Minha festa.', () => '🎂 CEM ANOS! O formulário do banco só aceitava dois números na idade. Tiveram que ligar para a matriz. A festa fica em Ações → Minha festa.']
 };
 const avisoTxt = G => {
   const a = G.me.age, c = { ps: pais(), nt: B.npcs('neto').length > 0 };
@@ -831,7 +851,7 @@ const avisoTxt = G => {
     return vary('aviso_fora', [
       () => `🎂 Você fez ${a} anos, e o bolo é ${doP(G.country)}! ${la ? 'Os amigos de lá' : 'Os vizinhos'} querem saber como é festa de aniversário ${b === 'BR' ? 'no Brasil' : noP(b)}${fm ? `, e a família ${doP(b)} já marcou a chamada de vídeo` : ''}. A festa fica em Ações → Minha festa.`,
       () => `🎂 Mais uma idade redonda longe de casa: ${a}. A saudade bateu cedo, mas ${la ? 'os amigos de lá prometeram festa' : 'a confeitaria da esquina promete'}${fm ? ' e a família prometeu ligar' : ''}. É só organizar em Ações → Minha festa.`,
-      () => (fm ? `🎂 ${a} anos, com parabéns em dobro: um ao vivo e outro por chamada de vídeo, com três segundos de atraso. Agora só falta a festa, em Ações → Minha festa.` : null)
+      () => (fm ? `🎂 ${a} anos, com parabéns em dobro: um ao vivo e outro por chamada de vídeo, com meio verso de atraso. Agora só falta a festa, em Ações → Minha festa.` : null)
     ], c);
   }
   const L = AVISO[a];
@@ -905,9 +925,9 @@ EVX({
   fx: (G, c) => {
     const a = G.me.age;
     abre(G, 'aberto', { l: 1 });
-    const cons = c.x && c.v ? `${F(c.x)}, de longe, deixou a chamada de vídeo ligada a tarde inteira, cada um com o seu café e pouca conversa, do jeito certo.` : c.x ? `${F(c.x)} passou o dia com você, com bolo de padaria e pouca conversa, do jeito certo.` : 'Você passou o dia em casa, com as fotos antigas e um café passado na hora.';
+    const cons = c.x && c.v ? `${F(c.x)}, de longe, deixou a chamada de vídeo ligada a tarde inteira, cada um com o seu café e pouca conversa, do jeito certo.` : c.x ? `${F(c.x)} passou o dia com você, com bolo de caixinha e pouca conversa, do jeito certo.` : 'Você passou o dia em casa, com as fotos antigas e um café passado na hora.';
     return vary('luto', [
-      () => `🕯️ Os seus ${a} chegaram num ano de luto, sem ${falecido(c.lu)}. Ninguém falou em festa, e tudo bem. ${cons} Se der vontade, um jantar pequeno pode ser marcado em Ações → Minha festa.`,
+      () => `🕯️ Os seus ${a} chegaram num ano de luto, sem ${falecido(c.lu)}. Festa não combinava, e tudo bem. ${cons} Se der vontade, um jantar pequeno pode ser marcado em Ações → Minha festa.`,
       () => `🕯️ ${a} anos, e a primeira vez sem ${falecido(c.lu)}. ${familia().length ? 'A família sugeriu' : 'Quem ligou sugeriu'} deixar a festa pra outra hora. ${cons}`
     ], c);
   }
@@ -929,7 +949,7 @@ EVX({
     abre(G, 'feito');
     const f = fazer(G, real ? 'palacio' : 'familia', { org });
     const longe = !real && !aqui(G, org), fi = f.cv.fam.length >= 3;
-    const lugar = real ? 'mandou abrir o Salão dos Espelhos do palácio' : B.pick(['alugou o salão da paróquia', 'alugou o salão de festas do bairro', longe ? 'transformou a sua sala em salão de festas' : `abriu a própria casa pra ${fi ? 'família inteira' : 'todo mundo'}`, 'alugou um salão com pista de dança e tecladista']);
+    const lugar = real ? 'mandou abrir o Salão dos Espelhos do palácio' : B.pick(['alugou o salão da paróquia', 'alugou o salão de festas do bairro', longe ? 'transformou a sua sala em salão de festas' : `abriu a própria casa pra ${fi ? 'parentada' : 'todo mundo'}`, 'alugou um salão com pista de dança e tecladista']);
     const quemOrg = ['filho', 'neto', 'sobrinho', 'irmao'].includes(org.rel) ? quem(org) : seuDona(org);
     const lead = `${real ? '👑' : '🎂'} ${a} anos! ${cap(quemOrg)} ${longe ? `chegou de viagem dois dias antes, sem avisar, e ${lugar}` : `organizou tudo e ${lugar}`}.`;
     // quem organizou já foi citado: não entra de novo na lista nem na conta
@@ -1114,7 +1134,7 @@ const DESP = {
   ]
 };
 // o que vai escondido na mala, conforme o país de onde se sai
-const DOCE = { BR: 'três potes de doce de leite', PT: 'duas caixas de pastel de nata', AO: 'um pacote de doce de ginguba', US: 'três potes de pasta de amendoim', CA: 'duas garrafas de xarope de bordo', GB: 'quatro caixas de chá', AU: 'três pacotes de biscoito de aveia', JP: 'uma coleção de biscoitos de arroz', KR: 'um pote de kimchi muito bem fechado', AR: 'duas caixas de alfajor', ES: 'três barras de torrone', MX: 'um saco de doce de tamarindo', FR: 'três potes de geleia de damasco', IT: 'dois pacotes de biscoito de amêndoa', DE: 'uma lata de biscoito de gengibre', BO: 'um bolinho real embrulhado em papel com brasão' };
+const DOCE = { BR: 'um engradado de doce de leite', PT: 'duas caixas de pastel de nata', AO: 'um pacote de doce de ginguba', US: 'três potes de pasta de amendoim', CA: 'duas garrafas de xarope de bordo', GB: 'quatro caixas de chá', AU: 'três pacotes de biscoito de aveia', JP: 'uma coleção de biscoitos de arroz', KR: 'um pote de kimchi muito bem fechado', AR: 'duas caixas de alfajor', ES: 'três barras de torrone', MX: 'um saco de doce de tamarindo', FR: 'três potes de geleia de damasco', IT: 'dois pacotes de biscoito de amêndoa', DE: 'uma lata de biscoito de gengibre', BO: 'um bolinho real embrulhado em papel com brasão' };
 // de0/ct0: cidade e país de onde você está saindo (a turma e a família contam a partir de lá)
 const despedida = (G, tipo, de0, ct0) => {
   if (!G || !G.me || G.dead || G.me.age < 16) return null;
@@ -1156,7 +1176,7 @@ const festaApos = (G, an) => {
     t = vary('apos_f', [
       () => `🎂 Festa de despedida na firma: bolo, discurso ${ch ? `${gp(ch, 'do chefe', 'da chefe')} ${F(ch)}` : 'do RH'} e um quadro com a sua foto do crachá de anos atrás (cabelo duvidoso).${cols.length >= 2 ? ` ${F(cols[0])} e ${F(cols[1])} disputaram quem fica com a sua cadeira.` : col ? ` ${F(col)} já sentou na sua cadeira pra "testar".` : ''}`,
       () => `🎂 Na despedida da firma, ${col ? F(col) : 'o pessoal'} organizou um amigo secreto de aposentadoria em que todo mundo te deu um pijama. Você saiu com ${B.rand(5, 9)} pijamas e nenhum remorso.`,
-      () => `🎂 Teve bolo de despedida, cartão assinado pela firma inteira e ${col ? F(col) + ' chorando mais que você' : 'gente que você nem conhecia chorando mais que você'}. Na saída, o porteiro bateu continência.`
+      () => `🎂 Teve bolo de despedida, cartão assinado pela firma e ${col ? F(col) + ' chorando mais que você' : 'gente que você nem conhecia chorando mais que você'}. Na saída, o porteiro bateu continência.`
     ], {});
   } else {
     const fam = uniq([B.partner()].concat(B.kids().filter(k => k.age >= 14), pais())).filter(p => p && aqui(G, p));

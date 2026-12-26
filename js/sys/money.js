@@ -72,7 +72,7 @@ M.tax = sal => {
 // B.earn credita como B.money e acumula; o IR sai uma vez por ano (afterYear), pela mesma tabela do salário, empilhado sobre ele
 B.earn = d => { const G = B.G; d = Math.round(d); if (G && d > 0 && G.me && G.me.age >= 18) G.txAcc = (G.txAcc || 0) + d; return B.money(d); };
 // notícia só na primeira vez e quando o valor muda muito; nos outros anos, só se sobrar espaço no diário
-const LEAO = [v => `🦁 O Leão levou ${v} de imposto de renda sobre cachês, lucros e outras rendas.`, v => `🦁 Imposto de renda sobre o que entrou fora do salário: ${v}. O Leão jantou bem.`, v => `🦁 Você juntou os recibos, somou os lucros e pagou ${v} de imposto de renda. O Leão respondeu com um protocolo.`, v => `🦁 Deu ${v} de imposto de renda sobre as suas outras rendas. A contadora disse que podia ser pior, e explicou como.`, v => `🦁 O imposto de renda sobre lucros e cachês deu ${v}. Você leu o número duas vezes, para dar tempo de ele diminuir.`, v => `🦁 Imposto sobre o que você ganhou por fora: ${v}. Por fora de casa, porque da Receita não foi.`, v => `🦁 A Receita mandou a conta dos seus outros ganhos: ${v}. Veio com um bom-dia no começo.`, v => `🦁 ${v} de imposto de renda este ano. Dava para comprar um leão.`, v => `🦁 Você pagou ${v} de imposto sobre lucros e cachês, e perguntou se tinha desconto à vista. Não tinha.`, v => `🦁 O contador escreveu ${v} num papelzinho, dobrou e empurrou pela mesa. Era o imposto do ano.`];
+const LEAO = [v => `🦁 O Leão levou ${v} de imposto de renda sobre cachês, lucros e outras rendas.`, v => `🦁 Imposto de renda sobre o que entrou fora do salário: ${v}. O Leão jantou bem.`, v => `🦁 Você juntou os recibos, somou os lucros e pagou ${v} de imposto de renda. O Leão respondeu com um protocolo.`, v => `🦁 Deu ${v} de imposto de renda sobre as suas outras rendas. A contadora disse que podia ser pior, e explicou como.`, v => `🦁 O imposto de renda sobre lucros e cachês deu ${v}. Você leu o número devagar, para dar tempo de ele diminuir.`, v => `🦁 Imposto sobre o que você ganhou por fora: ${v}. Por fora de casa, porque da Receita não foi.`, v => `🦁 A Receita mandou a conta dos seus outros ganhos: ${v}. Veio com um bom-dia no começo.`, v => `🦁 ${v} de imposto de renda este ano. Dava para comprar um leão.`, v => `🦁 Você pagou ${v} de imposto sobre lucros e cachês, e perguntou se tinha desconto à vista. Não tinha.`, v => `🦁 O contador escreveu ${v} num papelzinho, dobrou e empurrou pela mesa. Era o imposto do ano.`];
 M.leao = t => {
   const G = B.G, tx = (B.freshPick ? B.freshPick('leao', LEAO) : LEAO[0])(B.fmt(t)), real = t / (G.cpi || 1);
   const ir = G.fz && G.fz.ir, r = G.txLog ? real / G.txLog : 9, faz = G.year - (G.txLogY || 0); // uma notícia de imposto por ano, no máximo
@@ -111,13 +111,13 @@ B.on('year', G => {
       G.rent = rc ? { name: 'Cobertura alugada', cost: 90000 } : { name: 'Apartamento do casal', cost: 12000 }; B.setFlag('movedOut'); // dividido com o cônjuge que trabalha (M.rentDue)
       const recem = !!sp && (sp.married != null ? a - sp.married <= 1 : !G.flags.casalApt);
       if (G.flags.despejoY) B.log(`Com as contas de volta ao azul, você e ${B.first(par)} alugaram um apartamento de novo. Adeus, colchão inflável e caixas no corredor.`, 'good');
-      else if (recem) B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar junt${B.gpar(sp, 'os', 'as')} ${rc ? 'numa cobertura alugada, até achar uma para comprar' : 'num apartamento alugado'}. Dividir o controle remoto é o novo desafio.`);
-      else B.log(`Você e ${B.first(par)} alugaram ${rc ? 'uma cobertura, até achar uma para comprar.' : 'um apartamento para chamar de lar.'} ${B.freshPick('mn_lar', ['A primeira briga foi sobre onde fica o sofá.', 'O sofá não passou na porta. Passou pela janela, com a rua inteira dando palpite.', 'Na primeira noite, jantaram em cima de uma caixa escrita “frágil”.', 'A torneira da cozinha já veio com um pingo, e o pingo já tem nome.'])}`);
+      else if (recem) B.log(`Casad${B.o()}, você e ${B.first(sp)} foram morar junt${B.gpar(sp, 'os', 'as')} ${rc ? 'numa cobertura alugada, até achar uma para comprar' : 'num apartamento alugado'}. ${B.freshPick('mn_junto', ['Dividir o controle remoto é o novo desafio.', 'Vocês descobriram que têm dois abridores de lata e nenhum pano de prato.', 'Na primeira noite, ninguém sabia qual interruptor era de qual luz.', 'O colchão chegou numa terça. A cama, num sábado de outro mês.', 'A vizinha de porta trouxe um bolo e quarenta perguntas.', 'Agora existe um lado da cama, e a escolha foi rápida demais para ser justa.'])}`);
+      else B.log(`Você e ${B.first(par)} alugaram ${rc ? 'uma cobertura, até achar uma para comprar.' : 'um apartamento para chamar de lar.'} ${B.freshPick('mn_lar', ['A primeira briga foi sobre onde fica o sofá.', 'O sofá não passou na porta. Passou pela janela, com a rua dando palpite.', 'Na primeira noite, jantaram em cima de uma caixa escrita “frágil”.', 'A torneira da cozinha já veio com um pingo, e o pingo já tem nome.', 'A chave gira ao contrário. Vocês já aprenderam, e as visitas não.', 'O interfone toca no apartamento de vocês quando alguém chama o vizinho. Já conhecem todas as visitas dele.', 'Na janela da sala, entre dois prédios, aparece um pedaço de morro. Foi o que decidiu.'])}`);
       G.flags.casalApt = G.flags.casalApt || G.year; delete G.flags.despejoY;
     }
     // despejo: aluguel atrasado demais e conta no vermelho; sem renda e afundad@ (o aluguel já ficou sem pagar no ano passado), é certo
     const atraso = !!G.flags.aluguelAtraso && G.flags.aluguelAtraso < G.year && M.broke(G) && G.money < -B.price(20000);
-    if (G.rent && (atraso || (G.money < -B.price(40000) && B.chance(0.5)))) {
+    if (G.rent && !B.rico(G) && (atraso || (G.money < -B.price(40000) && B.chance(0.5)))) {
       const pais = B.parents().some(p => !p.away && p.alive);
       G.rent = null; delete G.flags.aluguelAtraso;
       const roca = B.sys.sitio && B.sys.sitio.abrigo ? B.sys.sitio.abrigo(G) : ''; // quem tem sítio vai para lá
@@ -131,13 +131,13 @@ B.on('year', G => {
     // e com renda, ajuda com 30% das contas da casa (antes era de graça até os pais morrerem)
     let c = withParents ? (a >= 25 && !noIncome ? M.LIVING * 0.3 : 0) : (!G.home && !G.rent ? 7000 : M.LIVING);
     if (B.trait('economico')) c *= 0.85; if (B.trait('gastador')) c *= 1.15;
-    if (G.lifestyle === 'luxo' && G.flags.serasa) { G.lifestyle = 'normal'; B.log('Com o nome no Serasa, o cartão black foi cancelado. O estilo de vida voltou ao normal (à força).', 'bad'); }
+    if (G.lifestyle === 'luxo' && G.flags.serasa) { G.lifestyle = 'normal'; B.log('Com o nome no Serabobo, o cartão black foi cancelado. O estilo de vida voltou ao normal (à força).', 'bad'); }
     if (G.lifestyle === 'luxo') c = withParents ? c + M.LIVING * 3 : c * 4; if (G.lifestyle === 'simples') c *= 0.7; // grife e restaurante custam o mesmo morando com os pais
     // o padrão de vida sobe com a renda (salário + o que o cônjuge põe em casa): 30% do que passa de R$ 24 mil/ano, em reais de hoje
     { const rendaR = B.real((G.yr.salPaid || 0) + (sp && M.spouseWorks(G, sp) ? M.spouseIncome(sp) : 0), G); M.padrao(G, rendaR); c += G.yr.padrao || 0; }
     c = B.price(c);
     // já afundad@ em dívida e sem renda: ninguém mais empresta pra pagar aluguel — vive de bico, favor e marmita
-    if (c && M.broke(G) && G.money < -B.price(20000) && !B.rico(G)) { c = G.money < -B.price(100000) ? 0 : Math.round(c * 0.35); if (B.chance(0.25)) B.log(B.pick(['Sem renda e sem crédito, você viveu de bico, favor de parente e marmita congelada.', G.home ? 'O ano foi no aperto: a casa é sua, mas a geladeira tem só um limão, uma cebola e um pote de sorvete cheio de feijão.' : 'O ano foi no aperto: sofá de amigo, bico no fim de semana e miojo de jantar.']), 'bad'); B.stat('hap', -2); }
+    if (c && M.broke(G) && G.money < -B.price(20000) && !B.rico(G)) { c = G.money < -B.price(100000) ? 0 : Math.round(c * 0.35); if (B.chance(0.25)) B.log(B.pick(['Sem renda e sem crédito, você viveu de bico, favor de parente e marmita congelada.', G.home ? 'O ano foi no aperto: a casa é sua, mas a despensa tem só meio pacote de macarrão e um tempero de 2009.' : 'O ano foi no aperto: sofá de amigo, bico no fim de semana e miojo de jantar.']), 'bad'); B.stat('hap', -2); }
     if (c) B.money(-c); G.yr.living = c;
     // aposentadoria que não cobre as contas: o saldo afunda, mas pelo menos o diário explica (de tempos em tempos)
     if (G.flags.retired && G.pension && !G.job && G.money < 0 && G.year - (G.flags.aposAperto || 0) >= 8 && B.chance(0.5)) { G.flags.aposAperto = G.year; B.log(B.pick(['A aposentadoria não fecha a conta: aluguel, mercado e farmácia comem o benefício antes do dia 20, e o saldo segue no vermelho.', 'O benefício do INSS chega no dia 5 e vai embora no dia 6. As contas da casa são maiores que a aposentadoria, e o vermelho do extrato só cresce.']), 'bad'); }
@@ -152,7 +152,7 @@ B.on('year', G => {
   }
   // dívidas: falta de caixa não é falência. Primeiro, o dinheiro aplicado cobre a conta
   if (G.money < 0 && G.me.age >= 18) M.cover(G);
-  // quem tem patrimônio e só está sem caixa vende um bem (nunca a casa onde mora) antes de ir parar no Serasa
+  // quem tem patrimônio e só está sem caixa vende um bem (nunca a casa onde mora) antes de ir parar no Serabobo
   if (G.money < -B.price(5000) && G.me.age >= 18 && B.rico(G)) M.sellOne(G, 'folga');
   if (G.money < -B.price(500000)) {
     if (B.netWorth(G) >= 0) {
@@ -171,24 +171,24 @@ B.on('year', G => {
       G.money = Math.max(Math.round(G.money + got), -B.price(60000));
       G.flags.serasa = true; G.flags.falY = G.year; B.incFlag('personalBankrupt');
       B.stat('hap', -20);
-      B.log((G.money >= 0 ? `Você declarou FALÊNCIA PESSOAL. Seus bens foram a leilão pela metade do preço para pagar o banco, e sobraram só ${B.fmt(G.money)}.` : 'Você declarou FALÊNCIA PESSOAL. O banco levou quase tudo, renegociou o resto e te deu um panfleto de educação financeira.') + leilao + ' O nome fica no Serasa por cinco anos, mesmo com a conta no azul.', 'bad big');
+      B.log((G.money >= 0 ? `Você declarou FALÊNCIA PESSOAL. Seus bens foram a leilão pela metade do preço para pagar o banco, e sobraram só ${B.fmt(G.money)}.` : 'Você declarou FALÊNCIA PESSOAL. O banco levou quase tudo, renegociou o resto e te deu um panfleto de educação financeira.') + leilao + ' O nome fica no Serabobo por cinco anos, mesmo com a conta no azul.', 'bad big');
       B.memory('Declarou falência pessoal', '📉');
     }
   }
-  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serasa */ if (B.parents().length && B.chance(0.5)) { G.money = 0; const ps = B.parents().filter(p => !p.away), p1 = ps.length === 1 && ps[0]; B.log(`${p1 ? (p1.g === 'f' ? 'Sua mãe' : 'Seu pai') + ' cobriu' : 'Seus pais cobriram'} suas dívidas (e o sermão veio de brinde).`); } }
+  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serabobo */ if (B.parents().length && B.chance(0.5)) { G.money = 0; const ps = B.parents().filter(p => !p.away), p1 = ps.length === 1 && ps[0]; B.log(`${p1 ? (p1.g === 'f' ? 'Sua mãe' : 'Seu pai') + ' cobriu' : 'Seus pais cobriram'} suas dívidas (e o sermão veio de brinde).`); } }
   else if (G.money < 0) {
     // juros do cheque especial: 12% a.a., mas só sobre os primeiros R$ 100 mil (de hoje) — acima disso o banco
     // para de rolar a dívida e manda para a cobrança (sem bola de neve infinita para quem não tem renda)
     // sem renda nenhuma e com a dívida já na cobrança, ela fica parada (o banco desistiu de rolar)
     if (!(M.broke(G) && G.money < -B.price(100000))) G.money = Math.round(G.money - Math.min(-G.money, B.price(100000)) * 0.12);
     if (G.money < -B.price(20000)) B.stat('hap', -2); // dívida grande tira o sono
-    if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log(G.country === 'BR' ? 'Seu nome foi parar no Serasa. As ligações de cobrança começaram.' : 'Seu nome foi parar na lista de devedores. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
+    if (!G.flags.serasa && G.money < -B.price(5000)) { G.flags.serasa = true; B.log(G.country === 'BR' ? 'Seu nome foi parar no Serabobo. As ligações de cobrança começaram.' : 'Seu nome foi parar na lista de devedores. As ligações de cobrança começaram.', 'bad'); B.stat('hap', -6); }
     if (G.money < -B.price(80000) && B.chance(M.broke(G) ? 0.35 : 0.2)) M.sellOne(G, 'banco'); // o banco executa a dívida: um bem vai à venda (mais rápido para quem não tem renda)
   } else if (G.flags.serasa && G.money > 0 && !(G.flags.falY && G.year - G.flags.falY < 5)) {
     // depois de uma falência, o registro fica 5 anos (o mesmo prazo do cadastro de inadimplentes); dívida comum sai quando a conta volta ao azul
     const fal = !!G.flags.falY; G.flags.serasa = false; G.flags.falY = 0;
     const br = G.country === 'BR';
-    B.log(fal ? `Cinco anos depois da falência, seu nome saiu ${br ? 'do Serasa' : 'da lista de devedores'}. O gerente do banco voltou a te dar bom-dia. 🧼` : br ? 'Você limpou seu nome no Serasa! 🧼' : 'Seu nome saiu da lista de devedores! 🧼', 'good');
+    B.log(fal ? `Cinco anos depois da falência, seu nome saiu ${br ? 'do Serabobo' : 'da lista de devedores'}. O gerente do banco voltou a te dar bom-dia. 🧼` : br ? 'Você limpou seu nome no Serabobo! 🧼' : 'Seu nome saiu da lista de devedores! 🧼', 'good');
   }
   // fundo fiduciário
   if (a === 18 && G.flags.trustFund) { const tf = B.price(G.flags.trustFund); B.money(tf); B.log(`Você recebeu seu fundo fiduciário da família: ${B.fmt(tf)}! 💰`, 'good big'); G.flags.trustFund = 0; } // valor definido ao nascer, em reais de hoje
@@ -289,7 +289,7 @@ M.view = () => {
       { h: 'Bolsa de valores', r: G.me.age < 18 ? '18+' : 'preço' },
       ...(G.me.age < 18 ? [{ note: 'Ações e criptomoedas só a partir dos 18. Até lá, a poupança guarda o seu dinheiro.' }] : [...M.ASSETS.map(a => M.row(a, 'stocks')), { h: 'Criptomoedas', r: 'alto risco' }, ...M.CRYPTO.map(a => M.row(a, 'crypto'))]),
       { h: 'Crédito' },
-      G.loan ? { icon: '📄', t: 'Empréstimo ativo', s: `Quitação hoje: ${B.fmt(M.loanPayoff(G))} · ${B.fmt(G.loan.yearly)}/ano`, fn: () => M.payLoan() } : { icon: '💳', t: 'Pedir empréstimo', s: 'Juros de banco brasileiro (prepare-se)', fn: () => M.askLoan() },
+      G.loan ? { icon: '📄', t: 'Empréstimo ativo', s: `Quitação hoje: ${B.fmt(M.loanPayoff(G))} · ${B.fmt(G.loan.yearly)}/ano`, fn: () => M.payLoan() } : G.me.age < 18 ? { note: 'Empréstimo, só a partir dos 18. Antes disso, o banco oferece um pirulito.' } : { icon: '💳', t: 'Pedir empréstimo', s: 'Juros de banco brasileiro (prepare-se)', fn: () => M.askLoan() },
       { h: 'Resumo do ano' },
       { icon: '🧾', t: 'Imposto de renda', r: B.fmt(G.yr.tax || 0) },
       ...(G.me.age >= 18 ? [{ icon: '🛒', t: 'Custo de vida', r: B.fmt(G.yr.living || 0), fn: () => UI().push(M.viewLife) }] : []),
@@ -335,7 +335,7 @@ M.buy = async (a, kind) => {
     G.invest[kind][a.s] = (G.invest[kind][a.s] || 0) + q;
     G.invest.cost = G.invest.cost || {}; G.invest.cost[a.s] = (G.invest.cost[a.s] || 0) + n;
     B.incFlag('trades');
-    return { t: `Você investiu ${B.fmt(n)} em ${a.n}.`, icon: a.icon, toast: true };
+    return { t: `Você investiu ${B.fmt(n)} em ${a.n}.${B.freshPick('mn_investiu', ['', ' E já abriu o gráfico quatro vezes.', ' Leu metade do relatório, a metade com figuras.', ' Caiu um pouquinho no minuto seguinte. Não é pessoal.', ' Quem deu a dica foi um taxista muito seguro de si.', ' “É para o longo prazo”, você disse, e olhou o relógio.', ' Escreveu a data num papel e guardou, para um dia poder contar.'])}`, icon: a.icon, toast: true };
   });
 };
 M.sell = (a, kind, frac) => UI().act(() => {
@@ -366,7 +366,7 @@ M.askLoan = async () => {
   if (G.loan) return UI().info('Banco', 'Você já tem um empréstimo ativo. Quite esse antes de pedir outro.', '📄');
   const inc = G.job ? B.sys.career.salary() : 0;
   const max = G.flags.serasa ? 0 : Math.round((inc * 3 + Math.max(0, B.netWorth()) * 0.3) / 1000) * 1000;
-  if (max < 1000) return UI().info('Crédito negado', G.flags.serasa ? 'Seu nome está sujo no Serasa.' : 'Sem renda comprovada, sem empréstimo.', '🚫');
+  if (max < 1000) return UI().info('Crédito negado', G.flags.serasa ? 'Seu nome está sujo no Serabobo.' : 'Sem renda comprovada, sem empréstimo.', '🚫');
   const v = await UI().ask('Empréstimo', `O banco aprova até ${B.fmt(max)}. Juros de 25% ao ano, para pagar em 5 anos. Quanto?`, String(Math.round(max / 2)), { icon: '💳', max: 14 });
   const n = Math.min(max, Math.round(+String(v || '').replace(/\D/g, '')));
   if (!n) return;
@@ -387,7 +387,7 @@ M.viewLife = () => {
     items: [
       { note: 'Define quanto você gasta por ano com comida, roupas, lazer e contas (morando ' + B.g('sozinho', 'sozinha') + '). Quanto mais a casa ganha, mais o padrão de vida sobe junto.' },
       ...[['simples', '🥫', 'Simples', 'Arroz, feijão e ovo. Gasta 30% menos, um pouco menos feliz.'], ['normal', '🍽️', 'Normal', 'Vida equilibrada.'], ['luxo', '🥂', 'Luxuosa', 'Restaurantes, grifes e Ubobo Black. 4x o custo, mais feliz.']]
-        .map(([k, i, t, s]) => ({ icon: i, t: t + (cur === k ? ' ✓' : ''), s: k === 'luxo' && G.flags.serasa ? 'Bloqueado: nome no Serasa, nada de cartão black.' : s, hot: cur === k, dis: k === 'luxo' && !!G.flags.serasa, fn: () => { if (k === 'luxo' && G.flags.serasa) return; if (cur !== k) B.log(`De agora em diante, vida ${t.toLowerCase()}.`); G.lifestyle = k; UI().refresh(); UI().toast('Estilo de vida: ' + t, i); } }))
+        .map(([k, i, t, s]) => ({ icon: i, t: t + (cur === k ? ' ✓' : ''), s: k === 'luxo' && G.flags.serasa ? 'Bloqueado: nome no Serabobo, nada de cartão black.' : s, hot: cur === k, dis: k === 'luxo' && !!G.flags.serasa, fn: () => { if (k === 'luxo' && G.flags.serasa) return; if (cur !== k) B.log(`De agora em diante, vida ${t.toLowerCase()}.`); G.lifestyle = k; UI().refresh(); UI().toast('Estilo de vida: ' + t, i); } }))
     ]
   };
 };

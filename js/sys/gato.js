@@ -367,14 +367,14 @@ const termina = (M, ano, P, fica) => {
   const s = casa(), F = Object.assign({}, J, { P, ano, fica }), sete = F.cp.every(Boolean);
   s.n = (s.n || 0) + 1; s.u = { n: F.nf, k: F.k, g: F.g, h: M.est ? '' : M.h }; s.cur = ''; if (sete) s.t = 1; GT.salva(true); vizinho = M.est ? retrato(M.l, ano, 95) : null; J.i = 7; cartao(F, sete);
 };
-const TXT = F => ['🐈 As sete vidas de ' + F.nf].concat(F.or.map((id, i) => `${i + 1}. ${L[id].nm}, ${L[id].em}, ${L[id].a}`), `7. ${F.nf}, na casa de ${F.P}, ${F.ano}. ${F.fica ? 'Ficou.' : 'Saiu e voltou pela janela.'}`, 'BoboLife').join('\n');
+const TXT = F => ['🐈 As sete vidas de ' + F.nf].concat(F.or.map((id, i) => `${i + 1}. ${L[id].nm}, ${L[id].em}, ${L[id].a}`), `7. ${F.nf}, na casa de ${F.P}, ${F.ano}. ${F.fica ? 'Ficou.' : 'Saiu e voltou pela janela.'}`).join('\n');
 const cartao = (F, sete) => {
   ++tok; const t = tok; tela = 'fim'; ges = seg = null; semNota(); semPontos(); K = null; const e = $('scr-gt'); e.classList.remove('preto', 'gt-seg'); olhos(0); const caco = i => (F.cp[i] ? `<svg class="gt-caco" viewBox="-20 -14 40 17" role="img" aria-label="um copo no chão">${A.cacos('vidro')}</svg>` : '');
   escuro(`<div class="gt-fim"><div class="gt-cart" id="gtCart"><div class="gt-ret">${A.gatoSvg('pao', F.k)}</div><h2>${esc(F.nf)}</h2><p class="gt-sub">Sete vidas, nenhuma pressa</p><ol>${F.or.map((id, i) => `<li><b>${esc(L[id].nm)}</b> <span>${esc(L[id].em)}, ${L[id].a}</span>${caco(i)}<small>${esc(F.u[i] && L[id].e2 ? L[id].e2 : L[id].ep)}</small></li>`).join('')}<li class="ult"><b>${esc(F.nf)}</b> <span>na casa de ${esc(F.P)}, ${F.ano}</span>${caco(6)}<small>${esc(GT.SET.ep)}</small></li></ol></div><div class="gt-fb"><button class="btn primary" id="gtF1">Tela inicial</button><button class="btn" id="gtF2">Outras sete vidas</button><button class="btn ghost" id="gtF3">Copiar as sete vidas</button></div></div>`);
   // os sete copos: a pata espera a pessoa ler até o fim ou tentar sair
   let caiu = !sete; const cai = () => { if (caiu) return false; caiu = true; derruba(F, t); return true; }, cx = $('gtEsc');
   cx.onscroll = () => { if (!caiu && cx.scrollHeight - cx.clientHeight - cx.scrollTop < 30) espera(3500).then(cai); };
-  clica('gtF1', () => cai() || GT.sai()); clica('gtF2', () => cai() || inicio()); clica('gtF3', async () => { const b = $('gtF3'); let ok = false; try { await navigator.clipboard.writeText(TXT(F)); ok = true; } catch (er) { try { const a = document.createElement('textarea'); a.value = TXT(F); a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (e2) { } } b.textContent = ok ? 'Copiado' : 'Não deu para copiar'; });
+  clica('gtF1', () => cai() || GT.sai()); clica('gtF2', () => cai() || inicio()); clica('gtF3', async () => { const b = $('gtF3'); if (await B.copia(B.convida(TXT(F)))) b.textContent = 'Copiado'; });
   sfx('ach');
 };
 // quem derrubou os sete: o cartão também estava na beirada
@@ -553,7 +553,6 @@ B.css(`
 .gt-h{position:relative}
 .gt-logo{position:absolute;right:16%;top:-51px;width:52px;height:62px;pointer-events:none}
 .gt-let{display:inline-block;font-weight:inherit;transform:translate(6px,10px) rotate(62deg)}
-#titleExtra .btn:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-height:760px){#gtTxt p{font-size:19px}.gt-pan{padding-top:16px}}
 @media(max-height:700px){.gt-palco{max-height:50vh}[data-texto] .gt-palco{max-height:45vh}[data-texto] #gtNota{top:auto;bottom:8px}.gt-pan{padding-top:9px;gap:7px}.gt-ini .gt-ret{width:112px;height:112px}.gt-cx{gap:9px}}
 `);

@@ -73,11 +73,11 @@ const wSal = v => (v >= 1.08 ? 'bons' : v >= 0.97 ? 'na média' : 'mais apertado
 const litoral = f => (f.lt ? 'litoral' : 'interior');
 
 // preposições: "no Rio de Janeiro", "do Recife"; o resto é "em/de"
-const ART = { 'Rio de Janeiro': 1, 'Recife': 1 };
-const em = c => (ART[c] ? 'no ' : 'em ') + c;
-const de = c => (ART[c] ? 'do ' : 'de ') + c;
-const pra = c => (ART[c] ? 'para o ' : 'para ') + c;
-const ao = c => (ART[c] ? 'ao ' : 'a ') + c;
+const ART = { 'Rio de Janeiro': 1, 'Recife': 1, 'Porto': 1, 'Cidade do México': 2 };
+const em = c => ['em ', 'no ', 'na '][ART[c] || 0] + c;
+const de = c => ['de ', 'do ', 'da '][ART[c] || 0] + c;
+const pra = c => ['para ', 'para o ', 'para a '][ART[c] || 0] + c;
+const ao = c => ['a ', 'ao ', 'à '][ART[c] || 0] + c;
 const Em = c => cap(em(c));
 // festa com artigo: "a Lavagem do Bonfim" → "na", "da", "à"
 const fx = (fe, m) => String(fe).replace(/^(as|os|a|o) /, (x, a) => m[a] + ' ');
@@ -171,7 +171,7 @@ const climaArr = (f, c) => {
     seco: [`Na seca, a umidade ${de(c)} cai tanto que tem gente dormindo com toalha molhada no quarto. Você virou essa gente.`, `${Em(c)}, o protetor labial virou item de sobrevivência na época da seca.`, `A seca ${de(c)} deixa o céu azul e a garganta arranhando. Você bebe água como quem cumpre meta.`],
     chuvoso: [`A chuva de fim de tarde ${em(c)} vira rio na rua por uma hora. O guarda-chuva virou acessório.`, `Na época das chuvas, o céu ${de(c)} passa a semana cinza, e o sol volta quando quer.`, `Você saiu sem guarda-chuva ${em(c)} e voltou com o cabelo de outro século.`],
     frio: [`O inverno ${de(c)} é de verdade: três camadas, cachecol e desconfiança de qualquer janela aberta.`, `${Em(c)}, o inverno chega sem avisar e fica. O aquecedor virou membro da família.`, `Em julho, acordar ${em(c)} e ver o vapor saindo da própria boca virou rotina.`],
-    ameno: [`${Em(c)}, faz frio de manhã e calor à tarde. O casaco passa o dia amarrado na cintura.`, `O tempo ${em(c)} muda três vezes no mesmo dia. Você sai com casaco, guarda-chuva e protetor solar, por via das dúvidas.`, `${Em(c)}, a noite de inverno pede cobertor e a tarde de verão pede sorvete. A cidade gosta de contrariar.`]
+    ameno: [`${Em(c)}, faz frio de manhã e calor à tarde. O casaco passa o dia amarrado na cintura.`, `O tempo ${em(c)} muda de ideia antes do almoço. Você sai de casaco, sombrinha e protetor solar.`, `${Em(c)}, a noite de inverno pede cobertor e a tarde de verão pede sorvete. A cidade gosta de contrariar.`]
   }[f.cl] || [];
   return f.cx ? L.concat([f.cx]) : L;
 };
@@ -412,9 +412,9 @@ B.on('year', G => {
   if (sal > 0) { const d = Math.round(sal * (f.sa - 1) * 0.5); if (d > 0) B.earn(d); else if (d < 0) B.money(d); if (d) y.cdSal = d; }
   const s = cdSt(G);
   if ((G.home || G.rent) && G.year - (s.cvY || 0) >= 9 && B.chance(0.08)) { s.cvY = G.year;
-    B.log(f.ca >= 1.05 ? fresh('cd_caro', [`Custo de vida ${em(G.city)}: até o cafezinho da padaria subiu.`, !B.rico(G) && `Viver ${em(G.city)} pesou mais no bolso este ano. Você passou a olhar o preço antes de olhar o queijo.`, `O aluguel dos vizinhos virou assunto de elevador ${em(G.city)}. Ninguém entende como os outros pagam.`, !B.rico(G) && `Na feira ${em(G.city)}, você perguntou o preço do tomate e fingiu que só estava curios${B.o()}.`].filter(Boolean))
+    B.log(f.ca >= 1.05 ? fresh('cd_caro', [`Custo de vida ${em(G.city)}: até o cafezinho da padaria subiu.`, !B.rico(G) && `Viver ${em(G.city)} pesou mais no bolso este ano. Você passou a olhar o preço antes de olhar o queijo.`, `O aluguel dos vizinhos virou assunto de elevador ${em(G.city)}. Cada um acha que o outro ganha mais.`, !B.rico(G) && `Na feira ${em(G.city)}, você perguntou o preço do tomate e fingiu que só estava curios${B.o()}.`].filter(Boolean))
       : f.ca <= 0.95 ? fresh('cd_barato', [`Custo de vida ${em(G.city)}: a feira continua em conta, e você agradece.`, `O dinheiro rendeu mais que o esperado ${em(G.city)}. Sobrou para o pastel e para o caldo de cana.`, `Um parente de fora veio visitar, viu os preços ${em(G.city)} e perguntou se tinha casa para alugar na sua rua.`, `Você fez as contas do ano e sobrou um pouco. Uma das vantagens de morar ${em(G.city)}.`])
-        : fresh('cd_medio', [`Custo de vida ${em(G.city)}: na média, sem susto.`, `As contas do ano ${em(G.city)} fecharam quase iguais às do ano passado. Você conferiu duas vezes, de tão estranho.`, `O mercado ${em(G.city)} trocou o tamanho do pacote e manteve o preço. Você reparou.`]), '', { so: 1 }); }
+        : fresh('cd_medio', [`Custo de vida ${em(G.city)}: na média, sem susto.`, `As contas do ano ${em(G.city)} fecharam quase iguais às do ano passado. Você refez a soma, de tão estranho.`, `O mercado ${em(G.city)} trocou o tamanho do pacote e manteve o preço. Você reparou.`]), '', { so: 1 }); }
 }, 60);
 
 // ======================================================================

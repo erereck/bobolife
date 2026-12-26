@@ -133,6 +133,8 @@ const st = (G = B.G) => {
   return S;
 };
 FT.st = st;
+// machucado agora, ou com a temporada perdida contada neste ano do diário (a que o jogo simula sai no ano seguinte)
+FT.machucado = G => { const S = G.ft, r = S && S.r; return !!S && !!(G.career.fb && G.career.fb.stage === 'pro') && !!(S.les || (S.s && S.s.fora) || (r && r.fo && (r.y === G.year || (r.y === G.year - 1 && S.pl !== r.y)))); };
 const nk = (G, S) => S.nk || G.me.first;
 const marca = S => { const e = S.est, k = Object.keys(e).sort((x, y) => e[y] - e[x])[0]; return e[k] >= 5 && e[k] >= 1.2 * Object.keys(e).filter(x => x !== k).reduce((m, x) => Math.max(m, e[x]), 0) ? k : ''; };
 const foraDeCasa = G => patria(G) !== G.country;
@@ -523,7 +525,7 @@ const fecha = (G, S, f, s, auto) => {
   const pf = Math.max(0, S.pos === 'ata' ? r.g : (nt - 5) * 7);
   B.fame(Math.max(0, Math.round(pf / 10) + f.tier - 1));
   let ouro = false, sel = false; const se = SP.selecao(G), nS = se.br ? 72 : ['AO', 'KR', 'AU', 'CA', 'US', 'JP', 'BO'].includes(se.k) ? 58 : 66;
-  if (f.tier >= (nS >= 72 ? 2 : 1) && sk >= nS && !G.royal && CH(nt >= 7.2 ? 0.62 : 0.32)) { f.caps += R(2, 7); sel = true; S.sv = s.y; if (!G.flags.selecao) { G.flags.selecao = true; B.memory('Convocad' + B.o() + ' para a ' + se.n, '🟡'); S.sel1 = 1; } }
+  if (!fora && f.tier >= (nS >= 72 ? 2 : 1) && sk >= nS && !G.royal && CH(nt >= 7.2 ? 0.62 : 0.32)) { f.caps += R(2, 7); sel = true; S.sv = s.y; if (!G.flags.selecao) { G.flags.selecao = true; B.memory('Convocad' + B.o() + ' para a ' + se.n, '🟡'); S.sel1 = 1; } }
   else if (f.tier >= 1 && sk >= nS - 9 && nt >= 6.6) S.qs = s.y + (auto ? 1 : 1);
   if (f.tier >= 3 && nt >= (auto ? 7.8 : 8.4) && CH((nt >= 8.9 ? 0.28 : 0.12) / (1 + f.ballon * 0.5))) { f.ballon++; ouro = true; B.fame(12); B.memory('Ganhou a Bola de Ouro', '🥇'); }
   if (auto && r.g && CH(0.25)) golSim(G, S, f, s.y);
@@ -990,8 +992,8 @@ const versaoHtml = G => {
   const b = G.ft.gb, i = clamp(Math.floor((G.me.age - 40) / 10), 0, 4);
   return `<table class="ft-vz"><caption>${esc(gbTit(b))}, ${b.y}</caption><tr><th></th><th>📻 No rádio</th><th>🗣️ Aos ${G.me.age}</th></tr>${VERS.map(v => `<tr><td>${v[0]}</td><td>${esc(v[1](b))}</td><td>${esc(v[2][i])}</td></tr>`).join('')}</table>`;
 };
-const textoGol = G => { const b = G.ft.gb, L = narra(G); return `📻 ${gbTit(b)} (${b.c} x ${b.r}, ${b.y})\n\n` + L.map(x => x[1]).join('\n') + '\n\nBoboLife'; };
-const copia = async t => { try { if (navigator.share) { await navigator.share({ text: t }); return true; } } catch (e) { if (e && e.name === 'AbortError') return true; } try { await navigator.clipboard.writeText(t); UI().toast('Copiado. Agora é só colar para alguém.', '📋'); return true; } catch (e) { UI().toast('Não deu para copiar por aqui. O print funciona.', '📸'); return false; } };
+const textoGol = G => { const b = G.ft.gb, L = narra(G); return `📻 ${gbTit(b)} (${b.c} x ${b.r}, ${b.y})\n\n` + L.map(x => x[1]).join('\n'); };
+const copia = async t => { t = B.convida(t); try { if (navigator.share) { await navigator.share({ text: t }); return true; } } catch (e) { if (e && e.name === 'AbortError') return true; } return B.copia(t, 'Copiado. Agora é só colar para alguém.'); };
 const ouvir = async G => {
   const S = G.ft; S.gbn = 0; const vel = G.me.age >= 45;
   const i = await UI().modal({ icon: '📻', title: gbTit(S.gb), html: radioHtml(G), plain: true, choices: [{ t: 'Guardar de novo', cls: 'primary' }, vel ? { t: 'Contar do meu jeito', cls: 'soft' } : null, { t: 'Mandar para alguém', cls: 'soft' }].filter(Boolean) });
@@ -1057,9 +1059,7 @@ const salvaFig = async (G, S, x) => {
     const img = new Image(), url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml;charset=utf-8' }));
     await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
     const cv = document.createElement('canvas'); cv.width = 800; cv.height = 1120; cv.getContext('2d').drawImage(img, 0, 0, 800, 1120); URL.revokeObjectURL(url);
-    const bl = await new Promise(r => cv.toBlob(r, 'image/png')), nm = 'figurinha-bobolife.png', fl = new File([bl], nm, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [fl] })) { try { await navigator.share({ files: [fl] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'), u = URL.createObjectURL(bl); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); UI().toast('Figurinha salva.', '🖼️');
+    if (await B.mandaImg(cv, 'figurinha-bobolife.png', 'Virei figurinha. Troco por duas repetidas.') === 'baixou') UI().toast('Figurinha salva.', '🖼️');
   } catch (e) { UI().toast('Não deu para salvar a imagem. O print funciona.', '📸'); }
 };
 
@@ -1385,9 +1385,9 @@ MI.ft_chute = (o = {}) => M2.session ? M2.session('ft_chute', { fallback: 1, max
   S.render(`<h3>${falta ? '🎯' : '🥅'} ${esc(o.title || 'Pênalti')}</h3><p class="sub ft-ms" aria-live="polite">Toque para travar a direção</p>
 <div class="ft-cx" role="button" tabindex="0" aria-label="Chutar"><svg viewBox="0 0 320 230" aria-hidden="true">${campo}${rede}<g class="kp" transform="translate(160 0)"><g class="kb" transform="rotate(${pende * 7} 0 150)"><circle cy="84" r="13" fill="#f2c49b" stroke="#1e1b2e" stroke-width="2.4"/><path d="M-19 148 L-15 100 H15 L19 148Z" fill="#6a4bb0" stroke="#1e1b2e" stroke-width="2.4"/><circle cx="-24" cy="108" r="7.5" fill="#ffc83d" stroke="#1e1b2e" stroke-width="2.2"/><circle cx="24" cy="108" r="7.5" fill="#ffc83d" stroke="#1e1b2e" stroke-width="2.2"/></g></g>${falta ? `<g class="ba" transform="translate(${bx} 0)">${[-36, -12, 12, 36].map(x => `<g transform="translate(${x} 0)"><circle cy="112" r="9" fill="#d9a579" stroke="#1e1b2e" stroke-width="2"/><rect x="-10" y="121" width="20" height="46" rx="5" fill="#d0312d" stroke="#1e1b2e" stroke-width="2"/></g>`).join('')}</g>` : ''}<g class="mi"><path class="mv" d="M0 14V158" stroke="#ff5a4e" stroke-width="3" stroke-dasharray="7 5"/><path class="mh" d="M-15 0H15M0 -15V15" stroke="#ff5a4e" stroke-width="4" stroke-linecap="round" opacity="0"/></g><g class="bo" transform="translate(160 204)"><circle r="11" fill="#fff" stroke="#1e1b2e" stroke-width="2.6"/><path d="M-4 -3L0 -6L4 -3L3 3H-3Z" fill="#1e1b2e"/></g></svg></div><p class="m-x ft-dl">${falta ? 'Por cima da barreira, por baixo do travessão.' : 'Repare para onde <o goleiro|a goleira> está pendendo. Às vezes é truque.'.replace(/<([^|]*)\|([^>]*)>/, fem() ? '$2' : '$1')}</p>`);
   const cx = S.q('.ft-cx'), ms = S.q('.ft-ms'), mi = S.q('.mi'), mv = S.q('.mv'), mh = S.q('.mh'), bo = S.q('.bo'), kb = S.q('.kb'), kp = S.q('.kp'); if (!cx) { S.end(1); return; }
-  let f = 0, X = 160, Y = 86, t0 = 0; const vel = 1.75 - sk / 200, per = 1500 / vel * 0.95 + 300;
+  let f = 0, X = 160, Y = 86, t0 = 0; const fa = [Math.random() * 6.28, Math.random() * 6.28], vel = 1.75 - sk / 200, per = 1500 / vel * 0.95 + 300;
   S.onQuit = () => 0;
-  S.loop(() => { const t = S.clock() - t0, u = Math.sin(t / per * Math.PI * 2 + (f ? -1.2 : 0)); if (f === 0) { X = 160 + u * 158; mi.setAttribute('transform', `translate(${X.toFixed(1)} 0)`); } else if (f === 1) { Y = 80 - u * 78; mh.setAttribute('transform', `translate(0 ${Y.toFixed(1)})`); } });
+  S.loop(() => { const t = S.clock() - t0, u = Math.sin(t / per * Math.PI * 2 + fa[f ? 1 : 0]); if (f === 0) { X = 160 + u * 158; mi.setAttribute('transform', `translate(${X.toFixed(1)} 0)`); } else if (f === 1) { Y = 80 - u * 78; mh.setAttribute('transform', `translate(0 ${Y.toFixed(1)})`); } });
   const chuta = () => {
     f = 2; const fora = X < 27 || X > 293 || Y < 27, chao = Y > 146, barr = falta && Math.abs(X - bx) < 52 && Y > 98, kx = 160 + lado * (falta ? 62 : 74), alc = 47 - sk / 12, pega = !fora && !barr && Math.abs(X - kx) < alc && Y > 40 || !fora && !barr && Math.abs(X - 160) < 22 && Y > 92 && CH(0.35);
     const ok = !fora && !barr && !pega; const yy = Math.min(Y, 142); mi.style.display = 'none';
@@ -1406,7 +1406,7 @@ MI.ft_defesa = (o = {}) => M2.session ? M2.session('ft_defesa', { fallback: 1, m
   const ms = S.q('.ft-ms'), bo = S.q('.bo'), kk = S.q('.kk'), pe = S.q('.pe'), lu = S.q('.lu'); if (!bo) { S.end(1); return; }
   S.onQuit = () => 0;
   const prox = () => {
-    if (i >= n) { const ok = n === 1 ? ac >= 1 : ac >= 2; S.report(Math.round(ac / n * 100)); S.finish(ok ? (ac === n && n > 1 ? 2 : 1) : 0, { icon: ok ? '🧤' : '🥅', title: ok ? 'Defendeu!' : 'Gol deles', text: ok ? 'A luva está quente. A trave te deu dois tapinhas.' : 'Você ainda encostou nela. Encostar não conta.', sound: ok ? 'good' : 'bad' }); return; }
+    if (i >= n) { const ok = n === 1 ? ac >= 1 : ac >= 2; S.report(Math.round(ac / n * 100)); S.finish(ok ? (ac === n && n > 1 ? 2 : 1) : 0, { icon: ok ? '🧤' : '🥅', title: ok ? 'Defendeu!' : 'Gol deles', text: ok ? 'A luva está quente. A trave te deu dois tapinhas.' : 'A bola escolheu o canto em que você não estava.', sound: ok ? 'good' : 'bad' }); return; }
     alvo = R(0, 5); vivo = false; ms.textContent = n > 1 ? `Chute ${i + 1} de ${n}` : 'Atenção...'; lu.setAttribute('opacity', '0'); bo.setAttribute('transform', 'translate(160 212) scale(.5)');
     const dx = [-1, 0, 1][alvo % 3], alto = alvo < 3; kk.setAttribute('transform', 'translate(130 196)'); pe.setAttribute('d', 'M0 4L0 18');
     S.after((i ? 700 : 1500) + R(0, 500), () => { kk.setAttribute('transform', `translate(148 196) rotate(${-dx * 13} 0 0)`); pe.setAttribute('d', `M0 4L${10 + dx * 7} ${alto ? 10 : 18}`); S.after(300, () => { vivo = true; t0 = S.clock(); dur = 560 + sk * 3.4; ms.textContent = 'Agora!'; const z = Z[alvo]; S.loop(() => { const u = clamp((S.clock() - t0) / dur, 0, 1); bo.setAttribute('transform', `translate(${(160 + (z[0] - 160) * u).toFixed(1)} ${(212 + (z[1] - 212) * u).toFixed(1)}) scale(${(0.5 + u * 0.75).toFixed(2)}) rotate(${(u * 300).toFixed(0)})`); if (u >= 1 && vivo) { vivo = false; S.stopLoop(); fimC(false, -1); } }); }); });

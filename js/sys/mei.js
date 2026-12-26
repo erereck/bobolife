@@ -264,10 +264,10 @@ const ABRE = {
   manicure: 'Os alicates estão esterilizados, a agenda está aberta e a cadeira de plástico ganhou almofada.',
   eletrica: 'Você mandou fazer adesivo para o carro com telefone e um raio desenhado.',
   costura: 'A mesa da sala virou bancada, e o barulho da máquina virou a trilha sonora da casa.',
-  artes: 'A primeira feirinha já está marcada, e a banca dobrável já foi testada três vezes na sala.',
+  artes: 'A primeira feirinha já está marcada, e a banca dobrável já passou por ensaio geral na sala.',
   entregas: 'Bag térmica nas costas, capa de chuva na mochila e o celular preso no guidão.',
   foto: 'O primeiro ensaio foi de graça, para a vizinha grávida, só para ter portfólio.',
-  aulas: 'Você colou um cartaz na padaria: "Reforço de matemática e português. Paciência garantida."',
+  aulas: 'Você colou um cartaz no poste: "Reforço de matemática e português. Paciência garantida."',
   celular: 'A bancada ganhou lupa, luz de LED e um pote só para parafusinho.',
   loja: 'A loja estreou na Bobo Shop com quinze peças, fotos na ring light e a sala virando estoque.',
   design: 'O primeiro cliente foi a lanchonete da esquina, que pagou em dinheiro e em pastel.',
@@ -410,22 +410,31 @@ const resumo = (G, m, fat, luc, das) => {
   }
   if (lr < 3000) return { t: fresh('res_ruim', [
     `🧾 Ano fraco: ${low(nmS)} faturou só ${R$(fat)}, e o lucro ficou em ${R$(luc)}. Quem trabalha por conta própria não tem salário fixo para segurar mês ruim.${dT}`,
-    `🧾 ${nmS} fechou o ano no aperto: ${R$(fat)} de faturamento e ${R$(luc)} de lucro. Ninguém te demite, mas ninguém te paga também.${dT}`,
-    `🧾 Balanço do ano: ${R$(fat)} entraram, quase tudo foi embora em ${ctTxt(m)}, e o lucro ficou em ${R$(luc)}.${dT}`
+    `🧾 ${nmS} fechou o ano no aperto: ${R$(fat)} de faturamento e ${R$(luc)} de lucro. Demissão não tem, e décimo terceiro também não.${dT}`,
+    `🧾 Balanço do ano: ${R$(fat)} entraram, quase tudo foi embora em ${ctTxt(m)}, e o lucro ficou em ${R$(luc)}.${dT}`,
+    `🧾 ${nmS} faturou ${R$(fat)} no ano e deixou ${R$(luc)} de lucro. Você deu um desconto para cada amigo e tem muitos amigos.${dT}`,
+    `🧾 Ano magro de ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro. O caderno de fiado vai bem, obrigado.${dT}`
   ]), c: 'bad' };
   if (rec && anos >= 3) return { t: fresh('res_rec', [
     `🧾 Melhor ano da história de ${nomeQ(m)}: ${R$(fat)} faturados e ${R$(luc)} de lucro${mo}. Você comemorou com um pastel e uma planilha colorida.${dT}`,
     `🧾 Recorde! ${nmS} faturou ${R$(fat)} e deu ${R$(luc)} de lucro. Ser ${g('patrão', 'patroa')} de si mesm${o()} tem seus dias bons.${dT}`,
-    `🧾 ${R$(luc)} de lucro com ${nomeQ(m)}, o maior até hoje (faturamento de ${R$(fat)}). A clientela cresceu, e o cansaço também.${dT}`
+    `🧾 ${R$(luc)} de lucro com ${nomeQ(m)}, o maior de todos (faturamento de ${R$(fat)}). A clientela cresceu, e o cansaço também.${dT}`,
+    `🧾 O maior lucro que ${nomeQ(m)} já deu: ${R$(luc)}, com ${R$(fat)} de faturamento${mo}. Você conferiu de trás para a frente, com medo de ser vírgula.${dT}`,
+    `🧾 ${nmS} bateu o próprio recorde: ${R$(fat)} faturados e ${R$(luc)} de lucro. Um cliente antigo disse que “sempre soube”. Ele deve dois meses.${dT}`,
+    `🧾 Ano histórico de ${nomeQ(m)}: faturou ${R$(fat)} e lucrou ${R$(luc)}. Você se deu um aumento e, por hábito, agradeceu.${dT}`
   ]), c: 'good' };
   if (!late && B.chance(0.6)) return null;
   return { t: fresh('res_ok', [
     `🧾 ${nmS} fechou o ano com ${R$(fat)} de faturamento. Tirando ${ctTxt(m)}, o lucro foi de ${R$(luc)}${mo}.${dT}`,
     `🧾 Balanço de ${nomeQ(m)}: entraram ${R$(fat)}, ${R$(Math.max(0, fat - luc))} cobriram ${ctTxt(m)}${m.st === 'mei' ? ', mais o DAS' : m.st === 'me' ? ', mais os impostos' : ''}, e sobraram ${R$(luc)} de lucro.${dT}`,
     `🧾 ${R$(luc)} de lucro com ${nomeQ(m)} este ano (faturamento de ${R$(fat)}${mo}).${dT}`,
-    `🧾 ${nmS} faturou ${R$(fat)} no ano. Lucro: ${R$(luc)}. Sem 13º e sem férias pagas, esse é o salário inteiro.${dT}`,
+    `🧾 ${nmS} faturou ${R$(fat)} no ano. Lucro: ${R$(luc)}. Sem 13º e sem férias pagas, é isso e mais nada.${dT}`,
     `🧾 Conta do ano de ${nomeQ(m)}: ${R$(fat)} faturados, ${R$(luc)} de lucro. A planilha fechou, e você até entendeu a planilha.${dT}`,
-    `🧾 Mais um ano de ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro${mo}. Nem rico, nem quebrado: no azul, que já é muita coisa.${dT}`
+    `🧾 Mais um ano de ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro${mo}. Nem rico, nem quebrado: no azul, que já é muita coisa.${dT}`,
+    `🧾 ${nmS} fechou com ${R$(fat)} de faturamento e ${R$(luc)} de lucro${mo}. A cliente que ia “só dar uma olhada” já tem crediário.${dT}`,
+    `🧾 Contas de ${nomeQ(m)}: ${R$(fat)} entraram, ${R$(luc)} ficaram. Você tirou férias numa terça à tarde.${dT}`,
+    `🧾 O ano de ${nomeQ(m)} deu ${R$(luc)} de lucro, com ${R$(fat)} de faturamento. Um cliente virou amigo, e um amigo virou devedor.${dT}`,
+    `🧾 ${R$(fat)} faturados, ${R$(luc)} de lucro. ${nmS} segue de pé, e você também, das sete às sete.${dT}`
   ]), c: '' };
 };
 
@@ -807,8 +816,8 @@ EV({ id: 'mi_estrela', p: 0.12, fx: G => {
   if (boa) {
     m.nt = Math.min(50, m.nt + 1); B.stat('hap', 2);
     return ok(fresh('estrela_b', [
-      `Avaliação nova ${ond}: cinco estrelas e um "atendimento nota mil, voltarei!". Você printou e mandou para a família inteira.`,
-      `Um cliente escreveu um textão ${ond} elogiando ${NM(G)}, com emoji de coração e tudo. Você leu três vezes.`,
+      `Avaliação nova ${ond}: cinco estrelas e um "atendimento nota mil, voltarei!". Você printou e mandou para a família.`,
+      `Um cliente escreveu um textão ${ond} elogiando ${NM(G)}, com emoji de coração e tudo. Você leu e mandou para a sua mãe.`,
       `Cinco estrelas ${ond}, com a legenda "melhor da cidade". Exagero, claro. Mas ficou fixado no topo.`,
       `Um cliente deixou cinco estrelas ${ond} e uma foto do resultado. Virou a melhor propaganda do ano, e foi de graça.`
     ]));
@@ -828,7 +837,7 @@ EV({ id: 'mi_fiel', p: 0.1, cond: G => !APPS.includes(G.mi.a), fx: G => {
     `Uma cliente fiel indicou ${NM(G)} no grupo da família, e choveram pedidos. Boca a boca ainda é o melhor anúncio.`,
     'A vizinha do 302 virou cliente fiel e agora faz propaganda grátis no elevador, para quem quiser e para quem não quiser.',
     'Você ganhou um cliente que volta todo mês, paga em dia e ainda agradece. Espécie rara, a ser protegida.',
-    `Um cliente antigo apareceu com dois amigos e uma frase: "falei que aqui é o melhor da cidade". Você fingiu modéstia por uns três segundos.`
+    `Um cliente antigo apareceu com dois amigos e uma frase: "falei que aqui é o melhor da cidade". Você fingiu modéstia por um instante.`
   ]));
 } }, { cd: 3 });
 
@@ -838,7 +847,7 @@ EV({ id: 'mi_frete', p: 0.18, acts: ['loja'], fx: G => {
   if (B.chance(0.5)) m.nt = Math.max(30, m.nt - 1);
   return ruim(fresh('frete', [
     `O correio extraviou um pacote da lojinha, e o cliente abriu reclamação. Você mandou outra peça por conta própria: ${R$(c)} de prejuízo e uma avaliação salva.`,
-    `Um pacote de ${NM(G)} foi parar em outro estado, deu uma volta pelo Brasil e voltou para você três semanas depois. O reenvio saiu do seu bolso: ${R$(c)}.`,
+    `Um pacote de ${NM(G)} foi parar em outro estado, deu uma volta pelo Brasil e voltou para você no mês seguinte. O reenvio saiu do seu bolso: ${R$(c)}.`,
     `A transportadora entregou a encomenda no vizinho, que usou a blusa num churrasco antes de devolver. Você mandou outra: ${R$(c)}.`,
     `O cliente jurou que a caixa chegou vazia. A foto mostrava a blusa no corpo dele, mas a Bobo Shop deu razão ao comprador. Prejuízo de ${R$(c)}.`
   ]));
@@ -850,7 +859,7 @@ EV({ id: 'mi_friday', p: 0.3, acts: ['loja'], fx: G => {
   B.stat('hea', -1);
   return ok(fresh('friday', [
     `Bobo Friday na Bobo Shop: tudo pela metade do dobro, e ${NM(G)} vendeu num fim de semana o que vende num mês. Faturamento extra de ${R$(r.fat)}, com a margem apertada pelos descontos.`,
-    `Na Bobo Friday, você ficou até as três da manhã embalando pedido com fita adesiva e fé. ${R$(r.fat)} a mais no faturamento.`,
+    `Na Bobo Friday, você ficou até de madrugada embalando pedido com fita adesiva e fé. ${R$(r.fat)} a mais no faturamento.`,
     `A Bobo Friday quase derrubou o site e derrubou de vez a mesa da sala, que virou estoque. Vendas extras: ${R$(r.fat)}.`
   ]));
 } }, { cd: 2 });
@@ -926,7 +935,7 @@ EV({ id: 'mi_carro', p: 0.15, acts: ['motorista'], fx: G => {
 EV({ id: 'mi_app', p: 0.12, acts: APPS, fx: G => {
   const m = G.mi, app = m.a === 'motorista' ? 'Ubobo' : 'iBobo Food';
   const x = B.rand(0, 2);
-  if (x === 0) { const lost = perde(G, m, 0.02); B.stat('hap', -3); return ruim(`Sua conta no ${app} foi bloqueada por três dias por "comportamento suspeito": você tinha aceitado pedidos demais. O suporte era um robô que pedia desculpas sem parar.${lost > 0 ? ` ${R$(lost)} a menos no ano.` : ''}`); }
+  if (x === 0) { const lost = perde(G, m, 0.02); B.stat('hap', -3); return ruim(`Sua conta no ${app} foi bloqueada até segunda por "comportamento suspeito": você tinha aceitado pedidos demais. O suporte era um robô que pedia desculpas sem parar.${lost > 0 ? ` ${R$(lost)} a menos no ano.` : ''}`); }
   if (x === 1) { const r = vendaExtra(G, m, 0.03); B.stat('hea', -1); return ok(`Tarifa dinâmica na sexta à noite: você fez em quatro horas o que faz num dia inteiro (${R$(r.fat)} a mais) e foi dormir às quatro, rico de cansaço.`); }
   B.stat('hap', -2);
   return fresh('app', [`O ${app} mudou o cálculo dos ganhos de novo. Ninguém entendeu, mas todo mundo achou que ficou pior. Você passou a rodar mais para ganhar o mesmo.`, `O ${app} lançou uma "promoção para parceiros": rodar cem vezes na semana para ganhar um bônus que pagava um lanche. Você riu de nervoso.`]);
@@ -1011,7 +1020,7 @@ EV({ id: 'mi_ajuda', p: 0.07, acts: ORD.filter(k => !APPS.includes(k)), setup: G
   B.bond(p, 4); B.stat('hap', 2);
   return ok(fresh('ajuda', [
     `${n} passou o fim de semana ${tarefa} com você e saiu com a frase do ano: "você precisa contratar alguém". Você contratou: ${ele}, com pagamento em pizza.`,
-    `Num sábado corrido, ${low(n)} largou o que estava fazendo e passou o dia inteiro ${tarefa}. Negócio de uma pessoa só, com ajuda de quem ama.`,
+    `Num sábado corrido, ${low(n)} largou o que estava fazendo e passou o dia ${tarefa}. Negócio de uma pessoa só, com ajuda de quem ama.`,
     `${nm1} virou ${B.gp(p, 'sócio', 'sócia')} honorári${B.gp(p, 'o', 'a')} do negócio: participação zero nos lucros, mas ${tarefa} como ninguém.`
   ]));
 } }, { cd: 5, max: 3 });
@@ -1029,7 +1038,7 @@ EV({ id: 'mi_golpe', p: 0.04, acts: ['loja', 'celular', 'doces', 'artes'], fx: G
 // freela lá fora
 EV({ id: 'mi_fora', p: 0.15, cond: G => G.mi.st === 'fl', fx: G => fresh('fora', [
   `Um cliente ${emPais(G)} pediu orçamento, achou caro, pechinchou e fechou. Pechincha, descobriu você, é idioma universal.`,
-  'Lá fora, a parte mais difícil do freela é a burocracia: formulário em outra língua, imposto com outro nome e um carimbo que ninguém sabe onde fica.',
+  'Lá fora, a parte mais difícil do freela é a burocracia: formulário em outra língua, imposto com outro nome e um carimbo que fica sempre na sala ao lado.',
   'A comunidade brasileira da cidade virou sua melhor clientela. Pagam bem, indicam muito e sempre perguntam se você traz pão de queijo.'
 ]) }, { cd: 3 });
 

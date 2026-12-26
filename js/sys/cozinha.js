@@ -256,9 +256,9 @@ const FAIL = {
   bolo: ['Solou: ficou com a altura de uma bolacha e o peso de um tijolo.', 'Você abriu o forno antes da hora "só para dar uma olhadinha", e o meio afundou de tristeza.', 'Ficou cru por dentro e queimado por fora, ao mesmo tempo. Uma façanha da física.'],
   doce: ['Passou do ponto e virou uma bala que quebra dente.', 'Não deu ponto: você serviu de colher e chamou de "versão cremosa".', 'Faltou açúcar e sobrou coragem.'],
   massa: ['A massa grudou numa peça só. Você cortou em fatias e chamou de "versão em bloco".', 'O molho espirrou até o teto, e a cozinha ficou com cara de cena de crime.', 'A massa passou do ponto e virou papa. A família comeu de colher, em silêncio solidário.'],
-  carne: ['A carne ficou tão dura que o garfo entortou.', 'Passou do ponto: ficou com textura de sola de chinelo.', 'O tempero ficou ótimo. A carne, crua no meio. Voltou para a panela duas vezes.'],
+  carne: ['A carne ficou tão dura que o garfo entortou.', 'Passou do ponto: ficou com textura de sola de chinelo.', 'O tempero ficou ótimo. A carne, crua no meio. Voltou para a panela, e o tempero foi embora.'],
   churras: ['A carne queimou por fora e ficou crua por dentro, o clássico de quem vira o espeto cedo demais.', 'O carvão não pegou por uma hora. Quando pegou, pegou demais.', 'Sal grosso demais: a picanha virou uma salina.'],
-  peixe: ['O peixe desmanchou e virou um caldo misterioso. Estava gostoso, mas ninguém sabia o que era.', 'Espinha para todo lado: o almoço virou uma cirurgia coletiva.', 'O cheiro tomou o prédio inteiro, e o síndico passou a te cumprimentar de longe.'],
+  peixe: ['O peixe desmanchou e virou um caldo misterioso. Estava gostoso, mas perguntar o que era estragaria.', 'Espinha para todo lado: o almoço virou uma cirurgia coletiva.', 'O cheiro tomou o prédio inteiro, e o síndico passou a te cumprimentar de longe.'],
   frito: ['O óleo estava frio demais: tudo bebeu meio litro de óleo e ficou mole.', 'O óleo estava quente demais: queimou por fora e ficou cru por dentro.', 'Saiu tudo em formatos que lembram o mapa do Brasil. Comeram mesmo assim.'],
   sopa: ['Ficou tão grossa que a colher parou em pé.', 'Você salgou duas vezes, por esquecimento. Virou água do mar com legumes.', 'Ficou rala como chá. Você chamou de "consomê", e ninguém discutiu.'],
   outro: ['Deu tudo errado na ordem certa: queimou, grudou e salgou.', 'Ficou com cara de foto de cardápio antigo: amarelada e triste.', 'Você seguiu a receita de cabeça, e a cabeça errou.']
@@ -308,7 +308,7 @@ const comensais = G => {
 // filho ou neto que aprende junto (fica guardado no NPC e vale no legado)
 const aprendiz = G => B.pick(B.npcs(['filho', 'neto']).filter(k => !k.away && k.age >= 6 && k.age <= 17)) || null;
 const ensina = (k, key, d, cap0 = 80) => { if (!k) return; if (!k.czk || typeof k.czk !== 'object') k.czk = {}; k.czk[key] = Math.min(cap0, (k.czk[key] || 0) + d); };
-const quemPaga = () => (B.parents().some(p => !p.away) ? 'dos seus pais' : 'de quem cuida de você');
+const quemPaga = () => B.dosPais();
 const caderno = G => { try { return (G.heir || []).some(r => r && (r.k === 'caderno' || r.k === 'coxinha')); } catch (e) { return false; } };
 
 // ======================================================================
@@ -368,7 +368,7 @@ CZ.cookRec = id => {
     r.p = Math.min(99, p0 + B.rand(3, 6));
     B.skill('culinaria', B.rand(1, 2));
     if (here) B.bond(O.n, 2);
-    bits.push(`Você tentou fazer ${the(r)}. ${failTxt(r)} ${here ? `${Quem(O)} riu e disse que errou igualzinho na primeira vez.` : 'Você anotou o erro para não repetir. Vai repetir.'}`);
+    bits.push(`Você tentou fazer ${the(r)}. ${failTxt(r)} ${here ? `${Quem(O)} riu e disse que errou igualzinho na primeira vez.` : 'O erro ficou escrito na receita, com ponto de exclamação e tudo.'}`);
   }
   if (book && B.chance(0.35)) bits.push('O caderno de receitas da família ficou aberto na bancada, e as medidas continuam "a olho".');
   const kid = a >= 25 ? aprendiz(G) : null;
@@ -407,8 +407,8 @@ CZ.cookFam = () => {
     : `Você fez ${nome} para ${para}.`;
   let post;
   if (!L.length) post = good ? 'Às vezes a melhor companhia é um prato bem feito.' : 'Ficou mais ou menos, mas ninguém viu.';
-  else if (good) post = fresh('cz_fam_ok', ['Repetiram duas vezes e disputaram a raspa da panela.', 'Ninguém pegou o celular durante o almoço inteiro. Um milagre doméstico.', 'Teve elogio, foto do prato e gente pedindo marmita para levar.', 'O silêncio na mesa era só de boca cheia, o melhor tipo de silêncio.', 'Até quem estava de dieta "só provou". Três vezes.']);
-  else post = fresh('cz_fam_bad', [sob ? `${cap(d[1])} ${d[0]} desandou, e a sobremesa virou "creme da casa", servido de colher. Comeram por educação.` : `Ficou ${adj({ d: key }, 'salgad')} a ponto de todo mundo beber água até de madrugada. Mesmo assim, rasparam o prato, por educação.`, 'A comida atrasou duas horas. Quando ficou pronta, a fome era tanta que ninguém teve forças para criticar.', 'O arroz grudou e o tempero sumiu. Acabou em pizza, mas todo mundo elogiou "a intenção".']);
+  else if (good) post = fresh('cz_fam_ok', ['Repetiram duas vezes e disputaram a raspa da panela.', 'Os celulares passaram o almoço virados para baixo. Um milagre doméstico.', 'Teve elogio, foto do prato e gente pedindo marmita para levar.', 'O silêncio na mesa era só de boca cheia, o melhor tipo de silêncio.', 'Até quem estava de dieta "só provou". Três vezes.']);
+  else post = fresh('cz_fam_bad', [sob ? `${cap(d[1])} ${d[0]} desandou, e a sobremesa virou "creme da casa", servido de colher. Comeram por educação.` : `Ficou ${adj({ d: key }, 'salgad')} a ponto de todo mundo beber água até de madrugada. Mesmo assim, rasparam o prato, por educação.`, 'A comida atrasou duas horas. Quando ficou pronta, a fome era tanta que faltou força para criticar.', 'O arroz grudou e o tempero sumiu. Acabou em pizza, mas todo mundo elogiou "a intenção".']);
   let extra = '';
   if (fam && good) {
     const O = own(fam);
@@ -471,7 +471,7 @@ CZ.bolo = async () => {
   const onde = fora(G) && bornBR(G) ? `para a comunidade brasileira ${B.deCid(G.city)}` : teen ? 'para os vizinhos' : 'na vizinhança';
   if (!ok) {
     B.stat('hap', -1);
-    if (!mp.auto) return done(fresh('cz_bolo_fila', [`A fila cansou de esperar e foi comprar picolé. O bolo que sobrou alimentou a casa por uma semana.${cost ? ` Prejuízo: ${R$(cost)}.` : ''}`, 'Você trocou tanto recheio que ninguém sabia mais qual pote era de quem. Acabou dando de graça.']), '🎂');
+    if (!mp.auto) return done(fresh('cz_bolo_fila', [`A fila cansou de esperar e foi comprar picolé. O bolo que sobrou alimentou a casa por uma semana.${cost ? ` Prejuízo: ${R$(cost)}.` : ''}`, 'Você trocou tanto recheio que os potes perderam o dono. Acabou dando de graça.']), '🎂');
     return done(fresh('cz_bolo_bad', [
       `O bolo solou bem na hora de vender. Saíram duas fatias, por pena, e o resto foi sobremesa da semana.${cost ? ` Prejuízo: ${R$(cost)} e um pouco de orgulho.` : ''}`,
       'Choveu, a rua ficou vazia e o bolo ficou na mesa. Sobrou bolo para a semana inteira.',
@@ -567,7 +567,7 @@ CZ.ajuda = () => {
 const nivel = v => v >= 85 ? 'Chef da família' : v >= 60 ? B.g('Cozinheiro de mão cheia', 'Cozinheira de mão cheia') : v >= 35 ? 'Mão boa' : v >= 15 ? B.g('Cozinheiro de fim de semana', 'Cozinheira de fim de semana') : v > 0 ? 'Sobrevive de miojo' : 'Nunca fritou um ovo';
 const subRec = (G, r) => {
   const O = own(r), p = r.p || 0, bits = [];
-  if (O.alive && !O.away) bits.push(`${quem(O)} faz até hoje`);
+  if (O.alive && !O.away) bits.push(`${quem(O)} ainda faz`);
   else if (O.alive) bits.push(`${quem(O)} faz, longe daqui`);
   else bits.push(r.m ? `lembrança desde ${r.m}` : 'receita antiga da família');
   const v = viaTxt(r); if (v) bits.push(v);
@@ -637,7 +637,7 @@ const deathLine = (G, r) => {
   if (p >= 100) return `🕯️ ${Quem(O)} se foi, e ${dA(r)} ficou com você. No primeiro domingo sem ${ele(O)}, você fez do jeitinho ${dele(O)}, e a casa inteira ficou em silêncio.`;
   if (p >= 35) return `🕯️ Com a partida ${deQ(O)}, ${dA(r)} virou lembrança. Ninguém anotou as medidas. Você sabe mais ou menos, e vai ter que acertar o resto de memória.`;
   if (p >= 10 && typeof st(G).dom === 'number' && free(G)) return `🕯️ ${Quem(O)} se foi, e o avental ficou com você. ${cap(dA(r))} ainda não sai igual. Ninguém comenta, e todo mundo repete o prato.`;
-  return B.freshPick('cz_luto', [`🕯️ Com a partida ${deQ(O)}, ${dA(r)} ${dele(O)} virou lembrança. Ninguém anotou a receita. Fica o cheiro, na memória da família.`, `🕯️ Depois que ${quem(O)} se foi, a família tentou fazer ${dA(r)} três vezes. Falta alguma coisa, e todo mundo sabe o que é.`, `🕯️ Ninguém lembrou de pedir a receita a tempo: ${quem(O)} se foi e levou ${dA(r)} junto. No primeiro Natal, a travessa ficou vazia no lugar de sempre.`, `🕯️ Procuraram nas gavetas a receita ${deQ(O)}. Acharam três listas de mercado e nenhuma medida. ${cap(dA(r))} ficou na memória.`]);
+  return B.freshPick('cz_luto', [`🕯️ Com a partida ${deQ(O)}, ${dA(r)} ${dele(O)} virou lembrança. A receita foi junto. O cheiro ficou por aqui, em cada um de um jeito.`, `🕯️ Depois que ${quem(O)} se foi, a família tentou fazer ${dA(r)} em todo almoço de domingo. Falta alguma coisa, e todo mundo sabe o que é.`, `🕯️ Ficou para depois pedir a receita, e não teve depois: ${quem(O)} se foi e levou ${dA(r)} junto. No primeiro Natal, a travessa ficou vazia no lugar de sempre.`, `🕯️ Procuraram nas gavetas a receita ${deQ(O)}. Acharam uma lista de mercado, um santinho e nenhuma medida. ${cap(dA(r))} ficou na memória.`]);
 };
 B.on('afterYear', G => {
   if (!G || !G.me || G.dead) return;
@@ -672,7 +672,7 @@ const herda = (G, old) => {
   const kidOld = (old.npcs || []).find(p => p.rel === 'filho' && p.first === G.me.first && p.age === G.me.age);
   const kk = (kidOld && kidOld.czk && typeof kidOld.czk === 'object') ? kidOld.czk : {};
   const parentOld = G.npcs.find(p => !p.alive && (p.rel === 'mae' || p.rel === 'pai') && p.first === old.me.first && p.deathAge === old.me.age) || null;
-  const out = [], lost = Array.isArray(oc.lost) ? oc.lost.slice(-3) : [];
+  const out = [], lost = Array.isArray(oc.lost) ? oc.lost.slice(-3) : [], ja = lost.length;
   for (const r0 of Array.isArray(oc.rec) ? oc.rec : []) {
     if (!r0 || !D[r0.d]) continue;
     const r = JSON.parse(JSON.stringify(r0));
@@ -693,7 +693,7 @@ const herda = (G, old) => {
     r.p = Math.min(80, Math.max(0, kk[r0.id] || 0)); r.lw = 0; r.gen = (r.gen || 0) + 1;
     const alive = !!(r.o && G.npcs.some(p => p.id === r.o && p.alive));
     if (alive || knew || r.p > 0 || !r0.m) out.push(r);
-    else lost.push({ n: title(r), t: the(r), y: old.year, d: r.d });
+    else lost.push({ n: title(r), t: the(r), y: r.m || old.year, d: r.d });
   }
   // o prato assinatura de quem morreu vira receita da família
   const sg = sigOf(oc);
@@ -721,8 +721,8 @@ const herda = (G, old) => {
   }
   if (nova) { const aNova = (dish(nova)[1] === 'a' ? 'a ' : 'o ') + dish(nova)[0]; B.log(keep.length ? `🍲 E tem ${aNova}, que ${quem(own(nova))} faz até hoje.` : `🍲 Receita de família, por enquanto: ${aNova}, que ${quem(own(nova))} faz até hoje.`); }
   const tt = x => x.t || x.n;
-  const perd = lost.filter(x => x.y === old.year && !x.cx), corte = lost.filter(x => x.y === old.year && x.cx);
-  if (perd.length) B.log(`🕯️ ${perd.length === 1 ? `${cap(tt(perd[0]))} se perdeu: ninguém da família sabe mais fazer.` : `${cap(joinE(perd.map(tt)))} se perderam: ninguém da família sabe mais fazer.`}`);
+  const perd = lost.slice(ja).filter(x => !x.cx), corte = lost.slice(ja).filter(x => x.cx);
+  if (perd.length) B.log(`🕯️ ${perd.length === 1 ? `${cap(tt(perd[0]))} se perdeu: ${/da família$/.test(tt(perd[0])) ? 'ninguém mais sabe fazer' : 'ninguém da família sabe mais fazer'}.` : `${cap(joinE(perd.map(tt)))} se perderam: ninguém da família sabe mais fazer.`}`);
   if (corte.length) B.log(corte.length === 1
     ? `🕯️ ${cap(tt(corte[0]))} ficou pelo caminho: no caderno da família só cabem três receitas, e essa ficou só na lembrança de quem provou.`
     : `🕯️ ${cap(joinE(corte.map(tt)))} ficaram pelo caminho: no caderno da família só cabem três receitas, e essas ficaram só na lembrança de quem provou.`);

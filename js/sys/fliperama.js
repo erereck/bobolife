@@ -11,7 +11,7 @@ if (!B || !B.on || !FP || !FP.K) return;
 const UI = () => B.ui, esc = t => B.esc(t), I = FP.I, K = FP.K;
 const num = v => { v = +v; return isFinite(v) ? v : 0; };
 const o = () => B.g('o', 'a');
-const nf = v => Math.round(v).toLocaleString('pt-BR');
+const nf = v => B.num(v);
 const ponto = t => t.replace(/!\./g, '!'); // "Oi, Sumido!" no fim da frase já vem com pontuação
 const fp = (k, L) => ponto(B.freshPick('fp_' + k, L));
 const hash = t => { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
@@ -449,7 +449,7 @@ troca('ol_feira', /pastel/, f0 => async function (...a) {
 if (B.sys.descoberta && B.sys.descoberta.add) B.sys.descoberta.add({
   id: 'fliperama', de: ['fun', 'm2_fun'], tela: /^Fliperama/, ja: G => !!(G.fp && G.fp.n), ok: G => (G.me.age < 7 || G.me.age > 80 ? 0 : G.me.age < 16 ? 3 : G.me.age < 46 ? 2 : 1),
   t: [G => { const p = B.parents().filter(x => !x.away)[0]; return p ? `${B.cap(seu(p))} voltou do fliperama com cara de quem perdeu por pouco e pediu segredo.` : ''; },
-    G => { const p = B.npcs(['irmao', 'melhoramigo', 'amigo'])[0]; return p ? `${B.first(p)} contou que tem três letras em primeiro lugar em todas as máquinas do fliperama, e que ninguém sabe de quem são.` : ''; },
+    G => { const p = B.npcs(['irmao', 'melhoramigo', 'amigo'])[0]; return p ? `${B.first(p)} contou que as mesmas iniciais estão em primeiro lugar em todas as máquinas do fliperama, e que o dono da ficha nunca apareceu.` : ''; },
     () => 'O fliperama do bairro trocou seis máquinas e manteve o banquinho.']
 });
 if (B.sys.ach && Array.isArray(B.sys.ach.ALL)) [

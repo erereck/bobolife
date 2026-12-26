@@ -5,7 +5,7 @@
 (function () {
 const B = window.B, DT = B && B.sys && B.sys.datas, CL = B && B.sys && B.sys.vidas;
 if (!DT || !CL || !CL.X) return;
-const X = CL.X, COD = X.COD, UI = () => B.ui, esc = s => B.esc(String(s)), nm = n => n.toLocaleString('pt-BR'), pl = (n, a, b) => (n === 1 ? a : b), qt = (n, a, b) => `${nm(n)} ${pl(n, a, b)}`, NV = n => qt(n, 'vida', 'vidas');
+const X = CL.X, COD = X.COD, UI = () => B.ui, esc = s => B.esc(String(s)), nm = n => B.num(n), pl = (n, a, b) => (n === 1 ? a : b), qt = (n, a, b) => `${nm(n)} ${pl(n, a, b)}`, NV = n => qt(n, 'vida', 'vidas');
 const conta = L => { const m = new Map(); for (const x of L) m.set(x, (m.get(x) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
 const soma = (L, f) => L.reduce((s, r) => s + f(r), 0);
 // a cara da lápide ou, se ela já se apagou, uma sorteada sempre igual
@@ -69,7 +69,7 @@ const fQuem = D => {
   const top = [...m].filter(x => x[1].length > 1 && x[1].some(q => q.e)).sort((a, b) => b[1].length - a[1].length)[0];
   if (top) {
     const pa = conta(top[1].map(q => (q.e ? rel(q.e) : 'você'))), f = pa.slice(0, 4).map(([p, n], i) => (i ? (n > 1 ? `Em outras ${n}, ${p}.` : `Em outra, ${p}.`) : n > 1 ? `Em ${n} vidas foi ${p}.` : `Numa vida foi ${p}.`)), e = top[1].find(q => q.e && !q.e.pt) || top[1].find(q => q.e);
-    return { av: caraDe(e.e), g: top[1].length + '×', u: top[0], t: `${f.join(' ')} ${pa.length > 1 ? 'Ninguém comentou.' : 'Alguém escolhe sempre o mesmo nome.'}` };
+    return { av: caraDe(e.e), g: top[1].length + '×', u: top[0], t: `${f.join(' ')} ${pa.length > 1 ? 'Coincidência de cartório.' : 'Alguém escolhe sempre o mesmo nome.'}` };
   }
   const fica = E.filter(([x]) => /^(mae|pai|irmao|filho|pet|avo)$/.test(x.r)).map(([x, r, l]) => [x, r, (x.x == null ? l.a : x.x) - Math.max(0, x.d || 0)]).sort((a, b) => b[2] - a[2])[0];
   if (fica && fica[2] > 4) return { av: caraDe(fica[0]), g: fica[2], u: `anos com ${fica[0].n}`, t: `${B.cap(rel(fica[0]))} de ${fica[1].n}. Ninguém ficou por perto tanto tempo.` };
@@ -117,7 +117,7 @@ const folhas = DT.folhas = D => {
 
 // NA PAREDE DA COZINHA
 const I = '#1e1b2e';
-const paisagem = '<rect width="320" height="100" fill="#8fd3e8"/><circle cx="252" cy="30" r="17" fill="#ffc83d"/><path d="M0 64Q50 22 104 58T214 52T320 60V100H0Z" fill="#6bb27c"/><path d="M0 78Q80 56 170 78T320 74V100H0Z" fill="#3f9a63"/><path d="M196 100Q176 88 206 82T232 72L240 73Q232 86 222 90T232 100Z" fill="#bfe9f5"/><path d="M58 60H100V84H58Z" fill="#fff8e6"/><path d="M52 62L79 42L106 62Z" fill="#d9534f"/><path d="M73 70H85V84H73Z" fill="#8a5a34"/><path d="M90 42V52" stroke="#d9534f" stroke-width="6"/><path d="M90 38Q84 30 92 24T90 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M284 82Q280 58 288 40" fill="none" stroke="#8a5a34" stroke-width="5"/><path d="M288 40Q272 30 262 42Q276 38 288 40Q286 26 272 22Q286 28 288 40Q296 24 308 28Q294 30 288 40Q304 34 312 46Q300 38 288 40Z" fill="#1f7a4a" stroke="#1f7a4a" stroke-width="3" stroke-linejoin="round"/>';
+const paisagem = DT.paisagem = '<rect width="320" height="100" fill="#8fd3e8"/><circle cx="252" cy="30" r="17" fill="#ffc83d"/><path d="M0 64Q50 22 104 58T214 52T320 60V100H0Z" fill="#6bb27c"/><path d="M0 78Q80 56 170 78T320 74V100H0Z" fill="#3f9a63"/><path d="M196 100Q176 88 206 82T232 72L240 73Q232 86 222 90T232 100Z" fill="#bfe9f5"/><path d="M58 60H100V84H58Z" fill="#fff8e6"/><path d="M52 62L79 42L106 62Z" fill="#d9534f"/><path d="M73 70H85V84H73Z" fill="#8a5a34"/><path d="M90 42V52" stroke="#d9534f" stroke-width="6"/><path d="M90 38Q84 30 92 24T90 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M284 82Q280 58 288 40" fill="none" stroke="#8a5a34" stroke-width="5"/><path d="M288 40Q272 30 262 42Q276 38 288 40Q286 26 272 22Q286 28 288 40Q296 24 308 28Q294 30 288 40Q304 34 312 46Q300 38 288 40Z" fill="#1f7a4a" stroke="#1f7a4a" stroke-width="3" stroke-linejoin="round"/>';
 B.css(`
 .dt-par{--dt-f:#cfe6dd;--dt-z:#fff9;background-image:linear-gradient(var(--dt-z) 2px,transparent 2px),linear-gradient(90deg,var(--dt-z) 2px,transparent 2px);background-size:46px 46px;background-position:50% 0}
 .dt-fo{width:100%;max-width:316px;flex:none;position:relative;margin:auto auto 0}
@@ -201,35 +201,37 @@ const desenha = async (D, f, comCara = true) => {
   x.font = `700 38px ${FB}`; y += 4; for (const l of linhas(f.t, 760)) { texto(l, 540, y, 38, 800, '#4a4458', FB); y += 50; }
   const n = f.n, lw = (820 - (n.length - 1) * 18) / n.length; n.forEach((q, k) => { const a = 130 + k * (lw + 18); borda(a, 1000, lw, 150, 6); texto(nm(q[0]), a + lw / 2, 1078, 74, lw - 24, '#c4291f'); texto(q[1], a + lw / 2, 1126, 32, lw - 20, I, FB); });
   x.setLineDash([12, 10]); x.lineWidth = 3; x.strokeStyle = '#b9b19a'; x.beginPath(); x.moveTo(130, 1180); x.lineTo(950, 1180); x.stroke(); x.setLineDash([]);
-  x.font = `700 50px ${FT}`; const b = x.measureText('Bobo').width, l = x.measureText('Life').width; x.textAlign = 'left'; x.fillStyle = I; x.fillText('Bobo', 540 - (b + l) / 2, 1238); x.fillStyle = '#ff5a4e'; x.fillText('Life', 540 - (b + l) / 2 + b, 1238);
+  x.font = `700 50px ${FT}`; const b = x.measureText('Bobo').width, l = x.measureText('Life').width; x.textAlign = 'left'; x.fillStyle = I; x.fillText('Bobo', 540 - (b + l) / 2, 1238); x.fillStyle = '#ff5a4e'; x.fillText('Life', 540 - (b + l) / 2 + b, 1238); x.textAlign = 'center'; texto(B.ONDE, 540, 1328, 34, 960, I, FB);
   return cv;
 };
 let DL;
-const guarda = async (P, D, f, bt) => {
+// mostra a imagem com salvar e mandar: o = { nome: do arquivo, frase, alt, rot: o texto do botão, pe: o de voltar, volta, faz: comCara => canvas }
+const mostra = DT.mostra = async (P, bt, o) => {
   if (bt.disabled) return; bt.disabled = true; bt.textContent = 'Revelando…';
   try {
     if (DL === undefined) { DL = null; try { if (window.claude && window.claude.use) DL = await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(r, 4000, null))]); } catch (e) { DL = null; } }
     const png = c => new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('vazia'))), 'image/png'));
-    let bl; try { bl = await png(await desenha(D, f)); } catch (e) { bl = await png(await desenha(D, f, false)); }
-    if (!P.vivo()) return; const nome = `bobolife-folhinha-${D.tudo ? 'todas' : D.ano}.png`, u = URL.createObjectURL(bl), frase = `${f.u}. ${f.t}`; let arq = null, pode = false;
-    try { arq = new File([bl], nome, { type: 'image/png' }); pode = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [arq] })); } catch (e) { pode = false; }
-    const link = !(window.claude && window.claude.use), el = P.poe(`<img class="dt-im" src="${u}" alt="${esc(`Folhinha: ${frase}`)}"><p style="margin:10px 0 0">Segurar o dedo na imagem também salva.</p><div class="dt-bts">${DL || link ? `<button type="button" class="btn ${pode ? '' : 'primary'}" data-s>Salvar</button>` : ''}${pode ? '<button type="button" class="btn primary" data-m>Mandar para alguém</button>' : ''}<button type="button" class="btn liso" data-v>Voltar para a folhinha</button></div>`);
+    let bl; try { bl = await png(await o.faz(true)); } catch (e) { bl = await png(await o.faz(false)); }
+    if (!P.vivo()) return; const u = URL.createObjectURL(bl); let arq = null, pode = false;
+    try { arq = new File([bl], o.nome, { type: 'image/png' }); pode = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [arq] })); } catch (e) { pode = false; }
+    const link = !(window.claude && window.claude.use), el = P.poe(`<img class="dt-im" src="${u}" alt="${esc(o.alt)}"><p style="margin:10px 0 0">Segurar o dedo na imagem também salva.</p><div class="dt-bts">${DL || link ? `<button type="button" class="btn ${pode ? '' : 'primary'}" data-s>Salvar</button>` : ''}${pode ? '<button type="button" class="btn primary" data-m>Mandar para alguém</button>' : ''}<button type="button" class="btn liso" data-v>${o.pe}</button></div>`);
     const em = (q, fn) => { const b = el.querySelector(q); if (b) b.onclick = () => { DT.som('tap'); fn(b); }; }, ok = t => UI().toast && UI().toast(t, '🖼️');
-    em('[data-v]', () => { DT.folhinha(D.tudo, DT.folhas(D).length - 1); });
-    em('[data-m]', async () => { try { await navigator.share({ files: [arq], text: frase }); } catch (e) { } });
+    em('[data-v]', o.volta);
+    em('[data-m]', async () => { try { await navigator.share({ files: [arq], text: B.convida(o.frase) }); } catch (e) { } });
     em('[data-s]', async () => {
-      if (DL) { try { await DL.save({ filename: nome, data: bl }); ok('Imagem salva'); } catch (e) { if (!e || e.code !== 'declined') ok('Não deu. Segure o dedo na imagem.'); } return; }
-      const a = document.createElement('a'); a.href = u; a.download = nome; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); ok('Imagem salva nos downloads');
+      if (DL) { try { await DL.save({ filename: o.nome, data: bl }); ok('Imagem salva'); } catch (e) { if (!e || e.code !== 'declined') ok('Não deu. Segure o dedo na imagem.'); } return; }
+      const a = document.createElement('a'); a.href = u; a.download = o.nome; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); ok('Imagem salva nos downloads');
     });
-  } catch (e) { console.error('dt imagem', e); if (P.vivo()) { bt.disabled = false; bt.textContent = 'Guardar a imagem'; } if (UI().toast) UI().toast('A imagem não saiu. Tente de novo.', '⚠️'); }
+  } catch (e) { console.error('dt imagem', e); if (P.vivo()) { bt.disabled = false; bt.textContent = o.rot; } if (UI().toast) UI().toast('A imagem não saiu. Tente de novo.', '⚠️'); }
 };
+const guarda = (P, D, f, bt) => mostra(P, bt, { nome: `bobolife-folhinha-${D.tudo ? 'todas' : D.ano}.png`, frase: `${f.u}. ${f.t}`, alt: `Folhinha: ${f.u}. ${f.t}`, rot: 'Guardar a imagem', pe: 'Voltar para a folhinha', volta: () => DT.folhinha(D.tudo, DT.folhas(D).length - 1), faz: c => desenha(D, f, c) });
 
 // ONDE ELA MORA: na capa, de 26/12 a 6/1; em "As suas vidas", o ano inteiro
 DT.pendura = h => (DT.vidas().length ? { i: '🗓️', t: `A sua folhinha de ${h.m === 1 ? h.y - 1 : h.y}`, fn: () => DT.folhinha(false) } : null);
 DT.mimo.reis = DT.mimo.virada = DT.pendura;
 const v0 = CL.view;
 CL.view = function () {
-  const v = v0.apply(this, arguments); if (!v || !Array.isArray(v.items) || /data-claba="1" aria-pressed="true"/.test(v.top || '') || !DT.vidas().length) return v;
+  const v = v0.apply(this, arguments); if (!v || !Array.isArray(v.items) || /data-claba="[12]" aria-pressed="true"/.test(v.top || '') || !DT.vidas().length) return v;
   const i = v.items.findIndex(x => x && x.h); v.items.splice(i < 0 ? v.items.length : i, 0, { icon: '🗓️', t: 'A folhinha das suas vidas', s: 'O que você viveu até agora, de arrancar e guardar', go: true, fn: () => DT.folhinha(true) }); return v;
 };
 if (B.quando) B.quando(() => DT.marcaAno(DT.hoje()));

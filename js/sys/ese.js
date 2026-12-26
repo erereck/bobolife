@@ -32,7 +32,7 @@ const LS = () => { try { return window.localStorage; } catch (e) { return null; 
 const bruto = k => { try { return LS().getItem(k); } catch (e) { return null; } };
 const apaga = k => { try { LS().removeItem(k); } catch (e) { /* sem armazenamento */ } };
 const poe = (k, s) => { try { LS().setItem(k, s); } catch (e) { return false; } return bruto(k) === s; };
-const le = k => { const s = bruto(k); if (!s) return null; try { return JSON.parse(s); } catch (e) { return null; } };
+const le = k => { const s = bruto(k); if (!s) return null; try { return JSON.parse(B.store.abre(s)); } catch (e) { return null; } };
 const MINHAS = GAV.map(i => PRE + i).concat(ORIG);
 const tam = k => (bruto(k) || '').length;
 ZS.ocupa = () => MINHAS.reduce((s, k) => s + tam(k), 0);

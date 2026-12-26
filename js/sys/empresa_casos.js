@@ -19,7 +19,7 @@ const anos = n => k => k.b.yrs >= n;
 // ======================================================================
 // O PRIMEIRO ANO
 // ======================================================================
-D('ini_abre', 'fis acad pousada', '🎈', 'O dia de abrir', 'Amanhã {n} abre pela primeira vez. {1} já varreu a calçada três vezes. Como vai ser?', [
+D('ini_abre', 'fis acad pousada', '🎈', 'O dia de abrir', 'Amanhã {n} abre pela primeira vez. {1} já varreu a calçada e a do vizinho. Como vai ser?', [
   ['Balão, música e carro de som', 'O carro de som errou o nome da rua, e metade do bairro foi parar na farmácia. A outra metade entrou e não queria sair.', { c: -14, f: 6, h: 3 }],
   ['Abrir a porta e pronto', 'Você virou a plaquinha e esperou. Às nove e doze entrou a primeira pessoa. Perguntou que horas eram.', { f: 1, h: 3 }],
   ['O primeiro dia é de graça', 'Fila até a esquina, abraço, foto e um senhor que levou para a rua toda. O caixa fechou com zero e um bilhete: "obrigado".', { c: -22, f: 10, h: 4 }]
@@ -232,7 +232,7 @@ D('mudou', 'com', '😐', 'Está diferente', 'Um freguês antigo mordeu, parou e
   ['Dizer que quem mudou foi ele', 'Ele ficou olhando a rua. "Pode ser." Pagou, deixou gorjeta e foi andar um pouco.', { h: 2, f: 1, c: 1 }]
 ], { se: anos(3) });
 D('critico', 'com', '🥸', 'O bigode', 'Na mesa do canto tem um homem de bigode falso, anotando. O bigode caiu na comida. É o crítico do jornal.', [
-  ['Fingir que não viu', 'Ele escreveu: "Casa honesta, equipe discreta". Devolveram o bigode pelo correio, limpo.', { f: 6 }],
+  ['Fingir que é só um bigode', 'Ele escreveu: "Casa honesta, equipe discreta". Devolveram o bigode pelo correio, limpo.', { f: 6 }],
   ['Caprichar três vezes mais', 0.5, 'Ele escreveu uma página inteira e usou a palavra "epifania". {1} procurou no dicionário e mandou emoldurar.', { f: 10, c: -5 }, 'Ele achou "ensaiado". O bigode já estava torto quando ele disse isso.', { f: -4, c: -5 }],
   ['Pôr um bigode em toda a equipe', 'Ele olhou em volta. Demorou. Riu tanto que perdeu o dele de vez. Quatro estrelas e meia.', { f: 8, m: 6, h: 4, c: -2 }]
 ], { n: 1 });
@@ -434,7 +434,7 @@ D('s_nome', 'startup banco', '🏷️', 'O nome do recurso', 'A equipe precisa b
 D('s_senha', 'startup banco', '🔑', 'Não olhar', 'A senha principal está num post-it colado no monitor de {1}. Embaixo tem outro post-it: "não olhar".', [
   ['Trocar a senha', 'A nova tem 32 caracteres. Está num post-it maior.', { c: -2, h: 2 }],
   ['Fazer um treinamento', 'Foram duas horas sobre segurança. No fim, {1} queimou o post-it numa cerimônia pequena, com o extintor do lado.', { m: 5, c: -4 }],
-  ['Fingir que não viu', 0.7, 'Nunca aconteceu nada. O post-it amarelou e ganhou moldura.', { h: 3 }, 'Alguém entrou e trocou todas as fotos do sistema por pombos. Levaram três dias para achar estranho.', { f: -5, c: -4 }]
+  ['Fingir que não leu', 0.7, 'Nunca aconteceu nada. O post-it amarelou e ganhou moldura.', { h: 3 }, 'Alguém entrou e trocou todas as fotos do sistema por pombos. Levaram três dias para achar estranho.', { f: -5, c: -4 }]
 ]);
 D('s_casa', 'startup banco', '🏡', 'De casa', 'Metade da equipe quer trabalhar de casa. A outra metade quer trabalhar da casa da primeira.', [
   ['Cada um onde quiser', 'Renderam mais. Numa reunião apareceu uma galinha ao fundo, e agora ela tem crachá.', { m: 8, c: -3 }],
@@ -501,7 +501,7 @@ D('u_areia', 'pousada', '🏖️', 'Areia demais', 'Nova avaliação: "Lugar lin
   ['Varrer', 'Você varreu um pouco. É maior do que parece.', { h: 2, s: -1 }]
 ]);
 D('u_pao', 'pousada', '🥐', 'O café da manhã', 'Uma senhora sai do café todo dia com onze pãezinhos na bolsa. Hoje levou a manteigueira.', [
-  ['Fingir que não viu', 'No último dia ela deixou um bilhete e um bolo enorme, feito com onze pãezinhos por dia, por cinco dias.', { f: 3, h: 4 }],
+  ['Fingir que a manteigueira é dela', 'No último dia ela deixou um bilhete e um bolo enorme, feito com onze pãezinhos por dia, por cinco dias.', { f: 3, h: 4 }],
   ['Oferecer uma marmita', 'Ela ficou vermelha, aceitou e pediu com alça. Agora todo hóspede sai de marmita.', { c: -5, f: 5 }],
   ['Cobrar por pãozinho', 'Pagou os onze e pediu nota. A manteigueira ela disse que já tinha.', { c: 4, f: -3 }]
 ]);

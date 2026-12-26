@@ -65,7 +65,7 @@ B.ev({
     const fala = {
       mamãe: 'Houve choro, vídeo no grupo da família e briga sobre quem ganhou a aposta.',
       papai: 'Houve choro, vídeo no grupo da família e briga sobre quem ganhou a aposta.',
-      não: 'Seus pais entenderam que vem aí uma longa jornada.',
+      não: B.osPais() + ' entenderam que vem aí uma longa jornada.',
       Pix: 'A família ficou preocupada com o seu futuro financeiro.',
       boleto: 'A família ficou preocupada com o seu futuro financeiro.',
       gol: 'Seu avô chorou e já te inscreveu na escolinha.'
@@ -246,7 +246,7 @@ B.ev({
   setup: need('p', mae),
   text: 'Dia das Mães chegando. Você tem zero reais e muita criatividade.',
   choices: [
-    { t: 'Cartão com macarrão colado', fx: (G, c) => { B.bond(c.p, 8); return ok(`${B.first(c.p)} chorou, guardou o cartão e vai mostrar no seu casamento.`); } },
+    { t: 'Cartão com macarrão colado', fx: (G, c) => { B.bond(c.p, 8); return ok('Sua mãe chorou, guardou o cartão e vai mostrar no seu casamento.'); } },
     { t: 'Pegar flores do jardim da vizinha', fx: (G, c) => {
       if (L(0.5)) { B.bond(c.p, 5); S('karma', -2); return 'Sua mãe amou as rosas. A vizinha, Dona Cotinha, está investigando o sumiço.'; }
       B.bond(c.p, 2); S('hap', -3); return ruim('Dona Cotinha te pegou no flagra. Sua mãe ganhou flores e uma conversa constrangedora.'); } },
@@ -343,7 +343,7 @@ B.ev({
       B.bond(c.s, -3); S('hea', -2); S('hap', -4); return ruim('Você tentou revidar e levou a pior. Agora tem vergonha e um galo na testa.'); } },
     { t: 'Dedurar pros pais', cond: () => pais().length > 0, fx: (G, c) => {
       if (L(0.6)) { B.bond(c.s, -4); S('hap', 3); return `${B.first(c.s)} ficou de castigo. Você assistiu à cena comendo pipoca.`; }
-      S('hap', -2); return 'Seus pais disseram "resolvam entre vocês". Traição do sistema judiciário.'; } },
+      S('hap', -2); return B.osPais() + ' disseram "resolvam entre vocês". Traição do sistema judiciário.'; } },
     { t: 'Propor trégua com um doce', fx: (G, c) => { B.bond(c.s, 6); S('karma', 2); return ok('Vocês assinaram um tratado de paz selado com um pacote de biscoito. Durou até o jantar.'); } }
   ]
 });
@@ -472,8 +472,8 @@ B.ev({
       S('hap', 4); return 'No meio da festa, a cama elástica furou com três crianças e um tio em cima. Ainda assim, foi lendário.'; } },
     { t: 'Bolo simples em casa com os primos', fx: () => { S('hap', 4); paisBond(2); return ok('Brigadeiro, cachorro-quente e parabéns cantado errado. Simples e perfeito.'); } },
     { t: 'Pedir o dinheiro da festa no Pix', cond: () => pais().length > 0 && B.age() >= 9, fx: () => {
-      if (L(0.35 + (B.trait('malandro') || B.trait('economico') ? 0.2 : 0))) { const v = ganha(300); S('hap', 2); return ok(`Seus pais toparam. Você ganhou ${v} e passou o aniversário olhando o saldo.`); }
-      S('hap', 3); return 'Seus pais riram por dez minutos. Teve festa mesmo assim.'; } }
+      if (L(0.35 + (B.trait('malandro') || B.trait('economico') ? 0.2 : 0))) { const v = ganha(300); S('hap', 2); return ok(`${B.osPais()} toparam. Você ganhou ${v} e passou o aniversário olhando o saldo.`); }
+      S('hap', 3); return B.osPais() + ' riram por dez minutos. Teve festa mesmo assim.'; } }
   ]
 });
 
@@ -496,7 +496,7 @@ B.ev({
   text: 'Vai ter peneira na escolinha do Bobo Futebol Clube, no campinho de terra do bairro.',
   choices: [
     { t: 'Mostrar a pedalada', fx: () => { B.skill('futebol', B.rand(4, 8));
-      if (L(0.2 + B.skill('futebol') / 200 + (B.trait('atleta') ? 0.25 : 0))) { tal('futebol'); B.setFlag('k_peneira', true); B.memory('Passou na peneira do Bobo FC', '⚽'); S('hap', 8); return ok('O técnico tirou o boné, coçou a cabeça e disse: "esse aí tem coisa". Você passou na peneira!'); }
+      if (L(0.2 + B.skill('futebol') / 200 + (B.trait('atleta') ? 0.25 : 0))) { tal('futebol'); B.setFlag('k_peneira', true); B.memory('Passou na peneira do Bobo FC', '⚽'); S('hap', 8); return ok('O técnico tirou o boné, coçou a cabeça e disse: "' + B.g('esse', 'essa') + ' aí tem coisa". Você passou na peneira!'); }
       S('hap', -3); return 'Você tentou a pedalada, se enrolou nas próprias pernas e caiu. O técnico disse "volta ano que vem".'; } },
     { t: 'Ir pro gol', fx: () => { B.skill('futebol', 3);
       if (L(0.35 + (B.trait('atleta') ? 0.2 : 0))) { S('hea', -2); B.setFlag('k_peneira', true); tal('futebol'); return ok('Você defendeu dois pênaltis com a cara. Doeu, mas impressionou. Aprovad' + B.o() + '!'); }
@@ -531,7 +531,7 @@ B.ev({
   choices: [
     { t: 'Implorar pra ficar com ele', fx: () => {
       if (!pais().length || L(0.6)) { B.addPet({ species: 'Cachorro', name: 'Caramelo', g: 'm' }); S('hap', 10); B.memory('Adotou o Caramelo', '🐶'); return ok('Depois de três dias de choro estratégico, o Caramelo virou da família.'); }
-      S('hap', -4); return 'Seus pais disseram não. O Caramelo agora mora no portão do vizinho e te visita todo dia.'; } },
+      S('hap', -4); return B.osPais() + ' disseram não. O Caramelo agora mora no portão do vizinho e te visita todo dia.'; } },
     { t: 'Dar comida e deixar ele seguir', fx: () => { S('karma', 3); S('hap', 3); return 'Você dividiu o lanche com ele. Ele virou o cachorro comunitário da rua e te cumprimenta todo dia.'; } },
     { t: 'Ensinar um truque', fx: () => {
       if (L(0.5)) { S('hap', 4); return ok(`Em dez minutos o Caramelo já dava a pata. Você é ${B.g('um adestrador nato', 'uma adestradora nata')}.`); }
@@ -649,7 +649,7 @@ B.ev({
       paisBond(-3); S('hap', -3); return 'Ela devolveu a bola cortada ao meio, e seus pais pagaram o vidro.'; } },
     { t: 'Sair correndo', fx: () => { B.skill('futebol', 2);
       if (L(0.55)) { S('karma', -2); return 'Cada um correu pra um lado. Ninguém foi identificado. A bola foi dada como perdida.'; }
-      S('hap', -5); paisBond(-3); return ruim('Dona Cotinha te reconheceu pela camisa da escola. Seus pais pagaram o vidro, e você pagou com um mês sem videogame.'); } },
+      S('hap', -5); paisBond(-3); return ruim('Dona Cotinha te reconheceu pela camisa da escola. ' + B.osPais() + ' pagaram o vidro, e você pagou com um mês sem videogame.'); } },
     { t: 'Culpar o filho do vizinho', fx: () => { S('karma', -5);
       if (L(0.4)) return 'Colou. O Tiaguinho levou a culpa e você levou um peso na consciência.';
       S('hap', -5); paisBond(-4); return ruim('O Tiaguinho estava viajando. Mentira descoberta, castigo em dobro.'); } }
@@ -1039,8 +1039,8 @@ B.ev({
     { t: 'Desligar o roteador', fx: (G, c) => { B.bond(c.s, -6); S('hap', 2); return 'Você desligou o roteador. Começou a Terceira Guerra Mundial no corredor.'; } },
     { t: 'Negociar horários', fx: (G, c) => { B.bond(c.s, 4); S('int', 1); return ok('Vocês criaram uma tabela de horários do wi-fi. Foi respeitada por exatos dois dias.'); } },
     { t: 'Chamar os pais', cond: () => pais().length > 0, fx: (G, c) => {
-      if (L(0.5)) { B.bond(c.s, -3); S('hap', 3); return 'Seus pais te deram razão. Vitória doce como leite condensado.'; }
-      S('hap', -2); B.bond(c.s, -2); return 'Seus pais desligaram a internet de todo mundo. Ninguém venceu.'; } }
+      if (L(0.5)) { B.bond(c.s, -3); S('hap', 3); return B.osPais() + ' te deram razão. Vitória doce como leite condensado.'; }
+      S('hap', -2); B.bond(c.s, -2); return B.osPais() + ' desligaram a internet de todo mundo. Ninguém venceu.'; } }
   ]
 });
 
@@ -1090,12 +1090,12 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_primeiro_beijo', min: 13, max: 17, p: 0.1, icon: '💋', title: 'Primeiro beijo',
-  cond: () => !B.flag('k_primeiro_beijo'),
+  id: 'k_primeiro_beijo', min: 18, max: 23, p: 0.1, icon: '💋', title: 'Primeiro beijo',
+  cond: G => !B.flag('k_primeiro_beijo') && !B.partner() && !(G.flags.partners > 0),
   setup: () => ({ g: gCrush() }),
   text: 'Na festinha de aniversário, a garrafa girou e parou apontando pra você. A galera começou a gritar "BEIJA! BEIJA!".',
   choices: [
-    { t: 'Encarar o desafio', fx: (G, c) => { const n = novo('conhecido', { g: c.g, bond: 60 }); B.setFlag('k_primeiro_beijo', true);
+    { t: 'Encarar o desafio', fx: (G, c) => { const n = novo('conhecido', { g: c.g, bond: 60, age: Math.max(18, idadeTurma()) }); B.setFlag('k_primeiro_beijo', true);
       B.memory(`Primeiro beijo, com ${B.first(n)}`, '💋');
       if (charme(0.6)) { S('hap', 8); return ok(`Foi meio desajeitado e bateram os dentes, mas foi seu primeiro beijo, com ${B.first(n)}. Você passou a semana sorrindo pro nada.`); }
       S('hap', 3); return 'Você fechou os olhos cedo demais e beijou a orelha. Conta como primeiro beijo? Você decidiu que conta.'; } },
@@ -1132,7 +1132,7 @@ B.ev({
       if (L(0.3)) { S('karma', -1); return 'Você escondeu no fundo do armário. Sobreviveu mais um bimestre.'; }
       B.bond(c.p, -8); S('hap', -6); return ruim(`${Seu(c.p)} achou o boletim enquanto guardava roupa. Castigo duplo: pelas notas e pela mentira.`); } },
     { t: 'Mostrar com um discurso preparado', fx: (G, c) => {
-      if (charme(0.45)) { B.bond(c.p, 2); return ok('Você fez uma apresentação sobre "potencial de crescimento". Seus pais ficaram impressionados e te deram mais uma chance.'); }
+      if (charme(0.45)) { B.bond(c.p, 2); return ok('Você fez uma apresentação sobre "potencial de crescimento". ' + B.osPais() + ' acharam graça no gráfico e te deram mais uma chance.'); }
       B.bond(c.p, -3); S('hap', -5); return 'O discurso não convenceu. Celular confiscado até a recuperação.'; } },
     { t: 'Prometer estudar e cumprir', fx: (G, c) => { nota(8); S('int', 3); S('hap', -2); B.bond(c.p, 3);
       return ok('Você prometeu e, milagre, cumpriu. Passou na recuperação e seus pais te olharam com orgulho e desconfiança.'); } },
@@ -1242,7 +1242,7 @@ B.ev({
   text: () => B.g('Seus 15 anos chegaram! A família quer comemorar: festão, viagem ou o dinheiro no Pix?', 'Seus 15 anos chegaram! A família quer saber: festa de debutante, viagem ou o dinheiro no Pix?'),
   choices: [
     { t: () => B.g('Festão com DJ e mesa de doces', 'Festa com valsa, vestido e DJ'), fx: () => { S('hap', 10); pop(5); B.followers(B.rand(50, 300)); B.memory('Festa de 15 anos', '👑');
-      return ok(B.g('O DJ tocou de tudo, o avô dançou funk e a pista lotou. A festa virou referência no bairro.', 'Valsa, troca de sapato, fumaça de gelo seco e o avô dançando funk. Inesquecível.')); } },
+      const av = B.npcs('avo').some(p => p.g === 'm') ? 'o avô' : 'um tio'; return ok(B.g(`O DJ tocou de tudo, ${av} dançou funk e a pista lotou. A festa virou referência no bairro.`, `Valsa, troca de sapato, fumaça de gelo seco e ${av} dançando funk. Inesquecível.`)); } },
     { t: 'Uma viagem', fx: () => { S('hap', 8); S('hea', -1); B.memory('Viagem de 15 anos', '✈️'); return ok('Você trocou a festa por uma viagem a Porto Bobo Seguro. Voltou com 300 fotos e uma insolação.'); } },
     { t: 'O dinheiro no Pix', fx: () => { const v = ganha(B.rand(3000, 8000)); S('hap', 3); return `Você ficou com ${v}. Seu eu do futuro agradece. ${B.cap(B.vovo('sua tia'))}, que já tinha comprado roupa nova pra festa, não.`; } }
   ]

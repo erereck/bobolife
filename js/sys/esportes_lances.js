@@ -251,7 +251,7 @@ L('volei', 'vl_rodizio', '', 'Quem está onde', 'Vocês se embolaram no rodízio
 L('volei', 'vl_tempo', '', 'Prancheta', '{P} pediu tempo e desenhou uma jogada. São onze setas, dois círculos e uma coisa que talvez seja um peixe.',
   ['Dizer que entendeu', 3, 'Você inventou uma jogada na hora. {P} contou para todo mundo que era o peixe.', 'Cada um tinha entendido um desenho diferente. A bola caiu no meio de todo mundo.'],
   ['Pedir para explicar o peixe', 1, 'Era o bloqueio {dadv}. Depois que você viu, não dava mais para desver, e foi por baixo dele.', 'A explicação do peixe gastou o tempo inteiro.'],
-  ['Olhar para <os outros|as outras> e combinar outra coisa', 2, 'Vocês combinaram com a sobrancelha. {P} comemorou como se fosse {P:dele|dela}.', 'A sobrancelha disse esquerda. <O seu levantador|A sua levantadora> é canhot<o|a>.']);
+  ['Olhar para <os outros|as outras> e combinar outra coisa', 2, 'Vocês combinaram com a sobrancelha. {P} comemorou mais do que você.', 'A sobrancelha disse esquerda. <O seu levantador|A sua levantadora> é canhot<o|a>.']);
 L('volei', 'vl_alvo', '', 'Em quem sacar', '{Adv} errou a última recepção e está ajeitando a joelheira que não saiu do lugar.',
   ['Sacar em cima {dadv}', 2, 'Errou de novo. A joelheira continua ótima.', 'Era teatro. O passe saiu na mão.'],
   ['Sacar em quem não errou nada até agora', 3, 'Quem não errou nada estava pensando nisso. Errou.', 'Quem não errou nada continuou assim.'],

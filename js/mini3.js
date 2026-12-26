@@ -368,7 +368,7 @@ L.MENUS = {
   prato: { t: '🍛 Prato feito', s: 'Monte cada prato na ordem do pedido.', i: [['🍚', 'arroz', '#fffaf0'], ['🍲', 'feijão', '#8a4b32'], ['🍗', 'frango', '#e0a050'], ['🥗', 'salada', '#8fce6a'], ['🍳', 'ovo', '#ffe27a'], ['🍟', 'batata', '#ffc83d']] }
 };
 L.FACES = ['👵', '🧔', '👩‍🦰', '👦', '👴', '👩', '👨‍🦱', '👧', '🧕', '👱', '👨‍🦳', '👩‍🦱'];
-L.PD = { time: 32, cap: 6, pat: 18 };
+L.PD = { time: 28, cap: 6, pat: 18 };
 // pedido novo: 2 itens no começo, 3 no meio, até 4 no fim; sem repetir ingrediente
 L.pdOrder = (t, rnd = RND) => {
   const k = t < 6 ? 2 : t < 18 ? 3 : (rnd() < 0.5 ? 3 : 4), a = [0, 1, 2, 3, 4, 5], out = [];
@@ -376,7 +376,7 @@ L.pdOrder = (t, rnd = RND) => {
   return out;
 };
 L.pdGap = t => Math.max(1.9, 3.1 - t * 0.05);
-L.pdScore = (served, lost, err, diff) => { const p = served - lost * 0.5 - err * 0.25, d = num(diff) * 0.5; return p >= 11 + d ? 2 : p >= 5 + d ? 1 : 0; };
+L.pdScore = (served, lost, err, diff) => { const p = served - lost * 0.5 - err * 0.25, d = num(diff) * 0.5; return p >= 9.5 + d ? 2 : p >= 4.5 + d ? 1 : 0; };
 MI.pedidos = o => {
   o = obj(o);
   const M = L.MENUS[o.menu] || L.MENUS.prato, I = M.i;
@@ -636,6 +636,8 @@ L.trScore = (placed, all) => {
 L.listE = (a, max = 3) => (a.length > max + 1 ? `${a.slice(0, max).join(', ')} e mais ${a.length - max} coisas` : a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]);
 MI.mudanca = o => {
   o = Object.assign({ title: '🚚 Mudança', sub: 'Encaixe tudo no caminhão. É uma viagem só.' }, obj(o));
+  const gr = (((B.meta || {}).settings || {}).texto || 0) > 1 && (window.innerHeight || 780) < 700; // letra grande em tela baixa: caminhão um pouco menor, para caber sem rolar
+  if (gr) o.sub = 'Encaixe tudo no caminhão.';
   const all = L.trLevel(num(o.diff)), tm = clamp(num(o.time) || TR.time, 20, 120);
   if (!all.length) return Promise.resolve(1);
   return session('mudanca', { fallback: 1, max: 1500000 }, S => {
@@ -647,8 +649,8 @@ MI.mudanca = o => {
       cls: 'm3-mv', tip: '👆 Arraste para o caminhão', body: '<div class="m3-cab"></div><div class="m3-tr"></div>', foot: '<button class="btn dark big m2-big m3-go" type="button">🚚 Partir assim mesmo</button>',
       pts: () => inside().length * 5
     });
-    const st = T.st, d = doc(), W = st.clientWidth || 311, c = Math.floor(Math.min(50, (W - 40) / NW, Math.max(28, ((window.innerHeight || 780) - 460) / NH))), tx = Math.round((W - c * NW) / 2), ty = 34;
-    const sw = Math.floor((W - 8 * 3) / 4), shh = 62, y0 = ty + c * NH + 20;
+    const st = T.st, d = doc(), W = st.clientWidth || 311, c = Math.floor(Math.min(50, (W - 40) / NW, Math.max(28, ((window.innerHeight || 780) - (gr ? 500 : 460)) / NH))), tx = Math.round((W - c * NW) / 2), ty = 34;
+    const sw = Math.floor((W - 8 * 3) / 4), shh = gr ? 52 : 62, y0 = ty + c * NH + 20;
     st.style.height = y0 + shh * 2 + 8 + 'px';
     const cab = S.q('.m3-cab'), tr = S.q('.m3-tr'), nEl = S.q('.m3-n'), tEl = S.q('.m3-t'), bEl = S.q('.m3-b'), go = S.q('.m3-go');
     Object.assign(cab.style, { left: tx + 14 + 'px', width: c * NW - 28 + 'px', top: '0px', height: '36px' });
@@ -785,14 +787,14 @@ L.MSG = [
   { g: 0, i: '📦', n: 'Entregador', t: 'Cheguei com o seu pacote. Estou no portão, de colete azul.', w: 'Ele estava mesmo no portão.' },
   { g: 0, i: '🏫', n: 'Curso de violão', t: 'O professor está gripado. A aula de hoje fica para sexta.', w: 'Sem link, sem taxa, com gripe.' }
 ];
-L.GP = { n: 8, time: 48 };
+L.GP = { n: 6, time: 36 };
 // metade de cada lado, com folga de um, para não dar para adivinhar contando
 L.gpDeck = (G, rnd = RND) => {
   const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const k = 3 + Math.floor(rnd() * 3), ok = L.MSG.filter(m => !m.c || m.c(G)), out = sh(sh(ok.filter(m => m.g)).slice(0, k).concat(sh(ok.filter(m => !m.g)).slice(0, L.GP.n - k)));
+  const k = 2 + Math.floor(rnd() * 3), ok = L.MSG.filter(m => !m.c || m.c(G)), out = sh(sh(ok.filter(m => m.g)).slice(0, k).concat(sh(ok.filter(m => !m.g)).slice(0, L.GP.n - k)));
   return out;
 };
-L.gpScore = (right, n) => (right >= n - 1 ? 2 : right >= n - 3 ? 1 : 0);
+L.gpScore = (right, n) => (right >= n - 1 ? 2 : right >= n - 2 ? 1 : 0);
 MI.golpe = o => {
   o = Object.assign({ title: '🕵️ Caça-golpe', sub: 'É golpe ou é de verdade?' }, obj(o));
   const deck = L.gpDeck(B.G), n = deck.length, tm = L.GP.time;
@@ -864,28 +866,22 @@ const st3 = G => (G.m3 = G.m3 && typeof G.m3 === 'object' ? G.m3 : {});
 const livre = G => !!G && !!G.me && !G.dead && !G.prison && !(B.away && B.away());
 const seu = p => `${B.gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()}`;
 const Cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-const NOVO = { baliza: 1, pedidos: 1, pipa: 1, mudanca: 1, golpe: 1 };
+const NOVO = { baliza: 1, pedidos: 1, pipa: 1, mudanca: 1, golpe: 1, timing: 1, simon: 1 };
 // nota 0..2 dos minijogos antigos
 const QM = {
+  simon: (r, l) => { const n = (l && l.n) || 5; return num(r) >= n ? 2 : num(r) >= n / 2 ? 1 : 0; }, // antes, passar do nível 2 já dava a nota máxima
   rhythm: r => (num(r) >= 78 ? 2 : num(r) >= 50 ? 1 : 0),
   darts: r => (num(r) >= 85 ? 2 : num(r) >= 40 ? 1 : 0),
   fishing: (r, l) => { const n = l && Array.isArray(l.list) ? l.list.filter(f => !f.j).length : Math.round(num(r)); return n >= 2 ? 2 : n >= 1 ? 1 : 0; }
 };
 // Ajustes → Minijogos desligados, ou Modo rápido: nada abre
 M3.off = () => { const s = (B.meta && B.meta.settings) || {}; return !!s.fast || s.minis === false; };
-// os dois antigos do mini.js não têm moldura nem jeito de sair: o botão fica no próprio cartão e quem chama não espera por eles
-const ANTIGO = { timing: 1, simon: 1 };
-const fechaAntigo = () => {
-  const g = byId('tGo'), m = byId('mini'), s = B.sfx; B.sfx = () => { };
-  try { if (g && !g.disabled) g.click(); } finally { B.sfx = s; }
-  if (m) { m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); }
-};
 // botão "resolver no automático" por cima dos minijogos do mini2, que não têm o seu
-const pular = (rep, fn, ant) => {
-  const root = byId('miniCard'), bx = root && root.querySelector ? root.querySelector('.m2') || (ant ? root : null) : null, d = doc();
+const pular = (rep, fn) => {
+  const root = byId('miniCard'), bx = root && root.querySelector ? root.querySelector('.m2') : null, d = doc();
   if (!bx || typeof bx.appendChild !== 'function' || !d.createElement) return;
   const b = d.createElement('button'); b.type = 'button'; b.className = 'm3-auto' + (rep ? ' rep' : ''); b.textContent = AUTO_T[rep ? 2 : 1];
-  b.onclick = () => { sfx('tap'); if (ant) fechaAntigo(); fn(); M2.closeAll(); };
+  b.onclick = () => { sfx('tap'); fn(); M2.closeAll(); };
   bx.appendChild(b);
 };
 // joga valendo: { q: 0..2, auto, quit, l }. auto = pulou (ou está desligado): quem chama usa o resultado médio
@@ -894,12 +890,12 @@ M3.play = async (k, o) => {
   if (typeof f !== 'function' || M3.off()) return { q: 1, auto: true };
   const rep = !!G && B.used('m3_' + k) > 0, t0 = Date.now();
   if (G) B.limit('m3_' + k, 99);
-  let sk = false, r = 0, solta = null;
+  let sk = false, r = 0;
   if (typeof requestAnimationFrame === 'function') await new Promise(z => { requestAnimationFrame(() => setTimeout(z)); setTimeout(z, 250); }); // o toque responde primeiro; montar o minijogo segura o celular fraco
   try {
     const p = f(Object.assign({}, o, NOVO[k] ? { auto: rep ? 2 : 1 } : null));
-    if (!NOVO[k]) pular(rep, () => { sk = true; if (solta) solta(0); }, ANTIGO[k]);
-    r = await (ANTIGO[k] ? Promise.race([p, new Promise(z => { solta = z; })]) : p);
+    if (!NOVO[k]) pular(rep, () => { sk = true; });
+    r = await p;
   } catch (e) { console.error('m3 ' + k, e); return { q: 1, auto: true }; }
   const l = M2.last && M2.last.game === k && M2.last.at >= t0 ? M2.last : null;
   if (sk || (l && l.auto)) return { q: 1, auto: true };

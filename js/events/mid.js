@@ -367,7 +367,7 @@ B.ev({
   text: (G, c) => `${B.first(c.k)} quer fazer seis meses de intercâmbio no Canadá. O orçamento da agência: ${R$(c.v)}. Você leu três vezes.`,
   choices: [
     { t: 'Pagar e chorar no aeroporto', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); B.bond(c.k, 10); S('hap', -2); c.k.int = B.clamp((c.k.int || 50) + 5); { const d = K2() && K2().info(c.k); if (d) d.inter = 'Canadá'; } B.memory(`${B.first(c.k)} fez intercâmbio`, '✈️'); return ok(`${B.first(c.k)} voltou pedindo "sorry" pra porta e chamando 12 graus de "calorzinho". Valeu cada centavo.`); } },
-    { t: 'Intercâmbio na casa da tia, no interior', fx: (G, c) => { B.bond(c.k, -2); S('hap', 3); return `${B.first(c.k)} voltou do interior falando "uai" e sabendo tirar leite de vaca. Cultura é cultura.`; } },
+    { t: 'Intercâmbio na casa da tia, no interior', fx: (G, c) => { B.bond(c.k, -2); S('hap', 3); return `${B.first(c.k)} voltou do interior falando ${G.country === 'BR' ? '"uai"' : 'devagar'} e sabendo tirar leite de vaca. Cultura é cultura.`; } },
     { t: 'Fazer uma vaquinha online', fx: (G, c) => {
       if (L(0.3)) { B.bond(c.k, 8); return ok(`A vaquinha bateu a meta! A internet pagou metade e a tia pagou o resto. ${B.first(c.k)} embarca em julho.`); }
       S('hap', -3); return `A vaquinha arrecadou ${R$(P(40))} e um "boa sorte" do primo. Fica pro ano que vem.`;
@@ -650,7 +650,7 @@ B.ev({
       if (B.chance(0.5)) { B.addItem({ kind: 'item', name: 'Coleção de discos de vinil', icon: '💿', value: P(B.rand(800, 5000)) }); B.bond(c.sib, -6); S('hap', 3); return `Depois de três horas de discussão com ${B.first(c.sib)}, os discos são seus. O Natal deste ano vai ser animado.`; }
       B.bond(c.sib, -10); return ruim(`Você e ${B.first(c.sib)} brigaram tanto que os discos foram doados pro sebo. ${B.gp(c.p, 'Seu pai', 'Sua mãe')} teria achado graça.`);
     } },
-    { t: 'Deixar tudo pros irmãos', cond: (G, c) => !!c.sib, fx: () => { S('karma', 5); S('hap', -1); B.npcs('irmao').forEach(s => B.bond(s, 8)); return ok('Você ficou só com uma foto antiga. Seus irmãos choraram. Depois brigaram entre eles, mas aí já não é com você.'); } },
+    { t: (G, c) => (B.npcs('irmao').length > 1 ? 'Deixar tudo pros irmãos' : `Deixar tudo pra ${B.first(c.sib)}`), cond: (G, c) => !!c.sib, fx: (G, c) => { S('karma', 5); S('hap', -1); B.npcs('irmao').forEach(s => B.bond(s, 8)); return ok(B.npcs('irmao').length > 1 ? 'Você ficou só com uma foto antiga. Seus irmãos choraram. Depois brigaram entre eles, mas aí já não é com você.' : `Você ficou só com uma foto antiga. ${B.first(c.sib)} chorou, agradeceu e perguntou se você podia ajudar a carregar.`); } },
     { t: 'Levar tudo pra casa "pra organizar depois"', cond: (G, c) => !c.sib, fx: (G, c) => { S('hap', 2); return `O quartinho dos fundos virou um museu ${doPai(c.p)}. Às vezes você entra só pra sentir o cheiro.`; } }
   ]
 });
@@ -1154,9 +1154,9 @@ B.ev({
   icon: '🖊️', title: 'Fiador, por favor',
   text: (G, c) => `${B.first(c.k)} achou o apartamento perfeito, mas a imobiliária exige fiador. ${Ele(c.k)} te olhou com a mesma cara de quando tinha 6 anos e queria sorvete.`,
   choices: [
-    { t: () => `Ser fiad${B.g('or', 'ora')}`, fx: (G, c) => { marca('md_fiador'); B.setFlag('md_fiador_k', c.k.id); B.bond(c.k, 8); return `Você assinou 14 páginas e reconheceu firma. ${B.first(c.k)} te abraçou e prometeu "nunca atrasar". Anotado.`; } },
-    { t: () => `Pagar o seguro-fiança (${R$(P(3000))})`, cond: () => B.cash() >= P(3000), fx: (G, c) => { B.money(-P(3000)); B.bond(c.k, 5); return ok(`Você pagou o seguro-fiança e dormiu tranquil${B.o()}. Às vezes o melhor investimento é a paz.`); } },
-    { t: 'Oferecer o quarto antigo de volta', fx: (G, c) => { B.bond(c.k, -4); return `Você ofereceu o quarto antigo, com pôster e tudo. ${B.first(c.k)} saiu correndo e achou outro fiador em dois dias.`; } }
+    { t: () => `Ser fiad${B.g('or', 'ora')}`, fx: (G, c) => { c.k.rlMoved = true; marca('md_fiador'); B.setFlag('md_fiador_k', c.k.id); B.bond(c.k, 8); return `Você assinou 14 páginas e reconheceu firma. ${B.first(c.k)} te abraçou e prometeu "nunca atrasar". Anotado.`; } },
+    { t: () => `Pagar o seguro-fiança (${R$(P(3000))})`, cond: () => B.cash() >= P(3000), fx: (G, c) => { c.k.rlMoved = true; B.money(-P(3000)); B.bond(c.k, 5); return ok(`Você pagou o seguro-fiança e dormiu tranquil${B.o()}. Às vezes o melhor investimento é a paz.`); } },
+    { t: 'Oferecer o quarto antigo de volta', fx: (G, c) => { c.k.rlMoved = true; B.bond(c.k, -4); return `Você ofereceu o quarto antigo, com pôster e tudo. ${B.first(c.k)} saiu correndo e achou outro fiador em dois dias.`; } }
   ]
 });
 
@@ -1297,10 +1297,10 @@ B.ev({
   id: 'md_meu_tempo', min: 40, max: 60, p: 0.04,
   setup: () => { const k = filhoEntre(10, 25); return { k, w: k ? B.first(k) : B.pick(['o estagiário', 'o sobrinho', 'a moça do caixa']) }; },
   icon: '📼', title: 'No meu tempo...',
-  text: (G, c) => `Você se pegou dizendo "no meu tempo era melhor" pra ${c.w}. A frase saiu sozinha, igualzinha às que os seus pais diziam.`,
+  text: (G, c) => `Você se pegou dizendo "no meu tempo era melhor" para ${c.w}. A frase saiu sozinha, igualzinha às que os seus pais diziam.`,
   choices: [
     { t: 'Contar como se escolhia filme', fx: (G, c) => { S('hap', 4); if (c.k) B.bond(c.k, 2); return `Você explicou que antigamente a família passava quarenta minutos escolhendo um filme e dormia nos primeiros dez. ${B.cap(c.w)} achou que era lenda urbana.`; } },
-    { t: 'Aceitar que virou seus pais', fx: () => { S('hap', 2); S('int', 1); return 'Você aceitou. Comprou até um chinelo igual ao do seu pai e uma garrafa térmica de estimação.'; } },
+    { t: 'Aceitar que virou seus pais', fx: () => { S('hap', 2); S('int', 1); return 'Você aceitou. Comprou até um chinelo só de ficar em casa e uma garrafa térmica de estimação.'; } },
     { t: 'Admitir que hoje é melhor', fx: () => { S('int', 2); S('hap', 1); return 'Você pensou bem: antigamente não tinha delivery, ar-condicionado nem Bobflix. No seu tempo era pior. Você é que era mais jovem.'; } }
   ]
 });

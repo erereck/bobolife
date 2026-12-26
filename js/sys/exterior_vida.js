@@ -50,17 +50,17 @@ cap({ id: 'ex_palavra2', w: 4, min: 28, icon: '📞', title: 'A outra palavra qu
   ops: [
     ['Dizer na língua daqui', '“Isso é um palavrão?”, perguntaram. Desde então, ralo tem dois nomes na família.', 'hap+5 sd-4'],
     ['Fazer a mímica no vídeo', 'A mesma mímica da loja, tantos anos depois. Desta vez trouxeram o ralo certo e mostraram na câmera.', 'hap+6 sd-6'],
-    ['Mudar de assunto', 'A palavra voltou às quatro da manhã. Você disse em voz alta, no escuro, para ninguém levar embora.', 'hap+2 sd+3']
+    ['Mudar de assunto', 'A palavra voltou de madrugada. Você repetiu até dormir, para ela não fugir de novo.', 'hap+2 sd+3']
   ] });
 cap({ id: 'ex_inverno', w: 5, icon: '🌆', title: 'Quatro e meia da tarde', cond: G => aqui(G) <= 3 && FRIO.includes(G.country) && QUENTE.includes(X.nasceu(G)),
-  text: 'Primeiro inverno. São quatro e meia da tarde, e é noite. Ninguém em volta parece surpreso. Você foi até a janela conferir se não era só ali.',
+  text: 'Inverno. São quatro e meia da tarde, e é noite. Ninguém em volta parece surpreso. Você foi até a janela conferir se não era só ali.',
   ops: [
-    ['Sair assim mesmo', 'Você deu a volta no quarteirão com três casacos. Um cachorro de suéter te olhou como se olha um colega.', 'hap+3 hea+1'],
+    ['Sair assim mesmo', 'Você deu a volta no quarteirão com todos os casacos que tem. Um cachorro de suéter te olhou como se olha um colega.', 'hap+3 hea+1'],
     ['Comprar uma lâmpada forte', 'A sala ficou com cara de meio-dia. {V} bateu na porta, sentou embaixo dela e não foi embora até março.', 'hap+5 $-160'],
     ['Ligar para onde ainda tem sol', 'Puseram o telefone na janela para você ver. Você assistiu a uma parede com sol por seis minutos.', 'hap+4 sd-5']
   ] });
 cap({ id: 'ex_feijao', w: 4, icon: '🍲', title: 'O cheiro no corredor', cond: G => aqui(G) >= 1 && aqui(G) <= 7,
-  text: 'O pacote custou o preço de um sapato, veio de três ônibus de distância, e você cozinhou o domingo inteiro: {prato}, como em casa. O cheiro saiu por baixo da porta. Às seis, {V} tocou a campainha.',
+  text: 'O pacote custou o preço de um sapato, veio do outro lado da cidade, e você cozinhou desde cedo: {prato}, como em casa. O cheiro saiu por baixo da porta. Às seis, {V} tocou a campainha.',
   ops: [
     ['Pôr mais um prato', '{V} repetiu, raspou, perguntou o nome e escreveu na mão. No domingo seguinte, apareceu com o sapato: “Para o próximo pacote.”', 'hap+6 sd-8 $-140'],
     ['Mandar um pote', 'O pote voltou lavado, com uma coisa daqui dentro. Você não sabia comer aquilo. {V} veio mostrar.', 'hap+5 sd-5 $-140'],
@@ -76,14 +76,14 @@ cap({ id: 'ex_domingo', w: 5, icon: '📱', title: 'Domingo, onze horas', cond: 
     ['Almoçar juntos, cada um na sua mesa', 'Aqui era almoço, lá era outra coisa. {N} pôs um prato na frente do celular, para você.', 'hap+6 N+6 sd-8']
   ] });
 cap({ id: 'ex_domingo2', w: 3, icon: '📱', title: 'Os assuntos acabaram', cond: G => feito(G, 'ex_domingo', 6) && !!doLado(G), setup: doLado,
-  text: 'Domingo, onze horas. O tempo, a perna, o vizinho: em quatro minutos, vocês falaram de tudo. Ninguém desligou. {N} está descascando batata, e você está dobrando roupa.',
+  text: 'Domingo, onze horas. O tempo, a perna, o vizinho: em quatro minutos, vocês falaram de tudo. A chamada continua. {N} está descascando batata, e você está dobrando roupa.',
   ops: [
     ['Ficar assim', 'Uma hora e dez, quase sem palavra. “Foi boa a conversa”, disse {Ne} no fim. Foi.', 'hap+6 N+6 sd-8'],
     ['Perguntar uma coisa que você nunca perguntou', '{N} parou a faca. “Ninguém nunca quis saber disso.” As batatas ficaram para a noite.', 'hap+6 N+8 int+1 sd-5'],
     ['Dizer que precisa ir', '“Vai, vai.” Os dois ficaram procurando o botão, e nenhum achou.', 'hap+3 N+3']
   ] });
 cap({ id: 'ex_domingo3', w: 6, icon: '🕚', title: 'Onze e um', cond: G => G.evDone.ex_domingo != null && !B.npcs(['mae', 'pai']).length && G.npcs.some(p => !p.alive && ['mae', 'pai'].includes(p.rel) && p.deathYear < G.year && G.year - p.deathYear <= 6),
-  text: 'Domingo. Às onze, você já estava com o celular na mão, encostado no açucareiro, no ângulo certo. Aí deu onze e um.',
+  text: 'Domingo. Na hora da ligação, você já estava com o celular encostado no açucareiro, no ângulo certo. Aí passou um minuto.',
   ops: [
     ['Deixar o celular ali', 'Você almoçou com ele encostado no açucareiro. Ninguém na mesa mexeu nele.', 'hap+1 sd+4'],
     ['Ligar para outra pessoa de lá', 'Atendeu uma prima, assustada: “Quem morreu?” Ninguém. Você só queria ver um teto.', 'hap+5 sd-6'],
@@ -135,7 +135,7 @@ const voo = () => P(7000);
 cap({ id: 'ex_velorio', w: 20, luto: 1, icon: '🕯️', title: 'Três da tarde, lá', cond: G => aqui(G) >= 1 && !!partiu(G), setup: G => { const p = partiu(G); if (!p) return null; const c = cidIrm(G, p), D = B.sys.cidades, k = p.tr_from || X.nasceu(G); return { p, la_: c ? (D && D.em ? D.em(c) : 'em ' + c) : TR().noP(k) }; },
   text: 'O velório {dQ} é amanhã às três, {la_}. O próximo voo chega às nove da noite. Um primo se ofereceu para apoiar o celular numa coroa de flores.',
   ops: [
-    ['Assistir por vídeo', 'Você pôs a roupa de sair e ficou em pé na sala. Durante uma hora, viu flores, um pedaço de parede e as mãos de todo mundo. No fim, alguém virou a tela, e a família inteira acenou.', 'hap-3 karma+2'],
+    ['Assistir por vídeo', 'Você pôs a roupa de sair e ficou em pé na sala. Durante uma hora, viu flores, um pedaço de parede e as mãos de todo mundo. No fim, alguém virou a tela, e a família acenou.', 'hap-3 karma+2'],
     [() => `Ir assim mesmo (${R$(voo())})`, 'Você chegou depois. A casa estava com a luz acesa e um prato coberto, no seu lugar. Ficou uma semana e lavou toda a louça que apareceu.', 'karma+3 sd-15', () => B.money(-voo()), () => B.cash() >= voo()],
     ['Pedir para lerem uma coisa sua', 'O primo leu devagar e se perdeu na sua letra. Trocou uma palavra por outra melhor. {QQ} teria achado graça.', 'hap+1 karma+2'],
     ['Não conseguir', 'Você saiu para andar às três, no horário de lá. Andou até o relógio dar cinco. Também foi um velório.', 'hap-4 hea+1']
@@ -157,7 +157,7 @@ cap({ id: 'ex_volta', w: 6, volta: 1, min: 20, icon: '🏘️', title: 'A sua es
 // ======================================================================
 const IT = {
   foto: ['A foto do portão de casa', 'A foto foi entre duas camisas, para não amassar. Amassou um canto.', 'A foto do portão de casa está na geladeira, presa por um ímã de pizza. Quem vem aqui pergunta quem mora lá.', 'A foto do portão'],
-  colher: ['A colher de pau da cozinha', 'No aeroporto, abriram a mala, olharam a colher, olharam para você e fecharam a mala.', 'A colher de pau da mudança rachou. Você amarrou o cabo com barbante. As outras mexem, mas não ajudam.', 'A colher de pau'],
+  colher: ['A colher de pau da cozinha', 'No aeroporto, abriram a mala, acharam a colher, fizeram uma reunião e fecharam a mala.', 'A colher de pau da mudança rachou. Você amarrou o cabo com barbante. As outras mexem, mas não ajudam.', 'A colher de pau'],
   pano: ['O pano de prato da galinha', 'A galinha bordada foi por cima de tudo, tomando conta das camisas.', 'Você tem nove panos de prato. O da galinha bordada só sai em dia de visita.', 'O pano de prato da galinha'],
   meia: ['Mais dois pares de meia', 'As meias foram a decisão mais sensata da viagem.', 'Furou a última meia da mudança. Vende-se meia em qualquer esquina, e você passou a tarde costurando.', 'O último par de meias'],
   radio: ['O radinho de pilha', 'O radinho se ligou sozinho dentro da mala e atravessou a fronteira falando. Abriram para ver quem era.', 'O radinho da mudança só pega uma estação aqui: uma senhora lendo o preço do peixe. Você não perde um dia.', 'O radinho de pilha'],
@@ -248,7 +248,7 @@ cap({ id: 'ex_mala4', w: 14, volta: 1, min: 20, icon: '✉️', title: 'O envelo
   ] });
 B.on('newLife', (G, legado, old) => {
   try {
-    if (!legado || !old || old === G) { if (G && X.fora(G) && !G.royal) B.log(X.livre(`Os valores aparecem em reais. Em ${G.city}, ninguém mais faz essa conta.`)); return; }
+    if (!legado || !old || old === G) { if (G && X.fora(G) && !G.royal) B.log(X.livre(`Os valores aparecem em reais. Em ${G.city}, essa conta já saiu de moda.`)); return; }
     const k = (old.npcs || []).find(p => p.rel === 'filho' && p.first === G.me.first && p.age === G.me.age), m = old.ex && old.ex.m, h = old.ex && old.ex.h;
     const fechado = m && { g: old.me.g, t: 3, y: m.y, f: m.s === 2 ? 1 : 0, a: m.q.r === 'mae' ? 'da sua avó' : m.q.r === 'pai' ? 'do seu avô' : 'de alguém que você não conheceu' };
     if (k && k.exb && k.exb[0] === 4 && !k.exb[2] && m) st(G).h = fechado;
@@ -289,7 +289,7 @@ const IM = [
   [2, 9, 'Perguntaram se {nola} “é tudo assim”. Você não sabia o que era “assim” e disse que era.'],
   [3, 14, 'Você sonhou na língua daqui pela primeira vez. No sonho, o seu avô também falava, e com sotaque.', O],
   [4, 30, 'Você faz conta na língua de lá e xinga na daqui.', O],
-  [4, 40, 'Errou o fuso e deu parabéns com um dia de antecedência. Agradeceram duas vezes.'],
+  [4, 40, 'Errou o fuso e deu parabéns com um dia de antecedência. Agradeceram, e agradeceram de novo no dia certo.'],
   [6, 60, 'Um turista perdido falava a sua língua. Você explicou o caminho, a história do bairro e onde almoçar. Ele procurava um banheiro.', O],
   [7, 60, 'Uma música de lá tocou no supermercado. Você ficou na seção de enlatados até o fim.'],
   [10, 60, 'Perguntaram há quanto tempo você mora aqui. Você fez a conta duas vezes e arredondou para menos.'],

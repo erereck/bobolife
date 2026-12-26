@@ -57,7 +57,7 @@ const roda = (a, k, chave) => a[(cod((k.l || '') + chave) + k.ge) % a.length];
 // ---------- as marcas dos textos ----------
 // c: { q: antepassado { n, g, ge }, Y: ano, e: gênero guardado, ... qualquer {chave} }
 const tx = (t, c = {}, G = B.G) => {
-  const q = c.q || {}, d = Math.max(1, ge(G) - (q.ge || ge(G) - 1)), w = par(d, q.g), f = q.g === 'f', gap = faixa(G.year - (c.Y || G.year));
+  const q = c.q || {}, d = Math.max(1, ge(G) - (q.ge || ge(G) - 1)), w = par(d, q.g) + (d === 1 && q.n && (G.npcs || []).filter(p => p.rel === (q.g === 'f' ? 'mae' : 'pai')).length > 1 ? ' ' + q.n : ''), f = q.g === 'f', gap = faixa(G.year - (c.Y || G.year));
   const m = par(gap, 'm'), a = par(gap, 'f');
   return String(t == null ? '' : t).replace(/\{([\wÀ-ú$]+)\}/g, (z, k) => {
     if (c[k] != null && k !== 'q') return c[k];
@@ -115,11 +115,26 @@ const prof = G => {
     return !t || t === '—' || /^(Aposentad|Desempregad|Estudante|Sem )/.test(t) ? deJ : t;
   } catch (e) { return ''; }
 };
+// o livro lembra da vida inteira: quem jogou, atuou, cantou e governou não vira só "cantor"
+const oficio = G => {
+  const c = G.career || {}, f = G.flags || {}, g = (m, w) => (G.me.g === 'f' ? w : m), L = [], p = G.dead && G._arj && !/^(Aposentad|Desempregad)/.test(G._arj) ? G._arj : prof(G);
+  if (!G.dead) return p;
+  if (c.fb && c.fb.stage && c.fb.stage !== 'base') L.push(f.worldCup ? g('campeão', 'campeã') + ' do mundo' : g('jogador', 'jogadora') + (c.fb.caps >= 30 ? ' da Seleção' : ' de futebol'));
+  if (c.act && c.act.lvl >= 3) L.push(c.act.lvl >= 5 ? g('astro', 'estrela') + ' de Boboywood' : g('ator', 'atriz'));
+  if (c.music && (c.music.hits || c.music.fans >= 1e5)) L.push(g('cantor', 'cantora'));
+  if (G.cx && (G.cx.df || G.cx.dn)) L.push(g('dono', 'dona') + ' de circo');
+  const ko = c.pol && (c.pol.office || c.pol.endOff), of = ko && B.sys.special && B.sys.special.office(ko);
+  if (f.president) L.push('presidente da República'); else if (of) L.push(B.sys.special.offN(of).toLowerCase()); else if (c.pol && c.pol.terms) L.push(/^(Prefeit|Veread|Deputad|Senador|Governador|Ministr)/.test(p) ? p.toLowerCase() : g('político', 'política'));
+  if (G.royal && (G.royal.st === 'monarch' || G.royal.wasMon)) L.push(g('rei', 'rainha'));
+  if (L.length > 1) return B.cap(lista(L));
+  if (L[0] && (!p || f.president || /^(Ex-|Jogador|Don[oa] de c)|aposentad/.test(p))) return B.cap(L[0]);
+  return B.cap(p.replace(/^Ex-/, '').replace(/^(Ator|Atriz) aposentad[oa]$/, '$1'));
+};
 const capitulo = G => como(G, () => {
   const s = st(G), me = G.me, N = G.npcs, fs = N.filter(p => p.rel === 'filho');
   const anos = p => (p.alive ? G.year : p.deathYear || G.year) - G.birthYear - (p.married || 0), am = N.filter(p => p.rel === 'conjuge').sort((a, b) => anos(b) - anos(a) || b.alive - a.alive)[0];
   const y0 = s.i ? s.i[1] : G.birthYear, k = { n: me.first, l: me.last, g: me.g, ge: ge(G), b: G.birthYear, d: G.year, a: me.age, y0, ih: s.i ? s.i[0] : 0, ci: G.dynasty && G.dynasty.lives && G.dynasty.lives.length ? G.city : (s.ci || G.city), co: G.country || 'BR', av: Object.assign({}, me.av) };
-  const j = prof(G); if (j) k.j = j;
+  const j = oficio(G); if (j) k.j = j;
   if (am) k.p = [am.first, am.g]; else if ((G.flags.marriages || 0) > 0) k.pd = 1;
   if (fs.length) { k.k = fs.length; if (fs.every(p => p.g === 'f')) k.kf = 1; }
   if (G.dream && X.SO[G.dream] && (G.dreamDone || sonhoVago(G))) k.s = [G.dream, G.dreamDone || 0];
@@ -199,7 +214,7 @@ const antigos = G => {
 };
 const receita = (G, old, s) => {
   if (s.r) return; const CZ = B.sys.cozinha, L = (G.cz && G.cz.lost) || [], R = (old.cz && old.cz.rec) || []; if (!CZ || !CZ.title) return;
-  const x = L.find(z => z.y === old.year); if (!x) return;
+  const x = L.find(z => !z.cx && !((old.cz && old.cz.lost) || []).some(q => q.n === z.n && q.y === z.y)); if (!x) return;
   const r = R.find(z => z && !((G.cz.rec || []).some(q => q.id === z.id)) && CZ.title(z).slice(0, 7) === x.n.slice(0, 7)); if (!r) return;
   s.r = { n: x.n, t: x.t || minus(x.n), y: x.y, d: r.d, og: r.og, on: r.on, k: r.k, y0: r.y0, ge: ge(old) };
 };
@@ -209,6 +224,7 @@ const casa = (G, old, s) => {
   const a = w === 'casa' ? old.assets.find(z => z.uid === old.home) : null; if (w === 'casa' && !a) return;
   const ap = a ? a.cat === 'apto' || /[Aa]partamento/.test(a.name || '') : /[Aa]p(artamento|ê|to)|[Kk]itnet|[Qq]uitinete/.test(JSON.stringify(old.rent || ''));
   s.h = { y: old.year, ap: ap ? 1 : 0, al: a ? 0 : 1, ci: old.city, co: old.country || 'BR', v: Math.round((a ? a.value : 0) / (old.cpi || 1)) || 280000, n: old.me.first, g: old.me.g, ge: ge(old) };
+  const vi = (old.npcs || []).find(p => p.rel === 'conjuge' && p.alive && !p.away); if (vi) s.h.vi = vi.id; // quem ficou continua morando lá
 };
 B.on('newLife', (G, legado, old) => {
   try {
@@ -284,7 +300,7 @@ const linhaGaveta = G => {
   const s = st(G), q = SZ.antes(G); if (!q || !s.p.length) return null;
   if (!s.p.some(p => p.ge === q.ge)) { const a = s.p[0]; return tx(`Você arrumou a gaveta {dQ}. Nada ali era {dele}: `, { q }, G) + lista(s.p.map(p => objeto(p, G))) + tx(', tudo do tempo {dN}.', { q: a }, G).replace('tudo ', s.p.length > 1 ? 'tudo ' : ''); }
   const nov = s.p.filter(p => p.ge === q.ge).map(p => objeto(p, G)), vel = s.p.filter(p => p.ge !== q.ge).map(p => objeto(p, G)), c = { q };
-  const L = lista((nov.length < 2 ? ['três pilhas gastas'] : []).concat(nov)), v = vel.length ? ` No fundo, de antes ${gp(q, 'dele', 'dela')}, ${lista(vel)}.` : '';
+  const L = lista((nov.length < 2 ? [['três pilhas gastas', 'as mesmas três pilhas gastas', 'quatro pilhas gastas (eram três)', 'a coleção de pilhas gastas da família'][Math.min(q.ge, 4) - 1] || 'três pilhas gastas'] : []).concat(nov)), v = vel.length ? ` No fundo, de antes ${gp(q, 'dele', 'dela')}, ${lista(vel)}.` : '';
   return tx(roda(['Você arrumou a gaveta {dQ}. Tinha ', 'Sobrou a gaveta {dQ} para arrumar. Dentro, ', 'Na gaveta {dQ} você achou '], q, 'gv'), c, G) + L + '.' + v + roda([' Você fechou devagar.', ' Você jogou fora só as pilhas. Depois buscou de volta.', ''], q, 'gf').replace(/^ Você jogou.*/, m => (nov.length < 2 ? m : ''));
 };
 const linhaCasa = G => { const h = st(G).h, o = h.ap ? 'o apartamento' : 'a casa', q = { q: h }; return h.al ? tx(`O dono pediu de volta ${o} onde {Q} morava. Você ${(h.co || 'BR') === (G.country || 'BR') ? 'entregou a chave' : 'mandou a chave pelo correio'} e ficou com a cópia, que não abre mais nada.`, q, G) : tx(`Venderam ${o} {dQ} para dividir a herança. Você ficou com a chave, que não abre mais nada.`, q, G); };
@@ -322,7 +338,7 @@ B.on('afterYear', G => {
     if (ge(G) < 2 || !s.c.length) return;
     if (ge(G) === 2 && !s.on && !reino(G)) { const k = SZ.fundador(G); if (k && k.b) { const a = 8 + cod(k.n) % 4; s.on = { a, y: k.b + a, i: cod(k.n + k.b) % X.ON.length }; } } // fundador que não viu a cena em vida: ela contava
     if (s.ng && G.year > s.i[1] && (n <= 6 || G.year - s.i[1] >= 2)) { delete s.ng; const t = linhaGaveta(G); if (t) { B.log(t); s.ll = G.year; return; } }
-    if (s.nh && !s.ng && G.year - s.i[1] >= 2 && n <= 7) { delete s.nh; B.log(linhaCasa(G)); s.ll = G.year; return; }
+    if (s.nh && !s.ng && G.year - s.i[1] >= 2 && n <= 7 && !(s.h && s.h.vi && G.npcs.some(p => p.id === s.h.vi && p.alive && !p.away))) { delete s.nh; B.log(linhaCasa(G)); s.ll = G.year; return; }
     if (s.ng || luto(G)) return;
     const gap = G.year - (s.ll == null ? s.i[1] : s.ll); if (gap < 3) return;
     const L = linhas(G); if (!L.length) return; const z = B.pickW(L, x => x[1]);
@@ -378,9 +394,9 @@ const livro = (G = B.G) => {
     .concat(G.dead ? [{ k: eu, eu: 1, h: (ORD[eu.ge] || eu.ge + 'ª') + ' geração', n: `${eu.n} ${eu.l || ''}`.trim(), dt: `${eu.b} a ${eu.d}`, p: paragrafo(eu, C[C.length - 1], G), w: mundoTxt(eu) }] : [{ k: eu, eu: 1, viva: 1, h: (ORD[eu.ge] || eu.ge + 'ª') + ' geração', n: `${eu.n} ${eu.l || ''}`.trim(), dt: `desde ${eu.b}`, p: paragrafo(eu, C[C.length - 1], G, true), w: mundoTxt(eu) }]);
 };
 const naGaveta = G => { const p = st(G).p.filter(q => !q.ok); return p.length ? p.map(q => aberto(q, G)) : []; };
-const emTexto = G => { const L = livro(G), g = naGaveta(G); return [`O LIVRO DOS ${sobren(G).toUpperCase()}`, ruaTxt(G)].concat(L.map(x => `${x.h.toUpperCase()}: ${x.n} (${x.dt})\n${x.p}${x.w ? '\n' + x.w : ''}`), g.length ? ['Ainda na gaveta: ' + g.map(minus).join('; ') + '.'] : [], ['vivido no BoboLife']).join('\n\n'); };
+const emTexto = G => { const L = livro(G), g = naGaveta(G); return [`O LIVRO DOS ${sobren(G).toUpperCase()}`, ruaTxt(G)].concat(L.map(x => `${x.h.toUpperCase()}: ${x.n} (${x.dt})\n${x.p}${x.w ? '\n' + x.w : ''}`), g.length ? ['Ainda na gaveta: ' + g.map(minus).join('; ') + '.'] : []).join('\n\n'); };
 const rosto = x => { const k = x.k; if (x.viva) return B.avatar(B.G.me); if (!k.av) return '<span class="sz-sr" aria-hidden="true">?</span>'; return B.avatar({ id: 'sz' + k.ge, first: k.n, g: k.g, age: Math.min(k.a, Math.max(k.ih, 46)), av: k.av, alive: true, hap: 70, hea: 90 }); };
-const copia = async t => { let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { } UI().toast(ok ? 'O livro foi copiado.' : 'Este navegador não deixou copiar.', '📖'); };
+const copia = t => B.copia(B.convida(t), 'O livro foi copiado.', '📖');
 const viewLivro = () => {
   const G = B.G; if (!G || !G.me) return { title: 'O livro da família', items: [] };
   const L = livro(G), g = naGaveta(G);
@@ -403,7 +419,7 @@ B.quando(() => {
     const v0 = AR.view;
     AR.view = function () {
       const v = v0.apply(this, arguments), G = B.G;
-      try { if (v && v.items && G && G.me && v.items.length > 1) { const n = ge(G), c = st(G).c[0]; v.items.splice(1, 0, { icon: '📖', t: 'O livro da família', s: n > 1 ? `${B.cap(num(n))} gerações, de ${c ? c.b : G.birthYear} até hoje` : 'A primeira página é a sua', go: true, fn: () => UI().push(viewLivro) }); } } catch (e) { console.error('sz árvore', e); }
+      try { if (v && v.items && G && G.me && v.items.length > 1) { const n = ge(G), c = st(G).c[0]; v.items.splice(1, 0, { icon: '📖', t: 'O livro da família', s: n > 1 ? `${B.cap(n === 2 ? 'duas' : num(n))} gerações, de ${c ? c.b : G.birthYear} até hoje` : 'A primeira página é a sua', go: true, fn: () => UI().push(viewLivro) }); } } catch (e) { console.error('sz árvore', e); }
       return v;
     };
     AR.view._sz = 1; if (AR.instala) AR.instala();

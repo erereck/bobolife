@@ -574,41 +574,63 @@ const news = (t, p = 1, extra) => B.NEWS.push(Object.assign({ t, p }, extra || {
 // ---- economia em crise (não coincide com boom) ----
 const semBoom = G => G.flags.w_boom !== G.year;
 const crise = (hap = 0) => G => { G.flags.w_crise = G.year; if (hap) B.stat('hap', hap); };
-news('Crise econômica derruba a Bobolsa; analistas choram em posição fetal.', 0.3, { cond: semBoom, fx: crise() });
-news('Preço do pão de queijo dispara e mineiros decretam luto. Economia entra em recessão!', 0.3, { cond: semBoom, fx: crise() });
-news('Desemprego em alta: até o estagiário do estagiário foi demitido.', 0.3, { cond: semBoom, fx: crise(-3) });
-news('Inflação faz brasileiros parcelarem até o cafezinho em 12 vezes.', 0.3, { cond: semBoom, fx: crise() });
-news('Recessão! Bancos agora cobram tarifa até para você olhar o extrato.', 0.25, { cond: semBoom, fx: crise(-2) });
+news('Crise econômica derruba a Bobolsa; analistas choram em posição fetal.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Economia encolhe; ministro pede calma e um café pequeno.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Preço do pão de queijo dispara e mineiros decretam luto. Economia entra em recessão!', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Recessão chega às festas: coxinha volta a ser dividida em quatro.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Desemprego em alta: até o estagiário do estagiário foi demitido.', 0.3 / 2, { cond: semBoom, fx: crise(-3) });
+news('Fila do emprego dá a volta no quarteirão e encontra a própria fila.', 0.3 / 2, { cond: semBoom, fx: crise(-3) });
+news('Inflação faz brasileiros parcelarem até o cafezinho em 12 vezes.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Preço muda tanto que supermercado troca a etiqueta por uma lousa.', 0.3 / 2, { cond: semBoom, fx: crise() });
+news('Recessão! Bancos agora cobram tarifa até para você olhar o extrato.', 0.25 / 2, { cond: semBoom, fx: crise(-2) });
+news('Crise: loja faz liquidação total, inclusive da loja.', 0.25 / 2, { cond: semBoom, fx: crise(-2) });
 
 // ---- economia aquecida (não coincide com crise) ----
 const semCrise = G => G.flags.w_crise !== G.year;
 const boom = (hap = 0) => G => { G.flags.w_boom = G.year; if (hap) B.stat('hap', hap); };
-news('Economia bomba: empresas disputam funcionários oferecendo pizza e massagem.', 0.3, { cond: semCrise, fx: boom() });
-news('PIB cresce tanto que economistas precisam comprar uma régua nova.', 0.3, { cond: semCrise, fx: boom() });
-news('Bobolsa bate recorde e até a tia do zap virou investidora.', 0.3, { cond: semCrise, fx: boom(2) });
-news('Pleno emprego: agências não acham ninguém disponível nem para ficar desempregado.', 0.25, { cond: semCrise, fx: boom() });
-news('Real se valoriza e brasileiros lotam aeroportos rumo a Bobolândia.', 0.3, { cond: semCrise, fx: boom(3) });
+news('Economia bomba: empresas disputam funcionários oferecendo pizza e massagem.', 0.3 / 2, { cond: semCrise, fx: boom() });
+news('Sobra tanta vaga que candidato passa a entrevistar a empresa.', 0.3 / 2, { cond: semCrise, fx: boom() });
+news('PIB cresce tanto que economistas precisam comprar uma régua nova.', 0.3 / 2, { cond: semCrise, fx: boom() });
+news('Economia cresce pelo quinto mês seguido; especialistas procuram o defeito.', 0.3 / 2, { cond: semCrise, fx: boom() });
+news('Bobolsa bate recorde e até a tia do zap virou investidora.', 0.3 / 2, { cond: semCrise, fx: boom(2) });
+news('Bobolsa sobe, e taxistas voltam a dar conselho financeiro.', 0.3 / 2, { cond: semCrise, fx: boom(2) });
+news('Pleno emprego: agências não acham ninguém disponível nem para ficar desempregado.', 0.25 / 2, { cond: semCrise, fx: boom() });
+news('Falta gente para trabalhar: loja promove o manequim a vendedor.', 0.25 / 2, { cond: semCrise, fx: boom() });
+news('Real se valoriza e brasileiros lotam aeroportos rumo a Bobolândia.', 0.3 / 2, { cond: semCrise, fx: boom(3) });
+news('Real forte: turista brasileiro volta da viagem com troco.', 0.3 / 2, { cond: semCrise, fx: boom(3) });
 
 // ---- surtos de doença ----
 const pandemia = (hea = 0) => G => { G.flags.w_pandemia = G.year; if (hea) B.stat('hea', hea); };
-news('Surto de Bobovírus: autoridades recomendam álcool em gel e evitar o abraço da tia.', 0.25, { fx: pandemia() });
-news('Nova gripe se espalha e farmácias ficam sem lenço de papel.', 0.3, { fx: pandemia() });
-news('Epidemia de espirros fecha escolas; alunos comemoram, pais choram.', 0.25, { fx: pandemia(-2) });
-news('Ministério do Bem-Estar pede: lave as mãos cantando parabéns duas vezes.', 0.2, { fx: pandemia() });
+news('Surto de Bobovírus: autoridades recomendam álcool em gel e evitar o abraço da tia.', 0.25 / 2, { fx: pandemia() });
+news('Bobovírus volta; fábrica de máscaras lança coleção de inverno.', 0.25 / 2, { fx: pandemia() });
+news('Nova gripe se espalha e farmácias ficam sem lenço de papel.', 0.3 / 2, { fx: pandemia() });
+news('Gripe forte circula no país; canja some das prateleiras.', 0.3 / 2, { fx: pandemia() });
+news('Epidemia de espirros fecha escolas; alunos comemoram, pais choram.', 0.25 / 2, { fx: pandemia(-2) });
+news('Surto de gripe fecha escolas; crianças aprendem dominó e já ganham dos avós.', 0.25 / 2, { fx: pandemia(-2) });
+news('Ministério do Bem-Estar pede: lave as mãos cantando parabéns duas vezes.', 0.2 / 2, { fx: pandemia() });
+news('Postos de saúde lotam com a nova gripe; dono da senha 400 já está curado.', 0.2 / 2, { fx: pandemia() });
 
 // ---- Copa do Mundo (anos em que G.year % 4 === 2) ----
 const copaAberta = G => G.year % 4 === 2 && G.flags.w_copa !== G.year && G.flags.quiz_copa_fora !== G.year && (!B.sys.special || !B.sys.special.selecao || B.sys.special.selecao(G).br); // manchete de Copa é da Seleção Brasileira: quem torce por outra seleção lê a dela no calendário (world.js)
 const campeao = hap => G => { G.flags.w_copa = G.year; B.stat('hap', hap); };
-news('É CAMPEÃO! Seleção vence a Copa do Mundo e o país para por três dias!', 0.35, { cond: copaAberta, fx: campeao(10) });
-news('Hexa, hepta, perdemos a conta: Brasil é campeão do mundo de novo!', 0.3, { cond: copaAberta, fx: campeao(8) });
-news('Goleiro defende pênalti com a testa e o Brasil leva a taça da Copa!', 0.25, { cond: copaAberta, fx: campeao(10) });
-news('Brasil cai nos pênaltis e a nação decreta tristeza coletiva até o próximo churrasco.', 0.4, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -4); } });
+news('É CAMPEÃO! Seleção vence a Copa do Mundo e o país para por três dias!', 0.35 / 2, { cond: copaAberta, fx: campeao(10) });
+news('Brasil ganha a Copa, e a segunda-feira é cancelada.', 0.35 / 2, { cond: copaAberta, fx: campeao(10) });
+news('Hexa, hepta, perdemos a conta: Brasil é campeão do mundo de novo!', 0.3 / 2, { cond: copaAberta, fx: campeao(8) });
+news('Seleção ergue a taça da Copa; capitão deixa cair e diz que ficou melhor assim.', 0.3 / 2, { cond: copaAberta, fx: campeao(8) });
+news('Goleiro defende pênalti com a testa e o Brasil leva a taça da Copa!', 0.25 / 2, { cond: copaAberta, fx: campeao(10) });
+news('Brasil é campeão do mundo nos pênaltis; cardiologistas pedem aumento.', 0.25 / 2, { cond: copaAberta, fx: campeao(10) });
+news('Brasil cai nos pênaltis e a nação decreta tristeza coletiva até o próximo churrasco.', 0.4 / 2, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -4); } });
+news('Brasil é eliminado da Copa, e padaria suspende o telão até segunda ordem.', 0.4 / 2, { cond: copaAberta, fx: G => { G.flags.quiz_copa_fora = G.year; B.stat('hap', -4); } });
 
 // ---- outros efeitos ----
-news('Feriadão de cinco dias é decretado; ninguém lembra o motivo, ninguém reclama.', 0.4, { fx: G => { B.stat('hap', 4); } });
-news('Onda de calor histórica: ventiladores esgotam e o povo dorme com a cabeça na geladeira.', 0.4, { fx: G => { B.stat('hea', -2); } });
-news('Governo devolve parte do imposto: cada cidadão recebe um troquinho via Pix.', 0.3, { fx: G => { B.money(B.price(300)); } });
-news('Horário de verão volta e ninguém mais sabe que horas são.', 0.4, { fx: G => { B.stat('hap', -2); } });
+news('Feriadão de cinco dias é decretado; ninguém lembra o motivo, ninguém reclama.', 0.4 / 2, { fx: G => { B.stat('hap', 4); } });
+news('Erro no calendário oficial cria feriado na quarta; governo decide não corrigir.', 0.4 / 2, { fx: G => { B.stat('hap', 4); } });
+news('Onda de calor histórica: ventiladores esgotam e o povo dorme com a cabeça na geladeira.', 0.4 / 2, { fx: G => { B.stat('hea', -2); } });
+news('Calor recorde: asfalto amolece e fica com um chinelo de cada pedestre.', 0.4 / 2, { fx: G => { B.stat('hea', -2); } });
+news('Governo devolve parte do imposto: cada cidadão recebe um troquinho via Pix.', 0.3 / 2, { fx: G => { B.money(B.price(300)); } });
+news('Receita erra a conta a favor do povo e devolve um troco a cada cidadão.', 0.3 / 2, { fx: G => { B.money(B.price(300)); } });
+news('Horário de verão volta e ninguém mais sabe que horas são.', 0.4 / 2, { fx: G => { B.stat('hap', -2); } });
+news('Relógio oficial atrasa uma hora, e o país inteiro chega cedo, de mau humor.', 0.4 / 2, { fx: G => { B.stat('hap', -2); } });
 
 // ---- manchetes curiosas ----
 [
@@ -646,7 +668,7 @@ news('Horário de verão volta e ninguém mais sabe que horas são.', 0.4, { fx:
   'App de namoro Bobinder une casal que morava na mesma casa havia 12 anos.',
   'Senhora vence discussão com o telemarketing após seis horas de ligação.',
   'Papagaio aprende a fazer Pix e transfere a mesada do dono para o vizinho.',
-  'Universidade cria pós-graduação em "Como Sair do Serasa".',
+  'Universidade cria pós-graduação em "Como Sair do Serabobo".',
   'Carnaval fora de época vira dentro de época: folia agora dura o ano inteiro.',
   'Cliente recusa sacolinha no mercado e é aplaudido de pé pelos caixas.',
   'Maior coxinha do mundo é feita em Bobópolis e precisa de guindaste para ser frita.',

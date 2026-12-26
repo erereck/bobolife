@@ -216,7 +216,7 @@ O.add('cozinha', [
     { p: '{n} provou o molho com o dedo quando achou que ninguém via. Fez uma careta. E tinha razão: falta alguma coisa.', o: [
       ['“Falta o quê?”', 'c', null, '', 'a'],
       ['Oferecer a vaga da pia, com carteira assinada', 'm', null, '', 'c'],
-      ['Fingir que não viu', 'p', null, '', 'b']] }],
+      ['Fingir que olhava a panela', 'p', null, '', 'b']] }],
   f: {
     a: { t: '{n} bateu na porta dos fundos por um prato e provou o molho escondid{o|a}. Você perguntou o que faltava. “Limão, e tempo.” Era isso mesmo.', v: ['Passou da pia para o fogão em oito meses. Ainda prova com o dedo.', 'Tem um restaurante. Na porta dos fundos, uma campainha e uma plaquinha: “pode tocar”.', 'O molho com limão ganhou um prêmio. No discurso, {n} falou da pia por quatro minutos e do molho por um.'], q: 'Perguntaram a minha opinião sobre um molho. Eu estava com fome fazia dois dias. Ninguém me perguntava nada fazia muito mais.', l: 'um limão', c: 'Uma pessoa bateu na porta dos fundos pedindo <um prato~um pão~um copo d’água~licença>, provou o molho e disse que faltava limão. Hoje ela tem <um restaurante~três restaurantes~uma rua de restaurantes~a rua, o limoeiro e a minha antiga vaga>.' },
     c: { t: '{n} bateu na porta por um prato e saiu com um emprego na pia. No primeiro salário, trouxe a própria esponja.', v: ['Comanda a cozinha de uma escola. Quatrocentos pratos por dia, e lava o {dele|dela} por último.', 'Comprou a casa da mãe com dinheiro de pia. Mostrou as mãos quando contou, e eram mãos bonitas.'], q: 'Me contrataram molhad{o|a} até o cotovelo. Foi a entrevista mais curta e mais limpa da minha vida.', l: 'uma esponja nova, ainda no plástico' },

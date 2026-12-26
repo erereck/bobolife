@@ -51,7 +51,7 @@ const tx = (t, G, p, c, o = {}) => {
     .replace(/%N/g, p ? B.first(p) : 'alguém');
 };
 // mora junto: casado, ou namoro que já dividiu a casa
-const mora = (G, p) => !!p && p.alive && !p.away && p.age >= 18 && G.me.age >= 18 && (p.rel === 'conjuge' || !!p.livesWith || (p.together || 0) >= 4) && (!B.perto || B.perto(p));
+const mora = (G, p) => !!p && p.alive && !p.away && p.age >= 18 && G.me.age >= 18 && (p.rel === 'conjuge' || !!p.livesWith || ((p.together || 0) >= 4 && B.sys.home && B.sys.home.where(G) !== 'pais')) && (!B.perto || B.perto(p));
 const junto = (G, p) => { const n = p.rel === 'conjuge' && p.married != null ? G.me.age - p.married : (p.together || 0); return Math.max(0, Math.min(n, G.me.age - 16, p.age - 16)); };
 const usa = (G, id) => { const u = st(G).u; if (!u.includes(id)) u.push(id); };
 const novaBriga = (G, p) => {
@@ -122,7 +122,7 @@ const MARCO = [10, 25, 40, 50, 60];
 const proximaBriga = (G, c) => {
   const b = c.b; if (!b) return null;
   // a frase que passou muito da idade dela fica para trás
-  const V = BR[b[0]].v, idade = G.year - b[2]; while (V[b[3] + 1] && idade >= V[b[3]][0] + 9 && idade >= V[b[3] + 1][0]) b[3]++;
+  const V = BR[b[0]].v, idade = G.year - b[2]; while (V[b[3] + 1] && idade >= V[b[3]][0] + 9 && idade >= V[b[3] + 1][0]) b[3]++; if (G.mt && G.mt.k === 'verdade' && V[b[3]] && /mentiu/.test(V[b[3]][1])) b[3]++;
   const v = V[b[3]]; if (!v || idade < v[0]) return null;
   if (v[2] === 'k') { const k = pequeno(G); if (!k) { if (G.year - b[2] >= v[0] + 6) b[3]++; return null; } return { v, k }; }
   return { v };
@@ -252,7 +252,7 @@ const morte = G => {
   if (p.alive) { if (n < 3) return ''; t = tx(X.eu, G, p, c); q = `${cap(B.anos(n))} de briga, sem vencedor`; }
   else {
     const k = B.kids().filter(z => z.age >= 14)[0]; if (n < 5 || !k) return '';
-    t = tx(`Quando foram esvaziar a casa, sobrou ${X.ob}. Ninguém quis levar e ninguém deixou jogar fora. Está na casa de %K, atrapalhando.`, G, p, c, { k }); q = `${cap(B.anos(n))} de briga com ${B.first(p)}`;
+    t = tx(`Quando foram esvaziar a casa, sobrou ${X.ob}. ${['Ninguém quis levar e ninguém deixou jogar fora. Está na casa de %K, atrapalhando.', '%K levou para casa e pôs num lugar onde não serve para nada. Já teve que explicar para três visitas.', 'Puseram na calçada às nove. Às dez, %K foi buscar.'][n % 3]}`, G, p, c, { k }); q = `${cap(B.anos(n))} de briga com ${B.first(p)}`;
   }
   return `<div class="kx-m"><h4>${X.ic} ${esc(cap(X.n))}</h4><small>${esc(q)}</small><p>${esc(t)}</p></div>`;
 };

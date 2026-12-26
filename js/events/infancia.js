@@ -759,7 +759,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     if (s.amg && /da creche, chegou/.test(mo)) s.amgF = 1;
     // a tia da bochecha (às vezes)
     let ti = '';
-    if (!ry(G) && !abrigo(G) && B.chance(0.45)) {
+    if (!ry(G) && !abrigo(G) && (s.tiaN || 0) < 2 && B.chance(0.45)) { // a mesma volta da tia, uma vez por vida
       const t = tiaBochecha(G);
       const real = /^sua tia/.test(t);
       ti = (s.tiaN || 0) >= 1
@@ -776,7 +776,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     rec(G, '🎂', `Festa de ${anos}`, `Tema: ${tema.replace(/[“”]/g, '')}`);
     S('hap', 4);
     for (const p of cuid(G)) B.bond(p, 1);
-    return { t: `${ab}${tm} ${mo}${ti}`, c: 'good' };
+    return { t: `${ab}${ti && a > 1 ? '' : tm} ${mo}${ti}`, c: 'good' };
   }
 });
 

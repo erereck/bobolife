@@ -78,7 +78,7 @@ const CASAS = [['Casa de Vó', 'crochê até no extintor'], ['Festa Junina Etern
 const PERFIS = [
   { k: 'g', d: 'O diretor disse numa entrevista que "ninguém aguenta mais gente séria na piscina".' },
   { k: 'v', d: 'O diretor reclamou que a última temporada "acabou sem uma única porta batida".' },
-  { k: 'i', d: 'O diretor contou que quer "gente que faça a dona de casa largar o pano de prato e chorar".' },
+  { k: 'i', d: 'O diretor contou que quer "gente que faça a dona de casa largar o pano de prato no meio da pia".' },
   { k: 't', d: 'O diretor avisou que está atrás de "alguém que saiba fazer alguma coisa, para variar".' }
 ];
 
@@ -115,7 +115,7 @@ sc('ronco', '😤', 'O ronco', 'do ronco', ['dorm', '*'], '{OA} ronca num volume
   ['Virar {oA} de lado com cuidado', 0.7, { a: 3, b: 8, h: 3, i: 3, p: 2 }, 'Deu certo. O silêncio foi tão bonito que alguém suspirou.', { a: -7, g: 5 }, '{OA} acordou no susto e te deu uma travesseirada com a força de quem dormiu 14 horas.'],
   ['Pôr meia no ouvido e aguentar', 1, { b: -1, p: 8 }, 'Você dormiu com meia no ouvido. Era {dB}, e usada.']
 ]);
-sc('fantasia', '🥦', 'Festa à fantasia', 'da fantasia', ['infl', '*'], 'Só sobraram duas fantasias: um brócolis inflável e um pirata com pouca camisa. {OA} ensaiou a entrada triunfal {A:dele|dela} a semana inteira.', [
+sc('fantasia', '🥦', 'Festa à fantasia', 'da fantasia', ['infl', '*'], 'Só sobraram duas fantasias: um brócolis inflável e um pirata com pouca camisa. {OA} ensaiou a entrada triunfal {A:dele|dela} na frente do micro-ondas, que faz de espelho.', [
   ['Entrar de brócolis', 0.8, { a: -9, h: 2, g: 13, p: -7 }, 'O brócolis não passou na porta e virou a noite. {OA} fez a entrada triunfal para as costas de todo mundo.', { h: -1, g: 6, p: -3 }, 'O brócolis murchou no meio da pista e apitou até o fim da música.'],
   ['Ir de pirata', c => 0.35 + c.S.me.look / 200, { a: -3, b: 6, h: 1, g: 4, v: 3, p: -6 }, 'A internet parou para discutir a sua camisa, ou a falta dela. {OB} pediu para dançar.', { h: -1, g: 5, p: -3 }, 'O tapa-olho te fez errar a porta e entrar na despensa. Duas vezes.'],
   ['Segurar a bolsa de todo mundo', 1, { a: 5, b: 3, h: 2, p: 9 }, 'Você passou a festa cuidando de seis bolsas e um sapato.']

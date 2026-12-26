@@ -65,7 +65,7 @@ const lista = a => (a.length <= 1 ? a[0] || '' : a.slice(0, -1).join(', ') + ' e
 // dep: o que virou, décadas depois · br: só no Brasil
 const LU = IG.LU = {
   farm: { a: 'a', n: 'calçada da farmácia', nm: [['Plantão da Farmácia'], ['Os Genéricos', 'As Genéricas']], q: 'O farmacêutico já varre em volta de vocês, sem pedir licença.', es: 'atrás do vaso de cimento', dep: 'A farmácia virou outra farmácia. É a sexta da rua. A calçada, pelo menos, é a mesma.' },
-  muro: { a: 'o', n: 'muro da rua de trás', nm: [['Os do Muro', 'As do Muro'], ['Patrimônio do Muro']], q: 'A dona do muro abre a janela todo dia às seis, conta vocês e fecha.', es: 'no pé do muro, do lado que ninguém vê', ar: 'do lado do muro', dep: 'Levantaram o muro em dois metros. Ninguém mais senta ali. A turma foi ver e ficou olhando para cima, que nem turista.' },
+  muro: { a: 'o', n: 'muro da rua de trás', nm: [['Os do Muro', 'As do Muro'], ['Patrimônio do Muro']], q: 'A dona do muro abre a janela todo dia às seis, conta vocês e fecha.', es: 'no pé do muro, do lado que ninguém vê', ar: 'do lado do muro', dep: 'Levantaram o muro em dois metros. Acabou o banco de graça. A turma foi ver e ficou olhando para cima, que nem turista.' },
   bus: { a: 'o', n: 'fundo do ônibus', nm: [['Fundo do 312'], ['Os do Ponto Final', 'As do Ponto Final']], q: 'O motorista já espera a última pessoa da turma antes de fechar a porta.', es: 'no canteiro do ponto final', ar: 'no ponto final do ônibus', dep: 'O ônibus novo tem tomada, ar-condicionado e nenhum banco no fundo. A turma sentou no meio, como quem visita.' },
   esc: { a: 'a', n: 'escadaria da biblioteca', nm: [['Os do Terceiro Degrau', 'As do Terceiro Degrau'], ['Silêncio, Por Favor']], q: 'A bibliotecária saiu para pedir silêncio, ouviu a história até o fim e voltou para dentro.', es: 'debaixo do terceiro degrau, onde falta um tijolo', dep: 'Puseram rampa e corrimão na escadaria. Aos 15 anos a turma teria feito um protesto. Agora fez uma fila.' },
   arq: { a: 'a', n: 'arquibancada do campinho', nm: [['Reservas dos Reservas'], ['Torcida de Ninguém']], q: 'O time da casa já pediu para vocês torcerem ou irem embora.', es: 'debaixo da arquibancada, atrás da segunda coluna', ar: 'atrás do campinho', dep: 'Cimentaram o campinho. Sobrou um pedaço de arquibancada virado para um estacionamento. Tem gente que ainda senta para ver carro manobrar.' },
@@ -93,9 +93,9 @@ const COD = IG.COD = {
     lu: 'No velório {de p}, {a} olhou para o céu limpo e perguntou: “Tá chovendo aí?” Vocês saíram para a calçada e ficaram por lá.' },
   avo: { n: 'o “minha avó ligou”', t: 'Dizer “minha avó ligou”', s: 'vamos embora daqui', r: 'A avó {de a} ficou sabendo e aprovou. Só pediu para ser avisada quando ligar.',
     ad: 'Numa festa chata, aos {id} anos, você disse em voz alta que a sua avó tinha ligado. {a} já estava de casaco na mão.',
-    ca: 'Às três da manhã, {a} avisou que a avó tinha ligado. A avó {de a} morreu faz tempo. Vocês saíram da própria festa para comer cachorro-quente em roupa de gala.',
+    ca: 'No meio da noite, {a} avisou que a avó tinha ligado. A avó {de a} morreu faz tempo. Vocês saíram da própria festa para comer cachorro-quente em roupa de gala.',
     lu: 'Velório {de p}, uma hora de conversa sobre doença. {a} encostou em você: “Minha avó ligou.” Vocês saíram e riram até passar mal, que era o que {p} teria feito.' },
-  ovo: { n: 'o 🥚', t: 'Mandar só um ovo no grupo: 🥚', s: 'todo mundo {nlu} em dez minutos', r: '{b} perguntou por que um ovo. Ninguém soube responder, e por isso ficou.',
+  ovo: { n: 'o 🥚', t: 'Mandar só um ovo no grupo: 🥚', s: 'todo mundo {nlu} em dez minutos', r: '{b} perguntou por que um ovo. Faltou resposta, e por isso ficou.',
     ad: '{a} mandou um 🥚 no grupo às seis da manhã. Você foi. Era para mostrar um filhote de gato. Valeu a viagem.',
     ca: 'De presente, a turma mandou uma caixa com doze ovos e nenhum bilhete. Você quase chorou. {par} quase devolveu.',
     lu: 'No dia em que {p} partiu, {a} mandou um 🥚 no grupo. Só isso. Em uma hora a turma estava {nlu}.' },
@@ -119,13 +119,13 @@ const COD = IG.COD = {
 // t: na tela · ad: como chega ao reencontro · a4: e ao de quarenta anos · pl: uma tarde no lugar de sempre · ob: o que põe na lata
 const PP = IG.PP = {
   plano: { t: 'tem um plano', ad: 'chegou com um plano. Faltava a mesma parte de sempre', a4: 'chegou com o plano dos cinquenta anos. A etapa do meio segue em aberto', pl: '{p} apresentou um plano em três etapas. A segunda era “aí a gente vê”.', ob: 'um mapa sem legenda' },
-  atraso: { t: 'chega depois', ad: 'chegou quarenta minutos depois e perguntou se tinha perdido alguma coisa', a4: 'chegou na hora. Ninguém estava pronto para isso, nem a toalha da mesa', pl: 'Marcaram às três. {p} chegou às cinco e quis saber por que vocês tinham começado sem avisar.', ob: 'um relógio parado' },
+  atraso: { t: 'chega depois', ad: 'chegou na hora da sobremesa e perguntou se tinha perdido alguma coisa', a4: 'chegou na hora e pegou a casa de surpresa, com a toalha da mesa ainda no varal', pl: 'Marcaram às três. {p} chegou às cinco e quis saber por que vocês tinham começado sem avisar.', ob: 'um relógio parado' },
   conta: { t: 'divide a conta até o centavo', ad: 'dividiu a conta até o centavo e cobrou um lanche de {y0}', a4: 'dividiu a conta até o centavo e deu o centavo que sobrou de gorjeta, com cerimônia', pl: 'A conta do lanche não fechou por um centavo. {p} ficou até escurecer procurando o centavo.', ob: 'uma moeda, com recibo' },
   riso: { t: 'ri na hora errada', ad: 'começou a rir no meio do brinde e levou a mesa junto', a4: 'tentou fazer um discurso sério e não passou da segunda palavra. Riu até o garçom', pl: '{p} começou a rir no meio de uma notícia séria. Em dois minutos {vcs} estavam no chão e ninguém lembrava a notícia.', ob: 'um nariz de palhaço amassado' },
   comida: { t: 'sempre tem comida na mochila', ad: 'tirou do bolso um pacote de biscoito, sem explicar, e todo mundo pegou um', a4: 'tirou do bolso dois pacotes de biscoito, um deles sem açúcar, e continuou sem explicar', pl: '{p} tirou da mochila uma travessa de arroz e {n} garfos. Nunca conta de onde vem.', ob: 'um biscoito embrulhado em guardanapo' },
-  nao: { t: 'diz que não vai, e vai', ad: 'tinha avisado que não ia. Foi {p:o primeiro|a primeira} a chegar', a4: 'avisou três vezes que não ia. A reserva estava no nome {dele p}', pl: '{p} avisou que hoje não ia dar. Quando você chegou, já estava lá.', ob: 'um bilhete: “não vou pôr nada”' },
+  nao: { t: 'diz que não vai, e vai', ad: 'tinha avisado que não ia. Foi {p:o primeiro|a primeira} a chegar', a4: 'passou a semana avisando que não ia. A reserva estava no nome {dele p}', pl: '{p} avisou que hoje não ia dar. Quando você chegou, já estava lá.', ob: 'um bilhete: “não vou pôr nada”' },
   guarda: { t: 'guarda tudo: ingresso, bilhete, canudo', ad: 'trouxe uma pasta com todos os ingressos, em ordem, e um canudo de {y0}', a4: 'trouxe a pasta dos ingressos, agora com índice, e pediu o guardanapo de todo mundo', pl: '{p} guardou o guardanapo de hoje. Escreveu a data e a palavra “vento”.', ob: 'um envelope com dezessete ingressos' },
-  desg: { t: 'chega contando uma desgraça', ad: 'chegou contando uma desgraça que, no fim, era com o vizinho', a4: 'contou três desgraças antes de sentar. Nenhuma era deste século', pl: '{p} chegou contando uma tragédia. Vocês ouviram de mão na boca até entender que era a novela.', ob: 'uma receita de remédio vencida' },
+  desg: { t: 'chega contando uma desgraça', ad: 'chegou contando uma desgraça que, no fim, era com o vizinho', a4: 'contou uma desgraça atrás da outra antes de sentar. Nenhuma era deste século', pl: '{p} chegou contando uma tragédia. Vocês ouviram de mão na boca até entender que era a novela.', ob: 'uma receita de remédio vencida' },
   calado: { t: 'fala pouco, e todo mundo escuta', ad: 'passou a noite quase sem falar. Na sobremesa disse “foi bom”, e a mesa inteira ficou quieta', a4: 'falou duas frases a noite inteira. A segunda foi “eu também”, e alguém precisou de guardanapo', pl: '{p} passou a tarde sem dizer nada. Na hora de ir embora falou uma frase. A turma repetiu a semana inteira.', ob: 'um papel dobrado em oito' },
   briga: { t: 'discute com máquina', ad: 'discutiu com a máquina do estacionamento e perdeu', a4: 'discutiu com o cardápio de celular e ganhou: trouxeram um de papel', pl: '{p} passou vinte minutos discutindo com a máquina de refrigerante. A máquina ganhou. Tem revanche na sexta.', ob: 'uma ficha que a máquina engoliu e devolveu' },
   pombo: { t: 'tem medo de pombo', ad: 'trocou de mesa por causa de um pombo', a4: 'pediu mesa longe da janela. Falou em corrente de ar. Era um pombo', pl: 'Um pombo pousou {nlu}. {p} já estava do outro lado da rua, acenando.', ob: 'uma pena, dentro de três sacos' },
@@ -215,9 +215,9 @@ const papeis = (G, s) => {
   for (const p of AM.membros()) if (!s.pp[p.id]) s.pp[p.id] = ks.find(k => !Object.values(s.pp).includes(k)) || ks[0];
 };
 const sorteiaLugar = G => { const ks = Object.keys(LU).filter(k => !LU[k].br || G.country === 'BR'); return B.fresco ? B.fresco('ig_lu', ks) : B.pick(ks); };
-const sorteiaCod = (G, n) => { const ks = Object.keys(COD), out = []; while (out.length < n) { const f = ks.filter(k => !out.includes(k)), k = B.fresco ? B.fresco('ig_cod', f) : B.pick(f); out.push(k); } return out; };
+const sorteiaCod = (G, n) => { const ks = Object.keys(COD).filter(k => k !== 'mesa' || !(G.mt && G.mt.k === 'verdade')), out = []; while (out.length < n) { const f = ks.filter(k => !out.includes(k)), k = B.fresco ? B.fresco('ig_cod', f) : B.pick(f); out.push(k); } return out; };
 const COMECO = [
-  'Ninguém combinou. {a} esperava uma carona, {b} fugia de um dever, {c} tinha uma bola murcha. Já é a terceira semana que {vcs} acabam {nlu}. {q}',
+  'Foi sem combinar. {a} esperava uma carona, {b} fugia de um dever, {c} tinha uma bola murcha. Já é a terceira semana que {vcs} acabam {nlu}. {q}',
   'Era para ser só até a chuva passar. Parou de chover faz um mês e {vcs} continuam {nlu}, todo fim de tarde. {q}',
   'Você saiu para comprar pão e encontrou {a}, que estava com {b}, que conhecia {c}. O pão chegou em casa às oito da noite. Desde então {vcs} se veem todo dia {nlu}. {q}',
   '{b} disse que o melhor lugar da cidade era {lu}. Era mentira, mas {a} trouxe um baralho, {c} trouxe um primo, o primo foi embora, e {vcs} ficaram. {q}'
@@ -540,9 +540,9 @@ const lembra = (G, s) => {
 IG.lembra = G => (tem(G) ? lembra(G, st(G)) : null);
 const RE = {
   abre: ['{Ex} anos da turma {nm}. Marcaram {nlu}, claro.', 'Fez {ex} anos que alguém escolheu {lu}. A turma voltou lá para comemorar.', '{Ex} anos de {nm}. O convite dizia só o ano e {cod}. Veio quem tinha que vir.'],
-  lem: ['Lá pelas dez, alguém lembrou {lb}. Cada um contou de um jeito, e nenhum batia.', 'Falaram {lb} por quarenta minutos. Durou menos quando aconteceu.', 'Alguém lembrou {lb}. Quem não estava na turma foi buscar café.'],
+  lem: ['Lá pelas dez, alguém lembrou {lb}. Cada um contou de um jeito, e nenhum batia.', 'Falaram {lb} por um jantar inteiro. Durou menos quando aconteceu.', 'Alguém lembrou {lb}. Quem não estava na turma foi buscar café.'],
   fim: ['Na hora de ir embora alguém usou {cod}. Ficaram mais duas horas.', 'Tiraram a foto na mesma ordem da primeira. Precisou de mais luz e de menos pressa.', 'Combinaram de repetir no mês que vem. Todo mundo riu.'],
-  fim40: ['Na hora de ir embora ninguém levantou. Pode ter sido o joelho.', 'Usaram {cod} pela milésima vez. Os netos de alguém perguntaram o que era. Ninguém contou.', 'Na despedida, cada um disse que já ia, na ordem de sempre. Uma hora depois, ninguém tinha ido.']
+  fim40: ['Na hora de ir embora, a roda continuou sentada. Pode ter sido o joelho.', 'Usaram {cod} pela milésima vez. Os netos de alguém perguntaram o que era. Ouviram que era coisa de adulto.', 'Na despedida, cada um disse que já ia, na ordem de sempre. Uma hora depois, a roda continuava do mesmo tamanho.']
 };
 const reune = (G, n) => {
   const s = st(G), am = G.am, ps = B.shuffle(gente()), L = [];

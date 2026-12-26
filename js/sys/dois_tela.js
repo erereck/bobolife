@@ -477,7 +477,7 @@ const quadro = async (h, comRosto) => {
   x.fillStyle = '#ffd23d'; rr(x, xa, 1144, wt, 86, 43); x.fill(); x.lineWidth = 6; x.strokeStyle = INK; x.stroke();
   const xm = xa + 42 + w0 + 6; x.setLineDash([9, 8]); x.beginPath(); x.moveTo(xm + 6, 1144); x.lineTo(xm - 6, 1230); x.stroke(); x.setLineDash([]);
   x.fillStyle = INK; x.textAlign = 'left'; x.fillText(m[0], xa + 38, 1206); x.fillText(m[1], xm + 12, 1206);
-  x.font = `700 54px ${FT}`; const b0 = x.measureText('bobo').width, b1 = x.measureText('life').width, xb = (CW - b0 - b1) / 2; x.fillText('bobo', xb, 1304); x.fillStyle = '#fff'; x.fillText('life', xb + b0, 1304);
+  x.font = `700 54px ${FT}`; const b0 = x.measureText('bobo').width, b1 = x.measureText('life').width; x.font = `700 32px ${FB}`; const xb = (CW - b0 - b1 - 22 - x.measureText(B.ONDE).width) / 2; x.fillText(B.ONDE, xb + b0 + b1 + 22, 1303); x.font = `700 54px ${FT}`; x.fillText('bobo', xb, 1304); x.fillStyle = '#fff'; x.fillText('life', xb + b0, 1304);
   return cv;
 };
 VV.quadro = quadro;
@@ -493,7 +493,7 @@ const imagem = async h => {
     const ch = (pode ? [{ t: 'Mandar para alguém', k: 'm' }] : []).concat(blob ? [{ t: 'Baixar a imagem', k: 'b' }] : [], [{ t: 'Fechar', k: 'f' }]);
     const i = await UI().modal({ icon: '', title: h.tit.n, html: `<img class="vv-img" src="${esc(url)}" alt="${esc('Imagem da história de ' + h.n.join(' e ') + ': ' + h.tit.n + '. ' + h.tit.t)}"><p style="font-size:14.5px;margin:8px 0 0">Se preferir, segure o dedo na imagem para salvar.</p>`, choices: ch.map(c => ({ t: c.t })) });
     const k = ch[i] && ch[i].k;
-    if (k === 'm') { try { await navigator.share({ files: [file], title: h.tit.n, text: h.n.join(' e ') + ': ' + h.tit.n + '. ' + h.tit.t }); } catch (e) { } }
+    if (k === 'm') { try { await navigator.share({ files: [file], text: B.convida(h.n.join(' e ') + ': ' + h.tit.n + '. ' + h.tit.t) }); } catch (e) { } }
     if (k === 'b') { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = nome; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
   } catch (e) { console.error('dois imagem', e); UI().toast('A foto não saiu. Tenta de novo.', '⚠️'); } finally { des = false; }
 };

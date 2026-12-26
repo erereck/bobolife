@@ -90,13 +90,13 @@ B.on('newLife', (G, legacy) => {
 
 // ---------- dentes ----------
 const dorTxt = () => fp('dor', [
-  'Dor de dente às três da manhã, daquelas que latejam no ritmo do coração.',
+  'Dor de dente com a farmácia fechada, daquelas que latejam no ritmo do coração.',
   `Você mordeu ${fora() ? 'um caramelo duro' : 'um pé de moleque'} e um dente reclamou com uma dor que subiu até a orelha.`,
   'O dente que você vinha ignorando há meses resolveu se manifestar no meio do almoço de domingo.',
   'Uma dor de dente te fez entender, enfim, por que existem músicas tristes.',
   'Você tomou um gole de água gelada e sentiu um choque que foi do dente até a alma. Uma cárie antiga veio cobrar os juros.',
   'Seu dente resolveu doer na véspera de feriado, como manda a tradição dos dentes.',
-  'Você passou três dias mastigando só do lado esquerdo, com muita técnica, até o dente do lado direito vencer.',
+  'Você passou a semana mastigando só do lado esquerdo, com muita técnica, até o dente do lado direito vencer.',
   'Um pedaço de dente saiu junto com a torrada. O resto dele não gostou de ficar sozinho e começou a doer.',
   'Você colocou cravo no dente, bochechou água com sal e seguiu todos os conselhos do grupo da família. O dente continuou doendo.'
 ]);
@@ -124,9 +124,9 @@ const dor = (G, s, a) => {
   let r;
   if (via === 'real') r = 'O dentista da Casa Real veio ao palácio às pressas, de maleta e mordomo. Nem a dor de dente escapa do protocolo.';
   else if (via === 'od') r = fp('dorod', ['O plano odontológico cobriu o canal. Você pagou só o susto.', 'Canal pelo plano odontológico, em duas sessões. A dor foi embora e a mensalidade, enfim, fez sentido.']);
-  else if (via === 'part') { const c = P(1200); B.money(-c); r = fp('dorpart', [`O dentista particular fez o canal em duas sessões. A dor foi embora junto com ${R$(c)}.`, `O dentista particular disse que era canal e disse o preço logo depois da anestesia: ${R$(c)}. Você não sentiu nenhum dos dois.`, `Foram duas tardes de boca aberta e ${R$(c)}. O dentista contou a vida inteira dele e você respondeu com vogais.`, `Canal feito no particular, por ${R$(c)}. Na saída, você ganhou uma escova de brinde e ficou calculando quanto custou a escova.`, B.rico(G) ? `O canal custou ${R$(c)}. O dente parou de doer antes de a nota sair da impressora.` : B.rico(G) ? `O canal custou ${R$(c)}. O dente parou de doer antes de a nota sair da impressora.` : `O canal custou ${R$(c)} em três vezes. O dente parou de doer na primeira.`, `Você saiu do dentista particular com meia boca dormindo e ${R$(c)} a menos. Tentou sorrir para a recepcionista e saiu metade.`]); }
+  else if (via === 'part') { const c = P(1200); B.money(-c); r = fp('dorpart', [`O dentista particular fez o canal em duas sessões. A dor foi embora junto com ${R$(c)}.`, `O dentista particular disse que era canal e disse o preço logo depois da anestesia: ${R$(c)}. Você não sentiu nenhum dos dois.`, `Foram duas tardes de boca aberta e ${R$(c)}. O dentista contou do divórcio e você respondeu com vogais.`, `Canal feito no particular, por ${R$(c)}. Na saída, você ganhou uma escova de brinde e ficou calculando quanto custou a escova.`, B.rico(G) ? `O canal custou ${R$(c)}. O dente parou de doer antes de a nota sair da impressora.` : B.rico(G) ? `O canal custou ${R$(c)}. O dente parou de doer antes de a nota sair da impressora.` : `O canal custou ${R$(c)} parcelado. O dente parou de doer na primeira.`, `Você saiu do dentista particular com meia boca dormindo e ${R$(c)} a menos. Tentou sorrir para a recepcionista e saiu metade.`]); }
   else if (via === 'sus') r = ext ? fp('dorext', ['No pronto-atendimento do posto, o veredito veio rápido: "esse não tem mais salvação". O dente saiu; ficou uma janelinha no sorriso.', 'A dentista do posto examinou, suspirou e arrancou. Era isso ou mais uma noite em claro. Você ficou com um buraco e a paz.'])
-    : fp('dorsus', ['No posto, a dentista aliviou a dor no mesmo dia e te encaminhou pro canal no centro de especialidades do SUS. Levou umas semanas, mas saiu de graça.', 'O posto te encaixou às sete da manhã e o canal saiu no centro de especialidades, em três idas. Na última, a dentista já sabia o nome do seu bairro.', 'Pelo SUS, o canal levou um mês entre a fila e a cadeira. O dente ficou, e a senha 48 também, esquecida na carteira.']);
+    : fp('dorsus', ['No posto, a dentista aliviou a dor no mesmo dia e te encaminhou pro canal no centro de especialidades do SUS. Levou umas semanas, mas saiu de graça.', 'O posto te encaixou às sete da manhã e o canal saiu no centro de especialidades, em suaves idas. Na última, a dentista já sabia o nome do seu bairro.', 'Pelo SUS, o canal levou um mês entre a fila e a cadeira. O dente ficou, e a senha 48 também, esquecida na carteira.']);
   else r = ext ? fp('dorpubx', ['No atendimento odontológico público da cidade, você apontou para o dente e abriu bem a boca. O dente saiu.', 'O dentista público olhou a radiografia contra a luz da janela e balançou a cabeça. Você voltou para casa com um dente a menos e um folheto.']) : fp('dorpub', ['No atendimento odontológico público da cidade, você apontou para o dente, e resolveram com um canal. Levou uma tarde e meia.', 'O serviço público da cidade marcou o canal para a semana seguinte. Você comeu sopa por sete dias e salvou o dente.', 'Na clínica pública, o canal foi feito por uma estudante e um professor. Ela acertou de primeira, e ele pareceu mais aliviado que você.']);
   B.log(`${dorTxt()} ${r}`, 'bad');
 };
@@ -135,9 +135,9 @@ const fimAparelho = (G, s, a) => {
   B.stat('look', B.rand(2, 4)); B.stat('hap', 4);
   if (a >= 20) return B.log(`Fim do tratamento ortodôntico: dentes alinhados aos ${a} anos. Nunca é tarde pra sorrir de boca aberta.`, 'good');
   B.log(fp('fimap', [
-    'Tirou o aparelho! Você passou a língua nos dentes e sorriu para todas as fotos da semana, inclusive as que ninguém pediu.',
-    'Fim do aparelho! Os dentes ficaram alinhados como fila de banco às dez da manhã. Agora vem a contenção, que você vai perder em menos de um mês.',
-    'Depois de dois anos de borrachinha, o aparelho saiu. Primeira refeição livre: uma espiga de milho inteira, de pé, na cozinha.',
+    'Tirou o aparelho! Você passou a língua nos dentes e sorriu para todas as fotos da semana, inclusive a do crachá.',
+    'Fim do aparelho! Os dentes ficaram alinhados como fila de banco antes de abrir. Agora vem a contenção, que você vai perder em menos de um mês.',
+    'Depois de dois anos de borrachinha, o aparelho saiu. Primeira refeição livre: uma espiga de milho, de pé, na cozinha.',
     'Aparelho fora! Você sorriu no espelho, estranhou e sorriu de novo. O sorriso agora é oficial.'
   ]), 'good');
 };
@@ -149,6 +149,9 @@ const visitaKid = (G, s, a) => {
   if (recAp) s.apR = y;
   let t = '';
   if (n) t = fp('kidcar', [
+    `${cap(nCar(n))}. O dentista contou uma piada com a mão dentro da sua boca e esperou a risada.`,
+    `Dentista: ${nCar(n)}. Você apertou o braço da cadeira com tanta força que o dentista elogiou a mão.`,
+    `O dentista perguntou se você comia muito doce. Tinha um pirulito no seu bolso. ${cap(nCar(n))}.`,
     `Ida ao dentista com ${l.q || 'a turma do posto'}: ${nCar(n)}. A anestesia deixou metade da sua boca dormindo até a hora da janta.`,
     `${cap(nCar(n))} no raio-X. Você jurou que escovava os dentes todo dia; o dentista mostrou o raio-X de novo.`,
     `Na cadeira do dentista, o motorzinho fez aquele barulho e você descobriu ${n === 1 ? 'uma cárie' : nCar(n)}. Saiu de lá com a boca dormente e o orgulho ferido.`,
@@ -156,12 +159,17 @@ const visitaKid = (G, s, a) => {
   ]);
   else if (recAp || B.chance(0.3)) t = a < 11 ? fp('kidok', [
     'Consulta no dentista sem nenhuma cárie. Você ganhou um adesivo de "sorriso campeão" e um orgulho desproporcional.',
-    `Dentista de rotina: zero cárie. ${l.q ? cap(l.q) + (l.pl ? ' comemoraram' : ' comemorou') : 'Você comemorou'} como se fosse gol.`
+    `Dentista de rotina: zero cárie. ${l.q ? cap(l.q) + (l.pl ? ' comemoraram' : ' comemorou') : 'Você comemorou'} com volta olímpica na sala de espera.`,
+    'Dentista: nenhuma cárie. Você pediu para ver os dentes dos outros na tela, para comparar.',
+    'O dentista fez a chamada dos seus dentes. Todos presentes, nenhum furado.',
+    'Nenhuma cárie. Você contou ao dentista que o segredo era escovar “até a música acabar”. A música tem um minuto.'
   ]) : fp('teenok', [
     'Dentista de rotina: tudo limpo. Ele elogiou seu fio dental, e você nem sabia que usava direito.',
     'Limpeza no dentista sem nenhuma cárie. Você saiu de lá passando a língua nos dentes como quem estreia tênis novo.',
     'Dentista: nada para arrumar. A consulta durou seis minutos, e a sala de espera, uma hora e vinte.',
-    'Dente nenhum reclamou este ano. O dentista fechou a ficha e perguntou se você queria uma bala. Era teste.'
+    'Dente nenhum reclamou este ano. O dentista fechou a ficha e perguntou se você queria uma bala. Era teste.',
+    'Dentista sem cárie. Você tinha passado fio dental pela primeira vez na véspera, e o dentista sabia.',
+    'O dentista olhou tudo e disse “pode ir”. Você quase pediu para ele conferir de novo.'
   ]);
   if (recAp && royal()) { s.ap = y; B.setFlag('tn_aparelho', y); t += ' O dentista da Casa Real recomendou aparelho, e lá se foram uns dois anos de borrachinha nas cores da bandeira do reino.'; }
   else if (recAp) {
@@ -238,7 +246,7 @@ const olhos = (G, s, a) => {
     if (!quem) return;
     s.oc = 'oculos';
     if (kid) B.log(`${levou(leva(), 'ao oculista')}: ${grauTxt(s.gr)} de miopia. ${quem === 'escola' ? 'Os óculos saíram de graça, pelo programa de saúde da escola.' : 'Os óculos ficaram prontos em uma semana.'} Você descobriu que a lousa tinha letras, e não só manchas.`, '', { com: /diagnosticad[oa] com .*miopia/ });
-    else B.log(`Óculos novos para a miopia (${grauTxt(s.gr)}). Na primeira semana, você leu todas as placas de rua da cidade em voz alta.`);
+    else B.log(`Óculos novos para a miopia (${grauTxt(s.gr)}). Na primeira semana, você leu todas as placas de rua da cidade para quem estivesse do lado.`);
     return;
   }
   // o grau da miopia sobe até uns 25 anos
@@ -521,7 +529,7 @@ SD.FAZ = FAZ;
 // ======================================================================
 // ações da tela
 // ======================================================================
-const VIA_T = { plano: () => `Pelo ${planoN()}`, pais: () => `Pelo ${planoN()} dos seus pais`, od: () => 'Pelo plano odontológico', sus: () => 'No posto do SUS · grátis, com fila', pub: () => 'Na rede pública local · grátis, com espera', real: () => 'Com o médico da Casa Real' };
+const VIA_T = { plano: () => `Pelo ${planoN()}`, pais: () => `Pelo ${planoN()} ${B.dosPais()}`, od: () => 'Pelo plano odontológico', sus: () => 'No posto do SUS · grátis, com fila', pub: () => 'Na rede pública local · grátis, com espera', real: () => 'Com o médico da Casa Real' };
 // opções de atendimento; preco = particular; planoOk = o plano cobre isso?; publico = o SUS oferece?
 const opcoes = (G, s, k) => {
   const a = G.me.age, out = [];
@@ -623,7 +631,7 @@ SD.lente = async () => {
   const c = P(1000);
   if (!(royal() || paga(c))) return { t: semGrana(c), icon: '💸', c: 'bad' };
   s.oc = 'lente';
-  return { t: `Você trocou os óculos por lentes de contato (${R$(c)} por ano${a < 18 ? ', pagos pelos seus pais' : ''}). A primeira vez levou vinte minutos, um espelho e muita coragem. Agora leva quinze.`, icon: '👁️', keep: true };
+  return { t: `Você trocou os óculos por lentes de contato (${R$(c)} por ano${a < 18 ? ', pagos pela família' : ''}). A primeira vez levou vinte minutos, um espelho e muita coragem. Agora leva quinze.`, icon: '👁️', keep: true };
 };
 const podeLaser = (G, s) => G.me.age >= 21 && G.me.age <= 60 && (B.hasDisease('miopia') || s.ast) && s.oc !== 'laser' && !B.hasDisease('catarata');
 SD.laser = async () => {
@@ -696,7 +704,7 @@ const cobertura = G => {
   const s = st(G), a = G.me.age;
   if (royal()) return { icon: '👑', t: 'Médicos da Casa Real', s: 'Consulta, dentista e cirurgia por conta da Coroa', curto: 'Casa Real' };
   if (G.flags.plan) return { icon: '🩺', t: `${fora() ? 'Seguro' : 'Plano'} Bobo Saúde${s.cop ? ' (coparticipação)' : ''}`, s: `${R$(P(HL().planCost()))}/ano${hj(P(HL().planCost()))}${fora() ? '' : ` · faixa de ${faixa(a)[2]}`} · consulta rápida, cirurgia sem fila`, curto: s.cop ? 'Plano com coparticipação' : 'Plano de saúde' };
-  if (s.pp && a < 24) return { icon: '👨‍👩‍👧', t: `${cap(planoN())} dos seus pais`, s: a < 18 ? `Você é dependente no ${fora() ? 'seguro' : 'plano'} da família` : 'Dependente até os 24 anos', curto: 'Plano dos pais' };
+  if (s.pp && a < 24) return { icon: '👨‍👩‍👧', t: `${cap(planoN())} ${B.dosPais()}`, s: a < 18 ? `Você é dependente no ${fora() ? 'seguro' : 'plano'} da família` : 'Dependente até os 24 anos', curto: 'Plano dos pais' };
   if (fora()) return { icon: '🏥', t: 'Rede pública local', s: 'Atendimento público do país, com espera', curto: 'Rede pública' };
   return { icon: '🏥', t: 'SUS', s: 'Grátis, com fila: às vezes demora, mas funciona', curto: 'SUS' };
 };

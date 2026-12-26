@@ -1,18 +1,35 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-v="c7eb3278">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BoboLife</title>
 <meta name="claude:search" content="BoboLife é um simulador de vida em texto, em português do Brasil: você nasce, aperta +1 ano e decide estudos, carreira, amores, crimes, fama e família até morrer e continuar como herdeiro. Visual amarelo e tomate com avatares que envelhecem, minijogos, conquistas e uma estante com todas as vidas que você já viveu. Jogo de life sim no estilo de simuladores de vida para celular.">
 <meta name="theme-color" content="#ffc83d">
+<meta name="description" content="Nasça, aperte +1 ano e aguente as consequências. De graça, no navegador, sem cadastro.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BoboLife">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://erereck.github.io/bobolife/">
+<meta property="og:title" content="BoboLife: uma vida inteira em poucos toques">
+<meta property="og:description" content="Nasça, aperte +1 ano e aguente as consequências. De graça, no navegador, sem cadastro.">
+<meta property="og:image" content="https://erereck.github.io/bobolife/icones/previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A mesma pessoa em cinco idades, do berço à velhice, e o botão +1 ano">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BoboLife: uma vida inteira em poucos toques">
+<meta name="twitter:description" content="Nasça, aperte +1 ano e aguente as consequências. De graça, no navegador, sem cadastro.">
+<meta name="twitter:image" content="https://erereck.github.io/bobolife/icones/previa.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="preload" as="style">
 <script>
 // Internet ruim, primeira onda. O arquivo que falhou é pedido de novo no lugar dele na fila (document.write), antes de o seguinte rodar. Falhou quatro vezes:
 // a página recarrega sozinha UMA vez (a trava fica na sessão e só sai quando a primeira onda chega inteira) e, se ainda faltar, avisa e espera um toque.
-// Das outras ondas cuida o js/core.js, que usa daqui só a faixa: faltou(texto), e faltou('') tira
+// A página de entrar no Wi-Fi responde HTML no lugar do arquivo e conta como falha: o navegador engasga no primeiro <. Página guardada no aparelho (sw.js) pede tudo em
+// _/<versão>/; nela, qualquer arquivo que não se lê estragou no aparelho, e sw.js confere tudo antes da próxima abertura. Das outras ondas cuida o js/core.js, que usa daqui só a faixa: faltou(texto), e faltou('') tira
 (function () {
   var d = document, K = 'bobolife.volta', vez = {}, faixa, texto = '', fim = false, ult = Date.now();
   function trava(v) { try { if (v == null) return sessionStorage.getItem(K); if (v) sessionStorage.setItem(K, v); else sessionStorage.removeItem(K); return sessionStorage.getItem(K) === v; } catch (e) { return v == null ? '1' : false; } }
@@ -25,17 +42,35 @@
   };
   // na janela, antes de tudo: enquanto o jogo abre, js/core.js segura os toques da página
   addEventListener('click', function (e) { if (faixa && faixa.contains(e.target)) { e.stopImmediatePropagation(); if (e.target.tagName === 'BUTTON') location.reload(); } }, true);
+  // último recurso: o jogo guardado não abre de jeito nenhum neste aparelho. Joga a caixa fora, anota a versão e volta a abrir pela internet (js/sys/bolso.js não guarda esta versão outra vez)
+  function larga() {
+    try {
+      var v = d.documentElement.dataset.v, S = navigator.serviceWorker; if (!v || !S || navigator.onLine === false) return false;
+      localStorage.setItem('bobolife.semcaixa', v); if (localStorage.getItem('bobolife.semcaixa') !== v) return false; sessionStorage.removeItem('bobolife.estragou');
+      S.getRegistrations().then(function (L) { return Promise.all(L.map(function (r) { return r.scope === new URL('./', location.href).href ? r.unregister() : 0; })); })
+        .then(function () { return caches.keys(); }).then(function (L) { return Promise.all(L.map(function (n) { return /^bobolife-/.test(n) ? caches.delete(n) : 0; })); })
+        .then(function () { location.reload(); }, function () { location.reload(); });
+      return true;
+    } catch (e) { return false; }
+  }
+  window.larga = larga;
   function quebrou() {
-    fim = true; window.stop(); addEventListener('online', function () { location.reload(); });
+    fim = true; window.stop(); try { navigator.serviceWorker.controller.postMessage({ confere: 1 }); } catch (e) { } addEventListener('online', function () { location.reload(); });
+    if (trava() && d.querySelector('script[src^="_/"]') && larga()) return;
     var so = !trava() && trava('1') && navigator.onLine !== false; if (so) setTimeout(function () { location.reload(); }, 2500);
     faltou(so ? 'Um pedaço do jogo não chegou. Vou tentar de novo.' : 'Um pedaço do jogo não chegou. O que está salvo continua salvo.');
   }
-  addEventListener('error', function (e) {
-    var t = e.target, css = t && t.rel === 'stylesheet' && /css\/app/.test(t.href), u, n; if (!t || !(css || (!fim && t.tagName === 'SCRIPT' && t.src && t._q == null))) return;
-    u = (css ? t.href : t.src).split('?')[0]; n = vez[u] = (vez[u] || 1) + 1;
-    if (css) { if (n < 9) setTimeout(function () { var l = t.cloneNode(); l.href = u + '?r=' + n; t.after(l); t.remove(); }, 400 * (n - 1)); } else if (n < 5) d.write('<scr' + 'ipt src="' + u + '?r=' + n + '"></scr' + 'ipt>'); else quebrou();
-  }, true);
-  d.addEventListener('load', function (e) { if (e.target.tagName === 'SCRIPT') { ult = Date.now(); if (!fim) faltou(''); } }, true);
+  function falhou(e) {
+    var t = e.target, css = t && t.rel === 'stylesheet' && /css\/app/.test(t.href), u, n;
+    if (t === window && !fim && /SyntaxError/.test(e.message || '') && d.currentScript && d.currentScript.src === e.filename && /<|\/_\/\w+\/js\//.test(e.message + e.filename)) t = d.currentScript;
+    if (!t || !(css || (!fim && t.tagName === 'SCRIPT' && t.src && t._q == null))) return;
+    u = (css ? t.href : t.src).replace(/[?&]r=\d+$/, ''); n = vez[u] = (vez[u] || 1) + 1; u += u.indexOf('?') < 0 ? '?' : '&';
+    if (css) { if (n < 9) setTimeout(function () { var l = t.cloneNode(); l.href = u + 'r=' + n; t.after(l); t.remove(); }, 400 * (n - 1)); } else if (n < 5) d.write('<scr' + 'ipt src="' + u + 'r=' + n + '"></scr' + 'ipt>'); else quebrou();
+  }
+  addEventListener('error', falhou, true);
+  // folha de estilo que veio HTML não dá erro: chega sem regra nenhuma (página isolada não deixa contar as regras: aí vale como boa)
+  function vazia(l) { try { return !l.sheet || !l.sheet.cssRules.length; } catch (e) { return false; } }
+  d.addEventListener('load', function (e) { var t = e.target; if (t.tagName === 'SCRIPT') { ult = Date.now(); if (!fim) faltou(''); } else if (t.rel === 'stylesheet' && vazia(t)) falhou(e); }, true);
   var r = setInterval(function () { if (!fim && Date.now() - ult > 25000) faltou('A internet está devagar. O jogo ainda está chegando.'); }, 1000);
   d.addEventListener('DOMContentLoaded', function () { clearInterval(r); if (!fim) { fim = true; faltou(''); trava(''); } });
 })();
@@ -49,20 +84,16 @@
   <div id="app">
     <!-- tela título -->
     <section id="scr-title" class="scr on">
+      <div class="title-btns cp-top"><button class="btn" id="btnCfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M10.2 3h3.6l.6 2.6 1.7 1 2.6-.8 1.8 3.1-2 1.9v2.4l2 1.9-1.8 3.1-2.6-.8-1.7 1-.6 2.6h-3.6l-.6-2.6-1.7-1-2.6.8-1.8-3.1 2-1.9v-2.4l-2-1.9 1.8-3.1 2.6.8 1.7-1z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></div>
       <div class="title-wrap">
         <div class="logo-blob" id="titleAv"></div>
         <h1 class="logo">Bobo<span>Life</span></h1>
         <p class="tag">Uma vida inteira em poucos toques.</p>
         <div class="title-btns">
           <button class="btn big primary" id="btnContinue" hidden>Continuar vida</button>
-          <button class="btn big" id="btnNew">Nova vida</button>
-          <button class="btn" id="btnQuick">🎲 Nascer agora (vida aleatória)</button>
-          <div class="title-row">
-            <button class="btn ghost" id="btnAch">Conquistas</button>
-            <button class="btn ghost" id="btnCem">Suas vidas</button>
-            <button class="btn ghost" id="btnCfg">Ajustes</button>
-          </div>
-          <div class="title-row" id="titleExtra" style="min-height:100px"></div>
+          <div class="cp-nasce"><button class="btn big" id="btnNew">Nova vida</button><button class="btn big" id="btnQuick">🎲 Nascer agora</button></div>
+          <div id="titleExtra"><button class="btn" id="tx_ql"><i>🎭</i>Vidas prontas</button><button class="btn" id="tx_daily"><i>📅</i>Vida do dia</button><button class="btn" id="tx_outra"><i>👽</i>Ser outra coisa</button></div>
+          <div class="cp-guarda"><button id="btnCem">Suas vidas</button><button id="btnAch">Conquistas</button><button id="tx_ln">Lendas</button></div>
         </div>
         <p class="tiny" id="titleStats" style="min-height:39px"></p>
         <claude-share></claude-share>
@@ -353,6 +384,89 @@
 <script src="js/sys/gato_txt.js"></script>
 <script src="js/sys/gato_arte.js"></script>
 <script src="js/sys/gato.js"></script>
+<script src="js/sys/comedia_txt.js"></script>
+<script src="js/sys/comedia_noite.js"></script>
+<script src="js/sys/comedia.js"></script>
+<script src="js/sys/circo_txt.js"></script>
+<script src="js/sys/circo_jogo.js"></script>
+<script src="js/sys/circo.js"></script>
+<script src="js/sys/et_txt.js"></script>
+<script src="js/sys/et_arte.js"></script>
+<script src="js/sys/et.js"></script>
+<script src="js/sys/outra.js"></script>
+<script src="js/sys/invencao_arte.js"></script>
+<script src="js/sys/invencao_pares.js"></script>
+<script src="js/sys/invencao_txt.js"></script>
+<script src="js/sys/invencao.js"></script>
+<script src="js/sys/aventura_arte.js"></script>
+<script src="js/sys/aventura_txt.js"></script>
+<script src="js/sys/aventura_txt2.js"></script>
+<script src="js/sys/aventura.js"></script>
+<script src="js/sys/minhacidade_txt.js"></script>
+<script src="js/sys/minhacidade_arte.js"></script>
+<script src="js/sys/minhacidade.js"></script>
+<script src="js/sys/minhacidade_tela.js"></script>
+<script src="js/sys/televisao_txt.js"></script>
+<script src="js/sys/televisao_sofa.js"></script>
+<script src="js/sys/televisao.js"></script>
+<script src="js/sys/televisao_arte.js"></script>
+<script src="js/sys/televisao_tela.js"></script>
+<script src="js/sys/atelie_traco.js"></script>
+<script src="js/sys/atelie_txt.js"></script>
+<script src="js/sys/atelie_tela.js"></script>
+<script src="js/sys/atelie.js"></script>
+<script src="js/sys/atelie_cenas.js"></script>
+<script src="js/sys/atelie_museu.js"></script>
+<script src="js/sys/copa_txt.js"></script>
+<script src="js/sys/copa_arte.js"></script>
+<script src="js/sys/copa.js"></script>
+<script src="js/sys/palavra.js"></script>
+<script src="js/sys/palavra_escola.js"></script>
+<script src="js/sys/palavra_adulto.js"></script>
+<script src="js/sys/sercasa_txt.js"></script>
+<script src="js/sys/sercasa_arte.js"></script>
+<script src="js/sys/sercasa.js"></script>
+<script src="js/sys/poder_txt.js"></script>
+<script src="js/sys/poder.js"></script>
+<script src="js/sys/narrador_txt.js"></script>
+<script src="js/sys/narrador_txt2.js"></script>
+<script src="js/sys/narrador.js"></script>
+<script src="js/sys/narrador_voz.js"></script>
+<script src="js/sys/nacao_leis.js"></script>
+<script src="js/sys/nacao_pauta.js"></script>
+<script src="js/sys/nacao.js"></script>
+<script src="js/sys/convite.js"></script>
+<script src="js/sys/desafio_txt.js"></script>
+<script src="js/sys/desafio.js"></script>
+<script src="js/sys/desafio_tela.js"></script>
+<script src="js/sys/cenas.js"></script>
+<script src="js/sys/cenas_quadros.js"></script>
+<script src="js/sys/cenas_liga.js"></script>
+<script src="js/sys/boato_txt.js"></script>
+<script src="js/sys/boato_fatos.js"></script>
+<script src="js/sys/boato.js"></script>
+<script src="js/sys/novidades.js"></script>
+<script src="js/sys/gibi_txt.js"></script>
+<script src="js/sys/gibi_cena.js"></script>
+<script src="js/sys/gibi.js"></script>
+<script src="js/sys/gibi_tela.js"></script>
+<script src="js/sys/ach3.js"></script>
+<script src="js/sys/modos_pacotes.js"></script>
+<script src="js/sys/hoje_txt.js"></script>
+<script src="js/sys/hoje.js"></script>
+<script src="js/sys/hoje_mimos.js"></script>
+<script src="js/sys/mundos_txt.js"></script>
+<script src="js/sys/mundos.js"></script>
+<script src="js/sys/palavra_vida.js"></script>
+<script src="js/sys/palavra_meio.js"></script>
+<script src="js/sys/pequeno.js"></script>
+<script src="js/sys/sons15.js"></script>
+<script src="js/sys/roda_txt.js"></script>
+<script src="js/sys/roda.js"></script>
+<script src="js/sys/roda_tela.js"></script>
+<script src="js/sys/palavra_velhice.js"></script>
+<script src="js/sys/palavra_velhice2.js"></script>
+<script src="js/sys/bolso.js"></script>
 <script src="js/sys/ese.js"></script>
 <script src="js/sys/ese_txt.js"></script>
 <script src="js/sys/ese_tela.js"></script>
@@ -368,8 +482,8 @@
 <script type="application/json" id="ondas">
 {
  "ate": 4,
- "cedo": "events/kids ai data/more events/raiz events/school2 events/holidays events/flavor events/phases sys/relations sys/pets2 sys/daily sys/heirloom sys/growth sys/goals sys/military sys/ach2 sys/home sys/kids2 sys/destiny sys/album sys/escola sys/cidades events/infancia sys/saude2 sys/cidadania sys/cozinha sys/time sys/rival sys/diario sys/futuro sys/espelho sys/sitiocena sys/sitiotxt sys/sitio sys/sitiotela sys/misterio_casos sys/misterio sys/arvore_txt sys/arvore sys/descoberta sys/comodo_des sys/comodo_obj sys/comodo_cena sys/comodo_txt sys/comodo sys/paisagem_cidades sys/paisagem_arte sys/paisagem_cena sys/paisagem sys/quintal sys/quintal_cenas sys/frescor sys/frescor_caras sys/frescor_linhas sys/bairro_txt sys/bairro_arte sys/bairro music sys/ambiente sys/menus ext",
- "tarde": "events/adults events/extra events/stories mini events/teen events/young events/mid events/old events/work events/stories2 sys/royal sys/travel sys/heist sys/zap sys/tube sys/spy sys/space sys/press mini2 sys/hobbies2 sys/funeral sys/senior sys/boletim sys/facul sys/cursos sys/trampo sys/volante sys/financas sys/emprego sys/vidaados sys/gravidez sys/amizades sys/mei sys/casapropria sys/cuidar sys/voluntario sys/livro sys/festas sys/reality sys/futebol_cenas sys/futebol mini3 sys/prisao sys/lendasArte sys/lendas sys/lendasContos sys/caramelo sys/caramelo_arte sys/caramelo_textos sys/caramelo_cenas sys/musica_som sys/musica_letras sys/musica sys/cartaz sys/cinema sys/politica sys/oficio_casos1 sys/oficio_casos2 sys/oficio_casos3 sys/oficio_casos4 sys/oficio_casos5 sys/oficio_casos6 sys/oficio_casos7 sys/oficio_casos8 sys/oficio_casos9 sys/oficio sys/esportes_lances sys/esportes_cenas sys/esportes sys/carnaval_arte sys/carnaval_textos sys/carnaval sys/empresa_arte sys/empresa_txt sys/empresa_casos sys/empresa sys/ciencia_txt sys/ciencia_folha sys/ciencia sys/encontro sys/filme_cena sys/filme_txt sys/filme sys/filme_tela sys/modos sys/modos_arte sys/modos_tela sys/modos_vidas sys/modos_regras sys/modos_tras sys/longas sys/longas_fases sys/dois sys/dois_textos sys/dois_tela sys/quintal_jogo sys/frescor_sis sys/frescor_eco sys/postal_arte sys/postal_txt sys/postal sys/fortuna sys/fliperama_jogos sys/fliperama_arte sys/fliperama_tela sys/fliperama sys/conversa_txt sys/conversa_mem sys/conversa sys/avos sys/avos_netos sys/avos_fios sys/avos_cenas sys/adolescencia sys/adolescencia_arcos sys/adolescencia_lata sys/firma sys/saga_txt sys/saga sys/saga_cenas sys/exterior sys/exterior_paises sys/exterior_vida sys/casal_txt sys/casal sys/casal_cenas sys/predio_txt sys/predio_arte sys/predio sys/sono_txt sys/sono_volta sys/sono_cena sys/sono sys/fama_txt sys/fama sys/seguro sys/vidas_txt sys/vidas sys/vidas_tela sys/feed_txt sys/feed sys/datas sys/datas_folhinha sys/datas_mimos sys/fantasma_txt sys/fantasma_cena sys/fantasma sys/gato_txt sys/gato_arte sys/gato sys/ese sys/ese_txt sys/ese_tela",
+ "cedo": "events/kids ai data/more events/raiz events/school2 events/holidays events/flavor events/phases sys/relations sys/pets2 sys/daily sys/heirloom sys/growth sys/goals sys/military sys/ach2 sys/home sys/kids2 sys/destiny sys/album sys/escola sys/cidades events/infancia sys/saude2 sys/cidadania sys/cozinha sys/time sys/rival sys/diario sys/futuro sys/espelho sys/sitiocena sys/sitiotxt sys/sitio sys/sitiotela sys/misterio_casos sys/misterio sys/arvore_txt sys/arvore sys/descoberta sys/comodo_des sys/comodo_obj sys/comodo_cena sys/comodo_txt sys/comodo sys/paisagem_cidades sys/paisagem_arte sys/paisagem_cena sys/paisagem sys/quintal sys/quintal_cenas sys/frescor sys/frescor_caras sys/frescor_linhas sys/bairro_txt sys/bairro_arte sys/bairro sys/palavra music sys/ambiente sys/menus ext",
+ "tarde": "events/adults events/extra events/stories mini events/teen events/young events/mid events/old events/work events/stories2 sys/royal sys/travel sys/heist sys/zap sys/tube sys/spy sys/space sys/press mini2 sys/hobbies2 sys/funeral sys/senior sys/boletim sys/facul sys/cursos sys/trampo sys/volante sys/financas sys/emprego sys/vidaados sys/gravidez sys/amizades sys/mei sys/casapropria sys/cuidar sys/voluntario sys/livro sys/festas sys/reality sys/futebol_cenas sys/futebol mini3 sys/prisao sys/lendasArte sys/lendas sys/lendasContos sys/caramelo sys/caramelo_arte sys/caramelo_textos sys/caramelo_cenas sys/musica_som sys/musica_letras sys/musica sys/cartaz sys/cinema sys/politica sys/oficio_casos1 sys/oficio_casos2 sys/oficio_casos3 sys/oficio_casos4 sys/oficio_casos5 sys/oficio_casos6 sys/oficio_casos7 sys/oficio_casos8 sys/oficio_casos9 sys/oficio sys/esportes_lances sys/esportes_cenas sys/esportes sys/carnaval_arte sys/carnaval_textos sys/carnaval sys/empresa_arte sys/empresa_txt sys/empresa_casos sys/empresa sys/ciencia_txt sys/ciencia_folha sys/ciencia sys/encontro sys/filme_cena sys/filme_txt sys/filme sys/filme_tela sys/modos sys/modos_arte sys/modos_tela sys/modos_vidas sys/modos_regras sys/modos_tras sys/longas sys/longas_fases sys/dois sys/dois_textos sys/dois_tela sys/quintal_jogo sys/frescor_sis sys/frescor_eco sys/postal_arte sys/postal_txt sys/postal sys/fortuna sys/fliperama_jogos sys/fliperama_arte sys/fliperama_tela sys/fliperama sys/conversa_txt sys/conversa_mem sys/conversa sys/avos sys/avos_netos sys/avos_fios sys/avos_cenas sys/adolescencia sys/adolescencia_arcos sys/adolescencia_lata sys/firma sys/saga_txt sys/saga sys/saga_cenas sys/exterior sys/exterior_paises sys/exterior_vida sys/casal_txt sys/casal sys/casal_cenas sys/predio_txt sys/predio_arte sys/predio sys/sono_txt sys/sono_volta sys/sono_cena sys/sono sys/fama_txt sys/fama sys/seguro sys/vidas_txt sys/vidas sys/vidas_tela sys/feed_txt sys/feed sys/datas sys/datas_folhinha sys/datas_mimos sys/fantasma_txt sys/fantasma_cena sys/fantasma sys/gato_txt sys/gato_arte sys/gato sys/comedia_txt sys/comedia_noite sys/comedia sys/circo_txt sys/circo_jogo sys/circo sys/et_txt sys/et_arte sys/et sys/outra sys/invencao_arte sys/invencao_pares sys/invencao_txt sys/invencao sys/aventura_arte sys/aventura_txt sys/aventura_txt2 sys/aventura sys/minhacidade_txt sys/minhacidade_arte sys/minhacidade sys/minhacidade_tela sys/televisao_txt sys/televisao_sofa sys/televisao sys/televisao_arte sys/televisao_tela sys/atelie_traco sys/atelie_txt sys/atelie_tela sys/atelie sys/atelie_cenas sys/atelie_museu sys/copa_txt sys/copa_arte sys/copa sys/palavra_escola sys/palavra_adulto sys/sercasa_txt sys/sercasa_arte sys/sercasa sys/poder_txt sys/poder sys/narrador_txt sys/narrador_txt2 sys/narrador sys/narrador_voz sys/nacao_leis sys/nacao_pauta sys/nacao sys/convite sys/desafio_txt sys/desafio sys/desafio_tela sys/cenas sys/cenas_quadros sys/cenas_liga sys/boato_txt sys/boato_fatos sys/boato sys/novidades sys/gibi_txt sys/gibi_cena sys/gibi sys/gibi_tela sys/ach3 sys/modos_pacotes sys/hoje_txt sys/hoje sys/hoje_mimos sys/mundos_txt sys/mundos sys/palavra_vida sys/palavra_meio sys/pequeno sys/sons15 sys/roda_txt sys/roda sys/roda_tela sys/palavra_velhice sys/palavra_velhice2 sys/bolso sys/ese sys/ese_txt sys/ese_tela",
  "troca": {
   "sys.ach.titles": "sys/royal sys/tube sys/spy sys/space",
   "fireEvent": "sys/space",
@@ -383,12 +497,14 @@
   "popup": "sys/musica sys/empresa sys/ciencia sys/modos",
   "log": "sys/encontro sys/modos_regras sys/longas",
   "killNpc": "sys/encontro sys/modos_regras",
-  "screens.title": "sys/modos_tela sys/gato",
+  "screens.title": "sys/modos_tela sys/gato sys/minhacidade_tela",
   "ui.render": "sys/modos_tela sys/modos_regras",
   "sys.acts.viewFun": "sys/postal",
   "sys.people.view": "sys/conversa",
   "sys.people.actionsFor": "sys/conversa",
-  "sys.fame.view": "sys/feed"
+  "sys.fame.view": "sys/feed",
+  "sys.acts.view": "sys/pequeno",
+  "sys.acts.viewMind": "sys/pequeno"
  }
 }
 </script>

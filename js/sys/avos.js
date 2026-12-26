@@ -162,7 +162,7 @@ VH.cena({ id: 'vh_pergunta', min: 38, max: 120, once: false, pri: 5, rei: true,
   cond: G => netos(5, 7).some(semQ) && qLivre(G).length > 0 && ((G.vh && G.vh.nq) || 0) < 4,
   setup: G => { const v = netos(5, 7).filter(semQ).sort((a, b) => Math.abs(a.age - 6) - Math.abs(b.age - 6) || b.bond - a.bond)[0], l = qLivre(G); return v && l.length ? { n: v, q: B.fresco ? B.fresco('vhq', l) : B.pick(l), z: B.freshPick('vh_zq', [0, 1, 2]) } : null; },
   icon: '🙋', dx: (G, c) => `${N(c.n)} perguntou: “${VH.PERG[c.q].p}”`, title: (G, c) => `${N(c.n)} quer saber uma coisa`,
-  text: (G, c) => `${Rot(c.n)}, ${B.anos(c.n.age)}, ${VH.jeito(c.n)}. ${[`Hoje parou na sua frente ${VH.PERG[c.q].on}, muito séri${oa(c.n)}:`, `Estava quiet${oa(c.n)} demais ${VH.PERG[c.q].on}. Aí veio:`, `${B.cap(VH.PERG[c.q].on)}, baixou a voz:`][c.z || 0]}\n"${VH.PERG[c.q].p}"`,
+  text: (G, c) => `${Rot(c.n)}, ${B.anos(c.n.age)}, ${VH.jeito(c.n)}. ${[`Hoje, ${VH.PERG[c.q].on}, ficou muito séri${oa(c.n)} e perguntou:`, `Estava quiet${oa(c.n)} demais ${VH.PERG[c.q].on}. Aí veio:`, `${B.cap(VH.PERG[c.q].on)}, baixou a voz:`][c.z || 0]}\n"${VH.PERG[c.q].p}"`,
   choices: [0, 1, 2].map(i => ({
     t: (G, c) => `"${falaQ(c.n, c.q, i)}"`,
     fx: (G, c) => { const n = c.n, v = cria(n); v.q = [c.q, i, G.year]; v.w = G.me.first; v.wg = G.me.g; st(G).nq = (G.vh.nq || 0) + 1; B.bond(n, 6); S('hap', 5); B.memory(`${N(n)} perguntou: "${VH.PERG[c.q].p}"`, VH.PERG[c.q].ic, n.id); return ok(tx(VH.PERG[c.q].a[i][1], n)); }
@@ -239,7 +239,7 @@ const ensina = (n, i) => {
   return { t: tx(fp('en_' + E.id, E.h), n), icon: E.ic, c: 'good' };
 };
 VH.telaEnsina = id => { const n = B.npc(id); if (!n) return { title: 'Ensinar', items: [] }; const feito = B.used('vh_ens_' + id);
-  return { title: `Ensinar ${N(n)}`, items: [{ note: feito ? `Uma coisa por ano. ${N(n)} ainda está treinando.` : `O que você ensinar volta um dia, na vida ${dele(n)} e na de quem vier depois.` }].concat(sugere(n).map(i => ({ icon: VH.ENSINA[i].ic, t: VH.ENSINA[i].t, s: VH.ENSINA[i].s, dis: !!feito, fn: () => UI().act(() => ensina(n, i)) }))) }; };
+  return { title: `Ensinar ${N(n)}`, items: [{ note: feito ? `Uma coisa por ano. ${esc(N(n))} ainda está treinando.` : `O que você ensinar volta um dia, na vida ${dele(n)} e na de quem vier depois.` }].concat(sugere(n).map(i => ({ icon: VH.ENSINA[i].ic, t: VH.ENSINA[i].t, s: VH.ENSINA[i].s, dis: !!feito, fn: () => UI().act(() => ensina(n, i)) }))) }; };
 B.addMenu('person', { id: 'vh_neto', order: 8, min: 16,
   cond: (G, p) => !!p && p.alive !== false && !p.away && (p.rel === 'neto' || (DA.includes(p.rel) && p.vh && (p.vh.q || p.vh.p || (p.vh.e || []).length))),
   item: (G, p) => {
@@ -248,7 +248,7 @@ B.addMenu('person', { id: 'vh_neto', order: 8, min: 16,
     if (q) t.push(v.a ? `Perguntou "${q.p}" aos ${idQ(p, v)} e respondeu aos ${v.a > 9 ? v.a : 30}.` : `Em ${v.q[2]}, perguntou a ${de}: "${q.p}"`);
     if (X) t.push(v.p[3] ? `Um dia, ia ${X.q}.` : `Plano: ${X.q}.`);
     if ((v.e || []).length) t.push(`Aprendeu com ${de}: ${lista(v.e.map(i => VH.ENSINA[i].t.charAt(0).toLowerCase() + VH.ENSINA[i].t.slice(1)))}.`);
-    if (p.age >= 3) o.push({ note: t.join(' ') });
+    if (p.age >= 3) o.push({ note: esc(t.join(' ')) });
     if (p.rel === 'neto' && podeAprender(p) && G.me.age >= 40 && !G.prison) o.push({ icon: '🎓', t: `Ensinar uma coisa a ${N(p)}`, s: B.used('vh_ens_' + p.id) ? 'Já teve aula este ano' : 'Consertar, nadar, mentir no baralho...', go: true, fn: () => UI().push(() => VH.telaEnsina(p.id)) });
     return o;
   } });
@@ -276,7 +276,7 @@ VH.geraFica = geraFica;
 const vale = (G, k) => { const d = dF(k.i); if (!d) return false; if (k.p) { const p = B.npc(k.p); if (!p) return false; if (!p.alive && !d.morto) return false; } return true; };
 B.on('year', G => {
   if (G.dead || (G.vh && G.vh.k) || !livre(G)) return;
-  if (G.me.age >= 75 || (G.me.age >= 69 && (G.me.hea || 0) < 32)) { const n = geraFica(G).length; if (n) B.log(`${B.freshPick('vh_onde', ['Procurando uma pilha na gaveta da cozinha', 'Procurando o manual da geladeira', 'Num envelope de exame antigo', 'Dentro de um livro que você nunca terminou'])}, você achou uma lista com a sua letra: ${n} coisas pequenas que ficaram para depois. (Ações → Melhor idade → O que fica.)`); }
+  if (G.me.age >= 75 || (G.me.age >= 69 && (G.me.hea || 0) < 32)) { const n = geraFica(G).length; if (n) B.log(`${B.freshPick('vh_onde', ['Procurando uma pilha na gaveta da cozinha', 'Procurando o manual da geladeira', 'Num envelope de exame antigo', 'Dentro de um livro que você nunca terminou', 'Atrás do calendário da cozinha', 'No bolso do casaco de frio', 'Procurando os óculos, que estavam na testa', 'Embaixo do jogo americano que fica só para visita', 'Na capa do carnê da geladeira, já quitada'])}, você achou uma lista com a sua letra: ${n} coisas pequenas que ficaram para depois. (Ações → Melhor idade → O que fica.)`); }
 }, 92);
 VH.telaFica = () => {
   const G = B.G, ks = geraFica(G).filter(k => k.d || vale(G, k)), ab = ks.filter(k => !k.d), fe = ks.filter(k => k.d), it = [];

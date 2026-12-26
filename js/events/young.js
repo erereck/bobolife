@@ -261,7 +261,7 @@ EV({
 const NOMES_GATO = ['Fanta', 'Cenoura', 'Tang', 'Laranjinha', 'Mostarda', 'Nugget'];
 EV({
   id: 'ya_gato_escada', min: 18, max: 35, p: 0.04,
-  cond: () => sozinho() && B.npcs('pet').length < 2,
+  cond: G => sozinho() && B.npcs('pet').length < 2 && (!B.sys.home || !B.sys.home.predio || B.sys.home.predio(G)), // escada, porteiro e regulamento: só em prédio
   icon: '🐈', title: 'O filhote da escada',
   text: () => `Um filhote de gato miando na escada do prédio, sozinho e molhado. Detalhe: ${B.G.rent && !B.G.home ? 'o seu contrato de aluguel proíbe animais' : 'o regulamento do condomínio proíbe animais'}.`,
   choices: [
@@ -315,7 +315,7 @@ EV({
 
 EV({
   id: 'ya_colega_2', min: 19, max: 36, p: 0.4,
-  cond: () => passou('ya_colega_ano', 1) && !!colega(),
+  cond: G => passou('ya_colega_ano', 1) && !!colega() && !B.spouse() && (!B.sys.home || !B.sys.home.perto || B.sys.home.perto(G, colega())), // quem casou ou mudou de país já não divide o apê
   _t: G => { const r = novoAmigo(); G.flags.ya_colega = r.id; G.flags.ya_colega_ano = G.year - 1; },
   setup: () => { const r = colega(); return r ? { r, k: B.pick(['nunca paga a conta de luz e diz que "o app do banco tá fora do ar"', 'trouxe o crush pra morar junto sem avisar. Já tem até escova de dente extra na pia', 'come a sua comida e repõe com versões genéricas. Seu requeijão virou "creme lácteo sabor requeijão"', 'faz live de madrugada cantando pra três espectadores']) } : null; },
   icon: '🧽', dx: 'Climão com colega de apê', title: 'Climão no apê',
@@ -1249,7 +1249,7 @@ EV({
   choices: [
     { t: () => `Começar terapia (${R$(P(2400))}/ano)`, fx: () => { B.money(-P(2400)); B.stat('hap', 6); marca('ya_terapia'); let x = ''; for (const d of ['ansiedade', 'insonia', 'depressao']) if (B.hasDisease(d) && B.chance(0.35)) { B.cure(d); x = ' Com o tempo, você foi se sentindo bem melhor.'; break; } return ok('Primeira sessão: você falou 50 minutos sem parar e saiu sem saber se tinha chorado de tristeza ou de alívio.' + x); } },
     { t: 'Clínica-escola, quase de graça', fx: () => { B.stat('hap', 4); marca('ya_terapia'); return 'Você conseguiu atendimento numa clínica-escola. A estagiária é ótima e anota tudo com uma caneta de gatinho.'; } },
-    { t: 'Seguir um coach do Bobogram', fx: () => { B.money(-P(300)); B.stat('hap', -2); return ruim('O coach mandou você "vibrar na frequência da abundância". Você vibrou. A conta continuou no vermelho.'); } },
+    { t: 'Seguir um coach do Bobogram', fx: () => { B.money(-P(300)); B.stat('hap', -2); return ruim('O coach mandou você "vibrar na frequência da abundância". Você vibrou. A conta vibrou para baixo.'); } },
     { t: 'Desabafar com quem corta seu cabelo', fx: () => { B.stat('hap', 3); return 'Você contou a vida inteira na cadeira do salão. Saiu com ótimos conselhos e uma franja que não pediu.'; } }
   ]
 });

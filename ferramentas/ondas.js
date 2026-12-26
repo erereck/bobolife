@@ -4,8 +4,9 @@
 //   --bebes=60 --vidas=6                 tamanho da prova
 // Um arquivo só é "tarde" se, com ele chegando no meio da vida, o jogo montado for idêntico (listas, textos, funções, ganchos, estilos, na mesma ordem)
 // e as vidas de mesma semente forem idênticas ano a ano, sorteio por sorteio, com o estado inteiro igual. Se algo falhar, nada é gravado.
+// No fim, com tudo certo, refaz a lista de sw.js (ferramentas/versao.js).
 // Sem este bloco, ou com um arquivo que não está nele, o jogo continua certo: só volta a baixar tudo antes de nascer alguém.
-const fs = require('fs'), path = require('path'), { abre } = require('./pagina.js'), DIR = path.join(__dirname, '..'), IX = path.join(DIR, 'index.html');
+const fs = require('fs'), path = require('path'), { abre } = require('./pagina.js'), { versao } = require('./versao.js'), DIR = path.join(__dirname, '..'), IX = path.join(DIR, 'index.html');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k)); return a ? (a.includes('=') ? +a.split('=')[1] : true) : d; };
 const nome = s => s.replace(/^js\/|\.js$/g, ''), html = fs.readFileSync(IX, 'utf8'), RE = /<script type="application\/json" id="ondas">[\s\S]*?<\/script>/;
 const L = [...html.split('<template id="resto">')[1].split('</template>')[0].matchAll(/<script src="([^"]+)"/g)].map(m => nome(m[1]));
@@ -30,7 +31,7 @@ const bloco = (tarde, D) => '<script type="application/json" id="ondas">\n' + JS
 // ---- o jogo montado, por extenso ----
 const RETRATO = `(()=>{const o={},B=window.B,src=f=>typeof f==='function'?String(f):JSON.stringify(f);o.eventos=B.EVENTS.map(e=>e.id+' '+Object.keys(e).map(k=>{const d=Object.getOwnPropertyDescriptor(e,k);return k+(d.get?'(get)':typeof d.value==='function'?String(d.value):JSON.stringify(d.value)||'')}).join(',')+' '+(e.choices||[]).map(c=>Object.keys(c).map(k=>k+':'+src(c[k])).join('|')).join('||'));
  for(const k in B.hooks)o['gancho '+k]=B.hooks[k].map(h=>h.order+' '+src(h.fn));for(const k of Object.keys(B.MENU).sort())o['menu '+k]=B.MENU[k].map(d=>d.id+' '+d.order+' '+src(d.item));
- const L=[],vis=new Set();const anda=(x,p,d)=>{if(!x||d>5||vis.has(x)||x===window||x===document||x instanceof Node)return;vis.add(x);if(typeof x==='function')return;for(const k of Object.keys(x)){if(d===0&&/^(G|EVENTS|hooks|meta|cloud)$/.test(k))continue;let v;try{v=x[k]}catch(e){continue}if(Array.isArray(v))L.push(p+'.'+k+' #'+v.length+' '+v.map(q=>q&&q.id||typeof q==='string'&&q||(typeof q==='function'?String(q).length:'')).join(',').slice(0,20000));else if(typeof v==='function')L.push(p+'.'+k+'() '+(/^function \\(\\) \\{ return f\\.apply/.test(String(v))?'':String(v)));else if(v===null||typeof v!=='object')L.push(p+'.'+k+' = '+v);if(v&&typeof v==='object')anda(v,p+'.'+k,d+1)}};anda(B,'B',0);o.tudo=L.sort();return JSON.stringify(o)})()`;
+ const L=[],vis=new Set();const anda=(x,p,d)=>{if(!x||d>5||vis.has(x)||x===window||x===document||x instanceof Node)return;vis.add(x);if(typeof x==='function')return;for(const k of Object.keys(x)){if(k==='_n')continue;if(d===0&&/^(G|EVENTS|hooks|meta|cloud)$/.test(k))continue;let v;try{v=x[k]}catch(e){continue}if(Array.isArray(v))L.push(p+'.'+k+' #'+v.length+' '+v.map(q=>q&&q.id||typeof q==='string'&&q||(typeof q==='function'?String(q).length:'')).join(',').slice(0,20000));else if(typeof v==='function')L.push(p+'.'+k+'() '+(/^function \\(\\) \\{ return f\\.apply/.test(String(v))?'':String(v)));else if(v===null||typeof v!=='object')L.push(p+'.'+k+' = '+v);if(v&&typeof v==='object')anda(v,p+'.'+k,d+1)}};anda(B,'B',0);o.tudo=L.sort();return JSON.stringify(o)})()`;
 const retrato = p => Object.assign(JSON.parse(p.ev(RETRATO)), { estilos: p.estilos.map(x => x.textContent) });
 const difere = (a, b) => { const r = []; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || [], y = b[k] || []; if (k === 'tudo') { const s = new Set(x), t = new Set(y); for (const v of x) if (!t.has(v)) r.push('- ' + v.slice(0, 90)); for (const v of y) if (!s.has(v)) r.push('+ ' + v.slice(0, 90)); } else { const j = x.findIndex((v, i) => v !== y[i]); if (j >= 0 || x.length !== y.length) r.push(`${k} (${x.length} e ${y.length}) no item ${j}: ${String(x[j]).slice(0, 60)} × ${String(y[j]).slice(0, 60)}`); } } return r; };
 
@@ -77,7 +78,7 @@ const kb = l => Math.round(l.reduce((t, s) => t + require('zlib').gzipSync(fs.re
   if (arg('confere')) {
     if (novos.length) { console.log('NÃO BATE: o bloco não conhece', novos.join(' ')); process.exit(1); }
     const agora = bloco(tarde, D), r = agora.replace(/\r/g, '') !== html.match(RE)[0].replace(/\r/g, '') ? ['o bloco gravado não é o que a ferramenta escreveria hoje (rode sem --confere)'] : await prova(agora, tarde, nb, nv);
-    diz(r.length ? 'FALHOU\n' + r.slice(0, 20).join('\n') : 'certo'); process.exit(r.length ? 1 : 0);
+    diz(r.length ? 'FALHOU\n' + r.slice(0, 20).join('\n') : 'certo'); if (!r.length) diz(versao().diz); process.exit(r.length ? 1 : 0);
   }
   diz(L.length, 'arquivos no template;', novos.length, 'novos', novos.join(' '));
   // primeiro, todos os novos depois do bebê, que é o lugar de quase todo pacote (e onde ele encontra pronto o que veio antes dele na lista)
@@ -91,5 +92,5 @@ const kb = l => Math.round(l.reduce((t, s) => t + require('zlib').gzipSync(fs.re
   const b = bloco(tarde, D); r = await prova(b, tarde, nb, nv);
   if (r.length) { diz('FALHOU, nada gravado\n' + r.slice(0, 20).join('\n')); process.exit(1); }
   fs.writeFileSync(IX, html.replace(RE, () => b.replace(/\n/g, html.includes('\r\n') ? '\r\n' : '\n')));
-  diz(`gravado: berço ${L.length - tarde.size} arquivos (${kb(L.filter(s => !tarde.has(s)))} KB com gzip), depois ${tarde.size} (${kb([...tarde])} KB)`); process.exit(0);
+  diz(`gravado: berço ${L.length - tarde.size} arquivos (${kb(L.filter(s => !tarde.has(s)))} KB com gzip), depois ${tarde.size} (${kb([...tarde])} KB)`); diz(versao().diz); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

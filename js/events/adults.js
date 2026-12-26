@@ -616,7 +616,7 @@ B.ev({
   id: 'a_neto_nasce', min: 40, max: 95, p: 0.06, once: false,
   cond: G => B.npcs('neto').length < 6,
   // neto só de filho casado ou em união estável (20 a 45 anos); com o kids2, o primeiro neto de cada filho é o popup "Você virou vovó" (kd_neto)
-  setup: () => { const K = K2(); const ks = B.kids().filter(k => k.age >= 20 && k.age <= 45 && (K ? K.parentOk(k) && K.netosOf(k).length > 0 : !!k.married)); return ks.length ? { k: B.pick(ks), ja: B.npcs('neto').length > 0 } : null; },
+  setup: () => { const K = K2(); const ks = B.kids().filter(k => k.age >= 20 && k.age <= 45 && (K ? K.parentOk(k) && K.netosOf(k).length > 0 && !K.netosOf(k).some(n => n.age === 0) : !!k.married)); return ks.length ? { k: B.pick(ks), ja: B.npcs('neto').length > 0 } : null; },
   icon: '👶', title: 'Neto a caminho',
   fx: (G, c) => {
     const g = B.pick(['m', 'f']), sp = K2() && K2().spouseOf(c.k);
@@ -717,7 +717,7 @@ B.ev({
   icon: '📜', dx: 'A herança do tio', title: 'Carta do cartório',
   text: (G, c) => `Carta do cartório: ${c.n}, ${/^Tia/.test(c.n) ? 'uma parente' : 'um parente'} que você nunca conheceu, faleceu e deixou uma herança pra você. Com "condições especiais".`,
   choices: [
-    { t: 'Aceitar a herança', fx: (G, c) => { const r = Math.random(); if (r < sorte(0.35)) { const v = P(80000); B.money(v); B.memory(`Herdou ${R$(v)} de ${c.n}`, '📜'); return { t: `Era um terreno no interior, vendido por ${R$(v)}. Obrigad${B.o()}, ${c.n}, onde quer que esteja!`, c: 'good' }; } if (r < 0.72) { B.addPet({ species: 'Papagaio', name: 'Juvenal', age: 60, maxAge: 80 }); B.stat('hap', 3); return 'A herança era um papagaio de 60 anos que xinga o juiz e canta o hino do time. Agora ele é seu.'; } const v = P(15000); B.money(-v); B.stat('hap', -6); return { t: `A herança veio com as dívidas: ${R$(v)}. ${c.n} tinha 14 cartões de crédito e um carnê de colchão.`, c: 'bad' }; } },
+    { t: 'Aceitar a herança', fx: (G, c) => { const r = Math.random(); if (r < sorte(0.35)) { const v = P(80000); B.money(v); B.memory(`Herdou ${R$(v)} de ${c.n}`, '📜'); return { t: `Era um terreno no interior, vendido por ${R$(v)}. Obrigad${B.o()}, ${c.n}, onde quer que esteja!`, c: 'good' }; } if (r < 0.72) { B.addPet({ species: 'Papagaio', name: 'Juvenal', g: 'm', age: 60, maxAge: 80 }); B.stat('hap', 3); return 'A herança era um papagaio de 60 anos que xinga o juiz e canta o hino do time. Agora ele é seu.'; } const v = P(15000); B.money(-v); B.stat('hap', -6); return { t: `A herança veio com as dívidas: ${R$(v)}. ${c.n} tinha 14 cartões de crédito e um carnê de colchão.`, c: 'bad' }; } },
     { t: 'Recusar por precaução', fx: () => 'Você recusou. Nunca vai saber se era um sítio, uma mina de ouro ou um carnê de colchão. Paz e mistério.' }
   ]
 });
@@ -762,7 +762,7 @@ B.ev({
   id: 'a_nome_sujo', min: 18, max: 80, p: 0.08,
   cond: G => G.money < -P(3000) && G.country === 'BR' && G.evDone.eq_divida == null,
   icon: '📛', title: 'Nome sujo',
-  text: 'Chegou uma carta: seu nome foi parar no Serasa, o cadastro nacional de caloteiros. Agora nem o crediário da loja de colchões te aceita.',
+  text: 'Chegou uma carta: seu nome foi parar no Serabobo, o cadastro nacional de caloteiros. Agora nem o crediário da loja de colchões te aceita.',
   choices: [
     { t: 'Ir no feirão Limpa Nome', fx: () => { const d = Math.round(-B.cash() * 0.4); if (d > 0) B.money(d); B.setFlag('a_limpou_nome', B.G.year); return { t: 'O feirão te deu 40% de desconto na dívida. Você saiu da fila com o nome limpo e o pé doendo.', c: 'good' }; } },
     { t: 'Ignorar, é só um nome', fx: () => { B.stat('hap', -3); B.setFlag('a_nome_sujo', B.G.year); return { t: 'Agora toda ligação de número desconhecido é cobrança. Até as de golpe.', c: 'bad' }; } },
@@ -1044,7 +1044,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'a_promo_passagem', min: 30, max: 80, p: 0.04,
+  id: 'a_promo_passagem', min: 30, max: 80, p: 0.04, cond: G => !B.rico(G),
   icon: '✈️', title: 'Promoção relâmpago',
   text: 'Promoção relâmpago: passagem pra Europa por um preço que parece erro do sistema. Você tem 15 minutos pra decidir.',
   choices: [
@@ -1135,7 +1135,7 @@ B.ev({
   text: (G, c) => `Tem protesto na avenida contra ${c.m}.`,
   choices: [
     { t: 'Ir com um cartaz criativo', fx: () => { B.stat('karma', 2); if (B.chance(0.3)) { B.followers(B.rand(500, 8000)); B.fame(1); B.stat('hap', 6); return { t: 'Seu cartaz "TÁ CARO ATÉ PRA SONHAR" virou foto de capa dos jornais.', c: 'good' }; } B.stat('hap', 4); return `Você marchou, gritou e voltou rouc${B.o()}. Sentiu que fez parte de algo.`; } },
-    { t: 'Vender água e picolé', fx: () => { const v = P(300); B.money(v); return `Você faturou ${R$(v)}. O empreendedorismo agradece a democracia.`; } },
+    { t: 'Vender água e picolé', cond: G => B.comum(G), fx: () => { const v = P(300); B.money(v); return `Você faturou ${R$(v)}. O empreendedorismo agradece a democracia.`; } },
     { t: 'Acompanhar pela TV', fx: () => 'Você acompanhou tudo do sofá, comentando como se estivesse lá. Militância de controle remoto.' }
   ]
 });
@@ -1210,7 +1210,7 @@ B.ev({
   icon: '🚚', dx: 'A ideia do food truck', title: 'A ideia do século',
   text: 'Você teve a ideia do século: um food truck de coxinha gourmet com recheios exóticos. Coxinha de feijoada. Coxinha de açaí. Coxinha de coxinha.',
   choices: [
-    { t: () => `Largar tudo e investir (${R$(P(40000))})`, cond: () => B.cash() >= P(40000), fx: G => { B.money(-P(40000)); if (B.hasJob()) largarEmprego(); if (B.chance(sorte(0.35) + B.skill('culinaria') / 200)) { const v = P(120000); B.money(v); B.stat('hap', 15); B.setFlag('a_foodtruck', 'sucesso'); B.memory('Abriu um food truck de coxinha gourmet', '🚚'); return { t: `Sucesso absoluto! Fila na porta e ${R$(v)} de faturamento. A coxinha de feijoada virou patrimônio do bairro.`, c: 'good' }; } B.money(P(8000)); B.stat('hap', -10); B.setFlag('a_foodtruck', 'falido'); return { t: 'A coxinha de açaí não pegou. O food truck foi vendido pra um pastor que agora prega no estacionamento.', c: 'bad' }; } },
+    { t: () => `Largar tudo e investir (${R$(P(40000))})`, cond: () => B.cash() >= P(40000), fx: G => { B.money(-P(40000)); if (B.hasJob()) largarEmprego(); if (B.chance(sorte(0.35) + B.skill('culinaria') / 200)) { const v = P(120000); B.money(v); B.stat('hap', 15); B.setFlag('a_foodtruck', 'sucesso'); B.memory('Abriu um food truck de coxinha gourmet', '🚚'); return { t: `Sucesso absoluto! Fila na porta e ${R$(v)} de faturamento. A coxinha de feijoada virou patrimônio do bairro.`, c: 'good' }; } B.money(P(8000)); B.stat('hap', -10); B.setFlag('a_foodtruck', 'falido'); return { t: 'A coxinha de açaí não pegou. O food truck foi vendido pra um dentista, que agora atende no estacionamento.', c: 'bad' }; } },
     { t: () => `Testar nos fins de semana (${R$(P(5000))})`, cond: () => B.cash() >= P(5000), fx: () => { B.money(-P(5000)); B.skill('culinaria', 4); if (B.chance(0.55)) { const v = P(12000); B.money(v); B.setFlag('a_foodtruck', 'feira'); return { t: `Sucesso na feira do bairro! Lucro de ${R$(v)} e a coxinha de feijoada esgota todo domingo.`, c: 'good' }; } B.stat('hea', -2); return 'Você vendeu sete coxinhas em três meses e comeu as outras 400.'; } },
     { t: 'Deixar a ideia na gaveta', fx: () => { B.stat('hap', -2); return 'Dois anos depois, alguém abriu exatamente o mesmo food truck e ficou rico. Você viu no jornal.'; } }
   ]
@@ -1232,6 +1232,7 @@ B.ev({
   id: 'a_reencontro_turma', min: 30, max: 80, p: 0.04,
   // um reencontro de turma por vida (há versões em relations.js e world.js)
   cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.rl_reencontro_turma == null && G.evDone.w_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)),
+  setup: G => (G.evDone.rl_reencontro_turma != null || G.evDone.w_reencontro_turma != null ? null : {}),
   icon: '📸', title: 'Reencontro da turma',
   text: 'Criaram o grupo "Turma do 3º B — REENCONTRO!!!". Vai ter festa num salão alugado e foto oficial na escadaria.',
   choices: [
@@ -1250,7 +1251,7 @@ B.ev({
 
 B.ev({
   id: 'a_amigo_exterior', min: 30, max: 60, p: 0.04,
-  setup: () => { const f = amigo(); return f ? { f, l: B.pick(['pra Portugal', 'pro Canadá', 'pra Irlanda', 'pro Japão']) } : null; },
+  setup: () => { const G = B.G, H = B.sys.home, f = amigo(x => !H || !H.perto || H.perto(G, x)); return f ? { f, l: B.pick([['PT', 'pra Portugal'], ['CA', 'pro Canadá'], ['IE', 'pra Irlanda'], ['JP', 'pro Japão']].filter(x => x[0] !== G.country))[1] } : null; }, // ninguém se muda para o país onde você já mora
   icon: '🛫', dx: 'Despedida de quem vai para o exterior', title: 'Despedida',
   text: (G, c) => `${Quem(c.f)} vai se mudar ${c.l} de vez. A despedida é sábado.`,
   choices: [

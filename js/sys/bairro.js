@@ -350,7 +350,7 @@ const PAG = ['"Saiu sem casaco."', '"Voltou às duas. Tirou o sapato no portão.
 const viuTudo = { placa: 'Mudou a placa da rua.', mao: 'Pôs a mão no cimento.', gol: 'Pintou um gol no muro.', tampa: 'Escreveu no asfalto com tampinha.', lata: 'Ligou duas janelas com barbante.', tenis: 'Jogou o tênis no fio.', pato: 'Inventou um pato.', degrau: 'Sentou no degrau e olhou a rua. Eu também.' };
 cena({ id: 'bz_caderno', min: 14, max: 100, pri: 7, icon: '📓', title: 'O caderno {dA}', ok: (G, r, s) => !!s.cd && G.year - s.cd.y <= 2,
   mk: (G, r, s) => { const A = dec(s.cd.A), o = s.o && r.inf ? s.o : null, y0 = Math.max(r.y0, G.birthYear + 4), ps = B.shuffle(PAG).slice(0, o ? 2 : 3), ys = [y0, Math.round((y0 + G.year) / 2), G.year - 1]; s.cd = null; const L = ps.map((p, j) => `${ys[o ? j * 2 : j]}: ${p}`); if (o) L.splice(1, 0, `${o.y}: "${viuTudo[o.k]} Vi tudo. Não contei a ninguém."`); return Object.assign(base(G, r), { A, L: null, pg: L.join(' '), o: o ? 1 : 0, y0 }); },
-  text: 'Morreu {A}, que passou a vida no portão. No velório, te entregaram um caderno: "Era a rua inteira anotada. Esta parte é sua". Começa em {y0}.',
+  text: 'Morreu {A}, que passou a vida no portão. No velório, te entregaram um caderno: "Era a vida da rua, anotada. Esta parte é sua". Começa em {y0}.',
   ch: [['Ler a sua parte', (G, c) => { hap(c.o ? 8 : 5); B.memory(T('Herdou o caderno {dA}', c), '📓'); return { t: '{pg}' + (c.o ? ' Depois disso, vinte páginas sobre o preço do tomate.' : ' No fim, uma linha sublinhada: "gente boa".'), icon: '📓', c: 'good' }; }, { pr: 1 }], ['Guardar sem ler', (G, c) => { hap(3); B.memory(T('Guardou o caderno {dA}, sem ler', c), '📓'); return 'Você pôs o caderno na gaveta. Às vezes abre a gaveta, vê se ele está lá e fecha.'; }], ['Passar para quem for sentar no portão', () => { hap(4); return 'Em uma semana, a cadeira tinha dono novo. Na primeira página nova está escrito: "Entregou o caderno. Desconfio que leu".'; }]] });
 
 // ---------- 6. o segredo ----------
@@ -362,14 +362,14 @@ cena({ id: 'bz_segredo', min: 12, max: 95, rep: 18, icon: '🤐', title: 'Um seg
 cena({ id: 'bz_briga', min: 10, max: 95, rep: 22, icon: '⚖️', title: 'Chamaram você', ok: (G, r) => !!r.b && r.b.e >= 1 && r.b.e <= 3 && !!r.h[r.b.a].p && !!r.h[r.b.b].p, mk: (G, r) => Object.assign(poeBriga(cv(G, r, { A: r.b.a, B: r.b.b }), r.b.k), { bk: r.b.k, ai: r.b.a, bi: r.b.b }),
   text: (G, c) => X.BRIGA[c.bk].q ,
   ch: [['Dar razão {aA}', (G, c, r) => { gosta(r, c.ai, 2); gosta(r, c.bi, -2); return '{A} te deu um bolo. {B} mudou de calçada por dois meses, inclusive quando você não estava.'; }], ['Dar razão {aB}', (G, c, r) => { gosta(r, c.bi, 2); gosta(r, c.ai, -2); return '{B} te deu um abraço por cima do portão. {A} te mandou a conta de uma vidraça antiga.'; }],
-    [(G, c) => X.BRIGA[c.bk].m[0], (G, c, r) => { if (r && r.b) { r.b.e = 4; r.b.y = G.year; } gosta(r, c.ai, 1); gosta(r, c.bi, 1); hap(3); return { t: X.BRIGA[c.bk].m[1], icon: '🤝' }; }], ['Dizer que não viu nada', () => 'Passou um minuto inteiro. Por fim, {A} e {B} concordaram numa coisa: você não ajuda.']] });
+    [(G, c) => X.BRIGA[c.bk].m[0], (G, c, r) => { if (r && r.b) { r.b.e = 4; r.b.y = G.year; } gosta(r, c.ai, 1); gosta(r, c.bi, 1); hap(3); return { t: X.BRIGA[c.bk].m[1], icon: '🤝' }; }], ['Dizer que não viu nada', () => 'Passou um minuto. Por fim, {A} e {B} concordaram numa coisa: você não ajuda.']] });
 
 // ---------- 8. o abaixo-assinado ----------
 const ABX = {
   cao: { ok: r => !r.d[2], t: '{A} passou com um abaixo-assinado para tirar {D} da rua. São catorze linhas. Na linha nove tem a marca de uma pata.',
-    ch: [['Assinar', 'Você assinou. {D} te acompanhou até em casa, abanando o rabo, sem saber de nada. O pedido se perdeu na prefeitura.', -3], ['Devolver a caneta', '{A} anotou o número da sua casa. {D} também passou por lá, mais tarde, e ficou para o jantar.', 3], ['Assinar "Dom Cachorro Primeiro"', 'O pedido chegou à prefeitura com três assinaturas iguais e um Dom Cachorro Primeiro. Arquivaram. {D} continua na rua.', 4]] },
+    ch: [['Assinar', 'Você assinou. {D} te acompanhou até em casa, abanando o rabo, sem saber de nada. O pedido se perdeu na prefeitura.', -3], ['Devolver a caneta', '{A} anotou o número da sua casa. {D} também passou por lá, mais tarde, e ficou para o jantar.', 3], ['Assinar "Dom Cachorro Primeiro"', 'O pedido chegou à prefeitura com as assinaturas todas na mesma letra e um Dom Cachorro Primeiro. Arquivaram. {D} continua na rua.', 4]] },
   bar: { ok: r => temLoja(r).some(i => r.h[i].t === 'bar'), t: '{A} passou com um abaixo-assinado para acabar com a música {dL} às dez.',
-    ch: [['Assinar', 'A música acabou às dez. Às dez e cinco, a rua descobriu o barulho da sua máquina de lavar.', 0], ['Dizer que gosta da música', 'Às duas da manhã, com o travesseiro na orelha, você manteve a palavra.', 1], ['Pedir só para tirarem aquela', 'Escreveram no pé da página: "menos aquela". A rua inteira assinou. No bar, sabiam qual era.', 4]] },
+    ch: [['Assinar', 'A música acabou às dez. Às dez e cinco, a rua descobriu o barulho da sua máquina de lavar.', 0], ['Dizer que gosta da música', 'Às duas da manhã, com o travesseiro na orelha, você manteve a palavra.', 1], ['Pedir só para tirarem aquela', 'Escreveram no pé da página: "menos aquela". A rua assinou. No bar, sabiam qual era.', 4]] },
   mola: { ok: r => !r.qm, t: '{A} passou com um abaixo-assinado pedindo um quebra-mola.', qm: 1,
     ch: [['Assinar', 'A prefeitura fez o quebra-mola do tamanho de um sofá. Quem passa na rua diz "ai" no mesmo lugar.', 1], ['Achar desnecessário', 'Fizeram assim mesmo. Toda vez que você passa por cima, {A} olha se você reclama.', -1], ['Medir o lugar certo a passos', 'Vocês mediram a passos. Ficou em frente à casa {dA}, que acorda com cada caminhão e não pode reclamar.', 4]] },
   nome: { ok: (r, s) => r.nv && s.o && s.o.k === 'placa', t: '{A} passou com um abaixo-assinado para a {R1} voltar a se chamar {R0}. Tem duas assinaturas. As duas são {dA}.',
@@ -381,8 +381,8 @@ cena({ id: 'bz_abaixo', min: 10, max: 95, rep: 20, icon: '📝', title: 'Abaixo-
 
 // ---------- 9. a árvore ----------
 const ARV = [
-  { t: 'Vieram cortar a árvore da rua. A raiz levantou a calçada {dA}, que ligou para a prefeitura onze vezes. O moço da serra está esperando na sombra dela.',
-    c: [['Sentar embaixo da árvore', 'Você sentou. {D} sentou do lado. Às cinco acabou o expediente, e a árvore continuou.', 5, 3], ['Pedir um galho antes', 'Cortaram. Você enfiou o galho na terra, sem esperança. Na primavera, ele tinha três folhas e uma opinião.', 2, 2], ['Deixar cortar', 'Levou quarenta minutos. A calçada {dA} ficou lisa. A rua inteira passou a andar do outro lado, na sombra do poste.', -2, 0]] },
+  { t: 'Vieram cortar a árvore da rua. A raiz levantou a calçada {dA}, que já sabe de cor o ramal da prefeitura. O moço da serra está esperando na sombra dela.',
+    c: [['Sentar embaixo da árvore', 'Você sentou. {D} sentou do lado. Às cinco acabou o expediente, e a árvore continuou.', 5, 3], ['Pedir um galho antes', 'Cortaram. Você enfiou o galho na terra, sem esperança. Na primavera, ele tinha três folhas e uma opinião.', 2, 2], ['Deixar cortar', 'Levou quarenta minutos. A calçada {dA} ficou lisa. A rua passou a andar do outro lado, na sombra do poste.', -2, 0]] },
   { t: 'A companhia de luz amarrou uma fita vermelha na árvore da rua. {A} acha que a fita é para cortar. {B} acha que é para não cortar.',
     c: [['Tirar a fita de madrugada', 'Você tirou a fita. Na sexta, o caminhão passou, procurou a fita, não achou e foi embora.', 5, 3], ['Amarrar a fita no poste torto', 'Levaram o poste torto. A rua pedia a troca havia nove anos. A árvore ficou, sem fita.', 5, 3], ['Esperar para ver', 'Era para cortar. Levou quarenta minutos. {B} pediu desculpa ao toco, em nome da rua.', -2, 0]] }
 ];
@@ -391,9 +391,9 @@ cena({ id: 'bz_arvore', min: 9, max: 95, icon: '🌳', title: 'A árvore da rua'
 
 // ---------- 10. a festa ----------
 const FESTA = [
-  { t: 'Fecharam a rua com dois cavaletes e um fogão velho. {A} cuida da fogueira, {B} cuida {dA}. Faltam três voluntários.',
+  { t: 'Fecharam a rua com dois cavaletes e um fogão velho. {A} cuida da fogueira, {B} cuida {dA}. Faltam braços.',
     c: [['Ser o padre da quadrilha', 'Você casou seis casais e {D}. Dois casais já eram casados, só que com outras pessoas da quadrilha.', 6], ['Cuidar da pescaria', 'Um menino pescou a chave da sua casa e exigiu o prêmio. Estava no regulamento.', 5], ['Pular a fogueira', 'Você pulou a fogueira. A barra da calça pulou depois.', 5]] },
-  { t: 'A festa junina da rua voltou, depois de três anos sem ninguém querer organizar. {A} achou as bandeirinhas. {B} achou o microfone.',
+  { t: 'A festa junina da rua voltou, depois de anos à espera de um voluntário. {A} achou as bandeirinhas. {B} achou o microfone.',
     c: [['Puxar a quadrilha', '"Olha a chuva!", você gritou. Era. Dançaram assim mesmo, com o milho na cabeça.', 6], ['Esconder o microfone', 'Você escondeu tão bem que não achou mais. {B} cantou sem.', 5], ['Cuidar do caixa', 'Sobrou dinheiro. A rua votou entre um extintor e outra fogueira. Venceu a fogueira.', 5]] },
   { y: 2055, t: 'A fogueira da festa junina deste ano é de luz, por causa da lei. {A} trouxe um isqueiro, escondido na meia.',
     c: [['Pular a fogueira de luz', 'Você pulou. A bainha da calça ficou piscando até agosto.', 5], ['Fingir que não viu o isqueiro', 'A fogueira de luz foi um sucesso. A outra, atrás do muro, também.', 6], ['Provar o quentão', 'O quentão também era de luz. {B} tinha do outro, numa garrafa de detergente bem lavada.', 5]] }
@@ -412,9 +412,9 @@ cena({ id: 'bz_assalto', min: 15, max: 90, icon: '🧢', title: 'Assalto {nL}', 
 // ---------- 12. o cachorro ----------
 const CAO = [
   { t: '{D}, o cachorro de todos, amanheceu mancando. A rua fez uma vaquinha num pote de sorvete, e faltou um pouco.',
-    c: [['', '{D} voltou do veterinário com um cone na cabeça e foi agradecer de casa em casa, batendo em todas as portas.', 4], ['Levar no colo até o veterinário', 'Foram onze quadras com {D} no colo. Na volta, {D} veio andando. Quem mancava era você.', 5], ['Cuidar em casa por uma semana', 'Na terça, {D} já estava bem. Só avisou no domingo, depois do almoço.', 4]] },
+    c: [['', '{D} voltou do veterinário com um cone na cabeça e foi agradecer de casa em casa, batendo em todas as portas.', 4], ['Levar no colo até o veterinário', 'Foi o caminho todo com {D} no colo. Na volta, {D} veio andando. Quem mancava era você.', 5], ['Cuidar em casa por uma semana', 'Na terça, {D} já estava bem. Só avisou no domingo, depois do almoço.', 4]] },
   { t: '{D}, o cachorro de todos, sumiu numa noite de fogos. A rua saiu procurando, com um pacote de biscoito e uma foto em que ele está de costas.',
-    c: [['Procurar na rua de trás', '{D} estava lá, com outro nome, outra coleira e outra tigela. Voltou com você sem se explicar.', 5], ['Espalhar a foto', 'Onze casas ligaram para dizer que o cachorro da foto era o delas. {D} voltou na quarta, mais gordo.', 4], ['Deixar o portão aberto', 'Às quatro da manhã, {D} estava dormindo na sua sala. As outras seis casas que deixaram o portão aberto ficaram sentidas.', 5]] }
+    c: [['Procurar na rua de trás', '{D} estava lá, com outro nome, outra coleira e outra tigela. Voltou com você sem se explicar.', 5], ['Espalhar a foto', 'Onze casas ligaram para dizer que o cachorro da foto era o delas. {D} voltou na quarta, mais gordo.', 4], ['Deixar o portão aberto', 'Antes de amanhecer, {D} já estava dormindo na sua sala. As outras seis casas que deixaram o portão aberto ficaram sentidas.', 5]] }
 ];
 cena({ id: 'bz_cao', min: 8, max: 95, icon: '🐕', title: '{D}', ok: (G, r) => !r.d[2] && G.year - r.d[1] >= 5, mk: (G, r) => Object.assign(cv(G, r, {}), { j: fresco('bz_cao', [0, 1]), pr: Math.round(B.price(300) / 10) * 10 }),
   text: (G, c) => CAO[c.j].t,
@@ -510,7 +510,7 @@ B.quando(() => {
   const e = B.EVENTS.find(x => x.id === 'eq_rua'); if (e && e.choices) e.choices.forEach((c, j) => { const f = c.fx; if (!f || j > 2) return; c.fx = function (G) { const r = f.apply(this, arguments); try { const s = st(G || B.G), q = infancia(s); if (r && q) { s.eq = q.eq = j + 1; if (j) for (const i of LOTES) { const h = q.h[i]; if (h && !(j === 1 && h.t === 'pad') && !h.nb && h.st !== 3 && !(mora(G || B.G, q)) && (j === 2 || i % 2)) Object.assign(h, { t: 'est', st: 0, n: 'Estacionamento', g: 'm', p: null, q: null }); } } } catch (er) { console.error('bairro eq', er); } return r; }; });
   // quem indica a vaga de emprego é alguém da sua rua, com o nome certo
   const v = B.EVENTS.find(x => x.id === 'ph_vaga'); if (v && v.setup) { const f = v.setup; v.setup = function (G) { const c = f.apply(this, arguments); try { const r = st(G).r[st(G).i], L = c && c.inv && r ? temLoja(r) : []; if (L.length) { const h = r.h[B.pick(L)], p = pes(G, r, h.p); c.inv = [p.g, p.n, T('{dL}, na sua rua', { L: loj(h) }).replace(/^D/, 'd')]; } } catch (er) { console.error('bairro vaga', er); } return c; }; }
-  const D = B.sys.descoberta; if (D && D.add) D.add({ id: 'bz', de: ['assets', 'bz_rua'], tela: /^Rua /, ja: G => !!(G.bz && G.bz.hv), ok: G => { const s = st(G), r = s.r[s.i]; return !r || G.me.age < 6 ? 0 : LOTES.some(i => r.h[i] && r.h[i].hs.some(x => x[0] >= G.year - 1)) ? 2 : 1; }, t: [G => { const s = st(G), r = s.r[s.i], h = r && conhecido(G, r); return h ? `${pes(G, r, h.p).n} perguntou por que você nunca bate no portão. A rua inteira ouviu.` : ''; }] });
+  const D = B.sys.descoberta; if (D && D.add) D.add({ id: 'bz', de: ['assets', 'bz_rua'], tela: /^Rua /, ja: G => !!(G.bz && G.bz.hv), ok: G => { const s = st(G), r = s.r[s.i]; return !r || G.me.age < 6 ? 0 : LOTES.some(i => r.h[i] && r.h[i].hs.some(x => x[0] >= G.year - 1)) ? 2 : 1; }, t: [G => { const s = st(G), r = s.r[s.i], h = r && conhecido(G, r); return h ? `${pes(G, r, h.p).n} perguntou por que você nunca bate no portão. Perguntou alto.` : ''; }] });
 });
 // quem herda a vida herda a rua, se ficou na mesma casa; e a rua da infância de quem veio antes
 B.on('newLife', (G, leg, old) => {

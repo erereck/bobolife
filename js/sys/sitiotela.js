@@ -101,7 +101,7 @@ X.view = () => {
   if (tela.y !== G.year || tela.sd !== s.sd) { tela.y = G.year; tela.sd = s.sd; tela.e = estPadrao(G, s); }
   const it = [], pr = X.presenca(G, s), avo = s.tp === 'avo', arr = s.tp === 'arr', dono = s.tp === 'dono', cz = s.cz && T.CAUSOS.find(k => k.id === s.cz.id), c = T.cas(G, s);
   if (cz && (podeRoca(G, s))) it.push({ icon: cz.ic, t: cz.t, s: 'Aconteceu por lá. Toque para resolver, ou deixe que passa', hot: true, go: true, fn: act(() => causoJoga(G, s, cz)) });
-  if (pr === 'longe') it.push({ note: G.prison ? 'Daqui você só vê o sítio nesta foto, colada na parede com pasta de dente.' : B.away() ? 'Lá de cima, o sítio é um pontinho verde. Você sabe qual.' : `Você vê o sítio por vídeo. ${T.trato(s.vz)} segura o telefone de lado.` });
+  if (pr === 'longe') it.push({ note: G.prison ? 'Daqui você só vê o sítio nesta foto, colada na parede com pasta de dente.' : B.away() ? 'Lá de cima, o sítio é um pontinho verde. Você sabe qual.' : `Você vê o sítio por vídeo. ${esc(T.trato(s.vz))} segura o telefone de lado.` });
   if (avo) it.push({ note: `O sítio é de ${esc(X.donoTxt(G, s))}. Você entra sem bater.` });
   if (s.ct.length && !(avo && G.me.age < 6)) {
     it.push({ h: avo ? 'A roça' : 'Canteiros', r: 'toque para plantar' });
@@ -479,14 +479,14 @@ const compra = async (G, o, v, resto) => {
   if (!B.pay(v - resto)) return { t: 'O dinheiro não deu, e o corretor continua sorrindo.', icon: '💸' };
   const k = guardaEx(s0), s = X.cria(G, { pf: o.k, nm, up: o.k === 'brejo' ? { acu: 1 } : {}, lg: k.lg, ex: k.ex, vaso: k.vaso }); G.si = s; X.vira(G, s, v, { resto });
   S('hap', 10); B.incFlag('sitiosBought'); B.memory(`Comprou ${T.o(nm)} ${nm}`, '🌳'); tela.y = 0;
-  return { t: `${T.o(nm, 1)} ${nm} já tem o seu nome no papel. Vieram junto uma casa torta, uma enxada sem cabo e ${T.trato(s.vz)}, na cerca, com cara de quem já sabia. ${resto ? 'O antigo dono apertou a sua mão, e na região isso vale mais do que cartório. ' : ''}A porteira abre com um tranco para a esquerda.`, icon: '🌳', c: 'good', confetti: true };
+  return { t: `${T.o(nm, 1)} ${nm} já tem o seu nome no papel. Vieram junto uma casa torta, uma enxada sem cabo e ${T.trato(s.vz)}, na cerca, à sua espera. ${resto ? 'O antigo dono apertou a sua mão, e na região isso vale mais do que cartório. ' : ''}A porteira abre com um tranco para a esquerda.`, icon: '🌳', c: 'good', confetti: true };
 };
 const arrenda = async G => {
   const g = B.chance(0.6) ? 'm' : 'f', d = { n: B.freshName(g, 'BR'), g, a: B.rand(61, 76), p: Math.round(B.rand(78000, 118000) / 1000) * 1000 };
   if (!await UI().confirm('Arrendar um pedaço?', `${T.trato(d)} cede três canteiros e a sombra por ${R$(Pr(3000))} por ano. Você planta, colhe e ouve conselho. O que tiver raiz fica com a terra.`, 'Arrendar', 'Pensar mais', '🤝')) return null;
   if (!B.pay(Pr(3000))) return semGrana(3000);
   const s0 = st(G), k = guardaEx(s0), pf = B.pick(['brejo', 'asfalto', 'grota']); G.si = X.cria(G, { tp: 'arr', pf, nm: `Terra de ${T.trato(d)}`.slice(0, 30), dono: d, lg: k.lg, ex: k.ex, vaso: k.vaso, up: {} }); G.si.din.g += 3000; S('hap', 5); tela.y = 0;
-  return { t: `${T.trato(d)} mostrou onde bate sol, onde junta água e onde ${art(d, 'ele', 'ela')} cochila depois do almoço. Você tem três canteiros e muitas ideias.`, icon: '🤝', c: 'good', keep: true };
+  return { t: `${T.trato(d)} mostrou onde bate sol, onde junta água e onde ${art(d, 'ele', 'ela')} cochila depois do almoço. Você tem uns canteiros e muitas ideias.`, icon: '🤝', c: 'good', keep: true };
 };
 const compraArr = async (G, s) => {
   const v = Pr(s.dono.p), m = Math.round(v / 2), ops = []; if (G.money >= v) ops.push([`À vista · ${R$(v)}`, 0]); if (G.money >= m) ops.push([`No fio do bigode · ${R$(m)} agora e o resto em cinco anos`, v - m]);

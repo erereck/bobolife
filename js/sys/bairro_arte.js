@@ -42,7 +42,7 @@ const gente = (p, idade, x, y, pose = '', k = 0.92) => { try { return G(x, y, VA
 
 // ---------- telhado e casa ----------
 const casa = (l, y, sd) => {
-  const R = sorte(sd * 7 + 3), v = vidro(y), forma = sd % 3, fase = Math.floor((y - 2020 + sd % 9) / 17), c = COR[(sd + fase * 3) % 10], t = TELHA[(sd >> 2) % 4], pc = ['#7a4a30', '#3f6b7a', '#8c3b3b', '#5b6b3e'][(sd + fase) % 4], shut = l.k === 'fec' || l.st === 'v';
+  const R = sorte(sd * 7 + 3), v = vidro(y), forma = sd % 3, fase = Math.max(0, Math.floor((y - 2020 + sd % 9) / 17)), c = COR[(sd + fase * 3) % 10], t = TELHA[(sd >> 2) % 4], pc = ['#7a4a30', '#3f6b7a', '#8c3b3b', '#5b6b3e'][(sd + fase) % 4], shut = l.k === 'fec' || l.st === 'v';
   const h = forma === 1 ? 78 : forma === 2 ? 58 : 50, w = 96, cz = shut ? mix(c, '#b9b3aa', 0.42) : c;
   const jj = (x, yy, ww, hh) => (shut ? janF(x, yy, ww, hh, '#a98f74') : jan(x, yy, ww, hh, v));
   let s = Q(-w / 2, -h, w, h, cz) + Q(-w / 2, -7, w, 7, esc(cz, 0.16));
@@ -85,7 +85,7 @@ const DENTRO = {
 };
 const TOLDO = { pad: ['#e4574a', '#fff4e6'], bar: ['#e8a520', '#fff6df'], sal: ['#d95b92', '#fff0f6'], ofi: ['#3f6fa8', '#e8f0fa'], mer: ['#2f9e5b', '#f2fbef'], cos: ['#8a55d6', '#f6f0ff'], nov: ['#14a39a', '#ecfbf8'] };
 const loja = (l, y, sd) => {
-  const fase = Math.floor((y - 2020 + sd % 9) / 19), c = mix(COR[(sd + fase * 3) % 10], '#ffffff', 0.16), [t1, t2] = TOLDO[l.k] || TOLDO.nov, fech = l.st !== 'a', holo = y >= 2066, alt = 62;
+  const fase = Math.max(0, Math.floor((y - 2020 + sd % 9) / 19)), c = mix(COR[(sd + fase * 3) % 10], '#ffffff', 0.16), [t1, t2] = TOLDO[l.k] || TOLDO.nov, fech = l.st !== 'a', holo = y >= 2066, alt = 62;
   let s = Q(-54, -alt, 108, alt, c) + Q(-54, -6, 108, 6, esc(c, 0.18));
   if (l.sob) s += Q(-54, -alt - 24, 108, 26, cla(c, 0.18)) + jan(-40, -alt - 19, 16, 13, vidro(y)) + jan(-8, -alt - 19, 16, 13, vidro(y)) + jan(24, -alt - 19, 16, 13, vidro(y));
   const topo = -alt - (l.sob ? 24 : 0);

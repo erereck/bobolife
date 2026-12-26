@@ -224,7 +224,7 @@ const jogarGude = async (G, k) => {
   B.stat('hap', [1, 4, 6][q]); if (k && q) B.bond(k, 3);
   return { t: diz('gude' + q, [
     ['Você perdeu até a emprestada. Voltou pra casa com terra no bolso, que pelo menos era sua.', 'A bolinha passou por todas sem encostar em nenhuma. Foi bonito de ver, disseram.'],
-    ['Você ganhou umas, perdeu outras e brigou por uma que ninguém sabia de quem era. Uma tarde completa.', 'O bolso voltou mais pesado do que foi. Na máquina de lavar, fez um barulho de fim do mundo.', 'Jogaram até ninguém mais enxergar o círculo. Depois discutiram se tinha acabado.'],
+    ['Você ganhou umas, perdeu outras e brigou por uma sem dono. Uma tarde completa.', 'O bolso voltou mais pesado do que foi. Na máquina de lavar, fez um barulho de fim do mundo.', 'Jogaram até ninguém mais enxergar o círculo. Depois discutiram se tinha acabado.'],
     ['Você limpou o círculo. Um menino maior pediu pra ver a sua mão.', 'Você ganhou de todo mundo e devolveu três, pra ter com quem jogar amanhã.']
   ][q], {}) + ex, icon: '🔵', c: q ? 'good' : '', keep: true };
 };
@@ -251,10 +251,10 @@ Q.itensRua = G => {
   return out;
 };
 pop({ id: 'moda', fixo: 1, min: 5, max: 8, p: 0.3, ic: '🏘️', dx: 'A rua só fala em {f}', t: 'A rua só fala nisso', cond: G => !Q.ry(G) && !!(B.frescor && B.frescor.fio ? B.frescor.fio('moda') : 1), setup: G => { const f = Q.febre(G), a = um(amigos(G)); return Object.assign({ f: f.n.toLowerCase(), k: f.k }, a ? { a } : {}); },
-  x: 'Começou na segunda-feira, e ninguém sabe com quem. Agora a rua inteira só fala em {f}. Quem não joga assiste, e quem não assiste não existe.',
+  x: 'Começou na segunda-feira, e já tem três famílias dizendo que foi na casa delas. Agora a rua só fala em {f}. Quem não joga assiste, e quem não assiste não existe.',
   c: [
     ['Jogar também', '', '', { fx: (G, c) => { B.limit(chave(c.k), 1); B.limit('in_rua', 9); return JOGA[c.k](G, c.a); } }],
-    ['Assistir da calçada e aprender', 'int3 hap1', 'Você ficou de cócoras três tardes, sem falar nada. Na quarta, deu um palpite. Estava certo. Abriram espaço.'],
+    ['Assistir da calçada e aprender', 'int3 hap1', 'Você ficou de cócoras a semana toda, sem falar nada. Na sexta, deu um palpite. Estava certo. Abriram espaço.'],
     ['Lançar outra moda', 'hap3 int1', 'Você propôs corrida de tampinha na água da sarjeta. Riram. Na sexta, já tinha torcida organizada.']
   ] });
 

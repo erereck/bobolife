@@ -90,7 +90,7 @@ const BR = KX.BR = {
     falta: ['Você pendurou a toalha no gancho, bem esticada. O quarto parecia de outra pessoa.', 'A cama está seca. Você molhou uma toalha e deixou lá um pouco.'],
     f2: ['Você achou um terceiro gancho na gaveta de %N. Novo, ainda na embalagem.', 'O gancho de %N continua vazio, como sempre esteve. Agora dá para notar.'],
     eu: ['%N largou a sua toalha em cima da cama e não deixou ninguém pendurar.', '%N pendurou a própria toalha no gancho e ajeitou duas vezes. Depois tirou de lá e pôs na cama, do seu lado.'],
-    ob: 'o gancho do banheiro', sep: ['A toalha molhada passou o dia na cama. Ninguém fez barulho nenhum.', 'Nenhuma toalha na cama. Você ganhou, e o lençol está seco dos dois lados.'],
+    ob: 'o gancho do banheiro', sep: ['A toalha molhada passou o dia na cama. E a casa em paz.', 'Nenhuma toalha na cama. Você ganhou, e o lençol está seco dos dois lados.'],
     nov: ['%N também larga a toalha na cama. Com duas toalhas, vocês dormem num brejo, e ninguém reclama.', '%N pendura a toalha sem ninguém pedir. Você agradeceu e foi conferir a cama mesmo assim.'],
     vo: ['Na primeira manhã, %N pendurou a sua toalha fazendo barulho. Você ficou ouvindo o barulho até o fim.', 'Na primeira manhã, a toalha estava na cama, molhada, do seu lado.']
   },
@@ -137,7 +137,7 @@ const BR = KX.BR = {
       [30, 'De madrugada, alguém abriu a geladeira e depois o armário. De manhã o pão estava no meio da mesa. Ninguém assumiu.'],
       [38, 'O médico cortou o pão de %N. A briga continua, agora com torrada.']
     ],
-    pl: ['dias na geladeira', 'dias no armário', 'Em onze dias, ninguém sabe onde o pão esteve.', 300],
+    pl: ['dias na geladeira', 'dias no armário', 'O pão passou uns dias fora e não deu explicação.', 300],
     fim: 'Numa das últimas noites, foi %N quem guardou o pão ^na geladeira|no armário^. Do seu lado. Você fingiu que procurava no outro.',
     falta: 'O pão agora dura a semana inteira, em qualquer lugar.',
     f2: 'Você guardou o pão ^no armário|na geladeira^ e foi dormir. De manhã ainda estava lá.',
@@ -286,14 +286,14 @@ const BR = KX.BR = {
     oa: ['Chegou uma planta para a sala. Você rega todo dia. %N enfia o dedo na terra e olha para você.', 'Chegou uma planta para a sala. Você rega às quartas. %N rega escondid{o|a}, nos outros dias.'],
     v: [
       [1, ['%N pôs uma plaquinha no vaso: “já bebi”. Você regou a plaquinha.', 'Você pôs uma plaquinha no vaso: “já bebi”. %N regou a plaquinha.']],
-      [4, 'Vocês viajaram quinze dias e deixaram a planta com um vizinho. Voltou enorme. Ninguém perguntou o que ele fez. Cada <um|uma> tem a sua teoria.'],
+      [4, 'Vocês viajaram quinze dias e deixaram a planta com um vizinho. Voltou enorme. Vocês agradeceram, sem perguntar o que ele fez. Cada <um|uma> tem a sua teoria.'],
       [8, ['%N mudou a planta de lugar, para você esquecer. Você achou pelo cheiro de terra molhada.', 'Você mudou a planta de lugar, para %N esquecer. {Ele|Ela} achou pelo cheiro de terra molhada.']],
       [10, '%K disse que a planta da sala é de plástico. Vocês passaram um minuto terrível conferindo.', 'k'],
       [20, 'A planta já não passa pela porta. Vocês brigam por cima dela, sem se ver.'],
       [30, 'Uma muda da planta foi para outra casa, com instruções. São duas folhas de instruções, cada uma com uma letra.'],
       [38, 'A planta tem quase a idade desta história. Está melhor que <os dois|as duas>.']
     ],
-    pl: ['dias de enchente', 'dias de sede', 'A planta está com quatro metros e não reclama de ninguém.', 180],
+    pl: ['dias de enchente', 'dias de sede', 'A planta está com quatro metros e continua sem reclamar.', 180],
     fim: ['No último ano, %N pegou o regador e regou a planta todo dia, sem você pedir. “Ela gosta”, disse, olhando para outro lado.', 'No último ano, %N parou de regar escondid{o|a}. “Uma vez por semana, você que sabe”, disse. A planta estranhou primeiro.'],
     falta: ['Você regou a planta só na quarta. Na quinta, teve que sair de casa. Ela está com três folhas novas.', 'Não era dia. Você regou a planta assim mesmo. Estava com sede, dava para ver na cara.'],
     f2: 'A planta da sala deu flor. Ninguém sabia que ela era de dar flor. Você procurou alguém para contar.',
@@ -324,7 +324,7 @@ const BR = KX.BR = {
     falta: ['A TV está no 17. Foi você que pôs.', 'Você viu o jornal no 17. No intervalo, passou para o 18. É mesmo melhor.'],
     f2: ['Alguém mudou o volume para um número ímpar. Você olhou em volta. Você tinha sentado no controle.', 'Você pôs a TV no 18 e saiu da sala, deixando ligada.'],
     eu: ['%N põe a TV no 18, sai da sala e volta para conferir.', '%N deixou a TV no 17 a noite inteira. Olhou mais para o número do que para o filme.'],
-    ob: 'o controle remoto', sep: ['A TV ficou no 18 a semana toda. O 18 não tem mais o mesmo gosto.', 'A TV ficou no 17 a semana toda. Ninguém sofreu.'],
+    ob: 'o controle remoto', sep: ['A TV ficou no 18 a semana toda. O 18 não tem mais o mesmo gosto.', 'A TV ficou no 17 a semana toda. Passou bem.'],
     nov: ['%N também só vê TV no par. Vocês ficaram no 18 e não acharam mais o que conversar.', '%N também não liga para o número. Você pôs no 17, depois no 19, depois no 23, e nada.'],
     vo: ['A TV estava no 18. Você foi pegar água, voltou, e estava no 19.', 'A TV estava no 17. Você foi pegar água, voltou, e estava no 18.']
   },
@@ -374,7 +374,7 @@ const MN = KX.MN = {
       b: ['Perguntar se o Almirante reservou', '“O mar não reserva”, disse %N. Vocês jantaram no balcão, sob o comando {dele|dela}.'],
       c: ['Dar o seu nome', 'Chamaram o seu nome e vocês sentaram. O jantar foi bom. Ninguém se lembra dele.'] },
     na: 'Pediram um nome para a fila do restaurante. %N disse “Almirante”, sem piscar. Vocês entraram com a postura correta.',
-    cr: '“Almirante, mesa para dois.” O salão inteiro virou. Você já nem pensa: bate continência.',
+    cr: '“Almirante, mesa para dois.” O salão virou. Você já nem pensa: bate continência.',
     c2: 'No aniversário do restaurante, mandaram um convite para a casa de vocês. Endereçado ao Almirante.',
     ve: 'O garçom novo chamou o Almirante. Vocês levaram um tempo para atravessar o salão, e ele esperou em posição de sentido.',
     sd: 'Pediram um nome para a fila. Você disse “Almirante”. A moça perguntou: mesa para quantos?',
@@ -409,7 +409,7 @@ const MN = KX.MN = {
     vl: 'Pôs em votação a cor das flores. Deu um a zero.', he: 'quis pôr a cor da cortina em votação' },
   valsa: { ic: '💃', n: 'Os dois minutos do micro-ondas',
     na: 'O micro-ondas levou dois minutos para esquentar a sopa. Vocês dançaram os dois.',
-    cr: 'Toda vez que o micro-ondas liga, vocês dançam. A conta de luz veio alta e ninguém reclamou.',
+    cr: 'Toda vez que o micro-ondas liga, vocês dançam. A conta de luz veio alta e foi paga com gosto.',
     c2: 'O micro-ondas novo esquenta em um minuto. %N devolveu na loja.',
     ve: 'Dois minutos no micro-ondas. Vocês dançaram quase sem sair do lugar. A sopa ferveu.',
     sd: 'Você esquentou a sopa no fogão. Já faz um tempo que só usa o fogão.',
@@ -433,18 +433,18 @@ const MN = KX.MN = {
     sd: 'Você leu o horóscopo de %N no jornal. Dizia que hoje era dia de rever alguém querido. Estava trocado.',
     vl: 'Leu o seu horóscopo do dia em voz alta. Dizia: “viagem tranquila”.', he: 'leu o horóscopo do signo errado, de propósito' },
   cadeira: { ic: '🪑', n: 'A cadeira das roupas',
-    na: 'Tem uma cadeira no quarto onde ninguém senta desde a mudança. Moram nela sete roupas.',
+    na: 'Tem uma cadeira no quarto que não serve para sentar desde a mudança. Moram nela sete roupas.',
     cr: 'A cadeira das roupas encheu, e vocês compraram outra cadeira. Encheu em dois dias.',
     c2: 'Vocês esvaziaram a cadeira das roupas. Era bonita. Na segunda-feira já tinha um casaco.',
     ve: 'Dá para contar a semana pela cadeira das roupas. Hoje vocês chegaram a quinta e acharam uma quinta anterior.',
     sd: 'Você dobrou tudo o que estava na cadeira das roupas. Um casaco, você deixou.',
     vl: 'Escolheu a sua roupa na cadeira do quarto, e não no armário. Disse que as boas ficavam lá.', he: 'escolheu uma cadeira do quarto onde ninguém nunca mais vai sentar' },
   elevador: { ic: '🛗', n: 'A conversa de elevador',
-    sc: { T: 'Elevador cheio', t: 'Elevador lotado, silêncio. %N perguntou, sem baixar a voz: “você enterrou fundo?”',
-      a: ['“Dois metros.”', 'Ninguém respirou até o térreo. Desde então, elevador cheio é com vocês.'],
+    sc: { T: 'Elevador cheio', t: 'Elevador lotado, todo mundo lendo o alvará. %N perguntou, sem baixar a voz: “você enterrou fundo?”',
+      a: ['“Dois metros.”', 'Prenderam o ar até o térreo. Desde então, elevador cheio é com vocês.'],
       b: ['“Aqui não.”', 'Uma senhora desceu no quarto andar. Morava no nono. Vocês se seguraram até a rua.'],
       c: ['Fingir que não conhece', '“Não sei quem é”, você disse ao elevador. %N desceu ofendid{o|a} e orgulhos{o|a}.'] },
-    na: 'Elevador lotado. %N perguntou, sem baixar a voz: “você enterrou fundo?” Você disse “dois metros”. Ninguém respirou até o térreo.',
+    na: 'Elevador lotado. %N perguntou, sem baixar a voz: “você enterrou fundo?” Você disse “dois metros”. Prenderam o ar até o térreo.',
     cr: 'Elevador cheio. “E a peruca, deu certo?”, você perguntou. “Só no velório”, disse %N. Três pessoas desceram antes.',
     c2: 'O prédio onde fica o dentista pediu, por escrito, que vocês usassem a escada.',
     ve: 'No elevador do consultório, %N perguntou se você tinha enterrado fundo. Uma moça anotou o andar de vocês.',
@@ -484,7 +484,7 @@ const MN = KX.MN = {
     vl: 'Trouxe as fotos da escada, todas, em ordem. Pediu para ninguém contar.', he: 'pediu uma foto na escada, cada pessoa num degrau' },
   coiso: { ic: '🫳', n: 'O coiso',
     na: '“Pega o coiso”, disse %N. Você pegou o coiso certo, de primeira. Ninguém comentou, de tão bonito que foi.',
-    cr: 'Vocês já resolvem um jantar inteiro só com “coiso”, “aquilo” e “o outro”.',
+    cr: 'Vocês já resolvem um jantar só com “coiso”, “aquilo” e “o outro”.',
     c2: 'Uma visita pediu o abridor. Vocês se olharam, sem entender. Ah. O coiso.',
     ve: '“Pega o coiso do coiso”, disse %N. O médico achou preocupante. Você explicou que é assim desde %y, e pegou.',
     sd: 'Você pediu o coiso. Perguntaram qual.',
@@ -570,7 +570,7 @@ const MN = KX.MN = {
 };
 
 // o comentário do placar, da segunda vez em diante
-KX.PLF = ['%N pediu a ata.', 'Os dois lados se consideram na frente.', 'O resultado foi recebido em silêncio, <pelos dois|pelas duas>.', '%N pediu recontagem, e a recontagem está em andamento.', 'Ninguém pensa em parar.', 'O perdedor lavou a louça. O vencedor secou.', 'Falta pouco, ninguém sabe para quê.', 'Vocês brindaram ao empate técnico.'];
+KX.PLF = ['%N pediu a ata.', 'Os dois lados se consideram na frente.', 'O resultado foi recebido em silêncio, <pelos dois|pelas duas>.', '%N pediu recontagem, e a recontagem está em andamento.', 'A série continua.', 'O perdedor lavou a louça. O vencedor secou.', 'Falta pouco, só não se sabe para quê.', 'Vocês brindaram ao empate técnico.'];
 
 // o assunto volta: quando alguém abre "O jeito de vocês" e puxa a briga
 KX.RE = [

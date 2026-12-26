@@ -26,7 +26,7 @@ const L = [
   ['bilion', '🤑', 'Bilionário(a)', 'Patrimônio de R$ 1 bilhão', G => real(B.netWorth()) >= 1e9],
   ['jovemrico', '🧒', 'Prodígio financeiro', 'R$ 1 milhão antes dos 25', G => G.me.age <= 25 && real(B.netWorth()) >= 1e6],
   ['semestudo', '🧢', 'Faculdade da vida', 'R$ 10 milhões sem faculdade', G => G.edu.level <= 3 && real(B.netWorth()) >= 1e7],
-  ['serasa', '📉', 'Nome sujo', 'Vá parar no Serasa', G => f('serasa')],
+  ['serasa', '📉', 'Nome sujo', 'Vá parar no Serabobo', G => f('serasa')],
   ['famoso', '⭐', 'Famosinho(a)', 'Alcance 50% de fama', G => G.fame >= 50],
   ['superstar', '🌟', 'Superstar', 'Alcance 90% de fama', G => G.fame >= 90],
   ['viral', '🚀', 'Viralizou', 'Tenha um post viral', G => f('viral')],
@@ -109,6 +109,7 @@ AC.unlock = id => {
   B.meta.ach[id] = { t: Date.now(), who: B.G ? B.name(B.G.me) : '' };
   B.saveMeta();
   if (B.G) { B.G.achLife = B.G.achLife || []; B.G.achLife.push(id); }
+  if (B.G && B.G.dead) { (B.G.achFim = B.G.achFim || []).push(id); return; } // na despedida não tem aviso nem confete: a porta "O que você construiu" conta (js/ext.js)
   if (B.ui && B.ui.toast) { B.ui.toast(`Conquista: ${B.gx ? B.gx(a.n) : a.n}`, a.icon, 'ach'); B.sfx('ach'); B.confetti(50); }
 };
 AC.check = (death) => {
@@ -128,9 +129,14 @@ AC.titles = G => {
   if (nw >= 1e9) add(100, '🤑', 'Bilionári' + o); else if (nw >= 1e8) add(85, '💎', 'Magnata'); else if (nw >= 1e6) add(55, '💰', 'Milionári' + o);
   if (nw < -50000) add(40, '📉', 'Endividad' + o);
   if (f('president')) add(98, '🇧🇷', 'Presidente'); else if (c.pol && c.pol.terms) add(60, '🏛️', 'Polític' + o);
-  if (f('worldCup')) add(97, '🏆', 'Campeã' + (o === 'a' ? '' : 'o') + ' do mundo'); else if (c.fb && c.fb.ballon) add(92, '🥇', 'Melhor do mundo'); else if (c.fb && c.fb.stage !== 'base') add(58, '⚽', 'Jogador' + (o === 'a' ? 'a' : '') + ' de futebol');
+  if (f('worldCup')) add(97, '🏆', 'Campeã' + (o === 'a' ? '' : 'o') + ' do mundo'); else if (c.fb && c.fb.ballon) add(92, '🥇', 'Melhor do mundo'); else if (c.fb && c.fb.stage !== 'base' && c.fb.caps >= 30) add(79, '⚽', 'Craque da Seleção'); else if (c.fb && c.fb.stage !== 'base') add(58, '⚽', 'Jogador' + (o === 'a' ? 'a' : '') + ' de futebol');
   if (c.music && c.music.hits >= 3) add(80, '🎤', 'Estrela da música'); else if (c.music && c.music.hits) add(50, '🎵', 'Artista de um hit só');
   if (c.act && c.act.lvl >= 5) add(90, '🎬', 'Estrela de Boboywood'); else if (c.act && c.act.lvl >= 3) add(70, '📺', 'Estrela da TV');
+  const cx = G.cx || {}, hu = G.hu || {}, tw = (G.tw || {}).s, dz = G.dz || {};
+  if (cx.df || cx.dn) add(82, '🎪', 'Don' + o + ' de circo'); else if (cx.yt >= 5) add(59, '🎪', 'Artista de circo');
+  if (hu.lv >= 2) add(hu.es ? 74 : 61, '🎙️', 'Comediante');
+  if (tw && tw.ed >= 6) add(53, '📺', 'Apresentador' + (o === 'a' ? 'a' : '') + ' de TV');
+  if (dz.ve >= 5) add(47, '🎨', 'Artista plástic' + o);
   if (f('bbbWin')) add(75, '📺', 'Campeã' + (o === 'a' ? '' : 'o') + ' do BBB');
   if (G.fame >= 80) add(78, '🌟', 'Celebridade'); else if (G.fame >= 50) add(48, '⭐', 'Subcelebridade');
   if (f('godfather')) add(88, '👑', (o === 'a' ? 'Chefona' : 'Chefão') + ' da máfia');

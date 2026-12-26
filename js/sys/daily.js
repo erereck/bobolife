@@ -454,21 +454,10 @@ DY.shareText = key => {
   const st = DY.streak();
   let mid;
   if (e && e.done) mid = '✅ ' + gx(g.win, sp.g).replace('#', e.at != null ? e.at : e.age);
-  else mid = `❌ ${DY.gname(g, sp.g)}` + (e && e.fin ? ` (parti aos ${e.age})` : '');
-  return [`BoboLife · Vida do dia ${dm(key)}`, mid, st ? `🔥 ${st} dia${st > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+  else mid = `❌ Não deu: ${DY.gname(g, sp.g).replace(/^./, c => c.toLowerCase())}` + (e && e.fin ? ` (parti aos ${e.age})` : '');
+  return `📅 Vida do dia ${dm(key)}, no BoboLife\n${[mid, st ? `🔥 ${st} dia${st > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}\n\nNo mesmo dia, todo mundo nasce como a mesma pessoa. Só falta você:\n${B.URL}`;
 };
-const copy = async txt => {
-  let ok = false;
-  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; } } catch (e) { ok = false; }
-  if (!ok) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
-    } catch (e) { ok = false; }
-  }
-  if (B.ui && B.ui.toast) B.ui.toast(ok ? 'Resultado copiado! Agora é só colar no zap.' : 'Não consegui copiar. Segure o texto para copiar.', ok ? '📋' : '⚠️');
-};
+const copy = txt => B.copia(txt, 'Resultado copiado! Agora é só colar no zap.');
 
 // ---------- tela de morte ----------
 B.DEATH.push({

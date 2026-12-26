@@ -9,6 +9,7 @@
      fc        lista de mapas de bits: figurinhas de vidas que já dobraram (e das conquistas antigas). A leitura soma todos
      fn fa fs  vidas dobradas, anos delas e a ordem da mais nova delas · fk fm fi fr fo fq  casamentos, mãos, filhos, sonhos, sem sair da cidade, longe
      h         { <hábito>s: vezes que fez, <hábito>n: vezes que podia e não fez } separados, para "nunca" e "sempre" não mentirem ao juntar
+     cn cu     a cidade das suas vidas (js/sys/minhacidade.js): o nome que ela ganhou e a ordem da última vida já vista na rua
      f         { capa: número da frase da última figurinha } · q r  vidas antigas e figurinhas recuperadas na primeira abertura
    As contagens da tela saem sempre dos registros; nenhuma é guardada.
 
@@ -65,7 +66,7 @@ const le = CL.le = (k, s) => {
   for (const x of c) if (DE[x][0] === 'a' || DE[x][0] === 'x') tem[COD[DE[x][0]][DE[x][1]]] = 1;
   const r = { k, h: k.slice(1), n: m[1], o: parseInt(m[2], 36), a: parseInt(m[3], 36), g: m[4], mk: m[5], fam: parseInt(m[6], 36), kids: parseInt(m[7], 36), cas: parseInt(m[8], 36), lug: +m[9], w: leW(m[10]), c, tem, pc: m[5] === 'c' };
   r.p = de('p'); r.cid = de('c'); r.s = de('s'); r.d = de('d'); r.m = de('m')[0] || ''; r.sonho = r.d.length > 0;
-  r.jobs = c.filter(x => DE[x][0] === 'j' || DE[x][0] === 'r'); r.fixo = !r.pc && r.mk !== 'g' && r.lug === 0; r.fora = r.lug >= 2; r.mao = r.s[r.s.length - 1] || '';
+  r.jobs = c.filter(x => DE[x][0] === 'j' || DE[x][0] === 'r'); r.j = de('j'); r.rm = r.jobs.map(ramoDe); r.fixo = !r.pc && r.mk !== 'g' && r.lug === 0; r.fora = r.lug >= 2; r.mao = r.s[r.s.length - 1] || '';
   return r;
 };
 
@@ -98,7 +99,10 @@ const T = {
     craque: G => { const c = (G.career || {}).fb; return !!c && c.stage !== 'base'; }, hit: G => ((G.career || {}).music || {}).hits >= 1, novela: G => ((G.career || {}).act || {}).lvl >= 3, fama: G => G.fame >= 50, canal: G => !!G.tube && G.tube.subs >= 1e5,
     reality: G => !!(G.rb && (G.rb.h || []).length) || !!f(G, 'bbbWin'), eleito: G => ((G.career || {}).pol || {}).terms >= 1, presidente: G => !!f(G, 'president'), realeza: G => G.mode === 'royal', fortuna: G => real(G) >= 1e8,
     loteria: G => !!f(G, 'lotteryWin'), falencia: G => !!(f(G, 'bankrupt') || f(G, 'personalBankrupt') || f(G, 'serasa')), preso: G => f(G, 'prisonTimes') >= 1 || !!G.prison, fuga: G => !!f(G, 'escaped'), mafia: G => !!G.mafia || !!f(G, 'godfather'),
-    espiao: G => !!(G.spy && G.spy.code), espaco: G => !!f(G, 'space'), everest: G => !!f(G, 'everest'), et: G => !!f(G, 'abducted'), recorde: G => !!f(G, 'worldRecord'), viagens: G => f(G, 'trips') >= 10, tatuagem: G => f(G, 'tattoos') >= 5
+    espiao: G => !!(G.spy && G.spy.code), espaco: G => !!f(G, 'space'), everest: G => !!f(G, 'everest'), et: G => !!f(G, 'abducted'), recorde: G => !!f(G, 'worldRecord'), viagens: G => f(G, 'trips') >= 10, tatuagem: G => f(G, 'tattoos') >= 5,
+    // os pacotes da versão 15
+    circo: G => ((G.cx || {}).yt || 0) >= 1, palco: G => ((G.hu || {}).n || 0) >= 1, centavo: G => ((G.tw || {}).q || []).some(q => q && q.r === 'g'), poder: G => !!(G.sp && G.sp.y && !G.sp.her), pais: G => !!(G.mn && G.mn.n && !G.mn.f && !G.mn.her),
+    mochila: G => ((G.xp || {}).h || []).some(h => h && h.i && h.f !== 'morte'), invento: G => ((G.iv || {}).l || []).some(I => I && !I.au && I.vo), quadro: G => ((G.dz || {}).ve || 0) >= 1
   }
 };
 const NOFIM = { santo: G => G.karma >= 97 && G.me.age >= 18, vilao: G => G.karma <= 10 && G.me.age >= 18 };
@@ -118,6 +122,7 @@ const colhe = CL.colhe = (G, fim) => {
   const ord = a => (a.length < 2 ? a : [a[0]].concat(a.slice(1, -1).filter(x => x !== a[a.length - 1]), a[a.length - 1] === a[0] ? [] : [a[a.length - 1]]));
   ord(ps).forEach(poe); ord(cs).forEach(poe);
   for (const id of (G.jobsHad || []).concat(G.job && !G.job.custom ? [G.job.id] : [])) { const d = B.jobDef(id); poe(cod('j', id) || (d ? cod('r', d.cat) : '')); }
+  { const cx = G.cx || {}, tw = (G.tw || {}).s; if (cx.df || cx.dn || cx.yt >= 3) poe(cod('j', 'palhaco_circo')); if ((G.hu || {}).lv >= 2) poe(cod('r', 'Artes')); if (tw && tw.ed >= 6) poe(cod('r', 'Comunicação')); } // lona, microfone e auditório também foram trabalho
   for (const s of COD.s) if ((G.skills || {})[s] >= 50) poe(cod('s', s));
   for (const d of (G.dreamsDone || []).concat(G.dreamDone && G.dream ? [G.dream] : [])) poe(cod('d', d));
   for (const k of ['a', 'x']) for (const id in T[k]) if (testa(T[k][id], G)) poe(cod(k, id));
@@ -141,7 +146,8 @@ const tamanho = k => X.F[k].length;
 CL.quantas = k => album().fig[k].filter(Boolean).length;
 CL.cheia = k => CL.quantas(k) >= tamanho(k);
 // a figurinha que fala de quem joga se escreve na metade da capa: esperar a capa inteira levaria umas 50 vidas
-CL.metade = k => Math.ceil(tamanho(k) / 2); CL.meia = k => CL.quantas(k) >= CL.metade(k);
+CL.metade = k => { const n = Math.ceil(tamanho(k) / 2), F = M().f; return isO(F) && F[k] != null ? Math.min(n, CL.quantas(k)) : n; }; // a capa cresceu na versão 15: quem já tinha a frase não perde
+ CL.meia = k => CL.quantas(k) >= CL.metade(k);
 CL.figs = () => X.CAPAS.reduce((s, c) => s + CL.quantas(c.k), 0);
 CL.todas = X.CAPAS.reduce((s, c) => s + tamanho(c.k), 0);
 const jaTem = (k, i) => !!album().fig[k][i];
@@ -153,6 +159,9 @@ const ordem = () => Math.max(agora(), ...vidas().map(r => r.o + 1), (M().fs || 0
 const marcaDe = G => { const Z = B.sys.ese; return G.god ? 'g' : Z && Z.par && Z.par(G) ? 'e' : G.ql ? 'p' : G.daily ? 'v' : G.challenge ? 'd' : G.gen > 1 ? 'h' : 'n'; };
 const marcaG = G => marcaL({ name: B.name(G.me), born: G.birthYear, died: G.year, cause: G.dead.cause, kids: f(G, 'kids'), gen: G.gen }); // a mesma da lápide dela
 const mais = (o, k, n) => { if (n > 0) o[k] = (num(o[k]) ? o[k] : 0) + n; };
+const daVida = (G, c) => escreve({ n: String(G.me.first).replace(/[|<>"&`]/g, '').slice(0, 24) || 'Alguém', o: ordem(), a: G.me.age, g: G.me.g === 'f' ? 'f' : 'm', mk: marcaDe(G), fama: G.fame || 0, kids: f(G, 'kids'), cas: f(G, 'marriages'), lug: lugarFim(G), w: real(G), c: c.slice(0, 60) });
+// a vida em curso como se fosse um registro (a obra no fim da rua, js/sys/minhacidade.js)
+CL.agora = G => le('v00000', daVida(G, colhe(G)));
 CL.registra = G => {
   if (!G || !G.dead || !B.meta || mudo()) return false;
   const s = st(G); if (s.ok) return false;
@@ -160,7 +169,7 @@ CL.registra = G => {
   s.ok = 1; if (m[k] !== undefined) return false;
   const deus = !!G.god, c = deus ? [] : [...new Set(colhe(G, true).concat(parte(s.c).filter(x => DE[x])))], cheias = X.CAPAS.filter(x => CL.meia(x.k)).map(x => x.k), fresco = [], visto = new Set();
   for (const x of c) { const d = figDe(x), id = d && d.join(); if (d && !visto.has(id) && !jaTem(d[0], d[1])) { visto.add(id); fresco.push(x); } }
-  m[k] = escreve({ n: String(G.me.first).replace(/[|<>"&`]/g, '').slice(0, 24) || 'Alguém', o: ordem(), a: G.me.age, g: G.me.g === 'f' ? 'f' : 'm', mk: marcaDe(G), fama: G.fame || 0, kids: f(G, 'kids'), cas: f(G, 'marriages'), lug: lugarFim(G), w: real(G), c: c.slice(0, 60) });
+  m[k] = daVida(G, c);
   if (!deus) {
     const h = isO(m.h) ? m.h : (m.h = {}); for (const l in X.HAB) { const v = s.h[l]; if (Array.isArray(v)) { mais(h, l + 's', v[0] | 0); mais(h, l + 'n', v[1] | 0); } }
     if (!par) { const bs = bichos(G), dd = bs.filter(p => p.cause === 'doado').length; mais(h, 'bs', dd); mais(h, 'bn', bs.length - dd);
@@ -230,6 +239,8 @@ CL.valida = v => {
     const x = v[k];
     if (/^[vc][0-9a-z]{5}$/.test(k)) { if (n < 400 && le(k, x)) { o[k] = x; n++; } }
     else if (/^(v|q|r|hv|f[nastkmiroq])$/.test(k)) { if (int(x, 1e7)) o[k] = x; }
+    else if (k === 'cu') { if (int(x, 2e6)) o.cu = x; }
+    else if (k === 'cn') { if (typeof x === 'string' && /^[^<>"&`|\\]{1,22}$/.test(x)) o.cn = x; }
     else if (k === 'fc') { if (Array.isArray(x)) { const L = x.filter(s => typeof s === 'string' && /^[0-9a-zA-Z_-]{1,216}$/.test(s)).slice(0, 8); if (L.length) o.fc = L; } }
     else if (k === 'h' && isO(x)) { o.h = {}; for (const q of Object.keys(x)) if (/^[a-z][sn]$/.test(q) && X.HAB[q[0]] && int(x[q], 1e6)) o.h[q] = x[q]; }
     else if (k === 'f' && isO(x)) { o.f = {}; for (const cp of X.CAPAS) if (int(x[cp.k], 200)) o.f[cp.k] = x[cp.k]; }
@@ -386,8 +397,8 @@ if (B.DEATH) B.DEATH.push({
   id: 'cl', order: 26,
   html: G => {
     CL.registra(G); const s = G.cl || {}, L = (s.nv || []).map(CL.nomeFig).filter(Boolean), fe = (s.fe || []).map(k => X.CAPAS.find(c => c.k === k)).filter(Boolean), n = CL.total();
-    if (!n || !(L.length || fe.length)) return ''; const m = L.slice(0, 4).map(x => `${x[0]}\u00a0${esc(x[1])}`).join(' · '), r = L.length - 4;
-    return `<div class="cl-dx">${L.length ? `<p><b>${L.length === 1 ? 'Uma figurinha nova' : L.length + ' figurinhas novas'}</b> ${m}${r > 0 ? ` e mais ${r}` : ''}</p>` : ''}${fe.map(c => `<p class="cl-dfe">${c.i} A capa ${esc(c.n)} chegou à metade. Uma das figurinhas dela é sobre você.</p>`).join('')}<button type="button" class="btn cl-dbt" data-clabre="${fe.length ? fe[0].k : L.length ? 'album' : ''}">📚 As suas vidas · ${n}</button></div>`;
+    if (!n) return ''; const m = L.slice(0, 4).map(x => `${x[0]}\u00a0${esc(x[1])}`).join(' · '), r = L.length - 4;
+    return `<div class="cl-dx">${L.length ? `<p><b>${L.length === 1 ? 'Uma figurinha nova' : L.length + ' figurinhas novas'}</b> ${m}${r > 0 ? ` e mais ${r}` : ''}</p>` : ''}${fe.map(c => `<p class="cl-dfe">${c.i} A capa ${esc(c.n)} chegou à metade. Uma das figurinhas dela é sobre você.</p>`).join('')}<button type="button" class="btn cl-dbt" data-clabre="cidade">🏘️ ${n === 1 ? 'O que esta vida construiu' : `Ver o lote ${G.me.g === 'f' ? 'da' : 'do'} ${esc(G.me.first)} na cidade`}</button></div>`;
   },
   mount: root => root.querySelectorAll('[data-clabre]').forEach(b => { b.onclick = () => { B.sfx('tap'); if (CL.abre) CL.abre(b.dataset.clabre); }; })
 });

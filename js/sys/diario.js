@@ -264,10 +264,18 @@ const SUMIU = [
   l => `A última mensagem que você mandou para ${l} foi "saudades, hein!". Ninguém marcou nada, e o contato se perdeu.`,
   l => `Você percebeu que não fala com ${l} há meses. Faltou assunto, sobrou preguiça, e o contato se perdeu.`,
   l => `Você ainda sabe de cor o telefone de ${l}, mas perdeu o motivo para ligar. O contato foi junto.`,
-  l => `Cada ano você e ${l} respondem mais devagar. Neste, ninguém respondeu, e o contato se perdeu.`
+  l => `Cada ano você e ${l} respondem mais devagar. Neste, ninguém respondeu, e o contato se perdeu.`,
+  l => `Você e ${l} se cruzaram no mercado e os dois lados fingiram ler um rótulo. O contato se perdeu ali, no corredor do molho.`,
+  l => `O aplicativo sugeriu que você “conheça” ${l}. Faz tanto tempo que quase fez sentido.`,
+  l => `Você digitou uma mensagem comprida para ${l}, achou exagero, apagou e mandou um joinha. Foi a última.`,
+  l => `Alguém perguntou de ${l}, e você contou uma novidade de três anos atrás. O contato já tinha se perdido.`,
+  l => `Você procurou ${l} na lista de contatos para mandar um áudio e não lembrou qual era o áudio. O contato se perdeu.`,
+  l => `O número que você tinha de ${l} agora é de uma dentista muito simpática. O contato se perdeu.`,
+  l => `Você e ${l} combinaram de se ver “depois das festas”. Não disseram de qual ano.`
 ];
+if (B.sys) B.sys.sumiu = SUMIU; // palavra_velhice.js põe mais frases
 const JUNTA = [
-  [/^Você foi diagnosticad[oa] com (.+)\.$/, l => `Você foi diagnosticad${B.o()} com ${l}.`],
+  [/^Você foi diagnosticad[oa] com ([^.]+)\.$/, l => `Você foi diagnosticad${B.o()} com ${l}.`],
   [/^Mensalidades de (.+? de .+?: R\$.+) este ano\.$/, l => `Mensalidades do ano: ${l.replace(/: (R\$ [\d.,]+( mi| bi)?)/g, ' ($1)')}.`],
   [/^Você e (.+) perderam o contato\.$/, l => SUMIU[B.fresco('sumiu', SUMIU.map((_, i) => i))](l), 1],
   [/^(?:Você se recuperou|Alta médica: você está livre|Exame limpo: nem sinal|Página virada: você se curou) de ((?!catarata).+)\.$/, l => `Você se recuperou de ${l}.`]
@@ -281,7 +289,7 @@ const junta = its => {
 };
 // ---------- ano pesado: até 9 linhas, contando os popups que ainda vão virar linha ----------
 // Primeiro cola a rotina na linha que fala da mesma coisa, depois tira o que só valia hoje, guarda para o ano seguinte o que pode
-// esperar e, se ainda sobrar, põe a consequência na mesma linha da causa.
+// esperar e, se ainda sobrar, põe a consequência na mesma linha da causa (a herança entra na linha da morte).
 const cola = (a, t) => { a.t = a.t.replace(/(\s*[\p{Extended_Pictographic}\uFE0F\u200D]+)?$/u, m => ' ' + t.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '') + m); };
 const aperta = (G, its) => {
   const sobra = () => its.length + ((G.yr && G.yr.npop) || 0) > TETO_ANO, tira = i => its.splice(its.indexOf(i), 1);
@@ -294,7 +302,7 @@ const aperta = (G, its) => {
   for (const i of quem(o => o.e).reverse()) if (sobra()) { tira(i); const d = est(G); (d.f = d.f || []).unshift(Object.assign({ y: G.year, e: DICA.get(i).e }, i)); while (d.f.length > 4) { const p = d.f.map(z => z.e).lastIndexOf(1); d.f.splice(p < 0 ? 4 : p, 1); } }
   for (let n = its.length - 1; n > 0; n--) {
     if (!sobra()) return;
-    const i = its[n], a = its[n - 1], e = ESC.get(i), j = i.k === 'j' && a.k === 'j'; if ((!j && (!e || e !== ESC.get(a) || i.k || a.k)) || i.h || i.f || i.lg || a.f || a.lg || a.t.length + i.t.length > (j ? 320 : 240)) continue;
+    const i = its[n], a = its[n - 1], e = ESC.get(i), j = i.k === 'j' && (a.k === 'j' || (a.k === 'l' && !!e && e === ESC.get(a))); if ((!j && (!e || e !== ESC.get(a) || i.k || a.k)) || i.h || i.f || i.lg || a.f || a.lg || a.t.length + i.t.length > (j ? 320 : 240)) continue;
     cola(a, i.t); if (!a.c) a.c = i.c; its.splice(n, 1);
   }
 };
@@ -416,7 +424,7 @@ D.assunto = (d, o) => {
   if (!h || (!dado && (h.length > 40 || it.k === 'm' || !/^(["“‘(]+[\p{L}\d]|[\p{Lu}\d])/u.test(t)))) return;
   const r = raiz(h), l = raiz(t.slice(0, r.length > 1 ? 110 : 55)); // a linha já diz o assunto logo no começo? então não repete
   if (t.toLowerCase().includes(h.toLowerCase()) || (r.length && r.every(x => l.includes(x)))) return;
-  it.h = B.cap(h);
+  it.h = B.cap(B.sys.mundos && !/^mt_/.test(d.ev || '') ? B.sys.mundos.fala(h) : h);
 };
 
 // ======================================================================

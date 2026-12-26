@@ -517,7 +517,7 @@ AV.look = (p, o = {}) => {
     else if (jd && !baby && !x.r) { head = HEAD_ID[jid] ?? (BONE[jid] ? 'bone' : HEAD_CAT[jcat] || ''); uni = head ? 1 : 0; }
     if (!head && !baby) {
       if (G0.career && G0.career.music) head = 'phones';
-      else if (Array.isArray(G0.moments) && G0.moments.some(m => m.age === age && m.icon === '🎓')) head = 'grad';
+      else if (Array.isArray(G0.moments) && G0.moments.some(m => m.age === age && m.icon === '🎓' && /^(Formou-se|Se formou|Concluiu)/.test(m.t))) head = 'grad';
     }
     if (!head && royal) head = 'crown';
     if (!head && (G0.fame || 0) >= 60 && age >= 6) head = 'shades';

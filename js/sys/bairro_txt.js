@@ -115,10 +115,10 @@ X.SONHO = [
 X.E = {
   ca: { d: ['{A} e {B} se casaram. Eram da mesma rua, e a mudança foi feita a pé, em catorze viagens.', '{A} e {B} começaram a namorar. A rua soube antes {AB:dos dois|das duas}.', '{A} se casou com {B}, de três casas adiante. Agora a rua tem uma casa cheia e uma para alugar.'], h: '{A} se casou com {B}, da mesma rua.' },
   na: { d: ['Nasceu {F}, na casa {dA}. A rua se reuniu para decidir com quem parece.', 'Nasceu {F}, na casa {dA}. Chora às três, às quatro e às cinco. A rua acompanha.'], h: 'Nasceu {F}.' },
-  mo: { d: ['{A} morreu numa terça. Na quarta, a calçada {A:dele|dela} amanheceu varrida. Ninguém assumiu.', 'Morreu {A}, aos {n} anos. O portão ficou aberto uma semana, e a rua não teve coragem de fechar.', 'Morreu {A}. No velório, faltou cadeira e sobrou história.'], h: '{A} morreu, aos {n}.' },
+  mo: { d: ['{A} morreu numa terça. Na quarta, a calçada {A:dele|dela} amanheceu varrida. A vassoura estava na casa de alguém.', 'Morreu {A}, aos {n} anos. O portão ficou aberto uma semana, e a rua não teve coragem de fechar.', 'Morreu {A}. No velório, faltou cadeira e sobrou história.'], h: '{A} morreu, aos {n}.' },
   he: { d: ['{A} morreu, e {L} ficou para {F}, que {S}.', 'Quem abre {L} agora é {F}, que {S}. {A} morreu em {n}.'], h: '{L} ficou para {F}, que {S}.' },
   ap: { d: ['{A} se aposentou e deixou {L} com {F}, que {S}. Vai lá todo dia conferir.', 'Agora quem cuida {dL} é {F}, que {S}. {A} se aposentou e ganhou uma cadeira ao lado do caixa.'], h: '{A} se aposentou. {L} ficou com {F}, que {S}.' },
-  fe: { d: ['Fecharam {L}. O papel na porta diz "volto já".', 'Fecharam {L}. Três pessoas empurraram a porta na mesma manhã.', 'Fecharam {L}. A rua descobriu que comprava pouco e gostava muito.'], h: 'Fechou. O papel na porta dizia "volto já".' },
+  fe: { d: ['Fecharam {L}. O papel na porta diz "volto já".', 'Fecharam {L}. Teve gente empurrando a porta a manhã toda.', 'Fecharam {L}. A rua descobriu que comprava pouco e gostava muito.'], h: 'Fechou. O papel na porta dizia "volto já".' },
   ab: { d: ['Abriu {N} onde era {L}. A rua continua dizendo que vai {aL}.', 'Onde era {L}, agora é {N}. Já entraram perguntando pelo de sempre.'], h: 'Virou {N}. A rua ainda chama pelo nome antigo.' },
   mu: { d: ['Chegou gente nova na casa que era {dA}: {F} e onze caixas escrito "frágil".', '{F} se mudou para a casa que era {dA}. No primeiro dia, já sabiam o signo {F:dele|dela}.'], h: '{F} veio morar aqui.' },
   pr: { d: ['Derrubaram a casa {dA}. Vão subir nove andares e dar o nome de {N}.', 'A casa {dA} virou tapume. O desenho no tapume tem gente magra e árvore grande.'], h: 'Derrubaram a casa. Subiu o {N}.' },
@@ -126,8 +126,8 @@ X.E = {
   mb: { d: ['{A} morreu. {B}, que não falava com {A:ele|ela} por causa {dabriga}, levou a maior coroa.', 'Morreu {A}. {B}, da briga da rua, foi ao velório, sentou na última fileira e saiu depois de todo mundo.'], h: '{A} morreu. {B} levou a maior coroa.' },
   cb: { d: ['{A} e {B} se casaram. São {AB:os dois|as duas} {dabriga}. A rua devolveu o dinheiro das apostas.'], h: '{A} se casou com {B}. Sim, por causa {dabriga}.' },
   cf: { d: ['{A} e {B} se casaram, muitos anos depois da primeira tentativa. Colaram a foto.'], h: '{A} e {B} se casaram e colaram a foto.' },
-  cn: { d: ['{D}, o cachorro de todos, morreu de velho no sol. A rua plantou uma flor sem combinar de quem era o vaso.', '{D} não apareceu para o café em nenhuma das cinco casas. A rua inteira guardou o pote.'], h: '' },
-  cv: { d: ['Apareceu outro cachorro na rua. A votação do nome durou três noites, e ele atende por {D}.', 'Tem cachorro novo na rua. Cada casa deu um nome. Ele atende por {D}, que era o da casa com carne.'], h: '' },
+  cn: { d: ['{D}, o cachorro de todos, morreu de velho no sol. A rua plantou uma flor sem combinar de quem era o vaso.', '{D} não apareceu para o café em nenhuma das cinco casas. As cinco guardaram o pote.'], h: '' },
+  cv: { d: ['Apareceu outro cachorro na rua. A votação do nome foi para o segundo turno, e ele atende por {D}.', 'Tem cachorro novo na rua. Cada casa deu um nome. Ele atende por {D}, que era o da casa com carne.'], h: '' },
   as: { d: [], h: 'Um assalto. Cada vizinho conta de um jeito.' },
   fi: { d: [], h: '{F} resolveu ficar.' }, vi: { d: ['Chegou um cartão de {F}, que cuidava {dL}: {S}.'], h: '{F} foi embora e {S}.' }, mi: { d: [], h: '' }
 };
@@ -147,7 +147,7 @@ X.BRIGA = {
   bolo: { n: 'a briga da receita', s: ['{A} levou um bolo para {B}. {B} mastigou e disse que aquela receita era da avó. Da avó de {B1}.', '{A} e {B} levaram o mesmo bolo para a mesma festa. Quem comeu de um não comeu do outro.', '{B} pôs um ingrediente secreto no bolo. {A} adivinhou em voz alta, no portão.'],
     f: 'A receita do bolo estava no verso da lata de fermento. {A} e {B} descobriram no mesmo dia e só contaram para você.', q: '{A} e {B} puseram dois pratos na sua frente. É o mesmo bolo. Só uma receita é a verdadeira.', m: ['Comer os dois até o fim', 'Você comeu os dois e pediu mais, dos dois. Fizeram um terceiro, {AB:juntos|juntas}, para tirar a dúvida.'] },
   folha: { n: 'a briga das folhas', s: ['A árvore fica na calçada {dB}. As folhas caem na calha {dA}.', '{A} juntou as folhas de um mês e devolveu {aB}, em sacos, com etiqueta.', '{B} varre as folhas de manhã. {A} diz que é para o lado errado.'],
-    f: '{A} anda varrendo a calçada {dB} também. Diz que é para não perder o costume.', q: '{A} apareceu com um saco de folhas. {B} apareceu com a foto da árvore em agosto, pelada, como álibi. {AB:Os dois|As duas} olharam para você.', m: ['Buscar uma vassoura', 'Você varreu as duas calçadas. {AB:Os dois|As duas} apontaram onde faltou, e nisso concordaram.'] },
+    f: '{A} anda varrendo a calçada {dB} também. Diz que é para não perder o costume.', q: '{A} apareceu com um saco de folhas. {B} apareceu com a foto da árvore em agosto, pelada, como álibi. Você ficou de juiz.', m: ['Buscar uma vassoura', 'Você varreu as duas calçadas. {AB:Os dois|As duas} apontaram onde faltou, e nisso concordaram.'] },
   som: { n: 'a briga do ensaio', s: ['{A} comprou um trompete.', '{B} bate na parede quando {A} ensaia. {A} acha que é acompanhamento.', '{B} começou a bater na parede no ritmo certo. {A} não comentou, mas espera a entrada.'],
     f: '{A} e {B} tocaram na calçada, {AB:juntos|juntas}. A rua pediu silêncio. {AB:Eles|Elas} entenderam bis.', q: '{A} ensaia trompete às seis. {B} dorme às seis. {AB:Os dois|As duas} bateram na sua porta às seis e dez.', m: ['Pedir uma música só', '{A} tocou uma só, inteira, sem errar. {B} disse da janela que essa podia.'] }
 };
@@ -159,7 +159,7 @@ X.SEG = {
   fiado: { p: ['O fiado {dV} no caderno {dL} apareceu pago. {V} não sabe por quem.', 'Pagaram de novo o fiado {dV}. Em dinheiro trocado, dentro de um envelope.', 'O envelope do fiado {dV} tem cheiro de {pista}.'],
     v: 'Você viu {W} passar {nL} com um envelope. É {W} quem paga o fiado {dV} há anos. {WV:Os dois|As duas} não se falam desde uma discussão de portão.',
     g: 'Você guardou. {W} te cumprimenta com a cabeça, um pouco mais devagar que os outros.', c: 'Você contou para {V}. {V} ficou um tempo olhando a parede. No dia seguinte, tinha um bolo no portão {dW}, sem bilhete.' },
-  pao: { need: 'pad', p: ['Um caminhão sem nome parou atrás {dL} às quatro da manhã.', 'O pão de queijo {dL} é receita de família. {W} muda de assunto quando perguntam de qual família.', 'Caiu um papel do lixo {dL}: "manter a dezoito graus negativos".'],
+  pao: { need: 'pad', p: ['Um caminhão sem nome parou atrás {dL} antes de clarear.', 'O pão de queijo {dL} é receita de família. {W} muda de assunto quando perguntam de qual família.', 'Caiu um papel do lixo {dL}: "manter a dezoito graus negativos".'],
     v: 'A porta dos fundos {dL} estava aberta. O famoso pão de queijo da família chega congelado, em caixa de cinco quilos. {W} viu que você viu.',
     g: 'Você não falou nada. O seu pão de queijo passou a vir em dobro.', c: 'A rua soube. Durante uma semana, todos torceram o nariz. Na outra, a fila voltou: era bom do mesmo jeito.' },
   lote: { p: ['{W} trocou a campainha. Por uma igual, só que nova.', '{W} viajou por um mês e disse que foi ao dentista.', '{W} deu gorjeta para o carteiro. O carteiro voltou para devolver.'],
@@ -167,7 +167,7 @@ X.SEG = {
     g: 'Você guardou. Uma vez por mês, vocês se olham e falam do preço do tomate.', c: 'A rua soube na sexta. No sábado, {W} descobriu onze primos.' },
   foto: { p: ['Na sala {dW} tem uma foto com alguém recortado.', '{W} pergunta pela saúde {dV} e finge que é por educação.', 'Todo dia dez de maio, {W} e {V} fecham a janela no mesmo horário.'],
     v: 'A pessoa recortada na foto da sala {dW} é {V}. O noivado durou um ano e quatro meses. Cada lado ficou com metade da foto.',
-    g: 'Você guardou. A foto {dW} agora fica virada para a rua.', c: 'Você contou no lugar errado, e a rua inteira passou a deixar {WV:os dois sozinhos|as duas sozinhas} na fila. Hoje {WV:eles|elas} conversam. Sobre a fila.' },
+    g: 'Você guardou. A foto {dW} agora fica virada para a rua.', c: 'Você contou no lugar errado, e a rua passou a deixar {WV:os dois sozinhos|as duas sozinhas} na fila. Hoje {WV:eles|elas} conversam. Sobre a fila.' },
   casa: { p: ['Na casa {dW}, a luz do quarto dos fundos acende às nove, todo dia, e apaga às dez.', '{W} compra comida para dois. {W} mora só.', 'Das nove às dez, quem passa na calçada {dW} ouve alguém ler em voz alta.'],
     v: 'Você passou às nove e a janela estava aberta. {W} lê em voz alta toda noite, para o telefone. Do outro lado da linha, a irmã {A0} não enxerga mais.',
     g: 'Você guardou. Às nove, você passou a desligar a televisão. A leitura é boa.', c: 'A rua soube. Às nove da noite, agora, tem gente sentada na calçada {dW}. {W} lê mais alto e não comenta.' },
@@ -186,7 +186,7 @@ X.OITO = {
     r: 'Você subiu no muro e mexeu em {letras} da placa. A {R0} agora é {R1}. {D}, o cachorro de todos, viu.',
     e: ['Chegou uma carta endereçada à {R1}. Chegou certo.', 'A prefeitura trocou a placa da sua rua de infância. A nova diz {R1}, em letra oficial.'],
     v: 'A placa da esquina é nova, de metal, com o brasão da prefeitura: {R1}. Embaixo, em letra menor: "nome tradicional". Você tinha {i8} anos e um canetão.',
-    f: 'Uma pesquisadora da prefeitura quer saber de onde vem o nome {R1}. A rua inteira apontou para a sua janela, porque você é quem mora aqui há mais tempo.',
+    f: 'Uma pesquisadora da prefeitura quer saber de onde vem o nome {R1}. Apontaram para a sua janela, porque você é quem mora aqui há mais tempo.',
     m: ['Voltar à noite com um canetão', 'Você esperou escurecer e subiu no muro com muito mais cuidado do que da outra vez. Pôs um acento onde não precisava. Deve levar uns vinte anos.'],
     c: '{Z} não acreditou que foi você. Você pediu um papel e escreveu o nome com a mesma letra torta. {Z} acreditou.',
     q: 'Você perguntou de onde veio o nome. {Z} contou uma história de 1910, com uma princesa. Era ótima. Você não corrigiu.',
@@ -243,8 +243,8 @@ X.OITO = {
     z: "Na {R}, o barbante continua esticado entre as duas janelas.",
     t: 'O seu telefone de lata. A linha está muda, mas está esticada.', h: 'Na rua onde {P} cresceu, um barbante liga duas janelas. Você encostou o ouvido na lata. Alguém perguntou por {P}, pelo apelido.' },
   tenis: { ic: '👟', b: 'Jogar o tênis no fio', mem: 'Jogou o tênis no fio da rua, aos {i8} anos',
-    r: 'Você errou três vezes. Na quarta, o par se enrolou no fio e ficou. Você voltou para casa de meia e disse que não sabia de nada.',
-    e: ['Apareceu outro par de tênis no fio da rua. O seu tem companhia.', 'Na sua rua de infância, quem faz {i8} anos joga um par de tênis no fio. São onze pares. Ninguém sabe quem começou.'],
+    r: 'Você errou, errou e errou. Aí o par se enrolou no fio e ficou. Você voltou para casa de meia e disse que não sabia de nada.',
+    e: ['Apareceu outro par de tênis no fio da rua. O seu tem companhia.', 'Na sua rua de infância, quem faz {i8} anos joga um par de tênis no fio. São onze pares. O mais antigo ainda é de lona.'],
     v: 'Enterraram os fios da cidade inteira e deixaram este. Tem uns trinta pares de tênis nele. O primeiro, já sem cor, é o seu. Embaixo, uma criança amarrava um cadarço no outro.',
     f: 'Vão enterrar os fios da cidade. O eletricista contou trinta pares de tênis neste e veio perguntar se pode cortar.',
     m: ['Tirar os sapatos', 'Você jogou os seus sapatos no fio. Enrolou de primeira. São {n} anos de experiência. Voltou para casa de meia.'],
@@ -302,7 +302,7 @@ X.CAO_T = ['{D} não é de ninguém e janta em quatro casas.', '{D} acompanha to
 X.ARV_T = [['O toco da árvore. Virou banco, mesa e, uma vez, palco.'], ['A árvore da rua. Já segurou pipa, faixa e um primo de alguém.', 'A árvore da rua. A sombra das três é disputada.'], ['A muda que você plantou. Já pensa que é árvore.'], ['A árvore que você não deixou cortar. O jardineiro cumprimenta.']];
 
 // ======================================================================
-X.OITO_T = ['São três da tarde e a rua está dormindo. Você tem {i8} anos e nenhum plano.', 'Os adultos da rua estão dentro de casa, com o ventilador ligado. Você tem {i8} anos e a tarde inteira.', 'Você tem {i8} anos. A rua está vazia até as quatro, e a lição pode esperar até domingo à noite.'];
+X.OITO_T = ['É depois do almoço e a rua está dormindo. Você tem {i8} anos e nenhum plano.', 'Os adultos da rua estão dentro de casa, com o ventilador ligado. Você tem {i8} anos e nada marcado até o jantar.', 'Você tem {i8} anos. A rua está vazia até as quatro, e a lição pode esperar até domingo à noite.'];
 
 // ======================================================================
 // A RUA REPARA NA SUA VIDA (linha que entra no lugar de uma morna)

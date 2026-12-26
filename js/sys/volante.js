@@ -99,7 +99,7 @@ const cnhFlow = async () => {
   st.pais = G.country; st.venc = false; st.renY = G.year + (G.me.age >= 70 ? 3 : 5);
   B.memory('Tirou a carteira de motorista', '🪪');
   B.stat('hap', 8);
-  return { t: pick('vl_aprovado', [`Aprovad${B.o()}! Primeira coisa: buzinar sem motivo.`, 'O examinador assinou sem tirar os olhos da prancheta. Você ganhou uma carteira e um sorriso bobo que durou a semana inteira.', `Carteira na mão, aos ${B.age()} anos. A partir de hoje, você é oficialmente mais um problema do trânsito.`]), icon: '🪪', c: 'good', confetti: true };
+  return { t: pick('vl_aprovado', [`Aprovad${B.o()}! Primeira coisa: buzinar sem motivo.`, 'O examinador assinou sem tirar os olhos da prancheta. Você ganhou uma carteira e um sorriso bobo que durou até a primeira baliza.', `Carteira na mão, aos ${B.age()} anos. A partir de hoje, você é oficialmente mais um problema do trânsito.`]), icon: '🪪', c: 'good', confetti: true };
 };
 const origLicense = X.license;
 X.license = async l => (l && l.k === 'carro') ? cnhFlow() : origLicense(l);
@@ -328,7 +328,7 @@ const tour = x => UI().act(() => {
     const s = !!L[k];
     if (!B.chance(s ? 0.6 : 0.3)) {
       B.stat('hap', 2);
-      return { t: s ? 'Você dirigiu com a carteira suspensa e nenhuma blitz apareceu. Desta vez.' : pick('vl_sorte_t', ['Você deu uma volta sem carteira e teve sorte. Sorte também é uma forma de habilitação.', 'Volta sem carteira e sem blitz. O coração foi na boca o caminho inteiro.']), icon: x.icon, c: '' };
+      return { t: s ? 'Você dirigiu com a carteira suspensa e nenhuma blitz apareceu. Desta vez.' : pick('vl_sorte_t', ['Você deu uma volta sem carteira e teve sorte. Sorte também é uma forma de habilitação.', 'Volta sem carteira e sem blitz. O coração foi na boca até a garagem.']), icon: x.icon, c: '' };
     }
     const v = B.price(880); B.money(-v);
     x.vlPatio = G.year; S().blitz = (S().blitz || 0) + 1;
@@ -370,7 +370,7 @@ B.on('year', G => {
   if (!temCnh(G)) st.venc = false;
   else if (G.me.age >= 70 && !st.venc && (st.renY == null || G.year >= st.renY)) {
     st.venc = true; st.vc = (st.vc || 0) + 1;
-    B.log(st.vc === 1 ? `Aos ${G.me.age} anos, a carteira venceu: depois dos 70, a renovação pede exame médico a cada três anos (Bens → Minha carteira).` : 'A carteira venceu de novo. Hora de mais um exame médico (Bens → Minha carteira).', 'bad');
+    B.log(st.vc === 1 ? B.freshPick('vl_70', [`Aos ${G.me.age} anos, a carteira venceu: depois dos 70, a renovação pede exame médico a cada três anos (Bens → Minha carteira).`]) : 'A carteira venceu de novo. Hora de mais um exame médico (Bens → Minha carteira).', 'bad');
   }
   const car = veics(G)[0];
   if (car && G.country === 'BR' && !G.prison && !B.away() && B.chance(0.12)) {

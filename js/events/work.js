@@ -25,7 +25,7 @@ const INFORMAL = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app
 const OFFICE_CATS = ['Escritório', 'Finanças', 'Tecnologia', 'Comunicação', 'Engenharia', 'Jurídico', 'Serviço público', 'Ciência'];
 const OFFICE_IDS = new Set(['estagiario', 'jovem_aprendiz', 'analista_logistica', 'curador_museu', 'designer', 'tecnico_seguranca', 'professor_universitario']);
 const NOT_OFFICE = new Set(['carteiro', 'instalador_internet', 'astronauta', 'delegado', 'suporte_ti', 'cerimonialista', 'operador_drone', 'arqueologo']);
-const firma = G => !!G.job && !INFORMAL.has(G.job.id) && !/^ml_/.test(G.job.id); // quartel não é firma: sem greve, crachá, RH ou PLR
+const firma = G => !!G.job && !G.job.cx && !INFORMAL.has(G.job.id) && !/^ml_/.test(G.job.id); // quartel não é firma: sem greve, crachá, RH ou PLR
 const office = G => firma(G) && !NOT_OFFICE.has(G.job.id) && (OFFICE_CATS.includes(cat(G)) || OFFICE_IDS.has(G.job.id) || !!G.job.custom);
 const pt = G => { const d = def(G); return !!(d && d.pt); };
 const concurso = G => { const d = def(G); return !!(d && d.concurso); };

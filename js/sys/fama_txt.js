@@ -35,7 +35,7 @@ X.RUA = {
   rb: [() => 'No mercado, uma senhora te segurou pelo braço: “votei em você do telefone da firma, dezenove vezes”. Foi a primeira vez que te reconheceram na rua.'],
   ob: [() => 'Um motorista baixou o vidro e gritou o seu nome, seguido da modalidade errada. Foi a primeira vez que te reconheceram na rua.'],
   re: [() => 'Na farmácia, alguém disse o seu nome de usuário em voz alta, com o número do final. Você virou. Foi a primeira vez que te reconheceram na rua.'],
-  qq: [() => 'Um homem te chamou pelo nome completo na calçada e disse que admirava muito o seu trabalho. Depois entregou uma cobrança. Mesmo assim, foi a primeira vez que te reconheceram na rua.',
+  qq: [() => B.age() < 16 ? 'Uma senhora te chamou pelo nome completo no mercado e pediu uma foto. Quem tirou foi a sua família, e saiu o dedo. Foi a primeira vez que te reconheceram na rua.' : 'Um homem te chamou pelo nome completo na calçada e disse que admirava muito o seu trabalho. Depois entregou uma cobrança. Mesmo assim, foi a primeira vez que te reconheceram na rua.',
     () => 'Duas moças cochicharam no elevador, e você ouviu o seu nome entre o quarto e o quinto andar. Foi a primeira vez que te reconheceram. Você desceu no andar errado.']
 };
 
@@ -107,7 +107,7 @@ X.FA1 = [
 X.PROF = {
   enf: [x => `No posto, quem mediu a sua pressão foi ${x.F.n}, ${g2(x.F, 'o das cartas', 'a das cartas')}. Anotou doze por oito e não disse nada. A mão tremia. A sua, não.`, 'Medi a sua pressão. Doze por oito. Não falei nada e guardei a luva.', ['enfermeiro', 'enfermeira']],
   cart: [x => `${x.F.n}, ${g2(x.F, 'o das cartas', 'a das cartas')}, agora trabalha num cartório. Reconheceu a sua firma e disse que reconheceria em qualquer lugar.`, 'Reconheci a sua firma no cartório. Eu reconheceria em qualquer lugar.', ['escrevente de cartório', 'escrevente de cartório']],
-  prof: [x => `${x.F.n}, ${g2(x.F, 'o das cartas', 'a das cartas')}, virou ${g2(x.F, 'professor', 'professora')} e pôs você numa prova. Ninguém acertou a questão. ${x.F.E} te mandou uma cópia, com pedido de desculpas em nome da turma.`, 'Pus você numa prova. Ninguém acertou. Dei o ponto para todo mundo.', ['professor', 'professora']],
+  prof: [x => `${x.F.n}, ${g2(x.F, 'o das cartas', 'a das cartas')}, virou ${g2(x.F, 'professor', 'professora')} e pôs você numa prova. A questão derrubou a sala. ${x.F.E} te mandou uma cópia, com pedido de desculpas em nome da turma.`, 'Pus você numa prova. Ninguém acertou. Dei o ponto para todo mundo.', ['professor', 'professora']],
   mot: [x => `Você entrou num ônibus e ${g2(x.F, 'o motorista', 'a motorista')} esqueceu de fechar a porta. Era ${x.F.n}, ${g2(x.F, 'o das cartas', 'a das cartas')}. Nunca passaram num buraco com tanto cuidado.`, 'Você entrou no meu ônibus. Desviei de todos os buracos, até dos que ainda não existiam.', ['motorista de ônibus', 'motorista de ônibus']]
 };
 const g2 = (p, m, f) => (p && p.g === 'f' ? f : m);
@@ -290,12 +290,12 @@ X.GESTO = {
 X.TAIL = ['Eu ia pedir uma foto. Desisti, para não atrapalhar.', 'Eu estava do outro lado da rua, com uma melancia.', 'Não contei para ninguém. Estou contando para o caderno.', 'Eu tinha ido visitar uma tia. Vi tudo da janela.', 'Quem me contou não sabia que era você.'];
 // quem não fez nenhum gesto desses ainda tem um segredo com o fã
 X.SANTV = [
-  t => `Na televisão, perguntaram o seu prato preferido. Você disse risoto. Eu sei que é ${t}. Não contei para ninguém.`,
+  t => `Na televisão, perguntaram o seu prato preferido. Você disse risoto. Eu sei que é ${t}. Guardei comigo.`,
   t => `Uma revista fotografou a sua geladeira. Falaram muito da fruta cortada. Atrás dela, num pires, eu vi: ${t}. Não escrevi para a revista.`,
   t => `Numa rodoviária, você abriu um papel-alumínio em cima da mala. Era ${t}. Você comeu de olho fechado. Eu virei para o outro lado, para não apressar.`
 ];
 X.PELO = p => `Todo mundo comentou o seu casaco. Eu vi o pelo de ${p} na manga esquerda. Você também viu, e não limpou.`;
-X.PEQ = t => `Ninguém filmou, então eu anoto: você ${t}.`;
+X.PEQ = t => `Faltou quem filmasse, então eu anoto: você ${t}.`;
 
 // ======================================================================
 // O CADERNO: uma linha por década, na letra de quem acompanhou
@@ -320,5 +320,5 @@ X.CDZ = ['Está tudo igual por aqui. Guardei a caneta daquele dia. Ainda falha.'
 X.FIM = [['Hoje eu vim. A fila dava a volta. Fiquei no fim, para demorar.', 'Hoje eu vim. Na porta perguntaram se eu era da família. Demorei para responder, e me deixaram entrar.'], ['Hoje eu vim. Tinha lugar na frente. Sentei atrás, que é o meu lugar.', 'Hoje eu vim. Perguntaram de onde eu conhecia você. De uma carta, eu disse.']];
 X.FIMK = f => `Esta linha é ${g2(f.k, 'do', 'da')} ${f.k.n}. Vim no lugar ${g2(f, 'dele', 'dela')}. Provei o sanduíche. É bom mesmo.`;
 // o que a rua faz quando você passa
-X.HOJE = f => (f >= 85 ? 'Não dá para comprar pão.' : f >= 60 ? 'Param você na rua.' : f >= 40 ? 'Viram a cabeça quando você passa.' : f >= 20 ? 'De vez em quando, alguém acha que te conhece de algum lugar.' : 'Ninguém olha duas vezes. Dá para tomar um sorvete.');
+X.HOJE = f => (f >= 85 ? 'Não dá para comprar pão.' : f >= 60 ? 'Param você na rua.' : f >= 40 ? 'Viram a cabeça quando você passa.' : f >= 20 ? 'De vez em quando, alguém acha que te conhece de algum lugar.' : 'Passa batido. Dá para tomar um sorvete.');
 })();

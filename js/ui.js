@@ -53,7 +53,7 @@ UI.toast = (text, icon = '', cls = '') => {
   t.className = 'toast ' + cls;
   t.innerHTML = (icon ? `<span class="te">${icon}</span>` : '') + `<span>${esc(text)}</span>`;
   const box = $('toasts'); box.appendChild(t); while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, cls === 'ach' ? 3200 : 2200);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, cls === 'ach' ? 3200 : B.clamp(String(text).length * 55, 2200, 5000)); // frase comprida fica o tempo de ler
 };
 
 // ---------- listas ----------
@@ -66,7 +66,7 @@ UI.items = (items, fns) => items.map(it => {
   if (it.empty) return `<p class="empty">${esc(it.empty)}</p>`;
   if (it.h) return `<div class="sec"><span>${esc(it.h)}</span>${it.r ? `<span>${esc(it.r)}</span>` : ''}</div>`;
   if (it.seg) return `<div class="aj${it.mark ? ' mark' : ''}"><span class="ri">${it.icon || '•'}</span><span class="aj-t"><b>${esc(it.t)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}</span><div class="seg" role="group" aria-label="${esc(it.t)}">${it.seg.map(x => `<button data-i="${fns.push(x.fn) - 1}" aria-pressed="${!!x.on}"${x.on ? ' class="on"' : ''}>${esc(x.t)}</button>`).join('')}</div></div>`; // opções lado a lado
-  if (it.tiles) return `<div class="grid2">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}${x.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1" aria-disabled="true"'}><span class="te" aria-hidden="true">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
+  if (it.tiles) return `<div class="grid2${it.cls ? ' ' + it.cls : ''}">${it.tiles.map(x => { const i = x.fn && (!x.dis || x.peek) ? fns.push(x.fn) - 1 : -1; return `<button class="tile${x.dis ? ' dis' : ''}${x.mark ? ' mark' : ''}" ${i >= 0 ? `data-i="${i}"` : 'tabindex="-1" aria-disabled="true"'}><span class="te" aria-hidden="true">${x.icon}</span>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`; }).join('')}</div>`;
   const i = it.fn && (!it.dis || it.peek) ? fns.push(it.fn) - 1 : -1;
   const ic = it.av ? B.avatar(it.av) : (it.icon || '•');
   const meter = it.meter ? `<div class="mb"><i style="width:${B.clamp(it.meter.v)}%;background:${it.meter.c || barColor(it.meter.v)}"></i></div><span class="so-voz">, ${Math.round(B.clamp(it.meter.v))}%</span>` : '';
@@ -124,7 +124,7 @@ function drawSheet(anim, lugar) {
   const body = $('sheetBody');
   const st = anim ? 0 : body.scrollTop, foco = !anim && body.contains(document.activeElement) ? [...body.querySelectorAll('button,input,select')].indexOf(document.activeElement) : -1;
   body._fns = [];
-  const html = (view.top || '') + UI.items(view.items || [], body._fns) + (view.bottom || '');
+  const topo = UI.topo || (h => h), html = topo(view.top || '', view) + UI.items(view.items || [], body._fns) + topo(view.bottom || '', view); // topo: a língua do mundo torto
   body.classList.toggle('leve', !!anim && !lugar && SH.stack.length < 2 && !/ mark"/.test(html)); // menu principal: as linhas lá de baixo só são desenhadas quando a rolagem chega perto (nas telas de dentro não compensou)
   body.innerHTML = html;
   body.classList.remove('anim'); if (anim) { void body.offsetWidth; body.classList.add('anim'); }
@@ -165,6 +165,7 @@ function nextModal() {
     const chs = idx.length ? idx.map(i => all[i]) : [{ t: 'OK' }];
     card.innerHTML = `${ico ? `<div class="m-ico">${ico}</div>` : ''}${d.title ? `<h3 class="m-t" id="mTit">${esc(d.title)}</h3>` : ''}<div class="m-x${isRes ? ' res' : ''}" id="mTxt">${d.html || esc(d.text || '')}</div>${d.input ? `<input class="m-in" id="mIn" maxlength="${d.max || 24}" value="${esc(d.value || '')}" placeholder="${esc(d.placeholder || '')}" aria-label="${esc(d.title || 'Resposta')}">` : ''}<div class="m-ch">${chs.map((c, i) => `<button class="btn ${c.cls || (i === 0 && chs.length > 1 && !d.plain ? 'dark' : i === 0 ? 'primary' : '')}" data-c="${i}">${esc(c.t)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</button>`).join('')}</div>`;
     card.setAttribute('aria-labelledby', d.title ? 'mTit' : 'mTxt'); mudou = performance.now();
+    if (UI.aoDesenhar) UI.aoDesenhar(d, isRes, m, card); // de quem é a vez (js/sys/roda_tela.js)
     requestAnimationFrame(() => { if (closed) return; card.scrollTop = 0; if (m.classList.contains('on')) foca(); temMais(); }); // rolagem, foco e medida juntos, antes de pintar
     const inp = card.querySelector('#mIn');
     if (inp) { setTimeout(() => inp.focus(), 50); inp.addEventListener('keydown', e => { if (e.key === 'Enter') card.querySelector('[data-c="0"]').click(); }); }
@@ -173,10 +174,10 @@ function nextModal() {
       B.sfx('tap');
       const c = chs[+b.dataset.c];
       const oi = idx.length ? idx[+b.dataset.c] : 0;
-      if (d.input) return close(+b.dataset.c === 0 ? inp.value.trim() : null);
+      if (d.input) return close(+b.dataset.c === 0 ? (d.max > 1000 ? inp.value.trim() : B.digitado(inp.value, d.max)) : null); // max gigante: é o código de uma cópia
       if (c.fx) {
         card.querySelectorAll('button').forEach(x => x.disabled = true);
-        let r;
+        const G0 = B.G, m0 = G0 ? G0.money : 0; let r;
         try { r = c.fx(); if (r && r.then) { m.classList.remove('on'); mBusy = false; nextModal(); r = await r; while (mBusy) await new Promise(z => setTimeout(z, 50)); mBusy = true; m.classList.add('on'); } } catch (e) { console.error(e); mBusy = true; }
         if (r) {
           const o = typeof r === 'string' ? { t: r } : r;
@@ -184,7 +185,8 @@ function nextModal() {
           if (o.c && o.c.includes('good')) B.sfx('good'); else if (o.c && o.c.includes('bad')) B.sfx('bad');
           UI.render();
           if (o.next) { draw(o.next, false); return; }
-          draw({ icon: o.icon || d.icon, av: o.av || d.av, title: o.title || d.title, text: o.t, html: o.html, choices: [{ t: 'OK' }] }, true);
+          const din = noBolso(d, c, o, G0, m0);
+          draw({ icon: o.icon || d.icon, av: o.av || d.av, title: o.title || d.title, text: o.t, html: din ? (o.html || esc(o.t || '')) + din : o.html, choices: [{ t: 'OK' }] }, true);
           return;
         }
         UI.render();
@@ -195,6 +197,12 @@ function nextModal() {
   draw(def, !!def.res);
   m.classList.add('on'); m.setAttribute('aria-hidden', 'false');
 }
+// resposta que mexeu no bolso sem falar em valor: o cartão do resultado diz quanto
+const noBolso = (d, c, o, G, m0) => {
+  const v = G && G === B.G && !G.dead ? Math.round(G.money - m0) : 0;
+  const tx = [d.text, d.html, c.t, c.sub, o.t, o.html].join(' '), un = B.fmt(5).replace(/[\d\s.,]/g, ''); // un: a moeda deste mundo (batata, pão de queijo)
+  return !v || Math.abs(v) < B.price(300) || /R\$|\breais\b/.test(tx) || (un && tx.includes(un)) ? '' : `<span class="m-din">${v < 0 ? '−' : '+'} ${esc(B.fmt(Math.abs(v)))} na conta</span>`;
+};
 // popup no teclado: 1 a 9 escolhe, setas andam, Enter ou espaço fecha o que só tem um botão, Esc cancela
 const teclaModal = e => {
   const card = $('modalCard'), L = [...card.querySelectorAll('[data-c]')], a = document.activeElement, campo = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName), n = L.length;
@@ -209,13 +217,19 @@ UI.ask = (title, text, value = '', o = {}) => UI.modal(Object.assign({ icon: o.i
 UI.confirm = (title, text, yes = 'Sim', no = 'Cancelar', icon = '❓') => UI.modal({ icon, title, text, choices: [{ t: yes, cls: 'primary' }, { t: no }] }).then(i => i === 0);
 UI.info = (title, text, icon = 'ℹ️') => UI.modal({ icon, title, text, choices: [{ t: 'OK' }] });
 
-// o navegador ficou sem espaço para guardar a vida: avisa uma vez e entrega o código, que leva tudo para outro lugar
-let avisouEspaco = false;
+// o navegador ficou sem espaço para guardar a vida: avisa e entrega o código, que leva tudo para outro lugar. Enquanto nada for salvo, uma tarja fica na tela do jogo e reabre o aviso
+let avisouEspaco = false, tarja = null;
+const naConta = () => !!(B.cloud && B.cloud.ready && B.cloud.state === 'on');
+UI.tarja = () => {
+  const s = B.semEspaco === 'cheio' && !naConta(), e = document.getElementById('stats'), L = document.getElementById('log'); if (L) L.classList.toggle('semsv', s); if (!s) { if (tarja) tarja.remove(); tarja = null; return; } if (tarja || !e) return;
+  B.css('.semsalvar{flex:none;min-height:44px;margin:0 10px 6px;padding:6px 12px;border-radius:12px;background:var(--sun);color:var(--ink);font:700 14px/1.25 var(--f-b);text-wrap:balance}@media (orientation:landscape) and (max-height:500px){#scr-game>.semsalvar{grid-row:3;align-self:end;z-index:2}#scr-game>#log.semsv{margin-bottom:58px}}');
+  tarja = document.createElement('button'); tarja.className = 'semsalvar'; tarja.textContent = '💾 Esta vida não está sendo salva. Toque para guardar'; tarja.onclick = () => { avisouEspaco = false; UI.avisaEspaco('cheio'); }; e.before(tarja);
+};
 UI.avisaEspaco = (como, antes) => {
-  if (!como) { if (antes) UI.toast('Voltou a salvar neste aparelho.', '💾'); return; }
+  UI.tarja(); if (!como) { avisouEspaco = false; if (antes) UI.toast('Voltou a salvar neste aparelho.', '💾'); return; }
   if (como === 'resumo') { UI.toast('Pouco espaço no navegador: a vida foi salva com o diário resumido.', '💾'); return; }
   if (avisouEspaco) return; avisouEspaco = true;
-  const nuvem = !!(B.cloud && B.cloud.ready && B.cloud.state === 'on');
+  const nuvem = naConta();
   const copia = async () => ({ t: await B.sys.seguro.codigo() ? 'Código copiado. Cole num bloco de notas ou mande para você. Para voltar: Ajustes → Abrir uma cópia.' : 'Não deu para copiar por aqui. Tente em Ajustes → Guardar uma cópia.', nolog: true });
   setTimeout(() => UI.modal({ icon: '💾', title: 'O navegador não está salvando', text: nuvem ? 'Acabou o espaço deste navegador. A sua vida continua sendo guardada na sua conta, mas vale liberar espaço no aparelho.' : 'Acabou o espaço deste navegador, ou ele bloqueia salvar (acontece na aba anônima). Dá para continuar jogando, mas fechar a página perde o que veio depois do último save. Copie o código para não perder nada.', choices: [{ t: 'Copiar o código da vida', cls: 'primary', fx: copia }, { t: 'Agora não' }] }), 0);
 };
@@ -274,7 +288,7 @@ UI.render = () => {
   $('meAv').innerHTML = B.avatar(me);
   $('meName').textContent = B.name(me);
   $('meSub').textContent = `${B.anos(me.age).replace(" ", "\u00a0")}\u00a0· ${UI.status()}`;
-  const mo = $('meMoney'); mo.textContent = B.fmt(G.money); mo.classList.toggle('neg', G.money < 0);
+  const mo = $('meMoney'), din = G.money - (UI.segredo ? UI.segredo() : 0); mo.textContent = B.fmt(din); mo.classList.toggle('neg', din < 0); // UI.segredo: quanto ainda não foi contado (o comercial em invencao.js)
   // atributos
   const st = $('stats');
   const icons = { hap: '😊', hea: '❤️', int: '🧠', look: '✨' };
@@ -321,6 +335,7 @@ const oficios = G => {
   const c = G.career || {}, a = c.act, m = c.music, L = [];
   if (a && a.lvl >= 2 && G.year - (a.last || 0) <= 3) L.push(B.g('ator', 'atriz'));
   if (m && !m.kid && (m.label || m.fans >= 1e5 || (m.fans >= 1e4 && G.year - (m.rel || 0) <= 3))) L.push(B.g('cantor', 'cantora'));
+  if (B.sys.comedia && B.sys.comedia.ativo(G)) L.push('comediante');
   if (L.length === 1 && a && a.lvl >= 5 && L[0] === B.g('ator', 'atriz')) L.topo = B.g('Astro de Boboywood', 'Estrela de Boboywood');
   return L;
 };
@@ -359,9 +374,11 @@ let anoFixo = false;
 const topoDoAno = L => { const y = L.lastElementChild; if (y) L.scrollTop += y.getBoundingClientRect().top - L.getBoundingClientRect().top - 1; };
 const mostraLinha = L => { const u = L.querySelector('.yr:last-child .li:last-child'); if (!u) return; const f = u.getBoundingClientRect().bottom + 10 - L.getBoundingClientRect().bottom; if (f > 0) L.scrollTop += f; };
 // altura provável de um ano, para o navegador pular o que está fora da tela sem a rolagem dar saltos (regra .yr no css)
-const altura = b => b.items.reduce((s, it) => s + 6 + 22 * Math.ceil((String(it.t).length + (it.h ? it.h.length + 2 : 0)) / 42), 33);
+const NR = () => B.sys && B.sys.narrador && B.sys.narrador.li && B.sys.narrador; // linha contada por um narrador (it.nr, js/sys/narrador.js)
+const altura = b => b.items.reduce((s, it) => s + 6 + 22 * Math.ceil((it.nr && NR() ? NR().tam(it) : String(it.t).length + (it.h ? it.h.length + 2 : 0)) / 42), 33);
+const linhaHtml = it => { const h = `${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(B.sys && B.sys.hoje && B.sys.hoje.linha ? B.sys.hoje.linha(it) : it.t)}`; return it.nr && NR() ? NR().li(it, h) : h; };
 const anoHtml = (b, D, n, novas, m = D ? D.mel(b, n + b.items.length > novas) : -1) => `<div class="yr${m < 0 ? '' : ' dob'}" style="--h:${m < 0 ? altura(b) : 97}px"><div class="yr-h" role="button" tabindex="0" aria-expanded="${m < 0}"><b>${b.age === 0 ? 'Nascimento' : B.anos(b.age)}</b><small data-n="${b.items.length - 1}">${b.year}</small></div>`
-  + b.items.map((it, i) => `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n + i >= novas ? ' new' : ''}${i === m ? ' mel' : ''}">${it.h ? `<b class="li-h">${esc(it.h)}${/[?…]$/.test(it.h) ? '' : '.'}</b> ` : ''}${esc(it.t)}</div>`).join('') + '</div>';
+  + b.items.map((it, i) => `<div class="li ${it.c || ''}${D ? D.cls(b.items, i) : ''}${n + i >= novas ? ' new' : ''}${i === m ? ' mel' : ''}${it.nr && NR() ? ' nr' : ''}">${linhaHtml(it)}</div>`).join('') + '</div>';
 // só redesenha o ano que mudou: refazer a vida inteira a cada linha custava mais que todo o resto do +1 ano
 let rolando = null; // rolagem do diário marcada para o próximo quadro: { y: onde estava, f: o que fazer }
 function renderLog(y0) {
@@ -378,7 +395,7 @@ function renderLog(y0) {
   anos.log = G.log;
   let n = 0;
   for (const b of G.log) {
-    const v = [n + b.items.length > novas]; for (const it of b.items) v.push(it.t, it.c, it.k, it.h);
+    const v = [n + b.items.length > novas]; for (const it of b.items) v.push(it.t, it.c, it.k, it.h, it.nr && it.nr[1]);
     const e = ant && ant.get(b);
     if (e && !v[0] && v.length === e.v.length && v.every((x, i) => x === e.v[i])) anos.set(b, e);
     else { const x = { v, el: null }; anos.set(b, x); muda.push([x, anoHtml(b, D, n, novas), e]); }
@@ -473,7 +490,8 @@ UI.age = async e => {
   anoFixo = true; // até o último popup do ano (UI.pump desliga)
   if (!B.umAno) B.ageUp(); else if (!B.umAno(() => UI.age())) { anoFixo = false; return; }
   UI.render();
-  UI.pump();
+  const fim = UI.pump();
+  if (!B.meta.tut && G.me.age > 2 && fim) fim.then(() => { if (B.G === G && !G.dead && !UI.sheetOpen() && UI.cur === 'game') B.sys.dreams.tutorial(); }); // as dicas ficam para depois do berço, no fim de um ano
 };
 
 })();

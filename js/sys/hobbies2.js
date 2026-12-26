@@ -305,6 +305,9 @@ const blockReason = k => {
 const canEnter = k => B.age() >= MIN_AGE && avail(k) >= 0 && !blockReason(k);
 const freeSlots = () => Math.max(0, MAX_Y - B.used('hb_tot'));
 const consume = k => { B.limit('hb_' + k, 1); B.limit('hb_tot', MAX_Y); st().n++; };
+// quem vive disso não recebe convite de amador: a estrela da música no karaokê do bairro, o craque na várzea
+const PRO = { futebol: c => !!(c.fb && c.fb.stage && c.fb.stage !== 'base'), canto: c => !!(c.music && c.music.fans >= 1e5), violao: c => !!(c.music && c.music.fans >= 1e5), atuacao: c => !!(c.act && c.act.lvl >= 3) };
+const convida = k => canEnter(k) && !(PRO[k] && PRO[k](B.G.career || {}));
 const bestHobby = (filter, minSkill = 1) => KEYS.filter(k => B.skill(k) >= minSkill && (!filter || filter(k))).sort((a, b) => B.skill(b) - B.skill(a))[0] || null;
 
 // rival de torneio (não é NPC: só um nome que volta todo ano)
@@ -607,9 +610,9 @@ const pickTrophy = (filter) => { const l = trophies().filter(t => !filter || fil
 // 1. convite para torneio (com vaga direta às vezes)
 B.ev({
   id: 'hb_convite', min: 7, max: 85, p: 0.06, once: false,
-  cond: G => okG(G) && (!G.hb || G.hb.cvY !== G.year - 1) && KEYS.some(k => B.skill(k) && canEnter(k)),
+  cond: G => okG(G) && (!G.hb || G.hb.cvY !== G.year - 1) && KEYS.some(k => B.skill(k) && convida(k)),
   setup: G => {
-    const k = bestHobby(canEnter); if (!k) return null;
+    const k = bestHobby(convida); if (!k) return null;
     const cat = catOf(G.me.age), base = avail(k, cat), L = Math.min(maxBySkill(k, cat), base + (B.chance(0.5) ? 1 : 0));
     st().cvY = G.year;
     return { k, L, wild: L > base };
@@ -648,17 +651,17 @@ B.ev({
 // 3. trapaça do adversário
 B.ev({
   id: 'hb_trapaca', min: 9, max: 85, p: 0.04,
-  cond: G => okG(G) && KEYS.some(k => CHEAT[k] && B.skill(k) && canEnter(k)),
-  setup: G => { const k = bestHobby(x => CHEAT[x] && canEnter(x)); return k ? { k, L: avail(k) } : null; },
+  cond: G => okG(G) && KEYS.some(k => CHEAT[k] && B.skill(k) && convida(k)),
+  setup: G => { const k = bestHobby(x => CHEAT[x] && convida(x)); return k ? { k, L: avail(k) } : null; },
   icon: '🕵️', title: 'Tem trapaça nesse torneio',
-  text: (G, c) => `Você se inscreveu ${em(tn(c.k, c.L))} e, na final, percebeu que o adversário estava competindo ${CHEAT[c.k]}. Ninguém mais notou.`,
+  text: (G, c) => `Você se inscreveu ${em(tn(c.k, c.L))} e, na final, percebeu que o adversário estava competindo ${CHEAT[c.k]}. O juiz também não reparou.`,
   choices: [
     { t: 'Denunciar à organização', fx: (G, c) => {
       consume(c.k);
       if (B.chance(0.6)) { B.stat('karma', 3); B.stat('hap', 6); const x = award(c.k, c.L, 1, { tap: true }); return { t: `O trapaceiro foi desclassificado e o título caiu no seu colo. ${B.g('Campeão', 'Campeã')} no tapetão, mas ${B.g('campeão', 'campeã')}! ${x}`, c: 'good' }; }
       B.stat('hap', -3); return { t: 'O organizador era tio do trapaceiro. Arquivaram a denúncia e ainda te olharam torto.', c: 'bad' };
     } },
-    { t: 'Fingir que não viu', fx: (G, c) => { consume(c.k); B.stat('karma', -1); B.stat('hap', 2); const x = award(c.k, c.L, 2); return { t: `Você ficou com a prata e um gosto amargo na boca. ${x}` }; } },
+    { t: 'Fingir que foi limpo', fx: (G, c) => { consume(c.k); B.stat('karma', -1); B.stat('hap', 2); const x = award(c.k, c.L, 2); return { t: `Você ficou com a prata e um gosto amargo na boca. ${x}` }; } },
     { t: 'Trapacear também', cond: G => G.me.age >= 12, fx: (G, c) => {
       consume(c.k); B.stat('karma', -6);
       if (B.chance(0.45)) { B.stat('hap', 3); const x = award(c.k, c.L, 1, { cheat: true }); return { t: `Trapaça contra trapaça: você venceu. Toda vez que olhar esse troféu, vai lembrar. ${x}` }; }
@@ -793,8 +796,8 @@ B.ev({
 // 11. categoria master
 B.ev({
   id: 'hb_master', min: 60, max: 92, p: 0.08,
-  cond: G => okG(G) && KEYS.some(k => B.skill(k) && canEnter(k)),
-  setup: G => { const k = bestHobby(canEnter); if (!k) return null; const base = avail(k, 'mas'), L = Math.min(maxBySkill(k, 'mas'), base + 1); return { k, L, wild: L > base }; },
+  cond: G => okG(G) && KEYS.some(k => B.skill(k) && convida(k)),
+  setup: G => { const k = bestHobby(convida); if (!k) return null; const base = avail(k, 'mas'), L = Math.min(maxBySkill(k, 'mas'), base + 1); return { k, L, wild: L > base }; },
   icon: '👴', title: 'Chamado da categoria master',
   text: (G, c) => `A categoria master ${de(tn(c.k, c.L))} te chamou. Lá todo mundo tem joelho de vidro, remédio de pressão na pochete e muita vontade de ganhar.`,
   choices: [
@@ -822,7 +825,7 @@ B.ev({
   id: 'hb_bolo', min: 8, max: 95, p: 0.05,
   cond: G => okG(G) && B.skill('culinaria') >= 10 && !blockReason('culinaria'),
   icon: '🎂', title: 'Concurso de Bolos da Igreja',
-  text: () => 'A igreja do bairro anunciou o tradicional Concurso de Bolos. O júri: três senhoras que não erram um ponto de massa há 40 anos.',
+  text: () => 'A igreja do bairro anunciou o tradicional Concurso de Bolos. O júri: as senhoras da quermesse, que não erram um ponto de massa há 40 anos.',
   choices: [
     { t: 'Bolo de cenoura com cobertura de chocolate', fx: G => {
       consume('culinaria');

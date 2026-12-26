@@ -747,7 +747,7 @@ B.ev({
 const PLEB = ['vendedor de pamonha', 'motorista de ônibus', 'confeiteiro', 'dono de uma banca de jornal', 'professor de zumba', 'entregador de pizza'];
 const PLEB_TEEN = ['ajudante na barraca de pamonha', 'aprendiz de confeiteiro', 'aluno da escola pública do bairro', 'goleiro do time da praça', 'filho do dono da banca de jornal'];
 B.ev({
-  id: 'ry_plebeu', min: 17, max: 32, p: 0.25, cond: G => K(G) && !B.partner(), icon: '💘', title: 'Romance proibido',
+  id: 'ry_plebeu', min: 18, max: 32, p: 0.25, cond: G => K(G) && !B.partner(), icon: '💘', title: 'Romance proibido',
   setup: G => { const g = B.sys.people && B.sys.people.prefG ? B.sys.people.prefG() : (G.me.g === 'm' ? 'f' : 'm'); const j = B.pick(B.age() < 18 ? PLEB_TEEN : PLEB); return { g, n: B.freshName(g, G.country), job: g === 'f' ? B.fem(j) : j }; },
   text: (G, c) => `Você se apaixonou por ${c.n}, ${c.job}, que não faz ideia de quem você é: ${c.g === 'f' ? 'ela' : 'ele'} acha que você trabalha no palácio "lavando as coroas".`,
   choices: [
@@ -948,7 +948,7 @@ if (AC && typeof AC.titles === 'function' && !AC.titles._ry) {
     try {
       const r = G && G.royal;
       if (r && Array.isArray(T)) {
-        const sc = r.st === 'monarch' ? 94 : r.wasMon ? (r.st === 'deposto' ? 74 : 88) : r.st === 'heir' ? 60 : 42;
+        const sc = r.st === 'monarch' ? 94 : r.wasMon ? (r.st === 'deposto' ? 74 : 88) : r.st === 'heir' ? 79 : 42;
         T.push({ score: sc, icon: '👑', n: R.statusTitle(G).split(' · ')[0] });
         T.sort((a, b) => b.score - a.score);
       }

@@ -283,7 +283,7 @@ TB.create = async (k, how) => {
     t.subs = B.rand(3, 40) + celeb;
     txt = celeb > 1000 ? `Nasceu o canal "${name}"! ${N.icon} Como você já é famos${B.o()}, ${B.short(t.subs)} pessoas se inscreveram no primeiro dia, antes mesmo do primeiro vídeo.` : `Nasceu o canal "${name}"! ${N.icon} Seus primeiros ${t.subs} inscritos: família, dois amigos e um robô da Indonésia.`;
   }
-  if (G.me.age < 16) txt += ' (Seus pais autorizaram, desde que você não mostre a casa bagunçada.)';
+  if (G.me.age < 16) txt += ' (' + B.osPais() + ' autorizaram, desde que você não mostre a casa bagunçada.)';
   t.peak = t.subs;
   B.memory(`Criou o canal "${name}" no BoboTube`, '📹');
   return { t: txt, icon: '📹', c: 'good' };
@@ -493,7 +493,7 @@ TB.publi = async () => {
   }
   B.limit('tb_publi', 1);
   B.earn(fee); t.earnings += fee; t.publis = (t.publis || 0) + 1;
-  if (!pr.shady) { const g = sub(t.subs * B.randf(0, 0.01)); return { t: `Você fez a publi e embolsou ${B.fmt(fee)}. Até que o produto era bom.${g > 0 ? ` (${ins(g)})` : ''}`, icon: '💸', c: 'good' }; }
+  if (!pr.shady) { const g = sub(t.subs * B.randf(0, 0.01)); return { t: `${B.age() < 18 ? `Leram o contrato em casa, assinaram por você e você fez a publi: ${B.fmt(fee)}` : `Você fez a publi e embolsou ${B.fmt(fee)}`}. Até que o produto era bom.${g > 0 ? ` (${ins(g)})` : ''}`, icon: '💸', c: 'good' }; }
   B.stat('karma', -B.rand(4, 8) * pr.shady);
   if (B.chance(pr.shady > 1 ? 0.55 : 0.35)) {
     const l = sub(-t.subs * B.randf(0.03, 0.1));
@@ -740,7 +740,7 @@ B.on('year', G => {
   // crescimento orgânico (ou esquecimento)
   if (yv === 0) {
     const l = Math.round(t.subs * B.randf(0.03, 0.09)); t.subs -= l;
-    if (l >= 100 && B.chance(0.5)) B.log(`Sem vídeos novos, seu canal perdeu ${B.short(l)} inscritos. ${P(['Os comentários perguntam se você morreu.', 'O algoritmo te colocou na geladeira.', 'Seu último vídeo virou "vídeo antigo".'])}`);
+    if (l >= 100 && B.chance(0.5) && ((t.qn = (t.qn || 0) + 1) <= 3 || G.year - (t.ql || 0) >= 6)) { t.ql = G.year; B.log(`Sem vídeos novos, seu canal perdeu ${B.short(l)} inscritos. ${B.freshPick('tb_parado', ['A senha está anotada num caderno. O caderno está em alguma mudança.', 'O canal fez aniversário e soprou a vela sozinho.', 'Num vídeo antigo apareceu um comentário: “alguém aqui ainda?”. Tinha três respostas.', 'O BoboTube sugeriu a você um curso de como voltar ao BoboTube.', 'Os comentários perguntam se você morreu.', 'O algoritmo te colocou na geladeira.', 'Seu último vídeo virou "vídeo antigo".', 'Um fã fez um vídeo chamado “o que aconteceu?”. Teve mais visualizações que os seus.', 'O último comentário é de um senhor perguntando se ali é a loja de colchões.', 'O microfone virou cabide de fone.', 'Você abriu o aplicativo, viu o número e fechou com cuidado, para não acordar ninguém.', 'O canal do vizinho, que só filma a calçada, passou o seu.'])}`); }
   } else {
     t.subs = Math.max(0, t.subs + Math.round(Math.pow(t.subs + 100, 0.6) * B.randf(-0.5, 2) * (yv / 3) * ((t.lastQ || 40) / 60)));
   }
@@ -757,8 +757,8 @@ B.on('year', G => {
       B.earn(v); t.earnings += v; // anúncios: renda tributável
       // notícia no primeiro ano e quando muda muito; no resto, linha de cor (como as publis em fame.js)
       const real = v / (G.cpi || 1), novo = !t.adLog || real > t.adLog * 2 || real < t.adLog / 3, c = v >= B.price(5000) ? 'good' : '';
-      const x = c ? `📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.` : v >= B.price(400) ? `📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.` : `📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`;
-      if (novo) { t.adLog = Math.max(1, Math.round(real)); B.log(x, c); } else B.cor({ k: 'anuncio', p: 1, fn: () => ({ t: x, c }) });
+      const x = () => (c ? B.freshPick('tb_ads', [`📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.`, `📹 ${B.fmt(v)} em anúncios do BoboTube. O que mais passa antes dos seus vídeos é o de um colchão.`, `📹 Entraram ${B.fmt(v)} de anúncios do canal. Ninguém gosta de anúncio até ver esse número.`, `📹 O canal rendeu ${B.fmt(v)} em anúncios. A maior parte veio de um vídeo que você gravou sem vontade.`]) : v >= B.price(400) ? `📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.` : `📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`);
+      if (novo) { t.adLog = Math.max(1, Math.round(real)); B.log(x(), c); } else B.cor({ k: 'anuncio', p: 1, fn: () => ({ t: x(), c }) });
     }
   }
   // editor
@@ -807,7 +807,7 @@ B.DEATH.push({
   html: G => {
     const t = G.tube; if (!t || (t.peak || t.subs) < 1000) return '';
     const pl = PLAQ.slice(0, t.plaque || 0).map(p => p.icon).join(' ');
-    const epi = P([`Nos comentários do último vídeo: "quem tá vendo depois da notícia? 😢"`, `Comentário fixado no último vídeo: "obrigado por tudo, ${t.name}"`, 'Um fã montou uma compilação de melhores momentos que teve mais views que o canal inteiro.']);
+    const epi = P([`Nos comentários do último vídeo: "quem tá vendo depois da notícia? 😢"`, `Comentário fixado no último vídeo: "obrigado por tudo, ${t.name}"`, 'Um fã montou uma compilação de melhores momentos que teve mais views que o canal.']);
     return `<div class="tb-rip"><b>📹 ${B.esc(t.name)}</b>${B.short(t.subs)} inscritos · ${B.num(t.videos)} vídeos · ${B.short(t.views)} visualizações${pl ? ' · ' + pl : ''}<br>Faturou ${B.fmt(t.earnings)} no BoboTube.<br><i>${B.esc(epi)}</i></div>`;
   }
 });

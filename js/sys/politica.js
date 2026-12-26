@@ -82,10 +82,10 @@ const PART = [
   { s: 'PTF', n: 'Partido do Tanto Faz', i: '🤷', num: '08', d: 'Vota a favor, contra e do contrário.', b: { c: 6 }, bt: 'começa bem com o plenário' },
   { s: 'PDQ', n: 'Partido Depende de Quem', i: '🎲', num: '09', d: 'A posição oficial sai depois que a reunião acaba.', b: { v: 1 }, bt: 'mais verba na campanha' },
   { s: 'MURO', n: 'Movimento Unido dos Reticentes e Omissos', i: '🧱', num: '04', d: 'Fundado em cima de um. Nunca desceu.', b: { c: 3, i: 3 }, bt: 'não briga com ninguém' },
-  { s: 'PFIC', n: 'Partido do Feijão em Cima', i: '🍛', num: '05', d: 'Rompeu com o Feijão Embaixo num almoço, há 40 anos. Ninguém repetiu o prato.', b: { p: 3, i: 2 }, bt: 'militância barulhenta' },
+  { s: 'PFIC', n: 'Partido do Feijão em Cima', i: '🍛', num: '05', d: 'Rompeu com o Feijão Embaixo num almoço, há 40 anos. Sobrou metade da travessa.', b: { p: 3, i: 2 }, bt: 'militância barulhenta' },
   { s: 'PFEB', n: 'Partido do Feijão Embaixo', i: '🍚', num: '06', d: 'Defende que o arroz é teto, não chão.', b: { p: 3, i: 2 }, bt: 'militância barulhenta' },
   { s: 'PAUSA', n: 'Partido da Pausa pro Café', i: '☕', num: '03', d: 'Reuniões curtas, garrafa térmica cheia.', b: { i: 6 }, bt: 'começa bem com a imprensa' },
-  { s: 'FILA', n: 'Frente Independente Lá de Trás', i: '🚶', num: '02', d: 'Ninguém sabe quem é o presidente. Todos acham que é o da frente.', b: { p: 2, v: 1 }, bt: 'um pouco de povo, um pouco de verba' }
+  { s: 'FILA', n: 'Frente Independente Lá de Trás', i: '🚶', num: '02', d: 'O presidente é um mistério. Todos acham que é o da frente.', b: { p: 2, v: 1 }, bt: 'um pouco de povo, um pouco de verba' }
 ];
 const art = (x, m, f) => (x.s === 'FILA' ? f : m); // a Frente é a única sigla feminina
 const strPart = x => `${x.s} — ${x.n}`;
@@ -879,7 +879,7 @@ const porque = (G, o) => {
   if (a < o.min) return `Idade mínima: ${o.min} anos`;
   if (G.year % 4 !== o.cyc) return `Próxima eleição: ${SP.nextElection(o.cyc)}`;
   if (fichaAte(G) > G.year) return `Ficha Limpa: só a partir de ${fichaAte(G)}`;
-  if (SP.termLimited(p, o, G)) return 'Já foram dois mandatos seguidos: a Constituição pede uma pausa';
+  if (SP.termLimited(p, o, G)) { const u = st(G).h.filter(x => x.o === o.k).pop(); let y = (u ? u.b : G.year) + 4; while (y % 4 !== o.cyc) y++; return `Já foram dois mandatos sem pausa: a Constituição só deixa a partir de ${y}`; }
   return null;
 };
 const trava = G => {
@@ -913,7 +913,7 @@ const baseSc = (G, o) => {
 };
 const margem = (G, cp) => baseSc(G, SP.office(cp.o)) + cp.sc - DIF_[cp.o];
 const chanceTxt = m => (m > 14 ? 'Favorit' + B.o() + ' nas pesquisas' : m > 4 ? 'Boas chances' : m > -5 ? 'Disputa apertada' : m > -16 ? 'Correndo por fora' : 'Seria uma zebra histórica');
-const num = v => Math.round(v).toLocaleString('pt-BR');
+const num = v => B.num(v);
 const pc = v => v.toFixed(1).replace('.', ',').replace(',0', '') + '%';
 const VAGAS = { vereador: 21, depest: 60, depfed: 46 };
 const CORTE = { vereador: 3100, depest: 41000, depfed: 88000 };

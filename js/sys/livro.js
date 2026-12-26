@@ -306,7 +306,7 @@ const BLK_SES = () => fresh('blkses', [
   'Ainda no bloqueio: você escreveu um parágrafo inteiro só pra provar que consegue. Consegue. Só não serve.'
 ]);
 const GAV_T = t => fresh('gav', [
-  `🗄️ "${t}" foi parar na gaveta: três anos sem um capítulo novo. Mora lá agora, entre os manuais de eletrodoméstico e uma pilha sem carga.`,
+  `🗄️ "${t}" foi parar na gaveta: faz tempo que não ganha um capítulo novo. Mora lá agora, entre os manuais de eletrodoméstico e uma pilha sem carga.`,
   `🗄️ Você abriu o arquivo de "${t}" pra continuar, leu o primeiro parágrafo e fechou. O livro mudou de endereço: agora mora na gaveta.`,
   `🗄️ O manuscrito de "${t}" está na gaveta, pegando poeira. Em festa, você ainda diz que está "quase pronto".`
 ]);
@@ -447,7 +447,7 @@ const drawer = async () => {
   if (!ok || st(G).w !== w) return null;
   s.w = null;
   s.b.push({ t: w.t, g: w.g, y: G.year, q: Math.round(w.q || 30), st: 'gav', p: Math.round(w.p), n: w.n || 0, co: w.co, cg: w.cg, cela: w.cela });
-  return { t: `Você guardou "${w.t}" na gaveta, embaixo dos boletos e de um carregador que não é de nada. Um dia você volta. (Será?)`, icon: '🗄️', keep: true };
+  return { t: `Você guardou "${w.t}" na gaveta, embaixo dos ${B.age() < 18 ? 'boletins' : 'boletos'} e de um carregador que não é de nada. Um dia você volta. (Será?)`, icon: '🗄️', keep: true };
 };
 const retake = async b => {
   const G = B.G, s = st(G);
@@ -1021,11 +1021,11 @@ B.evCap(B.ev({
     const p = c.p, s = st(G); s.o.p = (s.o.p || 0) + 1;
     const r = vdRec(G, p), data = r && r.ay === G.year;
     const nA = data ? (typeof r.k === 'number' ? G.year - r.k : typeof r.n === 'number' ? G.year - r.n : 0) : 0;
-    const ocas = data && nA > 0 ? `No aniversário de ${B.anos(nA)} de ${typeof r.k === 'number' ? 'casamento' : 'namoro'}, além do bolo, você escreveu um poema pra ${F(p)}.` : `Sem data especial, num domingo qualquer, você escreveu um poema pra ${F(p)}.`;
+    const ocas = data && nA > 0 ? `No aniversário de ${B.anos(nA)} de ${typeof r.k === 'number' ? 'casamento' : 'namoro'}, além do bolo, você escreveu um poema pra ${F(p)}.` : `${fresh('poeO', ['Sem data especial, num domingo qualquer,', 'Numa terça, enquanto o arroz não ficava pronto,', 'Sem avisar, no verso de uma conta de luz,'])} você escreveu um poema pra ${F(p)}.`;
     B.skill('escrita', 1);
-    if (sk() >= 50 || B.chance(0.25)) { B.bond(p, 6); B.stat('hap', 4); return { t: `${ocas} ${fresh('poeB', [`${gp(p, 'Ele', 'Ela')} leu, ficou em silêncio e guardou na carteira. Está lá até hoje, dobrado em quatro.`, `${F(p)} leu duas vezes, a segunda em voz baixa, e perguntou se podia ficar com o rascunho também.`, `${F(p)} colou o poema do lado de dentro da porta do armário. Todo dia de manhã, abre e demora um pouco.`])}`, c: 'good' }; }
+    if (sk() >= 50 || B.chance(0.25)) { B.bond(p, 6); B.stat('hap', 4); return { t: `${ocas} ${fresh('poeB', [`${gp(p, 'Ele', 'Ela')} leu, pediu um minuto e guardou na carteira, dobrado em quatro, atrás da foto dos filhos dos outros.`, `${F(p)} leu, releu em voz baixa, e perguntou se podia ficar com o rascunho também.`, `${F(p)} colou o poema do lado de dentro da porta do armário. Todo dia de manhã, abre e demora um pouco.`])}`, c: 'good' }; }
     if (B.chance(0.6)) { B.bond(p, 3); B.stat('hap', 3); return `${ocas} ${fresh('poeM', [`Você rimou "paixão" com "feijão". ${F(p)} riu tanto que considerou um sucesso. Você também.`, `A segunda estrofe era sobre a fila do banco. ${F(p)} disse que era a melhor parte.`, `${F(p)} corrigiu uma vírgula, a lápis, e devolveu com um beijo na testa.`])}`; }
-    B.bond(p, 1); return `${ocas} ${fresh('poeR', [`Você leu em voz alta no jantar. ${F(p)} aplaudiu por educação; o cachorro do vizinho uivou junto.`, `${F(p)} perguntou se era a lista do mercado. Era o verso da lista do mercado.`, `Eram quatro folhas. Na terceira, ${F(p)} dormiu. Você leu a quarta assim mesmo.`])}`;
+    B.bond(p, 1); return `${ocas} ${fresh('poeR', [`Você leu para a mesa, no jantar. ${F(p)} aplaudiu por educação; o cachorro do vizinho uivou no refrão.`, `${F(p)} perguntou se era a lista do mercado. Era o verso da lista do mercado.`, `Eram quatro folhas. Na terceira, ${F(p)} dormiu. Você leu a quarta assim mesmo.`])}`;
   }
 }), { cd: 5, max: 4 });
 B.evCap(B.ev({

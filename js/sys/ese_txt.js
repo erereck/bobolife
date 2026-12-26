@@ -25,7 +25,7 @@ const um = (k, L) => (G, c) => { const f = B.freshPick('zs_' + k, L); return typ
 E.ph_vaga = { k: 'trab', w: [4, 6], to: [1, 0], so: [G => !!G.job], ab: { 0: G => !!G.job },
   se: { 0: (G, c) => `E se você tivesse aceitado a vaga de ${cargo(c)}?`, 1: (G, c) => `E se você não tivesse virado ${cargo(c)}?` },
   fz: [um('v_s', ['Aceitou e começou na segunda.', 'Aceitou na hora, antes que mudassem de ideia.', 'Aceitou. Só depois perguntou o que era para fazer.']), um('v_n', ['Agradeceu e recusou.', 'Disse que ia pensar, e pensou que não.', 'Recusou, por um motivo que já esqueceu.'])],
-  pt: { 0: um('v_0', ['A vaga ficou com outra pessoa, que está lá até hoje.', 'Um crachá com o seu nome, que nunca foi impresso.', 'Uma cadeira que ficou vazia até quinta.', 'Alguém aprendeu aquele serviço no seu lugar.']), 1: um('v_1', ['O telefone tocou de novo em março. Você estava no serviço.', 'Umas segundas-feiras sem despertador.', 'A outra vaga do jornal, a que você não chegou a circular.', 'O emprego seguinte, que nunca soube de você.']) } };
+  pt: { 0: um('v_0', ['A vaga ficou com outra pessoa, que já ganhou plaquinha na mesa.', 'Um crachá com o seu nome, que nunca foi impresso.', 'Uma cadeira que ficou vazia até quinta.', 'Alguém aprendeu aquele serviço no seu lugar.']), 1: um('v_1', ['O telefone tocou de novo em março. Você estava no serviço.', 'Umas segundas-feiras sem despertador.', 'A outra vaga do jornal, a que você não chegou a circular.', 'O emprego seguinte, que nunca soube de você.']) } };
 E.wk_ex_chefe = { k: 'trab', w: [5, 5, 6], to: [2, 2, 0], so: [G => !!G.job, G => !!G.job], ab: { 0: G => !!G.job },
   se: { 0: 'E se você tivesse voltado para o emprego antigo?', 2: 'E se você não tivesse voltado para o emprego antigo?' },
   fz: ['Voltou.', 'Voltou, pedindo mais.', 'Recusou com orgulho.'],
@@ -152,18 +152,18 @@ E.si_avo_oferta = { k: 'casa', w: [7, 8], to: [1, 0],
   pt: { 0: 'Uma ladeira, uma porteira e uma chave com barbante.', 1: 'Os domingos em casa, sem ladeira.' } };
 E.rl_meio_irmao = { k: 'gente', p: c => c.h, w: [4, 4, 7], to: [2, 2, 0], so: [null, (G, c) => G.npcs.includes(c.h)],
   se: { 0: (G, c) => `E se você tivesse respondido a mensagem de ${F(c.h)}?`, 2: (G, c) => `E se você nunca tivesse conhecido ${F(c.h)}?` },
-  fz: ['Marcou um café.', 'Pediu o exame. Deu 99,9%.', 'Arquivou a conversa.'],
+  fz: ['Marcou um café.', 'Pediu o exame de DNA.', 'Arquivou a conversa.'],
   pt: { 0: (G, c) => `Um café com ${F(c.h)}, que tem o seu nariz.`, 2: 'Uma mensagem estranha, arquivada.' } };
 E.rl_amigo_infancia = { k: 'gente', p: c => c.f, w: [0, 4.5, 0], to: [null, 0, null],
   se: { 0: (G, c) => `E se você tivesse marcado com ${F(c.f)}?` }, fz: ['', 'Curtiu a foto e só.', ''], pt: { 0: 'Um boteco, duas cadeiras e o assunto todo atrasado.' } };
 E.pt_feira_adocao = { k: 'bicho', w: [0, 0, 3.5, 5], to: [null, null, 1, 1],
-  se: { 1: 'E se você tivesse levado o cachorro velhinho?' }, fz: ['', '', 'Ajudou na feira e voltou sem ninguém.', 'Fez carinho em todos e foi embora.'], pt: { 1: 'Um focinho branco no tapete da sala.' } };
+  se: { 1: 'E se você tivesse levado o cachorro velhinho?' }, fz: ['', '', 'Ajudou na feira e voltou sem cachorro.', 'Fez carinho em todos e foi embora.'], pt: { 1: 'Um focinho branco no tapete da sala.' } };
 E.md_caixa_fotos = { k: 'gente', w: [0, 0, 4], to: [null, null, 0], se: { 0: 'E se você tivesse aberto o envelope?' }, fz: ['', '', 'Guardou sem abrir.'], pt: { 0: 'Um envelope pardo, ainda colado.' } };
 E.a_heranca_tio = { k: 'sorte', w: [0, 4.5], to: [null, 0], se: { 0: 'E se você tivesse aceitado a herança do cartório?' }, fz: ['', 'Recusou por precaução.'], pt: { 0: 'Um sítio, uma mina de ouro ou um carnê de colchão.' } };
 E.a_auditorio = { k: 'sorte', w: [4.5, 4.5, 4], to: [1, 0, 1],
   se: { 0: 'E se você tivesse ficado com o dinheiro?', 1: 'E se você tivesse aberto a maleta?' },
   fz: ['Topou o dinheiro.', 'Abriu a maleta.', 'Mandou beijo para a família.'],
-  pt: { 0: 'O dinheiro da mesa, já contado.', 1: 'A maleta. Ninguém contou o que tinha dentro.' } };
+  pt: { 0: 'O dinheiro da mesa, já contado.', 1: 'A maleta. O que tinha dentro ficou por sua conta.' } };
 E.a_promo_passagem = { k: 'sorte', w: [0, 0, 4], to: [null, null, [0, 1]], se: { 0: 'E se você tivesse comprado aquela passagem?', 1: 'E se você tivesse comprado aquela passagem?' }, fz: ['', '', 'Deixou a promoção passar.'], pt: { 0: 'Quinze minutos, uma mala e a Europa inteira.', 1: 'Doze parcelas e a Europa inteira.' } };
 
 // ======================================================================
@@ -243,7 +243,7 @@ if (Pe && Pe.divorce) { const f0 = Pe.divorce; Pe.divorce = function (p, delas) 
 }; }
 if (Pe && Pe.wedding) { const f0 = Pe.wedding; Pe.wedding = function (p) { return ZS.marca('wedding', { k: 'amor', w: 6.5, p: p.id, t: { p: p.id } }, () => f0.apply(this, arguments), () => (p.rel === 'conjuge' ? { q: `E se você não tivesse casado com ${F(p)}?`, f: `Casou com ${F(p)}.`, d: 'A roupa alugada, devolvida sem uso.' } : null)); }; }
 if (X && X.emigrate) { const f0 = X.emigrate; X.emigrate = function (k) {
-  const G = B.G, c0 = G.country, cid = G.city; return ZS.marca('emigrate', { k: 'lugar', w: 8 }, () => f0.apply(this, arguments), G2 => (G2.country !== c0 ? { q: 'E se você não tivesse ido embora do país?', f: `Fez as malas e foi morar ${B.emCid(G2.city)}.`, d: `A mesma rua, ${B.emCid(cid)}, com você nela.` } : null));
+  const G = B.G, c0 = G.country, cid = G.city; return ZS.marca('emigrate', { k: 'lugar', w: 8 }, () => f0.apply(this, arguments), G2 => (G2.country !== c0 ? B.sys.travel && B.sys.travel.born && B.sys.travel.born(G2) === G2.country ? { q: 'E se você não tivesse voltado?', f: `Desfez a casa e voltou ${B.praCid(G2.city)}.`, d: `A mesma rua, ${B.emCid(cid)}, com você nela.` } : { q: 'E se você não tivesse ido embora do país?', f: `Fez as malas e foi morar ${B.emCid(G2.city)}.`, d: `A mesma rua, ${B.emCid(cid)}, com você nela.` } : null));
 }; }
 if (Sc && Sc.quitUni) { const f0 = Sc.quitUni; Sc.quitUni = function () { const m = B.majorDef(B.G.edu.major); return ZS.marca('quitUni', { k: 'estudo', w: 7 }, () => f0.apply(this, arguments), G => (G.edu.stage === 'done' ? { q: 'E se você não tivesse trancado o curso?', f: `Trancou ${m ? m.name : 'o curso'}. Era só por um semestre.`, d: 'Uma beca alugada, no seu tamanho.' } : null)); }; }
 if (Sc && Sc.dropout) { const f0 = Sc.dropout; Sc.dropout = function () { return ZS.marca('dropout', { k: 'estudo', w: 7.5 }, () => f0.apply(this, arguments), G => (B.flag('dropout') ? { q: 'E se você não tivesse largado a escola?', f: 'Largou a escola.', d: 'A sua carteira, no fundo, perto da janela.' } : null)); }; }

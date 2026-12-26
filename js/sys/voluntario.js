@@ -26,7 +26,7 @@ const gp = (p, m, f) => B.gp(p, m, f);
 const cap = s => (s ? String(s)[0].toUpperCase() + String(s).slice(1) : '');
 const low = s => (s ? String(s)[0].toLowerCase() + String(s).slice(1) : '');
 const esc = s => B.esc(s);
-const num = n => Math.round(n).toLocaleString('pt-BR');
+const num = n => B.num(n);
 const livre = G => !!G && !!G.me && !G.dead && !G.prison && !B.away();
 const br = G => !!G && G.country === 'BR';
 // realeza "em serviço": herdeiros, monarca, emérito e os duques (quem renunciou ou foi deposto vive como plebeu)
@@ -161,8 +161,12 @@ const contaMeta = () => { B.limit('volunteer', 1); };
 const incVol = () => { const G = B.G, s = st(G); B.incFlag('volunteer'); s.b[0] = G.flags.volunteer || 0; };
 const MARCO_H = [
   m => `Você passou das ${num(m)} horas de voluntariado. Se fosse emprego, já tinha direito a férias e a uma caneca com o seu nome.`,
-  m => `${num(m)} horas de voluntariado na conta. Ninguém paga hora extra, mas o lanche melhorou.`,
-  m => `Marco do ano: ${num(m)} horas de trabalho voluntário. Você fez as contas e preferiu não converter em salário mínimo.`
+  m => `${num(m)} horas de voluntariado na conta. Hora extra não tem, mas o lanche melhorou.`,
+  m => `Marco do ano: ${num(m)} horas de trabalho voluntário. Você fez as contas e preferiu não converter em salário mínimo.`,
+  m => `${num(m)} horas de voluntariado. Ganhou um crachá sem “provisório” escrito embaixo.`,
+  m => `Você completou ${num(m)} horas de trabalho voluntário. Fizeram um bolo, e você lavou a louça do bolo.`,
+  m => `${num(m)} horas de voluntariado. Você já sabe onde fica o fusível, a chave reserva e o choro de cada um.`,
+  m => `São ${num(m)} horas de voluntariado, segundo a coordenação. Segundo você, foi “uma passadinha”.`
 ];
 const marcoH = m => { if (!m) return; B.log(vary('mh', MARCO_H, m), 'good'); if (m === 1000) B.memory('Passou das 1.000 horas de voluntariado', '🤲'); };
 
@@ -195,12 +199,12 @@ const LINHAS = {
     () => 'Você deu banho em onze cachorros num sábado só. Eles saíram cheirosos; você saiu com cheiro de onze cachorros.',
     c => `Mutirão de castração ${daO(c.o)}: você segurou a prancheta, o cone de proteção e, por dez minutos, um gato muito ofendido.`,
     c => `A ração doada acabou no meio do mês e ${aO(c.o)} fez vaquinha. Você vendeu brigadeiro na porta do mercado e voltou com doze sacos de ração e dor nas costas.`,
-    () => 'Um vira-lata te escolheu como pessoa favorita do canil e agora late com ciúme quando você faz carinho nos outros. Ninguém avisou que voluntariado tinha triângulo amoroso.',
+    () => 'Um vira-lata te escolheu como pessoa favorita do canil e agora late com ciúme quando você faz carinho nos outros. Voluntariado também tem triângulo amoroso.',
     () => 'Você aprendeu a cortar unha de cachorro sem perder um dedo. O cachorro aprendeu a fingir que manca pra ganhar petisco.',
     c => `Dia de vacina ${daO(c.o)}: quarenta cachorros, um veterinário e você, segurando cada um como se fosse um bebê de vinte quilos.`,
     c => `Um cachorro ${daO(c.o)} foi adotado e a família mandou vídeo dele dormindo no sofá, de barriga pra cima. O grupo dos voluntários assistiu quarenta vezes.`,
     () => 'Chegou uma ninhada de oito filhotes numa caixa de papelão. Você passou o sábado escolhendo nomes de jogador de futebol. Três já foram adotados; o Zagueiro ainda espera.',
-    () => 'Você descobriu que gato de abrigo tem hierarquia: o mais velho dorme na cadeira da recepção, e ninguém ousa contestar. Nem a coordenadora.',
+    () => 'Você descobriu que gato de abrigo tem hierarquia: o mais velho dorme na cadeira da recepção. A coordenadora assiste à reunião em pé.',
     () => `Dia de faxina geral no canil: mangueira, desinfetante e um cachorro convencido de que a mangueira era a melhor brincadeira do mundo. Você voltou ${g('encharcado', 'encharcada')}.`
   ],
   sopao: [
@@ -213,11 +217,11 @@ const LINHAS = {
     () => 'Um morador da calçada corrigiu o tempero da sopa com autoridade de chef: menos sal, mais cheiro-verde. A sopa melhorou e ele virou consultor oficial.',
     c => `Você chegou ${proO(c.o)} com uma sacola de pão doado pela padaria da esquina. A padaria agora manda toda semana, e o padeiro quer crédito na plaquinha.`,
     () => 'Faltou gás no meio do preparo e a sopa terminou de cozinhar no fogareiro emprestado do vizinho. Ficou com gosto de churrasco e fez sucesso.',
-    () => 'Você aprendeu a fazer sopa pra duzentas pessoas e desaprendeu a cozinhar pra duas. Em casa, sobra sopa a semana inteira.',
+    () => 'Você aprendeu a fazer sopa pra duzentas pessoas e desaprendeu a cozinhar pra duas. Em casa, sobra sopa até sexta.',
     () => 'Um senhor da fila pediu a receita da sopa pra fazer "quando tiver cozinha de novo". Você escreveu num guardanapo, com a letra mais caprichada da sua vida.'
   ],
   reforco: [
-    c => `${cap(naO(c.o))}, você descobriu que explicar fração com pizza funciona. O problema é que agora a turma inteira quer pizza.`,
+    c => `${cap(naO(c.o))}, você descobriu que explicar fração com pizza funciona. O problema é que agora a turma quer pizza.`,
     () => 'Você passou o ano ensinando tabuada com música. A do 7 ainda não pegou, mas a do 5 virou hit no recreio.',
     () => 'Um aluno do reforço perguntou pra que serve equação. Você respondeu com tanta convicção que quase acreditou também.',
     c => `Semana de prova na escola do bairro: ${aO(c.o)} virou plantão de dúvidas, com biscoito de polvilho e uma lousa que já foi porta de armário.`,
@@ -237,7 +241,7 @@ const LINHAS = {
     () => 'Você leu o jornal em voz alta pra roda da manhã. A página de esporte rende discussão até o almoço; a de política, até o jantar.',
     c => !br(c.G) ? null : `Festa junina ${naO(c.o)}: pescaria, quadrilha com cadeira de rodas e um casamento caipira em que a noiva tinha 93 anos e muitas exigências.`,
     () => 'Você levou massinha de modelar numa visita. Saíram dois vasos, um cinzeiro (pra ninguém que fuma) e um busto seu, assustadoramente parecido.',
-    () => 'Você levou um rádio velho pro lar e a tarde virou programa de calouros. Uma senhora cantou um bolero inteiro de olhos fechados e ganhou de todo mundo.',
+    () => 'Você levou um rádio velho pro lar e a tarde virou programa de calouros. Uma senhora cantou um bolero de olhos fechados e ganhou de todo mundo.',
     c => `Hora do chá ${naO(c.o)}: a discussão do dia foi se novela boa é a de antigamente ou a de agora. Antigamente venceu por 14 a 1. O 1 foi você.`,
     () => 'Um senhor do lar te desafiou no dominó e ganhou oito partidas seguidas. Ele chama isso de "aula".'
   ],
@@ -273,13 +277,13 @@ const LINHAS = {
     () => 'Escola, padaria e salão de beleza viraram ponto de coleta. Você passou o inverno buscando caixas com um carrinho de feira emprestado.',
     () => 'Alguém doou um cobertor de casal com estampa de tigre. Ele causou disputa na distribuição e foi parar com um senhor que disse que "agora sim tem personalidade".',
     () => 'Você montou um varal de casacos na praça, com a placa "leve se precisar". Em duas horas, o varal estava vazio, e alguém tinha deixado um cachecol a mais.',
-    () => 'A campanha recebeu um saco só de luvas da mão esquerda. Ninguém sabe a história. Você guardou uma, por superstição.'
+    () => 'A campanha recebeu um saco só de luvas da mão esquerda. A história deve ser boa. Você guardou uma, por superstição.'
   ],
   hospital: [
     c => `De nariz vermelho e crachá de "${c.pal}", você fez a ronda dos quartos: mágica que dá errado de propósito, bolha de sabão e uma enfermeira que finge brava muito bem.`,
     () => 'Uma menina de 7 anos te ensinou um truque de mágica melhor que o seu. Agora você abre o número com ele, dando os créditos.',
     () => 'Seu número do estetoscópio que ausculta a barriga e ouve "fome" virou sucesso na pediatria. Até o plantonista riu.',
-    c => `O desafio do ano ${naO(c.o)}: fazer rir um garoto de 12 anos que "já é grande demais pra palhaço". Levou três visitas e um tombo ensaiado.`,
+    c => `O desafio do ano ${naO(c.o)}: fazer rir um garoto de 12 anos que "já é grande demais pra palhaço". Levou meses e um tombo ensaiado.`,
     () => 'Você aprendeu a regra de ouro do palhaço de hospital: pedir licença antes de entrar, até quando a criança diz "pode". Às vezes ela diz "hoje não", e tudo bem.',
     c => `Você ganhou um rival: o palhaço de pelúcia de um menino da ala, que segundo ele é "mais engraçado que ${c.pal}". Você aceitou a derrota com dignidade e uma torta na cara.`,
     () => 'Você aprendeu a fazer cachorrinho de bexiga. A pediatria inteira tem um agora, e a enfermeira-chefe implorou que você aprenda outro bicho.',
@@ -306,14 +310,14 @@ const efeito = (G, c, k) => {
 const PAL_M = ['Dr. Esparadrapo', 'Dr. Pipoca', 'Dr. Bolha de Sabão', 'Dr. Sabugo', 'Dr. Soprinho'];
 const PAL_F = ['Dra. Gaze', 'Dra. Pipoca', 'Dra. Bolinha', 'Dra. Soprinho', 'Dra. Algodão-Doce'];
 const BOAS = {
-  abrigo: c => `Primeiro dia ${naO(c.o)}: você aprendeu a abrir o portão sem deixar ninguém fugir (falhou uma vez), a medir ração e a resistir ao olhar pidão do canil inteiro.`,
-  sopao: c => (br(c.G) ? `O Seu Zé te recebeu ${naO(c.o)} com touca, avental e uma regra: "aqui ninguém come em pé se tiver cadeira". Em duas horas, ${B.rand(120, 200)} pratos servidos.` : `Primeira noite ${naO(c.o)}: touca, avental e uma concha na mão. Em duas horas, ${B.rand(120, 200)} pratos servidos e uma aula de como cortar pão sem esmagar.`),
+  abrigo: c => `Primeiro dia ${naO(c.o)}: você aprendeu a abrir o portão sem fuga em massa (falhou uma vez), a medir ração e a resistir ao olhar pidão de baia em baia.`,
+  sopao: c => (br(c.G) ? `O Seu Zé te recebeu ${naO(c.o)} com touca, avental e uma regra: "aqui só se come sentado". Em duas horas, ${B.rand(120, 200)} pratos servidos.` : `Primeira noite ${naO(c.o)}: touca, avental e uma concha na mão. Em duas horas, ${B.rand(120, 200)} pratos servidos e uma aula de como cortar pão sem esmagar.`),
   reforco: c => `Primeira aula ${naO(c.o)}: cinco crianças, uma lousa e uma pergunta sobre divisão que você precisou conferir escondid${o()} no banheiro.`,
-  ilpi: c => `Primeira visita ${aoO(c.o)}: café ralo, biscoito de maisena e uma senhora que te chamou pelo nome do neto dela a tarde inteira. Você respondeu por ele.`,
-  mutirao: c => `Primeiro dia ${naO(c.o)}: luva, saco de 100 litros e um sol de rachar. Em três horas vocês encheram uma caçamba e você descobriu músculos novos.`,
+  ilpi: c => `Primeira visita ${aoO(c.o)}: café ralo, biscoito de maisena e uma senhora que te chamou pelo nome do neto dela, do começo ao fim. Você respondeu por ele.`,
+  mutirao: c => `Primeiro dia ${naO(c.o)}: luva, saco de 100 litros e um sol de rachar. Até o almoço vocês encheram uma caçamba e você descobriu músculos novos.`,
   brigada: c => `Você entrou ${naO(c.o)}: curso de formação de brigadista, teste físico e a primeira lição: fogo no mato sobe morro mais rápido que você.`,
   agasalho: c => `Primeiro dia ${naO(c.o)}: você abriu a primeira caixa de doações e achou um casaco, um cobertor e um vestido de noiva. Tudo foi triado com o mesmo respeito.`,
-  hospital: c => `Você fez o curso ${daO(c.o)}: três fins de semana aprendendo a cair sem se machucar, a lavar as mãos como cirurgião e a nunca entrar num quarto sem pedir licença. Seu nome de ${g('palhaço', 'palhaça')}: ${c.pal}.`
+  hospital: c => `Você fez o curso ${daO(c.o)}: um mês de sábados aprendendo a cair sem se machucar, a lavar as mãos como cirurgião e a nunca entrar num quarto sem pedir licença. Seu nome de ${g('palhaço', 'palhaça')}: ${c.pal}.`
 };
 const VOLTA = [
   c => `De volta ${aoO(c.o)}. O crachá estava mesmo guardado na gaveta, e alguém tinha colado um adesivo de "saudade" nele.`,
@@ -493,7 +497,7 @@ VO.doarSangue = () => {
   let t;
   if (ryOn(G)) { t = vary('sg_ry', [`Você doou sangue no Hemocentro Real, com fotógrafo oficial e um mordomo segurando o suco. A foto do curativo virou capa de revista.`, 'Doação de sangue em visita oficial: a enfermeira pediu pra você fechar a mão, e a guarda real fechou a dela também, por reflexo.', 'Você doou sangue e a Casa Real soltou nota: "Sua Alteza passa bem e recomenda o biscoito de maisena".']); if (G.royal && typeof G.royal.pop === 'number') G.royal.pop = B.clamp(G.royal.pop + 1); }
   else if (!n0 && a < 18) t = `Com a autorização assinada ${porResp(G)} e documento com foto, você fez a primeira doação de sangue aos ${a}. Saiu de curativo de bolinha e carteirinha de doador${G.me.g === 'f' ? 'a' : ''}.`;
-  else if (!n0) t = `Primeira doação de sangue! Você chegou ${g('nervoso', 'nervosa')}, explicou três vezes que "não tem medo de agulha, só respeito", e saiu com curativo de bolinha e carteirinha de doador${G.me.g === 'f' ? 'a' : ''}.`;
+  else if (!n0) t = `Primeira doação de sangue! Você chegou ${g('nervoso', 'nervosa')}, explicou para a sala de espera que "não tem medo de agulha, só respeito", e saiu com curativo de bolinha e carteirinha de doador${G.me.g === 'f' ? 'a' : ''}.`;
   else if (a < 18) t = `Mais uma doação, de novo com a autorização ${deResp(G)} na pasta. A enfermeira já te chama pelo nome.`;
   else t = vary('doa', DOA, G);
   const extra = registraSg(G, s, 1);
@@ -611,23 +615,23 @@ if (H && typeof H.blood === 'function' && !H.blood._vo) {
 // ======================================================================
 const CORP = [
   c => `${cap(c.co)} fez o Dia do Voluntariado: metade da equipe pintou uma escola, a outra metade tirou foto pintando.`,
-  c => `O RH ${c.de} lançou o programa de voluntariado corporativo, com camiseta, hashtag e um sábado plantando mudas. Você plantou quatro; o diretor, uma, com três fotógrafos.`,
+  c => `O RH ${c.de} lançou o programa de voluntariado corporativo, com camiseta, hashtag e um sábado plantando mudas. Você plantou quatro; o diretor, uma, com fotógrafo, para-sol e assessor.`,
   c => `Gincana solidária ${c.em}: cada setor tinha que arrecadar alimento. O seu ganhou com 400 quilos de feijão e uma acusação de ter comprado tudo no atacado.`,
-  c => (c.col ? `${F(c.col)}, do seu setor, te arrastou pro mutirão de pintura da empresa num sábado. ${Ele(c.col)} pintou o muro; você pintou ${F(c.col)}, sem querer, com o rolo inteiro.` : null),
+  c => (c.col ? `${F(c.col)}, do seu setor, te arrastou pro mutirão de pintura da empresa num sábado. ${Ele(c.col)} pintou o muro; você pintou ${F(c.col)}, sem querer, de ombro a ombro.` : null),
   c => (c.cause ? `${cap(c.co)} descobriu que você é voluntári${o()} ${naO(c.cause)} e te chamou pra falar no Dia do Voluntariado. Você falou dez minutos; o slide tinha mais fotos de cachorro do que dados.` : null)
 ];
 const ARTCO = { a: ['a', 'da', 'na'], o: ['o', 'do', 'no'] };
 const LEVOU = [
   c => `Você levou ${F(c.p)} ${proO(c.o)} uma vez, "só pra conhecer". ${Ele(c.p)} voltou todas as semanas depois.`,
   c => `${F(c.p)} foi com você ${proO(c.o)} num sábado e saiu de crachá, camiseta e escala fixa. Você só queria companhia.`,
-  c => `Você convenceu ${F(c.p)} a ir junto ${proO(c.o)}. ${Ele(c.p)} reclamou do horário o caminho inteiro e, na volta, perguntou quando era a próxima.`
+  c => `Você convenceu ${F(c.p)} a ir junto ${proO(c.o)}. ${Ele(c.p)} reclamou do horário na ida e, na volta, perguntou quando era a próxima.`
 ];
 const ANIV = {
   5: o => `Cinco anos ${naO(o)}: você já tem caneca com nome, apelido e opinião formada sobre a escala de sábado.`,
   10: o => `Dez anos ${naO(o)}: uma placa, um bolo e a chave da porta dos fundos, honra maior que a placa.`,
   20: o => `Vinte anos ${naO(o)}. Tem gente na equipe que nem era nascida quando você começou.`,
-  30: o => `Trinta anos ${naO(o)}. Você virou parte da mobília, no melhor sentido: ninguém imagina o lugar sem você.`,
-  40: o => `Quarenta anos ${naO(o)}. A turma preparou uma festa surpresa, e você fingiu surpresa muito bem.`
+  30: o => `Trinta anos ${naO(o)}. Você virou parte da mobília, no melhor sentido: no dia em que faltou, ligaram para saber se era feriado.`,
+  40: o => `Quarenta anos ${naO(o)}. A turma preparou uma festa surpresa, e o seu susto saiu quase natural.`
 };
 const coOf = G => { try { const c = G.ep && G.ep.cur && G.ep.cur.co; return c && c.n ? c : null; } catch (e) { return null; } };
 
@@ -819,7 +823,7 @@ B.ev({
   icon: '🤲', title: () => 'Bora ser voluntári' + o() + '?',
   text: (G, c) => {
     const o1 = org(c.cs[0], G), o2 = org(c.cs[1], G);
-    return c.p ? `${F(c.p)} te chamou pra ir junto ${naO(o1)}: "É só um sábado por mês. Ou toda semana, se você se apaixonar." No mesmo dia, você viu um cartaz ${daO(o2)} pedindo gente na padaria. O universo está insistindo.`
+    return c.p ? `${F(c.p)} te chamou pra ir junto ${naO(o1)}: "É só um sábado por mês. Ou toda semana, se você se apaixonar." No mesmo dia, você viu um cartaz ${daO(o2)} pedindo gente no mercadinho. O universo está insistindo.`
       : `Na padaria, dois cartazes lado a lado: ${aO(o1)} e ${aO(o2)} precisam de voluntários. Um deles tem desenho de coraçãozinho; o outro, telefone escrito à mão.`;
   },
   choices: [
@@ -858,7 +862,7 @@ B.ev({
   fx: (G, c) => {
     const d = c.d, x = org('abrigo', G);
     hist('🐕', `${d.n}, ${um(d)} ${d.br ? 'vira-lata caramelo' : 'vira-lata desengonçad' + oD(d)} do canil 7`);
-    return `No canil 7 ${daO(x)} mora ${um(d)} ${d.br ? 'vira-lata caramelo' : 'vira-lata desengonçad' + oD(d)} chamad${oD(d)} ${d.n}, de ${d.a} anos, que ninguém escolhe nas feiras de adoção: late pra todo adotante e deita no seu pé quando você chega. ${d.n} já escolheu a pessoa ${d.g === 'f' ? 'dela' : 'dele'}.`;
+    return `No canil 7 ${daO(x)} mora ${um(d)} ${d.br ? 'vira-lata caramelo' : 'vira-lata desengonçad' + oD(d)} chamad${oD(d)} ${d.n}, de ${d.a} anos, que volta de toda feira de adoção: late pra todo adotante e deita no seu pé quando você chega. ${d.n} já escolheu a pessoa ${d.g === 'f' ? 'dela' : 'dele'}.`;
   }
 });
 B.ev({
@@ -897,7 +901,7 @@ B.ev({
   cond: G => livre(G) && naCausa(G, 'ilpi') && !G.vo.vv,
   setup: G => { const v = { n: br(G) ? (l => B.pick(l.length ? l : VV_BR))(VV_BR.filter(n => !G.npcs.some(p => p.alive && p.first === n))) : B.freshName('f', G.country), a: B.rand(88, 93), y: G.year, st: 1, k: 0, pr: B.pick(VV_PROF), br: br(G) ? 1 : 0, k: G.country }; st(G).vv = v; return { v }; },
   icon: '🫖', title: 'Uma contadora de causos',
-  fx: (G, c) => { const v = c.v; hist('🫖', `Conheceu ${vvN(v)}, ${v.a} anos, contadora de causos`); return `${cap(naO(org('ilpi', G)))}, você conheceu ${vvN(v)}, ${v.a} anos, ex-${v.pr}, que conta uma história nova a cada visita e jura que todas são verdade. Ninguém confere: ninguém quer descobrir.`; }
+  fx: (G, c) => { const v = c.v; hist('🫖', `Conheceu ${vvN(v)}, ${v.a} anos, contadora de causos`); return `${cap(naO(org('ilpi', G)))}, você conheceu ${vvN(v)}, ${v.a} anos, ex-${v.pr}, que conta uma história nova a cada visita e jura que todas são verdade. Conferir seria falta de educação.`; }
 });
 const CAUSOS = [
   n => `${n} contou que, aos 20 anos, ganhou um concurso de dança de salão com um par que pisou no pé dela a noite inteira. "Ganhei por pena dos jurados", diz ela.`,
@@ -972,7 +976,7 @@ B.ev({
   cond: G => livre(G) && naCausa(G, 'sopao') && !G.vo.mr,
   setup: G => { const gg = B.chance(0.65) ? 'm' : 'f'; const m = { n: br(G) ? B.pick(gg === 'f' ? MR_F : MR_M) : B.firstName(gg, G.country), g: gg, pr: B.pick(MR_PROF[gg]), y: G.year, st: 1, br: br(G) ? 1 : 0, k: G.country }; st(G).mr = m; return { m }; },
   icon: '🍞', title: 'O crítico de pão',
-  fx: (G, c) => { const m = c.m, n = mrN(m); hist('🍞', `${n}, ${m.pr} e crític${m.g === 'f' ? 'a' : 'o'} de pão do sopão`); return `Na fila ${daO(org('sopao', G))} tem ${m.g === 'f' ? 'a' : 'o'} ${n}, ${m.pr}, que dá nota de 0 a 10 pro pão de todo dia. A maior nota até hoje foi 6, "por educação".`; }
+  fx: (G, c) => { const m = c.m, n = mrN(m); hist('🍞', `${n}, ${m.pr} e crític${m.g === 'f' ? 'a' : 'o'} de pão do sopão`); return `Na fila ${daO(org('sopao', G))} tem ${m.g === 'f' ? 'a' : 'o'} ${n}, ${m.pr}, que dá nota de 0 a 10 pro pão de todo dia. O recorde é 6, "por educação".`; }
 });
 B.ev({
   id: 'vo_rua_doc', min: 16, max: 99, p: 0.35,
@@ -982,7 +986,7 @@ B.ev({
   fx: (G, c) => {
     const m = c.m, n = mrN(m), f = m.g === 'f';
     B.stat('karma', 2);
-    return `Você e a assistente social ${daO(org('sopao', G))} passaram três manhãs em fila pra tirar a segunda via dos documentos ${f ? 'da' : 'do'} ${n}. Na foto nova, ${f ? 'ela' : 'ele'} achou que estava mais ${f ? 'bonita' : 'bonito'} que na antiga. Estava. Com o documento, veio uma vaga num abrigo e um bico de ajudante ${m.pr === 'ex-padeiro' ? 'de padaria' : 'de cozinha'}.`;
+    return `Você e a assistente social ${daO(org('sopao', G))} passaram a semana em fila pra tirar a segunda via dos documentos ${f ? 'da' : 'do'} ${n}. Na foto nova, ${f ? 'ela' : 'ele'} achou que estava mais ${f ? 'bonita' : 'bonito'} que na antiga. Estava. Com o documento, veio uma vaga num abrigo e um bico de ajudante ${m.pr === 'ex-padeiro' ? 'de padaria' : 'de cozinha'}.`;
   }
 });
 B.ev({
@@ -1087,9 +1091,9 @@ B.ev({
 // criança: voluntariado com os pais (campanha do agasalho, mutirão, brinquedos)
 const FAM = [
   c => `${SeuP(c.p)} te levou ${c.ry ? 'na Campanha Real do Agasalho' : 'pra campanha do agasalho do bairro'}: você ficou ${g('encarregado', 'encarregada')} das meias. Achou 37 sem par e uma com um bilhete de amor dentro.`,
-  c => `Na campanha do agasalho, ${seuP(c.p)} te deixou escolher qual casaco seu ia pra doação. Você escolheu o que pinicava. ${Ele(c.p)} fingiu que não percebeu.`,
+  c => `Na campanha do agasalho, ${seuP(c.p)} te deixou escolher qual casaco seu ia pra doação. Você escolheu o que pinicava. ${Ele(c.p)} reparou, e deixou.`,
   c => (!c.ry ? `Mutirão de limpeza ${c.lit ? 'na praia' : c.br ? 'na praça' : 'no parque'} com ${seuP(c.p)}: você ganhou luva, saquinho e a missão de achar bituca. Achou ${B.rand(90, 260)} e quer medalha.` : null),
-  c => `Você e ${seuP(c.p)} separaram brinquedos pra doar no Natal. A negociação pelo carrinho sem roda durou a tarde inteira; o carrinho foi.`,
+  c => `Você e ${seuP(c.p)} separaram brinquedos pra doar no Natal. A negociação pelo carrinho sem roda durou até escurecer; o carrinho foi.`,
   c => (c.ry ? `${SeuP(c.p)} te levou pra entregar casacos na Campanha Real do Agasalho, de luvas de cetim. Você entregou um casaco, um cachecol e, sem querer, uma das luvas.` : null),
   c => (!c.ry ? `${SeuP(c.p)} te levou pra ajudar num mutirão de pintura da escola. Você pintou mais o próprio cabelo do que a parede, mas a parede ficou linda.` : null)
 ];
@@ -1175,7 +1179,7 @@ const viewKid = () => {
     const quem = p ? seuP(p) : 'um adulto da casa';
     const tk = vary('kidm', [
       `Você e ${quem} encheram uma sacola de roupa que não serve mais. O moletom do dinossauro quase ficou, mas foi.`,
-      `Triagem de brinquedos com ${quem}: três bonecos sem braço, um quebra-cabeça com 997 peças e um pião sem ponta que você jurou nunca mais usar. Tudo pra doação, menos o pião.`,
+      `Triagem de brinquedos com ${quem}: um boneco sem braço, um quebra-cabeça com 997 peças e um pião sem ponta que você jurou nunca mais usar. Tudo pra doação, menos o pião.`,
       `Você separou livros de história pra doar e releu todos antes, "pra conferir se estavam bons". Estavam.`,
       `Você e ${quem} levaram uma caixa de roupas pro ponto de coleta. Você explicou pra moça qual era a sua blusa favorita, pra ela entregar pra alguém legal.`,
       'Você doou o tênis que ficou pequeno. Antes, lavou com escova de dente, "pra ir bonito".',

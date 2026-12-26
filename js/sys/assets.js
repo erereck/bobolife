@@ -46,13 +46,13 @@ A.LUX = [
   { n: 'Time de futebol de várzea', icon: '⚽', p: 400000, kind: 'item', up: 0.15 }
 ];
 A.SHOP = [
-  { n: 'Celular iBobo 17 Pro', icon: '📱', p: 9000, hap: 5 }, { n: 'Videogame BoboStation 6', icon: '🎮', p: 4800, hap: 7 },
-  { n: 'Notebook gamer', icon: '💻', p: 8000, hap: 5, int: 1 }, { n: 'Tênis de marca', icon: '👟', p: 1200, hap: 3, look: 1 },
-  { n: 'Roupa de grife', icon: '👗', p: 4000, hap: 4, look: 3 }, { n: 'Bolsa de luxo', icon: '👜', p: 22000, hap: 6, look: 2 },
-  { n: 'Smart TV de 85"', icon: '📺', p: 12000, hap: 5 }, { n: 'Livros (uma pilha)', icon: '📚', p: 400, hap: 2, int: 3 },
-  { n: 'Bicicleta ergométrica (que vai virar cabide)', icon: '🚴', p: 2500, hap: 1, hea: 2 }, { n: 'Air fryer', icon: '🍟', p: 600, hap: 4 },
-  { n: 'Perfume importado', icon: '🧴', p: 900, hap: 2, look: 2 }, { n: 'Kit de violão', icon: '🎸', p: 1500, hap: 2, skill: 'violao' },
-  { n: 'Teclado musical', icon: '🎹', p: 2500, hap: 2, skill: 'piano' }, { n: 'Câmera profissional', icon: '📷', p: 15000, hap: 3, skill: 'fotografia' }
+  { n: 'Celular iBobo 17 Pro', icon: '📱', p: 9000, hap: 5, min: 12 }, { n: 'Videogame BoboStation 6', icon: '🎮', p: 4800, hap: 7 },
+  { n: 'Notebook gamer', icon: '💻', p: 8000, hap: 5, int: 1, min: 12 }, { n: 'Tênis de marca', icon: '👟', p: 1200, hap: 3, look: 1 },
+  { n: 'Roupa de grife', icon: '👗', p: 4000, hap: 4, look: 3, min: 12 }, { n: 'Bolsa de luxo', icon: '👜', p: 22000, hap: 6, look: 2, min: 18 },
+  { n: 'Smart TV de 85"', icon: '📺', p: 12000, hap: 5, min: 18 }, { n: 'Livros (uma pilha)', icon: '📚', p: 400, hap: 2, int: 3 },
+  { n: 'Bicicleta ergométrica (que vai virar cabide)', icon: '🚴', p: 2500, hap: 1, hea: 2, min: 18 }, { n: 'Air fryer', icon: '🍟', p: 600, hap: 4, min: 18 },
+  { n: 'Perfume importado', icon: '🧴', p: 900, hap: 2, look: 2, min: 14 }, { n: 'Kit de violão', icon: '🎸', p: 1500, hap: 2, skill: 'violao' },
+  { n: 'Teclado musical', icon: '🎹', p: 2500, hap: 2, skill: 'piano' }, { n: 'Câmera profissional', icon: '📷', p: 15000, hap: 3, skill: 'fotografia', min: 18 }
 ];
 
 A.houses = () => B.G.assets.filter(a => a.kind === 'casa');
@@ -139,20 +139,20 @@ A.view = () => {
   if (G.prison) return { title: 'Bens', items: [{ empty: 'Seus bens estão lá fora esperando você. A não ser que alguém tenha roubado.' }] };
   const owned = G.assets;
   const items = [];
-  items.push({ html: `<div class="prof"><div class="pa" style="font-size:44px">💰</div><div><h4>${B.fmt(B.netWorth())}</h4><p>Patrimônio líquido · ${B.fmt(G.money)} em conta</p>${B.hoje(B.netWorth()) ? `<p>${B.hoje(B.netWorth())}</p>` : ''}${G.home ? `<p>🏠 Mora em: ${B.esc((owned.find(x => x.uid === G.home) || {}).name || '')}</p>` : G.rent ? `<p>🏠 Aluga: ${B.esc(G.rent.name)}</p>` : a >= 18 ? `<p>${A.moraTxt(G)}</p>` : ''}</div></div>` });
+  items.push({ html: `<div class="prof"><div class="pa" style="font-size:44px">💰</div><div><h4>${B.fmt(B.netWorth())}</h4><p>Patrimônio · ${B.fmt(G.money)} em conta</p>${B.hoje(B.netWorth()) ? `<p>${B.hoje(B.netWorth())}</p>` : ''}${G.home ? `<p>🏠 Mora em: ${B.esc((owned.find(x => x.uid === G.home) || {}).name || '')}</p>` : G.rent ? `<p>🏠 Aluga: ${B.esc(G.rent.name)}</p>` : a >= 18 ? `<p>${A.moraTxt(G)}</p>` : ''}</div></div>` });
   if (a < 12) {
     items.push({ tiles: [
       { icon: '🐷', t: 'Cofrinho', s: B.fmt(G.money), fn: () => UI().info('Cofrinho', a < 6 ? 'Você ainda não sabe contar até dez, mas o porquinho está guardando tudo.' : 'Banco de verdade só a partir dos 12. Por enquanto, o porquinho cuida do seu dinheiro.', '🐷') },
       a >= 8 ? { icon: '🛍️', t: 'Shopping', s: 'Comprinhas', fn: () => UI().push(A.viewShop) } : { icon: '🧸', t: 'Brinquedos', s: 'Herdados dos primos', dis: true }
     ] });
   } else items.push({ tiles: [
-    { icon: '🏦', t: 'Banco', s: 'Investimentos', fn: () => UI().push(B.sys.money.view) },
+    { icon: '🏦', t: 'Banco', s: 'Investir', fn: () => UI().push(B.sys.money.view) },
     { icon: '🏘️', t: 'Imóveis', s: 'Comprar ou alugar', fn: () => UI().push(A.viewHouses) },
-    { icon: '🚗', t: 'Veículos', s: 'Concessionária', fn: () => UI().push(A.viewCars) },
+    { icon: '🚗', t: 'Veículos', s: a < 18 ? 'Por enquanto, bicicleta' : 'Carro e moto', fn: () => UI().push(A.viewCars) },
     { icon: '💎', t: 'Luxo', s: 'Para ostentar', fn: () => UI().push(A.viewLux) },
     { icon: '🛍️', t: 'Shopping', s: 'Comprinhas', fn: () => UI().push(A.viewShop) },
     { icon: '🏪', t: 'Negócios', s: B.g('Seja dono', 'Seja dona'), fn: () => B.sys.special ? UI().push(B.sys.special.viewBiz) : null }
-  ] });
+  ].filter(x => a >= 18 || /Banco|Veículos|Shopping/.test(x.t) || (G.biz.length && x.t === 'Negócios')) });
   if (owned.length) {
     items.push({ h: 'Seus bens', r: owned.length + '' });
     owned.forEach(x => items.push({ icon: x.icon, t: x.name, s: [x.kind === 'casa' ? (G.home === x.uid ? 'Sua casa' : x.tenant ? 'Alugada' : x.si ? 'A sua terra' : 'Vazia') : null, x.cond != null && !x.si && ['casa', 'carro'].includes(x.kind) ? `Estado ${x.cond}%` : null, x.loan ? `Deve ${B.fmt(x.loan)}` : null].filter(Boolean).join(' · ') || (x.kind || ''), r: B.fmt(x.value), meter: !x.si && ['casa', 'carro'].includes(x.kind) ? { v: x.cond ?? 100 } : null, fn: () => UI().push(() => A.viewOwned(x.uid)) }));
@@ -180,7 +180,7 @@ A.toggleRent = async () => {
   if (G.me.age < 18) return { t: 'Nenhum proprietário aluga para menor de idade.', icon: '🙅' };
   if (G.rent) {
     const pais = B.parents().some(p => !p.away && p.alive), nm = G.rent.name;
-    if (!await UI().confirm('Entregar o aluguel?', `Você devolve as chaves (${nm}) e vai ${pais ? 'voltar para a casa dos seus pais' : 'ficar sem endereço fixo: sofá de amigo, quarto de parente'}.`, 'Entregar', 'Ficar', '🔑')) return null;
+    if (!await UI().confirm('Entregar o aluguel?', `Você devolve as chaves (${nm}) e vai ${pais ? `voltar para a casa ${B.dosPais()}` : 'ficar sem endereço fixo: sofá de amigo, quarto de parente'}.`, 'Entregar', 'Ficar', '🔑')) return null;
     G.rent = null; if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G);
     return { t: `Você entregou as chaves (${nm}).${pais ? ' De volta ao quarto de infância.' : ' Por enquanto, sem endereço fixo.'}`, icon: '🔑' };
   }
@@ -254,15 +254,15 @@ A.viewOwned = uid => {
 };
 A.viewCars = () => ({
   title: 'Concessionária',
-  items: [{ note: B.G.licenses.carro ? 'Você tem habilitação. Bom passeio!' : '⚠️ Você não tem habilitação. Tire a CNH em Ações → Licenças.' },
-  ...A.CARS.map(c => ({ icon: c.icon, t: c.n, r: B.fmt(B.price(c.p)), fn: () => UI().act(() => A.buyThing(c, 'carro')) }))]
+  items: [{ note: B.age() < 18 ? 'Carro e moto, só a partir dos 18. O vendedor deixou você sentar em um.' : B.G.licenses.carro ? 'Você tem habilitação. Bom passeio!' : '⚠️ Você não tem habilitação. Tire a CNH em Ações → Licenças.' },
+  ...A.CARS.filter(c => B.age() >= 18 || c.kind === 'bike').map(c => ({ icon: c.icon, t: c.n, r: B.fmt(B.price(c.p)), fn: () => UI().act(() => A.buyThing(c, 'carro')) }))]
 });
 A.viewLux = () => ({ title: 'Luxo', items: [{ note: 'Itens de luxo têm manutenção cara e valor que oscila. Ostentação tem preço.' }, ...A.LUX.map(c => ({ icon: c.icon, t: c.n, s: c.vol ? 'Valor oscila' : c.up ? 'Manutenção alta' : '', r: B.fmt(B.price(c.p)), fn: () => UI().act(() => A.buyThing(c, c.kind)) }))] });
-A.viewShop = () => ({ title: 'Shopping', items: A.SHOP.map(c => ({ icon: c.icon, t: c.n, r: B.fmt(B.price(c.p)), fn: () => UI().act(() => A.shop(c)) })) });
+A.viewShop = () => ({ title: 'Shopping', items: A.SHOP.filter(c => B.age() >= (c.min || 0)).map(c => ({ icon: c.icon, t: c.n, r: B.fmt(B.price(c.p)), fn: () => UI().act(() => A.shop(c)) })) });
 A.buyThing = (c, kind) => {
   const G = B.G;
   if (kind === 'carro' && c.kind !== 'bike' && G.me.age < 18) return { t: 'Veículo só a partir dos 18, com habilitação. Por enquanto, bicicleta.', icon: '🚲' };
-  if (G.me.age < 16 && c.p > 2000) return { t: `Você é muito ${B.g('novo', 'nova')} para isso. Peça para seus pais (eles vão rir).`, icon: '🙅' };
+  if (G.me.age < 18 && c.kind !== 'bike') return { t: `Você é muito ${B.g('novo', 'nova')} para isso. ${B.osPais()} já estão rindo.`, icon: '🙅' };
   const cost = B.price(c.p);
   if (!B.pay(cost)) return { t: `Você precisa de ${B.fmt(cost)}.`, icon: '💸', c: 'bad' };
   B.addItem({ kind, name: c.n, icon: c.icon, value: cost, price: cost, cond: kind === 'carro' ? (c.p < 30000 ? B.rand(40, 75) : 100) : undefined, vol: c.vol, dr: c.dr, dep: c.dep, up: c.up, cpiAt: G.cpi, classic: /1978/.test(c.n), cat: c.kind, lic: c.lic || (c.kind === 'bike' ? null : 'carro') });

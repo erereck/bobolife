@@ -41,7 +41,7 @@ B.job({
 
 B.job({
   id: 'panfleteiro', name: 'Panfleteiro', icon: '📄', cat: 'Meio período',
-  req: { edu: 0, int: 0, look: 0, minAge: 14 },
+  req: { edu: 0, int: 0, look: 0, minAge: 16 },
   ladder: [['Panfleteiro de semáforo', 6000], ['Panfleteiro de shopping', 7000], ['Placa humana premium', 8500]],
   stress: 1, pt: true, concurso: false,
   desc: '"Compro ouro." "Empréstimo na hora." Distribua 2 mil papéis que vão direto pro chão.'
@@ -73,7 +73,7 @@ B.job({
 
 B.job({
   id: 'entregador_bike', name: 'Entregador de bike', icon: '🚲', cat: 'Meio período',
-  req: { edu: 0, int: 0, look: 0, minAge: 16 },
+  req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Entregador iniciante', 8000], ['Entregador de bike', 10000], ['Lenda do pedal', 13000]],
   stress: 2, pt: true, concurso: false,
   desc: 'Pedalar 40 km por dia pra entregar um açaí que derrete no caminho.'
@@ -81,7 +81,7 @@ B.job({
 
 B.job({
   id: 'salva_vidas', name: 'Salva-vidas de piscina', icon: '🛟', cat: 'Meio período',
-  req: { edu: 0, int: 15, look: 10, minAge: 16 },
+  req: { edu: 0, int: 15, look: 10, minAge: 18 },
   ladder: [['Salva-vidas de clube', 8500], ['Salva-vidas chefe', 10500], ['Guardião da piscina olímpica', 13000]],
   stress: 1, pt: true, concurso: false, skill: 'natacao',
   desc: 'Sentar no sol de óculos escuros gritando "NÃO CORRE NA BORDA!".'
@@ -189,7 +189,7 @@ B.job({
 
 B.job({
   id: 'catador', name: 'Catador de recicláveis', icon: '♻️', cat: 'Serviços gerais',
-  req: { edu: 0, int: 0, look: 0, minAge: 16 },
+  req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Catador avulso', 9000], ['Catador cooperado', 14000], ['Presidente da cooperativa', 26000]],
   stress: 2, pt: false, concurso: false,
   desc: 'Salvar o planeta latinha por latinha, sem ninguém dizer obrigado.'
@@ -197,7 +197,7 @@ B.job({
 
 B.job({
   id: 'camelo', name: 'Camelô', icon: '🕶️', cat: 'Comércio', br: true,
-  req: { edu: 0, int: 0, look: 0, minAge: 16 },
+  req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Camelô de calçada', 14000], ['Camelô de barraca fixa', 22000], ['Rei do camelódromo', 38000]],
   stress: 2, pt: false, concurso: false,
   desc: 'Capinha, óculos "Ray-Bobo" e fone que dura uma semana. Tudo por 10 reais.'
@@ -205,7 +205,7 @@ B.job({
 
 B.job({
   id: 'lavrador', name: 'Lavrador', icon: '🌱', cat: 'Campo', br: true,
-  req: { edu: 0, int: 0, look: 0, minAge: 16 },
+  req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Boia-fria', 15000], ['Lavrador', 19000], ['Capataz', 28000], ['Administrador de fazenda', 45000]],
   stress: 2, pt: false, concurso: false, skill: 'jardinagem',
   desc: 'Acordar antes do galo, almoçar marmita fria e alimentar o país inteiro.'
@@ -213,7 +213,7 @@ B.job({
 
 B.job({
   id: 'pescador', name: 'Pescador', icon: '🎣', cat: 'Campo',
-  req: { edu: 0, int: 0, look: 0, minAge: 16 },
+  req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Ajudante de barco', 14000], ['Pescador artesanal', 20000], ['Mestre de embarcação', 32000], ['Lenda do porto', 45000]],
   stress: 1, pt: false, concurso: false, skill: 'natacao',
   desc: 'Doze horas no mar pra voltar com três sardinhas e a história de um peixe gigante.'
@@ -333,7 +333,7 @@ B.job({
 
 B.job({
   id: 'ambulante_praia', name: 'Ambulante de praia', icon: '🏖️', cat: 'Comércio', br: true,
-  req: { edu: 0, int: 0, look: 0, minAge: 16 },
+  req: { edu: 0, int: 0, look: 0, minAge: 18 },
   ladder: [['Vendedor de mate', 12000], ['Vendedor de queijo coalho', 18000], ['Lenda da areia', 26000]],
   stress: 1, pt: false, concurso: false,
   desc: '"Olha o mate! Olha o biscoito!" — a trilha sonora do verão, agora na sua voz.'

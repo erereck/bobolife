@@ -241,9 +241,9 @@ const fromMoment = (G, a, m, quiet) => {
   }
   if (/^Passou para a reserva/.test(t)) return once(G, a, 'apo', Object.assign(q, { s: 'r' }));
 };
-const fromDegree = (G, a, d, quiet) => {
+const fromDegree = (G, a, d, quiet, ag) => {
   d = String(d || '');
-  const q = { quiet };
+  const q = { quiet, age: ag };
   if (d === 'Ensino Fundamental' || /^Bacharelado em Ciências (Militares|Navais|Aeronáuticas)/.test(d)) return;
   if (/^Ensino Médio/.test(d)) return once(G, a, 'fem', Object.assign(q, { s: /EJA/.test(d) ? 'EJA' : 0 }));
   let r;
@@ -273,7 +273,8 @@ const scan = (G = B.G, quiet) => {
     // diplomas novos
     const dg = degreesOf(G);
     if (a.dg > dg.length) a.dg = dg.length;
-    for (let i = a.dg | 0; i < dg.length; i++) fromDegree(G, a, dg[i], quiet);
+    const mf = ms.filter(m => m && /^(Formou-se|Se formou|Concluiu)/.test(m.t)).pop(); // a formatura que aconteceu num popup só é vista na virada seguinte
+    for (let i = a.dg | 0; i < dg.length; i++) fromDegree(G, a, dg[i], quiet, mf && G.me.age - mf.age === 1 ? mf.age : undefined);
     a.dg = dg.length;
     // casamento (cônjuge novo)
     for (const p of npcsOf(G, ['conjuge'])) {
@@ -687,7 +688,7 @@ const CSS = `
 .al-blur .al-a{filter:blur(1.1px)}
 .al-st{position:absolute;top:5px;right:5px;font-size:20px;line-height:1;transform:rotate(12deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .al-cap{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 15px/1.15 var(--hand);color:#2b2230;padding:7px 2px 1px;min-height:2.6em}
-.al-dt{display:block;font:700 10.5px/1.2 var(--f-b);color:#8a8496;padding:2px 2px 8px}
+.al-dt{display:block;font:700 10.5px/1.2 var(--f-b);color:#6b6577;padding:2px 2px 8px}
 .al-death{width:100%;max-width:420px;margin:4px 0 14px;padding:12px 0 4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px}
 .al-dh{font:600 20px/1.15 var(--f-t);color:var(--sun);margin:0 0 2px;text-align:center}
 .al-strip{display:flex;gap:14px;overflow-x:auto;padding:16px 14px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}

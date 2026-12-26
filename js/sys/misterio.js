@@ -80,7 +80,7 @@ const MEDO = {
   cao: { f: 'Tem medo de cachorro', q: 'medo de cachorro', l: 'Passou pelo cachorro', p: 'O cachorro mais bravo da rua estava solto, e a pessoa ainda fez carinho nele. Quem tem medo de cachorro está fora.' },
   tro: { f: 'Tem medo de trovão', q: 'medo de trovão', l: 'Noite de temporal', p: 'Foi no meio de um temporal daqueles. Quem tem medo de trovão estava embaixo da cama.' }
 };
-const RASC = ['Não esquecer a escada.', 'Comprar mais. Pagar em dinheiro.', 'Voltar antes do almoço.', 'Ninguém viu.'];
+const RASC = ['Não esquecer a escada.', 'Comprar mais. Pagar em dinheiro.', 'Voltar antes do almoço.', 'Passou sem testemunha.'];
 // o bilhete sai do jeito de quem escreveu
 const letra = (t, k) => { t = String(t); return '"' + (k === 'caps' ? t.toUpperCase() : k === 'ret' ? t.replace(/[.!]+(?=\s|$)/g, '...') : k === 'att' ? t + ' Att.' : k === 'exc' ? t.replace(/[.]+(?=\s|$)/g, '!!!') : t) + '"'; };
 
@@ -360,16 +360,16 @@ const arquiva = (G, c, e, mais) => {
 const falaDe = (c, s) => T(cs(c).m[s.m].c, { o: s.g === 'f' ? 'a' : 'o', g: (a, b) => (s.g === 'f' ? b : a) }, s.g);
 const TARDE = [
   (x, c) => `${x.NP}, aos ${x.id} anos, soltou no meio do café: "Sabe ${x.ref}? Fui eu. ${c}"`,
-  (x, c) => `Fazia anos que ninguém tocava no assunto. "Sabe ${x.ref}?", perguntou ${x.NP}, na fila da farmácia. "Fui eu. ${c}"`,
+  (x, c) => `Fazia anos que o assunto dormia. "Sabe ${x.ref}?", perguntou ${x.NP}, na fila da farmácia. "Fui eu. ${c}"`,
   (x, c) => `${x.NP} te segurou pelo braço na saída do mercado. "Sabe ${x.ref}? Sou eu. ${c}"`,
   (x, c) => `Numa conversa sobre o preço do tomate, ${x.NP} mudou de assunto: "${cap(x.ref)}. Fui eu. ${c}"`,
-  (x, c) => `${x.NP} apareceu na sua porta com um bolo e um assunto antigo: ${x.ref}. "Fui eu. ${c}"`,
-  (x, c) => `Você achou uma foto velha da rua e mostrou a ${x.NP}. "Olha só. Foi nessa época ${x.ref}", ${x.ele} disse. "Fui eu, viu? ${c}"`
+  (x, c) => `Você achou uma foto velha da rua e mostrou a ${x.NP}. "Sabe ${x.ref}? Foi nessa época", ${x.ele} disse. "Fui eu, viu? ${c}"`,
+  (x, c) => `${x.NP} apareceu na sua porta com um bolo e um assunto antigo: ${x.ref}. "Fui eu. ${c}"` // sempre a última: quem mora com você não toca a campainha
 ];
 const TARDE_M = [
   (x, c, n) => `Arrumando as coisas de ${x.NP}, a família achou um envelope escrito "agora pode". O mistério ${n} acabou ali: "${c}"`,
   (x, c, n) => `No velório de ${x.NP}, alguém leu um papel que estava na carteira ${x.g('dele', 'dela')}. "${c}" Metade da sala riu, a outra metade fez as contas. Era o mistério ${n}.`,
-  (x, c, n) => `${x.NP} deixou uma carta para a rua inteira. Tinha uma página de saudade e uma de confissão: "${c}" Assim acabou o mistério ${n}.`
+  (x, c, n) => `${x.NP} deixou uma carta para a rua. Tinha uma página de saudade e uma de confissão: "${c}" Assim acabou o mistério ${n}.`
 ];
 // quem mora longe conta de longe; quem morreu faz tempo já não tem velório
 const TARDE_L = [
@@ -384,10 +384,11 @@ const TARDE_V = [
   (x, c, n) => `Dentro de um livro que foi de ${x.NP}, alguém achou uma folha dobrada na página 40. "${c}" Era o mistério ${n}.`
 ];
 const nomeCaso = c => lc(cs(c).n).replace(/^os /, 'dos ').replace(/^as /, 'das ').replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^todo /, 'de todo ');
+const cama = (G, q) => { const z = q && G.cu && G.cu.p && G.cu.p[q.id]; return !!z && (z.m === 2 || z.d >= 2); }; // quem já não sai de casa não conta na fila da farmácia
 const descobre = (G, c, morto) => {
   const s = c.s[c.r], x = ctx(G, c, s, { id: idade(G, c, s), ref: cs(c).ref || lc(cs(c).n) }), f = falaDe(c, s);
   const q = npcDe(G, s), lg = longeDoCaso(G, c) || (q && !B.perto(q));
-  const t = morto ? (s.x && G.year - s.x[1] >= 2 ? B.freshPick('mq_tardev', TARDE_V) : B.freshPick('mq_tardem', TARDE_M))(x, f, nomeCaso(c)) : lg ? B.freshPick('mq_tardel', TARDE_L)(x, f) : B.freshPick('mq_tarde', TARDE)(x, f);
+  const t = morto ? (s.x && G.year - s.x[1] >= 2 ? B.freshPick('mq_tardev', TARDE_V) : B.freshPick('mq_tardem', TARDE_M))(x, f, nomeCaso(c)) : lg ? B.freshPick('mq_tardel', TARDE_L)(x, f) : cama(G, q) ? B.freshPick('mq_tardec', [TARDE[0], TARDE[4]])(x, f) : B.freshPick('mq_tarde', q && ['conjuge', 'noivo', 'mae', 'pai', 'filho', 'irmao'].includes(q.rel) ? TARDE.slice(0, -1) : TARDE)(x, f);
   B.log(t, 'good'); B.memory(`Ficou sabendo da verdade sobre o mistério ${nomeCaso(c)}`, '🔎', s.i);
   arquiva(G, c, 'soube');
 };
@@ -490,7 +491,7 @@ for (const e of B.EVENTS) if (FEITO[e.id] && Array.isArray(e.choices)) for (cons
 const semente = G => !G.royal && !st(G).f.some(z => z.k === 'cimento' || z.k === 'arvore');
 B.ev({
   id: 'mq_cimento', min: 5, max: 10, p: 0.1, icon: '🧱', title: 'Cimento fresco', cond: semente,
-  text: 'A prefeitura cimentou a praça agora há pouco. Está liso, molhado e sem ninguém olhando.',
+  text: 'A prefeitura cimentou a praça agora há pouco. Está liso, molhado e a rua está vazia.',
   choices: [
     { t: 'Pôr a mão', fx: () => { const t = 'Você afundou a mão no cimento da praça, com os cinco dedos bem abertos. Alguém gritou "ei!", e você já estava na esquina.'; anota('cimento', t); B.stat('hap', 3); return t; } },
     { t: 'Escrever o nome do cachorro', fx: () => { B.stat('hap', 2); return 'Você escreveu metade do nome. O moço da obra apagou com a colher de pedreiro e pediu para ver o cachorro.'; } },
@@ -499,7 +500,7 @@ B.ev({
 });
 B.ev({
   id: 'mq_arvore', min: 6, max: 11, p: 0.09, icon: '🌱', title: 'Um caroço no bolso', cond: semente,
-  text: G => `Faz três dias que você anda com um caroço de ${G.country === 'BR' ? 'manga' : 'pêssego'} no bolso. No meio da avenida tem um canteiro vazio.`,
+  text: G => `Desde segunda você anda com um caroço de ${G.country === 'BR' ? 'manga' : 'pêssego'} no bolso. No meio da avenida tem um canteiro vazio.`,
   choices: [
     { t: 'Plantar no canteiro', fx: () => { const t = 'Você plantou o caroço no canteiro da avenida com uma colher de sopa e regou com o resto do suco. Os carros desviaram com muita educação.'; anota('arvore', t); B.stat('hap', 3); return t; } },
     { t: 'Ver até onde ele voa', fx: () => { B.stat('hap', 2); return 'O caroço voou mais longe do que você esperava e bateu num sino. Você descobriu que a rua tinha um sino.'; } },

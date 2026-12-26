@@ -503,8 +503,8 @@ cap(K, 3, {
   p: 0.6, icon: '🥐', title: 'O encontro na padaria',
   text: () => `O encontro foi numa padaria de beira de estrada. Ao se verem, vocês pediram ao mesmo tempo um pingado e um pão na chapa sem manteiga. A atendente se benzeu. E a história veio à tona: numa noite de queda de luz na maternidade, uma enfermeira distraída entregou um dos bebês pra família do leito ao lado. Ninguém teve certeza por ${B.age()} anos.`,
   choices: [
-    { t: 'Abraçar e chorar igual final de novela', fx: () => { const p = B.newNpc({ rel: 'irmao', g: B.me().g, age: B.age(), first: gn(), bond: 78, look: B.me().look, int: B.me().int }); avanca(K, 3); put(K, 'npc', p.id); S('hap', 12); B.memory(`Descobriu ${B.g('um irmão gêmeo', 'uma irmã gêmea')}: ${gn()}`, '👯'); return ok('Vocês choraram tanto que a padaria deu o pão de graça. Você ganhou uma metade que nem sabia que faltava.'); } },
-    { t: 'Manter um pé atrás', fx: () => { const p = B.newNpc({ rel: 'irmao', g: B.me().g, age: B.age(), first: gn(), bond: 42, look: B.me().look, int: B.me().int }); avanca(K, 3); put(K, 'npc', p.id); B.memory(`Descobriu ${B.g('um irmão gêmeo', 'uma irmã gêmea')}: ${gn()}`, '👯'); return `Você estendeu a mão pra um aperto formal. ${gn()} fez exatamente o mesmo gesto, no mesmo segundo. Constrangedor e fascinante.`; } }
+    { t: 'Abraçar e chorar igual final de novela', fx: () => { const p = B.newNpc({ rel: 'irmao', g: B.me().g, age: B.age(), first: gn(), bond: 78, look: B.me().look, int: B.me().int }); p.achado = 1; avanca(K, 3); put(K, 'npc', p.id); S('hap', 12); B.memory(`Descobriu ${B.g('um irmão gêmeo', 'uma irmã gêmea')}: ${gn()}`, '👯'); return ok('Vocês choraram tanto que a padaria deu o pão de graça. Você ganhou uma metade que nem sabia que faltava.'); } },
+    { t: 'Manter um pé atrás', fx: () => { const p = B.newNpc({ rel: 'irmao', g: B.me().g, age: B.age(), first: gn(), bond: 42, look: B.me().look, int: B.me().int }); p.achado = 1; avanca(K, 3); put(K, 'npc', p.id); B.memory(`Descobriu ${B.g('um irmão gêmeo', 'uma irmã gêmea')}: ${gn()}`, '👯'); return `Você estendeu a mão pra um aperto formal. ${gn()} fez exatamente o mesmo gesto, no mesmo segundo. Constrangedor e fascinante.`; } }
   ]
 });
 cap(K, 4, {
@@ -708,7 +708,7 @@ const bonus = () => {
   const inv = get(K, 'investiu');
   if (!inv) return '';
   const v = P(inv === 'pouco' ? B.rand(3000, 9000) : B.rand(60000, 180000)); B.money(v);
-  return ` E tem mais: as ações da Bobo Bananas S.A. dispararam na bolsa — seu investimento virou ${R$(v)}!${menor() ? ' (Seus pais deixaram boa parte guardada na poupança até você fazer 18.)' : ''}`;
+  return ` E tem mais: as ações da Bobo Bananas S.A. dispararam na bolsa — seu investimento virou ${R$(v)}!${menor() ? ' (' + B.osPais() + ' deixaram boa parte guardada na poupança até você fazer 18.)' : ''}`;
 };
 cap(K, 1, {
   min: 12, max: 50, p: 0.025, icon: '✉️', title: 'Uma carta do futuro',
@@ -722,13 +722,13 @@ cap(K, 1, {
 cap(K, 2, {
   p: 0.65, setup: () => ({ d: B.pick(Object.keys(DICAS)) }),
   icon: '✉️', title: 'A segunda carta',
-  text: (G, c) => `Como prometido, chegou outra carta: "${get(K, 'rebelde') ? 'Eu AVISEI do pastel. Enfim. ' : 'Muito bem. '}Agora preste atenção: ${DICAS[c.d]}. Confie em mim. Confie em você. Enfim, você entendeu."`,
+  text: (G, c) => `Como prometido, chegou outra carta: "${get(K, 'rebelde') ? 'Eu AVISEI do pastel. Enfim. ' : 'Muito bem. '}Agora preste atenção: ${DICAS[c.d].replace(/\.$/, '')}. Confie em mim. Confie em você. Enfim, você entendeu."`,
   choices: [
     { t: 'Seguir o conselho', fx: (G, c) => {
       avanca(K, 2);
       if (c.d === 'invest') {
         if (B.cash() >= P(2000)) { B.money(-P(2000)); put(K, 'investiu', 'muito'); return menor() ? `Você convenceu seus pais a abrir uma conta de investimento no seu nome e aplicar ${R$(P(2000))} das suas economias numa empresa de bananas que ninguém conhece. O gerente do banco olhou pra vocês três com pena.` : `Você investiu ${R$(P(2000))} numa empresa de bananas que ninguém conhece. O gerente do banco te olhou com pena.`; }
-        put(K, 'investiu', 'pouco'); return menor() ? 'Seus pais aceitaram investir, no seu nome, tudo o que havia no seu cofrinho: umas moedas e uma figurinha repetida. O gerente do banco nem sabia que dava pra fazer isso.' : 'Você investiu tudo o que tinha: umas moedas e um vale-transporte. O gerente do banco nem sabia que dava pra fazer isso.';
+        put(K, 'investiu', 'pouco'); return menor() ? B.osPais() + ' aceitaram investir, no seu nome, tudo o que havia no seu cofrinho: umas moedas e uma figurinha repetida. O gerente do banco nem sabia que dava pra fazer isso.' : 'Você investiu tudo o que tinha: umas moedas e um vale-transporte. O gerente do banco nem sabia que dava pra fazer isso.';
       }
       if (c.d === 'idioma') { B.skill('espanhol', 15); return '¡Muy bien! Você se matriculou num curso de espanhol e já pede "una coxinha, por favor" com sotaque.'; }
       S('hea', 6); return 'Você começou a caminhar todo dia. Dá pra sentir seu joelho do futuro mandando um joinha.';
@@ -782,7 +782,7 @@ cap(K, 1, {
 cap(K, 2, {
   p: 0.65, setup: () => ({ a: one(B.friends()) }),
   icon: '📺', title: 'Um ET noveleiro',
-  text: () => `${nm()} agora mora escondido no seu guarda-roupa. Aprendeu português vendo novela e só fala em tom dramático: "Você... é... a minha... FAMÍLIA!". Também perguntou o que é um "boleto" e ficou três dias em choque com a resposta.`,
+  text: () => `${nm()} agora mora escondido no seu guarda-roupa. Aprendeu a falar vendo novela e só fala em tom dramático: "Você... é... a minha... FAMÍLIA!". Também perguntou o que é boleto e ficou três dias em choque com a resposta.`,
   choices: [
     { t: 'Ensinar coisas da Terra: futebol, brigadeiro e Carnaval', fx: () => { avanca(K, 2); S('hap', 6); return `${nm()} se apaixonou por brigadeiro e por marchinha de Carnaval. Agora dança em cima da sua cama às 3h da manhã com as antenas piscando.`; } },
     { t: 'Pedir ajuda com a lição de casa', fx: () => { avanca(K, 2); S('int', 5); if (B.G.edu) B.G.edu.grade = B.clamp((B.G.edu.grade ?? 50) + 8); return 'Ele resolveu suas contas em 0,2 segundo e explicou física quântica usando uma meia. Você tirou 10. A professora desconfiou.'; } },
@@ -904,9 +904,9 @@ cap(K, 3, {
   p: 0.6, icon: '✈️', dx: 'O encontro com a amizade das cartas', title: 'Finalmente!',
   text: () => `Depois de anos de cartas, chegou a grande notícia: "${menor() ? 'Meus pais deixaram!' : 'Juntei dinheiro!'} Ou eu vou te visitar no Carnaval, ou você vem pra cá. O que acha?" — ${pn()}`,
   choices: [
-    { t: () => (menor() ? `Pedir pros seus pais receberem ${pn()} no Carnaval` : `Receber ${pn()} em casa no Carnaval (${R$(P(1500))})`), cond: () => menor() || B.cash() >= P(1500), fx: () => { if (!menor()) B.money(-P(1500)); avanca(K, 3); put(K, 'rota', 'visita'); return menor() ? 'Seus pais toparam (depois de muita insistência). Você arrumou o quarto, separou confete e ensaiou um "welcome" com sotaque. A contagem regressiva começou.' : 'Você arrumou o quarto, comprou confete e ensaiou um "welcome" com sotaque. A contagem regressiva começou.'; } },
+    { t: () => (menor() ? `Pedir em casa para receberem ${pn()} no Carnaval` : `Receber ${pn()} em casa no Carnaval (${R$(P(1500))})`), cond: () => menor() || B.cash() >= P(1500), fx: () => { if (!menor()) B.money(-P(1500)); avanca(K, 3); put(K, 'rota', 'visita'); return menor() ? B.osPais() + ' toparam (depois de muita insistência). Você arrumou o quarto, separou confete e ensaiou um "welcome" com sotaque. A contagem regressiva começou.' : 'Você arrumou o quarto, comprou confete e ensaiou um "welcome" com sotaque. A contagem regressiva começou.'; } },
     { t: () => `Viajar até ${pais().name} (${R$(P(9000))})`, cond: () => !menor() && B.cash() >= P(9000), fx: () => { B.money(-P(9000)); avanca(K, 3); put(K, 'rota', 'viagem'); return 'Passaporte tirado, mala feita com seis quilos de paçoca e uma lista de 40 perguntas pra fazer pessoalmente.'; } },
-    { t: () => `Convencer seus pais a viajar até ${pais().name} nas férias`, cond: () => menor() && B.parents().some(p => !p.away), fx: () => { avanca(K, 3); put(K, 'rota', 'viagem'); put(K, 'fam'); return 'Depois de um PowerPoint com 23 slides sobre "intercâmbio cultural", seus pais toparam juntar dinheiro pras férias da família. Você já fez a mala, com seis quilos de paçoca.'; } },
+    { t: () => `Convencer seus pais a viajar até ${pais().name} nas férias`, cond: () => menor() && B.parents().some(p => !p.away), fx: () => { avanca(K, 3); put(K, 'rota', 'viagem'); put(K, 'fam'); return 'Depois de um PowerPoint com 23 slides sobre "intercâmbio cultural", ' + B.osPais(1) + ' toparam juntar dinheiro pras férias da família. Você já fez a mala, com seis quilos de paçoca.'; } },
     { t: 'Deixar pra depois', fx: () => { avanca(K, 3); put(K, 'rota', 'adiou'); S('hap', -2); return `Você inventou uma desculpa. ${pn()} respondeu: "Tudo bem. Um dia a gente se vê." Doeu um pouquinho.`; } }
   ]
 });
@@ -920,7 +920,7 @@ cap(K, 4, {
   },
   choices: [
     { t: 'Melhores amigos pra vida toda', fx: () => { fim(K); const p = B.newNpc({ rel: 'melhoramigo', g: get(K, 'g'), first: pn(), last: get(K, 'last') || '', age: Math.max(B.age(), 10) + B.rand(-1, 1), bond: 88 }); put(K, 'npc', p.id); S('hap', 12); B.memory(`Conheceu pessoalmente ${pn()}, ${pg('amigo', 'amiga')} de cartas de ${pais().name}`, '✉️'); return ok('Vocês passaram dias rindo de piadas que só fazem sentido por carta. A amizade atravessou um oceano e não perdeu nem uma vírgula.'); } },
-    { t: 'Sentir um frio na barriga...', cond: () => !B.partner() && B.age() >= 14 && compat(get(K, 'g')), fx: () => { fim(K); const p = B.newNpc({ rel: 'namorado', g: get(K, 'g'), first: pn(), last: get(K, 'last') || '', age: idadePar(), bond: 80 }); put(K, 'npc', p.id); S('hap', 15); B.memory(`Se apaixonou por ${pn()}, ${pg('o amigo', 'a amiga')} de cartas`, '💌'); return ok('No último dia, no portão de embarque, rolou aquele silêncio de novela. Depois, um beijo. As cartas agora terminam com coraçãozinho.'); } }
+    { t: 'Sentir um frio na barriga...', cond: () => !B.partner() && B.age() >= 14 && compat(get(K, 'g')), fx: () => { fim(K); const p = B.newNpc({ rel: 'namorado', g: get(K, 'g'), first: pn(), last: get(K, 'last') || '', age: idadePar(), bond: 80 }); put(K, 'npc', p.id); S('hap', 15); B.memory(`Se apaixonou por ${pn()}, ${pg('o amigo', 'a amiga')} de cartas`, '💌'); return ok('No último dia, no portão de embarque, rolou aquele silêncio de novela. Vocês ficaram de mãos dadas até a última chamada. As cartas agora terminam com coraçãozinho.'); } }
   ]
 });
 }
@@ -936,7 +936,7 @@ const PREV = {
   pato: { t: 'Cuidado com o pato.', sim: () => 'Você passou longe de todos os lagos e praças. Do outro lado da rua, um pato te encarou. Ele sabe.', nao: () => { S('hea', -2); return ruim('Você riu da previsão. No mesmo dia, um pato te bicou na canela sem motivo nenhum. Madame Clotilde, de longe, só balançou a cabeça.'); } }
 };
 cap(K, 1, {
-  min: 18, max: 75, p: 0.025, icon: '🔮', title: 'A vidente da feira',
+  min: 18, max: 75, p: 0.025, cond: G => !(G.dst && G.dst.v && G.year - G.dst.v.y < 12), icon: '🔮', title: 'A vidente da feira',
   text: 'Na feira, uma senhora de turbante roxo te segurou pelo braço: "Sou Madame Clotilde. Na terça-feira, você vai pisar num chiclete de menta." Você riu. Na terça, pisou. Era de menta.',
   choices: [
     { t: () => `Voltar pra uma consulta completa (${R$(P(100))})`, fx: () => { B.money(-P(100)); avanca(K, 1); const v = P(300); B.money(v); return `Ela embaralhou as cartas: "Vejo um homem de bigode... e um envelope." No dia seguinte, o carteiro (de bigode) trouxe uma restituição de ${R$(v)}.`; } },
@@ -1144,7 +1144,7 @@ cap(K, 3, {
     { t: () => `Consultar um especialista em aves (${R$(P(200))})`, cond: () => B.cash() >= P(200), fx: () => { B.money(-P(200)); avanca(K, 3); S('int', 2); return 'O especialista explicou: "Patos podem criar vínculo com uma pessoa pra vida toda." Fez uma pausa. "Ou rancor. Com pato é difícil saber."'; } },
     { t: 'Dar um nome pra ele', fx: (G, c) => { avanca(K, 3); put(K, 'nome', c.n); soma(K, 'paz', 1); return `Você o batizou de ${c.n}. Ele pareceu aprovar. Ou pareceu estar com fome. Nunca dá pra ter certeza.`; } },
     { t: () => `Mudar de bairro pra fugir (${R$(P(1000))})`, cond: () => !menor(), fx: () => { B.money(-P(1000)); avanca(K, 3); soma(K, 'paz', -1); return `Você se mudou. Na primeira manhã na casa nova, ele estava no telhado, comendo uma minhoca, como quem diz "bem-vind${B.o()}".`; } },
-    { t: 'Convencer seus pais a mudar o caminho da escola', cond: () => menor(), fx: () => { avanca(K, 3); soma(K, 'paz', -1); return 'Seus pais toparam dar uma volta de três quarteirões todo dia pra evitar o parque. Na primeira manhã do caminho novo, ele estava num poste, comendo uma minhoca, como quem diz "boa tentativa".'; } }
+    { t: 'Convencer em casa a mudar o caminho da escola', cond: () => menor(), fx: () => { avanca(K, 3); soma(K, 'paz', -1); return B.osPais() + ' toparam dar uma volta de três quarteirões todo dia pra evitar o parque. Na primeira manhã do caminho novo, ele estava num poste, comendo uma minhoca, como quem diz "boa tentativa".'; } }
   ]
 });
 cap(K, 4, {
@@ -1336,6 +1336,9 @@ function finalF(b) {
 {
 const K = 'celular';
 const rota = () => get(K, 'rota');
+// quem mora fora do Brasil comprou o celular lá: os dois nomes são de lá
+const nm = (n, s) => { const G = B.G, X = B.sys.exterior, k = G && G.country; try { return k && k !== 'BR' && B.COUNTRIES[k].lang !== 'pt' && X && X.localiza ? X.localiza(n, s, k) : n; } catch (e) { return n; } };
+const osv = () => nm('Osvaldo', 'm'), mar = () => nm('Marlene', 'f');
 cap(K, 1, {
   min: 14, max: 60, p: 0.025, icon: '📟', title: 'O celular da feira do rolo',
   text: () => `Na feira do rolo, você comprou um celular de flip antigo por ${R$(P(20))}, só pela nostalgia. Ao ligar, chegou um SMS de um número desconhecido: "Você ainda guarda a caixa azul? — M."`,
@@ -1350,29 +1353,29 @@ cap(K, 2, {
   text: 'As mensagens continuam, sempre de noite: "Lembra do baile da primavera? Da música que tocava?" "Ainda tenho a gravação." "Rua das Acácias, 42. Se quiser me ver."',
   choices: [
     { t: 'Ir até a Rua das Acácias, 42', fx: () => { avanca(K, 2); return 'O endereço é o Lar Primavera, uma casa de repouso. A recepcionista suspirou: "Ah, a Dona Marlene? Ela não para de mandar mensagem pro número do primeiro amor dela."'; } },
-    { t: 'Pesquisar quem era o dono do número', fx: () => { avanca(K, 2); S('int', 2); return 'Você descobriu: o número foi, décadas atrás, de um tal de Osvaldo. Quem escreve é Dona Marlene, 84 anos, moradora do Lar Primavera.'; } }
+    { t: 'Pesquisar quem era o dono do número', fx: () => { avanca(K, 2); S('int', 2); return 'Você descobriu: o número foi, décadas atrás, de um tal de ' + osv() + '. Quem escreve é Dona Marlene, 84 anos, moradora do Lar Primavera.'; } }
   ]
 });
 cap(K, 3, {
   p: 0.6, icon: '👵', dx: 'A dona do celular usado', title: 'Dona Marlene',
-  text: 'Dona Marlene, 84 anos, passa as tardes na janela do Lar Primavera mandando mensagens pro número que um dia foi do Osvaldo, o primeiro amor dela, que se mudou de cidade sem se despedir, muitos e muitos anos atrás. Esse número agora é seu.',
+  text: () => 'Dona Marlene, 84 anos, passa as tardes na janela do Lar Primavera mandando mensagens pro número que um dia foi do ' + osv() + ', o primeiro amor dela, que se mudou de cidade sem se despedir, muitos e muitos anos atrás. Esse número agora é seu.',
   choices: [
-    { t: 'Contar a verdade pra ela', fx: () => { avanca(K, 3); put(K, 'rota', 'verdade'); return 'Ela riu até chorar: "Eu sabia! O Osvaldo nunca escreveu tão bem!" E te convidou pro bingo de quinta.'; } },
-    { t: 'Fingir ser o Osvaldo pra fazê-la feliz', fx: () => { avanca(K, 3); put(K, 'rota', 'fingir'); S('karma', -1); return 'Você respondeu como se fosse o Osvaldo. Ela mandou um coração que ficou piscando por dez minutos. Seu peito apertou.'; } },
-    { t: 'Procurar o verdadeiro Osvaldo', fx: () => { avanca(K, 3); put(K, 'rota', 'busca'); S('int', 2); return 'Você virou detetive: cartórios, listas telefônicas antigas, grupos de "Você é dessa cidade se...". E achou uma pista quente.'; } }
+    { t: 'Contar a verdade pra ela', fx: () => { avanca(K, 3); put(K, 'rota', 'verdade'); return 'Ela riu até chorar: "Eu sabia! O ' + osv() + ' nunca escreveu tão bem!" E te convidou pro bingo de quinta.'; } },
+    { t: () => `Fingir ser o ${osv()} pra fazê-la feliz`, fx: () => { avanca(K, 3); put(K, 'rota', 'fingir'); S('karma', -1); return 'Você respondeu como se fosse o ' + osv() + '. Ela mandou um coração que ficou piscando por dez minutos. Seu peito apertou.'; } },
+    { t: () => `Procurar o verdadeiro ${osv()}`, fx: () => { avanca(K, 3); put(K, 'rota', 'busca'); S('int', 2); return 'Você virou detetive: cartórios, listas telefônicas antigas, grupos de "Você é dessa cidade se...". E achou uma pista quente.'; } }
   ]
 });
 cap(K, 4, {
   p: 0.65, icon: '💌', dx: 'O fim das mensagens do celular', title: 'O fim das mensagens',
   text: () => rota() === 'busca'
-    ? 'Você encontrou Osvaldo: 87 anos, viúvo, morando num sítio a 200 km. Quando ouviu o nome "Marlene", deixou o chapéu cair: "Eu fui embora sem coragem de me despedir. Ela ainda lembra de mim?"'
+    ? 'Você encontrou ' + osv() + ': 87 anos, viúvo, morando num sítio a 200 km. Quando ouviu o nome "' + mar() + '", deixou o chapéu cair: "Eu fui embora sem coragem de me despedir. Ela ainda lembra de mim?"'
     : rota() === 'verdade'
       ? 'Dona Marlene virou sua amiga inseparável: bingo, crochê e as melhores fofocas do Lar Primavera. Hoje ela te chamou pra uma conversa séria, com chá e biscoito de nata.'
-      : 'As mensagens do "Osvaldo" viraram a alegria do Lar Primavera. Mas hoje Dona Marlene te pediu, pelo celular, pra ir visitá-la pessoalmente.',
+      : 'As mensagens do "' + osv() + '" viraram a alegria do Lar Primavera. Mas hoje Dona Marlene te pediu, pelo celular, pra ir visitá-la pessoalmente.',
   choices: [
-    { t: 'Levar Osvaldo até o Lar Primavera', cond: () => rota() === 'busca', fx: () => { fim(K); S('karma', 12); S('hap', 15); B.memory('Reuniu um amor de 60 anos', '💌'); return ok(`Eles se reconheceram na hora. Três meses depois, casaram no jardim do Lar Primavera, ao som da gravação do baile da primavera. Você foi ${B.g('o padrinho', 'a madrinha')}.`); } },
-    { t: 'Adotar Dona Marlene como avó postiça', cond: () => rota() === 'verdade', fx: () => { fim(K); B.newNpc({ rel: 'amigo', g: 'f', first: 'Marlene', age: Math.min(99, 84 + desde(K)), bond: 88 }); B.addItem({ kind: 'item', name: 'Pen drive do baile da primavera', icon: '💾', value: P(500) }); S('hap', 10); B.memory('Ganhou uma avó postiça, Dona Marlene', '👵'); return ok(`"Você é ${B.g('o neto', 'a neta')} que a vida esqueceu de me dar", ela disse, e te deu o pen drive com a música do baile da primavera. Agora tem bingo toda quinta e bolo todo domingo.`); } },
-    { t: 'Ir visitar e ouvir o que ela tem a dizer', cond: () => rota() !== 'busca' && rota() !== 'verdade', fx: () => { fim(K); S('karma', 5); B.addItem({ kind: 'joia', name: 'Broche de Dona Marlene', icon: '📿', value: P(12000) }); B.memory('Fez uma senhora feliz por SMS', '📱'); return 'Ela segurou sua mão: "Eu sempre soube que não era o Osvaldo. Mas obrigada pela companhia." E te deu um broche antigo, "pra você lembrar de mim".'; } }
+    { t: () => `Levar ${osv()} até o Lar Primavera`, cond: () => rota() === 'busca', fx: () => { fim(K); S('karma', 12); S('hap', 15); B.memory('Reuniu um amor de 60 anos', '💌'); return ok(`Eles se reconheceram na hora. Três meses depois, casaram no jardim do Lar Primavera, ao som da gravação do baile da primavera. Você foi ${B.g('o padrinho', 'a madrinha')}.`); } },
+    { t: 'Adotar Dona Marlene como avó postiça', cond: () => rota() === 'verdade', fx: () => { fim(K); B.newNpc({ rel: 'amigo', g: 'f', first: mar(), age: Math.min(99, 84 + desde(K)), bond: 88 }); B.addItem({ kind: 'item', name: 'Pen drive do baile da primavera', icon: '💾', value: P(500) }); S('hap', 10); B.memory('Ganhou uma avó postiça, Dona Marlene', '👵'); return ok(`"Você é ${B.g('o neto', 'a neta')} que a vida esqueceu de me dar", ela disse, e te deu o pen drive com a música do baile da primavera. Agora tem bingo toda quinta e bolo todo domingo.`); } },
+    { t: 'Ir visitar e ouvir o que ela tem a dizer', cond: () => rota() !== 'busca' && rota() !== 'verdade', fx: () => { fim(K); S('karma', 5); B.addItem({ kind: 'joia', name: 'Broche de Dona Marlene', icon: '📿', value: P(12000) }); B.memory('Fez uma senhora feliz por SMS', '📱'); return 'Ela segurou sua mão: "Eu sempre soube que não era o ' + osv() + '. Mas obrigada pela companhia." E te deu um broche antigo, "pra você lembrar de mim".'; } }
   ]
 });
 }

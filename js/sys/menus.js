@@ -46,6 +46,45 @@ const comTitulo = (out, h, L) => { if (!L.length) return; if (L[0].fold) L[0].cl
 // mostra as primeiras n e dobra o resto
 const primeiros = (out, L, n, key, icon, t, min = 2) => { out.push(...L.slice(0, n)); if (L.length > n) dobra(out, key, icon, t, L.slice(n), min); };
 
+// ---------- legendas: uma linha nas telas de entrada ----------
+// A frase inteira continua na tela de dentro (e na busca); aqui fica só o que ajuda a escolher. Quem não abre nada (dis, sem fn) guarda o texto todo.
+const LINHA = 41;
+const CURTA = { // id do item (ou _m do pacote): como a frase comprida dele encolhe sem perder o sentido
+  ar: s => s.split(', que ')[0].split(', ')[0],
+  gr_ficha: s => (/(\d+ mudanças?)$/.exec(s) || [0, 'Do mesmo jeito desde sempre'])[1].replace(/(mudanças?)$/, '$1 no seu jeito'), // os traços já estão no alto da ficha
+  fu_mundo: s => s.replace('O jornal do ano e o que', 'O que').replace(', por enquanto sem novidade', ''),
+  si_bens: s => s.replace(' com a porteira', ''),
+  cx_circo: s => s.replace(' em quatro:', ':').replace(' que não obedece', ''),
+  cp_casa: s => s.replace(/Visitas com [ao] corretora? [^,]+,/, 'Visitas,'),
+  mq_quadro: s => s.replace(', e você tem folga para procurar', ' · você tem folga'),
+  ci_top: s => s.replace(/ (municipais|gerais)(?= (este|no))/, '').replace(' a ausência', ''),
+  ce_lab: s => s.replace('Junte um problema', 'Um problema'),
+  mi_menu: s => s.replace(', ou abra outra coisa', '').replace('CNPJ brasileiro não vale aqui: freela', 'Freela'),
+  ep_fgts_bens: s => s.replace('Conta vinculada ao trabalho: não', 'Não'),
+  cs_cursos: s => s.replace(/^1 certificado\(s\)/, '1 certificado').replace('certificado(s)', 'certificados').replace(', profissões e mais', ' e profissões'),
+  bl_boletim: s => s.replace(/último: aprovad[oa] (na|pelo)/, 'passou $1').replace(' de classe', ''),
+  tc_menu: s => s.replace(/ · Série [A-D](?= · )/, ''),
+  bz_rua: s => s.replace(/ · os vizinhos e .*/, ''),
+  tr_origem: s => s.replace(' · saudade sob controle', '')
+};
+const TRAVA = /[\s,.;:·]+(?:(?:de|da|do|das|dos|e|o|a|os|as|que|um|uma|com|para|pra|no|na|em|por|se|te|ou)(?:[\s,.;:·]+|$))*$/i;
+const cabe = (s, gente) => {
+  const max = LINHA - (gente ? 1 : 0); if (s.length <= max) return s; // a linha com rosto é um pouco mais curta
+  if (!gente) { const p = s.split(' · '); while (p.length > 1 && p.join(' · ').length > LINHA) p.pop(); const j = p.join(' · '); if (j.length <= LINHA) return j; s = j; }
+  return s.slice(0, max).replace(/\S*$/, '').replace(TRAVA, '') + '…';
+};
+const SEMLEG = { // quem vinha sem legenda
+  'pedir aumento': 'Depende do seu desempenho', 'socializar com colegas': 'Café, fofoca e amizade', 'puxar saco do chefe': 'Metade das vezes funciona', 'pedir demissao': 'Sair deste emprego',
+  'confraternizar no rancho': 'Comida boa e história de quartel', 'tatuagem piercing': 'Desenho, lugar e arrependimento', 'assistir desenho': 'Quatro horas de sofá', 'fazer birra por um brinquedo': 'Às vezes funciona'
+};
+const legenda = it => {
+  if (!it || !it.t || it.fold || it.campo || it.pend || it.dis || !it.fn) return;
+  if (!it.s) { const s = SEMLEG[norm(it.t)]; if (s) it.s = s; return; }
+  const s = String(it.s), f = CURTA[it._m || it.k]; let c = s;
+  if (f && s.length > (it._m === 'gr_ficha' ? 0 : LINHA)) c = f(s) || s;
+  c = cabe(c, !!it.av); if (c !== s) { it._s = s; it.s = c; }
+};
+
 // ---------- ferramentas ----------
 const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const util = it => !!it && !!(it.t || it.tiles);
@@ -55,7 +94,7 @@ const separa = items => {
   const P = { grade: [], L: [], h: {}, tot: quantos(items) }; let h = '';
   for (const it of items) {
     if (!it) continue;
-    if (it.hide) it.hide = false;
+    if (it.hide) it.hide = false; if (it._s) { it.s = it._s; delete it._s; }
     if (it.tiles) { P.grade.push(it); continue; }
     if (it.h) { h = it.h; if (it.r) P.h[h] = it.r; continue; }
     it._h = h; P.L.push(it);
@@ -66,7 +105,7 @@ const tira = (P, f) => { const a = [], b = []; for (const it of P.L) (f(it) ? a 
 const posId = (ids, k) => k ? ids.findIndex(x => x === k || (x.endsWith('_') && k.startsWith(x))) : -1;
 const tiraId = (P, ids) => { const n = it => posId(ids, it._m || it.k), L = tira(P, it => n(it) >= 0); return L.sort((a, b) => n(a) - n(b)); };
 // linhas mais baixas nas telas compridas (o toque continua com mais de 48px)
-const fino = out => { for (const it of out) if (it.t && !it.campo && !it.av && !/slim/.test(it.cls || '')) it.cls = (it.cls ? it.cls + ' ' : '') + 'slim'; return out; };
+const fino = out => { for (const it of out) if (it.t && !it.campo && !/slim/.test(it.cls || '')) it.cls = (it.cls ? it.cls + ' ' : '') + (it.av ? 'slim gente' : 'slim'); return out; };
 const semVazio = L => L.filter((it, i) => { if (!it || !it.h) return true; const nx = L.slice(i + 1).find(Boolean); return !!nx && !nx.h; });
 const secao = (out, t, L, r) => { if (L.length) out.push(r ? { h: t, r } : { h: t }, ...L); };
 const real = G => !!(G.royal && G.royal.st !== 'deposto');
@@ -153,9 +192,12 @@ const COMECOU = {
   cv_menu: G => !!(G.cv && G.cv.on),
   ce_lab: G => !!(G.ce && (G.ce.p || (G.ce.l || []).some(I => !I.au))),
   vs_espelho: G => !!(G.vs && G.vs.u),
+  iv_bancada: G => !!(G.iv && ((G.iv.l || []).length || (G.iv.m && G.iv.m.f))),
   fu_mundo: G => !!(G.fu && (G.fu.l || []).some(x => x && x[3])),
   lv_menu: G => !!(G.lv && (G.lv.w || (G.lv.b || []).length)),
+  mn_pais: G => !!G.mn,
   vo_menu: G => real(G) || !!(G.vo && (G.vo.c || G.vo.sg || (G.vo.hi || []).length)),
+  tw_menu: G => !!(G.tw && (G.tw.q || G.tw.s)) || (!!B.sys.televisao && B.sys.televisao.famoso(G)),
   doar: G => !!(G.flags && G.flags.donated)
 };
 const usa = (G, it) => { const f = COMECOU[it._m || it.k]; if (it.hot || !f) return true; try { return !!f(G); } catch (e) { return true; } };
@@ -203,7 +245,7 @@ const arrLonge = (G, onde, items) => {
 const arrFun = (G, items) => {
   const P = separa(items); if (P.tot <= TETO) return null;
   const out = [...P.grade];
-  const viag = tira(P, it => !it._m && it._h === 'Viagens'), mais = tira(P, it => it._m && /^(tr|pc_viajar)/.test(it._m)); // o mochilão e afins andam junto das viagens
+  const viag = tira(P, it => !it._m && it._h === 'Viagens'), mais = tira(P, it => it._m && /^(tr|pc_viajar|xp_)/.test(it._m)); // o mochilão e afins andam junto das viagens
   const jogos = tira(P, it => !!it._m && it._h && it._h !== 'Viagens'), jh = jogos.length ? jogos[0]._h : '';
   secao(out, 'Rolês', tira(P, it => !it._m));
   secao(out, jh || 'Jogos & passatempos', jogos.concat(tira(P, () => true)));
@@ -227,7 +269,8 @@ const arrPeople = (G, items) => {
   const calmo = ids => muitos ? tira(P, it => !it.hot && posId(ids, it._m) >= 0) : [];
   const dosPais = calmo(['cu']), arv = calmo(['ar']), turma = calmo(['am']), riv = calmo(['rv']);
   out.push(...tiraId(P, ['gv', 'cu', 'zap', 'am', 'rv', 'ar']), ...tira(P, () => true)); // atalhos de pacote (inclusive os novos) logo abaixo da grade
-  if (muitos) fino(out);
+  if (!amor.length) out.push(...enc.splice(0)); // sem ninguém ainda, o convite fica junto de quem procura amor
+  if (muitos) [out, amor, fam, ami, trab, pets, outros, saud].forEach(fino);
   const n = L => L.length > 1 ? L.length + '' : '';
   secao(out, 'Amor', amor.concat(enc));
   if (!muitos) { secao(out, 'Família', fam, n(fam)); secao(out, 'Amigos', ami, n(ami)); secao(out, 'Trabalho', trab); secao(out, 'Pets', pets); secao(out, 'Outros', outros); secao(out, 'Saudades', saud, n(saud)); return out; }
@@ -276,6 +319,8 @@ const comecou = (G, it) => {
     case '🏪': return !!(G.biz && G.biz.length);
     case '📺': return !!(G.rb && (G.rb.s || (G.rb.h && G.rb.h.length))) || !!(G.flags && G.flags.bbbYear); // já se inscreveu ou já entrou na casa
     case 'tube': return !!G.tube;
+    case 'hu_palco': return !!(G.hu && G.hu.n);
+    case 'cx_circo': return !!(G.cx && G.cx.v); // o circo já passou pela cidade
     case 'as_peb': return !!(G.space && G.space.st && G.space.st !== 'civil');
     case 'ml_forcas': return !!(G.job && /^ml_/.test(G.job.id || ''));
     default: return true; // pacote desconhecido: à vista
@@ -354,15 +399,17 @@ const arrAssets = (G, items) => {
   } else out.push(...vazio);
   secao(out, 'Que não têm preço', raro);
   secao(out, 'Documentos e guardados', guard.concat(tira(P, () => true)));
-  return muitos ? fino(out) : out;
+  return P.tot > 8 ? fino(out) : out;
 };
 
 // ---------- Ficha ----------
-const M_AGORA = ['royal', 'gl_ficha', 'gr_ficha', 'ds_ficha', 'vs_espelho'], M_LEMB = ['momentos', 'el', 'album', 'pc_mural', 'ln', 'arvore', 'mq_arq', 'oc_gente', 'if_livro', 'bl_hist', 'hl_me', 'fe_minhas'], M_MARCA = ['daily', 'uv_dr', 'ce_me', 'cn_me', 'mu_ouvir', 'pl_cid', 'lv_me', 'hb_shelf', 'cd_me', 'tc_me', 'px_stats', 'px_clips', 'tr_origem', 'fn_epi'];
+const M_AGORA = ['royal', 'gl_ficha', 'gr_ficha', 'ds_ficha', 'vs_espelho'], M_LEMB = ['momentos', 'el', 'gb', 'album', 'pc_mural', 'bp_cidade', 'ln', 'arvore', 'mq_arq', 'oc_gente', 'if_livro', 'bl_hist', 'hl_me', 'fe_minhas'], M_MARCA = ['daily', 'uv_dr', 'ce_me', 'cn_me', 'mu_ouvir', 'pl_cid', 'lv_me', 'hb_shelf', 'cd_me', 'tc_me', 'px_stats', 'px_clips', 'tr_origem', 'fn_epi'];
 const arrMe = (G, items) => {
   const P = separa(items), out = [...P.grade], muitos = P.tot > TETO;
   const hab = tira(P, it => !it._m && it._h === 'Habilidades'), deus = tira(P, it => !it._m && it._h === 'Modo Deus'), sonho = tira(P, it => !it._m && it._h === 'Sonho de vida');
   const vida = tira(P, it => it._m === 'ql'), tiraR = tira(P, it => it._m === 'vs_espelho' && !!it.html); // a fila de retratos abre as lembranças
+  const dados = tira(P, it => it.k === 'dados');
+  if (dados.length) { const open = aberta('m_dados'); dados[0].hide = !open; out.push({ fold: 'm_dados', open, icon: '📈', t: 'Mais dados e o gráfico', s: open ? 'Toque para recolher' : 'Estudos, geração e a linha da vida', r: '', fn: () => alterna('m_dados') }, dados[0]); }
   const agora = tiraId(P, M_AGORA), lemb = tiraId(P, M_LEMB), marca = tiraId(P, M_MARCA), novos = tira(P, () => true);
   secao(out, 'Vida pronta', vida);
   secao(out, 'Sonho de vida', sonho);
@@ -370,12 +417,13 @@ const arrMe = (G, items) => {
   const parte = (t, L, n, key, icon, tm, antes = []) => { if (!L.length && !antes.length) return; out.push({ h: t }, ...antes); if (muitos) primeiros(out, L, n, key, icon, tm, 2); else out.push(...L); };
   parte('Lembranças', lemb, 3, 'm_lemb', '🗃️', 'Mais lembranças', tiraR);
   parte('Suas marcas', marca, 3, 'm_marca', '🎖️', 'Mais sobre você');
-  parte('Habilidades', hab, 3, 'm_hab', '💪', 'Mais habilidades');
+  if (hab.length) { const D = []; dobra(D, 'm_hab', '💪', 'Suas habilidades', hab); comTitulo(out, 'Habilidades', D); }
   secao(out, 'Modo Deus', deus);
-  return muitos ? fino(out) : out;
+  return P.tot > 8 ? fino(out) : out;
 };
 
 const TELA = { acts: arrActs, fun: arrFun, people: arrPeople, person: arrPerson, career: arrCareer, assets: arrAssets, me: arrMe };
+const ENTRADA = { acts: 1, people: 1, career: 1, assets: 1, me: 1 };
 MN.perdidos = 0; // conferência: quantas vezes a rede de segurança precisou agir
 MN.arrange = (onde, v, arg) => {
   const G = B.G; if (!G || !G.me || !v) return v;
@@ -386,6 +434,7 @@ MN.arrange = (onde, v, arg) => {
   else if ((G.prison || B.away()) && onde !== 'me' && onde !== 'person') novo = arrLonge(G, onde, lista);
   else if (TELA[onde]) novo = TELA[onde](G, lista, arg);
   if (!novo) return v;
+  if (ENTRADA[onde]) for (const it of novo) { if (!it) continue; if (it.tiles) it.cls = 'deit'; else legenda(it); }
   const S = new Set(novo), falta = lista.filter(it => it && (util(it) || it.html || it.note || it.empty) && !S.has(it));
   if (falta.length) { MN.perdidos += falta.length; falta.forEach(it => { it.hide = false; }); novo.push(...falta); }
   return Array.isArray(v) ? novo : Object.assign({}, v, { items: novo });
@@ -399,6 +448,10 @@ MN.lupa = view => !!(B.G && !B.G.dead && !confinado() && B.G.me && B.G.me.age >=
 // ======================================================================
 // palavras que as pessoas usam para cada coisa (sem acento); a chave casa com o começo do nome do item
 const SIN = [
+  [/^sua ficha/, 'karma patrimonio orientacao escolaridade diploma seguidores geracao signo ficha criminal antecedentes grafico dados numeros fama tracos personagem'],
+  [/^espelho/, 'cortar pintar cabelo penteado cabeleireiro barba roupa roupas look visual aparencia'],
+  [/^grandes aventuras|^contar de novo a|^voltar para [oa] (?!vida)/, 'aventura expedicao explorar escalar montanha ilha tesouro acampar jornada perigo'],
+  [/^palco aberto/, 'comedia piada contar engracado show riso'],
   [/^academia/, 'malhar musculacao treino treinar fitness gym ginastica exercicio peso emagrecer'],
   [/^correr/, 'corrida caminhada caminhar exercicio cardio esporte'],
   [/^ler um livro|^ir a biblioteca/, 'leitura estudar livros'],
@@ -408,7 +461,7 @@ const SIN = [
   [/^comer besteira/, 'lanche hamburguer pizza fast food'],
   [/^ir a igreja/, 'religiao missa culto rezar fe oracao deus'],
   [/^mente corpo/, 'treino bem estar esporte exercicio'],
-  [/^hobbies/, 'passatempo habilidade aula instrumento violao piano canto danca desenho praticar treinar aprender'],
+  [/^hobbies/, 'passatempo habilidade aula instrumento violao piano canto danca desenho desenhar pintar pintura tocar praticar treinar aprender'],
   [/^saude$/, 'medico doenca remedio hospital tratamento cura vacina exame consulta plano sus psicologo cirurgia'],
   [/^minha saude/, 'dentista dente carie aparelho canal siso oculista oculos plano sus checkup exame vacina farmacia remedio'],
   [/dentista|\bdentes?\b|siso|aparelho nos|clarea|protese dent/, 'dentista dente carie sorriso boca ortodontia'],
@@ -423,8 +476,8 @@ const SIN = [
   [/^escolher um destino|^viajar$|^pedir para viajar|nordeste|serra gaucha|noronha|nova york|^paris|^japao|safari|maldivas|orlando|buenos aires|^roma$|mochilao|turismo espacial/, 'viagem viajar viagens ferias turismo passagem aviao hotel excursao cartao postal paris roma japao noronha gramado orlando'],
   [/fliperama/, 'jogo jogos minijogo videogame arcade'], [/^pescar/, 'pescaria peixe rio'],
   [/^zapzap/, 'mensagem mensagens whatsapp conversa grupo celular telefone'],
-  [/^redes sociais/, 'bobogram instagram insta seguidores postar foto influencer influenciador fama tiktok celular internet'],
-  [/bobotube/, 'youtube youtuber canal video inscritos influencer internet'],
+  [/^redes sociais/, 'bobogram instagram insta seguidores postar foto influencer influenciador fama famoso famosa ficar celebridade tiktok celular internet'],
+  [/bobotube/, 'youtube youtuber canal video inscritos influencer internet famoso famosa ficar'],
   [/^voluntariado|trabalho voluntario|patronato/, 'ajudar ong caridade abrigo doar sangue medula sopao solidariedade'],
   [/^doar para/, 'caridade doacao ajudar ong esmola'],
   [/^melhor idade/, 'idoso velhice terceira idade domino baile hidroginastica bingo coral'],
@@ -432,9 +485,9 @@ const SIN = [
   [/^meu time|time do coracao/, 'futebol torcer estadio camisa campeonato jogo socio torcida clube'],
   [/^escrever/, 'livro romance poesia autor publicar editora biografia'],
   [/^cursos/, 'idioma idiomas ingles espanhol estudar aprender aula profissionalizante concurso certificado'],
-  [/^licencas/, 'cnh carteira motorista habilitacao autoescola dirigir moto barco piloto aviao detran'],
-  [/^habilitacao|autoescola/, 'cnh carteira motorista dirigir autoescola detran'],
-  [/^minha carteira/, 'cnh motorista multa multas pontos detran renovar dirigir autoescola'],
+  [/^licencas/, 'cnh carta carteira motorista habilitacao autoescola dirigir moto barco piloto aviao detran'],
+  [/^habilitacao|autoescola/, 'cnh carta carteira motorista dirigir autoescola detran'],
+  [/^minha carteira/, 'cnh carta motorista multa multas pontos detran renovar dirigir autoescola'],
   [/^cidadania|titulo|^ir votar/, 'eleicao eleicoes votar voto eleitor politica mesario juri justificar'],
   [/^testamento/, 'heranca herdeiro morrer deixar bens'],
   [/^mudar de nome/, 'cartorio nome social documento'],
@@ -455,7 +508,7 @@ const SIN = [
   [/^adotar um pet|^pedir um pet/, 'adotar adocao cachorro gato bicho animal estimacao abrigo'],
   [/^bebe a caminho/, 'gravidez gravida gestante ultrassom parto enxoval'],
   [/^minha turma de amigos/, 'amigos grupo galera churrasco lata capsula do tempo segredo codigo esconderijo'], [/^fliperama/, 'maquina ficha recorde recordes louca de domingo manga no pe bolo no onibus oi sumido nao deixa cair bexiga tres da manha mosquito raquete'], [/^dinheiro que vira/, 'obra obras construir parque trem barco abrigo biblioteca escola teatro doar gastar fortuna'], [/^(a sua|o seu) (gaveta|armario|mochila|porta luvas|caixa)/, 'gaveta armario mochila caixa cracha caneca'], [/^meus pais|^minha mae|^meu pai/, 'cuidar mae pai idoso cuidador asilo'],
-  [/^banco/, 'investir investimento acoes bolsa poupanca cripto bitcoin emprestimo dinheiro tesouro renda juros'],
+  [/^banco/, 'patrimonio investir investimento acoes bolsa poupanca cripto bitcoin emprestimo dinheiro tesouro renda juros'],
   [/^minhas financas/, 'imposto de renda ir leao receita declaracao fatura cartao credito previdencia golpe pix malha fina aposentar aposentadoria'],
   [/^imposto/, 'ir leao receita declaracao taxa'], [/cartao/, 'credito fatura limite'], [/previdencia/, 'aposentadoria guardar'],
   [/emprestimo/, 'dinheiro divida credito banco'], [/^poupanca|^tesouro/, 'investir guardar dinheiro render renda fixa'],
@@ -473,13 +526,13 @@ const SIN = [
   [/^faculdade/, 'enem vestibular universidade curso superior diploma medicina direito engenharia fies prouni estudar'],
   [/^curso tecnico/, 'profissionalizante estudar'], [/^pos graduacao/, 'mestrado doutorado estudar'], [/^supletivo/, 'eja escola terminar ensino medio diploma'],
   [/^estudar mais/, 'nota escola prova aprender'], [/^boletim|^historico escolar/, 'nota notas escola materia recuperacao'], [/^atividades extra/, 'clube esporte gremio teatro'],
-  [/^musica|^carreira musical|^fazer um show|^sua musica/, 'cantar cantor cantora banda show disco artista compor gravar'], [/^atleta/, 'esporte olimpiadas medalha treinar judo natacao skate xadrez ginastica atletismo volei professor'], [/^atuacao/, 'ator atriz novela filme teatro hollywood artista'],
+  [/^musica|^carreira musical|^fazer um show|^sua musica/, 'cantar cantor cantora banda show disco artista compor gravar famoso famosa ficar'], [/^atleta/, 'esporte olimpiadas medalha treinar judo natacao skate xadrez ginastica atletismo volei professor'], [/^atuacao/, 'ator atriz novela filme teatro hollywood artista famoso famosa ficar'],
   [/^politica/, 'vereador prefeito presidente candidato partido eleicao deputado'], [/^futebol|jogador.* de futebol/, 'jogar bola peneira clube atleta profissional'],
   [/^bobo brother/, 'bbb reality big brother programa tv'], [/^forcas armadas/, 'exercito militar quartel soldado marinha aeronautica'], [/^programa espacial/, 'astronauta marte foguete espaco nasa'],
   [/^momentos/, 'historia linha do tempo lembranca'], [/^experimentar/, 'novidade novo descobrir'], [/^visitas/, 'carta familia prisao'], [/^album/, 'foto fotos lembranca'], [/^arvore/, 'parentes genealogia familia'], [/epitafio/, 'tumulo lapide morte frase'],
   [/casamento|^marcar o casa|^renovar os votos/, 'casar noivado noivar alianca'], [/divorcio|^terminar$/, 'separar separacao largar fim'], [/^conversar/, 'falar papo bater papo ligar'], [/^passar tempo/, 'sair passear juntos'], [/^dar presente/, 'presentear aniversario'],
   [/^abracar/, 'abraco carinho beijo'], [/^dar em cima|^encontro romantico|^noite romantica/, 'beijar beijo namorar flertar paquerar jantar'], [/^discutir|^insultar|^sair na mao/, 'brigar briga xingar bater'], [/^contratar um|^casa de repouso/, 'cuidadora enfermeira asilo idoso'], [/^dar mesada/, 'dinheiro filho'],
-  [/^estatisticas/, 'numeros dados resumo'], [/^sua personalidade/, 'tracos jeito'], [/^metas/, 'objetivo ano novo'], [/^destino/, 'vidente capsula do tempo futuro previsao apelido'],
+  [/^estatisticas/, 'numeros dados resumo'], [/^sua personalidade/, 'tracos jeito'], [/^metas/, 'objetivo ano novo'], [/^destino/, 'horoscopo vidente capsula do tempo futuro previsao apelido'],
   [/^ajustes/, 'configuracao configuracoes som vibracao modo rapido ia backup'], [/save/, 'backup exportar importar codigo salvar celular'], [/^como jogar/, 'ajuda tutorial dicas novidades'],
   [/^recomecar/, 'nova vida reiniciar zerar do zero'], [/^conquistas/, 'trofeu medalha'], [/^sons/, 'som audio barulho mudo volume'], [/tema|musica/, 'som']
 ];
@@ -532,7 +585,7 @@ const passo = (X, naveg) => {
     if (p) { if (!X.gente.has(p.id)) { X.gente.add(p.id); X.L.push({ pid: p.id, rl: norm(B.relName(p)), t, s: textoS(it.s), n, sin: ' ' + norm(B.relName(p) + ' ' + (p.job || '') + ' ' + (p.species || '')), x: '', d: 0 }); X.fila.push({ pessoa: p.id }); } continue; }
     const nav = ehNav(it.fn), k = n + '|' + (nav ? it.icon : q.via[q.via.length - 1]);
     if (X.vistos.has(k)) continue; X.vistos.add(k);
-    X.L.push({ t, icon: it.icon, rosto, s: textoS(it.s), n, sin: sinDe(n) + (it.busca ? ' ' + norm(it.busca) : ''), x: norm(it.s), via: q.via, nav, d: q.n });
+    X.L.push({ t, icon: it.icon, rosto, s: textoS(it.s), n, sin: sinDe(n) + (it.busca ? ' ' + norm(it.busca) : ''), x: norm(it._s || it.s), via: q.via, nav, d: q.n });
     if (nav && q.n < FUNDO && !RASO.test(n)) { const w = naveg(it.fn); if (w) X.fila.push({ v: w, via: q.via.concat(t), n: q.n + 1 }); }
   }
 };
@@ -639,9 +692,9 @@ MN.abre = e => {
 
 // ---------- tela ----------
 // o que existe, mas ainda não é para a sua idade (só para explicar um "não achei")
-const CEDO = [[18, 'Imposto de renda', 'imposto cartao fatura'], [60, 'Aposentadoria', 'aposentar aposentadoria inss'], [18, 'Adotar uma criança', 'filho adotar'], [18, 'Casamento', 'casar casamento'], [17, 'Faculdade', 'faculdade enem vestibular universidade'], [12, 'Terapia', 'terapia psicologo'], [17, 'Forças Armadas', 'exercito militar'], [18, 'Emigrar', 'emigrar pais exterior'], [18, 'Apostas & cassino', 'aposta apostas cassino loteria'], [18, 'Tatuagem', 'tatuagem piercing tattoo'], [18, 'Testamento', 'testamento heranca'], [18, 'Bobinder', 'bobinder tinder'], [18, 'Balada', 'balada boate'], [18, 'Casa própria', 'comprar financiamento imovel'], [18, 'Abrir negócio', 'negocio empresa mei cnpj'], [18, 'Empréstimo', 'emprestimo'], [16, 'Licenças', 'licenca cnh dirigir carteira habilitacao'], [16, 'Viagens', 'viagem viajar'], [16, 'Título de eleitor', 'votar titulo eleicao'], [16, 'Política', 'politica vereador prefeito presidente'], [14, 'Emprego', 'emprego trabalho trabalhar vaga'], [13, 'Redes sociais', 'bobogram instagram seguidores rede'], [13, 'Procurar amor', 'namorar namorado namorada amor'], [12, 'Academia', 'academia malhar musculacao'], [12, 'Banco', 'banco investir'], [60, 'Melhor idade', 'domino bingo hidroginastica idade idoso']];
+const CEDO = [[18, 'Imposto de renda', 'imposto cartao fatura'], [60, 'Aposentadoria', 'aposentar aposentadoria inss'], [18, 'Adotar uma criança', 'filho adotar'], [18, 'Casamento', 'casar casamento'], [17, 'Faculdade', 'faculdade enem vestibular universidade'], [12, 'Terapia', 'terapia psicologo'], [17, 'Forças Armadas', 'exercito militar'], [18, 'Emigrar', 'emigrar pais exterior'], [18, 'Apostas & cassino', 'aposta apostas cassino loteria'], [18, 'Tatuagem', 'tatuagem piercing tattoo'], [18, 'Testamento', 'testamento heranca'], [18, 'Bobinder', 'bobinder tinder'], [18, 'Balada', 'balada boate'], [18, 'Casa própria', 'comprar financiamento imovel'], [18, 'Abrir negócio', 'negocio empresa mei cnpj'], [18, 'Empréstimo', 'emprestimo'], [16, 'Licenças', 'licenca cnh dirigir carteira habilitacao'], [16, 'Viagens', 'viagem viajar'], [16, 'Título de eleitor', 'votar titulo eleicao'], [16, 'Política', 'politica vereador prefeito presidente'], [14, 'Emprego', 'emprego trabalho trabalhar vaga'], [13, 'Redes sociais', 'bobogram instagram seguidores rede'], [13, 'Procurar amor', 'namorar namorado namorada amor'], [12, 'Academia', 'academia malhar musculacao'], [12, 'Banco', 'banco investir'], [60, 'Melhor idade', 'domino bingo hidroginastica idade idoso'], [18, 'O circo', 'circo picadeiro'], [16, 'Palco aberto', 'piada comedia palco microfone'], [13, 'Televisão', 'televisao tv auditorio'], [12, 'Ateliê', 'desenhar desenho pintar atelie quadro']];
 let ultima = '';
-const IDEIAS = [[0, 'cinema'], [0, 'cachorro'], [0, 'futebol'], [0, 'estudar'], [12, 'academia'], [14, 'emprego'], [16, 'dentista'], [18, 'imposto'], [18, 'viagem'], [18, 'adotar'], [18, 'casa'], [30, 'terapia'], [60, 'baile']];
+const IDEIAS = [[0, 'cinema'], [0, 'cachorro'], [0, 'futebol'], [0, 'estudar'], [7, 'país'], [12, 'academia'], [14, 'emprego'], [16, 'dentista'], [16, 'piada'], [18, 'circo'], [18, 'viagem'], [18, 'adotar'], [18, 'casa'], [30, 'terapia'], [60, 'baile']];
 const linha = e => ({ av: e.pid || e.rosto ? B.npc(e.pid || e.rosto) : null, icon: e.icon, t: e.t, s: e.pid ? e.s : e.com ? (e.com.length === 1 && B.npc(e.com[0]) ? 'Com ' + B.first(B.npc(e.com[0])) : `Com ${e.com.length} pessoas · escolha uma`) : e.via.join(' › '), go: true, fn: () => MN.abre(e) });
 MN.resultados = (texto, L, pronto = true) => {
   const G = B.G, q = norm(texto);
@@ -652,12 +705,13 @@ MN.resultados = (texto, L, pronto = true) => {
   const cedo = CEDO.find(x => G.me.age < x[0] && q.split(' ').some(w => w.length > 2 && casa(x[2], w) >= 2));
   let r = MN.procura(texto, L); const out = [];
   if (r.tipo !== 'certo' && cedo) r = { L: [], tipo: 'nada' };
+  const fora = B.sys.novidades && B.sys.novidades.busca ? B.sys.novidades.busca(q.split(' ').filter(w => !VAZIAS.has(w))) : []; // o que mora na tela inicial
   if (/passa o celular|jogar em d|a dois|em dois|em dupla/.test(q)) out.push({ note: '📱 Duas pessoas no mesmo celular: ☰ → Salvar e voltar ao início → <b>Vidas prontas</b> → <b>Passa o celular</b>.' });
   if (r.tipo === 'quase') out.push({ note: `Mostrando resultados para <b>${B.esc(r.quis)}</b>.` });
-  if (r.tipo === 'parte') out.push({ note: 'Nada com todas as palavras. O mais parecido:' });
-  out.push(...r.L.slice(0, 20).map(linha));
+  if (r.tipo === 'parte' && !fora.length) out.push({ note: 'Nada com todas as palavras. O mais parecido:' });
+  out.push(...fora, ...r.L.slice(0, 20).map(linha));
   if (r.L.length > 20) out.push({ note: `E mais ${r.L.length - 20}. Escreva um pouco mais para afinar.` });
-  if (!r.L.length) {
+  if (!r.L.length && !fora.length) {
     if (!pronto) return [{ note: 'Procurando…' }];
     out.push({ empty: `Nada com “${String(texto).trim().slice(0, 40)}” por aqui.` });
     out.push({ note: G.prison ? 'Preso, só aparece o que dá pra fazer aí dentro. O resto volta com a liberdade.'.replace('Preso', 'Pres' + B.o()) : B.away() ? 'Longe da Terra, só aparece o que funciona na nave.' : cedo ? `${cedo[1]}: só a partir dos ${cedo[0]} anos.` : 'Tente outra palavra. A busca só mostra o que você pode fazer agora.' });
@@ -695,6 +749,20 @@ B.css(`
 .row.find .rt b{font-weight:700;color:var(--tx2);font-size:15px}
 .row.slim{min-height:52px;padding:6px 10px;margin-bottom:6px}
 .row.slim .ri{width:36px;height:36px;border-radius:11px;font-size:20px}
+.row.gente{min-height:58px;padding:5px 10px}
+.row.gente .ri{width:44px;height:44px}
+.row.gente .mb{height:5px;margin-top:3px}
+.grid2.deit{gap:7px;margin:2px 0 10px}
+.deit .tile{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;justify-content:start;gap:0 9px;min-height:56px;padding:7px 9px;text-align:left;font-size:15px;line-height:1.2}
+.deit .tile .te{grid-row:1/3;align-self:center;font-size:25px;line-height:1.1}
+.deit .tile small{grid-column:2;font-size:12.5px}
+[data-texto] .deit .tile{gap:0 7px;padding:7px}
+[data-texto] .deit .tile .te{font-size:21px}
+.fic{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 10px}
+.fic div{background:var(--bg2);border-radius:14px;padding:8px 11px;min-width:0}
+.fic b{display:block;font:600 17px/1.2 var(--f-t);overflow-wrap:break-word}
+.fic small{display:block;font-size:12.5px;font-weight:700;color:var(--tx2)}
+.fic-m{padding:2px 6px 8px}
 .row.fold{background:var(--bg2);border-style:dashed}
 .row.fold .ri{background:var(--card)}
 .row.fold .rr{display:flex;align-items:center;gap:9px;padding-right:3px}

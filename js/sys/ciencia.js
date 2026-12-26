@@ -265,7 +265,7 @@ CE.acha = acha;
 const DESTINO = {
   fab: [c => `O contrato da fábrica tem 40 páginas e uma caneta de brinde. Você leu a caneta. ${c.Nc} vai para as lojas no ano que vem.`, c => `A fábrica ficou com ${c.N} e te prometeu 3% de cada ${c.n} vendid${c.x}. Eles disseram "três por cento" bem devagar.`, c => `Aperto de mão, café ruim, contrato assinado. No ano que vem, ${c.N} chega às prateleiras de baixo.`],
   pro: [c => `Você mandou fazer mil unidades d${c.N}. Elas chegaram todas no mesmo dia, em caixas maiores que a porta.`, c => `Você mesm${c.o} vai fabricar ${c.N}. Família e amigos embalaram a primeira remessa e pediram para não fazer a segunda.`, c => `O primeiro lote d${c.N} está ${c.no}. Falta só o resto do mundo ficar sabendo.`],
-  gra: [c => `Você publicou o desenho d${c.N} para quem quisesse fazer. Na primeira semana, alguém montou ${c.um} ao contrário e agradeceu.`, c => `${c.Nc} é de todo mundo agora. O advogado perguntou se você tinha certeza. Duas vezes.`, c => `Você soltou ${c.N} no mundo, sem cobrar nada. Dormiu bem e acordou com 300 perguntas.`],
+  gra: [c => `Você publicou o desenho d${c.N} para quem quisesse fazer. Na primeira semana, alguém montou ${c.um} ao contrário e agradeceu.`, c => `${c.Nc} é de todo mundo agora. O advogado perguntou se você tinha certeza e pediu por escrito.`, c => `Você soltou ${c.N} no mundo, sem cobrar nada. Dormiu bem e acordou com 300 perguntas.`],
   gav: [c => `A patente d${c.N} foi para a gaveta, embaixo dos manuais. A gaveta não fecha mais como antes.`, c => `Você guardou ${c.N}. Um dia, quem sabe. A gaveta concordou.`],
   emp: [c => `A empresa ficou com ${c.N} e te deu uma placa, um bônus e um bolo com o seu nome quase certo.`, c => `${c.Nc} agora é propriedade da empresa. Você ganhou um bônus e uma vaga coberta no estacionamento, por um mês.`]
 };
@@ -315,10 +315,7 @@ const salva = async (G, I) => {
     const o = dados(G, I), z = FO.alt(o), W = 1080, A = Math.round(W * z.h / z.w), img = new Image(), u0 = URL.createObjectURL(new Blob([FO.svg(o, { w: W })], { type: 'image/svg+xml;charset=utf-8' }));
     await new Promise((ok, nao) => { img.onload = ok; img.onerror = nao; img.src = u0; });
     const cv = document.createElement('canvas'); cv.width = W; cv.height = A; cv.getContext('2d').drawImage(img, 0, 0, W, A); URL.revokeObjectURL(u0);
-    const bl = await new Promise(r => cv.toBlob(r, 'image/png')), nm = `patente-${slug(nome(I))}.png`; let fl = null;
-    try { fl = new File([bl], nm, { type: 'image/png' }); } catch (e) { fl = null; }
-    if (fl && navigator.canShare && navigator.canShare({ files: [fl] })) { try { await navigator.share({ files: [fl] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'), u = URL.createObjectURL(bl); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6000); UI().toast('Folha salva em imagem.', '📜');
+    if (await B.mandaImg(cv, `patente-${slug(nome(I))}.png`, `Inventaram isto: ${nome(I)}.`) === 'baixou') UI().toast('Folha salva em imagem.', '📜');
   } catch (e) { console.error('ciência: imagem', e); UI().toast('Não deu para salvar a imagem. O print funciona.', '📸'); }
 };
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', ev => {
@@ -578,13 +575,13 @@ const rolos = G => {
 const montaRolos = body => { body.querySelectorAll('[data-ce]').forEach(b => b.addEventListener('click', () => { const v = b.getAttribute('data-ce'), k = v[0], d = v.slice(1); if (B.sfx) B.sfx('tap'); if (d === '0') { UI().push(escolher(k)); return; } gira(k, d === '+1' ? 1 : -1); UI().refresh(); const n = document.querySelector(`[data-ce="${v}"]`); if (n && n.focus) n.focus({ preventScroll: true }); })); };
 
 const COMECA = [
-  c => `Você escreveu "${c.n}" na primeira página de um caderno novo e sublinhou duas vezes.`,
+  c => `Você escreveu "${c.n}" na primeira página de um caderno novo e sublinhou com régua.`,
   c => `Começou o projeto d${c.N}. A lista de compras tem doze itens, e você só sabe para que servem sete.`,
   c => `Você juntou as primeiras peças d${c.N} ${c.no}. Por enquanto, parece um acidente.`,
   c => `Está decidido: ${c.N} vai existir. Falta avisar as peças.`,
   c => `Você desenhou ${c.N} num guardanapo. O guardanapo agora é documento.`,
   c => `Você limpou a bancada e escreveu na parede: ${c.n}. Era para ser a lápis.`,
-  c => `Você contou para a família que vai fazer ${c.N}. Fez-se um silêncio bonito.`,
+  c => `Você contou para a família que vai fazer ${c.N}. Seu tio parou o garfo no ar.`,
   c => `Primeiro dia d${c.N}. Você comprou um rolo de fita, um caderno e um pão com manteiga, nessa ordem de importância.`
 ];
 const comeca = (G, l) => { const p = novo(G, { a: SEL.a, b: SEL.b, c: SEL.c, gn: SEL.c === 'gente' ? SEL.gn : undefined, l }); if (!p.gn) delete p.gn; SEL = null; return { t: fp('com', COMECA)(Object.assign(ctx(G, p), { no: no(G, p) })), icon: '📓', toast: true, keep: true }; };
@@ -592,7 +589,7 @@ const topo = () => { const b = typeof document !== 'undefined' && document.getEl
 
 // pesquisa séria: tema → hipótese
 const COMS = [t => `Primeiro dia da pesquisa: ${baixo(t)}. Você ganhou um jaleco dois números maior e uma chave que não abre nada.`, t => `Você escreveu a hipótese no quadro: ${baixo(t)}. Alguém já tinha escrito "não apagar" em volta.`, t => `A pesquisa começou. A hipótese é simples: ${baixo(t)}. O formulário para testar, não.`, t => `Pesquisa nova. Você acha que ${baixo(t)}. A coordenadora achou otimista e assinou.`, t => `Você passou a noite lendo e, de manhã, escreveu uma frase só: ${baixo(t)}. Agora é provar.`];
-const verSerio = () => { const G = B.G; return { title: 'Pesquisa séria', top: `<p class="note">Escolha o problema. Depois, uma hipótese. Três são possíveis, só uma está certa, e ninguém sabe qual.</p>`, items: X.SK.map(k => { const ja = feito(G, k) && X.SK.some(z => !feito(G, z)); return { icon: X.SERIO[k].ic, t: X.SERIO[k].t, s: ja ? 'Aqui você já deu a sua parte' : X.SERIO[k].sb || 'Para ' + X.SERIO[k].cl, go: !ja, dis: ja, fn: () => UI().push(verHip(k)) }; }) }; };
+const verSerio = () => { const G = B.G; return { title: 'Pesquisa séria', top: `<p class="note">Escolha o problema. Depois, uma hipótese. Três são possíveis, só uma está certa, e o tubo de ensaio não dá dica.</p>`, items: X.SK.map(k => { const ja = feito(G, k) && X.SK.some(z => !feito(G, z)); return { icon: X.SERIO[k].ic, t: X.SERIO[k].t, s: ja ? 'Aqui você já deu a sua parte' : X.SERIO[k].sb || 'Para ' + X.SERIO[k].cl, go: !ja, dis: ja, fn: () => UI().push(verHip(k)) }; }) }; };
 const feito = (G, k) => minhas(G).some(I => I.t === 's' && I.a === k);
 const verHip = k => () => { const G = B.G, l = podeEmp(G) && !podeUni(G) ? 'emp' : 'uni', feitas = minhas(G).filter(I => I.t === 's' && I.a === k).map(I => I.b); return { title: X.SERIO[k].t, items: [{ h: 'Por onde começar?' }, ...X.SERIO[k].h.map(h => ({ icon: X.PRIN[h[0]].ic, t: h[1], s: feitas.includes(h[0]) ? 'Você já provou esta' : null, dis: feitas.includes(h[0]), fn: () => UI().act(() => { const L = X.SERIO[k].h.map(z => z[0]).filter(b => !feitas.includes(b)), p = novo(G, { t: 's', a: k, b: h[0], l, f: 1, hp: 0, ok: B.pick(L), ja: feitas.slice() }); delete p.c; UI().back(); UI().back(); return { t: fp('coms', COMS)(h[1]), icon: '🔬', toast: true, keep: true }; }) })), { note: `O trabalho é ${LUG[l].no(G)}. Cada hipótese leva uns dois anos. Errar faz parte, e conta para a próxima.` }] }; };
 const outraHip = G => { const p = st(G).p, L = X.SERIO[p.a].h.filter(h => !(p.ja || []).includes(h[0])); return UI().modal({ icon: '🔬', title: 'Próxima hipótese', text: `${L.length === 1 ? 'Sobrou uma. Ou é ela, ou é a cafeteira.' : 'A primeira caiu. Qual você testa agora?'}`, choices: L.map(h => ({ t: h[1], cls: ' ' })), plain: true }).then(i => { const h = L[i] || L[0]; testa(G, h[0]); return { t: `Nova hipótese no quadro: ${baixo(h[1])}.`, icon: '🔬', keep: true }; }); };
@@ -706,7 +703,7 @@ B.DEATH.push({ id: 'ciencia', order: 32, html: G => {
   try {
     const M = minhas(G), p = tem(G) && G.ce.p; if (!M.length && !(p && p.pr >= 12)) return '';
     const I = M.slice().sort((a, b) => ((b.T == null ? -1 : b.T) - (a.T == null ? -1 : a.T)) || b.q - a.q)[0], bb = (G.ce.bb || [])[0];
-    const f = I ? `<div class="ce-pap">${FO.fig(dados(G, I), 3)}</div><p><b>${esc(cap(nomeA(I)))}</b>, ${I.y}. ${esc(I.T >= 2 && !(I.yf && G.year >= I.yf) ? 'Continua por aí, na casa de gente que não sabe quem inventou.' : I.T === 0 ? 'Ninguém entendeu. Ainda.' : I.m === 'gav' ? 'Está na gaveta. Alguém vai abrir.' : 'Tem quem use até hoje.')}</p>` : '';
+    const f = I ? `<div class="ce-pap">${FO.fig(dados(G, I), 3)}</div><p><b>${esc(cap(nomeA(I)))}</b>, ${I.y}. ${esc(I.T >= 2 && !(I.yf && G.year >= I.yf) ? 'Continua por aí, na casa de gente que não sabe quem inventou.' : I.T === 0 ? 'Fica para os netos entenderem.' : I.m === 'gav' ? 'Está na gaveta. Alguém vai abrir.' : 'Tem quem use, com fita nova.')}</p>` : '';
     return `<div class="ce-death"><h3>📜 Com a sua assinatura</h3>${f}${bb ? '<p>🏅 Prêmio Bobel de ' + bb[0] + '</p>' : ''}${M.length > 1 ? `<p class="ce-df">Mais ${M.length - 1} ${M.length === 2 ? 'patente' : 'patentes'} na pasta.</p>` : ''}${p && p.pr >= 12 ? `<p class="ce-df">Na bancada ficou ${esc(nomeA(p))}, pela metade${B.kids().length ? '. Tem quem termine' : ''}.</p>` : ''}</div>`;
   } catch (e) { console.error('ciência', e); return ''; }
 } });

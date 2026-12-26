@@ -652,10 +652,10 @@ add('com_K', [
   ['{OK} chutou uma parede. Fiquei do lado da parede. Depois fiquei do lado {deleK}.', { ka: [11, 18] }],
   ['{OK} escreveu uma mensagem, apagou, escreveu, apagou. Pus a pata na pedra lisa e foi. Hoje {eleK} me agradeceu.', { ka: [13, 20] }],
   ['{OK} deitou no chão comigo e ficou olhando para o teto. Olhei também. Tinha uma mancha em forma de linguiça.', {}],
-  ['{OK} me coçou naquele ponto em que a perna vai sozinha. {EleK} sabe onde é desde pequen{K:o|a}. Não contou para ninguém.', {}]
+  ['{OK} me coçou naquele ponto em que a perna vai sozinha. {EleK} sabe onde é desde pequen{K:o|a}. Guarda segredo.', {}]
 ]);
 add('com_D', [
-  'Fiquei em cima do pé {doD} a tarde inteira. {EleD} deixou de fazer três coisas por minha causa.',
+  'Fiquei em cima do pé {doD} até ele dormir. {EleD} deixou de atender a porta por minha causa.',
   '{OD} comeu metade do pão e ficou segurando a outra metade, falando de outra coisa. Tenho paciência para esse tipo de conversa.',
   '{OD} me penteou com um pente que era de gente. Saiu um segundo cachorro. Ficamos os três olhando.',
   '{OD} dormiu sentad{D:o|a}. Fiquei de guarda. Afastei uma mosca, um vendedor e um telefone.',

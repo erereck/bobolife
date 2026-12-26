@@ -84,7 +84,7 @@ const TPL = [
       { t: 'dentro da tampa havia uma fotinho 3x4 de uma moça que, definitivamente, não era a bisavó.', s: 'Descoberta uma foto misteriosa dentro da tampa. A bisavó nunca soube.', v: 1.1 },
       { t: 'atrás do mostrador alguém gravou a frase "7 minutos foi o tempo que eu esperei por ela no baile". O atraso era de propósito.', s: 'Descoberta uma gravação atrás do mostrador: o atraso de 7 minutos era de propósito.', v: 1.3 }] },
   { k: 'anel', n: 'Anel da tataravó', nl: 'anel da tataravó', a: 'o', icon: '💍', v: 5000,
-    q: 'tem uma pedrinha que ninguém sabe se é verdadeira', by: Y => `a tataravó ${Y.f}`,
+    q: 'tem uma pedrinha que a família prefere não mandar avaliar', by: Y => `a tataravó ${Y.f}`,
     o: Y => `Ganho pela tataravó ${Y.f} de um pretendente que ela recusou. O anel, ela aceitou.`,
     sec: [
       { t: 'por dentro do aro está gravado um nome que não é o do tataravô.', s: 'Descoberto um nome gravado por dentro do aro. Não era o do tataravô.', v: 1.1 },
@@ -127,7 +127,7 @@ const TPL = [
       { t: 'um colecionador de Carnaval identificou: é de um lote raríssimo, recolhido porque a lâmina "parecia afiada demais". Era de plástico mole.', s: 'Identificada como peça rara de um lote recolhido do Carnaval.', v: 4 }] },
   { k: 'costura', n: 'Máquina de costura da vó', nl: 'máquina de costura da vó', a: 'a', icon: '🧵', v: 2000,
     q: 'fez três vestidos de noiva e incontáveis barras de calça', by: Y => `a vó ${Y.f}`,
-    o: Y => `Comprada pela vó ${Y.f} em 24 prestações, pagas com barra de calça da vizinhança inteira.`,
+    o: Y => `Comprada pela vó ${Y.f} em 24 prestações, pagas com barra de calça da vizinhança.`,
     sec: [
       { t: 'na gavetinha de linhas, debaixo dos carretéis, estava o molde do primeiro vestido de noiva da família.', s: 'Achado na gavetinha o molde do primeiro vestido de noiva da família.', v: 1.2 },
       { t: 'um técnico disse que ela funciona melhor que as novas. A vizinhança voltou a trazer calça para fazer barra.', s: 'Voltou a funcionar, e a vizinhança voltou a trazer calça para fazer barra.', v: 1.3 }] },
@@ -257,7 +257,7 @@ HL.sell = (G, r, price, how) => {
 };
 const famReact = gv => gv
   ? `A notícia chegou ao grupo da família em 4 minutos. ${B.relName(gv)} ${gv.first} não respondeu seu "bom dia" por uma semana.`
-  : B.pick(['A notícia chegou ao grupo da família em 4 minutos. Uma tia mandou um áudio de 9 minutos.', 'No Natal, alguém perguntou "cadê aquela relíquia?" e o pavê ficou com gosto de culpa.', 'A família não disse nada. O silêncio no almoço de domingo disse tudo.']);
+  : B.pick(['A notícia chegou ao grupo da família em 4 minutos. Uma tia mandou um áudio de 9 minutos.', 'No Natal, alguém perguntou "cadê aquela relíquia?" e o pavê ficou com gosto de culpa.', 'A família não disse nada. No almoço de domingo, o seu prato veio sem farofa.']);
 const lose = (G, r, how) => { if (!removeR(G, r)) return; gone(G).push({ n: r.n, icon: r.icon, how, y: G.year, k: r.k }); famHit(G, r, [1, 4]); B.stat('hap', -6); };
 
 HL.sellAsk = async id => {
@@ -272,7 +272,7 @@ HL.sellAsk = async id => {
   return { t: `Você vendeu ${the(r)} por ${B.fmt(v)}. ${famReact(gv)}`, icon: '💸' };
 };
 
-const LISTEN_R = ['fingiu prestar atenção até o fim', 'pediu para ouvir de novo', 'perguntou se dava para vender', 'dormiu na metade, mas jura que ouviu tudo', 'contou para a escola inteira no dia seguinte', 'corrigiu três detalhes da história'];
+const LISTEN_R = ['prestou atenção até o cafezinho', 'pediu para ouvir de novo', 'perguntou se dava para vender', 'dormiu na metade, mas jura que ouviu tudo', 'contou no recreio, com muito exagero', 'corrigiu a história no meio, com o dedo levantado'];
 HL.tell = id => {
   const G = B.G, r = list(G).find(x => x.id === id);
   if (!r) return null;
@@ -377,7 +377,7 @@ B.on('newLife', (G, legacy, old) => {
     // a vida que terminou pode deixar uma relíquia nova
     let made = null;
     if (!(old.flags && old.flags.hl_own) && mine.length < MAX && B.chance(0.55)) {
-      const c = HL.cands(old, true).find(x => x.score >= 45);
+      const L = HL.cands(old, true).filter(x => x.score >= 45), c = L.find(x => !mine.some(r => String(r.nl || '').startsWith((x.b || x.nl) + ' de '))) || L.find(x => !/alianças/.test(x.nl));
       if (c) { made = fromCand(c, old); made.by = pais; line(made, `Guardad${made.a} pela família como lembrança de ${oldName}. Passou para ${G.me.first} na geração ${G.gen}.`, G.year); mine.push(made); }
     }
     G.heir = mine.slice(0, MAX + 2);
@@ -385,8 +385,9 @@ B.on('newLife', (G, legacy, old) => {
     // o que saiu da família continua fora (não volta como "presente de gerações")
     if (Array.isArray(old.heirGone) && old.heirGone.length) G.heirGone = old.heirGone.slice(-12).map(x => Object.assign({}, x, { k: goneK(x) || undefined }));
     if (mine.length) G.flags.hl_got = 'heranca';
-    if (mine.length) B.log(`🏺 Você herdou ${mine.length === 1 ? the(mine[0]) : mine.length + ' relíquias de família: ' + joinE(mine.map(the))}.`, 'good');
-    if (made) B.log(`A família decidiu guardar ${the(made)} como relíquia. Agora ${ad(made, 'ele', 'ela')} também faz parte da história.`);
+    const vel = mine.filter(r => r !== made); // a relíquia nova tem a linha dela
+    if (vel.length) B.log(`🏺 Você herdou ${vel.length === 1 ? the(vel[0]) : vel.length + ' relíquias de família: ' + joinE(vel.map(the))}.`, 'good');
+    if (made) B.log(`${vel.length ? '' : '🏺 '}A família decidiu guardar ${the(made)} como relíquia. Agora ${ad(made, 'ele', 'ela')} também faz parte da história.`);
     for (const [r, sib] of sent) B.log(`🏺 Pelo testamento, ${the(r)} ficou com ${pg(sib, 'seu irmão', 'sua irmã')} ${sib.first}.`);
   } catch (e) { console.error('heirloom legado', e); }
 }, 60);
@@ -427,10 +428,10 @@ ev({
   cond: G => !has(G) && !G.flags.hl_got && free(G) && !B.npcs('avo').length && B.parents().some(p => !p.away && p.bond >= 30),
   setup: G => { const p = B.shuffle(B.parents().filter(x => !x.away && x.bond >= 30))[0]; return p ? { p, r: mk(pickTpl(G), G) } : null; },
   icon: '🎁', dx: 'A relíquia agora é sua', title: 'Chegou a sua vez',
-  text: (G, c) => `${pg(c.p, 'Seu pai', 'Sua mãe')} apareceu com uma caixinha embrulhada num pano de prato. "Isso passou por três gerações antes de chegar em mim. Chegou a sua vez." Lá dentro estava ${the(c.r)}, que ${c.r.q}.`,
+  text: (G, c) => `${pg(c.p, 'Seu pai', 'Sua mãe')} apareceu com uma caixinha embrulhada num pano de prato. "Isso foi da avó da minha avó antes de chegar em mim. Chegou a sua vez." Lá dentro estava ${the(c.r)}, que ${c.r.q}.`,
   choices: [
     { t: 'Prometer cuidar como se fosse ouro', fx: (G, c) => { give(G, c.r, `Entregue ${pg(c.p, 'pelo pai', 'pela mãe')}, ${c.p.first}, a ${G.me.first}, que prometeu cuidar como se fosse ouro.`, c.p); B.bond(c.p, 6); B.stat('hap', 5); B.memory(`Recebeu ${pg(c.p, 'do pai', 'da mãe')} ${the(c.r)}`, '🏺', c.p.id); return { t: `${c.p.first} te deu um abraço demorado. ${The(c.r)} ganhou lugar de honra no seu quarto.`, c: 'good' }; } },
-    { t: 'Perguntar se não tinha um Pix no lugar', fx: (G, c) => { give(G, c.r, `Entregue ${pg(c.p, 'pelo pai', 'pela mãe')}, ${c.p.first}, a ${G.me.first}, que perguntou se não tinha um Pix no lugar.`, c.p); B.bond(c.p, -5); B.stat('hap', 1); return `${c.p.first} fingiu que não ouviu. Você ficou com ${the(c.r)} e com a fama de interesseir${B.o()}.`; } }
+    { t: 'Perguntar se não tinha um Pix no lugar', fx: (G, c) => { give(G, c.r, `Entregue ${pg(c.p, 'pelo pai', 'pela mãe')}, ${c.p.first}, a ${G.me.first}, que perguntou se não tinha um Pix no lugar.`, c.p); B.bond(c.p, -5); B.stat('hap', 1); return `${c.p.first} aumentou o rádio. Você ficou com ${the(c.r)} e com a fama de interesseir${B.o()}.`; } }
   ]
 });
 ev({
@@ -438,7 +439,7 @@ ev({
   cond: G => !has(G) && !G.flags.hl_got && free(G) && B.allNpcs('avo').some(p => !p.alive),
   setup: G => { const a = B.pick(B.allNpcs('avo').filter(p => !p.alive)); return a ? { a, r: mk(pickTpl(G), G) } : null; },
   icon: '📦', title: 'Caixa no armário',
-  fx: (G, c) => { give(G, c.r, `Encontrad${c.r.a} por ${G.me.first} numa caixa escrita "NÃO JOGAR FORA", na casa ${pg(c.a, 'do avô', 'da avó')} ${c.a.first}.`); B.stat('hap', 3); return `🏺 Arrumando as coisas da casa ${pg(c.a, 'do seu avô', 'da sua avó')} ${c.a.first}, você achou ${the(c.r)} numa caixa escrita "NÃO JOGAR FORA". Agora é relíquia da família, e é sua.`; }
+  fx: (G, c) => { give(G, c.r, `Encontrad${c.r.a} por ${G.me.first} numa caixa escrita "NÃO JOGAR FORA", na casa ${pg(c.a, 'do avô', 'da avó')} ${c.a.first}.`); B.stat('hap', 3); return `🏺 Numa caixa que veio da casa ${pg(c.a, 'do seu avô', 'da sua avó')} ${c.a.first}, escrita "NÃO JOGAR FORA", você achou ${the(c.r)}. Agora é relíquia da família, e é sua.`; }
 });
 
 // ---------- 2) a vida da relíquia ----------
@@ -524,7 +525,7 @@ ev({
   text: (G, c) => `Mexendo ${em(c.r)} com calma, pela primeira vez em anos, você descobriu um segredo: ${c.s.t}`,
   choices: [
     { t: 'Contar para a família toda', fx: live((G, c) => { c.r.sec = true; c.r.value = clampV(c.r.value * c.s.v); line(c.r, c.s.s); const m = c.s.m ? B.price(c.s.m) : 0; if (m) B.money(m); famNpcs().forEach(p => B.bond(p, 2)); B.stat('hap', 4); return { t: `O grupo da família explodiu: 214 mensagens em uma hora.${m ? ` E ainda sobraram ${B.fmt(m)} para você.` : ''} ${The(c.r)} ficou ainda mais especial.`, c: 'good' }; }) },
-    { t: 'Guardar o segredo só para você', fx: live((G, c) => { c.r.sec = true; c.r.value = clampV(c.r.value * c.s.v); line(c.r, `${G.me.first} descobriu um segredo escondido ${emS(c.r)} e nunca contou a ninguém.`); const m = c.s.m ? B.price(c.s.m) : 0; if (m) B.money(m); B.stat('hap', 3); return `Você guardou o segredo. Às vezes, no almoço de domingo, você sorri sozinh${B.o()} e ninguém entende por quê.`; }) }
+    { t: 'Guardar o segredo só para você', fx: live((G, c) => { c.r.sec = true; c.r.value = clampV(c.r.value * c.s.v); line(c.r, `${G.me.first} descobriu um segredo escondido ${emS(c.r)} e nunca contou a ninguém.`); const m = c.s.m ? B.price(c.s.m) : 0; if (m) B.money(m); B.stat('hap', 3); return `Você guardou o segredo. Às vezes, no almoço de domingo, você sorri sozinh${B.o()} e põe a culpa no pudim.`; }) }
   ]
 });
 // defeito que combina com o objeto (moeda não faz barulhinho)
@@ -540,15 +541,15 @@ ev({
   cond: G => has(G) && free(G),
   setup: withGuard(G => { const r = pickR(G); return r ? { r, d: dmgOf(r), cost: B.price(B.rand(3, 15) * 100) } : null; }),
   icon: '🔧', dx: 'O conserto da relíquia', title: 'Deu defeito',
-  text: (G, c) => `${The(c.r)} amanheceu com ${c.d}. Na família, ninguém dorme direito quando a relíquia adoece.`,
+  text: (G, c) => `${The(c.r)} amanheceu com ${c.d}. Quando a relíquia adoece, a família dorme mal.`,
   choices: [
     { t: (G, c) => `Levar ao Seu Bené, o restaurador (${B.fmt(c.cost)})`, fx: live((G, c) => {
       if (!B.pay(c.cost)) return { t: `O Seu Bené cobra ${B.fmt(c.cost)} e você não tinha. Fica para o ano que vem, e ${the(c.r)} segue com ${c.d}.`, c: 'bad' };
       c.r.value = clampV(c.r.value * 1.15); line(c.r, `Restaurad${c.r.a} pelo Seu Bené, que cobrou caro e devolveu brilhando.`); B.stat('hap', 3);
-      return { t: `O Seu Bené passou uma semana debruçado ${em(c.r)}, devolveu brilhando e ainda contou três histórias da época dele. Valeu cada centavo (quase).`, c: 'good' };
+      return { t: `O Seu Bené passou uma semana debruçado ${em(c.r)}, devolveu brilhando e ainda contou a história de cada arranhão. Valeu cada centavo (quase).`, c: 'good' };
     }) },
     { t: 'Consertar com fita prata', fx: live((G, c) => { c.r.value = clampV(c.r.value * 0.85); line(c.r, `Consertad${c.r.a} por ${G.me.first} com fita prata. Ficou fei${c.r.a}, mas firme.`); return `Fita prata, cola de sapateiro e fé. ${The(c.r)} ficou fei${c.r.a} que só, mas firme. A fita prata agora também faz parte da história.`; }) },
-    { t: 'Deixar assim: é charme', fx: live((G, c) => { line(c.r, `Ganhou ${c.d}, que a família passou a chamar de charme.`); return 'Você decidiu que o defeito é charme. A família concordou, porque ninguém queria pagar o conserto.'; }) }
+    { t: 'Deixar assim: é charme', fx: live((G, c) => { line(c.r, `Ganhou ${c.d}, que a família passou a chamar de charme.`); return 'Você decidiu que o defeito é charme. A família concordou, assim que viu o preço do conserto.'; }) }
   ]
 });
 const PLAY = ['já era peça de um castelo de almofadas', 'estava no meio de uma batalha de dinossauros', 'servia de microfone num show para os vizinhos', 'era o tesouro de uma caça ao tesouro inventada na hora'];
@@ -605,8 +606,8 @@ ev({
   icon: '📝', dx: 'Quem herda a relíquia', title: 'Quem vai cuidar?',
   text: (G, c) => `Olhando para ${the(c.r)}, você pensou: quem vai cuidar ${dele(c.r)} quando você não estiver mais aqui?`,
   choices: [
-    { t: (G, c) => `Prometer para ${c.k1.first}`, fx: live((G, c) => { will(G)[c.r.id] = c.k1.id; B.bond(c.k1, 6); if (c.k2) B.bond(c.k2, -2); line(c.r, `${G.me.first} prometeu deixá-l${c.r.a} para ${c.k1.first}.`); return { t: `Você chamou ${c.k1.first} e contou a história inteira ${de(c.r)}. No fim, disse: "Vai ser ${ad(c.r, 'seu', 'sua')}." ${c.k1.first} ficou em silêncio, do jeito bom. (Testamento das relíquias atualizado.)`, c: 'good' }; }) },
-    { t: (G, c) => `Prometer para ${c.k2 ? c.k2.first : ''}`, cond: (G, c) => !!c.k2, fx: live((G, c) => { will(G)[c.r.id] = c.k2.id; B.bond(c.k2, 6); B.bond(c.k1, -2); line(c.r, `${G.me.first} prometeu deixá-l${c.r.a} para ${c.k2.first}.`); return { t: `Você chamou ${c.k2.first} e contou a história inteira ${de(c.r)}. No fim, disse: "Vai ser ${ad(c.r, 'seu', 'sua')}." ${c.k1.first} fingiu que não ligou. (Testamento das relíquias atualizado.)`, c: 'good' }; }) },
+    { t: (G, c) => `Prometer para ${c.k1.first}`, fx: live((G, c) => { will(G)[c.r.id] = c.k1.id; B.bond(c.k1, 6); if (c.k2) B.bond(c.k2, -2); line(c.r, `${G.me.first} prometeu deixá-l${c.r.a} para ${c.k1.first}.`); return { t: `Você chamou ${c.k1.first} e contou a história ${de(c.r)}. No fim, disse: "Vai ser ${ad(c.r, 'seu', 'sua')}." ${c.k1.first} ficou em silêncio, do jeito bom. (Testamento das relíquias atualizado.)`, c: 'good' }; }) },
+    { t: (G, c) => `Prometer para ${c.k2 ? c.k2.first : ''}`, cond: (G, c) => !!c.k2, fx: live((G, c) => { will(G)[c.r.id] = c.k2.id; B.bond(c.k2, 6); B.bond(c.k1, -2); line(c.r, `${G.me.first} prometeu deixá-l${c.r.a} para ${c.k2.first}.`); return { t: `Você chamou ${c.k2.first} e contou a história ${de(c.r)}. No fim, disse: "Vai ser ${ad(c.r, 'seu', 'sua')}." ${c.k1.first} fingiu que não ligou. (Testamento das relíquias atualizado.)`, c: 'good' }; }) },
     { t: 'Deixar o destino decidir', fx: () => { B.stat('hap', 1); return 'Você decidiu que o destino resolve. O destino, como sempre, não se manifestou.'; } }
   ]
 });
@@ -617,7 +618,7 @@ ev({
   icon: '🏺', dx: 'Uma relíquia nova na família', title: 'Isso tem que ficar na família',
   text: (G, c) => `Arrumando o armário, você reencontrou ${c.c.a} ${ad(c.c, 'seu', 'sua')} ${c.c.b || c.c.nl}. ${c.w ? `${B.cap(seuRel(c.w))} olhou e decretou` : 'Você olhou e pensou'}: "Isso aí tem que ficar na família."`,
   choices: [
-    { t: 'Vai ser relíquia da família', fx: (G, c) => { const r = fromCand(c.c, G); if (c.c.b) r.mb = c.c.b; line(r, `${G.me.first} decidiu que ${theS(r)} ia ficar na família para sempre.`); list(G).push(r); G.flags.hl_own = true; if (!G.flags.hl_got) G.flags.hl_got = 'sim'; B.stat('hap', 5); B.memory(`Transformou ${theS(r)} em relíquia da família`, '🏺'); return { t: `Pronto: ${the(r)} agora é relíquia oficial da família. Ganhou lugar de honra na estante e uma regra nova: ninguém encosta sem lavar a mão.`, c: 'good' }; } },
+    { t: 'Vai ser relíquia da família', fx: (G, c) => { const r = fromCand(c.c, G); if (c.c.b) r.mb = c.c.b; line(r, `${G.me.first} decidiu que ${theS(r)} ia ficar na família para sempre.`); list(G).push(r); G.flags.hl_own = true; if (!G.flags.hl_got) G.flags.hl_got = 'sim'; B.stat('hap', 5); B.memory(`Transformou ${theS(r)} em relíquia da família`, '🏺'); return { t: `Pronto: ${the(r)} agora é relíquia oficial da família. Ganhou lugar de honra na estante e uma regra nova: só se encosta de mão lavada.`, c: 'good' }; } },
     { t: 'É só um objeto', fx: G => { G.flags.hl_ownNo = true; return 'Você guardou de volta no armário. Objeto é objeto. (Mas você olhou para trás duas vezes.)'; } }
   ]
 });

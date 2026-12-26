@@ -77,7 +77,7 @@ const ovo = (x, y, c, r) => g(x, y, p('M0-17C11-17 14-2 14 4A14 13 0 0 1-14 4C-1
 // [a faixa de cima (400x130), em volta do medalhão (154x154, balança com ele)]
 const ENF = {
   natal: () => [varal(13, luz), gorro], reis: () => [varal(13, luz)],
-  virada: () => [raios(54, 62, 40, 14, C[0]) + raios(352, 52, 46, 16, '#fff') + raios(118, 22, 18, 10, C[3]) + raios(292, 104, 17, 10, C[1])],
+  virada: () => [raios(54, 62, 40, 14, C[0]) + raios(352, 52, 46, 16, '#fff') + raios(118, 22, 18, 10, C[3]) + raios(320, 112, 17, 10, C[1])],
   carnaval: () => [papel() + fita('M-6 24Q18 6 30 32T62 44T84 78', C[0]) + fita('M406 20Q382 4 370 30T340 46T322 82', C[1])],
   bissexto: () => [papel()],
   pascoa: () => ['', orelha(-1) + orelha(1) + ovo(8, 142, C[1], -14) + ovo(150, 140, C[3], 12) + ovo(172, 146, C[0], 24)],
@@ -132,7 +132,7 @@ const lugar = () => { // o medalhão muda de lugar com a altura da tela: o que e
   const bl = $('titleAv'), t = $('scr-title'); if (!bl || !t || !bl.offsetWidth) return;
   const b = t.querySelector('.dt-b'), pl = t.querySelector('.dt-pl');
   if (b) { Object.assign(b.style, { left: bl.offsetLeft + 'px', top: bl.offsetTop + 'px', width: bl.offsetWidth + 'px', height: bl.offsetHeight + 'px' }); try { const a = bl.getAnimations().find(x => x.animationName === 'bob'), z = b.getAnimations().find(x => x.animationName === 'bob'); if (a && z) z.startTime = a.startTime; } catch (e) { } }
-  if (pl) pl.style.top = bl.offsetTop + bl.offsetHeight - 12 + 'px';
+  if (pl) { const lg = t.querySelector('.logo'); pl.style.top = Math.min(bl.offsetTop + bl.offsetHeight - 12, lg ? lg.offsetTop + 3 - pl.offsetHeight : 1e4) + 'px'; } // na tela baixa ela subia em cima do nome do jogo
   // o gato que mora no logo (js/sys/gato.js) ficava atrás da plaquinha: nesses dias ele senta em cima dela
   const gt = t.querySelector('.gt-logo'), lo = gt && gt.parentNode; if (gt) Object.assign(gt.style, pl ? { right: 'auto', left: pl.offsetLeft + pl.offsetWidth / 2 - 66 - lo.offsetLeft + 'px', top: pl.offsetTop + pl.firstElementChild.offsetTop - 60 - lo.offsetTop + 'px' } : { right: '', left: '', top: '' });
 };
@@ -141,11 +141,13 @@ let sel = '', fixa = 0;
 const veste = DT.veste = () => {
   if (!DOM || !UI() || UI().cur !== 'title') return;
   const t = $('scr-title'), w = t && t.querySelector('.title-wrap'), bl = $('titleAv'), tg = t && t.querySelector('.tag'), lg = t && t.querySelector('.logo'); if (!w || !bl || !tg || !bl.after) return;
-  const h = DT.hoje(), fr = DT.frase(h), D = h && desenha(h), pl = h && placa(h), novo = JSON.stringify([h && [h.y, h.k, h.seu], pl && pl.i + pl.t]);
+  const h = DT.hoje(), fr = B.screens.estreante() ? '' : DT.frase(h), D = h && desenha(h), pl = h && placa(h), novo = JSON.stringify([h && [h.y, h.k, h.seu], pl && pl.i + pl.t]);
   // enquanto o jogo chega, a frase nova não empurra os botões
-  tg.classList.remove('dt-cont'); if (fr && tg.textContent !== fr) tg.textContent = fr; tg.style.height = fr && fixa ? fixa + 'px' : ''; tg.style.fontSize = '';
+  const antes = tg.textContent; tg.classList.remove('dt-cont'); if (fr && antes !== fr) tg.textContent = fr; tg.style.height = fr && fixa ? fixa + 'px' : ''; tg.style.fontSize = '';
   // no texto Maior ela podia pedir uma linha a mais e encostar no botão: encolhe até caber
   if (fr && fixa) for (let q = parseFloat(getComputedStyle(tg).fontSize) - 1; q >= 14 && tg.scrollHeight > fixa + 3; q--) tg.style.fontSize = q + 'px';
+  if (fr && fixa && tg.scrollHeight > fixa + 3 && /^Hoje é o /.test(fr)) tg.textContent = fr.slice(9);
+  if (fr && fixa && tg.scrollHeight > fixa + 3) { tg.textContent = antes; tg.style.fontSize = ''; } // nem assim: fica a frase que já estava
   const L = (h && DT.logo && DT.logo(h)) || ''; if (lg && L !== (logo || '')) { lg.innerHTML = L || LOGO; logo = L; }
   if (novo !== sel || !!D !== t.classList.contains('dt-tem')) {
     const pri = !sel; sel = novo; tira(t); t.classList.toggle('dt-tem', !!D); t.classList.toggle('dt-on', !!(D && D[0]));
@@ -154,7 +156,7 @@ const veste = DT.veste = () => {
     if (D && D[1]) bl.after(poe(t, 'dt-b' + nv, D[1], '0 0 154 154'));
     if (pl) { const b = document.createElement('button'); b.type = 'button'; b.className = 'dt-pl' + nv; b.innerHTML = `<span><i aria-hidden="true">${pl.i}</i>${esc(pl.t)}</span>`; b.onclick = () => { som('tap'); const x = placa(DT.hoje() || h) || pl; x.fn(); }; (w.querySelector('.dt-b') || bl).after(b); }
   }
-  lugar();
+  lugar(); if (DT.depois) DT.depois();
 };
 
 // O PALCO: uma folha por cima de tudo, onde todo mimo acontece
@@ -179,7 +181,7 @@ DT.palco = o => { // { nome, cls }
 // +1 ANO: a meia-noite do dia 31, e o aniversário de quem joga
 const ceu = () => `<svg class="dt-ceu" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[[70, 120, 56, C[0]], [318, 90, 64, '#ffc83d'], [196, 150, 40, C[1]], [200, 60, 34, C[4]], [60, 690, 38, C[3]], [130, 640, 44, '#ffc83d'], [316, 630, 52, C[0]], [226, 700, 34, '#fff']].map((e, i) => `<g style="animation-delay:${-i * 0.63}s">${p(estrela(e[0], e[1], e[2], 16), '', 4, e[3])}</g>`).join('')}</svg>`;
 DT.maisUm = (h, seu) => {
-  const P = DT.palco({ nome: seu ? 'O seu dia' : 'Meia-noite', cls: 'dt-noite' }); if (!P) return;
+  const P = DT.palco({ nome: seu ? 'O seu dia' : (CAL.agora() || new Date()).getHours() ? 'Ano-Novo' : 'Meia-noite', cls: 'dt-noite' }); if (!P) return;
   const n = vidas().length, el = P.poe(`${ceu()}<div class="dt-meio">${seu ? '<h2>Hoje faz anos quem está segurando o celular.</h2>' : `<p class="dt-num">${h.y}</p>`}<p>${seu ? 'O jogo já apertou isto muitas vezes por outras pessoas.' : 'Nas outras vidas, é você quem aperta.'}<br>Este é o seu.</p><button type="button" class="dt-mais" aria-label="Mais um ano"><b>+1</b><small>ANO</small></button></div>`, '.dt-mais');
   el.querySelector('.dt-mais').onclick = () => {
     som('good'); try { B.confetti(120); } catch (e) { }
@@ -221,7 +223,7 @@ DT.aniversario = async () => {
   if (i === 0 && nv) DT.grava('an', nv); else if (L[i] && L[i].t === 'Tirar daqui') DT.grava('an', null); else return;
   if (UI().refresh && UI().sheetOpen && UI().sheetOpen()) UI().refresh(); veste();
 };
-if (B.addMenu) B.addMenu('cfg', { id: 'dt_an', order: 7, prison: true, space: true, item: () => ({ aj: 'jogo', icon: '🎂', t: 'Seu aniversário', s: M().an ? `${anTxt(M().an)}. A tela inicial lembra` : 'A tela inicial muda no seu dia', busca: 'data nascimento', fn: DT.aniversario }) });
+if (B.addMenu) B.addMenu('cfg', { id: 'dt_an', order: 7, prison: true, space: true, item: () => ({ aj: 'jogo', icon: '🎂', t: 'Seu aniversário', s: M().an ? `${anTxt(M().an)}. ${(B.sys.hoje && B.sys.hoje.fixo && (B.sys.hoje.fixo(...String(M().an).split('/').reverse().map(Number)) || [])[0]) || 'A tela inicial lembra'}` : 'A tela inicial muda no seu dia', busca: 'data nascimento', fn: DT.aniversario }) });
 
 if (DOM && B.quando) B.quando(() => {
   const S = B.screens; if (!S || !S.title) return;

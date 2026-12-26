@@ -76,16 +76,16 @@ RET.longe = { ic: '🚌', h: 'O trabalho a nove horas', s: ['%N foi, e voltou', 
 
 cena('kx_silencio', { w: 2.5, icon: '🤐', title: 'Vinte e dois dias',
   acha: comPar((G, p, c) => anosDe(G, c) >= 4 && !feita(G, 'silencio')),
-  text: 'Faz vinte e dois dias que vocês só conversam sobre o que acabou na geladeira. Ninguém brigou. Ninguém sabe dizer quando começou.',
+  text: 'Faz vinte e dois dias que vocês só conversam sobre o que acabou na geladeira. Não teve briga. Também não teve um dia em que começou.',
   op: [
     ['Perguntar: “a gente está bem?”', (G, x) => { marca(x, 'silencio', 0); B.bond(x.p, 9); S('hap', 3); return bom('%N pousou o garfo. “Não sei. Você está?” Era a primeira pergunta em vinte e dois dias. Vocês ficaram nela até as duas da manhã.'); }],
     ['Escrever na lista do mercado: “leite, ovo, você”', (G, x) => { marca(x, 'silencio', 1); B.bond(x.p, 10); S('hap', 5); return bom('%N voltou com o leite e os ovos. Na lista, só a última linha não estava riscada. Do lado, a lápis: “estava em falta”.'); }],
-    ['Esperar passar', (G, x) => { marca(x, 'silencio', 2); B.bond(x.p, 2); S('hap', -3); return 'Passou no trigésimo primeiro dia, por causa de uma barata. Vocês gritaram <juntos|juntas> e, depois disso, ninguém mais conseguia parar de falar.'; }]
+    ['Esperar passar', (G, x) => { marca(x, 'silencio', 2); B.bond(x.p, 2); S('hap', -3); return 'Passou no trigésimo primeiro dia, por causa de uma barata. Vocês gritaram <juntos|juntas> e, depois disso, a conversa atrasada foi até meia-noite.'; }]
   ] });
 RET.silencio = { ic: '🤐', h: 'O mês calado', s: ['Acabou às duas da manhã', '“Leite, ovo, você”', 'Acabou por causa de uma barata'], r: [
   { d: 8, t: '“A gente está bem?”, perguntou %N, do nada, com o garfo no ar. Ficou assim desde aquele ano. Vocês estavam.' },
   { d: 9, t: 'Caiu do livro de receitas uma lista de mercado antiga: “leite, ovo, você”. %N disse que não sabia como tinha ido parar ali. O livro só abre nessa página.', c: 'good', fx: (G, p) => B.bond(p, 4) },
-  { d: 6, t: 'Apareceu uma barata na cozinha. Vocês se olharam, e ninguém pegou o chinelo. Ela tem crédito na casa.' }
+  { d: 6, t: 'Apareceu uma barata na cozinha. Vocês se olharam, e o chinelo ficou onde estava. Ela tem crédito na casa.' }
 ] };
 
 const saiuHa = (G, k) => (k.kd && typeof k.kd.saiu === 'number' ? G.year - k.kd.saiu : k.age - 18);
@@ -142,7 +142,7 @@ RET.tent = { ic: '😄', h: 'Alguém que ria das suas piadas', r: [
 
 cena('kx_doenca', { w: 3, icon: '🩺', title: 'O que ele disse?',
   acha: comPar((G, p, c) => anosDe(G, c) >= 6 && (p.age >= 52 || (p.hea ?? 70) < 40) && !(c.e && c.e.doe) && !feita(G, 'doe')),
-  text: 'O médico falou quarenta minutos sobre os exames de %N. {Ele|Ela} fez que sim com a cabeça o tempo todo. Na saída, perguntou para você: “o que ele disse?”',
+  text: 'O médico falou uma eternidade sobre os exames de %N. {Ele|Ela} fez que sim com a cabeça o tempo todo. Na saída, perguntou para você: “o que ele disse?”',
   op: [
     ['Contar, com as palavras que tiver', (G, x) => { marca(x, 'doe', 0); cuida(x.p, 10); B.bond(x.p, 11); return bom('Você contou. %N corrigiu duas palavras. Tinha entendido tudo. Só queria ouvir na sua voz.'); }],
     ['“Que vai ficar tudo bem.”', (G, x) => { marca(x, 'doe', 1); cuida(x.p, 8); B.bond(x.p, 8); return '“Ele não disse isso.” %N pegou a sua mão e andou uns metros. “Mas continua.”'; }],
@@ -162,7 +162,7 @@ cena('kx_contrato', { w: 3, icon: '📃', title: 'Renovação',
   ] });
 RET.con = { ic: '📃', h: 'O contrato de dez anos', s: ['Assinado sem ler', 'Com uma vírgula a mais', 'Embaixo do pé da mesa'], r: [
   { d: 10, t: 'O contrato de vocês venceu hoje. Você foi enfim ler a cláusula sete. Dizia: “renova sozinho”.', c: 'good', fx: (G, p) => { B.bond(p, 6); S('hap', 6); } },
-  { d: 10, t: 'O contrato de vocês venceu, e vocês renovaram por mais dez anos, com a mesma vírgula. Ninguém lembrava para que ela servia.', c: 'good', fx: (G, p) => { B.bond(p, 5); S('hap', 4); } },
+  { d: 10, t: 'O contrato de vocês venceu, e vocês renovaram por mais dez anos, com a mesma vírgula. O motivo da vírgula se perdeu.', c: 'good', fx: (G, p) => { B.bond(p, 5); S('hap', 4); } },
   { d: 10, t: 'A mesa foi embora. No lugar do pé ficou um papel dobrado em quatro: o contrato, vencido. Vocês assinaram assim mesmo.', c: 'good', fx: (G, p) => { B.bond(p, 6); S('hap', 5); } }
 ] };
 
@@ -172,7 +172,7 @@ cena('kx_quartos', { w: 2, icon: '😴', title: 'O ronco',
   op: [
     ['Aceitar', (G, x) => { marca(x, 'qua', 0); S('hea', 2); return 'Na primeira noite, vocês dormiram oito horas. Na segunda, alguém bateu na porta às onze, para perguntar se você estava dormindo bem.'; }],
     ['Gravar, para tirar a dúvida', (G, x) => { marca(x, 'qua', 1); B.bond(x.p, 7); S('hap', 6); return bom('Vocês ouviram a gravação no café da manhã. Eram dois roncos. Pareciam estar conversando.'); }],
-    ['Comprar tampões de ouvido', (G, x) => { marca(x, 'qua', 2); S('hap', 2); return 'Funcionaram tão bem que ninguém ouviu o despertador. Nem o segundo. Nem o vizinho.'; }]
+    ['Comprar tampões de ouvido', (G, x) => { marca(x, 'qua', 2); S('hap', 2); return 'Funcionaram tão bem que o despertador tocou à toa. Nem o segundo. Nem o vizinho.'; }]
   ] });
 RET.qua = { ic: '😴', h: 'O ronco', r: [
   { d: 5, t: 'Quartos separados há anos. De vez em quando %N bate na sua porta, de banho tomado, e pergunta se você está ocupad[o|a].', c: 'good', fx: (G, p) => { B.bond(p, 6); S('hap', 4); } },
@@ -234,7 +234,7 @@ cena('kx_guarda', { w: 14, icon: '🎒', title: 'De segunda a sexta',
   text: (G, x) => `Vocês combinaram tudo num papel, menos a parte difícil: onde ${x.n > 1 ? nomes(menores(G, reg(G, x.p.id).s)) + ' dormem' : '%K dorme'} de segunda a sexta.`,
   op: [
     ['Uma semana em cada casa', (G, x) => { guarda(G, x, 's'); return x.n > 1 ? 'Cada criança ganhou duas escovas de dentes e uma mochila que nunca é desfeita.' : '%K ganhou duas escovas de dentes e uma mochila que nunca é desfeita.'; }],
-    ['Comigo', (G, x) => { guarda(G, x, 'c'); B.bond(x.p, -4); return `%N fica com os fins de semana e manda ${R$(P(3600) * x.n)} por ano de pensão. Na primeira sexta, você arrumou ${x.n > 1 ? 'as mochilas' : 'a mochila'} três vezes.`; }],
+    ['Comigo', (G, x) => { guarda(G, x, 'c'); B.bond(x.p, -4); return `%N fica com os fins de semana e manda ${R$(P(3600) * x.n)} por ano de pensão. Na primeira sexta, você arrumou ${x.n > 1 ? 'as mochilas' : 'a mochila'} e desarrumou, para parecer natural.`; }],
     ['Com %N', (G, x) => { guarda(G, x, 'l'); B.bond(x.p, 5); S('hap', -6); return `Você fica com os fins de semana e paga ${R$(P(3600) * x.n)} por ano de pensão, até os dezoito. Na segunda-feira, pôs ${x.n > 1 ? 'pratos demais' : 'dois pratos'} na mesa.`; }],
     ['Perguntar a %K', (G, x) => { guarda(G, x, 's'); B.bond(x.k, 5); return '%K olhou para <um|uma>, olhou para <o outro|a outra> e disse que queria era não ter que responder. Vocês decidiram: uma semana em cada casa.'.replace('<um|uma>', B.gpar(x.p, 'um', 'uma')); }, (G, x) => x.k && x.k.age >= 9]
   ] });
@@ -286,12 +286,12 @@ KX.separado = G => {
   const z = sep(G); if (!z) return null;
   const { p, c, s } = z, d = G.year - s.y, folga = st(G).ly == null ? 9 : G.year - st(G).ly, k = menores(G, s)[0], varios = menores(G, s).length > 1, o = { a: c.t }, vivo = p.alive;
   const X = (t, kk) => tx(t, G, p, c, Object.assign({ k: kk }, o));
-  if (!s.d && d <= 2 && (k || !B.partner())) return { ja: 1, fn: () => { s.d = G.year; return X(k ? B.freshPick('kx_dm', ['Primeiro domingo sem %M. Você cozinhou, pôs a mesa e comeu em pé, na pia, para não contar as cadeiras.', 'Primeiro domingo sem %M. Você arrumou o quarto que já estava arrumado e deixou um brinquedo fora do lugar.'.replace('um brinquedo', k.age < 12 ? 'um brinquedo' : 'um tênis')]).replace('%M', nomes(menores(G, s))) : B.freshPick('kx_ds', ['Primeiro domingo sozinh[o|a]. Às onze você já tinha lavado o banheiro, ligado para duas pessoas e cochilado. Eram onze e vinte.', 'Primeiro domingo sozinh[o|a]. Você fez meia receita de macarrão. Meio ovo é uma coisa difícil de medir.', 'Primeiro domingo sozinh[o|a]. Você comprou um jornal só para ter alguém lendo na sala.']), k); } };
+  if (!s.d && d <= 2 && (k || !B.partner())) return { ja: 1, fn: () => { s.d = G.year; return X(k ? B.freshPick('kx_dm', ['Primeiro domingo sem %M. Você cozinhou, pôs a mesa e comeu em pé, na pia, para não contar as cadeiras.', 'Primeiro domingo sem %M. Você arrumou o quarto que já estava arrumado e deixou um brinquedo fora do lugar.'.replace('um brinquedo', k.age < 12 ? 'um brinquedo' : 'um tênis')]).replace('%M', nomes(menores(G, s))) : B.freshPick('kx_ds', ['Primeiro domingo sozinh[o|a]. Antes do almoço você já tinha lavado o banheiro, ligado para duas pessoas e cochilado. Ainda era cedo.', 'Primeiro domingo sozinh[o|a]. Você fez meia receita de macarrão. Meio ovo é uma coisa difícil de medir.', 'Primeiro domingo sozinh[o|a]. Você comprou um jornal só para ter alguém lendo na sala.']), k); } };
   if (k && !s.g && d >= 2) return { ja: 1, fn: () => { s.g = 's'; s.gy = G.year; return X(`Você e %N combinaram uma semana em cada casa. ${varios ? 'Cada criança' : '%K'} ganhou duas escovas de dentes e uma mochila que nunca é desfeita.`, k); } };
   const sozinho = !B.partner();
   if (c.b && !s.n && d >= 1 && d <= 4 && sozinho && s.d !== G.year) return { ja: 1, fn: () => { s.n = 1; return X(BR[c.b[0]].sep); } };
   const e = B.npcs('enteado').find(x => x.kx && x.kx.p === p.id && !x.kx.f && (x.bond ?? 0) >= 50);
-  if (e && d >= 1) return { ja: 1, cl: 'good', fn: () => { e.kx.f = 1; return X('Você se separou de %N. %K avisou que não se separou de ninguém e que vem no domingo.', e); } };
+  if (e && d >= 1 && d < 4) return { ja: 1, cl: 'good', fn: () => { e.kx.f = 1; return X('Você se separou de %N. %K avisou que não se separou de ninguém e que vem no domingo.', e); } };
   if (s.dv === 1 && !s.dr && vivo && d >= 5) return { ja: 1, fn: () => { s.dr = 1; B.bond(p, 5); return X('%N mandou uma foto sem legenda: %O, em uso, noutra casa.'); } };
   const cs = c.b && vivo && !s.ca && B.kids().find(q => q.married && !(s.mk || []).includes(q.id) && q.age >= 18);
   if (cs) return { ja: 1, cl: 'good', fn: () => { s.ca = 1; B.bond(p, 6); return X('No casamento de %K, puseram você e %N na mesma mesa. Vocês brigaram por causa %D até o bolo. %K disse que foi o melhor presente.', cs); } };

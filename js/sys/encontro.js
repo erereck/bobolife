@@ -805,7 +805,7 @@ const CX = [
   { id: 'chuva', o: 'embaixo de uma marquise, num temporal', g: 'A marquise no temporal', t: 'Caiu um temporal e a marquise só tinha espaço para mais uma pessoa. Alguém encolheu a barriga para você caber.', op: 'Comentar a chuva até ela ficar interessante' },
   { id: 'cartorio', o: 'na fila do cartório', g: 'A senha 318 do cartório', n: 20, t: 'O cartório estava na senha 96. Você era a 317. A pessoa da 318 tinha levado almofada, garrafa térmica e um jogo de cartas.', op: 'Pedir para entrar no jogo de cartas' },
   { id: 'lavanderia', o: 'numa lavanderia, por causa de uma meia', g: 'A meia trocada na lavanderia', c: povo, x: 60, t: 'Você chegou em casa com uma meia que não era sua. Voltou à lavanderia. Havia uma pessoa segurando a sua, à luz da máquina.', op: 'Fazer a troca de reféns' },
-  { id: 'consulta', o: 'na sala de espera do dentista', g: 'A sala de espera do dentista', t: 'Na sala de espera do dentista, a única revista era de %y20. Alguém lia por cima do seu ombro e pediu para você não virar a página ainda.', op: 'Ler o horóscopo de %y20 em voz alta' },
+  { id: 'consulta', o: 'na sala de espera do oculista', g: 'A sala de espera do oculista', t: 'Na sala de espera do oculista, a única revista era de %y20. Alguém lia por cima do seu ombro e pediu para você não virar a página ainda.', op: 'Ler o horóscopo de %y20 em voz alta' },
   { id: 'velorioerr', o: 'num velório em que as duas pessoas entraram por engano', g: 'O velório errado', n: 25, t: 'Você entrou na sala errada do velório. Quando notou, já tinha abraçado a família. Ao seu lado, alguém sussurrou: "eu também não conheço ninguém aqui".', op: 'Sair <juntos|juntas>, com respeito' },
   { id: 'mudanca', o: 'carregando um sofá na escada do prédio', g: 'O sofá entalado na escada', c: povo, t: 'Tinha um sofá entalado na escada do prédio e uma pessoa entalada atrás do sofá. "Boa tarde", disse a voz. "Você tem dez minutos?"', op: 'Pegar do outro lado' },
   { id: 'reciclagem', o: 'na fila da reciclagem, com um piano de brinquedo', g: 'O piano de brinquedo no lixo', t: 'Alguém ia jogar fora um piano de brinquedo e, antes, tocou a despedida dele. Eram três notas. Você aplaudiu sem querer.', op: 'Pedir o bis' },
@@ -1605,7 +1605,7 @@ const viewCausos = () => {
         if (!B.limit('pq_causo', 2)) return { t: 'Já ouviram demais este ano.', toast: true };
         const a = amigoDe(G); k[3]++; const par0 = B.partner(), pa = par0 && !a ? par0 : a; B.stat('hap', 2); if (pa) B.bond(pa, 3);
         const x = causoTxt(k, k[3]), quem = pa ? pa.first : 'o rapaz da portaria';
-        return { icon: '🗣️', title: DE[k[0]].ti, nolog: true, t: (k[3] >= 4 ? `${cap(quem)} já sabia de cor e pediu mesmo assim. ` : '') + fp('caus', [`Você contou para ${quem}. Na versão de hoje, ${x}. Ninguém pediu provas.`, `Você contou de novo, com gestos. Hoje ${x}. ${cap(quem)} chorou de rir.`, `"E aí", você disse, "${x}". ${cap(quem)} pousou o copo para ouvir melhor.`, `${cap(quem)} disse que da outra vez tinha sido diferente. Você jurou: ${x}.`]) };
+        return { icon: '🗣️', title: DE[k[0]].ti, nolog: true, t: (k[3] >= 4 ? `${cap(quem)} já sabia de cor e pediu mesmo assim. ` : '') + fp('caus', [`Você contou para ${quem}. Na versão de hoje, ${x}. Ninguém pediu provas.`, `Você contou de novo, com gestos. Hoje ${x}. ${cap(quem)} precisou encostar na parede.`, `"E aí", você disse, "${x}". ${cap(quem)} pousou o copo para ouvir melhor.`, `${cap(quem)} disse que da outra vez tinha sido diferente. Você jurou: ${x}.`]) };
       })
     })) : [{ empty: 'Nenhum desastre até agora. Paciência.' }]
   };
@@ -1846,7 +1846,7 @@ EVQ({
   id: 'pq_tia', min: 22, max: 60, p: 0.5, icon: '🍮', dx: '“E o coração, como vai?”', title: 'A pergunta',
   cond: G => { const s = rd(G); return !!(s && s.nao && !s.tia && livre(G) && !B.partner() && parente(G)); },
   setup: G => { const f = parente(G); if (!f) return null; rd(G).tia = 1; return { fn: f.n, fid: f.p.id }; },
-  text: (G, c) => `${c.fn} esperou a sobremesa para perguntar, com o pudim já no ar: "e o coração, como vai?" A mesa inteira parou de mastigar.`,
+  text: (G, c) => `${c.fn} esperou a sobremesa para perguntar, com o pudim já no ar: "e o coração, como vai?" A mesa parou de mastigar.`,
   choices: [
     { t: '"Vai ótimo, sozinho, obrigad[o|a]"', fx: (G, c) => { B.stat('hap', 4); return { t: `"Que bom", disse ${low(c.fn)}, e serviu o pudim. A pergunta não voltou nunca mais, nem no Natal.`, c: 'good' }; } },
     { t: 'Dizer que o coração vai bem e o pudim está acabando', fx: (G, c) => { const p = B.npc(c.fid); if (p) B.bond(p, 3); B.stat('hap', 3); return { t: 'Todo mundo olhou para o pudim. Você comeu dois pedaços. O assunto foi encerrado por falta de quórum.', c: 'good' }; } },

@@ -94,7 +94,7 @@ const TEMAS = {
   dir: ['A função social da praça do bairro', 'Responsabilidade civil por fila de banco', 'Direito de vizinhança e o cachorro do vizinho', 'O fiado como contrato verbal', 'Guarda compartilhada de bicho de estimação', 'Barulho de obra aos sábados: limites'],
   adm: ['Consumo de pão de queijo na periferia', 'A reforma tributária e o preço do cafezinho', 'Gestão de estoque na padaria da esquina', 'O cafezinho como ferramenta de gestão', 'Reunião que podia ser bilhete: custos ocultos', 'Sucessão familiar em bancas de jornal'],
   com: ['Notícia falsa no grupo de ZapZap da família', 'O jingle de carro de som como patrimônio cultural', 'Memes como linguagem: um estudo de caso', 'A previsão do tempo como gênero dramático', 'Cartazes de cachorro perdido: forma e função', 'O locutor de supermercado e a sua plateia'],
-  hum: ['A praça do bairro como espaço político', 'A ética do "jeitinho": uma investigação', 'Diplomacia de churrasco: acordos informais entre vizinhos', 'História oral da fila do pão', 'A cadeira na calçada como instituição', 'Apelidos de rua e memória do bairro'],
+  hum: ['A praça do bairro como espaço político', 'A ética do jeitinho: uma investigação', 'Diplomacia de churrasco: acordos informais entre vizinhos', 'História oral da fila do pão', 'A cadeira na calçada como instituição', 'Apelidos de rua e memória do bairro'],
   art: ['Coleção de cerâmicas de cozinha de avó', 'Fotografia de feiras livres ao amanhecer', 'Um curta sobre a vó que não aceita Pix', 'Azulejos de banheiro como paisagem', 'Desenhos feitos ao telefone', 'Escultura em sabão de coco'],
   mus: ['A harmonia do arrocha', 'Flauta doce na escola: trauma ou método?', 'A percussão nas baterias de escola de samba mirim', 'O assobio de portão como sinal musical', 'Afinação de sinos de igreja pequena', 'Canções de ninar que assustam'],
   cen: ['O figurante de novela como personagem esquecido', 'Teatro de rua para uma plateia que não pediu', 'O plano-sequência em festa de aniversário infantil', 'O ponto: a voz que ninguém aplaude', 'Quedas em cena, de propósito ou não', 'Luz de abajur no teatro de garagem'],
@@ -180,7 +180,30 @@ const closeYear = (G, u, c, final) => {
   const avg = (a.cr + b.cr) / 2;
   // greve no ano que passou (eventos x_greve e sc_greve_assembleia): o semestre atrasou
   const greve = ['x_greve', 'sc_greve_assembleia'].some(id => evAge(id) === G.me.age - 1);
-  B.log(`Ano letivo de ${yEnd} fechado: CR ${fcr(a.cr)} no 1º semestre e ${fcr(b.cr)} no 2º.${greve ? ' Com a reposição da greve, o 2º semestre só acabou em março.' : ''}`, avg >= 7.5 ? 'good' : avg < 5 ? 'bad' : '');
+  const c1 = fcr(a.cr), c2 = fcr(b.cr);
+  B.log(`${B.freshPick(avg >= 7.5 ? 'fa_ano_b' : avg < 5 ? 'fa_ano_r' : 'fa_ano_m', avg >= 7.5 ? [
+    `Ano letivo de ${yEnd} fechado: CR ${c1} no 1º semestre e ${c2} no 2º. Pediram o seu caderno emprestado. Voltou com marca de copo.`,
+    `CR ${c1} e depois ${c2} em ${yEnd}. Citaram o seu trabalho em aula e erraram o seu nome.`,
+    `Fechou ${yEnd} com CR ${c1} no 1º semestre e ${c2} no 2º. Na biblioteca já tem uma cadeira com o formato das suas costas.`,
+    `CR ${c1} no 1º semestre de ${yEnd}, ${c2} no 2º. Um calouro perguntou qual era o seu segredo. Era café.`,
+    `As notas de ${yEnd} saíram de madrugada: CR ${c1} e ${c2}. Você viu um minuto depois.`,
+    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você dormiu oito horas uma vez, em agosto.`
+  ] : avg < 5 ? [
+    `CR ${c1} no 1º semestre de ${yEnd} e ${c2} no 2º. O sistema mostra em vermelho, como se precisasse.`,
+    `Ano letivo de ${yEnd} fechado: CR ${c1} e depois ${c2}. Um professor perguntou se você era da turma. Em novembro.`,
+    `As notas de ${yEnd}: CR ${c1} e ${c2}. Na lista de presença, a sua assinatura tem três letras diferentes.`,
+    `Fechou ${yEnd} com CR ${c1} no 1º semestre e ${c2} no 2º. Na cantina, a sua frequência é exemplar.`,
+    `CR ${c1} e ${c2}. Em ${yEnd}, você fez planos de estudo lindos, com caneta de quatro cores.`,
+    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você abriu o portal, fechou o portal e conferiu se o portal era o seu.`
+  ] : [
+    `Ano letivo de ${yEnd} fechado: CR ${c1} no 1º semestre e ${c2} no 2º.`,
+    `CR ${c1} no 1º semestre e ${c2} no 2º. Em ${yEnd}, o trabalho em grupo teve cinco nomes e dois autores.`,
+    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você aprendeu a matéria e a hora em que a cantina repõe a sobremesa.`,
+    `CR ${c1} e ${c2} em ${yEnd}. Você perguntou sete vezes se “isso caía na prova”. Caiu a nota de rodapé.`,
+    `As notas de ${yEnd}: CR ${c1} no 1º semestre, ${c2} no 2º. Uma delas veio com um ponto de interrogação a lápis.`,
+    `Fechou ${yEnd} com CR ${c1} e ${c2}. O xerox do semestre pesa quatro quilos, e você leu uns dois.`,
+    `CR ${c1} no 1º semestre de ${yEnd} e ${c2} no 2º. Você entendeu tudo na véspera da prova, já com o galo cantando, e esqueceu no caminho.`
+  ])}${greve ? ' Com a reposição da greve, o 2º semestre só acabou em março.' : ''}`, avg >= 7.5 ? 'good' : avg < 5 ? 'bad' : '');
   if (b.dp && !final) B.log(B.pick(DP_TXT)(b.dp), 'bad');
   if (alerta && !final && c.low >= 3 && c.low < JUB_N) B.log(`Jubilamento à vista: CR abaixo de ${fcr(JUB_CR)} em ${c.low} semestres seguidos. A coordenação mandou um e-mail em caixa-alta.`, 'bad');
   if (!final && fac && (c.low || 0) >= JUB_N) { jubilate(G, u, c); return 'jub'; }
@@ -414,7 +437,7 @@ const tccFim = (G, u, c) => {
 
 // ---------- formatura e defesa da pós ----------
 const BECA = [
-  () => `Colação de grau: a beca foi alugada por ${B.fmt(B.price(150))} e veio com o nome de outra pessoa bordado por dentro. No palco, ninguém percebeu.`,
+  () => `Colação de grau: a beca foi alugada por ${B.fmt(B.price(150))} e veio com o nome de outra pessoa bordado por dentro. De longe, na foto, não dá para ler.`,
   () => 'Na colação de grau, o reitor errou a pronúncia do seu sobrenome, a família gritou o nome do curso como se fosse time de futebol e o capelo foi parar na terceira fileira.',
   () => 'Beca, capelo e juramento lido em voz alta, inclusive por quem não tinha entendido o que estava jurando. Você jurou com convicção.',
   () => 'A colação de grau durou quatro horas, com trezentos formandos chamados um por um. Quando chegou a sua vez, a família já estava no terceiro pacote de biscoito.'
@@ -436,7 +459,7 @@ const formatura = (G, c) => {
   B.log(fresh('uv_beca', BECA)(), 'good');
 };
 const RES_POS = [
-  () => `Aprovad${B.o()} depois de três horas de perguntas, duas crises de tosse e um café que esfriou intocado no copo.`,
+  () => `Aprovad${B.o()} depois de uma tarde de perguntas, duas crises de tosse e um café que esfriou intocado no copo.`,
   () => 'A banca pediu "pequenos ajustes" em 40 páginas e aprovou. No corredor, a família aplaudiu como se fosse gol.',
   () => `Um dos avaliadores cochilou por dez minutos e acordou com a pergunta mais difícil da tarde. Aprovad${B.o()} mesmo assim.`
 ];
@@ -781,7 +804,7 @@ B.ev({
   fx: G => {
     const c = cl(Math.round((G.edu.grade || 50) / 20) + B.rand(-1, 1), 1, 5);
     G.uv = G.uv || NOVO(); G.uv.enade = c;
-    return { t: `Você fez o ENADE, o provão. ${B.pick(['Prova num domingo de manhã, com fiscal que lia o relógio em voz alta.', 'Prova de quatro horas com questão sobre um tema que ninguém viu nas aulas.', 'Prova com um questionário de perfil de cinquenta perguntas, que ninguém sabe para que serve.'])} Conceito do curso: ${c}. ${c >= 4 ? 'O curso comemorou com um banner no corredor.' : 'A coordenação prometeu um "plano de melhoria" e um logo novo.'}`, c: c >= 4 ? 'good' : '' };
+    return { t: `Você fez o ENADE, o provão. ${B.pick(['Prova num domingo de manhã, com fiscal que lia o relógio em voz alta.', 'Prova de quatro horas com questão sobre um tema que passou longe das aulas.', 'Prova com um questionário de perfil de cinquenta perguntas, que ninguém sabe para que serve.'])} Conceito do curso: ${c}. ${c >= 4 ? 'O curso comemorou com um banner no corredor.' : 'A coordenação prometeu um "plano de melhoria" e um logo novo.'}`, c: c >= 4 ? 'good' : '' };
   }
 });
 // título de doutorado aparecendo na vida (raro, no máximo 4 vezes, com 6 anos entre uma e outra)

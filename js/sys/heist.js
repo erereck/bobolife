@@ -439,7 +439,7 @@ B.ev({ id: 'cr_comparsa_volta', min: 20, max: 90, p: 0.05, once: false, cond: G 
 
 B.ev({ id: 'cr_reconhecido', min: 18, max: 95, p: 0.05, cond: G => free(G) && (G.record.length > 0 || hs(G).legend >= 10),
   icon: '👵', dx: 'Reconheceram você na rua', title: 'Eu conheço você!',
-  text: () => `Na fila do pão, uma senhora apertou os olhos, apontou e gritou: "EU CONHEÇO VOCÊ! Você é ${B.g('aquele', 'aquela')} do jornal!" A fila inteira se virou.`,
+  text: () => `Na fila do pão, uma senhora apertou os olhos, apontou e gritou: "EU CONHEÇO VOCÊ! Você é ${B.g('aquele', 'aquela')} do jornal!" A fila se virou, com o pão na mão.`,
   choices: [
     { t: () => `Dizer que é ${B.g('seu gêmeo', 'sua gêmea')} do mal`, fx: () => { if (B.chance(0.6)) return `Ela acreditou e ainda deu um conselho: "Não fica igual ${B.g('ao seu irmão', 'à sua irmã')}, hein?"`; H.addHeat(5); return { t: 'Ela não acreditou e tirou uma selfie com você "pra mostrar pras amigas".', c: 'bad' }; } },
     { t: 'Dar um autógrafo', fx: () => { B.fame(2); H.addHeat(6); B.stat('hap', 4); return { t: 'Você autografou o pacote de pão dela. Agora ela conta pra todo mundo que é sua fã número um.', c: 'good' }; } },
@@ -548,7 +548,7 @@ B.ev({ id: 'cr_celular', min: 18, max: 85, p: 0.03, cond: free,
   text: 'No meio do show de pagode, você colocou a mão no bolso e... nada. Seu celular sumiu. Só sobrou um chiclete e um recibo de farmácia.',
   choices: [
     { t: 'Rastrear pelo aplicativo', fx: () => { if (B.chance(0.45)) { const v = B.price(B.rand(200, 450)); B.money(-v); return { t: `O mapa mostrou o celular numa feira do rolo. Você comprou ele de volta por ${B.fmt(v)}. Pelo menos veio com capinha nova.`, c: 'good' }; } B.money(-B.price(2500)); return { t: 'O celular aparecia num lugar diferente a cada minuto. Você desistiu quando ele apareceu no meio do mar e comprou outro.', c: 'bad' }; } },
-    { t: 'Correr atrás do suspeito', fx: () => { if (B.chance(0.35 + (B.trait('atleta') ? 0.15 : 0))) { B.stat('hap', 2); return 'Você alcançou o suspeito: era o seu primo. O celular estava no seu outro bolso o tempo todo.'; } B.money(-B.price(2500)); B.stat('hap', -5); return { t: 'Você correu três quarteirões atrás da pessoa errada, perdeu o show e teve que comprar outro celular.', c: 'bad' }; } },
+    { t: 'Correr atrás do suspeito', fx: () => { if (B.chance(0.35 + (B.trait('atleta') ? 0.15 : 0))) { B.stat('hap', 2); return 'Você alcançou o suspeito: era o seu primo. O celular estava no seu outro bolso o tempo todo.'; } B.money(-B.price(2500)); B.stat('hap', -5); return { t: 'Você correu meio bairro atrás da pessoa errada, perdeu o show e teve que comprar outro celular.', c: 'bad' }; } },
     { t: 'Comprar outro e seguir a vida', fx: () => { B.money(-B.price(2500)); B.stat('hap', -3); return `Você comprou outro celular${B.rico() ? '' : ' em 12 vezes'}. ${B.npcs('avo').some(p => p.g === 'f') ? 'Sua avó ligou pra perguntar' : 'Meia agenda ligou pra perguntar'} por que você mudou de número.`; } }
   ] });
 
@@ -593,10 +593,10 @@ B.ev({ id: 'cr_guinchado', min: 18, max: 90, p: 0.04, once: false, cond: G => fr
 
 B.ev({ id: 'cr_vizinho', min: 18, max: 90, p: 0.03, cond: free,
   icon: '🔦', title: 'O vizinho suspeito',
-  text: 'Três da manhã. Pela janela, você viu o vizinho arrastando um tapete enrolado, enorme e pesado, até o porta-malas. Ele olhou para os lados. Duas vezes.',
+  text: 'Alta madrugada. Pela janela, você viu o vizinho arrastando um tapete enrolado, enorme e pesado, até o porta-malas. Ele olhou para os lados. Duas vezes.',
   choices: [
     { t: 'Chamar a polícia', fx: () => { H.meet(); B.stat('hap', -2); return `${N().O} ${N().n} em pessoa apareceu com seis viaturas. Dentro do tapete: outro tapete. O vizinho coleciona tapetes persas e agora não te dá mais bom-dia.`; } },
-    { t: 'Investigar pelo olho mágico', fx: () => { B.stat('hap', 4); return { t: 'Mistério resolvido: ele faz bolo de rolo gigante de madrugada pra vender na feira. Te deu um pedaço em troca do seu silêncio.', c: 'good' }; } },
+    { t: 'Investigar pelo olho mágico', fx: () => { B.stat('hap', 4); return { t: 'Mistério resolvido: ele faz bolo de rolo gigante de madrugada pra vender na feira. Te deu um pedaço para você não contar a receita.', c: 'good' }; } },
     { t: 'Voltar a dormir', fx: () => 'Você voltou a dormir. No dia seguinte, ele estava lavando o tapete na calçada, cantando sertanejo.' }
   ] });
 
@@ -607,7 +607,7 @@ B.ev({ id: 'cr_carteira', min: 12, max: 90, p: 0.03, cond: free,
   choices: [
     { t: 'Devolver ao dono', fx: () => { B.stat('karma', 6); if (B.chance(0.5)) { const r = B.price(200); B.money(r); return { t: `Seu Anselmo chorou, o poodle latiu, e você ganhou ${B.fmt(r)} de recompensa e um convite para o aniversário do cachorro.`, c: 'good' }; } B.stat('hap', 4); return { t: 'Seu Anselmo te deu um abraço apertado e um pote de doce de leite caseiro.', c: 'good' }; } },
     { t: 'Ficar com o dinheiro', fx: (G, c) => { B.money(c.v); B.stat('karma', -6); return 'Você ficou com o dinheiro e mandou os documentos pelo correio. O poodle da foto parecia te julgar.'; } },
-    { t: 'Entregar na delegacia', fx: G => { B.stat('karma', 4); if (crook(G)) { H.meet(); H.addHeat(-5); return { t: `${N().O} ${N().n} olhou pra você, olhou pra carteira e olhou pra você de novo: "Hã... obrigad${N().o}?" Está confus${N().o} até agora.`, c: 'good' }; } return { t: 'O delegado anotou seu nome num caderninho de "cidadãos exemplares".', c: 'good' }; } }
+    { t: 'Entregar na delegacia', fx: G => { B.stat('karma', 4); if (crook(G)) { H.meet(); H.addHeat(-5); return { t: `${N().O} ${N().n} olhou pra você, olhou pra carteira e olhou pra você de novo: "Hã... obrigad${N().o}?" Está confus${N().o} até agora.`, c: 'good' }; } return { t: 'O delegado mandou plastificar uma carteirinha de "cidadãos exemplares".', c: 'good' }; } }
   ] });
 
 B.ev({ id: 'cr_alarme', min: 6, max: 100, p: 0.01, once: false, icon: '🚨', cond: free,
@@ -645,11 +645,11 @@ B.ev({ id: 'cr_juri', min: 21, max: 75, p: 0.03, cond: free,
 
 B.ev({ id: 'cr_seguranca', min: 14, max: 70, p: 0.03, cond: free,
   icon: '🛍️', title: () => B.g('Suspeito', 'Suspeita') + ' no shopping',
-  text: 'O segurança do shopping está te seguindo há três lojas. Você está de moletom com capuz e carregando uma mochila enorme. Na mochila tem... marmita.',
+  text: 'O segurança do shopping está te seguindo desde a praça de alimentação. Você está de moletom com capuz e carregando uma mochila enorme. Na mochila tem... marmita.',
   choices: [
     { t: 'Abrir a mochila na frente dele', fx: () => { B.stat('hap', 3); return 'Ele viu a marmita de arroz, feijão e ovo e ficou com fome. Vocês dividiram o ovo.'; } },
     { t: 'Reclamar com a gerência', fx: () => { if (B.chance(0.5)) { const v = B.price(B.rand(100, 400)); B.money(v); return { t: `A gerência pediu desculpas e te deu um vale-compras de ${B.fmt(v)}. O segurança agora te dá tchauzinho.`, c: 'good' }; } return 'A gerência estava em reunião. O segurança continuou te seguindo, agora com um colega.'; } },
-    { t: 'Despistar de brincadeira', fx: () => { B.stat('hap', 4); return `Você entrou numa loja de perucas e saiu loir${B.o()}. Ele te procura até hoje.`; } }
+    { t: 'Despistar de brincadeira', fx: () => { B.stat('hap', 4); return `Você entrou numa loja de perucas e saiu loir${B.o()}. Ele ainda está procurando a pessoa de antes.`; } }
   ] });
 
 B.ev({ id: 'cr_ladrao_trapalhao', min: 16, max: 90, p: 0.03, cond: free,
@@ -657,7 +657,7 @@ B.ev({ id: 'cr_ladrao_trapalhao', min: 16, max: 90, p: 0.03, cond: free,
   text: 'De madrugada, você ouviu um barulho na cozinha. Era um ladrão entalado na janelinha basculante: metade dentro, metade fora, pedindo ajuda baixinho.',
   choices: [
     { t: 'Chamar a polícia', fx: () => { B.stat('karma', 2); return 'A polícia precisou de manteiga pra soltar o ladrão. Ele agradeceu a todos com muita educação.'; } },
-    { t: 'Soltar e oferecer um café', fx: () => { B.stat('karma', 5); if (B.chance(0.5)) return { t: 'Ele chorou, contou a vida inteira e prometeu mudar de profissão. Um mês depois, mandou um cartão: virou confeiteiro.', c: 'good' }; const v = B.price(B.rand(200, 800)); B.money(-v); return { t: 'Você soltou o ladrão, serviu café, e ele foi embora levando sua torradeira. Gratidão tem limite.', c: 'bad' }; } },
+    { t: 'Soltar e oferecer um café', fx: () => { B.stat('karma', 5); if (B.chance(0.5)) return { t: 'Ele chorou, contou a vida e prometeu mudar de profissão. Um mês depois, mandou um cartão: virou confeiteiro.', c: 'good' }; const v = B.price(B.rand(200, 800)); B.money(-v); return { t: 'Você soltou o ladrão, serviu café, e ele foi embora levando sua torradeira. Gratidão tem limite.', c: 'bad' }; } },
     { t: 'Tirar uma foto pro grupo do bairro', fx: () => { B.followers(B.rand(100, 1500)); B.stat('hap', 4); return 'A foto viralizou: "O Ladrão do Basculante". Ele virou meme e, dizem, até ganhou patrocínio.'; } }
   ] });
 
@@ -736,7 +736,7 @@ B.ev({ id: 'cr_p_talentos', min: 14, max: 100, p: 0.1, prison: true, cond: G => 
   text: () => `Vai ter show de talentos ${juv() ? 'na unidade' : 'no presídio'}! O prêmio é uma semana sem lavar a louça.`,
   choices: [
     { t: 'Cantar uma balada romântica', fx: () => { if (B.chance(0.3 + B.skill('canto') / 150)) { resp(12); B.stat('hap', 8); return { t: `Você fez até ${juv() ? 'o monitor mais sério' : 'o carcereiro'} chorar. ${B.g('Campeão', 'Campeã')} da semana sem louça!`, c: 'good' }; } return `Você desafinou no refrão. ${juv() ? 'A ala' : 'O pavilhão'} vaiou, mas com carinho.`; } },
-    { t: 'Fazer stand-up', fx: () => { if (B.chance(0.5)) { resp(10); return { t: `Sua piada sobre a comida ${juv() ? 'do refeitório' : 'da cadeia'} derrubou o refeitório de tanto rir.`, c: 'good' }; } resp(-5); return { t: `Ninguém riu. ${juv() ? B.g('Um interno', 'Uma interna') : B.g('Um detento', 'Uma detenta')} tossiu. Foi o som mais alto da noite.`, c: 'bad' }; } },
+    { t: 'Fazer stand-up', fx: () => { if (B.chance(0.5)) { resp(10); return { t: `Sua piada sobre a comida ${juv() ? 'do refeitório' : 'da cadeia'} derrubou o refeitório de tanto rir.`, c: 'good' }; } resp(-5); return { t: `A piada morreu ali. ${juv() ? B.g('Um interno', 'Uma interna') : B.g('Um detento', 'Uma detenta')} tossiu. Foi o som mais alto da noite.`, c: 'bad' }; } },
     { t: 'Número de mágica: fazer algo sumir', fx: () => { resp(8); B.stat('karma', -1); return { t: 'Você fez sumir o relógio do diretor. Devolveu, claro. Ele ainda está tentando entender como.', c: 'good' }; } }
   ] });
 

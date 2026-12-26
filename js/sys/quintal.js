@@ -94,7 +94,7 @@ const diz = (k, L, c) => tx(Array.isArray(L) ? (L.length > 1 ? B.freshPick('in_'
 // ======================================================================
 const JE = Q.JE = {
   grita: { br: 1, ic: '🗯️', op: 'quieta', t: 'que briga por tudo e ri depois',
-    y: [['Na sua casa tudo se decide aos gritos: o canal, o sal do feijão, de quem é a vez da fralda. Dez minutos depois alguém ri, e ninguém lembra o assunto. Você só estranha quando faz silêncio.', 'Teve discussão em casa porque alguém disse que a discussão de ontem tinha sido boba. Você dormiu o tempo todo e acordou quando pararam.'],
+    y: [['Na sua casa tudo se decide aos gritos: o canal, o sal do feijão, de quem é a vez da fralda. Dez minutos depois alguém ri, e o assunto muda. Você só estranha quando está tudo quieto.', 'Teve discussão em casa porque alguém disse que a discussão de ontem tinha sido boba. Você dormiu o tempo todo e acordou quando pararam.'],
       ['Feijão por cima ou por baixo do arroz? A discussão durou quatro dias e dividiu a casa. Você comeu com a mão e se manteve {neutro|neutra}.'],
       ['Uma visita ouviu os gritos na cozinha e perguntou se era melhor voltar outra hora. Era só a escolha do sabor da pizza. Você deu um tapinha na mão dela, pra acalmar.']],
     a: ['A bronca deu pra ouvir da outra rua. Cinco minutos depois, já tinha gente rindo.', '{D} gritou, você gritou, alguém gritou do banheiro sem saber do que se tratava. Depois teve lanche.'],
@@ -106,7 +106,7 @@ const JE = Q.JE = {
     ve: 'O vizinho novo perguntou quem é que grita tanto aí. É você, discutindo com o rádio. O rádio estava errado.' },
   quieta: { ic: '🗒️', op: 'grita', t: 'que conversa por bilhete na geladeira',
     y: [['Sua casa fala pouco. De manhã, a colher na xícara; de noite, a chave na porta. Você já sabe quem chegou pelo jeito de largar o sapato.'],
-      ['Bilhetes da semana na porta da geladeira: “Acabou o leite.” “Eu vi.” “Comprei.” “Valeu.” Você grudou um rabisco no meio da conversa, e ninguém tirou.'],
+      ['Bilhetes da semana na porta da geladeira: “Acabou o leite.” “Eu vi.” “Comprei.” “Valeu.” Você grudou um rabisco no meio da conversa, e ganhou um ímã só dele.'],
       ['{D} descasca a laranja inteira sem quebrar a casca e te dá o primeiro gomo, sem dizer nada. Na sua casa, isso é um discurso.']],
     a: ['Ninguém disse nada. No dia seguinte, tinha um bilhete na geladeira: “Eu vi.”', '{D} te olhou por quatro segundos. Você preferia a bronca.'],
     g: ['{D} não disse nada, mas o primeiro gomo da laranja foi seu.', 'De noite, tinha um bilhete na geladeira com o seu nome e um ponto de exclamação. Um só. Foi muito.'],
@@ -117,14 +117,14 @@ const JE = Q.JE = {
     ve: 'Uma pessoa querida veio passar a tarde. Somando tudo, foram umas doze palavras. Vocês combinaram de repetir.' },
   moveis: { ic: '🛋️', op: 'conserta', t: 'que muda os móveis de lugar',
     y: [['Quando {d} fica {d:nervoso|nervosa}, os móveis andam. Você aprendeu a engatinhar numa sala diferente por semana, o que explica os galos na testa.'],
-      ['O sofá amanheceu na cozinha. Ninguém comentou. Na sua casa, sofá na cozinha quer dizer que chegou a conta de luz.'],
+      ['O sofá amanheceu na cozinha. Passaram por ele a caminho do café. Na sua casa, sofá na cozinha quer dizer que chegou a conta de luz.'],
       ['Você acordou de noite pra fazer xixi e entrou no guarda-roupa. O banheiro estava no lugar. Quem tinha mudado de parede era a sua cama.']],
     a: ['{D} ouviu até o fim, respirou fundo e foi mudar a estante de lugar.', 'A sua cama amanheceu virada pra parede. Foi o castigo e também a decoração.'],
     g: ['{D} ficou tão contente que trocou o sofá de lugar duas vezes.', 'No dia seguinte, a mesa estava no meio da sala, como em dia de festa.'],
     te: 'Véspera de prova, duas da manhã, e você empurrando a cama pro outro lado do quarto. {D} abriu a porta, não perguntou nada e segurou a outra ponta.',
-    sa: 'Você arrastou o sofá três vezes na primeira noite da casa nova. O vizinho bateu na parede com a vassoura. Foi quase um abraço.',
+    sa: 'Você arrastou o sofá para lá e para cá na primeira noite da casa nova. O vizinho bateu na parede com a vassoura. Foi quase um abraço.',
     fi: '{k.} entrou na sala, viu o sofá encostado na outra parede e perguntou: “Chegou conta?” Tem {n} anos e já sabe ler a casa.',
-    lu: '{D} deixou uma poltrona fora do lugar, bem no meio da passagem. Faz meses que a família inteira desvia dela. Ninguém pensou em mexer.',
+    lu: '{D} deixou uma poltrona fora do lugar, bem no meio da passagem. Faz meses que a família desvia dela. Virou uma rotatória.',
     ve: 'Você pediu ajuda pra trocar a cama de parede. Perguntaram se tinha acontecido alguma coisa. Nada: era terça.' },
   visita: { br: 1, ic: '🫖', op: 'quieta', t: 'que tem sempre visita',
     y: [['Na sua casa sempre tem alguém que não mora lá. Você já dormiu no colo de uma prima de terceiro grau, de uma vendedora de enciclopédia e do moço que veio ler o relógio da água.'],
@@ -135,29 +135,29 @@ const JE = Q.JE = {
     te: 'Seu Nestor faltou na quinta. A família inteira ficou olhando pro prato dele. Era só gripe, e você levou a sopa.',
     sa: 'Primeira quinta-feira na casa nova. Ao meio-dia em ponto, tocaram a campainha. Era o Seu Nestor, com um pudim: “Me passaram o endereço.”',
     fi: '{k.} contou na escola que na sua casa almoçam “a gente e mais um pessoal”. A professora pediu detalhes. Não havia detalhes.',
-    lu: 'A família ainda fala do homem que apareceu no velório {de d} com um pudim, sem ninguém conhecer. Era filho do Seu Nestor. “Meu pai sempre disse que a gente era parente.”',
+    lu: 'A família ainda fala do desconhecido que apareceu no velório {de d} com um pudim. Era filho do Seu Nestor. “Meu pai sempre disse que a gente era parente.”',
     ve: 'Toda quinta você almoça com a família da casa da frente. Ontem a menina deles perguntou, baixinho, de quem você é parente. A mesa ficou muda.' },
   baralho: { br: 1, ic: '🃏', op: 'atraso', av: 1, t: 'que reza antes e joga baralho depois',
     y: [['Na sua casa se reza antes do almoço e se joga baralho depois. A mesa é a mesma, a toalha é a mesma, e o santo passa a segunda parte virado pra parede.'],
-      ['{D} te pôs no colo no meio da partida, e você mostrou as cartas {dele d} pra mesa inteira. Foram-se quarenta feijões. {Ele d} disse que era provação.'],
+      ['{D} te pôs no colo no meio da partida, e você mostrou as cartas {dele d} pra mesa inteira. Foi-se o pote de feijão inteiro. {Ele d} disse que era provação.'],
       ['Você já sabe de cor a oração da noite, o nome das cartas e que o que se diz na mesa de sexta não se repete no domingo.']],
     a: ['{D} te mandou pensar no que fez e rezar por isso. Depois te chamou pra embaralhar.', '“Deus está vendo”, disse {d}, escondendo um ás.'],
     g: ['{D} agradeceu em voz alta e apostou dez feijões em você.', 'O santo passou a noite virado pra frente, de tão bonito que foi.'],
     te: 'Faltou gente na mesa de sexta, e {d} te chamou pra dupla. É o maior voto de confiança que essa família dá. Você jogou a carta errada e rezaram por você.',
     sa: 'No dia da mudança, {d} te deu um baralho e uma medalhinha, embrulhados no mesmo pano. “Um pra cada situação.”',
     fi: '{k.} perguntou por que o santo da sala fica de costas às sextas. Você explicou que é um santo muito discreto.',
-    lu: 'Você ainda pensa naquela sexta, a primeira depois do enterro {de d}. A mesa se juntou. Deram as cartas {dele d} também. Ninguém desvirou. No fim, disseram que {ele d} ganhou.',
+    lu: 'Você ainda pensa naquela sexta, a primeira depois do enterro {de d}. A mesa se juntou. Deram as cartas {dele d} também. Ficaram viradas para baixo. No fim, disseram que {ele d} ganhou.',
     ve: 'Toda noite você reza por uma lista de nomes que só cresce. Ontem, no meio dela, escapou um “e duas cartas, por favor”.' },
   atraso: { ic: '⏰', op: 'economia', t: 'que chega atrasada em tudo',
-    y: [['A foto do seu primeiro mês foi tirada quando você já tinha três. Sua família ia chegar ao estúdio em cinco minutos.'],
-      ['Os relógios da casa estão todos adiantados, cada um num tanto, pra ninguém se atrasar. Todo mundo sabe de cabeça quanto descontar. A hora certa ninguém sabe.'],
+    y: [['A foto do seu primeiro mês foi tirada quando você já engatinhava. Sua família ia chegar ao estúdio em cinco minutos.'],
+      ['Os relógios da casa estão todos adiantados, cada um num tanto, por medo de atraso. Todo mundo sabe de cabeça quanto descontar. A hora certa é só um boato.'],
       ['“Já estamos saindo”, disse {d} no telefone, de toalha. Você, que ainda nem tinha achado o sapato, entendeu que “saindo” é um estado de espírito.']],
     a: ['A bronca veio, mas só na quinta-feira. Você já nem lembrava o motivo.', '{D} ia te pôr de castigo, mas a família estava atrasada. Ficou pra próxima.'],
     g: ['Teve comemoração em família. Marcada pras sete, começou às nove e meia.', '{D} chorou de orgulho. Vinte minutos depois de todo mundo.'],
     te: 'A turma marcou às três. Pra você, disseram que era às duas. Você chegou às três e cinco: recorde da família.',
     sa: 'Você adiantou o relógio da casa nova em sete minutos, pra se enganar. Não funcionou. Você é da família.',
     fi: '“Já estamos saindo”, você disse no telefone. {k.} olhou pros próprios pés descalços, olhou pra você e não falou nada. Vai longe.',
-    lu: 'A família ainda comenta: o enterro {de d} começou com quarenta minutos de atraso. Ninguém reclamou. Era o mínimo.',
+    lu: 'A família ainda comenta: o enterro {de d} começou com atraso. Era o mínimo: em vida, nunca chegou na hora.',
     ve: 'O médico atrasou uma hora e pediu mil desculpas. Você tinha acabado de chegar.' },
   pote: { br: 1, ic: '🫙', op: 'festa', av: 1, t: 'que não joga nada fora',
     y: [['Na sua casa não se joga pote fora. Seu primeiro brinquedo foi uma torre de potes de sorvete, e você nunca viu sorvete em nenhum deles.'],
@@ -179,7 +179,7 @@ const JE = Q.JE = {
     te: 'Você descobriu que a onça da história preferida {de d} era um gato. “Um gato grande”, corrigiu {ele d}, {d:magoado|magoada}.',
     sa: 'Você contou da casa nova pra família. Quando viu, ela tinha ganhado mais um quarto e vista pra serra.',
     fi: '{k.} contou na escola que você já lutou com uma onça. Era um gato, e nem era seu. Te chamaram pra dar uma palestra, e você aceitou.',
-    lu: 'A família ainda fala do velório {de d}: cada um contou a história do peixe com um tamanho. Ninguém corrigiu. O peixe foi embora de lá com quatro metros.',
+    lu: 'A família ainda fala do velório {de d}: cada um contou a história do peixe com um tamanho. O peixe foi embora de lá com quatro metros.',
     ve: '“Da outra vez era menor”, disseram, no meio da sua história. Você explicou que, da outra vez, tinha visto de longe.' },
   cha: { br: 1, ic: '🍵', op: 'conserta', av: 1, t: 'que tem um chá pra cada coisa',
     y: [['Você soluçou, e {d} grudou um fiapo de linha vermelha na sua testa. Passou. Pra sua família, o assunto está encerrado há quatro gerações.'],
@@ -204,7 +204,7 @@ const JE = Q.JE = {
     lu: 'A torneira da casa {de d} só fecha com um jeito de pulso que era {dele d}. No dia em que você acertou de primeira, precisou sentar um pouco.',
     ve: 'Seus óculos têm fita numa perna há seis anos. Ofereceram um par novo. Você perguntou o que esses tinham de errado.' },
   economia: { ic: '💡', op: 'festa', t: 'que apaga a luz de todo mundo',
-    y: [['A primeira frase que você entendeu inteira foi “apaga essa luz”.'],
+    y: [['A primeira frase completa que você entendeu foi “apaga essa luz”.'],
       ['Banho na sua casa dura quatro minutos. No quinto, {d} bate na porta. Você ainda toma na banheirinha, e {ele d} bate na borda.'],
       ['“Eu não sou {d:sócio|sócia} da companhia de luz”, disse {d}. Você entendeu que algumas crianças têm essa sorte.']],
     a: ['{D} calculou o prejuízo em voz alta e dividiu por doze.', 'O castigo foi no escuro, pra não gastar.'],
@@ -212,11 +212,11 @@ const JE = Q.JE = {
     te: 'Você lia até tarde com a lanterna embaixo da coberta. {D} descobriu, levantou a coberta e trocou a pilha por uma recarregável.',
     sa: 'Chegou a sua primeira conta de luz. Você apagou a da sala, a do corredor e a da cozinha, sentou no escuro e entendeu {d} por inteiro.',
     fi: '“Eu não sou {sócio|sócia} da companhia de luz”, você disse, e gelou. {k.} perguntou onde você tinha aprendido aquilo.',
-    lu: 'Você ainda lembra da noite do enterro {de d}: alguém esqueceu a luz do corredor acesa, e ninguém teve coragem de apagar.',
+    lu: 'Você ainda lembra da noite do enterro {de d}: alguém esqueceu a luz do corredor acesa, e ela ficou acesa a semana toda.',
     ve: 'Você anda pela casa inteira no escuro e não esbarra em nada. É uma vida de treino.' },
   festa: { ic: '🎈', op: 'economia', av: 1, t: 'que faz festa por qualquer coisa',
-    y: [['Na sua casa se comemora dente, primeira sopa e sexta-feira. Com onze meses, você já tinha visto mais bolo que muita padaria.'],
-      ['Teve parabéns porque a geladeira fez dez anos. Ela tremeu bem na hora das palmas.'],
+    y: [['Na sua casa se comemora dente, primeira sopa e sexta-feira. Antes de andar, você já tinha visto mais bolo que muita padaria.'],
+      ['Teve parabéns porque a geladeira fez dez anos. Ela desligou o motor para ouvir.'],
       ['Você perguntou o que estavam comemorando. {D} parou com o confete na mão, pensou e disse que ia lembrar.']],
     a: ['Teve bronca e depois teve bolo, que já estava pronto por outro motivo.', '{D} te pôs de castigo e, quando o castigo acabou, estourou um balão.'],
     g: ['Teve bolo, vela e discurso. A vela era de outra idade, mas ninguém se importou.', '{D} já tinha chapeuzinho na bolsa. Sempre tem.'],
@@ -256,6 +256,7 @@ B.on('newLife', (G, legado, old) => {
     if (legado) {
       const o = old && old.in && typeof old.in === 'object' ? old.in : {};
       if (JE[o.jc || o.j]) s.j = o.jc || o.j;
+      if (o.j && s.j === o.j && old.evDone && old.evDone.in_j_luto != null) s.lp = 1; // a história do velório já foi contada na vida anterior
       if (o.a && AMI[o.a.i]) s.av = { i: o.a.i, de: old.me && old.me.g === 'f' ? 'mae' : 'pai' };
       if (id(G) > 8) s.old = 1;
     }
@@ -360,7 +361,7 @@ Q.casaNova = G => { const c = est(G).k.cp; return c != null && G.year === c && c
 jl('sai', 18, 60, 0.8, 'sa', G => Q.casaNova(G) && !Q.jaNoite(G, 'in_j_sai'), null, { nova: 1 });
 jl('fil', 24, 70, 0.25, 'fi', null, () => { const k = um(B.kids().filter(x => x.age >= 4 && x.age <= 11)); return k ? { k, n: k.age } : null; });
 jl('velho', 66, 110, 0.14, 've');
-jl('luto', 6, 110, 0.85, 'lu', (G, s) => { dono(G); const p = s.dm && G.npcs.find(x => x.id === s.dm); return !!p && p.deathYear != null && G.year - p.deathYear <= 2 && G.year > p.deathYear && (s.j !== 'quieta' || !!s.k.y2); }, (G, s) => ({ d: G.npcs.find(x => x.id === s.dm) }), { luto: 1, nova: 1 });
+jl('luto', 6, 110, 0.85, 'lu', (G, s) => { if (s.lp) return false; dono(G); const p = s.dm && G.npcs.find(x => x.id === s.dm); return !!p && p.deathYear != null && G.year - p.deathYear <= 2 && G.year > p.deathYear && (s.j !== 'quieta' || !!s.k.y2); }, (G, s) => ({ d: G.npcs.find(x => x.id === s.dm) }), { luto: 1, nova: 1 });
 
 // que casa vai ser a sua? o jeito escolhido passa para o herdeiro
 Q.pop({ id: 'casa', adulto: 1, min: 22, max: 52, p: 0.12, ic: '🏠', t: 'Que casa é esta',
@@ -458,7 +459,7 @@ Q.some = G => {
   return { t: diz('some', r ? [
     '{R} guardou a cadeira a mais e perguntou por onde andava {im}. Você demorou pra lembrar de quem {ele r} estava falando.',
     '“Ponho o prato {de im}?”, perguntou {r}. Você disse “hoje não”, sem tirar o olho da TV. Foi assim que terminou.',
-    'Uma visita sentou na cadeira {de im}. A família inteira prendeu a respiração e olhou pra você. Você pediu o sal.'
+    'Uma visita sentou na cadeira {de im}. A família prendeu a respiração e olhou pra você. Você pediu o sal.'
   ] : ['Faz um mês que ninguém fala com {im}. Você percebeu hoje, amarrando o tênis, e foi pra escola.'], { r, im }), c: '' };
 };
 B.ev({ id: 'in_ami_some', min: 7, max: 11, icon: '🪑', once: true, cor: false, cond: G => crianca(G) && !!amiVivo(G) && est(G).a.v < id(G), fx: G => Q.some(G) });
@@ -568,7 +569,7 @@ Q.view = () => {
   if (a && !s.a.x) items.push({ icon: a.ic, t: a.n, s: B.cap(a.d), fn: act(conversa) });
   else if (a && id(G) - s.a.x <= 1) items.push({ icon: '🪑', t: 'Uma cadeira vazia', s: 'Ninguém lembra por que ela fica na cozinha', dis: true });
   const e = s.m.esc; if (e) items.push({ icon: '🫥', t: 'Seu esconderijo', s: `${LUG[e[1]] || LUG[0]} · ${B.used('in_esc') ? 'a casa está calada' : 'dá pra ouvir os adultos'}`, dis: !!B.used('in_esc'), fn: act(esconde) });
-  items.push({ icon: '😫', t: 'Fazer birra por um brinquedo', s: B.used('tantrum') ? 'Uma por ano já é bastante' : 'Funciona uma em cada três', dis: !!B.used('tantrum'), fn: act(B.sys.acts.tantrum) });
+  items.push({ icon: '😫', t: 'Fazer birra por um brinquedo', s: B.used('tantrum') ? 'Uma por ano já é bastante' : 'Funciona dia sim, dia não', dis: !!B.used('tantrum'), fn: act(B.sys.acts.tantrum) });
   if (J && !ry(G) && s.k.y1 != null) items.push({ note: B.esc(`${J.ic} A sua é a casa ${J.t}.`) });
   return { title: 'Quintal', items };
 };
@@ -579,7 +580,7 @@ B.addMenu('acts', { id: 'in_quintal', min: 3, max: 11, grupo: 'passa',
 { const X = B.sys.acts, v0 = X && X.view; if (v0) X.view = function () { const v = v0.apply(this, arguments); try { const a = B.G.me.age; if (v && Array.isArray(v.items) && a >= 3 && a < 12 && !B.G.prison) v.items = v.items.filter(x => !(x && x.k === 'birra')); } catch (e) { } return v; }; }
 if (B.sys.descoberta) B.sys.descoberta.add({ id: 'in', de: ['acts', 'in_quintal'], tela: /^Quintal$/, ja: G => !!(G.in && G.in.k && G.in.k.vq), ok: G => (id(G) >= 5 && id(G) <= 10 ? 3 : 0),
   t: [
-    () => '🪁 Da janela dá pra ouvir a rua inteira escolhendo time. Estão em número ímpar.',
+    () => '🪁 Da janela dá pra ouvir a rua escolhendo time. Estão em número ímpar.',
     G => (Q.febre ? `🪁 A febre do momento na rua é ${Q.febre(G).n.toLowerCase()}. Já tem gente boa. Ninguém ainda viu você jogar.` : ''),
     G => { const p = um(amigos(G)); return p ? `🪁 ${p.first} gritou o seu nome no portão. Três vezes, com intervalo, como manda o costume.` : ''; }
   ] });
@@ -596,7 +597,7 @@ B.DEATH.push({ id: 'in_fios', order: 38, html: G => {
 B.DEATH.push({ id: 'in_cadeira', order: 26, html: G => {
   const a = G.in && G.in.a; if (!a || !AMI[a.i] || G.me.age < 14) return '';
   const n = AMI[a.i].n;
-  return `<p class="in-cad">🪑 ${B.esc(a.b ? `No velório, puseram uma cadeira a mais na primeira fila. Ninguém sentou. Na hora de recolher, estava quente. ${n} já tinha ido.` : `No velório, sobrou uma cadeira vazia na primeira fila. Três pessoas foram sentar, pediram licença e escolheram outra. ${n} agradeceu.`)}</p>`;
+  return `<p class="in-cad">🪑 ${B.esc(a.b ? `No velório, puseram uma cadeira a mais na primeira fila. Ela passou o tempo todo vazia. Na hora de recolher, estava quente. ${n} já tinha ido.` : `No velório, sobrou uma cadeira vazia na primeira fila. Três pessoas foram sentar, pediram licença e escolheram outra. ${n} agradeceu.`)}</p>`;
 } });
 
 Object.assign(Q, { est, tx, diz, um, gp, tr, br, ry, vivo, crianca, cuid, avos, resp, pet, amigos, quem, pais, casaPropria, marca, volta, amiVivo, imag, chega, id });

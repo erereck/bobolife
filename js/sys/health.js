@@ -58,7 +58,7 @@ B.on('year', G => {
     d.yrs++;
     // pronto-socorro do SUS resolve as emergências
     if (d.id === 'apendicite' && B.chance(0.88)) { B.cure(d.id); apend(); continue; }
-    if (d.id === 'pedrarim' && B.chance(0.5)) { B.cure(d.id); B.log('Você expeliu a pedra no rim. A pior dor da sua vida, mas acabou.', 'good'); continue; }
+    if (d.id === 'pedrarim' && B.chance(0.5)) { B.cure(d.id); B.log(B.freshPick('pedra_rim', ['Você expeliu a pedra no rim. A pior dor da sua vida, mas acabou.', 'A pedra no rim saiu. Tinha três milímetros. Você esperava, no mínimo, um paralelepípedo.', 'Você expeliu a pedra no rim e quis mostrar para alguém. A plateia dispensou.', 'Acabou: a pedra no rim saiu. O médico mandou beber mais água. Você já estava com o copo na mão.', 'Você expeliu a pedra no rim. Uma senhora que teve cinco filhos ouviu o relato até o fim e não disse nada.']), 'good'); continue; }
     let hit = def.hit;
     if (G.flags.plan) hit = Math.round(hit * 0.8);
     if (d.treated) hit = Math.round(hit * 0.5);
@@ -126,7 +126,7 @@ H.view = () => {
   // plano: a 1ª anuidade é paga na assinatura; nome sujo não passa na análise
   if (me.age >= 18) items.push({ icon: '🩺', t: G.flags.plan ? 'Cancelar plano de saúde' : 'Assinar plano de saúde', s: `${B.fmt(B.price(H.planCost()))}/ano · melhora tratamentos`, fn: () => UI().act(() => {
     if (G.flags.plan) { G.flags.plan = false; return { t: 'Você cancelou o plano de saúde.', icon: '🩺' }; }
-    if (G.flags.serasa) return { t: 'O plano recusou a adesão: nome no Serasa não passa na análise de crédito. Por enquanto, é o SUS.', icon: '🩺' };
+    if (G.flags.serasa) return { t: 'O plano recusou a adesão: nome no Serabobo não passa na análise de crédito. Por enquanto, é o SUS.', icon: '🩺' };
     const c = B.price(H.planCost()); if (!B.pay(c)) return { t: `A primeira anuidade do plano é ${B.fmt(c)}, paga na assinatura. Não deu.`, icon: '💸' };
     G.flags.plan = true; return { t: `Você assinou o plano de saúde Bobo Saúde Premium e pagou a primeira anuidade (${B.fmt(c)}).`, icon: '🩺' }; }) });
   if (me.age >= 12) items.push({ icon: '🛋️', t: 'Terapia', s: B.fmt(B.price(4000)) + '/ano · felicidade e saúde mental' + (me.age < 18 ? ' · ' + B.quemCria('paga', 'pagam') : ''), fn: () => UI().act(H.therapy) });
@@ -141,14 +141,15 @@ H.checkup = priv => {
   if (!B.limit('checkup', 2)) return { t: 'O médico disse que você está virando hipocondríac' + B.o() + '.', icon: '🙄' };
   if (priv && !payCare(B.price(450))) return { t: semGrana(B.price(450), 'a consulta particular') || 'Sem dinheiro para a consulta.', icon: '💸', c: 'bad' };
   B.stat('hea', B.rand(1, priv ? 6 : 3));
-  if (!G.dis.length) return { t: B.pick([`O médico disse que você está ótim${B.o()} e mandou beber mais água.`, 'Exames normais! O médico recomendou "menos sal, mais caminhada".', 'Tudo certo. O médico olhou mais para o computador do que para você.']), icon: '👨‍⚕️', c: 'good' };
+  if (!G.dis.length) return { t: B.pick([`O médico disse que você está ótim${B.o()} e mandou beber mais água.`, `Exames normais! O médico recomendou "${B.age() < 13 ? 'menos tela, mais quintal' : 'menos sal, mais caminhada'}".`, 'Tudo certo. O médico olhou mais para o computador do que para você.']), icon: '👨‍⚕️', c: 'good' };
   const easy = G.dis.filter(d => ['auto', 'med'].includes(B.DISEASES[d.id]?.cure));
   if (easy.length && B.chance(priv ? 0.85 : 0.5)) { const d = B.pick(easy); B.cure(d.id); return { t: `O médico acertou o remédio e você se curou de ${B.DISEASES[d.id].name}!`, icon: '💊', c: 'good' }; }
+  if (B.age() < 13) return { t: B.freshPick('hl_checkup_k', ['A pediatra apertou a sua barriga em quatro lugares e perguntou qual doía. Você escolheu o terceiro, por educação.', 'O pediatra pediu um exame de sangue. Você negociou dois adesivos e um pirulito, e fechou negócio.', 'A pediatra ouviu o seu peito e deixou você ouvir o dela. Repouso, sopa e volta em um mês.', 'O pediatra receitou um xarope. Vem com copinho, e disseram que tem gosto de morango. Não tem.']), icon: '📋' };
   const dr = B.chance(0.5) ? `A doutora ${B.pick(['Marisa', 'Celeste', 'Telma', 'Rosângela'])}` : `O doutor ${B.pick(['Ivo', 'Haroldo', 'Quirino', 'Wilson'])}`;
   return { t: B.freshPick('hl_checkup', [
     'O médico passou uns exames e mandou voltar daqui a 6 meses.',
     `${dr} pediu exame de sangue, de urina e "um de imagem, por garantia". O resultado sai em 40 dias úteis.`,
-    `${dr} ouviu seus sintomas, digitou muito e disse "vamos acompanhar". Você saiu com três pedidos de exame e nenhuma resposta.`,
+    `${dr} ouviu seus sintomas, digitou muito e disse "vamos acompanhar". Você saiu com uma pilha de exames e nenhuma resposta.`,
     `${dr} receitou repouso, água e menos celular antes de dormir. Das três coisas, você vai fazer uma.`,
     `${dr} disse que "pode ser várias coisas" e pediu pra você voltar se piorar. Você vai voltar quando piorar.`,
     `A consulta durou sete minutos, cinco deles na sala de espera do consultório. ${dr} mandou repetir os exames do ano passado.`
@@ -166,7 +167,7 @@ H.treat = async id => {
   if (def.cure === 'rehab') opts.push({ t: 'Grupo de apoio (grátis)', p: 0.3, c: 0 }, { t: 'Clínica de reabilitação', p: 0.7, c: 45000 });
   if (def.cure === 'none') opts.push({ t: pub ? 'Rede pública — acompanhamento' : 'SUS — acompanhamento no posto', p: 0, c: 0, ctrl: 1 }, { t: 'Tratamento particular', p: 0, c: plan ? 0 : 3000, ctrl: 3 });
   if (id === 'cancer') opts.push({ t: 'Quimioterapia', p: 0.55, c: plan ? 5000 : 90000 });
-  opts.push({ t: 'Deixar pra lá' });
+  opts.push({ t: B.age() < 14 ? 'Agora não' : 'Deixar pra lá' });
   const i = await UI().modal({ icon: def.icon, title: B.cap(def.name), text: `Como você quer tratar?${plan ? ' (Plano de saúde cobre parte)' : ''}${B.age() < 18 ? ' (' + B.cap(B.quemCria('paga', 'pagam')) + '.)' : ''}`, choices: opts.map(o => ({ t: o.t + (o.c ? ' · ' + B.fmt(B.price(o.c)) : o.p != null ? ' · grátis' : '') })) });
   const o = opts[i]; if (!o || o.p == null) return null;
   if (!B.limit('treat_' + id, 1)) return { t: 'Você já tentou tratar isso este ano. Aguarde.', icon: '⏳' };

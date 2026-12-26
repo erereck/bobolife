@@ -752,8 +752,8 @@ VB.cartao = (b, vivo) => {
 const f0 = n => (/^(moça|moto|sirene|cancela)/.test(n) ? 'a ' : 'o ') + n;
 const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
 VB.estatuaSvg = b => VB.cenaSvg({ p: 'praca', est: 3, k: 'e', estatua: b.est, dog: { lk: { e: b.lk.e, cic: b.lk.cic, m: 0, col: b.lk.col }, bronze: 1, v: 0, f: 0, g: 0, chinelo: b.est === 2, pose: b.est === 3 ? 'nap' : '' } }).replace('aria-label="Estátua', `aria-label="${b.est === 2 ? 'Com um chinelo na boca. ' : ''}Estátua`);
-const resumo = b => [`🐾 ${b.n} (${b.y0}–${b.y1}), ${b.an} anos, ${b.cid}`, b.al.length ? `Também atendia por ${lista(b.al)}.` : '', ...b.pl.map(x => `${milhar(x[1])} a 0 contra ${f0(PLN[x[0]])}`), ...b.mk.slice(0, 7).map(m => `${m[1]} ${m[2]}`), b.est ? '🗿 Tem estátua na praça.' : '', 'BoboLife, vida de caramelo'].filter(Boolean).join('\n');
-const copia = async b => { try { await navigator.clipboard.writeText(resumo(b)); UI().toast('Livro copiado.', '📋'); } catch (e) { UI().toast('Não deu para copiar aqui.', '📋'); } };
+const resumo = b => [`🐾 ${b.n}, cachorro caramelo de ${b.cid} (${b.y0}–${b.y1}), ${b.an} anos`, b.al.length ? `Também atendia por ${lista(b.al)}.` : '', ...b.pl.map(x => `${milhar(x[1])} a 0 contra ${f0(PLN[x[0]])}`), ...b.mk.slice(0, 7).map(m => `${m[1]} ${m[2]}`), b.est ? '🗿 Tem estátua na praça.' : ''].filter(Boolean).join('\n');
+const copia = b => B.copia(B.convida(resumo(b)), 'Livro copiado.');
 const viewLivro = () => {
   const c = VB.cur(), b = VB.livro(c, ''), L = c.lk; b.mk = c.mk.slice(-10); if (c.est) b.pla = null;
   const tem = L.tem || [], I = [];

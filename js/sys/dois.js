@@ -162,7 +162,7 @@ const marca = (V, q, k, v, e) => {
 const nome = (g, fora) => { let n = ''; for (let i = 0; i < 40; i++) { n = B.firstName ? B.firstName(g, 'BR') : um(g === 'f' ? ['Ana', 'Lia'] : ['Rui', 'Davi']); if (!fora.includes(n)) break; } return n; };
 VV.nome = nome;
 const pessoa = (V, g) => ({ n: nome(g, [V.p[0].n, V.p[1].n, V.caio, 'Dirce'].concat(V.p.map(p => (p.am ? p.am.n : '')))), g, j: R(0, T.jeito.length - 1), c: 0 });
-const limpa = s => String(s || '').replace(/[<>{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const limpa = s => B.digitado(s, 14);
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 VV.nova = o => {
   const ps = [0, 1].map(i => { const x = (o.p && o.p[i]) || {}, g = x.g === 'f' ? 'f' : 'm'; return { n: limpa(x.n) || nome(g, []), g, av: x.av || B.avGen(), fe: 60, bo: 30, sa: R(62, 78), tr: null, am: null, fi: null, ap: '', mk: [], ct: { men: 0, cai: 0, bem: 0, mal: 0, due: 0, acu: 0, lig: 0, atr: 0, cho: 0 }, prox: [] }; });

@@ -31,7 +31,7 @@ const one = a => (a && a.length ? B.pick(a) : null);
 const cap = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const low = s => String(s || '').charAt(0).toLowerCase() + String(s || '').slice(1);
 const lista = a => (a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]);
-const quem = p => `${gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()}${['mae', 'pai'].includes(p.rel) ? '' : ', ' + F(p)}`;
+const quem = p => `${gp(p, 'seu', 'sua')} ${B.relName(p).toLowerCase()}${['mae', 'pai'].includes(p.rel) ? '' : ' ' + F(p)}`;
 const Quem = p => cap(quem(p));
 const hs = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 
@@ -158,7 +158,7 @@ const retratos = (G = B.G) => {
     let svg = ''; try { svg = B.avatar(p, { ctx: z }); } catch (e) { console.error('espelho retrato', e); }
     return { a, b, leg: legenda(x, z, a, G.me.first), svg };
   });
-  let ant = '', n = 0; for (const r of R) { if (r.leg === ant) { n++; r.leg = n === 1 ? 'ainda ' + ant : (ant === 'testa sem fim' ? ['vista panorâmica', 'área livre', 'brilho natural', 'idem'] : ['idem', 'firme na decisão', 'marca registrada', 'nem pensar em mudar'])[Math.min(3, n - 2)]; } else { ant = r.leg; n = 0; } }
+  let ant = '', n = 0; const ja = {}; for (const r of R) { if (r.leg === ant) { n++; r.leg = n === 1 ? 'ainda ' + ant : (ant === 'testa sem fim' ? ['vista panorâmica', 'área livre', 'brilho natural', 'idem'] : ['idem', 'firme na decisão', 'marca registrada', 'nem pensar em mudar'])[Math.min(3, n - 2)]; } else { ant = r.leg; n = 0; if (ja[ant]) r.leg = { 'testa sem fim': 'vista panorâmica', 'a formatura': 'a outra formatura' }[ant] || ant; ja[ant] = 1; } }
   return R;
 };
 VS.retratos = retratos;
@@ -345,7 +345,7 @@ const ano = G => {
       if (fun) { s.dc = dc; s.dy = a; const h = B.pick(['rs', 'az', 'rx', 'tq', 'vm', 'lj']); troca(G, 'h', h, B.rand(3, 9)); return B.freshPick('vs_fun', [`Você apareceu em casa de cabelo ${low(AV().DYE[h][0])}. Ninguém disse nada por onze segundos.`, `Cabelo ${low(AV().DYE[h][0])}. Foi ideia sua, com tinta de uma amiga e coragem de um vídeo.`, `Você pintou o cabelo de ${low(AV().DYE[h][0])}. A toalha branca da família também.`]); }
       const c = corteNovo(G); if (!c) return null;
       s.dc = dc; s.dy = a; if (!CUT(c).solto) { s.l = CUT(c).l; s.c0 = c; } x.c = c; const n = low(CUT(c).n);
-      return B.freshPick('vs_decada', [`Você mudou o cabelo: ${n}. Levou uma semana para parar de se assustar no espelho.`, `Visual novo: ${n}. Três pessoas repararam. Uma achou que você estava doente.`, `Você cansou do cabelo de sempre e mudou: ${n}. O documento ficou com a foto antiga, e agora ninguém acredita nele.`, `Cabelo novo: ${n}. Você passou a semana procurando vitrine com reflexo.`, `Você levou uma foto de referência para o corte. Ficou outra coisa, e ficou bom: ${n}.`, `Cabelo novo (${n}). O celular passou duas semanas sem reconhecer a sua cara e pediu a senha.`, `Você apareceu de ${n}. Todo mundo disse que tinha alguma coisa diferente. Um chutou os óculos.`, `Num sábado sem planos, você entrou no salão para aparar as pontas. Saiu com outra cabeça: ${n}.`]);
+      return B.freshPick('vs_decada', [`Você mudou o cabelo: ${n}. Levou uma semana para parar de se assustar no espelho.`, `Visual novo: ${n}. Duas pessoas repararam. Uma achou que você estava doente.`, `Você cansou do cabelo de sempre e mudou: ${n}. O documento ficou com a foto antiga, e agora, na portaria, pedem um segundo documento.`, `Cabelo novo: ${n}. Você passou a semana procurando vitrine com reflexo.`, `Você levou uma foto de referência para o corte. Ficou outra coisa, e ficou bom: ${n}.`, `Cabelo novo (${n}). O celular passou duas semanas sem reconhecer a sua cara e pediu a senha.`, `Você apareceu de cabelo novo: ${n}. Todo mundo disse que tinha alguma coisa diferente. Um chutou os óculos.`, `Num sábado sem planos, você entrou no salão para aparar as pontas. Saiu com outra cabeça: ${n}.`]);
     });
   }
   // uma linha por ano, no máximo; a mais importante primeiro

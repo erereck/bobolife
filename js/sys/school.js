@@ -63,7 +63,7 @@ const chargeParents = amt => {
   // órfão (ou pais sem dinheiro) com herança guardada: os responsáveis pagam com a poupança da criança
   const G = B.G;
   if (left > 0 && G && G.me && G.me.age < 18 && (G.kidSave || 0) > 0) { const take = Math.min(G.kidSave, left); G.kidSave -= take; left -= take;
-    if (ps.length && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`O dinheiro da escola apertou, e ${ps.length > 1 ? 'seus pais usaram' : ps[0].g === 'f' ? 'sua mãe usou' : 'seu pai usou'} ${B.fmt(take)} da sua poupança para pagar a mensalidade. Avisaram você na mesa da cozinha, com cara de quem preferia não avisar.`); } }
+    if (ps.length && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`O dinheiro da escola apertou, e ${ps.length > 1 ? 'seus pais usaram' : ps[0].g === 'f' ? 'sua mãe usou' : 'seu pai usou'} ${B.fmt(take)} da sua poupança para pagar a mensalidade. Avisaram você na mesa da cozinha, com cara de quem preferia não avisar.`); } else if (!ps.length && take > 0 && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`A mensalidade da escola está saindo da sua poupança: ${B.fmt(take)} este ano. Fica tudo anotado num caderno, centavo por centavo.`); } }
   return left <= 0;
 };
 
@@ -179,15 +179,16 @@ S.unitYear = G => {
   ]));
 };
 
+const depois = v => { const G = B.G, t = () => { if (B.G !== G || G.dead || B.ui.cur !== 'game') return; if (B.ui.modalOpen() || G._queue.length) return void setTimeout(t, 300); B.ui.open(v); }; setTimeout(t, 300); }; // a tela só abre quando o último popup do ano fechar
 S.afterHS = () => {
   // quem já é jogador, cantor ou estrela não está procurando o que fazer da vida
   const c = B.G.career || {}, ja = B.astro() || !!(c.fb && c.fb.stage === 'pro') || !!(c.music && !c.music.kid && c.music.fans >= 1e5);
   B.popup({
     icon: '🎓', title: 'E agora?', feito: ja, text: ja ? 'Você terminou a escola. Tirou a foto de beca entre um compromisso e outro, e a agenda do mês que vem já está cheia. Mesmo assim, onze parentes perguntaram: e agora?' : 'Você terminou a escola! O mundo adulto bate à porta. O que você vai fazer?',
     choices: [
-      { t: B.G.country !== 'BR' ? 'Prestar a prova de admissão e ir pra faculdade' : 'Fazer ENEM e ir pra faculdade', fx: () => { setTimeout(() => B.ui.open(S.viewUni), 300); return null; } },
-      { t: 'Fazer um curso técnico', fx: () => { setTimeout(() => B.ui.open(S.viewTech), 300); return null; } },
-      { t: 'Procurar emprego', fx: () => { setTimeout(() => B.ui.open(B.sys.career.viewJobs), 300); return null; } },
+      { t: B.G.country !== 'BR' ? 'Prestar a prova de admissão e ir pra faculdade' : 'Fazer ENEM e ir pra faculdade', fx: () => { depois(S.viewUni); return null; } },
+      { t: 'Fazer um curso técnico', fx: () => { depois(S.viewTech); return null; } },
+      { t: 'Procurar emprego', fx: () => { depois(B.sys.career.viewJobs); return null; } },
       { t: ja ? 'Seguir só com a carreira' : 'Tirar um ano sabático', fx: () => { B.stat('hap', 10); return ja ? 'Você guardou o diploma e foi trabalhar. A família disse que estudo ninguém tira, e pediu um autógrafo no canudo.' : 'Você decidiu dar um tempo e curtir a vida. Bobflix e sono não faltarão.'; } }
     ]
   });
@@ -252,7 +253,7 @@ S.graduate = G => {
     e.level = Math.max(e.level, e.posLevel);
     const t = e.posLevel === 6 ? 'Doutorado' : 'Mestrado';
     e.degrees.push(`${t} em ${m ? m.name : 'algo complicado'}`);
-    B.log(`Você concluiu seu ${t}! Agora pode exigir ser chamad${B.o()} de ${e.posLevel === 6 ? B.g('Doutor', 'Doutora') : B.g('Mestre', 'Mestra')}. 🎓`, 'good big');
+    B.log(`Você concluiu seu ${t}! Agora pode exigir ser chamad${B.o()} de ${e.posLevel === 6 ? B.g('Doutor', 'Doutora') : B.g('Mestre', 'Mestra')}. 🎓${B.freshPick('sc_poscabou', ['', ' Uma pessoa da banca dormiu. As outras fizeram perguntas.', ' Em casa, o tema segue um mistério, e todo mundo chorou na defesa.', ' O trabalho tem trezentas páginas e já foi lido por quatro pessoas.', ' O banco continuou chamando você pelo primeiro nome, com erro.'])}`, 'good big');
     B.memory(`Concluiu ${t}`, '📜');
   } else if (e.stage === 'tecnico') {
     e.level = Math.max(e.level, 3); e.majors.push(e.major);
@@ -337,9 +338,9 @@ S.popName = v => v > 85 ? 'a lenda da escola' : v > 65 ? 'popular' : v > 40 ? 'm
 
 // frases do "Estudar mais" por etapa, sem repetir na mesma vida até esgotar (B.freshPick, world.js)
 const ESTUDO = {
-  kid: ['Você fez a lição de casa na mesa da cozinha, com a tabuada colada na porta da geladeira.', 'Você leu o livro da escola inteirinho e ainda desenhou uma capa nova pra ele.', 'Você treinou a letra cursiva até o caderno de caligrafia pedir arrego.', 'Você brincou de escolinha com os bichos de pelúcia: deu aula, passou dever e corrigiu as provas. A turma inteira tirou dez.', 'Você estudou com a turma e até aprendeu algo.', 'Você explicou a matéria inteira em voz alta pro espelho, como se desse aula. O espelho não aprendeu, você sim.', 'Você passou a tarde na biblioteca da escola e voltou com três livros e uma carteirinha nova.'],
-  teen: ['Você passou horas na biblioteca.', 'Você fez resumos coloridos com marca-texto.', 'Você assistiu videoaulas até tarde.', 'Você estudou com a turma e até aprendeu algo.', 'Você explicou a matéria inteira em voz alta pro espelho, como se desse aula. O espelho não aprendeu, você sim.', 'Você desligou o celular por uma tarde inteira. Foi estranho, mas rendeu.', 'Você encheu o quarto de post-it com fórmula. Até o espelho do banheiro virou cola.', 'Você refez a lista de exercícios até acertar sem espiar o gabarito.', 'Você montou um cronograma de estudos colorido e, pela primeira vez na vida, cumpriu metade.', 'Você trocou a série da noite por uma pilha de exercícios. A série espera.', 'Você fez mapa mental com setinha, nuvenzinha e três cores de caneta. Ficou lindo e, surpreendentemente, útil.'],
-  facul: ['Você virou a noite na biblioteca da faculdade, à base de café de máquina.', 'Você fez resumos coloridos com marca-texto.', 'Você montou um grupo de estudos que, contra todas as expectativas, estudou.', 'Você leu os textos da xerox inteiros, inclusive as notas de rodapé.', 'Você assistiu videoaulas até tarde e entendeu mais que na aula presencial.', 'Você desligou o celular por uma tarde inteira. Foi estranho, mas rendeu.', 'Você refez as listas de exercícios do semestre passado só pra garantir.', 'Você foi ao plantão de dúvidas do monitor. Era só você e ele, e foi a melhor aula do semestre.']
+  kid: ['Você fez a lição de casa na mesa da cozinha, com a tabuada colada na porta da geladeira.', 'Você leu o livro da escola inteirinho e ainda desenhou uma capa nova pra ele.', 'Você treinou a letra cursiva até o caderno de caligrafia pedir arrego.', 'Você brincou de escolinha com os bichos de pelúcia: deu aula, passou dever e corrigiu as provas. A turma tirou dez.', 'Você estudou com a turma e até aprendeu algo.', 'Você deu aula da matéria para o espelho. O espelho não aprendeu, você sim.', 'Você passou a tarde na biblioteca da escola e voltou com três livros e uma carteirinha nova.'],
+  teen: ['Você passou horas na biblioteca.', 'Você fez resumos coloridos com marca-texto.', 'Você assistiu videoaulas até tarde.', 'Você estudou com a turma e até aprendeu algo.', 'Você ensinou a matéria para os bichos de pelúcia, com chamada e tudo. Quem passou de ano foi você.', 'Você desligou o celular por uma tarde. Foi estranho, mas rendeu.', 'Você encheu o quarto de post-it com fórmula. Até o espelho do banheiro virou cola.', 'Você refez a lista de exercícios até acertar sem espiar o gabarito.', 'Você montou um cronograma de estudos colorido e, pela primeira vez na vida, cumpriu metade.', 'Você trocou a série da noite por uma pilha de exercícios. A série espera.', 'Você fez mapa mental com setinha, nuvenzinha e três cores de caneta. Ficou lindo e, surpreendentemente, útil.'],
+  facul: ['Você virou a noite na biblioteca da faculdade, à base de café de máquina.', 'Você fez resumos coloridos com marca-texto.', 'Você montou um grupo de estudos que, contra todas as expectativas, estudou.', 'Você leu os textos da xerox inteiros, inclusive as notas de rodapé.', 'Você assistiu videoaulas até tarde e entendeu mais que na aula presencial.', 'Você desligou o celular por uma tarde. Foi estranho, mas rendeu.', 'Você refez as listas de exercícios do semestre passado só pra garantir.', 'Você foi ao plantão de dúvidas do monitor. Era só você e ele, e foi a melhor aula do semestre.']
 };
 const estudoTxt = G => {
   const e = G.edu, k = ['facul', 'tecnico', 'pos'].includes(e.stage) ? 'facul' : G.me.age < 11 ? 'kid' : 'teen';
@@ -407,10 +408,10 @@ S.dropout = async () => {
   return { t: 'Você largou a escola. ' + (B.npcs('mae').length ? 'Sua mãe chorou no banheiro.' : 'Alguém lá em casa chorou no banheiro.'), icon: '🚪', c: 'bad' };
 };
 S.askPrivate = () => {
-  if (!B.limit('askpriv', 1)) return { t: 'Seus pais já disseram que vão pensar. (Não vão.)', icon: '🙄' };
+  if (!B.limit('askpriv', 1)) return { t: B.osPais() + ' já disseram que vão pensar. (Não vão.)', icon: '🙄' };
   const ps = B.parents(); const bond = ps.reduce((s, p) => s + p.bond, 0) / (ps.length || 1);
-  if (B.chance(bond / 120)) { const e = B.G.edu; e.private = true; e.school = S.schoolName(e.stage, true); return { t: `Seus pais toparam! Você foi transferid${B.o()} para ${S.a(e.school)}.`, icon: '💎', c: 'good' }; }
-  return { t: 'Seus pais riram e disseram "dinheiro não dá em árvore".', icon: '🌳' };
+  if (B.chance(bond / 120)) { const e = B.G.edu; e.private = true; e.school = S.schoolName(e.stage, true); return { t: `${B.osPais()} toparam! Você foi transferid${B.o()} para ${S.a(e.school)}.`, icon: '💎', c: 'good' }; }
+  return { t: B.osPais() + ' riram e disseram "dinheiro não dá em árvore".', icon: '🌳' };
 };
 S.party = () => {
   if (!B.limit('party', 2)) return { t: 'Seu fígado pediu arrego.', icon: '🥴' };
@@ -522,7 +523,8 @@ S.enrollPos = (m, lvl) => {
   e.stage = 'pos'; e.posLevel = lvl; e.major = m.id; e.year = 0; e.public = true; e.cost = 0; e.school = S.schoolName('facul', false);
   if (G.job && !B.sys.career.isPartTime()) B.sys.career.quit(true);
   G.flags.posStipend = lvl === 6 ? 37000 : 25000;
-  return { t: `Você entrou no ${lvl === 6 ? 'doutorado' : 'mestrado'} em ${m.name}!`, icon: '📜', c: 'good' };
+  const q = `${lvl === 6 ? 'doutorado' : 'mestrado'} em ${m.name}`;
+  return { t: B.freshPick('sc_pos', [`Você entrou no ${q}!`, `Você entrou no ${q}! Em casa, perguntaram quando você ia parar de estudar e começar a trabalhar.`, `Você entrou no ${q}. A orientação disse “vai ser tranquilo” e riu sem olhar para você.`, `Aprovação no ${q}! O tema tem quatro linhas e um dois-pontos no meio.`, `Você entrou no ${q}. A bolsa é curta, o prazo é curto e o título da pesquisa é comprido.`, `Você entrou no ${q}! Já ganhou uma mesa, uma luminária e uma impressora que só obedece a uma pessoa.`]), icon: '📜', c: 'good' };
 };
 // técnico: Instituto Federal e ETEC são públicos e gratuitos; os pagos são SENAI, SENAC e afins
 S.techName = pub => {
@@ -577,7 +579,7 @@ S.enroll = async (m, kind) => {
   e.public = k === 'pub' || k === 'pubt'; e.scholar = k === 'prouni'; e.payer = e.public || k === 'prouni' ? null : k;
   e.school = kind === 'tecnico' ? S.techName(e.public) : S.schoolName('facul', !e.public);
   e.grade = B.clamp(Math.round(50 + (G.me.int - 50) / 2));
-  B.log(`Você começou ${kind === 'tecnico' ? 'o curso de' : 'a faculdade de'} ${m.name} ${S.na(e.school)}!`, 'good big');
+  B.log(`Você começou ${kind === 'tecnico' ? 'o curso de' : 'a faculdade de'} ${m.name} ${S.na(e.school)}!${B.freshPick('sc_comeco', ['', ' No primeiro dia, você assistiu à aula da sala errada, até o fim, e gostou.', ' Todo mundo se apresentou, e você decorou um nome: o seu.', ' A lista de leitura tem mais páginas que a sua vida até aqui.', ' Um veterano explicou onde fica o café bom. Foi a aula mais útil da semana.', ' Você comprou um caderno novo e escreveu bonito até a primeira prova.', ' Na carteirinha, você saiu de olho fechado. Vale até o fim do curso.'])}`, 'good big');
   B.memory((kind === 'tecnico' ? 'Começou o curso de ' : 'Começou a faculdade de ') + m.name, m.icon);
   B.stat('hap', 8); B.confetti(60);
   UIx.close();

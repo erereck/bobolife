@@ -215,7 +215,7 @@ O.add('saude', [
 
 { id: 'sa_madrugada', ic: '🌙', t: 'Leito 12, três da manhã', ga: 'A campainha do leito 12 tocou quatro vezes. Não é dor.', so: '#ps', no: 'socorrista', h: '3h05', q: ['{o homem|a mulher} do leito 12', 45, 58],
   e: [
-    { p: 'Três da manhã. {n}, do leito 12, tocou a campainha pela quarta vez. Primeiro era a coberta, depois a água, depois a luz. Agora {ele|ela} aperta e não sabe o que inventar.', o: [
+    { p: 'Quatro e dez da madrugada. {n}, do leito 12, tocou a campainha pela quarta vez. Primeiro era a coberta, depois a água, depois a luz. Agora {ele|ela} aperta e não sabe o que inventar.', o: [
       ['Puxar a cadeira', 'm', null, '“Opero às sete”, disse {n}. “Se eu dormir, chega mais rápido.”'],
       ['Conferir tudo de novo, com calma', 'c', null, 'Pressão boa, soro bom, coberta boa. Faltava só alguém dizer.'],
       ['Combinar: só chamar se for grave', 'r', null, 'A campainha não tocou mais. Você passou na porta: {n} estava com a mão em cima do botão.']] },

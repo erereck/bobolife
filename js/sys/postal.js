@@ -104,7 +104,8 @@ const boaSemente = (G, c) => { const L = le(G).c.slice(-14).filter(z => !z.r), j
 const linha = (G, c, t, cor = '', dica) => { B.log(t, cor, dica); marcaLinha(G, c, t); };
 const marcaLinha = (G, c, t) => { const b = G.log[G.log.length - 1], it = b && b.items.slice().reverse().find(z => z.t === t); if (it && (!it.k || it.k === 'm')) { it.k = 'pc'; it.pc = c.s; } };
 const corta = t => { const u = t.split('\n')[0]; return u.length > 150 ? u.slice(0, u.lastIndexOf('. ', 150) + 1) || u.slice(0, 147) + '…' : u; };
-const frase = (G, c) => { const cq = comQuem(G, c); return PT.troca(B.freshPick('pc_dia', PT.DIARIO), { d: (f => (f.al && PT.ALT[f.al]) || D[c.i])(final(G, c)), com: cq, v: '\u0001' }).replace('\u0001', corta(textoDe(G, c))); };
+const noPais = (G, c, d) => (LONGE(G) && d === D[c.i] && PASSA[c.i] === G.country && d.n === (B.COUNTRIES[G.country] || {}).name && d.cid !== d.n ? Object.assign({}, d, { n: d.cid, em: 'em ' + d.cid, de: 'de ' + d.cid }) : d); // quem mora no México não viaja “para o México”
+const frase = (G, c) => { const cq = comQuem(G, c); return PT.troca(B.freshPick('pc_dia', PT.DIARIO), { d: noPais(G, c, (f => (f.al && PT.ALT[f.al]) || D[c.i])(final(G, c))), com: cq, v: '\u0001' }).replace('\u0001', corta(textoDe(G, c))); };
 
 // ======================================================================
 // VIAJAR
@@ -237,10 +238,7 @@ const salva = async (G, c) => {
     const z = PC.svg(G, c), W = 1080, A = 1525, img = new Image(), u0 = URL.createObjectURL(new Blob([PA.dupla(z[0], z[1])], { type: 'image/svg+xml;charset=utf-8' }));
     await new Promise((ok, nao) => { img.onload = ok; img.onerror = nao; img.src = u0; });
     const cv = document.createElement('canvas'); cv.width = W; cv.height = A; cv.getContext('2d').drawImage(img, 0, 0, W, A); URL.revokeObjectURL(u0);
-    const bl = await new Promise(r => cv.toBlob(r, 'image/png')), nm = `postal-${slug(titulo(G, c))}.png`; let fl = null;
-    try { fl = new File([bl], nm, { type: 'image/png' }); } catch (e) { fl = null; }
-    if (fl && navigator.canShare && navigator.canShare({ files: [fl] })) { try { await navigator.share({ files: [fl] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'), u = URL.createObjectURL(bl); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6000); UI().toast('Cartão salvo em imagem.', '📮');
+    if (await B.mandaImg(cv, `postal-${slug(titulo(G, c))}.png`, `📮 ${titulo(G, c)}. O cartão chegou antes de mim.`) === 'baixou') UI().toast('Cartão salvo em imagem.', '📮');
   } catch (e) { console.error('postal: imagem', e); UI().toast('Não deu para salvar a imagem. O print funciona.', '📸'); }
 };
 
@@ -341,7 +339,7 @@ const livre = G => G && !G.dead && !G.prison && !B.away() && !G.royal && G.me.he
 const passeio = G => { // férias de infância
   const a = G.me.age, s = le(G); if (a < 5 || a > 15 || s.c.filter(c => c.x && c.a < 17).length >= 2 || !B.chance(0.085)) return false;
   const r = responsavel(G); if (!r || emLuto(G)) return false;
-  const L = IDS.filter(i => D[i].gr === 'p' && !['fronteira', 'laje'].includes(i)), i = LONGE(G) && B.chance(0.3) && Object.keys(PASSA).some(z => PASSA[z] === G.country) ? B.pick(Object.keys(PASSA).filter(z => PASSA[z] === G.country)) : LONGE(G) || B.chance(0.78) ? B.pick(L) : B.pick(IDS.filter(z => D[z].gr === 'b' && z !== 'cruzeiro'));
+  const L = IDS.filter(i => D[i].gr === 'p' && !['fronteira', 'laje'].includes(i)), i = LONGE(G) && B.chance(0.3) && Object.keys(PASSA).some(z => PASSA[z] === G.country && D[z].n !== G.city && z !== 'canada') ? B.pick(Object.keys(PASSA).filter(z => PASSA[z] === G.country && D[z].n !== G.city && z !== 'canada')) : LONGE(G) || B.chance(0.78) ? B.pick(L) : B.pick(IDS.filter(z => D[z].gr === 'b' && z !== 'cruzeiro'));
   const fam = (G.npcs || []).filter(p => aqui(p) && !separado(G, p, r) && (['mae', 'pai', 'padrasto'].includes(p.rel) || (p.rel === 'irmao' && p.age < 18))).sort((x, y) => (x.rel === 'irmao') - (y.rel === 'irmao')).slice(0, 4), g = fam.length ? fam : [r];
   B.stat('hap', 2); const c = novo(G, i, g, { t: 'pais', x: 1 }); linha(G, c, frase(G, c)); return true;
 };

@@ -28,7 +28,7 @@ X.COD = {
   s: w('canto violao piano bateria danca desenho escrita fotografia atuacao programacao culinaria xadrez futebol luta natacao ingles espanhol japones marcenaria jardinagem'),
   d: w('rico famoso familia viajar doutor medico atleta artista ator politico casa amor topo empresa cem bondade aventura genio ob_podio'),
   a: w('namoro app casou prata ouro tres divorcio viuvez solteiro filho cinco gemeos adotivo neto cao gato estranho amigo'),
-  x: w('craque hit novela fama canal reality eleito presidente realeza fortuna loteria falencia preso fuga mafia espiao espaco everest et recorde santo vilao viagens tatuagem'),
+  x: w('craque hit novela fama canal reality eleito presidente realeza fortuna loteria falencia preso fuga mafia espiao espaco everest et recorde santo vilao viagens tatuagem circo palco centavo poder pais mochila invento quadro'),
   m: w('velhice dormindo coracao cabeca pulmao rins cancer acucar memoria virus transito casa azeitona raio aventura cirurgia espaco cem cedo outra')
 };
 // onde começa a faixa de cada letra (há folga no fim de cada uma)
@@ -178,7 +178,15 @@ X.F = {
     ['😇', 'Auréola', 'Até o pombo da praça cumprimenta.', ''],
     ['😈', 'Vilania', 'A risada ecoa mesmo em quitinete.', ''],
     ['🧳', 'Mala pronta', 'O chinelo conhece mais aeroportos que muita gente.', 'fez dez viagens'],
-    ['🐉', 'Pele de galeria', 'Uma delas era para ser um golfinho.', 'fez cinco tatuagens']
+    ['🐉', 'Pele de galeria', 'Uma delas era para ser um golfinho.', 'fez cinco tatuagens'],
+    ['🎪', 'Lona', 'O endereço muda toda semana. Os vizinhos vão junto.', 'foi embora com o circo'],
+    ['🎙️', 'Microfone aberto', 'A primeira risada é sempre a do garçom.', 'contou piada num palco'],
+    ['🪙', 'O Último Centavo', 'Oito perguntas, uma moeda e a mão gelada.', 'acertou as oito perguntas de “O Último Centavo”'],
+    ['🦸', 'Poder inútil', 'Serve para uma coisa só. Uma vez.', ''],
+    ['🏳️', 'País próprio', 'A fronteira fica entre o tanque e o varal.', 'fundou um país'],
+    ['🎒', 'Mochila', 'Voltou com areia de onde não tem praia.', 'voltou de uma aventura'],
+    ['🪛', 'Cedo demais', 'O mundo riu. Anos depois, pediu uma.', ''],
+    ['🖼️', 'Quadro na parede', 'Combinou com o sofá de alguém.', 'vendeu um quadro']
   ],
   m: [
     ['🌙', 'Velhice', 'A vela foi até o fim.'], ['😴', 'Dormindo', 'Boa noite, e só.'], ['❤️', 'Coração', 'Ele trabalhou sem férias.'], ['🧠', 'Cabeça', 'Rápido demais para um bilhete.'],
@@ -195,7 +203,7 @@ X.REG = { Norte: '🌳', Nordeste: '🌵', 'Centro-Oeste': '🦜', Sudeste: '�
 // r = a vida (veja CL.le em vidas.js); g(m, f) concorda com a pessoa
 X.FEZ = {
   r: [['Viveu de meio período em meio período', 'Teve crachá provisório a vida toda'], ['Manteve o mundo funcionando', 'Tinha a chave de tudo'], ['Levantou parede para os outros', 'Entendia de cimento'], ['Vendeu de tudo', 'Perguntou “posso ajudar?” até o fim'], ['Trabalhou na terra', 'Acordou antes do galo'], ['Rodou muito', 'Conhecia todos os atalhos'], ['Alimentou meio mundo', 'Comeu em pé quase sempre'], ['Tomou conta de todo mundo', 'Passou muita noite de olho aberto'], ['Vestiu os outros', 'Reparava na barra da calça alheia'], ['Cuidou de gente', 'Viu a sala de espera pelo lado de dentro'], ['Respondeu e-mails', 'Sobreviveu a muitas reuniões'], ['Serviu ao público', 'Gastou um carimbo inteiro'], ['Bateu continência', 'Dormiu em beliche depois de adult{o}'], ['Viveu entre aviões', 'Achava turbulência normal'], ['Deixou o bairro mais bonito', 'Ouviu os segredos de meio bairro'], ['Consertou o que dava', 'Entendia mais de máquina que de gente'], ['Contou o dinheiro dos outros', 'Fez conta para todo mundo'], ['Viveu de arte', 'Fez arte com ou sem almoço'], ['Viveu de palavras', 'Falou para muita gente'], ['Reiniciou tudo o que viu pela frente', 'Se dava bem com computador'], ['Discutiu por profissão', 'Respondeu “depende” a vida toda'], ['Calculou tudo duas vezes', 'Projetou coisas que ficaram de pé'], ['Fez ciência com pouca verba', 'Perguntou “por quê?” até o fim'], ['Ensinou muita gente', 'Corrigiu prova no domingo']],
-  x: { presidente: 'Governou o país', realeza: 'Usou coroa', espaco: 'Foi ao espaço', craque: 'Jogou bola de verdade', novela: 'Fez novela', hit: 'Emplacou uma música', eleito: 'Ganhou eleição', espiao: 'Dizia que vendia seguros', mafia: 'Beijou um anel que não devia', reality: 'Morou numa casa cheia de câmeras', canal: 'Pediu like a vida inteira', everest: 'Subiu o Everest', recorde: 'Entrou no livro dos recordes', fuga: 'Fugiu da cadeia', et: 'Conheceu uma nave por dentro', preso: 'Viu o sol nascer quadrado' },
+  x: { presidente: 'Governou o país', realeza: 'Usou coroa', espaco: 'Foi ao espaço', craque: 'Jogou bola de verdade', novela: 'Fez novela', hit: 'Emplacou uma música', eleito: 'Ganhou eleição', espiao: 'Dizia que vendia seguros', mafia: 'Beijou um anel que não devia', reality: 'Morou numa casa cheia de câmeras', canal: 'Pediu like a vida inteira', everest: 'Subiu o Everest', recorde: 'Entrou no livro dos recordes', fuga: 'Fugiu da cadeia', et: 'Conheceu uma nave por dentro', preso: 'Viu o sol nascer quadrado', centavo: 'Acertou as oito perguntas', pais: 'Fundou um país no quintal', invento: 'Inventou antes da hora', circo: 'Foi embora com o circo' },
   nada: ['Nunca bateu ponto', 'Não teve patrão'], crianca: ['Mal deu tempo de escolher profissão'],
   pouco: ['Viveu do jeito que deu', 'Passou por aqui', 'Não deixou currículo', 'Fez o que tinha para fazer']
 };
@@ -238,7 +246,7 @@ X.FIM = [
 X.CONVITE = [
   (n, v) => `Nenhuma das suas ${n} vidas ${v}. É só um comentário.`,
   (n, v) => `Você já viveu ${n} vidas, e nenhuma ${v}.`,
-  (n, v) => `Já foram ${n} vidas. Nenhuma ${v}, e ninguém está cobrando.`,
+  (n, v) => `Já foram ${n} vidas. Nenhuma ${v}, e tudo bem.`,
   (n, v) => `No álbum das suas vidas sobrou um espaço: ali, ninguém ${v}.`,
   (n, v) => `Em ${n} vidas coube muita coisa. Só que nenhuma ${v}.`,
   (n, v) => `Se faltar ideia: das suas ${n} vidas, nenhuma ${v}.`
@@ -292,7 +300,7 @@ X.FRASES = [
   ['p', 't', 3, (N, s, t) => `Em ${N} vidas, você deixou passar ${t} passagens em promoção. O mundo continua lá, esperando.`, (N, s, t) => `Em ${N} vidas, você nunca recusou uma passagem em promoção. Foram ${t}, todas com escala.`, (N, s, t) => `Em ${N} vidas, você aproveitou ${s} de ${t} passagens em promoção. Lembra mais das que perdeu.`],
   ['s', 'c', 3, (N, s, t) => `Em ${N} vidas, você ficou de recuperação ${vz(t)} e nunca colou.`, (N, s, t) => `Em ${N} vidas, você ficou de recuperação ${vz(t)} e colou em todas. Isso também é uma habilidade.`, (N, s, t) => `Em ${N} vidas, você colou na recuperação ${vz(s)}. Nas outras, sentou longe de quem sabia.`],
   ['s', 'q', 4, (N, s, t) => `Em ${N} vidas, você começou a aprender ${t} coisas e não largou nenhuma no meio.`, (N, s, t) => `Em ${N} vidas, você começou a aprender ${t} coisas e largou todas no meio. As aulas de abertura foram ótimas.`, (N, s, t) => `Em ${N} vidas, você começou a aprender ${t} coisas e largou ${s} no meio.`],
-  ['m', 'z', 3, (N, s, t) => `Em ${N} vidas, você viu ${t} notícias falsas passarem e nunca discutiu. Dormiu melhor por isso.`, (N, s, t) => `Em ${N} vidas, você corrigiu ${t} notícias falsas, com fontes. O grupo da família tem outro grupo.`, (N, s, t) => `Em ${N} vidas, você corrigiu notícia falsa ${vz(s)}. Ninguém mudou de ideia.`]
+  ['m', 'z', 3, (N, s, t) => `Em ${N} vidas, você viu ${t} notícias falsas passarem e nunca discutiu. Dormiu melhor por isso.`, (N, s, t) => `Em ${N} vidas, você corrigiu ${t} notícias falsas, com fontes. O grupo da família tem outro grupo.`, (N, s, t) => `Em ${N} vidas, você corrigiu notícia falsa ${vz(s)}. O grupo da família segue igual.`]
 ];
 
 // quem não tem hábito que baste ganha uma frase tirada dos registros: z = contas de todas as vidas (veja CL.contas)
@@ -307,5 +315,5 @@ X.CONTAS = {
   m: [z => `Somando as suas ${z.N} vidas, você já viveu ${z.anos} anos. Morreu ${vz(z.N)} e continua voltando.`]
 };
 // em cada 100 vidas simuladas, quantas tiveram cada figurinha (499 vidas, na ordem de X.F)
-X.RARO = { r: [18, 24, 12, 13, 9.8, 12, 8.6, 9.8, 7.2, 6.6, 8.2, 2.6, 7.6, 6, 9.8, 10, 6.4, 13, 9.6, 0.8, 0.2, 0.2, 0.4, 0.4], p: [90, 5.2, 2.6, 5.6, 2.4, 3.8, 3, 3.6, 4.8, 4.2, 1.6, 2.8, 3, 3.2, 4.2, 3], c: [2.4, 3.4, 1.4, 3.6, 3, 2, 3.2, 3, 3.2, 4.6, 2.8, 4, 3, 3.6, 3.6, 3, 2.8, 3.4, 3, 2.6, 3.6, 3, 4.6, 3.2, 2.4, 2.6, 3, 3.2, 2.4, 3, 2.4, 5.2, 2, 4, 2.8, 3.2, 2.4, 4.4, 3, 4, 2.8, 4], s: [2.8, 2.6, 4, 2.4, 3.2, 5.8, 3, 2.6, 4.6, 2, 7.2, 2.6, 3.2, 3.4, 7.6, 9.8, 6.2, 3.8, 4, 3.8], a: [90, 0, 53, 43, 9.8, 0, 1.4, 22, 15, 40, 6.4, 6.4, 16, 18, 40, 46, 38, 7], d: [3.4, 0, 0.6, 1, 0, 0, 0, 0, 0, 0, 4.6, 2.8, 2.6, 0.6, 0, 2, 0, 1.8, 0], x: [1.6, 0, 0, 0.4, 0, 4, 2.2, 0, 0, 0.2, 0, 24, 12, 0, 2.4, 5.6, 0.2, 0, 0.4, 0.2, 24, 2.2, 0, 0], m: [15, 1, 9.2, 8.8, 20, 7.8, 9.4, 16, 6.2, 2.6, 0.8, 0.8, 1.2, 0.4, 0, 0, 0, 0, 0.8, 0.2] };
+X.RARO = { r: [18, 24, 12, 13, 9.8, 12, 8.6, 9.8, 7.2, 6.6, 8.2, 2.6, 7.6, 6, 9.8, 10, 6.4, 13, 9.6, 0.8, 0.2, 0.2, 0.4, 0.4], p: [90, 5.2, 2.6, 5.6, 2.4, 3.8, 3, 3.6, 4.8, 4.2, 1.6, 2.8, 3, 3.2, 4.2, 3], c: [2.4, 3.4, 1.4, 3.6, 3, 2, 3.2, 3, 3.2, 4.6, 2.8, 4, 3, 3.6, 3.6, 3, 2.8, 3.4, 3, 2.6, 3.6, 3, 4.6, 3.2, 2.4, 2.6, 3, 3.2, 2.4, 3, 2.4, 5.2, 2, 4, 2.8, 3.2, 2.4, 4.4, 3, 4, 2.8, 4], s: [2.8, 2.6, 4, 2.4, 3.2, 5.8, 3, 2.6, 4.6, 2, 7.2, 2.6, 3.2, 3.4, 7.6, 9.8, 6.2, 3.8, 4, 3.8], a: [90, 0, 53, 43, 9.8, 0, 1.4, 22, 15, 40, 6.4, 6.4, 16, 18, 40, 46, 38, 7], d: [3.4, 0, 0.6, 1, 0, 0, 0, 0, 0, 0, 4.6, 2.8, 2.6, 0.6, 0, 2, 0, 1.8, 0], x: [1.6, 0, 0, 0.4, 0, 4, 2.2, 0, 0, 0.2, 0, 24, 12, 0, 2.4, 5.6, 0.2, 0, 0.4, 0.2, 24, 2.2, 0, 0, 12, 0, 0, 17, 0, 0, 0, 0], m: [15, 1, 9.2, 8.8, 20, 7.8, 9.4, 16, 6.2, 2.6, 0.8, 0.8, 1.2, 0.4, 0, 0, 0, 0, 0.8, 0.2] };
 })();

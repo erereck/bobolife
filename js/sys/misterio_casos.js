@@ -90,7 +90,7 @@ D.CASOS = [
   ] },
 // ----------------------------------------------------------------------
 { id: 'noel', i: '🎅', n: 'O Papai Noel do bairro', q: 'Quem é o Papai Noel do bairro?', quem: 'Quem se veste de Papai Noel', onde: 'no gorro que ficou para trás', min: 13, smin: 20,
-  abre: () => 'Um Papai Noel apareceu na rua no Natal, chamou cada criança pelo nome, entregou os presentes e foi embora a pé. Ninguém sabe quem é.',
+  abre: () => 'Um Papai Noel apareceu na rua no Natal, chamou cada criança pelo nome, entregou os presentes e foi embora a pé. A barba era boa demais para saber quem era.',
   inc: [
     () => 'O Papai Noel do bairro voltou. Deu uma bicicleta para a menina do 40 e um "juízo, hein" para o pai dela.',
     () => 'O Papai Noel do bairro veio de trenó este ano: um carrinho de mercado com pisca-pisca e uma buzina que não parava.',
@@ -115,7 +115,7 @@ D.CASOS = [
 // ----------------------------------------------------------------------
 { id: 'claudio', i: '🐈', n: 'Todo gato é Cláudio', ref: 'aquela história do Cláudio', q: 'Quem ensinou todos os gatos da rua a atender por Cláudio?', quem: 'Quem treina os gatos', onde: 'do lado do pote de ração',
   cond: G => !/^Cl[áa]udi/i.test(G.me.first), vet: /^Cl[áa]udi/i,
-  abre: () => 'Você chamou um gato da rua de Cláudio, de brincadeira. Vieram onze.',
+  abre: () => 'Você chamou um gato da rua de Cláudio, de brincadeira. Vieram todos os outros.',
   inc: [
     () => 'O gato da vizinha nova, que veio de outra cidade, já atende por Cláudio. Levou dois dias.',
     () => 'Teve vacinação de gatos na rua. Na planilha da veterinária: 23 Cláudios.',
@@ -331,11 +331,11 @@ D.CASOS = [
   ] },
 // ----------------------------------------------------------------------
 { id: 'estatua', i: '🗿', n: 'A estátua bem-vestida', q: 'Quem veste a estátua da praça?', quem: 'Quem veste a estátua', onde: 'no pedestal', kno: ['altura'],
-  abre: () => 'A estátua do fundador, na praça, apareceu de cachecol e gorro. Fazia frio mesmo. Ninguém viu quem vestiu.',
+  abre: () => 'A estátua do fundador, na praça, apareceu de cachecol e gorro. Fazia frio mesmo, e o cachecol era feito à mão.',
   inc: [
     () => 'A estátua da praça ganhou capa de chuva no primeiro pingo. O resto da praça se molhou.',
     () => 'A estátua da praça apareceu de terno no dia da eleição. Teve onze votos.',
-    () => 'Vestiram a estátua da praça de noiva. Três dias depois, de luto. A rua criou várias versões.',
+    () => 'Vestiram a estátua da praça de noiva. No fim da semana, de luto. A rua criou várias versões.',
     x => `A estátua da praça ficou de pijama e com um bilhete no peito: ${x.E('Folga.')}`,
     () => 'A estátua da praça apareceu com uma bolsa a tiracolo que combinava com o sapato. Uma revista ligou.',
     () => 'Um homem de fora riu do vestido da estátua da praça. A rua inteira olhou para ele até ele pedir desculpas à estátua.'
@@ -359,7 +359,7 @@ D.CASOS = [
   abre: () => 'O relógio da praça está sete minutos adiantado. A prefeitura acerta, e no dia seguinte são sete de novo. Exatamente sete.',
   inc: [
     () => 'Acertaram o relógio da praça com solenidade e banda. No dia seguinte, sete minutos adiantado. A banda não foi avisada.',
-    () => 'O relógio da praça continua sete minutos na frente. O bairro inteiro começou a chegar cedo nos lugares e não sabe o que fazer.',
+    () => 'O relógio da praça continua sete minutos na frente. O bairro começou a chegar cedo nos lugares e não sabe o que fazer.',
     () => 'Um relojoeiro famoso examinou o relógio da praça e disse que ele está certo. O bairro é que atrasou.',
     x => `Trancaram o relógio da praça. O cadeado apareceu aberto, limpo e com um recado: ${x.E('Sete.')}`,
     () => 'Por causa do relógio da praça, um casal perdeu o ônibus errado e pegou o certo. Eles mandam flores para o relógio.',
@@ -434,7 +434,7 @@ D.CASOS = [
 // ======================================================================
 D.EU = {
   cimento: { i: '🖐️', n: 'A mãozinha no cimento', q: 'De quem é a mãozinha no cimento da praça?', onde: 'do lado da marca', oque: 'deixou a mão no cimento',
-    abre: x => `A marca de uma mãozinha no cimento da praça virou atração. Dizem que dá sorte, e já tem fila. Do lado está riscado o ano: ${x.y}. Ninguém sabe de quem é.`,
+    abre: x => `A marca de uma mãozinha no cimento da praça virou atração. Dizem que dá sorte, e já tem fila. Do lado está riscado o ano: ${x.y}. De quem é a mão, cada um tem um palpite.`,
     upd: ['A prefeitura cercou a mãozinha da praça com corda vermelha e pôs um vigia. No fim do turno, ele também fez um pedido.', 'Um casal se casou em cima da mãozinha do cimento. O padre pediu, por favor, para ninguém pisar no dedão.', 'Uma especialista disse na TV que a mãozinha da praça era de "alguém com futuro". Não quis dizer qual.', 'Venderam chaveiro da mãozinha da praça na feira. Você comprou um. Achou caro.'],
     idc: x => `Mediram a palma: a mão é de uma criança de uns ${x.a} anos.`, mc: m => `A marca é de uma mão ${m}.`, foto: 'com a mão cheia de cimento e uma cara de quem não fez nada',
     conf: x => `Você pôs a mão em cima da marca, na frente da fila inteira. Não cabia mais, mas o dedinho torto era igual. A praça ficou muda. Aí um menino perguntou se você dava autógrafo.`,

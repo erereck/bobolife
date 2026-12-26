@@ -36,46 +36,47 @@ const LINES = {
   conjuge: (p, x) => (p.bond ?? 50) < 40
     ? x.pick(['Apareceu, recebeu os pêsames com cara de paisagem e foi embora antes do café.', 'Passou o velório perguntando onde estavam os documentos do carro.', 'Agradeceu a presença de todos, olhou o relógio e agradeceu de novo, mais rápido.', 'Escolheu a cadeira mais perto da porta. Perguntaram se precisava de alguma coisa. Pediu o recibo das flores.'])
     : x.pick(['Não soltou a sua mão nem por um minuto e ainda brigou com o florista pelo tom das rosas.', 'Chorou o velório inteiro e, entre um soluço e outro, contou para todo mundo que você roncava.', 'Usou o perfume que você mais gostava (e que ninguém mais aguentava).', `Ficou ${pg(p, 'sentado', 'sentada')} do seu lado, contando baixinho os capítulos da novela, como sempre.`, `Trocou a sua meia na última hora. A outra tinha um furo que só vocês ${x.dois(p)} conheciam.`, 'Disse a todo mundo que estava bem. Depois foi à copa e lavou a mesma xícara três vezes.', 'Pôs o casaco na cadeira do lado, para guardar lugar, por costume. Ninguém pediu para sentar.', 'Ajeitou o seu cabelo do jeito errado, de propósito, para ver se você reclamava.']),
-  mae: (p, x) => x.pick(['Levou o seu lanche favorito da época da escola e deixou do lado das flores.', `Mostrou para todo mundo a sua foto de bebê ${x.g('pelado', 'pelada')} na banheira. Todo mundo mesmo.`, 'Disse que mãe nenhuma devia passar por isso, e passou o velório inteiro arrumando a sua gola.', 'Corrigiu a data na placa, a flor do arranjo e a postura de dois parentes. Só depois sentou.', 'Trouxe um casaco seu. Disse que ali dentro fazia frio, e ninguém discutiu.', 'Recebeu cada pessoa pelo nome. No fim, chamou pelo seu, do jeito de chamar para jantar.']),
+  mae: (p, x) => x.pick(['Levou o seu lanche favorito da época da escola e deixou do lado das flores.', `Mostrou para todo mundo a sua foto de bebê ${x.g('pelado', 'pelada')} na banheira. Todo mundo mesmo.`, 'Disse que mãe nenhuma devia passar por isso, e passou o velório arrumando a sua gola.', 'Corrigiu a data na placa, a flor do arranjo e a postura de dois parentes. Só depois sentou.', 'Trouxe um casaco seu. Disse que ali dentro fazia frio, e ninguém discutiu.', 'Recebeu cada pessoa pelo nome. No fim, chamou pelo seu, do jeito de chamar para jantar.']),
   pai: (p, x) => x.pick(['Ficou firme o velório inteiro e desabou na hora de assinar o livro de presença.', 'Contou pela décima vez a história do seu primeiro tombo de bicicleta. Todo mundo riu na hora certa.', 'Ficou na porta cumprimentando cada um, do jeito que fazia nas suas festas de aniversário.', 'Foi ver se o carro estava bem estacionado. Foi quatro vezes.', 'Apertou a mão de cada pessoa com força demais. Ninguém comentou.', 'Calçou com um papel dobrado a cadeira que balançava. Era o que dava para consertar.']),
   filho: (p, x) => p.age < 12
     ? x.pick(['Perguntou se você ia virar estrela. Todo mundo disse que sim.', `Deixou um desenho seu, de capa de ${x.g('super-herói', 'super-heroína')}, em cima do caixão.`, 'Quis saber a que horas você ia acordar. Um adulto precisou ir lá fora.', 'Contou os bancos, as velas e os sapatos pretos. Deu quarenta e um, e foi te contar.'])
     : p.age < 18 ? x.pick([`Fingiu que estava tudo bem e foi chorar ${pg(p, 'escondido', 'escondida')} no banheiro.`, 'Ficou de capuz a cerimônia inteira. No fim, leu três linhas no celular e não conseguiu ler a quarta.'])
     : (p.bond ?? 50) < 35 ? x.pick(['Veio, mas passou boa parte do tempo no estacionamento, atendendo ligação.', 'Chegou no finalzinho, com cara de quem queria ter vindo antes. Muito antes.', 'Ficou no fundo, de braços cruzados. Levou uma flor para casa e não contou para ninguém.', 'Deu a mão para todo mundo. Na sua vez, não soube o que fazer com a mão.'])
-    : x.pick(['Chegou direto do aeroporto, de mala e tudo, e foi abraçar o caixão.', 'Fez a playlist do velório: abriu com sofrência e fechou com axé, como você pediu.', 'Passou a noite mostrando as suas fotos antigas no celular para quem quisesse (e para quem não quisesse).', `Herdou a sua mania de chegar cedo: foi ${pg(p, 'o primeiro', 'a primeira')} a chegar e ${pg(p, 'o último', 'a última')} a sair.`, 'Achou no bolso do seu casaco uma lista de mercado. Leu até o fim. Faltava comprar alho.', 'Contou a mesma história três vezes, cada vez mais comprida. Era assim que você contava.', 'Trouxe a garrafa térmica e serviu café para a família inteira. Ficou fraco, igual ao seu.', 'Desligou o celular na entrada e só lembrou de ligar no dia seguinte.']),
+    : x.pick(['Chegou direto do aeroporto, de mala e tudo, e foi abraçar o caixão.', 'Fez a playlist do velório: abriu com sofrência e fechou com axé, como você pediu.', 'Passou a noite mostrando as suas fotos antigas no celular para quem quisesse (e para quem não quisesse).', `Herdou a sua mania de chegar cedo: foi ${pg(p, 'o primeiro', 'a primeira')} a chegar e ${pg(p, 'o último', 'a última')} a sair.`, 'Achou no bolso do seu casaco uma lista de mercado. Leu até o fim. Faltava comprar alho.', 'Contou a mesma história três vezes, cada vez mais comprida. Era assim que você contava.', 'Trouxe a garrafa térmica e serviu café para a família inteira. Ficou fraco, igual ao seu.', 'Desligou o celular na entrada e só lembrou de ligar no dia seguinte.', 'Foi pagar o estacionamento com o dinheiro que você deixava no porta-luvas. Faltou uma moeda. Você sabia que faltava.', 'Vestiu um casaco seu. A manga estava dobrada do jeito que você dobrava, e assim ficou.', `Decorou o discurso, subiu e só disse “obrigad${pg(p, 'o', 'a')} por terem vindo”. Era a primeira linha.`, 'Atendeu o telefone da casa a manhã toda. Disse “não, foi engano” para uma pessoa só.', 'Consertou a torneira do banheiro do velório. Disse que você não ia deixar aquilo pingando.']),
   neto: (p, x) => p.age < 13
     ? x.pick([`Desenhou você de ${x.g('super-herói', 'super-heroína')} e colocou o desenho em cima do caixão.`, 'Perguntou se no céu tem Wi-Fi. Ninguém soube responder.', 'Pôs uma bala no seu bolso, "para o caminho".', 'Quis saber quem ia contar as histórias agora. Os adultos olharam para o chão.'])
-    : p.age < 18 ? x.pick(['Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.', `Tirou o fone de ouvido pela primeira vez no ano e ficou ${pg(p, 'quietinho', 'quietinha')} o velório inteiro.`, 'Escreveu o seu nome na sola do tênis. Disse que assim você ia junto.', 'Mostrou para os outros o último áudio que você mandou: quarenta segundos de silêncio e um "como desliga isso?".'])
+    : p.age < 18 ? x.pick(['Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.', `Tirou o fone de ouvido pela primeira vez no ano e ficou ${pg(p, 'quietinho', 'quietinha')} do começo ao fim.`, 'Escreveu o seu nome na sola do tênis. Disse que assim você ia junto.', 'Mostrou para os outros o último áudio que você mandou: quarenta segundos de silêncio e um "como desliga isso?".'])
     : x.pick(['Contou que aprendeu a dirigir com você, e que até hoje não superou o trauma.', 'Lembrou das balas que você escondia no bolso para dar escondido dos pais, e chorou rindo.', 'Veio com o relógio que ganhou de você. Não funciona há anos. Veio com ele mesmo assim.', 'Repetiu um conselho seu para quem perguntou. Era péssimo, e todo mundo anotou.']),
   avo: (p, x) => x.pick([`Disse para todo mundo que você era ${x.g('o neto preferido', 'a neta preferida')}. Na frente dos outros netos.`, 'Disse que não era para ser nessa ordem, e ficou segurando a sua foto o tempo todo.', 'Levou um pote de doce, porque nunca soube te visitar de mão vazia.', 'Contou o dia em que você nasceu, com a hora, a chuva e o nome da enfermeira.']),
   irmao: (p, x) => {
-    const a = ['Lembrou das brigas pelo controle remoto e riu chorando.', 'Chegou com um pote de feijão, porque alguém precisava comer. Ninguém comeu. Todo mundo levou um pouco.', `Corrigiu três datas no discurso dos outros. Estava ${pg(p, 'certo', 'certa')} nas três.`, 'Ficou olhando a sua foto e disse baixinho a frase que diziam em casa na hora de dormir.', `Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês ${x.dois(p)}.`, 'Chamou você pelo apelido de casa, aquele que era segredo. Agora o velório inteiro sabe.', 'Sentou do lado esquerdo, como no banco de trás do carro. O direito sempre foi o seu.', 'Devolveu um brinquedo que sempre jurou não ter pegado.', `Riu na hora errada, de uma coisa que só vocês ${x.dois(p)} tinham visto. Explicou. Ninguém mais achou graça.`, 'Achou uma vírgula errada na coroa de flores e não sossegou até trocarem.'];
+    if (p.rlHalf || p.achado) return x.pick([`Chegou cedo e ficou perto das fotos antigas, conhecendo você de novo.`, 'Contou do dia em que vocês se encontraram, com hora, mesa e o que cada um pediu.', `Uma tia olhou para ${pg(p, 'ele', 'ela')} e depois para a sua foto. Ninguém precisou apresentar.`]);
+    const a = ['Lembrou das brigas pelo controle remoto e riu com o lenço na mão.', 'Chegou com um pote de feijão, porque alguém precisava comer. O pote saiu de lá vazio, em outros potes.', `Corrigiu as datas no discurso dos outros. Estava ${pg(p, 'certo', 'certa')} em todas.`, 'Ficou olhando a sua foto e disse baixinho a frase que diziam em casa na hora de dormir.', `Ficou na porta recebendo as pessoas como se fosse uma festa de aniversário de vocês ${x.dois(p)}.`, 'Chamou você pelo apelido de casa, aquele que era segredo. Agora o velório todo sabe.', 'Sentou do lado esquerdo, como no banco de trás do carro. O direito sempre foi o seu.', 'Devolveu um brinquedo que sempre jurou não ter pegado.', `Riu na hora errada, de uma coisa que só vocês ${x.dois(p)} tinham visto. Explicou, e a graça não resistiu à explicação.`, 'Achou uma vírgula errada na coroa de flores e não sossegou até trocarem.'];
     // o vaso: só quem cresceu junto (meio-irmão descoberto depois não conta), num ano em que os dois já tinham nascido
     const vy = x.vaso(p);
     if (!p.rlHalf && vy) a.splice(1, 0, `Confessou, enfim, que foi ${pg(p, 'ele', 'ela')} quem quebrou o vaso da sala em ${vy}.`);
     return x.pick(a);
   },
   melhoramigo: (p, x) => x.pick(['Contou a história mais constrangedora da sua vida, e o velório inteiro gargalhou.', 'Trouxe um pastel de feira e deixou do lado das flores, "para a viagem".', 'Leu em voz alta as mensagens mais antigas de vocês no ZapZap. Algumas foram censuradas.', `Chegou ${pg(p, 'atrasado', 'atrasada')}. Você sempre marcava meia hora antes por causa disso.`, 'Pagou uma aposta antiga: deixou duas notas dobradas ao lado das flores.', 'Ficou até fecharem a porta. Depois ficou mais um pouco, do lado de fora.']),
-  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', `Assinou o livro de presença com uma piada interna que só vocês ${x.dois(p)} entendiam.`, 'Trouxe o violão e tocou aquela música desafinada de sempre. Ninguém teve coragem de pedir para parar.', 'Trouxe uma coisa que você emprestou há anos e pediu desculpa pela demora.', 'Sentou na sua cadeira de sempre, percebeu, levantou, e depois sentou de novo.', 'Mandou uma mensagem para o seu número, só para ver aparecer um risquinho.', 'Veio com a camisa do avesso. Disse que você teria sido a primeira pessoa a avisar.', 'Contou uma piada sua na fila do café. Errou o final, como você.', 'Discutiu com outra pessoa quem te conhecia há mais tempo. Perdeu por três meses.', 'Perguntou baixinho se podia levar uma foto. Levou a pior, que era a melhor.', `Disse "a gente se fala", por costume, e ficou ${pg(p, 'parado', 'parada')} um tempo.`, 'Foi embora e voltou, porque tinha esquecido o guarda-chuva. Não estava chovendo.']),
-  namorado: (p, x) => x.pick(['Chorou muito, mas antes postou uma foto de vocês com uma legenda enorme.', 'Usou o seu moletom o velório inteiro e não pretende devolver.', 'Trouxe na carteira o ingresso do primeiro cinema de vocês. Já não dava para ler nada, e leu em voz alta.', 'Conheceu metade da sua família ali, de uma vez. Decorou o nome de todo mundo.']),
+  amigo: (p, x) => x.pick(['Veio de bermuda, porque "você ia achar graça".', `Assinou o livro de presença com uma piada interna que só vocês ${x.dois(p)} entendiam.`, 'Trouxe o violão e tocou aquela música desafinada de sempre. Tocou inteira, com o bis que não foi pedido.', 'Trouxe uma coisa que você emprestou há anos e pediu desculpa pela demora.', 'Sentou na sua cadeira de sempre, percebeu, levantou, e depois sentou de novo.', 'Mandou uma mensagem para o seu número, só para ver aparecer um risquinho.', 'Veio com a camisa do avesso. Disse que você teria sido a primeira pessoa a avisar.', 'Contou uma piada sua na fila do café. Errou o final, como você.', 'Discutiu com outra pessoa quem te conhecia há mais tempo. Perdeu por uma festa junina.', 'Perguntou baixinho se podia levar uma foto. Levou a pior, que era a melhor.', `Disse "a gente se fala", por costume, e ficou ${pg(p, 'parado', 'parada')} um tempo.`, 'Foi embora e voltou, porque tinha esquecido a sacola do mercado. Aproveitou e ficou mais um pouco.']),
+  namorado: (p, x) => x.pick(['Chorou muito, mas antes postou uma foto de vocês com uma legenda enorme.', 'Usou o seu moletom no velório e não pretende devolver.', 'Trouxe na carteira o ingresso do primeiro cinema de vocês. Já não dava para ler nada, e leu em voz alta.', 'Conheceu metade da sua família ali, de uma vez. Decorou o nome de todo mundo.']),
   noivo: (p, x) => x.pick(['Ainda usava a aliança de noivado e disse que o "sim" continua valendo.', 'Trouxe a lista de convidados do casamento. Estavam quase todos ali.']),
   ex: (p, x) => x.pick(['Apareceu de óculos escuros, ficou cinco minutos e foi embora sem falar com ninguém.', 'Mandou uma coroa de flores escrito "Sem ressentimentos (quase)".', 'Sentou no fundo e chorou mais do que gostaria de admitir.', 'Disse que só estava passando. O lugar não fica no caminho de nada.', 'Elogiou você por dois minutos e corrigiu por quinze.', 'Devolveu um livro seu, com o marcador na página de quando vocês terminaram.']),
   amante: (p, x) => x.pick(['Ficou no fundo, de óculos escuros e chapéu. A família ainda está tentando descobrir quem era.', 'Assinou o livro de presença com letra ilegível, de propósito. Três pessoas já tentaram ler.']),
   tio: (p, x) => x.pick(['Perguntou para todo mundo se você "deixou alguma coisa".', 'Cochilou na cadeira e roncou bem na hora da oração.', `Contou para cada um que chegava que já te carregou no colo. A cada vez, você ficava mais ${x.g('pesado', 'pesada')}.`, 'Chegou com um maço de cartões de visita e voltou sem nenhum.']),
   primo: (p, x) => x.pick(['Perguntou do testamento antes mesmo de dar os pêsames.', 'Trouxe a família inteira e ainda levou docinho para casa num guardanapo.', 'Tirou uma foto da família reunida. Fazia onze anos que ninguém conseguia.', 'Mostrou a cicatriz do tombo de bicicleta. Quem estava pedalando era você.']),
   sobrinho: (p, x) => x.pick(['Lembrou que você dava as melhores mesadas, escondido dos pais.', `Contou que você foi ${x.g('o tio', 'a tia')} que ensinou todos os palavrões que ${pg(p, 'ele', 'ela')} sabe.`, 'Imitou a sua risada para quem não conhecia. Ficou tão igual que a sala parou.', `Disse que você nunca acertou a idade ${pg(p, 'dele', 'dela')}, mas nunca errou o presente.`]),
-  cunhado: (p, x) => x.pick(['Comentou o preço do caixão em voz alta. Duas vezes.', 'Ficou responsável pelo café e errou a mão no açúcar, como em todo almoço de família.', 'Estacionou fechando três carros. Foi o nome mais chamado da cerimônia.', 'Contou que te ensinou a fazer churrasco. Não foi bem assim, e ninguém quis corrigir na hora.']),
+  cunhado: (p, x) => x.pick(['Perguntou o preço do caixão e se dividia.', 'Ficou responsável pelo café e errou a mão no açúcar, como em todo almoço de família.', 'Estacionou fechando a garagem da funerária. Foi o nome mais chamado da cerimônia.', 'Contou que te ensinou a fazer churrasco. Não foi bem assim, mas não era dia de corrigir.']),
   sogro: (p, x) => x.pick(['Chorou mais que todo mundo. Ninguém esperava, muito menos você.', 'Admitiu, finalmente, que você era uma boa escolha. Tarde, mas admitiu.', 'Chamou você pelo nome certo. Em todos esses anos, foi a primeira vez.', 'Levou um prato coberto com um pano, do jeito que mandava para você aos domingos.']),
   inimigo: (p, x) => x.pick(['Veio conferir pessoalmente. Saiu com uma cara estranha, quase de saudade.', 'Mandou flores. As mais baratas da floricultura, mas mandou.', 'Ficou três minutos. Tirou o chapéu nos três.', 'Leu as faixas das coroas, uma por uma, procurando uma indireta. Não achou e foi embora sem jeito.']),
   chefe: (p, x) => x.pick(['Perguntou se você tinha deixado a senha do computador anotada em algum lugar.', `Fez um discurso curto, chamou você de "colaborador${x.g('', 'a')} exemplar" e errou o seu sobrenome.`, 'Disse que você fazia falta na equipe e quis saber, baixinho, onde ficava a pasta azul.', 'Abonou o dia de quem veio. Descontou a hora do almoço.']),
   colega: (p, x) => x.pick(['Veio pelo café, ficou pelo pão de queijo e saiu falando bem de você.', (p.met || 0) >= 18 && (B.G.jobsHad || []).length ? `Contou que você salvou o emprego ${pg(p, 'dele', 'dela')} numa sexta-feira às 17h59.` : 'Contou que você emprestou uma caneta e nunca pediu de volta. Trouxe a caneta.', 'Disse que o seu lugar continua vazio, e que ninguém combinou isso.', 'Veio com mais três que a família não conhecia. Os três sabiam histórias suas.']),
-  enteado: (p, x) => x.pick([`Disse que você foi mais ${x.g('pai', 'mãe')} do que muita gente.`, 'Avisou na porta que era da família. Ninguém tinha perguntado.']),
+  enteado: (p, x) => x.pick([`Disse que você foi mais ${x.g('pai', 'mãe')} do que muita gente.`, 'Avisou na porta que era da família. E disse de novo, por garantia.']),
   padrasto: (p, x) => x.pick([`Ficou num cantinho, ${pg(p, 'emocionado', 'emocionada')}, segurando um lenço que já não dava conta.`, 'Sentou na última fila. Foram buscar e puseram na primeira.']),
   conhecido: (p, x) => x.turma(p) ? LINES.amigo(p, x) : (p.bond ?? 50) >= 50 ? x.pick(['Fazia tempo que vocês não se viam. Ficou até o fim e ajudou a guardar as cadeiras.', 'Contou uma história sua que nem a família conhecia. Duas pessoas anotaram.', 'Disse que vinha só por cinco minutos. Foi quem apagou a luz.', 'Trouxe uma foto em que você aparece no fundo. É a melhor foto que existe de você.', 'Falou pouco. Lavou a louça do café inteira.', 'Disse que te devia um favor. Não contou qual, e não parecia pequeno.']) : x.pick(['Ninguém sabe direito de onde conhecia você, mas comeu muito bem e se emocionou de verdade.', 'Entrou no velório errado. Quando percebeu, já tinha chorado, e ficou.']),
   pet: (p, x) => {
     const sp = String(p.species || '');
     if (sp === 'Cachorro') return x.pick([`Ficou ${pg(p, 'deitado', 'deitada')} ao lado do caixão, com o focinho em cima do seu sapato.`, 'Não saiu do lado do caixão nem para comer. Nem para comer picanha.', 'Ouviu alguém chegar e correu até a porta. Voltou devagar.', 'Dormiu em cima do seu casaco e não deixou ninguém guardar.']);
-    if (sp === 'Gato') return x.pick(['Fingiu indiferença o velório inteiro. Depois, foi dormir em cima do seu travesseiro.', 'Subiu na única cadeira vazia e ficou olhando para a porta até o fim.']);
+    if (sp === 'Gato') return x.pick(['Fingiu indiferença no velório. Depois, foi dormir em cima do seu travesseiro.', 'Subiu na única cadeira vazia e ficou olhando para a porta até o fim.']);
     if (sp === 'Papagaio') return x.pick(['Repetiu o seu bordão favorito bem na hora mais silenciosa da cerimônia.', 'Chamou o seu nome duas vezes. Depois esperou.']);
     return x.pick(['Não saiu de perto do caixão nem para comer.', 'Não quis comer. Às seis, que era a hora de vocês, olhou para a porta.']);
   }
@@ -84,6 +85,7 @@ LINES.excon = LINES.ex;
 ['conjuge', 'noivo', 'namorado'].forEach(k => { const f0 = LINES[k]; LINES[k] = (p, x) => (B.sys.casal && B.sys.casal.velorio && B.sys.casal.velorio(p)) || f0(p, x); }); // a mania do casal (casal.js)
 const lineFor = (p, x) => {
   if (p.rel !== 'pet' && p.age < 4) return x.pick([`Ainda ${pg(p, 'pequenininho', 'pequenininha')}, passou a cerimônia no colo de alguém, sem entender nada. Às vezes, isso é uma bênção.`, 'Dormiu a cerimônia inteira e acordou rindo para todo mundo. Fez mais bem do que qualquer discurso.']);
+  { const a = B.sys.aventura && B.sys.aventura.presente && B.sys.aventura.presente(p); if (a) return a; } // quem viveu uma grande aventura com você (aventura.js)
   const f = LINES[p.rel];
   return f ? f(p, x) : 'Veio, abraçou todo mundo e ficou até o fim.';
 };
@@ -92,7 +94,7 @@ const lineFor = (p, x) => {
 // o discurso
 // ======================================================================
 const BORING = /^(Nasceu|Fez 18|Deu os primeiros|Primeira palavra|Aprendeu a andar|Sonho:|Assumiu o legado|Recebeu a poupança)/;
-const YOU = /\b(te|você|Você|seu|sua|teu|tua|contigo)\b/;
+const YOU = /(?:^|[^\wÀ-ÿ])(te|[Vv]ocê|seu|sua|teu|tua|contigo)(?![\wÀ-ÿ])/;
 const VERB = /^(Fez|Foi|Teve|Viu|Deu|Disse|Trouxe|Pôs|Quis|Veio|Esteve|[A-ZÀ-Ý][a-zà-ÿ]+(ou|eu|iu)|[A-ZÀ-Ý][a-zà-ÿ]+-se)(\s|$)/;
 const ICW = { '🏆': 10, '🇧🇷': 10, '🦄': 9, '💰': 8, '🍀': 8, '🚀': 8, '🎬': 8, '🏛️': 8, '🥇': 8, '🎯': 8, '🌠': 8, '💯': 8, '🎸': 7, '🎶': 7, '📺': 7, '🌟': 7, '⚽': 6, '💒': 6, '💡': 6, '📹': 6, '📈': 5, '🎓': 5, '⭐': 5, '👶': 4, '✈️': 4, '💍': 4, '🔑': 4 };
 const bestMoment = (G, R, sp) => {
@@ -108,18 +110,20 @@ const tribute = (G, x, sp) => {
   if (/Bilionári|Magnata|Milionári/.test(mn)) add(3, `${F} podia comprar quase tudo. Mas o que mais gostava era de pastel de feira com caldo de cana.`);
   if (/^Presidente/.test(mn)) add(4, 'Governou o país inteiro, mas nunca conseguiu governar o grupo da família no zap.');
   else if (/^Polític/.test(mn)) add(3, 'Prometeu asfaltar a rua e, no fim, asfaltou quase metade. Para quem é da política, isso é muito.');
-  if (/^Sant/.test(mn) || G.karma >= 85) add(3, `Nunca deixou ninguém sem ajuda, sem carona ou sem marmita. O céu ganhou ${x.g('um voluntário', 'uma voluntária')} de primeira.`);
+  if (/^Sant/.test(mn) || G.karma >= 85) add(3, `Nunca deixou ninguém sem ajuda, sem carona ou sem marmita. O céu ganhou ${x.g('um voluntário', 'uma voluntária')} de primeira.`), add(2, `Descobri hoje que ${F} pagava a farmácia de duas pessoas desta sala. Não vou dizer quais. As duas estão chorando.`);
   if (/^Vil/.test(mn) || G.karma <= 15) add(3, `Não vou mentir: ${F} não era fácil. Mas era ${x.g('nosso', 'nossa')}.`);
   if (/Celebridade|Estrela|Hollywood|Boboywood|BBB/.test(mn)) add(3, `Para o mundo, ${F} era uma estrela. Para a gente, era quem sempre esquecia o guarda-chuva na casa dos outros.`);
   if (/Criminos|Ex-detent|Fugitiv|Chef/.test(mn)) add(3, `${F} errou, pagou e às vezes errou de novo. Mas nunca faltou a um aniversário da família.`);
-  if (/do mundo|^Jogador/.test(mn)) add(3, 'Fez o país inteiro gritar gol. Em casa, gritava mesmo era com o juiz da TV.');
+  if (/do mundo|^Jogador|^Craque/.test(mn)) add(3, 'Fez o país inteiro gritar gol. Em casa, gritava mesmo era com o juiz da TV.');
   if (/^Gênio/.test(mn)) add(3, 'Era a pessoa mais inteligente que eu conheci, e mesmo assim não conseguia abrir um pote de palmito.');
   if (/numerosa/.test(mn)) add(3, `Criou ${kidsN} filhos e ainda achava tempo para dar bronca nos filhos dos vizinhos.`);
   if (/^Romântic/.test(mn)) add(3, 'Amou muito, e casou quase tanto quanto amou.');
   if (/^Viajante/.test(mn)) add(3, 'Conheceu meio mundo e voltava sempre dizendo que comida boa mesmo era a de casa.');
-  if (/^Workaholic/.test(mn)) add(3, 'Trabalhou a vida inteira. Hoje, pela primeira vez, tirou folga sem pedir para ninguém.');
+  if (/^Workaholic/.test(mn)) add(3, 'Trabalhou a vida inteira. Hoje, pela primeira vez, tirou folga sem pedir para ninguém.'), add(2, `${F} atendia o telefone do trabalho no meio do almoço, do cinema e do meu aniversário. Hoje tocou duas vezes. Deixei tocar.`);
   if (/^Centenári/.test(mn)) add(4, `Viveu ${age} anos e reclamou de todos eles, sempre com razão e sempre com graça.`);
   if (/Partiu cedo/.test(mn)) add(4, 'Foi pouco tempo, mas foi o suficiente para encher a nossa vida de bagunça boa.');
+  if (/^Comediante/.test(mn)) add(5, 'Passou anos contando a família no microfone. Hoje o microfone é nosso, e ninguém aqui sabe fazer a pausa.');
+  if (/de circo$/.test(mn)) add(5, 'Dizia que o segredo era desmontar a lona sem olhar para trás. A gente está olhando.');
   if (/^Astronauta/.test(mn)) add(3, 'Foi ao espaço e voltou. Desta vez, foi mais longe ainda.');
   if (/^Sortud/.test(mn)) add(3, 'Ganhou na loteria e, mesmo assim, continuou pedindo desconto na feira.');
   if (/^Vagabund/.test(mn)) add(3, `${F} nunca correu atrás de nada. Mas, quando alguém precisava, ${x.g('ele', 'ela')} estava lá. Geralmente no sofá.`);
@@ -128,17 +132,30 @@ const tribute = (G, x, sp) => {
     const dd = G.dream && B.sys.dreams && B.sys.dreams.def ? B.sys.dreams.def(G.dream) : null;
     if (dd && G.dreamDone) add(3, `Sonhou em ${lcw(ga(G, dd.n))} e conseguiu. Quantos de nós podem dizer isso?`);
   } catch (e) { }
+  { const a = B.sys.aventura && B.sys.aventura.velorio && B.sys.aventura.velorio(G); if (a) add(5, a); } // a história que ninguém aguentava mais ouvir (aventura.js)
   const m = bestMoment(G, x.R, sp);
   // "Formou-se no Ensino Médio" → "o dia em que Ana se formou no Ensino Médio"
   if (m) add(3, `Nunca vou esquecer o dia em que ${F} ${lcw(String(m.t).replace(/[.!]+$/, '')).replace(/^(\S+)-se\b/, 'se $1')}.`);
-  const prof = age >= 35 ? profOf(G) : null;
+  const po = G.career && G.career.pol, prof = age >= 35 && !(po && po.terms && po.terms < 3 && (po.office || (po.endY || 0) >= G.year - 1)) && !(G.job && (G.job.yrs || 0) < 5) ? profOf(G) : null; // "por muitos anos" só para quem ficou muitos anos
   if (prof) add(2, `Foi ${lcw(prof)} por muitos anos e nunca reclamou. Mentira: reclamava todo santo dia, mas ia.`);
   if (sp && sp.rel === 'filho') add(2, 'Me ensinou a andar de bicicleta, a pedir desculpa e a nunca, jamais, sair de casa sem casaco.');
+  if (prof) add(1, `Foi ${lcw(prof)} por muitos anos. Até hoje não entendi direito o que fazia, e agora ficou tarde para perguntar.`);
+  if (sp && sp.rel === 'filho' && sp.age >= 25 && age >= 65) {
+    add(1, `Me ensinou a atravessar a rua segurando a minha mão. Outro dia eu atravessei segurando a ${x.g('dele', 'dela')}.`);
+    add(1, 'Ligava todo domingo para perguntar se eu tinha comido. Eu tinha. Eu dizia que não, para a conversa durar.');
+  }
+  if (age >= 25) {
+    add(1, `Toda vez que eu saía, ${F} dizia “avisa quando chegar”. Hoje quem tem que avisar é ${x.g('ele', 'ela')}.`);
+    add(1, `${F} contava a mesma história todo ano, e todo ano ela melhorava um pouco. Este ano quem conta sou eu. Vai sair pior.`);
+    add(1, `${F} me devia dinheiro. Estou aqui para dizer que está perdoad${o}. Era pouco.`);
+    add(1, `${F} tinha um jeito de dizer “depois a gente vê”. A gente nunca viu, e ficou tudo certo.`);
+  }
+  add(1, 'Escrevi frente e verso e vou ler só a última linha: “e sempre repetia o prato”.');
   add(1, `${F} viveu do jeito que quis: meio bob${o}, muito intens${o} e sempre atrasad${o} para o almoço.`);
   add(1, 'A gente vai sentir falta até das suas manias. Principalmente das suas manias.');
   add(1, `Valeu por tudo, ${F}. Inclusive pelas piadas ruins.`);
   add(1, `${F} pediu que ninguém falasse muito. Então é isso: já está fazendo falta.`);
-  add(1, `${F} chegava avisando que não ia demorar e era ${x.g('o último', 'a última')} a sair. Desta vez, cumpriu.`);
+  add(1, `${F} chegava avisando que não ia demorar e era ${x.g('o último', 'a última')} a sair. Desta vez, saiu antes de todo mundo.`);
   add(1, `Perguntei por aí o que dizer de ${F}. Cada pessoa contou uma história diferente, e todas acabavam em risada.`);
   let r = x.R() * T.reduce((s, t) => s + t.w, 0);
   for (const t of T) { r -= t.w; if (r <= 0) return t.t; }
@@ -149,7 +166,7 @@ const tribute = (G, x, sp) => {
 // monta o velório (determinístico por vida: redesenhar não muda nada)
 // ======================================================================
 const semSalao = (G, l) => { let p = true; try { p = B.sys.home.predio(G); } catch (e) { } return p ? l : l.filter(s => !/salão de festas do prédio/.test(s)); };
-const PLACES = ['na capela do bairro, com café ralo e bolacha de maisena', 'no salão de festas do prédio, com pão de queijo liberado', 'no clube do bairro, logo depois do bingo', 'na casa da família (favor tirar o sapato)', 'na igrejinha da esquina, com o coral desafinado da paróquia', 'na biblioteca do bairro, onde todo mundo falou baixo sem ninguém pedir', 'no quintal da família, debaixo de um toldo de festa', 'na quadra do bairro, com a rede de vôlei recolhida às pressas', 'na funerária da avenida, sala 2, com o ar-condicionado forte demais', 'no salão da associação do bairro, com cadeiras emprestadas de três bares'];
+const PLACES = ['na capela do bairro, com café ralo e bolacha de maisena', 'no salão de festas do prédio, com pão de queijo liberado', 'no clube do bairro, logo depois do bingo', 'na casa da família (favor tirar o sapato)', 'na igrejinha da esquina, com o coral desafinado da paróquia', 'na biblioteca do bairro, onde todo mundo falou baixo sem ninguém pedir', 'no quintal da família, debaixo de um toldo de festa', 'na quadra do bairro, com a rede de vôlei recolhida às pressas', 'na funerária da avenida, sala 2, com o ar-condicionado forte demais', 'no salão da associação do bairro, com cadeiras emprestadas do bar da frente'];
 FN.semSalao = semSalao;
 FN.build = (G = B.G) => {
   const me = G.me, F = me.first, fem = me.g === 'f', age = me.age, fame = G.fame || 0, cpi = G.cpi || 1;
@@ -205,14 +222,15 @@ FN.build = (G = B.G) => {
     else if (age < 90) { more += 2 + Math.floor(R() * 8); kinds.push('vizinhos'); }
     else kinds.push('os netos dos amigos que já tinham partido antes');
     if (G.job || (G.jobsHad || []).length) { more += 2 + Math.floor(R() * 10); kinds.push('colegas de trabalho'); }
-    if ((G.karma ?? 50) >= 75) { more += 10 + Math.floor(R() * 40); kinds.push('gente que você ajudou um dia e nunca esqueceu'); }
+    if (G.cx && (G.cx.df || G.cx.dn || G.cx.yt >= 3)) { more += 9; kinds.push('a gente do circo, que veio de trailer e ocupou a rua inteira'); }
+    if ((G.karma ?? 50) >= 75) { more += 10 + Math.floor(R() * 40); kinds.push(x.pick(['gente que você ajudou um dia e nunca esqueceu', 'gente que veio devolver um favor', 'pessoas que você ajudou e que a família não conhecia', 'gente que contou, na fila do café, o que você tinha feito por ela'])); }
     if (fame >= 25) {
       more += Math.round(B.fameAudience(fame) * 0.002);
       kinds.push(fame >= 80 ? 'milhares de fãs' : fame >= 50 ? 'fãs com cartazes' : 'curiosos que te conheciam da internet');
       tail = fame >= 80 ? ' Do lado de fora, três drones da imprensa e um vendedor de pipoca.' : fame >= 50 ? ' Na porta, um repórter da TV entrevistava quem saía.' : '';
     }
     if ((G.record || []).length >= 2) kinds.push('um delegado que veio "só para garantir"');
-    moreTxt = (more > 0 ? `E mais ${more === 1 ? '1 pessoa' : B.num(more) + ' pessoas'}, entre ${joinE(kinds)}.` : `Entre os presentes, ${joinE(kinds)}.`) + tail;
+    moreTxt = (more > 0 ? more < 5 ? `E mais ${more === 1 ? '1 pessoa' : B.num(more) + ' pessoas'}, entre ${joinE(kinds)}.` : x.pick([`E mais ${B.num(more)} pessoas, entre ${joinE(kinds)}.`, `No livro de presença ficaram mais ${B.num(more)} nomes: ${joinE(kinds)}.`, `Faltou cadeira para outras ${B.num(more)} pessoas: ${joinE(kinds)}.`, `O café foi feito para vinte. Vieram mais ${B.num(more)} pessoas: ${joinE(kinds)}.`]) : `Entre os presentes, ${joinE(kinds)}.`) + tail;
   }
 
   // discurso
@@ -230,12 +248,12 @@ FN.build = (G = B.G) => {
   const heir = G.flags && G.flags.heir;
   if (heir === 'gato') {
     const cat = npcs.find(p => p.alive && p.rel === 'pet' && p.species === 'Gato');
-    notes.push(`📜 O testamento foi lido em voz alta: ${kidsBig[0] ? 'metade de tudo' : 'tudo'} fica para ${cat ? `${cat.first}, ${pg(cat, 'o gato', 'a gata')} da casa` : 'um gato'}. ${kidsBig[0] ? `${kidsBig[0].first} pediu para lerem de novo.` : 'Ninguém pediu para lerem de novo.'} ${cat ? pg(cat, 'O gato', 'A gata') : 'O gato'} bocejou.`);
+    notes.push(`📜 O testamento foi lido: ${kidsBig[0] ? 'metade de tudo' : 'tudo'} fica para ${cat ? `${cat.first}, ${pg(cat, 'o gato', 'a gata')} da casa` : 'um gato'}. ${kidsBig[0] ? `${kidsBig[0].first} pediu para lerem de novo.` : 'Uma leitura só já foi suficiente.'} ${cat ? pg(cat, 'O gato', 'A gata') : 'O gato'} bocejou.`);
   } else if (heir) {
     const h = npcs.find(p => p.id === heir);
     if (h && h.alive) {
       const others = kidsBig.filter(p => p.id !== h.id);
-      notes.push(`📜 O testamento foi lido: ${relTxt(h)} fica com ${others.length ? 'a metade que a lei deixa escolher, além da própria parte' : 'tudo'}. ${others.length ? `${others[0].first} saiu sem se despedir do caixão.` : 'Ninguém se surpreendeu.'}`);
+      notes.push(`📜 O testamento foi lido: ${relTxt(h)} fica com ${others.length ? 'a metade que a lei deixa escolher, além da própria parte' : 'tudo'}. ${others.length ? `${others[0].first} saiu sem se despedir do caixão.` : 'O resto foi sem surpresa.'}`);
     } else notes.push('📜 O testamento deixava tudo para alguém que já tinha partido. O advogado coçou a cabeça, pediu mais um café e dividiu tudo como manda a lei.');
   } else if (kidsBig.length >= 2 && nw / cpi >= 400000) {
     const [a, b, c] = B.shuffle(kidsBig);
@@ -243,11 +261,18 @@ FN.build = (G = B.G) => {
     const W0 = (G.heirTo && typeof G.heirTo === 'object') ? G.heirTo : {};
     const relic = Array.isArray(G.heir) && G.heir.find(r => !W0[r.id]);
     const item = relic ? relic.a + ' ' + relic.nl : (G.assets || []).some(z => z.kind === 'casa') ? 'a casa' : x.pick(['a air fryer', 'a cadeira de balanço', 'o sofá retrátil', 'a coleção de panelas', 'o controle remoto da TV da sala']);
-    notes.push(`⚖️ O caixão nem tinha baixado e ${a.first} e ${b.first} já discutiam quem fica com ${item}. ${c ? `${c.first} sugeriu decidir no par ou ímpar.` : 'O advogado da família pediu um café e uma cadeira.'}${inh && inh.perKid > 0 ? ` ${a.g === 'f' && b.g === 'f' && (!c || c.g === 'f') ? 'Cada uma' : 'Cada um'} deve receber uns ${B.fmt(inh.perKid)}, mas a briga, pelo visto, é por princípio.` : ''}`);
+    const duas = a.g === 'f' && b.g === 'f', um = duas && (!c || c.g === 'f') ? 'uma' : 'um', nItem = ('em ' + item).replace(/^em (os?|as?) /, 'n$1 ');
+    const cena = x.pick([
+      `O caixão nem tinha baixado e ${a.first} e ${b.first} já discutiam quem fica com ${item}. ${c ? `${c.first} sugeriu decidir no par ou ímpar.` : 'O advogado da família pediu um café e uma cadeira.'}`,
+      `Na fila do café, ${a.first} e ${b.first} descobriram que você tinha prometido ${item} ${duas ? 'às duas' : 'aos dois'}. Em separado. ${c ? `${c.first} levantou a mão: também.` : 'Compararam as datas. Era o mesmo Natal.'}`,
+      `Antes do velório, ${a.first} já tinha colado uma etiqueta com o próprio nome ${nItem}. ${b.first} colou outra por cima. ${c ? `${c.first} fotografou as duas, para o advogado.` : 'A cola era boa.'}`,
+      `${a.first} disse que não queria nada, só ${item}. ${b.first} também não queria nada. Só a mesma coisa. ${c ? `${c.first} disse que queria tudo, e foi ${pg(c, 'o mais sincero', 'a mais sincera')}.` : 'O advogado anotou: “nada, duas vezes”.'}`
+    ]);
+    notes.push('⚖️ ' + cena + (inh && inh.perKid > 0 ? ' ' + x.pick([`Cada ${um} deve receber uns ${B.fmt(inh.perKid)}, mas a briga, pelo visto, é por princípio.`, `A parte de cada ${um} dá uns ${B.fmt(inh.perKid)}. Nesse número ninguém tocou.`, `São uns ${B.fmt(inh.perKid)} para cada ${um}. A conversa voltou para ${item}.`]) : ''));
   } else if (!kidsAll.length && !spouse && nw / cpi >= 50000 && age >= 18) {
     notes.push('🏦 Sem herdeiros diretos, o banco mandou uma coroa de flores enorme, com o logotipo bem visível.');
   }
-  if (nw / cpi <= -10000 && age >= 18) notes.push('💳 Entre as coroas de flores, uma do Serasa, com a faixa: "Até breve".');
+  if (nw / cpi <= -10000 && age >= 18) notes.push('💳 Entre as coroas de flores, uma do Serabobo, com a faixa: "Até breve".');
   if (Array.isArray(G.heir) && G.heir.length) {
     const W = (G.heirTo && typeof G.heirTo === 'object') ? G.heirTo : {};
     // agrupa por destino: "a moeda e o troféu vão para quem continuar a família"

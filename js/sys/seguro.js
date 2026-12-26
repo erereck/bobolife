@@ -1,7 +1,7 @@
 /* BoboLife — nada se perde (prefixo sg_): a pergunta quando a vida andou em dois lugares, a vida de reserva e a cópia que se leva embora.
    Quem decide se há pergunta é js/cloud.js; aqui ficam as frases, o armário da reserva e os arquivos. Não guarda nada em G.
 
-   RESERVA. bobolife.sg.copia = { t, q: resumo, z: gzip (ou g: texto), o: primeira vida do E se? }. É uma só: a última vida que saiu do lugar.
+   RESERVA. bobolife.sg.copia = { t, q: resumo, z: gzip (ou g: texto; se não couber, tudo apertado como em js/core.js), o: primeira vida do E se? }. É uma só: a última vida que saiu do lugar.
      Se faltar espaço, ela sai antes do save (js/sys/ese.js, solta).
    CÓPIA. Arquivo .json { jogo, v, quem, quando, soma, z | d } ou código BOBO2:soma:gzip; o código antigo BOBO1: continua abrindo.
      O que vem de fora é dado: passa por limpa (nada de < > " em texto nenhum), confere e ensaia antes de tomar o lugar de alguém. */
@@ -22,9 +22,10 @@ const gzip = async s => { try { return CL() && CL().zip ? await CL().zip(s) : nu
 SE.guarda = async (s, orig, fala) => {
   let g = null; try { g = JSON.parse(s); } catch (e) { return false; } const q = CL().quem(g); if (!q) return false;
   const z = await gzip(s), o = orig && g.zs && g.zs.par ? await gzip(orig) : null;
-  const pac = JSON.stringify(Object.assign({ t: Date.now(), q: { n: q.n, a: q.a, d: q.d } }, z ? { z } : { g: s }, o ? { o } : {}));
+  const pac = c => JSON.stringify(Object.assign({ t: Date.now(), q: { n: q.n, a: q.a, d: q.d } }, c, o ? { o } : {})), a = pac(z ? { z } : { g: s }); let b = null;
   for (const k of ['', 0, 1, 2]) { // uma vida vale mais que o retrato de uma porta (js/sys/ese.js)
-    try { if (k !== '') LS().removeItem('bobolife.ese.' + k); LS().setItem(COPIA, pac); return true; } catch (e) { /* tenta com mais espaço */ }
+    try { if (k !== '') LS().removeItem('bobolife.ese.' + k); LS().setItem(COPIA, a); return true; } catch (e) { /* tenta apertada (js/core.js), que é a metade */ }
+    try { LS().setItem(COPIA, b = b || B.store.aperta(pac({ g: s }))); return true; } catch (e) { /* tenta com mais espaço */ }
   }
   if (fala && await UI().confirm('A reserva não coube', `${q.n}, com ${anos(q.a)}, não coube de reserva neste aparelho. Quer guardar uma cópia fora daqui antes de seguir?`, 'Guardar uma cópia', 'Seguir sem ela', '💾')) await SE.leva({ s, g, n: q.n, a: q.a, d: q.d }, orig);
   return false;
@@ -36,8 +37,8 @@ B.adeus = s => {
   return `${n}, com ${i}, sai do lugar e fica de reserva em Ajustes${r && r.q.n !== n ? `, na vaga que era de ${r.q.n}` : ''}.`;
 };
 // uma vida em andamento que deu lugar a outra por um toque: recém-nascido não ocupa a vaga
-SE.saiu = (s, orig) => { let g = null; try { g = JSON.parse(s); } catch (e) { return; } if (g && g.me && !g.dead && g.me.age >= 5) SE.guarda(s, orig); };
-SE.reserva = () => { const s = cru(COPIA); if (!s) return null; try { const c = JSON.parse(s); return c && c.q && (c.z || c.g) ? c : null; } catch (e) { return null; } };
+SE.saiu = (s, orig) => { let g = null; try { g = JSON.parse(s); } catch (e) { return; } if (g && g.me && !g.dead && g.me.age >= 5) SE.guarda(s, orig, 1); };
+SE.reserva = () => { const s = cru(COPIA); if (!s) return null; try { const c = JSON.parse(B.store.abre(s)); return c && c.q && (c.z || c.g) ? c : null; } catch (e) { return null; } };
 const agora = () => { const s = CL().texto(); if (!s) return null; try { const g = JSON.parse(s); return g && g.me ? { s, g, n: g.me.first, a: g.me.age, d: !!g.dead } : null; } catch (e) { return null; } };
 const poe = async (g, orig) => { const a = agora(), o = cru(ORIG); if (a) await SE.guarda(a.s, o, 1); else { try { LS().removeItem(COPIA); } catch (e) { /* nada */ } } CL().grava(g, orig); UI().close(); B.G = null; B.screens.title(); };
 const saida = a => (a ? ` ${a.n}, com ${anos(a.a)}, sai do lugar e fica de reserva em Ajustes.` : '');
@@ -95,7 +96,7 @@ SE.codigo = async () => { const P = await SE.pacote(); return copia(P.codigo); }
 // texto que vem de fora: sem < e >, aspas retas viram curvas (em par), e chave estranha não entra
 const limpa = v => {
   let n = 0;
-  const tx = s => { let k = 0; return s.replace(/[<>"\u0000-\u0008]/g, c => (c === '<' ? '‹' : c === '>' ? '›' : c === '"' ? (k++ % 2 ? '”' : '“') : '')); };
+  const tx = s => { let k = 0; return s.replace(/[<>"\u0000-\u0008\u202a-\u202e\u2066-\u2069]/g, c => (c === '<' ? '‹' : c === '>' ? '›' : c === '"' ? (k++ % 2 ? '”' : '“') : '')); };
   const anda = (x, f) => {
     if (++n > 3e6 || f > 40) throw new Error('fundo');
     if (typeof x === 'string') return tx(x); if (!x || typeof x !== 'object') return x; if (Array.isArray(x)) return x.map(y => anda(y, f + 1));
@@ -103,19 +104,25 @@ const limpa = v => {
   };
   return anda(v, 0);
 };
-const num = v => typeof v === 'number' && isFinite(v), isO = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const num = v => typeof v === 'number' && isFinite(v), inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, isO = v => !!v && typeof v === 'object' && !Array.isArray(v);
 // a vida tem o formato de uma vida? campo novo de versão futura passa; campo conhecido de outro tipo, não
 const confere = g => {
   if (!isO(g) || !isO(g.me)) return false; const m = g.me, tipo = v => (Array.isArray(v) ? 'l' : v === null ? 'n' : typeof v);
-  if (typeof m.first !== 'string' || !m.first.trim() || !/^[mf]$/.test(m.g) || !num(m.age) || m.age < 0 || m.age > 150 || !['hap', 'hea', 'int', 'look'].every(k => num(m[k]))) return false;
-  if (!Array.isArray(m.traits) || !m.traits.every(t => B.TRAITS[t]) || !num(g.year) || !num(g.money) || !B.COUNTRIES[g.country] || typeof g.city !== 'string') return false;
-  if (!Array.isArray(g.npcs) || !g.npcs.every(p => isO(p) && typeof p.id === 'string' && typeof p.first === 'string' && typeof p.rel === 'string' && num(p.age))) return false;
+  if (typeof m.first !== 'string' || !m.first.trim() || !/^[mf]$/.test(m.g) || !inteiro(m.age, 0, 150) || !['hap', 'hea', 'int', 'look'].every(k => num(m[k]))) return false;
+  if (!Array.isArray(m.traits) || !m.traits.every(t => Object.keys(B.TRAITS).includes(t)) || !inteiro(g.year, 1000, 99999) || !inteiro(g.birthYear ?? g.year, 1000, 99999) || !inteiro(g.gen ?? 1, 1, 9999) || !num(g.money) || !Object.keys(B.COUNTRIES).includes(g.country) || typeof g.city !== 'string') return false;
+  if (!Array.isArray(g.npcs) || g.npcs.length > 5000 || !g.npcs.every(p => isO(p) && typeof p.id === 'string' && typeof p.first === 'string' && ['string', 'undefined'].includes(typeof (p.last ?? undefined)) && typeof p.rel === 'string' && num(p.age) && Math.abs(p.age) < 1000)) return false;
   if (!Array.isArray(g.log) || !g.log.length || !g.log.every(b => isO(b) && num(b.age) && num(b.year) && Array.isArray(b.items) && b.items.every(i => isO(i) && typeof i.t === 'string'))) return false;
-  const base = B.freshState(); return Object.keys(base).every(k => { const a = tipo(base[k]), b = tipo(g[k]); return g[k] === undefined || a === b || a === 'n' || b === 'n' || (a === 'boolean' || b === 'boolean'); });
+  const base = B.freshState(); return Object.keys(base).every(k => { const a = tipo(base[k]), b = tipo(g[k]); return g[k] === undefined || a === b || (a === 'n' && (b === 'object' || b === 'string' && !['prison', 'job', 'dead'].includes(k))) || (a !== 'object' && a !== 'l' && a !== 'n' && b === 'boolean'); });
 };
+// nome gigante, vazio ou invisível não quebra tela nem trava o desenho; atributo fica entre 0 e 100
+const apara = g => { const m = g.me, base = B.freshState(), nm = (p, k, z) => { if (typeof p[k] === 'string' && p[k].length > 40) p[k] = B.digitado(p[k], 40) || z; }; m.first = B.digitado(m.first, 40) || 'Alex'; nm(m, 'last', ''); ['hap', 'hea', 'int', 'look'].forEach(k => { m[k] = B.clamp(Math.round(m[k])); }); for (const p of g.npcs) { nm(p, 'first', 'Alguém'); nm(p, 'last', ''); } if (!isO(m.av)) delete m.av;
+  for (const k of Object.keys(g)) if (!(k in base) && g[k] != null && typeof g[k] !== 'object' && (/^[a-z]{2}$/.test(k) || Math.abs(g[k]) > 1e21)) delete g[k]; return g; }; // duas letras é gaveta de pacote: sempre um objeto
+const chaves = o => (isO(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && v != null && JSON.stringify(v).length < 300).slice(0, 3000)) : {}); // conquistas e desafios vencidos
+// lápide torta deixaria a estante inteira sem abrir: entra só a que tem os tipos certos e abre sozinha
+const lapide = l => { const t = (v, ...T) => v == null || T.includes(typeof v); if (!isO(l) || typeof l.name !== 'string' || !(l.name = B.digitado(l.name, 80)) || !inteiro(l.age, 0, 200) || !inteiro(l.born, 0, 99999) || !inteiro(l.died, 0, 99999) || !num(l.nw)) return false; if (!['cause', 'title', 'icon', 'fam', 'dream', 'dl', 'g'].every(k => t(l[k], 'string')) || !['kids', 'gen', 'fame', 'real', 'cpi'].every(k => l[k] == null || num(l[k])) || !(l.av == null || isO(l.av)) || !(l.moments == null || (Array.isArray(l.moments) && l.moments.length < 60 && l.moments.every(m => isO(m) && typeof m.t === 'string' && num(m.age))))) return false; try { return !!B.screens.viewGrave(l) && JSON.stringify(l).length < 60000; } catch (e) { return false; } };
 // abre a vida às escondidas e pede o que a tela vai pedir. Se algo quebrar, é melhor saber agora
 const ensaia = g => {
-  const G0 = B.G; try { B.G = B.migra ? B.migra(JSON.parse(JSON.stringify(g))) : g; B.avatar(B.G.me); B.netWorth(); UI().status(); B.screens.sheetMe(); B.screens.viewTree(); for (const p of B.G.npcs) B.relName(p); JSON.stringify(CL().quem(B.G)); return true; } catch (e) { return false; } finally { B.G = G0; }
+  const G0 = B.G; try { B.G = B.migra ? B.migra(JSON.parse(JSON.stringify(g))) : g; B.avatar(B.G.me); B.netWorth(); UI().status(); B.screens.sheetMe(); B.screens.viewTree(); for (const p of B.G.npcs) B.relName(p); for (const k of ['career', 'assets', 'people', 'acts']) B.sys[k].view(); JSON.stringify(CL().quem(B.G)); return true; } catch (e) { return false; } finally { B.G = G0; }
 };
 const NAO = { outro: ['Isto não é uma cópia', 'O jogo não reconheceu este conteúdo como uma vida do BoboLife. Nada mudou.'], ruim: ['Cópia estragada', 'Falta um pedaço, ou alguém mexeu nela. Se tiver outra, tente a outra. Nada mudou.'], nova: ['Cópia do futuro', 'Ela saiu de uma versão mais nova do jogo. Recarregue a página e tente de novo. Nada mudou.'], cheio: ['Não coube', 'O navegador está sem espaço para esta vida. Nada mudou.'] };
 const unzipLim = async z => { // um arquivo pequeno não pode virar um gigante na memória
@@ -142,10 +149,10 @@ SE.le = async txt => {
 };
 const fecha = (g, p, m) => {
   try {
-    g = g ? limpa(g) : null; m = m ? limpa(m) : null; p = p ? limpa(p) : null;
-    if (g && (!confere(g) || !ensaia(g))) return { erro: 'ruim' }; if (!g && !m) return { erro: 'outro' };
-    if (p && !(g && g.zs && g.zs.par && p.id === g.zs.id && confere(p.g) && p.g.dead)) p = null; if (g && g.zs && !isO(g.zs)) delete g.zs;
-    if (m) { const L = Array.isArray(m.cemetery) ? m.cemetery : []; m = { ach: isO(m.ach) ? m.ach : {}, cemetery: L.filter(l => isO(l) && typeof l.name === 'string' && num(l.age) && num(l.born) && num(l.died) && num(l.nw)), lives: num(m.lives) ? m.lives : 0, challenges: isO(m.challenges) ? m.challenges : {}, cl: B.sys.vidas ? B.sys.vidas.valida(m.cl) : {} }; }
+    g = g ? limpa(g) : null; if (isO(g)) { const base = B.freshState(); for (const k of Object.keys(base)) if (g[k] === null && base[k] !== null) delete g[k]; } m = m ? limpa(m) : null; p = p ? limpa(p) : null;
+    if (g && (!confere(g) || !ensaia(apara(g)))) return { erro: 'ruim' }; if (!g && !m) return { erro: 'outro' };
+    if (p && !(g && g.zs && g.zs.par && typeof p.id === 'string' && /^[^"\\]+$/.test(p.id) && p.id === g.zs.id && confere(p.g) && apara(p.g) && p.g.dead)) p = null; if (g && g.zs && !isO(g.zs)) delete g.zs;
+    if (m) { const L = Array.isArray(m.cemetery) ? m.cemetery : []; m = { ach: chaves(m.ach), cemetery: L.slice(0, 60).filter(lapide), lives: inteiro(m.lives, 0, 1e5) ? m.lives : 0, challenges: chaves(m.challenges), cl: B.sys.vidas ? B.sys.vidas.valida(m.cl) : {} }; }
     return { g, primeira: p ? `{"id":"${p.id}","g":${JSON.stringify(p.g)}}` : null, meta: m };
   } catch (e) { return { erro: 'ruim' }; }
 };
