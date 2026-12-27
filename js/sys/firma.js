@@ -74,11 +74,11 @@ const JB = {
   jornalista: { af: ['a', 'redação'] }, locutor: { af: ['a', 'rádio'] }, redator: { af: ['a', 'agência'] }, publicitario: { af: ['a', 'agência'] }, designer: { af: ['a', 'agência'] }, servente: { cx: ['o', 'armário'], fo: 'arm', lu: ['o', 'quartinho das vassouras'], as: ['o', 'balde virado'], nv: ['novato', 'novata'], jan: 0 },
   garcom: { lu: ['a', 'sua praça'] }, cozinheiro: { lu: ['o', 'seu fogão'] }, confeiteiro: { af: ['a', 'confeitaria'] }, sommelier: { lu: ['a', 'adega'] },
   operador_maquinas: { lu: ['a', 'máquina 7'], mq: ['a', 'esteira'] }, mecanico: { af: ['a', 'oficina'] }, borracheiro: { af: ['a', 'borracharia'] }, marceneiro: { af: ['a', 'marcenaria'] }, eletricista_auto: { af: ['a', 'oficina'] }, mecanico_aeronaves: { af: ['o', 'hangar'] }, tecnico_refrigeracao: { af: ['a', 'oficina'] }, engenheiro_petrobobras: { af: ['a', 'plataforma'] },
-  motorista_onibus: { lu: ['o', 'volante do 407'] }, caminhoneiro: { lu: ['a', 'boleia'] }, gari: { af: ['a', 'garagem'], ca: ['o', 'vestiário'], cx: ['o', 'armário'], fo: 'arm', as: ['o', 'banco'], lu: ['o', 'fundo do caminhão'], mq: ['a', 'prensa do caminhão'] }, carteiro: { af: ['a', 'agência'], ca: ['a', 'copa'], lu: ['a', 'sua rota'], mq: ['a', 'balança'] }, motoboy: { ca: ['a', 'calçada'], as: ['o', 'meio-fio'], lu: ['a', 'sua vaga de moto'] }, piloto: { ca: ['a', 'sala da tripulação'] }, comissario_bordo: { ca: ['a', 'sala da tripulação'] },
+  motorista_onibus: { lu: ['o', 'volante do 407'] }, caminhoneiro: { lu: ['a', 'boleia'] }, gari: { af: ['a', 'garagem'], ca: ['o', 'vestiário'], cx: ['o', 'armário'], fo: 'arm', as: ['o', 'banco'], lu: ['o', 'fundo do caminhão'], mq: ['a', 'prensa do caminhão'] }, carteiro: { af: ['a', 'agência'], ca: ['a', 'copa'], lu: ['a', 'sua rota'], mq: ['a', 'balança'] }, motoboy: { ca: ['a', 'calçada'], as: ['o', 'meio-fio'], lu: ['a', 'sua vaga de moto'] }, piloto: { af: ['a', 'companhia'], ca: ['a', 'sala da tripulação'], lu: ['o', 'seu canto na sala da tripulação'], mq: ['a', 'esteira de malas'] }, comissario_bordo: { af: ['a', 'companhia'], ca: ['a', 'sala da tripulação'], lu: ['o', 'seu canto na sala da tripulação'], mq: ['a', 'esteira de malas'] },
   engenheiro_civil: { cx: ['a', 'mochila'], fo: 'moc', nv: ['estagiário', 'estagiária'] }, arquiteto: { af: ['o', 'escritório'], ca: ['a', 'copa'], cx: ['a', 'gaveta'], fo: 'gav', as: ['a', 'cadeira'], lu: ['a', 'sua prancheta'], nv: ['estagiário', 'estagiária'], mq: ['a', 'impressora'], jan: 1 },
   barbeiro: { af: ['a', 'barbearia'] }, cabeleireiro: { af: ['o', 'salão'] }, manicure: { af: ['o', 'salão'] }, esteticista: { af: ['a', 'clínica'] }, costureiro: { af: ['o', 'ateliê'], lu: ['a', 'sua máquina'] }, personal_trainer: { af: ['a', 'academia'] },
   seguranca: { lu: ['o', 'seu posto'] }, vigia: { lu: ['o', 'seu posto'] }, coveiro: { af: ['o', 'cemitério'], lu: ['a', 'casinha do portão'] }, ascensorista: { lu: ['o', 'elevador'] }, recepcionista: { lu: ['o', 'balcão da recepção'] }, manobrista: { af: ['o', 'estacionamento'], cx: ['a', 'mochila'], fo: 'moc', as: ['o', 'banquinho'], lu: ['o', 'quadro das chaves'], mq: ['a', 'cancela'] },
-  salva_vidas: { af: ['o', 'clube'], ca: ['a', 'beira da piscina'], as: ['a', 'cadeira alta'], lu: ['a', 'cadeira alta'], mq: ['o', 'aspirador da piscina'] }, bombeiro_militar: { af: ['o', 'quartel'], ca: ['o', 'refeitório'], cx: ['o', 'armário'], fo: 'arm', as: ['o', 'banco'], lu: ['o', 'seu beliche'], mq: ['a', 'sirene'] }, agente_penitenciario: { af: ['o', 'presídio'], cx: ['o', 'armário'], fo: 'arm', lu: ['o', 'seu posto'], mq: ['o', 'portão eletrônico'] }
+  salva_vidas: { af: ['o', 'clube'], ca: ['a', 'beira da piscina'], as: ['a', 'cadeira alta'], lu: ['a', 'cadeira alta'], mq: ['o', 'aspirador da piscina'] }, policial_militar: { af: ['o', 'batalhão'], ca: ['a', 'copa'], cx: ['o', 'armário'], fo: 'arm', lu: ['o', 'banco da viatura'], mq: ['o', 'rádio da viatura'] }, guarda_municipal: { af: ['a', 'base'], ca: ['a', 'copa'], cx: ['o', 'armário'], fo: 'arm', lu: ['o', 'banco da viatura'], mq: ['o', 'rádio da viatura'] }, bombeiro_militar: { af: ['o', 'quartel'], ca: ['o', 'refeitório'], cx: ['o', 'armário'], fo: 'arm', as: ['o', 'banco'], lu: ['o', 'seu beliche'], mq: ['a', 'sirene'] }, agente_penitenciario: { af: ['o', 'presídio'], cx: ['o', 'armário'], fo: 'arm', lu: ['o', 'seu posto'], mq: ['o', 'portão eletrônico'] }
 };
 const AUTON = new Set(['camelo', 'ambulante_praia', 'catador', 'motorista_app', 'feirante', 'vendedor_brigadeiro', 'panfleteiro', 'pescador', 'diarista', 'lavador_carro', 'passeador_caes', 'baba', 'professor_particular', 'recreador_festa', 'entregador_bike', 'pipoqueiro', 'lugar_na_fila', 'dj_festa', 'chaveiro', 'adestrador', 'organizador', 'detetive_particular', 'prof_dancinha', 'locutor_carro_som']);
 const lugarDe = id => {
@@ -418,7 +418,7 @@ const ARC = {
 
   vaquinha: { w: x => x.W.k !== 'aut', n: 1, d: G => alguem(G), p: [
     { f: (G, x, d) => frase('vaq0', [
-      `Passou o envelope da vaquinha. Era para alguém de outro andar, ou de outro ano. Compraram bolo, vela e um cartão com vinte e três assinaturas.`,
+      `Passou o envelope da vaquinha. Era para alguém de outro setor, ou de outro ano. Compraram bolo, vela e um cartão com vinte e três assinaturas.`,
       `${d.n} cuida das vaquinhas num caderno de capa dura. Está tudo lá: nome, valor e uma coluna chamada “prometeu”.`]) },
     { e: 3, f: (G, x, d) => { guarda(G, 'envelope'); return { c: 'good', t: frase('vaq1', [
       `O envelope da vaquinha parou na sua mão por engano. Na frente, a lápis, estava o seu nome. Você fechou, passou adiante e treinou a cara de surpresa a semana inteira.`,
@@ -605,7 +605,7 @@ const MARCOS = {
     `Dez anos ${x.nM}. Você sabe qual degrau range, qual torneira mente e a que horas ${x.ch} está de bom humor.`,
     `Dez anos ${x.nM}. Quem chega novo pergunta para você onde fica tudo. Você responde sem olhar, apontando com o queixo.`,
     `Dez anos ${x.nM}. O que era para ser provisório ganhou aniversário, e desta vez compraram bolo.`,
-    `Dez anos ${x.nM}. Você já tem opinião formada sobre marca de café, estilo de chefia e o jeito certo de fechar a torneira da copa.`,
+    ['obra', 'rua', 'vol', 'campo'].includes(x.W.k) ? `Dez anos ${x.nM}. Você já sabe a hora pela sombra, o dia da semana pela marmita dos outros e a chuva pelo joelho.` : `Dez anos ${x.nM}. Você já tem opinião formada sobre marca de café, estilo de chefia e o jeito certo de fechar a torneira da copa.`,
     `Faz dez anos que você entrou ${x.nF} avisando em casa que era só por uns meses.`]),
   20: x => frase('m20', [
     `Vinte anos de casa. Já tem gente trabalhando com você que nasceu depois do seu crachá.`,
@@ -627,8 +627,8 @@ const MARCOS = {
 const MARCA = {
   10: () => B.freshPick('fm_a10', [`Dez anos por conta própria. Você já se demitiu onze vezes e se recontratou todas, com o mesmo salário.`, `Dez anos nesse serviço, sem chefe. Você se deu os parabéns, um dia de folga e uma bronca por causa da folga.`]),
   20: () => B.freshPick('fm_a20', [`Vinte anos por conta própria. Os filhos dos primeiros clientes agora chegam sozinhos e pedem o desconto da família.`, `Vinte anos nesse serviço. Já tem gente que marca com você e só depois pergunta o que você faz.`]),
-  30: () => `Trinta anos por conta própria. Perguntaram se você era franquia.`,
-  40: () => `Quarenta anos por conta própria. Quando você falta, a rua pergunta.`
+  30: () => B.freshPick('fm_a30', [`Trinta anos por conta própria. Perguntaram se você era franquia.`, `Trinta anos nesse serviço. O filho de um cliente antigo pediu para aprender, e você cobrou o que cobraram de você: nada e muita paciência.`]),
+  40: () => B.freshPick('fm_a40', [`Quarenta anos por conta própria. Quando você falta, a rua pergunta.`, `Quarenta anos nesse serviço. Usam você como ponto de referência para ensinar caminho.`])
 };
 // ---------- quem troca muito: outra história, igualmente boa ----------
 const ORD = ['', 'Primeiro', 'Segundo', 'Terceiro', 'Quarto', 'Quinto', 'Sexto', 'Sétimo', 'Oitavo', 'Nono', 'Décimo'];
@@ -989,9 +989,9 @@ const NM = [
   { id: 'fm_celular', icon: '📵', min: 16, w: 1.1, n: () => 'Dormir com o celular fora do quarto', rw: () => { B.stat('hea', 2); B.stat('hap', 1); },
     win: () => frase('g11w', ['Você voltou a sonhar com coisas que não têm legenda.', 'O celular dorme na cozinha. De manhã vocês se cumprimentam.']),
     fail: () => frase('g11f', ['O celular dormiu na sala até quinta. Na sexta, você dormiu na sala.', 'Você precisava do celular no quarto por causa do despertador. Comprou um despertador. Ele toca, e você confere a hora no celular.', 'Durou até a primeira madrugada em que você quis saber a idade de um ator.']) },
-  { id: 'fm_receita', icon: '🥘', min: 18, w: 1.2, ok: () => B.npcs(['mae', 'avo']).some(p => !p.away && p.g === 'f'), mk: () => comP(B.npcs(['mae', 'avo']).filter(p => !p.away && p.g === 'f').sort((a, b) => b.age - a.age)[0]), n: c => `Aprender uma receita com ${c.nm}`, rw: laco(7, 2),
-    win: c => frase('g12w', [`A medida é “até ficar bom”. No quinto domingo, ${c.nm} provou, fez silêncio e foi buscar mais.`, `Você anotou tudo. ${c.nm} leu a folha, riscou metade e escreveu “alho” no fim.`]),
-    fail: c => frase('g12f', [`${c.nm} ensinou a receita e disse que faltava uma coisa, mas não disse qual. Continua faltando.`, `Você seguiu a receita de ${c.nm} à risca. O bombeiro foi muito educado.`, `${c.nm} não deixou você chegar perto do fogão. Você aprendeu a lavar a panela.`]) },
+  { id: 'fm_receita', icon: '🥘', min: 18, w: 1.2, ok: () => B.npcs(['mae', 'avo']).some(p => !p.away && p.g === 'f'), mk: () => { const p = B.npcs(['mae', 'avo']).filter(p => !p.away && p.g === 'f').sort((a, b) => b.age - a.age)[0], o = comP(p); if (o) o.nm = p.rel === 'mae' ? 'sua mãe' : 'sua avó'; return o; }, n: c => `Aprender uma receita com ${c.nm}`, rw: laco(7, 2),
+    win: c => frase('g12w', [`A medida é “até ficar bom”. No quinto domingo, ${c.nm} provou o seu, fez silêncio e foi buscar mais.`, `Você anotou tudo. ${B.cap(c.nm)} leu a folha, riscou metade e escreveu “alho” no fim.`]),
+    fail: c => frase('g12f', [`${B.cap(c.nm)} ensinou a receita e disse que faltava uma coisa, mas não disse qual. Continua faltando.`, `Você seguiu à risca a receita que aprendeu com ${c.nm}. O bombeiro foi muito educado.`, `${B.cap(c.nm)} não deixou você chegar perto do fogão. Você aprendeu a lavar a panela.`]) },
   { id: 'fm_diario', icon: '📔', min: 14, w: 0.9, n: () => 'Escrever uma linha por dia', rw: () => { B.stat('int', 1); B.stat('hap', 1); },
     win: () => frase('g13w', ['A linha de 14 de agosto diz só “sopa”. É a sua preferida.', 'Relendo em dezembro, você descobriu que o ano tinha sido bom. Na hora, esqueceram de te avisar.']),
     fail: () => frase('g13f', ['O caderno vai até 9 de janeiro. A última linha é “amanhã escrevo mais”.', 'Você escreveu uma linha por dia, durante um dia. Era comprida.', 'O caderno virou lista de compras. Em março tem um poema, entre o detergente e a cebola.']) },

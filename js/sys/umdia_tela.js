@@ -72,7 +72,7 @@ B.css(`
 .ud-rel small{display:block;font-size:12px;line-height:1.3}
 .ud-x{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(28,22,48,.74);color:#fff;cursor:pointer}
 .ud-pe{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
-.ud-leg{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ud-tela .ud-leg,.ud-tela .ud-leg *{font-kerning:none}.ud-leg{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ud-leg p{margin:0 0 10px;font-size:19px;line-height:1.42}
 @media(min-height:740px){.ud-leg p{font-size:21px}}
 .ud-leg h2{margin:0 0 2px;font:700 22px/1.2 var(--f-t)}

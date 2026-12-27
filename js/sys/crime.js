@@ -31,7 +31,7 @@ K.imprison = (years, crime) => {
   const juv = G.me.age < 18;
   if (juv) years = Math.min(years, 3); // menor: medida socioeducativa de internação, no máximo 3 anos
   if (G.job) { B.sys.career.quit(true); }
-  G.prison = { left: years, total: years, crime, respect: B.rand(10, 30), name: juv ? 'Centro Socioeducativo' : B.pick(G.country && G.country !== 'BR' ? ['Penitenciária Central', 'Presídio Municipal', 'Casa de Detenção do Porto'] : JAILS), served: 0, gang: null };
+  G.prison = { left: years, total: years, crime, respect: B.rand(10, 30), name: juv ? 'Centro Socioeducativo' : B.pick(G.country && G.country !== 'BR' ? ['Penitenciária Central', 'Presídio Municipal', 'Casa de Detenção do Cais'] : JAILS), served: 0, gang: null };
   G.record.push({ crime, age: G.me.age, years });
   if (G.flags.prisonYrs == null) G.flags.prisonYrs = 0;
   G.flags.wanted = false;
@@ -117,7 +117,7 @@ B.on('year', G => {
   B.stat('hap', -B.rand(2, 6));
   const jv = juvP(G);
   if (P.left <= 0) {
-    G.prison = null;
+    G.prison = null; G.flags.soltoY = G.year;
     B.log(jv ? 'Você cumpriu a medida e saiu da unidade socioeducativa. Na saída, a técnica te deu um abraço e o certificado da oficina. ☀️' : B.freshPick('cr_solto', ['Você cumpriu sua pena e saiu da prisão! O sol parece mais brilhante. ☀️', 'Pena cumprida até o último dia: você saiu da prisão com uma sacola, os documentos e a rua inteira na sua frente. Ela estava muito larga. ☀️', 'Você saiu da prisão e parou na primeira padaria. Demorou dez minutos para escolher: fazia tempo que ninguém perguntava o que você queria. ☀️', 'Você cumpriu a pena e saiu da prisão. O portão fez o mesmo barulho de sempre, só que do lado de lá. ☀️']), 'good big');
     B.memory(jv ? 'Saiu da unidade socioeducativa' : 'Saiu da prisão', '🔓');
     B.stat('hap', 15);

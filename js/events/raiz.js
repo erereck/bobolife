@@ -109,7 +109,7 @@ ev({ id: 'rz_onibus_lotado', min: 12, max: 80, p: 0.03, cd: 5, icon: '🚌', tit
     { t: 'Encaixar no estilo Tetris', fx: () => { if (B.chance(0.5)) { S('hap', 1); return 'Você se encaixou entre um violão, um bolo de aniversário e um senhor que te contou a vida inteira. Chegou sabendo o nome dos netos dele.'; } S('hea', -2); return `Você viajou numa perna só, agarrad${o()} numa barra que nem era sua. Chegou com cãibra e um novo respeito pelos flamingos.`; } },
     { t: 'Pedir pra alguém segurar a mochila', fx: () => { if (L(0.6)) { S('hap', 4); return ok(`A senhora sentada segurou sua mochila, devolveu com um pão de queijo dentro e disse: "Você tá muito magrinh${o()}." Anjo de crochê.`); } S('hea', 1); return 'A senhora desceu três pontos antes com sua mochila no colo. Você correu dois quarteirões atrás dela. Ela devolveu rindo: "Achei que você vinha junto!"'; } },
     { t: 'Esperar o próximo', fx: () => { if (L(0.3)) { S('hap', 4); return ok(`O próximo veio vazio e com ar-condicionado funcionando. Você viajou desconfiad${o()}, como quem vê um unicórnio.`); } S('hap', -2); return ruim('O próximo demorou cinquenta minutos e veio mais lotado ainda. Tinha até uma cabra. Ninguém explicou a cabra.'); } },
-    { t: 'Ir a pé', fx: () => { S('hea', 3); return `Você foi a pé e chegou suad${o()} e atrasad${o()}, mas ultrapassou o ônibus no caminho. Pequenas vitórias.`; } }
+    { t: 'Ir a pé', fx: () => { S('hea', 3); return `Você foi a pé e chegou suad${o()} e atrasad${o()}, mas ultrapassou o ônibus no caminho. Duas pessoas acenaram lá de dentro.`; } }
   ] });
 
 ev({ id: 'rz_ubobo_cardapio', min: 18, max: 90, p: 0.03, icon: '🚗', dx: 'O motorista e o cardápio de assuntos', title: 'Cardápio de assuntos',
@@ -151,7 +151,7 @@ ev({ id: 'rz_galo', min: 6, max: 95, p: 0.025, world: true, icon: '🐓', title:
 ev({ id: 'rz_pombo_escolheu', min: 8, max: 95, p: 0.02, world: true, icon: '🐦', title: 'Um pombo te escolheu',
   text: () => `Um pombo decidiu que você é a pessoa dele. Ele te espera no portão, te segue até o ponto e te encara pela janela ${B.inSchool() ? 'da sala de aula' : B.hasJob() ? 'do trabalho' : 'da cozinha'}.`,
   choices: [
-    { t: 'Adotar o pombo', fx: () => { const p = B.addPet({ species: 'Pombo', name: B.pick(['Seu Arlindo', 'Pombaldo', 'Dona Penosa', 'Juscelino']), icon: '🐦', maxAge: 12 }); S('hap', 5); return ok(`Você adotou o pombo e deu o nome de ${p.first}. Ele não aprendeu nenhum truque, mas nunca mais saiu do seu lado.`); } },
+    { t: 'Adotar o pombo', fx: () => { const nome = B.pick(['Seu Arlindo', 'Pombaldo', 'Dona Penosa', 'Juscelino']), p = B.addPet({ species: 'Pombo', name: nome, g: nome === 'Dona Penosa' ? 'f' : 'm', icon: '🐦', maxAge: 12 }); S('hap', 5); return ok(`Você adotou o pombo e deu o nome de ${p.first}. ${B.gp(p, 'Ele', 'Ela')} não aprendeu nenhum truque, mas nunca mais saiu do seu lado.`); } },
     { t: 'Dar um nome e manter distância', fx: () => { S('hap', 2); return 'Você batizou o pombo de Juscelino e estabeleceu limites saudáveis. Ele respeita. Às vezes.'; } },
     { t: 'Tentar despistar', fx: () => { if (L(0.4)) return 'Você trocou de caminho, de ônibus e de boné. O pombo desistiu. Você sente uma pontinha de saudade.'; S('hap', -3); return ruim('No dia seguinte ele voltou com mais trinta pombos. Agora é uma comitiva.'); } }
   ] });
@@ -368,7 +368,7 @@ ev({ id: 'rz_radio_sorteio', min: 14, max: 95, p: 0.02, icon: '📻', title: 'Ao
     { t: 'Gritar o nome da rádio', fx: () => { if (L(0.6)) { const v = P(B.rand(100, 500)); B.money(v); S('hap', 6); return ok(`"RÁDIO BOBO FM!" Prêmio: ${R$(v)} em vale-compras e um boné que você nunca vai usar.`); } S('hap', -3); return ruim('Na pressão do ao vivo, você travou e disse o nome de outra rádio. O locutor encerrou com um som de buzina.'); } },
     { t: 'Mandar um alô pra família toda', fx: () => { S('hap', 4); pais(2); const l = alos(); return `Você mandou alô ${lista(l.concat(['pro vizinho', temCachorro() ? 'pro cachorro' : 'pro pessoal da padaria']))}. O tempo acabou antes da pergunta. ${l.length ? 'A família' : 'O bairro'} amou mesmo assim.`; } },
     { t: 'Pedir uma música', fx: () => { S('hap', 2); return 'Você pediu "uma romântica pra alguém especial". O locutor tocou uma sofrência tão triste que meio bairro mandou mensagem pro ex.'; } },
-    { t: 'Achar que é golpe e desligar', fx: () => { if (B.chance(0.5)) { S('hap', -2); return 'Era a rádio mesmo. O prêmio foi pro próximo ouvinte, que respondeu chorando de emoção.'; } S('hap', 3); return ok('Era golpe! Logo depois iam pedir "um Pix pra liberar o prêmio". Seu faro está afiado.'); } }
+    { t: 'Achar que é golpe e desligar', fx: () => { if (B.chance(0.5)) { S('hap', -2); return 'Era a rádio mesmo. O prêmio foi pro próximo ouvinte, que respondeu chorando de emoção.'; } S('hap', 3); return ok('Era golpe! Logo depois iam pedir "um Pix pra liberar o prêmio". A vizinha de cima ainda está esperando o vale-compras.'); } }
   ] });
 
 ev({ id: 'rz_tampinha', min: 8, max: 90, p: 0.025, icon: '🧃', title: 'Tampinha premiada',
@@ -409,8 +409,8 @@ ev({ id: 'rz_amigo_onca', min: 12, max: 90, p: 0.025, icon: '🐆', title: 'Amig
 ev({ id: 'rz_casamento_docinhos', min: 18, max: 85, p: 0.025, icon: '💒', title: 'Casamento da prima',
   text: 'Casamento da prima! A mesa de doces está protegida por uma tia com olhar de águia. Os bem-casados estão contados.',
   choices: [
-    { t: 'Encher a bolsa de docinhos', fx: () => { S('karma', -2); if (L(0.5)) { S('hap', 5); return ok(`Você saiu com catorze brigadeiros, seis bem-casados e um pedaço de bolo no guardanapo. Missão cumprida sem ser detectad${o()}.`); } S('hap', -3); return ruim(`A tia-águia te pegou com nove brigadeiros no bolso. Você foi citad${o()} no discurso dos noivos.`); } },
-    { t: 'Dominar a pista de dança', fx: () => { B.skill('danca', 3); S('hap', 6); return 'Você puxou o trenzinho, dançou com a avó do noivo e amarrou a gravata na testa. Foi a alma da festa.'; } },
+    { t: 'Encher a bolsa de docinhos', fx: () => { S('karma', -2); if (L(0.5)) { S('hap', 5); return ok(`Você saiu com catorze brigadeiros, seis bem-casados e um pedaço de bolo no guardanapo. Na saída, a tia da mesa entregou um pote com tampa e não disse nada.`); } S('hap', -3); return ruim(`A tia-águia te pegou com nove brigadeiros no bolso. Você foi citad${o()} no discurso dos noivos.`); } },
+    { t: 'Dominar a pista de dança', fx: () => { B.skill('danca', 3); S('hap', 6); return 'Você puxou o trenzinho, dançou com a avó do noivo e amarrou uma gravata na testa. A gravata era do noivo, que passou o resto da noite procurando.'; } },
     { t: () => `Discursar sem ser convidad${o()}`, fx: () => { if (tem('carismatico') || L(0.4)) { S('hap', 6); return ok(`Você pegou o microfone e fez um discurso tão bonito que até o garçom chorou. Os noivos já te querem de ${g('padrinho', 'madrinha')} do primeiro filho.`); } S('hap', -4); return ruim('Você contou como a noiva era na quinta série. Silêncio absoluto. O DJ te salvou aumentando o som.'); } },
     { t: 'Ficar perto da porta da cozinha', fx: () => { S('hap', 4); S('hea', -1); return 'Posição estratégica: você comeu os salgadinhos quentinhos antes de todo mundo. Expertise de casamento.'; } }
   ] });
@@ -495,7 +495,7 @@ ev({ id: 'rz_gas_acabou', min: 18, max: 95, p: 0.03, cd: 6, icon: '🔥', title:
     { t: 'Ligar pro moço do gás', fx: () => { gasta(P(120)); S('hap', 2); return 'O moço do gás chegou em quinze minutos tocando música clássica, trocou o botijão e ainda deu dica de tempero. Herói sem capa, de boné.'; } },
     { t: 'Terminar na casa da vizinha', fx: () => { if (B.chance(0.6)) { S('hap', 5); return ok('A vizinha emprestou o fogão, jogou um tempero secreto e o feijão ficou divino. Agora você é refém do tempero dela.'); } return 'A vizinha deixou, mas ficou do lado o tempo todo dando palpite. O feijão ficou ótimo; sua autoestima culinária, nem tanto.'; } },
     { t: 'Pedir delivery e fingir que fez', fx: () => { gasta(P(80)); if (L(0.5)) { S('hap', 4); return ok('Você passou a comida pras suas panelas e serviu. Todo mundo elogiou. Seu segredo vai pro túmulo.'); } S('hap', -3); return ruim('A nota fiscal ficou em cima da mesa. Sua reputação culinária foi junto com o lixo.'); } },
-    { t: 'Fogueira no quintal, raiz total', fx: () => { if (L(0.45)) { B.skill('culinaria', 4); S('hap', 5); return ok('Fogueira com tijolo e lenha: o feijão ganhou um defumado incrível. Os vizinhos sentiram o cheiro e apareceram com linguiça.'); } S('hea', -2); return ruim('A fumaça invadiu a casa do vizinho, ele chamou os bombeiros e os bombeiros ficaram pra jantar. Pelo menos o feijão rendeu.'); } }
+    { t: G => (emPredio(G) || (B.sys.home && B.sys.home.predio && B.sys.home.predio(G)) ? 'Churrasqueira do prédio, raiz total' : 'Fogueira no quintal, raiz total'), fx: () => { if (L(0.45)) { B.skill('culinaria', 4); S('hap', 5); return ok((emPredio(B.G) ? 'Carvão emprestado do 302: o feijão ganhou' : 'Fogueira com tijolo e lenha: o feijão ganhou') + ' um defumado incrível. Os vizinhos sentiram o cheiro e apareceram com linguiça.'); } S('hea', -2); return ruim('A fumaça invadiu a casa do vizinho, ele chamou os bombeiros e os bombeiros ficaram pra jantar. Pelo menos o feijão rendeu.'); } }
   ] });
 
 ev({ id: 'rz_vendedor_trem', min: 10, max: 90, p: 0.03, cd: 5, icon: '🚆', title: 'Vendedor do trem',
@@ -516,13 +516,13 @@ ev({ id: 'rz_cobrador_troco', min: 10, max: 80, p: 0.025, icon: '💵', title: '
     { t: 'Descer e trocar na padaria', fx: () => { gasta(P(6)); return 'Você desceu, trocou a nota comprando um sonho de padaria e perdeu o ônibus. Mas o sonho estava ótimo.'; } }
   ] });
 
-ev({ id: 'rz_testemunha_ponto', min: 12, max: 95, p: 0.025, icon: '🚏', dx: 'Testemunha de batida', title: 'Testemunha ocular',
+ev({ id: 'rz_testemunha_ponto', min: 12, max: 95, p: 0.025, icon: '🚏', dx: 'Quem chegou primeiro no ponto', title: 'Testemunha ocular',
   text: 'No ponto de ônibus, duas senhoras discutem quem chegou primeiro. As duas apontam pra você: "Você viu! Fala pra ela!"',
   choices: [
-    { t: 'Dizer a verdade', fx: () => { if (B.chance(0.5)) { S('hap', 3); return ok('A de bolsa vermelha chegou primeiro e te agradeceu com um pacote de biscoito de polvilho. A justiça compensa.'); } S('hap', -1); return 'A de bolsa azul te olhou como se você tivesse traído a pátria. Ela pega o mesmo ônibus que você. Todo dia.'; } },
+    { t: 'Dizer a verdade', fx: () => { if (B.chance(0.5)) { S('hap', 3); return ok('A de bolsa vermelha chegou primeiro e te agradeceu com um pacote de biscoito de polvilho. A outra pediu um.'); } S('hap', -1); return 'A de bolsa azul te olhou como se você tivesse traído a pátria. Ela pega o mesmo ônibus que você. Todo dia.'; } },
     { t: 'Dizer que não viu nada', fx: () => { S('hap', -2); return `As duas se uniram contra você. Agora elas são amigas e você é ${g('o inimigo', 'a inimiga')} em comum.`; } },
     { t: 'Propor um par ou ímpar', fx: () => { if (L(0.6)) { S('hap', 4); S('karma', 1); return ok(`As duas pediram "par" ao mesmo tempo e caíram na risada. O ônibus chegou e elas entraram juntas. Você é diplomata nat${o()}.`); } return '"Isso é coisa de criança!" As duas brigaram com você até o ônibus chegar.'; } },
-    { t: 'Ceder o seu lugar pras duas', fx: () => { S('karma', 3); return 'Você foi pro fim da fila e deixou as duas na frente. Paz restaurada. O ônibus lotou e você ficou pro próximo. Heroísmo tem custo.'; } }
+    { t: 'Ceder o seu lugar pras duas', fx: () => { S('karma', 3); return 'Você foi pro fim da fila e deixou as duas na frente. O ônibus lotou e você ficou pro próximo. Da janela, as duas acenaram, cada uma dizendo que tinha sido a primeira.'; } }
   ] });
 
 const REG = {
@@ -805,7 +805,7 @@ const auto = (id, min, max, p, icon, fx, extra) => ev(Object.assign({ id, min, m
 
 auto('rz_a_pombo_coxinha', 6, 95, 0.03, '🐦', G => { S('hap', -1); return `Um pombo roubou ${G.country === 'BR' ? 'sua coxinha' : 'seu sanduíche'} e voltou pra buscar o guardanapo.`; }, { world: true });
 auto('rz_a_pastel_vento', 10, 95, 0.03, '🥟', () => 'Você pediu um pastel de pizza na feira. Veio um envelope de ar com um único cubinho de tomate perdido lá dentro, feito náufrago. Você comeu com respeito.');
-auto('rz_a_pave', 8, 95, 0.03, '🍮', () => { S('hap', 1); const t = one('tio', x => x.g === 'm'); if (!t && B.age() >= 40) return `Na ceia de Natal, você perguntou se a sobremesa era "pavê ou pacomê" pela 38ª vez. A família riu pela 38ª vez. Agora ${B.g('o tio', 'a tia')} do pavê é você. Tradição é tradição.`; return `Na ceia de Natal, ${t ? `seu tio ${B.first(t)}` : 'seu tio'} perguntou se a sobremesa era "pavê ou pacomê" pela 38ª vez. A família riu pela 38ª vez. Tradição é tradição.`; });
+auto('rz_a_pave', 8, 95, 0.03, '🍮', () => { S('hap', 1); const t = one('tio', x => x.g === 'm'); if (!t && B.age() >= 40) return `Na ceia de Natal, você perguntou se a sobremesa era "pavê ou pacomê" pela 38ª vez. A família riu pela 38ª vez. Agora ${B.g('o tio', 'a tia')} do pavê é você. O cargo é vitalício.`; return `Na ceia de Natal, ${t ? `seu tio ${B.first(t)}` : 'seu tio'} perguntou se a sobremesa era "pavê ou pacomê" pela 38ª vez. A família riu pela 38ª vez. Alguém anota.`; });
 auto('rz_a_varal', 14, 95, 0.03, '👕', () => 'Você estendeu a roupa e choveu. Recolheu e parou. Estendeu de novo e choveu de novo. Isso durou o dia inteiro. A chuva estava claramente de brincadeira com a sua cara.');
 auto('rz_a_chuveiro', 12, 95, 0.03, '🚿', () => 'O chuveiro elétrico deu um choquinho de novo. Você já considera ele um membro da família, daqueles temperamentais.');
 auto('rz_a_panela_pressao', 10, 95, 0.03, '🫕', () => 'A panela de pressão apitou como se fosse decolar. Todo mundo saiu da cozinha por precaução. Era só o feijão sendo dramático.');

@@ -316,7 +316,7 @@ const ano = G => {
     const l = comprimento(G), pen = B.pick(l >= 3 ? ['td', 'mc', 'kx', 'rc'] : l >= 2 ? ['mc', 'kx', 'pf'] : ['kg', 'kg', 'kx']);
     cor(4, 8, () => {
       s.f = a; troca(G, 'c', pen, 1);
-      const nm = { td: 'duas tranças tão apertadas que você passou o dia com cara de surpresa', mc: 'duas chiquinhas em alturas diferentes', kx: 'um chafariz bem no alto da cabeça', rc: 'um rabo de cavalo que puxou até as sobrancelhas', pf: 'um puff caprichado, com laço', kg: 'gel suficiente para uma família inteira' }[pen];
+      const nm = { td: 'duas tranças tão apertadas que você passou o dia com cara de surpresa', mc: 'duas chiquinhas em alturas diferentes', kx: 'um chafariz bem no alto da cabeça', rc: 'um rabo de cavalo que puxou até as sobrancelhas', pf: 'um puff redondo, com laço', kg: 'gel suficiente para uma família inteira' }[pen];
       return B.freshPick('vs_escola', [`Dia de foto na escola. ${Quem(q)} ${pen === 'kg' ? 'passou' : 'fez'} ${nm}. O fotógrafo disse “natural, natural” e desistiu.`, `Foto da escola: ${quem(q)} acordou mais cedo só para ${pen === 'kg' ? 'passar' : 'fazer'} ${nm}. Essa foto vai aparecer no seu casamento.`, `${Quem(q)} caprichou para a foto da escola: ${nm}. Você saiu piscando. Eles compraram o pacote com doze.`, `Para a foto da turma, ${quem(q)} escolheu ${nm}. Todo mundo sorriu. Você estava tentando mexer a testa.`]);
     });
   }

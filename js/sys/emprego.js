@@ -221,7 +221,8 @@ const releaseAll = (G, why) => {
   e.fg = 0; if (e.cur) e.cur.fj = 0;
   B.money(v); ST.saque += real(G, v);
   if (why === 'apos') { const n = e.h.filter(x => x.r === 'clt' || x.r === 'apr').length; return B.freshPick('ep_fg_apos', FG_APOS)(v, n); }
-  return B.freshPick('ep_fg_inat', FG_INAT)(v);
+  const na = e.lastClt != null ? G.year - e.lastClt : 3, x = B.freshPick('ep_fg_inat', FG_INAT)(v);
+  return na > 3 ? x.replace(/três anos/, B.anos(na)).replace(/Três anos/, B.cap(B.anos(na))) : x;
 };
 // emprego sumiu sem passar pelo career.quit (eventos do work.js, por exemplo): classifica pelas marcas do ano
 const settle = (G, yr) => {
@@ -676,6 +677,13 @@ const EFET = [
   () => `Efetivad${o()} depois dos 90 dias de experiência. Você relaxou, e às três da tarde já tinha uma planilha nova no seu nome.`,
   () => `Você foi efetivad${o()}. Contaram a notícia no corredor, entre uma reunião e outra, e você comemorou no elevador, em silêncio.`
 ];
+// quem não trabalha em mesa
+const EFET_OP = [
+  () => `Acabaram os 90 dias de experiência e ninguém te mandou embora. Você perguntou se era isso mesmo. Era.`,
+  () => `Efetivad${o()}! O uniforme emprestado foi trocado por um do seu tamanho, ou quase.`,
+  () => `Passou a experiência. Avisaram na hora do almoço, com a boca cheia, e você quase não entendeu.`,
+  () => `Você foi efetivad${o()}. O armário que era “de quem chegar” agora tem o seu nome, com fita adesiva.`
+];
 const NAO_EFET = [
   c => `Fim do período de experiência: ${oCo(c.co)} decidiu não te efetivar. "Não é você, é o momento da empresa." O momento da empresa estava ótimo.`,
   () => { const b = chefe(); return `Na avaliação dos 90 dias, ${oChefe(b)} disse que você "não teve o fit esperado". Você saiu com três meses de carteira assinada e uma caneca da firma.`; },
@@ -795,7 +803,7 @@ B.on('year', G => {
       const pc = CTX; CTX = 'exp';
       try { C.quit(true); } finally { CTX = pc; }
       c = null;
-    } else if (c.reg === 'clt' && B.chance(0.5)) { B.log(B.freshPick('ep_efet', EFET)(c), 'good'); falou = true; }
+    } else if (c.reg === 'clt' && B.chance(0.5)) { const mesa = B.officeJob(); B.log((mesa ? B.freshPick('ep_efet', EFET) : B.freshPick('ep_efeto', EFET.filter(f => !/planilha|O RH|reunião|sua cadeira/.test(String(f))).concat(EFET_OP)))(c), 'good'); falou = true; }
   }
   // 4) respostas do "a gente te liga" (antes do seguro: quem é chamad@ no começo do ano não chega a receber parcelas)
   if (e.pend.length && !G.prison) resolvePend(G);

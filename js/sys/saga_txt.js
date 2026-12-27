@@ -187,7 +187,7 @@ X.FR = [
   { id: 'hum', c: ['Hum.', 'Hum?', 'Hm.', 'H.', '…'], m: 1 }
 ];
 X.FRS = [
-  ['O copo caiu, {X} chorou e o feijão queimou, nessa ordem. Você abriu a boca para dizer alguma coisa de pai ou mãe e saiu isto:', 'um copo quebrado'],
+  ['O copo caiu, {X} chorou e o feijão queimou, nessa ordem. Você abriu a boca para dizer alguma coisa de gente grande e saiu isto:', 'um copo quebrado'],
   ['{X} perguntou por que as coisas são assim, com a boca cheia de pão. Você não fazia ideia. Mesmo assim, respondeu:', 'uma pergunta de boca cheia'],
   ['{X} não queria ir. Depois não queria voltar. No portão, com a mochila na mão, você disse:', 'uma mochila no portão']
 ];

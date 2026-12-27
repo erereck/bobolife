@@ -181,15 +181,16 @@ VH.cena({ id: 'vh_resposta', min: 45, max: 125, once: false, pri: 9, rei: true,
   ] });
 // você partiu antes: a resposta chega na vida de quem ficou (filho ou sobrinho do herdeiro)
 VH.cena({ id: 'vh_resposta_h', min: 38, max: 125, once: false, pri: 8, rei: true,
-  cond: G => ((G.vh && G.vh.nr) || 0) < 2 && B.npcs(['filho', 'sobrinho']).some(p => pronto(p) && p.vh.w), setup: () => ({ n: B.npcs(['filho', 'sobrinho']).filter(p => pronto(p) && p.vh.w).sort((a, b) => b.bond - a.bond)[0] }),
+  cond: G => ((G.vh && G.vh.nr) || 0) < 2 && !(G.vh && G.vh.nh) && B.npcs(['filho', 'sobrinho']).some(p => pronto(p) && p.vh.w), setup: () => ({ n: B.npcs(['filho', 'sobrinho']).filter(p => pronto(p) && p.vh.w).sort((a, b) => b.bond - a.bond)[0] }),
   icon: '🎁', title: 'A resposta chegou atrasada',
-  text: (G, c) => { const v = c.n.vh, q = v.q, e = v.wg === 'f' ? 'ela' : 'ele'; return `${Rot(c.n)} fez ${c.n.age} anos e puxou você para um canto da festa.\n"Quando eu era criança, em ${q[2]}, perguntei para ${v.wg === 'f' ? 'a vó' : 'o vô'} ${v.w}: ${VH.PERG[q[0]].p} E ${e} disse: ${pt(falaQ(c.n, q[0], q[1]))}"\n"Agora eu tenho a resposta, e ${e} não está aqui. Posso contar para você?"`; },
+  text: (G, c) => { const v = c.n.vh, q = v.q, e = v.wg === 'f' ? 'ela' : 'ele'; st(G).nh = 1; return `${Rot(c.n)} fez ${c.n.age} anos e puxou você para um canto da festa.\n"Quando eu era criança, em ${q[2]}, perguntei para ${v.wg === 'f' ? 'a vó' : 'o vô'} ${v.w}: ${VH.PERG[q[0]].p} E ${e} disse: ${pt(falaQ(c.n, q[0], q[1]))}"\n"Agora eu tenho a resposta, e ${e} não está aqui. Posso contar para você?"`; },
   choices: [
     { t: 'Pode. Eu guardo', fx: (G, c) => { const r = responde(G, c.n, false); B.bond(c.n, 10); S('hap', 9); return ok(`"${r}" Você guardou, como prometeu.`); } },
     { t: 'Vamos contar no lugar certo', fx: (G, c) => { const w = c.n.vh.w, r = responde(G, c.n, false); B.bond(c.n, 13); S('hap', 10); return ok(`Vocês foram até onde ${w} está, com flores de posto. ${N(c.n)} falou em voz alta: "${r}" ${fp('lugar', [`Ventou na hora. ${B.gpar(c.n, 'Os dois', 'As duas')} fizeram de conta que não repararam.`, 'Um passarinho respondeu alguma coisa. Vocês aceitaram.', 'Na volta, ninguém ligou o rádio.'])}`); } }
   ] });
-// da terceira resposta em diante, uma linha no diário
-B.ev({ id: 'vh_resposta_l', min: 38, max: 125, p: 0.6, once: false, cond: G => livre(G) && ((G.vh && G.vh.nr) || 0) >= 2 && B.npcs(DA).some(p => pronto(p) && p.vh.w), setup: () => ({ n: one(B.npcs(DA).filter(p => pronto(p) && p.vh.w)) }),
+// da terceira resposta em diante, uma linha no diário (e já da segunda, quando é filho ou sobrinho de quem herdou)
+const vezL = (G, p) => ((G.vh && G.vh.nr) || 0) >= 2 || (p.rel !== 'neto' && !!(G.vh && G.vh.nh));
+B.ev({ id: 'vh_resposta_l', min: 38, max: 125, p: 0.6, once: false, cond: G => livre(G) && B.npcs(DA).some(p => pronto(p) && p.vh.w && vezL(G, p)), setup: G => ({ n: one(B.npcs(DA).filter(p => pronto(p) && p.vh.w && vezL(G, p))) }),
   fx: (G, c) => { const n = c.n; if (!n) return null; const q = n.vh.q, r = responde(G, n, n.rel === 'neto'); B.bond(n, 6); S('hap', 7); return ok(`🎁 ${Rot(n)} voltou com a resposta de ${q[2]}. "${VH.PERG[q[0]].p}" ${B.cap(ele(n))} disse: "${r}"`); } });
 // e se a pergunta era sua: o neto virou quem você joga
 VH.cena({ id: 'vh_minha', min: 30, max: 60, pri: 8, rei: true,

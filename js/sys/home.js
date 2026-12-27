@@ -1012,6 +1012,8 @@ H({ id: 'hm_espera', need: 'prison', prison: true, once: false, p: 0.6, max: 120
     G.prison.hmWait = true;
     const s = st(G), nb = s.key === keyOf(G) ? s.nb : null;
     astral(s, -10);
+    const par = B.spouse(), fi = B.kids().find(k => k.alive !== false && k.age < 18);
+    if (par || fi) return par ? `🏡 Lá fora, a casa continua com gente dentro. ${B.first(par)} paga a luz, rega as plantas e deixa o seu lado da cama arrumado${fi ? `. ${B.first(fi)} dorme nele aos domingos` : ''}.` : `🏡 Lá fora, ${B.first(fi)} tem a chave da sua casa e passa lá para conferir se está tudo no lugar. Está. Faz questão de contar.`;
     if (nb && nb.kind === 'fofoca') return `🏡 Lá fora, sua casa está esperando. ${nbN(nb)} rega suas plantas, pega suas cartas e conta para todo mundo onde você está, com detalhes que nem você sabia.`;
     if (nb && (nb.kind === 'prest' || nb.bond >= 60)) return `🏡 Lá fora, sua casa está esperando. ${nbN(nb)} rega suas plantas, varre a calçada e manda dizer que guardou um pedaço de bolo para a sua volta.`;
     return '🏡 Lá fora, sua casa está esperando. Está tudo no lugar, inclusive as aranhas, que agora se consideram donas do banheiro.';

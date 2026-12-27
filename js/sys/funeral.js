@@ -286,6 +286,8 @@ FN.build = (G = B.G) => {
       groups.get(key).list.push(r.a + ' ' + r.nl);
     }
     const parts = [...groups.entries()].map(([key, gr]) => {
+      const vez = {}; gr.list.forEach(x => { vez[x] = (vez[x] || 0) + 1; });
+      gr.list = Object.keys(vez).map(x => vez[x] > 1 ? `${x} (${vez[x] === 2 ? 'em dobro' : 'vezes ' + vez[x]})` : x);
       const pl = gr.list.length > 1, t = joinE(gr.list);
       if (key === 'back') return `${t} ${pl ? 'voltam' : 'volta'} para as mãos d${relTxt(gr.k)}`;
       if (gr.k) return `${t} ${pl ? 'ficam' : 'fica'} com ${gr.k.first}, como prometido`;

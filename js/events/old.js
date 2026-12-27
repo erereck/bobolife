@@ -1251,7 +1251,7 @@ ev({
   choices: [
     { t: 'Tatuar o nome dos netos', cond: () => B.npcs('neto').length > 0, fx: () => { B.incFlag('tattoos'); B.npcs('neto').forEach(n => B.bond(n, 5)); S('hap', 8); B.setFlag('ol_tat_n', B.npcs('neto').length); return ok(`Você tatuou ${B.npcs('neto').length > 1 ? 'os nomes, em ordem de chegada' : `"${nm(B.npcs('neto')[0])}", com letra de convite`}. O tatuador deixou espaço embaixo e perguntou, com jeito, se a família ainda ia crescer.`); } },
     { t: 'Uma âncora clássica de marinheiro', fx: () => { B.incFlag('tattoos'); S('hap', 8); return ok('Você nunca pisou num navio, mas a âncora ficou linda. Agora conta pra todo mundo histórias de alto-mar inventadas na hora.'); } },
-    { t: 'Um coração com "Mãe" escrito', fx: () => { B.incFlag('tattoos'); S('hap', 6); return ok('A tatuagem mais clássica do Brasil. O tatuador disse que fazia anos que não fazia uma e caprichou. ' + (B.npcs('mae').length ? 'Sua mãe olhou de perto, molhou o dedo e tentou apagar.' : 'Você saiu de lá e, por costume, puxou a manga para baixo, para ela não ver.')); } },
+    { t: 'Um coração com "Mãe" escrito', fx: () => { B.incFlag('tattoos'); S('hap', 6); return ok('A tatuagem mais clássica do Brasil. O tatuador disse que fazia anos que não fazia uma e caprichou. ' + (B.npcs('mae').some(p => !p.away) ? 'Sua mãe olhou de perto, molhou o dedo e tentou apagar.' : 'Você saiu de lá e, por costume, puxou a manga para baixo, para ela não ver.')); } },
     { t: 'Desistir na porta do estúdio', fx: () => { S('hap', -1); return 'Você ouviu o barulho da maquininha e lembrou que tem medo de agulha desde sempre. Comprou uma tatuagem de chiclete no caminho de casa.'; } }
   ]
 });

@@ -246,12 +246,18 @@ X.C = {
 };
 // cinco anos sem se falar
 X.CINCO = ['Alguém comentou de %N, e você fez a conta: faz cinco anos que não se falam. O número é o mesmo.', 'Você achou na gaveta um desenho de %N. A última conversa de vocês foi há cinco anos.', 'O telefone perguntou se podia apagar o contato de %N, sem uso há cinco anos. Você disse que não.', 'Perguntaram como vai %N. Você disse “bem”, como quem sabe. Faz cinco anos.', 'Você guardou uma história para contar a %N. Já são cinco anos de história guardada.'];
+// cinco anos sem se ver, com mensagem no meio
+X.CINCOM = ['Alguém comentou de %N, e você fez a conta: faz cinco anos que vocês só se falam por mensagem. Quase tudo é figurinha.', 'Você achou na gaveta um desenho de %N. A última vez que vocês sentaram na mesma mesa foi há cinco anos.', 'O telefone montou sozinho um álbum seu com %N. A foto mais nova tem cinco anos.', 'Perguntaram como vai %N. Você disse “bem”, porque foi o que veio na mensagem. Ao vivo, faz cinco anos.', 'Você guardou uma história para contar a %N em pessoa. Já são cinco anos de história guardada.'];
 // a mensagem de quem ficou anos sem notícia
 X.OI = { ic: '💬', t: '%N mandou mensagem', s: 'Depois de %u', n: 'Chegou uma mensagem: “Oi. Aqui é %N. Não sei se este número ainda é seu.”',
   q: '“Oi. Aqui é %N, {seu afilhado|sua afilhada}. Não sei se este número ainda é seu.”',
+  q2: '“Oi. Sou eu, %N. Aconteceu de novo: a gente piscou, e passaram anos.”',
   o: [['Responder na hora', '“É”, você escreveu. Apareceu “digitando”, sumiu, apareceu. “Eu tenho umas perguntas”, disse {ele|ela}. Você também tinha.', 'Mandei mensagem para %D depois de %u. Respondeu em 1 minuto. Eu estava contando.', 14],
   ['Escrever três versões antes', 'A primeira pedia desculpa. A segunda explicava. Você mandou a terceira: “Oi. Domingo tem almoço.”', 'Mandei mensagem para %D depois de %u. A resposta foi: domingo tem almoço. Fui.', 14],
-  ['Ligar', '{Ele|Ela} atendeu e não disse nada. Você disse o nome d{ele|ela} inteiro, com sobrenome. “Você lembra”, disse {ele|ela}.', 'Depois de %u, %D me ligou e falou o meu nome inteiro. Achei que não sabia.', 15]] };
+  ['Ligar', '{Ele|Ela} atendeu e não disse nada. Você disse o nome d{ele|ela} inteiro, com sobrenome. “Você lembra”, disse {ele|ela}.', 'Depois de %u, %D me ligou e falou o meu nome inteiro. Achei que não sabia.', 15],
+  ['Pôr a culpa no telefone', '“O meu também quebrou”, disse {ele|ela}. Os dois telefones funcionavam muito bem. Vocês marcaram um café e, dessa vez, foram.', 'Sumimos de novo, eu e %D. %u. Combinamos de pôr a culpa no telefone.', 12],
+  ['Mandar a data do próximo almoço', '“Domingo, meio-dia.” {Ele|Ela} respondeu com um garfo e uma faca. Chegou às onze.', 'Mandei um oi depois de %u. Voltou uma data e uma hora. Cheguei antes.', 13],
+  ['Perguntar o que você perdeu', 'Veio um áudio de catorze minutos. Você ouviu duas vezes, a segunda com papel e caneta.', '%D quis saber tudo o que perdeu em %u. Mandei um áudio de 14 minutos.', 14]] };
 // quem você recusou, anos depois
 X.NAO = { ic: '🚪', t: 'A criança para quem você disse não', s: '%N tem %a e pergunta por você', n: '%P contou que %N, a criança para quem você disse não, faz %a e pergunta como você é.',
   q: '%N abriu a porta, olhou você de cima a baixo e disse: “Então é você que disse não.”',

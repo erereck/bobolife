@@ -225,7 +225,7 @@ BJ.termina = (G, p, j, w) => {
   const out = { pl, ap: '' }, b = j.ap ? BJ.aposta(j.ap) : null;
   if (b && w < 2) { if (w === 0 && !r.o && b.dv && CH(0.3)) { r.o = [b.id, G.year]; out.ap = `“${BJ.fala(p, 'deve', { b: b.o, Bb: cap(b.o) })}”`; } else out.ap = tx(novo(w === 0 ? b.v : b.d), p); }
   if (B.limit('bj_' + p.id, 1)) { if (p.rel === 'cela') { const c = cela(G).find(x => 'pz' + x.u === p.id); if (c) c.b = B.clamp(c.b + 5); } else B.bond(p, w === 1 && ['f', 'v'].includes(grupo(p)) ? 5 : 4); if (B.used('bj_hap') < 4) { B.limit('bj_hap', 4); B.stat('hap', w === 0 ? 3 : 2); } }
-  const E = B.sys.exterior; out.t = cap(tx(novo(X.LOG[(j.k === 'r' ? 'rm' : 'tr') + 'vde'[w]]), p, { pl: `${Math.max(pl[0], pl[1])} a ${Math.min(pl[0], pl[1])}`, lu: onde(j.lu, p) }));
+  const E = B.sys.exterior, lk = LU(j.lu).k; out.t = cap(tx(novo(X.LOG[(j.k === 'r' ? 'rm' : 'tr') + 'vde'[w]].filter(t => !(/vizinho de baixo|No jantar/.test(t) && !/^(sala|cozinha|varanda)$/.test(lk)) && !(/até escurecer/.test(t) && /^(recreio|firma)$/.test(lk)))), p, { pl: `${Math.max(pl[0], pl[1])} a ${Math.min(pl[0], pl[1])}`, lu: onde(j.lu, p) }));
   if (!simula() && B.limit('bj_log', 1)) B.log(E && E.livre && E.fora && E.fora(G) ? E.livre(out.t) : out.t, w === 0 ? 'good' : '');
   if (!h && !s.pr && !simula() && j.k !== 'r' && G.me.age <= 17 && p.age >= 18) { s.pr = 1; B.memory(`Aprendeu truco com ${rot(p)}`, '🃏', p.id); }
   if (u0 != null && G.year - u0 >= 12) out.volta = G.year - u0;

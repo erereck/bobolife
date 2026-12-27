@@ -406,10 +406,10 @@ const destino = G => B.pick(G.country === 'BR' ? DEST_BR : DEST_X);
 // ---------- RITUAIS (só diário) ----------
 const CHURRAS = {
   ad: [
-    c => c.b && `Churrasco de fim de ano da turma ${NM()} na laje ${de(c.a)}: ${F(c.a)} esqueceu o carvão, ${F(c.b)} trouxe só gelo e mesmo assim foi o melhor dia do ano.`,
+    c => c.b && `Churrasco de fim de ano da turma ${NM()} na laje ${de(c.a)}: ${F(c.a)} esqueceu o carvão, ${F(c.b)} trouxe só gelo. Comeram pão com maionese, muito bem conservada.`,
     c => `No churrasco de fim de ano da turma, ${F(c.a)} assumiu a churrasqueira e queimou a picanha "de propósito, pra selar". Todo mundo aplaudiu do mesmo jeito.`,
     c => `Churrasco da turma na casa ${de(c.a)}. O cachorro ${dele(c.a)} roubou uma linguiça inteira da grelha e virou o assunto do ano.`,
-    c => `Fim de ano, churrasco da turma, a mesma playlist de ${c.y0} e ${F(c.a)} chorando no pagode às onze da noite. Tradição é tradição.`,
+    c => `Fim de ano, churrasco da turma, a mesma playlist de ${c.y0} e ${F(c.a)} chorando no pagode às onze da noite. Alguém já leva o lenço.`,
     c => c.G.year - c.y0 >= 8 && `No churrasco de fim de ano, alguém propôs refazer a primeira foto da turma, de ${c.y0}. Saiu a foto, saíram as entradas no cabelo e saiu a saudade.`,
     c => c.far && `${F(c.far)} veio ${deLugar(c.far)} só pro churrasco de fim de ano. A turma fez faixa no portão e ${F(c.far)} jurou que não ia chorar. Chorou.`,
     c => c.b && `Churrasco da turma: ${F(c.b)} chegou com uma salada "pra equilibrar" e foi zoad${oP(c.b)} até a sobremesa. A salada sobrou inteira; a zoeira, não.`
@@ -795,9 +795,10 @@ ev({
     }
     const m = c.m; s.bb.push(m.id); mk('bb', m.id); B.bond(m, 4);
     return { t: vary('bb', [
-      () => `${F(m)} foi ${B.gp(m, 'o primeiro', 'a primeira')} da turma a ter filho: ${c.bg === 'm' ? 'um menino' : 'uma menina'}. A turma ${NM()} chegou na maternidade em bando, com balão, e foi expulsa pela enfermeira em seis minutos. A foto de todo mundo chorando no vidro já é histórica.`,
+      () => longe(m) && `${F(m)} foi ${B.gp(m, 'o primeiro', 'a primeira')} da turma a ter filho: ${c.bg === 'm' ? 'um menino' : 'uma menina'}. Nasceu ${emLugar(m)}, de madrugada, e a turma ${NM()} viu tudo por vídeo: a testa do médico, o teto, a testa do médico e, no fim, um pé.`,
+      () => !longe(m) && `${F(m)} foi ${B.gp(m, 'o primeiro', 'a primeira')} da turma a ter filho: ${c.bg === 'm' ? 'um menino' : 'uma menina'}. A turma ${NM()} chegou na maternidade em bando, com balão, e foi expulsa pela enfermeira em seis minutos. Na foto, todo mundo chora no vidro. O bebê que aparece é outro.`,
       () => c.b && `${F(m)} teve ${c.bg === 'm' ? 'um menino' : 'uma menina'} e virou ${B.gp(m, 'o primeiro pai', 'a primeira mãe')} da turma. ${F(c.b)} se autoproclamou ${B.gp(c.b, 'padrinho', 'madrinha')} "de consideração" e já comprou um macacão minúsculo do time.`,
-      () => `Primeiro bebê da turma ${NM()}: ${c.bg === 'm' ? 'o filho' : 'a filha'} ${de(m)}. O churrasco de fim de ano agora termina às oito, "por causa da criança", e o som desliga com um dedo na boca.`
+      () => !longe(m) && `Primeiro bebê da turma ${NM()}: ${c.bg === 'm' ? 'o filho' : 'a filha'} ${de(m)}. O churrasco de fim de ano agora termina às oito, "por causa da criança", e o som desliga com um dedo na boca.`
     ], c), c: 'good' };
   }
 });

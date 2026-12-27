@@ -348,7 +348,7 @@ B.on('year', G => {
     }
     if (p.age === 66 && p.job && !/Aposent/.test(p.job)) p.job = 'Aposentad' + (p.g === 'f' ? 'a' : 'o');
     if (p.away && p.rel === 'pai') { if (B.chance(B.deathChance(p.age, p.hea))) B.killNpc(p, p.age > 75 ? 'velhice' : B.pick(p.age < 35 ? ['doença', 'acidente'] : ['infarto', 'doença', 'acidente', 'AVC'])); continue; } // ausente: sem convivência, mas envelhece e morre
-    const dc = B.deathChance(p.age, p.hea) * (p.rel === 'filho' ? 0.3 : 1);
+    const dc = B.deathChance(p.age, p.hea) * (p.rel === 'filho' || p.age < 14 ? 0.3 : 1);
     if (B.chance(dc)) { B.killNpc(p, p.age > 75 ? 'velhice' : B.pick(p.age < 35 ? ['doença', 'acidente'] : ['infarto', 'doença', 'acidente', 'AVC'])); continue; }
     if (p.age > 50 && B.chance(0.3)) p.hea = B.clamp(p.hea - B.rand(1, 5));
     // relações esfriam com o tempo

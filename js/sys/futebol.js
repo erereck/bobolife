@@ -158,7 +158,7 @@ const monta = (s, X) => String(s)
   });
 const artig = (o, n, m) => m === '' ? n : m + ' ' + n;
 const forma = (n, a) => ({ o: (a ? a + ' ' : '') + n, d: (a ? 'd' + a + ' ' : 'de ') + n, n: (a ? 'n' + a + ' ' : 'em ') + n, a: (a === 'a' ? 'à ' : a === 'o' ? 'ao ' : 'a ') + n });
-const familia = G => { const p = B.npcs(['pai'])[0], m = B.npcs(['mae'])[0]; return { pai: p, mae: m }; };
+const familia = G => { const p = B.npcs(['pai']).find(x => !x.away), m = B.npcs(['mae']).find(x => !x.away); return { pai: p, mae: m }; };
 const NUMX = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
 const extenso = n => n < 20 ? NUMX[n] : n < 100 ? ['vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'][Math.floor(n / 10) - 2] + (n % 10 ? ' e ' + NUMX[n % 10] : '') : String(n);
 const exc = S => { const L = S.hs.filter(h => h.c !== (S.v2 || {}).cid && h.j > 0).sort((x, y) => y.j - x.j)[0]; return L ? 'o ' + club(L.c).s : ''; };
@@ -511,6 +511,7 @@ const fecha = (G, S, f, s, auto) => {
   const r = { y: s.y, c: S.cid, g: Math.round(bruto * P0.g) + s.g, a: Math.round(bruto * P0.a) + s.a, cs: S.pos === 'gol' || S.pos === 'zag' ? Math.round(clamp(B.gauss(9 + (sk - NEED[f.tier]) / 6, 3), 1, 22) * part) : 0 };
   const j = Math.round(R(27, 44) * part); S.j += j; S.a += r.a; S.cs += r.cs; f.goals += r.g; f.seasons++; S.cl.j += j; S.cl.g += r.g;
   let nt = s.nt + (bruto - 10) / 24 + B.gauss(0, 0.16) + (fora ? -0.2 : 0); nt = Math.round(clamp(nt, 4, 9.9) * 10) / 10; r.nt = nt; S.nt = nt;
+  if (r.cs) { const c0 = r.cs; r.cs = Math.round(clamp(c0 * 0.3 + (5 + (nt - 5) * 4.2) * 0.7 * part, 1, Math.min(22, j))); S.cs += r.cs - c0; } // o número acompanha o adjetivo do ano
   const cp = comp(G, S, f, s.y), c = club(S.cid), my = proMine(G), ti = [];
   const ult = s.m[s.m.length - 1], fim = !fora && ult && ult.k === 'fim' ? ult : null, cf = s.m.find(n => n.k === 'copa2');
   const ganha = cc => {
@@ -541,7 +542,7 @@ const fecha = (G, S, f, s, auto) => {
   const X = ctx(G); X.v.num = numeros(S.pos, r);
   let t;
   if (fora) t = `Você perdeu quase toda a temporada por lesão. ${B.freshPick('ft_les', ['O fisioterapeuta virou padrinho de alguém da família.', 'Viu os jogos pela TV, corrigindo o narrador.', 'Voltou a andar sem mancar no dia da última rodada.', 'Aprendeu crochê, truco e o nome de onze músculos.', 'O carimbo do hospital já te conhece.'])}`;
-  else { const q = nt >= 7.4 ? 'otimo' : nt >= 6.6 ? 'bom' : nt >= 5.9 ? 'morno' : 'ruim'; t = TX(B.freshPick('ft_t_' + q, D.TEMP[q]), X); }
+  else { let q = nt >= 7.4 ? 'otimo' : nt >= 6.6 ? 'bom' : nt >= 5.9 ? 'morno' : 'ruim'; if (q === 'ruim' && r.g + r.a >= 14) q = 'morno'; if (q === 'ruim' && ti.length) q = 'taca'; const LT = D.TEMP[q].concat(S.pos === 'gol' ? D.TEMPG[q] || [] : []).filter(l => !(/quentinhas/.test(l) && (f.tier > 1 || c.k !== 'BR')) && !(/marcador do rival/.test(l) && (S.pos === 'gol' || S.pos === 'zag')) && !(/anulado/.test(l) && S.pos === 'gol') && !(/banco/.test(l) && r.g + r.a + r.cs > 7)); t = TX(B.freshPick('ft_t_' + q, LT), X); }
   const ex = [];
   if (ti.length) ex.push(`E o ${c.s} foi campeão ${ti.map(x => `d${x[1]} ${x[0]}`).join(' e ')}! 🏆`);
   if (mv === 'subiu') ex.push(`O ${c.s} subiu de divisão.`); if (mv === 'caiu') ex.push(`O ${c.s} caiu de divisão, e a cidade amanheceu com cara de segunda-feira.`);
@@ -592,9 +593,9 @@ const janela = (G, S, f) => {
   if (S.con && S.con.ate < G.year) S.pr = S.pr.slice(0, 2);
 };
 const PORQ = {
-  sobe: ['Viram três jogos seus e um lance no celular do porteiro.', 'O olheiro deles te segue há um ano, de óculos escuros.', 'Querem alguém da sua posição desde que o titular descobriu a vocação para DJ.', 'O presidente deles disse o seu nome errado, mas com muito carinho.'],
+  sobe: ['Viram três jogos seus e um lance no celular do porteiro.', 'O olheiro deles te segue há um ano, de óculos escuros.', 'Querem alguém da sua posição desde que o titular descobriu a vocação para DJ.', 'O presidente deles disse o seu nome errado, mas com muito carinho.', 'Mandaram uma camisa pronta, com o seu nome e o número. O tamanho é de quando você tinha dezesseis anos.', 'O técnico deles te ligou e falou quarenta minutos de tática. Você entendeu "corre".', 'Fizeram uma planilha sobre você com onze abas. Uma delas é sobre o seu almoço.', 'Eles perderam para o seu time este ano, e a reunião de compra foi no ônibus da volta.'],
   rival: ['É o maior rival. O telefone tocou de um número privado, e a voz falou baixo.', 'É o rival. Você sabe, eles sabem, e o muro da sua casa também vai saber.', 'O rival oferece muito. Uma parte do dinheiro é pela sua coragem.'],
-  grana: ['Mesmo campeonato, conta bancária melhor.', 'Não vão ser campeões, mas pagam em dia e adiantado.', 'O dono vende colchão e tem pressa.'],
+  grana: ['Mesmo campeonato, conta bancária melhor.', 'Não vão ser campeões, mas pagam em dia e adiantado.', 'O dono vende colchão e tem pressa.', 'O estádio é pequeno, e o cofre fica embaixo dele.', 'Ofereceram também um carro. A cor já está escolhida, e é a do clube.'],
   doura: ['Sol, ingresso caro e um futebol de velocidade agradável para os joelhos.', 'Querem o seu nome na camisa e na fachada do shopping.', 'Prometeram casa, escola e um robô que corta grama.'],
   casa: ['Foi ali que tudo começou. O roupeiro ainda é o mesmo.', 'Querem você de volta para casa, com a camisa que era sua.'],
   cor: ['É o time da sua infância. O dinheiro é pouco, e eles estão com vergonha de dizer.', 'É o clube do pôster na parede do seu quarto. Ligaram sem saber que você ia ficar em silêncio por um minuto.', 'O seu time quer você. O outro lado da linha achou que a ligação tinha caído.']
@@ -610,7 +611,7 @@ const mudaPais = async (G, c, tec) => {
   let tx = mudaCidade(G, c);
   if (c.k && c.k !== G.country && B.COUNTRIES[c.k]) {
     const k = B.COUNTRIES[c.k], pt = B.partner(), volta = c.k === patria(G);
-    if (pt && pt.rel === 'conjuge') tx = ` ${B.first(pt)} ${B.freshPick('ft_junto', ['foi junto, com três malas e uma panela', 'foi junto e fez a lista do que não cabia no avião', 'foi junto: já tinha pesquisado o mercado mais perto da casa nova'])}.`;
+    if (pt && pt.rel === 'conjuge') tx = ` ${B.first(pt)} ${B.freshPick('ft_junto', ['foi junto, com três malas e uma panela', 'foi junto e fez a lista do que não cabia no avião', 'foi junto: já tinha pesquisado o mercado mais perto da casa nova', 'foi junto e chegou sabendo dizer bom dia, obrigado e "sem cebola" na língua de lá', 'foi junto e escolheu o lado da cama antes de ver a cama', 'foi junto e fez amizade no avião com quem ia sentar atrás de você no estádio', 'foi junto. As plantas ficaram com a vizinha, com um bilhete de duas páginas'])}.`;
     else if (pt) {
       const i = await UI().modal({ icon: '🧳', title: 'E o namoro?', text: `${B.first(pt)} ficou olhando o contrato em cima da mesa. ${c.ci} fica longe.`, choices: [{ t: `Chamar ${B.first(pt)} para ir junto`, cls: 'primary' }, { t: 'Terminar com carinho antes de ir' }] });
       if (i === 0 && CH(clamp((pt.bond || 50) / 100 + (pt.rel === 'noivo' ? 0.25 : 0.1), 0.1, 0.95))) { B.bond(pt, 6); pt.livesWith = true; tx = ` ${B.first(pt)} topou e foi junto.`; }
@@ -657,7 +658,7 @@ const assina = async (G, S, f, p) => {
   const via = await mudaPais(G, para);
   if (p.c === my) { if (G.tc) G.tc.mp = 1; B.memory(`${S.hs.some(h => h.c === my) ? 'Voltou a vestir' : 'Vestiu'} a camisa do ${para.s}, o time do coração`, '❤️'); }
   else if (!(para.k !== de.k)) B.memory('Transferid' + B.o() + ' para o ' + para.s, '✈️');
-  const am = amigo(G, S), dzl = p.c === my || !S.dez ? '' : ' ' + (S.dzc === 1 ? `A camisa 10 deles também tem ${g('dono novo, anunciado', 'dona nova, anunciada')} no mesmo dia: ${S.dez.n}.` : S.dzc === 2 ? `${S.dez.n} também assinou e disse que é coincidência.` : `No vestiário, ${S.dez.n} já estava com a 10, o chuveiro bom e a mesma cara.`) + (am && S.amj ? ` ${am.first} chegou na mesma van que você.` : '');
+  const am = amigo(G, S), dzl = p.c === my || !S.dez ? '' : ' ' + (S.dzc === 1 ? `A camisa 10 deles também tem ${g('dono novo, anunciado', 'dona nova, anunciada')} no mesmo dia: ${S.dez.n}.` : S.dzc === 2 ? `${S.dez.n} também assinou e disse que é coincidência.` : TX(B.freshPick('ft_dezc', D.DEZC), Object.assign(ctx(G), {}))) + (am && S.amj ? ` ${am.first} chegou na mesma van que você.` : '');
   const reac = { amor: `A torcida do ${de.s} foi ao aeroporto se despedir.`, livre: `No ${de.s}, tiraram a sua foto do corredor com cuidado.`, grana: `No ${de.s}, jogaram moedas no seu carro. Você contou: dava um café.`, rival: `Os muros da cidade amanheceram com o seu nome e três palavras que não cabem aqui.` }[tp];
   const volt = S.hs.some(h => h.c === my), qf = famFrase(G, false), qn = (qf.match(/está (.+?), com/) || [])[1];
   const t = p.c === my ? `Você ${volt ? 'voltou para o' : 'assinou com o'} ${para.s}, o time do seu coração. ${qn ? B.freshPick('ft_apr', [`Na apresentação estava ${qn}, com a camisa antiga que não fecha mais.`, `Na apresentação, ${qn} chorou antes de você e culpou o ar-condicionado.`, `Na apresentação estava ${qn}, com o pôster do seu quarto debaixo do braço, ainda com as marcas de fita.`, `Na apresentação, ${qn} filmou tudo com o dedo na frente da câmera.`]) : qf}${via}` : `Contrato assinado: você é do ${para.s} até ${S.con.ate}. ${reac}${via}${dzl}`;
@@ -671,7 +672,7 @@ const verProposta = async (G, S, f, p) => {
   let out = null;
   await UI().modal({
     icon: c.i, title: c.n, plain: true,
-    html: `<p>${esc(p.pq || (p.pq = PK(PORQ[p.tp])))}</p><table class="ft-tb"><tr><td>Divisão</td><td>${esc(p.t >= 3 || c.k === 'BR' ? SP.TIERS[p.t].n : 'primeira divisão')}${fora ? ` · ${esc(fora.name)} ${fora.flag}` : ''}</td></tr><tr><td>Salário</td><td><b>${B.fmt(B.price(p.sal))}</b>/ano <small>(hoje: ${B.fmt(B.price(S.con ? S.con.sal : 0))})</small></td></tr><tr><td>Luvas</td><td>${B.fmt(B.price(p.luv))}</td></tr><tr><td>Contrato</td><td>${B.anos(p.an)}</td></tr><tr><td>Multa</td><td>${livre ? 'nenhuma, seu contrato acabou' : pay ? `${B.fmt(B.price(red(S.con.sal * 0.4)))}, do <b>seu</b> bolso` : `o ${esc(c.s)} paga (${B.fmt(B.price(red(S.con.sal * (0.5 + rest * 0.6))))})`}</td></tr></table><p class="ft-m">📣 ${esc(aviso)}</p>`,
+    html: `<p>${esc(p.pq || (p.pq = B.freshPick('ft_pq_' + p.tp, PORQ[p.tp])))}</p><table class="ft-tb"><tr><td>Divisão</td><td>${esc(p.t >= 3 || c.k === 'BR' ? SP.TIERS[p.t].n : 'primeira divisão')}${fora ? ` · ${esc(fora.name)} ${fora.flag}` : ''}</td></tr><tr><td>Salário</td><td><b>${B.fmt(B.price(p.sal))}</b>/ano <small>(hoje: ${B.fmt(B.price(S.con ? S.con.sal : 0))})</small></td></tr><tr><td>Luvas</td><td>${B.fmt(B.price(p.luv))}</td></tr><tr><td>Contrato</td><td>${B.anos(p.an)}</td></tr><tr><td>Multa</td><td>${livre ? 'nenhuma, seu contrato acabou' : pay ? `${B.fmt(B.price(red(S.con.sal * 0.4)))}, do <b>seu</b> bolso` : `o ${esc(c.s)} paga (${B.fmt(B.price(red(S.con.sal * (0.5 + rest * 0.6))))})`}</td></tr></table><p class="ft-m">📣 ${esc(aviso)}</p>`,
     choices: [
       { t: `Assinar com o ${c.s}`, cls: 'primary', fx: async () => { out = await assina(G, S, f, p); return Object.assign({}, out); } },
       { t: 'Recusar', sub: p.t > f.tier || p.sal > (S.con ? S.con.sal : 0) * 1.2 ? 'a torcida vai saber' : '', fx: () => { out = recusa(G, S, f, p); return out; } },
@@ -857,7 +858,7 @@ const adversariosBase = (G, S) => { const L = doPais(G, club(S.cid).k || 'BR').f
 // antes do calendário (world.js, ordem 4): se você está na lista, o resultado é com você
 B.on('year', G => {
   const f = fbOf(G), S = G.ft; if (!f || !S) return;
-  if (S.cp && S.cp.y < G.year && !S.cp.fim) S.cp = null;
+  if (S.cp && S.cp.y < G.year && S.cp.fim == null) S.cp = null; // fim 0 é "caiu nas oitavas": a campanha acabou e conta como Copa jogada
   if (f.stage !== 'pro' || G.year % 4 !== 2 || longe(G) || G.me.age < 18 || G.royal) return;
   const se = SP.selecao(G); if (SP.copaRes(G) != null) return;
   const sk = skT(G), nS = se.br ? 72 : ['AO', 'KR', 'AU', 'CA', 'US', 'JP', 'BO'].includes(se.k) ? 58 : 66;
@@ -896,7 +897,7 @@ const copaFecha = (G, S, f, cp, campeao, auto) => {
 };
 const copaJoga = async (G) => {
   const S = st(G), f = fbOf(G); if (!f || f.called !== G.year) return null;
-  const cp = S.cp && S.cp.y === G.year ? S.cp : copaCria(G, S); if (cp.fim) return null;
+  const cp = S.cp && S.cp.y === G.year ? S.cp : copaCria(G, S); if (cp.fim != null) return null;
   const se = SP.selecao(G), a = nomeSel(se), pre = SP.copaRes(G); let gd = 0;
   while (!cp.fim && gd++ < 5) {
     const op = D.PAISES[cp.r[cp.i]], w = R(0, 5), m = cp.i === 3 ? R(84, 90) : R(74, 89);
@@ -919,11 +920,11 @@ const copaResumo = (G, S, cp, se) => {
   return { t, icon: ok ? '🏆' : '🥀', title: ok ? 'O mundo é seu' : 'Fim de Copa', nolog: true, keep: true, c: ok ? 'good big' : 'bad', confetti: ok, html: `<p class="ft-r">${esc(t)}</p><div class="ft-cw">${ok ? `<div class="ft-one sm">${figSvg(G, S, S.fig.find(x => x[0] === 'mun'))}</div>` : ''}<ul class="ft-cp">${li}</ul></div>` };
 };
 const copaAuto = G => {
-  const S = st(G), f = fbOf(G); if (!f || f.called !== G.year) return null; const cp = S.cp && S.cp.y === G.year ? S.cp : copaCria(G, S); if (cp.fim) return null;
+  const S = st(G), f = fbOf(G); if (!f || f.called !== G.year) return null; const cp = S.cp && S.cp.y === G.year ? S.cp : copaCria(G, S); if (cp.fim != null) return null;
   const pre = SP.copaRes(G), ok = pre === 'campeao' || (pre !== 'fora' && CH(0.03)); while (cp.i < 3 && (ok || CH(0.6))) cp.i++; if (ok) cp.i = 4; copaFecha(G, S, f, cp, ok, true);
   return { t: ok ? 'Você é ' + B.g('campeão', 'campeã') + ' do mundo e ainda está tentando entender.' : 'A Copa acabou antes da hora. Você desfez a mala devagar.', nolog: true, icon: ok ? '🏆' : '🥀', c: ok ? 'good big' : 'bad' };
 };
-SP.copaFinal = G => !(st(G) && st(G).cp && st(G).cp.y === G.year && st(G).cp.fim);
+SP.copaFinal = G => !(st(G) && st(G).cp && st(G).cp.y === G.year && st(G).cp.fim != null);
 
 // =====================================================================
 // O LANCE MAIS BONITO, NO RÁDIO
@@ -1069,12 +1070,13 @@ const salvaFig = async (G, S, x) => {
 // =====================================================================
 // DESPEDIDA E SEGUNDA VIDA
 // =====================================================================
+const oEstadio = s => (/^(Arena|Vila|Ilha|Fonte|Toca|Casa)\b/.test(s) ? 'a ' : 'o ') + s;
 const despedida = async (G, S, f) => {
   const c = melhorClube(G, S), amb = S.dez && S.dez.c >= 1 && !S.dez.x, sc = D.DESPEDIDA[amb ? 0 : 1], X = ctx(G);
   S.dsp = G.year; let tx = '';
   await cartao({ icon: c.i, title: sc.t, html: `<p class="ft-k">${esc(c.st)} · ${esc(c.s)} x ${g('Amigos', 'Amigas')} de ${esc(nk(G, S))}</p><p>${esc(TX(sc.x, X))}</p>` }, sc.o.map(o => ({ t: TX(o[0], X), sub: '', fx: () => { tx = TX(o[1], X); if (sc.dez && S.dez) { S.dez.p = 1; S.dez.b = 100; } B.stat('hap', 15); B.fame(2); return res(tx, { c: 'good', ex: S.gri ? `<p class="ft-gr">${versos(S.gri)}</p>` : '' }); } })));
   B.memory(sc.dez ? `Jogo de despedida: ${S.dez.n} finalmente passou a bola` : `Jogo de despedida no ${c.s}`, '👋');
-  B.log(sc.dez ? `Seu jogo de despedida encheu o ${c.st}. Aos quarenta do segundo tempo, ${S.dez.n} passou a bola para você. 👋` : `Seu jogo de despedida encheu o ${c.st}. Você saiu aos quarenta e dois, ouvindo o próprio nome. 👋`, 'good big');
+  B.log(sc.dez ? `Seu jogo de despedida encheu ${oEstadio(c.st)}. Aos quarenta do segundo tempo, ${S.dez.n} passou a bola para você. 👋` : `Seu jogo de despedida encheu ${oEstadio(c.st)}. Você saiu aos quarenta e dois, ouvindo o próprio nome. 👋`, 'good big');
   return { t: S.tor >= 80 || S.hs.some(h => h.b - h.a >= 8) ? `No fim, o ${c.s} aposentou a camisa ${S.num}. Vai ficar numa parede, perto do bebedouro.` : 'No fim, você levou um pedaço de grama no bolso. Está num vaso, e pegou.', icon: '👋', nolog: true, keep: true, c: 'good', confetti: true };
 };
 const V2N = { tec: ['📋', () => g('Técnico', 'Técnica'), 'Escale, grite e seja demitid{o} com dignidade'], com: ['🎙️', () => 'Comentarista', 'Fale mal dos outros com autoridade'], esc: ['⚽', () => 'Escolinha', 'Ache a próxima joia num campo de terra'] };
@@ -1262,7 +1264,7 @@ SP.viewFb = () => {
   }
   if (f.stage === 'pro' && longe(G)) return { title: c.s, top: topo(G, S, f), items: [{ note: 'O campo fica longe demais daqui. O clube está decidindo se espera.' }, itAlb(G, S), itGol(G, S)].filter(Boolean) };
   if (f.stage === 'pro') {
-    if (f.called === G.year && G.year % 4 === 2 && !(S.cp && S.cp.y === G.year && S.cp.fim) && SP.copaRes(G) == null) items.push({ icon: '🌍', t: 'Jogar a Copa do Mundo', s: `${FASES[S.cp && S.cp.y === G.year ? S.cp.i : 0]} · ${SP.selecao(G).flag}`, hot: true, fn: act(() => copaJoga(G)) });
+    if (f.called === G.year && G.year % 4 === 2 && !(S.cp && S.cp.y === G.year && S.cp.fim != null) && SP.copaRes(G) == null) items.push({ icon: '🌍', t: 'Jogar a Copa do Mundo', s: `${FASES[S.cp && S.cp.y === G.year ? S.cp.i : 0]} · ${SP.selecao(G).flag}`, hot: true, fn: act(() => copaJoga(G)) });
     const s = temp(G, S, f), usaJ = !s || s.i === 0;
     if (s) {
       prep(G, S, f, s); const n = s.m[s.i], nm = NOME(G, S, f, s, n);
@@ -1308,7 +1310,7 @@ const camisa = async (G, S) => {
 };
 const fimTela = (G, S, f, r) => {
   const nova = S.fig.filter(x => x[1] === r.y).pop();
-  const t = r.ti && r.ti.length ? `${g('Campeão', 'Campeã')}! ${r.ti.join(' e ')}.` : r.mv === 'subiu' ? 'Acesso! A cidade buzinou até acabar a bateria.' : r.mv === 'caiu' ? 'Queda. O ônibus voltou em silêncio.' : r.nt >= 7.4 ? 'Temporada para guardar.' : r.nt >= 6.4 ? 'Temporada honesta.' : 'Uma temporada para o fundo da gaveta.';
+  const t = r.ti && r.ti.length ? `${g('Campeão', 'Campeã')}! ${r.ti.join(' e ')}.` : r.mv === 'subiu' ? B.freshPick('ft_sobe', ['Acesso! A cidade buzinou até acabar a bateria.', 'Subiu! O prefeito quis discursar e a banda não deixou.', 'Acesso! Deram folga na segunda e ninguém perguntou quem deu.']) : r.mv === 'caiu' ? B.freshPick('ft_cai', ['Queda. O ônibus voltou em silêncio.', 'Rebaixamento. O rapaz do placar apagou os números um por um.', 'Queda. No dia seguinte, a padaria vendeu pão sem comentar nada.']) : B.freshPick('ft_fim' + (r.nt >= 7.4 ? 'o' : r.nt >= 6.4 ? 'b' : 'r'), D.FIM[r.nt >= 7.4 ? 'o' : r.nt >= 6.4 ? 'b' : 'r']);
   return { icon: '📰', title: 'Fim de temporada', t, nolog: true, keep: true, confetti: !!(r.ti && r.ti.length), c: r.ti && r.ti.length ? 'good big' : r.mv === 'caiu' ? 'bad' : 'good', html: `<p class="ft-r">${esc(t)}</p>${resumoAno(G, S, f)}${nova ? `<p class="ft-m">Saiu figurinha nova no álbum:</p><div class="ft-one sm">${figSvg(G, S, nova)}</div>` : ''}` };
 };
 // subtítulo na lista de carreiras
@@ -1329,14 +1331,15 @@ SP.items = () => {
 // =====================================================================
 B.ev({ id: 'ft_proposta', p: 0, once: false, min: 16, max: 42, cond: G => { const f = fbOf(G); return !!f && f.stage === 'pro' && !!G.ft && !!(G.ft.pr || []).length && !longe(G); }, icon: '📞', title: 'Proposta na mesa',
   setup: G => { const S = st(G), f = fbOf(G), p = S.pr.find(x => x.tp === 'cor') || S.pr.find(x => x.t > f.tier) || S.pr[0]; return p ? { id: p.c, n: club(p.c).s, sal: B.price(p.sal), de: club(S.cid).s, tp: p.tp, dv: p.t >= 3 ? SP.TIERS[p.t].n : club(p.c).k === 'BR' ? SP.TIERS[p.t].n : 'primeira divisão', ci: club(p.c).ci } : null; },
-  text: (G, c) => `${c.tp === 'cor' ? `O ${c.n} ligou.` : `O ${c.n} (${c.dv}${c.ci ? ', ' + c.ci : ''}) quer você.`} Oferecem ${B.fmt(c.sal)} por ano. ${PK(PORQ[c.tp] || PORQ.sobe)}`,
+  text: (G, c) => `${c.tp === 'cor' ? `O ${c.n} ligou.` : `O ${c.n} (${c.dv}${c.ci ? ', ' + c.ci : ''}) quer você.`} Oferecem ${B.fmt(c.sal)} por ano. ${B.freshPick('ft_pq_' + (PORQ[c.tp] ? c.tp : 'sobe'), PORQ[c.tp] || PORQ.sobe)}`,
   choices: [
     { t: 'Assinar', fx: async (G, c) => { const S = st(G), f = fbOf(G), p = S.pr.find(x => x.c === c.id); if (!p || f.stage !== 'pro') return 'Quando você ligou de volta, a vaga já tinha dono.'; return assina(G, S, f, p); } },
     { t: (G, c) => `Ficar no ${c.de}`, sub: 'a torcida vai saber', fx: (G, c) => { const S = st(G), f = fbOf(G), p = S.pr.find(x => x.c === c.id); return p ? recusa(G, S, f, p) : 'Você ficou.'; } },
     { t: 'Ver com calma na tela do futebol', cls: 'soft' }
   ] });
-B.ev({ id: 'ft_copa', p: 0, once: false, min: 18, max: 45, cond: G => { const f = fbOf(G); return !!f && f.stage === 'pro' && f.called === G.year && G.year % 4 === 2 && SP.copaRes(G) == null && !longe(G); }, icon: '🌍', title: 'Você está na Copa',
-  text: G => { const se = SP.selecao(G); return `${['Leram vinte e seis nomes, e um deles era o seu.', 'O seu nome saiu na lista, entre dois que você sempre confunde.', 'Leram a lista bem devagar, e você parou de mastigar no seu nome.', 'Você está na lista. A mala já estava pronta desde março, por superstição.', 'A lista vazou de manhã, com o seu nome escrito errado. À noite, saiu certo.'][Math.floor(G.year / 4) % 5]} ${se.flag} A ${se.n} passou da primeira fase e agora é mata-mata: quatro jogos separam você da taça.`; },
+const copaVelha = G => { const p = G.ft && G.ft.cp; return p && p.y < G.year && p.fim != null ? p : null; }; // a Copa anterior que a pessoa jogou
+B.ev({ id: 'ft_copa', p: 0, once: false, min: 18, max: 45, cond: G => { const f = fbOf(G); return !!f && f.stage === 'pro' && f.called === G.year && G.year % 4 === 2 && SP.copaRes(G) == null && !longe(G); }, icon: '🌍', title: G => { const p = copaVelha(G); return !p ? 'Você está na Copa' : p.fim === 'V' ? 'A taça na mala de ida' : G.me.age >= 34 ? 'Mais uma Copa' : 'Copa, de novo'; },
+  text: G => { const se = SP.selecao(G), p = copaVelha(G), L = D.COPATX[!p ? 'um' : p.fim === 'V' ? 'cam' : G.me.age >= 34 ? 'vet' : 'dois'], fs = p && typeof p.fim === 'number' ? ['nas oitavas', 'nas quartas', 'na semifinal', 'na final'][Math.min(3, p.fim)] : 'antes da hora'; return TX(L[(G.year >> 2) % L.length].replace(/\[F\]/g, fs), ctx(G)) + ` ${se.flag} A ${se.n} passou da primeira fase, e agora é mata-mata: quatro jogos até a taça.`; },
   choices: [
     { t: 'Entrar em campo', cls: 'primary', sub: 'quatro decisões, uma por jogo', fx: async G => { await null; const r = await copaJoga(G); if (r && r.confetti && UI().confetti) UI().confetti(); return r || 'A Copa já tinha acabado.'; } },
     { t: 'Deixar acontecer', sub: 'o resultado sai sozinho', fx: G => copaAuto(G) || 'A Copa já tinha acabado.' }

@@ -621,8 +621,20 @@ D.CAFE = [
   '"Hoje você perdeu bonito", disse {P}. Você esperou o resto da frase. Era só isso.',
   '{P} te ensinou a dar um nó. Não serve para {S}. "Serve para o resto", disse.',
   '{P} esqueceu o seu nome por um segundo e te chamou pelo de um aluno de trinta anos atrás. Era o melhor que já tinha passado por ali.',
-  'Você pagou o café. {P} pagou o seguinte. Faz anos que os dois acham que estão devendo.'
+  'Você pagou o café. {P} pagou o seguinte. Faz anos que os dois acham que estão devendo.',
+  '{P} pediu para ver a sua mão, virou, olhou a palma e devolveu. "Está trabalhando", disse.',
+  'Vocês erraram o caminho do café e andaram quarenta minutos. {P} contou os passos e disse que valeu como treino.',
+  '{P} tem uma teoria sobre quem mexe o café para a esquerda. Você passou a mexer para a direita.',
+  '"O que você faz quando não treina?", perguntou {P}. Você demorou tanto que {P:ele|ela} pediu outro café.',
+  '{P} trouxe um recorte de jornal amarelo. Era sobre outra pessoa, de outra época, e {P:ele|ela} leu inteiro, em voz alta.',
+  'O garçom perguntou se vocês eram parentes. {P} respondeu que sim, para encurtar.',
+  '{P} disse que nunca gostou de {S}. Gostava de gente que insiste, e {S} era onde tinha mais.',
+  '{P} dormiu sentad{P:o|a} no meio da sua história. Acordou, disse "e aí?" e acertou o ponto onde você estava.',
+  'Chovia, e o café estava fechado. Vocês tomaram o da garrafa, no carro, com o vidro embaçado, e {P} desenhou no vidro o seu erro de sempre.',
+  '{P} quis saber de quem você tem medo na próxima prova. Você disse um nome. "Boa escolha", disse {P}.'
 ];
+// como está a criança da turma, antes da pergunta do ano
+D.ALUQ = ['{J} chegou antes de você e já tinha varrido o chão, inclusive onde não precisava.', '{J} apareceu com o tênis furado e disse que era ventilação.', 'A mãe {J:do|da} {J} ligou para saber se está tudo bem, porque em casa só se fala nisso.', '{J} anda repetindo as suas frases para os menores, com a sua cara.', '{J} ficou três semanas sem vir e voltou sem explicar. Você não perguntou.', '{J} pediu para trocar de lugar com quem é melhor. Quer ver de perto.', '{J} descobriu um vídeo seu, antigo, e agora faz perguntas difíceis.', 'O boletim {J:do|da} {J} melhorou, e a escola quer saber o que você anda fazendo.', '{J} está com raiva de um movimento só, há dois meses.', '{J} ri quando erra. Antes chorava.', '{J} perguntou se você ficou triste quando parou. A turma inteira parou para ouvir.', '{J} já treina sem você mandar e finge que não, quando você chega.', '{J} trouxe {J:um amigo|uma amiga} que "só veio olhar". Já está de touca, de luva ou do que for.', '{J} anotou os próprios tempos na parede do quarto. A mãe mandou uma foto da parede.'];
 // ano sem novidade, depois do esporte
 D.CALMO = {
   prof: ['A turma tem onze crianças, dois irmãos emprestados e um cachorro que já sabe a hora do intervalo.', 'Você apitou às cinco. Às cinco e um, uma criança perguntou se faltava muito.', 'Hoje ninguém errou nada. Você desconfiou e mandou repetir.', 'Uma mãe ficou para assistir e, no fim, estava aquecendo junto.', 'Você falou "de novo" trinta e oito vezes. Alguém contou e fez um cartaz.', 'Dois alunos brigaram pelo mesmo canto do ginásio. Você deu o canto para um terceiro.', 'Apareceu um pai perguntando se o filho tinha futuro. Você disse que tinha treino, e às cinco.', 'Você guardou a chave no lugar de sempre. Depois passou uma hora procurando o lugar de sempre.', 'Choveu dentro. A turma treinou em volta da goteira e já trata a goteira por nome.', 'Uma menina de sete anos te corrigiu na frente de todo mundo. Estava certa.', 'No fim do ano entregaram um cartão com o seu desenho. O apito saiu maior que a cabeça.'],

@@ -26,6 +26,7 @@ const OFFICE_CATS = ['Escritório', 'Finanças', 'Tecnologia', 'Comunicação', 
 const OFFICE_IDS = new Set(['estagiario', 'jovem_aprendiz', 'analista_logistica', 'curador_museu', 'designer', 'tecnico_seguranca', 'professor_universitario']);
 const NOT_OFFICE = new Set(['carteiro', 'instalador_internet', 'astronauta', 'delegado', 'suporte_ti', 'cerimonialista', 'operador_drone', 'arqueologo']);
 const firma = G => !!G.job && !G.job.cx && !INFORMAL.has(G.job.id) && !/^ml_/.test(G.job.id); // quartel não é firma: sem greve, crachá, RH ou PLR
+const temChefia = G => firma(G) && G.job.id !== 'juiz'; // no tribunal não tem chefe que manda áudio, funcionário do mês nem convenção da empresa
 const office = G => firma(G) && !NOT_OFFICE.has(G.job.id) && (OFFICE_CATS.includes(cat(G)) || OFFICE_IDS.has(G.job.id) || !!G.job.custom);
 const pt = G => { const d = def(G); return !!(d && d.pt); };
 const concurso = G => { const d = def(G); return !!(d && d.concurso); };
@@ -96,7 +97,7 @@ B.ev({ id: 'wk_ar_condicionado', min: 18, max: 75, p: PG, cond: office, icon: '�
     { t: 'Levar cobertor e ventilador', fx: () => { B.stat('hap', 1); return 'Você montou um microclima na sua mesa. Um colega perguntou se podia alugar meio metro quadrado.'; } }
   ] });
 
-B.ev({ id: 'wk_audio_chefe', min: 18, max: 75, p: PG, cond: firma, icon: '🎙️', title: 'O áudio do chefe',
+B.ev({ id: 'wk_audio_chefe', min: 18, max: 75, p: PG, cond: temChefia, icon: '🎙️', title: 'O áudio do chefe',
   text: () => { const k = chf(); return `${B.cap(k.seu)} chefe mandou um áudio de 9 minutos e 42 segundos. Os dois primeiros minutos são sobre o trânsito.`; },
   choices: [
     { t: 'Ouvir em velocidade 2x', fx: () => { const k = chf(); perf(3); return `Em 2x, ${k.seu} chefe parecia um esquilo motivacional. Mas você achou a tarefa escondida no minuto 8.`; } },
@@ -113,7 +114,7 @@ B.ev({ id: 'wk_festa_fim_ano', min: 18, max: 75, p: 0.025, once: false, cond: fi
     { t: 'Não ir', fx: () => { perf(-1); return '"Tenho compromisso." O compromisso era seu sofá. Nenhum arrependimento.'; } }
   ] });
 
-B.ev({ id: 'wk_puxa_saco', min: 18, max: 70, p: PG, cond: firma, setup: () => nomeNovo(), icon: '🍯', title: 'O puxa-saco',
+B.ev({ id: 'wk_puxa_saco', min: 18, max: 70, p: PG, cond: temChefia, setup: () => nomeNovo(), icon: '🍯', title: 'O puxa-saco',
   text: (G, c) => { const k = chf(); return `${c.n} chega antes d${k.o} chefe, ri de todas as piadas e já levou bolo caseiro três vezes este mês. Tem promoção no ar.`; },
   choices: [
     { t: 'Entrar na disputa de bajulação', fx: (G, c) => { if (B.chance(0.45 + (B.trait('carismatico') ? 0.15 : 0))) { perf(6); bondChefe(6); return { t: 'Você levou bolo de pote E elogiou o corte de cabelo da chefia. Venceu a batalha do açúcar.', c: 'good' }; } perf(-2); B.stat('hap', -3); return { t: `Seu bolo solou. O bolo de ${c.n} tinha cobertura de brigadeiro. Derrota humilhante.`, c: 'bad' }; } },
@@ -175,7 +176,7 @@ B.ev({ id: 'wk_ead', min: 18, max: 75, p: PG, cond: office, icon: '💻', title:
     { t: 'Pedir pro estagiário fazer por você', sub: 'antiético', fx: () => { B.stat('karma', -4); if (B.chance(0.3)) { perf(-5); return { t: 'O estagiário fez o curso em seu nome e tirou 100. O RH estranhou, porque você nunca tirou 100 em nada.', c: 'bad' }; } return 'O estagiário fez, passou e agora te olha como quem guarda um segredo.'; } }
   ] });
 
-B.ev({ id: 'wk_familia', min: 18, max: 75, p: PG, cond: firma, icon: '👨‍👩‍👧', title: '"Aqui somos uma família"',
+B.ev({ id: 'wk_familia', min: 18, max: 75, p: PG, cond: temChefia, icon: '👨‍👩‍👧', title: '"Aqui somos uma família"',
   text: () => { const k = chf(); return `Na reunião geral, ${k.seu} chefe disse, emocionad${k.o}: "Aqui não somos uma empresa, somos uma família!". Logo depois, anunciou que não vai ter aumento este ano.`; },
   choices: [
     { t: 'Aplaudir de pé', fx: () => { const k = chf(); perf(3); bondChefe(4); B.stat('hap', -2); return `Você aplaudiu com tanta vontade que ${k.o} chefe te chamou de "exemplo de cultura". O salário continua de primo distante.`; } },
@@ -183,7 +184,7 @@ B.ev({ id: 'wk_familia', min: 18, max: 75, p: PG, cond: firma, icon: '👨‍�
     { t: 'Sorrir e acenar', fx: () => 'Você sorriu, acenou e foi pegar pão de queijo no coffee break. Sabedoria ancestral.' }
   ] });
 
-B.ev({ id: 'wk_vaquinha', min: 16, max: 75, p: PG, cond: firma, icon: '🎂', title: 'Vaquinha do aniversário',
+B.ev({ id: 'wk_vaquinha', min: 16, max: 75, p: PG, cond: temChefia, icon: '🎂', title: 'Vaquinha do aniversário',
   text: () => { const k = chf(); return `Passaram a vaquinha do aniversário d${k.o} chefe. A planilha mostra quem deu e quanto: tem gente que deu ${R$(P(5))}, tem gente que deu ${R$(P(200))}.`; },
   choices: [
     { t: () => `Dar ${R$(P(20))}`, fx: () => { const k = chf(); B.money(-P(20)); return `Você deu o valor justo e assinou o cartão com "Felicidades! 🎉". Nem sabe quantos anos ${k.o} chefe está fazendo.`; } },
@@ -207,7 +208,7 @@ B.ev({ id: 'wk_reuniao_chamado', min: 18, max: 75, p: 0.015, once: false, cond: 
     { t: 'Confessar que estava viajando', fx: () => { if (B.chance(0.5)) { B.stat('hap', 3); return `Todo mundo riu, porque todo mundo também estava viajando. A reunião acabou mais cedo. ${B.g('Herói', 'Heroína')} do dia.`; } perf(-4); return { t: 'A chefia repetiu os 40 minutos de apresentação só pra você.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_pra_ontem', min: 18, max: 75, p: PG, cond: firma, icon: '⏰', dx: 'O trabalho pra ontem', title: 'Pra ontem',
+B.ev({ id: 'wk_pra_ontem', min: 18, max: 75, p: PG, cond: temChefia, icon: '⏰', dx: 'O trabalho pra ontem', title: 'Pra ontem',
   text: () => { const k = chf(); return `${B.cap(k.seu)} chefe parou na sua mesa às 17h50: "Preciso disso pra ontem." Você ainda nem sabe o que é "isso".`; },
   choices: [
     { t: 'Virar a noite', fx: () => { const k = chf(); perf(7); B.stat('hea', -4); B.stat('hap', -3); return `Você entregou às 7h. ${B.cap(k.o)} chefe respondeu às 15h: "Ah, era pra semana que vem, mas ótimo."`; } },
@@ -223,7 +224,7 @@ B.ev({ id: 'wk_estagiario', min: 23, max: 70, p: PG, cond: G => G.evDone.ol_esta
     { t: 'Delegar todo o seu trabalho', sub: 'arriscado', fx: (G, c) => { if (B.chance(0.4)) { perf(5); B.stat('hap', 4); return { t: `${c.n} fez tudo melhor que você. Isso é ótimo e assustador ao mesmo tempo.`, c: 'good' }; } perf(-6); return { t: `${c.n} apagou a pasta compartilhada inteira no terceiro dia. Você foi junto na bronca.`, c: 'bad' }; } }
   ] });
 
-B.evCap(B.ev({ id: 'wk_funcionario_mes', min: 16, max: 80, p: 0.05, once: false, cond: G => firma(G) && perfOf() >= 75, icon: '🏅',
+B.evCap(B.ev({ id: 'wk_funcionario_mes', min: 16, max: 80, p: 0.05, once: false, cond: G => temChefia(G) && perfOf() >= 75, icon: '🏅',
   fx: () => { B.stat('hap', 4); perf(1); return { t: `Você foi eleit${B.o()} funcionári${B.o()} do mês! Ganhou uma foto na parede (tirada de um ângulo terrível) e um vale-pizza.`, c: 'good' }; } }), { max: 2, cd: 4 });
 
 B.ev({ id: 'wk_avaliacao360', min: 20, max: 70, p: PG, cond: office, icon: '🔄', title: 'Avaliação 360°',
@@ -235,7 +236,7 @@ B.ev({ id: 'wk_avaliacao360', min: 20, max: 70, p: PG, cond: office, icon: '🔄
   ] });
 
 const novoChefe = (c, bond) => { B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; }); const b = B.newNpc({ rel: 'chefe', g: c.cg, first: c.n, age: c.age, bond }); b.job = 'Chefe'; return b; };
-B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => firma(G) && !B.npcs('chefe').some(p => (G.rv && G.rv.id === p.id) || p.yCh === G.year) && (G.job.yrs || 0) >= 2,
+B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => temChefia(G) && !B.npcs('chefe').some(p => (G.rv && G.rv.id === p.id) || p.yCh === G.year) && (G.job.yrs || 0) >= 2,
   setup: () => { const c = nomeNovo(); c.age = Math.max(24, B.age() - B.rand(3, 9)); return c; }, icon: '🆕', title: 'Chefia nova',
   text: (G, c) => `Chegou ${c.cg === 'f' ? 'uma chefe nova' : 'um chefe novo'}: ${c.n}, ${c.age} anos, que fala "mindset" a cada frase e quer "chacoalhar a estrutura".`,
   choices: [
@@ -244,13 +245,13 @@ B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => firma(G) && !B.n
     { t: 'Manter distância profissional', fx: (G, c) => { novoChefe(c, 50); return 'Bom dia, boa tarde, relatório entregue. A relação mais saudável da firma.'; } }
   ] });
 
-B.ev({ id: 'wk_chefe_toxico', min: 18, max: 70, p: 0.03, cond: G => firma(G) && B.npcs('chefe').some(p => (p.bond ?? 50) < 45),
+B.ev({ id: 'wk_chefe_toxico', min: 18, max: 70, p: 0.03, cond: G => temChefia(G) && B.npcs('chefe').some(p => (p.bond ?? 50) < 45),
   setup: () => { const b = B.npcs('chefe').find(p => (p.bond ?? 50) < 45); return b ? { b, n: B.first(b), cg: b.g } : null; }, icon: '😤', title: 'Chefia tóxica',
-  text: (G, c) => `${c.n}, ${c.cg === 'f' ? 'sua chefe' : 'seu chefe'}, gritou com você na frente de todo mundo por causa da fonte errada numa apresentação. "Eu pedi Bobo Sans, não Comic Bobo!"`,
+  text: (G, c) => `${c.n}, ${c.cg === 'f' ? 'sua chefe' : 'seu chefe'}, gritou com você na frente de todo mundo por causa d${B.officeJob(G) ? 'a fonte errada numa apresentação. "Eu pedi Bobo Sans, não Comic Bobo!"' : 'e uma vassoura fora do lugar. "Eu falei atrás da porta, não do lado da porta!"'}`,
   choices: [
     { t: 'Denunciar ao RH', fx: (G, c) => { B.bond(c.b, -10); if (B.chance(0.55)) { B.stat('hap', 6); B.stat('karma', 3); return { t: `O RH abriu uma investigação e ${c.n} foi mandad${oc(c)} para um curso de "liderança humanizada". Voltou mais calm${oc(c)}. Por enquanto.`, c: 'good' }; } perf(-4); return { t: 'O RH disse que vai "acompanhar o caso". O caso continua gritando com você toda segunda.', c: 'bad' }; } },
-    { t: 'Engolir em seco', fx: () => { B.stat('hap', -5); B.stat('hea', -2); perf(2); return 'Você respirou fundo, contou até mil e trocou a fonte. Seu estômago registrou uma reclamação formal.'; } },
-    { t: 'Responder no mesmo tom', sub: 'muito arriscado', fx: (G, c) => { if (B.chance(0.35)) { B.stat('hap', 8); B.bond(c.b, 5); return { t: `Silêncio total. Depois disso, ${c.n} passou a te tratar com um respeito estranho.`, c: 'good' }; } perf(-12); B.bond(c.b, -15); B.stat('hap', 2); if (perfOf() < 25 && B.chance(0.5)) { demitir(); return { t: 'Você soltou tudo que estava guardado havia anos. Foi lindo. Foi também sua última frase na empresa.', c: 'bad' }; } return { t: 'Lavou a alma, mas ganhou uma advertência por escrito e um inimigo de crachá.', c: 'bad' }; } }
+    { t: 'Engolir em seco', fx: () => { B.stat('hap', -5); B.stat('hea', -2); perf(2); return `Você respirou fundo, contou até mil e ${B.officeJob(B.G) ? 'trocou a fonte' : 'mudou a vassoura de lugar'}. Seu estômago registrou uma reclamação formal.`; } },
+    { t: 'Responder no mesmo tom', sub: 'muito arriscado', fx: (G, c) => { if (B.chance(0.35)) { B.stat('hap', 8); B.bond(c.b, 5); return { t: `Silêncio total. Depois disso, ${c.n} passou a te tratar com um respeito estranho.`, c: 'good' }; } perf(-12); B.bond(c.b, -15); B.stat('hap', 2); if (!concurso(G) && perfOf() < 25 && B.chance(0.5)) { demitir(); return { t: 'Você soltou tudo que estava guardado havia anos. Foi lindo. Foi também sua última frase na empresa.', c: 'bad' }; } return { t: 'Lavou a alma, mas ganhou uma advertência por escrito e um inimigo de crachá.', c: 'bad' }; } }
   ] });
 
 B.ev({ id: 'wk_cobrir_ferias', min: 18, max: 70, p: PG, cond: firma, setup: colegaCtx, icon: '🏖️', title: 'Cobrindo as férias',
@@ -285,7 +286,7 @@ B.ev({ id: 'wk_post_corporativo', min: 18, max: 70, p: PG, cond: office, icon: '
     { t: 'Não postar', fx: () => 'Você ignorou o pedido. O marketing mandou três lembretes e desistiu. Liberdade.' }
   ] });
 
-B.ev({ id: 'wk_viagem', min: 22, max: 70, p: PG, cond: G => firma(G) && !pt(G), icon: '🧳', title: 'Viagem a trabalho',
+B.ev({ id: 'wk_viagem', min: 22, max: 70, p: PG, cond: G => temChefia(G) && !pt(G) && !concurso(G), icon: '🧳', title: 'Viagem a trabalho',
   text: 'A empresa vai te mandar para uma convenção num hotel de beira de estrada com "centro de eventos". Tudo pago, inclusive o ovo mexido de pacote no café da manhã.',
   choices: [
     { t: 'Fazer networking sem parar', fx: () => { perf(5); if (B.chance(0.4)) { const p = B.newNpc({ rel: 'conhecido', age: idadeColega(), bond: B.rand(45, 65) }); p.job = B.jobTitle() || null; } return 'Você distribuiu cartões, ouviu nove palestras sobre "disrupção" e voltou com 40 contatos novos. Lembra o nome de dois.'; } },
@@ -309,10 +310,10 @@ B.ev({ id: 'wk_proposta', min: 22, max: 62, p: 0.02, cond: G => firma(G) && !pt(
     { t: 'Ir à entrevista só pelo café', fx: () => { B.stat('hap', 3); return 'Você foi à entrevista, tomou três cafés de grão moído na hora e disse que "ia pensar". A vida tem pequenos prazeres.'; } }
   ] });
 
-B.ev({ id: 'wk_tempo_casa', min: 22, max: 80, p: 0.25, cond: G => firma(G) && (G.job.yrs || 0) >= 5, icon: '🎖️',
+B.ev({ id: 'wk_tempo_casa', min: 22, max: 80, p: 0.25, cond: G => temChefia(G) && (G.job.yrs || 0) >= 5, icon: '🎖️',
   fx: G => { B.stat('hap', 3); return { t: `${B.anos(G.job.yrs)} de casa! O RH te deu uma caneca com o logo da empresa e um bolo de supermercado. Emoção contida.`, c: 'good' }; } });
 
-B.ev({ id: 'wk_promoveram_outro', min: 22, max: 62, p: PG, cond: G => firma(G) && perfOf() < 70, setup: () => nomeNovo(), icon: '🏆', title: 'Promoveram outra pessoa',
+B.ev({ id: 'wk_promoveram_outro', min: 22, max: 62, p: PG, cond: G => temChefia(G) && perfOf() < 70, setup: () => nomeNovo(), icon: '🏆', title: 'Promoveram outra pessoa',
   text: (G, c) => `${c.n} foi promovid${oc(c)} pra vaga que você queria. ${B.cap(elec(c))} tem metade do seu tempo de casa e o dobro de "networking".`,
   choices: [
     { t: 'Dar os parabéns de coração', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', -2); virarColega(c, 8); return `Você deu um abraço sincero. ${c.n} se emocionou e prometeu te ajudar. Quem sabe.`; } },
@@ -560,7 +561,7 @@ B.ev({ id: 'wk_ti_tomada', min: 18, max: 70, p: PC, cond: isJob('suporte_ti'), i
   ] });
 
 B.ev({ id: 'wk_ti_familia', min: 18, max: 75, p: PC, cond: isCat('Tecnologia'), icon: '🖨️', dx: 'O técnico da família', title: 'Você que entende de computador',
-  text: () => `No almoço de domingo, a família descobriu que você "mexe com computador". Agora tem fila: a impressora da tia, o celular ${B.npcs('avo').length ? B.gp(B.npcs('avo')[0], 'do avô', 'da avó') : B.npcs('mae').length ? 'da sua mãe' : 'do tio'} e o Wi-Fi do vizinho.`,
+  text: () => `No almoço de domingo, a família descobriu que você "mexe com computador". Agora tem fila: a impressora da tia, o celular ${B.npcs('avo').length ? B.gp(B.npcs('avo')[0], 'do avô', 'da avó') : B.npcs('mae').some(p => !p.away) ? 'da sua mãe' : 'do tio'} e o Wi-Fi do vizinho.`,
   choices: [
     { t: 'Consertar tudo', fx: () => { B.stat('karma', 3); B.stat('hap', -3); familia().forEach(p => B.bond(p, 3)); return { t: `Você consertou a impressora (era papel), o celular (era o volume) e o Wi-Fi (era só reiniciar). ${B.g('Herói', 'Heroína')} da família.`, c: 'good' }; } },
     { t: 'Dizer que você só mexe com "nuvem"', fx: () => { B.stat('hap', 2); return 'Ninguém sabe o que é "nuvem", mas todos aceitaram. Sua tia acha que você trabalha com meteorologia.'; } },
@@ -696,7 +697,7 @@ B.ev({ id: 'wk_co_black_friday', min: 16, max: 70, p: PC, cond: isJob('vendedor_
 B.ev({ id: 'wk_co_meta', min: 18, max: 70, p: PC, cond: isJob('vendedor_loja', 'vendedor_carros', 'corretor_imoveis'), icon: '🎯', title: 'A meta do mês',
   text: 'Faltam dois dias para fechar o mês e você está em 30% da meta. O gerente escreveu "FOCO" no quadro branco com caneta vermelha.',
   choices: [
-    { t: 'Oferecer pra família toda', fx: () => { if (B.chance(0.5)) { perf(6); familia().forEach(p => B.bond(p, -2)); return { t: `Sua tia comprou, seu primo comprou e ${B.npcs('avo').some(a => a.g === 'f') ? 'sua avó' : B.npcs('mae').length ? 'sua mãe' : 'a vizinha'} comprou duas vezes "pra garantir". Meta batida. Almoço de domingo constrangedor.`, c: 'good' }; } perf(-2); return 'A família toda visualizou e não respondeu. Até o grupo da família ficou em silêncio.'; } },
+    { t: 'Oferecer pra família toda', fx: () => { if (B.chance(0.5)) { perf(6); familia().forEach(p => B.bond(p, -2)); return { t: `Sua tia comprou, seu primo comprou e ${B.npcs('avo').some(a => a.g === 'f') ? 'sua avó' : B.npcs('mae').some(p => !p.away) ? 'sua mãe' : 'a vizinha'} comprou duas vezes "pra garantir". Meta batida. Almoço de domingo constrangedor.`, c: 'good' }; } perf(-2); return 'A família toda visualizou e não respondeu. Até o grupo da família ficou em silêncio.'; } },
     { t: 'Dar um desconto que não pode', sub: 'arriscado', fx: () => { if (B.chance(0.5)) { perf(5); return 'Você vendeu tudo com desconto "especial". Meta batida, margem enterrada. Problema do mês que vem.'; } perf(-6); return { t: 'O gerente descobriu os descontos. A meta foi batida; a advertência também.', c: 'bad' }; } },
     { t: 'Aceitar e tentar no mês que vem', fx: () => { perf(-3); B.stat('hap', 1); return 'Você não bateu a meta, mas dormiu bem. O gerente apagou "FOCO" e escreveu "DECEPÇÃO".'; } }
   ] });
@@ -1281,7 +1282,7 @@ const atestado = () => {
   if (B.chance(risco)) {
     const k = chf();
     perf(-B.rand(8, 14)); bondChefe(-8); B.stat('karma', -1);
-    if (perfOf() < 20 && B.chance(0.4)) { demitir(); B.stat('hap', -8); return { t: 'Você pegou atestado de "dor nas costas", mas apareceu no fundo da live de um pagode. Foi a gota d\'água: justa causa.', icon: '📸', c: 'bad' }; }
+    if (!concurso(G) && perfOf() < 20 && B.chance(0.4)) { demitir(); B.stat('hap', -8); return { t: 'Você pegou atestado de "dor nas costas", mas apareceu no fundo da live de um pagode. Foi a gota d\'água: justa causa.', icon: '📸', c: 'bad' }; }
     return { t: `Você pegou atestado de "virose", mas postaram uma foto sua jogando futevôlei na praia. ${B.cap(k.o)} chefe curtiu a foto. Depois te chamou na sala.`, icon: '📸', c: 'bad' };
   }
   B.stat('hap', B.rand(3, 6)); B.stat('hea', B.rand(2, 4));

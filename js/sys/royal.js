@@ -717,7 +717,7 @@ B.ev({
   id: 'ry_colegio', min: 10, max: 14, p: 0.4, cond: K, icon: '🎓', title: 'A escola real',
   text: 'O Conselho Real quer te mandar para o Colégio Interno Santa Etiqueta, nos Alpes de Pudimburgo. Mas você ouviu falar de uma escola pública ótima perto do palácio.',
   choices: [
-    { t: 'Colégio interno nos Alpes', fx: () => { B.stat('int', 5); B.stat('hap', -4); B.skill('ingles', 6); return 'Você passou anos aprendendo latim, esgrima e a esquiar de terno. Voltou com um sotaque esquisito.'; } },
+    { t: 'Colégio interno nos Alpes', fx: () => { B.stat('int', 5); B.stat('hap', -4); B.skill('ingles', 6); return 'Você foi, aprendeu esgrima e a esquiar de terno, e pegou um sotaque esquisito. Um inverno depois, o Conselho mandou buscar você: os preceptores do palácio tinham ficado sem aluno.'; } },
     { t: 'Escola pública da cidade', fx: G => { pop(6); B.stat('karma', 2); B.stat('hap', 4); return { t: `Você estudou com os filhos do povo, aprendeu a jogar bafo e a trocar figurinha. O reino adorou ${B.g('o príncipe', 'a princesa')} que come merenda.`, c: 'good' }; } },
     { t: 'Aulas particulares no palácio', fx: () => { B.stat('int', 3); B.stat('hap', -2); return 'Professores particulares, carteira de ouro e nenhum colega para colar. Solidão acadêmica.'; } }
   ]

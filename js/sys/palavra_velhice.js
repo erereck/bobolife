@@ -18,9 +18,9 @@ K('vh_raia1', 0, [{ i: '🥽' }, 'Nome do responsável', 'A ficha da natação p
   () => `A escadinha tem cinco degraus. Você passou a aula no quarto, conversando com ${CR()}, que tem 7 anos e também não estava com pressa do quinto.`,
   'Você tapou o nariz e foi. A onda tirou duas crianças da boia e uma mãe do celular. Quando a espuma baixou, pediram bis. A professora disse que não, rindo.',
   () => `Você viu tudo lá do alto, de touca, óculos e roupão. No fim, ${CR()}, de 7 anos, subiu pra perguntar se você era ${g('o juiz', 'a juíza')}.`]);
-K('vh_viz1', 0, [{ i: '🎤' }, 'Pergunta número um', '“É aqui que mora uma pessoa antiga?”, perguntou {p.}, 9 anos, do andar de baixo, de prancheta na mão. É trabalho da escola e vale nota. “Não pode ser a minha avó. Ela só conta da novela.”',
+K('vh_viz1', 0, [{ i: '🎤' }, 'Pergunta número um', '“É aqui que mora uma pessoa antiga?”, perguntou {p.}, 9 anos, da vizinhança, de prancheta na mão. É trabalho da escola e vale nota. “Não pode ser a minha avó. Ela só conta da novela.”',
   'A primeira pergunta era “como era o mundo?”. Vocês estavam na televisão sem controle remoto quando deu seis horas. {p.} pediu outra folha e marcou a continuação pra quinta.',
-  '{p.} respondeu olhando pros lados. Quer ser veterinári{p:o|a} de tubarão, detesta ervilha e já enterrou um tesouro no canteiro do prédio. O trabalho foi entregue com um mapa.',
+  '{p.} respondeu olhando pros lados. Quer ser veterinári{p:o|a} de tubarão, detesta ervilha e já enterrou um tesouro no canteiro da rua. O trabalho foi entregue com um mapa.',
   '“Quantos anos ela tem?”, quis saber {p.}, já escrevendo. A cadeira tem 60. Foi uma hora de entrevista com a cadeira, e você respondeu por ela, com uma voz fina.']);
 const senta = 'Você sentou às oito e foi sendo rendid{o}: pro almoço, pro remédio, pra novela. O banco não ficou vazio um minuto. No terceiro dia, o rapaz da prancheta pediu um lugarzinho.';
 K('vh_banco1', 0, [{ i: '❎' }, 'Dá pra tirar soneca?', 'O seu banco da praça, o verde, embaixo da árvore, amanheceu com um X de tinta. “Vai virar totem de autoatendimento”, explicou um rapaz de prancheta. “Dá pra tirar segunda via de tudo.” Você perguntou se dava pra tirar soneca.',
@@ -222,7 +222,7 @@ const MAIS = {
     `Aniversário de namoro com ${n}, ${m[1]}. Você reservou uma mesa. ${n} também. Jantaram numa e tomaram o café na outra.`,
     `${n} fez a linha do tempo do namoro de vocês, ${m[1]}, em papel pardo. A parte da primeira briga ficou atrás do sofá.`,
     `Vocês fizeram ${m[1]} de namoro e foram ver o pôr do sol. Nublou. Ficaram olhando pro lugar certo, com pipoca.`,
-    `Aniversário de namoro, ${m[1]}: ${n} escreveu um cartão com um erro de português. Você não corrigiu, e isso é amor.`,
+    `Aniversário de namoro, ${m[1]}: ${n} escreveu um cartão com um erro no seu nome. Você passou a semana assinando assim.`,
     `${cap(m[1])} de namoro com ${n}: teve piquenique. As formigas chegaram antes e já tinham escolhido o lugar.`] : null; },
   vd_lemC: a => { const n = sp(a), m = RE(a, 2, /^Vocês comemoraram (.+?) de casad/); return n && m ? [
     `Aniversário de casamento com ${n}, ${m[1]}: vocês vestiram a roupa da festa. A sua fechou até a metade. A metade dançou.`,

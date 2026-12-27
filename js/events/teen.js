@@ -209,6 +209,8 @@ B.ev({
 
 B.ev({
   id: 'tn_jantar_surpresa', min: 13, max: 18, p: 0.04, icon: '🍝', title: 'Jantar surpresa',
+  // quem já cozinhou para a turma não repete a cena para a família
+  cond: G => !(G.ig && G.ig.pv && G.ig.pv.janta),
   text: () => `Você decidiu fazer o jantar pra família inteira, sozinh${B.o()}. O que poderia dar errado?`,
   choices: [
     { t: 'Lasanha da internet', fx: () => { B.skill('culinaria', 3);
@@ -541,8 +543,8 @@ B.ev({
   text: 'Matinê na casa de festas "Bobo Dance": balada das 15h às 20h, sem álcool, com refrigerante quente e luz negra.',
   choices: [
     { t: 'Dançar como se ninguém estivesse vendo', fx: () => { B.skill('danca', 3);
-      if (L(0.5)) { pop(5); S('hap', 6); return ok('Você abriu uma roda no meio da pista e virou lenda da matinê.'); }
-      S('hap', 1); return 'Todo mundo estava vendo. E filmando. Mas você se divertiu, e isso ninguém tira.'; } },
+      if (L(0.5)) { pop(5); S('hap', 6); return ok('Você abriu uma roda no meio da pista. O DJ repetiu a música três vezes para ninguém ter que parar.'); }
+      S('hap', 1); return 'Todo mundo estava vendo. E filmando. Na segunda-feira, três pessoas faziam o seu passo no recreio. Uma fazia direito.'; } },
     { t: () => `Ficar encostad${B.o()} na parede, misterios${B.o()}`, fx: () => { S('hap', 1); return `Cinco horas encostad${B.o()} na parede, com um copo de refrigerante na mão e cara de mistério. Não funcionou com ninguém, mas você se sentiu num filme.`; } },
     { t: 'Pedir sua música pro DJ', fx: () => {
       if (L(0.5)) { S('hap', 5); pop(2); return ok('O DJ tocou sua música e a pista explodiu. Você apontou pro DJ como se fossem amigos de infância.'); }
@@ -558,7 +560,7 @@ B.ev({
       if (hab('culinaria', 0.35)) { const v = ganha(B.rand(300, 700)); S('hap', 5); return ok(`Os vizinhos piraram. Foram 400 brigadeiros vendidos e ${v} de lucro. Você virou ${B.g('o menino', 'a menina')} do brigadeiro.`); }
       const v = ganha(B.rand(30, 80)); return `O pistache era caro demais e a flor de sal virou sal grosso. Lucro: ${v} e uma aula prática de custo de produção.`; } },
     { t: 'Tradicional, preço justo', fx: () => { B.skill('culinaria', 2); const v = ganha(B.rand(200, 400)); S('hap', 3); return ok(`Vendeu tudo, todo dia, sem frescura. Lucro de ${v}.`); } },
-    { t: 'Comer o estoque', fx: () => { S('hea', -2); S('hap', 5); return 'Você fez 60 brigadeiros e comeu 58. Os outros dois viraram amostra grátis pro porteiro. Empresa falida, coração feliz.'; } }
+    { t: 'Comer o estoque', fx: () => { S('hea', -2); S('hap', 5); return 'Você fez 60 brigadeiros e comeu 58. Os outros dois viraram amostra grátis pra um vizinho, que encomendou cem para sábado.'; } }
   ]
 });
 
@@ -748,7 +750,7 @@ B.ev({
     { t: 'Falar de futebol com o sogro', fx: (G, c) => {
       if (L(0.5)) { B.bond(c.n, 5); S('hap', 3); return ok(`Mesmo time! O pai ${dl(c.n)} te abraçou e disse que você "é dos nossos".`); }
       B.bond(c.n, -1); return `Time rival. O pai ${dl(c.n)} levantou, foi pro quintal e ficou olhando pro horizonte em silêncio.`; } },
-    { t: 'Ficar em silêncio absoluto', fx: (G, c) => { S('hap', -1); B.bond(c.n, 1); return `Você não disse uma palavra a noite toda. A família ${dl(c.n)} te achou "${B.g('tímido, mas educado', 'tímida, mas educada')}". Funcionou.`; } }
+    { t: 'Ficar em silêncio absoluto', fx: (G, c) => { S('hap', -1); B.bond(c.n, 1); return `Você não disse uma palavra a noite toda. A família ${dl(c.n)} te achou "${B.g('tímido, mas educado', 'tímida, mas educada')}" e pôs mais batata no seu prato sem perguntar.`; } }
   ]
 });
 
@@ -903,7 +905,7 @@ B.ev({
     { t: 'Customizar em casa', fx: () => { B.skill('desenho', 3);
       if (hab('desenho', 0.35)) { pop(6); S('hap', 4); return ok('Sua versão caseira ficou tão original que lançou uma moda nova. Agora todo mundo quer a sua.'); }
       pop(-3); return 'A versão caseira ficou... experimental. Alguém perguntou se era fantasia.'; } },
-    { t: 'Ignorar a moda', fx: () => { S('hap', 1); return 'Você decidiu que não segue moda. Meses depois, o seu estilo "de quem não segue moda" virou moda. Ironias.'; } }
+    { t: 'Ignorar a moda', fx: () => { S('hap', 1); return 'Você decidiu que não segue moda. Meses depois, o seu estilo "de quem não segue moda" virou moda. Você teve que comprar outro.'; } }
   ]
 });
 
@@ -1032,7 +1034,7 @@ B.ev({
       S('hea', -10); S('hap', -6); paisBond(-4); return ruim('Deu errado. Você passou a tarde no pronto-socorro, com o vídeo bombando e a família furiosa. O médico pediu pra você nunca mais fazer isso. Ele também tinha visto o vídeo.'); } },
     { t: 'Fazer uma paródia segura', fx: () => {
       if (charme(0.35)) { B.followers(B.rand(1000, 5000)); S('hap', 5); return ok('Você gravou "o desafio de comer uma bolacha de água e sal sem beber água". Muito mais engraçado. Muito menos hospital.'); }
-      S('hap', 2); return 'A paródia não pegou, mas você continua com todos os ossos no lugar. Vitória.'; } },
+      S('hap', 2); return 'A paródia não pegou, mas você continua com todos os ossos no lugar, o que na sua turma virou exceção.'; } },
     { t: 'Denunciar o vídeo', fx: () => { S('karma', 3); pop(-2); S('int', 1); return `Você denunciou o desafio e o vídeo saiu do ar. A galera te chamou de chat${B.o()}. Sua saúde te chamou de inteligente.`; } }
   ]
 });
@@ -1104,7 +1106,7 @@ B.ev({
       if (L(0.5)) { B.followers(B.rand(100, 500)); return 'Seu vídeo de desculpas foi tão dramático que viralizou. Agora você é "aquela pessoa do vídeo de desculpas". Melhor que antes?'; }
       S('hap', -3); return 'Disseram que o choro foi falso. Foi verdadeiro. Mas ninguém vai acreditar até surgir a próxima polêmica.'; } },
     { t: 'Dobrar a aposta', fx: () => {
-      if (charme(0.4)) { B.followers(B.rand(500, 3000)); pop(3); S('hap', 4); return ok('Você postou uma foto comendo exatamente isso, com legenda desafiadora. Virou ícone da resistência culinária.'); }
+      if (charme(0.4)) { B.followers(B.rand(500, 3000)); pop(3); S('hap', 4); return ok('Você postou uma foto comendo exatamente isso, com legenda desafiadora. A pizzaria do bairro pôs o seu nome no sabor. Ninguém pede.'); }
       pop(-5); S('hap', -4); return ruim('Dobrar a aposta só piorou. Três tias te removeram do grupo da família.'); } },
     { t: 'Sumir das redes por uma semana', fx: () => { S('hap', 4); S('hea', 1); return 'Você saiu das redes, tomou sol e conversou com gente de verdade. Quando voltou, ninguém lembrava. A internet tem memória de peixe.'; } }
   ]
@@ -1149,7 +1151,7 @@ B.ev({
 
 B.ev({
   id: 'tn_algoritmo', min: 13, max: 19, p: 0.04, icon: '🐶', title: 'O algoritmo',
-  fx: () => { S('hap', 2); return 'O algoritmo do BoboTok percebeu que você estava pra baixo antes de você mesm' + B.o() + ' perceber. Começou a mandar vídeo de cachorro. Funcionou.'; }
+  fx: () => { S('hap', 2); return 'O algoritmo do BoboTok percebeu que você estava pra baixo antes de você mesm' + B.o() + ' perceber. Começou a mandar vídeo de cachorro. No quarto dia mandou anúncio de ração.'; }
 });
 
 B.ev({
@@ -1285,12 +1287,12 @@ B.ev({
   text: (G, c) => `${B.first(c.a)} propôs um rolê de bicicleta até a cidade vizinha. São 20 km. "É tudo descida", garantiu.`,
   choices: [
     { t: 'Bora!', fx: (G, c) => { B.bond(real(c), 5); S('hea', 3);
-      if (brabo(0.5)) { S('hap', 6); return ok('Na ida era tudo descida. Na volta, tudo subida. Vocês chegaram empurrando a bike, rindo, às 21h. Melhor dia.'); }
+      if (brabo(0.5)) { S('hap', 6); return ok('Na ida era tudo descida. Na volta, tudo subida. Vocês chegaram empurrando a bike às 21h, e alguém sugeriu repetir no sábado. Ninguém respondeu.'); }
       S('hea', -4); paisBond(-3); return ruim('O pneu furou no quilômetro 12. Vocês voltaram de carona num caminhão de melancia, e a família quase teve um treco.'); } },
     { t: 'Empinar a bike no caminho', fx: () => {
       if (L(0.4)) { pop(3); S('hap', 4); return 'Você empinou por 50 metros. Uma senhora aplaudiu da janela.'; }
       S('hea', -5); return ruim('Você empinou por meio segundo e conheceu o asfalto de perto. Joelho ralado, orgulho ralado.'); } },
-    { t: 'Ir só até a padaria da esquina', fx: () => { S('hap', 2); return 'Você pedalou até a padaria, comprou um sonho e voltou. Aventura na medida certa.'; } }
+    { t: 'Ir só até a padaria da esquina', fx: () => { S('hap', 2); return 'Você pedalou até a padaria e comprou um sonho. Às nove da noite o pessoal passou na sua porta, de carona, e perguntou se tinha sobrado.'; } }
   ]
 });
 
@@ -1385,7 +1387,7 @@ B.ev({
 
 B.ev({
   id: 'tn_ultimo_verao', min: 17, max: 19, p: 0.05, icon: '🌅', title: 'O último verão',
-  setup: () => ({ a: amg() }),
+  setup: () => (B.G.royal || B.rico(B.G) ? null : { a: amg() }),
   text: (G, c) => `Antes de a vida adulta começar de vez, você, ${B.first(c.a)} e a galera planejam uma viagem pra praia. Orçamento: quase nada. Expectativa: tudo.`,
   choices: [
     { t: 'Casa alugada pra 12 pessoas', cond: () => temGrana(300), fx: (G, c) => { B.money(-P(300)); B.bond(real(c), 6); amigosBond(3); S('hap', 10); B.memory('Viagem de verão com a galera', '🌅');
@@ -1393,7 +1395,7 @@ B.ev({
     { t: 'Acampar na praia', fx: (G, c) => { B.bond(real(c), 5); S('hea', -2);
       if (L(0.6)) { S('hap', 8); B.memory('Viagem de verão com a galera', '🌅'); return ok('Barraca na areia, violão, fogueira e o nascer do sol mais bonito da sua vida.'); }
       S('hap', 4); return 'A maré subiu de madrugada e levou a barraca. Vocês terminaram a viagem dormindo no carro do pai de alguém. Rindo.'; } },
-    { t: 'Ficar e trabalhar o verão todo', fx: () => { const v = ganha(B.rand(1500, 3000)); S('hap', -2); return `Você trabalhou o verão inteiro e juntou ${v}. A galera mandou 400 fotos da praia. O bolso agradece, o coração nem tanto.`; } }
+    { t: 'Ficar e trabalhar o verão todo', fx: () => { const v = ganha(B.rand(1500, 3000)); S('hap', -2); return `Você trabalhou o verão inteiro e juntou ${v}. A galera mandou 400 fotos da praia. Você viu todas, uma por intervalo de almoço.`; } }
   ]
 });
 

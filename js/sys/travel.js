@@ -1086,7 +1086,7 @@ TV({
   cond: viajouOuSorte,
   text: () => `Numa praça turística, um homem muito simpático amarrou uma pulseirinha no seu braço "de presente". Agora ele cobra ${R$(P(150))} e não te deixa ir embora.`,
   choices: [
-    { t: 'Pagar para se livrar', fx: () => { B.money(-P(150)); B.stat('hap', -2); return { t: 'Você pagou. A pulseira desbotou no primeiro banho. Mas virou uma boa história.', c: 'bad' }; } },
+    { t: 'Pagar para se livrar', fx: () => { B.money(-P(150)); B.stat('hap', -2); return { t: 'Você pagou. A pulseira desbotou no primeiro banho. O seu braço ficou azul até a volta.', c: 'bad' }; } },
     { t: 'Devolver a pulseira e sair firme', fx: () => { if (B.chance(0.65)) return 'Você tirou a pulseira, devolveu com um sorriso e saiu andando com confiança. Ele já estava de olho no próximo turista.'; B.money(-P(50)); return 'Ele te seguiu por dois quarteirões. Você deu uns trocados só para ter paz.'; } },
     { t: 'Aplicar um contragolpe', fx: () => { if (B.trait('malandro') || B.chance(0.25)) { B.money(P(60)); B.stat('hap', 5); return { t: 'Você ofereceu a ele um "amuleto da sorte" (uma tampinha de garrafa) por um preço especial. Ele comprou. Respeito mútuo entre profissionais.', c: 'good' }; } B.money(-P(200)); return { t: 'Seu contragolpe foi tão confuso que você acabou comprando mais duas pulseiras.', c: 'bad' }; } }
   ]

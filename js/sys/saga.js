@@ -127,6 +127,7 @@ const oficio = G => {
   if (f.president) L.push('presidente da República'); else if (of) L.push(B.sys.special.offN(of).toLowerCase()); else if (c.pol && c.pol.terms) L.push(/^(Prefeit|Veread|Deputad|Senador|Governador|Ministr)/.test(p) ? p.toLowerCase() : g('político', 'política'));
   if (G.royal && (G.royal.st === 'monarch' || G.royal.wasMon)) L.push(g('rei', 'rainha'));
   if (L.length > 1) return B.cap(lista(L));
+  if (G.cx && G.cx.yt >= 3 && /^Palhaç[oa] de semáforo/i.test(p) && !L.length) return g('Palhaço', 'Palhaça') + ' de circo';
   if (L[0] && (!p || f.president || /^(Ex-|Jogador|Don[oa] de c)|aposentad/.test(p))) return B.cap(L[0]);
   return B.cap(p.replace(/^Ex-/, '').replace(/^(Ator|Atriz) aposentad[oa]$/, '$1'));
 };

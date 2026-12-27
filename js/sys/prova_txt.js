@@ -10,7 +10,7 @@ const B = window.B; if (!B || !B.sys) return;
 const X = (B.sys.prova = B.sys.prova || {}).X = {};
 X.V = {
   mae: {
-    C: ['{c}. Eu tenho foto.', '{c}. Como se eu pudesse esquecer.', '{c}. Pergunta mais difícil.', '{c}. Escrevi forte para sair do outro lado.'],
+    C: ['{c}. Eu tenho foto.', '{c}. Como se eu pudesse esquecer.', '{c}. Pergunta mais difícil.', '{c}. Escrevi forte para sair do outro lado.', '{c}. Coloquei o dia da semana também, no cantinho.', '{c}. Isso não é pergunta, é ofensa.', '{c}. Contei para a fila do mercado na época.'],
     D: ['{x}. E não adianta riscar, que eu estava lá.', '{x}. Se <ele|ela> disser outra coisa, é porque esqueceu.', '{x}. Está anotado num caderno que eu não acho.', '{x}. Mas escreve aí que <ele|ela> almoçava pouco.', '{x}. Ou foi com o primo? Não, foi <ele|ela>.'],
     R: {
       palavra: ['“Mamãe”. O resto foi barulho.', '“Mamãe”. Testemunha: eu.'], festa: ['O tema era brigadeiro. Eu enrolei quatrocentos.'], idade: ['Novinh<o|a>. Para mim foi ontem.', 'Foi no ano em que <ele|ela> estava magr<o|a>.'],
@@ -23,7 +23,7 @@ X.V = {
     F: [['“Quero ver a prova das outras mães.”', '“Eu estava sem os óculos.” Os óculos estavam no rosto.'], ['“A pergunta é que estava errada.”', 'Pediu para fazer de novo, agora com o caderno na mão.'], ['“Pode pôr na geladeira. Do lado de fora.”', 'Contou a nota para a farmácia inteira.']]
   },
   pai: {
-    C: ['{c}. Pode conferir.', '{c}. Não fala para <ele|ela> que eu lembro.', '{c}. Essa eu estudei.', '{c}. Viu só?'],
+    C: ['{c}. Pode conferir.', '{c}. Não fala para <ele|ela> que eu lembro.', '{c}. Essa eu estudei.', '{c}. Viu só?', '{c}. Fui eu que dirigi.', '{c}. Respondi antes de ler tudo.', '{c}. Passa para a próxima, que eu estou quente.'],
     D: ['{x}, salvo engano.', '{x}. Risquei, voltei, fica essa.', '{x}. Chutei com convicção, que é como se chuta.', '{x}. Eu ia pôr outra coisa, mas essa tem mais cara.'],
     R: {
       palavra: ['“Papai”. Vão dizer outra coisa. Não acredite.'], festa: ['Tinha salgadinho. O tema era salgadinho.'], idade: ['Depois da Copa. Ou antes da outra.', 'Na época do carro bege.'], emprego: ['Tem salário. Foi o que eu perguntei.', 'O que tem estacionamento.'],
@@ -35,7 +35,7 @@ X.V = {
     F: [['“Vou recorrer.”', '“Mas a letra está boa.”'], ['“Passei? Passei. Então está ótimo.”', 'Perguntou se a nota somava com a do ano passado.'], ['Tirou foto da folha e mandou para o grupo errado.', 'Não disse nada. Plastificou.']]
   },
   avo: {
-    C: ['{c}. A vista é ruim. A memória, não.', '{c}. Esta eu conto para as visitas.', '{c}. Achou que eu não sabia, né?'],
+    C: ['{c}. A vista é ruim. A memória, não.', '{c}. Esta eu conto para as visitas.', '{c}. Achou que eu não sabia, né?', '{c}. Essa é do tempo em que me contavam as coisas.', '{c}. Falei baixinho enquanto escrevia.', '{c}. Eu rezei nesse dia.'],
     D: ['{x}. No meu tempo também era.', '{x}. E agora come alguma coisa.', '{x}. A letra da pergunta é miúda, mas a minha é grande.', '{x}, igualzinh<o|a> ao meu irmão.', '{x}. <Ele|Ela> me contou de boca cheia.'],
     R: {
       emprego: ['No banco. É firme.', 'Funcionári<o|a>. Isso basta.'], idade: ['Era uma criança. Ainda é.'], amor: ['Gente de boa família. Perguntei o sobrenome na porta.'], curso: ['Datilografia.'],
@@ -46,7 +46,7 @@ X.V = {
     F: [['“O importante é que você comeu.”', '“Tirei isso tudo?” Achou alto.'], ['Dobrou a folha em quatro e guardou na lata de biscoito, com as linhas.'], ['“Eu era {o melhor|a melhor} da classe. Parei na terceira série.”', '“Agora faz a do seu primo, para ele aprender.”']]
   },
   irmao: {
-    C: ['{c}. Infelizmente.', '{c}. Sei mais do que <ele|ela> gostaria.', '{c}. Isto vale quantos pontos? E em dinheiro?', '{c}. Estava no diário <dele|dela>. Quer dizer, imagino.'],
+    C: ['{c}. Infelizmente.', '{c}. Sei mais do que <ele|ela> gostaria.', '{c}. Isto vale quantos pontos? E em dinheiro?', '{c}. Estava no diário <dele|dela>. Quer dizer, imagino.', '{c}. Eu estava no quarto do lado. A parede é fina.', '{c}. Já usei isso contra <ele|ela> duas vezes.'],
     D: ['{x}. Lembro porque levei a culpa.', '{x}. Tenho prova e estou guardando.', '{x}. Ou o que <ele|ela> me pagar para dizer.', '{x}. A ideia foi minha.', '{x}. Se não for, <ele|ela> mentiu para mim também.'],
     R: {
       palavra: ['+“Foi {ele|ela}.” Apontando para mim.', '“Meu.”'], emprego: ['Reunião. É o que <ele|ela> diz quando eu peço ajuda com mudança.'], idade: ['+Depois de mim. Tudo <dele|dela> foi depois de mim.', 'Na época em que <ele|ela> achava bonito usar aquele chapéu.'], amor: ['A pessoa que eu apresentei e ninguém me agradece.', 'Aquela que eu chamei pelo nome da anterior.'],
@@ -57,7 +57,7 @@ X.V = {
     F: [['“Agora faz uma sobre mim. Quero ver.”', '“Metade dessas coisas você nunca me contou.” Nenhuma.'], ['“Metade eu errei para te proteger.”', 'Conferiu a sua folha de apostas antes da folha {dele|dela}.'], ['“Sei disso tudo e nunca cobrei. Pensa bem.”', '“Isso não quer dizer nada.” E sorriu para o lado.']]
   },
   par: {
-    C: ['{c}. Eu ouço até quando finjo que não.', '{c}. Podem corrigir na frente <dele|dela>.', '{c}. Tem história, mas a linha é curta.', '{c}. Caiu também na outra prova, a de sábado à noite.'],
+    C: ['{c}. Eu ouço até quando finjo que não.', '{c}. Podem corrigir na frente <dele|dela>.', '{c}. Tem história, mas a linha é curta.', '{c}. Caiu também na outra prova, a de sábado à noite.', '{c}. Escutei essa no terceiro encontro e em todos os churrascos desde então.', '{c}. Se eu errasse essa, dormia na sala.'],
     D: ['{x}. Se não for, prefiro saber por <ele|ela>.', '{x}. <Ele|Ela> contou no segundo encontro, de boca cheia.', '{x}. Eu presto atenção. Às vezes, em outra coisa.', '{x}. Escrevi fraquinho para poder negar em casa.'],
     R: {
       amor: ['Eu. Se teve outra pessoa, ninguém me avisou.'], emprego: ['O que reclama no domingo à noite.', 'O que chega no celular durante o jantar.'], sonho: ['Dormir do lado da parede.'], habil: ['Ocupar a cama na diagonal.'], idade: ['-Antes de mim. Não conta.', 'No ano em que <ele|ela> esqueceu o meu aniversário.'],
@@ -68,7 +68,7 @@ X.V = {
     F: [['“Vamos conversar em casa.”', 'Pediu a correção por escrito.'], ['“Metade certo. Igual à lista do mercado.”', '“Eu sabia todas. Quis ver se você corrigia.”'], ['Leu a nota, leu de novo e foi lavar a louça cantando.', '“Agora você faz a minha.” Você lembrou que tinha um compromisso.']]
   },
   filho: {
-    C: ['{c}. Já ouvi em cinco versões. Nesta parte, todas concordam.', '{c}. Todo Natal tem essa.', '{c}. Não conta que eu prestei atenção.'],
+    C: ['{c}. Já ouvi em cinco versões. Nesta parte, todas concordam.', '{c}. Todo Natal tem essa.', '{c}. Não conta que eu prestei atenção.', '{c}. Tem quadro disso no corredor.', '{c}. Aprendi essa no banco de trás do carro.', '{c}. Eu imito essa parte nas festas.'],
     D: ['-{x}. Foi antes de eu nascer, então não tem como provar.', '{x}. Perguntei no grupo da família e cada um disse uma coisa.', '{x}. É o que <ele|ela> fala quando quer dar exemplo.', '{x}. Ouvi essa história olhando o celular.', '{x}. Se eu errar, continuo na herança?'],
     R: {
       idade: ['Com uns quarenta. <Ele|Ela> já nasceu com uns quarenta.', '-Na época em que tudo era mais barato e <ele|ela> repete isso.'], emprego: ['Trabalha de dizer “já vou”.', 'Naquilo que não pode desligar no meio do almoço.'], amor: ['Não vou escrever sobre isso. Eu almoço lá.'], habil: ['Achar o que eu jurei que não estava ali.'],
@@ -79,7 +79,7 @@ X.V = {
     F: [['“Ninguém avisou que isso caía.”', '“Você também não sabe o nome do meu chefe.”'], ['“Vale nota ou é só para você ficar triste?”', 'Quis saber quanto o irmão do vizinho tirou.'], ['Devolveu a folha sem olhar para você. “Eu escuto, tá?”', '“Não faz essa cara.” Você já estava fazendo.']]
   },
   neto: {
-    C: ['{c}. <Ele|Ela> conta toda vez e eu deixo.', '{c}. Anotei no celular para não perder.', '{c}. Essa é a minha preferida.'],
+    C: ['{c}. <Ele|Ela> conta toda vez e eu deixo.', '{c}. Anotei no celular para não perder.', '{c}. Essa é a minha preferida.', '{c}. Eu peço essa quando falta luz.', '{c}. Contei na escola e ninguém acreditou.'],
     D: ['{x}. <O vô|A vó> me contou, mas o micro-ondas apitou no meio.', '{x}. Pesquisei. Não tem na internet.', '{x}. <O vô|A vó> vai dizer que está certo para eu não ficar triste.'],
     R: {
       idade: ['Em preto e branco.'], emprego: ['Contar história e dar dinheiro escondido.'], habil: ['Dormir sentad<o|a> e dizer que estava ouvindo.'], palavra: ['“No meu tempo.”'], bicho: ['Um dinossauro, pelas contas.'], sonho: ['Que eu coma mais.'], amor: ['Alguém por carta. Namoravam por carta.'],
@@ -89,8 +89,8 @@ X.V = {
     F: [['“Na minha escola essa nota passa.”'], ['“Conta de novo as que eu errei.”'], ['Pediu para levar a prova. “É para eu não esquecer.”']]
   },
   amigo: {
-    C: ['{c}. Eu estava do lado, segurando a mochila.', '{c}. Prometi não contar. Não estou contando, estou escrevendo.', '{c}. Essa é sigilosa, mas valia dois pontos.', '{c}. Ainda bem que ninguém filmou.'],
-    D: ['{x}. Ou foi comigo? A gente fazia tudo junto.', '{x}. <Ele|Ela> me pediu para responder isso, se um dia perguntassem.', '{x}. Eu guardo segredo, mas a prova valia nota.', '{x}. Se estiver errado, a culpa é <dele|dela>, que contou rindo.'],
+    C: ['{c}. Eu estava do lado, segurando a mochila.', '{c}. Prometi não contar. Não estou contando, estou escrevendo.', '{c}. Essa é sigilosa, mas valia dois pontos.', '{c}. Ainda bem que ninguém filmou.', '{c}. Fui eu que dei a ideia. Desculpa.', '{c}. Se perguntarem, eu disse que não sabia.'],
+    D: ['{x}. Ou foi comigo? A gente fazia tudo junto.', '{x}. <Ele|Ela> me pediu para responder isso, se um dia perguntassem.', '{x}. Eu guardo segredo, mas a prova valia nota.', '{x}. Se estiver errado, a culpa é <dele|dela>, que contou rindo.', '{x}. Escrevi com letra ruim de propósito.', '{x}. Lembro da cara, da roupa e do lanche. Do resto, mais ou menos.', '{x}. Quem me contou jurou. Eu também juraria.', '{x}. Se não foi, devia ter sido.'],
     R: {
       amor: ['A pessoa que a gente não cita mais no grupo.', 'Não era para casar. Eu avisei com a mão.'], emprego: ['O que atrapalha a quinta-feira.'], idade: ['Na idade de ter juízo. Não teve.'], habil: ['Dizer “estou chegando” ainda de toalha.'], sonho: ['Um bar nosso. Eu já tinha o nome.'], bicho: ['O que me mordeu e todo mundo riu.'],
       lugar: ['Para onde eu ia visitar todo ano. Fui uma vez.'], curso: ['O que tinha mais festa.'], signo: ['O de quem não devolve carregador.'], apelido: ['O que eu dei não pode ser escrito aqui.'], turma: ['Mudou de nome três vezes. Eu parei na segunda.'], time: ['O que perdeu no dia da aposta. Ainda me deve um lanche.'], prof: ['A que separou a gente de carteira.'],
@@ -105,13 +105,13 @@ X.V = {
     F: [['“Errei tudo de propósito. É mais difícil.”'], ['“Quem fez estas perguntas não te conhece como eu.”'], ['Entregou em quatro minutos e perguntou se tinha prova oral.', 'Corrigiu a data do enunciado. Estava certa a correção.']]
   },
   longe: {
-    C: ['{c}. Acertei, não acertei?', '{c}. Viu como eu presto atenção?'],
+    C: ['{c}. Acertei, não acertei?', '{c}. Viu como eu presto atenção?', '{c}. Vi na foto do perfil e fui pela lógica.', '{c}. Essa a família comentou.'],
     D: ['{x}. Ouvi na fila do banheiro, num casamento.', '{x}. Falaram isso num churrasco e eu guardei.', '{x}. Se perguntarem, eu nego que fiz esta prova.', '{x}. A gente se vê pouco, mas se gosta.'],
     R: { emprego: ['Continua naquele lugar, né? Manda um abraço.'], idade: ['Da última vez que eu vi, estava deste tamanho.'], amor: ['Só vi na foto. Bonito, o casal.'], lugar: ['Ficou de me mandar o endereço.'], bicho: ['O que late no áudio.'], negocio: ['O do cartãozinho que <ele|ela> me deu duas vezes.'], signo: ['O mesmo da minha dentista.'], habil: ['Ser simpátic<o|a>. Não, isso sou eu.'], conta: ['Eu mandei presente para todos. Uns dois.'], turma: ['O pessoal da mesa barulhenta.'] },
     F: [['“Mas diz que eu mandei um abraço.”'], ['“Nada mau para quem só te vê em velório.”'], ['“Eu presto atenção nas pessoas.” Ninguém tinha perguntado. Agora você pergunta.']]
   },
   crianca: {
-    C: ['{c}. Eu perguntei para todo mundo.', '{c}! E eu sei contar até cem.', '{c}. Copiei da minha cabeça.'],
+    C: ['{c}. Eu perguntei para todo mundo.', '{c}! E eu sei contar até cem.', '{c}. Copiei da minha cabeça.', '{c}. Fiz a letra redonda, vale mais?', '{c}. Eu sei porque estava embaixo da mesa.'],
     D: ['{x}. Posso ir ao banheiro?', '{x}, eu acho, e sete.', '{x}. Acabou a linha porque a minha letra é gra', '{x}. O desenho do lado é um sol.'],
     R: {
       idade: ['Mil.'], emprego: ['Trabalha de sair de casa.', 'Computador.'], amor: ['Eca.'], bicho: ['Um que foi morar na fazenda.'], habil: ['Macarrão com salsicha.'], sonho: ['Um dinossauro. É o meu, mas cabe <ele|ela> em cima.'], signo: ['Cavalo.'], curso: ['Lavar louça.'], lugar: ['Dentro do meu desenho. Está ali, ó.'],
@@ -152,7 +152,7 @@ X.NOTA = [ // 0 · até 4 · até 6,9 · até 9,9 · 10
   ['Dez. Ninguém copia uma vida assim.', 'Dez. Devolvo a caneta vermelha com a tampa.', 'Dez. Não tenho nada a acrescentar, e olha que eu tentei.']
 ];
 X.MIUDO = ['Está tudo aqui. Eu não ponho nota nesta.', 'Guardei a folha junto com os desenhos.', 'Não vou usar a caneta vermelha.'];
-X.MIUDOERR = ['Era {C}. Tudo bem.', 'Era {C}. Fica anotado, com carinho.', 'Era {C}.'];
+X.MIUDOERR = ['Era “{C}”. Tudo bem.', 'Era “{C}”. Fica anotado, com carinho.', 'Era “{C}”.'];
 
 // ---------- a questão 8, que não estava na prova ----------
 // [quem, frase, G, p => pode]

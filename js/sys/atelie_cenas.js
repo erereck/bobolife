@@ -42,7 +42,7 @@ cena({
   title: 'Cinco gizes e uma folha',
   text: (G, c) => {
     const q = c.q && pega(c.q), T = X.TEMA[c.tm][1]; const L = [`A escola mandou uma folha em branco e um bilhete: “${T}. Para amanhã.” São oito da noite, e a mesa acabou de ser limpa.`];
-    if (q) L.push(`${cap(quem(q))} pôs uma folha e cinco gizes na mesa. “${T}, enquanto eu termino aqui.” O que ${ele(q)} tinha para terminar era o café.`, `Chovia, e já tinham acabado as brincadeiras de dentro de casa. ${cap(quem(q))} achou uma folha e cinco gizes. “${T}”, pediu. “Com capricho.”`, `Tem um espaço vazio na porta da geladeira, entre a conta de luz e o ímã da farmácia. ${cap(quem(q))} arrumou uma folha, cinco gizes e um pedido: “${T}”.`);
+    if (q) L.push(`${cap(quem(q))} pôs uma folha e cinco gizes na mesa. “${T}, enquanto eu termino aqui.” O que ${ele(q)} tinha para terminar era o café.`, `Chovia, e já tinham acabado as brincadeiras de dentro de casa. ${cap(quem(q))} achou uma folha e cinco gizes. “${T}”, pediu. “Com capricho.”`, `Tem um espaço vazio na porta da geladeira, entre ${G.royal ? 'o cardápio do banquete e o ímã da Guarda Real' : 'a conta de luz e o ímã da farmácia'}. ${cap(quem(q))} arrumou uma folha, cinco gizes e um pedido: “${T}”.`);
     return L[c.k % L.length];
   },
   choices: [
@@ -118,7 +118,7 @@ cena({
     { t: 'Elogiar a geladeira', fx: (G, c) => { const p = pega(c.p); voltou(GL(G), 'x'); B.npcCash(p, c.v * 0.6); B.bond(p, 8); hap(4); return { t: `Faz gelo em cubo e em meia-lua. ${cap(quem(p))} mostrou os dois. “Você sempre teve talento”, disse, olhando para o gelo.`, c: 'good' }; } }
   ]
 });
-const quemPergunta = G => { const L = B.npcs(['neto', 'filho', 'enteado', 'sobrinho', 'conjuge', 'melhoramigo', 'amigo']).filter(p => !p.away && p.age >= 4), c = L.filter(p => p.age <= 11); return c[0] || L.find(p => p.rel === 'conjuge') || L[0] || null; };
+const quemPergunta = G => { const L = B.npcs(['neto', 'filho', 'enteado', 'sobrinho', 'conjuge', 'melhoramigo', 'amigo']).filter(p => !p.away && p.age >= 4 && !(p.rel === 'sobrinho' && B.sys.travel && B.sys.travel.born && B.sys.travel.born(G) !== G.country)), c = L.filter(p => p.age <= 11); return c[0] || L.find(p => p.rel === 'conjuge') || L[0] || null; };
 cena({
   id: 'dz_pergunta', min: 45, max: 110, icon: '🖍️', dx: 'O que era o desenho', ilu: verPapel('vel'), quando: G => podeVoltar(G) && !GL(G).rp && ((GL(G).n | 0) === 1 || G.me.age >= 66) && !!quemPergunta(G) && !G.prison,
   setup: G => { const p = quemPergunta(G); if (!p) return null; const v = palpite(GL(G), ''); return { p: p.id, n: v.n, w: B.rand(0, 2), z: B.freshPick('dz_pz', [0, 1, 2, 3]) }; }, title: 'A pergunta',

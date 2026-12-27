@@ -515,8 +515,8 @@ auto({ id: 'ph_80_morador', min: 85, max: 120, p: 0.12, icon: '🏘️', cond: G
   c => !c.pr && `Você virou ponto de referência: "é a casa ${g('do Seu', 'da Dona')} ${B.G.me.first}, depois da padaria". Nem o carteiro usa mais o número.`,
   c => c.pr && `O síndico colocou uma plaquinha na portaria: "${B.G.me.first}, ${g('morador', 'moradora')} desde sempre". Ficou do lado do aviso do elevador quebrado.`
 ] });
-auto({ id: 'ph_80_cuidador', min: 82, max: 120, p: 0.12, icon: '🧑‍⚕️', cond: G => G.me.hea < 60 && !B.spouse(), ctx: G => { const cg = B.chance(0.7) ? 'f' : 'm'; return { cg, cn: B.firstName(cg, G.country) }; }, t: [
-  c => `Chegou ${c.cg === 'f' ? 'a cuidadora' : 'o cuidador'}, ${c.cn}. No primeiro dia, organizou seus remédios por cor; no segundo, já sabia o nome dos seus vizinhos e de metade dos seus segredos.`,
+auto({ id: 'ph_80_cuidador', min: 82, max: 120, p: 0.12, icon: '🧑‍⚕️', cond: G => G.me.hea < 60 && !B.spouse(), ctx: G => { const q = G.flags.ph_cuid; if (q && q.n) return { cg: q.g, cn: q.n, ja: 1 }; const cg = B.chance(0.7) ? 'f' : 'm'; return { cg, cn: B.freshName(cg, G.country) }; }, fx: (G, c) => { G.flags.ph_cuid = { n: c.cn, g: c.cg }; }, t: [
+  c => !c.ja && `Chegou ${c.cg === 'f' ? 'a cuidadora' : 'o cuidador'}, ${c.cn}. No primeiro dia, organizou seus remédios por cor; no segundo, já sabia o nome dos seus vizinhos e de metade dos seus segredos.`,
   c => `${c.cn}, ${c.cg === 'f' ? 'sua cuidadora' : 'seu cuidador'}, joga dominó melhor que você e não deixa você ganhar. Você nunca respeitou tanto alguém.`,
   c => `${c.cg === 'f' ? 'A cuidadora' : 'O cuidador'}, ${c.cn}, canta enquanto passa o café e desafina em todas. Você passou a cantar junto, desafinando por solidariedade.`
 ] });
@@ -530,10 +530,15 @@ auto({ id: 'ph_80_entrevista', min: 80, max: 120, p: 0.1, icon: '📝', cond: pl
   () => `Um menino do bairro precisava entrevistar "alguém bem velho" pra um trabalho da escola e escolheu você. Você ficou honrad${o()} e ofendid${o()} na mesma medida.`,
   () => 'Você contou pro filho da vizinha que no seu tempo era a gente que dirigia o carro, com as mãos. Ele perguntou se tinha dinossauro na rua. Você disse que tinha, e que eles não davam seta.'
 ] });
-auto({ id: 'ph_80_amigos', min: 78, max: 120, p: 0.12, icon: '☎️', ctx: () => { const f = one(B.friends().filter(p => p.age >= 65)); return f ? { f } : null; }, t: [
+auto({ id: 'ph_80_amigos', min: 78, max: 120, p: 0.12, icon: '☎️', ctx: () => { const f = one(B.friends().filter(p => p.age >= 65)); return f ? { f } : null; }, fx: (G, c) => { if (/fizeram um pacto/.test(c.txt)) B.setFlag('ph_pacto', c.f.id); }, t: [
   c => `Você e ${F(c.f)} combinaram de se ligar todo dia às 10h, só pra conferir se ${pl(c.f, 'os dois', 'as duas')} continuam por aqui. Até agora, presença total.`,
   c => `${F(c.f)} e você passam a tarde no banco da praça comentando a vida alheia. A vida alheia passa às quatro, com o cachorro, e cumprimenta.`,
   c => `Você e ${F(c.f)} fizeram um pacto: quem for primeiro tem que mandar um sinal. ${F(c.f)} já está treinando piscar a luz da cozinha.`
+] });
+auto({ id: 'ph_80_sinal', min: 78, max: 125, p: 0.8, icon: '💡', cond: G => !!G.flags.ph_pacto && G.npcs.some(p => p.id === G.flags.ph_pacto && p.alive === false), ctx: G => { const f = G.npcs.find(p => p.id === G.flags.ph_pacto); return f ? { f } : null; }, t: [
+  c => `Às dez da noite a luz da cozinha piscou duas vezes, parou e piscou a terceira. ${F(c.f)} sempre errava a terceira no treino. Você respondeu pelo interruptor.`,
+  c => `A luz da cozinha deu para piscar às dez. O eletricista veio, trocou a lâmpada, testou o fio e não achou nada. Você disse que não era para consertar e serviu um café. ${F(c.f)} tinha prometido.`,
+  c => `Você passou três noites olhando para a luz da cozinha, por causa ${gp(c.f, 'do', 'da')} ${F(c.f)}. Na quarta, quem piscou foi a geladeira. ${Ele(c.f)} nunca seguiu instrução.`
 ] });
 auto({ id: 'ph_80_agenda', min: 85, max: 120, p: 0.1, icon: '📒', cond: () => !B.friends().length, t: [
   () => 'Você foi arrumar a lista de contatos do celular. Sobraram a farmácia, o gás e o seu próprio número, salvo como “eu”.',
@@ -833,7 +838,8 @@ eco({ id: 'ph_eco_album', f: 'k_album_completo', min: 28, icon: '📒', t: [
   () => `Você achou no maleiro o álbum de figurinhas completo da infância. Um colecionador ofereceu ${R$(P(num(800, 2500)))} e você respondeu que não está à venda. Nunca vai estar.`
 ] });
 eco({ id: 'ph_eco_aparelho', f: 'tn_aparelho', de: 10, ate: 35, icon: '😁', t: [
-  () => 'Você sorriu numa foto e lembrou dos anos de aparelho, de cada pão preso e de cada borrachinha voando na sala de aula. Valeu a pena.'
+  () => 'Você sorriu numa foto e lembrou dos anos de aparelho, de cada pão preso e de cada borrachinha voando na sala de aula. A que acertou a professora nunca foi esclarecida.',
+  () => 'Você achou a contenção do aparelho numa gaveta, dentro da caixinha azul. Tentou pôr. Os dentes tinham seguido a vida deles.'
 ] });
 eco({ id: 'ph_eco_receita', f: 'ya_receitas', de: 4, ate: 40, icon: '🍮', ctx: () => ({ v2: one(B.npcs('avo').filter(p => p.g === 'f')) }), t: [
   c => !c.v2 && 'Você fez o pudim pela receita que anotou da sua avó. "O olho" é uma medida que só se aprende errando. Ficou quase igual ao dela; o "quase" é a saudade.',
@@ -970,6 +976,61 @@ eco({ id: 'ph_eco_mascote', f: 'lt_mascote', de: 12, min: 18, icon: '🐹', t: [
 ] });
 eco({ id: 'ph_eco_poste', f: 'lt_poste', de: 2, ate: 25, min: 15, icon: '👓', t: [
   () => 'Você finalmente pôs os óculos que recusou na adolescência e descobriu que as árvores têm folhas separadas. Na volta, pediu desculpa ao poste.'
+] });
+eco({ id: 'ph_eco_lanterna', f: 'if_lant', de: 12, min: 18, p: 0.12, icon: '🔦', t: [
+  c => `Numa gaveta, você achou a lanterna que emprestou a ${c.v}, da sua infância, para uma viagem. Estava com pilha nova.`
+] });
+eco({ id: 'ph_eco_caixinha', f: 'if_cx', de: 14, min: 20, p: 0.12, icon: '📦', t: [
+  () => 'Você abriu a caixinha de fósforo da infância: a pedra bonita, a tampinha e a bolinha de gude estão lá. O dente sumiu. Você contou os da boca, por via das dúvidas.'
+] });
+eco({ id: 'ph_eco_tcc', f: 'uv_tcc', de: 8, ate: 40, min: 28, p: 0.2, icon: '📑', t: [
+  c => `Citaram o seu TCC, "${c.v}", num trabalho de outra faculdade. Foi a página 37. Você foi conferir a página 37: é a dos agradecimentos.`
+] });
+eco({ id: 'ph_eco_rep', f: 'sc_rep', de: 8, min: 27, p: 0.12, icon: '🏚️', t: [
+  c => `Você passou em frente à república ${c.v}. Tem roupa no varal e alguém tocando violão mal na janela. Pode ser o mesmo violão.`
+] });
+eco({ id: 'ph_eco_nonato', f: 'ya_ze_aliado', de: 4, ate: 25, min: 24, p: 0.12, icon: '☕', t: [
+  () => 'Seu Nonato, o porteiro dos cafezinhos, se aposentou. Deixou na portaria um envelope com o seu nome. Dentro tinha uma cópia da sua chave, que você nunca deu a ele.'
+] });
+eco({ id: 'ph_eco_largou', f: 'ya_largou_emprego', de: 3, ate: 25, min: 24, p: 0.12, icon: '🪑', t: [
+  c => `Faz ${B.anos(c.n)} que você largou aquele emprego de repente. Um ex-colega contou que a sua cadeira continua lá, com o seu casaco no encosto. Todo mundo achava que você tinha ido almoçar.`
+] });
+const VOC = {
+  saude: 'O esqueleto de plástico da feira de profissões ainda está na sua antiga escola. Perdeu uma costela e ganhou um cachecol.',
+  tec: 'Acharam na escola o banner que você derrubou na feira de profissões. Tem a marca do seu tênis bem em cima da palavra "futuro".',
+  direito: 'No bolso da calça da escola ainda estava uma das balas da feira de profissões. O papel grudou. O direito a ela, segundo você, já prescreveu.',
+  artes: 'O vaso que você fez na feira de profissões apareceu numa foto de jornal, na sala da expositora. A legenda diz: "Pato, autor desconhecido".'
+};
+eco({ id: 'ph_eco_voc', f: 'sc_vocacao', de: 8, min: 24, p: 0.12, icon: '🧭', cond: G => !!VOC[G.flags.sc_vocacao], t: [c => VOC[c.v] || VOC.saude] });
+eco({ id: 'ph_eco_monitor', f: 'sc_monitor', de: 5, min: 26, p: 0.12, icon: '🧑‍🏫', cond: G => typeof G.flags.sc_monitor === 'string', t: [
+  c => `Na fila do mercado, alguém te agradeceu por ter passado em ${c.v}. Você deu aquela monitoria há ${B.anos(c.n)} e já não sabe a matéria. Os dois fingiram que sabiam.`
+] });
+const ATL = {
+  time: c => `O time da Atlética se reuniu, ${B.anos(c.n)} depois. A sua camiseta passou pela cabeça e parou nos ombros. O jogo teve quatro tempos de dez minutos e cinco de água.`,
+  bateria: () => 'Numa festa de casamento, faltou gente no tamborim, e você contou que tocou na bateria da faculdade. Devolveu o instrumento na segunda música, por aclamação.',
+  loja: () => 'Numa feira de usados, você achou uma das canecas da Atlética que vendia na faculdade. Custava o dobro. Você pediu desconto e contou por quê. Não ganhou.'
+};
+eco({ id: 'ph_eco_atletica', f: 'sc_atletica', de: 7, min: 27, p: 0.12, icon: '🏆', cond: G => !!ATL[G.flags.sc_atletica], t: [c => (ATL[c.v] || ATL.loja)(c)] });
+eco({ id: 'ph_eco_apelido', f: 'sc_apelido', de: 8, min: 24, p: 0.12, icon: '📛', cond: G => typeof G.flags.sc_apelido === 'string', t: [
+  c => `Numa sala de espera, chamaram "${c.v}!" e você levantou a cabeça, ${B.anos(c.n)} depois da escola. Era com outra pessoa. Vocês se olharam com respeito.`
+] });
+eco({ id: 'ph_eco_grupo', f: 'sc_grupo', de: 6, min: 22, p: 0.12, icon: '📄', cond: G => G.flags.sc_grupo === 'nomes', t: [
+  () => 'Um dos três nomes que você pôs na capa daquele trabalho em grupo te pediu uma carta de recomendação. Escreveu que vocês "sempre trabalharam muito bem em equipe".'
+] });
+eco({ id: 'ph_eco_comissao', f: 'sc_comissao', de: 5, min: 23, p: 0.12, icon: '🎊', t: [
+  () => 'O bufê da sua formatura do colégio ainda te manda feliz aniversário. É o único contato que sobrou da comissão, e nunca atrasou.'
+] });
+eco({ id: 'ph_eco_fskip', f: 'sc_formatura_skip', de: 6, min: 24, p: 0.12, icon: '📸', t: [
+  () => 'Postaram a foto da formatura a que você não foi. No meio da turma há um espaço vazio. Marcaram você nele.'
+] });
+eco({ id: 'ph_eco_simulado', f: 'sc_simulado', de: 8, min: 25, p: 0.12, icon: '📝', cond: G => typeof G.flags.sc_simulado === 'number', t: [
+  c => `Você achou o caderno do simulado do ENEM: ${Math.round(c.v)} pontos. Na contracapa tem a lista do que ia comprar com o primeiro salário. O primeiro item é um pula-pula.`
+] });
+eco({ id: 'ph_eco_inter', f: 'sc_inter', de: 5, min: 27, p: 0.14, icon: '💌', cond: G => !!(G.flags.sc_inter && G.flags.sc_inter.city && G.flags.sc_inter_fim), t: [
+  c => `Chegou um cartão-postal de ${c.v.city}, da casa do seu intercâmbio. É a mesma letra e a mesma pergunta de sempre: se você já aprendeu a fechar a janela.`
+] });
+eco({ id: 'ph_eco_blmesa', f: 'bl_mesa', de: 10, min: 22, p: 0.2, icon: '🪑', t: [
+  c => `Trocaram a mesa da cozinha da casa em que você cresceu. Embaixo do pé estava o seu boletim do ${c.v}, dobrado em oito. Segurou a mesa por ${B.anos(c.n - 1)}. A mesa nova balança.`
 ] });
 // sem flag: o tempo de quartel e o diploma pendurado
 auto({ id: 'ph_eco_quartel', min: 30, max: 90, p: 0.2, k: 'e', icon: '🪖', cond: G => !!(G.ml && ['baixa', 'licenciado'].includes(G.ml.st) && G.year - (G.ml.y0 || G.year) >= 10), t: [

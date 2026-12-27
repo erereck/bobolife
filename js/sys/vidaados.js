@@ -203,7 +203,7 @@ const BOD_T3 = {
 const MEM_BOD = { 25:['Bodas de prata com ', '🥈'], 40: ['Bodas de esmeralda com ', '💚'], 50: ['Bodas de ouro com ', '🥇'], 60: ['Bodas de diamante com ', '💎'], 70: ['Bodas de vinho com ', '🍷'] };
 // preso ou em Marte: carta, dia de visita ou videochamada (nada de visita íntima)
 const longe = (G, p, n, bod, x) => G.prison
-  ? (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados no dia de visita. ` + B.freshPick('vd_celab', [`${F(p)} trouxe um bolo que passou por três revistas e chegou amassado, mas chegou.`, `${F(p)} pôs uma toalha na mesa 4. O agente deixou passar a toalha e ficou com a vela.`, `Vocês dançaram sem música até um agente avisar que faltavam cinco minutos. Dançaram os cinco.`, `${F(p)} trouxe a lista de presentes do casamento, e vocês conferiram quem ainda está devendo.`])
+  ? (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados no ${G.prison.left <= 1 ? 'último ' : ''}dia de visita. ` + B.freshPick('vd_celab', [`${F(p)} trouxe um bolo que passou por três revistas e chegou amassado, mas chegou.`, `${F(p)} pôs uma toalha na mesa 4. O agente deixou passar a toalha e ficou com a vela.`, `Vocês dançaram sem música até um agente avisar que faltavam cinco minutos. Dançaram os cinco.`, `${F(p)} trouxe a lista de presentes do casamento, e vocês conferiram quem ainda está devendo.`])
     : B.freshPick('vd_cela', [`Aniversário de ${anos(n)} de ${x} na prisão: você mandou uma carta para ${F(p)} com um coração desenhado a caneta. ${Ele(p)} respondeu no dia de visita: "Ano que vem, a gente comemora em casa."`, `${B.cap(anos(n))} de ${x} com ${F(p)}, e a festa foi na mesa 4, no dia de visita: um bombom partido ao meio. ${Ele(p)} ficou com a metade menor e jurou que era a maior.`, `Pelos ${anos(n)} de ${x}, ${F(p)} levou uma foto antiga de vocês no dia de visita. Ela ficou na parede da cela, colada com pasta de dente.`]))
   : (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados por videochamada com Marte, com vinte minutos de atraso em cada "te amo". ${F(p)} guardou uma fatia do bolo no congelador "pra quando você voltar".`
     : `Aniversário de ${anos(n)} de ${x} a milhões de quilômetros: você mandou um vídeo de Marte que chegou com vinte minutos de atraso. ${F(p)} respondeu com uma foto segurando um cartaz: "volta logo".`);
@@ -310,7 +310,7 @@ const viuvezDatas = G => {
     if (vw.includes(n)) continue;
     vw.push(n);
     B.stat('hap', 1);
-    B.log(`Hoje você e ${F(p)} fariam ${anos(n)} de ${cas(p)}. ${fp('quase', QUASE.map(f => f(p)))}${temAp(r) ? ` Por um segundo, quase ouviu um "${apMe(p, r)}" vindo da sala.` : ''}`);
+    B.log(`Hoje você e ${F(p)} fariam ${anos(n)} de ${cas(p)}. ${fp('quase', QUASE.map(f => f(p)))}${temAp(r) && n % 20 !== 10 ? ` Por um segundo, quase ouviu um "${apMe(p, r)}" vindo da sala.` : ''}`);
     return;
   }
 };

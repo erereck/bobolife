@@ -31,7 +31,7 @@ const frase = p => (Array.isArray(p.f) ? p.f : def(p)[13][p.f] || def(p)[13][0])
 const MIUDA = { f: 'O jurídico pediu este asterisco.', c: 'Palavra de quem lavou a panela.', k: 'Fui eu que escrevi.' };
 const dita = (p, f) => { const c = { E: p.au ? p.au.n : B.G.me.first, eg: p.au && p.au.g }; return (f || frase(p)).map(t => T(t, c)); }, FR = p => def(p)[13].map(f => dita(p, f)); // a frase é de quem está no rótulo, mesmo depois de herdado
 const nomes = (G, m) => { const b = bicho(), c = { S: G.me.last || G.me.first, E: G.me.first, B: b && b.first, V: m.v || 'a Casa', DE: B.g('do ', 'da ') + G.me.first }; return R(m.k, m.i)[12].filter(n => !/\{B\}/.test(n) || b).map(n => T(n, c).slice(0, 26)); };
-const selos = (G, m) => (m.k === 'k' ? X.SELOK : m.k === 'c' ? X.SELOC : X.SELO.concat(B.npcs('mae').length ? ['Aprovado pela minha mãe'] : []));
+const selos = (G, m) => (m.k === 'k' ? X.SELOK : m.k === 'c' ? X.SELOC : X.SELO.concat(B.npcs('mae').some(p => !p.away) ? ['Aprovado pela minha mãe'] : []));
 const rostos = (G, m) => X.ROSTO.filter(r => (r[0] !== 'mini' || idade(G) >= 20) && (m.k !== 'k' || ['ri', 'chora'].includes(r[0])));
 
 // preço com centavos
@@ -176,7 +176,7 @@ cena1('mr_fora', 'fo', { p: 0.5, icon: '🌍', dx: 'Febre lá fora', title: 'Feb
 const netinho = q => q.age >= 5 && q.age <= 13;
 cena1('mr_neto', 'ne', { p: 0.8, min: 45, icon: '🫙', dx: 'O rosto no pote', title: 'Quem é essa pessoa?' }, (p, n) => p.k !== 'k' && n >= 15 && !!um(['neto'], netinho), (G, p) => { const q = um(['neto'], netinho); return q && { q: q.id, nq: q.first, t: `${q.first} achou {N} no fundo do armário, de {y}. Virou o rótulo, limpou com o dedo e ficou olhando. “Quem é essa pessoa?” ${p.st === 'p' ? 'O mercado ainda vende igual.' : 'Venceu faz tempo.'}` }; }, [
   ['Dizer que é você', (G, p, c) => { const q = B.npc(c.q); if (q) B.bond(q, 8); return ['{P} olhou para o rótulo, para você e de novo para o rótulo. Pediu um documento. Depois levou a embalagem para a escola e cobrou ingresso.', 'good', 8]; }],
-  ['Dizer que é um parente distante', (G, p, c) => { const q = B.npc(c.q); if (q) B.bond(q, 4); return ['{P} achou o parente bonit[o|a] e perguntou se ainda estava viv[o|a]. Você respondeu que sim, que anda por aí.', '', 5]; }]
+  ['Dizer que é um parente distante', (G, p, c) => { const q = B.npc(c.q); if (q) B.bond(q, 4); return ['{P} achou [o|a] parente bonit[o|a] e perguntou se ainda estava viv[o|a]. Você respondeu que sim, que anda por aí.', '', 5]; }]
 ]);
 // o popup nasce com texto simples (é o que fica salvo); a embalagem entra na hora de mostrar
 const pop0 = B.popup;

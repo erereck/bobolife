@@ -865,7 +865,7 @@ B.ev(B.evCap({ id: 'cz_dom_eco', min: 22, max: 100, p: 0.06,
     const L = [
       `Almoço de domingo na sua casa: ${B.rand(8, 12)} pessoas confirmaram e ${B.rand(15, 19)} apareceram. Você multiplicou ${sab ? dA(sab) : 'a comida'} como quem multiplica pão.`,
       `Ser ${B.g('o anfitrião', 'a anfitriã')} do almoço de domingo é isso: cozinhar a manhã inteira, comer em cinco minutos e lavar louça até escurecer.`,
-      'Um primo chegou atrasado, de mão abanando, e ainda pediu marmita para levar. Tradição é tradição.',
+      'Um primo chegou atrasado, de mão abanando, e ainda pediu marmita para levar. Levou a travessa junto.',
       'A família agora marca o almoço de domingo no grupo esperando a sua confirmação. Se você não confirma, ninguém sabe se o domingo existe.'
     ];
     if (lem) L.push(`No almoço de domingo, alguém disse que ${dA(lem)} estava ${adj(lem, 'igualzinh')} ${oDele(lem).replace(/^a /, 'à ').replace(/^o /, 'ao ')}. Você fingiu que não ouviu e foi chorar um pouquinho no tanque.`);
@@ -925,8 +925,8 @@ B.ev(B.evCap({ id: 'cz_espeto', min: 25, max: 70, p: 0.05,
 
 // lá fora: saudade da comida de casa, com a receita adaptada ao mercado local
 B.ev(B.evCap({ id: 'cz_fora', min: 16, max: 100, p: 0.06,
-  cond: G => free(G) && st(G).rec.some(r => longe(G, r)) && !palacio(G),
-  setup: G => { const r = B.pick(st(G).rec.filter(x => longe(G, x))); return r ? { rid: r.id } : null; },
+  cond: G => free(G) && st(G).rec.some(r => longe(G, r) && !own(r).away) && !palacio(G),
+  setup: G => { const r = B.pick(st(G).rec.filter(x => longe(G, x) && !own(x).away)); return r ? { rid: r.id } : null; },
   icon: '🧳', title: 'Saudade no tempero',
   fx: (G, c) => {
     const r = recById(G, c.rid); if (!r) return null;

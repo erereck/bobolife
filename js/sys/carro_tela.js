@@ -13,7 +13,7 @@ const vista = (G, f, L, dirige, toque) => {
   const g = f.k !== 'bus' && !dirige && L.find(guia), R = L.filter(p => p !== g), P = !g ? [eu(G), ...L] : idade(G) < 16 ? [g, R[0], ...R.slice(1), eu(G)] : [g, eu(G), ...R]; return { k: f.k, c: f.c, gente: P, am: KR.batidas(f), ad: f.k === 'bus' ? [] : KR.adesivos(G, f), toque };
 };
 const meu = G => { const L = fichas(G), C = ve(G).c || {}; return L.find(f => f.u === U.u) || L.find(f => C[f.u] && C[f.u].n) || L[0] || familia(G); };
-const nomeT = f => (f.k === 'moto' ? 'A moto da sua vida' : 'O carro da sua vida'), parado = c => `<div class="kr-cx kr-gar"><svg viewBox="0 -16 240 126" role="img" aria-label="${esc(c.alt)}"><path d="M0 92H240V110H0Z" class="kr-chao"/><g data-kr="buz" class="kr-tq">${AR.carro(c)}</g></svg></div>`;
+const nomeT = f => (f.k === 'moto' ? 'A moto da sua vida' : 'O carro da sua vida'), parado = c => `<div class="kr-cx kr-gar"><svg viewBox="0 -16 240 126" role="img" aria-label="${esc(c.alt)}"><path d="M-160 92H400V110H-160Z" class="kr-chao"/><g data-kr="buz" class="kr-tq">${AR.carro(c)}</g></svg></div>`;
 const buzina = e => { const T = B.som && B.som.tone, c = e && e.closest('svg'); if (T) { T(392, 0.16, 'square', 0.05, 0); T(330, 0.26, 'square', 0.05, 0.02); } if (c) { c.classList.remove('kr-fom'); void c.getBoundingClientRect(); c.classList.add('kr-fom'); } };
 
 // ==== O CARRO
@@ -109,11 +109,12 @@ if (DE && DE.add) {
 if (B.css) B.css(`
 .kr-gar{background:var(--cl,linear-gradient(#cfd6e4,#eef0f5)) var(--es,linear-gradient(#4a4668,#6b6689))}.kr-chao{fill:var(--cl,#8d889c) var(--es,#2a2640)}
 .kr-tx{margin:0 2px 10px;font-weight:700;font-size:16px;line-height:1.42;text-wrap:pretty}.kr-tx b{display:block;font:600 17px/1.25 var(--f-t);margin-bottom:2px}.kr-res{padding:12px 14px 3px;margin-bottom:10px;border-radius:16px;background:var(--bg2)}.kr-res .kr-tx b{font:800 14px/1.3 var(--f-b);color:var(--tx2);margin-bottom:5px}
-.kr-cola{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 10px}.kr-o{width:54px;height:54px;border-radius:15px;font-size:27px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;animation:kr-pula .34s cubic-bezier(.3,1.6,.5,1) backwards}.kr-o:nth-child(2n){animation-delay:.05s}.kr-o:nth-child(3n){animation-delay:.1s}.kr-o[aria-pressed=true]{border-color:var(--sun);background:var(--bg2)}
+.kr-cola{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 10px}.kr-o{width:54px;height:54px;border-radius:15px;font-size:27px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;animation:kr-pula .34s cubic-bezier(.3,1.6,.5,1) backwards}.kr-o:nth-child(2n){animation-delay:.05s}.kr-o:nth-child(3n){animation-delay:.1s}.kr-o[aria-pressed=true]{border-color:var(--sun);background:var(--bg2)}
 .kr-gente{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 2px}.kr-p{flex:none;min-width:84px;max-width:132px;padding:8px 6px;border-radius:16px;background:var(--card);border:2px solid var(--line);text-align:center}.kr-p b,.kr-p small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kr-p b{font-size:14px}.kr-p small{font-size:12px;color:var(--tx2);font-weight:700}
 .kr-p[aria-pressed=true]{border-color:var(--teal);background:var(--bg2)}.kr-av{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;overflow:hidden;background:var(--bg2);font-size:32px}.kr-av svg{width:100%;height:100%}
 .row.kr-sim{border-color:var(--teal);border-width:2px}.row.kr-op .ri{display:none}.row.kr-op{padding:12px 16px}.kr-ch2{display:block;color:var(--tx2);font-weight:700}
 .kr-pista{position:absolute;left:0;right:0;top:46%;height:62px;pointer-events:none}.kr-vai,.kr-bt{width:100%}.kr-vem{position:absolute;left:100%;top:0;font-size:54px;line-height:1;animation:kr-passa 1.9s linear both}.kr-placar{position:absolute;left:8px;right:8px;top:6px;margin:0;text-align:center;font:700 15px var(--f-t);color:#1e1b2e;text-shadow:0 0 5px #fff,0 0 5px #fff}
 @keyframes kr-passa{to{left:-70px}}@keyframes kr-pula{from{transform:translateY(-26px) scale(.5);opacity:0}}
+@media(max-height:700px){.kr-gar svg{height:128px;overflow:visible}.kr-cola{gap:5px}.kr-o{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.kr-vem{animation:none;left:62%}.kr-o{animation:none}}`);
 })();

@@ -41,7 +41,7 @@ const lados = (G, p, o, y) => (p.g ? V(G, p, Object.assign({ A: p.g.a, B: p.g.b 
 const grana = v => Math.max(1, Math.round(B.price(v) / 10)) * 10, mil = x => (x < 0 ? 'menos ' : '') + B.fmt(Math.round(B.price(Math.abs(x) * 1000) / 100) * 100);
 
 // NASCE UM PRÉDIO
-const nomes = p => new Set(p.m.map(m => m.p && m.p[0]).concat(p.m.flatMap(m => (m.hs || []).map(h => h[2])), p.po && p.po.p ? p.po.p[0] : []));
+const nomes = p => new Set(p.m.map(m => m.p && m.p[0]).concat(p.m.flatMap(m => (m.hs || []).map(h => h[2])), p.po && p.po.p ? p.po.p[0] : [], p.pn || []));
 const batiza = (p, g) => { const u = nomes(p); let n = ''; for (let i = 0; i < 14; i++) { n = B.freshName(g, p.co); if (!u.has(n)) break; } return n; };
 const mania = p => { const L = MS.filter(t => !p.m.some(m => m.t === t && !m.st)); return fresco('ap_ma', L.length ? L : MS); };
 const gente = (p, i, y, t) => { t = t || mania(p); const g = CH(0.5) ? 'f' : 'm', I = X.M[t].id; return { i, t, p: [batiza(p, g), g, y - B.rand(I[0], I[1])], y, a: 0, hs: [] }; };
@@ -101,7 +101,7 @@ const passa = (G, p, y) => {
   if (y - p.as >= 5 && !meu && (!aqui || G.me.age < 18 || CH(0.25))) { p.as = y; const c = pauta(G, p); if (CH(0.6)) { aprova(G, p, c, y); const a = rotulo(p.rg[p.rg.length - 1]), q = X.PAUTA[c.k], sx = q ? q.s : X.REGRA[c.r].s; ev.push({ c: 'as', w: c.k === 'nome' ? 6 : 3, t: T(c.k === 'nome' ? B.freshPick('pr_nome', ['Passou na assembleia: o prédio, que era {N1}, agora se chama {N0}.', 'O prédio mudou de nome: saiu {N1}, entrou {N0}. O carteiro soube por último e foi quem mais sentiu.', 'Trocaram a placa da portaria. Era {N1}, virou {N0}, e sobraram duas letras.', 'A assembleia rebatizou o prédio: {N1} agora é {N0}. A conta da placa nova veio no condomínio.']) : `Passou na assembleia {dN}: ${a ? a.charAt(0).toLowerCase() + a.slice(1) : 'a portaria de volta'}. ` + sx, V(G, p, Object.assign(vPauta(G, p, c), { N1: c.n0 }), y)) }); } }
   return ev;
 };
-const porteiro = (p, y) => { const g = CH(0.7) ? 'm' : 'f'; p.po = { p: [batiza(p, g), g, y - B.rand(28, 46)], y }; };
+const porteiro = (p, y) => { const g = CH(0.7) ? 'm' : 'f'; if (p.po && p.po.p) p.pn = (p.pn || []).concat(p.po.p[0]).slice(-3); p.po = { p: [batiza(p, g), g, y - B.rand(28, 46)], y }; };
 const ate = (G, p) => { let r = []; for (let y = (p.ys || G.year) + 1; y <= G.year; y++) r = r.concat(passa(G, p, y)); p.ys = G.year; return r; };
 const nm = L => L.filter(e => e.w > 5).slice(-1).map(e => B.log(e.t));
 

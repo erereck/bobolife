@@ -737,7 +737,8 @@ L({
 // ======================================================================
 LN.pagina('Teimosia', 'Fazer uma coisa só, por muito tempo, chama a atenção.');
 // ======================================================================
-const semEmprego = G => !(G.jobsHad || []).length && !G.job && !(G.career && G.career.special) && !(G.flags.retired && !G.flags.bpc) && !(G.royal && G.royal.st);
+const viveuDisso = G => { const c = G.career || {}; return !!((c.fb && /^(pro|aposentado)$/.test(c.fb.stage || '')) || (c.act && c.act.lvl >= 1) || (c.music && (c.music.fans || 0) >= 1000) || (c.pol && c.pol.office) || (G.pl && Array.isArray(G.pl.h) && G.pl.h.length) || (G.ob && Array.isArray(G.ob.jg) && G.ob.jg.length) || (G.tube && (G.tube.subs || 0) >= 1000) || (G.biz && G.biz.length)); }; // jogador, artista, político, atleta, canal e dono de negócio não têm crachá, mas trabalharam
+const semEmprego = G => !(G.jobsHad || []).length && !G.job && !(G.career && G.career.special) && !(G.flags.retired && !G.flags.bpc) && !(G.royal && G.royal.st) && !viveuDisso(G);
 L({
   id: 'cracha', n: 'Noventa anos sem crachá', m: 'Fez noventa anos sem usar crachá', r: 3, sec: 1, min: 90, s: G => (semEmprego(G) ? {} : null), prog: G => (semEmprego(G) ? [Math.min(90, G.me.age), 90] : null),
   t: G => (G.me.age === 90 ? 'Noventa anos.' : B.anos(G.me.age).replace(/^./, x => x.toUpperCase()) + '.') + ' A prefeitura mandou uma comissão descobrir o segredo. Você nunca bateu ponto, nunca teve chefe, nunca disse “vamos marcar uma reunião”. A moça anotava com a mão tremendo. “E nas segundas-feiras… o que acontecia?”',

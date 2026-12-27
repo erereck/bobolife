@@ -309,7 +309,7 @@ const arrPerson = (G, items, p) => {
 
 // ---------- Carreira ----------
 const ESC1 = [/^(?!.*(Boletim|Estudar)).*$/, /^Boletim/, /^Estudar mais/, /^Fazer prova/, /^Minha turma/, /^Minha faculdade/, /^Atividades extra/];
-const EMP1 = /^(Trabalhar mais duro|Pedir aumento|Tirar férias|Caprichar no serviço|Confraternizar)/;
+const EMP1 = /^(Trabalhar mais duro|Pedir aumento|Subir o preço|Pedir progressão|Tirar férias|Caprichar no serviço|Confraternizar)/;
 const comecou = (G, it) => {
   const c = G.career || {}; if (it.hot) return true;
   switch (it._m || it.icon) {

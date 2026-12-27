@@ -165,7 +165,7 @@ add('ev_paraquedas', '🪂', 'Radical na melhor idade', 'Pule de paraquedas depo
 add('gen_42', '🌌', 'A resposta para tudo', 'Morra exatamente aos 42 anos', G => !!G.dead && G.dead.age === 42, true);
 add('gen_calote', '🧾', 'Calote eterno', 'Morra devendo mais de R$ 100 mil', G => !!G.dead && nw(G) <= -100000, true);
 add('gen_tranca', '🔒', 'Saiu só de caixão', 'Morra atrás das grades', G => !!G.dead && !!G.prison, true);
-add('gen_nunca', '🛋️', 'Nunca trabalhou, nunca vai', 'Morra depois dos 60 sem nunca ter tido um emprego', G => !!G.dead && G.dead.age >= 60 && !jobsHad(G).length && !G.job && !(G.career && G.career.special) && !fl(G, 'retired') && !(G.royal && G.royal.wasMon), true);
+add('gen_nunca', '🛋️', 'Nunca trabalhou, nunca vai', 'Morra depois dos 60 sem nunca ter tido um emprego', G => !!G.dead && G.dead.age >= 60 && !jobsHad(G).length && !G.job && !(G.career && (G.career.special || (G.career.fb && /^(pro|aposentado)$/.test(G.career.fb.stage || '')))) && !fl(G, 'retired') && !(G.royal && G.royal.wasMon), true);
 
 for (const a of L) if (!AC.ALL.some(x => x.id === a.id)) AC.ALL.push(a);
 

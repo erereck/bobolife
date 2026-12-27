@@ -27,7 +27,7 @@ const natLang = G => B.lang(bornIn(G));
 const concursado = G => !!(G.job && (B.jobDef(G.job.id) || {}).concurso);
 const agendaFull = G => { const SP = B.sys.special; return SP && SP.agendaFull ? SP.agendaFull(G, 'job') : null; };
 // quem paga a conta de um menor: "Seus pais" (plural) ou "Sua mãe"/"Seu pai" (singular)
-const pais = () => { const ps = B.parents().filter(p => !p.away && p.alive !== false); if (!ps.length) return { q: 'Seus responsáveis', pl: true }; return ps.length === 1 ? { q: ps[0].g === 'f' ? 'Sua mãe' : 'Seu pai', pl: false } : { q: 'Seus pais', pl: true }; };
+const pais = () => { const ps = B.parents().filter(p => !p.away && p.alive !== false); if (!ps.length) return { q: 'Seus responsáveis', pl: true }; return ps.length === 1 ? { q: ps[0].g === 'f' ? 'Sua mãe' : 'Seu pai', pl: false } : { q: ps.every(p => p.g === 'f') ? 'Suas mães' : 'Seus pais', pl: true }; };
 const parentHere = () => B.parents().some(p => !p.away && p.alive !== false);
 
 // ---------- catálogo ----------
@@ -157,7 +157,7 @@ CS.enroll = c => act(() => {
   else {
     const P = pais(), v = (pl, sg) => (P.pl ? pl : sg);
     t = B.freshPick('cs_kidin', [
-      `Você pediu tanto que ${P.q.toLowerCase()} te ${v('matricularam', 'matriculou')} em ${c.n}. ${dur}, e a mensalidade de ${val} por ano sai do bolso ${v('deles', P.q === 'Sua mãe' ? 'dela' : 'dele')}.`,
+      `Você pediu tanto que ${P.q.toLowerCase()} te ${v('matricularam', 'matriculou')} em ${c.n}. ${dur}, e a mensalidade de ${val} por ano sai do bolso ${v(P.q === 'Suas mães' ? 'delas' : 'deles', P.q === 'Sua mãe' ? 'dela' : 'dele')}.`,
       `${P.q} te ${v('matricularam', 'matriculou')} em ${c.n}. ${dur}, ${val} por ano, e a frase "isso é um investimento" já virou resposta para tudo em casa.`,
       `Matrícula feita em ${c.n}! ${P.q} ${v('pagam', 'paga')} ${val} por ano e ${v('esperam', 'espera')}, no mínimo, um certificado na porta da geladeira.`
     ]);
@@ -183,7 +183,7 @@ const drop = (G, s, c, why) => { s.cur = null; s.drop = (s.drop || 0) + 1; B.log
 const finish = (G, s, c) => {
   s.cur = null;
   s.done[c.id] = G.year;
-  let t = `Você concluiu ${c.n}!`;
+  let t = `Você concluiu ${c.n}!${B.freshPick('cs_fim', ['', ' Na última aula teve bolo, e o professor esqueceu a faca.', ' A turma prometeu não perder contato. O grupo durou até quinta.', ' Você entregou a última prova e saiu devagar, porque agora não tinha mais aonde ir às terças.', ' O certificado veio com o seu nome certo, o que naquela secretaria é raro.'])}`;
   if (c.lang) {
     s.lv[c.lang] = Math.max(s.lv[c.lang] || 0, c.lv);
     B.stat('int', 2);
@@ -203,18 +203,31 @@ const finish = (G, s, c) => {
 };
 
 const progLines = c => c.cat === 'online' ? [
-  `${c.n}: você assistiu às aulas em velocidade 2x e entendeu em 0,5x. Mas avançou.`,
+  `${c.n}: você assistiu às aulas em velocidade 2x e entendeu em 0,5x. Na média, dá uma aula inteira.`,
   `${c.n}: mais um módulo concluído, com direito a selo de "Parabéns, aluno dedicado!" que a plataforma dá para todo mundo.`,
-  `${c.n}: você pausou a aula para fazer um café e voltou na semana seguinte. Ainda assim, andou.`
+  `${c.n}: você pausou a aula para fazer um café e voltou na semana seguinte. Ainda assim, andou.`,
+  `${c.n}: a aula travou aos 43 minutos, e você adivinhou o final. O teste confirmou.`,
+  `${c.n}: a plataforma mandou um gráfico da sua evolução. É uma escada com dois degraus muito compridos.`,
+  `${c.n}: a sua dúvida no fórum tinha onze curtidas e nenhuma resposta. Você descobriu e respondeu a si mesm${B.o()}.`
+] : c.lang && c.lang !== 'sign' ? [
+  `${c.n}: você já sonhou na língua. No sonho, também errava o plural.`,
+  `${c.n}: a professora proibiu a língua de casa na sala. Nunca se ouviu tanto silêncio.`,
+  `${c.n}: no diálogo em dupla, você fez ${B.g('o garçom', 'a garçonete')} pela quarta vez. Já sabe o cardápio inteiro.`,
+  `${c.n}: você entendeu a letra de uma música inteira e preferia não ter entendido.`,
+  `${c.n}: na prova oral, perguntaram o que você fez no domingo. Você inventou um domingo com o vocabulário que tinha.`,
+  `${c.n}: você pediu desculpa pelo sotaque. A professora disse que era a melhor parte.`
 ] : [
   `${c.n}: mais um período de caderno, prova e café frio.`,
+  `${c.n}: a turma começou com vinte e cinco pessoas e está com nove. Agora o professor sabe o nome de todo mundo.`,
+  `${c.n}: você chegou cedo tantas vezes que ganhou a chave da sala. Abre, acende e liga o ventilador.`,
+  `${c.n}: a prova prática foi na frente dos outros. A sua mão tremeu e fez certo.`,
   `${c.n}: a turma inteira passou de módulo e você também, por pouco.`,
   `${c.n} avançou. O professor disse "bem", o que, para ele, é muito.`,
-  `${c.n}: período cheio de listas. Você sobreviveu a todas.`
+  `${c.n}: período cheio de listas. A última foi feita no caminho da aula, e a letra mostra cada curva.`
 ];
 const abandonLines = (G, c) => c.cat === 'online' ? [
   `O curso de ${c.n} parou nos 12%. A plataforma ainda manda e-mail de "sentimos sua falta". Ninguém responde.`,
-  `Você não abriu mais as aulas de ${c.n}. O acesso expirou junto com a força de vontade.`,
+  `Você não abriu mais as aulas de ${c.n}. O acesso expirou num domingo, e você ficou sabendo na quarta.`,
   `${c.n} ficou para trás: a aba do curso continua aberta no navegador, como um monumento.`
 ] : G.me.age < 18 ? [
   `Você implorou para sair de ${c.n} e ganhou a discussão. A mensalidade paga ninguém devolve, e isso vai ser lembrado no Natal.`,
@@ -223,9 +236,9 @@ const abandonLines = (G, c) => c.cat === 'online' ? [
 ] : [
   `Você faltou tanto ao curso de ${c.n} que a secretaria mandou um "até mais". Trancado.`,
   `Você largou ${c.n} no meio do ano. Ninguém sentiu falta, nem você.`,
-  `${c.n} ficou para trás: a rotina não coube junto com o resto da vida.`
+  `${c.n} ficou para trás. A apostila continua na mochila, e a mochila continua indo com você para todo lugar.`
 ];
-const stuckLine = c => c.cat === 'online' ? `${c.n}: a barra de progresso da plataforma não saiu do lugar este ano.` : `${c.n}: você faltou demais e tirou nota baixa. Continua no mesmo lugar.`;
+const stuckLine = c => B.freshPick('cs_stuck_' + (c.cat === 'online' ? 'on' : 'pr'), c.cat === 'online' ? [`${c.n}: a barra de progresso da plataforma não saiu do lugar este ano.`, `${c.n}: você assistiu à aula 4 três vezes, sempre pela primeira vez.`, `${c.n}: você organizou as pastas do curso, por cor. Aula, nenhuma.`] : [`${c.n}: você faltou demais e tirou nota baixa. Continua no mesmo lugar.`, `${c.n}: na chamada, os colegas respondem “faltou” por você, em coro. O módulo ficou para o ano que vem.`, `${c.n}: você vai refazer o módulo. O professor guardou a sua prova para usar de exemplo e não disse de quê.`]);
 
 B.on('year', G => {
   const s = G.cs;
@@ -251,7 +264,7 @@ B.on('year', G => {
   const adv = att >= 60 && ef >= 50 ? 2 : (att >= 45 || ef >= 60) ? 1 : 0;
   cur.done += adv;
   if (cur.done >= c.sem) return finish(G, s, c);
-  if (adv) B.log(B.freshPick('cs_prog_' + (c.cat === 'online' ? 'on' : 'pr'), progLines(c)));
+  if (adv) B.log(B.freshPick('cs_prog_' + (c.cat === 'online' ? 'on' : c.lang && c.lang !== 'sign' ? 'id' : 'pr'), progLines(c)));
   else B.log(stuckLine(c), 'bad');
 }, 55);
 
@@ -400,7 +413,7 @@ const uses = [
   // vale o certificado daqui ou o da Melhor idade (senior.js grava o mesmo id; saves antigos só têm a flag sn_digital)
   { id: 'cs_ev_golpe_vovo', min: 60, p: 0.12, cond: G => okG(G) && (hasCert('cs_idoso_info', G) || !!(G.flags && G.flags.sn_digital)), cd: 3, max: 3,
     fx: G => { B.stat('hap', 2); return B.freshPick('cs_golpe', [
-      `Chegou mensagem: "${B.g('Vô', 'Vó')}, troquei de número, me faz um ${pixW(G)} urgente?" Você lembrou da aula: golpe sempre tem pressa. Nada saiu da conta.`,
+      `Chegou mensagem: "${B.g('Vô', 'Vó')}, troquei de número, me faz um ${pixW(G)} urgente?" ${B.npcs('neto').length ? 'Você lembrou da aula: golpe sempre tem pressa. Perguntou o nome do seu cachorro, e a conversa acabou.' : 'Você não tem neto. Perguntou como ia a escola e segurou o golpista por quarenta minutos.'} Nada saiu da conta.`,
       'Uma ligação dizia que sua conta seria bloqueada. Você desligou e ligou para o banco pelo número do cartão. Era golpe.',
       'Apareceu um link de "prêmio" no celular. Você lembrou da professora do curso: "se é bom demais, é golpe". Apagou sem clicar.',
       'Você ensinou a turma a criar senha forte. Agora metade usa a mesma: o nome do cachorro com um ponto de exclamação.']); } },
@@ -411,7 +424,7 @@ const uses = [
       `Um vizinho pediu a identidade visual do ${br ? 'bloco de carnaval' : 'time de boliche'} dele. Ficou tão bom que ele já encomendou a do ano que vem.`]); } },
   { id: 'cs_ev_japones_anime', min: 12, p: 0.05, cond: G => okG(G) && lvCourse('ja', G) >= 1 && natLang(G) !== 'ja', cd: 3, max: 2,
     fx: G => { B.stat('hap', 2); return B.freshPick('cs_anime', [
-      'Você entendeu uma piada de anime sem legenda. Riu sozinh' + B.o() + ' na sala, mas valeu cada segundo.',
+      'Você entendeu uma piada de anime sem legenda. Riu sozinh' + B.o() + ' na sala, e pediram para voltar a cena.',
       'No anime, a personagem fez um trocadilho em japonês. Você riu, e o resto da sala só entendeu depois que você explicou.',
       'Você leu a placa de um restaurante japonês sem ajuda do celular. O atendente ficou impressionado, mas o pedido veio errado.']); } }
 ];

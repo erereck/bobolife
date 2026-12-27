@@ -138,7 +138,7 @@ C('ph_amor', [
   { q: temQ, i: '☂️', t: 'Guarda-chuva trocado', x: (G, c) => `Alguém levou o seu guarda-chuva da porta da farmácia e deixou outro igual no lugar. No dia seguinte, no mesmo horário, ${quemA(c)} estava na porta com o seu na mão. Não chovia. Vocês ficaram conversando debaixo dos dois.` },
   { q: temQ, i: '📚', t: 'Página 112', x: (G, c) => `O livro que você pegou na biblioteca tinha comentários a lápis na margem, todos engraçados. Você respondeu a um deles e devolveu. Na semana seguinte tinha resposta. Hoje, ${quemA(c)} estava na mesa do fundo, com o lápis atrás da orelha.` },
   { q: temQ, i: '📦', t: 'Entregue no endereço errado', x: (G, c) => `O carteiro deixou na sua casa uma caixa em nome de ${c.q.first}. Você foi entregar a pé, ali perto do campinho. Quem abriu a porta foi ${quemA(c)}, de avental e farinha no nariz. O bolo já estava saindo do forno.` },
-  { q: temQ, i: '🛗', t: 'Entre o terceiro e o quarto', x: (G, c) => `Você ficou preso no tempo e num elevador parado com ${quemA(c)}, um saco de pão e um ventilador na caixa. Comeram o pão, montaram o ventilador. Quando a porta abriu, ${c.q.g === 'f' && G.me.g === 'f' ? 'as duas' : 'os dois'} demoraram a sair.` },
+  { q: temQ, i: '🛗', t: 'Entre o terceiro e o quarto', x: (G, c) => `O elevador parou com você e ${quemA(c)} dentro, mais um saco de pão e um ventilador na caixa. Vocês comeram o pão e montaram o ventilador. Quando a porta abriu, ${c.q.g === 'f' && G.me.g === 'f' ? 'as duas' : 'os dois'} demoraram a sair.` },
   { q: temQ, i: '🎭', t: 'Cadeira 14, duas vezes', x: (G, c) => `Venderam a cadeira 14 duas vezes: uma para você, outra para ${quemA(c)}. A peça era comprida e ruim. Vocês revezaram a cadeira, depois dividiram o degrau da escada, depois saíram antes do final e inventaram um melhor.` }
 ]);
 const temP = (G, c) => !!(c && c.p && c.p.first);
@@ -306,11 +306,11 @@ C('a_vizinho_festa', [
 ]);
 C('a_golpe_pix', [
   { i: '🎙️', t: 'A voz era igual', x: (G, c) => `Ligação de um número novo, com a voz de ${c.n}, direitinho, até na respiração: “por gentileza, preciso de ${R$(c.v)} no Pix, agora”. No visor, a foto de um girassol. É a mesma voz, só que ${c.n} nunca disse “por gentileza” na vida.` },
-  { i: '🛞', t: 'Pneu furado, bateria em 1%', x: (G, c) => `Mensagem de um número que você não tem: “é ${c.n}, pneu furado, estrada vazia, bateria em 1%. Manda ${R$(c.v)} no Pix do borracheiro?”. O borracheiro se chama Soluções Digitais Globais e usa um girassol na foto.` },
-  { i: '🎂', t: 'Vaquinha surpresa', x: (G, c) => `“Oi! Aqui é ${c.n}, número novo. Estou juntando dinheiro para uma festa surpresa. Sua parte é ${R$(c.v)}, no Pix. É segredo! 🌻” Quem faz aniversário, pela mensagem, é você.` }
+  { i: '🛞', t: 'Pneu furado, bateria em 1%', x: (G, c) => `Mensagem de um número que você não tem: “é ${c.q || c.n}, pneu furado, estrada vazia, bateria em 1%. Manda ${R$(c.v)} no Pix do borracheiro?”. O borracheiro se chama Soluções Digitais Globais e usa um girassol na foto.` },
+  { i: '🎂', t: 'Vaquinha surpresa', x: (G, c) => `“Oi! Aqui é ${c.q || c.n}, número novo. Estou juntando dinheiro para uma festa surpresa. Sua parte é ${R$(c.v)}, no Pix. É segredo! 🌻” Quem faz aniversário, pela mensagem, é você.` }
 ]);
 C('a_dieta_moda', [
-  { q: () => pes(V.par()), i: '🍬', t: 'A despensa vazia', x: (G, c) => `${F(c.z)} leu alguma coisa, acordou diferente e jogou fora todo o açúcar da casa. Agora ${B.gpar(c.z, 'vocês dois', 'vocês duas')} fazem ${c.d}. Você soube por último, e o pote de biscoito está com aveia.` },
+  { q: () => { const p = V.par(); return p && (p.livesWith || p.rel === 'conjuge') ? pes(p) : null; }, i: '🍬', t: 'A despensa vazia', x: (G, c) => `${F(c.z)} leu alguma coisa, acordou diferente e jogou fora todo o açúcar da casa. Agora ${B.gpar(c.z, 'vocês dois', 'vocês duas')} fazem ${c.d}. Você soube por último, e o pote de biscoito está com aveia.` },
   { q: () => firma(), i: '🏆', t: 'O desafio do RH', x: (G, c) => `O RH lançou um desafio: quem seguir ${c.d} por trinta dias ganha uma folga. Tem tabela na parede, com nome e carinha triste. A sua carinha já nasceu triste.` },
   { q: () => pes(V.mae()), i: '📰', t: 'Deu na televisão', x: (G, c) => `Sua mãe viu na televisão que ${c.d} “limpa tudo por dentro”. Já comprou os ingredientes para você também e quer foto do prato, antes e depois de cada refeição.` }
 ]);

@@ -44,7 +44,7 @@ VH.JEITO = [
   { id: 'regra', c: ['leu a regra do jogo e vai lembrar você dela', 'sabe o artigo e o parágrafo', 'devolve o carrinho do mercado até na chuva'], l: [
     '{N} parou o jogo de tabuleiro para ler a página 11 em voz alta. Você estava jogando errado havia quarenta anos.',
     '{N} denunciou você para você mesm{O} por atravessar fora da faixa. Cabe recurso.',
-    '{N} achou uma nota de cinquenta no elevador do seu prédio e colou um aviso. Apareceram nove donos.'] },
+    '{N} achou uma nota de cinquenta na sua calçada e colou um aviso. Apareceram nove donos.'] },
   { id: 'inventa', c: ['conta história com detalhe demais', 'já usou a mesma tia-avó em duas desculpas', 'jura que é tudo verdade'], l: [
     '{N} contou que viu um jacaré na escola, com nome e horário. Você foi conferir, rindo. O jacaré chama Péricles e mora na sala de ciências, empalhado.',
     '{N} faltou à prova porque a tia-avó morreu. A tia-avó estava no seu sofá, e mandou lembranças para a professora.',

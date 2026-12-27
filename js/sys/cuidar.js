@@ -564,7 +564,7 @@ const video = p => {
   if (!B.limit(k, 2)) return LIM_VIS;
   r.vis = G.year; B.bond(p, B.rand(3, 6)); S('hap', 1);
   return ok(fp('video', [
-    `Chamada de vídeo com ${quem(p)}: vinte minutos vendo o teto (a câmera estava ao contrário) e dez de conversa boa. Valeu cada minuto.`,
+    `Chamada de vídeo com ${quem(p)}: vinte minutos vendo o teto (a câmera estava ao contrário) e dez de conversa boa. O teto está precisando de uma mão de tinta.`,
     `Na chamada de vídeo, ${quem(p)} mostrou a planta nova, a vizinha nova e o corte de cabelo novo, nessa ordem de importância.`,
     `Você ligou por vídeo e ${quem(p)} atendeu com o celular colado na orelha. Conversaram assim mesmo, ${ele(p)} de orelha e você de testa.`
   ]));
@@ -906,7 +906,7 @@ const noticia = (G, p, r, lv) => {
   if (G.prison) return `✉️ Carta da família: ${quem(p)} ${lv >= 2 ? 'agora precisa de alguém por perto o dia todo' : 'passou a precisar de ajuda ' + fp('ajuda', AJUDA)}. Por enquanto, ${quemOlha(G, p)}.`;
   if (a < 18) return `🧓 ${QuemN(p)}, passou a precisar de ajuda ${fp('ajuda', AJUDA)}. Você virou ${g('o encarregado', 'a encarregada')} oficial do controle remoto e das receitas.`;
   const cuida = CUIDA.includes(r.pl) || moraCom(G, p);
-  const quemC = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn}, já está lá` : r.pl === 'casa' ? `${ele(p)} já mora com você` : r.pl === 'irm' ? 'tem gente da família por perto o dia todo' : moraCom(G, p) ? B.gpar(p, 'vocês moram juntos', 'vocês moram juntas') : 'a casa de repouso tem gente o dia todo';
+  const quemC = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn}, já está lá` : r.pl === 'casa' ? `${ele(p)} já mora com você` : r.pl === 'irm' ? 'tem gente da família por perto o dia todo' : moraCom(G, p) ? (G.cx && G.cx.on ? 'a vizinha tem a chave e você liga de cada cidade' : B.gpar(p, 'vocês moram juntos', 'vocês moram juntas')) : 'a casa de repouso tem gente o dia todo';
   if (lv >= 2) return `🧓 ${Quem(p)}, aos ${p.age}, agora precisa de alguém por perto o dia todo.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl === 'vis' || r.pl === 'fila' ? ' Só as visitas já não dão conta.' + dica(G) : ' Está na hora de decidir quem cuida.' + dica(G)}`;
   return `🧓 ${QuemN(p)}, ${p.age} anos, passou a precisar de ajuda ${fp('ajuda', AJUDA)}.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl ? '' : dica(G)}`;
 };
@@ -1254,7 +1254,7 @@ B.evCap(B.ev({
     S('hap', -2); conta1(G);
     if (euCuido && H && !Oc && !Lg) {
       B.bond(H, 1);
-      zap(G, [['me', 'Quem levou no médico da última vez fui eu, só pra constar 🙃'], [H, 'Foi eu, mas tudo bem, deixa pra lá'], [H, 'Desculpa, tô cansad' + oP(H) + '. Amo você ❤️']]);
+      zap(G, [['me', 'Quem levou no médico da última vez fui eu, só pra constar 🙃'], [H, 'Fui eu, mas tudo bem, deixa pra lá'], [H, 'Desculpa, tô cansad' + oP(H) + '. Amo você ❤️']]);
       t = `🗯️ Você e ${F(H)} trocaram farpas no grupo da família sobre quem levou ${quem(p)} ao médico da última vez. Terminou com ${F(H)} pedindo desculpa por áudio e você mandando uma figurinha de gato. Paz restaurada.`;
     } else if (euCuido && (Oc || Lg)) {
       const x = Oc || Lg; B.bond(x, -3);
@@ -1263,7 +1263,7 @@ B.evCap(B.ev({
         t = `🗯️ Briga no grupo da família: você mandou a lista do mês (médico, farmácia, banho e remédio da pressão ${doP(p)}), e ${F(Oc)} respondeu com um áudio de nove minutos sobre a semana difícil que teve. Você ouviu em velocidade 2x.`;
       } else {
         zap(G, [[Lg, 'Vi um vídeo ótimo sobre cuidado humanizado, vou mandar aqui 🙏'], ['me', '👍']]);
-        t = `🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, mandou no grupo da família um vídeo sobre "cuidado humanizado". Você, que cuida ${doP(p)} todo dia, respondeu com um joinha muito educado.`;
+        t = `🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, mandou no grupo da família um vídeo sobre "cuidado humanizado". Você, que ${G.cx && G.cx.on ? `volta para casa toda folga por causa ${doP(p)}` : `cuida ${doP(p)} todo dia`}, respondeu com um joinha muito educado.`;
       }
     } else if (H && Oc) {
       B.bond(Oc, -3);

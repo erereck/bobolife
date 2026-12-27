@@ -49,10 +49,10 @@ cena({ id: 'vh_raia4', fio: ['raia', 4], fis: 1, icon: '🏖️', title: 'Agora 
 // ======================================================================
 // O VIZINHO DE 9 ANOS
 // ======================================================================
-FIM.viz = { ic: '📋', t: 'A entrevista', s: f => { const p = B.npc(f.p); return p ? `${N(p)}, ${B.anos(p.age)}, ${gp(p, 'vizinho', 'vizinha')} de andar e ${gp(p, 'amigo', 'amiga')} de cozinha` : ''; }, z: f => { const p = B.npc(f.p); return p && f.c >= 4 ? `Fez amizade com ${N(p)}, que tinha 9 anos` : ''; } };
+FIM.viz = { ic: '📋', t: 'A entrevista', s: f => { const p = B.npc(f.p); return p ? `${N(p)}, ${B.anos(p.age)}, ${gp(p, 'vizinho', 'vizinha')} de porta e ${gp(p, 'amigo', 'amiga')} de cozinha` : ''; }, z: f => { const p = B.npc(f.p); return p && f.c >= 4 ? `Fez amizade com ${N(p)}, que tinha 9 anos` : ''; } };
 cena({ id: 'vh_viz1', ini: 'viz', min: 65, max: 80, w: 1.4, icon: '📋', dx: 'Entrevista com você', title: 'Tocaram a campainha',
   setup: G => { const p = B.newNpc({ rel: 'conhecido', age: 9, bond: 45 }); p.vhv = G.year; return { p }; },
-  text: (G, c) => `Era ${N(c.p)}, 9 anos, do andar de baixo, com uma prancheta. "Trabalho da escola: entrevistar uma pessoa antiga." Olhou para você de cima a baixo. "Minha mãe deixou até as seis."`,
+  text: (G, c) => `Era ${N(c.p)}, 9 anos, ${B.sys.home && B.sys.home.predio && B.sys.home.predio(G) ? 'do andar de baixo' : 'da casa de trás'}, com uma prancheta. "Trabalho da escola: entrevistar uma pessoa antiga." Olhou para você de cima a baixo. "Minha mãe deixou até as seis."`,
   choices: [
     { t: 'Responder tudo, com detalhes', fx: (G, c) => { anda('viz', 1, 0, { p: c.p.id }); B.bond(c.p, 20); S('hap', 7); return ok(`Eram cinco perguntas. Às seis em ponto vocês estavam na segunda. ${N(c.p)} tirou dez e levou bronca por escrever "pessoa antiga" na capa.`); } },
     { t: 'Fazer as perguntas de volta', fx: (G, c) => { anda('viz', 1, 1, { p: c.p.id }); B.bond(c.p, 24); S('hap', 7); return ok(`${N(c.p)} tem medo de elevador, três dentes guardados e uma teoria sobre a professora. Entregou o trabalho com duas entrevistas, uma delas ${dele(c.p)} mesm${oa(c.p)}.`); } },
@@ -61,7 +61,7 @@ cena({ id: 'vh_viz1', ini: 'viz', min: 65, max: 80, w: 1.4, icon: '📋', dx: 'E
 cena({ id: 'vh_viz2', fio: ['viz', 2], cond: () => { const p = quem('viz'); return !!p && p.age >= 11 && p.age <= 13; }, icon: '🎒', dx: 'Fuga para a sua casa', title: 'Asilo político', setup: () => ({ p: quem('viz') }),
   text: (G, c) => `${N(c.p)}, agora com ${c.p.age}, apareceu com a mochila nas costas e um boletim dobrado em oito. "Posso morar aqui até segunda?"`,
   choices: [
-    { t: (G, c) => `Ligar para a mãe, com ${N(c.p)} ouvindo`, fx: (G, c) => { anda('viz', 2, 0); B.bond(c.p, 6); S('karma', 2); return ok(`A mãe já sabia. Estava esperando para ver quanto tempo ${N(c.p)} ia aguentar. Desceram os três para jantar, e o assunto foi a sobremesa.`); } },
+    { t: (G, c) => `Ligar para a mãe, com ${N(c.p)} ouvindo`, fx: (G, c) => { anda('viz', 2, 0); B.bond(c.p, 6); S('karma', 2); return ok(`A mãe já sabia. Estava esperando para ver quanto tempo ${N(c.p)} ia aguentar. Jantaram os três na sua cozinha, e o assunto foi a sobremesa.`); } },
     { t: 'Esconder o boletim atrás do arroz', fx: (G, c) => { anda('viz', 2, 1); B.bond(c.p, 14); return `Durou um dia. A mãe veio pedir um copo de arroz. ${B.gpar(c.p, 'Vocês dois', 'Vocês duas')} levaram bronca, na mesma cozinha, na mesma altura de voz.`; } },
     { t: 'Abrir o caderno e estudar junto', fx: (G, c) => { anda('viz', 2, 2); B.bond(c.p, 12); S('int', 1); S('hap', 4); return ok(`${B.gpar(c.p, 'Vocês dois', 'Vocês duas')} empacaram na mesma fração. Resolveram com uma pizza de verdade. ${N(c.p)} recuperou a nota, e você recuperou a fração.`); } }
   ] });

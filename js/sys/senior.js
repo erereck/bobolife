@@ -135,6 +135,7 @@ const nomeLivre = g => {
   if (G.evDone && G.evDone.s_fantasma_1 != null) ['Zuleica', 'Odete', 'Filomena', 'Juvenal', 'Sebastião'].forEach(n => used.add(n)); // o fantasma da casa já tem um desses nomes
   for (const p of G.npcs || []) {
     if (!p || !p.first) continue;
+    if (p.rel === 'pet' || p.species) used.add(p.first.replace(/^(Seu|Dona) /, ''));
     if (p.alive) { vivos.add(p.first); used.add(p.first); continue; }
     if (gone.has(p.id) || p.snTurma || (LUTO.includes(p.rel) && (p.deathYear == null || G.year - p.deathYear <= 15))) used.add(p.first);
   }
@@ -841,7 +842,7 @@ ev({
     const p = B.npc(e.id); return p ? { p } : null;
   },
   icon: '🕊️', title: 'Homenagem',
-  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.freshPick('sn_homi', ['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó até o fim do mês', 'uma partida inteira sem ninguém reclamar do parceiro', 'três versões da mesma história, cada uma com um culpado', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' No fim, uma pessoa que ninguém conhecia também contou a sua.', ' Depois apareceu uma história inédita, com testemunha.', ' O pipoqueiro fechou o carrinho e veio ficar junto.', ' Ninguém quis ser o primeiro a ir embora.', ''])}`; }
+  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `${(d => d === 2 ? 'Dois anos depois, a' : d === 3 ? 'Três anos depois, a' : d > 3 ? 'Anos depois, a' : 'A')(G.year - (c.p.deathYear || G.year))} turma da praça fez uma homenagem a ${q}: ${B.freshPick('sn_homi', ['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó até o fim do mês', 'uma partida inteira sem ninguém reclamar do parceiro', 'três versões da mesma história, cada uma com um culpado', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' No fim, uma pessoa que ninguém conhecia também contou a sua.', ' Depois apareceu uma história inédita, com testemunha.', ' O pipoqueiro fechou o carrinho e veio ficar junto.', ' Ninguém quis ser o primeiro a ir embora.', ''])}`; }
 });
 
 // ---------- aniversários com a turma (diário) ----------

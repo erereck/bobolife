@@ -261,7 +261,16 @@ const PROM = PL.PROM = {
   fogu: { e: ['presidente'], t: 'um foguete brasileiro', d: 3, ob: 'fogu', ap: ['Dez, Nove, Oito', 'Rojão'], q: 'o foguete' },
   past: { e: ['presidente'], t: 'o Monumento Nacional ao Pastel', d: 2, ob: 'past', ap: ['<Pai|Mãe> do Pastel', 'Massa Podre'], q: 'o Monumento ao Pastel' },
   segunda: { e: ['presidente'], t: 'que a segunda-feira comece ao meio-dia', d: 3, ap: ['Meio-Dia', 'Segunda Cedo'], q: 'a segunda-feira ao meio-dia', ok: 'A segunda-feira agora começa ao meio-dia. Um estudo descobriu que o mau humor se mudou para a terça.' },
-  bisc: { e: ['presidente'], t: 'resolver de vez se é biscoito ou bolacha', d: 3, ap: ['<Pacificador|Pacificadora> do Pacote', 'Farelo'], q: 'o biscoito e a bolacha', ok: 'Saiu o Acordo Nacional: o certo é "pacotinho". Metade do país assinou. A outra metade também, por engano.' }
+  bisc: { e: ['presidente'], t: 'resolver de vez se é biscoito ou bolacha', d: 3, ap: ['<Pacificador|Pacificadora> do Pacote', 'Farelo'], q: 'o biscoito e a bolacha', ok: 'Saiu o Acordo Nacional: o certo é "pacotinho". Metade do país assinou. A outra metade também, por engano.' },
+  feriad: { e: ['presidente'], t: 'que feriado de domingo passe para a sexta', d: 2, ap: ['Sexta-Feira', 'Domingo à Noite'], q: 'o feriado da sexta', ok: 'Feriado que cai no domingo agora pula para a sexta. Os feriados de sábado pediram o mesmo tratamento.' },
+  tomada: { e: ['presidente'], t: 'um tipo só de tomada no país inteiro', d: 3, ap: ['<Padrinho|Madrinha> da Tomada', 'Adaptador'], q: 'a tomada única', ok: 'O país tem um tipo só de tomada. Os adaptadores foram para um museu, e ligaram o museu com um adaptador.' },
+  hinol: { e: ['presidente'], t: 'legenda na segunda parte do hino', d: 1, ap: ['Legenda', 'Lá, Lá, Lá'], q: 'a legenda do hino', ok: 'O hino ganhou legenda nos estádios. Na segunda parte, quarenta mil pessoas descobriram ao mesmo tempo o que vinham cantando.' },
+  chuva: { e: ['vereador', 'prefeito'], t: 'um achados e perdidos só de guarda-chuva', d: 1, ap: ['Guarda-Chuva', 'Chuva de Vento'], q: 'o achados e perdidos', ok: 'Abriu o achados e perdidos de guarda-chuva. No primeiro dia, devolveram novecentos. Choveu, e levaram mil e duzentos.' },
+  pombo: { e: ['prefeito'], t: 'um acordo com os pombos da praça', d: 2, ap: ['Paz na Praça', 'Telhado Sujo'], q: 'o acordo com os pombos', ok: 'Os pombos agora têm um prédio só deles, com vista para a estátua. Moram no prédio e trabalham na estátua.' },
+  curva: { e: ['governador'], t: 'placa que avise antes da curva', d: 1, ap: ['Curva Certa', 'Contramão'], q: 'a placa da curva', ok: 'As placas passaram para antes das curvas. Os motoristas antigos sentem falta da surpresa.' },
+  pamo: { e: ['governador'], t: 'pamonha em todas as rodovias do estado', d: 2, ap: ['<Rei|Rainha> da Pamonha', 'Palha Seca'], q: 'a pamonha das rodovias', ok: 'Tem pamonha a cada quarenta quilômetros de rodovia. A velocidade média caiu, e ninguém reclamou.' },
+  miuda: { e: ['depest', 'depfed', 'senador'], t: 'letra miúda do tamanho das outras', d: 2, ap: ['Letra de Forma', 'Asterisco'], q: 'a letra miúda', ok: 'Os contratos agora vêm com letra grande. O do plano de celular tem 340 páginas e para em pé.' },
+  espera: { e: ['depfed', 'senador'], t: 'música melhor nas ligações em espera', d: 1, ap: ['<Maestro|Maestra> da Espera', 'Sua Ligação É Importante'], q: 'a música da espera', ok: 'A música de espera melhorou tanto que as pessoas reclamam quando alguém atende.' }
 };
 const promN = k => (PROM[k] ? PROM[k].t : '');
 // ---------- na rua: c custo em verba · s atributo que ajuda · v [ganho, perda] ----------
@@ -337,15 +346,15 @@ const Z_BOM = ['%Z: deu você, com folga. Ninguém da sua equipe sabia que ia l�
 const Z_MAU = ['%Z: péssimo. O seu cartaz estava de cabeça para baixo desde agosto.', '%Z: você ficou atrás do voto em branco.', '%Z: 11 votos. Vocês passaram três dias lá.', '%Z: a concorrência nasceu lá. Você só soube hoje.', '%Z: você ficou em último, atrás de quem desistiu em julho.', '%Z: quase nada. O seu comício caiu no dia da final do bingo.', '%Z: poucos votos. Acharam que o seu número era de uma pizzaria.', '%Z: derrota. Ainda estão com o seu jingle na cabeça, e foi por isso.'];
 // ---------- derrota ----------
 const PERDEU = [
-  { i: '🤝', t: 'Ligar para dar os parabéns', e: { p: 6, i: 5, k: 3 }, r: ['Você ligou, deu os parabéns e desejou sorte. Caiu na caixa postal. O recado virou exemplo em aula de educação cívica.', 'Você ligou para cumprimentar. A pessoa eleita atendeu achando que era a pizzaria. Vocês conversaram vinte minutos.', 'Você ligou e deu os parabéns. Do outro lado havia música, fogos e alguém gritando o seu nome no lugar errado da rima.', 'Você cumprimentou quem ganhou pelo viva-voz, com a equipe ouvindo. Foi elegante até a hora em que você achou que tinha desligado.'] },
-  { i: '🫵', t: 'Culpar a equipe', e: { p: -3, c: 2 }, r: ['Você culpou o jingle, o santinho, o fotógrafo e o clima. O clima foi o único que não respondeu.', 'Você disse que perdeu "por falha de comunicação". A equipe só ficou sabendo pela imprensa.', 'Você pediu a cabeça do marqueteiro. Ele mandou a fatura.', 'Você listou onze culpados. Um deles nem trabalhou na campanha, mas pediu desculpa.'] },
+  { i: '🤝', t: 'Ligar para dar os parabéns', e: { p: 6, i: 5, k: 3 }, r: ['Você ligou, deu os parabéns e desejou sorte. Caiu na caixa postal. O recado virou exemplo em aula de educação cívica.', 'Você ligou às dez da noite. Do outro lado pediram para esperar na linha, e você ouviu o seu próprio jingle como música de espera.', 'Você ligou para cumprimentar. A pessoa eleita atendeu achando que era a pizzaria. Vocês conversaram vinte minutos.', 'Você ligou e deu os parabéns. Do outro lado havia música, fogos e alguém gritando o seu nome no lugar errado da rima.', 'Você cumprimentou quem ganhou pelo viva-voz, com a equipe ouvindo. Foi elegante até a hora em que você achou que tinha desligado.'] },
+  { i: '🫵', t: 'Culpar a equipe', e: { p: -3, c: 2 }, r: ['Você culpou a urna, a chuva e o número. O número era bom, disse o contador.', 'Você culpou o jingle, o santinho, o fotógrafo e o clima. O clima foi o único que não respondeu.', 'Você disse que perdeu "por falha de comunicação". A equipe só ficou sabendo pela imprensa.', 'Você pediu a cabeça do marqueteiro. Ele mandou a fatura.', 'Você listou onze culpados. Um deles nem trabalhou na campanha, mas pediu desculpa.'] },
   { i: '📣', t: 'Lançar a próxima candidatura agora mesmo', e: { p: 2, i: -3, x: 5 }, r: ['Às 22h14 você reconheceu a derrota. Às 22h15 lançou a próxima candidatura. O palanque ainda estava quente.', 'Você riscou o ano no banner e escreveu outro por cima, à mão. A equipe aplaudiu de pé, porque as cadeiras já tinham sido devolvidas.', 'Você lançou a próxima campanha no discurso da derrota. Metade do público bateu palma. A outra metade procurava a chave do carro.', 'Você anunciou que volta em dois anos. O dono do carro de som deu desconto por fidelidade.'] },
-  { i: '🛋️', t: 'Ir para casa dormir', e: { h: 6 }, r: ['Você dormiu onze horas. Ninguém pediu foto, ninguém pediu ponte. O travesseiro venceu no primeiro turno.', 'Você chegou em casa, tirou o sapato e guardou os santinhos que sobraram. São 40 mil. Vão durar como rascunho até a velhice.', 'Você desligou o telefone, comeu o bolo da vitória direto da forma e dormiu de sapato. O bolo estava ótimo.', 'Você foi para casa a pé. Ninguém te parou, e a rua estava bonita. Na sua porta tinha um santinho seu, com o rosto para cima.'] }
+  { i: '🛋️', t: 'Ir para casa dormir', e: { h: 6 }, r: ['Você foi para casa, regou as plantas e contou para elas. Elas já estavam meio caídas.', 'Você dormiu onze horas. Ninguém pediu foto, ninguém pediu ponte. O travesseiro venceu no primeiro turno.', 'Você chegou em casa, tirou o sapato e guardou os santinhos que sobraram. São 40 mil. Vão durar como rascunho até a velhice.', 'Você desligou o telefone, comeu o bolo da vitória direto da forma e dormiu de sapato. O bolo estava ótimo.', 'Você foi para casa a pé. Ninguém te parou, e a rua estava bonita. Na sua porta tinha um santinho seu, com o rosto para cima.'] }
 ];
 const VITORIA = [
-  { i: '🎤', t: 'Agradecer a todos, um por um', e: { p: 5 }, r: ['Você agradeceu nominalmente a 214 pessoas. A 215ª ficou magoada.', 'Você agradeceu até ao sonoplasta. O sonoplasta soltou uma vinheta de emoção.', 'Você agradeceu tanto que a equipe de limpeza começou a varrer em volta de você.', 'Você agradeceu à família, aos vizinhos e a um senhor que só estava passando. Ele chorou mais que todos.'] },
-  { i: '🕊️', t: 'Chamar os adversários para conversar', e: { c: 7, i: 3 }, r: ['Você convidou os adversários para um café. Foram todos, e um deles pediu o emprego.', 'Você disse que governa para quem votou e para quem não votou. Quem não votou ergueu a cabeça, desconfiado.', 'Você estendeu a mão aos adversários. Um deles contou os dedos depois.', 'Você propôs união. O outro lado pediu a união por escrito, com firma reconhecida.'] },
-  { i: '🍽️', t: 'Prometer um churrasco para todo mundo', e: { p: 8, i: -5 }, r: ['O churrasco foi anunciado às 23h e desmentido às 8h. Já havia fila.', 'A equipe fez a conta do churrasco: 19 toneladas de linguiça. Ficou combinado que "simbolicamente".', 'Você prometeu churrasco. Em dez minutos, a fila do pão de alho dobrava o quarteirão, e nem carvão havia.', 'Você anunciou o churrasco. Os vegetarianos pediram audiência, os vizinhos pediram silêncio e a equipe pediu demissão.'] }
+  { i: '🎤', t: 'Agradecer a todos, um por um', e: { p: 5 }, r: ['Você agradeceu ao porteiro do comitê antes de agradecer ao partido. O partido anotou, e o porteiro também.', 'Você agradeceu nominalmente a 214 pessoas. A 215ª ficou magoada.', 'Você agradeceu até ao sonoplasta. O sonoplasta soltou uma vinheta de emoção.', 'Você agradeceu tanto que a equipe de limpeza começou a varrer em volta de você.', 'Você agradeceu à família, aos vizinhos e a um senhor que só estava passando. Ele chorou mais que todos.'] },
+  { i: '🕊️', t: 'Chamar os adversários para conversar', e: { c: 7, i: 3 }, r: ['Você ligou para o adversário e ele atendeu no meio do discurso dele. Vocês combinaram o café ao vivo, sem querer.', 'Você convidou os adversários para um café. Foram todos, e um deles pediu o emprego.', 'Você disse que governa para quem votou e para quem não votou. Quem não votou ergueu a cabeça, desconfiado.', 'Você estendeu a mão aos adversários. Um deles contou os dedos depois.', 'Você propôs união. O outro lado pediu a união por escrito, com firma reconhecida.'] },
+  { i: '🍽️', t: 'Prometer um churrasco para todo mundo', e: { p: 8, i: -5 }, r: ['Você prometeu churrasco e cumpriu. Deu uma linguiça para cada noventa pessoas, e fizeram uma votação.', 'O churrasco foi anunciado às 23h e desmentido às 8h. Já havia fila.', 'A equipe fez a conta do churrasco: 19 toneladas de linguiça. Ficou combinado que "simbolicamente".', 'Você prometeu churrasco. Em dez minutos, a fila do pão de alho dobrava o quarteirão, e nem carvão havia.', 'Você anunciou o churrasco. Os vegetarianos pediram audiência, os vizinhos pediram silêncio e a equipe pediu demissão.'] }
 ];
 // fechamento da noite: o que aconteceu na sua própria seção
 const quebrada = G => st(G).pr.filter(x => x.s === 2).sort((a, b) => b.y - a.y)[0] || null;
@@ -428,6 +437,16 @@ D('arvore', 'vereador prefeito', '🌳', 'A figueira', 'Uma figueira de noventa 
 ]);
 
 // ---------- prefeito ----------
+D('banco3', 'vereador', '🪑', 'O banco da praça', 'Consertaram o banco da praça e ele ficou virado para a parede. Os dois senhores que sentam ali todo dia dizem que gostaram.', [
+  ['Virar o banco', { p: 3, i: 3 }, 'Viraram o banco. Os dois senhores passaram a sentar no chão, de frente para a parede.'],
+  ['Deixar como está', { p: 4 }, 'O banco ficou. Alguém pintou uma janela na parede, com cortina e um gato.'],
+  ['Sentar lá com eles', { p: 6, h: 4, c: -2 }, 'Você sentou. Em meia hora, entendeu a parede. Faltou a duas reuniões.']
+]);
+D('sirene', 'vereador', '🕛', 'A sirene do meio-dia', 'A fábrica fechou, mas a sirene do meio-dia continua tocando, e ninguém sabe quem liga. O bairro inteiro almoça por ela.', [
+  ['Mandar desligar', { p: -6, i: 4 }, 'Desligaram. O bairro almoçou às três, com raiva, e você almoçou sem ninguém na mesa ao lado.'],
+  ['Tombar a sirene', { p: 7, i: 2 }, 'A sirene virou patrimônio, com placa. No dia da placa, tocou onze minutos atrasada, de emoção.'],
+  ['Descobrir quem liga', { p: 3, h: 3 }, 'Era o vigia, aposentado há seis anos. Ele tem a chave e um relógio muito bom. Você não contou para ninguém.', 0.6, { p: 1 }, 'Você ficou de campana até meio-dia e um. A sirene tocou nas suas costas.']
+]);
 D('l407', 'prefeito', '🚌', 'A linha 407', 'A linha 407 leva 1h40 para andar seis quilômetros, porque dá a volta na casa do cunhado de um ex-diretor.', [
   ['Cortar a volta', { p: 9, c: -5 }, 'O cunhado comprou uma bicicleta. A cidade chegou cedo no trabalho e não soube o que fazer com o tempo.'],
   ['Andar no 407 com o secretário', { p: 5, i: 5 }, 'Vocês saíram às 7h e chegaram às 8h40 com nove reclamações, duas mudas de planta e um currículo.'],
@@ -468,7 +487,7 @@ D('radar', 'prefeito', '📸', 'O radar da Rua Quinze', 'O radar novo multou a a
   ['Regular o radar', { i: 4, p: 2 }, 'Regulado, o radar não multou mais ninguém. Descobriram depois que estava desligado.'],
   ['Manter: lei é lei', { p: -8, i: 2, c: 4 }, 'A ambulância passou a esperar o sinal. O desfile agora é devagar.']
 ]);
-D('relogio', 'prefeito', '🕰️', 'Quarenta minutos', 'O relógio da praça atrasa quarenta minutos desde %Y30. A cidade se acostumou e chega a tudo quarenta minutos depois.', [
+D('relogio', 'prefeito', '🕰️', 'Quarenta minutos', 'O relógio da praça atrasa quarenta minutos desde antes de você nascer. A cidade se acostumou e chega a tudo quarenta minutos depois.', [
   ['Consertar', { p: -5, i: 4 }, 'No dia seguinte, a cidade inteira se atrasou quarenta minutos para tudo. Pediram o relógio antigo de volta.'],
   ['Mudar o horário oficial', { p: 8, c: -5 }, 'O horário local é agora quarenta minutos mais tarde. O ônibus intermunicipal chega antes de sair.'],
   ['Pôr uma plaquinha: "some 40"', { p: 5, i: 2 }, 'As crianças aprenderam a somar. A rede municipal subiu quatro posições em matemática.']
@@ -500,6 +519,26 @@ D('espuma', 'prefeito', '🫧', 'Espuma', 'Alguém despejou sabão em pó no cha
 ], { se: obra('chaf') });
 
 // ---------- plenário (deputados e senador) ----------
+D('chave2', 'prefeito', '🗝️', 'A chave da cidade', 'A cidade tem uma chave simbólica de um metro, para dar a visitantes ilustres. Um visitante de 1998 devolveu a dele. Veio com um bilhete: "não abriu nada".', [
+  ['Mandar fazer uma porta', { p: 7, i: 2 }, 'A porta fica no meio da praça, sem parede. A chave abre. Tem fila para passar, aos domingos.'],
+  ['Pendurar no gabinete', { c: 2 }, 'A chave caiu às quatro da tarde em cima da mesa de reunião. Foi a reunião mais curta do ano.'],
+  ['Dar a chave a quem varre a praça', { p: 8, k: 3 }, 'O varredor recebeu a chave, apoiou na vassoura e disse que já tinha a outra, a do portão de serviço.']
+]);
+D('mudo', 'prefeito', '📞', 'Ouvidoria', 'A ouvidoria recebeu três mil ligações no mês. Duas mil e setecentas são da mesma senhora, que liga para saber se está tudo bem.', [
+  ['Ligar de volta', { p: 6, h: 5 }, 'Você ligou. Ela perguntou se você tinha almoçado. Você tinha uma cidade para tocar e ficou quarenta minutos.'],
+  ['Contratar a senhora', { p: 5, c: 3 }, 'Agora é ela quem atende. As reclamações caíram pela metade, porque as pessoas ficam com vergonha.'],
+  ['Limitar a uma ligação por dia', { p: -5, i: -3 }, 'Ela passou a ligar uma vez e não desligar.']
+]);
+D('placaer', 'prefeito', '🪧', 'Bem-vindo', 'A placa na entrada da cidade foi trocada e saiu com o nome da cidade vizinha. A cidade vizinha está gostando.', [
+  ['Trocar a placa de madrugada', { p: 2, i: -2 }, 'Trocaram às três da manhã. O funcionário aproveitou e corrigiu uma vírgula que incomodava desde a outra gestão.'],
+  ['Propor uma troca de placas', { p: 6, c: 2 }, 'As duas cidades trocaram de nome por um fim de semana. Quatro pessoas voltaram para a casa errada, e uma ficou.'],
+  ['Dizer que foi homenagem', { i: 4, p: -3 }, 'A vizinha agradeceu a homenagem e mandou um queijo. O queijo tinha o nome da cidade deles, certo.', 0.55, { i: -4, p: -3 }, 'O repórter perguntou homenagem a quê. Você olhou para a placa. A placa não ajudou.']
+]);
+D('piscina2', 'prefeito', '🏊', 'Verão', 'A piscina pública abriu com água, salva-vidas e um cartaz de dezenove proibições. A última é "proibido molhar".', [
+  ['Arrancar o cartaz', { p: 8, i: -2 }, 'Você arrancou o cartaz e levou uma bolada. Pelo item sete, a bolada era proibida.'],
+  ['Deixar três regras', { p: 5, c: 2 }, 'Ficaram três: não corra, não empurre e devolva a boia. A boia nunca foi devolvida.'],
+  ['Mergulhar de roupa', { p: 9, i: -5, h: 5 }, 'Você mergulhou de roupa, sapato e crachá. A foto rodou o país, e o relógio ainda tem água dentro.']
+]);
 D('receita', 'depest depfed senador', '🎂', 'O papel errado', 'Você está na tribuna, com cinco minutos e o plenário cheio. %A imprimiu uma receita de bolo de fubá no lugar do discurso.', [
   ['Ler a receita com convicção', { p: 9, i: 6 }, 'Você leu "bata até ficar homogêneo" olhando para a oposição. Aplaudiram de pé. O bolo ficou famoso.', aC(0.55), { p: 2, i: -5 }, 'Você perdeu o fio em "uma pitada de sal". O taquígrafo pediu para repetir a temperatura do forno.'],
   ['Improvisar', { c: 4, i: 3 }, 'Você improvisou cinco minutos sem dizer nada errado. É mais difícil do que falar certo.', aI(0.55), { c: -4, p: -2 }, 'Você disse "e digo mais" quatro vezes e não disse mais.'],
@@ -563,6 +602,16 @@ D('trocapart', 'depest depfed senador vereador', '🔄', 'Janela partidária', '
 ], { extra: G => ({ pt: pick(PART.filter(x => x !== partOf())) }) });
 
 // ---------- governador ----------
+D('elevador', 'depest depfed senador', '🛗', 'Entre o segundo e o terceiro', 'O elevador %dC parou entre dois andares com você, dois adversários e o relator do orçamento. O técnico chega em uma hora.', [
+  ['Votar alguma coisa', { c: 8, i: -2 }, 'Vocês aprovaram três emendas e uma pizza. A pizza chegou pelo alçapão, antes do técnico.'],
+  ['Puxar conversa sobre os filhos', { c: 6, h: 3 }, 'Os três têm filho com a mesma professora. Quando a porta abriu, ninguém queria sair no meio da história.'],
+  ['Subir pelo alçapão', { p: 5, c: -3 }, 'Você saiu pelo teto, com graxa até a gola, e chegou a tempo de votar. Votou no botão errado.', 0.5, { p: -2, h: -3 }, 'Você entalou da cintura para cima. O relator segurou o seu sapato por cinquenta minutos.']
+]);
+D('minuto1', 'depest depfed senador', '🤐', 'Um minuto de silêncio', 'Pediram um minuto de silêncio por uma árvore que caiu. Já dura quatro, porque ninguém quer ser a pessoa que recomeça a falar.', [
+  ['Recomeçar', { i: 4, c: -4 }, 'Você disse "bom" e 80 cabeças viraram. Dá para dizer que foi o seu discurso mais ouvido.'],
+  ['Ficar em silêncio também', { c: 5 }, 'Durou onze minutos. Foi a sessão mais elogiada da década, e a ata tem uma linha.'],
+  ['Plantar outra no lugar', { p: 7, k: 3 }, 'Você saiu na ponta do pé e voltou com terra na mão. A muda tem uma placa e já dá sombra para uma formiga.']
+]);
 D('morro', 'governador', '⛰️', 'O morro da divisa', 'Duas cidades disputam um morro na divisa. O morro não se manifestou.', [
   ['Dividir ao meio', { c: 5, p: 2 }, 'A linha passou no meio de uma casa. A família janta numa cidade e lava a louça na outra.'],
   ['Dar independência ao morro', { p: 6, i: 5, c: -5 }, 'O morro tem hoje onze habitantes, hino e um embaixador.'],
@@ -687,6 +736,26 @@ D('foguetef', 'presidente', '🚀', 'O que vai dentro', 'O foguete está pronto.
 ], { se: obra('fogu', [1]) });
 
 // ---------- qualquer cargo ----------
+D('tapete', 'presidente', '🧵', 'O tapete', 'Restauraram o tapete do salão nobre. Embaixo havia onze cartas, quatro moedas antigas e uma declaração de guerra que ninguém enviou.', [
+  ['Expor num museu', { p: 5, i: 5 }, 'A declaração de guerra está numa vitrine. O país citado mandou flores e pediu uma cópia.'],
+  ['Ler as cartas', { h: 5 }, 'Eram bilhetes de amor entre o cozinheiro e a telefonista. O país que você governa parou por uma tarde para saber o final.'],
+  ['Pôr tudo de volta', { c: 3 }, 'Você pôs tudo de volta e acrescentou um bilhete seu. Quem levantar o tapete em sessenta anos vai entender.']
+]);
+D('minuto5', 'presidente', '📡', 'Rede nacional', 'Faltam quarenta segundos para o pronunciamento. O texto na tela é o do ano passado, e o país já está vendo a vinheta.', [
+  ['Ler o do ano passado', { i: -5, c: 2 }, 'Você desejou feliz ano que já tinha acabado. Três jornais elogiaram a coerência.'],
+  ['Falar sem papel', { p: 9, i: 3 }, 'Você falou quatro minutos sem papel e terminou com "é isso, gente". Virou estampa de camiseta.', aC(0.55), { p: -5, i: -4 }, 'Você falou quatro minutos sem papel e três sem verbo.'],
+  ['Pedir mais um minuto de vinheta', { p: 2, i: -1 }, 'A vinheta tocou seis vezes. Tem gente que casou com essa música.']
+]);
+D('cadeira', 'presidente', '🪑', 'A cadeira', 'A cadeira presidencial range. Range nas reuniões, nas fotos e em todas as pausas dramáticas.', [
+  ['Trocar de cadeira', { i: -4, h: 3 }, 'A cadeira nova custou o preço de uma cadeira, e a manchete, o de um mandato.'],
+  ['Passar óleo com as próprias mãos', { p: 7, i: 2 }, 'Você deitou no chão do gabinete com uma latinha. O ministro da Defesa segurou a lanterna.'],
+  ['Usar a rangida a seu favor', { c: 7 }, 'Agora você se mexe na cadeira quando alguém mente. Tem ministro que já confessou coisa de outro governo.']
+]);
+D('vizinho2', 'presidente', '🛂', 'O vizinho de cima', 'O país vizinho pediu emprestado um guindaste há dois anos. Hoje, a televisão deles mostrou a inauguração de um guindaste.', [
+  ['Pedir de volta, com jeito', { i: 4, c: 2 }, 'Você perguntou se eles ainda estavam usando. Devolveram com o tanque cheio e um pote de doce.', aC(0.6), { i: -4 }, 'Eles disseram que devolveram em março. Mandaram foto. Na foto é uma escavadeira, e também é sua.'],
+  ['Pedir outra coisa emprestada', { p: 6 }, 'Você pediu um navio. Estão os dois países agora esperando, com muita educação.'],
+  ['Mandar o manual', { h: 3, i: 3 }, 'Você mandou o manual pelo embaixador. O guindaste voltou em quinze dias, dentro da caixa.']
+]);
 D('audio', '*', '🎧', 'Áudio no grupo errado', '%A mandou no grupo da imprensa o áudio em que você chama o orçamento de "aquele trem".', [
   ['Confirmar: é um trem mesmo', { p: 7, i: 3, c: -4 }, 'A sinceridade pegou. O orçamento passou a ser chamado assim até no documento oficial, em nota de rodapé.'],
   ['Dizer que foi tirado de contexto', { i: -5, c: 3 }, 'Pediram o contexto. O contexto era pior.'],
@@ -1017,7 +1086,7 @@ const promsDe = (G, cp) => {
   const s = st(G), no = new Set(s.pr.filter(x => x.s < 2).map(x => x.k).concat(cp.pr));
   s.ob.forEach(x => { if (x.s !== 2) for (const k in PROM) if (PROM[k].ob === x.k && (ESF[cp.o] !== 'mun' || x.c === G.city)) no.add(k); });
   let L = Object.keys(PROM).filter(k => PROM[k].e.includes(cp.o) && !no.has(k)); if (L.length < 2) L = Object.keys(PROM).filter(k => PROM[k].e.includes(cp.o) && !cp.pr.includes(k));
-  const out = []; while (out.length < 3 && L.length) out.push(L.splice(rand(0, L.length - 1), 1)[0]);
+  const ja = new Set(s.pr.map(x => x.k)), out = []; while (out.length < 3 && L.length) { const N = out.length < 2 ? L.filter(k => !ja.has(k)) : [], k = pick(N.length ? N : L); L.splice(L.indexOf(k), 1); out.push(k); } // primeiro, o que ainda não foi prometido
   return (cp.po = out.sort((a, b) => PROM[a].d - PROM[b].d));
 };
 const DIF = ['', 'Fácil de cumprir', 'Dá trabalho', 'Dificílima de cumprir'];
@@ -1213,7 +1282,8 @@ const aplica = G => {
   if (s.pr.length > 14) s.pr.splice(0, s.pr.length - 14);
   if (r.ped) s.ped = r.ped;
   mesa(G);
-  B.log(`Você ${conc}foi ${mesmo ? 'reeleit' : 'eleit'}${B.o()} ${cargoL(o.k)}${r.tur === 2 ? ' no segundo turno' : ''}, com ${pctTxt(cp, r)}! Prometeu ${listaP(cp.pr)}.${bolso}`, 'good big');
+  const desce = o.k !== 'presidente' && G.flags.president && !mesmo && (s.ds = (s.ds || 0) + 1) < 3 ? ' ' + fp('desce', ['Na diplomação, te chamaram de presidente duas vezes, e você atendeu nas duas.', 'O gabinete novo cabe dentro do elevador do antigo. Você já escolheu onde vai a planta.', 'A faixa presidencial ficou em casa, na gaveta das toalhas boas.', 'Um segurança do palácio mandou lembrança e perguntou se a sede nova tem gato.']) : ''; // quem já foi presidente e volta para um cargo menor
+  B.log(`Você ${conc}foi ${mesmo ? 'reeleit' : 'eleit'}${B.o()} ${cargoL(o.k)}${r.tur === 2 ? ' no segundo turno' : ''}, com ${pctTxt(cp, r)}! Prometeu ${listaP(cp.pr)}.${bolso}${desce}`, 'good big');
 };
 
 // ---------- a tela da apuração ----------
@@ -1626,7 +1696,7 @@ const semCargo = (G, p) => {
   if (ult && ult.o === 'presidente' && ult.f === 'fim' && ult.b === G.year && s.k.faixa !== G.year && (SP.termLimited(p, SP.office('presidente'), G) || (B.used('election') && !camp(G)))) items.push({ icon: '🎗️', t: 'Passar a faixa', s: 'Estão te esperando na rampa', hot: true, go: true, fn: () => UI().act(() => faixa(G)) });
   items.push(...rowsCamp(G));
   items.push({ h: 'Enquanto isso' });
-  if (!ex || p.terms < 1) items.push({ icon: '📣', t: 'Militar pelo partido', s: 'Ganha experiência política', dis: !!B.used('militar'), fn: B.used('militar') ? null : () => UI().act(() => { if (!B.limit('militar', 1)) return null; G.flags.politicalXP = (G.flags.politicalXP || 0) + rand(4, 9); p.pop = clamp(p.pop + 2); return { t: (z => (B.lgt ? B.lgt(z, { k: 'cam' }) : z))(T(fp('mili', ['Você distribuiu santinho no semáforo. Um motorista leu inteiro e o sinal abriu.', 'Você passou o sábado dobrando panfleto. Dobrou 3.000 e guardou um, que saiu perfeito.', 'Você segurou bandeira por seis horas. O vento era do outro partido.', 'Você cuidou do som do comício e, sem querer, transmitiu a conversa do camarim. Foi a parte mais aplaudida.', 'Você montou o palanque, desmontou o palanque e descobriu que sobraram dois parafusos.', 'Você colou cartaz a noite toda. De manhã, tinha um anúncio de gás por cima.', 'Você foi à reunião do diretório. Discutiram duas horas sobre a cor da pasta.', 'Você puxou o coro no comício. O coro foi para outro lado e você acompanhou.', 'Você ligou para sessenta filiados. Quarenta perguntaram quando saía o churrasco.', 'Você segurou o guarda-chuva da candidata. Ficou só você molhando, o que ela elogiou.', 'Você digitou a ata da convenção. Trocou um nome sem querer e a pessoa virou tesoureira.']))), icon: '📣', keep: true }; }) });
+  if (!ex || p.terms < 1) items.push({ icon: '📣', t: 'Militar pelo partido', s: 'Ganha experiência política', dis: !!B.used('militar'), fn: B.used('militar') ? null : () => UI().act(() => { if (!B.limit('militar', 1)) return null; G.flags.politicalXP = (G.flags.politicalXP || 0) + rand(4, 9); p.pop = clamp(p.pop + 2); return { t: (z => (B.lgt ? B.lgt(z, { k: 'cam' }) : z))(T(fp('mili', ['Você distribuiu santinho no semáforo. Um motorista leu inteiro e o sinal abriu.', 'Você passou o sábado dobrando panfleto. Dobrou 3.000 e guardou um, que saiu perfeito.', 'Você segurou bandeira por seis horas. O vento era do outro partido.', 'Você cuidou do som do comício e, sem querer, transmitiu a conversa do camarim. Foi a parte mais aplaudida.', 'Você montou o palanque, desmontou o palanque e descobriu que sobraram dois parafusos.', 'Você colou cartaz a noite toda. De manhã, tinha um anúncio de gás por cima.', 'Você foi à reunião do diretório. Discutiram duas horas sobre a cor da pasta.', 'Você puxou o coro no comício. O coro foi para outro lado e você acompanhou.', 'Você ligou para sessenta filiados. Quarenta perguntaram quando saía o churrasco.', 'Você segurou o guarda-chuva da candidata. Ficou só você molhando, o que ela elogiou.', 'Você digitou a ata da convenção. Trocou um nome sem querer e a pessoa virou tesoureira.', 'Você ficou na porta da feira entregando santinho. Uma senhora embrulhou o peixe em dezoito deles.', 'Você passou a tarde convencendo um eleitor. No fim, ele contou que votava em outra cidade.', 'Você pintou uma faixa de doze metros e, no décimo primeiro, faltou parede para o último nome.', 'Você dirigiu o carro de som. O volume só tinha dois jeitos: desligado e casamento.', 'Você organizou a carreata. Eram nove carros, uma moto e um caminhão de mudança que entrou sem saber.', 'Você sorriu em quarenta e duas fotos ao lado de quem ia sorrir na urna.', 'Você montou a barraquinha do partido na praça. Vieram pedir informação sobre o ônibus, e você deu.', 'Você fez a lista dos apoios. Metade era a mesma pessoa, com e sem o sobrenome.']))), icon: '📣', keep: true }; }) });
   else {
     items.push({ icon: '🎤', t: 'Dar uma palestra', s: 'Uma por ano. Tem coffee break', dis: !!B.used('pl_pal'), fn: B.used('pl_pal') ? null : () => UI().act(() => { B.limit('pl_pal', 1); const v = SP.starEarn(P$((3000 + RANK.indexOf(kM || 'vereador') * 3200) * B.randf(0.7, 1.4) * (s.k.preso ? 0.5 : 1))); B.earn(v); return { t: T(s.k.preso && chance(0.5) ? fp('palep', ['A palestra era sobre ética. Você descobriu isso no palco, pelo banner.', 'Apresentaram você como "um caso". Ninguém completou a frase.', 'Um advogado da primeira fila levantava a mão toda vez que você ia dar um exemplo.', 'Você contou como perdeu tudo. Foi a palestra mais útil do congresso, e a única sem slide.', 'O detector de metais da entrada apitou com você. Era a fivela do cinto. A plateia já tinha comentado.', 'Te pediram para falar de superação. Você falou de fila de visita, e uma cozinheira do evento concordou com tudo.', 'O contrato proibia falar do processo. Você falou de culinária por quarenta minutos, com bastante emoção.', 'No fim, pediram uma selfie com o polegar para cima. Você perguntou para que lado ia a foto.']) : fp('pales', ['Você deu a palestra "O que aprendi no poder". Durou uma hora. O resumo cabe num guardanapo, e venderam o guardanapo.', 'Você palestrou para 80 pessoas. Uma delas tomou nota de tudo e, no fim, perguntou quem era você.', 'A plateia queria saber dos bastidores. Você contou a história da tesoura que não cortava. Pediram bis.', 'Na hora das perguntas, um senhor levantou com o seu santinho, plastificado. Queria só conferir uma coisa.', 'A palestra foi às 8h de um sábado. Os únicos acordados eram você e o rapaz do coffee break.', 'O microfone falhou no segundo minuto. Você falou uma hora no grito, e disseram que foi mais sincero.', 'Você mostrou 94 slides. No último estava escrito "obrigad<o|a>", e foi o único que fotografaram.', 'Te apresentaram com o cargo errado, para mais. Você deixou para corrigir no final e esqueceu.', 'A palestra era para empresários. Mandaram o ônibus do ensino fundamental. As perguntas foram bem melhores.', 'Era um congresso de dentistas. Você falou de promessa por uma hora, e ninguém conseguiu abrir a boca.', 'Você contou a mesma história de sempre. Uma senhora da terceira fila mexeu os lábios junto, até o fim.', 'O organizador pediu uma mensagem de esperança. Você disse que o almoço já ia sair. Aplaudiram de pé.', 'O tradutor de Libras acrescentou opiniões. A parte da plateia que entendeu riu a palestra inteira.', 'Sobrou tempo e você abriu para perguntas. A única foi sobre a vaga do estacionamento.', 'Você subiu ao palco com a música errada. Era a do mágico, que vinha depois e ficou sem entrada.', 'O auditório tinha 300 lugares e 12 pessoas, todas na última fila. Você desceu e falou de lá.'])) + ` Cachê: ${B.fmt(v)}.`, icon: '🎤', keep: true }; }) });
     if (G.year % 2 === 0 && !fora(G)) items.push({ icon: '🤝', t: 'Apoiar um candidato', s: 'Emprestar o abraço', dis: !!B.used('pl_apoio') || !!B.used('election'), fn: B.used('pl_apoio') || B.used('election') ? null : () => UI().act(async () => { const a = OPS[rand(0, 6)], b = OPS[rand(7, 13)]; const i = await UI().modal({ icon: '🤝', title: 'Quem merece o seu abraço?', text: 'Os dois ligaram no mesmo dia.', choices: [a, b].map(z => ({ t: z[0], sub: z[2], cls: 'soft' })).concat([{ t: 'Não atender' }]) }); if (i == null || i > 1) return null; B.limit('pl_apoio', 1); const w = chance(clamp(30 + p.pop * 0.45, 25, 75) / 100); s.i = clamp(s.i + (w ? 2 : -2)); return { t: T(fp('apoio', APOIO)([a, b][i][0], w)), icon: '🤝', keep: true }; }) });

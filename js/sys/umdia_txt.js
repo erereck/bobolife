@@ -49,7 +49,13 @@ D('casanova', 'A primeira manhã na casa nova', { w: 30, a: [18, 99], s: c => c.
 
 D('enterro', 'O dia seguinte', { w: 60, mo: 1 }, [
   { q: 'mo', t: 'Ontem foi o enterro de {p}. Hoje é {dia}, e o caminhão do lixo passou na hora de sempre.', o: [
-    ['Arrumar a cama', 'Você esticou o lençol com capricho, sem saber para quem.', '', 'a cama esticada com capricho'], ['Ficar mais um pouco', 'Ninguém veio chamar. Hoje todo mundo entende.', 'cama +40']] }
+    ['Arrumar a cama', 'Você esticou o lençol com capricho, sem saber para quem.', '', 'a cama esticada com capricho'], ['Ficar mais um pouco', 'Ninguém veio chamar. Hoje todo mundo entende.', 'cama +40']] },
+  { q: 'mo', t: 'No dia seguinte ao enterro de {p}, você acordou antes do despertador e esperou ele tocar.', o: [
+    ['Desligar no primeiro toque', 'Um toque, e silêncio. Nem o despertador insistiu.', '', 'o despertador que não insistiu'], ['Deixar tocar', 'Tocou até cansar. Alguém bateu na parede e, logo depois, bateu de novo, mais baixo, pedindo desculpa.', '', 'a batida baixinha na parede']] },
+  { q: 'mo', t: 'A roupa do enterro de {p} ficou na cadeira. Hoje é {dia}, e ela ainda está com o formato de ontem.', o: [
+    ['Pendurar no armário', 'Você pendurou no fundo, atrás do casaco que ninguém usa.', '', 'a roupa pendurada no fundo do armário'], ['Deixar na cadeira', 'A cadeira ficou ocupada a semana toda. Ninguém pediu o lugar.', '', 'a cadeira que ninguém pediu']] },
+  { q: 'mo', t: 'Ontem foi o enterro de {p}. A geladeira amanheceu cheia de travessa dos outros.', o: [
+    ['Comer torta no café da manhã', 'Era de palmito. Às sete da manhã, estava certa.', '', 'a torta de palmito das sete da manhã'], ['Ler os nomes embaixo das travessas', 'Fita crepe e caneta: seis famílias. Você não sabia que eram tantas.', '', 'os nomes embaixo das travessas']] }
 ], ['O lixo, a louça, a janela do vizinho. O dia foi igual do começo ao fim, com uma cadeira a mais.']);
 
 D('ferias', 'O último dia de férias', { w: 1.4, d: 'f', s: c => c.esc || c.job }, [
@@ -290,5 +296,5 @@ UD.VOLTA = {
 // ANOS DEPOIS: o detalhe volta sozinho ({k} o que ficou, {dk} "do balde", {dia} e {y} de quando era)
 UD.ECOA = ['Do nada, no meio da louça, você lembrou {dk}. Era {umdia} de {y}. Não tinha acontecido nada naquele dia.', 'Você parou com a chave na mão. Tinha acabado de lembrar {dk}, de {y}, sem motivo nenhum.', 'Perguntaram em que você estava pensando. Você disse "em nada". Era mentira: {k}, em {y}.', 'Um cheiro na rua trouxe {k}. Fazia {gap} anos. Quando você virou a esquina, tinha ido embora.', 'Numa noite sem sono, no lugar dos carneiros, você ficou com {k}. {Dia}, {y}. Dormiu em seguida.', 'Esqueceu o que ia buscar no quarto. Em compensação, lembrou {dk}, de {gap} anos atrás.'];
 UD.ULTIMA = ['No fim, você lembrou {dk}. Era {umdia} de {y}, e naquele dia não tinha acontecido nada.', 'A última lembrança foi pequena: {k}, {numdia} de {y}.', 'Perto do fim, com tanta coisa grande para lembrar, você ficou com {k}. {Dia}, {y}.'];
-UD.LINHA = ['Você viveu {umdia} {inteir}, hora por hora. Guardou {k}.', 'Um dia sem importância, vivido até o fim. O que ficou: {k}.', 'Nada aconteceu {numdia} de {y}, e você estava lá. O que ficou: {k}.', 'Você prestou atenção num dia comum. Trouxe {k}.'];
+UD.LINHA = ['Você viveu {umdia} {inteir}, hora por hora. Guardou {k}.', 'Um dia sem importância, vivido até o fim. O que ficou: {k}.', 'Nada aconteceu {numdia} de {y}, e você estava lá. O que ficou: {k}.', 'Você prestou atenção num dia comum. Trouxe {k}.', '{Odia} não entrou para a história. Para a sua, entrou por causa disto: {k}.', 'Você passou {umdia} {inteir} sem pressa. De lá, trouxe {k}.', 'Ninguém vai perguntar o que você fez {numdia} de {y}. Se perguntarem, a resposta é curta: {k}.', 'Café, relógio, janela, sono. Coube tudo {numdia}, e ainda {k}.', 'Era para ser só mais {umdia}. Você olhou de perto e guardou {k}.', 'Do café da manhã à luz apagada, {umdia}. No bolso, {k}.'];
 })();

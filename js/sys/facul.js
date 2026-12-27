@@ -144,7 +144,10 @@ const ensurePos = (G, u, c) => {
 const DP_TXT = [
   x => `Você ficou de DP em ${x}. A prova de segunda chamada é a mesma, só que com mais raiva.`,
   x => `DP em ${x}: a matéria volta no próximo semestre, com o mesmo professor e a mesma piada.`,
-  x => `Sua média em ${x} não bateu. Agora você tem uma segunda chance de sofrer com ${x}.`
+  x => `Sua média em ${x} não bateu. Agora você tem uma segunda chance de sofrer com ${x}.`,
+  x => `Você ficou de DP em ${x} por dois décimos. Foi ao gabinete pedir os dois décimos e voltou com uma bala.`,
+  x => `DP em ${x}. O professor disse “até logo” na porta, e foi a primeira frase dele que você entendeu inteira.`,
+  x => `${x} ficou para o próximo semestre. O livro ainda está no plástico, o que ajuda na revenda.`
 ];
 const jubilate = (G, u, c) => {
   const e = G.edu, nome = nomeCurso(c.major);
@@ -156,7 +159,7 @@ const jubilate = (G, u, c) => {
   B.stat('hap', -8);
   B.log(`Você foi jubilad${B.o()} de ${nome}: CR baixo por tempo demais. O diploma vai ter que esperar outro vestibular.`, 'bad');
   B.memory(`Jubilad${B.o()} de ${nome}`, '📉');
-  B.softPop({ icon: '📉', title: 'Jubilamento', text: `A coordenação mandou a carta: CR abaixo de ${fcr(JUB_CR)} por ${JUB_N} semestres seguidos. Você está jubilad${B.o()} de ${nome}. Dá para tentar de novo, se houver vaga e coragem.`, choices: [{ t: 'Guardar o histórico numa caixa', fx: () => 'Você guardou o histórico escolar numa caixa de sapato. Um dia, quem sabe.' }] });
+  B.softPop({ icon: '📉', title: 'Jubilamento', text: `A coordenação mandou a carta: CR abaixo de ${fcr(JUB_CR)} por ${JUB_N} semestres seguidos. Você está jubilad${B.o()} de ${nome}. Dá para tentar de novo, se houver vaga e coragem.`, choices: [{ t: 'Guardar o histórico numa caixa', fx: () => 'Você guardou o histórico escolar numa caixa de sapato. Os sapatos você usou para ir perguntar o preço em outra faculdade.' }] });
 };
 // fecha o ano letivo que acabou (dois semestres); final = ano da formatura
 const closeYear = (G, u, c, final) => {
@@ -220,7 +223,7 @@ const closeYear = (G, u, c, final) => {
     `CR ${c1} no 1º semestre, ${c2} no 2º. Em ${yEnd}, a sua frase mais dita foi “manda no grupo”.`,
     `Ano de ${yEnd} fechado com CR ${c1} e ${c2}. A impressora da faculdade funcionou uma vez, e você estava lá para ver.`
   ])}${greve ? ' Com a reposição da greve, o 2º semestre só acabou em março.' : ''}`, avg >= 7.5 ? 'good' : avg < 5 ? 'bad' : '');
-  if (b.dp && !final) B.log(B.pick(DP_TXT)(b.dp), 'bad');
+  if (b.dp && !final) B.log(fresh('uv_dp', DP_TXT)(b.dp), 'bad');
   if (alerta && !final && c.low >= 3 && c.low < JUB_N) B.log(`Jubilamento à vista: CR abaixo de ${fcr(JUB_CR)} em ${c.low} semestres seguidos. A coordenação mandou um e-mail em caixa-alta.`, 'bad');
   if (!final && fac && (c.low || 0) >= JUB_N) { jubilate(G, u, c); return 'jub'; }
   if (!final) newSubs(G, c);
@@ -349,7 +352,7 @@ const atletFesta = () => {
   popAdd(1); B.stat('hap', 4); B.stat('hea', -1);
   return { t: fresh('uv_festa', [
     'A festa da Atlética teve bateria até as 4h, fila de uma hora no banheiro e um DJ que só tocava pedido de quem pagava.',
-    'Você foi à festa da Atlética, perdeu a voz cantando o grito do curso e achou que valeu cada nota desafinada.',
+    'Você foi à festa da Atlética, perdeu a voz cantando o grito do curso e passou a segunda-feira pedindo café por mímica.',
     'A festa da Atlética lotou: tinha gente de cinco cursos, três faculdades e um tio que ninguém sabe quem convidou.'
   ]), icon: '🍻', c: 'good', keep: true };
 };
@@ -422,7 +425,7 @@ const tccEscolha = modo => () => UI().act(() => {
 const tccFim = (G, u, c) => {
   const t = c.tcc;
   if (!t || t.res) return;
-  t.res = true;
+  t.res = true; G.flags.uv_tcc = t.t;
   if (tccNarrado(t)) {
     B.log(`Seu TCC, "${t.t}", foi para a biblioteca, com orientação de ${t.o}. Daqui a dez anos, alguém vai citar a página 37 sem ler o resto.`);
     return;
@@ -452,11 +455,12 @@ const tccFim = (G, u, c) => {
 };
 
 // ---------- formatura e defesa da pós ----------
+const temFam = () => B.G.npcs.some(p => p.alive && !p.away && ['mae', 'pai', 'padrasto', 'avo', 'irmao', 'conjuge', 'filho', 'tio', 'primo'].includes(p.rel));
 const BECA = [
   () => `Colação de grau: a beca foi alugada por ${B.fmt(B.price(150))} e veio com o nome de outra pessoa bordado por dentro. De longe, na foto, não dá para ler.`,
-  () => 'Na colação de grau, o reitor errou a pronúncia do seu sobrenome, a família gritou o nome do curso como se fosse time de futebol e o capelo foi parar na terceira fileira.',
+  () => (temFam() ? 'Na colação de grau, o reitor errou a pronúncia do seu sobrenome, a família gritou o nome do curso como se fosse time de futebol e o capelo foi parar na terceira fileira.' : 'Na colação de grau, o reitor errou o seu sobrenome. A família da cadeira ao lado gritou o nome certo por você, e ganhou um lugar na foto.'),
   () => 'Beca, capelo e juramento lido em voz alta, inclusive por quem não tinha entendido o que estava jurando. Você jurou com convicção.',
-  () => 'A colação de grau durou quatro horas, com trezentos formandos chamados um por um. Quando chegou a sua vez, a família já estava no terceiro pacote de biscoito.'
+  () => 'A colação de grau durou quatro horas, com trezentos formandos chamados um por um. Quando chegou a sua vez, a plateia já estava no terceiro pacote de biscoito.'
 ];
 const formatura = (G, c) => {
   // a colação do evento sc_formatura_facul já aconteceu neste ano: nada de segunda beca
@@ -466,7 +470,7 @@ const formatura = (G, c) => {
     const qual = n === 2 ? 'Segunda' : n === 3 ? 'Terceira' : 'Mais uma', cur = nomeCurso(c.major);
     B.log(fresh('uv_colacao_n', [
       () => `${qual} colação de grau da vida, agora em ${cur}. Desta vez você já sabia prender o capelo com grampo.`,
-      () => `${qual} colação de grau, agora em ${cur}. A família já trouxe almofada, garrafa d'água e paciência para os trezentos nomes antes do seu.`,
+      () => `${qual} colação de grau, agora em ${cur}. A plateia já sabe: almofada, garrafa d'água e um livro para os trezentos nomes antes do seu.`,
       () => `${qual} colação de grau da vida, em ${cur}. Na hora do juramento, você recitou o do curso anterior por engano, e só o reitor percebeu.`,
       () => `${qual} formatura, agora em ${cur}. Você alugou a mesma beca da última vez, e a loja te deu desconto de cliente fiel.`
     ])(), 'good');
@@ -476,13 +480,15 @@ const formatura = (G, c) => {
 };
 const RES_POS = [
   () => `Aprovad${B.o()} depois de uma tarde de perguntas, duas crises de tosse e um café que esfriou intocado no copo.`,
-  () => 'A banca pediu "pequenos ajustes" em 40 páginas e aprovou. No corredor, a família aplaudiu como se fosse gol.',
+  () => (temFam() ? 'A banca pediu "pequenos ajustes" em 40 páginas e aprovou. No corredor, a família aplaudiu como se fosse gol.' : 'A banca pediu "pequenos ajustes" em 40 páginas e aprovou. No corredor, a moça da limpeza deu os parabéns e um copo d’água.'),
+  () => `Dois avaliadores discutiram entre si uma nota de rodapé por quarenta minutos. Você ficou em pé, olhando de um para o outro. Aprovad${B.o()}.`,
+  () => `Faltou luz no slide nove. Você defendeu o resto de cabeça, no escuro, e a banca disse que foi a melhor parte. Aprovad${B.o()}.`,
   () => `Um dos avaliadores cochilou por dez minutos e acordou com a pergunta mais difícil da tarde. Aprovad${B.o()} mesmo assim.`
 ];
 const defesaPos = (G, u, c) => {
   const dr = c.lvl === 6, area = nomeCurso(c.major);
   const o = u.orient && u.orientM === c.major ? u.orient.n : B.pick(PROFS_U)[0];
-  B.log(`Defesa ${dr ? 'da tese' : 'da dissertação'} "${c.tema || temaPos(c.major)}", com ${banca(dr ? 4 : 2, o)} na banca e ${o} na orientação. ${B.pick(RES_POS)()}`, 'good');
+  B.log(`Defesa ${dr ? 'da tese' : 'da dissertação'} "${c.tema || temaPos(c.major)}", com ${banca(dr ? 4 : 2, o)} na banca e ${o} na orientação. ${fresh('uv_respos', RES_POS)()}`, 'good');
   if (dr) B.log(`Agora é oficial: ${B.g('Dr.', 'Dra.')} ${B.name(G.me)}, ${B.g('doutor', 'doutora')} em ${area}. O título vai no e-mail, no crachá e no grupo da família.`, 'good big');
 };
 const drArea = G => { const d = (G.edu.degrees || []).filter(x => /^Doutorado em /.test(x)).pop(); return d ? d.replace(/^Doutorado em /, '') : ''; };

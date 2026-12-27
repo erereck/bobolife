@@ -72,7 +72,7 @@ const monta = G => {
   const cap = G.ig && G.ig.cap; if (cap && cap.ob) põe({ k: 'lata', g: 'solto', t: `O que ${N} pôs na cápsula do tempo da turma?`, c: { t: B.cap(cap.ob), d: `o que ${N} pôs lá dentro`, k: '' }, e: (cap.rs || []).filter(x => x && x[1] && achaP2(NP, x[0])).map(x => ({ t: B.cap(x[1]), d: `o que ${achaP2(NP, x[0]).first} pôs na lata`, k: 'ig' })), f: X.FILL.lata.filter(x => !/moeda|meia|chave/.test(cap.ob) || nor(x).split(' ')[1] !== nor(cap.ob).split(' ')[1]), a: (cap.y || G.year) - G.birthYear });
   const grau = ((G.edu && G.edu.degrees) || []), cur = todos(/^Formou-se em ([^(]+)/).filter(x => !/aos \d/.test(x.x[1])); if (cur.length) { const c = cur[0], tem = grau.map(nor).join(' | '); põe({ k: 'curso', g: 'curso', t: `Em que ${N} se formou aos ${c.a} anos?`, c: { t: c.x[1].trim(), d: 'o diploma', k: '' }, e: ((G.cs && G.cs.certs) || []).map(x => ({ t: x.n, d: 'um curso livre', k: 'ig' })), f: X.FILL.curso.filter(x => !tem.includes(nor(x))), no: cur.slice(1).map(x => x.x[1]), a: c.a }); }
   // trabalho
-  const meus = todos(/^(?:Contratad[oa] como|Promovid[oa] a) ([^(]+)/), eraDe = NP.filter(p => ['mae', 'pai', 'conjuge', 'irmao', 'filho', 'avo'].includes(p.rel) && p.job && p.job.length < 34 && !/^Aposentad|^Estudant|^Dona de casa/.test(p.job)).map(p => ({ t: p.job, d: `o trabalho ${deQ(papel(p))}`, k: 't' }));
+  const meus = todos(/^(?:Contratad[oa] como|Promovid[oa] a) ([^(]+)/), eraDe = NP.filter(p => p.g === B.G.me.g && ['mae', 'pai', 'conjuge', 'irmao', 'filho', 'avo'].includes(p.rel) && p.job && p.job.length < 34 && !/^Aposentad|^Estudant|^Dona de casa/.test(p.job)).map(p => ({ t: p.job, d: `o trabalho ${deQ(papel(p))}`, k: 't' }));
   const con = todos(/^Contratad[oa] como ([^(]+)/); if (con.length) { const c = con[0]; põe({ k: 'emprego', g: 'emprego', t: `Que emprego ${N} arranjou aos ${c.a} anos?`, c: { t: c.x[1].trim(), d: `o emprego dos ${c.a} anos`, k: 't' }, e: meus.filter(x => Math.abs(x.a - c.a) > 1).map(x => ({ t: x.x[1].trim(), d: `o trabalho dos ${x.a} anos`, k: 't' })).concat(eraDe), f: X.FILL.emprego, no: con.filter(x => x !== c && Math.abs(x.a - c.a) <= 1).map(x => x.x[1]), a: c.a }); }
   const nb = (G.biz || []).filter(b => b.name); if (nb.length) põe({ k: 'negocio', g: 'negocio', t: `Que nome ${N} deu ao negócio (${nb[0].type.toLowerCase()})?`, c: { t: nb[0].name, d: 'o negócio', k: 'c' }, e: coisas(G, 'biz'), f: X.FILL.negocio, no: nb.slice(1).map(b => b.name), a: G.me.age - (nb[0].yrs || 0) });
   if (G.si && G.si.nm && G.si.tp === 'dono') põe({ k: 'sitio', g: 'negocio', t: `Como se ${G.dead ? 'chamava' : 'chama'} o sítio de ${N}?`, c: { t: G.si.nm, d: 'o sítio', k: 'c' }, e: coisas(G, 'sitio'), f: X.FILL.sitio, no: G.assets.filter(a => a.cat === 'sitio').map(a => a.name), a: 40 });
@@ -140,8 +140,9 @@ QZ.sorteia = (G, r, n, o = {}) => {
   const fam = f => (f.pe ? 'idade' : /^causo|^mentira|^ordem/.test(f.k) ? 'vf' : /^prof_/.test(f.k) ? 'prof' : f.k === 'batismo' ? 'time' : f.g), diz = f => (f.c.k === 'g' || f.c.k === 'b' ? nor(f.c.t) : f.k), entrega = (x, y) => ` ${nor(x.t)} `.includes(` ${nor(y.c.t)} `), wf = {}, T = [], g = {};
   // cada assunto tem a mesma chance, por mais moldes que tenha; ganha um pouco o que engana com coisa da mesma vida
   const L = QZ.fatos(G).filter(f => !(o.fora && o.fora(f))), P = mistura(r, L).map(f => { const k = fam(f); if (wf[k] == null) wf[k] = r(); return { f, w: wf[k] + r() * 0.3 + (CHATO[f.k] ? -0.35 : 0) + (f.e.length > 1 || k === 'vf' ? 0.15 : 0) + (/^mentira|^ordem/.test(f.k) ? 0.12 : 0) }; }).sort((x, y) => y.w - x.w).map(x => x.f);
+  const jaFoi = (G.qz && G.qz.pq) || [];
   if (o.volta) { const f = L.find(x => x.k === o.volta); if (f) { T.push(f); g[fam(f)] = 1; } }
-  for (const teto of [1, 2, 9]) for (const f of P) { if (T.length >= n) break; const k = fam(f); if (T.includes(f) || (g[k] || 0) >= teto || T.some(x => diz(x) === diz(f) || x.t === f.t || entrega(x, f) || entrega(f, x))) continue; g[k] = (g[k] || 0) + 1; T.push(f); }
+  for (const teto of [1, 2, 9]) for (const f of P) { if (T.length >= n) break; const k = fam(f); if (teto < 9 && jaFoi.includes(f.k)) continue; if (T.includes(f) || (g[k] || 0) >= teto || T.some(x => diz(x) === diz(f) || x.t === f.t || entrega(x, f) || entrega(f, x))) continue; g[k] = (g[k] || 0) + 1; T.push(f); }
   return T.length < n ? T : o.volta ? [T[1], T[2], T[0]].concat(T.slice(3)).filter(Boolean) : T;
 };
 
@@ -185,9 +186,12 @@ QZ.fecha = (G, P, apostas) => {
     s.h.push([G.year, p.id, ns[i], apostas, err ? err.f.k : '', err ? err.a[i].x.slice(0, 90) : '', p.first]); out.push({ p, n: ns[i], nota: ns[i] / n * 10, fr });
     if (B.bond) B.bond(p, b === 2 ? 4 : 2);
   });
+  // o que já caiu espera a vez
+  s.pq = (s.pq || []).concat(P.q.map(q => q.f.k)).slice(-30);
   if (s.h.length > 14) s.h.splice(0, s.h.length - 14); if (B.stat) B.stat('hap', 2);
   const m = out.map(o => `${o.p.first} tirou ${QZ.nota(o.nota)}`).join(' e '), o0 = out[0], e = P.q.find(q => !q.a[0].ok), c = o0.nota >= 7 ? 'good' : '';
-  B.log(`📝 Você aplicou uma prova sobre a sua vida. ${m}.${e && e.a[0].t.length < 80 ? ` Pergunta: “${e.f.t}” Resposta: “${e.a[0].t}”` : ''}`, c);
+  const dq = t => t.replace(/“([^”]*)”/g, '‘$1’'), ab = ['Você aplicou uma prova sobre a sua vida.', 'Prova surpresa. Matéria: você.', 'Você passou uma prova com um assunto só, que é você.', 'Folha, caneta e perguntas sobre a sua vida. Sem consulta.', 'Você corrigiu mais uma prova sobre você, de caneta vermelha.'];
+  B.log(`📝 ${s.h.length < 2 ? ab[0] : B.freshPick ? B.freshPick('qz_abre', ab) : ab[0]} ${m}.${e && e.a[0].t.length < 80 ? ` Pergunta: “${dq(e.f.t)}” Resposta: “${dq(e.a[0].t)}”` : ''}`, c);
   const dez = out.find(x => x.nota === 10); if (dez && !(G.moments || []).some(x => /na prova sobre/.test(x.t))) B.memory(`${dez.p.first} tirou 10 na prova sobre ${G.me.first}`, '📝', dez.p.id);
   if (B.save) B.save(); return out;
 };

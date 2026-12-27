@@ -178,7 +178,7 @@ cap(K, 1, {
   choices: [
     { t: 'Chocar debaixo do cobertor', fx: () => { avanca(K, 1); put(K, 'bicho', B.pick(Object.keys(BICHOS))); return 'Você improvisou uma chocadeira com a luminária da escrivaninha e o seu cobertor favorito. Conversa com o ovo toda noite antes de dormir.'; } },
     { t: 'Levar pra professora de Ciências', fx: () => { avanca(K, 1); put(K, 'bicho', B.pick(Object.keys(BICHOS))); S('int', 2); return 'A professora ajeitou os óculos: "Isso não é ovo de galinha. Nem de pata. Nem de nada que eu conheça." A turma adotou o ovo como mascote e fez um ninho no armário da sala.'; } },
-    { t: 'Fazer um omelete gigante', fx: () => { fim(K); return 'Quando você bateu o ovo na panela, ele bateu de volta. Você devolveu o ovo correndo pro terreno baldio e nunca mais olhou pra um omelete do mesmo jeito.'; } }
+    { t: 'Fazer um omelete gigante', fx: () => { fim(K); return 'Quando você bateu o ovo na panela, ele bateu de volta. Você devolveu o ovo correndo pro terreno baldio. No almoço, comeu pão.'; } }
   ]
 });
 cap(K, 2, {
@@ -358,12 +358,12 @@ cap(K, 3, {
   choices: [
     { t: 'Jogar limpo e confiar no time', fx: (G, c) => { avanca(K, 3); put(K, 'rival', c.r); if (L(0.4 + forca() * 0.08)) { soma(K, 'forca', 2); return ok('Vitória suada no barro! Ninguém sabia quem era de qual time, mas o placar não mente: final!'); } return `Derrota por 1 a 0... mas o juiz foi flagrado dividindo um bolo com o time do ${c.r} no intervalo. Jogo anulado, e vocês na final!`; } },
     { t: 'Reclamar do juiz no grupo da liga', fx: (G, c) => { avanca(K, 3); put(K, 'rival', c.r); soma(K, 'forca', 1); return `Você mandou 14 áudios no grupo da liga. Trocaram o juiz, o jogo foi remarcado e vocês ganharam nos pênaltis. Você virou "${B.g('o advogado', 'a advogada')} do time".`; } },
-    { t: () => `Bancar uniformes novos (${R$(P(400))})`, cond: () => B.cash() >= P(400), fx: (G, c) => { B.money(-P(400)); avanca(K, 3); put(K, 'rival', c.r); soma(K, 'forca', 2); return ok('Uniforme novo, com o patrocínio do "Açougue do Gilmar" nas costas. O time entrou tão bonito que o adversário se intimidou. Vitória e final!'); } }
+    { t: () => `Bancar uniformes novos (${R$(P(400))})`, cond: () => B.cash() >= P(400), fx: (G, c) => { B.money(-P(400)); avanca(K, 3); put(K, 'rival', c.r); soma(K, 'forca', 2); return ok('Uniforme novo, com o patrocínio ' + (B.G.country === 'BR' ? 'do "Açougue do Gilmar"' : 'da lavanderia da esquina') + ' nas costas. O time entrou tão bonito que o adversário se intimidou. Vitória e final!'); } }
   ]
 });
 cap(K, 4, {
   p: 0.7, icon: '🏆', dx: 'A final da várzea', title: 'A grande final',
-  text: () => `FINAL DA COPA DA VÁRZEA contra o ${get(K, 'rival') || 'Fúria do Asfalto'}! Umas 300 pessoas (recorde), churrasquinho no alambrado e uma taça de alumínio do tamanho de uma criança. Empate no tempo normal. Pênaltis. E a cobrança decisiva é ${gol() ? 'do adversário — com você no gol' : 'sua'}.`,
+  text: () => `FINAL DA COPA DA VÁRZEA contra o ${get(K, 'rival') || 'Fúria do Asfalto'}! Umas 300 pessoas (recorde), churrasquinho no alambrado e uma taça de alumínio do tamanho de uma criança. Empate no tempo normal. Pênaltis. E a cobrança decisiva é ${gol() ? 'do adversário, com você no gol' : 'sua'}.`,
   choices: [
     { t: () => (gol() ? 'Pular no canto esquerdo' : 'Bater forte, no ângulo'), fx: () => final(0, false) },
     { t: () => (gol() ? 'Ficar parado no meio, encarando' : 'Bater de cavadinha'), sub: 'ousado', fx: () => final(-0.1, true) },
@@ -493,7 +493,7 @@ cap(K, 3, {
       if (c.lugar === 'job') perf(-6); S('hap', -3);
       return ruim(`Você se empolgou e chamou ${c.lugar === 'job' ? 'o chefe' : c.lugar === 'escola' ? 'o professor' : c.lugar === 'rua' ? 'o presidente da associação' : 'o síndico'} de "pavão de gravata". ${nm()}, pela primeira vez na vida, ficou ${pg('quieto', 'quieta')}. Até ${pg('ele', 'ela')} achou demais.`);
     } },
-    { t: () => `Subornar ${nm()} com um biscoito`, fx: () => { avanca(K, 3); return `${nm()} aceitou o biscoito, ficou ${pg('calado', 'calada')} dez segundos e gritou: "${B.g('ELE', 'ELA')} TENTOU ME SUBORNAR!" Integridade não se compra.`; } }
+    { t: () => `Subornar ${nm()} com um biscoito`, fx: () => { avanca(K, 3); return `${nm()} aceitou o biscoito, ficou ${pg('calado', 'calada')} dez segundos e gritou: "${B.g('ELE', 'ELA')} TENTOU ME SUBORNAR!" Depois pediu outro biscoito.`; } }
   ]
 });
 cap(K, 4, {
@@ -1138,7 +1138,7 @@ cap(K, 1, {
   ]
 });
 cap(K, 2, {
-  p: 0.75, setup: () => ({ a: B.pick(['Juvenal', 'Osmar', 'Valdir', 'Nestor', 'Benedito']), b: B.pick(['Cidinha', 'Dirce', 'Zilda', 'Odete', 'Iolanda']) }),
+  p: 0.75, setup: G => { const c = G.cx || {}, us = (c.t || []).map(p => p.n).concat((c.an || []).map(a => String(a[0])), G.npcs.filter(p => p && p.alive).map(p => p.first)).join(' '), so = l => { const v = l.filter(n => !us.includes(n)); return B.pick(v.length ? v : l); }; return { a: so(['Juvenal', 'Osmar', 'Valdir', 'Nestor', 'Benedito']), b: so(['Cidinha', 'Dirce', 'Zilda', 'Odete', 'Iolanda']) }; },
   icon: '🦴', title: 'Os Ossos Duros',
   text: (G, c) => `Na pracinha, você conheceu dois aposentados com a mesma ideia: Seu ${c.a} (78 anos, marca-passo e coragem) e Dona ${c.b} (70 anos, ex-campeã de bocha). Vocês fundaram uma gangue: Os Ossos Duros.`,
   choices: [
@@ -1248,11 +1248,11 @@ cap(K, 1, {
 cap(K, 2, {
   p: 0.75, setup: () => { const f = fam(); const x = one(f); const y = one(f.filter(p => p !== x)); return { a: x ? B.first(x) : 'uma sobrinha', b: y ? B.first(y) : 'um primo de segundo grau' }; },
   icon: '🕵️', title: 'Espionagem culinária',
-  text: (G, c) => `A disputa esquentou: alguém tentou fotografar seu caderno de receitas, ${c.a} apareceu "só pra ajudar" justo no dia da fritura e ${c.b} levou um farelo da sua coxinha pra "análise" na cozinha da vizinha.`,
+  text: (G, c) => `A disputa esquentou: alguém tentou fotografar seu caderno de receitas, ${c.a} apareceu "só pra ajudar" justo no dia de fazer cem e ${c.b} levou um farelo da sua coxinha pra "análise" na cozinha da vizinha.`,
   choices: [
     { t: 'Esconder o caderno no congelador', fx: () => { avanca(K, 2); return 'Ninguém procura nada atrás do frango congelado. Segurança máxima.'; } },
     { t: 'Deixar uma receita falsa à vista', sub: 'armadilha', fx: () => { avanca(K, 2); S('hap', 4); return 'Você deixou à vista uma receita com "três colheres de canela e uma de mostarda". No domingo, alguém apareceu com coxinha de canela com mostarda. Espionagem desmascarada.'; } },
-    { t: 'Ensinar uma parte pra cada um', fx: () => { avanca(K, 2); put(K, 'partes'); return 'Cada um aprendeu um pedaço: a massa, o recheio, a fritura. Agora a coxinha só sai se a família trabalhar junta. Genial ou cruel? Os dois.'; } }
+    { t: 'Ensinar uma parte pra cada um', fx: () => { avanca(K, 2); put(K, 'partes'); return 'Cada um aprendeu um pedaço: a massa, o recheio, o ponto. Agora a coxinha só sai se a família trabalhar junta. Genial ou cruel? Os dois.'; } }
   ]
 });
 cap(K, 3, {
@@ -1270,7 +1270,7 @@ cap(K, 4, {
   text: () => `Chegou o dia: a família reunida na sua cozinha, cada um com uma bandeja de coxinha, esperando o veredito${get(K, 'tumulo') ? ', torcendo pra você ter mudado de ideia sobre o túmulo' : ''}.`,
   choices: [
     { t: (G, c) => (c.h ? `Escolher a coxinha d${B.gp(c.h, 'o', 'a')} ${B.first(c.h)}` : 'Escolher a melhor coxinha'), fx: (G, c) => { fim(K); if (c.h) B.bond(c.h, 15); S('hap', 10); B.memory(`Passou a receita secreta da coxinha para ${c.h ? B.first(c.h) : 'a geração seguinte'}`, '🍗'); return ok(`Você provou todas, fez suspense e apontou: ${c.h ? B.first(c.h) : 'a bandeja do canto'}. A família aplaudiu, com uma pontinha de inveja. Você cochichou o segredo no ouvido ${c.h ? B.gp(c.h, 'do vencedor', 'da vencedora') : 'de quem venceu'}, que arregalou os olhos: "SÓ ISSO?!" Só isso. E décadas de prática.`); } },
-    { t: 'Declarar empate e ensinar todo mundo junto', fx: () => { fim(K); fam().forEach(p => B.bond(p, 6)); S('hap', 10); B.memory('Ensinou a receita da coxinha pra família inteira', '🍗'); return ok(`Você declarou empate e deu uma aula pra família inteira.${get(K, 'partes') ? ' Cada um já sabia um pedaço. Faltava juntar.' : ''} A cozinha virou uma bagunça de farinha, risada e óleo quente. A receita agora é de todos, e já existem quatro versões que não se falam.`); } },
+    { t: 'Declarar empate e ensinar todo mundo junto', fx: () => { fim(K); fam().forEach(p => B.bond(p, 6)); S('hap', 10); B.memory('Ensinou a receita da coxinha pra família inteira', '🍗'); return ok(`Você declarou empate e deu uma aula pra família inteira.${get(K, 'partes') ? ' Cada um já sabia um pedaço. Faltava juntar.' : ''} A cozinha virou uma bagunça de farinha, risada e pano de prato. A receita agora é de todos, e já existem quatro versões que não se falam.`); } },
     { t: 'Guardar o segredo num envelope lacrado', fx: () => { fim(K); S('hap', 4); B.memory('Guardou o segredo da coxinha num envelope lacrado', '✉️'); return 'Você não contou. Mas entregou ao cartório um envelope lacrado: "Abrir só na leitura do testamento." A família vai ter que esperar. E, nesse meio-tempo, vai te visitar bastante.'; } }
   ]
 });

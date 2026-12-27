@@ -14,12 +14,16 @@
 'use strict';
 (function () {
 const B = window.B; if (!B || !B.sys) return;
-const NV = B.sys.novidades = { v: 16 }, UI = () => B.ui, S = B.sys, esc = s => B.esc(String(s == null ? '' : s));
+const NV = B.sys.novidades = { v: 16.1 }, UI = () => B.ui, S = B.sys, esc = s => B.esc(String(s == null ? '' : s));
 const tenta = (f, d) => { try { return f(); } catch (e) { console.error('novidades', e); return d; } };
 const vidas = () => (S.vidas && S.vidas.total ? S.vidas.total() : ((B.meta && B.meta.cemetery) || []).length);
 const PRIMEIRA = 'Quando uma vida terminar';
 
 NV.L = [
+  { i: '🎭', t: 'Três Vidas prontas novas', s: 'Um baralho com onze cartas faltando, uma barraca onde tudo é a última peça e um pênalti que espera desde 2008.', a: 'Na tela inicial, em Vidas prontas, cada história tem três estrelas. Durante a vida, toque na etiqueta amarela com o nome dela para ver o que falta.', k: 'vidas prontas historia estrela estrelas', tem: () => S.modos && S.modos.abre && S.modos.def && S.modos.def('onze'), capa: 1, abre: () => S.modos.abre() },
+  { i: '🧵', t: 'Uma coisa lembra da outra', s: 'A planta viaja no banco da frente, o afilhado dá palpite na preleção e o cachorro tem opinião sobre a sua voz.', a: 'Acontece sozinho, no diário e dentro das telas. Quanto mais coisa você viver, mais elas se encontram.', so: 1, tem: () => S.costura },
+  { i: '💼', t: 'Carreiras com mais conversa', s: 'Vestiário, gabinete, quartel, plantão e live param de repetir. Quem trabalha por conta própria ficou sem chefe.', a: 'Trabalhar mais duro, pedir aumento e as cenas da carreira agora mudam conforme a profissão.', so: 1 },
+  { i: '🧩', t: 'Dos trinta aos sessenta', s: 'O condomínio elegeu você. O amigo ficou rico e não contou. E isso volta, anos depois.', a: 'Acontece sozinho, na vida adulta: um pote emprestado, uma aposta de guardanapo, um nome errado no copo. Não precisa anotar, o jogo lembra.', so: 1, tem: () => S.meio },
   { i: '🃏', t: 'Baralho na mesa', s: 'Truco com a sua avó, com o chefe, com quem não fala com você. Todo mundo tem um cacoete.', a: 'Ações → Gente, ou na página da pessoa, a partir dos 5 anos. Vale a louça, o último pedaço de bolo ou só a honra.', k: 'truco baralho carta cartas jogo rouba monte blefe', de: ['acts', 'bj_menu'], cv: 'bj' },
   { i: '🚗', t: 'O carro da sua vida', s: 'Ele tem nome, porta-luvas e um barulho que só você entende.', a: 'Ações → O carro. Antes de ter um seu, é o carro da família. Uma viagem por ano, com quem você escolher, e o porta-luvas guarda o que sobrou.', k: 'carro porta luvas estrada viagem oficina banco de tras', de: ['acts', 'kr_carro'], cv: 'kr' },
   { i: '🕰️', t: 'Viver um dia', s: 'Um só, de hora em hora, sem nada importante. Depois dos 65, dá para voltar a ele.', a: 'Ações → Viver um dia, uma vez por ano, a partir dos 5.', k: 'viver um dia terca domingo hora voltar tempo rotina', de: ['acts', 'ud_dia'], cv: 'ud' },
@@ -160,7 +164,7 @@ NV.jovem = async n => {
 // ======================================================================
 // A PÁGINA
 // ======================================================================
-const NOVAS = 14; // quantas linhas do alto de NV.L são desta versão
+const NOVAS = 18; // quantas linhas do alto de NV.L são desta versão
 const rotulo = { ok: 'Experimentar', nasce: 'Experimentar' };
 const cartao = (n, k, e) => {
   const c = n.cv, sim = e.p && S.descoberta.pedido(c);
@@ -191,7 +195,7 @@ if (B.css) B.css(`
 .nd-s{font:600 16px/1.35 var(--f-b);color:var(--tx2);margin:2px 4px 12px;text-wrap:pretty}
 .nd-c{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px 10px;margin-bottom:9px}
 .nd-i{width:46px;height:46px;border-radius:14px;background:var(--bg2);display:grid;place-items:center;font-size:26px;line-height:1;--tg:0}
-.nd-t b{display:block;font:600 18.5px/1.2 var(--f-t);overflow-wrap:anywhere}
+.nd-t b{display:block;font:600 18.5px/1.2 var(--f-t);overflow-wrap:anywhere}.nd-t b{font-kerning:none}
 .nd-t p{margin:3px 0 0;font:500 15px/1.4 var(--f-b);color:var(--tx);text-wrap:pretty}
 .nd-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
 .nd-a .btn{min-height:44px;padding:8px 16px;font-size:16px}

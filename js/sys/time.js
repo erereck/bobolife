@@ -689,7 +689,7 @@ const kidFlip = (G, s, k, x) => {
   if (nt === '-') return `⚽ ${n}, ${k.age} anos, avisou que não liga pra futebol: prefere ${B.pick(['dinossauros', 'desenhar', 'videogame', 'gibi', 'montar blocos'])}. Você respeitou, de coração partido e com a camisa do ${x.T} guardada pra quando ${gp(k, 'ele', 'ela')} mudar de ideia.`;
   const why = sp && sp.alive && sp.tc === nt ? `${cap(quem(sp))} jura que não teve nada a ver.` : 'Ninguém sabe quem deu. Você desconfia de todo mundo.';
   return pickT(s, 'kflip', [
-    () => `⚽ ${n}, ${k.age} anos, anunciou no almoço de domingo que agora torce pro ${nm(nt)}. Motivo: "o mascote é mais fofo". Você precisou deitar um pouco.`,
+    () => `⚽ ${n}, ${k.age} anos, anunciou ${G.prison ? 'no dia de visita' : 'no almoço de domingo'} que agora torce pro ${nm(nt)}. Motivo: "o mascote é mais fofo". ${G.prison ? 'O guarda perguntou se você estava passando bem.' : 'Você precisou deitar um pouco.'}`,
     () => `⚽ Pegaram ${n} dormindo com uma camisa do ${nm(nt)}. ${why}`,
     () => (nt === x.rk ? `⚽ ${n} virou ${torc(k)} do ${x.R}, o maior rival. Você continua amando ${gp(k, 'esse menino', 'essa menina')} do mesmo jeito; só o clássico agora acontece dentro de casa.` : '')
   ], []);
@@ -709,7 +709,7 @@ const people = (G, s, x) => {
   if (my && x && pt && !pt.tcL && G.me.age >= 15) {
     const rel = pt.rel === 'conjuge' ? 'O casamento' : pt.rel === 'noivo' ? 'O noivado' : 'O namoro';
     if (pt.tc === rv(my)) { if (sayP(G, s, 'parR', [h => `💔 ${h} ${rel} sobreviveu; o domingo de clássico, nem sempre.`, h => `💔 ${h} Vocês combinaram de ver o clássico em cômodos separados, com a porta aberta.`, h => `💔 ${h} Isso explica a caneca que sumia da pia em dia de visita.`, h => `💔 ${h} Ninguém é perfeito, e você disse isso em voz alta.`, h => `💔 ${h} ${rel} ganhou uma regra nova: o assunto acaba no apito final.`], [pt.married != null && G.me.age - pt.married > 3 ? `${cap(quem(pt))} torce pro ${x.R} e nunca escondeu.` : `Você descobriu que ${quem(pt)} torce pro ${x.R}.`])) pt.tcL = 1; }
-    else if (pt.tc === my && B.chance(0.3)) { if (say(G, s, `💚 ${cap(quem(pt))} também é do ${x.T}! Vocês já combinaram o nome do próximo bicho de estimação: vai ser o do artilheiro.`)) pt.tcL = 1; }
+    else if (pt.tc === my && B.chance(0.3)) { if (say(G, s, `💚 ${cap(quem(pt))} ${fora(G) ? `agora também é do ${x.T}, por sua causa` : `também é do ${x.T}`}! Vocês já combinaram o nome do próximo bicho de estimação: vai ser o do artilheiro.`)) pt.tcL = 1; }
     else pt.tcL = 1;
   }
   // filhos: batismo e, por volta dos 7 anos, a escolha deles

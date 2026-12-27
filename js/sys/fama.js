@@ -302,7 +302,7 @@ cena('fa_mesa', { min: 18, max: 88, cond: G => F(G, 48), icon: '🍽️', title:
     { t: 'Dar a mesa para quem está na frente', fx: G => { kar(3); FA.viu(G, 'mesa2'); return boa('Era uma família de seis, e a mesa era de quatro. Couberam. Mandaram um pudim para você, na calçada, com uma colher só.'); } }
   ] });
 cena('fa_onibus', { min: 16, max: 86, cond: G => F(G, 52), icon: '🚌', title: 'Banco do corredor', dx: 'O menino do ônibus',
-  text: 'O carro quebrou e você pegou o ônibus. O menino do banco do lado te olha desde a ponte. “Você parece muito com você”, disse, por fim.',
+  text: G => `${(G.assets || []).some(a => a.kind === 'carro') ? 'O carro quebrou' : 'A carona furou'}, e você pegou o ônibus. O menino do banco do lado te olha desde a ponte. “Você parece muito com você”, disse, por fim.`,
   choices: [
     { t: 'Dizer que é você', fx: () => '“Sei”, ele disse. “E eu sou o motorista.” Desceu no ponto seguinte, rindo.' },
     { t: 'Dizer que todo mundo fala isso', fx: G => { hap(4); FA.viu(G, 'onibus'); return boa('“Deve ser chato”, ele disse. Você concordou. Ele abriu um pacote de biscoito e dividiu até o ponto final.'); } },

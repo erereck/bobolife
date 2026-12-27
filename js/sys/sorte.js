@@ -189,7 +189,7 @@ B.css(`
 [data-fx=vento] .lk-veu{background:repeating-linear-gradient(176deg,#0000 0 34px,#fff 35px 38px,#0000 40px 71px);animation:lkve 1.1s ease-in-out}@keyframes lkve{0%{transform:translateX(-30%)}50%{opacity:.6}100%{transform:translateX(30%)}}
 .lk-chu{animation:lkch 1s linear infinite}@keyframes lkch{from{transform:translateY(-400px)}}
 .lk-sol{height:4px;background:linear-gradient(90deg,#ffd98a,#e8894e 70%,#3a4578);position:relative;flex:none;margin:0 9px;border-radius:2px}.lk-sol i{position:absolute;top:-6px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#ffd34a;box-shadow:0 0 0 3px #fff6cc;transition:left .1s linear}.lk-sol.pausa i{background:#fff;box-shadow:0 0 0 3px #8a94a8}
-.lk-pan{flex:none;height:clamp(218px,37vh,310px);display:flex;flex-direction:column;gap:9px;padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+.lk-pan{flex:none;height:clamp(218px,37vh,310px);display:flex;flex-direction:column;gap:9px;padding:14px 16px calc(12px + env(safe-area-inset-bottom))}[data-texto="2"] .lk-pan{height:clamp(256px,40vh,340px)}
 #lkTxt{flex:1 1 0;min-height:0;overflow-y:auto;width:100%;max-width:480px;margin:0 auto;position:relative;font:600 17px/1.42 var(--f-b)}
 #lkTxt p{margin:0 0 8px}.lk-r{border-top:2px dashed var(--line);padding-top:8px}
 #lkTxt.mais{-webkit-mask:linear-gradient(#000 calc(100% - 30px),#0000)}

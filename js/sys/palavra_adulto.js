@@ -207,7 +207,7 @@ K('s_vidente_1', 0, [{ i: '🧻' }, 'Abre na terça', 'Na feira, uma senhora de 
 // ======================================================================
 K('hol_namor_solteiro', 0, [{ i: '🕯️' }, 'Mesa pra um', 'Dia dos Namorados. O restaurante da esquina pôs uma vela em cada mesa e tirou a segunda cadeira da sua, sem você pedir.',
   se(() => `Nos dois perfis estava escrito “só olhando”. O café com ${nm('namorado', 'essa pessoa')} durou cinco horas, e vocês continuam olhando.`, null, 'Seu encontro trouxe uma apresentação sobre aluguel de temporada. Você pediu a conta no slide nove.'),
-  () => { const a = ult('amigo'); return a ? `Na entrada, cada um escrevia no crachá o nome do ex. Você e ${F(a)} tinham escrito o mesmo. Ficaram até o fim, comparando.` : null; },
+  () => { const a = ult('amigo'); return a && B.npcs('ex').length ? `Na entrada, cada um escrevia no crachá o nome do ex. Você e ${F(a)} tinham escrito o mesmo. Ficaram até o fim, comparando.` : null; },
   'Você jantou em casa. O pote de sorvete dizia “serve duas pessoas”. Você repetiu, e ficou certo.',
   se(r => `${r.t.split(' respondeu')[0]} respondeu em dois minutos, com ponto final e tudo. Às dez vocês já tinham voltado. A família ainda tinha a foto na estante.`, r => `${r.t.split(' respondeu')[0]} respondeu: “Oi! Quem fala?”. O que doeu foi o ponto de exclamação.`)]);
 K('hol_pascoa_ovo', 0, [{ i: '🍫' }, 'O ar de dentro', () => `Páscoa. O ovo de 300 gramas custa ${R$(P(130))}. A barra, com o mesmo chocolate, ${R$(P(18))}. A diferença é o ar de dentro, que deve ser importado.`,

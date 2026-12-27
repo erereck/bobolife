@@ -136,7 +136,7 @@ B.ev({
       if (B.chance(0.4)) { S('hap', -2); return ruim('Você pediu "Carpe Diem". Saiu "Carpe Diet". Agora é um lembrete diário pra comer salada.'); }
       S('hap', 5); return 'A frase em latim ficou linda. Você não lembra o que significa, mas parece muito sábia.';
     } },
-    { t: 'O tribal que sua mãe proibiu aos 15', fx: () => { B.incFlag('tattoos'); S('hap', 5); S('look', B.rand(-2, 3)); return B.npcs('mae').length ? 'Você finalmente fez o tribal da adolescência. Ligou pra sua mãe só pra contar. Ela suspirou fundo.' : 'Você finalmente fez o tribal da adolescência. Olhou pro céu e quase ouviu sua mãe suspirando fundo, do jeitinho dela.'; } },
+    { t: 'O tribal que sua mãe proibiu aos 15', fx: () => { B.incFlag('tattoos'); S('hap', 5); S('look', B.rand(-2, 3)); return B.npcs('mae').some(p => !p.away) ? 'Você finalmente fez o tribal da adolescência. Ligou pra sua mãe só pra contar. Ela suspirou fundo.' : 'Você finalmente fez o tribal da adolescência. Olhou pro céu e quase ouviu sua mãe suspirando fundo, do jeitinho dela.'; } },
     { t: 'Desistir ao ouvir a maquininha', fx: () => { S('hap', -1); return 'Bastou ouvir o zumbido da agulha pra lembrar que você chora em vacina. Saiu com um adesivo de brinde.'; } }
   ]
 });
@@ -1118,7 +1118,7 @@ B.ev({
     { t: () => `Pousada na serra com fondue (${R$(P(4000))})`, cond: () => B.cash() >= P(4000), fx: (G, c) => { B.money(-P(4000)); B.bond(c.s, 7); S('hap', 6); return ok('Lareira, fondue e 8 graus lá fora. Vocês dormiram às 21h, abraçados no cobertor. Perfeito.'); } },
     { t: 'Paris no cartão (a fatura que lute)', sub: 'Pode deixar você no vermelho', cond: () => B.cash() >= P(5000), fx: (G, c) => { B.money(-P(25000)); B.bond(c.s, 10); S('hap', 12); B.memory('Viagem de bodas para Paris', '🗼'); return ok(`Paris! 400 fotos da torre e um croissant de ${R$(P(40))}. O cartão vai lembrar dessa viagem até as próximas bodas.`); } },
     { t: 'Fim de semana em casa, celular desligado', fx: (G, c) => { B.bond(c.s, 5); S('hap', 4); return 'Celular desligado, comida pedida e maratona de filmes antigos. Barato, simples e surpreendentemente romântico.'; } },
-    { t: () => `Acampar na praia (${R$(P(600))})`, cond: () => B.cash() < P(4000), fx: (G, c) => { B.money(-P(600)); B.bond(c.s, 6); S('hap', 5); return B.chance(0.4) ? 'A barraca alagou na primeira noite e vocês dormiram no carro rindo até as 3h. Inesquecível.' : ok('Fogueira, céu estrelado e miojo na panelinha. Simples e perfeito.'); } }
+    { t: () => `Acampar na praia (${R$(P(600))})`, cond: () => B.cash() < P(4000), fx: (G, c) => { B.money(-P(600)); B.bond(c.s, 6); S('hap', 5); return B.chance(0.4) ? 'A barraca alagou na primeira noite e vocês dormiram no carro. Às três da manhã, alguém encostou na buzina com o joelho e o acampamento inteiro acordou.' : ok('Fogueira, céu estrelado e miojo na panelinha. Simples e perfeito.'); } }
   ]
 });
 

@@ -182,7 +182,7 @@ B.ev({
   ]
 });
 // "não conta pros seus pais": só para quem está presente (pai ausente não conta)
-const praPais = () => { const ps = B.parents().filter(p => !p.away), m = ps.some(p => p.rel === 'mae'), pa = ps.some(p => p.rel === 'pai'); return m && pa ? 'pros seus pais' : m ? 'pra sua mãe' : pa ? 'pro seu pai' : 'pra ninguém da casa'; };
+const praPais = () => { const ps = B.parents().filter(p => !p.away), m = ps.some(p => p.rel === 'mae'), pa = ps.some(p => p.rel === 'pai'); return m && pa ? 'pros seus pais' : m ? 'pra sua mãe' : pa ? 'pro seu pai' : 'pra ninguém'; };
 B.evCap(B.ev({
   id: 'w_presente_avo', min: 4, max: 17, p: 0.07, once: false, setup: () => { const a = B.npcs('avo').filter(p => p.bond > 40); return a.length ? { a: B.pick(a) } : null; }, icon: '👵',
   fx: (G, c) => { const v = B.price(B.rand(20, 200)); B.money(v); B.bond(c.a, 2); const q = `${B.gp(c.a, 'Seu avô', 'Sua avó')} ${B.first(c.a)}`; return { t: B.pick([

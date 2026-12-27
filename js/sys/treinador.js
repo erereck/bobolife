@@ -58,7 +58,7 @@ const elenco = (G, v) => {
 const media = (L, a, b) => L.slice(a, b).reduce((x, p) => x + p[LV], 0) / Math.max(1, Math.min(b, L.length) - a);
 
 // ---------- começo, convites e fim ----------
-const auxiliar = (G, s) => { if (!s.au) { const g = PK(['m', 'f']); s.au = { n: B.freshName(g, G.country), g }; } return s.au; };
+const auxiliar = (G, s) => { if (!s.au || (s.au.ct && s.au.ct !== G.country)) { const g = PK(['m', 'f']); s.au = { n: B.freshName(g, G.country), g, ct: G.country }; } return s.au; };
 const SAL = t => (t === -2 ? 9600 : t === -1 ? 4200 : T.SAL[t] || 90e3);
 const nomeCid = (G, t) => {
   const s = st(G), usados = s.h.map(h => h[2]), livre = L => { const l = L.filter(n => !usados.includes(n)); return PK(l.length ? l : L); };
@@ -69,7 +69,7 @@ const assume = (G, v, t, cid) => { const s = st(G); if (t >= 0 && !cid) T.tecClu
 const comeca = (G, t, f) => {
   const s = st(G); if (V(G)) return null; s.f = f || s.f || G.me.g;
   s.v = { k: 'tec', y0: G.year, y: G.year - 1, an: 0, tit: 0, pr: fb(G) ? 30 : prof(G) ? 24 : 14, gr: 55 }; s.f1 = 1; assume(G, s.v, t);
-  B.log(tx(G, t === -2 ? '📋 Você virou [técnico|técnica] do {C}. São onze crianças, uma bola e {X}, que auxilia e anota tudo.' : '📋 Você assumiu o {C}, na várzea. O salário é simbólico, e o símbolo é uma marmita.'), 'good');
+  B.log(tx(G, t === -2 ? '📋 Você virou [técnico|técnica] do {C}. São onze crianças, uma bola e {X}, que auxilia e anota tudo.' : ['📋 Você assumiu o {C}, na várzea. O salário é simbólico, e o símbolo é uma marmita.', '📋 Você assumiu o {C}, na várzea. O campo tem uma ladeira, e o time ataca morro acima nos dois tempos.', '📋 Você assumiu o {C}, na várzea. Entregaram um apito, onze coletes e a chave de um armário que não existe mais.', '📋 Você assumiu o {C}, na várzea. O contrato é um aperto de mão, com testemunha e churrasco.'][s.h.length % 4]), 'good');
   B.memory(tx(G, 'Virou [técnico|técnica] do {C}'), '📋'); return true;
 };
 const sai = (G, v) => { const s = st(G); if (v.cid) { s.h.push([v.cy || v.y0, G.year, clube(v).s, v.tc || 0]); if (s.h.length > 8) s.h.shift(); } v.tc = 0; s.e = null; s.ec = ''; };
@@ -125,7 +125,7 @@ const abre = (G, v) => {
 const anota = G => tx(G, fp('an', X.ANOTA));
 const F_IDEIA = (G, v, o, i) => {
   const I = X.IDEIA[i], L = elenco(G, v), d = media(L, 0, 5) - media(L, 5, 11), ok = CH(cl(I[1] === 'D' ? 0.52 + d / 45 : I[1] === 'A' ? 0.52 - d / 45 : 0.5 + (v.gr - 55) / 160, 0.2, 0.86));
-  o.id = i; o.ok = ok ? 1 : 0; o.s += ok ? (I[1] === 'C' ? 12 : 9) : I[1] === 'C' ? -7 : -5; o.an = anota(G); o.c = 1;
+  o.id = i; o.ok = ok ? 1 : 0; o.s += ok ? (I[1] === 'C' ? 12 : 9) : I[1] === 'C' ? -7 : -5; o.an = (B.sys.costura && B.sys.costura.anota(G)) || anota(G); o.c = 1;
 };
 const F_INTER = (G, v, o) => {
   const s = st(G), L = elenco(G, v), k = nv(v), m = volta(G, s, s.f || G.me.g), perde = o.pl[0] < o.pl[1]; if (m >= 0 && v.t > -2) { o.m = m; if (!o.pl[1]) o.pl[1] = 1; }
@@ -257,7 +257,9 @@ const vCena = (G, v, o) => {
     h(`<div class="td-gd">${quadro(I[7], 1)}</div><p class="td-r">${esc(tx(G, I[o.ok ? 5 : 6]))}</p><p class="td-an">✍️ ${esc(o.an)}</p>`); items.push(seg(`Jogo contra o ${o.D}`, F_INTER, 'você entra no vestiário no intervalo'));
   } else if (o.c === 2) {
     const m = o.m != null && s.ml[o.m]; h(`<p class="td-x">${esc(m ? tx(G, fp0(o, 'vl', m[4]), { M: { n: m[0], g: m[1] }, a: G.year - m[2], i: m[3] - m[2] }) : X.INTER[o.it][1])}</p><ul class="td-ve">${o.in.map((i, j) => `<li>${cara(G, c, L[i], i)}<span><b>${esc(L[i][N])}</b> ${esc(tx(G, X.PREC[L[i][PR]][1][o.cu[j]], { P: P(L[i]) }))}.${L[i][SA] ? ` <em>${esc(X.PREC[L[i][PR]][0])}</em>` : ''}</span></li>`).join('')}</ul>`);
-    items.push({ h: 'O que você diz?' }); o.fr.forEach(f => items.push({ icon: X.FALA[f][0] === 'S' ? '🤫' : '🗣️', cls: 'td-f', t: fala(f), fn: passo((G, v, o) => F_FALA(G, v, o, f)) }));
+    items.push({ h: 'O que você diz?' });
+    const cz = B.sys.costura && B.sys.costura.frase(G); if (cz) items.push({ icon: '🗣️', cls: 'td-f', t: `“${cz.f}”`, s: cz.s, fn: passo((G, v, o) => { B.sys.costura.marca(G, 's_frase'); F_FALA(G, v, o, 0, cz.f); }) });
+    o.fr.forEach(f => items.push({ icon: X.FALA[f][0] === 'S' ? '🤫' : '🗣️', cls: 'td-f', t: fala(f), fn: passo((G, v, o) => F_FALA(G, v, o, f)) }));
     items.push({ icon: '✏️', cls: 'td-f', t: 'Com as suas palavras', s: 'vai para o caderno', fn: async () => { const t = await UI().ask('O vestiário ficou quieto', 'Todo mundo olhando. O que você diz?', '', { max: 70, icon: '🗣️', ok: 'Dizer', placeholder: 'a sua frase' }); if (t && B.G === G && G.td && G.td.o === o && o.c === 2) passo((G, v, o) => F_FALA(G, v, o, 0, t.replace(/^[“"']+|[”"']+$/g, '')))(); } });
   } else if (o.c === 3) {
     h(`<p class="td-dz">${esc(feita(o.f))}</p><ul class="td-ve">${o.rx.map((r, j) => `<li class="${r[1] ? 'ok' : 'no'}" style="animation-delay:${j * 260}ms">${cara(G, c, L[r[0]], r[0])}<span>${esc(tx(G, X.OUVIU[o.tm][r[1] ? 0 : 1].concat(X.OUVIU['*'])[r[2]], { P: P(L[r[0]]) }))}</span></li>`).join('')}</ul>${o.ap != null ? `<p class="td-an">✍️ ${esc(tx(G, `{X} anotou: {P} ${X.PREC[L[o.ap][PR]][0]}.`, { P: P(L[o.ap]) }))}</p>` : ''}`); items.push(seg('Segundo tempo', F_BANCO, o.hi >= 3 ? 'saíram correndo' : o.hi >= 2 ? 'saíram andando' : 'saíram'));
@@ -296,7 +298,7 @@ const vBeira = () => {
   }
   if (s.o && s.o.y === G.year && v.cid && s.o.c < 8) return vCena(G, v, s.o);
   const u = s.u && s.u.y >= G.year - 1 ? s.u : null, c = v.cid ? clube(v) : null, S0 = st(G);
-  if (c) T0.top = `<div class="td-tp"><p class="td-ti">${c.i} ${esc(c.s)}</p><p class="td-su">${esc(nivel(v.t))}${v.t !== -2 && S0.f ? (S0.f === 'f' ? ' · feminino' : ' · masculino') : ''} · ${v.tit ? `${v.tit} ${v.tit === 1 ? 'taça' : 'taças'}` : 'nenhuma taça ainda'} · prestígio ${Math.round(v.pr)}</p></div>`;
+  if (c) T0.top = `<div class="td-tp"><p class="td-ti">${c.i} ${esc(c.s)}</p><p class="td-su">${esc(nivel(v.t))}${v.t !== -2 && S0.f ? (S0.f === 'f' ? ' · feminino' : ' · masculino') : ''} · ${v.tit ? `${v.tit} ${v.tit === 1 ? 'taça' : 'taças'}` : 'nenhuma taça ainda'} · prestígio\u00a0${Math.round(v.pr)}</p></div>`;
   if (u && u.y === G.year) { items.push({ html: (u.pr ? `<p class="td-x">${esc(u.pr)}</p>` : '') + pagina(G, u) + (u.rua ? caixa(G, u) : '') }); if (v.cid) items.push({ note: `O campeonato acabou${u.pg ? ` e te pagou ${B.fmt(u.pg)}` : ''}. O próximo começa no ano que vem.` }); }
   if (!v.cid) {
     if (v.dem === G.year) items.push({ note: 'O telefone costuma tocar no ano seguinte.' });
@@ -323,16 +325,17 @@ if (B.sys.descoberta && B.sys.descoberta.add) B.sys.descoberta.add({ id: 'td', d
 
 if (B.css) B.css(`.td-tp{margin:0 0 8px}.td-ps{display:flex;gap:5px;margin:0 2px 8px}.td-ps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.td-ps .f{background:var(--teal)}.td-ps .v{background:var(--sun-d)}
 .td-pl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:#1e1b2e;color:#fff;border-radius:16px;padding:9px 12px;font:600 14.5px/1.2 var(--f-t)}.td-pl b{font-size:23px;color:var(--sun);white-space:nowrap}.td-pl span{overflow-wrap:anywhere}.td-pl span:first-child{text-align:right}
-.td-ti{font:600 18px/1.2 var(--f-t);margin:0 4px}.td-su{margin:3px 4px 0;font-size:13.5px;font-weight:700;color:var(--tx2)}.td-x{margin:4px 4px 11px;line-height:1.45}.td-r{font:600 19px/1.32 var(--f-t);margin:8px 4px 10px}.td-an{margin:0 4px 12px;font-size:14px;color:var(--tx2);font-style:italic}
+.td-ti{font:600 18px/1.2 var(--f-t);margin:0 4px}.td-su{margin:3px 4px 0;font-size:13.5px;font-weight:700;color:var(--tx2)}.td-x{margin:4px 4px 11px;line-height:1.45}.td-r{font:600 19px/1.32 var(--f-t);margin:8px 4px 10px}.td-r{font-kerning:none}.td-an{margin:0 4px 12px;font-size:14px;color:var(--tx2);font-style:italic}
 .td-q{display:block;width:100%;height:auto}.td-gd{max-width:300px;margin:4px auto 10px}.row.td-c .ri{width:98px;height:auto;border-radius:9px;background:none}.td-i{animation:td-im .35s backwards}@keyframes td-im{from{opacity:0;transform:translateY(-6px)}}
 .row.td-f{min-height:52px}.row.td-f b{font-weight:700;line-height:1.3}.row.td-f .ri{width:34px;height:34px;font-size:18px}.row.td-s .ri{background:none;overflow:visible}
 .td-ve{list-style:none;margin:0 0 8px;padding:0}.td-ve li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--bg2);margin-bottom:5px;font-size:15px;line-height:1.3;border-left:4px solid transparent;min-height:46px}.td-ve em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--teal);color:light-dark(#0b6f66,#4fd0c5)}.td-ve li.ok{border-color:var(--good)}.td-ve li.no{border-color:var(--line);color:var(--tx2)}.td-ve li.ok,.td-ve li.no{animation:td-en .4s backwards}@keyframes td-en{from{opacity:0;transform:translateX(-10px)}}
 .td-cm{width:34px;height:32px;flex:none}.td-av{width:34px;height:34px;flex:none;border-radius:10px;overflow:hidden}.td-av svg,.td-av img{width:100%;height:100%;display:block}.ri .td-av,.ri .td-cm{width:42px;height:42px}
-.td-dz{font:600 20px/1.3 var(--f-t);text-align:center;margin:8px 6px 14px}.td-led{display:flex;justify-content:center;gap:14px;align-items:center;width:172px;margin:2px auto 12px;background:#14121c;border:4px solid #3b3650;border-radius:14px;padding:8px 14px;font-family:var(--f-t)}.td-led i{font-style:normal;font-size:20px;color:#ff7a5c}.td-led b{font-size:38px;line-height:1;color:#5df08f}
+.td-dz{font:600 20px/1.3 var(--f-t);text-align:center;margin:8px 6px 14px}.td-dz{font-kerning:none}.td-led{display:flex;justify-content:center;gap:14px;align-items:center;width:172px;margin:2px auto 12px;background:#14121c;border:4px solid #3b3650;border-radius:14px;padding:8px 14px;font-family:var(--f-t)}.td-led i{font-style:normal;font-size:20px;color:#ff7a5c}.td-led b{font-size:38px;line-height:1;color:#5df08f}
 .td-gr{display:grid;place-items:center;width:92px;height:92px;margin:4px auto 10px;border-radius:50%;font-size:44px;background:var(--bg2);box-shadow:inset 0 0 0 4px var(--line)}.td-gr.ok{box-shadow:inset 0 0 0 4px var(--good)}.td-gr .td-cm,.td-gr .td-av{width:58px;height:58px}.td-mi{text-align:center;font-size:34px;margin:2px 0 4px}
 .td-jn{background:#f6f0df;color:#1e1b2e;padding:12px 14px 14px;margin:6px 8px 14px;transform:rotate(-1.2deg);box-shadow:0 3px 0 rgba(30,27,46,.25);font-family:Georgia,'Times New Roman',serif}.td-jn small{display:block;text-align:center;letter-spacing:1.5px;font-size:12px;border-bottom:2px solid #1e1b2e;padding-bottom:5px;margin-bottom:8px}.td-jn b{display:block;font-size:20px;line-height:1.15;text-align:center;overflow-wrap:anywhere}.td-jn i{display:block;height:4px;background:#cfc6ae;margin-top:8px}.td-jn i:last-child{width:62%;margin-top:5px}
-.td-fo{background:#fffbea repeating-linear-gradient(transparent 0 26px,#cfe0ee 26px 27px);color:#23304a;border-radius:6px 14px 14px 6px;border-left:7px solid #e2574c;padding:9px 14px 13px;margin:4px 0 12px;box-shadow:0 2px 0 rgba(30,27,46,.18);line-height:27px;font-size:15.5px}.td-fo small{display:block;font-size:13px;font-weight:800;color:#5b6780;line-height:27px}.td-fo p{margin:0}.td-fo .fr{font:600 18px/27px var(--f-t)}.td-fo .nt{font-style:italic;color:#8a3b2f}.td-fo .nt span{font-size:13px;opacity:.85}
+.td-fo{background:#fffbea repeating-linear-gradient(transparent 0 26px,#cfe0ee 26px 27px);color:#23304a;border-radius:6px 14px 14px 6px;border-left:7px solid #e2574c;padding:9px 14px 13px;margin:4px 0 12px;box-shadow:0 2px 0 rgba(30,27,46,.18);line-height:27px;font-size:15.5px}.td-fo small{display:block;font-size:13px;font-weight:800;color:#5b6780;line-height:27px}.td-fo p{margin:0}.td-fo .fr{font:600 18px/27px var(--f-t)}.td-fo .fr{font-kerning:none}.td-fo .nt{font-style:italic;color:#8a3b2f}.td-fo .nt span{font-size:13px;opacity:.85}
 .td-cx{border:3px solid #a9793f;background:#e8c48d;color:#3b2710;border-radius:10px;padding:10px 14px;margin:0 0 12px}.td-cx>b{font:600 17px var(--f-t)}.td-cx p{margin:5px 0}.td-cx ul{margin:0;padding-left:20px;line-height:1.45}
 .td-hs{list-style:none;margin:0;padding:0}.td-hs li{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.td-hs span{color:var(--tx2);font-size:14px;text-align:right}
+@media(max-height:700px){.td-gd{max-width:204px}.td-ve li{padding:4px 10px;margin-bottom:4px;min-height:44px}}
 @media (prefers-reduced-motion:reduce){.td-i,.td-ve li.ok,.td-ve li.no{animation:none}}`);
 })();

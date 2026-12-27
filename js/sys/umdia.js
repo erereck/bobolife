@@ -7,7 +7,7 @@
 (function () {
 const B = window.B, UD = B && B.sys && B.sys.umdia;
 if (!B || !B.on || !UD || !UD.M) return;
-const { M, T, VOLTA: V } = UD, POR = {}, TP = {}; M.forEach(m => { POR[m.id] = m; }); T.forEach(t => { TP[t.id] = t; });
+const { M, T, VOLTA: V } = UD, POR = UD.POR = {}, TP = {}; M.forEach(m => { POR[m.id] = m; }); T.forEach(t => { TP[t.id] = t; });
 const seg = (f, r) => { try { const v = f(); return v === undefined ? r : v; } catch (e) { return r; } };
 const st = UD.st = G => { const s = G.ud || (G.ud = {}); if (!s.d) s.d = []; if (!s.u) s.u = {}; return s; };
 const hash = s => { let h = 7; for (const c of String(s)) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h; };
@@ -122,7 +122,7 @@ UD.escolhe = (G, d, k) => {
 const feitos = (G, d) => d.s.map((x, i) => { if (x[1] < 0 || x[0] === 'fim') return null; const p = olha(G, d, i), o = pega(p, x[1]); return { i, mn: x[2], t: o[0], k: o[3] && tx(o[3], p.c, p.q, { k: 1 }), w: (p.q ? 2 : 1) * (p.m.c && p.m.c.tp ? 1.6 : 1) }; }).filter(Boolean);
 UD.agenda = (G, d) => feitos(G, d).map(x => [x.mn, x.t]); UD.ondeFica = (G, d) => (feitos(G, d).find(z => z.k === d.f) || { i: 0 }).i;
 UD.termina = (G, mudo) => { // apagou a luz. Guarda oito dias; dos antigos, sai primeiro o que não tem ninguém
-  const s = st(G), d = s.c; if (!d || d.v0) return null; const c = ctx(G, d), L = feitos(G, d).filter(x => x.k), N = L.filter(x => !s.d.some(z => z.f === x.k)); d.f = L.length ? B.pickW(N.length ? N : L).k : 'a luz da cozinha, de manhã cedo';
+  const s = st(G), d = s.c; if (!d || d.v0) return null; const c = ctx(G, d), L = feitos(G, d).filter(x => x.k), N = L.filter(x => !s.d.some(z => z.f === x.k) && !(s.kf || []).includes(x.k)); d.f = L.length ? B.pickW(N.length ? N : L).k : 'a luz da cozinha, de manhã cedo'; s.kf = (s.kf || []).concat(d.f).slice(-60);
   const e = d.y + B.rand(12, 22), gente = new Set(d.s.map(x => x[3])); d.e = [e, e + B.rand(12, 24)]; delete s.c; delete d.F; delete d.mn; delete d.v; if (!d.tp) delete d.tp; for (const k in d.P) if (!/^(par|cria|fi|fj|ir|bi)$/.test(k) && !gente.has(k)) delete d.P[k];
   s.y = d.y; s.d.push(d); while (s.d.length > 8) { const j = s.d.findIndex((x, i) => i < 7 && !Object.keys(x.P).length); s.d.splice(j < 0 ? 1 : j, 1); } if (mudo) return d;
   B.stat('hap', B.rand(3, 5)); gente.forEach(r => { const p = r && B.npc(d.P[r][0]); if (p && p.alive) B.bond(p, 2); }); B.log(tx(B.freshPick('ud_linha', UD.LINHA), c, null, { kk: d.f }), '', { t: 'Um dia' }); return d;

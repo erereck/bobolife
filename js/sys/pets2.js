@@ -395,7 +395,7 @@ B.on('year', G => {
       if (d.fol >= 5000) {
         const v = Math.round(B.price(Math.min(30000, d.fol * 0.02)));
         B.money(v);
-        if (v >= B.price(150) && !(G.year - (d.igY || 0) < 4)) { const pb = B.pick(['ração', 'petiscos', 'caminhas', 'xampu pet', 'roupinhas', 'arranhadores']); d.igY = G.year; B.log(B.freshPick('pet_ig', [`${d.ig} faturou ${B.fmt(v)} com publis de ${pb}. ${p.first} paga as próprias contas.`, `A publi de ${pb} rendeu ${B.fmt(v)} para ${d.ig}. Você assinou o contrato; ${p.first} pisou nele, e valeu como assinatura.`, `${d.ig} ganhou ${B.fmt(v)} para olhar para ${pb} com desprezo por quinze segundos. ${p.first} fez de graça a vida inteira.`]), 'good'); }
+        if (v >= B.price(150) && !(G.year - (d.igY || 0) < 4)) { const pb = B.pick(['ração', 'petiscos', 'caminhas', 'xampu pet', 'roupinhas'].concat(p.species === 'Gato' ? ['arranhadores'] : [])); d.igY = G.year; B.log(B.freshPick('pet_ig', [`${d.ig} faturou ${B.fmt(v)} com publis de ${pb}. ${p.first} paga as próprias contas.`, `A publi de ${pb} rendeu ${B.fmt(v)} para ${d.ig}. Você assinou o contrato; ${p.first} pisou nele, e valeu como assinatura.`, `${d.ig} ganhou ${B.fmt(v)} para olhar para ${pb} com desprezo por quinze segundos. ${p.first} fez de graça a vida inteira.`]), 'good'); }
       }
     }
     if (d.rich) { const v = B.price(12000); B.money(v); if (!d.richY || G.year - d.richY >= 5) { d.richY = G.year; B.log(B.freshPick('p2_rich', [`A mesada de ${p.first} caiu na conta: ${B.fmt(v)}. Ração de salmão garantida.`, `${p.first} recebeu ${B.fmt(v)} de mesada e comprou, por seu intermédio, um tapete que só ${B.gp(p, 'ele', 'ela')} pode pisar.`, `O gerente do banco ligou para falar com ${p.first} sobre a mesada (${B.fmt(v)}). Você atendeu. Ele insistiu.`]), 'good'); } }
@@ -530,11 +530,11 @@ B.ev({ id: 'pt_hamster_fuga', min: 4, max: 100, p: 0.07, setup: need('Hamster'),
   ] });
 
 // 14. galinha de estimação
-const tiaP = () => (B.age() > 60 ? 'prima' : 'tia');
+const tiaP = () => (B.age() > 60 ? 'prima' : 'tia'), galN = () => { const ja = new Set([B.G.me.first].concat(B.G.npcs.map(p => p.first))); return ['Mafalda', 'Genoveva', 'Filomena', 'Dorotéia'].find(n => !ja.has(n)) || 'Canjica'; };
 B.ev({ id: 'pt_galinha', min: 6, max: 90, p: 0.015, icon: '🐔', title: () => `A galinha da ${tiaP()}`,
   text: () => 'Sua ' + tiaP() + ' do interior apareceu com uma galinha debaixo do braço: "É pra canja de domingo!" A galinha te olhou nos olhos. Você olhou de volta. Algo mudou ali.',
   choices: [
-    { t: 'Adotar a galinha e chamar de Mafalda', fx: () => { B.addPet({ species: 'Galinha', name: 'Mafalda', g: 'f', icon: '🐔', maxAge: 10, age: 1, bond: 70 }); B.stat('karma', 3); B.stat('hap', 5); return ok('Canja, nunca mais. Mafalda agora dorme no varal, cisca no tapete e bota ovo no seu chinelo.'); } },
+    { t: () => 'Adotar a galinha e chamar de ' + galN(), fx: () => { const nm = galN(); B.addPet({ species: 'Galinha', name: nm, g: 'f', icon: '🐔', maxAge: 10, age: 1, bond: 70 }); B.stat('karma', 3); B.stat('hap', 5); return ok('Canja, nunca mais. ' + nm + ' agora dorme no varal, cisca no tapete e bota ovo no seu chinelo.'); } },
     { t: () => `Convencer a ${tiaP()} a deixar a galinha viver no sítio`, fx: () => { B.stat('karma', 2); return 'A ' + tiaP() + ' levou a galinha de volta e, por sua causa, ela virou chefe do galinheiro. Você recebe fotos dela todo mês.'; } },
     { t: 'Pedir uma pizza e mudar de assunto', fx: () => 'Você pediu pizza para todo mundo. A galinha foi embora com a ' + tiaP() + ', viva, e a canja virou calabresa.' }
   ] });
@@ -612,7 +612,7 @@ B.ev({ id: 'pt_bode_rifa', min: 12, max: 85, p: 0.015, icon: '🐐', dx: 'O bode
   choices: [
     { t: 'Levar o Valdemar para casa', fx: () => { B.addPet({ species: 'Bode', name: 'Valdemar', g: 'm', icon: '🐐', maxAge: 15, age: 2, bond: 55 }); B.stat('hap', 6); return ok('Valdemar comeu o varal, duas camisas e um pouco da sua dignidade no primeiro dia. Você já ama esse bode.'); } },
     { t: 'Doar para um sítio-escola', fx: () => { B.stat('karma', 4); return ok('Valdemar virou a estrela do sítio-escola. As crianças fazem fila para dar capim, e ele se acha celebridade.'); } },
-    { t: 'Trocar pelo segundo prêmio (uma batedeira)', fx: () => { B.addItem({ kind: 'item', name: 'Batedeira da quermesse', icon: '🎂', value: B.price(150) }); return 'Quem tinha ganhado a batedeira ficou com o Valdemar e está radiante. Todo mundo ganhou, principalmente o bolo.'; } }
+    { t: 'Trocar pelo segundo prêmio (uma batedeira)', fx: () => { B.addItem({ kind: 'item', name: 'Batedeira da quermesse', icon: '🎂', value: B.price(150) }); return 'Quem tinha ganhado a batedeira ficou com o Valdemar e está radiante. O primeiro bolo da batedeira foi para eles. Valdemar comeu a caixa.'; } }
   ] });
 
 // 23. pavão no quintal
@@ -632,7 +632,7 @@ B.ev({ id: 'pt_capivara', min: 6, max: 95, p: 0.03, cond: G => !(G.petlife && G.
   text: 'No parque, uma capivara saiu da lagoa, sentou do seu lado no gramado e ficou ali, em paz, como quem já te conhecia de outras vidas.',
   choices: [
     { t: 'Dar um nome para ela', fx: () => { const cp = st().capi = newCapi(); cp.nm = 1; B.stat('hap', 4); return ok(`Você batizou: ${cp.name}. ${capiArt(cp, true)} piscou devagar, o que em capivarês significa "fechado".`); } },
-    { t: 'Sentar em silêncio e curtir a paz', fx: () => { st().capi = newCapi(); B.stat('hap', 6); return ok('Vinte minutos de sol, vento e uma capivara do lado. Melhor terapia do ano, e de graça.'); } },
+    { t: 'Sentar em silêncio e curtir a paz', fx: () => { st().capi = newCapi(); B.stat('hap', 6); return ok('Vinte minutos de sol, vento e uma capivara do lado. Na hora de ir embora, foi ela que levantou primeiro.'); } },
     { t: 'Tentar levar para casa', fx: () => { st().capi = newCapi(); B.stat('karma', -2); if (menor()) return ruim(`Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência, primeiro pra você e depois, com mais detalhes, ${B.parents().some(p => !p.away) ? 'pros seus pais' : 'pra sua família'}. Ela não guardou rancor.`); B.money(-B.price(300)); return ruim('Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência e uma multa educativa. Ela não guardou rancor.'); } }
   ] });
 // p era 0.2: a capivara aparecia quase todo ano
@@ -676,7 +676,7 @@ B.ev({ id: 'pt_cavalgada', min: 10, max: 90, p: 0.07, once: false, setup: need('
 B.ev({ id: 'pt_gato_adota', min: 10, max: 100, p: 0.02, icon: '🐈', dx: 'O gato que adotou você', title: 'Adoção ao contrário',
   text: 'Há semanas, um gato laranja aparece na sua janela, entra, come, dorme na sua cama e vai embora. Hoje ele chegou e simplesmente não foi mais.',
   choices: [
-    { t: () => `Aceitar: você foi adotad${B.o()}`, fx: () => { const k = B.addPet({ species: 'Gato', name: B.pick(['Mostarda', 'Laranjinha', 'Lasanha', 'Cenoura', 'Tangerina']), g: 'm', age: B.rand(1, 5), bond: 70 }); B.stat('hap', 8); B.stat('karma', 2); return ok(`${k.first} não pediu para morar com você. Ele comunicou. E você aceitou feliz.`); } },
+    { t: () => `Aceitar: você foi adotad${B.o()}`, fx: () => { const k = B.addPet({ species: 'Gato', name: B.pick(['Mostarda', 'Laranjinha', 'Lasanha', 'Cenoura', 'Tangerina']), g: 'm', age: B.rand(1, 5), bond: 70 }); B.stat('hap', 8); B.stat('karma', 2); return ok(`${k.first} não pediu para morar com você. Ele comunicou. Na mesma noite já reclamava do horário do jantar.`); } },
     { t: 'Procurar se ele tem dono', fx: () => { if (B.chance(0.5)) { B.stat('hap', 4); return 'Ele tem dono, na rua de trás! Vocês combinaram guarda compartilhada: semana lá, fim de semana aqui. O gato aprovou o acordo.'; } const k = B.addPet({ species: 'Gato', name: 'Laranjinha', g: 'm', age: B.rand(1, 5), bond: 70 }); B.stat('hap', 6); return ok(`${k.first} agora tem nome, vacina e o seu travesseiro.`); } },
     { t: 'Fechar a janela', fx: () => { const k = B.addPet({ species: 'Gato', name: 'Teimoso', g: 'm', age: B.rand(1, 5), bond: 60 }); B.stat('hap', 4); return `Ele ficou do lado de fora te olhando. Você durou quatro minutos. ${k.first} entrou e agora mora aqui.`; } }
   ] });
@@ -865,7 +865,7 @@ B.ev({ id: 'pt_doacao_abrigo', min: 14, max: 95, p: 0.03, icon: '🏠', title: '
   choices: [
     { t: 'Doar ração', fx: () => { const v = B.price(300); if (!B.pay(v)) { B.stat('karma', 2); return 'Sem dinheiro, você doou o que tinha em casa: dois sacos de arroz e muito carinho. Também vale.'; } B.stat('karma', 4); B.stat('hap', 3); return ok(`Você doou ${B.fmt(v)} em ração. Recebeu de volta uma foto de 80 focinhos agradecendo.`); } },
     { t: () => `Passar um sábado como voluntári${B.o()}`, fx: () => { B.stat('karma', 3); B.stat('hap', 4); B.stat('hea', 1); return ok('Você deu banho em 12 cachorros e saiu com cheiro de xampu de coco e alma lavada.'); } },
-    { t: 'Compartilhar o post', fx: () => { B.stat('karma', 1); return 'Você compartilhou. A sua tia viu, doou e marcou você no agradecimento. Todo mundo ganhou.'; } }
+    { t: 'Compartilhar o post', fx: () => { B.stat('karma', 1); return 'Você compartilhou. A sua tia viu, doou e marcou você no agradecimento. O abrigo respondeu para as duas com a foto de um cachorro de três patas pulando.'; } }
   ] });
 
 // 52. viagem: quem cuida do pet?
@@ -873,7 +873,7 @@ B.ev({ id: 'pt_pet_hotel', min: 18, max: 95, p: 0.035, setup: need(['Cachorro', 
   text: (G, c) => `Você vai viajar uma semana e precisa decidir o que fazer com ${c.p.first}.`,
   choices: [
     { t: 'Hotelzinho pet de luxo com webcam', fx: (G, c) => { B.money(-B.price(800)); B.bond(c.p, 2); return `${c.p.first} teve piscina de bolinhas, massagem e playlist relaxante. Voltou mais esnobe que antes.`; } },
-    { t: 'Deixar com a sua mãe', cond: () => B.npcs('mae').length > 0, fx: (G, c) => { const m = B.npcs('mae')[0]; B.bond(m, 3); return ok(`Sua mãe disse que "não queria". Agora manda 40 fotos por dia do "neto peludo" e não quer devolver ${c.p.first}.`); } },
+    { t: 'Deixar com a sua mãe', cond: () => B.npcs('mae').some(p => !p.away), fx: (G, c) => { const m = B.npcs('mae').find(p => !p.away); B.bond(m, 3); return ok(`Sua mãe disse que "não queria". Agora manda 40 fotos por dia do "neto peludo" e não quer devolver ${c.p.first}.`); } },
     { t: 'Levar junto na viagem', cond: (G, c) => c.p.species !== 'Papagaio', fx: (G, c) => { B.money(-B.price(300)); B.bond(c.p, 6); B.stat('hap', 5); return ok(`${c.p.first} enjoou no carro, mas amou a viagem. As melhores fotos das férias são todas ${B.gp(c.p, 'dele', 'dela')}.`); } }
   ] });
 
@@ -890,8 +890,8 @@ B.ev({ id: 'pt_hamster_turma', min: 6, max: 11, p: 0.06, cond: () => B.inSchool(
 B.ev({ id: 'pt_lagarta', min: 5, max: 12, p: 0.05, icon: '🐛', title: 'A lagarta',
   text: 'Você achou uma lagarta gorducha no jardim e quer cuidar dela até virar borboleta.',
   choices: [
-    { t: 'Cuidar num pote com folhas e furinhos', fx: () => { B.stat('hap', 5); B.stat('int', 1); B.memory('Viu a lagarta virar borboleta', '🦋'); return ok('Duas semanas depois, o casulo abriu e uma borboleta laranja pousou no seu dedo antes de ir embora. Você nunca mais esqueceu.'); } },
-    { t: 'Deixar no jardim e visitar todo dia', fx: () => { B.stat('hap', 3); B.stat('karma', 1); return 'Você visitou todo dia. Um dia ela tinha virado borboleta e voado. Você ficou feliz e com saudade ao mesmo tempo.'; } }
+    { t: 'Cuidar num pote com folhas e furinhos', fx: () => { B.stat('hap', 5); B.stat('int', 1); B.memory('Viu a lagarta virar borboleta', '🦋'); return ok('Duas semanas depois, o casulo abriu e uma borboleta laranja pousou no seu dedo antes de ir embora. O pote ficou mais um mês na janela, com a tampa aberta.'); } },
+    { t: 'Deixar no jardim e visitar todo dia', fx: () => { B.stat('hap', 3); B.stat('karma', 1); return 'Você visitou todo dia. Um dia só havia a casca, e na cerca uma borboleta que não voou quando você chegou perto.'; } }
   ] });
 
 // =====================================================================

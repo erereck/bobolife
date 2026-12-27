@@ -17,7 +17,7 @@ B.on('year', G => {
   const a = G.me.age;
   const mom = B.npcs('mae')[0];
   // irmãos mais novos
-  if (a <= 12 && mom && mom.age < 42 && B.chance(0.08) && !G.prison && !G.flags.parentsDivorced) {
+  if (a <= 12 && mom && !mom.away && mom.age < 42 && B.chance(0.08) && !G.prison && !G.flags.parentsDivorced) {
     const dad = B.npcs('pai').find(p => !p.away);
     const b = B.newNpc({ rel: 'irmao', age: 0, last: G.me.last, av: B.mixAv(mom.av, dad ? dad.av : null), bond: B.rand(40, 80) });
     B.log(`Sua mãe teve ${B.gp(b, 'um menino', 'uma menina')}! Você ganhou ${B.gp(b, 'um irmãozinho', 'uma irmãzinha')}: ${b.first}.`, 'good');
@@ -74,12 +74,14 @@ B.on('year', G => {
       B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.G.prison ? B.pick(['Guardaram um bem-casado para você. Passou por três revistas e chegou plano.', 'Chegou uma foto da festa. No verso, a família inteira assinou.', 'Um tio fez um discurso de 40 minutos, e mandaram para você por escrito.']) : B.freshPick('pp_irmcas', ['Jogaram arroz na saída. Uma tia recolheu o que deu.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos. Os noivos dançaram durante.', 'O bolo chegou depois dos noivos irem embora. Teve convidado que levou três pedaços para casa.', 'O padre errou um dos nomes e acertou na segunda. O vídeo ficou com as duas versões.', 'Na foto oficial, você saiu de olho fechado. Foi essa que eles puseram na moldura.', 'O buquê caiu na mão de quem estava servindo os salgados.', 'Na hora dos votos, um celular tocou forró. Era o do fotógrafo.', 'Você cuidou da mesa dos presentes e já sabe que o liquidificador veio repetido, e o repetido também.', 'O noivo da festa do lado entrou no salão errado e foi muito bem recebido.', 'Vocês dançaram na mesma roda pela primeira vez desde a infância. Pisaram nos mesmos pés.'])}`);
     }
     if (s.married && s.age >= 24 && s.age <= 42 && B.chance(0.08)) {
-      const n = B.newNpc({ rel: 'sobrinho', country: terra, age: 0, last: s.g === 'm' ? s.last : B.lastName(terra), av: B.mixAv(s.av, null), bond: B.rand(55, 85) });
+      const n = B.newNpc({ rel: 'sobrinho', ofSib: s.id, country: terra, age: 0, last: s.g === 'm' ? s.last : B.lastName(terra), av: B.mixAv(s.av, null), bond: B.rand(55, 85) });
       B.log(`${B.relName(s)} ${B.first(s)} teve ${B.gp(n, 'um menino', 'uma menina')}! Você virou ${B.g('tio', 'tia')} de ${n.first}. 👶${G.prison || B.away() ? '' : B.freshPick('pp_sob', ['', ' Você já mandou foto para gente que não perguntou.', ' O presente foi um macacão de tamanho errado, com nota de troca.', ` ${n.first} agarrou o seu dedo e, com isso, resolveu a questão.`, ' A partir de agora você é quem dá o presente barulhento.', ' Disseram que tem o seu nariz. Você ficou olhando para o próprio nariz.', ' Você segurou por dois minutos e devolveu como quem devolve um vaso.', ' Pediram uma música de ninar, e você só lembrou de um jingle.', ` ${n.first} dormiu a visita inteira. Você elogiou do mesmo jeito.`, ' A primeira foto teve 84 comentários no grupo da família, todos iguais.'])}`, 'good');
     }
   }
   // amizades morrem
-  for (const f of B.friends()) if (f.bond < 8 && B.chance(0.5)) { f.rel = 'conhecido'; f.xa = G.year; B.log(`Você e ${B.name(f)} perderam o contato.`); }
+  // quem é da turma some do jeito da turma (amizades.js)
+  const daTurma = B.G.am && Array.isArray(B.G.am.ids) ? B.G.am.ids : [];
+  for (const f of B.friends()) if (f.bond < 8 && !daTurma.includes(f.id) && B.chance(0.5)) { f.rel = 'conhecido'; f.xa = G.year; B.log(`Você e ${B.name(f)} perderam o contato.`); }
   // custo dos filhos
   const deps = B.kids().filter(k => k.age < 18 && !k.away).length;
   if (deps) { const c = Math.round(B.price(7000) * deps * (B.trait('economico') ? 0.85 : 1)); B.money(-c); G.yr.kids = (G.yr.kids || 0) + c; } // aparece no Resumo do ano
@@ -309,7 +311,7 @@ P.makePeace = p => {
   return { t: `${B.first(p)} te ignorou completamente.`, icon: '🙄', c: 'bad' };
 };
 P.read = p => { if (!lim(p, 'read', 2)) return busy; B.bond(p, B.rand(4, 9)); p.int = B.clamp(p.int + B.rand(1, 3)); return { t: `Você leu "${B.pick(['O Pequeno Príncipe', 'Chapeuzinho Bobo', 'O Menino Bobinho', 'Os Três Porquinhos', 'A Bisa Bobolina'])}" para ${B.first(p)}.`, icon: '📖', c: 'good' }; };
-P.play = p => { if (!lim(p, 'play', 2)) return busy; B.bond(p, B.rand(4, 9)); B.stat('hap', 3); return { t: `Você brincou de ${B.pick(['esconde-esconde', 'pega-pega', 'massinha', 'casinha', 'videogame', 'bola'])} com ${B.first(p)}.`, icon: '🎮', c: 'good' }; };
+P.play = p => { if (!lim(p, 'play', 2)) return busy; B.bond(p, B.rand(4, 9)); B.stat('hap', 3); return { t: `Você brincou de ${B.pick(p.age < 3 ? ['cadê, achou', 'cosquinha', 'imitar bicho', 'cavalinho'] : ['esconde-esconde', 'pega-pega', 'massinha', 'casinha', 'videogame', 'bola'])} com ${B.first(p)}.`, icon: '🎮', c: 'good' }; };
 P.allowance = p => { const v = B.price(50); if (!lim(p, 'allow', 1)) return busy; if (!B.pay(v * 12)) return { t: 'Você não tem dinheiro para a mesada.', icon: '💸' }; B.bond(p, 8); return { t: `Você deu ${B.fmt(v)}/mês de mesada para ${B.first(p)}.`, icon: '💵', c: 'good' }; };
 P.ground = p => { if (!lim(p, 'ground', 1)) return busy; B.bond(p, -8); p.int = B.clamp(p.int + 1); return { t: `Você deixou ${B.first(p)} de castigo sem celular. Ouviu um "te odeio" de presente.`, icon: '🚫' }; };
 P.giveMoney = async p => {
@@ -386,7 +388,7 @@ P.propose = async p => {
   const i = await UI().modal({ icon: '💍', title: 'Pedido de casamento', text: `Com que anel você vai pedir ${B.first(p)} em casamento?`, choices: opts.map(o => ({ t: o[0] + (o[1] ? ' · ' + B.fmt(B.price(o[1])) : '') })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
   const cost = B.price(opts[i][1]);
-  if (cost > 0 && !B.pay(cost)) return { t: 'Você não tem dinheiro para esse anel.', icon: '💸', c: 'bad' };
+  if (cost > 0 && !B.pay(cost)) return { t: B.freshPick('pp_anel', ['Você não tem dinheiro para esse anel.', 'O cartão recusou o anel. A vendedora fingiu que era a máquina.', `O anel custa ${B.fmt(cost)}. Você perguntou se vendiam só a caixinha.`, 'Faltou dinheiro para o anel. O joalheiro guardou a peça devagar, para dar tempo de você mudar de ideia.', 'Você fez a conta do anel em dezoito vezes e, na décima, já tinha brigado. Fica para outro ano.']), icon: '💸', c: 'bad' };
   if (cost) B.addItem({ kind: 'joia', name: opts[i][0], icon: '💍', value: Math.round(cost * 0.6) }).given = true;
   const ch = p.bond / 110 + i * 0.05 + ((p.together || 0) >= 2 ? 0.1 : -0.1);
   if (B.chance(ch)) { p.rel = 'noivo'; B.bond(p, 12); B.stat('hap', 15); B.memory('Ficou noiv' + B.o() + ' de ' + B.first(p), '💍'); return { t: `${B.first(p)} disse SIM! Vocês estão noiv${B.gpar(p, 'os', 'as')}! 💍`, icon: '💍', c: 'good big', confetti: true }; }

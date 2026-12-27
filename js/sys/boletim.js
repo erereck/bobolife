@@ -65,9 +65,11 @@ const rnd5 = (a, b) => B.rand(a / 5, b / 5) * 5;
 const pra = P => (P.pl ? (P.q.startsWith('suas') ? 'pras ' : 'pros ') : (P.q.startsWith('sua') ? 'pra ' : 'pro ')) + P.q;
 const paisP = () => B.npcs(['mae', 'pai']).filter(p => !p.away && !B.outraCasa(p)); // pais separados: quem lê o boletim é quem mora com você
 const PAIS = () => {
-  const ps = paisP(); if (!ps.length) return null;
+  let ps = paisP();
+  if (!ps.length) ps = B.npcs(['padrasto', 'avo']).filter(p => !p.away).sort((x, y) => (y.rel === 'padrasto') - (x.rel === 'padrasto') || (y.bond ?? 50) - (x.bond ?? 50)).slice(0, 1);
+  if (!ps.length) return null;
   const pl = ps.length > 1, fem = ps.every(p => p.g === 'f');
-  const q = pl ? (fem ? 'suas mães' : 'seus pais') : (ps[0].rel === 'mae' ? 'sua mãe' : 'seu pai');
+  const q = pl ? (fem ? 'suas mães' : 'seus pais') : (ps[0].rel === 'mae' ? 'sua mãe' : ps[0].rel === 'pai' ? 'seu pai' : ps[0].rel === 'avo' ? B.gp(ps[0], 'seu avô', 'sua avó') : B.gp(ps[0], 'seu padrasto', 'sua madrasta'));
   return { ps, pl, q, Q: B.cap(q), v: (s, p) => (pl ? p : s), el: pl ? (fem ? 'elas' : 'eles') : (ps[0].g === 'f' ? 'ela' : 'ele'), dele: pl ? (fem ? 'delas' : 'deles') : (ps[0].g === 'f' ? 'dela' : 'dele') };
 };
 
@@ -236,7 +238,7 @@ const T_TOP = [
 ];
 const T_BOM = [
   c => `${c.BOL}: média ${c.m}, tudo azul. Destaque para ${c.best} (${c.bestN}).`,
-  c => (c.favIn && c.hatIn ? `${c.BOL}: média ${c.m}. ${c.fav}, sua favorita, deu ${c.favN}; ${c.hat}, a odiada, deu ${c.hatN}. ${c.favV - c.hatV >= 15 ? 'Justiça poética.' : c.favV < c.hatV ? 'Vai entender.' : 'Quase um empate entre o amor e o ódio.'}` : `${c.BOL}: média ${c.m}, tudo azul. Destaque para ${c.best} (${c.bestN}).`),
+  c => (c.favIn && c.hatIn ? `${c.BOL}: média ${c.m}. ${c.fav}, sua favorita, deu ${c.favN}; ${c.hat}, a odiada, deu ${c.hatN}. ${c.favV - c.hatV >= 15 ? 'Ninguém na sala ficou surpreso.' : c.favV < c.hatV ? 'Vai entender.' : 'Quase um empate entre o amor e o ódio.'}` : `${c.BOL}: média ${c.m}, tudo azul. Destaque para ${c.best} (${c.bestN}).`),
   c => `${c.BOL}: média ${c.m} e nenhuma nota vermelha. A pior foi ${c.worstN} em ${c.worst}, e você já tem a desculpa pronta.`,
   c => `Média ${c.m} no ${c.ser.replace(/ do Ensino Médio$/, ' do médio')}. Não foi pro quadro de honra, mas ganhou sobremesa.`,
   c => `${c.BOL}: média ${c.m}. Em ${c.best} deu ${c.bestN}, e a professora escreveu “parabéns” com letra redonda. Você leu quatro vezes.`,
@@ -341,7 +343,10 @@ const T_FLUXO = [
 const T_REP = [
   c => `No boletim, vermelho em ${listaMais(c.red)}. Nem a recuperação nem o conselho de classe deram jeito.`,
   c => `O boletim tinha ${c.red.length} notas vermelhas e média ${c.m}. O conselho de classe até tentou, mas a conta não fechou.`,
-  c => `Média ${c.m}: o boletim chegou com mais vermelho que semáforo quebrado. Ano que vem tem revanche.`
+  c => `Média ${c.m}: o boletim chegou com mais vermelho que semáforo quebrado. O ano que vem vai ser parecido com este, inclusive a sala.`,
+  c => `O boletim veio num envelope fechado, o que já dizia muito: ${c.red.length} notas vermelhas e média ${c.m}.`,
+  c => `Vermelho em ${listaMais(c.red)}. Na ata do conselho de classe, o seu nome aparece sublinhado com régua.`,
+  c => `Média ${c.m}. Na recuperação, você entrou na sala errada, fez a prova de outra série e foi muito bem nela.`
 ];
 const T_PEND = [
   c => `${c.BOL}: média ${c.m}, mas ${lista(c.red)} ${c.fic} abaixo de 5. Recuperação à vista.`,
@@ -359,6 +364,10 @@ const T_PAL = {
   a: [
     c => `${c.BOL}, assinado pelos preceptores do palácio: média ${c.m}. O mordomo leu em voz alta no jantar, com pausas dramáticas.`,
     c => `${c.BOL} chegou numa bandeja de prata, com lacre real: média ${c.m}, com ${c.bestN} em ${c.best}.`,
+    c => `${c.BOL}: média ${c.m}. O preceptor-chefe entregou em mãos, de luvas, e esperou você ler para saber que cara devia fazer.`,
+    c => `${c.BOL}: média ${c.m}. A maior nota foi ${c.bestN}, em ${c.best}. O retrato do seu tataravô, que nunca passou de seis, foi virado para a parede até o jantar.`,
+    c => `${c.BOL} atrasou uma semana: faltava o selo de cera, e o rapaz do selo estava de férias. Média ${c.m}.`,
+    c => `${c.BOL}: média ${c.m}. Os guardas do portão souberam antes de você. Um deles tinha apostado em ${c.best}.`,
     c => `${c.BOL}: média ${c.m}. Sem colegas na sala, você é ao mesmo tempo ${gg('o melhor e o pior aluno', 'a melhor e a pior aluna')} da turma.`,
     c => `${c.BOL} veio escrito à mão, com caligrafia de convite de casamento: média ${c.m}. O destaque foi ${c.best} (${c.bestN}), anunciado pelo mordomo como se fosse um título de nobreza.`,
     c => `${c.BOL}: média ${c.m}. O preceptor de etiqueta reclamou que você segura o garfo de sobremesa como quem segura uma caneta. Nas outras matérias, nenhuma queixa.`
@@ -390,26 +399,35 @@ const T_PAL = {
 };
 const R_PAL_BOM = [
   P => `${P.Q} ${P.v('mandou', 'mandaram')} emoldurar o boletim e pendurar na galeria, entre dois retratos de antepassados com cara de poucos amigos.`,
-  P => `O boletim foi lido em voz alta pelo mordomo no jantar do palácio. ${P.Q} ${P.v('aplaudiu', 'aplaudiram')} de pé, como manda o protocolo.`
+  P => `O boletim foi lido em voz alta pelo mordomo no jantar do palácio. ${P.Q} ${P.v('aplaudiu', 'aplaudiram')} de pé, como manda o protocolo.`,
+  P => `${P.Q} ${P.v('leu', 'leram')} o boletim em silêncio e ${P.v('mandou', 'mandaram')} servir a sobremesa antes da sopa. Os garçons levaram dez minutos para acreditar.`,
+  P => `${P.Q} ${P.v('pôs', 'puseram')} o boletim numa moldura de mesa, virada para a cadeira dos embaixadores. O de Pudimburgo pediu uma cópia para mostrar ao filho dele.`,
+  P => `${P.Q} ${P.v('deu', 'deram')} a você a tarde livre, coisa que o protocolo não previa. O mordomo passou a tarde procurando em que página anotar.`
 ];
 const R_PAL_MAU = [
   P => `${P.Q} ${P.v('convocou', 'convocaram')} o preceptor para uma audiência de duas horas. Ele saiu com olheiras e um plano de estudos.`,
-  P => `${P.Q} ${P.v('lembrou', 'lembraram')} que nenhum herdeiro da família jamais ficou de recuperação. Os retratos da galeria pareciam concordar.`
+  P => `${P.Q} ${P.v('lembrou', 'lembraram')} que nenhum herdeiro da família jamais ficou de recuperação. Os retratos da galeria pareciam concordar.`,
+  P => `${P.Q} ${P.v('mandou', 'mandaram')} trancar o estábulo até a próxima prova. O cavalo ficou do seu lado.`,
+  P => `${P.Q} ${P.v('dobrou', 'dobraram')} o boletim em quatro e ${P.v('pediu', 'pediram')} que ele não constasse dos arquivos reais. Consta, com carimbo.`
 ];
 
 // reação dos pais (só pai/mãe vivos e presentes)
 const R_TOP = [
-  (P, c, a) => `${P.Q} ${P.v('pendurou', 'penduraram')} o boletim na parede da sala, no prego que era do calendário.`,
+  (P, c, a) => `${P.Q} ${P.v('pendurou', 'penduraram')} o boletim na parede da sala, ${P.pl ? 'do lado da foto do casamento' : 'no prego que era do calendário'}.`,
   (P, c, a) => `${P.Q} ${P.v('mandou', 'mandaram')} foto do boletim no grupo da família. A tia respondeu "puxou a mim", sem nenhuma prova.`,
   (P, c, a) => (B.trait('genio') ? `${P.Q} ${P.v('olhou', 'olharam')} o boletim e ${P.v('disse', 'disseram')}: "não fez mais que a obrigação". Mas ${P.v('guardou', 'guardaram')} uma cópia na carteira.` : `${P.Q} ${P.v('leu', 'leram')} o boletim em voz alta para cada visita que passou pela sala. O moço do gás ouviu também.`),
   (P, c, a) => (a >= 13 ? `${P.Q} ${P.v('liberou', 'liberaram')} o passeio do fim de semana sem nem perguntar com quem. Boletim bom é passaporte.` : `${P.Q} ${P.v('comemorou', 'comemoraram')} com sorvete de massa no domingo. Duas bolas, que é a cotação oficial de boletim bom.`),
-  (P, c, a) => (B.G.royal ? `O boletim foi lido em voz alta pelo mordomo no jantar do palácio. ${P.Q} ${P.v('aplaudiu', 'aplaudiram')} de pé, como manda o protocolo.` : `${P.Q} ${P.v('prometeu', 'prometeram')} um presente pela média ${c.m}. O presente foi um "parabéns" e um abraço apertado. Valeu igual.`),
+  (P, c, a) => (B.G.royal ? `O boletim foi lido em voz alta pelo mordomo no jantar do palácio. ${P.Q} ${P.v('aplaudiu', 'aplaudiram')} de pé, como manda o protocolo.` : `${P.Q} ${P.v('prometeu', 'prometeram')} um presente pela média ${c.m}. O presente foi um "parabéns" e um abraço apertado. Em março apareceu um estojo novo, sem explicação.`),
   (P, c, a) => `${P.Q} ${P.v('tirou', 'tiraram')} cópia do boletim "por segurança". Foi para a pasta dos documentos importantes, entre a certidão e a garantia do liquidificador.`,
   (P, c, a) => `${P.Q} ${P.v('chegou', 'chegaram')} meia hora antes na reunião de pais, só para sentar na frente.`,
   (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim, com calma, e ${P.v('perguntou', 'perguntaram')} o que você queria jantar. Isso nunca acontecia numa quarta.`,
   (P, c, a) => `${P.Q} ${P.v('comprou', 'compraram')} um ímã só para o boletim. O calendário da farmácia perdeu o lugar na geladeira.`,
   (P, c, a) => `${P.Q} ${P.v('pediu', 'pediram')} o boletim de novo depois do jantar, “só para conferir uma coisa”. Não tinha coisa nenhuma.`,
   (P, c, a) => `${P.Q} ${P.v('contou', 'contaram')} a sua média para o caixa do supermercado, que não tinha perguntado.`,
+  (P, c, a) => `${P.Q} ${P.v('pôs', 'puseram')} o boletim na pasta dos documentos. A nota fiscal do fogão saiu para dar lugar.`,
+  (P, c, a) => `${P.Q} ${P.v('perguntou', 'perguntaram')} de quem você tinha puxado aquilo, e cada parente da sala levantou um pouco o queixo.`,
+  (P, c, a) => `Antes de assinar o boletim, ${P.q} ${P.v('treinou', 'treinaram')} a assinatura num guardanapo.`,
+  (P, c, a) => `Naquela sexta, ${P.q} ${P.v('foi', 'foram')} buscar você na porta da escola sem motivo nenhum, de roupa de sair.`,
   (P, c, a) => `${P.Q} ${P.v('ficou', 'ficaram')} um tempo com o boletim na mão, sem falar nada. Depois ${P.v('perguntou', 'perguntaram')} se você andava dormindo direito.`
 ];
 const R_BOM = [
@@ -423,6 +441,9 @@ const R_BOM = [
   (P, c, a) => `${P.Q} ${P.v('assinou', 'assinaram')} o boletim com a caneta boa, aquela que ninguém pode usar em lista de compras.`,
   (P, c, a) => `${P.Q} ${P.v('disse', 'disseram')} “muito bem” e ${P.v('pôs', 'puseram')} o controle remoto na sua mão. Valia até as nove.`,
   (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim em pé, na porta, ainda com a sacola do mercado no braço. No jantar teve batata frita.`,
+  (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim para o cachorro do vizinho, pela grade. Ele abanou o rabo em ${c.best}.`,
+  (P, c, a) => `${P.Q} ${P.v('disse', 'disseram')} que o boletim estava “muito bonito”, como quem fala de corte de cabelo.`,
+  (P, c, a) => `${P.Q} ${P.v('usou', 'usaram')} o boletim como argumento numa discussão com a sua tia que já durava dois anos. ${P.v('Ganhou', 'Ganharam')}.`,
   (P, c, a) => `${P.Q} ${P.v('perguntou', 'perguntaram')} quanto os outros tiraram. Você disse que não sabia. Sabia de todos.`,
   (P, c, a) => `${P.Q} ${P.v('conferiu', 'conferiram')} as notas com o dedo, uma por uma. No fim da coluna, o dedo bateu duas vezes na mesa. Era aprovação.`
 ];
@@ -431,15 +452,19 @@ const R_OK = [
   (P, c, a) => `${P.Q} ${P.v('perguntou', 'perguntaram')} se ${c.m} era bom. Você disse que dependia de para quem. ${P.v('Achou', 'Acharam')} a resposta melhor que a nota.`,
   (P, c, a) => `“Dá para o gasto”, ${P.v('disse', 'disseram')} ${P.q} do boletim. Você perguntou qual gasto. Foi dormir mais cedo.`,
   (P, c, a) => `${P.Q} ${P.v('assinou', 'assinaram')} o boletim e ${P.v('perguntou', 'perguntaram')}, sem tirar os olhos da TV, se você estava precisando de alguma coisa. Você disse que não. O boletim ficou no braço do sofá.`,
-  (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim, ${P.v('suspirou', 'suspiraram')} e ${P.v('assinou', 'assinaram')}. "Passou é o que importa", e passaram para o assunto do almoço.`,
+  (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim, ${P.v('suspirou', 'suspiraram')} e ${P.v('assinou', 'assinaram')}. "Passou é o que importa", e ${P.v('mudou', 'mudaram')} para o assunto do almoço.`,
   (P, c, a) => `${P.Q} ${P.v('perguntou', 'perguntaram')} por que ${c.worstN} em ${c.worst}. Você disse que a prova "tinha pegadinha".`,
   (P, c, a) => (B.trait('preguicoso') ? `"Com um pouquinho de esforço você tirava 10", ${P.v('disse', 'disseram')} ${P.q}. Você concordou e voltou pro sofá.` : `${P.Q} ${P.v('lembrou', 'lembraram')} que na época ${P.dele} não tinha nem calculadora. Você ouviu essa história pela 40ª vez.`),
   (P, c, a) => `${P.Q} ${P.v('dobrou', 'dobraram')} o boletim e ${P.v('calçou', 'calçaram')} com ele a mesa que balançava. A mesa parou. Foi a melhor nota do ano.`,
+  (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim enquanto o arroz secava. O arroz ficou pronto primeiro.`,
+  (P, c, a) => `${P.Q} ${P.v('procurou', 'procuraram')} a palavra “reprovado”, não ${P.v('achou', 'acharam')} e ${P.v('assinou', 'assinaram')}.`,
+  (P, c, a) => `${P.Q} ${P.v('disse', 'disseram')} que com ${c.m} “já dá para conversar”. Ninguém conversou.`,
   (P, c, a) => `“Podia ser pior”, ${P.v('disse', 'disseram')} ${P.q}, e ${P.v('contou', 'contaram')} de um primo com quem foi pior.`,
   (P, c, a) => `${P.Q} ${P.v('leu', 'leram')} o boletim e ${P.v('virou', 'viraram')} a folha. No verso tinha o cardápio da cantina, que rendeu mais conversa.`
 ];
 const R_REC = [
-  (P, c, a) => `Você contou da recuperação no carro, com o cinto afivelado e o rádio alto. ${P.Q} ${P.v('baixou', 'baixaram')} o rádio.`,
+  (P, c, a) => (B.G.cls === 'pobre' ? `Você contou da recuperação no ônibus lotado, para ninguém poder gritar. ${P.Q} ${P.v('esperou', 'esperaram')} descer.` : `Você contou da recuperação no carro, com o cinto afivelado e o rádio alto. ${P.Q} ${P.v('baixou', 'baixaram')} o rádio.`),
+  (P, c, a) => `Você estudou para a recuperação na mesa da cozinha. Em uma tarde, ${P.q} ${P.v('passou', 'passaram')} pano nessa mesa onze vezes, para vigiar.`,
   (P, c, a) => `Teve recuperação de ${c.red[0]}. ${P.Q} ${P.v('aprendeu', 'aprenderam')} a matéria junto com você, reclamando mais que você.`,
   (P, c, a) => `Você passou na recuperação. ${P.Q} ${P.v('disse', 'disseram')} “viu?”, e a palavra ficou no ar da cozinha até domingo.`,
   (P, c, a) => `${P.Q} ${P.v('descobriu', 'descobriram')} a recuperação pelo grupo de pais antes de você contar. A conversa foi longa.`,
@@ -470,6 +495,9 @@ const R_REP = [
   (P, c, a) => `${P.Q} ${P.v('sentou', 'sentaram')} na beira da sua cama, no escuro, e ${P.v('contou', 'contaram')} que na família não era a primeira vez. Não ${P.v('disse', 'disseram')} de quem.`,
   (P, c, a) => `${P.Q} ${P.v('guardou', 'guardaram')} o material do ano na prateleira de baixo. “Vai servir de novo”, e era sério.`,
   (P, c, a) => `${P.Q} não ${P.v('brigou', 'brigaram')}. ${P.v('Ficou', 'Ficaram')} em silêncio, o que foi muito pior.`,
+  (P, c, a) => `${P.Q} ${P.v('foi', 'foram')} conversar com a diretora e ${P.v('voltou', 'voltaram')} com o horário do ano que vem na mão. Era igual ao deste.`,
+  (P, c, a) => `Você contou na hora do jantar. ${P.Q} ${P.v('terminou', 'terminaram')} o prato, ${P.v('lavou', 'lavaram')} a louça e só então ${P.v('disse', 'disseram')}: “De novo, então.”`,
+  (P, c, a) => `${P.Q} ${P.v('comprou', 'compraram')} só a capa do caderno novo. O miolo do antigo dava para aproveitar.`,
   (P, c, a) => `${P.Q} ${P.v('prometeu', 'prometeram')} conferir o dever de casa todo santo dia no ano que vem. Você sentiu um frio na espinha.`,
   (P, c, a) => `${P.Q} ${P.v('escondeu', 'esconderam')} o boletim atrás da TV e ${P.v('virou a página bem devagar', 'fingiram que não viram')}. Ele nunca mais foi visto.`,
   (P, c, a) => (a <= 10 ? `${P.Q} te ${P.v('abraçou', 'abraçaram')} e ${P.v('disse', 'disseram')} que repetir de ano não é o fim do mundo. E ${P.v('comprou', 'compraram')} uma tabuada nova.` : `${P.Q} ${P.v('chamou', 'chamaram')} você pra uma "conversa séria" na cozinha. Durou duas horas e teve PowerBobo com gráficos.`)
@@ -495,7 +523,8 @@ const R_SUBIU = [
   (P, c, a) => `A média subiu de ${c.prev} para ${c.m}. ${P.Q} ${P.v('ligou', 'ligaram')} para um parente só para contar e ${P.v('fingiu', 'fingiram')} que era para saber da tosse dele.`
 ];
 const R_CAIU = [
-  (P, c, a) => `${P.Q} ${P.v('reparou', 'repararam')} que a média caiu de ${c.prev} para ${c.m} e ${P.v('quis', 'quiseram')} saber "o que está acontecendo". Você disse "nada". Não colou.`,
+  (P, c, a) => `${P.Q} ${P.v('reparou', 'repararam')} que a média caiu de ${c.prev} para ${c.m} e ${P.v('quis', 'quiseram')} saber "o que está acontecendo". Você disse "nada", e a palavra rendeu quarenta minutos.`,
+  (P, c, a) => `A média foi de ${c.prev} para ${c.m}. ${P.Q} ${P.v('achou', 'acharam')} que era a vista e ${P.v('marcou', 'marcaram')} uma consulta. Você enxerga muito bem.`,
   (P, c, a) => `A média foi de ${c.prev} para ${c.m}, na direção errada. ${P.Q} ${P.v('virou', 'viraram')} a folha para ver se continuava atrás.`,
   (P, c, a) => `De ${c.prev} para ${c.m}. ${P.Q} não ${P.v('gritou', 'gritaram')}. ${P.v('Puxou', 'Puxaram')} uma cadeira, o que é bem mais demorado.`,
   (P, c, a) => `A média caiu de ${c.prev} para ${c.m}. Você explicou que a escola inteira caiu. ${P.Q} ${P.v('ligou', 'ligaram')} para a mãe de um colega e ${P.v('conferiu', 'conferiram')}.`,  (P, c, a) => (a >= 12 ? `A média despencou de ${c.prev} para ${c.m}. ${P.Q} ${P.v('confiscou', 'confiscaram')} o celular "até segunda ordem". A segunda ordem nunca tem data.` : `A média caiu de ${c.prev} para ${c.m}. ${P.Q} ${P.v('trocou', 'trocaram')} o desenho da tarde por meia hora de lição. Todo santo dia.`),
@@ -508,6 +537,7 @@ const falaPais = (G, b, c, kind) => {
   const arr = { top: R_TOP, bom: R_BOM, ok: R_OK, rec: R_REC, cc: R_CC, ccx: R_CCX, rep: R_REP, first: R_FIRST, subiu: R_SUBIU, caiu: R_CAIU }[kind];
   if (!arr) return;
   const t = B.freshPick('bl_r_' + (kind === 'ccx' ? 'cc' : kind), arr)(P, c, a);
+  if (t && /mesa que balançava/.test(t)) G.flags.bl_mesa = c.ser;
   if (t) B.log(t, kind === 'top' || kind === 'first' || kind === 'subiu' ? 'good' : kind === 'rep' || kind === 'cc' || kind === 'ccx' ? 'bad' : '', { com: /^📋/ });
 };
 
@@ -702,7 +732,7 @@ B.ev({
     let t = B.pick([
       `O boletim do ${c.ser} chegou com vermelho em ${lst}. A prova de recuperação é na segunda semana das férias.`,
       `Você ficou de recuperação em ${lst}. Enquanto a turma planeja as férias, você planeja como sobreviver à prova.`,
-      `Recuperação em ${lst}. A escola mandou uma apostila grossa e um bilhete: "Boas férias!". Ironia pura.`
+      `Recuperação em ${lst}. A escola mandou uma apostila grossa e um bilhete: "Boas férias!", com uma carinha sorrindo.`
     ]);
     const H = nome(c.hat), F = nome(c.fav);
     if (c.ms.includes(c.hat)) t += ' ' + B.pick([`Logo ${H}, a matéria que você mais odeia. Era previsível.`, `E ${H} não ia perder a chance de aparecer, claro.`, `${H} de novo. A rivalidade continua.`]);
@@ -779,7 +809,7 @@ B.ev({
       if (!r) return 'A recuperação já estava resolvida.';
       if (r.ok) { B.stat('karma', -3); B.stat('hap', 2); return B.pick([
         a < 13 ? `Você escreveu a matéria inteira na borracha, em letra de formiga. Passou com ${r.n}. A borracha foi aposentada com honras.` : `A cola estava escondida na etiqueta da garrafinha d'água. Passou com ${r.n}, e a professora ainda elogiou sua hidratação.`,
-        `Você colou do colega da frente, que sabia menos que você. Mesmo assim, passou com ${r.n}. Mistérios da educação.`
+        `Você colou do colega da frente, que sabia menos que você. Mesmo assim, você passou com ${r.n}. Ele, não.`
       ]); }
       B.stat('karma', -4); B.stat('hap', -5);
       const P = PAIS(); if (P) P.ps.forEach(q => B.bond(q, -6));
@@ -843,7 +873,7 @@ B.ev({
     return { t: B.freshPick('bl_oly', [
       () => `Medalha de ${mt} ${naO(c.k)}${nomeO}! A diretora anunciou no microfone do pátio, que chiou tanto que metade da escola entendeu "medalha de prato". ${OLY_X[c.k]}`,
       () => `Você levou ${mt} ${naO(c.k)}${nomeO}. ${P ? `Na volta, ${P.q} já ${P.v('tinha', 'tinham')} mandado fazer um quadro com moldura dourada.` : 'Na volta, a escola já tinha mandado fazer um quadro com moldura dourada.'} ${OLY_X[c.k]}`,
-      () => `Medalha de ${mt} ${naO(c.k)}${nomeO}. A cerimônia teve três horas de discurso e pão de queijo frio no intervalo. Valeu cada minuto. ${OLY_X[c.k]}`,
+      () => `Medalha de ${mt} ${naO(c.k)}${nomeO}. A cerimônia teve três horas de discurso e pão de queijo frio no intervalo. Você foi para o pódio com a marca da cadeira no rosto. ${OLY_X[c.k]}`,
       () => `${B.cap(curto)}: medalha de ${mt}! O ${nf(cur(G) ? cur(G).n[subs(cur(G).c[0]).indexOf(c.k)] : 100)} no boletim não era sorte. ${OLY_X[c.k]}`
     ])(), c: 'good' };
   }
@@ -879,22 +909,22 @@ const FAV_X = {
   ing: ['Você assistiu a um desenho inteiro em {M} sem legenda e entendeu quase tudo. Quase.', 'Você traduziu a letra de uma música em {M} e descobriu que ela era sobre um sanduíche. Sua matéria favorita revelando verdades.'],
   art: ['Seu desenho foi parar no mural da escola, entre um cartaz contra a dengue e o cardápio da merenda. Artes é a sua matéria.', 'Você fez uma escultura de massinha tão boa que a professora de Artes guardou "pra exposição". Ninguém nunca mais viu a escultura.'],
   edf: [() => `Na Educação Física você foi ${gg('o primeiro escolhido', 'a primeira escolhida')} pro time. Sensação de poder absoluto.`, 'Você ganhou a corrida do saco na gincana e desfilou com a medalha de papelão a semana inteira.'],
-  fis: ['Você calculou a velocidade do ônibus escolar só de olhar pela janela. Física virou o seu superpoder.'],
-  qui: ['Na aula de Química, seu experimento mudou de cor exatamente como no livro. Você quase chorou de emoção.'],
-  bio: ['Você dissecou uma flor na aula de Biologia com a precisão de um cirurgião. A flor não reclamou.']
+  fis: ['Você calculou a velocidade do ônibus escolar só de olhar pela janela. Física virou o seu superpoder.', 'Você explicou em casa por que o pão cai com a manteiga para baixo. Derrubaram seis para conferir.'],
+  qui: ['Na aula de Química, seu experimento mudou de cor exatamente como no livro. Você quase chorou de emoção.', 'Você leu o rótulo do xampu inteiro e reconheceu três palavras. A professora de Química reconheceu quatro.'],
+  bio: ['Você dissecou uma flor na aula de Biologia com a precisão de um cirurgião. A flor não reclamou.', 'Você passou o recreio acompanhando uma lagarta atravessar o pátio. Bateu o sinal, e as duas partes se atrasaram.']
 };
 const ODIO_X = {
   por: ['Você descobriu que existe "oração subordinada substantiva". Agora a palavra "subordinada" te persegue nos pesadelos.', 'A redação pedia 30 linhas. Você escreveu 12, com a letra bem grande.'],
   mat: ['Na aula de Matemática, você perguntou "quando é que eu vou usar isso na vida?". A resposta foi "na prova de sexta".', 'Você contou nos dedos durante a prova de Matemática. Os dedos acabaram antes da conta.'],
-  cie: ['Na aula de Ciências, a experiência do seu grupo não deu em nada. Só borbulhou e desistiu, igualzinho a você.'],
-  his: ['Você confundiu duas guerras na prova de História. A professora escreveu "cadê a cronologia?!" em vermelho.'],
-  geo: ['Você colocou um rio da América do Sul no meio da Europa na prova de Geografia. A professora deu meio ponto pela ousadia.'],
-  ing: ['Na apresentação de {M}, você leu o texto com sotaque de novela. A turma aplaudiu; a professora, não.'],
-  art: ['A professora de Artes pediu um autorretrato. O seu saiu tão esquisito que a turma achou que era o diretor.'],
+  cie: ['Na aula de Ciências, a experiência do seu grupo não deu em nada. Só borbulhou e desistiu, igualzinho a você.', 'O vulcão de bicarbonato do seu grupo entrou em erupção na mochila, a caminho da escola. A nota foi pelo relato.'],
+  his: ['Você confundiu duas guerras na prova de História. A professora escreveu "cadê a cronologia?!" em vermelho.', 'Na prova de História, você escreveu que o rei “fez o que pôde”. A professora circulou a frase e pôs um ponto de interrogação do tamanho do rei.'],
+  geo: ['Você colocou um rio da América do Sul no meio da Europa na prova de Geografia. A professora deu meio ponto pela ousadia.', 'O mapa da sala estava de cabeça para baixo desde março. A sua prova de Geografia também.'],
+  ing: ['Na apresentação de {M}, você leu o texto com sotaque de novela. A turma aplaudiu; a professora, não.', 'O trabalho de {M} pedia para contar o seu fim de semana. Você só sabia dizer que a caneta está em cima da mesa. No seu fim de semana, a caneta ficou em cima da mesa.'],
+  art: ['A professora de Artes pediu um autorretrato. O seu saiu tão esquisito que a turma achou que era o diretor.', 'Na aula de Artes, a sua girafa de argila perdeu o pescoço no forno. Foi exposta como tartaruga.'],
   edf: [() => `Na Educação Física, você foi ${gg('o último escolhido', 'a última escolhida')} pro time de novo. Ficou no gol e levou sete. Um deles de calcanhar.`, 'Você inventou uma dor no joelho pra fugir da Educação Física. O joelho mudou de lado no meio da semana.'],
-  fis: ['Você não entende por que o carrinho da questão de Física está sempre a 60 km/h constantes. Ninguém dirige assim.'],
-  qui: ['A tabela periódica te encara da parede da sala de Química. Você encara de volta. Ela ganha.'],
-  bio: ['Na aula de Biologia, a palavra "mitocôndria" apareceu 40 vezes. Você ainda não sabe o que ela faz.']
+  fis: ['Você não entende por que o carrinho da questão de Física está sempre a 60 km/h constantes. Ninguém dirige assim.', 'A questão de Física mandava desprezar o atrito. Você desprezou a questão inteira.'],
+  qui: ['A tabela periódica te encara da parede da sala de Química. Você encara de volta. Ela ganha.', 'Na experiência de Química, era para ficar azul. Ficou marrom, e a professora abriu as janelas sem dizer nada.'],
+  bio: ['Na aula de Biologia, a palavra "mitocôndria" apareceu 40 vezes. Você ainda não sabe o que ela faz.', 'Na prova de Biologia, você desenhou a célula com porta e janela. Ganhou meio ponto pela reforma.']
 };
 const linha = (arr, k) => { const x = B.pick(arr); return (typeof x === 'function' ? x() : x).replace(/\{M\}/g, nome(k)); };
 B.ev({

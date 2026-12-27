@@ -22,13 +22,13 @@ const eleicao = G => G.year % 2 === 0;
 const tem = x => B.cash() >= x;
 const rico = () => B.cash() >= P(500000);
 const pobre = () => B.cash() < P(1000);
-const mae = () => B.npcs('mae')[0];
+const mae = () => B.npcs('mae').find(p => !p.away);
 const pai = () => B.npcs('pai').find(p => !p.away);
 const filhoEntre = (a, b) => { const ks = B.kids().filter(k => k.age >= a && k.age <= b); return ks.length ? B.pick(ks) : null; };
 const netos = () => B.npcs('neto');
 const adultos = () => { const ps = B.parents().filter(p => !p.away); return ps.length > 1 ? 'Seus pais' : ps.length ? `${seu(ps[0])} ${B.relName(ps[0]).toLowerCase()}`.replace(/^./, m => m.toUpperCase()) : 'Sua família'; };
 // quem ajuda o filho pequeno a preparar a surpresa: "do pai", "da namorada", "da avó"...
-const ajudante = () => { const p = B.partner(); if (p) return `de ${B.first(p)}`; return B.npcs('mae').length ? 'da avó' : 'da família'; };
+const ajudante = () => { const p = B.partner(); if (p) return `de ${B.first(p)}`; return mae() ? 'da avó' : 'da família'; };
 const familia = () => B.npcs(['mae', 'pai', 'irmao', 'avo']).filter(p => !p.away);
 const bondAll = (list, d) => list.forEach(p => B.bond(p, d));
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp((j.perf == null ? 50 : j.perf) + d); };
@@ -200,7 +200,7 @@ H({ ...NATAL, id: 'hol_natal_firma', min: 18, max: 65, p: 0.04, icon: '🥂', ti
       return 'Você comeu três espetinhos, levou um pedaço de bolo pra viagem e sumiu antes do discurso de 40 minutos do diretor.'; } },
     { t: 'Dançar até fecharem o salão', fx: () => { S('hap', 6);
       if (B.chance(0.3)) { perf(-3); return ruim('Você dançou em cima da cadeira. Na segunda-feira, o RH te chamou para "um cafezinho".'); }
-      perf(2); return ok('Você dançou com o pessoal do financeiro, do RH e da limpeza. Virou a pessoa mais querida da empresa.'); } }
+      perf(2); return ok('Você dançou com o pessoal do financeiro, do RH e da limpeza. Na segunda, o seu reembolso saiu em uma hora.'); } }
   ]
 });
 
@@ -413,7 +413,7 @@ H({ ...CARN, id: 'hol_carn_escola', min: 16, max: 75, p: 0.025, icon: '🥁', ti
       if (L(0.35)) { B.memory('Desfilou na escola campeã do Carnaval', '🏆'); return ok(`A escola foi campeã! Você chorou na apuração, abraçad${o()} a desconhecidos fantasiados de queijo minas.`); }
       return 'A escola ficou em sétimo lugar, mas você sambou como se ela fosse campeã e apareceu na TV por dois segundos inteiros.'; } },
     { t: 'Subir num carro alegórico', fx: () => {
-      if (L(0.6)) { S('hap', 12); return ok('Lá de cima do carro alegórico, você acenou pra 70 mil pessoas como se fosse da realeza. Inesquecível.'); }
+      if (L(0.6)) { S('hap', 12); return ok('Lá de cima do carro alegórico, você acenou pra 70 mil pessoas. Uma acenou de volta com as duas mãos: era a sua tia, que nunca tinha dito que ia.'); }
       S('hap', 4); return `O carro alegórico quebrou no meio da avenida e você passou 20 minutos parad${o()} lá em cima, acenando, enquanto 40 pessoas empurravam.`; } },
     { t: 'Assistir da arquibancada', fx: () => { S('hap', 4);
       return 'Você viu tudo da arquibancada, cantou o samba-enredo inteiro e no dia seguinte não tinha voz nem pra pedir pão na padaria.'; } }
@@ -536,7 +536,7 @@ H({ ...JUN, id: 'hol_junina_arraia', min: 18, max: 65, p: 0.035, icon: '🌽', t
     : 'A rua vai fechar com cavalete pra fazer arraiá e falta gente pra quadrilha. A vizinha que organiza tudo já colocou seu nome na lista sem perguntar.',
   choices: [
     { t: 'Dançar a quadrilha', fx: (G, c) => { B.skill('danca', 3);
-      if (L(0.45 + B.skill('danca') / 200)) { S('hap', 6); return ok(`Anarriê! Balancê! Você não errou um passo e ainda puxou o "olha a chuva!". ${c && c.pr ? 'A síndica' : 'A organizadora'} te promoveu a marcador oficial.`); }
+      if (L(0.45 + B.skill('danca') / 200)) { S('hap', 6); return ok(`Anarriê! Balancê! Você não errou um passo e ainda puxou o "olha a chuva!". ${c && c.pr ? 'A síndica' : 'A organizadora'} te promoveu a ${B.g('marcador', 'marcadora')} oficial.`); }
       S('hap', 3); return 'Você foi pro lado errado no "caminho da roça" e derrubou três casais. Foi o momento mais aplaudido da festa.'; } },
     { t: () => `Ser ${B.g('o noivo', 'a noiva')} do casamento caipira`, fx: (G, c) => { S('hap', 5);
       return c && c.pr ? `Casamento caipira completo: o padre era o porteiro, a delegada era a síndica e ${B.g('a noiva', 'o noivo')} era alguém do 302 que você nunca tinha visto. Foi lindo.`

@@ -525,7 +525,7 @@ const openChoices = (G, cap) => {
   }
   if (abroad(G)) ch.push({ t: 'Pedir pra turma guardar a sua parte', fx: () => { B.stat('hap', 2); return `A turma guardou ${itemNp(G, cap)} numa caixa de sapato com o seu nome, esperando a sua próxima visita.`; } });
   else ch.push({ t: 'Levar a lembrança pra casa', fx: () => { B.stat('hap', 2); return `Você levou ${itemNp(G, cap)} pra casa e guardou na gaveta das coisas importantes. Do lado dos boletos.`; } });
-  ch.push({ t: 'Postar a foto da turma no Bobogram', fx: () => { B.followers(B.rand(5, 40)); B.stat('hap', 2); return 'A foto da turma, toda grisalha e sorridente em volta de uma lata enferrujada, bombou no grupo da escola. Alguém comentou: "vocês continuam bagunceiros".'; } });
+  ch.push({ t: 'Postar a foto da turma no Bobogram', fx: () => { B.followers(B.rand(5, 40)); B.stat('hap', 2); return `A foto da turma, ${G.me.age >= 55 ? 'toda grisalha e sorridente' : G.me.age >= 43 ? 'metade grisalha, metade careca e toda sorridente' : 'de barriga encolhida e sorriso de fora a fora'}, em volta de uma lata enferrujada, bombou no grupo da escola. Alguém comentou: "quem é a pessoa da ponta?". Era você.`; } });
   return ch.slice(0, 3);
 };
 const openCap = G => {

@@ -321,7 +321,7 @@ auto({ id: 'if_palavra', min: 1, max: 2, icon: '🗣️',
     S('hap', 3);
     let t;
     if (x.k === 'mae') {
-      if (maes.length >= 2) t = `Sua primeira palavra foi “${w}”, dita olhando pra ${F(maes[0])} e depois pra ${F(maes[1])}. Empate técnico: as duas comemoraram como se tivessem ganhado.`;
+      if (maes.length >= 2) t = `Sua primeira palavra foi “${w}”, dita olhando pra ${F(maes[0])} e depois pra ${F(maes[1])}. As duas comemoraram ao mesmo tempo, e até hoje cada uma conta essa história com um final diferente.`;
       else t = `Sua primeira palavra foi “${w}”. ` + fresh('palM', [
         `${cap(quem(maes[0]))} estava trocando sua fralda e pediu bis durante três dias.${pai ? ` ${cap(quem(pai))} jura que, na véspera, ouviu um “${PAL[lang(G)] ? PAL[lang(G)].pai : 'papá'}”. Não há testemunhas.` : ''}`,
         `${cap(quem(maes[0]))} pediu silêncio na casa inteira para ouvir de novo. A segunda veio quarenta minutos depois, e foi para a geladeira.`,
@@ -352,11 +352,11 @@ auto({ id: 'if_palavra', min: 1, max: 2, icon: '🗣️',
     } else if (x.k === 'longa') {
       t = `Você pulou a fase do “${PAL[lang(G)] ? PAL[lang(G)].mae : 'mamã'}” e estreou com “${w}”, inteirinha e sem errar sílaba. ${QuemOu(G, c.r)} foi pesquisar se isso é normal.`;
     } else if (x.k === 'gol') {
-      t = 'Sua primeira palavra foi “gol”, gritada junto com a TV num domingo à tarde. A sala inteira gritou de volta, e você entendeu que tinha descoberto algo poderoso.';
+      t = 'Sua primeira palavra foi “gol”, gritada junto com a TV num domingo à tarde. A sala inteira gritou de volta. Você repetiu no intervalo, e ninguém gritou.';
     } else if (x.k === 'que') {
       t = 'Sua primeira palavra foi “qué”, apontando para tudo que viu no mercado. Ainda falta aprender o “não pode”.';
     } else if (x.k === 'coco') {
-      t = `Sua primeira palavra foi “cocô”, anunciada no meio do almoço de domingo. ${QuemOu(G, c.r)} ficou entre o orgulho e a vergonha.`;
+      t = `Sua primeira palavra foi “cocô”, anunciada no meio do almoço de domingo. ${QuemOu(G, c.r)} bateu palma antes de entender que era um aviso.`;
     } else if (x.k === 'oi') {
       t = 'Sua primeira palavra foi “oi”, distribuída para cada pessoa na fila da padaria. Saiu de lá com dois pães de queijo de presente.';
     } else if (x.k === 'coroa') {
@@ -384,13 +384,15 @@ auto({ id: 'if_passos', min: 1, max: 2, icon: '👣',
     let t;
     if (ry(G)) t = fresh('passos_ry', [
       `Você deu os primeiros passos no tapete do salão nobre, diante de três babás, dois guardas e um fotógrafo oficial. A foto saiu na primeira página do jornal do reino.`,
-      `Seus primeiros passos foram em direção ao trono. O conselho real achou simbólico; você só queria a almofada de veludo.`
+      `Seus primeiros passos foram em direção ao trono. O conselho real achou simbólico; você só queria a almofada de veludo.`,
+      `Você deu os primeiros passos segurando a ponta de um manto que não era seu. Quem ia dentro do manto só percebeu no fim do corredor.`,
+      `Seus primeiros passos duraram quatro metros e um candelabro. O candelabro era do século dezoito.`
     ]);
     else t = fresh('passos', [
       r && `Você soltou a mão do sofá e deu quatro passos até ${quem(r)}, que filmou tudo tremendo e mandou o vídeo pra todo mundo que tem no celular.`,
       c.v && `Seus primeiros passos foram na casa ${gp(c.v, 'do seu avô', 'da sua avó')} ${F(c.v)}, em direção à lata de biscoito. ${Ele(c.v)} diz que foi por ${ele(c.v)}. Foi pelo biscoito.`,
       c.d && `Você deu os primeiros passos correndo atrás de ${F(c.d)}, que fugiu apavorad${gp(c.d, 'o', 'a')} pra debaixo da mesa. Desde então, ${ele(c.d)} dorme com um olho aberto.`,
-      c.pel && `Você deu os primeiros passos pra resgatar ${pelNome(c.pel)}, que tinha ficado em cima da poltrona. Missão cumprida, plateia em pé.`,
+      c.pel && `Você deu os primeiros passos pra resgatar ${pelNome(c.pel)}, que tinha ficado em cima da poltrona. No meio do caminho, sentou para pensar, levantou e terminou o serviço.`,
       'Ninguém viu seus primeiros passos: te acharam de pé, sozinh' + o() + ', na frente da geladeira aberta, como quem sempre andou.',
       `Você deu seus primeiros passos ${r ? 'bem na hora em que ' + quem(r) + ' foi buscar o celular pra filmar' : 'quando ninguém estava olhando'}. Repetiu no dia seguinte, pra câmera, cobrando aplauso.`,
       `Você deu três passos, parou, olhou o chão como quem confere um serviço e deu mais dois.`,
@@ -419,7 +421,7 @@ auto({ id: 'if_cabelo', min: 1, max: 3, icon: '💇',
     if (ry(G)) Ln.push('Seu primeiro corte de cabelo foi feito pelo cabeleireiro da corte, que trouxe três assistentes, um pente de prata e um soro de calmante pra ele mesmo. Um cachinho foi guardado no cofre do palácio.');
     else {
       if (rico(G)) Ln.push(`Primeiro corte de cabelo num salão infantil com cadeira em forma de carro de corrida e desenho passando na TV. Você saiu de cabelo novo e com uma crise: queria levar a cadeira.`);
-      if (pobre(G) || (c.v && !rico(G))) Ln.push(`Seu primeiro corte foi na varanda, com a tesoura da cozinha, ${c.v ? quem(c.v) : quemOu(G, r)} segurando seu queixo e um pirulito como anestesia. Ficou torto, mas ficou com amor.`);
+      if (pobre(G) || (c.v && !rico(G))) Ln.push(`Seu primeiro corte foi na varanda, com a tesoura da cozinha, ${c.v ? quem(c.v) : quemOu(G, r)} segurando seu queixo e um pirulito como anestesia. Ficou torto. Para acertar, cortaram do outro lado, e aí ficou torto para lá.`);
       if (br(G)) Ln.push(`Primeiro corte de cabelo ${g('na barbearia do', 'no salão da')} ${c.b}. Você chorou do começo ao fim, mas parou na hora do espelho: ${g('gostou do galã', 'gostou da moça')} que viu lá.`);
       Ln.push(`No seu primeiro corte de cabelo, você ficou tão quiet${o()} que ${quemOu(G, r)} desconfiou que tinha algo errado. Não tinha: você estava hipnotizad${o()} pelo barulho da máquina.`);
     }
@@ -537,8 +539,11 @@ auto({ id: 'if_medo', min: 3, max: 5, icon: '🌙',
     const r = c.r;
     const L = [
       ry(G) && 'Você entrou na fase do medo do escuro e exigiu um guarda real na porta do quarto. Ganhou dois, uma lanterna de prata e um relatório de ronda toda manhã.',
-      `Chegou a fase do medo do escuro: a luz do corredor passou a ficar acesa a noite inteira e ${quemOu(G, r)} inventou o “spray antimonstro”, uma garrafinha de água com rótulo desenhado à mão. Eficácia comprovada.`,
+      `Chegou a fase do medo do escuro: a luz do corredor passou a ficar acesa a noite inteira e ${quemOu(G, r)} inventou o “spray antimonstro”, uma garrafinha de água com rótulo desenhado à mão. Quando acabou, a água da torneira não serviu: tinha que ser do frasco.`,
       `Toda noite, ${quemOu(G, r)} faz uma vistoria oficial no armário, atrás da cortina e embaixo da cama. Você assina o laudo com um rabisco e só então fecha o olho.`,
+      `Você explicou que não tinha medo do escuro, só do que ficava nele. ${QuemOu(G, r)} trocou a lâmpada e não soube o que responder.`,
+      `O monstro do seu quarto era um roupão pendurado atrás da porta. ${QuemOu(G, r)} levou o roupão embora, e você passou a noite querendo saber para onde ele tinha ido.`,
+      'Na fase do medo do escuro, você dormia com o sapato do lado da cama, para o caso de precisar sair correndo. Os pés estavam sempre trocados.',
       c.pel && `Na fase do medo do escuro, você só dormia com o abajur de estrelinhas aceso e com ${pelNome(c.pel)} de sentinela, virad${pelO(c.pel)} pra porta.`
     ];
     return fresh('medo', L);
@@ -556,7 +561,9 @@ auto({ id: 'if_amigo', min: 3, max: 5, icon: '🎩',
     const L = [
       `Você ganhou ${a.g === 'f' ? 'uma amiga imaginária' : 'um amigo imaginário'}: ${a.n}, que ${a.d}. A família agora deixa uma cadeira vaga no almoço e pede licença antes de sentar no sofá.`,
       `Apareceu na sua vida ${a.n}, ${amiTxt(a)}, que ${a.d}. ${QuemOu(G, c.r)} descobriu que funciona dizer “${a.n} já comeu a salada ${a.g === 'f' ? 'dela' : 'dele'}”. Às vezes.`,
-      `${a.n}, ${amiTxt(a)} (que ${a.d}), passou a levar a culpa de tudo: o copo quebrado, o rabisco no sofá e o sumiço do controle remoto.`
+      `${a.n}, ${amiTxt(a)} (que ${a.d}), passou a levar a culpa de tudo: o copo quebrado, o rabisco no sofá e o sumiço do controle remoto.`,
+      `Você apresentou ${a.n}, ${amiTxt(a)}, que ${a.d}. ${QuemOu(G, c.r)} estendeu a mão para cumprimentar, e você avisou que era do outro lado.`,
+      !rico(G) && !ry(G) && `No ônibus, você guardou lugar para ${a.n}, ${amiTxt(a)}, que ${a.d}. Um senhor perguntou se podia sentar, ouviu a explicação inteira e foi em pé.`
     ];
     S('hap', 2);
     return fresh('ami', L);
@@ -567,11 +574,15 @@ auto({ id: 'if_amigo_tchau', min: 6, max: 8, p: 0.3, icon: '👋',
   fx: G => {
     const a = inf(G).ami; a.x = idade(G);
     const ele2 = a.g === 'f' ? 'ela' : 'ele';
-    return fresh('amitchau', [
+    const t = fresh('amitchau', [
       `${a.n}, ${amiTxt(a)}, avisou que ia se mudar pra Marte. Você ajudou a fazer a mala invisível e deu tchau no portão. Depois disso, ${ele2} nunca mais apareceu. Pelo menos, por enquanto.`,
       `Um dia, ${a.n} simplesmente não veio mais. Você disse pra família que ${ele2} foi fazer faculdade de dinossauro e que um dia volta. Ninguém teve coragem de duvidar.`,
-      `${a.n} se despediu num domingo: disse que tinha outra criança precisando ${a.g === 'f' ? 'dela' : 'dele'}. Você emprestou a sua lanterna pra viagem.`
+      `${a.n} se despediu num domingo: disse que tinha outra criança precisando ${a.g === 'f' ? 'dela' : 'dele'}. Você emprestou a sua lanterna pra viagem.`,
+      `${a.n}, ${amiTxt(a)}, passou a vir só aos domingos, depois só quando chovia. Na última vez, você estava ocupad${o()} e pediu para voltar mais tarde.`,
+      `Mudaram o sofá de lugar, e ${a.n} não achou mais a cadeira. Você deixou um bilhete na parede, na altura dos olhos ${a.g === 'f' ? 'dela' : 'dele'}.`
     ]);
+    if (/lanterna/.test(t)) G.flags.if_lant = a.n;
+    return t;
   }
 });
 
@@ -585,7 +596,7 @@ auto({ id: 'if_porque', min: 3, max: 5, icon: '❓',
     const r = c.r, Q = QuemOu(G, r), e = eleOu(r);
     const L = [
       `Fase do “por quê?”: por que o céu é azul, por que o cachorro não fala, por que a lua segue o carro. ${Q} respondeu com paciência até a décima pergunta, com ciência até a vigésima e, na trigésima, com o clássico “porque sim”.`,
-      `Você perguntou “por quê?” tantas vezes que ${quemOu(G, r)} começou a responder com outra pergunta. Você respondeu “por quê?”. Xeque-mate.`,
+      `Você perguntou “por quê?” tantas vezes que ${quemOu(G, r)} começou a responder com outra pergunta. Você respondeu “por quê?”. O arroz queimou no meio da conversa, e você quis saber por quê.`,
       r && `Na fase do “por quê?”, você perguntou ${praOu(G, r)} por que as pessoas ficam velhinhas. ${cap(e)} ficou um tempão em silêncio e, no fim, te deu um abraço comprido. Você achou a resposta boa.`,
       r && `Você perguntou, bem alto, na fila do banco, por que a moça da frente tinha cabelo azul. A moça riu. ${Quem(r)} quis sumir.`,
       tr(G, 'genio') && `Você emendou um “por quê?” no outro até chegar à origem do universo. ${Q} desistiu e comprou uma enciclopédia infantil. Você ainda não sabe ler, mas decorou as figuras.`
@@ -631,7 +642,7 @@ auto({ id: 'if_avo', min: 2, max: 6, p: 0.2, once: false, icon: '🪄',
       masc && `${Quem(v)} te ensinou a fazer barquinho de papel e a soltar na enxurrada. A frota já tem doze barcos, e nenhum voltou pra contar a história.`,
       masc && `${Quem(v)} te carrega no ombro pra ver a banda passar na praça. Lá de cima, você se sente ${g('o rei', 'a rainha')} do mundo e acena pra todo mundo.`,
       br(G) && !masc && `${Quem(v)} contou a história do Saci que mora no fundo do quintal. Desde então, você deixa uma meia velha na janela, de oferenda, pra ele não pegar a sua.`,
-      `Na casa ${gp(v, 'do seu avô', 'da sua avó')} ${F(v)}, a lei é outra: pode pular no sofá, almoçar a sobremesa e dormir depois das nove. Em casa, você tentou citar essa jurisprudência. Não colou.`
+      `Na casa ${gp(v, 'do seu avô', 'da sua avó')} ${F(v)}, a lei é outra: pode pular no sofá, almoçar a sobremesa e dormir depois das nove. Em casa, você tentou citar essa jurisprudência. O recurso foi negado na porta do quarto, às oito e meia.`
     ];
     return { t: fresh('avo', L), c: 'good' };
   }
@@ -654,7 +665,8 @@ auto({ id: 'if_creche', min: 3, max: 4, icon: '🎒',
     const L = [
       ry(G) && `Semana de adaptação ${escolaNa(G)}, com dois seguranças de terno na porta da sala, que também precisaram se adaptar. No terceiro dia você já dividia a massinha com ${amg}; os seguranças ainda não.`,
       `Semana de adaptação ${escolaNa(G)}: no primeiro dia, você chorou agarrad${o()} no portão; no terceiro, entrou correndo e nem deu tchau. Quem chorou na volta pra casa foi ${quemOu(G, r)}. No fim da semana, ${amg} já era ${parc} de balanço.`,
-      `Na adaptação, ${tia} te pegou no colo e você ficou berrando “quero ir embora” até ver a caixa de massinha. No fim da semana, ${amg} já era ${parc} de massinha e de soneca.`,
+      `Na adaptação, ${tia} te pegou no colo e você ficou berrando “quero ir embora” até ver a caixa de massinha. Na sexta, quem chorou foi ${amg}, e você ofereceu a massinha.`,
+      `Na adaptação ${escolaNa(G)}, cada criança tinha um gancho com um desenho. O seu era um guarda-chuva, e você defendeu o guarda-chuva a semana inteira. ${cap(amg)} era a nuvem do gancho ao lado.`,
       c.pel && `Você levou ${pelNome(c.pel)} pra adaptação ${escolaNa(G)}. ${PelN(c.pel)} se adaptou na hora; você levou três dias e meio. No quarto, ${amg} te chamou pra brincar de trem e pronto.`
     ];
     rec(G, '🎒', 'Adaptação na creche', `Com ${tia}; ${c.ag === 'f' ? 'primeira amiguinha' : 'primeiro amiguinho'}: ${c.an}`);
@@ -740,7 +752,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     else if (pobre(G)) ab = fresh('f_pobre', [
       `Sua festa de ${anos} foi ${pd ? 'no corredor do andar' : 'no quintal'}, com mesa de plástico emprestada do bar da esquina e bexiga soprada até alguém ficar tonto.`,
       `Festa de ${anos} ${pd ? 'na sala' : 'no quintal'}: ${quemOu(G, r)} fez o bolo de madrugada, a vizinha emprestou as cadeiras e o varal virou decoração com bandeirinha.`,
-      `Sua festa de ${anos} teve cachorro-quente, refrigerante de dois litros e um bolo que ${quemOu(G, r)} decorou com confeito colorido e muita fé.`,
+      `Sua festa de ${anos} teve cachorro-quente, refrigerante de dois litros e um bolo que ${quemOu(G, r)} decorou com confeito colorido. O pacote acabou na metade, e a metade sem confeito ficou virada para a parede.`,
       `Festa de ${anos} ${pd ? 'na garagem do prédio' : 'na laje'}, com caixa de som emprestada, pipoca no saco de papel e a criançada da rua inteira, convidada ou não.`
     ]);
     else if (rico(G)) ab = fresh('f_rico', [
@@ -821,10 +833,10 @@ popup({ id: 'if_dividir', min: 2, max: 3, p: 0.3, icon: '🧸', dx: '“É meu!�
     return `${quemK} quer brincar com ${c.obj}. Estendeu a mão e ficou esperando, com cara de quem não vai desistir.`;
   },
   choices: [
-    { t: 'Dar o brinquedo', fx: (G, c) => { S('karma', 3); S('hap', 1); if (c.k) B.bond(c.k, 4); return ok(`Você deu. ${c.k ? F(c.k) : 'O menino'} brincou dois minutos e devolveu ${c.k && c.k.age <= 1 ? 'babado' : 'sem nem agradecer'}. Mesmo assim, ${quemOu(G, c.r)} te olhou como se você tivesse ganhado uma medalha.`); } },
+    { t: 'Dar o brinquedo', fx: (G, c) => { S('karma', 3); S('hap', 1); if (c.k) B.bond(c.k, 4); return ok(`Você deu. ${c.k ? F(c.k) : 'O menino'} brincou dois minutos e devolveu ${c.k && c.k.age <= 1 ? 'babado' : 'sem nem agradecer'}. Mesmo assim, ${quemOu(G, c.r)} contou para a família inteira, e a cada telefonema o brinquedo ficava mais caro.`); } },
     { t: 'Esconder atrás das costas', fx: (G, c) => { S('hap', 1); S('karma', -1); return c.pel ? `Você escondeu ${c.obj} atrás das costas e fez a cara mais inocente do mundo. Só esqueceu que a pontinha ficou aparecendo.` : `Você escondeu ${c.obj} atrás das costas e fez a cara mais inocente do mundo. O brinquedo fez barulho e te entregou.`; } },
     { t: 'Chorar até alguém resolver', fx: (G, c) => { S('hap', -1); return 'Você chorou tão alto que dois adultos vieram correndo. A negociação terminou com cada um ganhando um biscoito e ninguém com o brinquedo.'; } },
-    { t: 'Oferecer outro brinquedo no lugar', cond: (G, c) => !!c.pel, fx: (G, c) => { S('karma', 1); S('int', 1); return ok(`Você ofereceu um pato de borracha no lugar. Negócio fechado. ${cap(c.obj)} continua intocável.`); } }
+    { t: 'Oferecer outro brinquedo no lugar', cond: (G, c) => !!c.pel, fx: (G, c) => { S('karma', 1); S('int', 1); return ok(`Você ofereceu um pato de borracha no lugar. O pato foi aceito e não voltou. ${cap(c.obj)} continua intocável.`); } }
   ]
 });
 
@@ -842,7 +854,7 @@ popup({ id: 'if_vacina', min: 4, max: 5, p: 0.28, icon: '💉', title: 'Dia de v
     { t: () => `Ser ${g('corajoso', 'corajosa')} pelo adesivo`, fx: G => { S('hea', 2);
       if (B.chance(0.45 + (tr(G, 'atleta') || tr(G, 'aventureiro') ? 0.2 : 0) - (tr(G, 'ansioso') ? 0.15 : 0))) { S('hap', 3); return ok(`Você nem piscou. Saiu com o adesivo de “super ${g('corajoso', 'corajosa')}”, que ficou na camiseta até virar parte do tecido.`); }
       return `Você foi ${g('corajoso', 'corajosa')} até ver a agulha. Depois, nem tanto. Mas ganhou o adesivo mesmo assim.`; } },
-    { t: 'Se esconder embaixo da maca', fx: () => { S('hea', 2); return 'A enfermeira já conhecia esse truque: te achou em três segundos, aplicou em dois e te deu um pirulito em um.'; } },
+    { t: 'Se esconder embaixo da maca', fx: () => { S('hea', 2); return 'A enfermeira já conhecia esse truque: sentou no chão, do lado da maca, e puxou conversa. Quando você viu, já tinha tomado a vacina e estava contando do seu primo.'; } },
     { t: (G, c) => `Segurar a mão ${c.r ? deOu(G, c.r) : 'de alguém'}`, cond: (G, c) => !!c.r, fx: (G, c) => { S('hea', 2); B.bond(c.r, 4); return ok(`Você apertou a mão ${deOu(G, c.r)} com tanta força que quem precisou de adesivo foi ${ele(c.r)}.`); } }
   ]
 });
@@ -865,16 +877,16 @@ popup({ id: 'if_dente_leite', min: 6, max: 7, icon: '🦷', title: 'Dente de lei
       inf(G).m.dl = idade(G); const v = valorFada(G); B.money(v); S('hap', 4);
       rec(G, '🦷', 'Primeiro dente de leite', `${cap(fadaNome(G))} deixou ${R$(v)}`);
       const f = fadaNome(G);
-      if (c.r && B.chance(0.4)) return ok(`De madrugada, você acordou e pegou ${quem(c.r)} de pijama saindo do quarto com ${R$(v)} na mão. ${Ele(c.r)} explicou que ${f} pediu ajuda com as entregas. Faz sentido.`);
+      if (c.r && B.chance(0.4)) return ok(`De madrugada, você acordou e pegou ${quem(c.r)} de pijama saindo do quarto com ${R$(v)} na mão. ${Ele(c.r)} explicou que ${f} pediu ajuda com as entregas. Você quis saber quanto pagavam por noite.`);
       if (ry(G)) return ok(`${cap(f)} real deixou ${R$(v)} e um bilhete com o selo do palácio. O dente foi para o museu da família.`);
-      return ok(`${cap(f)} deixou ${R$(v)} debaixo do seu travesseiro${G.cls === 'pobre' ? ', em moedinhas' : ''}. Você guardou o dinheiro e a certeza de que o mundo é mágico.`); } },
+      return ok(`${cap(f)} deixou ${R$(v)} debaixo do seu travesseiro${G.cls === 'pobre' ? ', em moedinhas' : ''}. Você contou os dentes que faltavam cair e fez um orçamento.`); } },
     { t: G => (br(G) ? 'Jogar no telhado (“Mourão, mourão!”)' : 'Jogar no telhado, como manda a tradição daqui'), cond: G => telhado(G), fx: G => {
       inf(G).m.dl = idade(G); S('hap', 3);
       rec(G, '🦷', 'Primeiro dente de leite', 'Jogado no telhado');
       if (br(G)) return ok('Você jogou o dente no telhado gritando “Mourão, mourão, toma teu dente podre e me dá um são!”. O dente novo veio meio torto, mas veio.');
       return ok('Você jogou o dente no telhado, como fazem as crianças daqui, pra que o novo nasça forte e reto. Os vizinhos aplaudiram da janela.'); } },
     { t: 'Guardar numa caixinha de tesouros', fx: G => {
-      const s = inf(G); s.m.dl = idade(G); s.cx = 1; S('hap', 2);
+      const s = inf(G); s.m.dl = idade(G); s.cx = 1; G.flags.if_cx = 1; S('hap', 2);
       rec(G, '🦷', 'Primeiro dente de leite', 'Guardado na caixinha de tesouros');
       return 'Você guardou o dente numa caixinha de fósforo, junto com uma pedra bonita, uma tampinha e uma bolinha de gude. É o seu cofre de tesouros.'; } }
   ]
@@ -939,7 +951,7 @@ auto({ id: 'if_filho_marco', min: 14, max: 99, once: false, free: true, any: tru
       let t;
       if (x.k === 'eu') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, olhando pra você. ${preso ? 'Você leu a carta umas vinte vezes.' : fresh('kpalE', [`Você chorou, gravou e mostrou pra todo mundo que cruzou seu caminho${opV ? `. ${F(opV)} pediu recontagem` : ''}.`, 'Você perguntou “o quê?”, de susto, e perdeu o bis.', `Você pediu para repetir, e ${k.first} repetiu para o abajur.`, 'Você respondeu “presente”.'])}`;
       else if (x.k === 'op') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, pra ${F(opV)}. Você perdeu a aposta e está pagando em fraldas trocadas.`;
-      else if (x.k === 'ambos') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, e serviu pra vocês ${B.gpar(opV, 'dois', 'duas')}. Empate técnico, comemoração em dobro.`;
+      else if (x.k === 'ambos') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, e serviu pra vocês ${B.gpar(opV, 'dois', 'duas')}. Gravaram de novo para a câmera, e aí saiu “água”.`;
       else if (x.k === 'sib') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, chamando ${gp(sib, 'o irmão', 'a irmã')} ${sib.first}. ${sib.first} ficou se achando por uma semana.`;
       else if (x.k === 'dog') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, pra ${F(dog)}. Você e o resto da casa ficaram em segundo lugar.`;
       else if (x.k === 'nao') t = `${via}${Fil} ${k.first} disse a primeira palavra: “${x.w}”, recusando a papinha. Você reconheceu o tom: é o seu.`;
@@ -992,7 +1004,11 @@ auto({ id: 'if_pel_filho', min: 18, max: 55, p: 0.3, free: true, icon: '🧸',
     k.ifPel = { t: p.t, a: p.a, n: p.n, e: p.e };
     B.bond(k, 3); S('hap', 4);
     B.memory(`${PelN(p)} passou para o berço de ${k.first}`, '🧸', k.id);
-    return { t: `Você tirou ${pelNome(p)} do fundo do armário (careca, desbotad${pelO(p)}, com um olho de botão) e colocou no berço de ${k.first}. ${k.first} babou ${pelDele(p) === 'dela' ? 'nela' : 'nele'} na mesma hora. Aprovad${pelO(p)}.`, c: 'good' };
+    return { t: fresh('pelfilho', [
+      `Você tirou ${pelNome(p)} do fundo do armário (careca, desbotad${pelO(p)}, com um olho de botão) e colocou no berço de ${k.first}. ${k.first} babou ${pelDele(p) === 'dela' ? 'nela' : 'nele'} na mesma hora.`,
+      `Você lavou ${pelNome(p)} duas vezes, costurou o olho e colocou no berço de ${k.first}. Na primeira noite, foi você que levantou para conferir se ${pelEle(p)} ainda estava lá.`,
+      `Você pôs ${pelNome(p)}, da sua infância, ao lado de um boneco novo que canta em três línguas. ${k.first} empurrou o boneco.`
+    ]), c: 'good' };
   }
 });
 auto({ id: 'if_pel_velho', min: 62, max: 99, p: 0.05, free: true, icon: '🧸',
@@ -1004,7 +1020,7 @@ auto({ id: 'if_pel_velho', min: 62, max: 99, p: 0.05, free: true, icon: '🧸',
     B.memory(`Reencontrou ${pelNome(p)}, da infância`, '🧸');
     if (c.k && c.k.alive) return { t: `${c.k.first} mandou uma foto: ${pelNome(p)}, que já foi seu, continua na estante ${gp(c.k, 'dele', 'dela')}, mais careca do que nunca. Você ficou olhando a foto um tempão.`, c: 'good' };
     if (c.n) { B.bond(c.n, 4); return { t: `${gp(c.n, 'Seu neto', 'Sua neta')} ${c.n.first} achou ${pelNome(p)} numa caixa do maleiro e perguntou quem era. Você contou a história inteira. ${c.n.first} levou ${pelEle(p)} pra casa “pra cuidar direitinho”.`, c: 'good' }; }
-    return { t: `Arrumando o maleiro, você achou ${pelNome(p)}, seu bichinho de infância: desbotad${pelO(p)}, com cheiro de casa antiga. Você ficou meia hora sentad${o()} no chão, abraçad${o()} com ${pelEle(p)}.`, c: 'good' };
+    return { t: fresh('pelvelho', [`Arrumando o maleiro, você achou ${pelNome(p)}, seu bichinho de infância: desbotad${pelO(p)}, com cheiro de casa antiga. Você ficou meia hora sentad${o()} no chão, abraçad${o()} com ${pelEle(p)}.`, `Caiu uma sacola do maleiro, e de dentro saiu ${pelNome(p)}, da sua infância, com um remendo na barriga. A linha do remendo não é da cor do pano. Você lembrou de quem costurou.`]), c: 'good' };
   }
 });
 auto({ id: 'if_des_volta', min: 22, max: 45, p: 0.03, free: true, icon: '🎬',
@@ -1012,8 +1028,8 @@ auto({ id: 'if_des_volta', min: 22, max: 45, p: 0.03, free: true, icon: '🎬',
   setup: G => ({ k: one(B.kids().filter(x => x.age >= 3 && x.age <= 10)) }),
   fx: (G, c) => {
     const s = inf(G); s.dv = G.year; S('hap', 3);
-    if (c.k) return `Lançaram um filme de “${s.des}”, o desenho favorito da sua infância. Você levou ${c.k.first} ao cinema e chorou na música de abertura. ${c.k.first} não entendeu nada.`;
-    return `Lançaram um filme de “${s.des}”, o desenho favorito da sua infância. Você foi ao cinema numa sessão de domingo, ${g('o único adulto', 'a única adulta')} sem criança, e cantou a abertura inteira.`;
+    if (c.k) return fresh('desvoltak', [`Lançaram um filme de “${s.des}”, o desenho favorito da sua infância. Você levou ${c.k.first} ao cinema e chorou na música de abertura. ${c.k.first} pediu para trocar de poltrona.`, `Refizeram “${s.des}”, o desenho favorito da sua infância, com outras vozes. Você assistiu com ${c.k.first} e corrigiu as falas em voz alta. ${c.k.first} perguntou se dava para baixar só o seu som.`]);
+    return fresh('desvolta', [`Lançaram um filme de “${s.des}”, o desenho favorito da sua infância. Você foi ao cinema numa sessão de domingo, ${g('o único adulto', 'a única adulta')} sem criança, e cantou a abertura inteira.`, `“${s.des}”, o desenho da sua infância, voltou a passar de madrugada. Você reviu tudo e concluiu que o vilão tinha razão em quase todos os episódios.`]);
   }
 });
 

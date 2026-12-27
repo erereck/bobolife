@@ -80,7 +80,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Sua casa por dentro**: decore a sala, toque nos objetos para ouvir a história e veja a mesma casa década a década
 - **Várias carreiras na mesma vida**: o ano vira uma história só, e um caderno guarda tudo a que você faltou
 - **O filme da sua vida**: no fim, cada vida vira um filme de um minuto, com gênero, trilha, cartaz e uma cena depois dos créditos
-- **Vidas prontas**: 31 começos diferentes, do berço no circo ao país de uma pessoa só, passando pelo divórcio com papagaio, e uma vida que anda de trás para a frente
+- **Vidas prontas**: 34 começos diferentes, do berço no circo ao país de uma pessoa só, passando pelo divórcio com papagaio, e uma vida que anda de trás para a frente
 - **Um dia de serviço**: 277 casos para as 180 profissões, com gente que volta décadas depois
 - **Negócio da família**, **escola de samba** com desfile e apuração, e **laboratório** com 2.016 invenções patenteáveis
 - **Álbum de lendas**: 60 momentos raros para colecionar entre as vidas
@@ -98,7 +98,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Conforto**: letra maior, contraste alto, menos movimento, volumes separados e jogo inteiro pelo teclado
 - **Vida do Dia**: todo mundo nasce com o mesmo personagem e a mesma meta no dia
 - **Na morte**: túmulo com título da vida, gráficos, linha do tempo, primeira página de jornal e cartão para baixar em PNG
-- **295 conquistas** (de fugir com o circo a perder a Presidência para uma criança de pijama), desafios, cemitério com recordes de todas as gerações
+- **325 conquistas** (de fugir com o circo a perder a Presidência para uma criança de pijama), desafios, cemitério com recordes de todas as gerações
 - Música de fundo procedural (opcional) e efeitos sonoros sintetizados
 
 ## Jogar

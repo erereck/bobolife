@@ -310,6 +310,11 @@ X.emigrate = async k => {
     if (i === 0 && B.chance(B.clamp((pt.bond || 50) / 100 + (pt.rel === 'noivo' ? 0.25 : 0.1), 0.1, 0.95))) { B.bond(pt, 6); pt.livesWith = true; ptTxt = ` ${B.first(pt)} topou e foi junto. Amor com passaporte carimbado!`; }
     else { pt.rel = 'ex'; pt.bond = Math.min(pt.bond || 0, 40); B.stat('hap', -6); ptTxt = i === 0 ? ` ${B.first(pt)} disse que não largava a vida aqui. Vocês se despediram no aeroporto, com direito a trilha sonora triste.` : ` Você e ${B.first(pt)} terminaram antes do embarque. Doeu, mas foi com carinho.`; }
   }
+  // o cônjuge que trabalhava longe larga o emprego de lá, e filho crescido vai atrás
+  const volta = !!(B.sys.travel && B.sys.travel.born && B.sys.travel.born(G) === k), KX = B.sys.casal, cs = pt && pt.rel === 'conjuge' && KX && KX.rd ? KX.rd(G) : null, lg = cs && cs.c && cs.c[pt.id] && cs.c[pt.id].e && cs.c[pt.id].e.longe;
+  if (lg && lg[1] === 0 && !lg[2]) { lg[2] = 1; ptTxt = ` ${B.first(pt)} largou o emprego a nove horas de casa e ${volta ? 'veio' : 'foi'} junto. Do aeroporto em diante, vocês voltaram a brigar pelo mesmo cobertor.`; }
+  const gr = B.kids().filter(p => p.age >= 18 && !p.away);
+  if (gr.length) { const fem = gr.every(p => p.g === 'f'), nm = gr.map(p => B.first(p)), nms = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] : nm[0]; ptTxt += gr.length > 1 ? ` ${nms}, já ${fem ? 'adultas, ' : 'adultos, '}${volta ? 'vieram' : 'foram'} atrás no mesmo ano, cada ${fem ? 'uma' : 'um'} com a sua mala e a sua desculpa.` : ` ${nms}, já ${fem ? 'adulta, ' : 'adulto, '}${volta ? 'veio' : 'foi'} atrás no mesmo ano, com uma mala e a desculpa de que era só para ajudar na mudança.`; }
   // quem volta para o país onde nasceu volta para a sua cidade
   const nt = G.cd && G.cd.natal && (G.cd.nk || 'BR') === k ? G.cd.natal : null;
   G.country = k; G.city = nt || B.pick(c.cities); G.home = null; G.rent = null;

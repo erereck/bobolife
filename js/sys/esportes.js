@@ -399,6 +399,7 @@ const marcaEsp = G => {   // rótulo de ocupação: só quando vive disso
   const S = st(G), c = S && S.c, t = G.career && G.career.special, meu = /^Atleta d[ao] /.test(t || ''); if (!G.career) return;
   if (c && c.lv >= 3 && !c.ms && G.me.age >= 16 && !G.job && !parado(G)) { if (!t || meu) G.career.special = rotulo(G); } else if (meu) G.career.special = null;
 };
+const juntaTit = (t, x) => t + (/[?!.…]$/.test(t) ? ' ' : ': ') + x; // "E isso dá dinheiro?: Ele respondeu" ficava com dois sinais
 const encerra = (G, S, t, c0) => { const c = S.c; if (!c) return; S.ex = { m: c.m, pv: c.pv, pc: c.pc, pf: c.pf, du: c.du, y0: c.y0, y1: G.year, lv: Math.max(c.lv, c.mx || 0), ms: c.ms, p2: c.pf0 || c.pv0 || G.birthYear + 10 < c.y0 ? 1 : 0 }; S.c = null; marcaEsp(G); if (t) B.log(t, c0 || ''); };
 // a despedida só fala do tempo de criança se o professor for o mesmo desde o começo
 const adeusP = (G, c) => D.ADEUSP.filter((t, i) => i === 0 || i === 3 || !(c.p2 != null ? c.p2 : c.pf0 || c.pv0 || G.birthYear + 10 < c.y0));
@@ -473,7 +474,7 @@ const compete = async G => {
       if (pr && G.me.age >= 16) { const v = B.price(pr); paga(G, v); ch.push(['💰 prêmio', '+' + B.fmt(v)]); }
       return { ch, html: `${linha({ o: 'Ouro', p: 'Pódio', m: 'Meio da tabela', f: 'Eliminad' + B.o() }[r], (c.m === 'judo' && r === 'm' ? 'perdeu ' : '') + placar(c, 1, r === 'o' || r === 'p'), r === 'o' || r === 'p')}<p>${esc(TX(G, FP('c' + r, D.COMP[r]), ctx(G, { c })))}</p>` };
     } });
-  if (c.lv >= 1 && r === 'o' && !c.ms) { const t = `${B.g('Campeão', 'Campeã')} ${E(c).e}: ${n}.`; if (B.lgt) B.lgt(t, { k: 'ob', cm: 1 }); B.log(t, 'good'); }
+  if (c.lv >= 1 && r === 'o' && !c.ms) { const t = `${B.g('Campeão', 'Campeã')} ${E(c).e}: ${n}.${FP('cpn', ['', ` ${c.pf ? c.pf.n : 'O ginásio'} recortou a notícia do jornal e deixou o anúncio de geladeira junto.`, ' A medalha ficou uma semana na maçaneta do quarto.', ' O bairro soube pela sua mochila, que tilintava.', ' No pódio, a escada era mais alta do que parecia.', ' Você ligou para casa e só conseguiu dizer "oi".', ' O prêmio incluía uma cesta de frutas. Quem carregou a cesta foi você.'])}`; if (B.lgt) B.lgt(t, { k: 'ob', cm: 1 }); B.log(t, 'good'); }
   return { t: '', silencio: 1 };
 };
 const seletiva = async (G, S, c) => {
@@ -484,7 +485,7 @@ const seletiva = async (G, S, c) => {
       const ch = efe(G, S, ok ? { hap: 12, fama: 2, pf: 3 } : { hap: -8 });
       return { ch, title: ok ? 'Convocad' + B.o() : 'Fora da lista', html: `${linha(ok ? 'Classificad' + B.o() : 'Fora', placar(c, 1, ok), ok)}<p>${esc(TX(G, FP('se' + (ok ? 1 : 0), ok ? D.SELE.ok : D.SELE.no), X))}</p>` };
     } });
-  if (ok) { if (UI().confetti) UI().confetti(60); B.log(`Vaga garantida nas Olimpíadas ${deSede(L)}, ${E(c).e}!`, 'good big'); if (!S.jg.length) B.memory(`Conseguiu a vaga para as Olimpíadas ${deSede(L)}`, '🎽'); } else B.log(`Ficou fora das Olimpíadas ${deSede(L)} na seletiva ${E(c).d}.`, 'bad');
+  if (ok) { if (UI().confetti) UI().confetti(60); B.log(`Vaga garantida nas Olimpíadas ${deSede(L)}, ${E(c).e}!`, 'good big'); if (!S.jg.length) B.memory(`Conseguiu a vaga para as Olimpíadas ${deSede(L)}`, '🎽'); } else B.log(`Ficou fora das Olimpíadas ${deSede(L)} na seletiva ${E(c).d}.${FP('sel', ['', ' A mala já estava no corredor. Ficou lá mais uns dias.', ' Foi por tão pouco que o placar teve de mostrar outra casa.', ' No dia seguinte, às cinco, você estava na porta do treino. Ninguém tinha marcado.', ' Você viu a abertura de casa e reconheceu onze pessoas no desfile.'])}`, 'bad');
   return { t: '', silencio: 1 };
 };
 const cond = (sc, G, S, c) => (sc.q || '').split(' ').filter(Boolean).every(t => {
@@ -510,7 +511,7 @@ const PRECO_EXT = 7500;
 const fora = async G => {
   const S = st(G), c = S.c, v = B.price(PRECO_EXT); if (!c || c.ey === G.year) return null;
   if (!await UI().confirm('Treinar fora', `Três semanas num centro de treinamento no exterior. Passagem e hospedagem: ${B.fmt(v)}.`, 'Fazer a mala', 'Ficar')) return null;
-  if (!B.pay(v)) return { t: 'O dinheiro não deu nem para o adesivo da mala.', icon: '🧳', keep: true };
+  if (!B.pay(v)) return { t: FP('exn', ['O dinheiro não deu nem para o adesivo da mala.', 'Você somou a passagem, a hospedagem e a comida. Depois somou de novo, sem a comida. Não deu.', 'A agência segurou a reserva por dois dias e a esperança por três. Faltou dinheiro.', 'Você vendeu uma rifa para pagar a viagem. Sobrou rifa.', 'O preço da passagem subiu enquanto você digitava o nome. Fica para outro ano.', 'Você abriu a planilha da viagem e a planilha pediu para ser fechada.', 'O centro de treinamento mandou o orçamento em outra moeda. Convertido, ficou pior.']), icon: '🧳', keep: true };
   c.ey = G.year; c.ex = (c.ex || 0) + 1; const ch = efe(G, S, { sk: R(2, 4), fo: 2, hap: 3 }); return Object.assign(res(TX(G, FP('ext', D.EXT), ctx(G, { c })), { ch, c: 'good', icon: '🧳', title: 'Três semanas longe' }), { keep: true });
 };
 const cafe = async G => {
@@ -771,7 +772,7 @@ const vAtleta = () => {
   const ft = c.ty === y, fc = c.cy === y, sel = ehSele(G, c);
   it.push({ icon: '⏰', t: 'Treinar', s: ft ? ['Foi pesado', 'Foi certinho', 'Foi leve, e a consciência também'][c.t] : 'Cinco da manhã, como sempre', r: ft ? F : '', dis: ft || !!tr, go: !ft, fn: ft || tr ? null : () => UI().act(() => treina(G).then(() => null)) });
   if (c.ju !== y) it.push({ icon: sel ? '🎟️' : '🏆', t: sel ? `Seletiva para ${paraL(sede(y + 1))}` : cap1(nomeTorneio(G, c)), s: fc ? 'Já foi, este ano' : sel ? 'Uma vaga, um lance. É hoje' : ft ? 'O campeonato do ano' : 'O campeonato do ano. Quem treina antes vai melhor', r: fc ? F : '', hot: sel && !fc, dis: fc || !!tr, go: !fc, fn: fc || tr ? null : () => UI().act(async () => { const r = await compete(G); return r && r.silencio ? null : r; }) });
-  const sc = bastidor(G, S, c); if (sc) it.push({ icon: sc.i, t: TX(G, sc.t, X), s: 'Aconteceu esta semana', go: true, fn: () => UI().act(async () => { const r = await jogaBastidor(G); if (r && r.t) { const t = `${TX(G, sc.t, X)}: ${r.t}`; if (B.lgt) B.lgt(t, { k: 'ob' }); B.log(t, r.c); } return null; }) });
+  const sc = bastidor(G, S, c); if (sc) it.push({ icon: sc.i, t: TX(G, sc.t, X), s: 'Aconteceu esta semana', go: true, fn: () => UI().act(async () => { const r = await jogaBastidor(G); if (r && r.t) { const t = juntaTit(TX(G, sc.t, X), r.t); if (B.lgt) B.lgt(t, { k: 'ob' }); B.log(t, r.c); } return null; }) });
   it.push({ h: 'Gente' });
   const vb = VINC(c.pf.b) + (/ad$/.test(VINC(c.pf.b)) ? (c.pf.g === 'f' ? 'a' : 'o') : '');
   it.push({ icon: c.pf.g === 'f' ? '👩‍🏫' : '👨‍🏫', t: c.pf.n, s: `${c.pf.g === 'f' ? 'Professora' : 'Professor'} · ${vb}`, r: c.hy === y ? '' : 'conversar', go: true, fn: () => UI().act(() => cafe(G)) });
@@ -825,7 +826,7 @@ const TRAL = [
 const tetoAl = al => 58 + semente(al.n + (al.y || 0)) % 41;
 const treinaAluno = async G => {
   const S = st(G), P = S.pos, al = P && P.al; if (!al || al.ty === G.year) return null; const X = ctxP(G); P.y = G.year;
-  return cartao({ html: `<div class="ob-rv"><div class="ob-ro">${B.avatar({ id: 'ob_al', first: al.n, g: al.g, age: idAl(G, al), av: al.av, bond: 80, alive: true })}</div><div><b>${esc(al.n)}</b><small>${B.anos(idAl(G, al))}</small></div></div><p>${esc(TX(G, 'O que {J} precisa este ano?', X))}</p>` }, TRAL.map((o, k) => ({ t: o[0], sub: o[1] + (o[3] < 1 ? ' · ' + seco(o[3]) : ''), fx: () => { al.ty = G.year; const ok = CH(o[3]), v0 = ok ? o[2] + R(0, 3) : 2, v = Math.max(1, Math.round(v0 * clamp((tetoAl(al) - al.p) / 32, 0.08, 1))); al.p = clamp(al.p + v); B.stat('hap', 3); return res(TX(G, FP('tal' + k + (ok ? 1 : 0), ok ? o[4] : o[5]), X), { ch: [[`🌱 ${al.n}`, v]], c: ok ? 'good' : '' }); } })));
+  return cartao({ html: `<div class="ob-rv"><div class="ob-ro">${B.avatar({ id: 'ob_al', first: al.n, g: al.g, age: idAl(G, al), av: al.av, bond: 80, alive: true })}</div><div><b>${esc(al.n)}</b><small>${B.anos(idAl(G, al))}</small></div></div><p>${esc(TX(G, (al.ty == null ? '' : FP('alq', D.ALUQ) + ' ') + 'O que {J} precisa este ano?', X))}</p>` }, TRAL.map((o, k) => ({ t: o[0], sub: o[1] + (o[3] < 1 ? ' · ' + seco(o[3]) : ''), fx: () => { al.ty = G.year; const ok = CH(o[3]), v0 = ok ? o[2] + R(0, 3) : 2, v = Math.max(1, Math.round(v0 * clamp((tetoAl(al) - al.p) / 32, 0.08, 1))); al.p = clamp(al.p + v); B.stat('hap', 3); return res(TX(G, FP('tal' + k + (ok ? 1 : 0), ok ? o[4] : o[5]), X), { ch: [[`🌱 ${al.n}`, v]], c: ok ? 'good' : '' }); } })));
 };
 const jogosAluno = async G => {
   const S = st(G), P = S.pos, al = P && P.al; if (!al || al.jy === G.year) return null; al.jy = G.year; P.y = G.year; al.ed = (al.ed || 0) + 1; const L = sede(G.year), m = S.ex.m; let X = ctxP(G, { L }), r = 9;
@@ -843,7 +844,7 @@ const jogosAluno = async G => {
 };
 const cenaPos = async G => { const S = st(G), P = S.pos; if (P.sy === G.year) return null; const L = D.CENAS2.filter(x => x.k === P.k && !S.vc.includes(x.id)); P.sy = G.year; P.y = G.year;
   if (!L.length || (S.vc.length > 3 && CH(0.4))) { if (S.vc.length > 5) S.vc.shift(); B.stat('hap', 3); if (P.al && P.al.p < tetoAl(P.al)) P.al.p = clamp(P.al.p + 1); return { t: TX(G, FP('cal' + P.k, D.CALMO[P.k]), ctxP(G)), icon: D.DEP[P.k].i, keep: true, nolog: true }; }
-  const sc = PK(L); vaga(S.vc, sc.id, 30); const r = await cenaGente(G, S, sc, ctxP(G)); if (r && r.t) B.log(`${TX(G, sc.t, ctxP(G))}: ${r.t}`, r.c); return null; };
+  const sc = PK(L); vaga(S.vc, sc.id, 30); const r = await cenaGente(G, S, sc, ctxP(G)); if (r && r.t) B.log(juntaTit(TX(G, sc.t, ctxP(G)), r.t), r.c); return null; };
 const vDepois = () => {
   const G = B.G, S = st(G), it = [], x = S.ex, P = S.pos, X = x ? ctxP(G) : null, y = G.year;
   if (x) { const b = S.jg.slice().sort((a, b) => a.r - b.r)[0], anos = (x.y1 || y) - x.y0; it.push({ html: `<div class="ob-cab"><div class="ob-ic">${D.ESP[x.m].ic}</div><div class="ob-nm"><b>${esc(cap1(monta(`<${D.ESP[x.m].c}>`, { fe: G.me.g === 'f', gf: {}, v: {} })))}</b><small>${anos > 0 ? B.anos(anos) + ' de treino' : 'Passagem rápida'}${S.jg.length ? ` · ${pl(S.jg.length, 'edição', 'edições')} dos jogos` : ''}${b ? ` · ${b.r <= 3 ? 'melhor: ' + MED[b.r] : 'melhor: ' + b.r + 'º lugar'}` : ''}</small></div></div>` }); }

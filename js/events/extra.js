@@ -79,7 +79,7 @@ B.ev({ id: 'x_republica', min: 17, max: 30, p: 0.15, cond: G => G.edu.stage === 
   text: 'Abriu uma vaga numa república perto da faculdade. Aluguel baratinho, louça eterna.',
   choices: [
     { t: 'Ir morar lá', fx: () => { B.stat('hap', 8); B.setFlag('republica'); B.newNpc({ rel: 'amigo', age: B.age() + B.rand(-1, 2), bond: 55 }); return { t: 'Você foi morar na república. Tem uma geladeira com 7 iogurtes, nenhum é seu.', c: 'good' }; } },
-    { t: 'Continuar onde está', fx: () => `Você continuou em casa, com ${B.npcs('mae').length ? 'comida de mãe' : 'comida caseira'} e sem festa às 3h da manhã.` }
+    { t: 'Continuar onde está', fx: () => `Você continuou em casa, com ${B.npcs('mae').some(p => !p.away) ? 'comida de mãe' : 'comida caseira'} e sem festa às 3h da manhã.` }
   ] });
 B.ev({ id: 'x_tcc', min: 20, max: 40, p: 0.7, cond: G => { const m = B.majorDef(G.edu.major); return G.edu.stage === 'facul' && m && G.edu.year === m.yrs - 1 && !G.flags.sc_tcc; }, icon: '📑', title: 'TCC',
   text: 'Último ano. Seu TCC precisa ser entregue e você tem... um título.',

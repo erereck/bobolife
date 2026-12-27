@@ -1131,7 +1131,7 @@ B.job({
   req: { edu: 4, major: ['historia'], int: 55, look: 0, minAge: 22 },
   ladder: [['Assistente de escavação', 26000], ['Arqueólogo', 48000], ['Arqueólogo-chefe de escavação', 78000], ['Lenda da arqueologia', 125000]],
   stress: 1, pt: false, concurso: false,
-  desc: 'Passar dez anos escavando com um pincel para achar um pente de 3 mil anos. Valeu cada minuto.'
+  desc: 'Passar dez anos escavando com um pincel para achar um pente de 3 mil anos. Faltavam dois dentes.'
 });
 
 })();

@@ -143,6 +143,12 @@ X.COPA = [
   () => 'Ligaram de nove programas para saber o que faltou. Você disse em todos que, do sofá, é bem mais fácil.',
   x => `${x.fb.num ? `A camisa ${x.fb.num} ficou com uma criança de vinte anos` : 'A sua camisa ficou com uma criança de vinte anos'}. Você achou que corria pouco. Depois achou o vídeo da sua estreia e mudou de assunto.`,
   () => 'A família não deixa mais você ver jogo na sala. Você grita “segura” para gente que está a nove mil quilômetros.',
-  () => 'Você explicou o lance com o saleiro, o açucareiro e dois palitos. O açucareiro estava impedido.'
+  () => 'Você explicou o lance com o saleiro, o açucareiro e dois palitos. O açucareiro estava impedido.',
+  () => 'Na hora do hino, você ficou de pé na sala, de chinelo, com a mão no peito e o controle na outra.',
+  () => 'Um programa te chamou para comentar. Você passou o segundo tempo de pé, e o microfone ficou sentado.',
+  () => 'Você escalou o time num guardanapo e, por distração, se pôs de titular.',
+  x => `Reprisaram os lances de ${x.fb.cp} no intervalo. Você avisou a sala inteira do que ia acontecer, e aconteceu.`,
+  () => 'O vizinho gritou o gol três segundos antes, porque a TV dele é melhor. Você desceu para ver o resto lá.',
+  () => 'Pediram a sua opinião em quatro mesas. Você deu quatro opiniões, e a do garçom foi a melhor.'
 ];
 })();

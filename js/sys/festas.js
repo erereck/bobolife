@@ -487,7 +487,7 @@ const MOM_VIAGEM = [
 const FECHO = {
   laje: ['Sobrou carne pra semana inteira e farofa pra mais duas.', 'A festa acabou às três, mas a última roda de conversa só se desfez às cinco, no portão.', c => `No dia seguinte, ${c.lugar || 'a laje'} amanheceu com doze copos de plástico e um chinelo sem dono.`],
   bar: ['Você voltou pra casa sem voz e com o coração cheio.', 'A comanda ficou de lembrança na carteira, dobrada em quatro.', 'Às quatro da manhã, o último pastel foi dividido em seis.'],
-  tema: [() => `As fotos vão rodar no grupo ${familia().length ? 'da família' : 'da festa'} pelos próximos dez anos.`, 'O salão cobrou hora extra. Valeu cada minuto.', 'Teve gente que foi embora ainda fantasiada, de ônibus.'],
+  tema: [() => `As fotos vão rodar no grupo ${familia().length ? 'da família' : 'da festa'} pelos próximos dez anos.`, 'O salão cobrou hora extra. O segurança dançou a última.', 'Teve gente que foi embora ainda fantasiada, de ônibus.'],
   viagem: [() => `Na volta, ${familia().length && !fora(B.G) ? 'a família cobrou' : 'os vizinhos cobraram'}: "e o bolo?". Teve bolo de padaria no domingo, pra ninguém dizer que passou em branco.`, 'Foi o melhor presente que você já se deu.', 'Na volta, a mala pesava o dobro: metade era doce da região.'],
   palacio: ['No dia seguinte, a popularidade da Coroa subiu, e a dor nos pés também.', 'Os lustres sobreviveram. Os sapatos, não.'],
   jantar: ['Foi pequeno, e foi do tamanho certo.', 'Ninguém postou nada, e foi melhor assim.'],
@@ -1005,7 +1005,7 @@ const chanceSurpresa = G => { const par = B.partner(); let p = 0.1; if (par && (
 const DESCULPA = {
   par: c => [`um jantar "só a dois"`, 'que o carro estava fazendo um barulho estranho e precisava de você pra "ouvir"', `uma visita rápida ${B.npcs('sogro').length ? 'à casa da família ' + dele(c.p) : 'a um casal de amigos'}`],
   filho: () => ['um almoço de domingo "normal"', 'uma visita rapidinha "pra mostrar a reforma da cozinha"', 'que precisava de ajuda com um documento no cartório'],
-  turma: () => ['uma "reunião de emergência" da turma', 'que precisava de ajuda pra carregar um armário', 'que tinha brigado com alguém e precisava desabafar num bar'],
+  turma: () => ['uma "reunião de emergência"', 'que precisava de ajuda pra carregar um armário', 'que tinha brigado com alguém e precisava desabafar num bar'],
   amigo: () => ['um café rapidinho', 'que precisava de ajuda pra montar um guarda-roupa', 'uma carona até o mecânico'],
   pais: () => ['um almoço de domingo "normal"', 'que precisava de ajuda pra arrumar a garagem'],
   irmao: () => ['um churrasco "só da família"', 'que precisava de ajuda com uma mudança']

@@ -115,6 +115,7 @@ const rankRaw = G => { const j = G.job, d = j && isMlId(j.id) && defOf(j.id); re
 const rank = (G = B.G) => fixT(rankRaw(G));
 const salary = G => (CR() && CR().salary ? CR().salary(G) : 0);
 const perf = d => { const j = B.G.job; if (j && isMlId(j.id)) j.perf = B.clamp(Math.round((j.perf == null ? 50 : j.perf) + d)); };
+const alto = G => G.ml && G.ml.tr === 'of' && (G.ml.lvl || 0) >= 5; // de major para cima, ninguém manda pintar meio-fio nem fazer sentinela
 const cool = (G, k, n) => { const y = G.ml && G.ml.cd ? G.ml.cd[k] : null; return y == null || G.year - y >= n; };
 const mark = (G, k) => { if (G.ml) { G.ml.cd = G.ml.cd || {}; G.ml.cd[k] = G.year; } };
 const merit = (G, n = 1) => { const s = G.ml; if (s) { s.meds++; s.bonus = Math.min(2, (s.bonus || 0) + n); } };
@@ -323,10 +324,10 @@ const promote = (G, senior) => {
   if (s.lvl === d.ladder.length - 1) B.setFlag('topCareer');
   if (MEM_LVL[s.tr].includes(s.lvl)) B.memory(`Promovid${B.o()} a ${r}`, gen ? '⭐' : '🎖️');
   const sal = B.fmt(salary(G));
-  if (gen) B.log(`⭐ O Alto Comando escolheu você: promoção a ${r}! Estrela no ombro, carro oficial (velhinho) e agenda lotada de solenidades. Novo soldo: ${sal}/ano.`, 'good big');
+  if (gen) B.log([`⭐ O Alto Comando escolheu você: promoção a ${r}! Estrela no ombro, carro oficial (velhinho) e agenda lotada de solenidades. Novo soldo: ${sal}/ano.`, `⭐ Mais uma estrela no ombro: ${r}. Trocaram a placa da porta, a da vaga e a da cadeira. Novo soldo: ${sal}/ano.`, `⭐ ${r}. Não tem mais degrau. A tropa entrou em forma, a banda tocou e você procurou alguém para bater continência primeiro. Novo soldo: ${sal}/ano.`][B.clamp(s.lvl - GEN, 0, 2)], 'good big');
   else if (s.tr === 'eng') B.log(`🎖️ Você fez o curso de cabo e foi promovid${B.o()} a ${r}! A divisa nova brilha mais que o coturno. Novo soldo: ${sal}/ano.`, 'good big');
   else if (senior) B.log(`🎖️ Promoção por antiguidade: você agora é ${r}. Não foi por brilho, foi por calendário, mas o soldo novo é igualzinho: ${sal}/ano.`, 'good big');
-  else B.log(`🎖️ Promoção! Você agora é ${r}. Novo soldo: ${sal}/ano.`, 'good big');
+  else B.log(B.freshPick('ml_pro', [`🎖️ Promoção! Você agora é ${r}. Novo soldo: ${sal}/ano.`, `🎖️ Saiu no boletim, na segunda página: você agora é ${r}. Novo soldo: ${sal}/ano. Recortaram a página antes de você chegar e te deram de presente.`, `🎖️ Você foi promovid${B.o()} a ${r}! Novo soldo: ${sal}/ano. Passou o dia respondendo continência de quem ontem te chamava pelo apelido.`, `🎖️ Promoção: ${r}. Novo soldo: ${sal}/ano. A costureira do quartel trocou as divisas em nove minutos e cobrou em pudim.`, `🎖️ Leram o seu nome na formatura e depois o posto: ${r}. Novo soldo: ${sal}/ano. Você já sabia, e a perna tremeu do mesmo jeito.`, `🎖️ Agora você é ${r}. Novo soldo: ${sal}/ano. O telefonista já atende diferente quando é você.`, `🎖️ Promoção a ${r}, com aperto de mão, foto e um certificado que não cabe na gaveta. Novo soldo: ${sal}/ano.`]), 'good big');
 };
 // promoção: interstício cumprido + desempenho (ou antiguidade nos postos iniciais); generalato é escolha do Alto Comando
 const tryPromo = G => {
@@ -341,7 +342,7 @@ const tryPromo = G => {
     if (j.perf < thr) { if (s.qa !== s.lvl) { s.qa = s.lvl; B.log('Saiu a lista de promoções a oficial-general e seu nome nem foi cogitado. O Alto Comando só olha para desempenho exemplar.'); } return; }
     const p = 0.03 + (j.perf - thr) / 400 + Math.max(0, G.me.int - 65) / 500 + Math.min(3, s.meds || 0) * 0.015;
     if (B.chance(p)) promote(G);
-    else if (B.chance(0.5)) B.log('Saiu a lista de promoções a oficial-general e seu nome não estava. O Alto Comando escolhe pouquíssimos por ano. Quem sabe no próximo.');
+    else if (B.chance(0.5)) B.log(B.freshPick('ml_lst', ['Saiu a lista de promoções a oficial-general e seu nome não estava. O Alto Comando escolhe pouquíssimos por ano. Quem sabe no próximo.', 'A lista de generais saiu sem você. O telefone tocou o dia todo: eram pessoas perguntando se você já tinha visto a lista.', 'Leram os nomes dos novos oficiais-generais em ordem alfabética. Passaram pela sua letra e não pararam.', 'Mais uma lista de generais sem o seu nome. Você mandou parabéns para dois colegas de turma e passou a ferro a própria farda.']));
     return;
   }
   if (j.perf >= thr) {
@@ -471,10 +472,27 @@ ML.train = () => {
   const G = B.G; if (!active(G)) return null;
   if (!B.limit('ml_taf', 1)) return { t: 'Você já treinou pesado este ano. O joelho pediu férias.', icon: '🦵' };
   B.stat('hea', B.rand(2, 4)); perf(B.rand(3, 6)); B.skill(FN(G.ml).skill, 2);
-  return { t: B.pick([
+  return { t: alto(G) && B.chance(0.7) ? B.freshPick('ml_trv', [
+    'Você correu com a tropa às cinco e meia. Ninguém teve coragem de te ultrapassar, e o ritmo agradeceu.',
+    'Você fez as flexões na frente de todo mundo. Contaram em voz alta, e pularam o onze por gentileza.',
+    'O preparador físico do quartel pediu licença, pediu desculpa e pediu mais dez.',
+    'Você treinou de madrugada, para ninguém ver. O sentinela viu e bateu continência para a sua prancha.',
+    'Você nadou mil metros na piscina do quartel. Esvaziaram as raias do lado, por respeito, e você sentiu falta de companhia.',
+    'Você caminhou quinze quilômetros com um grupo de recrutas. Eles contaram os seus casos na volta, já com exagero.',
+    `Você jogou vôlei com a guarda e perdeu. Demoraram o jogo inteiro para ter coragem de ganhar de você.`
+  ]) : B.freshPick('ml_tr', [
     'Corrida às 5h, barra fixa, flexões e abdominais até o sol nascer. No próximo TAF, você vai voar.',
     'Você deu tantas voltas na pista que o cachorro da guarda desistiu de te acompanhar.',
-    `Natação de farda, pista de obstáculos e subida na corda. Você saiu destruíd${B.o()} e orgulhos${B.o()}.`
+    `Natação de farda, pista de obstáculos e subida na corda. Você saiu destruíd${B.o()} e orgulhos${B.o()}.`,
+    'Você marchou vinte quilômetros com mochila. No quilômetro doze, a mochila já tinha nome.',
+    'Você fez barra até o braço esquecer o resto do corpo. À noite, pediu ajuda para escovar os dentes.',
+    'Você correu na frente do pelotão cantando. No terceiro quilômetro, o pelotão cantava e você só mexia a boca.',
+    'Você subiu a corda, desceu a corda e deixou a palma da mão lá em cima.',
+    'Rastejou por baixo do arame com barro até a orelha. Achou um botão de 1987 e entregou no achados e perdidos.',
+    'Você correu na areia fofa. A areia ganhou, mas por pouco.',
+    'Você treinou transposição de muro até o muro parecer mais baixo. Depois mediram, e ele era mais baixo mesmo.',
+    'Você carregou um colega nas costas por um quilômetro. Na volta, ele te devolveu a gentileza e reclamou o caminho todo.',
+    'Circuito de força no pátio, debaixo de sol. O corneteiro errou o toque de descanso e ninguém corrigiu.'
   ]), icon: '🏃', c: 'good' };
 };
 ML.study = () => {
@@ -482,28 +500,28 @@ ML.study = () => {
   if (!B.limit('ml_estudo', 1)) return { t: 'Chega de apostila por este ano. Seu cérebro pediu licença.', icon: '📚' };
   B.stat('int', B.rand(1, 2)); perf(B.rand(4, 8));
   return { t: G.ml.esc > 0
-    ? 'Você virou noites estudando regulamento, topografia e a diferença entre "sentido" e "descansar". Nota alta na prova da escola!'
-    : B.pick(['Você fez o curso de aperfeiçoamento e voltou falando "sinergia operacional" até no almoço de domingo.', 'Curso de liderança concluído: agora você motiva a tropa e organiza a fila do rancho em tempo recorde.', 'Você fez o curso de idiomas da força e já pede café em três línguas.']),
+    ? B.freshPick('ml_esc', ['Você virou noites estudando regulamento, topografia e a diferença entre "sentido" e "descansar". Nota alta na prova da escola!', 'Você decorou o mapa inteiro da região. Na prova prática, choveu e o mapa virou sopa. Você foi de memória e chegou.', 'Você estudou de lanterna debaixo do cobertor. O plantão viu a luz e pediu a matéria emprestada.', 'Você tirou nove e meio em legislação militar. O meio ponto foi uma vírgula, e o instrutor não negocia vírgula.'])
+    : B.freshPick('ml_est', ['Você fez o curso de aperfeiçoamento e voltou falando "sinergia operacional" até no almoço de domingo.', 'Curso de liderança concluído: agora você motiva a tropa e organiza a fila do rancho em tempo recorde.', 'Você fez o curso de idiomas da força e já pede café em três línguas.', 'Você passou três meses num curso de logística. Agora arruma o porta-malas como quem carrega um avião.', 'Curso de primeiros socorros em campanha: você enfaixou um colega tão bem que ele não conseguiu pegar o diploma.', 'Você fez o curso de comunicações e aprendeu a soletrar tudo com código. Pedir pizza agora leva onze minutos.', 'Você apresentou um trabalho sobre abastecimento de tropa. A pergunta mais difícil foi sobre o feijão.']),
     icon: '📚', c: 'good' };
 };
 ML.transfer = () => {
   const G = B.G, s = S(G); if (!formed(G)) return null;
   if (!B.limit('ml_transf', 1)) return { t: 'Um pedido de transferência por ano. O setor de pessoal já colou seu nome num bilhetinho no monitor.', icon: '🗂️' };
-  if (!B.chance(0.6)) return { t: 'Pedido de transferência negado por "conveniência do serviço". Tradução: fica onde está.', icon: '📄', c: 'bad' };
+  if (!B.chance(0.6)) return { t: B.freshPick('ml_trn', ['Pedido de transferência negado por "conveniência do serviço". Tradução: fica onde está.', 'O pedido de transferência voltou com um carimbo, uma assinatura ilegível e um "não" bem legível.', 'Negaram a transferência. O argumento foi que você faz falta. Ninguém tinha dito isso antes.']), icon: '📄', c: 'bad' };
   const np = B.pick(POSTS[s.f].filter(x => x !== s.post)); s.post = np;
   B.stat('hap', B.rand(-2, 5));
   const pt = B.partner(); if (pt) B.bond(pt, -2);
   const home = toVila(G); // pedido seu: a casa vai junto
   return { keep: true, t: `Transferência aprovada! Você foi para ${np}.${pt ? ` ${B.first(pt)} fez as malas resmungando, mas foi.` : ''}${home}`, icon: '🗺️', c: 'good' };
 };
-const STORIES = ['do acampamento debaixo de chuva', 'do sargento que acordava o batalhão só de pigarrear', 'da faxina em que até uma pedra do jardim foi pintada de branco', 'do dia em que o rancho serviu feijoada e o pelotão inteiro cochilou em pé'];
+const STORIES = ['do mapa que estava de cabeça para baixo por duas horas', 'do cachorro que entrou em forma e ficou até o fim', 'da corneta entupida no dia da visita do comandante', 'do colega que bateu continência para um manequim', 'do acampamento debaixo de chuva', 'do sargento que acordava o batalhão só de pigarrear', 'da faxina em que até uma pedra do jardim foi pintada de branco', 'do dia em que o rancho serviu feijoada e o pelotão inteiro cochilou em pé'];
 ML.story = () => {
   const G = B.G; if (!inReserve(G)) return null;
   if (!B.limit('ml_hist', 1)) return { t: 'Você já contou a história do acampamento na chuva este ano. Três vezes.', icon: '📖' };
   const fam = B.npcs(['conjuge', 'namorado', 'noivo', 'filho', 'neto']).filter(p => p.age >= 6);
-  const p = fam.length ? B.pick(fam) : null, h = B.pick(STORIES);
+  const p = fam.length ? B.pick(fam) : null, h = B.freshPick('ml_hst', STORIES);
   B.stat('hap', 3);
-  if (p) { B.bond(p, B.chance(0.6) ? 3 : -1); return { t: `Você contou para ${B.first(p)} a história ${h}. ${B.gp(p, 'Ele', 'Ela')} ${B.pick(['fingiu surpresa pela décima vez', 'pediu para contar de novo', 'já sabia o final, mas riu igual'])}.`, icon: '📖', c: 'good' }; }
+  if (p) { B.bond(p, B.chance(0.6) ? 3 : -1); return { t: `Você contou para ${B.first(p)} a história ${h}. ${B.gp(p, 'Ele', 'Ela')} ${B.freshPick('ml_hsr', ['fingiu surpresa pela décima vez', 'pediu para contar de novo', 'já sabia o final, mas riu igual', 'corrigiu um detalhe, e estava com a razão', 'perguntou se desta vez o final era outro'])}.`, icon: '📖', c: 'good' }; }
   return { t: `Você contou a história ${h} para o porteiro do prédio. Ele bateu continência.`, icon: '📖', c: 'good' };
 };
 
@@ -616,7 +634,7 @@ B.ev({ id: 'ml_formatura', min: 17, max: 70, p: 1, once: false, cond: G => activ
     { t: 'Tirar 300 fotos de farda de gala', fx: () => { B.stat('hap', 4); return 'Você tirou 300 fotos de farda de gala. A foto de perfil está garantida pelos próximos dez anos.'; } }
   ] });
 
-B.ev({ id: 'ml_acampamento', min: 17, max: 62, p: 0.07, cond: G => active(G), icon: '⛺', title: 'Acampamento debaixo de chuva',
+B.ev({ id: 'ml_acampamento', min: 17, max: 62, p: 0.07, cond: G => active(G) && !alto(G), icon: '⛺', title: 'Acampamento debaixo de chuva',
   text: G => `Exercício de campo: três dias no mato. No primeiro, choveu. No segundo, choveu mais. No terceiro, ${G.ml.f === 'mb' ? 'até o pessoal da Marinha achou que era água demais' : 'o rio resolveu acampar junto com vocês'}.`,
   choices: [
     { t: 'Montar a barraca na parte alta', sub: 'Exige cabeça', fx: G => { if (B.chance(0.45 + G.me.int / 200)) { perf(5); return { t: `Você armou a barraca no alto, cavou uma valeta em volta e dormiu sequinh${B.o()}. De manhã, metade do pelotão boiava. O comandante anotou seu nome (no bom sentido).`, c: 'good' }; } B.stat('hap', -3); return { t: 'Você escolheu a parte alta... de um formigueiro. Choveu água e formiga ao mesmo tempo.', c: 'bad' }; } },
@@ -627,18 +645,21 @@ B.ev({ id: 'ml_acampamento', min: 17, max: 62, p: 0.07, cond: G => active(G), ic
 B.ev({ id: 'ml_ordem_unida', min: 17, max: 62, p: 0.05, once: false, cond: G => active(G) && cool(G, 'ou', 4),
   fx: G => {
     mark(G, 'ou');
-    if (B.chance(0.35)) { perf(2); return { t: '🪖 Seu pelotão ganhou o concurso interno de ordem unida. Vocês marcharam tão sincronizados que pareciam um único bicho de quarenta pernas.', c: 'good' }; }
-    return B.pick([
+    if (B.chance(0.35)) { perf(2); return { t: B.freshPick('ml_oug', ['🪖 Seu pelotão ganhou o concurso interno de ordem unida. Vocês marcharam tão sincronizados que pareciam um único bicho de quarenta pernas.', '🪖 Segundo lugar na ordem unida. O primeiro tinha um tambor, e tambor devia contar como arma.', '🪖 O seu pelotão fez meia-volta tão junto que levantou poeira em linha reta. O comandante pediu para repetir, só para ver.']), c: 'good' }; }
+    return B.freshPick('ml_oud', [
       '🪖 Na ordem unida, o comando foi "direita, volver!" e você volveu para a esquerda. Ficou cara a cara com o pelotão inteiro.',
       '🪖 Depois de meses de ordem unida, você passou a marchar até na fila do supermercado. O caixa bateu continência.',
-      `🪖 Você treinou tanto o "sentido!" que ficou parad${B.o()} em posição de sentido quando tocou o hino no jogo do seu time. Na arquibancada.`
+      `🪖 Você treinou tanto o "sentido!" que ficou parad${B.o()} em posição de sentido quando tocou o hino no jogo do seu time. Na arquibancada.`,
+      '🪖 Num casamento, alguém disse "à vontade" e você afastou os pés na distância regulamentar.',
+      '🪖 O coturno do colega da frente desamarrou no meio da marcha. Ninguém parou. Chegaram trinta e nove pés e um chinelo de meia.',
+      '🪖 Você comandou o pelotão com tanta voz que a escola do outro lado da rua virou à direita.'
     ]);
   } });
 
-B.ev({ id: 'ml_faxina', min: 17, max: 62, p: 0.05, once: false, cond: G => active(G) && cool(G, 'fx', 5),
+B.ev({ id: 'ml_faxina', min: 17, max: 62, p: 0.05, once: false, cond: G => active(G) && !alto(G) && cool(G, 'fx', 5),
   setup: G => { mark(G, 'fx'); return {}; },
   icon: '🧹', title: 'Faxina geral',
-  text: G => `Vem inspeção do comando e foi decretada faxina geral ${FN(G.ml).faxina}. Ninguém sabe quem vem, mas todo mundo sabe que tudo tem que brilhar.`,
+  text: G => B.freshPick('ml_fxt', [`Vem inspeção do comando e foi decretada faxina geral ${FN(G.ml).faxina}. Ninguém sabe quem vem, mas todo mundo sabe que tudo tem que brilhar.`, `Faxina geral ${FN(G.ml).faxina}. A última inspeção achou poeira em cima de um extintor, e desde então ninguém dorme direito.`, `Avisaram às seis que a inspeção é às dez. Faxina geral ${FN(G.ml).faxina}, com três baldes para quarenta pessoas.`]),
   choices: [
     { t: G => (G.ml.f === 'mb' ? 'Lustrar os metais do navio' : G.ml.f === 'fab' ? 'Encerar o chão do hangar' : 'Pintar o meio-fio de branco'), fx: G => { perf(3); return { t: G.ml.f === 'mb' ? 'Você lustrou cada maçaneta, sino e corrimão do navio. Dava para se barbear olhando no metal.' : G.ml.f === 'fab' ? 'Você encerou o hangar com tanto capricho que um mecânico escorregou de skate até o refeitório.' : 'Você pintou o meio-fio, as pedras do jardim, o pé da árvore e, por pouco, o cachorro da guarda. Tudo branquinho.', c: 'good' }; } },
     { t: 'Lustrar o coturno até virar espelho', fx: () => { perf(2); B.stat('look', 1); return 'Seu coturno ficou tão brilhante que o comandante parou para ajeitar o cabelo nele.'; } },
@@ -646,11 +667,15 @@ B.ev({ id: 'ml_faxina', min: 17, max: 62, p: 0.05, once: false, cond: G => activ
   ] });
 
 B.ev({ id: 'ml_rancho', min: 17, max: 62, p: 0.05, once: false, cond: G => active(G) && cool(G, 'ra', 3),
-  fx: G => { mark(G, 'ra'); B.stat('hap', 1); return B.pick([
+  fx: G => { mark(G, 'ra'); B.stat('hap', 1); return B.freshPick('ml_ran', [
     '🍲 Teve feijoada no rancho e o pelotão inteiro fez a instrução da tarde em câmera lenta.',
     '🍲 O rancho serviu "carne misteriosa ao molho". Ninguém perguntou de onde veio. Todo mundo repetiu.',
     '🍮 Você descobriu que o cozinheiro do rancho faz o melhor pudim do país. Agora ajuda a descascar batata só pela amizade.',
-    `🍲 Dia de churrasco no ${FN(G.ml).base}: você comeu tanta linguiça que fez a ordem unida rolando.`
+    `🍲 Dia de churrasco no ${FN(G.ml).base}: você comeu tanta linguiça que fez a ordem unida rolando.`,
+    '🍲 Trocaram o cozinheiro do rancho. Durante três dias, o quartel comeu em silêncio. No quarto, fizeram um abaixo-assinado pelo antigo.',
+    '🍲 O rancho serviu sopa num dia de quarenta graus. O comandante repetiu, e aí todo mundo teve de repetir.',
+    '🍌 A sobremesa do rancho foi banana pela nona vez seguida. Fizeram uma cerimônia de despedida para a décima.',
+    '🍳 Você tirou serviço na cozinha e fez ovo para duzentas pessoas. Sonhou com casca por uma semana.'
   ]); } });
 
 B.ev({ id: 'ml_transferencia', min: 19, max: 60, p: 0.05, once: false, cond: G => formed(G) && cool(G, 'tf', 5),
@@ -688,7 +713,7 @@ B.ev({ id: 'ml_enchente', min: 18, max: 62, p: 0.04, once: false, cond: G => act
 B.ev({ id: 'ml_desfile', min: 17, max: 62, p: 0.07, once: false, cond: G => active(G) && G.country === 'BR' && cool(G, 'de', 4),
   setup: G => { mark(G, 'de'); return { mae: B.npcs('mae').find(p => !p.away) || null }; },
   icon: '🇧🇷', title: 'Desfile de 7 de Setembro',
-  text: G => `7 de Setembro: sua unidade vai desfilar na avenida principal. Sol de rachar, farda engomada, plateia com bandeirinha e vendedor de algodão-doce${G.ml.band ? ', e você no meio da banda' : ''}.`,
+  text: G => `${B.freshPick('ml_dst', ['7 de Setembro: sua unidade vai desfilar na avenida principal. Sol de rachar, farda engomada, plateia com bandeirinha e vendedor de algodão-doce', '7 de Setembro outra vez. Vocês estão em forma desde as cinco, o desfile é às nove e o sol chegou às seis', '7 de Setembro. Na frente vai a cavalaria, e logo atrás dos cavalos vai a sua unidade, olhando bem para o chão', '7 de Setembro com garoa fina. A farda pesa o dobro, e a plateia trocou a bandeirinha pelo guarda-chuva'])}${G.ml.band ? ', e você no meio da banda' : ''}.`,
   choices: [
     { t: G => (G.ml.band ? 'Tocar com a banda sem errar uma nota' : 'Marchar impecável'), fx: G => { perf(3); B.stat('hap', 4); return { t: G.ml.band ? 'A banda tocou o hino e você não errou uma nota. Um senhor na calçada tirou o chapéu e chorou.' : 'Você marchou com tanta perfeição que um senhor na calçada tirou o chapéu e chorou. Não era seu avô, mas emocionou igual.', c: 'good' }; } },
     { t: 'Procurar a família na plateia', fx: (G, c) => { perf(-1); B.stat('hap', 6); if (c.mae) { B.bond(c.mae, 4); return { t: `Você achou ${B.first(c.mae)} na plateia com um cartaz gigante: "${B.g('ESSE AÍ É MEU FILHO', 'ESSA AÍ É MINHA FILHA')}!". Perdeu o passo por um segundo e ganhou o dia.`, c: 'good' }; } return 'Uma senhora desconhecida acenou como se fosse sua mãe. Você acenou de volta. O Brasil é isso.'; } },
@@ -715,10 +740,10 @@ B.ev({ id: 'ml_amigo', min: 17, max: 50, p: 0.07, cond: G => active(G) && !G.ml.
     { t: 'Preferir ficar na sua', fx: G => { G.ml.friend = -1; return 'Você manteve a distância regulamentar. Mas a bolacha, pelo menos, foi dividida.'; } }
   ] });
 
-B.ev({ id: 'ml_atraso', min: 17, max: 62, p: 0.04, once: false, cond: G => active(G) && cool(G, 'at', 6),
+B.ev({ id: 'ml_atraso', min: 17, max: 62, p: 0.04, once: false, cond: G => active(G) && !alto(G) && cool(G, 'at', 6),
   setup: G => { mark(G, 'at'); return {}; },
   icon: '⏰', title: 'Atraso no quartel',
-  text: G => `O despertador não tocou (ou tocou e você fingiu que não). Você chegou ${G.ml.f === 'mb' ? 'ao navio' : G.ml.f === 'fab' ? 'à base' : 'ao quartel'} quinze minutos depois da chamada da manhã. O oficial de dia já estava de prancheta na mão.`,
+  text: G => `${B.freshPick('ml_att', ['O despertador não tocou (ou tocou e você fingiu que não).', 'Você pôs o despertador para as cinco da tarde.', 'O ônibus passou lotado, passou lotado de novo e no terceiro você foi na porta.', 'Você voltou da esquina para conferir se tinha desligado o ferro. Tinha.'])} Você chegou ${G.ml.f === 'mb' ? 'ao navio' : G.ml.f === 'fab' ? 'à base' : 'ao quartel'} quinze minutos depois da chamada da manhã. O oficial de dia já estava de prancheta na mão.`,
   choices: [
     { t: 'Assumir o erro', fx: G => { G.ml.pun++; perf(-2); B.stat('karma', 2); return `Você assumiu na hora. Pegou dois dias de serviço extra de faxina e um "pelo menos é honest${B.o()}" do comandante.`; } },
     { t: 'Dizer que o ônibus quebrou', fx: G => { if (B.chance(0.45)) return { t: 'Colou. Até porque o ônibus realmente quebra todo dia.', c: 'good' }; G.ml.pun++; perf(-5); return { t: 'O comandante pega o mesmo ônibus. Ele chegou no horário. Você ganhou uma detenção e um apelido novo: Pontual.', c: 'bad' }; } },
@@ -753,10 +778,10 @@ B.ev({ id: 'ml_enjoo', min: 17, max: 50, p: 0.08, cond: G => active(G) && G.ml.f
 B.ev({ id: 'ml_promovido', min: 18, max: 70, p: 0.85, once: false, cond: G => active(G) && G.ml.promoY === G.year && G.ml.promoEv !== G.year,
   setup: G => { G.ml.promoEv = G.year; return {}; },
   icon: '🎖️', dx: 'Promoção militar', title: 'Cerimônia de promoção',
-  text: G => `Saiu a sua promoção a ${rank(G)}! Na cerimônia, é tradição alguém querido colocar as insígnias novas na sua farda. Quem vai ser?`,
+  text: G => [`Saiu a sua promoção a ${rank(G)}! Na cerimônia, é tradição alguém querido colocar as insígnias novas na sua farda. Quem vai ser?`, `De novo a banda, o sol e a almofadinha com as insígnias: agora você é ${rank(G)}. Falta escolher quem prende.`, `${rank(G)}. Já mandaram fazer a plaquinha da mesa, com o seu nome quase certo. As insígnias estão na caixa, e a formatura é às dez.`, `Mais uma promoção, e a farda já tem os furos da anterior. A partir de hoje, ${rank(G)}. O mestre de cerimônias quer saber quem sobe com você.`][(G.ml.lvl || 0) % 4],
   choices: [
-    { t: 'Chamar a família', fx: () => { const p = B.partner() || B.npcs('mae').find(x => !x.away) || B.npcs('pai').find(x => !x.away) || B.kids().find(k => k.age >= 6); B.stat('hap', 6); if (p) { B.bond(p, 6); return { t: `${B.first(p)} colocou as insígnias com as mãos tremendo e quase arrancou o botão da farda de tanta emoção.`, c: 'good' }; } return { t: 'Um colega de turma colocou as insígnias e fez um discurso de improviso. Ninguém entendeu nada, mas todo mundo aplaudiu.', c: 'good' }; } },
-    { t: 'Pagar o tradicional churrasco da promoção', fx: () => { if (!B.pay(B.price(1500))) { B.stat('hap', 3); return 'O caixa estava baixo, então a tropa fez uma vaquinha para o seu churrasco de promoção. Emocionante e levemente vergonhoso.'; } perf(2); B.stat('hap', 5); return { t: 'Você bancou o churrasco da promoção: doze quilos de carne, quarenta pães de alho e o sargento mais sério do quartel dançando pagode.', c: 'good' }; } },
+    { t: 'Chamar a família', fx: () => { const p = B.partner() || B.npcs('mae').find(x => !x.away) || B.npcs('pai').find(x => !x.away) || B.kids().find(k => k.age >= 6); B.stat('hap', 6); if (p) { B.bond(p, 6); return { t: B.freshPick('ml_ins', [`${B.first(p)} colocou as insígnias com as mãos tremendo e quase arrancou o botão da farda de tanta emoção.`, `${B.first(p)} pôs a insígnia de cabeça para baixo. Você passou a cerimônia inteira assim, e ninguém teve coragem de falar.`, `${B.first(p)} treinou em casa, num travesseiro. Na hora, prendeu de primeira e olhou para a plateia.`, `${B.first(p)} espetou o seu ombro, pediu desculpa e espetou de novo. Na foto, o seu sorriso é de coragem.`]), c: 'good' }; } return { t: 'Um colega de turma colocou as insígnias e fez um discurso de improviso. Ninguém entendeu nada, mas todo mundo aplaudiu.', c: 'good' }; } },
+    { t: 'Pagar o tradicional churrasco da promoção', fx: () => { if (!B.pay(B.price(1500))) { B.stat('hap', 3); return 'O caixa estava baixo, então a tropa fez uma vaquinha para o seu churrasco de promoção. Emocionante e levemente vergonhoso.'; } perf(2); B.stat('hap', 5); return { t: B.freshPick('ml_chu', ['Você bancou o churrasco da promoção: doze quilos de carne, quarenta pães de alho e o sargento mais sério do quartel dançando pagode.', 'O churrasco da promoção era para trinta e vieram setenta. A carne acabou às duas, e a conversa, às nove.', 'Você pagou o churrasco e queimou a primeira leva. Comeram em posição de sentido, por respeito à patente.']), c: 'good' }; } },
     { t: 'Comemorar discretamente', fx: () => { B.stat('hap', 3); return `Você colocou as insígnias sozinh${B.o()} em frente ao espelho e bateu continência para si mesm${B.o()}. O espelho respondeu.${B.npcs('pet').some(p => p.species === 'Gato') ? ' Talvez o gato.' : ' Talvez o espelho conte para alguém.'}`; } }
   ] });
 
@@ -772,14 +797,16 @@ B.ev({ id: 'ml_reserva_habito', min: 45, max: 95, p: 0.15, cond: G => inReserve(
   fx: () => B.pick([
     '🎖️ Mesmo na reserva, você acorda às 5h, arruma a cama com régua e passa revista no armário da cozinha.',
     '🎖️ Você organizou a garagem em ordem unida: ferramentas em forma, da maior para a menor.',
-    '🎖️ Você continua chamando o almoço de "rancho" e o quintal de "pátio". A família desistiu de corrigir.'
+    '🎖️ Você continua chamando o almoço de "rancho" e o quintal de "pátio". A família desistiu de corrigir.',
+    '🎖️ Você marcou o churrasco para as doze e zero zero. Quem chegou às doze e dez ajudou na louça.',
+    '🎖️ A corneta do quartel ainda toca, do outro lado da cidade. Com vento bom, você ouve e levanta.'
   ]) });
 
 B.ev({ id: 'ml_taf', min: 17, max: 62, p: 0.12, once: false, cond: G => active(G) && cool(G, 'taf', 2),
   fx: G => {
     mark(G, 'taf');
-    if (G.me.hea >= 60 || B.trait('atleta')) { perf(2); return { t: '🏃 TAF anual: você fez as barras, as flexões e a corrida de 12 minutos sem perder o fôlego. Só um pouco da dignidade no abdominal.', c: 'good' }; }
-    perf(-3); return { t: `🏃 TAF anual: na corrida, você foi ultrapassad${B.o()} por um senhor de 70 anos fazendo caminhada. Reprovad${B.o()}: refaz em 30 dias.`, c: 'bad' };
+    if (G.me.hea >= 60 || B.trait('atleta')) { perf(2); return { t: B.freshPick('ml_tafs', ['🏃 TAF anual: você fez as barras, as flexões e a corrida de 12 minutos sem perder o fôlego. Só um pouco da dignidade no abdominal.', '🏃 TAF anual: você passou com folga e ficou na linha de chegada gritando o nome dos outros. Dois não eram do quartel.', '🏃 Passou no TAF. O avaliador contou uma flexão a mais, e você não corrigiu.', '🏃 TAF: índice ótimo. Na foto da chegada você está de olho fechado e língua de fora, e penduraram a foto no mural.', '🏃 TAF feito debaixo de chuva. Você escorregou na última volta e cruzou a linha deitad' + B.o() + ', dentro do tempo.', '🏃 No TAF deste ano você correu ao lado de um recruta que puxou conversa o caminho todo. Você passou. Ele também, conversando.']), c: 'good' }; }
+    perf(-3); return { t: B.freshPick('ml_tafn', [`🏃 TAF anual: na corrida, você foi ultrapassad${B.o()} por um senhor de 70 anos fazendo caminhada. Reprovad${B.o()}: refaz em 30 dias.`, '🏃 No TAF, faltou uma barra. Você ficou pendurad' + B.o() + ' olhando para ela por um tempo que o avaliador anotou.', '🏃 TAF anual: você terminou a corrida quando já estavam recolhendo os cones. Refaz em 30 dias.', '🏃 O joelho reprovou no TAF e levou o resto junto. Nova chance em 30 dias, com gelo.']), c: 'bad' };
   } });
 
 // ================= tela de morte, conquistas e selos =================

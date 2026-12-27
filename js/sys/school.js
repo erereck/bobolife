@@ -215,9 +215,18 @@ S.charge = G => {
   const cost = B.price(e.cost) * (e.scholar ? 0 : 1);
   if (!cost) return true;
   // o que passa do teto (só Medicina, hoje) é coparticipação: os pais pagam se puderem; senão, sai da sua conta
-  const fin = v => { const f = Math.min(v, B.price(FIES_TETO)), x = v - f; e.loan = (e.loan || 0) + f; if (x > 0 && !(G.me.age < 26 && chargeParents(x))) B.money(-x); };
+  const fin = v => { const f = Math.min(v, B.price(FIES_TETO)), x = v - f; e.loan = (e.loan || 0) + f; if (x > 0 && !(G.me.age < 26 && chargeParents(x))) B.money(-x); return true; };
+  // quem já deve muito não segue acumulando a coparticipação todo ano: tranca (depois dos 55, com uma dívida menor)
+  const semParte = cost > B.price(FIES_TETO) && !(G.me.age < 26) && G.money < -B.price(G.me.age >= 55 ? 40000 : 130000);
+  const tranca = why => {
+    const m = B.majorDef(e.major);
+    B.log(`${why}, você teve que trancar ${e.stage === 'tecnico' ? 'o curso técnico' : e.stage === 'pos' ? 'a pós' : 'a faculdade'}${m ? ` de ${m.name}` : ''}.`, 'bad');
+    e.stage = 'done'; e.cost = 0; e.year = 0;
+    B.stat('hap', -6);
+    return false;
+  };
   // contrato que já existe neste curso segue até o fim
-  if (e.payer === 'fies') { fin(cost); return true; }
+  if (e.payer === 'fies') return semParte ? tranca(`Sem dinheiro para a parte da mensalidade que ${G.country !== 'BR' ? 'o empréstimo estudantil' : 'o FIES'} não cobre`) : fin(cost);
   const pode = S.fiesOk(G);
   if (!e.payer) e.payer = pode ? 'fies' : 'eu';
   if (e.payer === 'fies') { fin(cost); return true; }
@@ -229,11 +238,7 @@ S.charge = G => {
   if (B.pay(cost)) return true;
   if (pode) { B.log(`Você não teve dinheiro para a mensalidade e entrou ${G.country !== 'BR' ? 'num empréstimo estudantil' : 'no FIES'}.`, 'bad'); e.payer = 'fies'; fin(cost); return true; }
   // sem dinheiro e sem direito a outro financiamento: a matrícula tranca (o facul.js guarda o curso para voltar)
-  const m = B.majorDef(e.major);
-  B.log(`Sem dinheiro para a mensalidade e sem direito a outro ${G.country !== 'BR' ? 'empréstimo estudantil' : 'FIES'} (${S.fiesWhy(G)}), você teve que trancar ${e.stage === 'tecnico' ? 'o curso técnico' : e.stage === 'pos' ? 'a pós' : 'a faculdade'}${m ? ` de ${m.name}` : ''}.`, 'bad');
-  e.stage = 'done'; e.cost = 0; e.year = 0;
-  B.stat('hap', -6);
-  return false;
+  return tranca(`Sem dinheiro para a mensalidade e sem direito a outro ${G.country !== 'BR' ? 'empréstimo estudantil' : 'FIES'} (${S.fiesWhy(G)})`);
 };
 S.repayLoan = G => {
   const e = G.edu; if (!(e.loan > 0)) return;
@@ -413,7 +418,7 @@ S.dropout = async () => {
   if (!await UI().confirm('Largar a escola?', 'Sem Ensino Médio fica bem mais difícil arrumar emprego.', 'Largar', 'Melhor não', '🚪')) return null;
   const e = B.G.edu; e.stage = 'done'; B.setFlag('dropout');
   B.parents().forEach(p => B.bond(p, -15)); B.stat('hap', 5);
-  return { t: 'Você largou a escola. ' + (B.npcs('mae').length ? 'Sua mãe chorou no banheiro.' : 'Alguém lá em casa chorou no banheiro.'), icon: '🚪', c: 'bad' };
+  return { t: 'Você largou a escola. ' + (B.npcs('mae').some(p => !p.away) ? 'Sua mãe chorou no banheiro.' : 'Alguém lá em casa chorou no banheiro.'), icon: '🚪', c: 'bad' };
 };
 S.askPrivate = () => {
   if (!B.limit('askpriv', 1)) return { t: B.osPais() + ' já disseram que vão pensar. (Não vão.)', icon: '🙄' };

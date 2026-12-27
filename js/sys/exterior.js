@@ -135,7 +135,7 @@ const FR = [
   [/fritar past(?:el|éis)/gi, () => 'mexer a panela'],
   [/past(el|éis) de (vento|feira)/gi, (k, G, m, a, b) => (m[0] === 'P' ? 'F' : 'f') + (a === 'el' ? 'olhado' : 'olhados') + ' de ' + b],
   [/(?:arroz (?:e|com) feijão|feijão com arroz)/gi, (k, G, m) => (PRATO[k] ? (m[0] === 'A' || m[0] === 'F' ? Cx(PRATO[k]) : PRATO[k]) : m)],
-  [/feijão tropeiro/gi, (k, G, m) => (m[0] === 'F' ? 'Ensopado' : 'ensopado')], [/\btropeiro\b/g, () => 'ensopado', 1],
+  [/feijão tropeiro/gi, (k, G, m) => (m[0] === 'F' ? 'Ensopado' : 'ensopado')], [/\b([Tt])ropeiro\b/g, (k, G, m, t) => (t === 'T' ? 'Ensopado' : 'ensopado'), 1],
   [/a mangueira do quintal/g, k => (/^(AO|MX|AU)$/.test(k) ? 'a mangueira do quintal' : 'a árvore do quintal')],
   [/carro da pamonha/gi, () => 'caminhão do sorvete'],
   [/([Jj])abuticabeira/g, (k, G, m, j) => (j === 'J' ? 'A' : 'a') + 'meixeira'], [/moda de viola triste/g, () => 'música triste'], [/padaria em Itaquaquecetuba/g, () => 'padaria do interior'], [/casa de praia em Búzios/g, k => 'casa de praia em ' + (LUG[k] || ['outro litoral'])[0]], [/português de trás pra frente/g, (k, G, m) => (/^(PT|AO|BO)$/.test(k) ? m : 'a língua daqui, de trás pra frente')], [/três sertanejos, um pagode/g, () => 'três baladas, um rock'],

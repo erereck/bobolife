@@ -49,7 +49,7 @@ O.add('jornal', [
     c: { t: 'Você leu o texto inteiro para {n} antes de publicar. {Ele|Ela} mudou uma vírgula de lugar e pediu para tirar um adjetivo. A irmã, disse, não gostava de adjetivo.', v: ['Pendurou o texto ao lado da foto. As duas coisas sem poeira.', '^A família de {n}, do cometa, te mandou o jornal original. Alguém tinha escrito na margem, a lápis: “está certo”.'], q: 'Leram a minha vida em voz alta antes de imprimir. Só tinha um adjetivo sobrando.', l: 'um jornal com uma anotação a lápis' },
     b: { b: 0, t: 'Saiu no domingo a trigésima primeira versão do cometa de {n}. Muito bem escrita. {Ele|Ela} recortou e guardou com as outras trinta.', v: ['Contou o cometa. No fim, já de saída, disse: “você quase perguntou”.'], q: 'A minha história já saiu trinta e uma vezes. Um dia eu conto a outra.', l: 'um recorte de jornal' } } },
 
-{ id: 'jo_vivo', ic: '⚰️', t: 'Nota de falecimento', ga: '{O falecido|A falecida} ligou para reclamar da nota de falecimento.', so: 'jornalista redator locutor locutor_carro_som', q: ['{o falecido|a falecida} que ligou reclamando', 60, 68],
+{ id: 'jo_vivo', h: '10h00', ic: '⚰️', t: 'Nota de falecimento', ga: '{O falecido|A falecida} ligou para reclamar da nota de falecimento.', so: 'jornalista redator locutor locutor_carro_som', q: ['{o falecido|a falecida} que ligou reclamando', 60, 68],
   e: [
     { p: 'Você anunciou a morte de {n}. Às dez, {n} ligou. Está ótim{o|a}. Quem morreu foi um primo de mesmo nome. {Ele|Ela} não quer que corrija ainda: já chegaram quatro coroas, e está anotando quem mandou e quem não mandou.', o: [
       ['Corrigir já', 'r', null, '{n} suspirou. “Estava tão bom.” Conseguiu mais vinte minutos de morte, por negociação.'],
@@ -346,7 +346,7 @@ O.add('cuidado', [
     c: { t: 'Você juntou a areia do banco de trás de {n} num vidrinho, com data. O carro ficou limpo. O vidrinho foi para o painel, onde bate sol.', v: ['Todo julho entra mais uma camada, de outra praia. Já dá para ler, feito geologia.', 'A criança cresceu e pediu o vidrinho para levar. {n} dividiu ao meio, grão por grão.'], q: 'Tenho o último verão num vidro de geleia. Não é modo de dizer.', l: 'um vidrinho de areia' },
     b: { b: 0, t: 'Você entregou a chave a {n}. O carro brilhava, menos num lugar. No sinal, viu {n} esticar o braço para trás, sem olhar, e pegar um pouco de areia.', v: ['A criança voltou em julho e sujou tudo de novo. {n} veio só para contar que não quer lavar.'], q: 'Meu carro só tinha um pedaço sujo, e era o único que me interessava.', l: 'um grão de areia num papel dobrado' } } },
 
-{ id: 'cu_nome', ic: '🗨️', t: 'A primeira palavra', ga: 'O bebê falou a primeira palavra. Foi o seu nome, e a mãe vai chegar.', so: 'baba', q: ['o bebê da primeira palavra', 0, 1],
+{ id: 'cu_nome', h: '16h00', ic: '🗨️', t: 'A primeira palavra', ga: 'O bebê falou a primeira palavra. Foi o seu nome, e a mãe vai chegar.', so: 'baba', q: ['o bebê da primeira palavra', 0, 1],
   e: [
     { p: 'Quatro da tarde. {n} apontou para você, juntou toda a força do corpo e disse a primeira palavra da vida. Era o seu nome, mais ou menos. A mãe chega às seis. Ela pergunta todo dia se “já falou”.', o: [
       ['Passar duas horas ensinando “mamãe”', 'm', null, 'Você repetiu “mamãe” umas quatrocentas vezes. {n} riu das quatrocentas.'],

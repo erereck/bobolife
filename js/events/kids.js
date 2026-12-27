@@ -317,8 +317,8 @@ B.ev({
 B.ev({
   id: 'k_gripe', min: 5, max: 12, p: 0.06, once: false, icon: '🤧', title: 'Gripe',
   fx: () => {
-    if (!B.disease('gripe')) return 'Gripe rondando a escola, mas você escapou na base da vitamina C da avó.';
-    return B.pick(['Você pegou gripe na escola e passou pra família inteira em tempo recorde.', 'Gripe: três dias de sopa, desenho animado e pomada mentolada no peito.']);
+    if (!B.disease('gripe')) return 'A gripe levou metade da turma. Você foi à aula a semana inteira e jogou dama com a professora.';
+    return B.pick(['Em quatro dias, a casa inteira tossia no mesmo ritmo. No quinto, você já estava bem e queria brincar.', 'Foram três dias de sopa, desenho animado e pomada mentolada no peito. A roupa ficou com cheiro de menta até o mês seguinte.']);
   }
 });
 
@@ -967,7 +967,7 @@ B.ev({
   text: 'Arraiá da escola com correio elegante! Bilhetinhos anônimos voando pra todo lado.',
   choices: [
     { t: 'Mandar um correio pro crush', fx: () => {
-      if (charme(0.35 + (B.trait('romantico') ? 0.15 : 0))) { S('hap', 8); return ok('O crush respondeu com outro correio: "eu também 🙈". Arraiá inesquecível!'); }
+      if (charme(0.35 + (B.trait('romantico') ? 0.15 : 0))) { S('hap', 8); return ok('O crush respondeu com outro correio: "eu também 🙈". Vocês passaram o resto da festa a três metros um do outro, sem coragem de chegar mais perto.'); }
       S('hap', -3); return 'O correio foi entregue pra pessoa errada. Agora o Seu Agenor, da cantina, acha que tem um admirador secreto.'; } },
     { t: 'Mandar correios zoeira pros amigos', fx: () => { pop(4); S('hap', 4); return 'Você mandou 15 declarações anônimas absurdas. Dois casais se formaram por engano, e um deles está firme.'; } },
     { t: 'Só contar quantos correios recebeu', fx: () => {
@@ -1083,10 +1083,10 @@ B.ev({
 
 B.ev({
   id: 'k_skate', min: 12, max: 16, p: 0.07, icon: '🛹', title: 'Skate',
-  text: 'Você ganhou um skate usado, e o primeiro desafio é a escadaria da praça.',
+  text: () => (B.G.royal ? 'Você ganhou um skate com o brasão da família pintado embaixo, e o primeiro desafio é a escadaria do palácio.' : 'Você ganhou um skate usado, e o primeiro desafio é a escadaria da praça.'),
   choices: [
     { t: 'Mandar um ollie na escadaria', fx: () => {
-      if (brabo(0.3)) { pop(5); S('hap', 6); B.followers(B.rand(30, 200)); return ok('Você acertou de primeira e alguém filmou. Lenda da praça!'); }
+      if (brabo(0.3)) { pop(5); S('hap', 6); B.followers(B.rand(30, 200)); return ok('Você acertou de primeira e alguém filmou. No vídeo dá para ouvir um "eita" que virou o seu apelido.'); }
       S('hea', -8); S('hap', -3); return ruim('Você caiu no degrau que sempre esteve lá. Braço engessado por 30 dias, e o vídeo tem a voz de alguém dizendo "eu avisei".'); } },
     { t: 'Treinar no plano primeiro', fx: () => { S('hea', 2); S('hap', 3); return 'Sem pressa, você aprendeu o básico. Seus joelhos agradecem.'; } },
     { t: 'Usar o skate de mesinha', fx: () => { S('hap', 1); return 'O skate virou apoio de notebook. Quando a mesa sai andando, você anda junto.'; } }

@@ -116,7 +116,7 @@ const ANTES = { segredo: s => T(X.J[s.j].s, s), versao: s => `“${T(X.J[s.j].r[
 const cena = AF.cena = id => {
   const G = B.G, s = S(G), k = kid(s); if (!s) return null;
   if (id === 'presente') return presente(s); if (id === 'ensina') return ensina(s); if (id === 'noite') return noite(s);
-  if (id === 'oi' || id === 'nao') { const c = cx(id), u = T('%u', s); return { icon: c.ic, av: id === 'oi' ? k : undefined, title: T(c.t, s), text: T(c.q, s), choices: c.o.map((o, i) => ({ t: T(o[0], s), fx: () => { if (id === 'nao') { comeca(s); marca(s, 'tarde'); } return Object.assign(fecha(s, id === 'nao' ? 'NAO' : 'oi', i, id === 'oi' ? u : 0, T(o[1], s, { u }), o[3]), { av: kid(s) }); } })) }; }
+  if (id === 'oi' || id === 'nao') { const c = cx(id), u = T('%u', s), v2 = id === 'oi' && s.h.some(e => e[1] === 'oi'); return { icon: c.ic, av: id === 'oi' ? k : undefined, title: T(c.t, s), text: T(v2 ? c.q2 : c.q, s), choices: c.o.map((o, i) => [o, i]).filter(x => (x[1] > 2) === v2).map(([o, i]) => ({ t: T(o[0], s), fx: () => { if (id === 'nao') { comeca(s); marca(s, 'tarde'); } return Object.assign(fecha(s, id === 'nao' ? 'NAO' : 'oi', i, id === 'oi' ? u : 0, T(o[1], s, { u }), o[3]), { av: kid(s) }); } })) }; }
   if (id === 'casa') casal(s);
   const c = X.C[id], J = X.J[s.j], L = s.e && X.L[s.e], morta = !k || !k.alive;
   if (id === 'caderno') return { av: k, title: morta ? `O caderno de ${s.n}` : T(c.t, s), text: morta ? T(`Era um caderno de capa verde, com o elástico frouxo. Estava na gaveta d{ele|ela}. ${paisVivos(s) ? '“Acho que é seu”, disse %P.' : 'Veio pelo correio, com o seu nome.'}`, s) : T(c.q, s), choices: [{ t: 'Abrir', fx: () => { AF._abre = 1; } }] };
@@ -174,7 +174,7 @@ B.on('year', G => {
   fato(G, s, a);
   if (G.prison || B.away()) return;
   if (a >= 13 && a <= 17 && s.e && !tem(s, 't') && rn(s, 'ty') < (a - 12) / 5) { marca(s, 't'); return cartao(s, X.L[s.e].t, '', 1); }
-  s.ns = s.ns || []; const id = prontas(G)[0]; if (a >= 14 && id !== 'mudo' && G.year - s.u === 5) return aviso(G, s, 'liga', B.freshPick('af_cinco', X.CINCO));
+  s.ns = s.ns || []; const id = prontas(G)[0]; if (a >= 14 && id !== 'mudo' && G.year - s.u === 5) return aviso(G, s, 'liga', Math.max(s.nd || 0, s.f ? s.f[2] || 0 : 0, s.m ? s.m[0] + 3 : 0) > s.u ? B.freshPick('af_cincom', X.CINCOM) : B.freshPick('af_cinco', X.CINCO));
   if (!id || s.ns.includes(id) || (s.nd && G.year - s.nd < 4 && id !== 'luto')) return;
   if (!tocou(s) && s.ns.length >= 3 && id !== 'oi') return; // quem não quis brincar não é cutucado
   aviso(G, s, id, cx(id).n);
@@ -283,7 +283,7 @@ const oferecer = () => {
   if (of) return { title: `Ser ${o}`, items: [{ note: esc(`O recado está dado. ${B.first(of)} disse que avisa quando for a hora.`) }] };
   const de = p => ({ av: p, t: B.name(p), s: `${B.relName(p)} · ${B.anos(p.age)}` });
   return { title: `Ser ${o}`, items: [{ note: fl(G) ? 'A criança que você apadrinhou há muito tempo mudou de cidade e manda figurinha no Natal. Cabe mais uma.' : 'Ninguém pediu ainda. Dá para se oferecer: é meio feio e costuma funcionar.' },
-    ...(L.length ? [{ h: 'Ainda não nasceu' }, ...L.map(p => Object.assign(de(p), { fn: () => UI().act(() => { const v = S(G) || {}; G.af = Object.assign(v.o ? { o: v.o } : {}, { of: p.id, y: G.year }); B.bond(p, 3); UI().back(); return { t: `Você se ofereceu para ${o} de um filho de ${B.first(p)}. ${B.first(p)} não tem filho. “Fica anotado”, disse, e anotou mesmo.`, icon: '📝', c: 'good' }; }) }))] : [{ empty: 'Falta gente. Faça amigos primeiro.' }])] };
+    ...(L.length ? [{ h: 'Ainda não nasceu' }, ...L.map(p => Object.assign(de(p), { fn: () => UI().act(() => { const v = S(G) || {}; G.af = Object.assign(v.o ? { o: v.o } : {}, { of: p.id, y: G.year }); B.bond(p, 3); UI().back(); return { t: `Você se ofereceu para ${o} de um filho de ${B.first(p)}. ${p.rel === 'irmao' && G.npcs.some(n => n.rel === 'sobrinho' && (n.ofSib ? n.ofSib === p.id : n.parentId === p.id || B.npcs('irmao').length < 2)) ? `${B.first(p)} disse que os de agora já têm ${o}, e que o próximo é seu` : `${B.first(p)} não tem filho`}. “Fica anotado”, disse, e anotou mesmo.`, icon: '📝', c: 'good' }; }) }))] : [{ empty: 'Falta gente. Faça amigos primeiro.' }])] };
 };
 const fl = G => (G.flags && G.flags.rl_afilhados) || 0;
 B.addMenu('acts', { id: 'af_menu', order: 45, min: 8, grupo: 'gente', busca: 'afilhado afilhada padrinho madrinha dindo dinda compadre comadre criança caderno',

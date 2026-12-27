@@ -430,12 +430,12 @@ const cena = (G, E, f) => {
   S.u.push(i); let n = 0; for (let y = G.birthYear; y <= G.year; y++) if (ehCopa(y)) n++;
   return tx(T.CENA[i][3].replace(/(^|[.!?] )\{(PAR|FILHO|NETO)\}/g, (m, p, k) => p + B.cap(O[k] || '')), Object.assign({ H: KP.heroi(G, E.y), F: falta(S.s, sel(G).k).n, ORD: n + 'ª' }, O));
 };
-const RUIM = { m: 'Com eles', f: 'Com elas' };
+const RUIM = { m: 'Já a seleção masculina', f: 'Já a seleção feminina' };
 const linhaRes = (G, E) => {
   const se = sel(G), g = E.g, x = E[g], o = E[g === 'm' ? 'f' : 'm'], og = g === 'm' ? 'f' : 'm', H = KP.heroi(G, E.y), D = { H, SEDE: pais('em', E.sede), oOP: pais('o', x.op), dOP: pais('de', x.op), sel: se.n, SEL: se.n.toUpperCase() };
   if (x.f === 'c' && o.f === 'c') return (se.br ? '🏆🏆 O BRASIL É CAMPEÃO DA COPA' : `🏆🏆 A ${D.SEL} É CAMPEÃ DA COPA`) + ', com elas e com eles, no mesmo ano!';
   let t = tx(B.freshPick('kp_r' + (se.br ? '' : 'x') + x.f + (E.sede === G.country || E.sede === x.op ? 's' : ''), (se.br ? T.RES : T.RESX)[x.f].filter(l => !l.includes('{SEDE}') || (E.sede !== G.country && (E.sede !== x.op || !l.includes('{oOP}'))))), D);
-  if (x.f === 'c' && Math.random() < 0.35) t += ` ${RUIM[og]}, ${se.br ? '' : 'a ' + se.n + ' '}${{ v: 'perdeu a final', s: 'parou na semifinal', q: 'parou nas quartas', o: 'parou nas oitavas', g: 'parou na primeira fase' }[o.f]}.`;
+  if (x.f === 'c' && Math.random() < 0.35) t += ` ${RUIM[og]} ${{ v: 'perdeu a final', s: 'parou na semifinal', q: 'parou nas quartas', o: 'parou nas oitavas', g: 'parou na primeira fase' }[o.f]}.`;
   return t;
 };
 B.on('year', G => { // o que ficou do ano passado
@@ -513,7 +513,7 @@ B.ev({
 });
 B.ev({
   id: 'kp_velorio', min: 16, max: 100, p: 0.02, icon: '📻', title: 'A final no velório', dx: 'A final da Copa num velório', cond: G => ano(G) && !chamado(G) && !G.prison && !B.away() && !luto(G),
-  setup: G => { const g = Math.random() < 0.5 ? 'm' : 'f'; return { g, n: (g === 'f' ? 'Dona ' : 'Seu ') + nomeDe(rng('vel' + st(G).s), g, G.country).split(' ')[0] }; },
+  setup: G => { const g = Math.random() < 0.5 ? 'm' : 'f'; const gente = new Set([G.me.first].concat(G.npcs.map(p => p.first))), r = rng('vel' + st(G).s); let nm = ''; for (let i = 0; i < 20 && (!nm || gente.has(nm)); i++) nm = nomeDe(r, g, G.country).split(' ')[0]; return { g, n: (g === 'f' ? 'Dona ' : 'Seu ') + nm }; },
   text: (G, c) => tx('{n}, da sua rua, morreu na véspera da final. Tinha 91 anos e a tabela da Copa preenchida. Na capela, às quatro da tarde, alguém ligou um radinho debaixo da cadeira, bem baixo.', c),
   choices: [
     { t: 'Deixar o radinho', fx: () => assim('Na hora do gol, quarenta pessoas fecharam a mão ao mesmo tempo, em silêncio. A família disse depois que foi a homenagem mais bonita.', 3) },

@@ -399,7 +399,7 @@ B.ev({ id: 'as_foto_terra', min: 18, max: 70, p: 0.12, cond: G => free(G) && fly
   text: 'Revendo as fotos da sua última missão, você achou uma imagem perfeita: a Terra inteira, azul e branca, flutuando no escuro. O que fazer com ela?',
   choices: [
     { t: 'Postar no Bobogram', fx: () => { B.followers(B.rand(50000, 400000)); B.fame(2); return { t: 'A foto viralizou com a legenda "olha a nossa casinha". Um terraplanista comentou "photoshop" e foi soterrado de respostas.', c: 'good' }; } },
-    { t: 'Imprimir e dar para a mãe', cond: () => B.npcs('mae').length > 0, fx: () => { const p = B.npcs('mae')[0]; B.bond(p, 10); return { t: `${B.first(p)} emoldurou a foto e pendurou na sala, ao lado da sua foto de formatura do prezinho.`, c: 'good' }; } },
+    { t: 'Imprimir e dar para a mãe', cond: () => B.npcs('mae').some(p => !p.away), fx: () => { const p = B.npcs('mae').find(p => !p.away); B.bond(p, 10); return { t: `Sua mãe emoldurou a foto e pendurou na sala, ao lado da sua foto de formatura do prezinho.`, c: 'good' }; } },
     { t: 'Colocar de papel de parede', fx: () => { B.stat('hap', 4); return 'Agora, toda vez que você desbloqueia o celular, lembra que tudo o que existe cabe numa bolinha azul. E que tem 47 mensagens não lidas.'; } }
   ] });
 

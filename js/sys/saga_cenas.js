@@ -211,7 +211,7 @@ const devolveReceita = G => {
 };
 SZ.cena({
   id: 'sz_ramos', min: 24, max: 90, peso: 3, se: G => { const s = st(G); return ge(G) >= 3 && !(s.rm && (s.rm.ok || s.rm.ge === ge(G))) && G.year - s.i[1] >= 5 && !!ramo(G) && noPais(G, s.c[0].co); }, pri: G => G.year - st(G).i[1] >= 16,
-  setup: G => { const r = ramo(G); if (!r) return null; st(G).rm = { ge: ge(G) }; let p = primo(G), novo = 0; if (!p) { p = B.person({ rel: 'primo', age: B.clamp(G.me.age + B.rand(-6, 6), 20, 80), last: SZ.sobren(G), bond: 30 }); novo = 1; } return Object.assign({ p, novo }, r); },
+  setup: G => { const r = ramo(G); if (!r) return null; st(G).rm = { ge: ge(G) }; let p = primo(G), novo = 0; if (!p) { p = B.person({ rel: 'primo', country: (G.flags && G.flags.tr_born) || G.country, age: B.clamp(G.me.age + B.rand(-6, 6), 20, 80), last: SZ.sobren(G), bond: 30 }); novo = 1; } return Object.assign({ p, novo }, r); },
   icon: '🍽️', title: 'Os de cá e os de lá',
   text: (G, c) => { const R = X.RX[c.m]; return tx(`Os {S} são dois: os de cá e os de lá. Não se falam direito desde {Y}, ${c.w ? 'do tempo {dN}' : 'pouco depois de {aN} morrer'}, por causa ${de(R.n)}. Os de cá contam que ${R.a}. Os de lá contam que ${R.b}.\n${B.first(c.p)}, do lado de lá, ligou: “Domingo, num restaurante na metade do caminho. Cada um paga o seu.”`, { q: c.q, Y: c.y }, G); },
   choices: [['Ir e contar a versão de cá', 'Cada lado contou a sua. Nas duas histórias tinha uma parte em que o outro tinha razão. Os dois lados pularam essa parte.'], ['Ir e dar razão aos de lá', 'A mesa ficou quieta. Depois {P} disse: “Para falar a verdade, a gente nunca teve certeza.”']].map(o => ({

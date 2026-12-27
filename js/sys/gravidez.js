@@ -777,12 +777,12 @@ const voltaTxt = () => fresh('volta', [
   'No primeiro dia de volta, você chorou no estacionamento por dez minutos cronometrados, lavou o rosto e entrou sorrindo como se nada fosse.',
   'Na volta, você descobriu os dois intervalos de meia hora pra amamentar, que são lei, e a salinha da bomba de leite, o lugar mais silencioso da empresa.',
   'Na volta ao trabalho, você abriu o celular 41 vezes no primeiro dia pra ver as fotos que mandavam de casa. Produtividade: um anexo.',
-  'Voltar ao trabalho foi estranho: cochilar na reunião das nove virou risco real, e você passou a manhã com um paninho de boca esquecido no ombro.'
+  'Voltar ao trabalho foi estranho: cochilar ' + (B.officeJob() ? 'na reunião das nove' : 'em pé') + ' virou risco real, e você passou a manhã com um paninho de boca esquecido no ombro.'
 ]);
 const voltaGeral = () => fresh('voltag', [
   'Na volta, você chorou no estacionamento por dez minutos cronometrados, lavou o rosto e entrou como se nada fosse.',
   'Na volta ao trabalho, você abriu o celular 41 vezes no primeiro dia pra ver as fotos que mandavam de casa.',
-  'Na volta, cochilar na reunião das nove virou risco real, e você passou a manhã com um paninho de boca esquecido no ombro.'
+  'Na volta, cochilar ' + (B.officeJob() ? 'na reunião das nove' : 'em pé') + ' virou risco real, e você passou a manhã com um paninho de boca esquecido no ombro.'
 ]);
 const patExtra = () => fresh('patx', [
   'Na volta, você dormiu no ônibus e acordou no ponto final.',

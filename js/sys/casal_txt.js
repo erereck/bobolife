@@ -452,7 +452,7 @@ const MN = KX.MN = {
     vl: 'No elevador, na saída, um desconhecido perguntou se tinha corrido tudo bem. “Dois metros”, respondeu.', he: 'perguntou, no elevador cheio: “você enterrou fundo?”' },
   galo: { ic: '🐓', n: 'O galo de porcelana',
     sc: { T: 'Um presente', t: 'Vocês ganharam um galo de porcelana. É o objeto mais feio que já entrou nessa casa. %N está segurando com as duas mãos, longe do corpo.',
-      a: ['Esconder na mala de %N', '%N abriu a mala numa viagem de trabalho. O galo olhou para {ele|ela}. Na semana seguinte estava dentro do seu travesseiro.'],
+      a: ['Esconder na mala de %N', '%N abriu a mala num quarto de hotel. O galo olhou para {ele|ela}. Na semana seguinte estava dentro do seu travesseiro.'],
       b: ['Pôr no meio da sala', 'O galo durou um dia na sala. Você achou dentro da sua bota. Desde então, ele circula.'],
       c: ['Doar', 'Vocês doaram o galo. No Natal, ele voltou, de presente, de outra pessoa. Aí não teve jeito: ficou, e circula.'] },
     na: 'Vocês ganharam um galo de porcelana horroroso. %N escondeu na sua gaveta. Você devolveu dentro da fronha.',

@@ -53,7 +53,7 @@ const Q = {
   estacionamento: (d, r) => ceu(d.h, r) + R(-40, 128, 400, 140, '#f4efe2') + R(-40, 128, 400, 34, '#d9423a') + T('SUPERMERCADO', 150, 153, 25, { b: 800 }) + rep(5, i => R(-10 + i * 74, 180, 58, 76, '#a9dcf0', 2)) + chao(266, '#8d929c', '#c3cbd6') + rep(5, i => L(`M${30 + i * 66} 330L${14 + i * 72} 392`, '#f4f1ea', 4)) + G(O.barco(), 'translate(176 226) scale(1.16)'),
   quintal: (d, r) => ceu(d.h, r) + casas(r, 258) + chao(258, '#a9c06a', '#c4d684') + L('M-40 246H360', '#e8dcc4', 14) + rep(11, i => R(-34 + i * 38, 222, 9, 40, '#fbf3e4', 3)) + G(O.barco(), 'translate(150 194) scale(1.5)'),
   quarto: (d, r) => interior(r, '#cfe4e0', { pp: 3, p: '#b4c4c4' }) + janela(44, 110, 84, 92, d.h, r) + R(150, 276, 148, 12, '#8a94a8', 4) + R(156, 250, 134, 30, '#ffffff', 10) + R(158, 288, 6, 50, '#8a94a8') + R(284, 288, 6, 50, '#8a94a8'),
-  reparticao: (d, r) => interior(r, '#b9c4b0', { pp: 2, p: '#8a7458' }) + janela(134, 66, 54, 62, 'tarde', r) + plat(70, 128, 108, 'ACASO', '#6a4a8a') + R(204, 150, 104, 6, '#6a4426') + rep(7, i => R(208 + i * 14, 118, 11, 32, ['#6c7382', '#8f9bad'][i % 2], 1)) + K.quadro(222, 66, 46, 34, T('0', 245, 92, 24, { c: '#6c7382', b: 800 }))
+  reparticao: (d, r) => interior(r, '#b9c4b0', { pp: 2, p: '#8a7458' }) + janela(134, 66, 54, 62, 'tarde', r) + plat(70, 156, 108, 'ACASO', '#6a4a8a') + R(204, 150, 104, 6, '#6a4426') + rep(7, i => R(208 + i * 14, 118, 11, 32, ['#6c7382', '#8f9bad'][i % 2], 1)) + K.quadro(222, 66, 46, 34, T('0', 245, 92, 24, { c: '#6c7382', b: 800 }))
 };
 const F0 = 374, alt = i => (i < 5 ? 27 : i < 10 ? 34 : i < 15 ? 40 : 46);
 // uma pessoa em pé: o = o mesmo do ator

@@ -25,7 +25,8 @@ const fotografa = async () => {
   const D = JSON.parse(p.ev('JSON.stringify(__D)')); p.fecha(); return D.map(([s, d]) => [nome(s), d]);
 };
 // funções que um arquivo tarde embrulha e um arquivo do berço embrulha depois, por cima
-const trocas = (D, tarde) => { const t = {}; D.forEach(([f, d], i) => { if (tarde.has(f)) for (const p of d) if (!/^B\.(EVENTS|MENU|hooks)\./.test(p) && D.slice(i + 1).some(([g, e]) => !tarde.has(g) && e.includes(p))) (t[p.replace(/^B\./, '')] = t[p.replace(/^B\./, '')] || []).push(f); }); for (const k in t) t[k] = t[k].join(' '); return t; };
+const emOrdem = o => Object.fromEntries(Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : 1))); // a troca sai sempre na mesma ordem, seja qual for o caminho da foto
+const trocas = (D, tarde) => { const t = {}; D.forEach(([f, d], i) => { if (tarde.has(f)) for (const p of d) if (!/^B\.(EVENTS|MENU|hooks)\./.test(p) && D.slice(i + 1).some(([g, e]) => !tarde.has(g) && e.includes(p))) (t[p.replace(/^B\./, '')] = t[p.replace(/^B\./, '')] || []).push(f); }); for (const k in t) t[k] = t[k].join(' '); return emOrdem(t); };
 const bloco = (tarde, D) => '<script type="application/json" id="ondas">\n' + JSON.stringify({ ate: velho.ate, cedo: L.filter(s => !tarde.has(s)).join(' '), tarde: L.filter(s => tarde.has(s)).join(' '), troca: trocas(D, tarde) }, null, 1).replace(/\n {2,}/g, '\n  ') + '\n</script>';
 
 // ---- o jogo montado, por extenso ----
@@ -36,13 +37,16 @@ const retrato = p => Object.assign(JSON.parse(p.ev(RETRATO)), { estilos: p.estil
 const difere = (a, b) => { const r = []; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || [], y = b[k] || []; if (k === 'tudo') { const s = new Set(x), t = new Set(y); for (const v of x) if (!t.has(v)) r.push('- ' + v.slice(0, 90)); for (const v of y) if (!s.has(v)) r.push('+ ' + v.slice(0, 90)); } else { const j = x.findIndex((v, i) => v !== y[i]); if (j >= 0 || x.length !== y.length) r.push(`${k} (${x.length} e ${y.length}) no item ${j}: ${String(x[j]).slice(0, 60)} × ${String(y[j]).slice(0, 60)}`); } } return r; };
 
 // ---- a vida inteira, respondendo ao acaso com semente fixa ----
-const VIDA = (sd, liga, ate) => `(async()=>{const ORD=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x),L=[],B=window.B,ate=${ate};let liga=${liga};
+// monta: na primeira vez que se monta, o álbum (CL.monta, js/sys/vidas.js) olha as conquistas que já existem, e elas são gravadas por relógio. É uma corrida de verdade do jogo:
+// às vezes a mesma vida termina com uma figurinha nova a mais ou a menos. Aqui o álbum é montado antes de a vida começar, para não acusar as ondas do que não é delas.
+// ESSA CORRIDA FICA FORA DA PROVA: se ela mudar, esta ferramenta não vê
+const VIDA = (sd, liga, ate) => `(async()=>{const monta=()=>{try{window.B.sys.vidas.monta()}catch(e){}};const ORD=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x),L=[],B=window.B,ate=${ate};let liga=${liga};
  const poe=()=>{Object.assign(B.ui,{render(){},refresh(){},close(){},back(){},push(){},open(){},toast(){},pump(){},show(){},confetti(){},resetLog(){},deathSoon(){},modal:async d=>{const c=d.choices||[{t:'OK'}];if(d.input)return d.value||'Teste';const i=B.rand(0,Math.max(0,c.length-1));if(c[i]&&c[i].fx){let r=c[i].fx();if(r&&r.then)r=await r;if(r){const o=typeof r==='string'?{t:r}:r;if(o.t&&!o.nolog)B.log(o.t,o.c||'')}}return i},confirm:async()=>true,ask:async(t,x,v)=>v||'Teste',info:async()=>0,choose:async(t,o)=>B.rand(0,Math.max(0,((o&&o.length)||1)-1))});B.mini=new Proxy({},{get:()=>async()=>B.rand(0,3)});if(B.m3)B.m3.play=async()=>B.rand(0,3)};if(liga<0)poe();else Object.assign(B.ui,{render(){},pump(){},toast(){}});
  const fila=async()=>{let g=0;while(B.G._queue.length&&g++<40){const d=B.G._queue.shift();if(d&&d.valid){let ok=false;try{ok=d.valid()}catch(e){}if(!ok)continue}const c=(d.choices||[{t:'OK'}]).filter(x=>{try{return!x.cond||x.cond()}catch(e){return false}});const x=c[B.rand(0,Math.max(0,c.length-1))];if(x&&x.fx){try{let r=x.fx();if(r&&r.then)r=await r;if(r){const o=typeof r==='string'?{t:r}:r;if(o.t&&!o.nolog)B.log(o.t,o.c||'');if(o.next)B.G._queue.unshift(o.next)}}catch(e){console.error('escolha '+(d.ev||d.title)+' '+e.message)}}}};
  const tudo=()=>{const g=Object.assign({},B.G);g._queue=(g._queue||[]).map(x=>(x.ev||x.title)+'|'+x.text);delete g.savedAt;return ORD(g)+'#'+__c},visto=()=>ORD([B.G.log.map(b=>[b.age,b.items]),B.G.me,B.G.money,B.G.npcs.map(p=>[p.first,p.age,p.bond,p.alive])])+'#'+__c;
- localStorage.clear();for(const k of Object.keys(B.meta))delete B.meta[k];Object.assign(B.meta,{ach:{},cemetery:[],settings:{},lives:0,dynasty:null});semente(${sd});let n=0;
+ localStorage.clear();for(const k of Object.keys(B.meta))delete B.meta[k];Object.assign(B.meta,{ach:{},cemetery:[],settings:{},lives:0,dynasty:null});monta();semente(${sd});let n=0;
  B.newLife({country:'BR',g:${sd}%2?'f':'m'});L.push('nasce '+visto());
- while(!B.G.dead&&B.G.me.age<ate&&n++<125){if(B.G.me.age===Math.max(0,liga)&&liga>=0){const s=__getS(),c=__c;window.__solta=1;for(let i=0;i<3000&&document.documentElement.classList.contains('abrindo');i++)await new Promise(z=>setTimeout(z,20));if(document.documentElement.classList.contains('abrindo'))throw new Error('o resto não entrou');poe();__setS(s);__c=c}
+ while(!B.G.dead&&B.G.me.age<ate&&n++<125){if(B.G.me.age===Math.max(0,liga)&&liga>=0){const s=__getS(),c=__c;window.__solta=1;for(let i=0;i<3000&&document.documentElement.classList.contains('abrindo');i++)await new Promise(z=>setTimeout(z,20));if(document.documentElement.classList.contains('abrindo'))throw new Error('o resto não entrou');poe();monta();__setS(s);__c=c}
   const b=B.G.me.age<${sd % 5};if(B.G.me.age<liga){const s=__getS(),c=__c;if(!B.umAno(()=>0)){__setS(s);__c=c;liga=B.G.me.age;continue}}else B.ageUp();L.push(B.G.me.age+' '+(b?visto():tudo()));await fila();L.push(B.G.me.age+' depois '+(b?visto():tudo()))}
  if(B.G.dead)for(const d of B.DEATH)try{L.push('morte '+d.id+(d.html?d.html(B.G):''))}catch(e){L.push('morte '+d.id+' '+e.message)}
  return JSON.stringify(L)})()`;
@@ -77,7 +81,8 @@ const kb = l => Math.round(l.reduce((t, s) => t + require('zlib').gzipSync(fs.re
   const nb = arg('bebes', 60), nv = arg('vidas', 6), D = await fotografa(); let tarde = new Set(velho.tarde.split(' ').filter(s => L.includes(s))); const conhece = new Set((velho.cedo + ' ' + velho.tarde).split(' ')), novos = L.filter(s => !conhece.has(s));
   if (arg('confere')) {
     if (novos.length) { console.log('NÃO BATE: o bloco não conhece', novos.join(' ')); process.exit(1); }
-    const agora = bloco(tarde, D), r = agora.replace(/\r/g, '') !== html.match(RE)[0].replace(/\r/g, '') ? ['o bloco gravado não é o que a ferramenta escreveria hoje (rode sem --confere)'] : await prova(agora, tarde, nb, nv);
+    const agora = bloco(tarde, D), le = t => { const o = JSON.parse(t.replace(/^[^\n]*>\s*\n?|<\/script>$/g, '')); o.troca = emOrdem(o.troca || {}); return JSON.stringify(emOrdem(o)); }, // a ordem dos nomes não conta: vale o que está escrito
+      r = le(agora) !== le(html.match(RE)[0]) ? ['o bloco gravado não é o que a ferramenta escreveria hoje (rode sem --confere)'] : await prova(agora, tarde, nb, nv);
     diz(r.length ? 'FALHOU\n' + r.slice(0, 20).join('\n') : 'certo'); if (!r.length) diz(versao().diz); process.exit(r.length ? 1 : 0);
   }
   diz(L.length, 'arquivos no template;', novos.length, 'novos', novos.join(' '));

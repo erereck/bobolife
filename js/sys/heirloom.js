@@ -407,8 +407,10 @@ B.on('afterYear', G => {
 // ======================================================================
 const ev = d => B.ev(d);
 const primoOf = G => B.shuffle(B.npcs('primo').filter(p => p.age >= 12 && !p.away))[0] || null;
-const realPrimo = (G, c) => c.p && !c.p.fake ? c.p : B.newNpc({ rel: 'primo', g: c.p.g, first: c.p.first, age: c.p.age, bond: B.rand(35, 65) });
-const fakePrimo = G => { const g = B.chance(0.5) ? 'm' : 'f'; return { fake: true, g, first: B.freshName(g, G.country), age: B.clamp(G.me.age + B.rand(-5, 6), 12, 95) }; };
+// primo de sangue tem nome da terra da família, não do país onde você mora
+const terraP = G => (G.flags && G.flags.tr_born) || G.country;
+const realPrimo = (G, c) => c.p && !c.p.fake ? c.p : B.newNpc({ rel: 'primo', country: terraP(G), g: c.p.g, first: c.p.first, age: c.p.age, bond: B.rand(35, 65) });
+const fakePrimo = G => { const g = B.chance(0.5) ? 'm' : 'f'; return { fake: true, g, first: B.freshName(g, terraP(G)), age: B.clamp(G.me.age + B.rand(-5, 6), 12, 95) }; };
 
 // ---------- 1) ganhar a relíquia ----------
 ev({

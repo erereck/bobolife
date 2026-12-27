@@ -234,7 +234,7 @@ DE.add({ id: 'cz', de: ['acts', 'cz_menu'], tela: /^Cozinha$/, ja: G => !!(G.cz 
   ok: G => id(G) < 9 ? 0 : B.npcs('avo').length ? 3 : 1,
   t: [
     () => com(['avo', 'mae'], p => `🍳 ${Nome(p)} passou para o papel a receita do pudim. No lugar da quantidade de açúcar está escrito “você vai sentir”.`),
-    G => id(G) >= 18 ? '🍳 O seu fogão tem quatro bocas. Três delas nunca foram apresentadas ao fogo.' : ''
+    G => id(G) < 18 ? '' : G.flags.s_masterbobo ? '🍳 O júri provou o seu prato. A sua família quer saber por que, em casa, é sempre macarrão.' : '🍳 O seu fogão tem quatro bocas. Três delas nunca foram apresentadas ao fogo.'
   ] });
 
 DE.add({ id: 'cs', de: ['acts', 'cs_cursos'], tela: /^Cursos$/, ja: G => !!(G.cs && (G.cs.cur || n(G.cs.certs) || n(G.cs.done))),

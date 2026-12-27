@@ -112,18 +112,20 @@ const sobra = (a, b) => ['ach', 'cl'].some(k => isO(a[k]) && Object.keys(a[k]).s
 // o álbum de todas as vidas (B.meta.cl): conta fica com a maior, lista junta sem repetir, objeto entra por dentro
 const maior = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.max(a, b) : Array.isArray(a) && Array.isArray(b) ? a.concat(b.filter(x => !a.some(y => JSON.stringify(y) === JSON.stringify(x)))) : isO(a) && isO(b) ? Object.keys(b).reduce((r, k) => { r[k] = k in a ? maior(a[k], b[k]) : b[k]; return r; }, Object.assign({}, a)) : a === undefined ? b : a);
 CL.lapide = l => [l.name, l.born, l.died, l.cause, l.kids || 0, l.gen || 1].join('|'); // o mesmo nome pode ter vivido os mesmos anos duas vezes
+// Ser a sorte (B.meta.lk): os finais dos dois aparelhos somam, e a ficha fechada em qualquer um conta
+const sorte = (a, b) => { const fi = [...new Set((String(a.fi || '') + ',' + String(b.fi || '')).split(',').filter(Boolean))]; return Object.assign({}, b, a, { fi: fi.join(','), n: Math.max(a.n || 0, b.n || 0, new Set(fi.map(x => x.split('.')[0])).size), cv: Math.max(a.cv || 0, b.cv || 0) }); };
 function junta(cm, aba, limpo) {
   const lm = B.meta; if (!isO(cm) || !lm) return;
   if (limpo) { const st = lm.settings, meus = cresce(lm), ap = lm.ap; for (const k of Object.keys(lm)) delete lm[k]; Object.assign(lm, cm); if (!aba) lm.settings = st; if (!cm.ap || cm.ap === ap) junta(meus); return; } // ap: o jogador apagou tudo lá, de propósito
   lm.ach = Object.assign({}, cm.ach || {}, lm.ach || {});
   const id = CL.lapide, L = (lm.cemetery || []).slice();
   let onde = L.length; // a lápide que falta entra ao lado das vizinhas dela: a lista é por ordem de quem jogou, não de calendário
-  for (const l of (cm.cemetery || []).slice().reverse()) { const i = L.findIndex(x => id(x) === id(l)); if (i < 0) L.splice(onde, 0, l); else { onde = i; if (l.zs && !L[i].zs) L[i].zs = l.zs; } }
+  for (const l of (cm.cemetery || []).slice().reverse()) { const i = L.findIndex(x => id(x) === id(l)); if (i < 0) L.splice(onde, 0, l); else { onde = i; if (l.zs && !L[i].zs) L[i].zs = l.zs; if (l.ld && !L[i].ld) L[i].ld = l.ld; } }
   lm.cemetery = L.slice(0, 60); lm.lives = Math.max(lm.lives || 0, cm.lives || 0);
   if (cm.challenges) lm.challenges = Object.assign({}, cm.challenges, lm.challenges || {}); lm.tut = lm.tut || cm.tut;
   if (aba && isO(cm.settings)) lm.settings = Object.assign(lm.settings || {}, cm.settings);
   // chaves de pacotes (vida do dia, recordes do fliperama...): mescla rasa
-  for (const k of Object.keys(cm)) { if (['ach', 'cemetery', 'lives', 'challenges', 'tut', 'settings'].includes(k)) continue; if (lm[k] === undefined) lm[k] = cm[k]; else if (k === 'cl') lm.cl = maior(lm.cl, cm.cl); else if (isO(lm[k]) && isO(cm[k])) lm[k] = Object.assign({}, cm[k], lm[k]); }
+  for (const k of Object.keys(cm)) { if (['ach', 'cemetery', 'lives', 'challenges', 'tut', 'settings'].includes(k)) continue; if (lm[k] === undefined) lm[k] = cm[k]; else if (k === 'cl') lm.cl = maior(lm.cl, cm.cl); else if (k === 'lk' && isO(lm.lk) && isO(cm.lk)) lm.lk = sorte(lm.lk, cm.lk); else if (isO(lm[k]) && isO(cm[k])) lm[k] = Object.assign({}, cm[k], lm[k]); }
   if (cm.cl && B.sys && B.sys.vidas && B.sys.vidas.dobra) B.sys.vidas.dobra(); // vida que já tinha virado figurinha não conta outra vez
 }
 

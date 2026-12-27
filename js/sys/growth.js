@@ -210,12 +210,12 @@ const moveFor = (key, tr) => {
 const WHY = {
   esforcado: () => 'Tanto livro, tanta hora de estudo e de trabalho... alguma coisa mudou em você.',
   preguicoso: () => B.freshPick('gw_pre', ['O sofá já tem o formato exato do seu corpo. Vocês viraram uma coisa só.', 'Você combinou de começar na segunda. Não disse qual.', 'O controle remoto já sabe o caminho da sua mão.', 'Você pediu a comida, e depois pediu que alguém fosse até a porta.']),
-  bondoso: () => B.freshPick('gw_bon', ['De tanto fazer o bem, virou hábito. Até os pombos da praça te reconhecem.', 'Você segura o elevador até para quem ainda está na calçada.', 'Metade da vizinhança viaja e deixa a chave com você.', 'De tanto dizer “pode deixar que eu levo”, você já conhece o peso de cada sacola da rua.']),
+  bondoso: () => B.G.prison ? 'Você divide o café, o sabonete e o lado bom da cela. Já tem gente estranhando.' : B.freshPick('gw_bon', ['De tanto fazer o bem, virou hábito. Até os pombos da praça te reconhecem.', 'Você segura o elevador até para quem ainda está na calçada.', 'Metade da vizinhança viaja e deixa a chave com você.', 'De tanto dizer “pode deixar que eu levo”, você já conhece o peso de cada sacola da rua.']),
   malandro: () => 'Tanto "esquema" e tanta lábia... você já não sai de uma conversa sem levar vantagem.',
   encrenqueiro: () => 'Briga aqui, confusão ali... a vizinhança já atravessa a rua quando te vê.',
   carismatico: () => 'Tanta festa, tanto papo e tanto amigo: você virou a alma de qualquer rolê.',
   timido: () => `Muito tempo sozinh${B.o()}: até pedir pizza por telefone já dá frio na barriga.`,
-  otimista: () => B.freshPick('gw_oti', ['Anos seguidos de felicidade deixaram marca: você passou a enxergar o lado bom de tudo.', 'Choveu no seu passeio e você elogiou o cheiro da terra.', 'Você anda guardando os dias bons, e a gaveta encheu.', 'O elevador parou, e você aproveitou para conhecer o pessoal.', 'Você perdeu o ônibus e agradeceu, porque o dia estava bom para andar.', 'Seu time perdeu, e você achou o uniforme bonito.']),
+  otimista: () => B.G.prison ? 'Choveu no banho de sol, e você elogiou o cheiro da terra.' : B.freshPick('gw_oti', ['Anos seguidos de felicidade deixaram marca: você passou a enxergar o lado bom de tudo.', 'Choveu no seu passeio e você elogiou o cheiro da terra.', 'Você anda guardando os dias bons, e a gaveta encheu.', 'O elevador parou, e você aproveitou para conhecer o pessoal.', 'Você perdeu o ônibus e agradeceu, porque o dia estava bom para andar.', 'Seu time perdeu, e você achou o uniforme bonito.']),
   ansioso: () => 'Foram perdas, sustos e preocupações demais. Sua cabeça não desliga mais.',
   atleta: () => 'Academia, corrida, treino... seu corpo já pede exercício sozinho.',
   aventureiro: () => 'Tanta viagem e tanta loucura viraram vício: a rotina já te dá coceira.',
@@ -415,7 +415,7 @@ B.ev({
   choices: [
     { t: 'Encarar o palco', fx: () => {
       if (B.chance(0.6)) { B.stat('hap', 8); const r = B.chance(0.5) ? GR.gain('carismatico', 'Venceu o medo do palco') : GR.lose('timido', 'Venceu o medo do palco'); return okc(`Você travou nos primeiros segundos... e depois arrasou. Aplausos de pé!${sp(r)}`); }
-      B.stat('hap', -4); return { t: `Você esqueceu tudo, ficou vermelh${B.o()} e saiu do palco de costas. Mas sobreviveu.`, c: 'bad' };
+      B.stat('hap', -4); return { t: `Você esqueceu tudo, ficou vermelh${B.o()} e saiu do palco de costas. Aplaudiram, achando que fazia parte.`, c: 'bad' };
     } },
     { t: 'Fingir dor de barriga', fx: () => `Você passou a apresentação trancad${B.o()} no banheiro. Seguro, mas meio triste.` }
   ]
@@ -476,7 +476,7 @@ B.ev({
     { t: 'Respirar fundo e deixar pra lá', fx: () => {
       B.stat('hap', 1);
       const r = B.trait('encrenqueiro') && B.chance(0.6) ? GR.lose('encrenqueiro', 'Aprendeu a contar até dez') : '';
-      return { t: `Você contou até dez. Até vinte. O pão acabou, mas sua paz ficou.${sp(r)}`, c: r ? 'good' : '' };
+      return { t: `Você contou até dez. Até vinte. No vinte e um, o pão acabou.${sp(r)}`, c: r ? 'good' : '' };
     } }
   ]
 });
