@@ -250,11 +250,11 @@ const irLine = (G, p, net) => {
   }
   if (net > 0) {
     const cota = B.rico(G) ? ', pagos de uma vez só' : net >= P(3000) ? ', parcelados em 8 quotas' : ', pagos à vista no DARF';
-    const alivio = p.rest > 0 ? `, já descontado o abatimento ${motivo(p).t('de')}` : '';
+    const alivio = p.rest > 0 ? `, já descontado o abatimento ${motivo(p).t('de')}` : '', sl = G.flags.retired && !G.job ? 'a aposentadoria' : B.sys.emprego && B.sys.emprego.aut(G) ? 'o ganho do trabalho' : 'o salário';
     return fresh('fz_irp', [
-      `Somando o salário com ${fTxt(p)}, a renda pulou de faixa: deu ${x} de imposto a pagar${cota}${alivio}. O Leão mandou lembranças.`,
-      `A declaração juntou o salário e ${fTxt(p)}, e a conta não fechou: ${x} de imposto a pagar${cota}${alivio}. Mais de uma fonte de renda, mais de um motivo para suspirar.`,
-      `O desconto do salário não contava com ${fTxt(p)}. Faltaram ${x}${cota}${alivio}. Você pagou e foi conferir o extrato de olho meio fechado.`
+      `Somando ${sl} com ${fTxt(p)}, a renda pulou de faixa: deu ${x} de imposto a pagar${cota}${alivio}. O Leão mandou lembranças.`,
+      `A declaração juntou ${sl} e ${fTxt(p)}, e a conta não fechou: ${x} de imposto a pagar${cota}${alivio}. Mais de uma fonte de renda, mais de um motivo para suspirar.`,
+      `O desconto do ano não contava com ${fTxt(p)}. Faltaram ${x}${cota}${alivio}. Você pagou e foi conferir o extrato de olho meio fechado.`
     ]);
   }
   return fresh('fz_ir0', [
@@ -288,7 +288,7 @@ B.on('year', G => {
     const kind = p.stack > 0 && B.chance(0.6) ? 'fonte' : p.prev > 0 && B.chance(0.5) ? 'prev' : p.deps > 0 && B.chance(0.6) ? 'dep' : dif < P(3000) ? 'bico' : 'informe';
     s.ir.malha = { y: G.year, rest, dif: Math.max(P(150), dif), kind, fa: p.fa };
     last.malha = 'pend';
-    B.log(`🦁 Declaração do IR (ano-base ${p.y}) entregue... e o extrato veio amarelo: pendência na Receita.${rest ? ` A restituição de ${R$(rest)} ficou retida.` : ''}${aPagar ? ` Os ${R$(aPagar)} de imposto a pagar já saíram da conta.` : ''}`, 'bad');
+    B.log(`🦁 ${B.freshPick('fz_malha', [`Declaração do IR (ano-base ${p.y}) entregue... e o extrato veio amarelo: pendência na Receita.`, `A sua declaração do IR (ano-base ${p.y}) caiu na malha fina: pendência na Receita. O aviso veio num tom de amarelo muito educado.`, `Você entregou a declaração do IR (ano-base ${p.y}) às onze da noite do último dia. Às oito da manhã, a Receita já tinha achado uma pendência.`, `Pendência na Receita: a declaração do IR (ano-base ${p.y}) não bateu. Era um número só, e ele estava bem escondido.`, `A Receita leu a sua declaração do IR (ano-base ${p.y}) com mais atenção do que você: pendência.`])}${rest ? ` A restituição de ${R$(rest)} ficou retida.` : ''}${aPagar ? ` Os ${R$(aPagar)} de imposto a pagar já saíram da conta.` : ''}`, 'bad');
     return;
   }
   if (net > 0) { B.money(-net); s.ir.paid = { y: G.year, v: net }; }
@@ -353,7 +353,7 @@ const aulaCh = (txt) => ({ t: 'Lembrar da aula do curso de informática', cond: 
 
 B.ev({
   id: 'fz_pix_engano', min: 18, max: 100, p: 0.04, once: false,
-  cond: G => golpeOk(G) && capOk(G, 'pe', 15, 2) && B.chance(expo(G)),
+  cond: G => !(G.me.age - G.evDone.rz_pix_engano < 15) && golpeOk(G) && capOk(G, 'pe', 15, 2) && B.chance(expo(G)),
   setup: G => { if (!popOk(G)) return null; markPop(G); capUse(G, 'pe'); const g = B.chance(0.5) ? 'm' : 'f'; return { g, n: g === 'm' ? B.pick(['Robson', 'Claudinei', 'Wanderley', 'Edivaldo', 'Josué']) : B.pick(['Rosimeire', 'Daiane', 'Josiane', 'Kelly', 'Sueli']), v: P(B.rand(3, 9) * 100 + 80), q: B.pick(['do aluguel', 'da conta de luz', 'do remédio da minha mãe', 'da mensalidade da escola']) }; },
   icon: '💸', title: 'Pix por engano',
   text: (G, c) => `Caiu um Pix de ${R$(c.v)} na sua conta, de ${c.g === 'm' ? 'um tal' : 'uma tal'} ${c.n}. Dez minutos depois chega a mensagem: "Oi, mandei errado!! 😭 Era o dinheiro ${c.q}. Devolve nessa outra chave aqui, por favor? Deus te abençoe!"`,

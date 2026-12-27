@@ -102,7 +102,7 @@ const lista = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e 
 // a notícia do dia: a mesma o dia inteiro, em qualquer visita
 C.noticia = () => {
   const R = C.rua(), V = R.P.filter(p => p.k === 'l' && p.r.a >= 18), h = B.sys.datas && B.sys.datas.hoje ? B.sys.datas.hoje() : (d => ({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }))(new Date()), dia = `${h.y}-${h.m}-${h.d}`, s = hash(dia + '|' + R.N), cid = R.cid || 'a cidade';
-  const esp = X.DATA && X.DATA[h.k]; if (!V.length) return esp ? esp : X.CARDAPIO[s % X.CARDAPIO.length];
+  const e0 = X.DATA && X.DATA[h.k], esp = Array.isArray(e0) ? e0[h.i] : e0; if (!V.length) return esp ? esp : X.CARDAPIO[s % X.CARDAPIO.length];
   const rnd = q => hash(dia + q + R.N), quem = (t, fora) => { const L = V.filter(p => (!t || p.t === t) && (!fora || (p.r.k !== fora.k && p.r.n !== fora.n))); return L.length ? L[rnd('q' + t + (fora ? fora.k : '')) % L.length].r : null; };
   if (esp && rnd('esp') % 10 < 7) return esp;
   const op = []; X.NOTICIA.forEach((n, i) => { const a = quem(n[0] === 'x' ? '' : n[0]); if (!a) return; const b = n[1] ? quem(n[1] === 'x' ? '' : n[1], a) : null; if (n[1] && !b) return; op.push([() => n[2](a, b), i]); });
@@ -113,7 +113,7 @@ C.noticia = () => {
 // o que o relógio de verdade faz com a rua (só aqui, na tela: nenhuma vida lê isto)
 C.hora = () => {
   const D = B.sys.datas, h = D && D.hoje ? D.hoje() : null, d = new Date(), hr = d.getHours() + d.getMinutes() / 60, sd = hash(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`), dias = Math.floor(d.getTime() / 864e5 - 10962.76), lua = Math.floor(((dias % 29.53) + 29.53) % 29.53 / 29.53 * 8 + 0.5) % 8;
-  return { h: hr, f: A.fase(hr), tp: sd % 100 < 15 ? 'chuva' : sd % 100 < 50 ? 'nuvem' : 'sol', sd: sd % 997, lua, pico: d.getDay() % 6 !== 0 && ((hr >= 7 && hr < 9) || (hr >= 17 && hr < 19)), k: h ? h.k : '', junho: d.getMonth() === 5, dez: d.getMonth() === 11 && d.getDate() >= 8, fogos: (d.getMonth() === 11 && d.getDate() === 31 && hr >= 18.5) || (d.getMonth() === 0 && d.getDate() === 1 && hr < 5), y: d.getFullYear() };
+  return { h: hr, f: A.fase(hr), tp: sd % 100 < 15 ? 'chuva' : sd % 100 < 50 ? 'nuvem' : 'sol', sd: sd % 997, lua, pico: d.getDay() % 6 !== 0 && ((hr >= 7 && hr < 9) || (hr >= 17 && hr < 19)), k: h ? h.k : '', junho: d.getMonth() === 5, dez: (d.getMonth() === 11 && d.getDate() >= 8) || (d.getMonth() === 0 && d.getDate() < 7), fogos: (d.getMonth() === 11 && d.getDate() === 31 && hr >= 18.5) || (d.getMonth() === 0 && d.getDate() === 1 && hr < 5), y: d.getFullYear() };
 };
 
 // ======================================================================

@@ -260,7 +260,7 @@ const vPalco = HU.view = () => {
   const L = todas.slice(pag * POR_PAG, pag * POR_PAG + POR_PAG), fm = famoso(G) && v === 0;
   const trio = `<div class="hu-tr">${['Abre', 'Meio', 'Fecha'].map((t, i) => { const x = m.c[i] && acha(G, m.c[i]); return `<div class="${x ? 'ok' : ''}"><b>${t}</b>${x ? `<i>${x.d.i}</i>${esc(x.t)}` : 'escolha'}</div>`; }).join('')}</div>`;
   const abre = h.n ? '' : id(G) < 18 ? ' Você assinou a lista do microfone aberto. Quem cuida de você assinou embaixo.' : ' Tem uma lista na parede para quem quiser subir. Você pôs o seu nome.';
-  const top = palco(G, { a: m.a, v }, '') + `<p class="hu-a"><b>${esc(lugar(G, v))}.</b>${esc(abre)} ${esc(a.de)}${esc(fal)}</p>`;
+  const top = palco(G, { a: m.a, v }, '') + `<p class="hu-a"><b>${esc(lugar(G, v, m.a))}.</b>${esc(abre)} ${esc(a.de)}${esc(fal)}</p>`;
   if (h.lv >= 1) items.push({ icon: '📍', t: 'Onde', seg: ['Bar', 'Clube', 'Teatro'].slice(0, h.lv + 1).map((t, i) => ({ t, on: v === i, fn: () => { casa = i; pag = 0; UI().refresh(); } })).concat(podeEsp(G) ? [{ t: 'Especial', on: v === 3, fn: () => { casa = 3; pag = 0; UI().refresh(); } }] : []) });
   if (fm) items.push({ icon: '🧢', t: 'Como entrar', s: falso ? 'De boné, com um nome que não existe. A risada vai ser sua.' : 'Com o seu nome. Eles vão rir antes da piada.', seg: [{ t: 'Meu nome', on: !falso, fn: () => { falso = false; UI().refresh(); } }, { t: 'Nome falso', on: falso, fn: () => { falso = true; UI().refresh(); } }] });
   if (G.npcs.some(p => !p.alive && G.year - (p.deathYear || 0) <= 1 && ['mae', 'pai', 'conjuge', 'filho', 'irmao', 'avo'].includes(p.rel))) items.push({ note: `Você está de luto. Este ano não precisa de piada. O microfone espera.` });

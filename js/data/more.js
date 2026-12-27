@@ -765,6 +765,11 @@ news('Brasil para na semifinal da Copa; faixas de “campeão” são vendidas c
 // ---- outros efeitos ----
 news('Conta de luz chega com desconto inédito; famílias comemoram ligando todas as lâmpadas.', 0.3 / 2, { fx: G => { B.money(B.price(200)); } });
 news('Chove demais, a represa transborda e a conta de luz chega menor.', 0.3 / 2, { fx: G => { B.money(B.price(200)); } });
+news('Companhia de luz lê o relógio ao contrário e fica devendo a todo mundo.', 0, { fx: G => { B.money(B.price(200)); } });
+news('Safra recorde de tomate: feira passa a dar troco em tomate, e sobra dinheiro.', 0, { fx: G => { B.money(B.price(200)); } });
+news('Ar da cidade amanhece limpo; moradores estranham e respiram com cautela.', 0, { fx: G => { B.stat('hea', 2); } });
+news('Escada rolante quebra em todo o país, e a saúde da população melhora.', 0, { fx: G => { B.stat('hea', 2); } });
+news('Campanha pede um copo de água a cada hora; país passa bem e não sai de perto do banheiro.', 0, { fx: G => { B.stat('hea', 2); } });
 news('Ciência comprova que o cochilo depois do almoço faz bem, e o país inteiro adere na hora.', 0.35 / 2, { fx: G => { B.stat('hea', 2); } });
 news('Estudo recomenda caminhar depois do jantar; calçadas ficam congestionadas às oito.', 0.35 / 2, { fx: G => { B.stat('hea', 2); } });
 

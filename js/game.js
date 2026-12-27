@@ -210,8 +210,8 @@ const liveNpcs = c => (c && typeof c === 'object') ? Object.values(c).filter(v =
 const condSrc = e => { try { return e.cond ? String(e.cond) : ''; } catch (er) { return ''; } };
 const validFor = (e, c) => {
   const G0 = B.G, freeAt = !(G0 && G0.prison), live = liveNpcs(c), src = condSrc(e);
-  const jobAt = !!(G0 && G0.job) && /hasJob|\.job\b|jobTitle/.test(src), ptAt = /partner\(|spouse\(/.test(src) && !!(G0 && B.partner && B.partner());
-  return () => { const G = B.G; return !!G && !G.dead && !(freeAt && G.prison && !e.prison) && !live.some(p => !p.alive) && !(jobAt && !G.job) && !(ptAt && !B.partner()); };
+  const jobAt = !!(G0 && G0.job) && /hasJob|\.job\b|jobTitle/.test(src), ptAt = /partner\(|spouse\(/.test(src) && !!(G0 && B.partner && B.partner()), soAt = /!B\.partner\(\)/.test(src) && !!G0 && !B.partner(); // soAt: a paquera não vale mais se outro popup do ano já trouxe um par
+  return () => { const G = B.G; return !!G && !G.dead && !(freeAt && G.prison && !e.prison) && !live.some(p => !p.alive) && !(jobAt && !G.job) && !(ptAt && !B.partner()) && !(soAt && B.partner()); };
 };
 B.wrapChoices = (e, c) => {
   const G0 = B.G, live = liveNpcs(c), freeAt = !(G0 && G0.prison), jobAt = G0 && G0.job, ptAt = G0 && B.partner();
@@ -684,7 +684,7 @@ B.continueAs = kidId => {
     if (G.kidSaveY > 0 && G.me.age >= 18 && G.kidSave > 0) G.kidSaveY = 0; // é entregue logo abaixo
     if (G.me.age < 18) { const x = Math.round(G.money - B.price(G.me.age < 16 ? 3000 : 10000)); if (x > B.price(20000) && !G.flags.kidSaveCh) { G.flags.kidSaveCh = 1; G.flags.kidSaveDito = 0; } if (x > 0) { G.money -= x; G.kidSave = (G.kidSave || 0) + x; G.kidSaveY = (G.kidSaveY || 0) + x; } } // a primeira mudança grande (o bolso cheio que veio da 14.1) sempre é dita. O que passa do bolso de um menor vai para a poupança
     // a poupança vira linha na primeira vez e, depois, só quando a quantia do ano mais que dobra
-    if (G.kidSaveY > 0) { const q = guardioes(G), dito = +G.flags.kidSaveDito || 0; if (G.kidSaveY > dito * 2) { B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança.${G.me.age < 18 && !dito ? ' Você recebe tudo aos 18.' : ''}`); G.flags.kidSaveDito = G.kidSaveY; } G.kidSaveY = 0; }
+    if (G.kidSaveY > 0) { const q = guardioes(G), dito = +G.flags.kidSaveDito || 0; if (G.kidSaveY > dito * 2) { B.log(`${q.t} ${q.pl ? 'guardaram' : 'guardou'} ${B.fmt(G.kidSaveY)} na sua poupança.${G.me.age < 18 && !dito ? (G.me.age < 7 || !B.freshPick ? ' Você recebe tudo aos 18.' : B.freshPick('gm_poup', [' Você recebe tudo aos 18.', ' É seu aos 18. Até lá, é só um número bonito.', ' Só dá para mexer aos 18, e você já fez uma lista.', ' Você recebe tudo aos 18. Pediu para ver o dinheiro, e mostraram um papel.', ' Aos 18, é tudo seu. Você perguntou se dava para adiantar um sorvete.'])) : ''}`); G.flags.kidSaveDito = G.kidSaveY; } G.kidSaveY = 0; }
     if (G.me.age >= 18 && G.kidSave > 0) {
       const v = G.kidSave, her = B.kidHer(G); G.kidSave = 0; B._kidRelease = true; try { B.money(v); } finally { B._kidRelease = false; }
       delete G.flags.kidSaveHer;

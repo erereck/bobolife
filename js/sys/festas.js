@@ -91,7 +91,7 @@ const vary = (key, arr, c) => {
   let fr = ok.filter(x => !u.includes(x[0]));
   // acabaram as frases: recomeça, mas sem repetir a última usada
   if (!fr.length) { const last = u[u.length - 1]; s.u[key] = u.filter(i => !ok.some(x => x[0] === i)); fr = ok.length > 1 ? ok.filter(x => x[0] !== last) : ok; }
-  const [i, t] = B.pick(fr);
+  const v = B.fresco ? B.fresco('fe_' + key, fr.map(x => x[0])) : null, [i, t] = fr.find(x => x[0] === v) || B.pick(fr);
   s.u[key].push(i);
   return t;
 };
@@ -791,7 +791,10 @@ const AVISO = {
     c => `🎂 No grupo da turma, a pergunta do dia é "vai ter churrasco ou não vai?".${c.ps.length ? ` ${paisW(c.ps)} já ${c.ps.length > 1 ? 'ofereceram' : 'ofereceu'} ajuda com a conta.` : ''} Dá pra organizar em Ações → Minha festa.`,
     c => `🎂 Dezoito! ${c.ps.length ? `${paisW(c.ps)} ${c.ps.length > 1 ? 'já separaram' : 'já separou'} o álbum de fotos do banho para mostrar aos convidados` : 'Um vizinho já separou a caixa de som'}. Só falta a festa, em Ações → Minha festa.`,
     () => '🎂 Dezoito anos. Uma vela em forma de 1 e outra em forma de 8, compradas com antecedência e guardadas ao contrário. A festa fica em Ações → Minha festa.',
-    () => '🎂 Você fez 18 e já tem quem queira DJ, quem queira brigadeiro e quem queira os dois. Quem decide é você: Ações → Minha festa.'
+    () => '🎂 Você fez 18 e já tem quem queira DJ, quem queira brigadeiro e quem queira os dois. Quem decide é você: Ações → Minha festa.',
+    () => '🎂 Você fez 18! O primeiro parabéns do dia veio de uma operadora de cartão. Para juntar gente de verdade, Ações → Minha festa.',
+    () => '🎂 Dezoito anos. Pediram o seu documento, e você entregou devagar, com gosto. A festa se marca em Ações → Minha festa.',
+    () => '🎂 Dezoito! Você acordou, olhou no espelho e era a mesma pessoa, só que podendo assinar. Festa: Ações → Minha festa.'
   ],
   21: [
     () => '🎂 Vinte e um: velho demais pra festa de criança, novo demais pra festa com discurso. A turma acha que é a idade perfeita pra um bar. (Ações → Minha festa)',
@@ -799,7 +802,10 @@ const AVISO = {
     () => '🎂 Vinte e um anos. O bolo veio com uma vela só, por economia. Quem quiser mais que uma vela organiza em Ações → Minha festa.',
     () => '🎂 Vinte e um. Em filme estrangeiro isso é uma coisa enorme. Aqui foi uma quinta-feira. Se quiser festa: Ações → Minha festa.',
     () => '🎂 21 anos! O grupo combinou de comemorar “qualquer dia desses”. Para ter dia de verdade, Ações → Minha festa.',
-    () => '🎂 Você fez 21. Já dá para dizer “na minha época” com alguma dúvida. A festa fica em Ações → Minha festa.'
+    () => '🎂 Você fez 21. Já dá para dizer “na minha época” com alguma dúvida. A festa fica em Ações → Minha festa.',
+    () => '🎂 Vinte e um. Você contou os presentes e contou as contas do mês, e deu empate. A festa fica em Ações → Minha festa.',
+    () => '🎂 21 anos! Uma tia disse que te pegou no colo “outro dia mesmo”. Se quiser convidar a tia: Ações → Minha festa.',
+    () => '🎂 Você fez 21 e dormiu depois do almoço, por escolha. É um começo. Festa, para quem aguentar, em Ações → Minha festa.'
   ],
   30: [
     () => '🎂 Trinta. A crise dos 30 chegou pontualmente à meia-noite: você olhou pro teto e fez um balanço da vida. Pra mudar de assunto, dá pra organizar uma festa em Ações → Minha festa.',
@@ -807,34 +813,46 @@ const AVISO = {
     () => '🎂 Trinta anos. Você ganhou uma panela boa e ficou feliz de verdade com a panela. Se quiser festa também, é em Ações → Minha festa.',
     () => '🎂 Trinta! O corpo mandou um aviso, por escrito, na região lombar. Festa, com cadeira: Ações → Minha festa.',
     () => '🎂 Trinta anos. O aplicativo do banco mandou parabéns antes da família. Dá para reunir os dois lados em Ações → Minha festa.',
-    () => '🎂 Você fez 30 e recusou um convite para sair porque “amanhã tem coisa”. Não tinha. Se mudar de ideia, Ações → Minha festa.'
+    () => '🎂 Você fez 30 e recusou um convite para sair porque “amanhã tem coisa”. Não tinha. Se mudar de ideia, Ações → Minha festa.',
+    () => '🎂 Trinta anos. Tocaram uma música da sua escola numa rádio de sucessos antigos. Você mudou de rádio. Festa em Ações → Minha festa.',
+    () => '🎂 Trinta! Você pediu bolo de cenoura e ganhou bolo de cenoura e um jogo de potes com tampa. Todas as tampas servem. Festa: Ações → Minha festa.'
   ],
   40: [
     () => `🎂 Quarenta! Junto com os parabéns veio o pedido ${g('do primeiro exame de próstata', 'da primeira mamografia')}, entregue pelo médico com sorriso de quem já viu de tudo. A festa (essa é mais divertida) fica em Ações → Minha festa.`,
     () => `🎂 Quarentou! ${familia().length ? 'A família quer' : 'Os amigos querem'} saber o tema da festa, e o seu joelho quer saber se vai ter cadeira. Tudo em Ações → Minha festa.`,
     () => '🎂 Quarenta anos. Você esticou o braço para ler o cartão de aniversário. Depois esticou mais. A festa fica em Ações → Minha festa.',
     () => '🎂 Quarenta! Disseram que é aí que a vida começa. Você perguntou o que tinha sido aquilo até agora. Festa em Ações → Minha festa.',
-    () => '🎂 Você fez 40 e ganhou azeite de cinco pessoas que não se conhecem. É a idade do azeite. Quem quiser festa também vai em Ações → Minha festa.'
+    () => '🎂 Você fez 40 e ganhou azeite de cinco pessoas que não se conhecem. É a idade do azeite. Quem quiser festa também vai em Ações → Minha festa.',
+    () => '🎂 Quarenta! Você abaixou para pegar uma vela que caiu e aproveitou para ver o que mais tinha lá embaixo. Festa em Ações → Minha festa.',
+    () => '🎂 Quarenta anos. O bolo dizia “40”, e um convidado de seis anos perguntou se isso existia. A festa fica em Ações → Minha festa.',
+    () => '🎂 Você fez 40. Puseram uma vela em forma de interrogação, e você achou de muito mau gosto e muito exata. Festa: Ações → Minha festa.'
   ],
   50: [
     () => `🎂 Meio século! Agora você é oficialmente ${g('um cinquentão', 'uma cinquentona')}, com opinião sobre tudo e óculos pendurado no pescoço. Festa? Em Ações → Minha festa.`,
     () => `🎂 Cinquenta! ${g('Cinquentão', 'Cinquentona')} e ${g('inteiro', 'inteira')}, segundo você; "quase", segundo o ortopedista. Dá pra comemorar em Ações → Minha festa.`,
     () => '🎂 Cinquenta anos. Cantaram parabéns num tom alto demais, e foram até o fim assim, heroicos. Para a versão com banda: Ações → Minha festa.',
     () => '🎂 Cinquenta! Deram a você uma camiseta escrita “50”. Você já está na idade de usar em casa. Festa em Ações → Minha festa.',
-    () => '🎂 Meio século. A vela em forma de 5 é a mesma dos seus cinco anos, e alguém guardou de propósito. A festa fica em Ações → Minha festa.'
+    () => '🎂 Meio século. A vela em forma de 5 é a mesma dos seus cinco anos, e alguém guardou de propósito. A festa fica em Ações → Minha festa.',
+    () => '🎂 Cinquenta anos. Fizeram um vídeo com fotos suas, e a música durou menos que as fotos. Tocaram duas vezes. Festa em Ações → Minha festa.',
+    () => '🎂 Cinquenta! Você ganhou três meias iguais de três pessoas diferentes. Parece um recado. A festa fica em Ações → Minha festa.'
   ],
   60: [
     () => '🎂 Sessenta! A carteirinha de meia-entrada chegou no mesmo dia que o convite pro baile da terceira idade. A sua festa, com ou sem baile, fica em Ações → Minha festa.',
     () => '🎂 Sessentou! Fila preferencial liberada, autoridade pra dar conselho em fila de mercado e um bolo a caminho, se você quiser: Ações → Minha festa.',
     () => '🎂 Sessenta anos. No ônibus, uma moça levantou para você sentar. Você olhou para trás, procurando a pessoa. Festa em Ações → Minha festa.',
     () => '🎂 Sessenta! Você soprou as velas de uma vez, e teve gente anotando. A festa fica em Ações → Minha festa.',
-    () => '🎂 Você fez 60 e usou a fila preferencial pela primeira vez. Estava mais comprida que a outra. Festa em Ações → Minha festa.'
+    () => '🎂 Você fez 60 e usou a fila preferencial pela primeira vez. Estava mais comprida que a outra. Festa em Ações → Minha festa.',
+    () => '🎂 Sessenta anos. O farmacêutico cantou parabéns inteiro, com o seu nome certo. Vocês já se conhecem bem. Festa em Ações → Minha festa.',
+    () => '🎂 Sessenta! Você fez um pedido antes de apagar as velas e esqueceu qual era. Pediu outro. A festa fica em Ações → Minha festa.'
   ],
   70: [
     () => '🎂 Setenta anos! Você ainda acorda às seis sem precisar, e agora tem tempo de sobra pra planejar uma festa: Ações → Minha festa.',
     c => `🎂 Setentou! ${c.nt ? 'Os netos já perguntaram se vai ter brigadeiro' : 'A vizinhança já perguntou se vai ter bolo'}. Dá pra organizar em Ações → Minha festa.`,
     () => '🎂 Setenta anos. Perguntaram o segredo, e você inventou um na hora. Já tem gente comendo ameixa por sua causa. Festa: Ações → Minha festa.',
-    () => '🎂 Setenta! O bolo era sem açúcar, a pedido do médico. O segundo bolo foi pedido seu. A festa fica em Ações → Minha festa.'
+    () => '🎂 Setenta! O bolo era sem açúcar, a pedido do médico. O segundo bolo foi pedido seu. A festa fica em Ações → Minha festa.',
+    () => '🎂 Setenta anos. Ligaram tantas pessoas que o café esfriou três vezes. Você não reclamou de nenhuma. Festa: Ações → Minha festa.',
+    () => '🎂 Setenta! Alguém disse que você nem parece. Você perguntou o quê, e a conversa mudou de assunto. Festa em Ações → Minha festa.',
+    () => '🎂 Você fez 70 e contou uma história do seu tempo. Corrigiram uma data. O resto da história ninguém teve coragem. Festa: Ações → Minha festa.'
   ],
   80: [() => '🎂 Oitenta! Desta vez, quem organiza é você: nada de festa surpresa que todo mundo sabe. (Ações → Minha festa)', () => '🎂 Oitenta anos. Leram um discurso com oitenta motivos para gostar de você. Repetiram dois. A festa fica em Ações → Minha festa.', () => '🎂 Oitenta! Você contou uma história de quando tudo era mato, e um rapaz perguntou se tinha foto. A festa fica em Ações → Minha festa.', () => '🎂 Você fez 80 e avisou que não queria presente. Conferiu todos os embrulhos mesmo assim. Festa em Ações → Minha festa.'],
   90: [() => '🎂 Noventa anos! O médico disse "parabéns, continue assim", como se fosse fácil. A festa fica em Ações → Minha festa.', () => '🎂 Noventa. As velas não couberam, e o corpo de bombeiros agradeceu a preferência. A festa fica em Ações → Minha festa.', () => '🎂 Noventa anos! Alguém cantou parabéns devagar, por respeito. Você mandou apressar. Festa em Ações → Minha festa.'],
@@ -851,7 +869,9 @@ const avisoTxt = G => {
     return vary('aviso_fora', [
       () => `🎂 Você fez ${a} anos, e o bolo é ${doP(G.country)}! ${la ? 'Os amigos de lá' : 'Os vizinhos'} querem saber como é festa de aniversário ${b === 'BR' ? 'no Brasil' : noP(b)}${fm ? `, e a família ${doP(b)} já marcou a chamada de vídeo` : ''}. A festa fica em Ações → Minha festa.`,
       () => `🎂 Mais uma idade redonda longe de casa: ${a}. A saudade bateu cedo, mas ${la ? 'os amigos de lá prometeram festa' : 'a confeitaria da esquina promete'}${fm ? ' e a família prometeu ligar' : ''}. É só organizar em Ações → Minha festa.`,
-      () => (fm ? `🎂 ${a} anos, com parabéns em dobro: um ao vivo e outro por chamada de vídeo, com meio verso de atraso. Agora só falta a festa, em Ações → Minha festa.` : null)
+      () => (fm ? `🎂 ${a} anos, com parabéns em dobro: um ao vivo e outro por chamada de vídeo, com meio verso de atraso. Agora só falta a festa, em Ações → Minha festa.` : null),
+      () => `🎂 ${a} anos, longe de casa. Você soprou a vela e cantaram parabéns em duas línguas, uma por cima da outra. A festa de verdade se marca em Ações → Minha festa.`,
+      () => `🎂 Hoje são ${a}. Com o fuso, o seu aniversário durou quase dois dias, com parabéns chegando em prestações. Para juntar todo mundo, Ações → Minha festa.`
     ], c);
   }
   const L = AVISO[a];

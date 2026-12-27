@@ -252,7 +252,7 @@ cap(K, 3, {
 cap(K, 4, {
   p: 0.65, setup: () => ({ r: B.pick(['espiao', 'espiao', 'novela', 'selos']) }),
   icon: '🕵️', title: () => vg('A verdade sobre o vizinho', 'A verdade sobre a vizinha'),
-  text: () => `Passada a semana combinada (que pareceu durar um ano inteiro), ${viz()} veio buscar a maleta. Tirou os óculos escuros pela primeira vez, olhou nos seus olhos e disse: "Você merece saber a verdade."`,
+  text: () => `Passada a semana combinada (que durou bem mais que uma semana), ${viz()} veio buscar a maleta. Tirou os óculos escuros pela primeira vez, olhou nos seus olhos e disse: "Você merece saber a verdade."`,
   choices: [
     { t: 'Querer saber a verdade', fx: (G, c) => {
       fim(K); const bronca = get(K, 'abriu') ? ' Ah, e da próxima vez, feche os trincos do jeito que estavam.' : '';
@@ -416,7 +416,7 @@ const K = 'viralata';
 const dog = () => npcDe(K);
 const dn = () => { const d = dog(); return d ? B.first(d) : 'Caramelo'; };
 cap(K, 1, {
-  min: 16, max: 75, p: 0.03, icon: '🐕', title: 'Um caramelo te escolheu',
+  min: 16, max: 75, p: 0.03, icon: '🐕', title: 'Um caramelo te escolheu', cond: () => !B.npcs('pet').some(p => p.first === 'Caramelo'),
   text: 'Um vira-lata caramelo começou a te seguir. Até o mercado. Até a padaria. Até a porta do banheiro da rodoviária. Ele senta, te olha e espera, como quem sabe de algo que você não sabe.',
   choices: [
     { t: 'Adotar e chamar de Caramelo', fx: () => { const p = B.addPet({ species: 'Cachorro', name: 'Caramelo', g: 'm', age: 3, bond: 75 }); avanca(K, 1); put(K, 'npc', p.id); put(K, 'adotou'); S('hap', 8); return ok('O Caramelo entrou em casa como se já conhecesse cada cômodo. Escolheu o melhor lugar do sofá e nunca mais saiu de lá.'); } },
@@ -1008,7 +1008,7 @@ cap(K, 2, {
       viagem(); S('karma', -10);
       if (L(0.4)) { avanca(K, 2); put(K, 'rota', 'falso'); return 'Você "achou" um testamento com caligrafia suspeitamente parecida com a sua, deixando tudo pra você. Os parentes desconfiaram, mas foram embora resmungando.'; }
       fim(K); B.memory('Tentou falsificar o testamento do castelo e se deu mal', '⛓️'); B.jail(2, 'falsificação de testamento');
-      return ruim('O testamento falso estava escrito com caneta de glitter e tinha um erro de português por linha. A polícia italiana te mandou de volta pra casa com um bilhete: "Que vergonha."');
+      return ruim('O testamento falso estava escrito com caneta de glitter e tinha um erro de português por linha. A polícia italiana te mandou de volta com dois policiais e um bilhete: "Que vergonha."');
     } }
   ]
 });
@@ -1143,7 +1143,7 @@ cap(K, 3, {
   choices: [
     { t: () => `Consultar um especialista em aves (${R$(P(200))})`, cond: () => B.cash() >= P(200), fx: () => { B.money(-P(200)); avanca(K, 3); S('int', 2); return 'O especialista explicou: "Patos podem criar vínculo com uma pessoa pra vida toda." Fez uma pausa. "Ou rancor. Com pato é difícil saber."'; } },
     { t: 'Dar um nome pra ele', fx: (G, c) => { avanca(K, 3); put(K, 'nome', c.n); soma(K, 'paz', 1); return `Você o batizou de ${c.n}. Ele pareceu aprovar. Ou pareceu estar com fome. Nunca dá pra ter certeza.`; } },
-    { t: () => `Mudar de bairro pra fugir (${R$(P(1000))})`, cond: () => !menor(), fx: () => { B.money(-P(1000)); avanca(K, 3); soma(K, 'paz', -1); return `Você se mudou. Na primeira manhã na casa nova, ele estava no telhado, comendo uma minhoca, como quem diz "bem-vind${B.o()}".`; } },
+    { t: () => `Passar um mês em outro bairro (${R$(P(1000))})`, cond: () => !menor(), fx: () => { B.money(-P(1000)); avanca(K, 3); soma(K, 'paz', -1); return `Você alugou um quarto do outro lado da cidade. Na primeira manhã, ele estava no telhado, comendo uma minhoca, como quem diz "bem-vind${B.o()}".`; } },
     { t: 'Convencer em casa a mudar o caminho da escola', cond: () => menor(), fx: () => { avanca(K, 3); soma(K, 'paz', -1); return B.osPais() + ' toparam dar uma volta de três quarteirões todo dia pra evitar o parque. Na primeira manhã do caminho novo, ele estava num poste, comendo uma minhoca, como quem diz "boa tentativa".'; } }
   ]
 });
@@ -1374,7 +1374,7 @@ cap(K, 4, {
       : 'As mensagens do "' + osv() + '" viraram a alegria do Lar Primavera. Mas hoje Dona Marlene te pediu, pelo celular, pra ir visitá-la pessoalmente.',
   choices: [
     { t: () => `Levar ${osv()} até o Lar Primavera`, cond: () => rota() === 'busca', fx: () => { fim(K); S('karma', 12); S('hap', 15); B.memory('Reuniu um amor de 60 anos', '💌'); return ok(`Eles se reconheceram na hora. Três meses depois, casaram no jardim do Lar Primavera, ao som da gravação do baile da primavera. Você foi ${B.g('o padrinho', 'a madrinha')}.`); } },
-    { t: 'Adotar Dona Marlene como avó postiça', cond: () => rota() === 'verdade', fx: () => { fim(K); B.newNpc({ rel: 'amigo', g: 'f', first: mar(), age: Math.min(99, 84 + desde(K)), bond: 88 }); B.addItem({ kind: 'item', name: 'Pen drive do baile da primavera', icon: '💾', value: P(500) }); S('hap', 10); B.memory('Ganhou uma avó postiça, Dona Marlene', '👵'); return ok(`"Você é ${B.g('o neto', 'a neta')} que a vida esqueceu de me dar", ela disse, e te deu o pen drive com a música do baile da primavera. Agora tem bingo toda quinta e bolo todo domingo.`); } },
+    { t: 'Adotar Dona Marlene como avó postiça', cond: () => rota() === 'verdade', fx: () => { fim(K); B.newNpc({ rel: 'amigo', g: 'f', first: mar(), age: 84 + B.G.me.age - (B.G.evDone.s_celular_3 ?? B.G.me.age), bond: 88 }); B.addItem({ kind: 'item', name: 'Pen drive do baile da primavera', icon: '💾', value: P(500) }); S('hap', 10); B.memory('Ganhou uma avó postiça, Dona Marlene', '👵'); return ok(`"Você é ${B.g('o neto', 'a neta')} que a vida esqueceu de me dar", ela disse, e te deu o pen drive com a música do baile da primavera. Agora tem bingo toda quinta e bolo todo domingo.`); } },
     { t: 'Ir visitar e ouvir o que ela tem a dizer', cond: () => rota() !== 'busca' && rota() !== 'verdade', fx: () => { fim(K); S('karma', 5); B.addItem({ kind: 'joia', name: 'Broche de Dona Marlene', icon: '📿', value: P(12000) }); B.memory('Fez uma senhora feliz por SMS', '📱'); return 'Ela segurou sua mão: "Eu sempre soube que não era o ' + osv() + '. Mas obrigada pela companhia." E te deu um broche antigo, "pra você lembrar de mim".'; } }
   ]
 });

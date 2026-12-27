@@ -12,11 +12,11 @@ const vida = c => c.G || B.G;
 const V = SO.V = {};
 
 V.corredor = {
-  l: [['Você sonhou com um corredor tão comprido que a porta do fim era do tamanho de uma unha.', 'De madrugada você andou por um corredor que não acabava. Lá no fim tinha uma porta.'],
-    ['O corredor comprido voltou. Agora ele tem portas dos lados.', 'De madrugada você estava outra vez naquele corredor.'],
-    ['Você sonhou de novo com o corredor. Alguém tinha pendurado quadros.', 'O corredor comprido apareceu de novo, encerado.'],
-    ['O corredor outra vez. Parecia mais curto.', 'Você sonhou com o corredor de sempre. Tinha gente rindo atrás da porta.'],
-    ['Você sonhou com o corredor de sempre. Ele tinha três passos.']],
+  l: [['Você sonhou com um corredor tão comprido que a porta do fim era do tamanho de uma unha.', 'De madrugada você andou por um corredor que não acabava. Lá no fim tinha uma porta.', 'No sonho, a sua casa tinha um corredor que ia até outro bairro.', 'Você sonhou com um corredor, um tapete sem fim e uma porta lá longe.'],
+    ['O corredor comprido voltou. Agora ele tem portas dos lados.', 'De madrugada você estava outra vez naquele corredor.', 'Você sonhou outra vez com o corredor. Contou as portas dos lados e se perdeu na conta.', 'O corredor sem fim voltou, com uma maçaneta de cada lado.'],
+    ['Você sonhou de novo com o corredor. Alguém tinha pendurado quadros.', 'O corredor comprido apareceu de novo, encerado.', 'O corredor voltou. Agora tinha quadros, todos um pouco tortos.', 'De madrugada, o corredor de novo. O chão brilhava, e dava para escorregar de meia.'],
+    ['O corredor outra vez. Parecia mais curto.', 'Você sonhou com o corredor de sempre. Tinha gente rindo atrás da porta.', 'O mesmo corredor, uns metros a menos. Do outro lado da porta, alguém ria.', 'Você sonhou com o corredor de sempre. Dava para ouvir talher e conversa lá no fim.'],
+    ['Você sonhou com o corredor de sempre. Ele tinha três passos.', 'O corredor de sempre voltou, e desta vez cabia num tapete.', 'No sonho, o corredor acabava logo ali. A porta ficava ao alcance da mão.', 'Você sonhou com o corredor comprido. Ele tinha ficado do tamanho de um corredor.']],
   k: 'Voltou um sonho de quando você era criança: um corredor comprido, com uma porta no fim.',
   f: [
     { a: 'Um corredor comprido. O chão é o da sua casa, o teto é o da escola. No fim tem uma porta, com luz embaixo.',
@@ -42,11 +42,11 @@ V.corredor = {
   j: 'passou a noite no meio de um corredor comprido, de costas, esperando alguém chegar.' };
 
 V.onibus = {
-  l: [['Você sonhou com um ônibus que não parava em ponto nenhum.', 'De madrugada você andou de ônibus sem sair da cama. Ele não parava.'],
-    ['O ônibus que não para voltou. No letreiro estava escrito CALMA.', 'De madrugada você estava outra vez naquele ônibus, em pé.'],
-    ['Você sonhou de novo com o ônibus. Passou o seu ponto, e ele não parou.', 'O ônibus que não para apareceu outra vez, no meio da semana.'],
-    ['O ônibus de sempre voltou, quase vazio. O motorista falou com você.', 'Você sonhou com o ônibus de sempre. Dava para escolher o lugar.'],
-    ['Você sonhou com o ônibus que nunca para. Ele diminuiu.']],
+  l: [['Você sonhou com um ônibus que não parava em ponto nenhum.', 'De madrugada você andou de ônibus sem sair da cama. Ele não parava.', 'Você sonhou que pegava um ônibus de pijama. Ele não parava.', 'No sonho, um ônibus passou três vezes na frente da sua casa, com você dentro.'],
+    ['O ônibus que não para voltou. No letreiro estava escrito CALMA.', 'De madrugada você estava outra vez naquele ônibus, em pé.', 'O ônibus que não para voltou. Os bancos estavam cheios de mochilas.', 'Você sonhou com o mesmo ônibus. No lugar do destino, ele pedia CALMA.'],
+    ['Você sonhou de novo com o ônibus. Passou o seu ponto, e ele não parou.', 'O ônibus que não para apareceu outra vez, no meio da semana.', 'O mesmo ônibus, de novo. O seu ponto passou pela janela, sem pressa.', 'Você sonhou outra vez com o ônibus que não para. Já conhecia o banco.'],
+    ['O ônibus de sempre voltou, quase vazio. O motorista falou com você.', 'Você sonhou com o ônibus de sempre. Dava para escolher o lugar.', 'O ônibus que não para voltou. Dessa vez o motorista puxou assunto.', 'De madrugada, o ônibus de sempre. Quase ninguém nos bancos.'],
+    ['Você sonhou com o ônibus que nunca para. Ele diminuiu.', 'O ônibus que não para voltou e, desta vez, ligou a seta.', 'Você sonhou com o ônibus de sempre. A porta fez aquele suspiro.', 'No sonho, o ônibus foi parando perto de casa, sem ninguém dar sinal.']],
   k: 'Voltou um sonho de quando você era criança: um ônibus de noite, que não parava em ponto nenhum.',
   f: [
     { a: 'Você está num ônibus, de noite, e ele não para em ponto nenhum. Pela janela passa a sua casa. Passa a escola. Passa a sua casa de novo.',
@@ -72,11 +72,11 @@ V.onibus = {
   j: 'passou a noite no último banco de um ônibus que não parava, olhando a sua nuca.' };
 
 V.quarto = {
-  l: [['Você sonhou que a sua casa tinha um quarto a mais.', 'De madrugada apareceu uma porta entre o banheiro e o seu quarto.'],
-    ['O quarto a mais voltou. Dessa vez a porta estava espremida do lado da geladeira.', 'De madrugada a sua casa tinha, de novo, uma porta a mais.'],
-    ['Você sonhou outra vez com o quarto a mais. Tinha vindo até conta de luz.', 'O quarto a mais apareceu de novo. Dava para ver a luz embaixo da porta.'],
-    ['O quarto a mais, de novo. A porta agora ficava no meio da sala.', 'Você sonhou com o quarto de sempre. Lá dentro, estavam arrumando alguma coisa.'],
-    ['Você sonhou com o quarto a mais. A porta estava encostada.']],
+  l: [['Você sonhou que a sua casa tinha um quarto a mais.', 'De madrugada apareceu uma porta entre o banheiro e o seu quarto.', 'Você sonhou com uma porta que, de dia, a sua casa não tem.', 'No sonho, a sua casa cresceu um quarto durante a noite.'],
+    ['O quarto a mais voltou. Dessa vez a porta estava espremida do lado da geladeira.', 'De madrugada a sua casa tinha, de novo, uma porta a mais.', 'Você sonhou de novo com aquela porta. Agora ela ficava ao lado da geladeira.', 'O quarto a mais voltou. A geladeira chegou para o lado, para dar lugar.'],
+    ['Você sonhou outra vez com o quarto a mais. Tinha vindo até conta de luz.', 'O quarto a mais apareceu de novo. Dava para ver a luz embaixo da porta.', 'A porta a mais voltou. Alguém tinha deixado a luz acesa lá dentro.', 'De madrugada, o quarto a mais, de novo. Por baixo da porta vinha uma luz amarela.'],
+    ['O quarto a mais, de novo. A porta agora ficava no meio da sala.', 'Você sonhou com o quarto de sempre. Lá dentro, estavam arrumando alguma coisa.', 'A porta de sempre apareceu no meio da sala, sem parede em volta.', 'De madrugada, o quarto a mais. Dava para ouvir móvel mudando de lugar.'],
+    ['Você sonhou com o quarto a mais. A porta estava encostada.', 'O quarto a mais voltou. A porta já estava aberta um dedo.', 'No sonho, a porta do quarto a mais estava só encostada, como porta de quem espera visita.', 'Você sonhou com o quarto de sempre. Dessa vez não era preciso bater.']],
   k: 'Voltou um sonho de quando você era criança: a sua casa com um quarto a mais.',
   f: [
     { a: 'É a sua casa, igualzinha. Só que entre o banheiro e o quarto tem uma porta que não tem de dia.',

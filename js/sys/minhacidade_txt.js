@@ -199,7 +199,8 @@ X.NOTM = [
 ];
 // datas de verdade (js/sys/datas.js): a rua comenta uma vez
 X.DATA = {
-  natal: 'O Papai Noel passou de rua em rua. Na nossa, foi reconhecido e ficou para a ceia.', reis: 'A rua ainda está no panetone. A última caixa virou calço de mesa.', virada: 'A queima de fogos vai durar quatro minutos. O cachorro caramelo já escolheu a cama.',
+  natal: 'O Papai Noel passou de rua em rua. Na nossa, foi reconhecido e ficou para a ceia.', reis: ['A rua ainda está no panetone. A última caixa virou calço de mesa.', '', 'Devolveram um pote de sorvete com a tampa. A rua inteira saiu para ver.', '', 'Voltaram da praia. A areia veio junto e já tem lugar na calçada.', '', 'Desceram as luzes da praça. Uma continua acesa, e ninguém acha a tomada.'],
+  virada: ['A queima de fogos vai durar quatro minutos. O cachorro caramelo já escolheu a cama.', 'Acabou o gelo na rua inteira. Acharam um saco, e ele ganhou escolta.', 'Nove da manhã e a rua em silêncio. Só a vassoura trabalha.', 'A rua voltou ao normal, com sono.'],
   carnaval: 'O bloco saiu da entrada da cidade, deu a volta no poste e se perdeu numa rua só.', abril: 'O aeroporto ficou pronto.', pascoa: 'Esconderam os ovos na rua inteira. Falta achar um, e está calor.', maes: 'As mães da rua pediram só uma coisa: silêncio até as nove. A banda foi avisada.',
   namorados: 'Fila na rua inteira para jantar. As mesas de um estão vazias e muito confortáveis.', junina: 'A quadrilha ensaiou na rua. “Olha a cobra” parou o trânsito de verdade.', pais: 'As meias acabaram na cidade toda.', patria: 'O desfile teve doze pessoas. Onze estavam desfilando.', criancas: 'Hoje a rua está fechada para carros e aberta para bola.',
   saci: 'Sumiram as chinelas direitas da rua inteira.', sexta13: 'Um gato preto atravessou a rua. O azar foi dele: estava sem semáforo.'

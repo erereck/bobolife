@@ -429,6 +429,8 @@ C.steal = () => {
   B.addItem({ kind: 'item', name: B.pick(['Grampeador da firma', 'Caneca "Melhor funcionário"', 'Cadeira giratória', 'Monitor velho']), icon: '🖇️', value: B.price(B.rand(20, 400)) });
   return { t: 'Você levou umas coisinhas do escritório pra casa. Ninguém percebeu.', icon: '🖇️' };
 };
+// a tela do emprego pode ter vencido (demissão, falência, contrato que acabou): a ação avisa em vez de quebrar
+['workHard', 'overtime', 'raise', 'rancho', 'socialize', 'boss', 'vacation', 'steal'].forEach(k => { const f = C[k]; C[k] = function () { return B.G.job ? f.apply(this, arguments) : { t: 'Você já não trabalha mais lá. O crachá, inclusive, parou de abrir a porta.', icon: '🚪', toast: true, nolog: true }; }; });
 
 // ---------- bicos ----------
 const GIGS = [

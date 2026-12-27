@@ -76,7 +76,7 @@ const vary = (key, arr, c) => {
   if (!ok.length) return null;
   let fr = ok.filter(x => !u.includes(x[0]));
   if (!fr.length) { s.u[key] = u.filter(i => !ok.some(x => x[0] === i)); fr = ok; }
-  const [i, t] = B.pick(fr);
+  const v = B.fresco ? B.fresco('am_' + key, fr.map(x => x[0])) : null, [i, t] = fr.find(x => x[0] === v) || B.pick(fr);
   s.u[key].push(i);
   return t;
 };
@@ -476,7 +476,10 @@ const VIAGEM = [
   c => `A turma finalmente fez a viagem planejada desde ${c.y0 + 1}: casa alugada ${c.d[1]}, chuva todos os dias e um campeonato de truco que terminou em briga e abraço.`,
   c => c.b && `Viagem da turma ${c.d[0]}: ${F(c.a)} esqueceu a mala no posto, ${F(c.b)} perdeu o chinelo no caminho e você voltou da cor de um camarão. Melhor viagem da vida (até a próxima).`,
   c => c.G.me.age >= 40 && `Viagem da turma ${c.d[0]}, versão adulta: todo mundo dormindo às dez da noite, ${F(c.a)} levou o próprio travesseiro e ${vcs(c.ps)} passaram o café da manhã comparando dor nas costas.`,
-  c => c.G.me.age >= 58 && `Excursão da turma ${c.d[0]}: ônibus fretado, ${F(c.a)} puxando "parabéns" pro motorista, que não fazia aniversário, e a noite acabou às nove com chá de camomila.`
+  c => c.G.me.age >= 58 && `Excursão da turma ${c.d[0]}: ônibus fretado, ${F(c.a)} puxando "parabéns" pro motorista, que não fazia aniversário, e a noite acabou às nove com chá de camomila.`,
+  c => `Viagem da turma ${c.d[0]}: a casa alugada tinha uma cama a menos e um galo a mais. ${F(c.a)} dormiu na rede e fez as pazes com o galo no domingo.`,
+  c => c.b && `A turma viajou ${c.d[0]}. ${F(c.a)} planejou tudo numa planilha, ${F(c.b)} perdeu a planilha, e daí em diante foi ótimo.`,
+  c => c.b && `Viagem da turma ${c.d[0]}: erraram o caminho duas vezes, almoçaram num posto e ${F(c.b)} comprou um queijo do tamanho de um pneu. O queijo voltou no banco da frente.`
 ];
 const VIAGEM_REAL = [
   c => c.b && `Viagem da turma no iate real: ${F(c.a)} enjoou antes de sair do porto e ${F(c.b)} tentou pescar com um colar da coroa. A guarda costeira ainda comenta.`,
@@ -597,7 +600,10 @@ ev({
       () => c.b && !longe(m) && `${F(m)} casou! A turma ${NM()} ocupou a mesa perto do bufê, ${F(c.b)} pegou o buquê sem querer e você dançou a música da cordinha com a avó de alguém.`,
       () => c.b && !longe(m) && `Casamento ${de(m)}: a turma chegou atrasada, sentou do lado da caixa de som e foi a última a ir embora. ${F(c.b)} fez um discurso sem ser convidad${oP(c.b)}.`,
       () => longe(m) && `${F(m)} casou ${emLugar(m)}, e a turma assistiu pela transmissão no celular, cada um na sua casa, de roupa de festa da cintura pra cima.`,
-      () => !longe(m) && `${F(m)} casou numa cerimônia pequena, no quintal. A turma ${NM()} cuidou da decoração: ficou torta, colorida e perfeita.`
+      () => !longe(m) && `${F(m)} casou numa cerimônia pequena, no quintal. A turma ${NM()} cuidou da decoração: ficou torta, colorida e perfeita.`,
+      () => !longe(m) && `${F(m)} casou, e a turma ${NM()} deu um presente só, rachado por todo mundo: uma batedeira. Tem gente que ainda não pagou a parte.`,
+      () => !longe(m) && `No casamento ${de(m)}, a turma dançou uma coreografia ensaiada por três semanas. Cada um lembrou de uma parte diferente.`,
+      () => !longe(m) && `${F(m)} casou às quatro da tarde, debaixo de um sol de trinta e oito graus. O bolo entregou os pontos antes dos votos.`
     ], c);
     if (!t) return null;
     s.cas[m.id] = G.year; s.n.cs = (s.n.cs | 0) + 1; mk('cas', m.id);
@@ -627,7 +633,7 @@ ev({
     ], c) : vary('lg_cid', [
       () => `${F(m)} passou num concurso em ${c.place} e se mudou. A despedida foi no bar de sempre; teve discurso, choro e uma conta que demorou a fechar.`,
       () => `${F(m)} foi transferid${oP(m)} pra ${c.place}. A turma ajudou na mudança: quatro horas de caixa, uma geladeira entalada na porta e uma promessa de "todo feriado eu volto".`,
-      () => `${F(m)} se mudou pra ${c.place} por causa de um amor novo. A turma aprovou a pessoa por videochamada, com sabatina e segunda chamada.`
+      () => `${F(m)} se mudou ${ART[c.place] === 'o' ? 'pro' : 'pra'} ${c.place} por causa de um amor novo. A turma aprovou a pessoa por videochamada, com sabatina e segunda chamada.`
     ], c);
     B.bond(m, 3); B.stat('hap', -2);
     return t;
@@ -644,7 +650,10 @@ ev({
     m.rel = 'conhecido'; B.bond(m, -15); s.sm[m.id] = G.year; mk('some', m.id);
     return vary('some', [
       () => `${F(m)} sumiu: parou de responder o grupo ${NM()}, faltou no churrasco, visualiza e não responde. As apostas estão divididas entre o emprego novo, o amor novo e o celular quebrado.`,
-      () => `${F(m)} saiu do grupo da turma sem dar tchau. Apareceu pra todo mundo "${F(m)} saiu" e o grupo passou um dia sem mandar nem bom-dia, que é o jeito da turma de ficar magoada.`
+      () => `${F(m)} saiu do grupo da turma sem dar tchau. Apareceu pra todo mundo "${F(m)} saiu" e o grupo passou um dia sem mandar nem bom-dia, que é o jeito da turma de ficar magoada.`,
+      () => `${F(m)} parou de aparecer. No grupo ${NM()}, alguém escreveu o nome dentro de um ponto de interrogação, e ninguém soube responder.`,
+      () => `Faz meses que ${F(m)} só reage com joinha no grupo ${NM()}. O último joinha foi numa foto de velório. A turma está preocupada.`,
+      () => `${F(m)} sumiu do churrasco da turma. Guardaram uma linguiça até as nove da noite, por esperança.`
     ], c);
   }
 });
@@ -668,7 +677,10 @@ ev({
       return { t: vary('volta', [
         () => `${F(m)}, que tinha sumido do grupo havia uns ${B.anos(c.n)}, reapareceu com um "gente, tô ${B.gp(m, 'vivo', 'viva')}" e uma foto de ${B.gp(m, 'bigode novo', 'cabelo novo')}, cachorro novo e o mesmo sorriso. Em uma hora, parecia que nunca tinha saído.`,
         () => `Depois de uns ${B.anos(c.n)} sem dar sinal, ${F(m)} apareceu no churrasco da turma com uma torta e um pedido de desculpas. A torta explicou o que dava. ${c.b ? F(c.b) + ' só puxou uma cadeira.' : 'A turma só puxou uma cadeira.'}`,
-        () => `${F(m)} voltou pro grupo ${NM()} como quem volta da padaria: "e aí, o que eu perdi?". Perdeu uns ${B.anos(c.n)} de piada interna. A turma resumiu tudo em áudio, e o resumo ficou maior.`
+        () => `${F(m)} voltou pro grupo ${NM()} como quem volta da padaria: "e aí, o que eu perdi?". Perdeu uns ${B.anos(c.n)} de piada interna. A turma resumiu tudo em áudio, e o resumo ficou maior.`,
+        () => `${F(m)} tocou a sua campainha com um saco de gelo na mão, uns ${B.anos(c.n)} depois do último churrasco. “Atrasei”, disse. A turma riu até tarde.`,
+        () => `Uns ${B.anos(c.n)} depois de sumir, ${F(m)} mandou no grupo ${NM()}: “que horas amanhã?”. Não tinha nada marcado. Marcaram.`,
+        () => `${F(m)} reapareceu na turma depois de uns ${B.anos(c.n)}. Ninguém perguntou nada na primeira hora. Na segunda, perguntaram tudo ao mesmo tempo.`
       ], c), c: 'good' };
     }
     const lugarAntes = deLugar(m);
@@ -847,7 +859,10 @@ reencontro('am_dez', 10, 0.55, (G, c) => {
     () => `A turma fez ${ext(c.n)} anos e comemorou com bolo e um vídeo montado por ${F(c.a)}: as piores fotos de cada um, em ordem cronológica. Você aparece de boca aberta em todas.`,
     () => `${Ext(c.n)} anos de turma ${NM()}. ${F(c.a)} levou um bolo e uma vela só, porque a data certa ainda está em discussão. Cantaram do mesmo jeito.`,
     () => `Fez ${ext(c.n)} anos que a turma ${NM()} existe. Marcaram às oito, chegaram às nove e meia, e ${F(c.a)} ainda disse “como sempre” ao ver você na porta.`,
-    () => `No aniversário de ${ext(c.n)} anos da turma, cada um contou a primeira lembrança que tinha dos outros. ${F(c.a)} lembrava do seu tênis. Só do tênis.`
+    () => `No aniversário de ${ext(c.n)} anos da turma, cada um contou a primeira lembrança que tinha dos outros. ${F(c.a)} lembrava do seu tênis. Só do tênis.`,
+    () => `${Ext(c.n)} anos de turma ${NM()}: ${F(c.a)} fez camisetas para todo mundo, no tamanho que cada um vestia no começo.`,
+    () => `A turma ${NM()} fez ${ext(c.n)} anos. Contaram a mesma história do ônibus errado, e pela primeira vez você entrou nela.`,
+    () => `Para os ${ext(c.n)} anos da turma, combinaram um jantar chique. Às onze da noite, estavam todos no cachorro-quente da esquina, de roupa boa.`
   ], c) + veioDeLonge(G), c: 'good' };
 });
 reencontro('am_vinte', 20, 0.55, (G, c) => {

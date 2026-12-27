@@ -224,12 +224,12 @@ B.ev({
 B.ev({
   id: 'tn_festa_casa', min: 15, max: 18, p: 0.05, icon: '🎉', dx: 'Festa na casa livre', title: 'Casa livre',
   setup: need('p', par),
-  text: (G, c) => `${Seu(c.p)} vai viajar no fim de semana e deixou a casa com você. "Juízo, hein!", foi a última coisa que ${ele(c.p)} disse.`,
+  text: () => `${B.cap(B.quemCria('vai', 'vão'))} viajar no fim de semana, e a casa ficou com você. A última palavra, já na porta, foi "juízo".`,
   choices: [
     { t: 'Chamar só os amigos mais próximos', fx: () => { S('hap', 5); amigosBond(3); pop(2); return ok('Pizza, filme e conversa até tarde. Ninguém quebrou nada. Uma festa tão responsável que chega a ser suspeita.'); } },
     { t: 'Anunciar no Bobogram: FESTA LIBERADA', fx: (G, c) => {
       if (L(0.3)) { pop(10); S('hap', 8); B.followers(B.rand(100, 600)); return ok('Apareceram 120 pessoas, um DJ que ninguém chamou e um flamingo inflável. Foi lendário e, por milagre, a casa sobreviveu.'); }
-      B.bond(c.p, -10); castigo(); S('hap', -4); return ruim(`Apareceram 200 pessoas, a vizinha chamou a polícia e alguém desenhou um bigode no retrato da bisavó. ${Seu(c.p)} voltou mais cedo. Castigo até os 30.`); } },
+      B.bond(c.p, -10); castigo(); S('hap', -4); return ruim(`Apareceram 200 pessoas, a vizinha chamou a polícia e alguém desenhou um bigode no retrato da bisavó. ${B.cap(B.quemCria('voltou', 'voltaram'))} mais cedo. Castigo até os 30.`); } },
     { t: () => `Ficar sozinh${B.o()} e curtir o silêncio`, fx: () => { S('hap', 4); S('hea', 2); return 'Você andou de pijama pela casa, cantou alto no chuveiro e comeu sorvete direto do pote. A melhor festa é a de um convidado só.'; } }
   ]
 });

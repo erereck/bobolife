@@ -151,7 +151,7 @@ EV({
   id: 'ya_volta_pais', min: 19, max: 35, p: 0.12, cd: 5,
   cond: G => !!G.rent && G.money < 0 && B.parents().some(p => !p.away),
   icon: '🏠', dx: 'Voltar para a casa dos pais', title: 'De volta pro ninho?',
-  text: 'As contas não fecham. Seu quarto antigo na casa dos seus pais continua lá, com o pôster da adolescência e uma esteira que virou cabide.',
+  text: () => `As contas não fecham. Seu quarto antigo na casa ${B.dosPais()} continua lá, com o pôster da adolescência e uma esteira que virou cabide.`,
   choices: [
     { t: 'Voltar pra casa dos pais', fx: G => { G.rent = null; G.flags.ya_voltou_pais = true; B.stat('hap', -4); B.parents().forEach(p => B.bond(p, 5)); return 'Você voltou. Teve bolo, faixa de boas-vindas e o anúncio da regra: "aqui não é hotel". É quase um hotel.'; } },
     { t: 'Segurar as pontas', fx: () => { B.money(P(1500)); B.skill('culinaria', 3); B.stat('hap', -3); return 'Modo sobrevivência ativado: arroz, ovo e criatividade. Você descobriu 14 receitas com ovo e economizou um pouco.'; } },
@@ -892,7 +892,7 @@ EV({
   cond: () => passou('ya_camping', 1),
   _t: G => { G.flags.ya_camping = G.year - 1; },
   icon: '🌧️', title: 'A noite no acampamento',
-  text: 'Primeira noite no camping. Às 2h da manhã começou uma tempestade, e alguma coisa está farejando a barraca por fora.',
+  text: 'O acampamento foi remarcado tantas vezes que virou lenda, mas saiu. Primeira noite: às 2h da manhã começou uma tempestade, e alguma coisa está farejando a barraca por fora.',
   choices: [
     { t: 'Investigar com a lanterna', fx: () => { if (B.chance(0.6)) { B.stat('hap', 6); return ok('Era um gambá curioso, que fugiu levando um pacote de biscoito. A história virou lenda do grupo.'); } B.stat('hap', -3); B.stat('hea', -2); return ruim('Era uma vaca. Uma vaca muito grande, e muito curiosa. Você correu na chuva de chinelo.'); } },
     { t: 'Fingir que está dormindo', fx: () => { const kit = B.flag('ya_camping_kit'); if (kit) { B.stat('hap', 4); return 'A barraca boa aguentou tudo. Você acordou com sol, passarinho e café passado no fogareiro. Valeu cada centavo.'; } B.stat('hap', -2); B.stat('hea', -2); return 'A barraca do tio não tinha a tal vareta. Você acordou ensopad' + B.o() + ', abraçad' + B.o() + ' numa mochila molhada.'; } },

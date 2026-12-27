@@ -162,7 +162,7 @@ ev({
 
 ev({
   id: 'ol_estagiario', min: 60, max: 72, p: 0.04,
-  cond: G => B.officeJob(G) && !G.flags.retired,
+  cond: G => !(G.me.age - G.evDone.wk_estagiario < 12) && B.officeJob(G) && !G.flags.retired,
   icon: '🧑‍💻', title: 'O estagiário',
   text: () => `O estagiário novo, de 19 anos, te chamou de "${B.g('senhor', 'senhora')}" e perguntou, com sincera curiosidade, como era trabalhar "no tempo da reunião por vídeo".`,
   choices: [

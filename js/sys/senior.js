@@ -63,7 +63,7 @@ const QUIRKS = [
 const STORIES = [
   p => `a vez em que ${ele(p)} perdeu no dominó e pôs a culpa no vento`,
   p => `o dia em que ${ele(p)} recitou a escalação de 1970 pro padre, no meio da missa`,
-  p => `a quinta-feira em que o bolo de fubá ${dele(p)} solou e ${ele(p)} anunciou, sério, que era "pudim de fubá"`,
+  p => `a quinta-feira em que o bolo de fubá ${dele(p)} solou e ${ele(p)} anunciou, com a cara mais séria do mundo, que era "pudim de fubá"`,
   p => `a piada do papagaio, pela última vez, do jeitinho que ${ele(p)} contava`,
   p => `a fofoca que ${ele(p)} espalhou sobre um casamento que nunca existiu (e que quase aconteceu, de tanto que falaram)`,
   p => `a noite em que ${ele(p)} reclamou do joelho até a banda começar e depois dançou até o salão fechar`,
@@ -96,7 +96,7 @@ const st = () => {
 const varia = (key, arr, n) => {
   const s = st(), L = Array.isArray(s.last[key]) ? s.last[key] : [], tag = t => String(t).slice(0, 40);
   const fresh = arr.filter(t => !L.includes(tag(t)));
-  const t = B.pick(fresh.length ? fresh : arr);
+  const ok = fresh.length ? fresh : arr, v = B.fresco ? B.fresco('sn_' + key, ok.map(x => arr.indexOf(x))) : -1, t = v >= 0 ? arr[v] : B.pick(ok);
   s.last[key] = L.concat(tag(t)).slice(-Math.max(1, Math.min(n || arr.length - 2, arr.length - 1)));
   return t;
 };

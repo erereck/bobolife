@@ -92,7 +92,7 @@ const livre = G => !!(G && G.me && !G.dead && !G.prison && !B.away());
 // mora com os pais (home.js) e no mesmo país: quem emigrou não mora com ninguém daqui, diga o home.js o que disser
 const moraJunto = G => !fora(G) && !G.prison && onde(G) === 'pais';
 // padrasto e madrasta não moram com você só porque você mora com seu pai ou sua mãe
-const moraCom = (G, p) => moraJunto(G) && !!p && p.rel !== 'padrasto';
+const moraCom = (G, p) => moraJunto(G) && !!p && p.rel !== 'padrasto' && !B.outraCasa(p);
 // casa ou apartamento da família (o mesmo sorteio do home.js)
 const ePredio = G => { try { const H = B.sys.home; return !!(H && H.paisPredio && H.paisPredio(G)); } catch (e) { return false; } };
 const CASA = G => (ePredio(G) ? { a: 'o apartamento', A: 'O apartamento', o: 'o' } : { a: 'a casa', A: 'A casa', o: 'a' });
@@ -856,7 +856,10 @@ const sozinhoTxt = (G, sv, m) => (real(G)
   : fora(G) ? `📱 Depois que ${quem(m)} se foi, ${quem(sv)} ficou sozinh${oP(sv)} em casa. Agora vocês almoçam "${B.gpar(sv, 'juntos', 'juntas')}" aos domingos, por chamada de vídeo, ${B.gpar(sv, 'cada um', 'cada uma')} com o seu prato${fusoH(G) >= 3 ? ' e o fuso no meio' : ''}.`
   : fp('soz', [
     `🏠 Depois que ${quem(m)} se foi, ${quem(sv)} ficou sozinh${oP(sv)} em casa. Liga mais vezes, inventa desculpa para visita e aprendeu a mandar áudio, todos de quatro minutos.`,
-    `🏠 ${Quem(sv)} ainda põe a mesa para dois por distração. Você passou a almoçar lá aos domingos, para o segundo prato ter dono.`
+    `🏠 ${Quem(sv)} ainda põe a mesa para dois por distração. Você passou a almoçar lá aos domingos, para o segundo prato ter dono.`,
+    `🏠 Depois que ${quem(m)} se foi, ${quem(sv)} mudou a poltrona de lugar três vezes. Na quarta, pediu a sua opinião, e você foi até lá só para dar.`,
+    `🏠 ${Quem(sv)} agora cozinha meia receita e erra sempre para mais. O pote que sobra tem o seu nome numa fita crepe.`,
+    `🏠 ${Quem(sv)} dorme com o rádio ligado desde que ${quem(m)} se foi. Diz que é por causa das notícias. É uma rádio de música.`
   ]));
 // linhas do pacote no diário deste ano (os eventos de rotina não falam em ano que já teve notícia)
 const conta1 = G => { const s = st(G); if (!s.ly || s.ly.y !== G.year) s.ly = { y: G.year, n: 0 }; s.ly.n++; };
@@ -951,7 +954,7 @@ const ultimaConversa = (G, p, pl, r, junto) => {
   ]);
   if (fora(G) && !casa) return alz
     ? `📱 Na última chamada de vídeo, ${quem(p)} já não sabia direito quem estava na tela, mas sorriu o tempo todo e mandou um beijo para "aquela pessoa bonita". Você aceitou o beijo.`
-    : fp('ult_fora', [`📱 Na última chamada de vídeo, ${quem(p)} passou dez minutos mostrando o teto, porque a câmera estava ao contrário, e no fim disse: "Tô te vendo direitinho, viu?". Foi a última conversa, e você também estava vendo ${ele(p)} direitinho.`, `📱 A última chamada de vídeo com ${quem(p)} caiu, voltou e caiu de novo. Quando firmou, ${ele(p)} atendeu dizendo: "Deixa, eu já vi que você está bem." E ficou na linha mais uma hora.`]);
+    : fp('ult_fora', [`📱 Na última chamada de vídeo, ${quem(p)} passou dez minutos mostrando o teto, porque a câmera estava ao contrário, e no fim disse: "Tô te vendo direitinho, viu?". Foi a última conversa, e você também estava vendo ${ele(p)} direitinho.`, `📱 A última chamada de vídeo com ${quem(p)} caiu, voltou e caiu de novo. Quando firmou, ${ele(p)} atendeu dizendo: "Deixa, eu já vi que você está bem." E ficou na linha mais uma hora.`, `📱 Na última ligação, ${quem(p)} contou a previsão do tempo da sua cidade, que acompanhava todo dia pela TV. Ia fazer frio. Fez, e você saiu de casaco.`, `📱 A última mensagem ${doP(p)} foi um áudio de quatro minutos com a panela de pressão ao fundo. Você guardou o áudio, com panela e tudo.`, `📱 Na última chamada, ${quem(p)} perguntou que horas eram aí, como sempre, e se espantou, como sempre.`]);
   if (alz) {
     const dia = casa ? 'Numa das últimas manhãs' : pl === 'ilpi' || pl === 'ilpp' ? 'Na última visita à casa de repouso' : 'Na última visita';
     return gen ? fp('ult_alz', [
@@ -986,7 +989,7 @@ const antesDaMorte = p => {
   if (gen && (p.money || 0) > 0) {
     est = riqueza(G, p);
     const ausente = B.parents().length > 0;
-    n = ausente ? 0 : Math.max(1, B.npcs('irmao').length + 1);
+    n = ausente ? 0 : Math.max(1, B.npcs('irmao').filter(x => !(x.rlHalf && p.rel === 'mae')).length + 1);
     low = (p.bond ?? 50) < 20;
   }
   // morava junto: o endereço do home.js ainda é "com os pais" (o pai ou a mãe já saiu da lista dos vivos)

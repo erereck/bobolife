@@ -85,6 +85,7 @@ const K = {
   pai: { p: 76, ic: '🧳', bg: 'sea', L: 1 },
   fam: { p: 75, ic: '⭐', bg: 'stage' },
   rei: { p: 94, ic: '👑', bg: 'gold', L: 1 },
+  pos: { p: 88, ic: '🏛️', bg: 'gold' },
   via: { p: 52, ic: '✈️', bg: 'sea' },
   esp: { p: 84, ic: '🚀', bg: 'space', L: 1 },
   apo: { p: 78, ic: '🏖️', bg: 'beach' },
@@ -233,6 +234,7 @@ const fromMoment = (G, a, m, quiet) => {
   }
   if (/^GANHOU NA MEGA-BOBO/i.test(t)) return once(G, a, 'meg', q);
   if (/^Venceu o câncer/.test(t)) return once(G, a, 'can', q);
+  if ((r = /^Eleit[oa] (?!para )(.+)$/.exec(t)) && m.icon === '🏛️') { const pr = /^president/.test(r[1]); if (cnt(a, 'pos') < (pr ? 3 : 2)) snap(G, a, 'pos', Object.assign(q, { s: B.cap(r[1]), i: pr ? (B.COUNTRIES && B.COUNTRIES[G.country] || {}).flag || 0 : 0, multi: 1 })); return; } // a primeira posse, a segunda e a da Presidência
   if ((r = /^Realizou o sonho: (.+)$/.exec(t))) return once(G, a, 'son', Object.assign(q, { s: r[1] }));
   if (/^Foi abduzid/.test(t)) return once(G, a, 'et', q);
   if ((r = /^Bodas de ouro com (.+)$/.exec(t))) {
@@ -408,6 +410,7 @@ AL.caption = (ph, own) => {
     }
     case 'fam': t = `Famos${x}!`; if (s) sub = `${s} seguidores`; break;
     case 'rei': t = 'Coroação'; sub = s; break;
+    case 'pos': t = `Posse: ${firstLow(s || 'mandato')}`; sub = /^President/.test(s) ? 'a faixa ficou torta' : 'com a roupa emprestada'; break;
     case 'via': t = s || 'Viagem inesquecível'; break;
     case 'esp': t = s === 't' ? 'Turismo espacial' : 'Missão espacial'; sub = s === 't' ? 'a Terra lá de cima' : 'rumo às estrelas'; break;
     case 'apo': t = s === 'r' ? 'Para a reserva' : `Aposentad${x}!`; if (s === 'r') ic = '🎖️'; break;
@@ -443,6 +446,7 @@ const PROP = {
   tiara: `<path d="M39 ${T + 4} L41 ${T - 3} L45.5 ${T + 1} L50 ${T - 6} L54.5 ${T + 1} L59 ${T - 3} L61 ${T + 4} Q50 ${T + 1} 39 ${T + 4}Z" fill="#eef2f8" stroke="#aeb8c7" stroke-width="1"/><circle cx="50" cy="${T - 3}" r="1.9" fill="#ff4f8b"/><circle cx="41.2" cy="${T - 1}" r="1.1" fill="#7fd3ff"/><circle cx="58.8" cy="${T - 1}" r="1.1" fill="#7fd3ff"/>`,
   veil: `<path d="M27 ${T + 10} Q50 ${T - 12} 73 ${T + 10} Q81 60 87 100 L13 100 Q19 60 27 ${T + 10}Z" fill="#ffffff" fill-opacity=".82" stroke="#e7e2ee" stroke-width="1"/>`,
   flowers: [38, 44, 50, 56, 62].map((x, i) => `<circle cx="${x}" cy="${T + 2 - (i === 2 ? 2 : i % 2 ? 1 : 0)}" r="2.8" fill="${i % 2 ? '#ffd1e0' : '#ffffff'}" stroke="#f0a5bf" stroke-width=".8"/>`).join(''),
+  faixa: '<path d="M31 82 L39 79 L66 100 H52Z" fill="#ffd54a"/><path d="M33.6 81 L36.4 80 L61.5 100 H56.5Z" fill="#2e9e4f"/><circle cx="52" cy="94" r="3.4" fill="#ffd54a" stroke="#b98a00" stroke-width=".8"/>',
   diploma: `<g transform="rotate(-28 77 88)"><rect x="65" y="85" width="24" height="7" rx="3.5" fill="#fffdf2" stroke="#d6c288" stroke-width="1"/><rect x="75.5" y="84.4" width="3" height="8.2" fill="#e8325a"/></g>`
 };
 const addFront = (svg, s) => svg.replace(/<\/svg>\s*$/, s + '</svg>');
@@ -469,7 +473,7 @@ const svgSelf = (ph, own) => {
   if ((fl.includes('k') || k === 'aul') && !(k === 'q15' && f) && !bride) F.edu.stage = 'fund';
   if (k === 'esp') F.space = { inSpace: true };
   if (c.job && (k === 'emp' || k === 'mil') && B.jobDef && B.jobDef(c.job.id)) F.job = { id: c.job.id, lvl: c.job.lvl };
-  if (groom || (fl.includes('s') && !bride && k !== 'q15')) F.money = 5e6; else if (fl.includes('p') && !bride && k !== 'q15') F.money = 5e5;
+  if (groom || k === 'pos' || (fl.includes('s') && !bride && k !== 'q15')) F.money = 5e6; else if (fl.includes('p') && !bride && k !== 'q15') F.money = 5e5;
   let svg = '';
   try { svg = withG(F, () => B.avatar(p, {})); } catch (e) { console.error('album avatar', e); svg = B.avatar(Object.assign({}, p, { id: 'al' }), { plain: true }); }
   // figurino da ocasião
@@ -478,6 +482,7 @@ const svgSelf = (ph, own) => {
   if (k === 'q15' && f && !roy) svg = addFront(dress(svg, '#ff9fc9'), PROP.tiara);
   if ((PARTY.has(k) || (k === 'q15' && !f)) && !roy) svg = addFront(svg, PROP.hat(HATC[hcode(k + age) % HATC.length]));
   if (GRAD.has(k) && age >= 12) svg = addFront(svg, PROP.diploma);
+  if (k === 'pos') svg = addFront(svg, PROP.faixa);
   return svg;
 };
 const svgOther = (ph, own) => {

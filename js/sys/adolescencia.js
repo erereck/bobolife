@@ -547,19 +547,19 @@ const RE = {
 const reune = (G, n) => {
   const s = st(G), am = G.am, ps = B.shuffle(gente()), L = [];
   if (!ps.length) return null;
-  const vieram = ps.filter(p => AMIG.includes(p.rel)), fora = AM.membros();
+  const vieram = ps.filter(p => AMIG.includes(p.rel)).sort((a, b) => !!am.lg[a.id] - !!am.lg[b.id]), fora = AM.membros();
   const c = { ex: ext(n), y0: am.y0 };
   L.push(diz('re_a', RE.abre, c));
   if (euLonge(G)) L.push(`Você veio ${B.deCid(G.city)}, ainda com a mala na mão.`);
   vieram.slice(0, 3).forEach((p, i) => {
     const pf = prof(p), d = PP[s.pp[p.id]], lg = am.lg[p.id];
-    if (lg && i > 0) L.push(tx(lg[1] ? `{p} atravessou um oceano e chegou perguntando que horas eram.` : `{p} veio de ${lg[0]} e disse que era caminho.`, { p }));
+    if (lg && i > 0) L.push(tx(lg[1] ? `{p} ${lg[0] === 'Chile' ? 'atravessou a cordilheira' : 'atravessou um oceano'} e chegou perguntando que horas eram.` : `{p} veio de ${lg[0]} e disse que era caminho.`, { p }));
     else L.push(tx(`{p}${pf ? ', ' + pf + ',' : ''} ${d ? (n >= 40 && d.a4) || d.ad : 'não mudou nada, na própria opinião'}.`, { p }));
   });
   const mt = fora.filter(p => !p.alive), sm = fora.filter(p => p.alive && SUMIU.includes(p.rel));
   if (mt.length) L.push(tx(mt.length === 1 ? 'Ninguém sentou no lugar {de p}.' : `Ninguém sentou nos lugares de ${lista(mt.map(p => p.first))}.`, { p: mt[0] }));
   else if (sm.length) L.push(tx('{p} não respondeu o convite. Guardaram o lugar mesmo assim.', { p: sm[0] }));
-  const tr = !s.trv && s.tr && n >= 40 ? vieram.find(p => p.id === s.tr) : null, lb = lembra(G, s);
+  const tr = !s.trv && s.tr && n >= 40 ? vieram.find(p => p.id === s.tr) : null, lb0 = lembra(G, s), lb = lb0 && /entenderam/.test(lb0) && mt.concat(sm).some(p => lb0.includes(p.first)) ? null : lb0; // a piada de dois pede os dois na mesa
   if (tr) { s.trv = 1; L.push(tx('{p} esperou a sobremesa para confessar: “Fui eu que votei na outra chapa.” Pagaram a conta de todo mundo, menos a {dele p}.', { p: tr })); }
   else if (lb) L.push(diz('re_l', RE.lem, { lb }));
   L.push(diz(n >= 40 ? 're_f4' : 're_f', n >= 40 ? RE.fim40 : RE.fim, c));

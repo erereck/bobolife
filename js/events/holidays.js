@@ -28,7 +28,7 @@ const filhoEntre = (a, b) => { const ks = B.kids().filter(k => k.age >= a && k.a
 const netos = () => B.npcs('neto');
 const adultos = () => { const ps = B.parents().filter(p => !p.away); return ps.length > 1 ? 'Seus pais' : ps.length ? `${seu(ps[0])} ${B.relName(ps[0]).toLowerCase()}`.replace(/^./, m => m.toUpperCase()) : 'Sua família'; };
 // quem ajuda o filho pequeno a preparar a surpresa: "do pai", "da namorada", "da avó"...
-const ajudante = () => { const p = B.partner(); if (p) return `${B.gp(p, 'do', 'da')} ${B.relName(p).toLowerCase()}`; return B.npcs('mae').length ? 'da avó' : 'da família'; };
+const ajudante = () => { const p = B.partner(); if (p) return `de ${B.first(p)}`; return B.npcs('mae').length ? 'da avó' : 'da família'; };
 const familia = () => B.npcs(['mae', 'pai', 'irmao', 'avo']).filter(p => !p.away);
 const bondAll = (list, d) => list.forEach(p => B.bond(p, d));
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp((j.perf == null ? 50 : j.perf) + d); };

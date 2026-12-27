@@ -104,7 +104,7 @@ const meus = (G, s) => {
 const era = G => { const d = ((G.rd || {}).r0 || 0) % 7 - 3; let e = 0; T.ERA.forEach((x, i) => { if (i && G.year >= x.y + d) e = i; }); return e; };
 const monta = (G, s) => {
   const y = G.year, a = G.me.age, L = [], topo = [], x = s.x, ev = evs(G), livre = p => !L.some(z => z.p === p.id), cad = (k, n) => y - (x[k] || 0) >= n; let p;
-  for (const k in s.z) if (y - s.z[k] > 25) delete s.z[k];
+  for (const k in s.z) if (y - s.z[k] > 25 && k[0] !== 'v') delete s.z[k]; // v: as respostas de feed_txt ML valem uma vez por vida
   vozes(G, s); if (s.fay !== y) { fatos(G, s); retrato(G, s); }
   const e = era(G); if (e > (x.er || 0)) { p = e > 3 && um(de('neto filho sobrinho').filter(p => p.age < 30)); topo.push({ k: 'e', i: e, p: p ? p.id : 0, j: B.rand(0, 1) }); } x.er = e;
   if (s.p0 && !x.fim && a >= 72 && (a >= 82 || G.me.hea < 35)) topo.push({ k: 'z' });

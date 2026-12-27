@@ -244,6 +244,7 @@ const TEMA = {
   natal: { t: 'Natal, em Natal, e o nome é {Natalino|Natália}. Um presente por ano, valendo pelos dois.', m: ['familia', 'santo', 'neto'], n: ['Natalino', 'Natália'], c: ['Natal'] },
   fim: { t: 'Parto às 23h59 de 31 de dezembro. No segundo minuto de vida, já era outro ano.', m: ['viagens', 'zerado', 'feliz'] },
   ano: { t: 'Primeiro bebê do ano na cidade. Saiu no jornal com a touca torta.', m: ['idoso90', 'sonho', 'seguidores'] },
+  reis: { t: 'Dia de Reis. Três visitas chegaram sem avisar, e nenhuma trouxe fralda.', m: ['sonho', 'familia', 'viagens'], n: ['Gaspar', 'Estela'] },
   carnaval: { t: 'Parto em pleno carnaval. Quem atendeu estava de pirata.', m: ['cas3', 'feliz', 'estrela', 'solteiro'], c: ['Salvador', 'Recife', 'Rio de Janeiro'] },
   bissexto: { t: '29 de fevereiro. Aos oitenta, vão ter sido vinte bolos.', m: ['idoso90', 'neto'] },
   abril: { t: 'Primeiro de abril. Metade da família só acreditou no dia 2.', m: ['santo', 'vilao', 'estrela'] },
@@ -258,14 +259,14 @@ const TEMA = {
 };
 const temaDe = key => {
   const [y, m, d] = key.split('-').map(Number), f = CAL.qual(y, m, d); if (!f) return null;
-  const k = f.k === 'natal' ? (d === 24 ? 'vespera' : d === 25 ? 'natal' : '') : f.k === 'virada' ? (d === 31 ? 'fim' : d === 1 ? 'ano' : '') : f.k === 'junina' ? (d === 24 ? 'joao' : '') : f.k === 'carnaval' && f.i > 3 ? '' : f.k;
+  const k = f.k === 'natal' ? (d === 24 ? 'vespera' : d === 25 ? 'natal' : '') : f.k === 'virada' ? (d === 31 ? 'fim' : d === 1 ? 'ano' : '') : f.k === 'junina' ? (d === 24 ? 'joao' : '') : (f.k === 'carnaval' && f.i > 3) || (f.k === 'reis' && f.i < 6) ? '' : f.k;
   return TEMA[k] ? Object.assign({ y, d, mes: m }, TEMA[k]) : null;
 };
 const cache = {};
 DY.spec = key => {
   key = validKey(key) ? key : DY.today();
   if (!cache[key]) {
-    const sp = DY.withSeed('bobolife-daily-char|' + key, () => {
+    const cria = k => DY.withSeed('bobolife-daily-char|' + k, () => {
       const others = Object.keys(B.COUNTRIES).filter(k => k !== 'BR');
       const country = Math.random() < 0.8 || !others.length ? 'BR' : B.pick(others);
       const g = Math.random() < 0.5 ? 'm' : 'f';
@@ -276,18 +277,23 @@ DY.spec = key => {
       const av = B.avGen();
       return { date: key, g, country, city, first, last, cls, traits, av };
     });
-    const T = temaDe(key);
+    const sp = cria(key), T = temaDe(key);
     if (T) {
       if (T.c) { if (sp.country !== 'BR') [sp.first, sp.last] = DY.withSeed('dt|' + key, () => [B.firstName(sp.g, 'BR'), B.lastName('BR')]); sp.country = 'BR'; sp.city = T.c[(T.y + T.d) % T.c.length]; }
       if (T.n) sp.first = T.n[sp.g === 'f' ? 1 : 0];
       sp.birth = { d: T.d, m: T.mes }; sp.tema = gx(T.t, sp.g);
     }
+    // dois dias seguidos com o mesmo nome pareciam a mesma vida
+    if (key > '2026-12-26' && !(T && T.n) && [1, 2, 3].some(n => cria(shift(key, -n)).first === sp.first)) sp.first = DY.withSeed('nome|' + key, () => B.firstName(sp.g, sp.country));
     const mt = T && T.m.map((_, i) => goal(T.m[(T.y + T.d + i) % T.m.length])).find(g => g && (!g.ok || safe(() => g.ok(sp), true)));
     sp.goal = mt ? mt.id : DY.pickGoal(key, sp);
     cache[key] = sp;
   }
   return JSON.parse(JSON.stringify(cache[key]));
 };
+
+// quem sai para a capa no meio de uma vida de “todo mundo é Dani” via outra pessoa aqui: a do dia não olha a vida aberta
+const spec0 = DY.spec; DY.spec = key => { const g0 = B.G; B.G = null; try { return spec0(key); } finally { B.G = g0; } };
 
 // ---------- histórico (B.meta.daily[data]) ----------
 const M = () => { const m = B.meta; if (!m.daily || typeof m.daily !== 'object' || Array.isArray(m.daily)) m.daily = {}; return m.daily; };

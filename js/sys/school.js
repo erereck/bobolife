@@ -231,7 +231,7 @@ S.repayLoan = G => {
   const e = G.edu; if (!(e.loan > 0)) return;
   const inc = G.job && B.sys.career && B.sys.career.salary ? (B.sys.career.salary() || 0) : 0;
   const pay = Math.min(e.loan, Math.max(B.price(1500), inc * 0.12));
-  if (G.money >= pay) { B.money(-pay); e.loan -= pay; e.atr = 0; if (e.loan <= 0) { e.loan = 0; B.log(`Você quitou ${S.fies()}! Liberdade financeira (quase). 🎉`, 'good'); } return; }
+  if (G.money >= pay) { B.money(-pay); e.loan -= pay; e.atr = 0; if (e.loan <= 0) { e.loan = 0; B.log(`Você quitou ${S.fies()}! ${B.freshPick('sc_quit', ['Liberdade financeira (quase).', 'O aplicativo mostrou um zero, e você tirou uma foto do zero.', 'O banco mandou uma pesquisa de satisfação.', 'O diploma, agora, é todo seu, inclusive a moldura.', 'Você ainda esperou um mês, por desconfiança, para ver se vinha mais uma.'])} 🎉`, 'good'); } return; }
   // atrasou: só a correção da inflação (o FIES não cobra juros sobre juros)
   e.loan = Math.round(e.loan * (1 + (G.infl || 0.03)));
   e.atr = (e.atr || 0) + 1;
@@ -266,12 +266,12 @@ S.graduate = G => {
     // a cerimônia (beca, capelo, juramento) é narrada pelo facul.js ou pelo evento da colação: aqui só o diploma
     B.log(`Você se formou em ${m.name}! Seu nome saiu na lista de formandos, e a família já avisou o grupo inteiro. 🎓🎉`, 'good big');
     B.memory('Formou-se em ' + m.name, '🎓');
-    if (e.grade >= 90) { B.log('Você se formou com honras: summa cum laude!', 'good'); B.setFlag('honors'); }
+    if (e.grade >= 90) { B.log('Você se formou com honras: summa cum laude!' + B.freshPick('sc_honra', ['', ' Em casa, acharam que era o nome de outro curso.', ' O mestre de cerimônias tinha treinado a pronúncia e errou assim mesmo.', ' Você procurou a tradução antes de contar para alguém.', ' No diploma, a frase em latim ficou maior que o seu nome.']), 'good'); B.setFlag('honors'); }
   }
   // próximo passo: lembrar das vagas da área (o diploma tem que levar a algum lugar)
   if (e.stage !== 'pos' && m) {
     const area = (B.JOBS || []).filter(d => d.req && d.req.major && d.req.major.includes(m.id) && !d.concurso).map(d => (B.jt ? B.jt(d.name) : d.name)); // cargo no gênero de quem se formou
-    if (area.length && (!G.job || !(B.jobDef(G.job.id) || {}).req || !((B.jobDef(G.job.id).req.major || []).includes(m.id)))) B.log(`💼 Diploma na mão, vaga na área: ${area.slice(0, 3).join(', ')}. Procure em Carreira → Procurar emprego.`);
+    if (area.length && (!G.job || !(B.jobDef(G.job.id) || {}).req || !((B.jobDef(G.job.id).req.major || []).includes(m.id)))) B.log(`💼 ${B.freshPick('sc_area', ['Diploma na mão, vaga na área', 'O diploma já serve para isto aqui', 'Com a tinta do diploma ainda fresca, a área chama', 'Profissões que agora aceitam o seu currículo'])}: ${area.slice(0, 3).join(', ')}. Procure em Carreira → Procurar emprego.`);
   }
   B.stat('hap', 12); B.confetti();
   e.stage = 'done'; e.year = 0; e.cost = 0; e.scholar = false; e.public = false; e.payer = null;

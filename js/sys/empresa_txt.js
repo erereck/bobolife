@@ -186,8 +186,8 @@ X.ANO = {
   preso: ['{n}: {1} tocou a loja sozinh[o|a]1 e levou o balanço no dia de visita, dobrado dentro de um bolo.', '{n}: na loja, dizem aos fregueses que você está viajando. Um deles perguntou se o lugar é bonito.', '{n}: a sua xícara continua no gancho. {1} lava toda sexta.']
 };
 X.MARCO = { // aniversários do negócio
-  10: ['{n} fez dez anos. Puseram a placa na porta: "Desde {A0}". Você passou a mão nela como quem confere se é de verdade.', 'Dez anos de {n}. O bolo tinha o formato da fachada, e a porta sobrou no prato.'],
-  25: ['Vinte e cinco anos de {n}. Veio gente que entrava ali no colo, trazendo gente no colo.', '{n} fez 25 anos. A calçada ficou pequena, e o trânsito desviou sem buzinar.'],
+  10: ['{n} fez dez anos. Puseram a placa na porta: "Desde {A0}". Você passou a mão nela como quem confere se é de verdade.', 'Dez anos de {n}. O bolo tinha o formato da fachada, e a porta sobrou no prato.', '{n} completou dez anos. O primeiro cliente veio, pediu o de sempre e reclamou do preço, como sempre.', 'Dez anos de {n}. Você achou a foto da inauguração: o letreiro estava torto, e ninguém tinha visto até hoje.', '{n} fez dez anos. A contabilidade mandou um cartão de parabéns, com um boleto dentro.'],
+  25: ['Vinte e cinco anos de {n}. Veio gente que entrava ali no colo, trazendo gente no colo.', '{n} fez 25 anos. A calçada ficou pequena, e o trânsito desviou sem buzinar.', 'Vinte e cinco anos de {n}. A calculadora do primeiro dia ainda funciona, menos o sete.', '{n} fez 25 anos. Puseram na parede uma foto sua do dia da inauguração, e três clientes perguntaram quem era.', '25 anos de {n}. O prefeito mandou uma carta, com o nome da empresa quase certo.'],
   50: ['Meio século de {n}. A prefeitura mandou uma placa dourada e um funcionário para segurar a escada. Ele ficou para o café.', 'Cinquenta anos de {n}! Fizeram fila para tirar foto com a porta.'],
   75: ['{n} fez 75 anos. No bairro, já dizem "ali perto {dL}" para falar de coisas que ficam longe.'],
   100: ['CEM ANOS de {n}. Fecharam a rua. O mais velho do bairro foi o primeiro a entrar, e o mais novo dormiu o tempo todo no balcão.'],

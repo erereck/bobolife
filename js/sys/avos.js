@@ -159,13 +159,13 @@ const idQ = (p, v) => Math.max(5, p.age - (B.G.year - v.q[2]));
 VH.falaQ = falaQ; VH.resp30 = resp30; VH.idQ = idQ;
 
 VH.cena({ id: 'vh_pergunta', min: 38, max: 120, once: false, pri: 5, rei: true,
-  cond: G => netos(5, 7).some(semQ) && qLivre(G).length > 0 && ((G.vh && G.vh.nq) || 0) < 4,
+  cond: G => netos(5, 7).some(semQ) && qLivre(G).length > 0 && ((G.vh && G.vh.nq) || 0) < 2 && !(G.vh && G.vh.nqy > G.year - 6), // duas por vida, com anos no meio: a terceira já parecia a primeira
   setup: G => { const v = netos(5, 7).filter(semQ).sort((a, b) => Math.abs(a.age - 6) - Math.abs(b.age - 6) || b.bond - a.bond)[0], l = qLivre(G); return v && l.length ? { n: v, q: B.fresco ? B.fresco('vhq', l) : B.pick(l), z: B.freshPick('vh_zq', [0, 1, 2]) } : null; },
-  icon: '🙋', dx: (G, c) => `${N(c.n)} perguntou: “${VH.PERG[c.q].p}”`, title: (G, c) => `${N(c.n)} quer saber uma coisa`,
+  icon: '🙋', dx: (G, c) => `${N(c.n)} perguntou: “${VH.PERG[c.q].p}”`, title: (G, c) => (G.vh && G.vh.nq ? `Agora é a vez de ${N(c.n)}` : `${N(c.n)} quer saber uma coisa`),
   text: (G, c) => `${Rot(c.n)}, ${B.anos(c.n.age)}, ${VH.jeito(c.n)}. ${[`Hoje, ${VH.PERG[c.q].on}, ficou muito séri${oa(c.n)} e perguntou:`, `Estava quiet${oa(c.n)} demais ${VH.PERG[c.q].on}. Aí veio:`, `${B.cap(VH.PERG[c.q].on)}, baixou a voz:`][c.z || 0]}\n"${VH.PERG[c.q].p}"`,
   choices: [0, 1, 2].map(i => ({
     t: (G, c) => `"${falaQ(c.n, c.q, i)}"`,
-    fx: (G, c) => { const n = c.n, v = cria(n); v.q = [c.q, i, G.year]; v.w = G.me.first; v.wg = G.me.g; st(G).nq = (G.vh.nq || 0) + 1; B.bond(n, 6); S('hap', 5); B.memory(`${N(n)} perguntou: "${VH.PERG[c.q].p}"`, VH.PERG[c.q].ic, n.id); return ok(tx(VH.PERG[c.q].a[i][1], n)); }
+    fx: (G, c) => { const n = c.n, v = cria(n); v.q = [c.q, i, G.year]; v.w = G.me.first; v.wg = G.me.g; st(G).nq = (G.vh.nq || 0) + 1; G.vh.nqy = G.year; B.bond(n, 6); S('hap', 5); B.memory(`${N(n)} perguntou: "${VH.PERG[c.q].p}"`, VH.PERG[c.q].ic, n.id); return ok(tx(VH.PERG[c.q].a[i][1], n)); }
   })) });
 
 const pronto = p => p.alive && !p.away && p.vh && p.vh.q && !p.vh.a && p.age >= 30 && p.age <= 45;

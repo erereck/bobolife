@@ -520,7 +520,7 @@ const estilo = () => {
 #scr-vb .top-av{background:#fff6df;display:grid;place-items:center}
 #scr-vb .top-av svg{width:58px;height:58px;display:block}
 .vb-cena{position:relative;flex:none;height:150px;overflow:hidden;background:#d8f1fb;border:0;padding:0;width:100%;display:block;cursor:pointer}
-.vb-cena-s{width:100%;height:100%;display:block}
+.vb-cena-s{width:100%;height:100%;display:block}@media(max-height:700px) and (orientation:portrait){#scr-vb>.top{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:5px}#scr-vb .top-av,#scr-vb .top-av svg{width:46px;height:46px}#scr-vb>.vb-cena{height:118px}[data-texto] #scr-vb>.vb-cena{height:132px}}
 .vb-lugar{position:absolute;left:8px;top:8px;font:600 13px var(--f-t);background:rgba(30,27,46,.78);color:#fff;border-radius:99px;padding:3px 10px;pointer-events:none}
 .vb-pensa{position:absolute;right:10px;top:10px;max-width:62%;background:#fff;color:#1e1b2e;font:700 13.5px/1.3 var(--f-b);border-radius:14px;padding:7px 11px;box-shadow:0 2px 0 rgba(30,27,46,.18);animation:pop .3s ease-out both;text-align:left}
 .vb-pensa::after{content:'';position:absolute;left:16px;bottom:-8px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:-9px 9px 0 -2px #fff}

@@ -246,7 +246,7 @@ B.ev({
 
 B.ev({
   id: 'sc_vulcao_1', min: 10, max: 15, p: 0.08, icon: '🌋', title: 'O vulcão do 6º ano',
-  cond: fundII,
+  cond: G => fundII(G) && G.evDone.rv_vulcao == null,
   text: 'A professora de Ciências pediu um vulcão de bicarbonato para a feira da escola. Seu grupo já tem a argila, o corante e uma confiança totalmente injustificada.',
   choices: [
     { t: 'Seguir a receita certinho', fx: () => { S('int', 2);
@@ -396,7 +396,7 @@ B.ev({
 B.ev({
   id: 'sc_briga_bff', min: 7, max: 15, p: 0.06, icon: '💔', title: 'Briga de melhores amigos',
   cond: em('fund', 'medio'),
-  setup: () => { const a = bff(); return a ? { a, m: B.pick(['quem seria o capitão no recreio', 'um lápis de cor dourado que sumiu', 'um segredo que "escapou" no recreio', 'quem viu o desenho primeiro']) } : null; },
+  setup: G => { const a = bff(); return a && !(G.es && Array.isArray(G.es.ex) && G.es.ex.includes(a.id)) ? { a, m: B.pick(['quem seria o capitão no recreio', 'um lápis de cor dourado que sumiu', 'um segredo que "escapou" no recreio', 'quem viu o desenho primeiro']) } : null; },
   text: (G, c) => `Você e ${B.first(c.a)} brigaram feio por causa de ${c.m}. Já são três dias sem se falar e o recreio perdeu a graça.`,
   choices: [
     { t: 'Pedir desculpas primeiro', fx: (G, c) => { B.bond(c.a, 12); S('hap', 4); S('karma', 2); return ok(`Você pediu desculpas e ${B.first(c.a)} disse "eu também". Em cinco minutos vocês já estavam rindo de outra coisa.`); } },

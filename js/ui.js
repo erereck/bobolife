@@ -48,7 +48,9 @@ function loop() {
 }
 
 // ---------- toasts ----------
+const curta = () => !!window.matchMedia && matchMedia('(max-height:700px) and (orientation:portrait)').matches;
 UI.toast = (text, icon = '', cls = '') => {
+  if (cls === 'ach' && (anoFixo || mBusy) && curta()) return void setTimeout(() => UI.toast(text, icon, cls), 300); // tela curta: a conquista espera o último popup do ano, senão tapa o título
   const t = document.createElement('div');
   t.className = 'toast ' + cls;
   t.innerHTML = (icon ? `<span class="te">${icon}</span>` : '') + `<span>${esc(text)}</span>`;

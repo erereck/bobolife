@@ -419,7 +419,7 @@ B.ev({
 
 B.ev({
   id: 'a_tentacao', min: 30, max: 60, p: 0.04,
-  cond: G => B.temFirma(G),
+  cond: G => B.temFirma(G) && !(G.me.age - G.evDone.kx_tentacao < 10),
   setup: () => { const p = B.partner(); return p ? { p, cg: gAmor() } : null; },
   icon: '🔥', title: 'Tentação no trabalho',
   text: (G, c) => `${c.cg === 'f' ? 'Uma colega nova' : 'Um colega novo'} começou a te mandar mensagens com muitos emojis de fogo. Detalhe: você está com ${quem(c.p)}.`,
@@ -1084,7 +1084,7 @@ B.ev({
 B.ev({
   id: 'a_viralizou', min: 18, max: 70, p: 0.03,
   icon: '📈', title: 'Viralizou',
-  fx: () => { B.followers(B.rand(5000, 50000)); B.fame(2); B.stat('hap', 4); return { t: B.pick(['Um vídeo seu escorregando numa casca de banana, igual desenho animado, viralizou. Milhões de views. Zero dignidade.', 'Você gravou o gato do vizinho "falando" bom dia e o vídeo explodiu. O gato agora tem mais fãs que você.', 'Sua resposta atravessada num comentário de receita de bolo virou meme nacional.']), c: 'good' }; }
+  fx: () => { B.followers(B.rand(5000, 50000)); B.fame(2); B.stat('hap', 4); return { t: B.freshPick('a_viral', ['Um vídeo seu escorregando numa casca de banana, igual desenho animado, viralizou. Milhões de views. Zero dignidade.', 'Você gravou o gato do vizinho "falando" bom dia e o vídeo explodiu. O gato agora tem mais fãs que você.', 'Sua resposta atravessada num comentário de receita de bolo virou meme nacional.', 'Você ensinou na internet a dobrar lençol de elástico. Doze milhões de pessoas viram, e ninguém aprendeu.', 'Filmaram você dormindo numa sala de espera e acordando na hora exata do seu nome. O país inteiro viu, e chamaram de talento.', 'Seu áudio reclamando do preço do tomate virou música. Já tocou em dois casamentos.', 'Um vídeo seu tentando abrir um pacote de biscoito, por quatro minutos, passou de dez milhões de visualizações. O biscoito saiu farelo, e o farelo tem fã-clube.', 'Você apareceu no fundo de uma reportagem, comendo melancia com muita concentração. Viralizou. Ninguém lembra qual era a notícia.']), c: 'good' }; }
 });
 
 B.ev({
@@ -1232,7 +1232,7 @@ B.ev({
   id: 'a_reencontro_turma', min: 30, max: 80, p: 0.04,
   // um reencontro de turma por vida (há versões em relations.js e world.js)
   cond: G => !B.flag('dropout') && B.eduLevel() >= 2 && G.evDone.rl_reencontro_turma == null && G.evDone.w_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)),
-  setup: G => (G.evDone.rl_reencontro_turma != null || G.evDone.w_reencontro_turma != null ? null : {}),
+  setup: G => (G.evDone.rl_reencontro_turma != null || G.evDone.w_reencontro_turma != null || G.evDone.md_turma_1 != null ? null : {}),
   icon: '📸', title: 'Reencontro da turma',
   text: 'Criaram o grupo "Turma do 3º B — REENCONTRO!!!". Vai ter festa num salão alugado e foto oficial na escadaria.',
   choices: [
@@ -1438,7 +1438,7 @@ B.ev({
   id: 'a_catarata', min: 62, max: 100, p: 0.04,
   cond: G => !B.hasDisease('catarata') && !(G.dh && G.dh.catarata),
   icon: '🌫️', title: 'Vista embaçada',
-  fx: () => { B.disease('catarata'); return 'O oftalmologista explicou por que você cumprimentava postes e chamava o cabideiro de "doutor".'; }
+  fx: () => { B.disease('catarata'); return B.freshPick('a_cata', ['O oftalmologista explicou por que você cumprimentava postes e chamava o cabideiro de "doutor".', 'Você reclamou que a novela andava com muita neblina. O oftalmologista explicou que a novela estava ótima.', 'Você deu bom-dia a três manequins antes de marcar a consulta. O oftalmologista perguntou se eles responderam.', 'A luz do poste ganhou uma auréola, e você achou bonito. O oftalmologista achou outra coisa.']); }
 });
 
 B.ev({
@@ -1553,7 +1553,7 @@ B.ev({
 
 B.ev({
   id: 'a_bobinder_senior', min: 60, max: 90, p: 0.04,
-  cond: () => !B.partner(),
+  cond: G => !B.partner() && !G.npcs.some(p => !p.alive && ['conjuge', 'noivo', 'namorado'].includes(p.rel) && G.year - p.deathYear < 2),
   icon: '💞', title: 'Bobinder Sênior',
   text: 'Instalaram o "Bobinder Sênior" no seu celular. Já tem três matches e uma mensagem: "Gosta de bingo?"',
   choices: [
@@ -1609,7 +1609,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'a_pato', min: 18, max: 95, p: 0.03,
+  id: 'a_pato', min: 18, max: 95, p: 0.03, cond: G => G.evDone.s_pato_1 == null,
   icon: '🦆', title: 'O pato',
   text: 'Passeando no parque, um pato te encarou, grasnou e começou a te perseguir com uma determinação assustadora.',
   choices: [

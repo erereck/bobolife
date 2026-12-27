@@ -357,8 +357,8 @@ const botoes = (d, r, G) => {
 };
 // só quando alguém toca numa coisa o desenho vira elemento de verdade, para ela poder se mexer
 const ativa = () => { if (!vivo.firstChild && svgAtual) vivo.innerHTML = svgAtual; };
-const calaBoca = () => { clearTimeout(tBolha); if (bolha && !bolha.hidden) bolha.hidden = true; };
-const diz = (t, px) => { if (!bolha) return; bolha.textContent = t; bolha.hidden = false; bolha.className = 'vi_bolha' + (px < 40 ? ' esq' : px > 60 ? ' dir' : ''); clearTimeout(tBolha); tBolha = setTimeout(calaBoca, Math.min(7000, 2200 + t.length * 45)); };
+const calaBoca = () => { clearTimeout(tBolha); if (bolha && !bolha.hidden) { bolha.hidden = true; el.classList.remove('fala'); } };
+const diz = (t, px) => { if (!bolha) return; bolha.textContent = t; bolha.hidden = false; el.classList.add('fala'); bolha.className = 'vi_bolha' + (px < 40 ? ' esq' : px > 60 ? ' dir' : ''); clearTimeout(tBolha); tBolha = setTimeout(calaBoca, Math.min(7000, 2200 + t.length * 45)); };
 const toca = i => {
   const G = B.G, d = dAtual; if (!G || !d || !d.pts || !d.pts[i]) return; const p = d.pts[i], h = p.src, f = fala(p.k, h, d, G); if (!f) return;
   diz(tira1(f[2] || p.k, f[1]), (p.x + p.w / 2) / 3.6); if (B.sfx) B.sfx('tap');
@@ -558,6 +558,8 @@ B.css(`
 @keyframes vi_brilha{0%,100%{transform:none}30%{transform:scale(.55);opacity:.3}65%{transform:scale(1.2);opacity:1}}
 @keyframes vi_solta{0%{transform:none}70%{transform:translateY(-7px);opacity:.2}100%{transform:none;opacity:1}}
 @keyframes vi_pula{0%,100%{transform:translateY(0)}45%{transform:translateY(-5px)}}
+/* tela curta em pé: a cena fica menor e o céu de cima passa por trás do topo */
+@media(max-height:700px) and (orientation:portrait){#vi:not(.fechada){--viA:68px;margin-top:-12px}#vi:not(.fechada) .vi_seta{top:12px}.vi_h::before{inset:-5px}.vi_bolha{top:16px;max-width:min(330px,calc(100% - 54px))}#vi.fala{contain:size layout;overflow:visible;clip-path:inset(12px 0 -80px);z-index:1}#vi.fala>.vi_vivo{clip-path:inset(0 -400px)}#vi.fala~#ticker{z-index:0}}
 @media (max-height:470px){#vi{display:none}}
 .dx-vi_janelas{width:100%;max-width:420px}
 .vi_fim{margin:14px 0 6px;text-align:center}

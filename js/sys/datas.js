@@ -76,8 +76,8 @@ const orelha = r => g(77 + r * 34, 12, p('M-13 10C-20-22-8-46 2-46C13-46 18-20 1
 const ovo = (x, y, c, r) => g(x, y, p('M0-17C11-17 14-2 14 4A14 13 0 0 1-14 4C-14-2-11-17 0-17Z', c) + p('M-13 0L-7 5L0 0L7 5L13 0', '', 2), r);
 // [a faixa de cima (400x130), em volta do medalhão (154x154, balança com ele)]
 const ENF = {
-  natal: () => [varal(13, luz), gorro], reis: () => [varal(13, luz)],
-  virada: () => [raios(54, 62, 40, 14, C[0]) + raios(352, 52, 46, 16, '#fff') + raios(118, 22, 18, 10, C[3]) + raios(320, 112, 17, 10, C[1])],
+  natal: () => [varal(13, luz), gorro], reis: h => (h.d === 6 && M()['x' + h.y] ? null : [varal(13, luz)]), // desceu a árvore, desceram as luzes
+  virada: () => [raios(50, 116, 36, 14, C[0]) + raios(350, 110, 40, 16, '#fff') + raios(112, 26, 19, 10, C[3]) + raios(296, 28, 20, 10, C[1])],
   carnaval: () => [papel() + fita('M-6 24Q18 6 30 32T62 44T84 78', C[0]) + fita('M406 20Q382 4 370 30T340 46T322 82', C[1])],
   bissexto: () => [papel()],
   pascoa: () => ['', orelha(-1) + orelha(1) + ovo(8, 142, C[1], -14) + ovo(150, 140, C[3], 12) + ovo(172, 146, C[0], 24)],
@@ -85,7 +85,7 @@ const ENF = {
   criancas: () => [varal(10, i => p('M0 38C-6 46 5 50 0 58M0 38C-18 28-17 0 0 0C17 0 18 28 0 38Z', C[i % 5]), 44)],
   saci: () => ['', saci], sexta13: () => ['', gato], niver: h => [varal(12, bandeira, 54), bolo(h.y - 2026)]
 };
-const desenha = h => (h.seu ? [ENF[h.k] && !/niver|sexta13|virada/.test(h.k) ? ENF[h.k](h)[0] || varal(12, bandeira, 54) : varal(12, bandeira, 54)] : ENF[h.k] ? ENF[h.k](h) : null);
+const desenha = h => (h.seu ? [ENF[h.k] && !/niver|sexta13|virada/.test(h.k) ? (ENF[h.k](h) || [])[0] || varal(12, bandeira, 54) : varal(12, bandeira, 54)] : ENF[h.k] ? ENF[h.k](h) : null);
 
 // A CAPA: o enfeite chega depois, com tudo no lugar, e não empurra nada
 B.css(`
@@ -179,7 +179,7 @@ DT.palco = o => { // { nome, cls }
 };
 
 // +1 ANO: a meia-noite do dia 31, e o aniversário de quem joga
-const ceu = () => `<svg class="dt-ceu" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[[70, 120, 56, C[0]], [318, 90, 64, '#ffc83d'], [196, 150, 40, C[1]], [200, 60, 34, C[4]], [60, 690, 38, C[3]], [130, 640, 44, '#ffc83d'], [316, 630, 52, C[0]], [226, 700, 34, '#fff']].map((e, i) => `<g style="animation-delay:${-i * 0.63}s">${p(estrela(e[0], e[1], e[2], 16), '', 4, e[3])}</g>`).join('')}</svg>`;
+const ceu = () => `<svg class="dt-ceu" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[[70, 134, 48, C[0]], [306, 126, 54, '#ffc83d'], [196, 150, 40, C[1]], [200, 60, 34, C[4]], [60, 690, 38, C[3]], [130, 640, 44, '#ffc83d'], [316, 630, 52, C[0]], [226, 700, 34, '#fff']].map((e, i) => `<g style="animation-delay:${-i * 0.63}s">${p(estrela(e[0], e[1], e[2], 16), '', 4, e[3])}</g>`).join('')}</svg>`;
 DT.maisUm = (h, seu) => {
   const P = DT.palco({ nome: seu ? 'O seu dia' : (CAL.agora() || new Date()).getHours() ? 'Ano-Novo' : 'Meia-noite', cls: 'dt-noite' }); if (!P) return;
   const n = vidas().length, el = P.poe(`${ceu()}<div class="dt-meio">${seu ? '<h2>Hoje faz anos quem está segurando o celular.</h2>' : `<p class="dt-num">${h.y}</p>`}<p>${seu ? 'O jogo já apertou isto muitas vezes por outras pessoas.' : 'Nas outras vidas, é você quem aperta.'}<br>Este é o seu.</p><button type="button" class="dt-mais" aria-label="Mais um ano"><b>+1</b><small>ANO</small></button></div>`, '.dt-mais');
@@ -204,7 +204,7 @@ const olha = DT.olha = () => {
     const k = chave(h), f = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1) - t, ult = h.m === 12 && h.d === 31;
     if (dia && k !== dia) {
       const virou = k === `${h.y}/1/1` && dia === `${h.y - 1}/12/31`; if (virou && !livre() && UI() && UI().cur === 'title') { rel = setTimeout(olha, 1500); return; }
-      dia = k; luzes(h); veste(); if (virou && livre()) DT.maisUm(h);
+      dia = k; luzes(h); veste(); const vd = $('tx_daily'); if (vd && vd.lastChild && !B.sys.daily.doneToday()) vd.lastChild.textContent = 'Vida do dia'; if (virou && livre()) DT.maisUm(h);
     } else if (!dia) { dia = k; luzes(h); }
     if (f > 0) ms = Math.min(ms, f + 40);
     if (ult && f <= 10500) { const tg = document.querySelector('#scr-title .tag'), n = Math.ceil(f / 1000); if (tg && UI().cur === 'title' && n > 0 && n < 11) { tg.textContent = n; tg.classList.add('dt-cont'); } ms = Math.max(30, f - (n - 1) * 1000 + 20); } else if (ult) ms = Math.min(ms, f - 10400);

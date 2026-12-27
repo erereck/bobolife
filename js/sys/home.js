@@ -110,12 +110,12 @@ const posNb = (G, s) => {
   return c === 'castelo' ? 'do castelo vizinho' : c === 'sitio' ? 'do sítio vizinho' : c === 'mansao' ? 'da mansão ao lado' : 'da casa ao lado';
 };
 // arr = quem acabou de chegar foi o vizinho (não você)
-const kindLine = (G, nb, arr) => cap(kindN(nb, G)) + ({
-  fofoca: arr ? ' de carteirinha: já sabia seu nome, sua profissão e seu signo antes mesmo de desencaixotar a própria mudança.' : ' de carteirinha: já sabia seu nome, sua profissão e seu signo antes de você descarregar a última caixa.',
-  barulho: ' de nascença: na primeira noite, ligou o liquidificador à meia-noite e cantou sertanejo no chuveiro até 1h.',
-  prest: ' até demais: apareceu com bolo de fubá, uma caixa de ferramentas e a oferta de "dar uma olhadinha" no seu chuveiro.',
-  sindico: predio(G) ? ': te entregou em mãos o regulamento interno, 48 páginas, com marca-texto nas partes que você "certamente vai descumprir".' : ': mediu a sua calçada com trena e tirou foto do rodapé.'
-})[nb.kind];
+const kindLine = (G, nb, arr) => cap(kindN(nb, G)) + B.freshPick('hm_k_' + nb.kind, [].concat(({
+  fofoca: arr ? ' de carteirinha: já sabia seu nome, sua profissão e seu signo antes mesmo de desencaixotar a própria mudança.' : [' de carteirinha: já sabia seu nome, sua profissão e seu signo antes de você descarregar a última caixa.', ' de carteirinha: na primeira conversa, contou a vida de cinco vizinhos e perguntou cinco vezes da sua.', ' de carteirinha: a cortina mexe toda vez que você chega, e às vezes um pouco antes.'],
+  barulho: [' de nascença: na primeira noite, ligou o liquidificador à meia-noite e cantou sertanejo no chuveiro até 1h.', ' de nascença: arrastou o mesmo armário três noites seguidas e, na quarta, devolveu para o lugar.', ' de nascença: tem um despertador para acordar e outro para avisar que o primeiro tocou.'],
+  prest: [' até demais: apareceu com bolo de fubá, uma caixa de ferramentas e a oferta de "dar uma olhadinha" no seu chuveiro.', ' até demais: carregou o seu sofá na mudança, sem ninguém pedir, e pôs no lugar errado, com muito carinho.', ' até demais: na primeira semana, já regou as suas plantas, o seu tapete e a sua correspondência.'],
+  sindico: predio(G) ? [': te entregou em mãos o regulamento interno, 48 páginas, com marca-texto nas partes que você "certamente vai descumprir".', ': no primeiro dia, passou um abaixo-assinado sobre o elevador, já com uma linha em branco para você.', ': deixou um bilhete na sua porta dando boas-vindas e, no verso, o horário da furadeira.'] : [': mediu a sua calçada com trena e tirou foto do rodapé.', ': contou as folhas que a sua árvore deixou cair do lado de lá e trouxe o número.', ': apresentou uma proposta para numerar os portões da rua, que já têm número.']
+})[nb.kind]));
 const CATS = [['Bigode', 'm'], ['Biscoito', 'm'], ['Cacau', 'm'], ['Tigrado', 'm'], ['Chico', 'm'], ['Paçoca', 'f'], ['Sardinha', 'f'], ['Bolacha', 'f'], ['Princesa', 'f'], ['Pipoca', 'f']];
 const mkNb = G => {
   const gg = B.chance(0.5) ? 'm' : 'f', c = G.country || 'BR';
@@ -150,6 +150,7 @@ const nbYear = (G, s) => {
   }
   if (fr) nb.age = fr.age; else nb.age++;
   if (!fr && G.year - (nb.since || 0) >= 3 && B.chance(B.deathChance(nb.age, 70))) { // vizinho recém-apresentado não morre antes de virar vizinho
+    if (G.mq && G.mq.c) G.mq.c.s.forEach(x => { if (x.i === nb.id) x.x = ['morto', G.year]; }); // o quadro de mistério fica sabendo
     if (nb.bond >= 60) S('hap', -3);
     return vacate(G, s, `🕊️ ${nbN(nb)}, ${nbG(nb, 'seu vizinho', 'sua vizinha')} desde ${nb.since || G.year}, faleceu aos ${nb.age} anos. ${predio(G) ? 'O prédio inteiro foi' : 'A rua inteira foi'} ao velório, e ${catN(nb)}, ${catA(nb, 'o gato', 'a gata')} ${dele(nb)}, foi morar com a família.`);
   }
@@ -289,7 +290,7 @@ B.on('year', G => {
     // a casa largada aparece no diário de tempos em tempos (no máximo a cada 7 anos), sem repetir a frase na mesma vida até esgotar
     if (G.year - (s.lgY || 0) >= 7 && B.chance(0.35)) {
       s.lgY = G.year;
-      const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou a porta dos quartos e trocou a lâmpada por uma mais fraca. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e a expedição foi adiada por falta de voluntários. A casa está pedindo socorro.', '🏚️ A lâmpada do corredor queimou em março. Em setembro, você já anda ali de olho fechado.', '🏚️ Uma formiga passou por você na cozinha e não desviou. Em Bens → Minha casa dá para retomar o território.', '🏚️ O balde da goteira já tem lugar fixo na sala, e as visitas perguntam se é decoração.', '🏚️ A porta do armário saiu na sua mão. Você encostou de volta e pendurou um aviso: "puxe com fé".', '🏚️ O chuveiro só esquenta se alguém abrir a torneira da pia. A casa virou um trabalho em equipe. (Bens → Minha casa)'];
+      const L = ['🏚️ A casa está caindo aos pedaços: a porta range, a torneira pinga e tem uma mancha no teto que você evita olhar nos olhos.', '🏚️ Sua casa anda tão largada que até a poeira tem poeira.', '🏚️ Você chama a sua casa de "rústica". Os amigos chamam de "aquele lugar".', '🏚️ A pia virou um projeto de longo prazo e a planta da sala desistiu de você. Em Bens → Minha casa dá para dar um jeito.', '🏚️ Visita avisou que vinha e você fechou a porta dos quartos e trocou a lâmpada por uma mais fraca. Arrumar a casa entrou na lista de "um dia".', '🏚️ O controle remoto sumiu no sofá e a expedição foi adiada por falta de voluntários. A casa está pedindo socorro.', '🏚️ A lâmpada do corredor queimou em março. Em setembro, você já anda ali de olho fechado.', '🏚️ Uma formiga passou por você na cozinha e não desviou. Em Bens → Minha casa dá para retomar o território.', '🏚️ O balde da goteira já tem lugar fixo na sala, e as visitas perguntam se é decoração.', '🏚️ A porta do armário saiu na sua mão. Você encostou de volta e pendurou um aviso: "puxe com fé".', '🏚️ O chuveiro só esquenta se alguém abrir a torneira da pia. A casa virou um trabalho em equipe. (Bens → Minha casa)', '🏚️ O sofá afundou de um lado só, e as visitas aprenderam a sentar em diagonal.', '🏚️ A porta do armário caiu em março. Continua encostada do lado, esperando o armário melhorar.', '🏚️ O chuveiro da casa tem duas temperaturas: a de ontem e nenhuma.', '🏚️ A gaveta da cozinha só abre para quem conhece o jeito. Você está pensando em cobrar pelo curso.', '🏚️ Você varreu a sala e descobriu que o chão é de outra cor. Em Bens → Minha casa dá para continuar a pesquisa.'];
       B.log(B.freshPick ? B.freshPick('hm_largada', L) : B.pick(L), 'bad', { so: 1 });
     }
   }
@@ -488,7 +489,7 @@ HM.party = async () => {
   ].filter(Boolean);
   const mult = G.lifestyle === 'luxo' ? 2.5 : G.lifestyle === 'simples' ? 0.7 : 1;
   const costOf = t => Math.round(P(t.c) * mult / 10) * 10;
-  const i = await UI().modal({ icon: '🎉', title: 'Festa em casa', text: w === 'pais' ? `Na casa ${B.dosPais()}. Com as regras ${B.dosPais()}.` : 'Uma por ano. Que tipo de festa?', choices: types.map(t => ({ t: `${t.icon} ${t.n} · ${R$(costOf(t))}` })).concat([{ t: 'Cancelar' }]) });
+  const i = await UI().modal({ icon: '🎉', title: 'Festa em casa', text: w === 'pais' ? `Na casa ${B.dosPais(1)}. Com as regras ${B.dosPais(1)}.` : 'Uma por ano. Que tipo de festa?', choices: types.map(t => ({ t: `${t.icon} ${t.n} · ${R$(costOf(t))}` })).concat([{ t: 'Cancelar' }]) });
   const ty = types[i]; if (!ty) return null;
   return HM.doParty(ty.k, costOf(ty));
 };
@@ -613,7 +614,7 @@ const placeOf = G => {
   const w = where(G), h = myHouse(G);
   if (w === 'casa') return { icon: h.icon || '🏠', n: h.name, d: h.fam ? 'Casa da família' : 'Casa própria' + (h.loan ? ' (financiada)' : ''), city: G.city };
   if (w === 'aluguel') return { icon: '🔑', n: G.rent.name, d: `Aluguel · ${R$(P(G.rent.cost || 0))}/ano`, city: G.rent.city || G.city };
-  if (w === 'pais') return { icon: '🏡', n: (paisPredio(G) ? 'Apartamento ' : 'Casa ') + B.dosPais(), d: `Com ${B.quemCria('', '').trim()}: sem aluguel, com supervisão`, city: G.city };
+  if (w === 'pais') return { icon: '🏡', n: (paisPredio(G) ? 'Apartamento ' : 'Casa ') + B.dosPais(1), d: `Com ${B.quemCria('', '', 1).trim()}: sem aluguel, com supervisão`, city: G.city };
   if (w === 'palacio') return { icon: '🏰', n: 'Palácio Real', d: 'Ala da família real: criados, protocolo e nenhum boleto', city: G.city };
   const hf = comFilho(G); if (hf) return { icon: '🏡', n: `Casa d${quemCasa(hf)}`, d: 'Um quarto só seu, café passado e palpite de graça na cozinha', city: G.city };
   if (G.flags && G.flags.despejoY) return { icon: '📦', n: 'De favor na casa de um parente', d: 'Com as caixas da mudança no corredor, até as contas voltarem ao azul', city: G.city };
@@ -626,8 +627,8 @@ HM.view = () => {
   const items = [];
   items.push({ icon: '✨', t: 'Astral da casa', s: astralLabel(s.astral), r: s.astral + '%', meter: { v: s.astral } });
   if (w === 'pais') {
-    items.push({ h: 'Casa dos pais' });
-    items.push({ icon: '🧹', t: 'Arrumar o quarto', s: B.used('hm_quarto') ? 'Já arrumou este ano' : cap(B.quemCria('vai estranhar', 'vão estranhar')), dis: !!B.used('hm_quarto'), fn: () => UI().act(HM.tidy) });
+    items.push({ h: 'Casa ' + B.dosPais(1) });
+    items.push({ icon: '🧹', t: 'Arrumar o quarto', s: B.used('hm_quarto') ? 'Já arrumou este ano' : cap(B.quemCria('vai estranhar', 'vão estranhar', 1)), dis: !!B.used('hm_quarto'), fn: () => UI().act(HM.tidy) });
     items.push({ icon: '🧾', t: 'Ajudar nas contas', s: B.used('hm_contas') ? 'Já ajudou este ano' : 'Luz, internet e gás', dis: !!B.used('hm_contas'), fn: () => UI().act(HM.bills) });
     items.push({ icon: '🎉', t: 'Dar uma festa', s: B.used('houseparty') ? 'Já teve festa este ano' : 'Com as regras da casa', dis: !!B.used('houseparty'), fn: () => UI().act(HM.party) });
     items.push({ icon: '📦', t: 'Sair de casa', s: 'Alugar um canto (conforme a renda)', go: true, fn: () => UI().act(HM.moveOut) });
@@ -659,7 +660,7 @@ HM.view = () => {
 };
 B.addMenu('assets', { id: 'hm_casa', order: 5, min: 18, top: true, item: G => {
   const s = sync(G), w = where(G);
-  const sub = w === 'pais' ? `Com ${B.quemCria('', '').trim()}` : w === 'palacio' ? 'Palácio Real' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : longeDosPais(G) ? 'Quarto provisório' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
+  const sub = w === 'pais' ? `Com ${B.quemCria('', '', 1).trim()}` : w === 'palacio' ? 'Palácio Real' : w === 'sem' ? (comFilho(G) ? `Com ${quemCasa(comFilho(G))}` : G.flags && G.flags.despejoY ? 'De favor com um parente' : longeDosPais(G) ? 'Quarto provisório' : 'Sem endereço fixo') : `${w === 'casa' ? 'Casa própria' : 'Aluguel'} · astral ${s.astral}%`;
   return { icon: '🏡', t: 'Minha casa', s: sub, go: true, fn: () => UI().push(HM.view) };
 } });
 

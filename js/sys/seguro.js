@@ -180,7 +180,7 @@ SE.traz = async () => {
 };
 
 if (B.addMenu && B.cloud && B.cloud.texto) { // sem js/cloud.js (testes no node) não há o que oferecer
-  B.addMenu('cfg', { id: 'sg_leva', order: 90, prison: true, space: true, item: () => ({ aj: 'dados', ord: 1, icon: '📤', t: 'Guardar uma cópia', s: 'A vida inteira num arquivo ou num código', busca: 'exportar backup copiar codigo save arquivo levar outro aparelho', fn: () => SE.leva() }) });
+  B.addMenu('cfg', { id: 'sg_leva', order: 90, prison: true, space: true, item: () => ({ aj: 'dados', ord: 1, icon: '📤', t: 'Guardar uma cópia', s: 'A vida inteira num arquivo ou num código', busca: 'exportar backup copiar codigo save arquivo levar outro aparelho salvar trocar mudar novo celular', fn: () => SE.leva() }) });
   B.addMenu('cfg', { id: 'sg_traz', order: 91, prison: true, space: true, item: () => ({ aj: 'dados', ord: 2, icon: '📥', t: 'Abrir uma cópia', s: 'De um arquivo ou de um código', busca: 'importar backup colar codigo save arquivo restaurar', fn: SE.traz }) });
   B.addMenu('cfg', { id: 'sg_volta', order: 92, prison: true, space: true, item: () => { const c = SE.reserva(); return c && { aj: 'dados', ord: 3, icon: '🕰️', t: 'Voltar para a vida de antes', s: `${c.q.n}, ${anos(c.q.a)}. Saiu do lugar em ${dia(c.t)}`, busca: 'desfazer recuperar reserva outra versao perdi', fn: SE.volta }; } });
 }

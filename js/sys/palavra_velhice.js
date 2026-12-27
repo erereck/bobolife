@@ -191,7 +191,7 @@ const MAIS = {
     'A banda só sabia nove músicas. Na quarta volta, a pista já cantava os solos.', 'Você segurou a bolsa, o microfone e um bebê de outra família.'],
   ci_af: () => [(y, m) => `Nas eleições de ${y}, você saiu pra votar e encontrou um amigo da escola no caminho. Botaram o papo em dia. O voto, não. Multa de ${m} e título pendente.`,
     (y, m) => `Eleições de ${y}: você esperou a fila diminuir, olhando da janela. Diminuiu às cinco e cinco. Multa de ${m} e pendência no título.`,
-    (y, m) => `Nas eleições de ${y}, o despertador tocou, você pediu mais cinco minutos, e o domingo deu. Multa de ${m} e título pendente.`,
+    (y, m) => `Nas eleições de ${y}, o despertador tocou, você pediu mais cinco minutos, e o domingo acabou. Multa de ${m} e título pendente.`,
     (y, m) => `No domingo das eleições de ${y}, a dona da festa trancou o portão por causa do cachorro e perdeu a chave. Você ficou do lado de dentro, com o bolo. Multa de ${m}, pendente no título.`,
     (y, m) => `Eleições de ${y}: você estudou os candidatos, fez tabela e decorou os números. Faltou decorar o horário. Multa de ${m} e título pendente (tela Cidadania).`],
   ci_afx: () => [(y, m) => `Nas eleições de ${y} no Brasil, você deixou a justificativa pronta no aplicativo, sem apertar “enviar”. Multa de ${m}.`,

@@ -135,7 +135,7 @@ D('mercado', { f: [20, 55], w: 4, c: 'febre', h: 3, n: 'mico',
 
 D('festa', { f: [24, 88], w: 2.5, c: 'noite', h: 3, n: 'ganso',
   s: G => { const a = vivo(G, ['amigo', 'melhoramigo', 'conhecido', 'primo', 'irmao'], p => p.age >= 18 && (p.bond || 0) < 58 && (p.bond || 0) >= 12 && !(G.am && Array.isArray(G.am.ids) && G.am.ids.includes(p.id) && p.bond > 50)); return a && { a }; },
-  l: ['Você sonhou que chegava ao aniversário de {a} com nove anos de atraso.', 'Você sonhou com o aniversário de {a}. Estavam todos lá, e o bolo continuava inteiro na mesa.'],
+  l: ['Você sonhou que chegava ao aniversário de {a} com nove anos de atraso.', 'Você sonhou com o aniversário de {a}. Estavam todos lá, e o bolo continuava inteiro na mesa.', 'No sonho, era aniversário de {a}, e você chegava nove anos atrasad[o|a].', 'Você sonhou que entrava numa festa de {a}. Estavam esperando você fazia nove anos.'],
   a: 'Você chega à festa de {a} com o presente na mão e nove anos de atraso. Ninguém foi embora. Ninguém cortou o bolo.',
   o: [['Pedir desculpa', 'b', '“Você só foi buscar gelo”, disseram.', [212, 200]], ['Entregar o presente', 'e', 'O presente era um telefone tocando.', [104, 300]]],
   b: '“Desculpa do quê?”, pergunta {a}. “Você só foi buscar gelo.”',
@@ -232,8 +232,8 @@ const DIA = {
 };
 const dia = i => c => DIA[c.v.k][i];
 // a linha do diário muda de uma vida para outra; a cena é a mesma
-const DIA0 = { tampa: ['Você sonhou com {a:seu} na cozinha. Estava tudo no lugar.', 'Você sonhou com {a:seu}, de pano de prato no ombro.'], radio: ['Você sonhou com {a:seu} na mesa da sala, de óculos e chave de fenda.', 'No sonho, {a:seu} pediu para você segurar a lanterna.'],
-  cama: ['Você sonhou com {a}, no lado de sempre da cama.', 'No sonho, {a} lia com a luz fraca e perguntou se tinha acordado você.'], rua: ['Você sonhou com {a} na sua calçada, com duas bicicletas.', 'No sonho, {a} chamou você da rua, do jeito de antes.', 'Você sonhou com {a}. A rua tinha mais quarteirões do que devia.'] };
+const DIA0 = { tampa: ['Você sonhou com {a:seu} na cozinha. Estava tudo no lugar.', 'Você sonhou com {a:seu}, de pano de prato no ombro.', 'No sonho, {a:seu} procurava a tampa de uma panela, sem pressa nenhuma.', 'Você sonhou com {a:seu} abrindo e fechando os armários da cozinha.'], radio: ['Você sonhou com {a:seu} na mesa da sala, de óculos e chave de fenda.', 'No sonho, {a:seu} pediu para você segurar a lanterna.', 'No sonho, {a:seu} consertava um rádio que já funcionava.', 'Você sonhou com {a:seu} e um rádio aberto em cima da mesa.'],
+  cama: ['Você sonhou com {a}, no lado de sempre da cama.', 'No sonho, {a} lia com a luz fraca e perguntou se tinha acordado você.', 'Você sonhou com {a}, um livro e uma luz fraca.'], rua: ['Você sonhou com {a} na sua calçada, com duas bicicletas.', 'No sonho, {a} chamou você da rua, do jeito de antes.', 'Você sonhou com {a}. A rua tinha mais quarteirões do que devia.'] };
 const dia0 = c => { const k = c.v.k, L = [DIA[k][0]].concat(DIA0[k] || []); return L.length > 1 && B.fresco ? L[B.fresco('so_d' + k, L.map((x, i) => i))] : L[0]; };
 D('visita', { f: [7, 130], w: 0, c: 'luto', h: 3, luto: 1, quem: DELES,
   v: (p, ja, G) => { const k = (/^(conjuge|noivo)$/.test(p.rel) ? ['cama'] : /^(irmao|melhoramigo|namorado)$/.test(p.rel) ? ['rua'] : ['tampa', 'radio']).filter(x => !ja.includes(x)); return k.length > (p.rel === 'avo' ? G.npcs.filter(q => q.alive && !q.away && (q.rel === 'mae' || q.rel === 'pai')).length : 0) ? { k: B.pick(k) } : null; }, // guarda um dia para cada um dos pais

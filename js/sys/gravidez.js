@@ -992,7 +992,11 @@ const rotinaTxt = (G, ks, e) => {
     `Dia de vacina ${fora ? 'no centro de saúde' : 'no posto'}: você segurou ${N} no colo, a enfermeira contou até três e aplicou no dois. ${N} perdoou em cinco minutos; você ainda não.`,
     `O primeiro ano de ${N} teve uma febre de madrugada, três idas ao pronto-socorro "só pra garantir" e um café que você nunca mais tomou quente.`,
     'Você descobriu que o barulho da tampa do pote de biscoito acorda qualquer bebê num raio de três cômodos, e que dá pra cochilar em pé na fila da farmácia.',
-    vel && `${vel} curou o soluço de ${N} com um fiapo de linha vermelha colado na testa. Funcionou. A ciência ainda não explicou, e você parou de perguntar.`
+    vel && `${vel} curou o soluço de ${N} com um fiapo de linha vermelha colado na testa. Funcionou. A ciência ainda não explicou, e você parou de perguntar.`,
+    `No primeiro ano de ${N}, você saiu de casa com a blusa do avesso onze vezes. Só avisaram em três.`,
+    `${N} aprendeu a dormir a noite inteira numa terça-feira. Você acordou quatro vezes para conferir se estava tudo bem.`,
+    `O primeiro ano de ${N} coube em uma mala: fralda, muda de roupa, chupeta, chupeta reserva e a chupeta que estava no chão.`,
+    `Você inventou uma música para ${N} parar de chorar. Funcionou, e agora a casa toda canta aquilo sem perceber, até no elevador.`
   ]);
 };
 const niverTxt = (G, ks) => {

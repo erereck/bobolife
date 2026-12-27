@@ -53,7 +53,7 @@ const lapides = () => { const SC = B.screens; if (!SC || !SC.viewGrave || SC.vie
 lapides(); if (DOM) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lapides); else setTimeout(lapides, 0); } B.on('newLife', () => { lapides(); }, 95);
 // ---------- em vida ----------
 const eds = G => Math.min(12, Math.floor(G.me.age / 10)), deVida = G => { const n = eds(G); if (n) GB.abre(e => GB.viva(G, e), G, n); };
-B.addMenu('me', { id: 'gb', order: 46, min: 10, prison: true, space: true, busca: 'gibi quadrinhos revista história página imagem', item: G => ({ icon: '🗞️', t: 'O gibi da sua vida', s: eds(G) > 1 ? `Nº ${eds(G)} nas bancas · ${eds(G)} edições` : 'Saiu o número 1', go: true, fn: () => deVida(G) }) });
+B.addMenu('me', { id: 'gb', order: 46, min: 10, prison: true, space: true, busca: 'gibi gibis quadrinhos hq revista história página imagem', item: G => ({ icon: '🗞️', t: 'O gibi da sua vida', s: eds(G) > 1 ? `Nº ${eds(G)} nas bancas · ${eds(G)} edições` : 'Saiu o número 1', go: true, fn: () => deVida(G) }) });
 if (B.sys.descoberta && B.sys.descoberta.add) B.sys.descoberta.add({ id: 'gb', de: ['me', 'gb'], tela: /^O gibi da sua vida$/, ja: () => false, ok: G => (G.me.age >= 20 && G.me.age % 10 < 2 ? 2 : 0),
   t: [G => `Chegou pelo correio um gibi com o seu nome na capa. É o número ${eds(G)}. Os anteriores vieram junto, com a conta.`, () => 'Na banca da esquina tem um gibi que conta a sua vida. Quem mostrou foi a vizinha, que já leu.'] });
 if (B.css) B.css(`

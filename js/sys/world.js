@@ -37,7 +37,7 @@ B.freshPick = (k, arr) => {
   const s = G.wtx && typeof G.wtx === 'object' ? G.wtx : (G.wtx = {});
   const u = Array.isArray(s[k]) ? s[k] : (s[k] = []);
   let idx = arr.map((_, i) => i).filter(i => !u.includes(i));
-  if (!idx.length) { const ult = u[u.length - 1]; u.length = 0; idx = arr.map((_, i) => i).filter(i => arr.length < 2 || i !== ult); } // ao recomeçar, não repete a que acabou de sair
+  if (!idx.length) { u.splice(0, u.length - (arr.length < 2 ? 0 : Math.max(1, Math.floor(arr.length / 3)))); idx = arr.map((_, i) => i).filter(i => !u.includes(i)); } // ao recomeçar, o último terço que saiu espera a vez
   const i = B.fresco ? B.fresco(k, idx) : B.pick(idx); // com o diário (diario.js), evita também o que saiu nas últimas vidas
   u.push(i); return arr[i];
 };
@@ -69,7 +69,8 @@ B.on('year', G => {
   if (!pool.length) return;
   const nova = pool.filter(n => n.fx || !seen.has(newsKey(n)));
   if (nova.length) pool = nova; else G.newsSeen = [];
-  const n = B.pickW(pool, x => x.p ?? 1);
+  const n0 = B.pickW(pool, x => x.p ?? 1), irm = n0.fx && B.fresco ? pool.filter(x => x.fx && String(x.fx) === String(n0.fx)) : []; // mesmo efeito: sai a manchete que faz mais vidas que não sai
+  const n = irm.length > 1 ? Object.assign({}, n0, { t: (k => irm.find(x => newsKey(x) === k) || n0)(B.fresco('news', irm.map(newsKey))).t }) : n0;
   G.news = { year: G.year, t: n.t };
   if (!n.fx) { G.newsSeen = (Array.isArray(G.newsSeen) ? G.newsSeen : []).concat(newsKey(n)).slice(-150); }
   if (n.fx) { try { n.fx(G); } catch (e) { console.error(e); } }
@@ -81,11 +82,11 @@ B.on('year', G => {
 B.onNpcDeath = (p, cause) => {
   const G = B.G;
   if (['mae', 'pai', 'avo', 'conjuge', 'tio'].includes(p.rel) && (p.money || 0) > 0) {
-    let share = p.rel === 'conjuge' ? 1 : p.rel === 'avo' ? 0.15 : p.rel === 'tio' ? (B.chance(0.2) ? 0.3 : 0) : 1 / Math.max(1, B.npcs('irmao').length + 1 + (p.rel === 'pai' || p.rel === 'mae' ? (B.parents().length ? 1 : 0) : 0));
+    let share = p.rel === 'conjuge' ? 1 : p.rel === 'avo' ? 0.15 : p.rel === 'tio' ? (B.chance(0.2) ? 0.3 : 0) : 1 / Math.max(1, B.npcs('irmao').filter(x => !(x.rlHalf && p.rel === 'mae')).length + 1 + (p.rel === 'pai' || p.rel === 'mae' ? (B.parents().length ? 1 : 0) : 0));
     if (p.bond < 20 && p.rel !== 'conjuge') share *= 0.2;
     const v = Math.round(p.money * share * 0.92 * Math.max(1, (G.cpi || 1) / (p.cpiAt || 1))); // dinheiro do NPC acompanha a inflação desde que ele surgiu
     // na mesma hora: a herança sai logo abaixo da morte no diário (antes vinha num setTimeout, depois de tudo)
-    if (v > 0) {
+    if (v >= B.price(100)) { // R$ 2 de herança não passam por cartório
       B.money(v);
       B.log(`Você herdou ${B.fmt(v)} ${B.gp(p, 'do seu', 'da sua')} ${B.relName(p).toLowerCase()} ${B.first(p)}.`, 'good');
       if (v > B.price(1e6)) B.memory(`Herdou ${B.fmt(v)}`, '💰');
@@ -260,7 +261,7 @@ B.ev({
 B.ev({
   id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', dx: 'A herança misteriosa', title: 'Ligação do advogado', cond: G => !G.flags.herancaMisteriosa, setup: G => { G.flags.herancaMisteriosa = G.year; return {}; },
   text: 'Um advogado ligou: um parente distante que você nunca conheceu deixou algo para você.',
-  choices: [{ t: 'Ver o que é', fx: () => { const r = Math.random(); if (r < 0.3) { const v = B.price(B.rand(50000, 2000000)); B.money(v); B.memory('Herdou de um parente distante', '📜'); return { t: `Você herdou ${B.fmt(v)} do tio-avô Euclides!`, c: 'good big' }; } if (r < 0.6) { B.addItem({ kind: 'item', name: 'Coleção de selos do tio-avô', icon: '📮', value: B.price(B.rand(500, 30000)) }); return 'Você herdou uma coleção de selos. Pode valer algo. Ou não.'; } if (r < 0.8) { B.addPet({ species: 'Papagaio', name: 'Seu Lourival', age: 40 }); return 'Você herdou um papagaio de 40 anos que só fala palavrão.'; } B.money(-B.price(5000)); return { t: 'Você herdou... as dívidas dele. Que maravilha.', c: 'bad' }; } }]
+  choices: [{ t: 'Ver o que é', fx: () => { const r = Math.random(); if (r < 0.3) { const v = B.price(B.rand(50000, 2000000)); B.money(v); B.memory('Herdou de um parente distante', '📜'); return { t: `Você herdou ${B.fmt(v)} do tio-avô Euclides!`, c: 'good big' }; } if (r < 0.6) { B.addItem({ kind: 'item', name: 'Coleção de selos do tio-avô', icon: '📮', value: B.price(B.rand(500, 30000)) }); return 'Você herdou uma coleção de selos. Pode valer algo. Ou não.'; } if (r < 0.8) { B.addPet({ species: 'Papagaio', name: 'Seu Lourival', g: 'm', age: 40 }); return 'Você herdou um papagaio de 40 anos que só fala palavrão.'; } B.money(-B.price(5000)); return { t: 'Você herdou... as dívidas dele. Que maravilha.', c: 'bad' }; } }]
 });
 B.evCap(B.ev({
   id: 'w_golpe_ligacao', min: 60, max: 110, p: 0.1, once: false, icon: '☎️', title: 'Ligação estranha',

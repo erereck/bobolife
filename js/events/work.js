@@ -213,7 +213,7 @@ B.ev({ id: 'wk_pra_ontem', min: 18, max: 75, p: PG, cond: firma, icon: '⏰', dx
     { t: 'Fazer de qualquer jeito e entregar', fx: () => { if (B.chance(0.5)) { perf(2); return 'Ninguém leu. Ninguém nunca lê. Você aprendeu uma lição perigosa.'; } perf(-6); return { t: 'Leram. Justamente dessa vez, leram. E acharam o texto de exemplo esquecido na página 3.', c: 'bad' }; } }
   ] });
 
-B.ev({ id: 'wk_estagiario', min: 23, max: 70, p: PG, cond: G => firma(G) && !pt(G), setup: () => nomeNovo(), icon: '🐣', title: 'Chegou estagiário',
+B.ev({ id: 'wk_estagiario', min: 23, max: 70, p: PG, cond: G => G.evDone.ol_estagiario == null && firma(G) && !pt(G), setup: () => nomeNovo(), icon: '🐣', title: 'Chegou estagiário',
   text: (G, c) => `Chegou ${c.cg === 'f' ? 'uma estagiária nova' : 'um estagiário novo'} no setor, ${c.n}, e adivinha quem vai ser responsável por ensinar tudo?`,
   choices: [
     { t: 'Ensinar com paciência', fx: (G, c) => { const p = B.newNpc({ rel: 'colega', g: c.cg, first: c.n, age: B.rand(19, 23), bond: B.rand(65, 80) }); p.job = c.cg === 'f' ? 'Estagiária' : 'Estagiário'; perf(3); B.stat('karma', 2); return { t: `${c.n} aprendeu rápido e agora te chama de "mestre". Você se sentiu ${B.g('um sábio', 'uma sábia')} do escritório.`, c: 'good' }; } },
@@ -233,7 +233,7 @@ B.ev({ id: 'wk_avaliacao360', min: 20, max: 70, p: PG, cond: office, icon: '🔄
   ] });
 
 const novoChefe = (c, bond) => { B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; }); const b = B.newNpc({ rel: 'chefe', g: c.cg, first: c.n, age: c.age, bond }); b.job = 'Chefe'; return b; };
-B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => firma(G) && !B.npcs('chefe').some(p => G.rv && G.rv.id === p.id) && (G.job.yrs || 0) >= 2,
+B.ev({ id: 'wk_chefe_novo', min: 25, max: 70, p: PG, cond: G => firma(G) && !B.npcs('chefe').some(p => (G.rv && G.rv.id === p.id) || p.yCh === G.year) && (G.job.yrs || 0) >= 2,
   setup: () => { const c = nomeNovo(); c.age = Math.max(24, B.age() - B.rand(3, 9)); return c; }, icon: '🆕', title: 'Chefia nova',
   text: (G, c) => `Chegou ${c.cg === 'f' ? 'uma chefe nova' : 'um chefe novo'}: ${c.n}, ${c.age} anos, que fala "mindset" a cada frase e quer "chacoalhar a estrutura".`,
   choices: [

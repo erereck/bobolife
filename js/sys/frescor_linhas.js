@@ -261,6 +261,13 @@ const ADEUS = {
     'A última conversa de vocês foi sobre dinheiro. Nem era muito.',
     'Sobrou um pedido de desculpas sem endereço.',
     'Você ficou do lado de fora do velório, com quem fumava. Você não fuma.'
+  ],
+  // o pai que sumiu antes de você nascer
+  sumiu: [
+    'Quem ligou foi uma pessoa da família {dele|dela}, falando baixo, como quem disca para o número errado.',
+    'No velório contaram uma porção de histórias {dele|dela}. Você ouviu como quem ouve a vida de um vizinho.',
+    'Você foi até a esquina do velório e voltou.',
+    'Pediram uma foto {dele|dela}. A única que você tinha era metade: a outra tinha sido cortada.'
   ]
 };
 const GRUPO = { avo: 'avo', mae: 'pais', pai: 'pais', irmao: 'irmao', amigo: 'amigo', melhoramigo: 'amigo', conhecido: 'conhecido', colega: 'conhecido', chefe: 'conhecido', inimigo: 'longe', ex: 'conhecido', excon: 'foiCasal', cunhado: 'parente', sogro: 'parente', primo: 'parente', tio: 'parente', sobrinho: 'parente', pet: 'pet' };
@@ -277,6 +284,7 @@ const adeus = t => {
   if (G.me.age < 5) return ''; // pequeno demais para guardar a cena
   if (g === 'avo' && G.me.age < 11) g = 'avoCr';
   else if (G.me.age < 13 && g !== 'pet') return '';
+  if (g === 'pais' && p.away) return cauda('mt_sumiu', ADEUS.sumiu, p);
   if (g !== 'pet' && g !== 'conhecido' && g !== 'foiTurma' && p.bond != null && p.bond < 25) g = 'longe';
   if ((G.prison || B.away()) && g !== 'longe') return ''; // de lá, a cena seria outra
   if (['avo', 'pais', 'irmao', 'amigo', 'parente'].includes(g) && !CF.v.perto(p)) g = 'fora';
@@ -311,37 +319,37 @@ const HERDA = [
 ];
 // cada doença comum tem o seu jeito de aparecer (vem antes do diagnóstico, como nas outras)
 const SINT = {
-  gastrite: ['O café cobrou a conta.', 'Às três da manhã, o pastel voltou a se manifestar.', 'Você contou ao médico o que costuma almoçar, e ele pediu para você repetir.', 'Proibiram café, fritura, molho e o seu restaurante preferido.'],
-  'colesterol alto': ['O laudo usava a palavra “torresmo”.', 'Os números do exame pareciam um telefone com DDD.', 'Você jurou que era só a gema.', 'O médico olhou o exame, olhou para você e perguntou do queijo.'],
-  dengue: ['Um mosquito de meio centímetro ganhou de você.', 'Doía até o cabelo.', 'O vaso de planta do vizinho é o principal suspeito.'],
-  enxaqueca: ['A luz da geladeira parecia um holofote.', 'Você pediu para o vizinho mastigar mais baixo.', 'Você passou a tarde num quarto escuro, de mal com o mundo.'],
-  conjuntivite: ['Você acordou, e um dos olhos não quis vir junto.', 'Ninguém aceitou o seu aperto de mão.', 'Você estava com um olho vermelho e o outro com pena.'],
-  'hipertensão': ['O aparelho apertou o seu braço, apertou de novo e pediu para chamar alguém.', 'A enfermeira mediu três vezes e foi buscar o outro aparelho.', 'O saleiro foi o primeiro a ser avisado.'],
-  'insônia': ['Você já sabe a que horas passa o caminhão do lixo.', 'Às quatro da manhã, você ficou íntim<o|a> do teto.', 'Você contou carneiros até eles pedirem folga.'],
-  'transtorno de ansiedade': ['Você chegou quarenta minutos antes da consulta para dizer que estava tudo bem.', 'O coração corria sem ninguém atrás.', 'A psicóloga perguntou desde quando, e a sessão inteira foi sobre isso.'],
+  gastrite: ['O café cobrou a conta.', 'Às três da manhã, o pastel voltou a se manifestar.', 'Você contou ao médico o que costuma almoçar, e ele pediu para você repetir.', 'Proibiram café, fritura, molho e o seu restaurante preferido.', 'O estômago avisou primeiro pelo barulho, no meio de um minuto de silêncio.', 'Você passou a andar com bolacha de água e sal no bolso, como quem anda com documento.', 'O limão da casa foi dado ao vizinho.'],
+  'colesterol alto': ['O laudo usava a palavra “torresmo”.', 'Os números do exame pareciam um telefone com DDD.', 'Você jurou que era só a gema.', 'O médico olhou o exame, olhou para você e perguntou do queijo.', 'Você perguntou se azeitona conta.', 'Trocaram o seu pastel por uma maçã. Você olhou para a maçã um bom tempo.', 'A manteiga foi embora da mesa, e o pão ficou sem assunto.'],
+  dengue: ['Um mosquito de meio centímetro ganhou de você.', 'Doía até o cabelo.', 'O vaso de planta do vizinho é o principal suspeito.', 'Você passou quatro dias na cama e decorou o forro do quarto.', 'O agente de saúde olhou o pratinho do vaso, olhou para você e anotou.', 'Você sentiu dor num músculo que nem sabia que tinha comprado.', 'O termômetro subiu, e você acompanhou cada décimo como quem acompanha apuração.', 'Você bebeu tanta água de coco que o vendedor perguntou se era para revenda.', 'O mosquito te encontrou no único dia sem repelente.'],
+  enxaqueca: ['A luz da geladeira parecia um holofote.', 'Você pediu para o vizinho mastigar mais baixo.', 'Você passou a tarde num quarto escuro, de mal com o mundo.', 'Uma colher caiu no prato, e você sentiu no dente.', 'O relógio de parede foi passar o dia no quintal.', 'Você pediu silêncio a um gato.', 'Você pôs óculos escuros para abrir a geladeira.', 'Alguém passou perfume no elevador, e o seu dia acabou ali.', 'Você descobriu que a vizinha usa salto às seis da manhã.', 'O cheiro do almoço do prédio inteiro subiu de uma vez.'],
+  conjuntivite: ['Você acordou, e um dos olhos não quis vir junto.', 'Ninguém aceitou o seu aperto de mão.', 'Você estava com um olho vermelho e o outro com pena.', 'Você ganhou uma toalha só sua, com o nome escrito à caneta.', 'Você piscou para a pessoa errada na fila. Era só o olho.', 'Você andou de óculos escuros na chuva e deu várias explicações.', 'A pomada embaçou o mundo por uma semana, e ele até melhorou.', 'Você assistiu à novela com um olho e pediu para contarem a outra metade.', 'O travesseiro foi interditado.', 'Todo mundo em casa passou a lavar a mão antes de falar com você.'],
+  'hipertensão': ['O aparelho apertou o seu braço, apertou de novo e pediu para chamar alguém.', 'A enfermeira mediu três vezes e foi buscar o outro aparelho.', 'O saleiro foi o primeiro a ser avisado.', 'Disseram para você evitar preocupação, e você ficou preocupad<o|a>.', 'O médico pediu menos sal, menos pressa e menos grupo da família.', 'Você ganhou um caderninho para anotar a pressão. A primeira semana parece placar de basquete.', 'A braçadeira apitou, e a sala de espera inteira olhou.', 'Você tirou o sapato, a jaqueta e o relógio antes de medir, para ajudar. Não ajudou.'],
+  'insônia': ['Você já sabe a que horas passa o caminhão do lixo.', 'Às quatro da manhã, você ficou íntim<o|a> do teto.', 'Você contou carneiros até eles pedirem folga.', 'Você arrumou a gaveta de talheres às três e quarenta.', 'O vizinho de cima também não dorme. Vocês já se conhecem pelos passos.', 'O travesseiro já foi virado onze vezes, e não tem um terceiro lado.', 'Você dormiu numa fila e ficou acordad<o|a> na cama.', 'Você já decorou os comerciais das três da manhã, com os preços.', 'Você levantou para beber água e, já que estava lá, limpou o forno.'],
+  'transtorno de ansiedade': ['Você chegou quarenta minutos antes da consulta para dizer que estava tudo bem.', 'O coração corria sem ninguém atrás.', 'A psicóloga perguntou desde quando, e a sessão inteira foi sobre isso.', 'Você ensaiou por dois dias uma ligação de dois minutos.', 'A sua lista de preocupações já tinha índice.', 'Você respondeu “tudo bem” tão rápido que perguntaram de novo.', 'Você releu sete vezes uma mensagem que dizia “ok”.', 'Você fez a mala três dias antes de uma viagem de um dia.', 'O telefone tocou, e você ficou olhando até ele desistir.'],
   catarata: ['Você elogiou a neblina. Era dia de sol.', 'Você cumprimentou um cabide na casa de um amigo.', 'O jornal foi ficando com a letra de outro país.'],
-  osteoporose: ['A radiografia saiu transparente demais.', 'O médico pediu cuidado com tapete, escada e criança correndo.', 'Você tropeçou num chinelo, e o chinelo saiu inteiro.'],
-  artrite: ['A tampa do pote de azeitona ganhou pela primeira vez.', 'Os seus dedos começaram a prever chuva, com mais acerto que a TV.', 'Abotoar a camisa virou uma atividade com começo, meio e fim.'],
-  diabetes: ['O médico olhou o exame e perguntou do pudim.', 'Você andava bebendo água como quem apaga incêndio.', 'O açucareiro saiu da mesa no mesmo dia, sem se despedir.'],
-  'hérnia de disco': ['Você abaixou para pegar uma meia e ficou por lá.', 'Foi o sofá. Você jura que levantou com os joelhos.', 'Você espirrou e teve que deitar no chão da sala. O chão estava ótimo.'],
+  osteoporose: ['A radiografia saiu transparente demais.', 'O médico pediu cuidado com tapete, escada e criança correndo.', 'Você tropeçou num chinelo, e o chinelo saiu inteiro.', 'Os tapetes da casa foram enrolados e guardados em pé, de castigo.', 'Receitaram sol, leite e corrimão.'],
+  artrite: ['A tampa do pote de azeitona ganhou pela primeira vez.', 'Os seus dedos começaram a prever chuva, com mais acerto que a TV.', 'Abotoar a camisa virou uma atividade com começo, meio e fim.', 'A chave de casa passou a pedir as duas mãos.', 'Você e o botão da calça negociaram por dez minutos.'],
+  diabetes: ['O médico olhou o exame e perguntou do pudim.', 'Você andava bebendo água como quem apaga incêndio.', 'O açucareiro saiu da mesa no mesmo dia, sem se despedir.', 'Você perguntou se a fruta do bolo conta como fruta.', 'O furinho no dedo virou o primeiro compromisso do dia.'],
+  'hérnia de disco': ['Você abaixou para pegar uma meia e ficou por lá.', 'Foi o sofá. Você jura que levantou com os joelhos.', 'Você espirrou e teve que deitar no chão da sala. O chão estava ótimo.', 'Você se abaixou para amarrar o sapato e aproveitou para ficar um tempo por lá.', 'Três pessoas ensinaram três alongamentos, um contra o outro.'],
   'Bobovírus': ['O café perdeu o gosto, e você culpou a padaria.', 'O teste deu dois risquinhos. Você leu o manual de novo, com esperança.', 'Você já conhecia o corredor do hospital. Desta vez conheceu o teto.'],
-  'pedra no rim': ['Às duas da manhã, você prometeu beber água pelo resto da vida.', 'O médico apontou na tela um pontinho branco, todo orgulhoso.', 'Você descreveu a dor com as mãos, porque não havia palavra.'],
+  'pedra no rim': ['Às duas da manhã, você prometeu beber água pelo resto da vida.', 'O médico apontou na tela um pontinho branco, todo orgulhoso.', 'Você descreveu a dor com as mãos, porque não havia palavra.', 'Em uma hora, você experimentou todas as posições do sofá.', 'Eram quatro milímetros. Você jurava que era um paralelepípedo.'],
   'chulé crônico': ['O médico pediu para você calçar de novo.', 'O cachorro do vizinho parou de visitar.', 'O sapateiro fez um desconto para você não voltar.'],
-  'calvície': ['O ralo do banheiro sabia antes de você.', 'Você achou uma foto antiga e ficou um tempo olhando a franja.', 'O pente durou mais que o combinado.'],
-  miopia: ['Você acenou, com carinho, para um poste.', 'O ônibus já tinha passado quando você conseguiu ler a placa.', 'Você entrou no carro errado e chegou a pôr o cinto.'],
-  acne: ['Você contou onze no espelho e desistiu de contar.', 'O travesseiro, o chocolate e o sabonete foram interrogados.', 'Apareceu na véspera da única foto do ano.'],
-  asma: ['Você subiu um lance de escada e ficou lendo o quadro de avisos até o ar voltar.', 'O gato da vizinha foi inocentado. O tapete, não.'],
-  pneumonia: ['Era “só uma tosse” fazia três semanas.', 'O médico pediu para você dizer trinta e três e parou no trinta.'],
+  'calvície': ['O ralo do banheiro sabia antes de você.', 'Você achou uma foto antiga e ficou um tempo olhando a franja.', 'O pente durou mais que o combinado.', 'No salão, terminaram na metade do tempo e cobraram o mesmo.', 'Você passou a sentir o vento com mais detalhes.', 'O mesmo xampu já dura um ano.', 'Numa foto tirada de cima, você perguntou quem era.'],
+  miopia: ['Você acenou, com carinho, para um poste.', 'O ônibus já tinha passado quando você conseguiu ler a placa.', 'Você entrou no carro errado e chegou a pôr o cinto.', 'Você fez sinal para o caminhão do lixo, cert<o|a> de que era o ônibus.', 'Você atravessou a rua para falar com um conhecido. Era um cartaz.'],
+  acne: ['Você contou onze no espelho e desistiu de contar.', 'O travesseiro, o chocolate e o sabonete foram interrogados.', 'Apareceu na véspera da única foto do ano.', 'Nasceu uma no meio da testa, com vista para todos os lados.', 'Você descobriu qual é o seu lado de tirar foto.', 'Cada parente receitou uma pasta diferente, e uma delas era de dente.', 'Você passou a conhecer o espelho do banheiro por centímetro.'],
+  asma: ['Você subiu um lance de escada e ficou lendo o quadro de avisos até o ar voltar.', 'O gato da vizinha foi inocentado. O tapete, não.', 'A bombinha ganhou um bolso só dela.', 'Você riu de uma piada boa e teve que pedir licença.'],
+  pneumonia: ['Era “só uma tosse” fazia três semanas.', 'O médico pediu para você dizer trinta e três e parou no trinta.', 'Você tossiu na sala de espera, e a fila inteira mudou de lugar.', 'O estetoscópio demorou num ponto das costas, e ninguém falou nada.'],
   'apendicite': ['Você achou que era o pastel.']
 };
 const SINT_C = {
   catapora: ['Você amanheceu com bolinhas e achou que era caneta.', 'Você ligou os pontos com canetinha antes que alguém visse.', 'A casa inteira contou as suas bolinhas. Deu 84, 91 e “muitas”.', 'Você passou uma semana de luvas de lã, por decisão da casa.'],
   piolho: ['A sala inteira coçou a cabeça na mesma aula.', 'Veio um bilhete na agenda, escrito com muito cuidado.', 'O pente fino foi passado três vezes, com contagem.', 'Você achou que eram amigos.'],
   caxumba: ['Você acordou com cara de quem guarda uma bala.', 'O espelho mostrou um lado do rosto maior que o outro. Você chamou a família para ver.', 'Você passou a semana de lenço amarrado na cabeça, igual a desenho antigo.'],
-  conjuntivite: ['Um dos seus olhos colou de noite, e você contou como se fosse vantagem.', 'Metade da sua turma estava de óculos escuros.'],
-  acne: ['Saiu a primeira. Você deu nome.'], miopia: ['Você deu bom-dia para um arbusto.', 'Na escola, você copiava a lousa do caderno do lado.']
+  conjuntivite: ['Um dos seus olhos colou de noite, e você contou como se fosse vantagem.', 'Metade da sua turma estava de óculos escuros.', 'Você ficou de fora do pega-pega, com colírio e muita raiva.', 'Você acordou piratinha, de um olho só.'],
+  acne: ['Saiu a primeira. Você deu nome.', 'A primeira nasceu na ponta do nariz. Você entrou na escola de lado.', 'Você pôs um curativo em cima e disse que tinha sido uma briga.'], miopia: ['Você deu bom-dia para um arbusto.', 'Na escola, você copiava a lousa do caderno do lado.', 'A professora perguntou o que estava escrito na lousa. Você perguntou que lousa.', 'Você contou que as árvores são bolas verdes. Em casa, marcaram consulta.']
 };
-const sintoma = t => { const m = /com ([^.]+)\.$/.exec(t), a = B.G.me.age, L = m && CF.v.livre() && (a < 13 ? SINT_C : SINT)[m[1]]; return !L || CF.ha('sint' + m[1]) === 0 ? '' : (CF.anota('sint' + m[1]), `${cauda('si_' + m[1] + (a < 13 ? 'c' : ''), L)} ${t}`); };const R = [
+const sintoma = t => { const m = /com ([^.]+)\.$/.exec(t), a = B.G.me.age, L = m && CF.v.livre() && (a < 13 ? SINT_C : SINT)[m[1]]; const vez = L && ['sint', 'sinb', 'sinc'].slice(0, Math.max(1, L.length / 3 | 0)).find(x => CF.ha(x + m[1]) !== 0); return !vez ? '' : (CF.anota(vez + m[1]), `${cauda('si_' + m[1] + (a < 13 ? 'c' : ''), L)} ${t}`); };const R = [
   [/^Você herdou R\$.* (do seu|da sua) .+\.$/, t => { const p = indo || null; return `${t} ${cauda('her', HERDA, /da sua/.test(t) ? { g: 'f' } : p || { g: 'm' })}`; }],
   [/^Você completou 18 anos! Agora é maior de idade\. 🎉$/, () => 'Você completou 18 anos! ' + cauda('m18', [
     'Agora é maior de idade. 🎉',
@@ -478,18 +486,27 @@ const sintoma = t => { const m = /com ([^.]+)\.$/.exec(t), a = B.G.me.age, L = m
     'A redação falava de uma padaria e emocionou o corretor.',
     'Você contou a nota para o motorista do ônibus, que contou para o ônibus.',
     'O cursinho pediu uma foto sua para o outdoor. Você saiu de olho fechado.',
-    'Na última questão você chutou C, com muita fé e algum estudo.'
+    'Na última questão você chutou C, com muita fé e algum estudo.',
+    'No dia do resultado, o site caiu. Você viu a nota pelo celular de um desconhecido no mercado.',
+    'Você saiu da prova murmurando. Agora se sabe que eram as respostas.',
+    'Um parente que nunca liga ligou. Falou da nota dele, de outro século.'
   ]) : +m[2] >= 500 ? cauda('en2', [
     'Sobraram dez minutos, que você usou para se arrepender da questão 42.',
     'O portão fechou dois segundos depois de você entrar.',
     'Do seu lado, alguém abriu um pacote de biscoito na redação inteira.',
     'Você levou duas canetas. As duas falharam na mesma palavra.',
-    'No gabarito, a sua letra preferida apareceu menos do que devia.'
+    'No gabarito, a sua letra preferida apareceu menos do que devia.',
+    'Você marcou o gabarito com tanta força que a mesa também fez a prova.',
+    'A questão mais fácil parecia pegadinha. Você caiu na pegadinha que não existia.',
+    'Em casa, perguntaram se a nota era boa. Você perguntou o que eles achavam.'
   ]) : cauda('en3', [
     'Você leu a prova inteira. A prova não ajudou.',
     'Na redação, o tema era um e a sua opinião, outra.',
     'Você dormiu na página 9 e sonhou com a página 10.',
-    'A caneta era transparente. Os seus pensamentos, também.'
+    'A caneta era transparente. Os seus pensamentos, também.',
+    'Você levou lanche para seis horas e saiu em duas. O lanche estava muito bom.',
+    'Você chutou tudo em D. Este ano, o D não foi.',
+    'O fiscal desejou boa sorte olhando para a pessoa de trás.'
   ]))]
 ];
 // ======================================================================

@@ -187,14 +187,23 @@ const closeYear = (G, u, c, final) => {
     `Fechou ${yEnd} com CR ${c1} no 1º semestre e ${c2} no 2º. Na biblioteca já tem uma cadeira com o formato das suas costas.`,
     `CR ${c1} no 1º semestre de ${yEnd}, ${c2} no 2º. Um calouro perguntou qual era o seu segredo. Era café.`,
     `As notas de ${yEnd} saíram de madrugada: CR ${c1} e ${c2}. Você viu um minuto depois.`,
-    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você dormiu oito horas uma vez, em agosto.`
+    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você dormiu oito horas uma vez, em agosto.`,
+    `CR ${c1} e ${c2} em ${yEnd}. Você marcou de estudar em grupo e acabou dando aula em grupo.`,
+    `As notas de ${yEnd}: CR ${c1} no 1º semestre, ${c2} no 2º. O bibliotecário guarda a sua mesa com um casaco.`,
+    `Em ${yEnd}, CR ${c1} e depois ${c2}. Na prova final, você pediu mais uma folha, e a sala inteira suspirou.`,
+    `${yEnd} terminou com CR ${c1} e ${c2}. Numa festa, te apresentaram como “a nota da turma”.`,
+    `CR ${c1} no 1º semestre e ${c2} no 2º. Em ${yEnd}, você achou um erro no gabarito, e o professor agradeceu entre os dentes.`,
+    `Fim de ${yEnd}: CR ${c1}, depois ${c2}. O seu resumo circulou tanto que voltou para você, com a capa de outra pessoa.`
   ] : avg < 5 ? [
     `CR ${c1} no 1º semestre de ${yEnd} e ${c2} no 2º. O sistema mostra em vermelho, como se precisasse.`,
     `Ano letivo de ${yEnd} fechado: CR ${c1} e depois ${c2}. Um professor perguntou se você era da turma. Em novembro.`,
     `As notas de ${yEnd}: CR ${c1} e ${c2}. Na lista de presença, a sua assinatura tem três letras diferentes.`,
     `Fechou ${yEnd} com CR ${c1} no 1º semestre e ${c2} no 2º. Na cantina, a sua frequência é exemplar.`,
     `CR ${c1} e ${c2}. Em ${yEnd}, você fez planos de estudo lindos, com caneta de quatro cores.`,
-    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você abriu o portal, fechou o portal e conferiu se o portal era o seu.`
+    `${yEnd} na faculdade: CR ${c1}, depois ${c2}. Você abriu o portal, fechou o portal e conferiu se o portal era o seu.`,
+    `CR ${c1} e ${c2} em ${yEnd}. A professora devolveu a prova virada para baixo e deu dois tapinhas nela.`,
+    `Fim de ${yEnd}: CR ${c1}, depois ${c2}. Você estudou o capítulo certo do livro de outra matéria.`,
+    `Em ${yEnd}, CR ${c1} no 1º semestre e ${c2} no 2º. Alguém copiou de você e depois veio reclamar.`
   ] : [
     `Ano letivo de ${yEnd} fechado: CR ${c1} no 1º semestre e ${c2} no 2º.`,
     `CR ${c1} no 1º semestre e ${c2} no 2º. Em ${yEnd}, o trabalho em grupo teve cinco nomes e dois autores.`,
@@ -202,7 +211,14 @@ const closeYear = (G, u, c, final) => {
     `CR ${c1} e ${c2} em ${yEnd}. Você perguntou sete vezes se “isso caía na prova”. Caiu a nota de rodapé.`,
     `As notas de ${yEnd}: CR ${c1} no 1º semestre, ${c2} no 2º. Uma delas veio com um ponto de interrogação a lápis.`,
     `Fechou ${yEnd} com CR ${c1} e ${c2}. O xerox do semestre pesa quatro quilos, e você leu uns dois.`,
-    `CR ${c1} no 1º semestre de ${yEnd} e ${c2} no 2º. Você entendeu tudo na véspera da prova, já com o galo cantando, e esqueceu no caminho.`
+    `CR ${c1} no 1º semestre de ${yEnd} e ${c2} no 2º. Você entendeu tudo na véspera da prova, já com o galo cantando, e esqueceu no caminho.`,
+    `CR ${c1} e ${c2} em ${yEnd}. O professor escreveu “interessante” na margem, e você passou a semana sem saber se era bom.`,
+    `Fim de ${yEnd}: CR ${c1} no 1º semestre e ${c2} no 2º. Você apresentou um seminário inteiro olhando para a parede do fundo. A parede gostou.`,
+    `Em ${yEnd}, CR ${c1}, depois ${c2}. A aula das sete da manhã contou com a presença do seu corpo.`,
+    `As notas de ${yEnd} saíram: CR ${c1} e ${c2}. Em abril você descobriu que a sala era outra. A matéria também.`,
+    `${yEnd} na faculdade: CR ${c1} e ${c2}. Você comprou quatro marca-textos e leu um texto.`,
+    `CR ${c1} no 1º semestre, ${c2} no 2º. Em ${yEnd}, a sua frase mais dita foi “manda no grupo”.`,
+    `Ano de ${yEnd} fechado com CR ${c1} e ${c2}. A impressora da faculdade funcionou uma vez, e você estava lá para ver.`
   ])}${greve ? ' Com a reposição da greve, o 2º semestre só acabou em março.' : ''}`, avg >= 7.5 ? 'good' : avg < 5 ? 'bad' : '');
   if (b.dp && !final) B.log(B.pick(DP_TXT)(b.dp), 'bad');
   if (alerta && !final && c.low >= 3 && c.low < JUB_N) B.log(`Jubilamento à vista: CR abaixo de ${fcr(JUB_CR)} em ${c.low} semestres seguidos. A coordenação mandou um e-mail em caixa-alta.`, 'bad');

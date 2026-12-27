@@ -80,7 +80,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **O Grande Golpe**: monte a equipe de comparsas trapalhões e tente o assalto do século
 - **Fliperama do Bairro**: seis máquinas de um dedo só, com recordes que passam de geração em geração, e mais 22 minijogos (quiz, ritmo, memória, pescaria, pênaltis, baliza, pipa, caça-golpe…)
 - **Novidades com botão**: a cada versão, uma página leva direto até o que chegou, ou diz com que idade dá (`js/sys/novidades.js`)
-- **Fácil de achar**: menus em seções, "Pra resolver" com o que está pendente e uma busca que entende erro de digitação
+- **Fácil de achar**: menus em seções, "Pra resolver" com o que está pendente e uma busca que entende erro de digitação, leva até o que mora na tela inicial e, quando ainda não dá, diz por quê
 - **Pessoas**: família que cresce, sogros, amigos, app de namoro Bobinder, casamento, filhos, netos e bichos com truques e concursos
 - **Dinheiro**: imóveis, carros, bolsa, cripto, impostos, Serabobo e falência. Quem fica rico demais pode reabrir o cinema da praça; quem fica anos no vermelho ganha uma visita com caderno e bolo
 - **Conforto**: letra maior, contraste alto, menos movimento, volumes separados e jogo inteiro pelo teclado

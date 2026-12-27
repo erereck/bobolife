@@ -129,9 +129,9 @@ RD.embrulha = modal0 => function (def) {
   if (!R || quieto() || !def || G.dead || !(def.ev || FILA.has(def)) || def.input || opc(def).length < 2 || !def.choices.some(c => c && c.fx)) return modal0.apply(this, arguments);
   resto(G, R); const antes = marco, q = vez(G, R, def), t0 = agora(), foi = (i, c) => { if (q.c != null) return; q.i = i; q.c = c.t; q.s = (agora() - t0) / 1000; };
   const veste = (L, dentro) => (L || []).map((c, i) => (!c || !c.fx ? c : Object.assign({}, c, { fx() {
-    if (!dentro) foi(i, c);
-    const z = r => { const o = typeof r === 'string' ? { t: r } : r; if (o && typeof o.t === 'string') q.r = o.t; if (B.G === G) { q.v = nota(dif(antes, foto(G))); q.dead = !!G.dead; q.cor = (o && o.c) || ''; } q.foi = 1; return o && o.next ? Object.assign({}, o, { next: Object.assign({}, o.next, { _rda: q, choices: veste(o.next.choices, 1) }) }) : r; };
-    const r = c.fx.apply(this, arguments); return r && r.then ? r.then(z) : z(r);
+    if (!dentro) foi(i, c); q.em = 1; // em: a resposta ainda está em andamento (dar nome, confirmar)
+    const z = r => { q.em = 0; const o = typeof r === 'string' ? { t: r } : r; if (o && typeof o.t === 'string') q.r = o.t; if (B.G === G) { q.v = nota(dif(antes, foto(G))); q.dead = !!G.dead; q.cor = (o && o.c) || ''; } q.foi = 1; return o && o.next ? Object.assign({}, o, { next: Object.assign({}, o.next, { _rda: q, choices: veste(o.next.choices, 1) }) }) : r; };
+    let r; try { r = c.fx.apply(this, arguments); } catch (e) { q.em = 0; throw e; } return r && r.then ? r.then(z, e => { q.em = 0; throw e; }) : z(r);
   } })));
   const p = modal0.apply(this, [Object.assign({}, def, { _rda: q, choices: veste(def.choices) })].concat([].slice.call(arguments, 1)));
   return Promise.resolve(p).then(i => { try { if (q.c == null && def.choices[i]) foi(i, def.choices[i]); if (B.G === G && q.c != null) fecha(G, R, q, def, antes); } catch (e) { console.error('roda', e); } return i; });

@@ -163,7 +163,7 @@ const causeClause = (G, c) => {
 const HEADS = [
   [/Bilionári/, c => [`Morre ${c.N}, ${c.g('o bilionário', 'a bilionária')} que não levou nada`, 'Herdeiros já brigam pelo controle remoto da mansão; o mordomo pediu aumento.']],
   [/^(Rei|Rainha) da Bobônia/, c => [`Morre ${c.g('o Rei', 'a Rainha')} ${c.F}. A coroa vai para a oficina, por causa do amassado`, 'O Conselho Real decretou três dias de luto e um de sesta.']],
-  [/de circo$/, c => [`Desce a lona: morre ${c.N}, ${c.g('dono', 'dona')} de circo`, 'O mastro foi o último a ser desmontado. Um ficou esperando o outro começar.']],
+  [/de circo$/, c => [`Desce a lona: morre ${c.N}, ${c.g('dono', 'dona')} de circo`, 'O mastro foi o último a ser desmontado. A trupe inteira ficou esperando alguém começar.']],
   [/^Comediante/, c => [`Morre ${c.N}. A plateia ainda esperou o final da piada`, 'Amigos garantem que a pausa era de propósito.']],
   [/^Presidente/, c => [`Morre ${c.g('o', 'a')} ex-presidente ${c.N}`, 'Bandeiras a meio-mastro; a oposição promete esperar três dias antes de criticar.']],
   [/do mundo$/, c => [/Melhor/.test(c.t) ? `Morre ${c.N}, ${c.g('o melhor jogador', 'a melhor jogadora')} do mundo (segundo a Bola de Ouro e a própria mãe)` : `Adeus, craque: morre ${c.N}, ${c.g('campeão', 'campeã')} do mundo`, 'Torcida faz um minuto de silêncio que dura 90; o juiz dá mais cinco de acréscimo.']],

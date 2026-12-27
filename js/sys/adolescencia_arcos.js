@@ -163,7 +163,7 @@ arco('segredo', {
   h2: 'O sumiço {de a}', t2: 'A cadeira vazia', x2: {
     g: 'Era dia de todo mundo, e {a} não apareceu outra vez. {b} disse que quem não faz questão devia sair do grupo. A turma olhou pra você.',
     ad: 'Era dia de todo mundo, e {a} não apareceu outra vez. {b} disse que quem não faz questão devia sair do grupo. A turma olhou pra você.',
-    t: '{a} não aparece {nlu} faz dois meses, desde que a turma ficou sabendo. Hoje passou do outro lado da rua e não olhou.'
+    t: '{a} não aparece {nlu} faz dois meses. Depois que a turma ficou sabendo, foi vindo cada vez menos. Hoje passou do outro lado da rua e não olhou.'
   },
   op2: {
     g: [{ t: 'Dizer “tem motivo” e mais nada', k: 'cala' }, { t: 'Contar ali, na hora', k: 'conta' }, { t: 'Levar todo mundo até a porta {de a}', k: (G, c) => ({ ler: 'bler', casa: 'bcasa', avo: 'bavo' })[c.sg] }],
@@ -461,7 +461,7 @@ const filhoCasa = G => G.npcs.filter(p => p.alive && p.rel === 'filho' && !p.awa
 IG.eco({ k: 'torneira', min: 30, w: 9, cond: (G, s) => !!pvS(s, 'choro') && !!filhoCasa(G), c: G => ({ k: filhoCasa(G) }), d: { hap: 5 }, f: (G, c) => B.bond(c.k, 8),
   x: 'Um dia ruim. Você abriu a torneira da cozinha para ninguém ouvir. {K} voltou três passos, arrastou o chinelo no corredor e perguntou, bem alto, se tinha ovo.' });
 IG.eco({ k: 'torneira2', min: 20, w: 9, cond: (G, s) => { const v = pvS(s, 'choro'), p = v && IG.acha(v[1]); return !!p && !p.alive && G.year - (p.deathYear || 0) >= 1 && G.year - (p.deathYear || 0) <= 4; }, c: (G, s) => ({ m: IG.acha(pvS(s, 'choro')[1]) }), d: { hap: -1 },
-  x: 'Você foi arrumar a cozinha {de m} pela última vez. Não havia louça. Abriu a torneira assim mesmo e deixou correr um pouco.' });
+  x: 'Você foi lavar um copo na cozinha {de m}. Abriu a torneira, esqueceu o copo e deixou correr um pouco.' });
 IG.eco({ k: 'cavalo', min: 24, cond: (G, s) => !!pvS(s, 'cavalo') && !!G.job, c: (G, s) => ({ z: ['a cabeça', 'a parte de trás', 'um pouco de cada'][pvS(s, 'cavalo')[1]] || 'a cabeça' }),
   x: 'Perguntaram no trabalho qual tinha sido o seu primeiro emprego. Você disse “cavalo”. Quiseram saber se era a frente ou a parte de trás. Você respondeu: “{z}”. O respeito da sala mudou na hora.' });
 IG.eco({ k: 'fora', min: 30, cond: (G, s) => !!pvS(s, 'fora'), c: (G, s) => ({ x: { first: pvS(s, 'fora')[1], g: pvS(s, 'fora')[2] }, idf: String(idEm(G, pvS(s, 'fora')[0])) }),

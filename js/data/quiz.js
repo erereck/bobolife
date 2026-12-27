@@ -631,6 +631,18 @@ news('Governo devolve parte do imposto: cada cidadão recebe um troquinho via Pi
 news('Receita erra a conta a favor do povo e devolve um troco a cada cidadão.', 0.3 / 2, { fx: G => { B.money(B.price(300)); } });
 news('Horário de verão volta e ninguém mais sabe que horas são.', 0.4 / 2, { fx: G => { B.stat('hap', -2); } });
 news('Relógio oficial atrasa uma hora, e o país inteiro chega cedo, de mau humor.', 0.4 / 2, { fx: G => { B.stat('hap', -2); } });
+// peso 0: não mudam a chance de nada; o world.js as põe no lugar das irmãs de mesmo efeito que já saíram em outra vida
+news('Feriado cai num domingo; país entra em luto simbólico, e a segunda vira ponto facultativo.', 0, { fx: G => { B.stat('hap', 4); } });
+news('Ponte de feriado emenda na outra ponte; engenheiros não veem problema.', 0, { fx: G => { B.stat('hap', 4); } });
+news('Praças ganham rede, e a fila da rede tem rede.', 0, { fx: G => { B.stat('hap', 4); } });
+news('Verão não sabe que acabou; cubos de gelo são vendidos por unidade.', 0, { fx: G => { B.stat('hea', -2); } });
+news('Calor faz estátua da praça ser vista na sombra; prefeitura nega.', 0, { fx: G => { B.stat('hea', -2); } });
+news('Termômetro de rua desiste e passa a mostrar só a hora.', 0, { fx: G => { B.stat('hea', -2); } });
+news('Governo acha dinheiro esquecido na gaveta e divide com a população. Deu um troco para cada um.', 0, { fx: G => { B.money(B.price(300)); } });
+news('Imposto cobrado duas vezes é devolvido uma vez e meia.', 0, { fx: G => { B.money(B.price(300)); } });
+news('Novela termina sem revelar o culpado; país acorda de péssimo humor.', 0, { fx: G => { B.stat('hap', -2); } });
+news('Mudança no horário do jornal deixa o jantar do país inteiro sem assunto.', 0, { fx: G => { B.stat('hap', -2); } });
+news('Falta café por três dias; ninguém se lembra de nada do que foi dito nesse período.', 0, { fx: G => { B.stat('hap', -2); } });
 
 // ---- manchetes curiosas ----
 [

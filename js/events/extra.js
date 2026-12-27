@@ -103,7 +103,7 @@ B.ev({ id: 'x_pet_fugiu', min: 6, max: 100, p: 0.05, once: false, setup: G => { 
     { t: 'Esperar voltar sozinho', fx: (G, c) => { if (B.chance(0.5)) return `${c.p.first} voltou 3 dias depois, ${B.gp(c.p, 'sujo', 'suja')} e feliz, como se nada tivesse acontecido.`; c.p.alive = false; c.p.cause = 'fugiu'; B.stat('hap', -12); return { t: `${c.p.first} não voltou.`, c: 'bad' }; } }
   ] });
 B.ev({ id: 'x_pet_talento', min: 8, max: 90, p: 0.03, setup: () => { const p = B.npcs('pet').find(x => x.species === 'Cachorro' || x.species === 'Papagaio'); return p ? { p } : null; }, icon: '⭐', title: 'Pet talentoso',
-  text: (G, c) => `${c.p.first} aprendeu um truque incrível sozinho. Dá pra levar num programa de TV!`,
+  text: (G, c) => `${c.p.first} aprendeu um truque incrível ${B.gp(c.p, 'sozinho', 'sozinha')}. Dá pra levar num programa de TV!`,
   choices: [
     { t: () => (B.age() < 18 ? 'Levar ao programa (com seus pais)' : 'Levar ao programa'), fx: (G, c) => { if (B.chance(0.5)) { const v = B.price(20000); B.money(v); B.fame(3); B.followers(B.rand(2000, 30000)); B.memory(`${c.p.first} brilhou na TV`, '📺'); return { t: `${c.p.first} foi a estrela do programa! Prêmio de ${B.fmt(v)}.${kidNota()}`, c: 'good' }; } return `${c.p.first} travou ao vivo e ficou olhando para a câmera. Fofo, mas sem prêmio.`; } },
     { t: 'Deixar só para a família', fx: () => 'O truque virou a atração dos almoços de domingo.' }

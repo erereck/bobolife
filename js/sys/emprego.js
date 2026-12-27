@@ -175,7 +175,10 @@ const FG_APOS = [
 ];
 const FG_INAT = [
   v => `Depois de três anos sem carteira assinada, você pôde sacar o FGTS parado: ${R$(v)}. Era dinheiro esquecido, agora lembrado.`,
-  v => `A conta inativa do FGTS foi liberada: ${R$(v)}. Você nem lembrava desse dinheiro, e ele também não lembrava de você.`
+  v => `A conta inativa do FGTS foi liberada: ${R$(v)}. Você nem lembrava desse dinheiro, e ele também não lembrava de você.`,
+  v => `Três anos sem carteira assinada, e o FGTS parado foi liberado: ${R$(v)}. O aplicativo pediu uma foto do seu rosto e demorou a acreditar.`,
+  v => `Você sacou ${R$(v)} de FGTS parado, depois de três anos sem carteira assinada. É como achar dinheiro no bolso de um casaco, só que com senha.`,
+  v => `Com três anos sem carteira assinada, liberaram o seu FGTS parado: ${R$(v)}. Ele tinha rendido, nesse tempo, um café. Pequeno.`
 ];
 // texto adiado para depois do resultado da ação/evento (o diário fica na ordem certa)
 const later = (G, t, cls) => { if (!t) return; Promise.resolve().then(() => { if (B.G === G && !G.dead) B.log(t, cls || ''); }); };
@@ -667,7 +670,11 @@ const EFET = [
   () => `Fim dos 90 dias de experiência: você foi efetivad${o()}. Agora tem crachá definitivo e o direito de reclamar do café.`,
   c => `O RH ${deCo(c.co)} mandou o e-mail mais bonito do ano: "parabéns, você foi efetivad${o()}". O print foi direto para o grupo da família.`,
   () => 'Passou na experiência! O crachá provisório, com aquela foto de olho fechado, finalmente foi trocado. A foto nova também está de olho fechado.',
-  () => { const b = chefe(); return `Efetivad${o()}! ${B.cap(oChefe(b))} assinou a avaliação dos 90 dias sem ler, que é o melhor tipo de avaliação.`; }
+  () => { const b = chefe(); return `Efetivad${o()}! ${B.cap(oChefe(b))} assinou a avaliação dos 90 dias sem ler, que é o melhor tipo de avaliação.`; },
+  c => `Passaram os 90 dias, e você foi efetivad${o()}. A sua caneca já pode morar na copa ${deCo(c.co)}.`,
+  () => `Você foi efetivad${o()}! No mesmo dia descobriram que a sua cadeira era emprestada de outro setor.`,
+  () => `Efetivad${o()} depois dos 90 dias de experiência. Você relaxou, e às três da tarde já tinha uma planilha nova no seu nome.`,
+  () => `Você foi efetivad${o()}. Contaram a notícia no corredor, entre uma reunião e outra, e você comemorou no elevador, em silêncio.`
 ];
 const NAO_EFET = [
   c => `Fim do período de experiência: ${oCo(c.co)} decidiu não te efetivar. "Não é você, é o momento da empresa." O momento da empresa estava ótimo.`,

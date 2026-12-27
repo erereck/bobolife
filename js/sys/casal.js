@@ -154,7 +154,7 @@ const contaCasal = (G, p, c) => {
   if (c.vo && !c.vf && c.b) return { ja: 1, u: 1, fn: () => { c.vf = 1; const nm = B.first(p), t = tx(BR[c.b[0]].vo, G, p, c); return `${nm} voltou para casa. ${t.startsWith(nm + ' ') ? B.gp(p, 'Ele', 'Ela') + t.slice(nm.length) : t}`; } };
   if (!c.b && n >= 2) return { ja: 1, fn: () => { const b = poeBriga(G, c, novaBriga(G, p), B.chance(0.5)); return tx(BR[b[0]].oa, G, p, c) + (s.pais && s.pais.br === b[0] ? ' Os seus pais começaram assim.' : ''); } };
   const r = devido(G, c, p);
-  if (r && folga >= 1) return { ja: 1, cl: r.r.c, fn: () => { r.e[2] = 1; if (r.r.fx) r.r.fx(G, p, c); return tx(typeof r.r.t === 'function' ? r.r.t(G, p, c) : r.r.t, G, p, c, { k: r.r.k ? r.r.k(G, p, c) : null, y: r.e[0] }); } };
+  if (r && folga >= 1) return { ja: 1, u: r.r.u, cl: r.r.c, fn: () => { r.e[2] = 1; if (r.r.fx) r.r.fx(G, p, c); return tx(typeof r.r.t === 'function' ? r.r.t(G, p, c) : r.r.t, G, p, c, { k: r.r.k ? r.r.k(G, p, c) : null, y: r.e[0] }); } };
   const dz = MARCO.filter(x => x <= n).pop() || 0;
   if (c.b && dz && c.b[5] < dz && n > dz && n - dz <= 3 && c.b[3] >= 1) return { ja: 1, fn: () => placar(G, p, c, n) };
   if (s.pais && s.pais.m && !s.pais.t && n >= 1 && MN[s.pais.m]) return { ja: 1, fn: () => { s.pais.t = 1; return tx(B.freshPick('kx_he', [`Você ${MN[s.pais.m].he}. %N perguntou de onde tinha saído aquilo. Você achava que em toda casa era assim.`, `Sem pensar, você ${MN[s.pais.m].he}. %N achou graça e esperou a explicação. Você ligou para a infância e ninguém soube explicar.`]), G, p, c); } };

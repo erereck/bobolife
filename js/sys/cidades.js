@@ -132,7 +132,7 @@ const bloqueio = G => {
   if (G.country !== 'BR') return 'Você mora fora do Brasil: esta mudança é só entre cidades brasileiras.';
   if (G.ml && G.ml.st === 'ativo') return 'Na ativa, quem escolhe a cidade é o comando: a transferência vem por ordem.';
   const H = HMo(), w = H.where ? H.where(G) : 'sem';
-  if (w === 'pais') return 'Você ainda mora com seus pais. Saia de casa antes de mudar de cidade.';
+  if (w === 'pais') return 'Você ainda mora com ' + B.quemCria('', '', 1).trim() + '. Saia de casa antes de mudar de cidade.';
   if (w === 'palacio') return 'Você mora no palácio. Realeza não se muda.';
   const hf = H.comFilho ? H.comFilho(G) : null;
   if (hf) return `Você mora com ${B.gp(hf, 'seu filho', 'sua filha')} ${B.first(hf)}. Mudar de cidade agora seria deixar a família.`;

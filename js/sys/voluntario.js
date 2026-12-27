@@ -88,7 +88,7 @@ const vary = (key, arr, c) => {
   let fr = ok.filter(x => !u.includes(x[0]));
   // acabou a lista: recomeça, mas sem repetir logo de cara as duas últimas
   if (!fr.length) { const last = u.slice(-2); s.u[key] = u.filter(i => !ok.some(x => x[0] === i) || last.includes(i)); fr = ok.filter(x => !last.includes(x[0])); if (!fr.length) fr = ok; }
-  const [i, t] = B.pick(fr);
+  const v = B.fresco ? B.fresco('vo_' + key, fr.map(x => x[0])) : null, [i, t] = fr.find(x => x[0] === v) || B.pick(fr);
   s.u[key].push(i);
   return t;
 };
@@ -166,7 +166,11 @@ const MARCO_H = [
   m => `${num(m)} horas de voluntariado. Ganhou um crachá sem “provisório” escrito embaixo.`,
   m => `Você completou ${num(m)} horas de trabalho voluntário. Fizeram um bolo, e você lavou a louça do bolo.`,
   m => `${num(m)} horas de voluntariado. Você já sabe onde fica o fusível, a chave reserva e o choro de cada um.`,
-  m => `São ${num(m)} horas de voluntariado, segundo a coordenação. Segundo você, foi “uma passadinha”.`
+  m => `São ${num(m)} horas de voluntariado, segundo a coordenação. Segundo você, foi “uma passadinha”.`,
+  m => `${num(m)} horas de trabalho voluntário. No mural, o seu nome finalmente saiu escrito certo.`,
+  m => `Você chegou a ${num(m)} horas de voluntariado. Um menino perguntou se você morava ali.`,
+  m => `${num(m)} horas de voluntariado, todas numa ficha de papel, com quatro cores de caneta e uma mancha de café com leite.`,
+  m => `A coordenação somou ${num(m)} horas de voluntariado suas. Somou de novo, achou mais duas e deixou por isso mesmo.`
 ];
 const marcoH = m => { if (!m) return; B.log(vary('mh', MARCO_H, m), 'good'); if (m === 1000) B.memory('Passou das 1.000 horas de voluntariado', '🤲'); };
 
@@ -618,7 +622,11 @@ const CORP = [
   c => `O RH ${c.de} lançou o programa de voluntariado corporativo, com camiseta, hashtag e um sábado plantando mudas. Você plantou quatro; o diretor, uma, com fotógrafo, para-sol e assessor.`,
   c => `Gincana solidária ${c.em}: cada setor tinha que arrecadar alimento. O seu ganhou com 400 quilos de feijão e uma acusação de ter comprado tudo no atacado.`,
   c => (c.col ? `${F(c.col)}, do seu setor, te arrastou pro mutirão de pintura da empresa num sábado. ${Ele(c.col)} pintou o muro; você pintou ${F(c.col)}, sem querer, de ombro a ombro.` : null),
-  c => (c.cause ? `${cap(c.co)} descobriu que você é voluntári${o()} ${naO(c.cause)} e te chamou pra falar no Dia do Voluntariado. Você falou dez minutos; o slide tinha mais fotos de cachorro do que dados.` : null)
+  c => (c.cause ? `${cap(c.co)} descobriu que você é voluntári${o()} ${naO(c.cause)} e te chamou pra falar no Dia do Voluntariado. Você falou dez minutos; o slide tinha mais fotos de cachorro do que dados.` : null),
+  c => `Dia do Voluntariado ${c.de}: trinta pessoas de colete para trocar uma lâmpada na creche do bairro. Trocaram duas, por garantia.`,
+  c => `${cap(c.co)} levou a equipe para limpar uma praça. A praça estava limpa. Vocês lancharam, sujaram um pouco e limparam.`,
+  c => `Bazar solidário ${c.em}: você ficou no caixa e vendeu, sem querer, o casaco da chefia, que estava só pendurado.`,
+  c => `${cap(c.co)} montou uma horta comunitária num sábado. O relatório saiu com oito páginas, e a horta, com quatro alfaces.`
 ];
 const ARTCO = { a: ['a', 'da', 'na'], o: ['o', 'do', 'no'] };
 const LEVOU = [
@@ -1095,7 +1103,10 @@ const FAM = [
   c => (!c.ry ? `Mutirão de limpeza ${c.lit ? 'na praia' : c.br ? 'na praça' : 'no parque'} com ${seuP(c.p)}: você ganhou luva, saquinho e a missão de achar bituca. Achou ${B.rand(90, 260)} e quer medalha.` : null),
   c => `Você e ${seuP(c.p)} separaram brinquedos pra doar no Natal. A negociação pelo carrinho sem roda durou até escurecer; o carrinho foi.`,
   c => (c.ry ? `${SeuP(c.p)} te levou pra entregar casacos na Campanha Real do Agasalho, de luvas de cetim. Você entregou um casaco, um cachecol e, sem querer, uma das luvas.` : null),
-  c => (!c.ry ? `${SeuP(c.p)} te levou pra ajudar num mutirão de pintura da escola. Você pintou mais o próprio cabelo do que a parede, mas a parede ficou linda.` : null)
+  c => (!c.ry ? `${SeuP(c.p)} te levou pra ajudar num mutirão de pintura da escola. Você pintou mais o próprio cabelo do que a parede, mas a parede ficou linda.` : null),
+  c => (!c.ry ? `${SeuP(c.p)} te levou para servir sopa num sábado à noite. Você ficou com o pão, um por pessoa, e deu dois para um senhor que piscou.` : null),
+  c => (!c.ry ? `Feira de troca de livros do bairro, com ${seuP(c.p)}: você levou três livros, trouxe três e, no caminho, quis de volta um dos primeiros.` : null),
+  c => (!c.ry ? `Você e ${seuP(c.p)} foram ler histórias na casa de repouso. Você leu uma. As outras quatro contaram para você.` : null)
 ];
 B.evCap(B.ev({
   id: 'vo_familia', min: 5, max: 13, p: 0.06,

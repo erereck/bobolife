@@ -316,7 +316,7 @@ const dois = (t, s) => { const L = String(t).split('||'); return L.length > 1 &&
 const visiveis = s => s.o.map((o, i) => i).filter(i => dois(s.o[i][0], s) !== '-');
 const chave = (k, s) => { const L = String(k).split('|'); return L.length === 1 ? L[0] : L.length === 2 ? L[deu(s) ? 0 : 1] : L[2 - Math.max(0, Math.min(2, D.n))]; };
 const segue = (re, lvl, j, fim, m) => {
-  const s = passo();
+  const s = D && !D.fim && passo(); if (!s) return; // toque numa tela que já venceu
   D.re = re ? T(re) : ''; if (lvl != null) D.n = lvl; if (j) D.j += j;
   D.m.push(m == null ? 0 : m);
   const k = fim || (s.k && s.fs ? s.fs : null);
@@ -584,7 +584,7 @@ const viewDia = () => {
   const fala = D.re ? `<p class="oc-an">${esc(D.re)}</p>` : '';
   const cara = c.q && !c.oc ? `<span class="oc-av">${av(Object.assign({ i: c.id, y: D.y }, D.h), D.h.a)}</span>` : `<span class="oc-av oc-em">${c.ic}</span>`;
   const top = `${z.cab}<div class="oc-pap">${D.i === 0 ? cara : ''}<div>${fala}<p>${esc(T(dois(s.p, s))).replace(/\n/g, '</p><p>')}</p></div></div>${v.html || ''}${toy.dica && !(s.k === 'pis' && (D.s.l || []).length >= 2) ? `<p class="oc-di">${esc(toy.dica)}</p>` : ''}`;
-  const items = v.items.slice();
+  const items = v.items.map(x => (x && x.fn ? Object.assign({}, x, { fn: () => (vivo() ? x.fn() : UI().refresh()) }) : x)); // o dia pode ter acabado com a tela aberta
   if (D.i === 0 && !Object.keys(D.s).some(k => k !== 'l' && k !== 'pec' && k !== 'pla')) items.push({ icon: '🍃', t: 'Deixar o dia correr', s: 'Resolve sozinho, do seu jeito', cls: 'oc-x slim', fn: () => { D.pulou = 1; roda(); } });
   return { title: T(c.t), top, items, mount: b => { const k = D ? D.i + (D.fim || '') : ''; if (b._ock !== k || b._ocd !== D) { b._ock = k; b._ocd = D; b.scrollTop = 0; } } };
 };
@@ -782,7 +782,7 @@ const despedida = (G, jobId) => {
   ] });
   return true;
 };
-const fimFesta = (L, r) => { const nm = L.map(p => p.n), lista2 = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] : nm[0]; anota(`No seu último dia de trabalho, ${nm.length > 1 ? 'apareceram' : 'apareceu'} ${lista2}: gente que passou por você no serviço e não esqueceu.`, 'good big', ''); return { t: r, nolog: true, c: 'good' }; };
+const fimFesta = (L, r) => { const nm = L.map(p => p.n), lista2 = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' e ' + nm[nm.length - 1] : nm[0]; anota(B.freshPick('of_fim', [`No seu último dia de trabalho, ${nm.length > 1 ? 'apareceram' : 'apareceu'} ${lista2}: gente que passou por você no serviço e não esqueceu.`, `Último dia de trabalho. Na saída, ${nm.length > 1 ? 'esperavam' : 'esperava'} por você ${lista2}, que um dia ${nm.length > 1 ? 'passaram' : 'passou'} pelo seu serviço.`, `No último dia, você já ia apagar a luz quando ${nm.length > 1 ? 'chegaram' : 'chegou'} ${lista2}, com a lembrança de um dia do seu serviço que você tinha esquecido.`, `Trabalhar acabou numa sexta. ${lista2} ${nm.length > 1 ? 'vieram' : 'veio'} se despedir, e a despedida durou mais que o expediente.`]), 'good big', ''); return { t: r, nolog: true, c: 'good' }; };
 const gente = (G, L, morte) => `<ul class="oc-ge">${L.map(p => { const f = fimDe(p), x = cxP(p), id = idadeDe(p, G); return `<li><span class="oc-av">${av(p, id)}</span><div><b>${esc(p.n)}, ${id}</b><small>${esc(quemDe(p))}, em ${p.y}</small><p>${morte ? esc(morte(p, f, x)) : `“${esc(fill(f.q, x))}”${p.d ? ' <i>E a desculpa foi aceita.</i>' : ''}`}</p></div></li>`; }).join('')}</ul>`;
 const htmlFesta = G => { const s = st(G), fe = s.fe, L = fe.p.map(achaP).filter(Boolean), ab = fe.ab >= 10 ? ABRE_CASA[fe.ab - 10](fe.n) : ABRE[fe.ab](fe.n); return `<div class="oc-fes"><p>${esc(ab)}</p>${gente(Object.assign({}, G, { year: fe.y }), L)}<p>${esc(FECHA[fe.fc])}</p></div>`; };
 const viewFesta = () => ({ title: 'A sua despedida', top: `<div class="oc-pap">${htmlFesta(B.G)}</div>`, items: [] });

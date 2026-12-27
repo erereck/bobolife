@@ -104,7 +104,7 @@ const larga = (G, h) => { const c = G.cx; c.on = 0; c.dn = 0; c.sa = { y: G.year
 const confere = G => {
   const c = G.cx; if (!c || !c.on) return false; const oj = G.rb && G.rb.oj; if (oj && oj.j && oj.j.cx && !G.job && !G.prison) { if (!G.rb.s) { G.job = oj.j; G.rb.oj = null; } return true; } /* saiu para um reality: o trailer espera */ const h = G.prison ? 'preso' : B.away() || G.royal || (c.jb && !(G.job && G.job.cx)) ? 'fora' : ''; if (!h) return true;
   if (h === 'fora' && id(G) >= 75 && c.yt > 1) { const t = ultima(G); larga(G, 'ultima'); B.log(t.log, 'big'); return false; }
-  larga(G, h); B.log(X.SAIU[h], ''); return false;
+  larga(G, h); B.log(h === 'fora' ? B.freshPick('cx_fora', [X.SAIU.fora, 'A trupe foi embora de madrugada, para não ter despedida. Teve: buzinaram na sua rua até a esquina.', 'O circo seguiu sem você. No terreno ficou um círculo de grama amassada e uma peruca verde.', 'A trupe partiu. O seu número foi dividido entre três pessoas, e dizem que nenhuma acerta o final.']) : X.SAIU[h], ''); return false;
 };
 // quem abre a porta
 const porta = G => {

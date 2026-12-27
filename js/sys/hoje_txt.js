@@ -6,10 +6,10 @@ const B = window.B; if (!B || !B.sys) return;
 const HJ = B.sys.hoje = {};
 HJ.MESES = [`=Primeiro Dia do Ano|Ainda está com o plástico. Não tire.
 de Escrever o Ano Errado|Risque, escreva de novo, erre outra vez.
-Nacional do Panetone pela Metade do Preço|O de frutas, pela metade da metade.
+do Panetone em Promoção|O de frutas, pela metade da metade.
 de Estrear a Agenda|Letra bonita até a página três.
 do Arroz de Ontem|Ontem, neste caso, é dia 31.
-de Descer a Árvore|Uma bolinha vai escapar. Ela aparece em julho.
+de Reis|Hoje a árvore desce. Uma bolinha escapa e só aparece em julho.
 =Último Dia de Trocar o Tamanho|Leve a nota. Leve também paciência.
 da Academia Lotada|Semana que vem tem vaga.
 da Chuva das Quatro|Ela não atrasa. Só ela.

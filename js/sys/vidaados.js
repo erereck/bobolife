@@ -173,19 +173,19 @@ const BOD_T2 = {
 // mais variantes, para a mesma linha não voltar em toda vida
 const BOD_T3 = {
   1: [p => `Bodas de papel: um ano de ${cas(p)}. ${F(p)} te deu uma folha em branco, dobrada em quatro: "É para o resto". Está na geladeira.`,
-    p => `Bodas de papel: um ano com ${F(p)}. Vocês acharam um pedaço do bolo do casamento no fundo do congelador. Provaram. Já não era bolo.`],
+    p => `Bodas de papel: um ano com ${F(p)}. Vocês acharam um pedaço do bolo do casamento no fundo do congelador. Provaram. Já não era bolo.`, p => `Bodas de papel: um ano com ${F(p)}. Vocês escreveram um bilhete para abrir daqui a dez anos e já esqueceram em que gaveta ele está.`],
   2: [p => `Bodas de algodão: dois anos com ${F(p)}. A camiseta velha que era sua agora é ${dele(p)}. Ninguém assinou nada.`,
     p => `Bodas de algodão: dois anos de ${cas(p)}. ${F(p)} lavou a roupa branca com uma meia vermelha. Vocês comemoraram de rosa.`],
   3: [p => `Bodas de couro: três anos de ${cas(p)}. ${F(p)} te deu um chinelo de couro. Faz barulho, e agora ninguém chega de surpresa na cozinha.`,
     p => `Bodas de couro: três anos com ${F(p)}. O sofá que imitava couro começou a descascar. Vocês acharam justo e cortaram o bolo em cima dele.`],
   5: [p => `Bodas de madeira: cinco anos com ${F(p)}. Vocês montaram uma estante a quatro mãos. Sobraram três parafusos e nenhuma briga séria.`,
-    p => `Bodas de madeira: cinco anos de ${cas(p)}. ${F(p)} riscou a data atrás da porta do armário, onde só vocês olham.`],
+    p => `Bodas de madeira: cinco anos de ${cas(p)}. ${F(p)} riscou a data atrás da porta do armário, onde só vocês olham.`, p => `Bodas de madeira: cinco anos com ${F(p)}. A porta do quarto range desde a mudança. Vocês compraram o óleo e resolveram deixar a porta quieta.`, p => `Bodas de madeira: cinco anos de ${cas(p)}. ${F(p)} fez um banquinho. Tem quatro pernas, e três encostam no chão.`],
   10: [p => `Bodas de estanho: dez anos com ${F(p)}. A família deu uma panela de estanho. Vocês agradeceram e jantaram fora.`,
-    p => `Bodas de estanho: dez anos de ${cas(p)}. ${F(p)} ainda conta a história do pedido de casamento. Em dez anos, ela ganhou chuva, um cachorro e plateia.`],
+    p => `Bodas de estanho: dez anos de ${cas(p)}. ${F(p)} ainda conta a história do pedido de casamento. Em dez anos, ela ganhou chuva, um cachorro e plateia.`, p => `Bodas de estanho: dez anos com ${F(p)}. Vocês contaram as mudanças de sofá, de bairro e de opinião. Ganhou opinião.`, p => `Bodas de estanho: dez anos de ${cas(p)}. ${F(p)} já termina de temperar a salada quando você ainda está pensando em sal.`],
   15: [p => `Bodas de cristal: quinze anos com ${F(p)}. Vocês brindaram com copo de requeijão, para não arriscar o cristal.`,
-    p => `Bodas de cristal: quinze anos de ${cas(p)}. Pelo barulho da chave na porta, você já sabe como foi o dia ${dele(p)}.`],
+    p => `Bodas de cristal: quinze anos de ${cas(p)}. Pelo barulho da chave na porta, você já sabe como foi o dia ${dele(p)}.`, p => `Bodas de cristal: quinze anos com ${F(p)}. Vocês têm uma piada de uma palavra só. Ninguém mais entende, e vocês riem no meio de reunião.`],
   20: [p => `Bodas de porcelana: vinte anos com ${F(p)}. Um prato caiu na hora do brinde. Vocês contaram os que sobraram: cinco, de doze.`,
-    p => `Bodas de porcelana: vinte anos de ${cas(p)}. ${F(p)} fez um discurso curto: "Achei que ia ser difícil. Foi." E te passou o bolo.`],
+    p => `Bodas de porcelana: vinte anos de ${cas(p)}. ${F(p)} fez um discurso curto: "Achei que ia ser difícil. Foi." E te passou o bolo.`, p => `Bodas de porcelana: vinte anos de ${cas(p)}. Vocês usaram a louça das visitas, num dia sem visita.`],
   25: [p => `Bodas de prata: vinte e cinco anos com ${F(p)}. Vocês repetiram a foto do casamento, na mesma pose. Levou quatro tentativas e uma cadeira.`,
     p => `Bodas de prata: vinte e cinco anos de ${cas(p)}. A prata apareceu primeiro no cabelo ${dele(p)}. ${Ele(p)} diz que foi no seu.`],
   30: [p => `Bodas de pérola: trinta anos com ${F(p)}. Deu para comprar uma pérola. Uma. Está numa caixinha, e todo mês alguém confere.`,
@@ -203,7 +203,7 @@ const BOD_T3 = {
 const MEM_BOD = { 25:['Bodas de prata com ', '🥈'], 40: ['Bodas de esmeralda com ', '💚'], 50: ['Bodas de ouro com ', '🥇'], 60: ['Bodas de diamante com ', '💎'], 70: ['Bodas de vinho com ', '🍷'] };
 // preso ou em Marte: carta, dia de visita ou videochamada (nada de visita íntima)
 const longe = (G, p, n, bod, x) => G.prison
-  ? (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados no dia de visita. ${F(p)} trouxe um bolo que passou por três revistas e chegou amassado, mas chegou.`
+  ? (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados no dia de visita. ` + B.freshPick('vd_celab', [`${F(p)} trouxe um bolo que passou por três revistas e chegou amassado, mas chegou.`, `${F(p)} pôs uma toalha na mesa 4. O agente deixou passar a toalha e ficou com a vela.`, `Vocês dançaram sem música até um agente avisar que faltavam cinco minutos. Dançaram os cinco.`, `${F(p)} trouxe a lista de presentes do casamento, e vocês conferiram quem ainda está devendo.`])
     : B.freshPick('vd_cela', [`Aniversário de ${anos(n)} de ${x} na prisão: você mandou uma carta para ${F(p)} com um coração desenhado a caneta. ${Ele(p)} respondeu no dia de visita: "Ano que vem, a gente comemora em casa."`, `${B.cap(anos(n))} de ${x} com ${F(p)}, e a festa foi na mesa 4, no dia de visita: um bombom partido ao meio. ${Ele(p)} ficou com a metade menor e jurou que era a maior.`, `Pelos ${anos(n)} de ${x}, ${F(p)} levou uma foto antiga de vocês no dia de visita. Ela ficou na parede da cela, colada com pasta de dente.`]))
   : (bod ? `Bodas de ${BOD[n]}: ${anos(n)} de casamento comemorados por videochamada com Marte, com vinte minutos de atraso em cada "te amo". ${F(p)} guardou uma fatia do bolo no congelador "pra quando você voltar".`
     : `Aniversário de ${anos(n)} de ${x} a milhões de quilômetros: você mandou um vídeo de Marte que chegou com vinte minutos de atraso. ${F(p)} respondeu com uma foto segurando um cartaz: "volta logo".`);
@@ -237,7 +237,15 @@ const LEMBROU_N = [
   (p, n) => `${B.cap(anos(n))} de namoro com ${F(p)}. Vocês releram as primeiras mensagens. Eram muitos pontos de exclamação para duas pessoas tão calmas.`,
   (p, n) => `${n > 1 ? 'Pelos ' + anos(n) : 'Pelo primeiro ano'} de namoro, ${F(p)} te deu uma cópia da chave de casa num chaveiro de abacaxi. A chave já estava com você. O abacaxi é novo.`,
   (p, n) => `${F(p)} e você fizeram ${anos(n)} de namoro numa fila de hospital, com um dedo torcido. O dedo era seu, a piada foi ${dele(p)}.`,
-  (p, n) => `Aniversário de namoro, ${anos(n)}: vocês tentaram repetir o primeiro prato que pediram. O restaurante mudou o cardápio, o dono e o ramo.`,  (p, n) => `Vocês comemoraram ${anos(n)} de namoro com jantar fora e a pergunta de sempre da família: ${p.rel === 'noivo' ? '"E a data do casamento, sai quando?"' : '"E o casamento, sai quando?"'}`
+  (p, n) => `Aniversário de namoro, ${anos(n)}: vocês tentaram repetir o primeiro prato que pediram. O restaurante mudou o cardápio, o dono e o ramo.`,  (p, n) => `Vocês comemoraram ${anos(n)} de namoro com jantar fora e a pergunta de sempre da família: ${p.rel === 'noivo' ? '"E a data do casamento, sai quando?"' : '"E o casamento, sai quando?"'}`,
+  (p, n) => `${B.cap(anos(n))} de namoro com ${F(p)}. Vocês trocaram presentes na mesma hora, e era o mesmo guarda-chuva.`,
+  (p, n) => `Aniversário de namoro, ${anos(n)}: ${F(p)} fez o jantar, e o alarme de incêndio cantou parabéns.`,
+  (p, n) => `${F(p)} e você fizeram ${anos(n)} de namoro e foram dançar. Na terceira música, sentaram. Na quarta, pediram caldo.`,
+  (p, n) => `No aniversário de ${anos(n)} de namoro, você escreveu uma lista do que mais gosta em ${F(p)}. O item 6 era a sopa. ${F(p)} preferia que fosse outro.`,
+  (p, n) => `${B.cap(anos(n))} de namoro com ${F(p)}: vocês alugaram um pedalinho em forma de cisne. O cisne só virava para a esquerda.`,
+  (p, n) => `Aniversário de namoro, ${anos(n)}. ${F(p)} pediu a música de vocês na rádio, e o locutor mandou um abraço para outro casal.`,
+  (p, n) => `${F(p)} guardou o ingresso do primeiro filme de vocês, de ${anos(n)} atrás. A tinta apagou. Vocês lembraram do filme em versões diferentes.`,
+  (p, n) => `Vocês comemoraram ${anos(n)} de namoro com um bolo de padaria. A confeiteira escreveu “Feliz Aniversário, Namoro”, como se fosse uma pessoa.`
 ];
 const ESQUECI = [
   (p, n, x) => `Você jurou que o aniversário de ${x} era na semana que vem. ${F(p)} te mostrou o calendário da cozinha, com a data circulada em vermelho e uma seta. Você levou o jantar, a sobremesa e o prejuízo.`,

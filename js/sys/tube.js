@@ -748,7 +748,7 @@ B.on('year', G => {
   // monetização
   if (!t.monetized && t.subs >= MON_MIN && t.strikes < 3) {
     t.monetized = true;
-    B.log(`💰 Seu canal foi MONETIZADO! Agora cada visualização vale uns centavos de centavo.${G.me.age < 18 ? ' (A conta ficou no nome de um adulto responsável, claro.)' : ''}`, 'good');
+    B.log(`💰 Seu canal foi MONETIZADO! ${B.freshPick('tu_mon', ['Agora cada visualização vale uns centavos de centavo.', 'A primeira tarde rendeu meia bala.', 'No primeiro anúncio, você viu o próprio vídeo até o fim, para ajudar.', 'Pelas suas contas, onze mil visualizações dão um pão na chapa.', 'O primeiro anunciante vende ração de peixe. O seu canal não tem peixe.', 'Você atualizou a página de ganhos quarenta vezes. Subiu um centavo, e você comemorou o centavo.'])}${G.me.age < 18 ? ' (A conta ficou no nome de um adulto responsável, claro.)' : ''}`, 'good');
     B.memory('Canal monetizado no BoboTube', '💰');
   }
   if (t.monetized) {
@@ -757,7 +757,7 @@ B.on('year', G => {
       B.earn(v); t.earnings += v; // anúncios: renda tributável
       // notícia no primeiro ano e quando muda muito; no resto, linha de cor (como as publis em fame.js)
       const real = v / (G.cpi || 1), novo = !t.adLog || real > t.adLog * 2 || real < t.adLog / 3, c = v >= B.price(5000) ? 'good' : '';
-      const x = () => (c ? B.freshPick('tb_ads', [`📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.`, `📹 ${B.fmt(v)} em anúncios do BoboTube. O que mais passa antes dos seus vídeos é o de um colchão.`, `📹 Entraram ${B.fmt(v)} de anúncios do canal. Ninguém gosta de anúncio até ver esse número.`, `📹 O canal rendeu ${B.fmt(v)} em anúncios. A maior parte veio de um vídeo que você gravou sem vontade.`]) : v >= B.price(400) ? `📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.` : `📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`);
+      const x = () => (c ? B.freshPick('tb_ads', [`📹 O BoboTube te pagou ${B.fmt(v)} em anúncios este ano.`, `📹 ${B.fmt(v)} em anúncios do BoboTube. O que mais passa antes dos seus vídeos é o de um colchão.`, `📹 Entraram ${B.fmt(v)} de anúncios do canal. Ninguém gosta de anúncio até ver esse número.`, `📹 O canal rendeu ${B.fmt(v)} em anúncios. A maior parte veio de um vídeo que você gravou sem vontade.`, `📹 ${B.fmt(v)} de anúncios no ano. Um deles era de um curso para ganhar dinheiro com vídeos.`, `📹 O BoboTube depositou ${B.fmt(v)} de anúncios. Uma parte veio de alguém que dormiu com o seu canal ligado.`, `📹 Anúncios do canal: ${B.fmt(v)} este ano. Você assistiu a um até o fim, em solidariedade.`]) : v >= B.price(400) ? `📹 Seus anúncios renderam ${B.fmt(v)}. Já paga a internet e a conta de luz da ring light.` : `📹 Seus anúncios renderam ${B.fmt(v)}. Dá pra um pastel e um caldo de cana.`);
       if (novo) { t.adLog = Math.max(1, Math.round(real)); B.log(x(), c); } else B.cor({ k: 'anuncio', p: 1, fn: () => ({ t: x(), c }) });
     }
   }

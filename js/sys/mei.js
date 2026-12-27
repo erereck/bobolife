@@ -413,7 +413,15 @@ const resumo = (G, m, fat, luc, das) => {
     `🧾 ${nmS} fechou o ano no aperto: ${R$(fat)} de faturamento e ${R$(luc)} de lucro. Demissão não tem, e décimo terceiro também não.${dT}`,
     `🧾 Balanço do ano: ${R$(fat)} entraram, quase tudo foi embora em ${ctTxt(m)}, e o lucro ficou em ${R$(luc)}.${dT}`,
     `🧾 ${nmS} faturou ${R$(fat)} no ano e deixou ${R$(luc)} de lucro. Você deu um desconto para cada amigo e tem muitos amigos.${dT}`,
-    `🧾 Ano magro de ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro. O caderno de fiado vai bem, obrigado.${dT}`
+    `🧾 Ano magro de ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro. O caderno de fiado vai bem, obrigado.${dT}`,
+    `🧾 ${nmS} teve um ano comprido: ${R$(fat)} faturados e ${R$(luc)} de lucro. Os cartões de visita acabaram antes do dinheiro, porque você deu para todo mundo.${dT}`,
+    `🧾 De ${R$(fat)} faturados com ${nomeQ(m)}, o lucro foi de ${R$(luc)}. Você refez a conta em outra calculadora, por educação.${dT}`,
+    `🧾 O ano de ${nomeQ(m)} coube num envelope: ${R$(fat)} de faturamento, ${R$(luc)} de lucro e um recibo que ninguém sabe do que é.${dT}`,
+    `🧾 ${nmS} faturou ${R$(fat)} e lucrou ${R$(luc)}. O cliente mais fiel é da família e paga com elogio.${dT}`,
+    `🧾 Fim de ano para ${nomeQ(m)}: ${R$(fat)} de faturamento e ${R$(luc)} de lucro. Janeiro pediu para falar com você em particular.${dT}`,
+    `🧾 ${nmS} faturou ${R$(fat)}, e o lucro foi de ${R$(luc)}. Em março entrou só um cliente, para usar o banheiro.${dT}`,
+    `🧾 Pouco movimento em ${nomeQ(m)}: ${R$(fat)} faturados, ${R$(luc)} de lucro. Você arrumou o estoque três vezes, por ordem de tamanho, de cor e de saudade.${dT}`,
+    `🧾 ${R$(luc)} de lucro com ${nomeQ(m)}, em ${R$(fat)} de faturamento. A promoção “leve dois” levou um.${dT}`
   ]), c: 'bad' };
   if (rec && anos >= 3) return { t: fresh('res_rec', [
     `🧾 Melhor ano da história de ${nomeQ(m)}: ${R$(fat)} faturados e ${R$(luc)} de lucro${mo}. Você comemorou com um pastel e uma planilha colorida.${dT}`,
@@ -421,7 +429,11 @@ const resumo = (G, m, fat, luc, das) => {
     `🧾 ${R$(luc)} de lucro com ${nomeQ(m)}, o maior de todos (faturamento de ${R$(fat)}). A clientela cresceu, e o cansaço também.${dT}`,
     `🧾 O maior lucro que ${nomeQ(m)} já deu: ${R$(luc)}, com ${R$(fat)} de faturamento${mo}. Você conferiu de trás para a frente, com medo de ser vírgula.${dT}`,
     `🧾 ${nmS} bateu o próprio recorde: ${R$(fat)} faturados e ${R$(luc)} de lucro. Um cliente antigo disse que “sempre soube”. Ele deve dois meses.${dT}`,
-    `🧾 Ano histórico de ${nomeQ(m)}: faturou ${R$(fat)} e lucrou ${R$(luc)}. Você se deu um aumento e, por hábito, agradeceu.${dT}`
+    `🧾 Ano histórico de ${nomeQ(m)}: faturou ${R$(fat)} e lucrou ${R$(luc)}. Você se deu um aumento e, por hábito, agradeceu.${dT}`,
+    `🧾 Recorde de ${nomeQ(m)}: ${R$(luc)} de lucro, com ${R$(fat)} de faturamento. Você imprimiu o extrato e pendurou na geladeira, na altura dos olhos.${dT}`,
+    `🧾 ${nmS} nunca tinha lucrado tanto: ${R$(luc)}, com ${R$(fat)} faturados${mo}. O gerente do banco passou a acertar o seu nome.${dT}`,
+    `🧾 ${R$(fat)} faturados e ${R$(luc)} de lucro: o melhor ano de ${nomeQ(m)}. Para a família, você contou em números redondos, arredondados para baixo.${dT}`,
+    `🧾 O ano de ${nomeQ(m)} passou por cima de todos os outros: ${R$(luc)} de lucro e ${R$(fat)} de faturamento. Você comprou uma cadeira boa e sentou nela para pensar no próximo.${dT}`
   ]), c: 'good' };
   if (!late && B.chance(0.6)) return null;
   return { t: fresh('res_ok', [
@@ -434,7 +446,18 @@ const resumo = (G, m, fat, luc, das) => {
     `🧾 ${nmS} fechou com ${R$(fat)} de faturamento e ${R$(luc)} de lucro${mo}. A cliente que ia “só dar uma olhada” já tem crediário.${dT}`,
     `🧾 Contas de ${nomeQ(m)}: ${R$(fat)} entraram, ${R$(luc)} ficaram. Você tirou férias numa terça à tarde.${dT}`,
     `🧾 O ano de ${nomeQ(m)} deu ${R$(luc)} de lucro, com ${R$(fat)} de faturamento. Um cliente virou amigo, e um amigo virou devedor.${dT}`,
-    `🧾 ${R$(fat)} faturados, ${R$(luc)} de lucro. ${nmS} segue de pé, e você também, das sete às sete.${dT}`
+    `🧾 ${R$(fat)} faturados, ${R$(luc)} de lucro. ${nmS} segue de pé, e você também, das sete às sete.${dT}`,
+    `🧾 ${nmS} rendeu ${R$(luc)} de lucro, com ${R$(fat)} de faturamento${mo}. Perguntaram se dá para viver disso. Você respondeu que está vivendo.${dT}`,
+    `🧾 Fechamento de ${nomeQ(m)}: ${R$(fat)} faturados e ${R$(luc)} de lucro. A pasta de recibos já precisa de elástico.${dT}`,
+    `🧾 ${R$(luc)} de lucro com ${nomeQ(m)}, em ${R$(fat)} faturados. Em agosto você quase desistiu. Em setembro esqueceu que ia desistir.${dT}`,
+    `🧾 ${nmS} faturou ${R$(fat)} e lucrou ${R$(luc)}. A reunião de diretoria foi no banho, e a decisão saiu por unanimidade.${dT}`,
+    `🧾 Ano normal para ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro${mo}. Três clientes pediram desconto, e um pediu desculpa.${dT}`,
+    `🧾 As contas de ${nomeQ(m)} fecharam em ${R$(luc)} de lucro, com ${R$(fat)} faturados. Fecharam na terceira tentativa, às onze da noite.${dT}`,
+    `🧾 ${nmS}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro. Um cliente mandou foto do resultado para a família, e a família virou cliente.${dT}`,
+    `🧾 ${R$(fat)} faturados com ${nomeQ(m)} e ${R$(luc)} de lucro. O funcionário do mês foi você, outra vez. A foto na parede é a mesma.${dT}`,
+    `🧾 ${nomeQ(m)} deu ${R$(luc)} de lucro no ano, sobre ${R$(fat)}. Você explicou para um parente o que faz. Ele disse “ah, então é isso”, e não era.${dT}`,
+    `🧾 Balanço de ${nomeQ(m)}: ${R$(fat)} de faturamento, ${R$(luc)} de lucro e uma gaveta só de carregador de celular que ninguém veio buscar.${dT}`,
+    `🧾 O ano rendeu ${R$(luc)} de lucro com ${nomeQ(m)} (${R$(fat)} faturados). Um cliente pagou adiantado, e você passou a semana desconfiando.${dT}`
   ]), c: '' };
 };
 
@@ -551,7 +574,7 @@ B.on('year', G => {
   calcAno(G, m);
   // MEI que não paga nem o próprio DAS há três anos, ou dono muito idoso: fecha
   if (m.a === 'entregas' && G.me.age >= 68) { fecha(G, m, `Aos ${G.me.age} anos, você pendurou a bag térmica e deu baixa em ${nomeQ(m)}. As ladeiras da cidade agradecem; os seus joelhos, mais ainda.`); return; }
-  if (m.lo >= 3) { fecha(G, m, `Três anos seguidos sem lucro nem para o DAS: você deu baixa em ${nomeQ(m)}. Às vezes, fechar também é uma decisão de negócio.`); return; }
+  if (m.lo >= 3) { fecha(G, m, fresh('baixa', [`Três anos seguidos sem lucro nem para o DAS: você deu baixa em ${nomeQ(m)}. Às vezes, fechar também é uma decisão de negócio.`, `Depois de três anos sem lucro nem para o DAS, você deu baixa em ${nomeQ(m)}. Levou cinco minutos. Abrir tinha levado vinte.`, `Você deu baixa em ${nomeQ(m)}: três anos sem lucro nem para o DAS. Sobraram duzentos cartões de visita, que viraram lista de compras.`, `Três anos sem lucro nem para o DAS, e você deu baixa em ${nomeQ(m)}. O último cliente perguntou se tinha promoção de encerramento.`, `Fim de ${nomeQ(m)}: foram três anos sem lucro nem para o DAS, e você deu baixa. O CNPJ foi embora sem fazer barulho.`])); return; }
   if (G.me.age >= 88 && B.chance(0.3)) fecha(G, m, `Aos ${G.me.age} anos, você fechou ${nomeQ(m)} e pendurou ${m.a === 'doces' ? 'o avental' : m.a === 'motorista' ? 'a chave do carro' : 'as ferramentas'}. Os clientes ficaram órfãos; você ficou com tempo para a novela.`);
 }, 45);
 B.on('afterYear', G => { try { if (G.mi && !G.dead) maternidade(G); } catch (e) { console.error('mi maternidade', e); } }, 30);

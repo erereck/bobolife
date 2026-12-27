@@ -40,12 +40,13 @@ const elenco = (G, q) => {
 // ==== A LÍNGUA DO MUNDO: o que muda em qualquer texto do jogo, sem mexer em quem escreveu
 const letra = '[^\\p{L}\\d]', palavra = (s, f) => new RegExp(`(^|${letra})(${s})(?=${letra}|$)`, f || 'giu');
 const igual = (a, b) => (a[0] !== a[0].toLowerCase() ? B.cap(b) : b);
-const MASC = { no: 'na', do: 'da', ao: 'à', aos: 'às', num: 'numa', um: 'uma', o: 'a', nos: 'nas', dos: 'das', os: 'as', todo: 'toda', todos: 'todas', neste: 'nesta', nesse: 'nessa', naquele: 'naquela', este: 'esta', esse: 'essa', aquele: 'aquela', 'último': 'última', 'próximo': 'próxima', primeiro: 'primeira', segundo: 'segunda', terceiro: 'terceira', outro: 'outra', pelo: 'pela', meio: 'meia', pelos: 'pelas', uns: 'umas', seus: 'suas', meus: 'minhas', esses: 'essas' };
+const MASC = { no: 'na', do: 'da', ao: 'à', aos: 'às', num: 'numa', um: 'uma', o: 'a', nos: 'nas', dos: 'das', os: 'as', todo: 'toda', todos: 'todas', neste: 'nesta', nesse: 'nessa', naquele: 'naquela', este: 'esta', esse: 'essa', aquele: 'aquela', 'último': 'última', 'próximo': 'próxima', primeiro: 'primeira', segundo: 'segunda', terceiro: 'terceira', outro: 'outra', pelo: 'pela', meio: 'meia', dois: 'duas', pelos: 'pelas', uns: 'umas', seus: 'suas', meus: 'minhas', esses: 'essas', mesmo: 'mesma' };
 const RX = {
-  fim: palavra('fins? de semana'), dia: new RegExp(`(^|${letra})((?:(?:${Object.keys(MASC).join('|')})\\s+)*)(sábado|domingo)(s?)(?=${letra}|$)`, 'giu'), feira: /(terça|quarta|quinta|sexta)(s?)-feira/gi,
+  fim: palavra('(?:fim|fins|final|finais) de semana'), dia: new RegExp(`(^|${letra})((?:(?:${Object.keys(MASC).join('|')})\\s+)*)(sábado|domingo)(s?)(?=${letra}|$)`, 'giu'), feira: /(terça|quarta|quinta|sexta)(s?)-feira/gi,
   os: /(^|[^\p{L}])(os|dos|nos|aos|pelos|uns|seus|meus|esses)(?= -?\d[\d.,]*(?: (?:mil|mi|bi|tri)(?: de)?)? batatas)/giu,
   sos: /(^|[^\p{L}])(às|das|nas|as|e) (terças|quintas|sextas)(?!\p{L})/giu,
-  so: /(^|[^\p{L}])(na|da|de|à|até|toda|nesta|desta|numa|uma|última|próxima|a|é|era|pra|para|desde|chega) (terça|quarta|quinta|sexta)(?=[.,;:!?”)]|$| (?:para sempre|a segunda|do conselho|ele|ela|já|eu|você|de manhã|à noite|à tarde|passada|que vem|veio|e|foi|tem|era)(?![\p{L}]))/giu,
+  so: /(^|[^\p{L}])(na|da|de|à|até|toda|nesta|desta|numa|uma|última|próxima|a|é|era|pra|para|desde|chega) (terça|quarta|quinta|sexta)(?=[.,;:!?”)]|$| (?:para sempre|a segunda|do conselho|ele|ela|já|eu|você|de manhã|à noite|à tarde|passada|seguinte|que vem|e|foi|tem|era)(?![\p{L}]))/giu,
+  ter: /(^|[^\p{L}])(terça)(s?)(?![\p{L}-]| parte)/giu, mais: /(^|[^\p{L}])((?:toda|cada|até|de|desde) )(quarta|quinta|sexta)(?![\p{L}-]| (?:de Cinzas|vez|série|categoria|geração|mão|a (?:segunda|domingo)))/giu, faixa: /(segunda) (a|e|ou) (?:quarta|quinta|sexta)(?![\p{L}-]| (?:vez|série))/giu, as: /(^|[^\p{L}])(às )(quartas|quintas|sextas)(?![\p{L}-]| de final)/giu,
   ini: /(^|[.!?:“"] ?)(Terça|Quarta|Quinta|Sexta)(?=, | é dia| de rodízio| de manhã)/gu,
   real: /(-?)R\$[\s\u00a0]?(-?)(\d+(?:\.\d{3})*)(,\d+)?(?:[\s\u00a0](mil|mi|bi|tri|milhões|milhão|bilhões|bilhão)(?![\p{L}]))?/gu
 };
@@ -58,7 +59,7 @@ const CAO = { latido: 'comentário', latidos: 'comentários', latiu: 'falou', la
 const LINGUA = {
   batata: t => (/R\$|rea[li]|centavo|batatas/.test(t) ? t.replace(RX.real, batatas).replace(/R\$/g, 'batatas').replace(/(dois|(\p{L}+)entos) reais/gu, (m, a, b) => (b ? b + 'entas' : 'duas') + ' batatas').replace(/(\d|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|[cq]u?atorze|quinze|vinte|enta|trinta|cem|mil|milh(?:ões|ão) de|em) reais(?!\p{L})/gu, '$1 batatas').replace(/(um|cada) real(?![\p{L}])/gu, (m, a) => (a === 'um' ? 'uma' : a) + ' batata').replace(/(um )?centavo(s?)(?![\p{L}])/gu, (m, a, b) => (a ? 'uma ' : '') + 'casca' + b).replace(RX.os, (m, a, b) => a + igual(b, MASC[b.toLowerCase()])).replace(' batatas dobradinho ', ' batatas, uma por uma, ') : t),
   cachorro: t => (/lat/i.test(t) ? t.replace(CAORX, (m, a, b) => a + igual(b, CAO[b.toLowerCase()])) : t),
-  segunda: t => (/domingo|sábado|feira|terça|quarta|quinta|sexta|de semana/i.test(t) ? t.replace(RX.fim, (m, a, b) => a + (/^f?ins/i.test(b) ? 'domingos' : igual(b, 'domingo'))).replace(RX.dia, (m, a, pre, b, s) => { const x = pre.replace(/\S+/g, w => igual(w, MASC[w.toLowerCase()] || w)); return a + x + (pre ? 'segunda' : igual(b, 'segunda')) + s; }).replace(RX.feira, (m, b, s) => igual(b, 'segunda') + s + '-feira').replace(RX.so, '$1$2 segunda').replace(RX.sos, '$1$2 segundas').replace(RX.ini, '$1Segunda').replace(/(segundas?) (inteir|comprid|seguid|retrasad|perdid|corrid|chei|bonit)o(?=s?(?!\p{L}))/gu, '$1 $2a') : t),
+  segunda: t => (/domingo|sábado|feira|terça|quarta|quinta|sexta|de semana/i.test(t) ? t.replace(RX.fim, (m, a, b) => a + (/^f?ins/i.test(b) ? 'domingos' : igual(b, 'domingo'))).replace(RX.dia, (m, a, pre, b, s) => { const x = pre.replace(/\S+/g, w => igual(w, MASC[w.toLowerCase()] || w)); return a + x + (pre ? 'segunda' : igual(b, 'segunda')) + s; }).replace(RX.feira, (m, b, s) => igual(b, 'segunda') + s + '-feira').replace(RX.so, '$1$2 segunda').replace(RX.sos, '$1$2 segundas').replace(RX.ini, '$1Segunda').replace(RX.ter, (m, a, b, s) => a + igual(b, 'segunda') + s).replace(RX.mais, '$1$2segunda').replace(RX.as, '$1$2segundas').replace(RX.faixa, '$1 $2 segunda').replace(/(segundas?) (inteir|comprid|seguid|retrasad|perdid|corrid|chei|bonit|prolongad|passad|sossegad|tranquil|épic)o(?=s?(?!\p{L}))/giu, '$1 $2a') : t),
   silencio: t => t.replace(/em silêncio(?! \()(?=[.,;!?])/, () => 'em silêncio (' + ['meia tarifa', 'no débito', 'com nota', 'parcelado', 'por conta da casa'][Math.floor(hash(t) * 5)] + ')')
 };
 const fala = t => { const f = typeof t === 'string' && B.G && B.G.mt && LINGUA[B.G.mt.k]; return f && !LIVRE.has(t) ? f(t) : t; };
@@ -74,7 +75,7 @@ const veste = d => { if (!d || !em() || /^mt_/.test(d.ev || '')) return d; d = t
 
 // ==== A OPÇÃO A MAIS num popup que já existia. No mundo sem mentira, a opção de mentir continua lá: só não sai
 const RISCO = /roub|furt|assalt|trapace|\btrair|suborn|fugir|apost|golpe|brig|soco|xing|vinga|invadir|esconder|tudo no|dívida|empréstimo|largar tudo|caso com|bater|demiss|divórc|separar|terminar|casar|noiv|adot|filho|mudar de/i;
-const MENTE = /\bment[ie]|\bfing[ie]|\binventar (uma desculpa|que|uma? namor)|dizer que (está tudo|adorou|amou|não foi)|elogiar mesmo|sorrir amarelo|dar uma desculpa|jurar que não/i, PESA = /morr|falec|velóri|enterr|câncer|hospital|aborto|luto|diagnós/i;
+const MENTE = /\bment[ie]|\bfing[ie]|\binventar (uma desculpa|que|uma? namor|um dentista|um compromisso|uma dor|uma viagem|uma profissão|outra|tudo)|^culpar\b|^negar( tudo| até| com sorriso|$)|^confirmar tudo|dizer que (está tudo|adorou|amou|não foi|não lembra|tem compromisso|estava de saída|a casa está|a câmera|foi outra|o cachorro comeu)|elogiar mesmo|sorrir amarelo|dar uma desculpa|jurar que não/i, PESA = /morr|falec|velóri|enterr|câncer|hospital|aborto|luto|diagnós/i;
 const limpo = t => String(t).replace(/\s*\([^)]*\)\s*$/, '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D“”"]/gu, '').replace(/[.!…\s]+$/, '').trim();
 const cola = (pre, r) => { const y = typeof r === 'string' ? { t: r } : r || {}; return Object.assign({}, y, { t: livre(pre + (y.t ? ' ' + fala(y.t) : '')) }, y.html ? { html: `<p>${esc(pre)}</p>${y.html}` } : {}); };
 const aperta = (h, pre) => { const r = h.fx ? h.fx() : null; return r && r.then ? r.then(x => cola(pre, x)) : cola(pre, r); };
@@ -106,7 +107,7 @@ const MARCO = {
 };
 const linha = (G, t) => {
   const w = de(G), m = G.mt, u = m.u; t = fala(t);
-  for (const k in w.li) { const n = u[k] || 0, L = w.li[k], r = n < L.length && MARCO[k] && MARCO[k].exec(t); if (!r || (n && G.year - (u[k + '_'] || 0) < 3)) continue; u[k] = n + 1; if (L.length > 1) u[k + '_'] = G.year; return livre(r[0] + ' ' + T(L[n])); }
+  for (const k in w.li) { const n = u[k] || 0, L = w.li[k], r = n < L.length && MARCO[k] && MARCO[k].exec(t); if (!r || (n && G.year - (u[k + '_'] || 0) < 3)) continue; u[k] = n + 1; if (L.length > 1) u[k + '_'] = G.year; return livre(r[0] + ' ' + (/^Nasceram/.test(r[0]) ? T(L[n]).replace(/^O bebê conferiu o berço, a papelada e a sua cara\. Aprovou/, 'A dupla conferiu o berço, a papelada e a sua cara. Aprovou') : T(L[n]))); }
   return t;
 };
 const log0 = B.log;
@@ -121,7 +122,8 @@ const fmt0 = B.fmt; B.fmt = function () { const s = fmt0.apply(this, arguments);
 
 // ==== TODO MUNDO É DANI: o nome nasce assim, em qualquer pacote que batize alguém
 const nome0 = B.firstName;
-B.firstName = function (g) { const n = nome0.apply(this, arguments); return em('nome') ? 'Dani ' + dito(MT.AP[B.rand(0, MT.AP.length - 1)], g) : n; };
+B.firstName = function (g) { const n = nome0.apply(this, arguments); return em('nome') ? soUm(g, B.rand(0, MT.AP.length - 1)) : n; };
+const soUm = (g, i) => { for (let k = 0; k < MT.AP.length; k++) { const n = 'Dani ' + dito(MT.AP[(i + k) % MT.AP.length], g); if (!B.G || !B.G.npcs || !B.G.npcs.some(p => p.first === n)) return n; } return 'Dani ' + dito(MT.AP[i], g); }; // apelido repetido na mesma vida confunde
 const dito = (s, g) => s.replace(/\[([^\]/]*)\/([^\]]*)\]/, (_, a, b) => (g === 'f' ? b : a));
 const cartorio = G => { for (const p of G.npcs) if (p.rel !== 'pet' && p.first && !/^Dani(?![\p{L}])/u.test(p.first)) B.renameNpc(p, 'Dani ' + p.first); };
 // o que a cidade diria de você, pelo que você fez de verdade

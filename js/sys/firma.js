@@ -379,7 +379,7 @@ const ARC = {
     { e: 7, f: (G, x) => { guarda(G, 'rodinha'); return { c: 'good', t: frase('rod3', [`A rodinha da sua cadeira saiu na sua mão. Veio gente de outro setor ver. Alguém sugeriu um minuto de silêncio e alguém, de fato, fez.`]) }; } }
   ] },
 
-  apelido: { w: x => x.W.k !== 'aut', n: 2, d: (G, x) => ({ i: B.pick(APEL.map((a, i) => i).filter(i => !APEL[i][3] || APEL[i][3].includes(x.W.k))) }), p: [
+  apelido: { w: x => x.W.k !== 'aut' && !B.sys.emprego.aut(x.G), n: 2, d: (G, x) => ({ i: B.pick(APEL.map((a, i) => i).filter(i => !APEL[i][3] || APEL[i][3].includes(x.W.k))) }), p: [
     { f: (G, x, d) => { const a = APEL[d.i]; st(G).ap = d.i; return a[2](x); } },
     { e: 4, f: (G, x, d) => { const a = APEL[d.i], n = B.g(a[0], a[1]); return frase('ape1', [
       `Telefonaram pedindo para falar com ${G.me.first}. Responderam que não tinha ninguém com esse nome. Meia hora depois lembraram que era você, ${n}.`,
@@ -401,7 +401,7 @@ const ARC = {
       `O grupo da equipe fez uma enquete para decidir a pizza. Deu empate. Faz dois meses e ninguém comeu.`]) }
   ] },
 
-  cafe: { w: x => !['aut', 'coz', 'rua', 'palco'].includes(x.W.k), n: 1, d: G => alguem(G, B.chance(0.7) ? 'f' : 'm'), p: [
+  cafe: { w: x => !['aut', 'coz', 'rua', 'palco'].includes(x.W.k) && !B.sys.emprego.aut(x.G), n: 1, d: G => alguem(G, B.chance(0.7) ? 'f' : 'm'), p: [
     { f: (G, x, d) => frase('caf0', [
       `Quem faz o café ${x.daf} é ${DON(d)}, há dezenove anos. Sabe como cada um toma. No seu segundo mês, o seu já vinha certo.`,
       `${DON(d)}, do café, chamou você de “filh${x.o}” na frente ${x.dch}. Foi a sua primeira promoção de verdade.`]) },
@@ -693,7 +693,7 @@ const degrauFG = G => {
     `O FGTS passou de ${n}. Você abriu o aplicativo, olhou e fechou, como quem confere uma criança dormindo.`,
     `${n} de FGTS. Está no seu nome e mora na casa de outra pessoa.`,
     `O seu FGTS passou de ${n}. Só dá para pegar se te mandarem embora, e a chefia também sabe disso.`,
-    `Alguém perguntou no almoço quanto cada um tinha de FGTS. Você disse “passou de ${n}”, e a conversa mudou para futebol.`]) }); }
+    `Alguém perguntou no almoço quanto cada um tinha de FGTS. Você disse “passou de ${n}”, e a conversa mudou para futebol.`, `O FGTS chegou a ${n}. É um dinheiro que só abraça quem vai embora.`, `${n} de FGTS. Você contou em casa, e cada um já tinha gastado de um jeito.`, `O extrato do FGTS mostrou ${n}. No ano, rendeu uma coxinha e meia.`, `O seu FGTS passou de ${n}. Você pensou em casa própria. A casa própria estava pensando em outra pessoa.`]) }); }
   s.f0 = 1;
 };
 const CABE = [
@@ -1100,7 +1100,7 @@ const apagaLinhas = G => { for (const b of G.log.slice(-60)) for (const it of b.
 // modo: apos (aposentadoria) · sj (mandaram embora) · saiu
 const fecha = (G, modo) => {
   const s = st(G); if (!s.s) return false;
-  const u = { id: s.id, co: s.co || LG.esc.af, y0: s.y0, y1: s.y1 || G.year, a0: s.a0, ob: s.ob.slice(), bi: s.bi || 0, m: modo }, n = u.y1 - u.y0;
+  const u = { id: s.id, co: s.co || LG.esc.af, y0: s.y0, y1: G.year, a0: s.a0, ob: s.ob.slice(), bi: s.bi || 0, m: modo }, n = u.y1 - u.y0;
   s.s = null; s.ob = []; s.ar = {}; s.u = []; delete s.q;
   if (n >= 1) { s.cf.push({ a: u.co[0], n: u.co[1], id: u.id, y0: u.y0, y1: u.y1, o: s.cc || '' }); s.cf = s.cf.slice(-12); }
   if (s.ap != null) { u.ap = s.ap; delete s.ap; }

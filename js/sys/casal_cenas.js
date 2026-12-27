@@ -69,7 +69,7 @@ cena('kx_longe', { w: 3, icon: '🚌', title: 'Nove horas daqui',
     ['“Faz o que você achar melhor.”', (G, x) => { marca(x, 'longe', 2); B.bond(x.p, -5); return 'Você disse como quem abre uma porta. %N ouviu como quem ouve uma porta fechando. Recusou a vaga e não contou por quê.'; }]
   ] });
 RET.longe = { ic: '🚌', h: 'O trabalho a nove horas', s: ['%N foi, e voltou', '%N ficou', '“Faz o que você achar melhor”'], r: [
-  { d: 2, t: 'Acabaram os dois anos longe. %N voltou com três caixas e o costume de dormir atravessad{o|a}.', c: 'good', fx: (G, p) => { B.bond(p, 6); S('hap', 5); } },
+  { d: 2, u: 1, t: (G, p, c) => (G.year - c.e.longe[0] > 2 ? `Os dois anos longe viraram ${G.year - c.e.longe[0]}.` : 'Acabaram os dois anos longe.') + ' %N voltou com três caixas e o costume de dormir atravessad{o|a}.', c: 'good', fx: (G, p) => { B.bond(p, 6); S('hap', 5); } },
   { d: 7, t: 'Saiu no jornal uma foto de quem ficou com aquela vaga de %N. {Ele|Ela} leu até o fim, dobrou o jornal em quatro e foi fazer café. Fez para <os dois|as duas>.' },
   { d: 8, t: 'Numa fila de banco, do nada, %N contou: naquele ano da vaga, só queria que você tivesse dito “fica”. A fila andou.', fx: (G, p) => B.bond(p, 6) }
 ] };
@@ -91,7 +91,7 @@ RET.silencio = { ic: '🤐', h: 'O mês calado', s: ['Acabou às duas da manhã'
 const saiuHa = (G, k) => (k.kd && typeof k.kd.saiu === 'number' ? G.year - k.kd.saiu : k.age - 18);
 cena('kx_ninho', { w: 7, icon: '🍚', title: 'Arroz demais',
   acha: comPar((G, p, c) => { if (feita(G, 'ninho') || B.kids().some(k => !k.rlMoved && !k.away)) return null; const L = B.kids().filter(k => k.rlMoved && k.age >= 18 && k.age <= 34 && saiuHa(G, k) <= 3); return L.length ? { k: L[0] } : null; }),
-  text: 'Primeiro jantar depois que %K saiu de casa. Fizeram arroz para a conta antiga. Sobrou arroz, sobrou cadeira, e o assunto acabou antes da salada.',
+  text: 'Desde que %K saiu de casa, vocês fazem arroz para a conta antiga. Hoje sobrou arroz, sobrou cadeira, e o assunto acabou antes da salada.',
   op: [
     ['Perguntar a %N como foi o dia', (G, x) => { marca(x, 'ninho', 0); B.bond(x.p, 9); S('hap', 5); return bom('%N levou um susto. Contou do dia, depois da semana, depois de uma coisa de muitos anos atrás. O arroz esfriou, e vocês comeram frio.'); }],
     ['Ligar para %K', (G, x) => { marca(x, 'ninho', 1); B.bond(x.k, 6); S('hap', 3); return '%K atendeu no meio da rua: “aconteceu alguma coisa?” Vocês disseram que não, ao mesmo tempo, e ficaram ouvindo a rua no viva-voz.'; }],
@@ -108,12 +108,12 @@ cena('kx_envelope', { w: 2.5, icon: '✉️', title: 'Atrás da farinha',
   text: () => `Atrás da lata de farinha tem um envelope com ${R$(P(640))}. A letra é de %N: “não mexer”. Você só estava procurando a farinha.`,
   op: [
     ['Perguntar o que é', (G, x) => { marca(x, 'env', 0); return '“É para uma emergência”, disse %N. Você perguntou qual. “Se eu soubesse, não era emergência.” No dia seguinte o envelope tinha mudado de lata.'; }],
-    [() => `Pôr mais ${R$(P(50))} e não dizer nada`, (G, x) => { marca(x, 'env', 1); B.money(-P(50)); S('karma', 2); S('hap', 2); return 'Você pôs uma nota no meio das outras. Depois fez um bolo, para explicar a farinha.'; }, () => B.cash() >= P(50)],
+    [() => `Pôr mais ${R$(P(50))} e não dizer nada`, (G, x) => { marca(x, 'env', 1); reg(B.G, x.p.id).e.env[3] = P(50); B.money(-P(50)); S('karma', 2); S('hap', 2); return 'Você pôs uma nota no meio das outras. Depois fez um bolo, para explicar a farinha.'; }, () => B.cash() >= P(50)],
     ['Contar tudo e pôr no lugar', (G, x) => { marca(x, 'env', 2); S('hap', -2); return 'Você contou duas vezes. No dia seguinte o envelope estava do outro lado da lata. %N também conta.'; }]
   ] });
 cena('kx_envelope2', { w: 6, icon: '✉️', title: 'O envelope na mesa',
   acha: comPar((G, p, c) => { const e = c.e && c.e.env; return e && !e[2] && G.year - e[0] >= 6 ? { v: e[1] } : null; }),
-  text: (G, x) => { const e = reg(G, x.p.id).e.env; return `%N pôs na mesa o envelope da lata de farinha. “Era para eu ir embora”, disse. “Comecei em ${e[0] - 1}. A vontade passou e ficou o costume de guardar.”${x.v === 1 ? ` Franziu a testa. “Só que tem ${R$(P(50))} a mais.”` : ''}`; },
+  text: (G, x) => { const e = reg(G, x.p.id).e.env; return `%N pôs na mesa o envelope da lata de farinha. “Era para eu ir embora”, disse. “Comecei em ${e[0] - 1}. A vontade passou e ficou o costume de guardar.”${x.v === 1 ? ` Franziu a testa. “Só que tem ${R$(e[3] || P(50))} a mais.”` : ''}`; },
   op: [
     ['Perguntar quando a vontade passou', (G, x) => { fecha(G, x, 'env'); B.bond(x.p, 12); S('hap', 6); B.memory(`Soube para que era o envelope de ${B.first(x.p)}`, '✉️', x.p.id); return bom('%N pensou. “Numa quinta. Você chegou com o guarda-chuva virado do avesso e disse boa tarde para o sofá.” Você não se lembra de nada disso.'); }],
     ['“Esse a mais é meu.”', (G, x) => { fecha(G, x, 'env'); B.bond(x.p, 14); S('hap', 8); B.memory(`Contou de quem era a nota a mais no envelope`, '✉️', x.p.id); return bom('“Você estava me ajudando a ir embora?” “Eu estava explicando a farinha.” Vocês riram até alguém precisar sentar.'); }, (G, x) => x.v === 1],
@@ -125,7 +125,7 @@ const ENV = { d: 17, t: 'Você perguntou do envelope da lata de farinha. “Era 
 RET.env = { ic: '✉️', h: 'O envelope atrás da farinha', s: ['“É para uma emergência”', 'Tinha uma nota a mais', 'Contado duas vezes'], r: [ENV, ENV, ENV] };
 
 cena('kx_tentacao', { w: 2.5, icon: '😄', title: 'Alguém ri das suas piadas',
-  acha: comPar((G, p, c) => anosDe(G, c) >= 3 && !!G.job && G.me.age >= 25 && G.me.age <= 60 && !feita(G, 'tent')),
+  acha: comPar((G, p, c) => anosDe(G, c) >= 3 && !!G.job && !G.job.cx && !(B.sys.emprego && B.sys.emprego.aut && B.sys.emprego.aut(G)) && G.me.age >= 25 && G.me.age <= 60 && !feita(G, 'tent')),
   text: 'Chegou uma pessoa nova no trabalho, e ela ri das suas piadas. Das ruins também. Hoje perguntou se você almoça sempre sozinh[o|a].',
   op: [
     ['Dizer que às sextas almoça com %N', (G, x) => { marca(x, 'tent', 0); B.bond(x.p, 8); S('hap', 4); return bom('Não era verdade. Você ligou para %N, e na sexta passou a ser.'); }],
@@ -294,7 +294,7 @@ KX.separado = G => {
   if (e && d >= 1 && d < 4) return { ja: 1, cl: 'good', fn: () => { e.kx.f = 1; return X('Você se separou de %N. %K avisou que não se separou de ninguém e que vem no domingo.', e); } };
   if (s.dv === 1 && !s.dr && vivo && d >= 5) return { ja: 1, fn: () => { s.dr = 1; B.bond(p, 5); return X('%N mandou uma foto sem legenda: %O, em uso, noutra casa.'); } };
   const cs = c.b && vivo && !s.ca && B.kids().find(q => q.married && !(s.mk || []).includes(q.id) && q.age >= 18);
-  if (cs) return { ja: 1, cl: 'good', fn: () => { s.ca = 1; B.bond(p, 6); return X('No casamento de %K, puseram você e %N na mesma mesa. Vocês brigaram por causa %D até o bolo. %K disse que foi o melhor presente.', cs); } };
+  if (cs) return { ja: 1, cl: 'good', fn: () => { s.ca = 1; B.bond(p, 6); return X('Chegou o vídeo do casamento de %K. Tinham posto você e %N na mesma mesa, e vocês brigaram por causa %D até o bolo. %K disse que foi o melhor presente.', cs); } };
   const gr = !s.lm && s.g && d >= 5 && (s.k || []).map(id => B.npc(id)).find(q => q && q.alive && q.age >= 20 && (q.bond ?? 50) >= 25);
   if (gr && folga >= 2) return { ja: 1, fn: () => { s.lm = 1; return X(LEMBRA[s.g], gr); } };
   if (k && s.g && (s.dd | 0) < 2 && G.year - (s.dq || s.gy || s.y) >= 2 && B.chance(0.5)) return { ja: folga >= 3, fn: () => { const i = s.dd | 0; s.dd = i + 1; s.dq = G.year; return X(DIA[s.g][i], k); } };

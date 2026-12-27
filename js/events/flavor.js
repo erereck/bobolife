@@ -96,7 +96,7 @@ const low = t => (t && t.length > 1 && t[1] === t[1].toLowerCase()) ? t[0].toLow
 const R = v => B.fmt(B.price(v));
 const mae = () => B.npcs('mae').find(p => !p.away) || null;
 const pai = () => B.npcs('pai').find(p => !p.away) || null;
-const umPai = () => B.pick(B.parents().filter(p => !p.away)) || null;
+const umPai = casa => B.pick(B.parents().filter(p => !p.away && !(casa && B.outraCasa(p)))) || null;
 const avo = () => B.pick(B.npcs('avo')) || null;
 const chefe = () => B.npcs('chefe')[0] || null;
 const colega = () => B.pick(B.npcs('colega')) || null;
@@ -552,10 +552,10 @@ grp({ id: 'pet', min: 3, max: 120, p: 0.06, cd: 3, icon: '🐾', cond: () => B.n
 grp({ id: 'casa', min: 18, max: 110, p: 0.06, cd: 3, icon: '🏠', cond: G => moraComPais(G) || moraSozinho(G) || !!G.home || !!G.rent,
   lines: [
     c => { const G = B.G, m = mae(); return moraComPais(G) && m && `Sua mãe entrou no seu quarto sem bater pela 300ª vez. Você tem ${c.a} anos.`; },
-    () => { const G = B.G, p = umPai(); return moraComPais(G) && p && `Você chegou tarde e encontrou ${gp(p, 'seu pai', 'sua mãe')} acordad${op(p)} na sala, "só vendo TV". Era vigilância.`; },
+    () => { const G = B.G, p = umPai(1); return moraComPais(G) && p && `Você chegou tarde e encontrou ${gp(p, 'seu pai', 'sua mãe')} acordad${op(p)} na sala, "só vendo TV". Era vigilância.`; },
     c => moraComPais(B.G) && `Você levou bronca por deixar a luz do banheiro acesa. Aos ${c.a} anos.`,
     () => moraComPais(B.G) && 'Em casa ainda gritam "a comida tá na mesa!", e você ainda responde "já vou!" e demora vinte minutos.',
-    () => { const p = umPai(); return moraComPais(B.G) && p && B.hasJob() && `Você tentou explicar para ${gp(p, 'seu pai', 'sua mãe')} que trabalho também cansa. ${Ele(p)} pediu para você estender a roupa "já que está aí parad${o()}".`; },
+    () => { const p = umPai(1); return moraComPais(B.G) && p && B.hasJob() && `Você tentou explicar para ${gp(p, 'seu pai', 'sua mãe')} que trabalho também cansa. ${Ele(p)} pediu para você estender a roupa "já que está aí parad${o()}".`; },
     () => moraSozinho(B.G) && 'Você conversa em voz alta com a geladeira. Ela não responde, mas escuta.',
     () => moraSozinho(B.G) && 'Você jantou em pé na frente da pia. Liberdade é isso.',
     () => moraSozinho(B.G) && 'Você desentupiu a pia sozinh' + o() + ' com um vídeo da internet e muita coragem. Comemorou como final de campeonato.',

@@ -312,7 +312,13 @@ const L = {
       x => `🏆 Deu ${x.T}! O gol do título foi do reserva do reserva, um rapaz que nem tinha foto no álbum. Você colou uma, desenhada.`,
       x => `🏆 O ${x.T} é campeão ${x.lgC}. Você viu o jogo de pé, atrás do sofá, porque foi assim que o time ganhou da outra vez.`,
       x => `🏆 Título do ${x.T}! No desfile, ${x.M} caiu do trio elétrico, levantou e foi mais aplaudid${x.mg} que o artilheiro.`,
-      x => `🏆 O ${x.T} ganhou ${x.lgO}. Um senhor na sua frente enxugava o rosto com a camisa, com um radinho desligado na mão. Vocês não se conheciam. Agora se conhecem.`
+      x => `🏆 O ${x.T} ganhou ${x.lgO}. Um senhor na sua frente enxugava o rosto com a camisa, com um radinho desligado na mão. Vocês não se conheciam. Agora se conhecem.`,
+      x => `🏆 O ${x.T} é campeão ${x.lgC}! Às seis da manhã alguém ainda buzinava na sua rua, uma buzina só, já sem muita convicção.`,
+      x => `🏆 Campeão! O ${x.T} levou ${x.lgO}, e você ligou para um conhecido que torce pro ${x.R} só para respirar no telefone.`,
+      x => `🏆 O ${x.T} é campeão ${x.lgC}! O juiz apitou, e você ficou sem saber o que fazer com as mãos. Aplaudiu a geladeira.`,
+      x => `🏆 O ${x.T} é campeão ${x.lgC}! No desfile, o caminhão errou a rua e passou na sua. Você acenou de roupão.`,
+      x => `🏆 Título do ${x.T}! Você saiu para comprar pão com a camisa e levou uma hora e meia, de tanto abraço.`,
+      x => `🏆 O ${x.T} ganhou ${x.lgO}. O narrador gritou tanto que o fim do grito saiu na rádio do dia seguinte.`
     ],
     kid: [
       x => `🏆 O ${x.T} foi campeão! ${x.by ? cap(x.byq) + ' te pôs nos ombros' : 'Te puseram nos ombros'} pra ver a festa na rua e você ganhou um picolé da cor do time. Melhor dia da vida.`,
@@ -344,11 +350,20 @@ const L = {
       x => `🏆 O ${x.T} ganhou a ${x.cpN} depois de levar uma surra no primeiro jogo. Você tinha dito “acabou”. Tem áudio.`,
       x => `🏆 ${x.cpN} é do ${x.T}! A torcida invadiu o gramado e levou um pedaço de grama cada um. O seu está num copo, na janela.`,
       x => `🏆 O ${x.T} é campeão da ${x.cpN}. O técnico foi carregado, o presidente foi molhado, e o roupeiro pediu para devolverem as camisas.`,
-      x => `🏆 Final da ${x.cpN}: ${x.T} campeão com gol olímpico. O batedor disse que foi de propósito. Repetiu tanto que virou verdade.`
+      x => `🏆 Final da ${x.cpN}: ${x.T} campeão com gol olímpico. O batedor disse que foi de propósito. Repetiu tanto que virou verdade.`,
+      x => `🏆 O ${x.T} ganhou a ${x.cpN} nos pênaltis. Você viu as cobranças pelo reflexo do micro-ondas, porque de frente dava azar.`,
+      x => `🏆 ${x.cpN} para o ${x.T}! O gol saiu enquanto você abria a porta para a pizza. O entregador viu. Você, não.`,
+      x => `🏆 Deu ${x.T} na ${x.cpN}. O capitão ergueu a taça com tanta força que a tampa caiu na arquibancada. Devolveram no dia seguinte, lavada.`,
+      x => `🏆 O ${x.T} é campeão da ${x.cpN}! Você usou a mesma meia em todos os jogos. Ela se aposentou com honras, em saco fechado.`,
+      x => `🏆 O ${x.T} ganhou a ${x.cpN} com o terceiro goleiro, que também dirige o ônibus do time. Ele voltou dirigindo, com a medalha no retrovisor.`,
+      x => `🏆 O ${x.T} é campeão da ${x.cpN}. O gol foi feio, de canela, em impedimento de meio dedo. Você já viu dezenove vezes.`
     ],
     kid: [
       x => `🏆 O ${x.T} ganhou a ${x.cpN}! Você ganhou uma camisa nova de presente e não tirou nem pra tomar banho.`,
-      x => `🏆 O ${x.T} foi campeão da ${x.cpN}. Você assistiu à final ao lado ${x.by ? x.bydq : 'da família'} e dormiu antes dos pênaltis. Te contaram tudo no café da manhã.`
+      x => `🏆 O ${x.T} foi campeão da ${x.cpN}. Você assistiu à final ao lado ${x.by ? x.bydq : 'da família'} e dormiu antes dos pênaltis. Te contaram tudo no café da manhã.`,
+      x => `🏆 O ${x.T} ganhou a ${x.cpN}! Você correu em volta da mesa até alguém pôr a mesa.`,
+      x => `🏆 ${x.cpN} para o ${x.T}! Você fez uma taça de papel-alumínio e dormiu com ela. De manhã era uma bola.`,
+      x => `🏆 O ${x.T} é campeão da ${x.cpN}! Deixaram você gritar na janela. Você gritou o seu próprio nome.`
     ] },
   reb: { c: 'bad', core: x => `o ${x.T} foi rebaixado pra ${x.dn}`,
     full: [
@@ -362,7 +377,12 @@ const L = {
       x => `🕯️ Queda do ${x.T}: a calculadora dizia que dava, a tabela dizia que dava, o time disse que não. ${x.dn}, lá vamos nós.`,
       x => `🕯️ O ${x.T} foi rebaixado. O ônibus do time voltou de noite, sem escolta, e parou em todos os sinais.`,
       x => `🕯️ O ${x.T} caiu. No último jogo, o placar do ${x.st} queimou no segundo gol e ficou assim, por piedade.`,
-      x => `🕯️ ${x.T} na ${x.dn}. Um torcedor do ${x.R} mandou uma coroa de flores. Você agradeceu: as flores eram boas.`
+      x => `🕯️ ${x.T} na ${x.dn}. Um torcedor do ${x.R} mandou uma coroa de flores. Você agradeceu: as flores eram boas.`,
+      x => `🕯️ O ${x.T} caiu pra ${x.dn}. A loja do clube pôs a camisa em promoção, e você comprou duas.`,
+      x => `🕯️ O ${x.T} foi rebaixado. Precisava vencer e não chutou a gol. O goleiro do outro time deu entrevista de cabelo penteado.`,
+      x => `🕯️ Rebaixamento do ${x.T}. O placar mostrou o resultado por mais uma hora, para o caso de alguém não ter acreditado.`,
+      x => `🕯️ O ${x.T} caiu pra ${x.dn}. No bar, trocaram de canal sem ninguém pedir. Passava um documentário sobre pinguins. Ajudou.`,
+      x => `🕯️ O ${x.T} foi rebaixado. O mascote saiu de campo com a cabeça debaixo do braço.`
     ],
     kid: [
       x => `🕯️ O ${x.T} caiu pra ${x.dn}. Você não entendeu muito bem, mas ${x.by ? x.byq : 'a parentada toda'} passou o domingo olhando pro nada e a TV ficou proibida até segunda.`,
@@ -383,7 +403,13 @@ const L = {
       x => `🎉 O ${x.T} garantiu o acesso com um empate feio, na chuva, fora de casa. Você nunca viu jogo tão bonito.`,
       x => `🎉 O ${x.T} é da ${x.dn} de novo! O ônibus do time parou no posto da entrada da cidade e não conseguiu mais sair, de tanta gente.`,
       x => `🎉 O ${x.T} subiu pra ${x.dn}! O estatuto da festa previa meia hora de buzina. Foram nove.`,
-      x => `🎉 Acesso! O ${x.T} volta pra ${x.dn}, e quem tinha guardado a camisa no fundo do armário jura que nunca guardou.`
+      x => `🎉 Acesso! O ${x.T} volta pra ${x.dn}, e quem tinha guardado a camisa no fundo do armário jura que nunca guardou.`,
+      x => `🎉 O ${x.T} subiu pra ${x.dn}! O goleiro pulou o alambrado para abraçar a mãe, e ela perguntou se ele tinha almoçado.`,
+      x => `🎉 Acesso do ${x.T}! O alto-falante do ${x.st} tocou o hino onze vezes, porque o botão enguiçou. Ninguém quis consertar.`,
+      x => `🎉 O ${x.T} está na ${x.dn}. Você já olhou a tabela do ano que vem e escolheu em quais jogos vai ficar doente.`,
+      x => `🎉 Subiu! O presidente do ${x.T} prometeu entrar no gramado de costas. Entrou, de costas, e caiu no fosso. Está bem e na ${x.dn}.`,
+      x => `🎉 O ${x.T} subiu! No ônibus da volta cabiam quarenta. Desceram cento e doze, contando um bumbo.`,
+      x => `🎉 Acesso do ${x.T} pra ${x.dn}! O massagista chorou, o médico chorou, e o massagista teve que atender o médico.`
     ],
     kid: [x => `🎉 O ${x.T} subiu de divisão! Você não sabia que time podia subir, mas pulou junto com todo mundo.`,
       x => `🎉 O ${x.T} subiu outra vez pra ${x.dn}! Você desenhou uma escada com o escudo no último degrau e colaram na geladeira.`,
@@ -396,7 +422,10 @@ const L = {
       () => '🥈 Vice-campeão. "Ano que vem é nosso", você disse, como diz todo ano.',
       x => `🥈 O ${x.T} foi vice ${x.lgC}. Já tinham impresso as faixas. O tio da banca vendeu tudo por metade do preço, e você comprou uma.`,
       x => `🥈 Segundo lugar para o ${x.T}, no saldo de gols. Você refez a conta três vezes, a última com a calculadora do vizinho.`,
-      x => `🥈 O ${x.T} foi vice, e o discurso do capitão foi mais bonito que o do campeão. Taça não deram.`
+      x => `🥈 O ${x.T} foi vice, e o discurso do capitão foi mais bonito que o do campeão. Taça não deram.`,
+      x => `🥈 O ${x.T} foi vice ${x.lgC}. Fizeram o pôster mesmo assim, com a palavra “quase” em letra pequena.`,
+      x => `🥈 Vice. O ${x.T} perdeu o título no último minuto, e você ficou sentad${x.o} até começar o programa de culinária. Aprendeu um risoto.`,
+      x => `🥈 O ${x.T} ficou com o segundo lugar. O ônibus aberto já estava alugado, e desfilou vazio, para não perder o sinal.`
     ],
     kid: [x => `🥈 O ${x.T} ficou em segundo. Explicaram que o segundo lugar é muito bom, com cara de quem não acha.`,
       x => `🥈 O ${x.T} foi vice. Você perguntou se dava para jogar de novo. Era a pergunta que todo mundo queria fazer.`,
@@ -409,7 +438,9 @@ const L = {
       x => `🏅 Título estadual pro ${x.T}. ${x.Mc} desfilou com a taça em cima do caminhão dos bombeiros e você acenou como se fosse com você.`,
       x => `🏅 O ${x.T} é campeão estadual. A taça é menor que a do torneio de dominó do bairro, e você tirou foto com as duas.`,
       x => `🏅 Estadual do ${x.T}! O jogo foi às dez da noite de uma quarta, com chuva. Havia trezentas pessoas, e você conta que eram três mil.`,
-      x => `🏅 Campeão estadual! O ${x.T} levou gol de um padeiro e de um professor de Geografia no caminho, mas levou a taça.`
+      x => `🏅 Campeão estadual! O ${x.T} levou gol de um padeiro e de um professor de Geografia no caminho, mas levou a taça.`,
+      x => `🏅 O ${x.T} é campeão estadual! A volta olímpica foi curta, porque o gramado estava reservado para um casamento.`,
+      x => `🏅 Estadual do ${x.T}. O gol do título foi do lateral, que chutou para tirar. Ele confirma, e isso só melhora a história.`
     ] },
   zeb: { c: 'good',
     full: [
@@ -473,7 +504,10 @@ const L = {
       x => `📺 O ${x.T} revelou um garoto de 17 anos que dribla até a sombra. Em três meses ele foi vendido pra Europa. Você já sofre de saudade antecipada.`,
       x => `📺 O goleiro do ${x.T} fez um gol de falta no último minuto. Foi o assunto do ano inteiro, porque o resto da temporada não teve assunto.`,
       x => `📺 O ${x.T} ficou no meio da tabela da ${x.dn}. ${x.Mc} foi o destaque da temporada: ganhou um concurso de dança no intervalo.`,
-      x => `📺 Briga na diretoria do ${x.T}: o presidente e o vice não se falam desde a eleição. O time jogou exatamente com a mesma vontade.`
+      x => `📺 Briga na diretoria do ${x.T}: o presidente e o vice não se falam desde a eleição. O time jogou exatamente com a mesma vontade.`,
+      x => `📺 O ${x.T} empatou tanto que o placar do ${x.st} já vinha com o 1 a 1 aceso.`,
+      x => `📺 O ${x.T} ficou em ${x.pos}º na ${x.dn}. O melhor em campo, em nove jogos, foi o senhor que pinta as linhas.`,
+      x => `📺 O reforço do ano do ${x.T} jogou dezoito minutos, se machucou na comemoração de um lateral e deu autógrafo o resto da temporada.`
     ] },
   kidm: { c: '',
     full: [
@@ -674,7 +708,7 @@ const people = (G, s, x) => {
   if (pt && pt.tc == null && pt.age >= 12 && (my || elig(G))) { const r = Math.random(); pt.tc = my ? (r < 0.45 ? my : r < 0.65 ? rv(my) : r < 0.9 ? (pickTeam(G, [my]) || my) : '-') : (pickTeam(G) || '-'); }
   if (my && x && pt && !pt.tcL && G.me.age >= 15) {
     const rel = pt.rel === 'conjuge' ? 'O casamento' : pt.rel === 'noivo' ? 'O noivado' : 'O namoro';
-    if (pt.tc === rv(my)) { if (say(G, s, `💔 ${pt.married != null && G.me.age - pt.married > 3 ? `${cap(quem(pt))} torce pro ${x.R} e nunca escondeu.` : `Você descobriu que ${quem(pt)} torce pro ${x.R}.`} ${rel} sobreviveu; o domingo de clássico, nem sempre.`)) pt.tcL = 1; }
+    if (pt.tc === rv(my)) { if (sayP(G, s, 'parR', [h => `💔 ${h} ${rel} sobreviveu; o domingo de clássico, nem sempre.`, h => `💔 ${h} Vocês combinaram de ver o clássico em cômodos separados, com a porta aberta.`, h => `💔 ${h} Isso explica a caneca que sumia da pia em dia de visita.`, h => `💔 ${h} Ninguém é perfeito, e você disse isso em voz alta.`, h => `💔 ${h} ${rel} ganhou uma regra nova: o assunto acaba no apito final.`], [pt.married != null && G.me.age - pt.married > 3 ? `${cap(quem(pt))} torce pro ${x.R} e nunca escondeu.` : `Você descobriu que ${quem(pt)} torce pro ${x.R}.`])) pt.tcL = 1; }
     else if (pt.tc === my && B.chance(0.3)) { if (say(G, s, `💚 ${cap(quem(pt))} também é do ${x.T}! Vocês já combinaram o nome do próximo bicho de estimação: vai ser o do artilheiro.`)) pt.tcL = 1; }
     else pt.tcL = 1;
   }
@@ -744,7 +778,12 @@ const socioYear = (G, s) => {
 const INTRO = [
   x => `⚽ Você já canta o hino do ${x.T}, com uma palavra inventada no meio, e chama ${x.M} de "${/^a /i.test(x.M) ? 'minha amiga' : 'meu amigo'}". (Ações → Meu time)`,
   x => `⚽ Aos ${x.a} anos você sabe o essencial: seu nome, seu endereço e a escalação do ${x.T}. (Ações → Meu time)`,
-  x => `⚽ Você descobriu que o ${x.T} tem um rival, o ${x.R}, e passou a desconfiar de tudo que é ${TEAMS[x.rk].cor}. Inclusive do seu tênis. (Ações → Meu time)`
+  x => `⚽ Você descobriu que o ${x.T} tem um rival, o ${x.R}, e passou a desconfiar de tudo que é ${TEAMS[x.rk].cor}. Inclusive do seu tênis. (Ações → Meu time)`,
+  x => `⚽ Você já sabe quem é o goleiro do ${x.T} e ainda confunde a direita com a esquerda. Prioridades. (Ações → Meu time)`,
+  x => `⚽ Na hora de dormir, você pede a história do gol do ${x.T}. Sempre a mesma, e com a voz do narrador. (Ações → Meu time)`,
+  x => `⚽ Seu primeiro desenho com gente de verdade tem onze pessoas, uma bola e o escudo do ${x.T} meio torto. (Ações → Meu time)`,
+  x => `⚽ Perguntaram o que você quer ser quando crescer. Você respondeu “${x.T}”. (Ações → Meu time)`,
+  x => `⚽ Você chutou uma laranja na cozinha e gritou gol do ${x.T}. A laranja não foi mais encontrada. (Ações → Meu time)`
 ];
 
 // ---------- o ano ----------

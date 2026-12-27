@@ -41,7 +41,7 @@ const fresh = (k, L, ...a) => {
   if (!Array.isArray(w[k])) w[k] = [];
   let pool = okI.filter(i => !w[k].includes(i));
   if (!pool.length) { w[k] = w[k].filter(i => !okI.includes(i)); pool = okI; }
-  const i = B.pick(pool); w[k].push(i);
+  const i = B.fresco ? B.fresco('es_' + k, pool) : B.pick(pool); w[k].push(i);
   return L[i].t(...a);
 };
 
@@ -247,7 +247,7 @@ B.on('year', G => {
     s.ex = (Array.isArray(s.ex) ? s.ex : []).concat(antes.map(p => p.id)).slice(-6);
     s.trio = []; s.preso = 0; fillTrio(G);
     const n = trio();
-    if (n.length) B.log(`Escola nova, turma nova: ${F(antes[0])} e ${F(antes[1])} ficaram na escola antiga e prometeram não sumir. Na sala nova, quem sentou do seu lado foi ${F(n[0])}.`);
+    if (n.length) B.log(B.freshPick('es_troca', [`Escola nova, turma nova: ${F(antes[0])} e ${F(antes[1])} ficaram na escola antiga e prometeram não sumir. Na sala nova, quem sentou do seu lado foi ${F(n[0])}.`, `Escola nova: outro portão, outro sinal, outra cantina. ${F(antes[0])} e ${F(antes[1])} ficaram na antiga. No recreio, ${F(n[0])} chegou para o lado e abriu espaço no banco.`, `Na escola nova, você guardou dois lugares por costume, o de ${F(antes[0])} e o de ${F(antes[1])}, que ficaram na antiga. Quem sentou num deles foi ${F(n[0])}.`, `Você mudou de escola. ${F(antes[0])} e ${F(antes[1])} ficaram, e a despedida durou o recreio inteiro. Na sala nova, ${F(n[0])} perguntou se você tinha borracha. Você tinha.`]));
     return;
   }
   fillTrio(G);

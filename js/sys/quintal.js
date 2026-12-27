@@ -361,7 +361,7 @@ Q.casaNova = G => { const c = est(G).k.cp; return c != null && G.year === c && c
 jl('sai', 18, 60, 0.8, 'sa', G => Q.casaNova(G) && !Q.jaNoite(G, 'in_j_sai'), null, { nova: 1 });
 jl('fil', 24, 70, 0.25, 'fi', null, () => { const k = um(B.kids().filter(x => x.age >= 4 && x.age <= 11)); return k ? { k, n: k.age } : null; });
 jl('velho', 66, 110, 0.14, 've');
-jl('luto', 6, 110, 0.85, 'lu', (G, s) => { if (s.lp) return false; dono(G); const p = s.dm && G.npcs.find(x => x.id === s.dm); return !!p && p.deathYear != null && G.year - p.deathYear <= 2 && G.year > p.deathYear && (s.j !== 'quieta' || !!s.k.y2); }, (G, s) => ({ d: G.npcs.find(x => x.id === s.dm) }), { luto: 1, nova: 1 });
+jl('luto', 6, 110, 0.85, 'lu', (G, s) => { if (s.lp) return false; dono(G); const p = s.dm && G.npcs.find(x => x.id === s.dm); return !!p && p.deathYear != null && G.year - p.deathYear <= 2 && G.year > p.deathYear && (s.j !== 'quieta' || (!!s.k.y2 && G.evDone.dz_carteira == null)); }, (G, s) => ({ d: G.npcs.find(x => x.id === s.dm) }), { luto: 1, nova: 1 });
 
 // que casa vai ser a sua? o jeito escolhido passa para o herdeiro
 Q.pop({ id: 'casa', adulto: 1, min: 22, max: 52, p: 0.12, ic: '🏠', t: 'Que casa é esta',

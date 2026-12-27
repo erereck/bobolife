@@ -367,7 +367,7 @@ const MN = KX.MN = {
     c2: 'Uma visita chegou numa quarta e não perguntou nada. Só tirou o sapato e sentou no chão também.',
     ve: 'Quarta-feira. Vocês jantaram no chão. Levantar levou mais tempo que o jantar.',
     sd: 'Quarta-feira. Você pôs o prato no chão e sentou na cadeira, olhando para ele.',
-    vl: 'Não aceitou cadeira. Sentou no chão da capela, porque era quarta.', he: 'pôs os pratos no chão, porque era quarta' },
+    vl: 'Não aceitou cadeira. Sentou no chão, porque era quarta.', he: 'pôs os pratos no chão, porque era quarta' },
   almirante: { ic: '⚓', n: 'A mesa do Almirante',
     sc: { T: 'Nome para a fila', t: 'No restaurante pediram um nome para a fila de espera. %N disse “Almirante”, sem piscar, e olhou para você.',
       a: ['Bater continência', 'Gritaram “Almirante, mesa para dois”. Vocês atravessaram o salão com a postura correta. Ficou para sempre.'],

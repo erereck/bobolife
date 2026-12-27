@@ -224,15 +224,17 @@ B.partner = () => B.G.npcs.find(p => p.alive && ['namorado', 'noivo', 'conjuge']
 B.spouse = () => B.G.npcs.find(p => p.alive && p.rel === 'conjuge');
 B.parents = () => B.npcs(['mae', 'pai']);
 // quem cuida e paga as contas de quem é menor, com o verbo certo: B.quemCria('paga', 'pagam') → "sua mãe paga", "seus pais pagam"
-B.dosPais = () => { const s = B.quemCria('', '').trim(); return (/^seus/.test(s) ? 'dos ' : /^seu/.test(s) ? 'do ' : /^sua/.test(s) ? 'da ' : 'de ') + s; }; // "dos seus pais", ou "da sua mãe" quando só ficou ela
+B.dosPais = casa => { const s = B.quemCria('', '', casa).trim(); return (/^seus/.test(s) ? 'dos ' : /^seu/.test(s) ? 'do ' : /^sua/.test(s) ? 'da ' : 'de ') + s; }; // "dos seus pais", ou "da sua mãe" quando só ficou ela
 B.maeOu = alt => (B.npcs('mae').length ? 'sua mãe' : B.npcs('pai').length ? 'seu pai' : alt); // quem dá palpite de mãe quando a mãe já morreu
-B.quemCria = (um, varios) => { const L = B.parents().filter(p => !p.away); return L.length > 1 ? 'seus pais ' + varios : (L.length ? (L[0].g === 'f' ? 'sua mãe ' : 'seu pai ') : 'quem cuida de você ') + um; };
+// pais que se separaram moram em casas diferentes: você ficou com a mãe (ou com quem sobrou). casa = 1: só quem mora com você
+B.outraCasa = p => { const G = B.G; if (!G || !p || !(G.flags && G.flags.parentsDivorced)) return false; const L = G.npcs.filter(x => (x.rel === 'mae' || x.rel === 'pai') && !x.away && (x.alive || x.deathYear === G.year)); return L.length > 1 && L.includes(p) && p !== (L.find(x => x.rel === 'mae') || L[0]); };
+B.quemCria = (um, varios, casa) => { const L = B.parents().filter(p => !p.away && !(casa && B.outraCasa(p))); return L.length > 1 ? 'seus pais ' + varios : (L.length ? (L[0].g === 'f' ? 'sua mãe ' : 'seu pai ') : 'quem cuida de você ') + um; };
 // mora na mesma casa que esse pai ou essa mãe (com eles, ou eles com você): nada de ligar, mandar foto "do que você perde" ou se mudar
 B.moraCom = p => {
   const G = B.G; if (!G || !p || G.prison) return false;
   try {
     const H = B.sys && B.sys.home, r = G.cu && G.cu.p && G.cu.p[p.id];
-    return !!((r && r.pl === 'casa') || (H && H.where && H.where(G) === 'pais' && p.rel !== 'padrasto'));
+    return !!((r && r.pl === 'casa') || (H && H.where && H.where(G) === 'pais' && p.rel !== 'padrasto' && !B.outraCasa(p)));
   } catch (e) { return false; }
 };
 B.kids = () => B.npcs('filho');
@@ -271,7 +273,7 @@ B.addItem = o => {
 B.addPet = (o = {}) => {
   const sp = o.species || 'Cachorro';
   const g = o.g || (B.chance(0.5) ? 'm' : 'f');
-  let nm = o.name;
+  let nm = o.name && B.G && B.G.npcs.some(x => x.rel === 'pet' && x.first === o.name) ? o.name + ' II' : o.name; // dois Caramelos na mesma vida: o segundo é o II
   if (!nm) { const fem = new Set(B.PETNAMES_F || []), msc = new Set(B.PETNAMES_M || []); const used = new Set((B.G ? B.G.npcs : []).filter(x => x.rel === 'pet' || x.species).map(x => x.first)); const pool0 = B.PETNAMES.filter(n => g === 'f' ? !msc.has(n) : !fem.has(n)), pool = pool0.filter(n => !used.has(n)); nm = B.pick(pool.length ? pool : pool0.length ? pool0 : B.PETNAMES); }
   const p = B.newNpc({ rel: 'pet', age: o.age ?? B.rand(0, 4), g, first: nm, last: '', bond: o.bond ?? 70 });
   p.species = sp; p.icon = o.icon || ({ Cachorro: '🐶', Gato: '🐱', Coelho: '🐰', Papagaio: '🦜', Hamster: '🐹', Peixe: '🐠', Tartaruga: '🐢', Cobra: '🐍', Cavalo: '🐴', Porco: '🐷', Tigre: '🐯', Jacaré: '🐊', Macaco: '🐒', Galinha: '🐔', Bode: '🐐', Pavão: '🦚', Pato: '🦆', Carneiro: '🐑', Capivara: '🦫' }[sp] || '🐾');
@@ -310,7 +312,7 @@ B.softPop = def => { const G = B.G; if (!G || G.dead || G._queue.length >= 3) re
 // B.addMenu(onde, { id, order?, min?, max?, prison?, top?, cond?(G, arg), item(G, arg) => item | [items] | null })
 // top: true insere antes do primeiro cabeçalho de seção da tela (em vez de no fim)
 // onde: acts, fun, crazy, mind, bets, career, assets, people, person (arg = NPC), menu, me, cfg, health, crime, social, bank
-// organização (js/sys/menus.js): grupo?: 'gente' | 'passa' | 'papel' | 'ladob' escolhe a seção em Ações; um item pode levar busca: 'palavras extras' para a lupa
+// organização (js/sys/menus.js): grupo?: 'gente' | 'passa' | 'papel' | 'ladob' escolhe a seção em Ações; o item (ou o registro) pode levar busca: 'palavras extras' para a lupa
 B.MENU = {};
 B.addMenu = (where, def) => { (B.MENU[where] = B.MENU[where] || []).push(def); return def; };
 const AWAY_W = ['acts', 'fun', 'crazy', 'mind', 'bets', 'assets', 'crime', 'career', 'people', 'person'];
@@ -331,7 +333,7 @@ B.menuItems = (where, arg, pos) => {
       if (d.max != null && a > d.max) continue;
       if (d.cond && !d.cond(G, arg)) continue;
       const r = d.item(G, arg);
-      if (r) for (const it of [].concat(r)) if (it) { it._m = d.id; it._g = d.grupo; out.push(it); }
+      if (r) for (const it of [].concat(r)) if (it) { it._m = d.id; it._g = d.grupo; if (d.busca && !it.busca) it.busca = d.busca; out.push(it); }
     } catch (e) { console.error('menu', where, d.id, e); }
   }
   return out;

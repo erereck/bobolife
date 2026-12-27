@@ -181,7 +181,7 @@ B.fireEvent = function (e) {
 const SEU = ['mae', 'pai', 'avo', 'tio', 'irmao', 'primo', 'filho', 'neto', 'conjuge', 'cunhado', 'sobrinho', 'padrasto', 'enteado', 'sogro', 'genro', 'namorado', 'noivo'], UNICO = ['mae', 'pai', 'conjuge', 'namorado', 'noivo'];
 const F = p => (p ? p.first : '');
 const nome = p => (!p ? '' : SEU.includes(p.rel) ? B.gp(p, 'seu ', 'sua ') + B.relName(p).toLowerCase() + (UNICO.includes(p.rel) ? '' : ' ' + F(p)) : F(p));
-const perto = p => { const H = B.sys.home; try { return !p.away && (!H || !H.perto || H.perto(B.G, p)); } catch (e) { return !p.away; } };
+const perto = p => { const H = B.sys.home; try { return B.perto(p) && (!H || !H.perto || H.perto(B.G, p)); } catch (e) { return !p.away; } };
 const um = (rel, min = 0, max = 130, bond = 25) => { const L = B.npcs(rel).filter(p => p.age >= min && p.age <= max && (p.bond == null || p.bond >= bond) && perto(p)); return L.length ? B.pick(L) : null; };
 const low = x => (x && !/^DJ/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
 CF.v = {
@@ -279,7 +279,7 @@ CF.novidade = novidade;
 // popup de sistema que já saiu n vezes nesta vida dá a vaga, às vezes, a um evento que quase ninguém vê
 CF.cede = (k, n, p) => { const G = B.G, d = est(G), q = d.q || (d.q = {}); if ((q[k] || 0) >= n && G._queue.length < 3 && B.chance(p) && novidade(G)) return true; q[k] = (q[k] || 0) + 1; return false; };
 // a cara nova de um popup de sistema (o próprio def, se ninguém quis trocar; null se a vaga foi para um evento novo)
-const ASSUNTO = { metas: 'A meta do ano', retro: 'Os últimos dez anos', sonho: 'O seu grande sonho', sonho2: 'O seu grande sonho', pos: 'Depois da escola', caps1: 'A cápsula do tempo', caps2: 'A cápsula do tempo', caps3: 'A cápsula do tempo', pedido: 'O pedido de casamento' }; // no diário (diario.js)
+const ASSUNTO = { metas: 'A meta do ano', retro: 'Os últimos dez anos', sonho: 'O seu grande sonho', sonho2: 'Outro sonho, talvez', pos: 'Depois da escola', caps1: 'A cápsula do tempo', caps2: 'A cápsula do tempo', caps3: 'A cápsula do tempo', pedido: 'O pedido de casamento' }; // no diário (diario.js)
 const vira = (def, preso) => {
   const G = B.G, T = TROCAS.find(x => x.test(def)); if (!T) return def;
   try {

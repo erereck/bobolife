@@ -87,11 +87,12 @@ const veredito = (R, q) => {
 };
 const liga = () => {
   const U = UI(); if (!U || !U.modal || U._rda) return; U._rda = true;
-  const em = RD.embrulha(U.modal); U.modal = function () { const p = em.apply(this, arguments); if (de(B.G) && p && p.then) p.then(() => { const q = atual; if (q) setTimeout(() => { if (atual === q && !U.modalOpen()) tiraFaixa(el('modal')); }, 260); }); return p; }; U.act = RD.embrulhaAcao(U.act);
+  const em = RD.embrulha(U.modal); U.modal = function () { const p = em.apply(this, arguments); if (de(B.G) && p && p.then) p.then(() => { const q = atual; if (q) setTimeout(() => { if (atual === q && !q.em && !U.modalOpen()) tiraFaixa(el('modal')); }, 260); }); return p; }; U.act = RD.embrulhaAcao(U.act);
   U.aoDesenhar = (d, isRes, m, card) => {
     const R = de(B.G), q = d && d._rda; if (!R || !m) { if (el('rdaFx')) tiraFaixa(m); return; }
     if (q) { const novo = atual !== q; atual = q; if (novo || q.foi) faixa(m, card, R, q, q.foi && !novo ? 'Ainda é a vez de ' + nosso(R, q) : 'Vez de ' + nosso(R, q), q.foi ? '' : q.l); q.foi = 0; return; }
     if (isRes && atual && atual.foi === 1) return faixa(m, card, R, atual, veredito(R, atual), '');
+    if (atual && atual.em) return faixa(m, card, R, atual, 'Ainda é a vez de ' + nosso(R, atual), ''); // pergunta dentro da pergunta: a vez não muda
     if (el('rdaFx')) tiraFaixa(m);
   };
   const r0 = U.render; U.render = function () { const r = r0.apply(this, arguments); if ((B.G && B.G.roda) || el('rdaBar')) try { tira(); } catch (e) { console.error('roda', e); } return r; };
@@ -167,7 +168,7 @@ const vPessoa = i => () => {
     { icon: '👋', t: 'Tirar da roda', s: ativos(R).length > 2 ? 'Foi embora, dormiu ou pediu para sair' : 'Com uma pessoa só, a roda acaba', fn: () => { p.x = 1; if (ativos(R).length < 2) { R.off = 1; delete p.x; salva(); UI().close(); return; } meta(R); UI().back(); salva(); } }
   ] };
 };
-B.addMenu('menu', { id: 'roda', top: true, order: 40, prison: true, space: true, item: G => { const R = de(G); return R ? { icon: '👥', t: 'A roda', s: junta(nomes(R)), go: true, busca: 'roda turma amigos celular vez placar', fn: () => UI().push(RD.vRoda) } : { icon: '👥', t: G.roda ? 'Voltar para a roda' : 'Jogar em roda', s: G.roda ? junta(nomes(G.roda)) : 'Um celular, a sala inteira, uma vida só', go: true, busca: 'roda turma amigos grupo celular junto', fn: () => { if (G.roda) { delete G.roda.off; RD.foto0(G); B.save(); UI().close(); UI().render(); } else { garante(); UI().push(RD.vTurma); } } }; } });
+B.addMenu('menu', { id: 'roda', top: true, order: 40, prison: true, space: true, item: G => { const R = de(G); return R ? { icon: '👥', t: 'A roda', s: junta(nomes(R)), go: true, busca: 'roda turma amigos celular vez placar', fn: () => UI().push(RD.vRoda) } : { icon: '👥', t: G.roda ? 'Voltar para a roda' : 'Jogar em roda', s: G.roda ? junta(nomes(G.roda)) : 'Um celular, a sala inteira, uma vida só', go: true, busca: 'roda turma amigos grupo familia festa celular juntos jogar jogadores duas pessoas multiplayer', fn: () => { if (G.roda) { delete G.roda.off; RD.foto0(G); B.save(); UI().close(); UI().render(); } else { garante(); UI().push(RD.vTurma); } } }; } });
 
 // ======================================================================
 // O PLACAR

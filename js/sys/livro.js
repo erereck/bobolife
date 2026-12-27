@@ -1019,7 +1019,7 @@ B.evCap(B.ev({
   setup: G => { const p = B.partner(); return p && p.age >= 18 ? { p } : null; },
   fx: (G, c) => {
     const p = c.p, s = st(G); s.o.p = (s.o.p || 0) + 1;
-    const r = vdRec(G, p), data = r && r.ay === G.year;
+    const r = vdRec(G, p), data = r && r.ay === G.year && r.esY !== G.year && r.peY !== G.year;
     const nA = data ? (typeof r.k === 'number' ? G.year - r.k : typeof r.n === 'number' ? G.year - r.n : 0) : 0;
     const ocas = data && nA > 0 ? `No aniversário de ${B.anos(nA)} de ${typeof r.k === 'number' ? 'casamento' : 'namoro'}, além do bolo, você escreveu um poema pra ${F(p)}.` : `${fresh('poeO', ['Sem data especial, num domingo qualquer,', 'Numa terça, enquanto o arroz não ficava pronto,', 'Sem avisar, no verso de uma conta de luz,'])} você escreveu um poema pra ${F(p)}.`;
     B.skill('escrita', 1);

@@ -1235,7 +1235,7 @@ const dia1 = (G, rc, fiel, ns, kq, jv) => {
     text: `${q}${port} À noite, você parou na frente da porta do quarto e ficou esperando alguém abrir. Levou um tempo para lembrar que ela não tranca por fora.`,
     choices: [
       { t: 'Abrir', fx: () => { B.stat('hap', 6); return { t: 'Você abriu a porta. Depois a da cozinha, a da rua e a da geladeira. Todas abriram.', c: 'good' }; } },
-      { t: 'Dormir com ela aberta', fx: () => { B.stat('hap', 5); return { t: `Você dormiu com a porta aberta e a luz do corredor acesa. De madrugada, ${nn ? `${F(f)} passou, viu e não apagou` : 'um gato que não era seu entrou e ficou'}.`, c: 'good' }; } },
+      { t: 'Dormir com ela aberta', fx: () => { B.stat('hap', 5); return { t: `Você dormiu com a porta aberta e a luz do corredor acesa. De madrugada, ${nn ? `${quem(f)} passou, viu e não apagou` : 'um gato que não era seu entrou e ficou'}.`, c: 'good' }; } },
       { t: 'Bater na porta por dentro, sem pensar', fx: () => { B.stat('hap', 3); if (nn) B.bond(f, 5); return { t: nn ? `Você bateu. ${F(f)} abriu do outro lado, com cara de sono: "Pode sair. A casa é sua."` : 'Você bateu, esperou, e ninguém veio. Então rodou a maçaneta e riu sozinh' + o() + ' no corredor.' }; } }
     ] };
 };

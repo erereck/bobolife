@@ -135,7 +135,7 @@ const tribute = (G, x, sp) => {
   { const a = B.sys.aventura && B.sys.aventura.velorio && B.sys.aventura.velorio(G); if (a) add(5, a); } // a história que ninguém aguentava mais ouvir (aventura.js)
   const m = bestMoment(G, x.R, sp);
   // "Formou-se no Ensino Médio" → "o dia em que Ana se formou no Ensino Médio"
-  if (m) add(3, `Nunca vou esquecer o dia em que ${F} ${lcw(String(m.t).replace(/[.!]+$/, '')).replace(/^(\S+)-se\b/, 'se $1')}.`);
+  if (m) add(3, `Nunca vou esquecer o dia em que ${F} ${lcw(String(m.t).replace(/[.!]+$/, '')).replace(/^(\S+)-se\b/, 'se $1')}. Nem se eu quisesse: ouvi essa história umas quarenta vezes.`);
   const po = G.career && G.career.pol, prof = age >= 35 && !(po && po.terms && po.terms < 3 && (po.office || (po.endY || 0) >= G.year - 1)) && !(G.job && (G.job.yrs || 0) < 5) ? profOf(G) : null; // "por muitos anos" só para quem ficou muitos anos
   if (prof) add(2, `Foi ${lcw(prof)} por muitos anos e nunca reclamou. Mentira: reclamava todo santo dia, mas ia.`);
   if (sp && sp.rel === 'filho') add(2, 'Me ensinou a andar de bicicleta, a pedir desculpa e a nunca, jamais, sair de casa sem casaco.');

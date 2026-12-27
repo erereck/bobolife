@@ -14,7 +14,7 @@ X.view = () => {
   items.push({ tiles: [
     { icon: '🧘', t: 'Mente & corpo', s: a < 14 ? 'Correr e ler' : 'Academia e leitura', fn: () => UI().push(X.viewMind) },
     { icon: '🎨', t: 'Hobbies', s: 'Habilidades', fn: () => UI().push(X.viewHobbies) },
-    { icon: '❤️', t: 'Saúde', s: G.dis.length ? (G.dis.length === 1 ? '1 doença' : `${G.dis.length} doenças`) : 'Médicos', fn: () => UI().push(B.sys.health.view) },
+    { icon: '❤️', t: 'Saúde', s: (n => (n ? (n === 1 ? '1 doença' : `${n} doenças`) : 'Médicos'))(G.dis.filter(d => (B.DISEASES[d.id] || {}).hit > 0).length), fn: () => UI().push(B.sys.health.view) },
     { icon: '🎉', t: 'Diversão', s: a < 12 ? 'Cinema e parque' : a < 16 ? 'Rolês e jogos' : 'Rolês e viagens', fn: () => UI().push(X.viewFun) }
   ] });
   items.push({ h: 'Mais' });

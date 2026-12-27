@@ -323,7 +323,7 @@ cena({ id: 'vh_obt2', fio: ['obt', 2, 1], icon: '💐', dx: 'A última coroa de 
 // ======================================================================
 // O GRUPO DA CAMINHADA
 // ======================================================================
-FIM.cam = { ic: '👟', t: 'O grupo da caminhada', s: f => (f.c === 1 ? 'Quatrocentos metros e uma hora de padaria' : 'Inscritos numa corrida, por engano'), z: f => (f.c >= 3 ? 'Terminou uma corrida de cinco quilômetros em último, com torcida' : '') };
+FIM.cam = { ic: '👟', t: 'O grupo da caminhada', s: f => (f.c === 1 ? 'Quatrocentos metros e uma hora de padaria' : 'Inscritos numa corrida, por engano'), z: f => (f.c >= 3 ? ['Terminou uma corrida de cinco quilômetros em último, com torcida', 'Terminou uma corrida de cinco quilômetros', 'Serviu café no quilômetro 3 de uma corrida'][ult(f)] : '') };
 cena({ id: 'vh_cam1', ini: 'cam', min: 65, max: 84, fis: 1, w: 1.2, menu: ['Entrar no grupo da caminhada', 'Seis e meia, com camiseta e apito'], icon: '👟', dx: 'O grupo da caminhada', title: 'Seis e meia, na esquina',
   text: () => `O grupo da caminhada tem camiseta, apito, alongamento e um hino. Sai às seis e meia, anda quatrocentos metros e para na padaria por uma hora e vinte.`,
   choices: [

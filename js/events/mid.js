@@ -416,7 +416,7 @@ B.ev({
 
 B.ev({
   id: 'md_turma_1', min: 38, max: 40, p: 0.06,
-  cond: () => !B.flag('dropout') && B.eduLevel() >= 2,
+  cond: G => !['a_reencontro_turma', 'rl_reencontro_turma', 'w_reencontro_turma'].some(k => G.evDone[k] != null) && !B.flag('dropout') && B.eduLevel() >= 2,
   icon: '📲', title: 'Formandos ❤️ (412 mensagens)',
   text: () => `Alguém te adicionou no grupo "Formandos ${anoForm()} ❤️ ${B.age() - 18} ANOS!!!". Em uma hora: 412 mensagens, 30 fotos antigas e uma enquete sobre o local da festa.`,
   choices: [
@@ -1297,10 +1297,10 @@ B.ev({
   id: 'md_meu_tempo', min: 40, max: 60, p: 0.04,
   setup: () => { const k = filhoEntre(10, 25); return { k, w: k ? B.first(k) : B.pick(['o estagiário', 'o sobrinho', 'a moça do caixa']) }; },
   icon: '📼', title: 'No meu tempo...',
-  text: (G, c) => `Você se pegou dizendo "no meu tempo era melhor" para ${c.w}. A frase saiu sozinha, igualzinha às que os seus pais diziam.`,
+  text: (G, c) => `Você se pegou dizendo "no meu tempo era melhor" para ${c.w}. A frase saiu sozinha, com a voz de quem mandava você levar um casaco.`,
   choices: [
     { t: 'Contar como se escolhia filme', fx: (G, c) => { S('hap', 4); if (c.k) B.bond(c.k, 2); return `Você explicou que antigamente a família passava quarenta minutos escolhendo um filme e dormia nos primeiros dez. ${B.cap(c.w)} achou que era lenda urbana.`; } },
-    { t: 'Aceitar que virou seus pais', fx: () => { S('hap', 2); S('int', 1); return 'Você aceitou. Comprou até um chinelo só de ficar em casa e uma garrafa térmica de estimação.'; } },
+    { t: 'Aceitar que chegou a sua vez', fx: () => { S('hap', 2); S('int', 1); return 'Você aceitou. Comprou até um chinelo só de ficar em casa e uma garrafa térmica de estimação.'; } },
     { t: 'Admitir que hoje é melhor', fx: () => { S('int', 2); S('hap', 1); return 'Você pensou bem: antigamente não tinha delivery, ar-condicionado nem Bobflix. No seu tempo era pior. Você é que era mais jovem.'; } }
   ]
 });

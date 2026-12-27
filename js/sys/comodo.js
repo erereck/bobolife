@@ -106,7 +106,7 @@ const CMAR = ['#d0312d', '#2f6fd6', '#2a9d5c', '#e08a1e', '#8e4fd0', '#d64f8a', 
 const morando = (G, t = lugar(G).t) => {
   if (t === 'cela' || t === 'cabine') return [];
   const paisC = onde(G) === 'pais' || G.me.age < 18, l = [];
-  for (const p of G.npcs) { if (!p.alive || p.away) continue; if (paisC) { if (['mae', 'pai'].includes(p.rel) || (p.rel === 'irmao' && p.age < 20) || (p.rel === 'filho' && p.age < 18)) l.push(p); } else if (p.rel === 'conjuge' || (p.rel === 'noivo' && t !== 'quartinho') || (p.rel === 'filho' && p.age < 18 && t !== 'asilo')) l.push(p); }
+  for (const p of G.npcs) { if (!p.alive || p.away) continue; if (paisC) { if ((['mae', 'pai'].includes(p.rel) && !B.outraCasa(p)) || (p.rel === 'irmao' && p.age < 20) || (p.rel === 'filho' && p.age < 18)) l.push(p); } else if (p.rel === 'conjuge' || (p.rel === 'noivo' && t !== 'quartinho') || (p.rel === 'filho' && p.age < 18 && t !== 'asilo')) l.push(p); }
   return l;
 };
 const petsC = G => G.npcs.filter(p => p.rel === 'pet' && p.alive && !p.away);

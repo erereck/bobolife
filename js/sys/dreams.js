@@ -42,7 +42,7 @@ D.choose = (G, again) => {
     icon: '🌠', title: again ? 'Um novo sonho?' : 'Seu grande sonho',
     text: again ? 'Você anda pensando no que realmente quer da vida. Qual é o seu sonho agora?' : 'Deitad' + B.o() + ' olhando para o teto, você pensou no futuro. Qual é o seu maior sonho na vida?',
     choices: opts.map(d => ({ t: `${d.icon} ${d.n}`, fx: () => { G.dream = d.id; G.dreamDone = null; B.memory('Sonho: ' + d.n, '🌠'); return { t: `Seu grande sonho agora é: ${d.n[0].toLowerCase() + d.n.slice(1)}. Vá atrás!`, c: 'good' }; } }))
-      .concat(again ? [{ t: 'Manter o sonho atual', fx: () => 'Você decidiu seguir firme no seu sonho.' }] : [{ t: 'Ainda não sei...', fx: () => { G.flags.dreamAsk = G.me.age + 1; return 'Tudo bem não saber ainda. A vida é longa (ou nem tanto).'; } }])
+      .concat(again ? [{ t: 'Manter o sonho atual', fx: () => 'Você decidiu seguir firme no seu sonho.' }] : [{ t: 'Ainda não sei...', fx: () => { const f = G.flags; f.dreamNao = (f.dreamNao || 0) + 1; f.dreamAsk = f.dreamNao < 2 ? G.me.age + 4 : 99; return 'Tudo bem não saber ainda. A vida é longa (ou nem tanto).'; } }])
   });
 };
 
@@ -65,7 +65,7 @@ B.on('afterYear', G => {
     }
   }
   // crise existencial: sonho esquecido
-  if (G.dream && !G.dreamDone && a >= 45 && a % 10 === 5 && !G.prison && !G.dead && (G.flags.dreamDe || 0) < 2 && B.chance(0.6)) { G.flags.dreamDe = (G.flags.dreamDe || 0) + 1; D.choose(G, true); }
+  if (G.dream && !G.dreamDone && a >= 45 && a % 10 === 5 && !G.prison && !G.dead && !G.flags.dreamDe && B.chance(0.6)) { G.flags.dreamDe = (G.flags.dreamDe || 0) + 1; D.choose(G, true); }
 }, 94);
 
 // descoberta da orientação na adolescência
@@ -96,6 +96,6 @@ D.items = () => {
   const G = B.G;
   if (G.me.age < 14) return [];
   const d = G.dream && D.def(G.dream);
-  return [{ h: 'Sonho de vida' }, d ? { icon: d.icon, t: d.n, s: G.dreamDone ? `Realizado aos ${G.dreamDone} anos ✅` : 'Ainda em busca... toque para mudar', hot: !!G.dreamDone, fn: G.dreamDone ? null : () => { B.ui.close(); D.choose(G, true); B.ui.pump(); } } : { icon: '🌠', t: 'Escolher um sonho', s: 'O que você quer da vida?', fn: () => { B.ui.close(); D.choose(G); B.ui.pump(); } }];
+  return [{ h: 'Sonho de vida' }, d ? { icon: d.icon, t: d.n, s: G.dreamDone ? `Realizado aos ${G.dreamDone} anos ✅` : 'Ainda em busca... toque para mudar', hot: !!G.dreamDone, busca: 'sonho sonhos', fn: G.dreamDone ? null : () => { B.ui.close(); D.choose(G, true); B.ui.pump(); } } : { icon: '🌠', t: 'Escolher um sonho', s: 'O que você quer da vida?', busca: 'sonho sonhos', fn: () => { B.ui.close(); D.choose(G); B.ui.pump(); } }];
 };
 })();

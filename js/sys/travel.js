@@ -776,7 +776,7 @@ AB({
 });
 AB({
   id: 'tr_casamento_casa', p: 0.06, icon: '💒', title: 'Casamento em casa',
-  setup: G => { const p = B.pick(B.npcs(['irmao', 'primo']).filter(x => x.age >= 20 && x.age <= 60)); return p ? { p } : null; },
+  setup: G => { const p = B.pick(B.npcs(['irmao', 'primo']).filter(x => x.age >= 20 && x.age <= 60 && !x.married)); return p ? { p } : null; },
   text: (G, c) => `${B.first(c.p)}, ${B.gp(c.p, 'seu', 'sua')} ${B.relName(c.p).toLowerCase()}, vai se casar ${noP(born(G))}! A passagem de ida e volta custa ${R$(P(7000))}.`,
   choices: [
     { t: 'Ir de qualquer jeito', cond: () => B.cash() >= P(7000), fx: (G, c) => { B.money(-P(7000)); B.bond(c.p, 15); famHome().forEach(p => B.bond(p, 4)); saud(-30); B.stat('hap', 10); B.incFlag('trips'); B.memory(`Voltou para o casamento de ${B.first(c.p)}`, '💒'); return { t: `Você apareceu de surpresa na cerimônia. ${B.first(c.p)} chorou mais com você do que com os votos. Você dançou até o DJ desligar o som.`, c: 'good' }; } },

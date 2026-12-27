@@ -253,7 +253,7 @@ ev({ id: 'rz_golpe_boleto', min: 25, max: 90, p: 0.025, cd: 8, icon: '🧾', tit
     { t: 'Avisar o grupo da família', fx: () => { S('karma', 2); return 'Todo mundo agradeceu o alerta. Aí seu tio confessou que paga esse boleto há três anos achando que era imposto.'; } }
   ] });
 
-ev({ id: 'rz_pix_engano', min: 18, max: 85, p: 0.025, cd: 8, icon: '💸', title: 'Pix por engano?',
+ev({ id: 'rz_pix_engano', min: 18, max: 85, p: 0.025, cd: 8, cond: G => !(G.me.age - G.evDone.fz_pix_engano < 15), icon: '💸', title: 'Pix por engano?',
   setup: () => ({ v: P(B.rand(300, 900)) }),
   text: (G, c) => `Mensagem de um desconhecido: "${g('Moço', 'Moça')}, te mandei um Pix de ${R$(c.v)} sem querer! Devolve nessa outra chave, por favor, é urgente!" Junto vem um "comprovante" meio torto.`,
   choices: [
@@ -688,7 +688,7 @@ ev({ id: 'rz_mudanca_amigo', min: 18, max: 60, p: 0.025, icon: '📦', title: 'A
   ] });
 
 ev({ id: 'rz_sitio_tio', min: 14, max: 80, p: 0.025, icon: '🌽', title: 'Fim de semana no sítio',
-  setup: () => sitio(),
+  setup: G => (G.si ? null : sitio()),
   text: (G, c) => `Fim de semana no sítio ${c.d}: fogão a lenha, galinha solta, um cachorro chamado Rex e sinal de celular só em cima da caixa-d'água.`,
   choices: [
     { t: 'Subir na caixa-d\'água pra ter sinal', fx: () => { if (L(0.5)) { S('hap', 4); return 'Lá de cima, com uma barrinha de sinal, você respondeu 47 mensagens e viu o pôr do sol mais lindo da sua vida. Sem querer.'; } S('hea', -2); return 'Você subiu, pegou sinal, recebeu uma propaganda de empréstimo e escorregou na descida. O galo riu. Você jura.'; } },

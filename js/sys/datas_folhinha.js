@@ -1,6 +1,6 @@
 /* BoboLife — a folhinha (prefixo dt_): a retrospectiva, em folhas de arrancar. DEPOIS de datas.js. Sai de vidas.js e das lápides.
    DT.folhinha(tudo): tudo = todas as vidas ("As suas vidas"); sem isso, as do ano (26/12 a 6/1, na capa).
-   B.meta.dt.b2027 = [vidas, anos] que já existiam no começo do ano, para não contar as dobradas de antes. */
+   B.meta.dt.b2027 = [vidas, anos] que já existiam no começo do ano, para não contar as dobradas de antes; f2026 = já abriu a daquele ano, e a plaquinha cede a vez ao de hoje (js/sys/hoje.js). */
 'use strict';
 (function () {
 const B = window.B, DT = B && B.sys && B.sys.datas, CL = B && B.sys && B.sys.vidas;
@@ -227,7 +227,7 @@ const mostra = DT.mostra = async (P, bt, o) => {
 const guarda = (P, D, f, bt) => mostra(P, bt, { nome: `bobolife-folhinha-${D.tudo ? 'todas' : D.ano}.png`, frase: `${f.u}. ${f.t}`, alt: `Folhinha: ${f.u}. ${f.t}`, rot: 'Guardar a imagem', pe: 'Voltar para a folhinha', volta: () => DT.folhinha(D.tudo, DT.folhas(D).length - 1), faz: c => desenha(D, f, c) });
 
 // ONDE ELA MORA: na capa, de 26/12 a 6/1; em "As suas vidas", o ano inteiro
-DT.pendura = h => (DT.vidas().length ? { i: '🗓️', t: `A sua folhinha de ${h.m === 1 ? h.y - 1 : h.y}`, fn: () => DT.folhinha(false) } : null);
+DT.pendura = h => (DT.vidas().length ? { i: '🗓️', t: `A sua folhinha de ${h.m === 1 ? h.y - 1 : h.y}`, vi: !!DT.M()['f' + (h.m === 1 ? h.y - 1 : h.y)], fn: () => { DT.grava('f' + (h.m === 1 ? h.y - 1 : h.y), 1); DT.folhinha(false); } } : null);
 DT.mimo.reis = DT.mimo.virada = DT.pendura;
 const v0 = CL.view;
 CL.view = function () {

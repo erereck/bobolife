@@ -995,7 +995,7 @@ cap(K, 1, {
 });
 cap(K, 2, {
   p: 0.65, icon: '💨', dx: 'O resgate do bilhete premiado', title: 'Operação resgate',
-  text: () => `O bilhete está ${get(K, 'estado') === 'mole' ? 'mais mole que pastel de vento' : 'molhado e frágil'}. Os números estão quase legíveis. Quase.`,
+  text: () => `O bilhete passou esse tempo todo num prato, coberto com um pano, e continua ${get(K, 'estado') === 'mole' ? 'mais mole que pastel de vento' : 'úmido'}. Ninguém tinha coragem de encostar. Os números estão quase legíveis. Quase.`,
   choices: [
     { t: 'Secar com o secador de cabelo', fx: () => { avanca(K, 2); if (L(0.55)) { soma(K, 'pts', 1); return ok('Duas horas de ventinho morno, sem respirar. O bilhete secou, enrugado, mas com os números no lugar.'); } return ruim('O secador estava no máximo. O bilhete voou, bateu no ventilador e caiu no copo de café. Resgatado, mas com aroma de cappuccino.'); } },
     { t: 'Passar a ferro, entre duas folhas', sub: 'arriscado', fx: () => { avanca(K, 2); if (L(0.4)) { soma(K, 'pts', 2); return ok(`Funcionou! O bilhete ficou lisinho, quase novo. Você se sentiu ${B.g('um cirurgião', 'uma cirurgiã')} de papel.`); } soma(K, 'pts', -1); return ruim('Bilhete de lotérica é papel térmico: ficou todo preto. Agora é um bilhete gótico. Dá pra ver os números contra a luz, se você apertar os olhos e tiver fé.'); } },
@@ -1254,7 +1254,7 @@ const Pr = () => B.cap(pr());
 const guarda = c => { put(K, 'g', c.g); put(K, 'nome', c.n); if (c.id) put(K, 'npc', c.id); };
 cap(K, 1, {
   min: 20, max: 70, p: 0.03, cond: () => moraFora(), // hospedar no sofá pressupõe casa sua
-  setup: () => { const p = one(B.npcs('primo').filter(x => x.age >= 18)); if (p) return { id: p.id, g: p.g, n: B.first(p) }; const g = B.pick(['m', 'f']); return { g, n: B.pick(g === 'f' ? ['Kelly', 'Gleyce', 'Jéssica', 'Daiane'] : ['Jefferson', 'Wellington', 'Cleiton', 'Maicon']) }; },
+  setup: () => { const p = one(B.npcs('primo').filter(x => x.age >= 18)); if (p) return { id: p.id, g: p.g, n: B.first(p) }; const g = B.pick(['m', 'f']); return { g, n: B.pick((g === 'f' ? ['Kelly', 'Gleyce', 'Jéssica', 'Daiane'] : ['Jefferson', 'Wellington', 'Cleiton', 'Maicon']).filter(n => !B.G.npcs.some(x => x.first === n))) || (g === 'f' ? 'Gislaine' : 'Uélinton') }; },
   icon: '🧳', dx: 'O primo de hóspede', title: 'Só uma semaninha',
   text: (G, c) => `${gg(c.g, 'Seu primo', 'Sua prima')} ${c.n} chegou do interior com uma mala, uma caixa de isopor e um violão: "É só uma semaninha, até eu me ajeitar na cidade grande!" Já escolheu o sofá. E o controle remoto.`,
   choices: [

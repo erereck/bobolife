@@ -54,10 +54,10 @@ const faz = (h, o) => { HJ.feito(h); o.fn(); };
 
 // NA CAPA: a frase, a plaquinha e a folha no canto
 const fr0 = DT.frase, longe = h => h.k === 'reis' || h.k === 'virada';
-DT.frase = h => { if (!h) return fr0(h); const f = fr0(h), q = HJ.dia(h.y, h.m, h.d); return f && !(longe(h) && !h.seu && !/^Você prometeu/.test(f)) ? f : q ? `Hoje é ${art(q.n)}.` : f; };
+DT.frase = h => { if (!h) return fr0(h); if (!h.seu && h.m === 1 && h.d === 6 && DT.M()['x' + h.y]) return 'A árvore desceu. As luzes também.'; const f = fr0(h), q = HJ.dia(h.y, h.m, h.d); return f && !(longe(h) && !h.seu && !/^Você prometeu/.test(f)) ? f : q ? `Hoje é ${art(q.n)}.` : f; };
 for (const k of ['', 'reis', 'virada', 'natal', 'carnaval', 'bissexto', 'pascoa', 'maes', 'pais', 'criancas', 'sexta13', 'niver', 'junina', 'patria']) {
   const f0 = DT.mimo[k];
-  DT.mimo[k] = h => { const o = HJ.hoje(h), p = o ? { i: o.i, t: o.t, fn: () => faz(h, o) } : null; return (o && o.ja && p) || (f0 && f0(h)) || p; };
+  DT.mimo[k] = h => { const o = HJ.hoje(h), p = o ? { i: o.i, t: o.t, fn: () => faz(h, o) } : null; const q = f0 && f0(h); return p && (o.ja || !q || (q.vi && DT.M().hj !== sel(h))) ? p : q || p; }; // a folhinha do ano, depois de vista, cede a plaquinha ao que há para fazer hoje
 }
 B.css(`
 .hj-fo{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:3;width:54px;min-height:58px;padding:0;background:#fffdf4;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:stretch;text-align:center;font-family:var(--f-t);--tg:0}

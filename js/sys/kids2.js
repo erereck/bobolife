@@ -114,7 +114,7 @@ const silentPath = k => {
   const m = pickMajor(k);
   if (B.chance(fedP(k, m, kd(k).bonus))) {
     startFacul(k, m, 'pub', G.year);
-    B.log(`${via()}${k.first} passou em ${m.name} na ${pubName()}! ${B.pick(['O grupo da família explodiu em figurinhas.', 'Você contou pra rua inteira, inclusive pra quem não perguntou.', 'Teve bolo, abraço e choro na cozinha.'])}`, 'good', { com: new RegExp(`^${k.first} completou 18 anos`) }); // em ano cheio, vai na linha dos 18
+    B.log(`${via()}${k.first} passou em ${m.name} na ${pubName()}! ${G.prison ? 'Você contou pro pavilhão inteiro, inclusive pra quem estava dormindo.' : B.pick(['O grupo da família explodiu em figurinhas.', 'Você contou pra rua inteira, inclusive pra quem não perguntou.', 'Teve bolo, abraço e choro na cozinha.'])}`, 'good', { com: new RegExp(`^${k.first} completou 18 anos`) }); // em ano cheio, vai na linha dos 18
     return;
   }
   if (podePagar(m)) { startFacul(k, m, 'priv', G.year); B.log(`${via()}${k.first} não passou ${fedW()}, mas entrou em ${m.name} numa faculdade particular, e você assumiu as mensalidades${cobra1(k)}.`); return; }
@@ -180,7 +180,7 @@ B.on('year', G => {
     // mensalidade da particular (paga por você enquanto der)
     if (f && f.pay === 'priv' && !d.formou && G.year >= f.y0 && G.year < f.y1 && f.paid !== G.year) {
       const m = MAJ(f.m), v = P$(m ? m.cost : 20000);
-      if (B.pay(v)) { f.paid = G.year; B.log(`Mensalidades de ${m ? m.name : 'faculdade'} de ${k.first}: ${R$(v)} este ano.`, '', G.year > f.y0 ? { so: 1 } : null); }
+      if (B.pay(v)) { f.paid = G.year; B.log(B.kids().filter(x => x.kd && x.kd.facul && x.kd.facul.pay === 'priv' && !x.kd.formou).length > 1 ? `Mensalidades de ${m ? m.name : 'faculdade'} de ${k.first}: ${R$(v)} este ano.` : B.freshPick('kd_mens', [`Mensalidades de ${m ? m.name : 'faculdade'} de ${k.first}: ${R$(v)} este ano.`, `Mais um ano de ${m ? m.name : 'faculdade'} de ${k.first} pago: ${R$(v)}. O boleto já te chama pelo primeiro nome.`, `A faculdade de ${k.first} levou ${R$(v)} este ano. Você passou a ler as provas, para acompanhar o investimento.`, `${R$(v)} de mensalidades de ${k.first} este ano. ${Ele(k)} mandou um coração. Com boleto junto.`, `Você pagou o ano de ${m ? m.name : 'faculdade'} de ${k.first}: ${R$(v)}. Por esse valor, você também já sabe um pouco da matéria.`]), '', G.year > f.y0 ? { so: 1 } : null); }
       else { f.pay = 'fies'; B.log(`Este ano não deu pra pagar a faculdade de ${k.first}. ${Ele(k)} passou para o financiamento estudantil e jurou que paga tudo quando ficar ric${o(k)}.`, 'bad'); }
     }
     // filho bumerangue: hora de sair de novo
@@ -206,7 +206,7 @@ B.on('afterYear', G => {
     if (k.age === 18 && !k.rlMoved && saiu18(G, k)) { k.rlMoved = true; d.saiu = G.year; }
     if (!k.married && k.age >= 24 && k.age <= 40 && !d.m.casamento && !naVida({ id: 'casamento' }) && !royal(k) && B.chance(0.08)) { k.married = true; d.m.casamento = G.year; B.stat('hap', 6); } // nesta vida o casamento dos filhos vai para o diário
     // genro/nora para quem casou por outro caminho (sem par registrado)
-    if (k.married && k.age >= 18 && !k.kdSpouse && !royal(k)) { const s = makeSpouse(k); B.log(`${via()}${k.first} e ${s.first} oficializaram a união: você ganhou ${B.gp(s, 'um genro', 'uma nora')}.`, 'good'); if (d.m.casamento === G.year) B.memory(`Casamento de ${k.first} e ${s.first}`, '💒', k.id); }
+    if (k.married && k.age >= 18 && !k.kdSpouse && !royal(k)) { const s = makeSpouse(k); B.log(`${via()}${k.first} e ${s.first} oficializaram a união: você ganhou ${B.gp(s, 'um genro', 'uma nora')}.${via() || B.G.country !== 'BR' ? '' : B.freshPick('kd_uniao', ['', ' O cartório levou onze minutos, e o almoço, cinco horas.', ' Pediram para você dizer umas palavras. Você tinha trazido quatro folhas.', ' Avisaram numa terça e casaram na quinta.', ' Na foto principal, você está olhando para o bolo.', ' O arroz acabou, e a última fila jogou macarrão.'])}`, 'good'); if (d.m.casamento === G.year) B.memory(`Casamento de ${k.first} e ${s.first}`, '💒', k.id); }
     if (!k.married && k.kdSpouse) divorceKid(k);
     if (royal(k) || k.age < 18) continue;
     // adulto sem história conhecida (neto que virou filho no legado) e sem ocupação: um emprego que não exige diploma
@@ -419,14 +419,15 @@ kev({
 });
 
 kev({
-  id: 'auto_medio', ka: 17, kb: 18, q: 0.6, prison: true, space: true, royalOk: true, min: 30, icon: '🎓',
+  id: 'auto_medio', ka: 17, kb: 17, // aos 18 a faculdade ou o emprego já saiu no diário
+  q: 0.6, prison: true, space: true, royalOk: true, min: 30, icon: '🎓',
   fx: (G, c) => {
     const k = c.k;
     B.bond(k, 2); B.stat('hap', 3);
     if (preso()) return `Chegou uma carta com a foto da formatura do ensino médio de ${k.first}: beca alugada, sorriso torto e um "queria você aqui" escrito atrás. Você pregou na parede da cela.`;
     if (marte()) return `De Marte, você assistiu à formatura do ensino médio de ${k.first} por vídeo, com 20 minutos de atraso. Aplaudiu sozinh${B.o()} na cápsula.`;
     if (c.far) return `${k.first} se formou no ensino médio. Você foi à cerimônia e ${ele(k)} acenou de longe, lá do palco. Já é alguma coisa.`;
-    return { t: `${k.first} se formou no ensino médio! ${B.freshPick('kd_medio', [`Na festa, o DJ tocou ${B.pick(['a valsa de formatura com remix de pagode', 'aquela música de despedida que faz todo mundo chorar', 'um funk com violino'])} e você chorou abraçad${B.o()} com um desconhecido.`, 'O diretor leu cento e doze nomes. Você filmou os três anteriores e perdeu o certo.', 'A turma jogou os chapéus para o alto, e cada um voltou para casa com o chapéu de outra pessoa.', 'Você levou lenço para emprestar. Voltou com ele encharcado e ninguém tinha pedido.', 'O uniforme foi assinado por todo mundo, inclusive pelo porteiro, que escreveu mais do que a turma.', 'Você filmou a cerimônia inteira. Ficou ótimo: duas horas do cabelo da pessoa da frente.', `Chamaram o nome errado, e ${ele(k)} subiu mesmo assim.`, 'O orador falou de futuro por meia hora. Atrás dele, a turma olhava para a mesa de salgados.'])}`, c: 'good' };
+    return { t: `${k.first} se formou no ensino médio! ${B.freshPick('kd_medio', [`Na festa, o DJ tocou ${B.pick(['a valsa de formatura com remix de pagode', 'aquela música de despedida que faz todo mundo chorar', 'um funk com violino'])} e você chorou abraçad${B.o()} com um desconhecido.`, 'O diretor leu cento e doze nomes. Você filmou os três anteriores e perdeu o certo.', 'A turma jogou os chapéus para o alto, e cada um voltou para casa com o chapéu de outra pessoa.', 'Você levou lenço para emprestar. Voltou com ele encharcado e ninguém tinha pedido.', 'O uniforme foi assinado por todo mundo, inclusive pelo porteiro, que escreveu mais do que a turma.', 'Você filmou a cerimônia inteira. Ficou ótimo: duas horas do cabelo da pessoa da frente.', `Chamaram o nome errado, e ${ele(k)} subiu mesmo assim.`, 'O orador falou de futuro por meia hora. Atrás dele, a turma olhava para a mesa de salgados.', 'A beca era alugada e tinha um nome bordado por dentro. Era de outra família, de uns dez anos atrás.', 'Um professor de Matemática chorou no microfone, e a turma inteira ficou sem saber onde olhar.', `${B.first(k)} procurou você na plateia, achou e fingiu que não.`])}`, c: 'good' };
   }
 });
 

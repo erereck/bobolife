@@ -161,7 +161,7 @@ A.view = () => {
 };
 
 // onde mora quem não tem casa nem aluguel (a mesma regra da tela Minha casa)
-A.moraTxt = G => { const HMs = B.sys.home, w = HMs && HMs.where ? HMs.where(G) : 'pais'; if (w === 'pais') return '🏠 Mora com os pais'; if (w === 'palacio') return '🏰 Mora no Palácio Real'; const hf = HMs && HMs.comFilho ? HMs.comFilho(G) : null; if (hf) return `🏡 Mora com ${B.gp(hf, 'o filho', 'a filha')} ${B.esc(B.first(hf))}`; if (G.flags && G.flags.despejoY) return '📦 De favor na casa de um parente'; return '🎒 Sem endereço fixo'; };
+A.moraTxt = G => { const HMs = B.sys.home, w = HMs && HMs.where ? HMs.where(G) : 'pais'; if (w === 'pais') return '🏠 Mora com ' + B.quemCria('', '', 1).trim().replace(/^seus/, 'os').replace(/^sua/, 'a').replace(/^seu/, 'o'); if (w === 'palacio') return '🏰 Mora no Palácio Real'; const hf = HMs && HMs.comFilho ? HMs.comFilho(G) : null; if (hf) return `🏡 Mora com ${B.gp(hf, 'o filho', 'a filha')} ${B.esc(B.first(hf))}`; if (G.flags && G.flags.despejoY) return '📦 De favor na casa de um parente'; return '🎒 Sem endereço fixo'; };
 A.viewHouses = () => {
   const G = B.G;
   const L = A.listings();
@@ -180,7 +180,7 @@ A.toggleRent = async () => {
   if (G.me.age < 18) return { t: 'Nenhum proprietário aluga para menor de idade.', icon: '🙅' };
   if (G.rent) {
     const pais = B.parents().some(p => !p.away && p.alive), nm = G.rent.name;
-    if (!await UI().confirm('Entregar o aluguel?', `Você devolve as chaves (${nm}) e vai ${pais ? `voltar para a casa ${B.dosPais()}` : 'ficar sem endereço fixo: sofá de amigo, quarto de parente'}.`, 'Entregar', 'Ficar', '🔑')) return null;
+    if (!await UI().confirm('Entregar o aluguel?', `Você devolve as chaves (${nm}) e vai ${pais ? `voltar para a casa ${B.dosPais(1)}` : 'ficar sem endereço fixo: sofá de amigo, quarto de parente'}.`, 'Entregar', 'Ficar', '🔑')) return null;
     G.rent = null; if (B.sys.home && B.sys.home.sync) B.sys.home.sync(G);
     return { t: `Você entregou as chaves (${nm}).${pais ? ' De volta ao quarto de infância.' : ' Por enquanto, sem endereço fixo.'}`, icon: '🔑' };
   }

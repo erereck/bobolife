@@ -217,9 +217,9 @@ B.ev({
   id: 'k_catapora', min: 3, max: 9, p: 0.06, icon: '🔴', title: 'Catapora',
   cond: G => !G.flags.hadCatapora, // catapora só se pega uma vez (health.js grava o mesmo marcador)
   fx: G => {
-    if (!B.disease('catapora')) return 'Metade da sala pegou catapora. Você escapou e ficou com inveja da semana de folga deles.';
+    if (!B.disease('catapora')) return B.freshPick('k_cata0', ['Metade da sala pegou catapora. Você escapou e ficou com inveja da semana de folga deles.', 'A catapora passou pela rua inteira e pulou a sua casa. Você conferiu as costas no espelho três dias seguidos, com esperança.', 'Todo mundo que brincou com você pegou catapora, menos você. Perguntaram qual era o segredo. Você disse que era banana.']);
     G.flags.hadCatapora = true;
-    return 'Você ficou parecendo um mapa de pontinhos. Ganhou uma semana em casa, muito talco e a ordem expressa de NÃO coçar.';
+    return ''; // a linha do diagnóstico já conta a catapora
   }
 });
 
@@ -349,15 +349,15 @@ B.ev({
 });
 
 B.ev({
-  id: 'k_avo_dinheiro', min: 5, max: 12, p: 0.08, icon: '💵', title: 'Dinheirinho da vó',
+  id: 'k_avo_dinheiro', min: 5, max: 12, p: 0.08, icon: '💵', dx: 'O dinheirinho escondido', title: (G, c) => `Dinheirinho ${B.gp(c.p, 'do vô', 'da vó')}`,
   setup: () => { const p = avo(); return p ? { p, v: B.price(B.pick([20, 50, 100])) } : null; },
-  text: (G, c) => `${Seu(c.p)} ${B.first(c.p)} enfiou uma nota dobradinha no seu bolso e sussurrou: "não conta pra ninguém". Eram ${B.fmt(c.v)}.`,
+  text: (G, c) => `${Seu(c.p)} ${B.first(c.p)} enfiou uma ${G.mt && G.mt.k === 'batata' ? 'trouxinha de pano' : 'nota dobradinha'} no seu bolso e sussurrou: "não conta pra ninguém". Eram ${B.fmt(c.v)}.`,
   choices: [
     { t: 'Guardar no cofrinho', fx: (G, c) => { B.money(c.v); B.bond(c.p, 3); return ok(B.trait('economico') ? 'O porquinho engordou. Você já pensa em juros compostos.' : 'O porquinho engordou. Ele agradece.'); } },
     { t: 'Torrar tudo na venda do Seu Zé', fx: (G, c) => { B.bond(c.p, 3); S('hap', 6); S('hea', -2); return 'Você gastou tudo em doce, figurinha e geladinho. Melhor tarde da vida.'; } },
     { t: 'Contar pra mãe (honestidade!)', cond: () => !!mae(), fx: (G, c) => { S('karma', 3);
       if (L(0.5)) { B.money(c.v); return `Sua mãe deixou você ficar com o dinheiro e ainda deu bronca ${B.gp(c.p, 'no avô', 'na avó')}. Você ficou com a grana e com culpa.`; }
-      B.bond(c.p, -2); S('hap', -3); return ruim('Sua mãe confiscou "pra guardar pra você". Você nunca mais viu essa nota.'); } }
+      B.bond(c.p, -2); S('hap', -3); return ruim('Sua mãe confiscou "pra guardar pra você". Você nunca mais viu esse dinheiro.'); } }
   ]
 });
 
@@ -821,7 +821,7 @@ B.ev({
 
 B.ev({
   id: 'k_primeiro_crush', min: 12, max: 14, p: 0.12, icon: '💘', title: 'Primeiro crush',
-  setup: () => ({ g: gCrush() }),
+  setup: () => (B.G.evDone.tn_print_falso != null ? null : { g: gCrush() }),
   text: (G, c) => `Você está apaixonad${B.o()} por ${c.g === 'f' ? 'uma colega' : 'um colega'} de sala. Seu coração dispara toda vez que ${c.g === 'f' ? 'ela' : 'ele'} pede a borracha emprestada.`,
   choices: [
     { t: 'Mandar bilhete "quer namorar comigo? ( ) sim ( ) não"', fx: (G, c) => { const n = novo('colega', { g: c.g }); B.setFlag('k_crush', n.id);

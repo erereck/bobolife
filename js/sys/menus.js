@@ -448,6 +448,8 @@ MN.lupa = view => !!(B.G && !B.G.dead && !confinado() && B.G.me && B.G.me.age >=
 // ======================================================================
 // palavras que as pessoas usam para cada coisa (sem acento); a chave casa com o começo do nome do item
 const SIN = [
+  [/^as suas vidas/, 'cemiterio lapide tumulo estante historico passadas antigas minhas cidade'], [/^salvar e voltar/, 'sair fechar parar capa tela inicial principal'], [/^apagar todos/, 'deletar excluir resetar zerar limpar tudo vida'],
+  [/^modo rapido/, 'velocidade acelerar popup popups pular menos eventos'], [/^minijogos/, 'minigame jogo jogos pular desligar automatico resolver'], [/^diario\b/, 'texto linhas resumo'], [/^quem conta/, 'narracao contador'], [/^abrir uma copia/, 'trocar celular aparelho'], [/^como jogar/, 'manual regras duvida'],
   [/^sua ficha/, 'karma patrimonio orientacao escolaridade diploma seguidores geracao signo ficha criminal antecedentes grafico dados numeros fama tracos personagem'],
   [/^espelho/, 'cortar pintar cabelo penteado cabeleireiro barba roupa roupas look visual aparencia'],
   [/^grandes aventuras|^contar de novo a|^voltar para [oa] (?!vida)/, 'aventura expedicao explorar escalar montanha ilha tesouro acampar jornada perigo'],
@@ -492,11 +494,11 @@ const SIN = [
   [/^testamento/, 'heranca herdeiro morrer deixar bens'],
   [/^mudar de nome/, 'cartorio nome social documento'],
   [/^processar/, 'advogado justica tribunal processo indenizacao juiz'],
-  [/^emigrar/, 'mudar pais exterior visto morar fora estrangeiro passaporte'],
+  [/^emigrar/, 'mudar pais paises exterior visto morar fora estrangeiro passaporte'],
   [/^mudar de cidade|^minha cidade/, 'mudanca morar cidade'],
   [/^crimes/, 'roubar assaltar ladrao bandido mafia furto golpe'],
   [/mafia/, 'crime organizado'],
-  [/^apostas/, 'jogar loteria cassino mega sena raspadinha bingo blackjack roleta sorte dinheiro'],
+  [/^apostas/, 'ficar rico rica jogar loteria cassino mega sena raspadinha bingo blackjack roleta sorte dinheiro'],
   [/^mega bobo/, 'loteria mega sena apostar'],
   [/^tatuagem/, 'tattoo piercing brinco'], [/^loucuras/, 'aventura paraquedas everest radical et ovni cartomante'],
   [/^procurar amor/, 'casar casamento beijar namorar namorado namorada paquera encontro crush relacionamento solteiro'],
@@ -508,7 +510,7 @@ const SIN = [
   [/^adotar um pet|^pedir um pet/, 'adotar adocao cachorro gato bicho animal estimacao abrigo'],
   [/^bebe a caminho/, 'gravidez gravida gestante ultrassom parto enxoval'],
   [/^minha turma de amigos/, 'amigos grupo galera churrasco lata capsula do tempo segredo codigo esconderijo'], [/^fliperama/, 'maquina ficha recorde recordes louca de domingo manga no pe bolo no onibus oi sumido nao deixa cair bexiga tres da manha mosquito raquete'], [/^dinheiro que vira/, 'obra obras construir parque trem barco abrigo biblioteca escola teatro doar gastar fortuna'], [/^(a sua|o seu) (gaveta|armario|mochila|porta luvas|caixa)/, 'gaveta armario mochila caixa cracha caneca'], [/^meus pais|^minha mae|^meu pai/, 'cuidar mae pai idoso cuidador asilo'],
-  [/^banco/, 'patrimonio investir investimento acoes bolsa poupanca cripto bitcoin emprestimo dinheiro tesouro renda juros'],
+  [/^banco/, 'ficar rico rica patrimonio investir investimento acoes bolsa poupanca cripto bitcoin emprestimo dinheiro tesouro renda juros'],
   [/^minhas financas/, 'imposto de renda ir leao receita declaracao fatura cartao credito previdencia golpe pix malha fina aposentar aposentadoria'],
   [/^imposto/, 'ir leao receita declaracao taxa'], [/cartao/, 'credito fatura limite'], [/previdencia/, 'aposentadoria guardar'],
   [/emprestimo/, 'dinheiro divida credito banco'], [/^poupanca|^tesouro/, 'investir guardar dinheiro render renda fixa'],
@@ -516,7 +518,7 @@ const SIN = [
   [/^comprar a casa|^papeis da casa/, 'financiamento imovel apartamento fgts corretor casa propria escritura parcela'],
   [/^minha casa$/, 'morar reforma decorar mudanca mudar sair vizinho quarto faxina'],
   [/^veiculos/, 'carro moto bicicleta comprar concessionaria automovel'], [/^luxo/, 'joia relogio iate jatinho barco helicoptero caro'],
-  [/^shopping/, 'comprar compras loja roupa celular videogame presente notebook'], [/^negocios|^empreender/, 'empresa abrir negocio loja franquia dono socio empresario'],
+  [/^shopping/, 'comprar compras loja roupa celular videogame presente notebook'], [/^negocios|^empreender/, 'ficar rico rica empresa abrir negocio loja franquia dono socio empresario'],
   [/^fgts/, 'saque dinheiro trabalho'], [/^reliquias/, 'heranca antiguidade familia objeto'],
   [/^procurar (outro )?emprego/, 'trabalho trabalhar vaga vagas curriculo profissao concurso contratar entrevista'],
   [/^bicos/, 'emprego trabalho trabalhar freela dinheiro rapido renda extra'], [/^meu emprego/, 'fgts ferias clt pj home office contrato trabalho'],
@@ -534,7 +536,7 @@ const SIN = [
   [/^abracar/, 'abraco carinho beijo'], [/^dar em cima|^encontro romantico|^noite romantica/, 'beijar beijo namorar flertar paquerar jantar'], [/^discutir|^insultar|^sair na mao/, 'brigar briga xingar bater'], [/^contratar um|^casa de repouso/, 'cuidadora enfermeira asilo idoso'], [/^dar mesada/, 'dinheiro filho'],
   [/^estatisticas/, 'numeros dados resumo'], [/^sua personalidade/, 'tracos jeito'], [/^metas/, 'objetivo ano novo'], [/^destino/, 'horoscopo vidente capsula do tempo futuro previsao apelido'],
   [/^ajustes/, 'configuracao configuracoes som vibracao modo rapido ia backup'], [/save/, 'backup exportar importar codigo salvar celular'], [/^como jogar/, 'ajuda tutorial dicas novidades'],
-  [/^recomecar/, 'nova vida reiniciar zerar do zero'], [/^conquistas/, 'trofeu medalha'], [/^sons/, 'som audio barulho mudo volume'], [/tema|musica/, 'som']
+  [/^recomecar/, 'nova vida outra reiniciar resetar zerar apagar deletar do zero'], [/^conquistas/, 'trofeu medalha'], [/^sons/, 'som audio barulho mudo volume'], [/tema|musica/, 'som']
 ];
 const sinDe = n => { let s = ''; for (const [re, w] of SIN) if (re.test(n)) s += ' ' + w; return s; };
 
@@ -544,7 +546,7 @@ const ehNav = fn => typeof fn === 'function' && NAV.test(Function.prototype.toSt
 // telas de conteúdo (conversas, notícias, números): entram como resultado, mas não são vasculhadas
 const RASO = /^(zapzap|planejar um grande|estatisticas|momentos|conquistas|cemiterio|como jogar|sua ficha|historico|recortes|album|livro do bebe|arvore|bobinder)/;
 // nomes que sozinhos não dizem nada (o item de cima já é o resultado)
-const GENERICO = /^(candidatar se|comprar|fazer o concurso)$/;
+const GENERICO = /^(candidatar se|comprar|fazer o concurso|salvar a imagem)$/;
 const RAIZ = [
   ['Ações', () => B.sys.acts && B.sys.acts.view], ['Pessoas', () => B.sys.people && B.sys.people.view], ['Carreira', () => B.sys.career && B.sys.career.view],
   ['Bens', () => B.sys.assets && B.sys.assets.view], ['Sua ficha', () => B.screens && B.screens.sheetMe], ['Menu', () => B.screens && B.screens.menu]
@@ -610,8 +612,8 @@ const varre = (X, ms) => {
 // índice inteiro de uma vez (testes) ou o que já houver
 MN.indice = () => { if (!IDX || IDX.G !== B.G || IDX.chave !== B.sig() + '|' + B.G.year + '|' + B.G.me.age) IDX = novaVarredura(); while (!IDX.pronto) varre(IDX, 0); return IDX.L; };
 
-const VAZIAS = new Set('de da do das dos a o as os e em no na um uma para pra pro com meu minha meus minhas como quero fazer ir onde ver que eu me'.split(' '));
-const raizP = w => w.length > 4 ? w.replace(/(oes|aes)$/, 'ao').replace(/(ns)$/, 'm').replace(/is$/, 'l').replace(/s$/, '') : w;
+const VAZIAS = new Set('de da do das dos a o as os e em no na um uma para pra pro com meu minha meus minhas seu sua seus suas como quero fazer ir onde ver que eu me'.split(' '));
+const raizP = w => w.length > 4 ? w.replace(/(oes|aes)$/, 'ao').replace(/(ns)$/, 'm').replace(/is$/, 'l').replace(/([aeiou][rz])es$/, '$1').replace(/s$/, '') : w;
 const casa = (campo, tk) => { // 3 = palavra inteira, 2 = começo de palavra, 1 = no meio
   let m = 0;
   for (const w of campo.split(' ')) { if (!w) continue; if (w === tk || raizP(w) === raizP(tk)) return 3; if (w.startsWith(tk)) m = Math.max(m, 2); else if (tk.length >= 5 && w.includes(tk)) m = Math.max(m, 1); }
@@ -627,7 +629,7 @@ const nota = (e, tks, frase) => {
     s += Math.max(a ? 20 + a * 15 + 35 / peso(e) : 0, b ? 25 + b * 15 : 0, c ? 5 + c * 5 : 0);
   }
   if (!ok) return null;
-  if (e.n === frase || enxuto(e) === tks.join(' ')) s += 60; else if (e.n.startsWith(frase)) s += 30;
+  if (e.n === frase || enxuto(e) === tks.join(' ')) s += 60; else if (e.n.startsWith(frase)) s += (e.n + ' ').startsWith(frase + ' ') ? 30 : 12;
   if (e.pid) s += e.rl === frase ? 70 : 8;
   if (e.via && e.via[1] === 'Crimes') s -= 45;
   return { e, ok, forte, s: s - e.d * 4 + (e.nav ? 3 : 0) };
@@ -638,7 +640,9 @@ const dist1 = (a, b) => { // no máximo uma letra trocada, sobrando ou faltando
   let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
   return Math.max(a.length, b.length) - i - j <= 1;
 };
-const sabida = tk => SIN.some(x => casa(x[1], tk) >= 2) || CEDO.some(x => casa(x[2], tk) >= 2);
+const foraDaqui = () => (B.sys.novidades && B.sys.novidades.palavras ? B.sys.novidades.palavras() : ''); // o que mora na tela inicial e o que é novo
+const sabida = tk => SIN.some(x => casa(x[1], tk) >= 2) || CEDO.some(x => casa(x[2], tk) >= 2) || casa(foraDaqui(), tk) >= 2;
+MN.casa = casa;
 MN.procura = (texto, L = MN.indice()) => {
   const frase = norm(texto); if (!frase) return { L: [], tipo: 'vazio' };
   let tks = frase.split(' ').filter(w => !VAZIAS.has(w)); if (!tks.length) tks = frase.split(' ');
@@ -647,7 +651,7 @@ MN.procura = (texto, L = MN.indice()) => {
   // uma letra errada
   const erro = tk => tk.length > 3 && !sabida(tk); // palavra que a busca conhece não é erro de digitação: só não está ao seu alcance agora
   const voc = new Set(); L.forEach(e => (e.n + ' ' + e.sin).split(' ').forEach(w => { if (w.length > 3) voc.add(w); }));
-  const T2 = tks.map(tk => !erro(tk) || [...voc].some(w => w.startsWith(tk)) ? tk : [...voc].find(w => dist1(w, tk)) || [...voc].find(w => w.length > tk.length && dist1(w.slice(0, tk.length), tk)) || tk);
+  const T2 = tks.map(tk => !erro(tk) || [...voc].some(w => w.startsWith(tk)) ? tk : [...voc].find(w => dist1(w, tk)) || (tk.length > 5 && [...voc].find(w => w.length > tk.length && dist1(w.slice(0, tk.length), tk))) || tk);
   if (T2.some((t, i) => t !== tks[i])) { r = cl(T2, T2.length); if (r.length) return { L: r, tipo: 'quase', quis: T2.join(' ') }; }
   if (tks.length > 1) { r = L.map(e => nota(e, tks, frase)).filter(x => x && x.forte).sort((a, b) => b.forte - a.forte || b.s - a.s).map(x => x.e); if (r.length) return { L: r, tipo: 'parte' }; }
   return { L: [], tipo: 'nada' };
@@ -692,7 +696,24 @@ MN.abre = e => {
 
 // ---------- tela ----------
 // o que existe, mas ainda não é para a sua idade (só para explicar um "não achei")
-const CEDO = [[18, 'Imposto de renda', 'imposto cartao fatura'], [60, 'Aposentadoria', 'aposentar aposentadoria inss'], [18, 'Adotar uma criança', 'filho adotar'], [18, 'Casamento', 'casar casamento'], [17, 'Faculdade', 'faculdade enem vestibular universidade'], [12, 'Terapia', 'terapia psicologo'], [17, 'Forças Armadas', 'exercito militar'], [18, 'Emigrar', 'emigrar pais exterior'], [18, 'Apostas & cassino', 'aposta apostas cassino loteria'], [18, 'Tatuagem', 'tatuagem piercing tattoo'], [18, 'Testamento', 'testamento heranca'], [18, 'Bobinder', 'bobinder tinder'], [18, 'Balada', 'balada boate'], [18, 'Casa própria', 'comprar financiamento imovel'], [18, 'Abrir negócio', 'negocio empresa mei cnpj'], [18, 'Empréstimo', 'emprestimo'], [16, 'Licenças', 'licenca cnh dirigir carteira habilitacao'], [16, 'Viagens', 'viagem viajar'], [16, 'Título de eleitor', 'votar titulo eleicao'], [16, 'Política', 'politica vereador prefeito presidente'], [14, 'Emprego', 'emprego trabalho trabalhar vaga'], [13, 'Redes sociais', 'bobogram instagram seguidores rede'], [13, 'Procurar amor', 'namorar namorado namorada amor'], [12, 'Academia', 'academia malhar musculacao'], [12, 'Banco', 'banco investir'], [60, 'Melhor idade', 'domino bingo hidroginastica idade idoso'], [18, 'O circo', 'circo picadeiro'], [16, 'Palco aberto', 'piada comedia palco microfone'], [13, 'Televisão', 'televisao tv auditorio'], [12, 'Ateliê', 'desenhar desenho pintar atelie quadro']];
+const CEDO = [[18, 'Imposto de renda', 'imposto cartao fatura'], [55, 'Aposentadoria', 'aposentar aposentadoria inss'], [18, 'Adotar uma criança', 'filho adotar'], [18, 'Casamento', 'casar casamento'], [18, 'Faculdade', 'faculdade enem vestibular universidade'], [12, 'Terapia', 'terapia psicologo'], [17, 'Forças Armadas', 'exercito militar'], [18, 'Emigrar', 'emigrar pais exterior'], [18, 'Apostas & cassino', 'aposta apostas cassino loteria'], [18, 'Tatuagem', 'tatuagem piercing tattoo'], [18, 'Testamento', 'testamento heranca'], [18, 'Bobinder', 'bobinder tinder'], [18, 'Balada', 'balada boate'], [18, 'Casa própria', 'comprar financiamento imovel'], [18, 'Abrir negócio', 'negocio empresa mei cnpj rico'], [18, 'Empréstimo', 'emprestimo'], [16, 'Licenças', 'licenca cnh dirigir carteira habilitacao'], [7, 'Viagens', 'viagem viajar'], [16, 'Título de eleitor', 'votar titulo eleicao'], [16, 'Política', 'politica vereador prefeito presidente'], [10, 'Bicos', 'bico dinheiro'], [14, 'Emprego', 'emprego trabalho trabalhar vaga profissao salario policia bombeiro professor advogado'], [13, 'Redes sociais', 'bobogram instagram seguidores rede'], [13, 'Paquera', 'namorar namorado namorada amor beijar paquera'], [14, 'Academia', 'academia malhar musculacao'], [12, 'Banco', 'banco investir'], [60, 'Melhor idade', 'domino bingo hidroginastica idade idoso'],
+  [11, 'ZapZap', 'zap zapzap whatsapp mensagem grupo'], [12, 'BoboTube', 'bobotube youtube youtuber canal video'], [18, 'Bobo Brother Brasil', 'bbb reality brother'], [16, 'Programa Espacial', 'espaco astronauta marte foguete'], [12, 'Crimes', 'crimes roubar assaltar ladrao mafia golpe furto'], [18, 'Mudar de nome', 'nome cartorio'],
+  [18, 'Processar alguém', 'processar advogado justica tribunal'], [12, 'Veículos', 'carro moto veiculo automovel'], [12, 'Laboratório', 'laboratorio patente cientista ciencia'], [12, 'Escrever um livro', 'escritor escritora escrever publicar'], [18, 'Cirurgia plástica', 'plastica botox silicone'], [18, 'Morar fora', 'morar fora estrangeiro visto'],
+  [18, 'Sítio', 'sitio fazenda horta galinha'], [18, 'Luxo', 'luxo joia iate jatinho'], [3, 'Quintal', 'quintal gude esconde pique', 11]];
+// o que não tem porta em menu nenhum: a busca diz onde fica
+const DICAS = [
+  [/^e se$|outro caminho|outra escolha|voltar no tempo|mudar o passado/, '🚪 <b>E se?</b> fica na tela de despedida: quando a vida acabar, dá para ver ou viver o outro caminho.'],
+  [/fantasma|assombra|depois da morte/, '👻 <b>Ficar mais um pouco</b> fica na tela de despedida, quando a vida acaba.'],
+  [/escuro|\btemas?\b|modo claro|noturno|\bdark\b/, '🌙 Não tem botão: o jogo fica claro ou escuro junto com o seu aparelho.'],
+  [/compartilh|cartao da vida|\bprint\b/, '🖼️ Na despedida dá para baixar o <b>cartão da vida</b>. O gibi e os desenhos do Ateliê também viram imagem.'],
+  [/^sonh(o|os|ar)$/, '💭 Sonho aparece no diário, na linha com uma lua: toque para ver. O <b>sonho de vida</b> se escolhe aos 14 e fica na Ficha.'],
+  [/filme da (minha |sua )?vida/, '🎬 <b>O filme da sua vida</b> passa na despedida. A partir dos 80, ele também fica na Ficha.', () => B.G.me.age < 80],
+  [/instalar|offline|sem internet|aplicativo/, '📲 No site do jogo, Ajustes tem <b>Dá para instalar</b>. Aqui dentro não aparece.', () => !(B.MENU.cfg || []).some(d => d.id === 'bolso')],
+  [/predios?\b|sindic|condominio|elevador/, '🏢 <b>O prédio</b> aparece em Bens para quem mora em apartamento.', () => !(B.sys.predio && B.sys.predio.atual && B.sys.predio.atual())],
+  [/^misterios?$|detetive|investig/, '🔎 <b>O mistério</b> aparece em Ações quando algo estranho acontecer na rua.', () => !menuDe('acts', 'mq_quadro').length],
+  [/aposenta/, () => { const a = B.sys.career.retireAge(B.G); return `🏖️ Aposentadoria: aos ${a} anos, com 15 de contribuição. Ou a partir dos 55, com 35 de contribuição.`; }, () => B.G.me.age >= 18 && !!B.sys.career.retireRule && !B.sys.career.retireRule(B.G).ok]
+];
+const dica = q => { for (const [re, t, se] of DICAS) try { if (re.test(q) && (!se || se())) return typeof t === 'function' ? t() : t; } catch (e) { } return ''; };
 let ultima = '';
 const IDEIAS = [[0, 'cinema'], [0, 'cachorro'], [0, 'futebol'], [0, 'estudar'], [7, 'país'], [12, 'academia'], [14, 'emprego'], [16, 'dentista'], [16, 'piada'], [18, 'circo'], [18, 'viagem'], [18, 'adotar'], [18, 'casa'], [30, 'terapia'], [60, 'baile']];
 const linha = e => ({ av: e.pid || e.rosto ? B.npc(e.pid || e.rosto) : null, icon: e.icon, t: e.t, s: e.pid ? e.s : e.com ? (e.com.length === 1 && B.npc(e.com[0]) ? 'Com ' + B.first(B.npc(e.com[0])) : `Com ${e.com.length} pessoas · escolha uma`) : e.via.join(' › '), go: true, fn: () => MN.abre(e) });
@@ -702,19 +723,28 @@ MN.resultados = (texto, L, pronto = true) => {
     const id = IDEIAS.filter(x => G.me.age >= x[0]).map(x => x[1]).slice(-8);
     return [{ html: `<p class="note">Escreva o que você quer fazer ou o nome de alguém. Por exemplo:</p><div class="mn-ideias">${id.map(w => `<button class="btn sm" data-ideia="${w}">${w}</button>`).join('')}</div>` }];
   }
-  const cedo = CEDO.find(x => G.me.age < x[0] && q.split(' ').some(w => w.length > 2 && casa(x[2], w) >= 2));
-  let r = MN.procura(texto, L); const out = [];
-  if (r.tipo !== 'certo' && cedo) r = { L: [], tipo: 'nada' };
-  const fora = B.sys.novidades && B.sys.novidades.busca ? B.sys.novidades.busca(q.split(' ').filter(w => !VAZIAS.has(w))) : []; // o que mora na tela inicial
-  if (/passa o celular|jogar em d|a dois|em dois|em dupla/.test(q)) out.push({ note: '📱 Duas pessoas no mesmo celular: ☰ → Salvar e voltar ao início → <b>Vidas prontas</b> → <b>Passa o celular</b>.' });
+  let W = q.split(' ').filter(w => !VAZIAS.has(w)); const longe = x => G.me.age < x[0] || G.me.age > (x[3] || 999), diz = x => W.some(w => w.length > 2 && casa(x[2], w) >= (w.length > 4 ? 2 : 3));
+  let cedo = CEDO.find(x => longe(x) && diz(x));
+  let r = MN.procura(texto, L); const out = [], NB = B.sys.novidades && B.sys.novidades.busca, dc = dica(q);
+  let N = NB ? NB(W) : [];
+  if (!r.L.length && !N.length && !cedo && !dc) { // letra errada no nome de uma coisa que não está ao alcance
+    const V = (foraDaqui() + ' ' + CEDO.map(x => x[2]).join(' ')).split(' '), W2 = W.map(w => (w.length < 5 ? w : V.find(x => x.length > 4 && dist1(x, w)) || w));
+    if (W2.some((w, i) => w !== W[i])) { W = W2; N = NB ? NB(W) : []; cedo = CEDO.find(x => longe(x) && diz(x)); }
+  }
+  const fora = N.filter(x => x.t), falta = N.filter(x => x.note); // o que mora na tela inicial e o que ainda não dá
+  if (r.tipo !== 'certo' && (cedo || falta.length || dc || fora.length || (G.prison && CEDO.some(diz)))) r = { L: [], tipo: 'nada' };
+  if (dc) out.push({ note: dc });
   if (r.tipo === 'quase') out.push({ note: `Mostrando resultados para <b>${B.esc(r.quis)}</b>.` });
-  if (r.tipo === 'parte' && !fora.length) out.push({ note: 'Nada com todas as palavras. O mais parecido:' });
-  out.push(...fora, ...r.L.slice(0, 20).map(linha));
+  if (r.tipo === 'parte') out.push({ note: 'Nada com todas as palavras. O mais parecido:' });
+  const X = r.L.slice(0, 20).map(linha), nome = r.L[0] && (r.L[0].pid || W.every(w => casa(r.L[0].n, w) >= (w.length < 4 ? 3 : 2))); X.splice(nome ? 1 : 0, 0, ...fora); out.push(...X); // quem tem a palavra no nome vem antes
+  const porque = cedo && !fora.length && (W.length < 2 || !r.L.length) && !r.L.some(e => casa(e.n, W[0] || q) >= 2) ? [{ note: `${cedo[1]}: ${G.me.age < cedo[0] ? `só a partir dos ${cedo[0]} anos` : `só até os ${cedo[3]} anos`}.` }] : [];
+  const seg = falta.length ? falta : dc ? [] : porque; if (r.L.length || fora.length) out.push(...(nome ? [] : seg));
   if (r.L.length > 20) out.push({ note: `E mais ${r.L.length - 20}. Escreva um pouco mais para afinar.` });
   if (!r.L.length && !fora.length) {
     if (!pronto) return [{ note: 'Procurando…' }];
+    if (seg.length || dc) return out.concat(seg);
     out.push({ empty: `Nada com “${String(texto).trim().slice(0, 40)}” por aqui.` });
-    out.push({ note: G.prison ? 'Preso, só aparece o que dá pra fazer aí dentro. O resto volta com a liberdade.'.replace('Preso', 'Pres' + B.o()) : B.away() ? 'Longe da Terra, só aparece o que funciona na nave.' : cedo ? `${cedo[1]}: só a partir dos ${cedo[0]} anos.` : 'Tente outra palavra. A busca só mostra o que você pode fazer agora.' });
+    out.push({ note: G.prison ? 'Preso, só aparece o que dá pra fazer aí dentro. O resto volta com a liberdade.'.replace('Preso', 'Pres' + B.o()) : B.away() ? 'Longe da Terra, só aparece o que funciona na nave.' : 'Tente outra palavra. A busca só mostra o que você pode fazer agora.' });
   }
   return out;
 };

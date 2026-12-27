@@ -79,7 +79,7 @@ const makeInlaws = sp => {
     s.rlInlawOf = sp.id;
     made.push(s);
   }
-  if (made.length) B.log(`Com ${B.first(sp)} veio o pacote completo: ${made.map(s => `${B.gp(s, 'o sogro', 'a sogra')}, ${dona(s)} (${s.age} anos)`).join(' e ')}. ${B.pick(['Bem-vind' + B.o() + ' à família!', 'O grupo da família ganhou mais um membro: você.', 'Prepare o estômago para os almoços de domingo.'])}`);
+  if (made.length) B.log(`Com ${B.first(sp)} veio o pacote completo: ${made.map(s => `${B.gp(s, 'o sogro', 'a sogra')}, ${dona(s)} (${s.age} anos)`).join(' e ')}. ${B.freshPick('rl_sogros', ['Bem-vind' + B.o() + ' à família!', 'O grupo da família ganhou mais um membro: você.', 'Prepare o estômago para os almoços de domingo.', 'No primeiro almoço, perguntaram o seu signo e o seu salário, nessa ordem.', 'Você já tem um apelido lá. Ainda não te contaram qual.', 'Na estante da sala tem uma foto com alguém que não é você. Disseram que vão trocar.', 'Perguntaram se você come de tudo. Era uma pergunta séria.', 'Na despedida te deram uma marmita, que ali é o selo de aprovação.'])}`);
 };
 
 B.on('newLife', () => { st(); });
@@ -507,7 +507,7 @@ B.ev({
 
 B.ev({
   id: 'rl_cunhado_folgado', min: 22, max: 75, p: 0.05,
-  cond: () => casa(),
+  cond: () => casa() && !B.sys.travel.abroad(B.G),
   setup: cunhadoSet,
   icon: '🛋️', title: (G, c) => (c && c.c ? B.gp(c.c, 'Cunhado folgado', 'Cunhada folgada') : 'Cunhado folgado'),
   text: (G, c) => `${Quem(c.c)} veio "passar o fim de semana" na sua casa. Já passou a conta de luz. ${Ele(c.c)} come o seu iogurte, usa sua toalha e chama a senha do wi-fi de "nossa senha".`,
@@ -769,9 +769,10 @@ B.ev({
   id: 'rl_amigo_some_volta', min: 22, max: 75, p: 0.05,
   setup: () => {
     const mud = (B.G.in && B.G.in.m && B.G.in.m.muda || [])[2]; // o amigo de infância que se mudou tem o próprio reencontro
-    const old = pickOf(B.npcs('conhecido').filter(x => x.id !== mud && !x.rlExSogro && !x.rlOldInlaw && !x.rlExCunhado && Math.abs(x.age - B.age()) <= 12 && x.age >= 18));
+    const am = B.G.am || {}, tur = [].concat(am.ids || [], am.ex || []); // quem é da turma tem o próprio sumiço (amizades.js); quem perdeu o contato há pouco ainda não sumiu
+    const old = pickOf(B.npcs('conhecido').filter(x => x.id !== mud && !tur.includes(x.id) && !(x.xa > 1 && B.G.year - x.xa < 4) && !x.rlExSogro && !x.rlOldInlaw && !x.rlExCunhado && Math.abs(x.age - B.age()) <= 12 && x.age >= 18));
     const f = old || B.person({ rel: 'conhecido', age: near(4), bond: 35 });
-    return { f, fresh: !old, v: P$(B.rand(3, 15) * 100), anos: B.rand(4, 9) };
+    return { f, fresh: !old, v: P$(B.rand(3, 15) * 100), anos: old && old.xa > 1 ? B.G.year - old.xa : B.rand(4, 9) };
   },
   icon: '👻', dx: 'Amigo sumido que voltou', title: 'Sumiu e voltou',
   text: (G, c) => `Depois de ${c.anos} anos sem dar sinal de vida, ${B.first(c.f)} mandou: "E aí, sumid${B.o()}! Que saudade! Tô precisando de uma forcinha... ${R$(c.v)}, te pago semana que vem."`,
@@ -822,7 +823,7 @@ B.ev({
 B.ev({
   id: 'rl_reencontro_turma', min: 28, max: 70, p: 0.05,
   cond: G => G.evDone.a_reencontro_turma == null && G.evDone.w_reencontro_turma == null && !(B.sys.exterior && B.sys.exterior.imig(G)), // um reencontro de turma por vida
-  setup: G => (G.evDone.a_reencontro_turma != null || G.evDone.w_reencontro_turma != null ? null : { n: B.age() - 18 }),
+  setup: G => (G.evDone.a_reencontro_turma != null || G.evDone.w_reencontro_turma != null || G.evDone.md_turma_1 != null ? null : { n: B.age() - 18 }),
   icon: '🎓', title: 'Reencontro da turma',
   text: (G, c) => `Convite no zap: "Reencontro da turma do colégio — ${c.n} anos de formatura! 🎓" O grupo já tem 47 mensagens sobre quem engordou, quem ficou rico e quem casou com quem.`,
   choices: [
@@ -1016,7 +1017,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'rl_amigo_oculto_familia', min: 12, max: 90, p: 0.05,
+  id: 'rl_amigo_oculto_familia', min: 12, max: 90, p: 0.05, cond: G => G.evDone.a_amigo_secreto !== G.me.age,
   setup: () => { const t = pickOf(B.npcs(['mae', 'pai', 'avo', 'tio', 'primo', 'irmao', 'cunhado', 'sogro']).filter(x => x.age >= 10 && !x.away)); return t ? { t, pedido: B.pick(['"não precisa de nada"', 'pediu "qualquer coisinha"', `mandou uma lista com catorze itens, todos acima do limite de ${R$(P$(50))}`]) } : null; },
   icon: '🎁', title: 'Amigo oculto da família',
   text: (G, c) => `Amigo oculto da família no Natal. Você tirou ${quem(c.t)}, que ${c.pedido}.`,

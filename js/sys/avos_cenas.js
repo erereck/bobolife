@@ -261,7 +261,7 @@ cena({ id: 'vh_garrafa', min: 67, max: 94, w: 1.4, cond: () => B.friends().filte
     { t: 'Trocar o rótulo: "quem ficar por último lava os copos"', fx: (G, c) => { B.bond(c.p, 9); B.bond(c.q, 9); S('hap', 9); return ok(`A regra nova foi aprovada por aclamação. ${N(c.q)} disse que, sendo assim, não tinha pressa nenhuma de ganhar, nem de perder.`); } },
     { t: 'Guardar de volta e comprar outra', fx: (G, c) => { B.money(-P(60)); B.bond(c.p, 8); B.bond(c.q, 8); S('hap', 8); return ok(`A cara voltou para o armário. A barata foi aberta, e não chegou ao café. "Essa é a do penúltimo", batizou ${N(c.p)}. Já marcaram a do antepenúltimo.`); } }
   ] });
-cena({ id: 'vh_lata', min: 65, max: 96, w: 1.3, icon: '🥫', dx: 'O seu envelope de criança', title: 'A lata da turma',
+cena({ id: 'vh_lata', min: 65, max: 96, w: 1.3, cond: G => !(G.ig && G.ig.cap) && !(G.dst && G.dst.c), icon: '🥫', dx: 'O seu envelope de criança', title: 'A lata da turma',
   text: G => `Uma obra na escola achou uma lata enterrada em ${G.birthYear + 8} por uma turma de 8 anos. Dentro, trinta envelopes: "Para eu abrir quando for velho." Um deles tem o seu nome, com uma letra virada ao contrário.`,
   choices: [
     { t: 'Abrir na frente de todo mundo', fx: () => { S('hap', 10); mem('Recebeu uma carta que escreveu aos 8 anos', '🥫'); return ok('"Oi, eu. Você tem cachorro? Você já foi na lua? Se você estiver triste, tem uma bala aqui dentro." Tinha. Você comeu. Estava horrível, e funcionou.'); } },
