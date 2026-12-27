@@ -24,7 +24,7 @@ const LEVE = {
   resfriado: () => ['Um resfriado chato: nariz entupido de um lado só, que trocava de lado quando você deitava.', 'Você passou uma semana resfriad' + B.o() + ', falando "bom dia" com voz de taquara rachada.', 'Resfriado de troca de estação: espirro, coriza e uma caixa de lenço que virou sua melhor amiga.', 'Você pegou um resfriado no ar-condicionado e passou o resto do mês culpando o ar-condicionado.', 'Nariz vermelho, garganta arranhando: o resfriado anual chegou, pontual como boleto.']
 };
 // quem leva a criança ao médico: só quem está presente (pai que sumiu não leva)
-const levou = () => { const ps = B.parents().filter(p => !p.away); if (ps.length > 1) return 'Seus pais'; if (ps.length) return ps[0].rel === 'mae' ? 'Sua mãe' : 'Seu pai'; const av = B.npcs('avo'); return av.length ? (av.some(p => p.g === 'f') ? 'Sua avó' : 'Seu avô') : ''; };
+const levou = () => { const ps = B.parents().filter(p => !p.away && !B.outraCasa(p)); if (ps.length > 1) return 'Seus pais'; if (ps.length) return ps[0].rel === 'mae' ? 'Sua mãe' : 'Seu pai'; const av = B.npcs('avo'); return av.length ? (av.some(p => p.g === 'f') ? 'Sua avó' : 'Seu avô') : ''; };
 // menor de idade: consulta e tratamento saem do bolso dos pais presentes (dinheiro de NPC em reais da época dele)
 const npcAgora = p => (p.money || 0) * ((B.G.cpi || 1) / (p.cpiAt || 1));
 const paisPagam = cost => {
@@ -68,7 +68,7 @@ B.on('year', G => {
     if (def.int) B.stat('int', def.int);
     if (def.look && d.yrs === 1) B.stat('look', def.look);
     // curas espontâneas: pais levam a criança ao médico, adultos se automedicam
-    const pc = d.id === 'calvicie' ? 0 : d.id === 'piolho' ? 1 : { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
+    const pc = d.id === 'calvicie' ? 0 : ['piolho', 'catapora', 'caxumba', 'conjuntivite', 'dengue'].includes(d.id) ? 1 : { auto: 0.75, med: a < 18 ? 0.7 : 0.3, terapia: a < 18 ? 0.35 : 0.15, rehab: 0.06, cirurgia: a < 18 ? 0.5 : 0.05 }[def.cure] || 0;
     // gripe e resfriado passam sem linha no diário (eram dezenas de "você se recuperou" iguais por vida)
     // no diário enxuto, a cura de doença leve é cor: a linha que conta é a do diagnóstico
     if (pc && B.chance(pc)) { B.cure(d.id); if ((def.hit > 0 || def.look) && !LEVE[d.id]) cura(def, d.yrs, a < 18 && def.cure !== 'auto' && levou() ? `${levou()} ${levou() === 'Seus pais' ? 'te levaram' : 'te levou'} ao médico e você se curou de ${def.name}.` : curou(def), 'good'); continue; }
@@ -87,6 +87,7 @@ B.on('year', G => {
     if (id === 'catapora' && G.flags.hadCatapora) continue;
     if (G.dh && G.dh[id] != null && G.year - G.dh[id] < (VOLTA[id] || 1)) continue;
     if (id === 'calvicie' && me.g === 'f') continue;
+    if (id === 'miopia' && G.sd && G.sd.oc) continue; // já usa óculos: o grau muda na consulta (saude2.js), não vira diagnóstico novo
     let pp = p * mult;
     if ((id === 'depressao' || id === 'ansiedade') && me.hap < 30) pp *= 4;
     if (id === 'osteoporose' && me.g === 'f') pp *= 1.8;

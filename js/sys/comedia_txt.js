@@ -43,7 +43,7 @@ f('cidade', '🏙️', 'rua', 'Ter nascido {emNasc}', G => (br(G) && G.cd && G.c
   ['Quem nasce {emNasc} cresce com duas certezas: lá é o melhor lugar do mundo,', 'e dá para dizer isso com mais calma morando em outro.', '', c => c.fora],
   ['Eu moro {emNasc} desde que nasci. Tem uma obra na avenida que é mais velha que eu.', 'A gente se cumprimenta.', '', c => !c.fora]
 ]);
-f('signo', '♈', 'eu amor', 'Ser de {signo}', G => (G.me.sign ? { signo: Array.isArray(G.me.sign) ? G.me.sign[0] : String(G.me.sign).replace(/[^A-Za-zÀ-ú ]/g, '').trim() } : null), [
+f('signo', '🩴', 'eu amor', 'Ser de {signo}', G => (G.me.sign ? { signo: Array.isArray(G.me.sign) ? G.me.sign[0] : String(G.me.sign).replace(/[^A-Za-zÀ-ú ]/g, '').trim() } : null), [
   ['Num encontro, a pessoa perguntou o meu signo. Eu falei: {signo}. Ela fez aquela cara de médico segurando exame.', 'Perguntou se eu tinha vindo com acompanhante.'],
   ['Eu leio o horóscopo de {signo} todo dia. Hoje dizia: “evite se expor”.', 'Boa noite.', 1]
 ]);

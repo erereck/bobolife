@@ -431,7 +431,7 @@ UI.chart = (hist, series, h = 120) => {
     if (s.fill) out += `<polygon points="${xs(0)},${H - pad} ${pts} ${xs(vals.length - 1)},${H - pad}" fill="${s.c}" opacity=".15"/>`;
     out += `<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${out}</svg><div class="lg">${series.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc('Gráfico da vida inteira: ' + series.map(s => { const v = hist.map(s.get), n = x => Math.round(x) + (s.max === 100 ? '%' : ''); return s.name + (s.max === 100 ? ` começou em ${n(v[0])} e está em ${n(v[v.length - 1])}` : v[v.length - 1] > v[0] ? ' subiu' : v[v.length - 1] < v[0] ? ' caiu' : ' ficou igual'); }).join(', '))}">${out}</svg><div class="lg">${series.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)}</span>`).join('')}</div>`;
 };
 UI.spark = (arr, c) => {
   if (!arr || arr.length < 2) return '';

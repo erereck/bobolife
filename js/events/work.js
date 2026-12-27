@@ -32,7 +32,9 @@ const concurso = G => { const d = def(G); return !!(d && d.concurso); };
 const isCat = (...cs) => G => !!G.job && cs.includes(cat(G));
 const isJob = (...ids) => G => !!G.job && ids.includes(G.job.id);
 const retired = G => !!(G.flags.retired || G.flags.a_aposentado);
-const desemp = G => !G.job && !G.prison && !retired(G) && !B.inSchool() && B.comum(G) && !(G.career && (G.career.special || (G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) && !((G.biz || []).length);
+// quem vive de palco, novela ou canal não está procurando emprego
+const doPalco = G => { const c = G.career || {}; return !!(c.music && !c.music.kid && c.music.fans > 5000) || !!(c.act && G.year - (c.act.last || 0) <= 3 && (G.fame || 0) >= 15) || !!(G.tube && G.tube.subs > 20000); };
+const desemp = G => !G.job && !doPalco(G) && !G.prison && !retired(G) && !B.inSchool() && B.comum(G) && !(G.career && (G.career.special || (G.career.pol && G.career.pol.office) || (G.career.fb && G.career.fb.stage === 'pro'))) && !((G.biz || []).length);
 
 // colegas (NPC existente ou só um nome; vira NPC quando a relação muda)
 const nomeNovo = g => { g = g || (B.chance(0.5) ? 'm' : 'f'); return { p: null, n: B.freshName(g, B.G.country), cg: g }; };
@@ -270,7 +272,7 @@ B.ev({ id: 'wk_marmita', min: 16, max: 75, p: PG, cond: firma, icon: '🍮', tit
 B.ev({ id: 'wk_ia', min: 18, max: 70, p: PG, cond: office, icon: '🤖', title: 'O robô da firma',
   text: 'A empresa implantou o "BoboGPT", uma inteligência artificial que promete fazer metade do seu trabalho. A outra metade é corrigir o que ela faz.',
   choices: [
-    { t: 'Aprender a usar direitinho', fx: () => { B.stat('int', 2); perf(6); return { t: 'Você virou a pessoa que "manja do robô". Agora todo mundo te pede ajuda — inclusive o próprio robô.', c: 'good' }; } },
+    { t: 'Aprender a usar direitinho', fx: () => { B.stat('int', 2); perf(6); return { t: 'Você virou a pessoa que "manja do robô". Agora todo mundo te pede ajuda. Ontem foi o próprio robô.', c: 'good' }; } },
     { t: 'Deixar o robô fazer tudo', sub: 'arriscado', fx: () => { if (B.chance(0.45)) { B.stat('hap', 5); perf(2); return 'O robô fez seu relatório em 3 segundos. Você passou a tarde vendo vídeo de gato. Ninguém percebeu.'; } perf(-7); return { t: 'O robô inventou números no seu relatório, incluindo um lucro de "R$ banana". O diretor percebeu.', c: 'bad' }; } },
     { t: 'Desconfiar e fazer tudo à mão', fx: () => { perf(-1); B.stat('hap', 1); return 'Você fez tudo como antigamente. Demorou o dobro, mas pelo menos os erros são seus.'; } }
   ] });
@@ -375,7 +377,7 @@ B.ev({ id: 'wk_seguro_desemprego', min: 18, max: 64, p: 0.6, once: false,
     if (G.country !== 'BR') return { t: B.freshPick('wk_seg_fora', [`Você deu entrada no auxílio-desemprego daqui: dois formulários, uma fila e um atendente que falava rápido demais. Saiu o benefício: ${R$(v)}. Respira.`, `O seguro-desemprego do país aprovou o seu pedido depois de três cartas escritas em linguagem de repartição. Entraram ${R$(v)} para segurar as pontas.`, `Benefício de desemprego aprovado: ${R$(v)}. A agência de emprego ainda te inscreveu num curso de "como fazer currículo", obrigatório.`]), c: 'good' };
     return { t: `Depois de três tentativas no site do governo (que caiu duas vezes), você conseguiu o seguro-desemprego: ${R$(v)}. Respira.`, c: 'good' }; } });
 
-B.ev({ id: 'wk_ex_chefe', min: 20, max: 64, p: 0.03, cond: G => desemp(G) && (G.jobsHad || []).length > 0,
+B.ev({ id: 'wk_ex_chefe', min: 20, max: 64, p: 0.03, cond: G => desemp(G) && (G.jobsHad || []).length > 0 && !(G.flags.wk_ultEmp || {}).aut, // quem trabalhava por conta não tem antigo patrão
   setup: G => { const d = B.jobDef(G.jobsHad[G.jobsHad.length - 1]); if (!d || !B.sys.career || B.sys.career.check(d).length) return null; return { d }; }, icon: '📱', title: 'Ligação do antigo emprego',
   text: (G, c) => `Ligaram do seu antigo emprego (${B.jt(c.d.name)}): "A gente tá precisando de alguém que saiba onde ficam as coisas. Volta pra gente?"`,
   choices: [
@@ -413,11 +415,11 @@ B.evCap(B.ev({ id: 'wk_desempregado', min: 18, max: 64, p: 0.05, once: false, co
   fx: () => { B.stat('hap', -1); return B.freshPick('wk_desempregado', DESEMP_AUTO)(); } }), { cd: 4 });
 
 B.ev({ id: 'wk_apos_consultoria', min: 58, max: 90, p: 0.05, cond: G => retired(G) && !G.job, icon: '📞', title: 'A firma precisa de você',
-  text: 'Sua antiga empresa ligou desesperada: o sistema que só você sabia operar parou. Ninguém lembra a senha, ninguém acha o manual.',
+  text: G => (!(G.flags.wk_ultEmp || {}).aut ? 'A sua antiga firma ligou às sete da manhã. Uma coisa que só você sabia ligar desligou. Já tentaram a tomada.' : 'Uma pessoa da antiga clientela ligou às sete da manhã. Quem pegou o serviço depois de você mexeu numa coisa que só você sabia onde ficava.'),
   choices: [
-    { t: () => `Cobrar consultoria (${R$(P(5000))})`, fx: () => { B.money(P(5000)); B.stat('hap', 5); return { t: 'Você foi lá, apertou dois botões, reiniciou o servidor e cobrou caro. Ser insubstituível não tem preço. Mas teve.', c: 'good' }; } },
-    { t: 'Ajudar de graça, pela nostalgia', fx: () => { B.stat('karma', 3); B.stat('hap', 4); return 'Você matou a saudade do cafezinho ruim e virou lenda entre os estagiários.'; } },
-    { t: '"Não lembro de nada"', fx: () => { B.stat('hap', 3); return 'Você lembrava de tudo. Mas aposentadoria é aposentadoria.'; } }
+    { t: () => `Cobrar consultoria (${R$(P(5000))})`, fx: () => { B.money(P(5000)); B.stat('hap', 5); return { t: `Você foi lá, olhou, deu um tapa do lado esquerdo e cobrou ${R$(P(5000))}. No recibo você escreveu: “Tapa: quase nada. Saber onde: o resto.”`, c: 'good' }; } },
+    { t: 'Ajudar de graça, pela nostalgia', fx: () => { B.stat('karma', 3); B.stat('hap', 4); return 'Você foi de graça, consertou e ficou para o café, que continua ruim do mesmo jeito. Tinha gente nova olhando você como se fosse o manual.'; } },
+    { t: '"Não lembro de nada"', fx: () => { B.stat('hap', 3); return 'Você lembrava de tudo, até da cor do fio. Voltou para a rede e ficou repetindo a senha baixinho, para não perder.'; } }
   ] });
 
 const APOS_AUTO = [
@@ -554,7 +556,7 @@ B.ev({ id: 'wk_ti_tomada', min: 18, max: 70, p: PC, cond: isJob('suporte_ti'), i
   choices: [
     { t: 'Plugar discretamente e dizer que foi complexo', fx: () => { perf(5); B.stat('karma', -1); return 'Você mexeu em uns cabos, fez cara de preocupação e plugou o fio. "Foi por pouco." Ele te chama de gênio desde então.'; } },
     { t: 'Mostrar a tomada com gentileza', fx: () => { perf(1); B.stat('hap', 2); return 'Ele ficou vermelho e pediu sigilo absoluto. Agora você tem um diretor que te deve um favor.'; } },
-    { t: 'Tirar foto pro grupo do suporte', sub: 'zoeira', fx: () => { B.stat('hap', 5); if (B.chance(0.3)) { perf(-5); return { t: 'Você mandou a foto no grupo errado — o da diretoria. O suporte inteiro levou bronca.', c: 'bad' }; } return 'A foto virou figurinha oficial do time de suporte.'; } }
+    { t: 'Tirar foto pro grupo do suporte', sub: 'zoeira', fx: () => { B.stat('hap', 5); if (B.chance(0.3)) { perf(-5); return { t: 'Você mandou a foto no grupo da diretoria. O suporte inteiro levou bronca.', c: 'bad' }; } return 'A foto virou figurinha oficial do time de suporte.'; } }
   ] });
 
 B.ev({ id: 'wk_ti_familia', min: 18, max: 75, p: PC, cond: isCat('Tecnologia'), icon: '🖨️', dx: 'O técnico da família', title: 'Você que entende de computador',
@@ -671,7 +673,7 @@ B.ev({ id: 'wk_tr_manobrista', min: 18, max: 65, p: PC, cond: isJob('manobrista'
   text: 'Chegou um esportivo importado e o dono jogou a chave pra você: "Cuidado com meu bebê." O motor ronrona chamando seu nome.',
   choices: [
     { t: 'Estacionar com todo o cuidado', fx: () => { const v = P(50); B.money(v); perf(4); return `Você estacionou com a delicadeza de quem carrega um vaso de porcelana. O dono te deu ${R$(v)} de gorjeta.`; } },
-    { t: 'Dar uma voltinha no quarteirão', sub: 'arriscado', fx: () => { B.stat('hap', 6); B.stat('karma', -2); if (B.chance(0.35)) { perf(-10); if (perfOf() < 25 && B.chance(0.5)) { demitir(); return { t: 'O dono te viu passando na frente do restaurante. Você foi parar na sala do gerente — e depois na rua.', c: 'bad' }; } return { t: 'O dono te viu passando na frente do restaurante. Advertência, sermão e fama de piloto de fuga.', c: 'bad' }; } return 'Uma voltinha de dois minutos. Os melhores dois minutos da sua vida. Ninguém viu. Talvez uma câmera.'; } }
+    { t: 'Dar uma voltinha no quarteirão', sub: 'arriscado', fx: () => { B.stat('hap', 6); B.stat('karma', -2); if (B.chance(0.35)) { perf(-10); if (perfOf() < 25 && B.chance(0.5)) { demitir(); return { t: 'O dono te viu passando na frente do restaurante. Você foi parar na sala do gerente e, dez minutos depois, na calçada.', c: 'bad' }; } return { t: 'O dono te viu passando na frente do restaurante. Advertência, sermão e fama de piloto de fuga.', c: 'bad' }; } return 'Uma voltinha de dois minutos. Os melhores dois minutos da sua vida. Ninguém viu. Talvez uma câmera.'; } }
   ] });
 
 const MOTO_AUTO = [
@@ -1078,7 +1080,7 @@ B.ev({ id: 'wk_sg_carteira', min: 16, max: 80, p: PC, cond: isJob('gari', 'zelad
   text: (G, c) => `Trabalhando, você achou uma carteira com ${R$(c.v)}, documentos e a foto 3x4 de um senhor que, a essa altura, deve estar desesperado.`,
   choices: [
     { t: 'Devolver ao dono', fx: (G, c) => { B.stat('karma', 8); if (B.chance(0.5)) { const r = Math.round(c.v * 0.2); B.money(r); return { t: `O senhor chorou, te abraçou e insistiu em dar ${R$(r)} de recompensa. Seu nome saiu no jornal do bairro.`, c: 'good' }; } return { t: 'O dono agradeceu muito. Sem recompensa, mas com um "Deus te pague" caprichado.', c: 'good' }; } },
-    { t: 'Ficar com o dinheiro e devolver os documentos', fx: (G, c) => { B.money(c.v); B.stat('karma', -5); return `Você pegou ${R$(c.v)} e deixou a carteira numa agência dos Correios. Meio honest${B.o()}, meio não.`; } }
+    { t: 'Ficar com o dinheiro e devolver os documentos', fx: (G, c) => { B.money(c.v); B.stat('karma', -5); return `Você pegou ${R$(c.v)} e deixou a carteira na agência do correio. Meio honest${B.o()}, meio não.`; } }
   ] });
 
 B.ev({ id: 'wk_sg_cinzas', min: 18, max: 70, p: PC, cond: isJob('gari'), icon: '🧹', title: 'Quarta-feira de cinzas',
@@ -1298,7 +1300,7 @@ const pedirHO = () => {
     return { t: 'Home office aprovado! Adeus, trânsito; olá, reunião de pantufa. (Lembre-se: a câmera vê da cintura pra cima.)', icon: '🏠', c: 'good', keep: true };
   }
   perf(-1);
-  return { t: `"Aqui a gente valoriza o olho no olho", disse ${k.o} chefe — por videochamada, de casa.`, icon: '🏢', c: 'bad' };
+  return { t: `"Aqui a gente valoriza o olho no olho", disse ${k.o} chefe, por videochamada, de casa.`, icon: '🏢', c: 'bad' };
 };
 
 B.addMenu('career', { id: 'wk_acoes', order: 30, min: 14, top: true,

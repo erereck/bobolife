@@ -231,7 +231,7 @@ K('hol_natal_pave', 0, [{ i: '🥄' }, 'Saiu “sobremesa”', 'No sorteio da ce
   se(null, 'A etiqueta da padaria estava no fundo da travessa, com o preço. O tio leu em voz alta, bem devagar.', 'Pediram a receita. “Duas colheres de paciência”, você disse. Três pessoas anotaram.'),
   'Era de iogurte, aveia e boa vontade. O tio provou e, pela primeira vez, ficou sem piada. Foi pra varanda pensar.',
   'Você trouxe dois litros, quentes. A tia te deu um pano de prato e apontou a pia. A sobremesa foi tangerina.']);
-K('hol_pais_presente', 0, [{ i: '🧦' }, 'Ele já tem tudo', (G, c) => `Dia dos Pais. ${F(c.p)}, o seu pai, disse que já tem tudo. Você abriu a gaveta dele pra conferir, e é verdade: está tudo lá, na embalagem, desde o primeiro ano.`,
+K('hol_pais_presente', 0, [{ i: '🧦' }, 'Ele já tem tudo', (G, c) => `Dia dos Pais. ${F(c.p)}, o seu pai, disse que já tem tudo. ${B.outraCasa(c.p) ? 'Você já foi à casa dele: são três abridores de lata e nenhuma colher.' : 'Você abriu a gaveta dele pra conferir, e é verdade: está tudo lá, na embalagem, desde o primeiro ano.'}`,
   'Ele abriu, vestiu por cima das que já estava usando e disse que agora sim.',
   se(r => (/cadeira/.test(r.t) ? 'Ele vestiu o avental e comandou o churrasco sentado, com um garfo comprido. Apontava, e alguém virava a carne.' : 'Ele vestiu o avental na sala, foi de avental comprar carvão e voltou de avental, cumprimentando a rua toda.'), null, 'Ele estreou o avental e queimou a primeira leva. Pôs a culpa no avental, que ainda estava duro.'),
   'Ele deu o nó, olhou no espelho e jantou na cozinha, de gravata e chinelo. Depois guardou com as outras.',

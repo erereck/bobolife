@@ -662,7 +662,7 @@ AB({
   choices: [
     { t: 'Videochamada com a família toda', fx: () => { famHome().forEach(p => B.bond(p, B.rand(2, 5))); saud(-12); B.stat('hap', 4); return { t: 'A família se espremeu na frente da câmera. Te mostraram a ceia, o amigo-secreto e o cachorro de gorro. Você beijou a tela e engordurou o celular.', c: 'good' }; } },
     { t: 'Ceia com outros imigrantes', fx: G => { const ks = otherCountries(born(G), G.country); const k = ks.length ? B.pick(ks) : G.country; const p = mkNpc(k, { rel: 'amigo', age: ageNear(-8, 8), bond: B.rand(55, 70) }); B.stat('hap', 6); saud(-6); return { t: `Cada um levou um prato de casa. A mesa virou um mapa-múndi. Você fez amizade com ${B.name(p)} (${tag(k)}), que também estava longe da família.`, c: 'good' }; } },
-    { t: 'Pegar um plantão no trabalho', cond: () => !!B.G.job, fx: () => { B.money(P(B.rand(800, 2000))); B.stat('hap', -4); saud(4); return 'Você trabalhou na noite de Natal e ganhou hora extra. O panetone da máquina de lanches estava seco como a sua alma.'; } }
+    { t: 'Pegar um plantão no trabalho', cond: () => !!B.G.job, fx: () => { B.money(P(B.rand(800, 2000))); B.stat('hap', -4); saud(4); return B.temFirma() ? 'Você trabalhou na noite de Natal e ganhou hora extra. Às onze, a máquina de lanches soltou um panetone que ninguém tinha pago. O plantão inteiro comeu em pé.' : 'Você atendeu um cliente na noite de Natal e cobrou adicional noturno. Ele pagou sem reclamar e perguntou se você não queria ficar mais um pouco.'; } }
   ]
 });
 const conterr = (G, g) => { const d = dem(born(G), g); return d ? `${g === 'f' ? 'outra' : 'outro'} ${d}` : (g === 'f' ? 'uma conterrânea' : 'um conterrâneo'); };

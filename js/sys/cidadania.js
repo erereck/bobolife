@@ -796,7 +796,7 @@ const CASOS = [
 ];
 const juriElig = G => brasileiro(G) && livreBR(G) && !impedido(G) && !(G.record && G.record.length) && !st(G).jur && !(G.evDone && G.evDone.cr_juri != null) && !suspenso(G, G.year);
 const QUARTO = [
-  'A juíza parou a contagem no quarto voto igual: ninguém vai saber se o seu decidiu.',
+  'A contagem parou no quarto voto igual: ninguém vai saber se o seu decidiu.',
   'O juiz parou de abrir as cédulas no quarto voto igual. Ninguém sabe quem votou o quê, nem você.'
 ];
 const veredito = (G, c, meu) => {

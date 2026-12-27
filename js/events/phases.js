@@ -528,21 +528,21 @@ auto({ id: 'ph_80_sobrinho', min: 78, max: 120, p: 0.12, icon: '🧑', ctx: () =
 auto({ id: 'ph_80_entrevista', min: 80, max: 120, p: 0.1, icon: '📝', cond: plebeu, t: [
   () => 'A menina da casa ao lado veio te entrevistar pra um trabalho da escola sobre "como era antigamente". Você falou por duas horas; ela escreveu meia página e tirou 10.',
   () => `Um menino do bairro precisava entrevistar "alguém bem velho" pra um trabalho da escola e escolheu você. Você ficou honrad${o()} e ofendid${o()} na mesma medida.`,
-  () => 'Você contou pro filho da vizinha como era a vida sem internet. Ele perguntou se você tinha um dinossauro de estimação. Você disse que sim, só pra ver a cara dele.'
+  () => 'Você contou pro filho da vizinha que no seu tempo era a gente que dirigia o carro, com as mãos. Ele perguntou se tinha dinossauro na rua. Você disse que tinha, e que eles não davam seta.'
 ] });
 auto({ id: 'ph_80_amigos', min: 78, max: 120, p: 0.12, icon: '☎️', ctx: () => { const f = one(B.friends().filter(p => p.age >= 65)); return f ? { f } : null; }, t: [
   c => `Você e ${F(c.f)} combinaram de se ligar todo dia às 10h, só pra conferir se ${pl(c.f, 'os dois', 'as duas')} continuam por aqui. Até agora, presença total.`,
-  c => `${F(c.f)} e você passam a tarde no banco da praça comentando a vida alheia. É o melhor programa da semana e não custa nada.`,
+  c => `${F(c.f)} e você passam a tarde no banco da praça comentando a vida alheia. A vida alheia passa às quatro, com o cachorro, e cumprimenta.`,
   c => `Você e ${F(c.f)} fizeram um pacto: quem for primeiro tem que mandar um sinal. ${F(c.f)} já está treinando piscar a luz da cozinha.`
 ] });
 auto({ id: 'ph_80_agenda', min: 85, max: 120, p: 0.1, icon: '📒', cond: () => !B.friends().length, t: [
-  () => 'Você abriu a velha agenda de telefone de papel e foi riscando os nomes. Sobraram a farmácia, o gás e o seu próprio número, anotado "por garantia".',
+  () => 'Você foi arrumar a lista de contatos do celular. Sobraram a farmácia, o gás e o seu próprio número, salvo como “eu”.',
   () => 'Quase todo mundo do seu tempo já foi embora. Você continua mandando "bom dia" no grupo antigo; às vezes o neto de alguém responde, e vocês conversam sobre o tempo.'
 ] });
 auto({ id: 'ph_80_bicho', min: 78, max: 120, p: 0.12, icon: '🐾', ctx: () => { const p = pet(); return p ? { p } : null; }, t: [
   c => `${F(c.p)} dorme no pé da sua cama e acorda junto com você, nem um minuto antes. Vocês têm a mesma agenda: comer, cochilar e vigiar a janela.`,
   c => `${F(c.p)} também está ficando velhinh${op(c.p)}. Vocês andam no mesmo ritmo pela calçada, e ninguém tem pressa.`,
-  c => `Você conversa com ${F(c.p)} o dia inteiro. ${Ele(c.p)} não responde, mas também não discorda. Melhor companhia não há.`
+  c => `Você conversa com ${F(c.p)} o dia inteiro. ${Ele(c.p)} não responde, mas sai da sala quando você fala do síndico.`
 ] });
 auto({ id: 'ph_80_memoria', min: 80, max: 120, p: 0.1, icon: '🧠', t: [
   () => 'Você lembrou o nome completo da sua professora do primário, mas não onde deixou a chave de casa. A memória escolhe as prioridades dela.',
@@ -556,7 +556,7 @@ auto({ id: 'ph_80_tecno', min: 80, max: 120, p: 0.08, icon: '📞', t: [
 ] });
 auto({ id: 'ph_80_medico', min: 80, max: 120, p: 0.1, icon: '🩺', t: [
   () => 'O geriatra novo tem idade pra ser seu bisneto. Ele pediu seus exames; você pediu o diploma dele. Os dois saíram satisfeitos.',
-  () => 'O médico disse que você está "muito bem para a idade". Você respondeu que está muito bem pra qualquer idade.',
+  () => 'O médico disse que você está "muito bem para a idade". Você pediu para ele escrever isso no receituário, com carimbo.',
   () => 'Você levou pra consulta a lista de remédios, a lista de dores e a lista de reclamações sobre o vizinho. O médico só teve tempo pra duas.'
 ] });
 auto({ id: 'ph_80_velas', min: 85, max: 99, p: 0.12, icon: '🕯️', cond: G => { const d = String(G.me.age); return d[0] !== d[1] && d[1] !== '0'; }, t: [
@@ -574,7 +574,7 @@ auto({ id: 'ph_80_janela', min: 80, max: 120, p: 0.1, icon: '🪟', cond: plebeu
 ] });
 auto({ id: 'ph_80_vizinhos', min: 80, max: 120, p: 0.1, icon: '🍰', cond: plebeu, t: [
   () => !B.kids().length && 'Os vizinhos fizeram uma escala no ZapZap pra passar na sua casa. Você não sabe da escala, mas estranha tanta gente aparecendo "por acaso" com bolo.',
-  () => 'No seu aniversário, os vizinhos cantaram parabéns no corredor. Desafinaram em três tons diferentes. Foi o melhor parabéns em anos.',
+  () => 'No seu aniversário, os vizinhos cantaram parabéns no corredor. Desafinaram em três tons diferentes, e um deles era o “é big”. Você assoprou a vela três vezes, para acompanhar.',
   () => 'O vizinho novo veio pedir uma xícara de açúcar e saiu duas horas depois, com a xícara, a receita do seu bolo e a história do seu primeiro emprego.'
 ] });
 auto({ id: 'ph_80_foto', min: 80, max: 120, p: 0.08, icon: '🖼️', t: [
@@ -583,19 +583,19 @@ auto({ id: 'ph_80_foto', min: 80, max: 120, p: 0.08, icon: '🖼️', t: [
 ] });
 auto({ id: 'ph_80_engano', min: 80, max: 120, p: 0.07, icon: '☎️', t: [
   () => 'Uma ligação por engano virou uma conversa de quarenta minutos com alguém de outro estado. Agora vocês se ligam todo domingo.',
-  () => 'Um vendedor de plano de internet ligou e você contou sua vida inteira pra ele. Ele desligou emocionado e sem vender nada.'
+  () => 'Um vendedor de plano de internet ligou e você contou sua vida inteira pra ele. Ele perguntou se podia ligar na terça para saber o resto.'
 ] });
 auto({ id: 'ph_80_par', min: 80, max: 120, p: 0.1, icon: '💞', ctx: () => { const c = B.spouse() || par(); return c && c.age >= 70 ? { c } : null; }, t: [
   c => `Você e ${F(c.c)} estão ${pl(c.c, 'juntos', 'juntas')} há tanto tempo que terminam as frases ${pl(c.c, 'um do outro', 'uma da outra')}. Às vezes terminam errado, mas com convicção.`,
   c => `Você e ${F(c.c)} brigaram por causa do volume da TV. Cada um escuta mal de um ouvido diferente, então a TV ficou alta pros dois.`,
   c => `${F(c.c)} ainda guarda a melhor cadeira da mesa pra você, mesmo quando só vocês dois almoçam.`
 ] });
-auto({ id: 'ph_80_fora', min: 80, max: 120, p: 0.1, icon: '🌍', cond: fora, t: [
+auto({ id: 'ph_80_fora', min: 80, max: 120, p: 0.1, icon: '🌍', cond: G => fora(G) && G.flags.tr_born === 'BR' && G.country !== 'PT', t: [
   () => 'Os vizinhos estrangeiros aprenderam a dizer "bom dia" em português só pra te ver sorrir. Você corrige a pronúncia de todos.',
   () => 'Você ensinou a vizinha a fazer brigadeiro. Agora ela leva pra todas as festas e diz que é receita de família. É da sua família.'
 ] });
 auto({ id: 'ph_80_planta', min: 80, max: 120, p: 0.08, icon: '🪴', t: [
-  () => 'A violeta que você ganhou há muitos anos floresceu de novo. Você conversa com ela todo dia; ela não responde, mas floresce.',
+  () => 'A violeta que você ganhou há muitos anos floresceu de novo. Você passou a manhã recebendo os parabéns no lugar dela.',
   () => 'Você plantou manjericão num vaso da janela e ele virou motivo de orgulho. Você mostra pra todas as visitas, até pro moço do gás.'
 ] });
 
@@ -609,10 +609,10 @@ frases('ph_fv', { min: 80, max: 130, p: 0.05, icon: '🧶' }, [
   () => 'Você sabe o nome antigo de todas as ruas do bairro, inclusive das que mudaram de nome. Virou o mapa vivo da vizinhança.',
   () => 'Você parou de esconder a idade. Agora arredonda pra cima, pra impressionar.',
   () => 'Você fez as pazes com uma pessoa com quem estava de mal havia trinta anos. Nenhum dos dois lembrava direito o motivo.',
-  () => `Você atravessou a rua no seu tempo e um carro esperou. Você acenou como ${g('um rei', 'uma rainha')}.`,
+  () => `Você atravessou a rua no seu tempo e um carro esperou. Do outro lado, você lembrou que era do lado de cá. O carro esperou de novo.`,
   () => 'Você comeu a sobremesa antes do almoço. Na sua idade, a ordem das refeições é só uma sugestão.',
   () => 'Você ganhou um cobertor novo e continua usando o velho. O novo fica dobrado, "pra visita".',
-  () => 'Você começou a dar conselhos que ninguém pediu. Metade das pessoas agradece; a outra metade volta pra pedir mais.'
+  () => 'Você começou a dar conselhos que ninguém pediu. A moça da padaria seguiu um deles e agora mora no litoral. Mandou um cartão.'
 ]);
 
 // ======================================================================
@@ -886,6 +886,90 @@ eco({ id: 'ph_eco_monstro', f: 'k_monstro_amigo', min: 25, icon: '🛏️', t: [
 ] });
 eco({ id: 'ph_eco_ondas', f: 'k_7ondas', de: 12, min: 20, icon: '🌊', t: [
   () => 'Na virada do ano, você lembrou de quando pulava sete ondinhas de mão dada com a família. Fez sete pedidos em silêncio, por via das dúvidas.'
+] });
+// ---------- desfechos do que a infância prometeu (as marcas lt_ são postas em kids.js, teen.js e school2.js) ----------
+eco({ id: 'ph_eco_dente', f: 'lt_dente', de: 22, ate: 50, icon: '🦷', t: [
+  c => `Na arrumação, abriram a caixinha de recordação e gritaram. Era o seu dente de leite, guardado há ${c.n} anos. Você explicou, e gritaram de novo.`
+] });
+eco({ id: 'ph_eco_juninho', f: 'lt_juninho', de: 18, icon: '🦷', t: [
+  () => 'O dentista novo olhou a sua ficha e ficou em silêncio. Era o Juninho. Na estante do consultório, num vidrinho com etiqueta, está o primeiro dente que ele comprou na vida.'
+] });
+eco({ id: 'ph_eco_macarrao', f: 'lt_macarrao', de: 12, min: 22, p: 0.4, icon: '💐', cond: () => !!B.spouse(), ctx: () => { const m = mae(), p = B.spouse(); return m && p ? { m, p } : null; }, t: [
+  c => `Sua mãe cumpriu o que prometeu: levou o cartão de macarrão do Dia das Mães para ${F(c.p)} ver. Faltam três macarrões. Ela sabe quais.`,
+  c => `Sua mãe esperou o almoço em família e mostrou a ${F(c.p)} o cartão de macarrão que você fez aos ${c.a0} anos. Está plastificado.`
+] });
+eco({ id: 'ph_eco_rosas', f: 'lt_rosas', de: 8, min: 16, icon: '🌹', t: [
+  () => 'Dona Cotinha te parou no portão e entregou uma muda de roseira. "Pra você não precisar mais pegar da minha." Ela sabia desde aquele Dia das Mães.'
+] });
+eco({ id: 'ph_eco_caipira', f: 'lt_caipira', de: 7, ate: 45, min: 14, icon: '🌽', t: [
+  c => `Como prometido, a foto do seu casamento caipira apareceu no bolo de aniversário, em papel de arroz. Você tinha ${c.a0} anos e um bigode de rolha. Ninguém quis comer o padre.`.replace('um bigode de rolha', B.g('um bigode de rolha', 'um véu de cortina')),
+  c => `A foto do casamento caipira voltou no seu aniversário de ${c.a} anos. Alguém perguntou se vocês ainda estavam juntos.`
+] });
+eco({ id: 'ph_eco_novo', f: 'lt_novo', de: 12, min: 20, icon: '🥪', t: [
+  c => `Primeiro dia de um curso, e você comendo sem companhia no intervalo. Uma pessoa puxou a cadeira e perguntou do que era o lanche. Você lembrou de um recreio de ${c.n} anos atrás e dividiu ao meio.`
+] });
+eco({ id: 'ph_eco_guardou', f: 'lt_guardou', de: 6, ate: 30, min: 18, p: 0.5, icon: '💵', ctx: () => { const m = mae(); return m ? { m, v: P(num(40, 120)) } : null; }, fx: (G, c) => { B.money(c.v); B.bond(c.m, 4); }, t: [
+  c => `Sua mãe te entregou um envelope com ${R$(c.v)} e o seu nome. Era o dinheirinho que ela tinha pegado "pra guardar pra você" quando você tinha ${c.a0} anos. Estava guardado.`
+] });
+eco({ id: 'ph_eco_pimenta', f: 'lt_pimenta', de: 12, min: 22, icon: '🌶️', t: [
+  () => 'Abriu na cidade uma lanchonete famosa por um sanduíche de pimenta. Na parede, a história do dono: tudo começou com um lanche que ele roubou na escola. Você pediu desconto.'
+] });
+eco({ id: 'ph_eco_bola', f: 'lt_bola', de: 5, min: 14, icon: '⚽', t: [
+  c => `Dona Cotinha apareceu com uma bola murcha debaixo do braço. "Isto é seu." Ela esperou ${c.n} anos alguém tocar a campainha e cansou.`
+] });
+eco({ id: 'ph_eco_tiaguinho', f: 'lt_tiaguinho', de: 12, min: 20, icon: '🪟', t: [
+  () => 'Você chamou um vidraceiro e veio o Tiaguinho. Ele contou que pegou gosto pela coisa no dia em que varreu os cacos da Dona Cotinha. "E nem fui eu." Você pagou à vista e ofereceu café.'
+] });
+eco({ id: 'ph_eco_pipa', f: 'lt_pipa', de: 7, ate: 40, min: 16, icon: '🪁', cond: G => G.country === 'BR', t: [
+  c => `A companhia de luz trocou a fiação da rua da sua infância. O eletricista desceu do poste com um pedaço de papel de seda e perguntou se era de alguém. Você disse que sim, depois de ${c.n} anos.`
+] });
+eco({ id: 'ph_eco_celular', f: 'lt_celular', de: 1, ate: 6, p: 0.5, min: 13, max: 23, icon: '📵', t: [
+  () => 'A menina que perdeu o celular no seu lugar veio cobrar: três semanas carregando a mochila dela. Era justo. Ela pôs o toque do Pintinho Bobinho para você andar no ritmo.'
+] });
+eco({ id: 'ph_eco_carteira', f: 'lt_carteira', de: 6, min: 22, icon: '👛', t: [
+  () => 'Você perdeu a carteira num domingo. Na segunda, um adolescente tocou a campainha com ela na mão e o dinheiro contado. Você disse "valeu", fechou a porta, abriu de novo e disse "valeu mesmo".'
+] });
+eco({ id: 'ph_eco_fiado', f: 'lt_fiado', de: 5, ate: 40, min: 18, icon: '🧾', ctx: () => (B.canPay(P(35)) ? {} : null), fx: () => { B.pay(P(35)); }, t: [
+  c => `O dono da cantina da escola te reconheceu na rua e tirou do bolso o mesmo caderninho. Você pagou as coxinhas de ${c.n} anos atrás. Ele riscou o seu nome e a estrelinha.`
+] });
+eco({ id: 'ph_eco_figconf', f: 'lt_figconf', de: 6, min: 17, icon: '🃏', t: [
+  () => 'A diretora se aposentou e mandou entregar uma caixa na sua casa. Dentro, as figurinhas confiscadas e um bilhete: "Fim do ano, como combinado."'
+] });
+eco({ id: 'ph_eco_agenda', f: 'lt_agenda', de: 15, ate: 45, icon: '📒', t: [
+  c => `Na mudança de um armário, caiu a agenda que você "perdeu" há ${c.n} anos. O bilhete da professora ainda está lá, sem assinatura. Você assinou, com data de hoje.`
+] });
+eco({ id: 'ph_eco_livro', f: 'lt_livro', de: 6, min: 20, icon: '📗', t: [
+  () => 'Circulou na internet a foto de um livro didático todo rabiscado nas margens. "Quem escreveu isso me salvou na página 84." A letra era a sua.'
+] });
+eco({ id: 'ph_eco_osvaldo', f: 'lt_osvaldo', de: 3, ate: 15, min: 17, icon: '♟️', t: [
+  () => 'Seu Osvaldo ganhou a revanche de xadrez, depois de anos de domingos. Levantou, apertou a sua mão, guardou o tabuleiro e disse que agora podia começar a jogar por gosto.'
+] });
+eco({ id: 'ph_eco_recusados', f: 'lt_recusados', de: 8, min: 22, icon: '😎', t: [
+  () => '"Os Recusados" marcaram reencontro no banco da praça. Apareceram onze. Um dos onze era da panelinha e pediu, com jeito, para entrar.'
+] });
+eco({ id: 'ph_eco_pijama', f: 'lt_pijama', de: 7, min: 22, icon: '🖊️', t: [
+  c => `As 37 fotos da noite do pijama voltaram ao grupo: você dormindo, de bigode de caneta, aos ${c.a0} anos. Alguém fez uma camiseta. Ficou boa, e isso é o pior.`
+] });
+eco({ id: 'ph_eco_creuza', f: 'lt_creuza', de: 2, ate: 20, icon: '💠', t: [
+  c => `Dona Creuza, do Pix errado de ${c.n} anos atrás, continua te mandando parabéns todo aniversário. Neste ano veio com foto do bolo que ela fez, para ela, em sua homenagem.`
+] });
+eco({ id: 'ph_eco_vaso', f: 'lt_vaso', de: 6, min: 20, icon: '🏺', ctx: () => { const p = one(B.npcs('irmao').filter(x => x.age >= 16)); return p ? { p } : null; }, t: [
+  c => `${F(c.p)} confessou no almoço de família, sem ninguém perguntar, quem quebrou o vaso da sala. O vaso estava ali na estante. Era outro, igual, comprado no dia seguinte por quem você sabe.`
+] });
+eco({ id: 'ph_eco_medalha_mat', f: 'k_medalha_mat', de: 8, min: 20, icon: '🥇', t: [
+  () => 'A faixa da sua medalha de matemática, com o seu nome escrito errado, ainda existe: hoje cobre a caixa-d’água da escola. De longe, dá para ler a conta.'
+] });
+eco({ id: 'ph_eco_enem_portao', f: 'k_enem_atrasado', de: 1, ate: 12, max: 32, icon: '🚪', t: [
+  () => 'Dia de ENEM. O jornal reprisou os atrasados históricos, e lá estava você, de mochila aberta, a três passos do portão. O porteiro também é o mesmo. Ele acenou para a câmera.'
+] });
+eco({ id: 'ph_eco_canal', f: 'k_canal', de: 6, min: 20, icon: '📹', t: [
+  () => 'O BoboTube avisou que o seu canal da adolescência ganhou um inscrito. Você foi ver quem era e acabou assistindo a tudo, com a mão na frente do rosto.'
+] });
+eco({ id: 'ph_eco_mascote', f: 'lt_mascote', de: 12, min: 18, icon: '🐹', t: [
+  () => 'A creche fez aniversário e expôs os caderninhos do hamster. No seu, ele conheceu um astronauta. Uma mãe perguntou à professora se dava para verificar.'
+] });
+eco({ id: 'ph_eco_poste', f: 'lt_poste', de: 2, ate: 25, min: 15, icon: '👓', t: [
+  () => 'Você finalmente pôs os óculos que recusou na adolescência e descobriu que as árvores têm folhas separadas. Na volta, pediu desculpa ao poste.'
 ] });
 // sem flag: o tempo de quartel e o diploma pendurado
 auto({ id: 'ph_eco_quartel', min: 30, max: 90, p: 0.2, k: 'e', icon: '🪖', cond: G => !!(G.ml && ['baixa', 'licenciado'].includes(G.ml.st) && G.year - (G.ml.y0 || G.year) >= 10), t: [

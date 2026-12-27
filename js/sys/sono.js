@@ -204,7 +204,7 @@ SO.abre = () => {
   const fecha = () => {
     if (morto) return; morto = true; aberto = null; document.removeEventListener('keydown', tecla, true); outros.forEach(e => { e.inert = false; }); tela.classList.add('so-sai'); setTimeout(() => tela.remove(), quieto ? 0 : 300);
     if (G === B.G && o.z && !ja) { const l = document.getElementById('log'), y = l && l.scrollTop; if (l) l._len = -1; if (UI().render) UI().render(); if (l) { l.scrollTop = y; requestAnimationFrame(() => { l.scrollTop = y; }); } if (B.save) B.save(); }
-    try { const v = document.querySelector('#log .so-l'); if (v) v.tabIndex = 0; (v || antes).focus({ preventScroll: true }); } catch (e) { }
+    try { const v = document.querySelector('#log .so-l'); if (v) v.tabIndex = 0; (v || antes).focus({ preventScroll: true }); if (document.activeElement === document.body && UI().cur === 'game') document.getElementById('btnAge').focus({ preventScroll: true }); } catch (e) { }
   };
   quadro.onclick = e => { if (segue && !e.target.closest('button') && performance.now() - desde > 500) segue(); };
   $('.so-x').onclick = () => { B.sfx('tap'); fecha(); };

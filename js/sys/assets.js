@@ -107,7 +107,7 @@ B.on('year', G => {
   if (car && B.chance(hasL ? 0.025 : 0.06) && !G.prison && !(G.space && G.space.away)) {
     B.popup({ icon: '💥', title: 'Acidente!', text: `Você bateu seu veículo (${String(car.name).replace(/ 0km$| \([^)]*\)$/, '')})${hasL ? '' : ' — e nem tem habilitação'}!`, choices: [{ t: 'Ver o estrago', fx: () => {
       const r = Math.random();
-      car.cond = B.clamp(car.cond - B.rand(20, 50));
+      car.cond = B.clamp(car.cond - B.rand(20, 50)); car.kb = (car.kb || []).concat(G.year).slice(-3); // o amassado fica na porta (js/sys/carro.js)
       if (!hasL && B.chance(0.5)) { B.money(-B.price(3000)); B.incFlag('noLicenseCrash'); }
       if (r < 0.04) { B.die('acidente de carro'); return { t: 'O acidente foi fatal.', c: 'bad big' }; }
       if (r < 0.25) { B.stat('hea', -B.rand(15, 30)); return { t: 'Você foi parar no hospital com várias fraturas.', c: 'bad' }; }
@@ -241,10 +241,13 @@ A.viewOwned = uid => {
   }
   items.push({ icon: '💰', t: 'Vender', s: x.loan ? `Quita o financiamento de ${B.fmt(A.payoff(x))}` : '', r: B.fmt(Math.max(0, sellV)), fn: () => UI().act(async () => {
     if (!await UI().confirm('Vender?', `Vender "${x.name}" por ${B.fmt(sellV)}?`, 'Vender', 'Cancelar', '💰')) return null;
-    G.assets = G.assets.filter(a => a !== x); if (G.home === x.uid) G.home = null;
-    B.money(sellV);
-    UI().back();
-    return { t: `Você vendeu "${x.name}" por ${B.fmt(sellV)}.`, icon: '💰', c: sellV > 0 ? 'good' : 'bad' };
+    const vai = () => {
+      G.assets = G.assets.filter(a => a !== x); if (G.home === x.uid) G.home = null;
+      B.money(sellV);
+      UI().back();
+      return { t: `Você vendeu "${x.name}" por ${B.fmt(sellV)}.`, icon: '💰', c: sellV > 0 ? 'good' : 'bad' };
+    };
+    return x.kind === 'carro' && B.sys.carro && B.sys.carro.vende ? B.sys.carro.vende(x, sellV, vai) : vai(); // antes, esvaziar o porta-luvas
   }) });
   return {
     title: x.name,

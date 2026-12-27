@@ -609,3 +609,9 @@ svg{--tg:0}
   #scr-game .age-btn b{font-size:28px}
   #toasts{top:62px}
 }
+/* r18 telas: branco sobre o verde-água dava 3,1 de contraste na resposta certa do quiz */
+.qa .btn.ok{background:#0f8277}
+/* r18 telas: título comprido de painel quebra em duas linhas também na letra Normal (cortava "Empacotador de supermerc…"); verde de acerto passa de 4,3 para 4,6 no branco */
+.sheet-h h3{white-space:normal;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
+:root{--good:var(--cl,#0b8562) var(--es,#45d6a2)}
+.m-ch .btn.primary small{opacity:1}

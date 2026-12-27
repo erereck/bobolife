@@ -187,19 +187,9 @@ B.TRAITS = {
   saudavel: { name: 'Metabolismo de ouro', icon: '🥦', d: 'Envelhece mais devagar.' }
 };
 
-B.ZODIAC = [
-  ['Capricórnio', '♑', 1, 19], ['Aquário', '♒', 2, 18], ['Peixes', '♓', 3, 20], ['Áries', '♈', 4, 19], ['Touro', '♉', 5, 20], ['Gêmeos', '♊', 6, 20],
-  ['Câncer', '♋', 7, 22], ['Leão', '♌', 8, 22], ['Virgem', '♍', 9, 22], ['Libra', '♎', 10, 22], ['Escorpião', '♏', 11, 21], ['Sagitário', '♐', 12, 21], ['Capricórnio', '♑', 13, 0]
-];
-B.zodiac = (d, m) => { for (const z of B.ZODIAC) { if (m < z[2] || (m === z[2] && d <= z[3])) return z; } return B.ZODIAC[0]; };
-// corrige: tabela usa mês de término
-B.zodiac = (d, m) => {
-  const t = [[1, 20, 'Capricórnio', '♑'], [2, 19, 'Aquário', '♒'], [3, 21, 'Peixes', '♓'], [4, 20, 'Áries', '♈'], [5, 21, 'Touro', '♉'], [6, 21, 'Gêmeos', '♊'], [7, 23, 'Câncer', '♋'], [8, 23, 'Leão', '♌'], [9, 23, 'Virgem', '♍'], [10, 23, 'Libra', '♎'], [11, 22, 'Escorpião', '♏'], [12, 22, 'Sagitário', '♐']];
-  const [mm, dd, n, s] = t[m - 1];
-  if (d < dd) return [n, s];
-  const nx = t[m % 12];
-  return [nx[2], nx[3]];
-};
+// o zodíaco daqui é outro, e todo signo vira no dia 10, que é quando vence (telas e textos em js/sys/signo.js)
+B.SIGNOS = [['Boleto', '🧾'], ['Chinelo Virado', '🩴'], ['Guarda-Chuva', '☂️'], ['Elevador', '🛗'], ['Garrafa Térmica', '☕'], ['Cuscuz', '🌽'], ['Samambaia', '🌿'], ['Caramelo', '🐕'], ['Pombo', '🐦'], ['Capivara', '🦫'], ['Ventilador de Teto', '🌀'], ['Panela de Pressão', '🍲']];
+B.zodiac = (d, m) => B.SIGNOS[(m + (d >= 10 ? 11 : 10)) % 12].slice();
 
 B.SKILLS = {
   canto: { name: 'Canto', icon: '🎤', art: 1 }, violao: { name: 'Violão', icon: '🎸', art: 1 }, piano: { name: 'Piano', icon: '🎹', art: 1 },

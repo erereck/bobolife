@@ -133,7 +133,7 @@ B.ev({ id: 'x_publi', min: 16, max: 90, p: 0.12, once: false, cond: G => G.fame 
   text: () => `Uma marca de ${B.pick(['shampoo anticaspa', 'cueca térmica', 'tempero pronto', 'banco digital', 'colchão magnético', 'energético sabor jabuticaba'])} quer você como ${B.g('garoto', 'garota')}-propaganda.`,
   choices: [
     { t: () => (B.age() < 18 ? 'Fechar contrato (seus pais assinam)' : 'Fechar contrato'), fx: G => { const v = B.price(Math.round(20000 + G.fame * 4000 + G.followers * 0.05)); if (B.sys.special && B.sys.special.starEarn) B.sys.special.starEarn(v); else B.earn(v); B.fame(1); return { t: `Você gravou o comercial e faturou ${B.fmt(v)}. Sua família não aguenta mais ver o comercial.${kidNota()}`, c: 'good' }; } },
-    { t: 'Recusar, não combina comigo', fx: () => { B.stat('karma', 1); return 'Você recusou. Integridade artística!'; } }
+    { t: 'Recusar, não combina comigo', fx: () => { B.stat('karma', 1); return B.freshPick('x_publi_nao', ['Você recusou. Chamaram outra pessoa, que agora te olha de um ônibus todo dia, sorrindo.', 'Você recusou. Mandaram uma caixa do produto assim mesmo. Está debaixo da pia, e é bom.', 'Você recusou. A sua família, que já tinha decorado a música, ficou chateada.', 'Você recusou com educação. Eles entenderam e fizeram o comercial com um boneco. O boneco é a sua cara.']); } }
   ] });
 
 // ---------- carreiras especiais ----------

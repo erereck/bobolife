@@ -178,7 +178,7 @@ ev({ id: 'rz_padaria_segredo', min: 16, max: 95, p: 0.02, icon: '🥖', dx: 'O s
   ] });
 
 ev({ id: 'rz_vendedor_panela', min: 25, max: 95, p: 0.025, icon: '🍳', title: 'Vendedor de panelas',
-  text: '"Bom dia! Jogo de doze panelas antiaderentes, à prova de tudo, até de sogra! Em doze vezes sem juros!" — disse o vendedor, já com o pé dentro da sua casa.',
+  text: '"Bom dia! Jogo de doze panelas antiaderentes, à prova de tudo, até de sogra! Em doze vezes sem juros!", disse o vendedor, já com o pé dentro da sua casa.',
   choices: [
     { t: 'Comprar o jogo', fx: () => { const v = P(1200); if (!B.pay(v)) return ruim('O cartão recusou. O vendedor te deu um pegador de massa de brinde, por pena.'); if (L(0.5)) { B.addItem({ kind: 'item', name: 'Jogo de panelas eterno', icon: '🍳', value: Math.round(v * 0.6) }); return ok(`As panelas são realmente indestrutíveis. Seus netos vão herdar. ${B.npcs('sogro').some(x => x.g === 'f') ? 'Sua sogra' : 'Sua vizinha'} tentou riscar e não conseguiu.`); } return ruim('A primeira panela descascou no primeiro ovo. O telefone do vendedor agora é de uma pizzaria.'); } },
     { t: 'Deixar ele fazer a demonstração', fx: () => { S('hap', 3); return 'Ele fez um omelete, depois um arroz, depois um estrogonofe. Ficou pro almoço, pro café e contou a história da família inteira. Não vendeu nada, mas que dia!'; } },
@@ -187,7 +187,7 @@ ev({ id: 'rz_vendedor_panela', min: 25, max: 95, p: 0.025, icon: '🍳', title: 
   ] });
 
 ev({ id: 'rz_troco_bala', min: 16, max: 95, p: 0.025, cd: 6, icon: '🍬', dx: 'Bala de troco', title: 'Sem troco',
-  text: '"Tô sem troco, pode ser em bala?" — perguntou a moça do caixa, já te entregando cinco balas de hortelã.',
+  text: '"Tô sem troco, pode ser em bala?", perguntou a moça do caixa, já te entregando cinco balas de hortelã.',
   choices: [
     { t: 'Aceitar as balas', fx: () => { S('hap', 1); return 'Você aceitou. Somando todas as vezes, você tem umas 340 balas de hortelã em casa. Seu hálito é invencível.'; } },
     { t: 'Pagar a próxima compra com bala', fx: () => { if (L(0.4)) { S('hap', 4); return ok('Você voltou no dia seguinte e pagou um pão com dez balas. A moça riu, aceitou e disse que você fechou o ciclo. Lenda.'); } S('hap', -1); return '"Bala só sai, não entra." O sistema é cruel.'; } },
@@ -231,7 +231,7 @@ ev({ id: 'rz_cartorio', min: 18, max: 95, p: 0.025, icon: '📜', title: 'Cartó
     { t: 'Voltar com tudo certinho', cond: () => B.cash() >= P(200), fx: () => { const v = P(B.rand(80, 200)); B.money(-v); return `Você voltou três vezes e gastou ${R$(v)} em cópias, selos e carimbos. Finalmente: você existe oficialmente. Comemore com moderação.`; } },
     { t: 'Argumentar com lógica', fx: () => { if (B.me().int > 70 && L(0.45)) { S('hap', 5); return ok('Sua argumentação foi tão perfeita que a atendente parou, pensou e carimbou. Os colegas aplaudiram. Nunca tinha acontecido.'); } S('hap', -3); return ruim('A atendente ouviu tudo com atenção e respondeu: "Lógica não é documento." E chamou a próxima senha.'); } },
     { t: 'Levar um bolo de fubá pra atendente', fx: () => { if (L(0.55)) { S('hap', 4); return ok('Ela provou o bolo, sorriu e achou uma "brecha no sistema". Tudo resolvido em cinco minutos. Bolo de fubá: o documento mais poderoso do país.'); } S('hap', -1); return 'Ela agradeceu o bolo e pediu pra você reconhecer firma da receita.'; } },
-    { t: 'Desistir de existir oficialmente', fx: () => { S('hap', 3); B.setFlag('rz_sem_firma'); return 'Você decidiu viver sem aquele documento. Até hoje ninguém pediu. Você é livre, mas morre de medo de precisar um dia.'; } }
+    { t: 'Desistir de existir oficialmente', fx: () => { S('hap', 3); B.setFlag('rz_sem_firma'); return 'Você decidiu viver sem aquele documento. Guardou a senha do cartório na carteira, para provar que pelo menos esteve lá.'; } }
   ] });
 
 ev({ id: 'rz_foto_documento', min: 18, max: 90, p: 0.025, icon: '🪪', title: 'Foto do documento',
@@ -499,6 +499,7 @@ ev({ id: 'rz_gas_acabou', min: 18, max: 95, p: 0.03, cd: 6, icon: '🔥', title:
   ] });
 
 ev({ id: 'rz_vendedor_trem', min: 10, max: 90, p: 0.03, cd: 5, icon: '🚆', title: 'Vendedor do trem',
+  cond: G => G.country !== 'BR' || /São Paulo|Rio de Janeiro|Belo Horizonte|Porto Alegre|Recife|Fortaleza|Salvador|Natal|João Pessoa|Maceió|Teresina|Brasília/.test(G.city || ''), // só onde tem trem ou metrô de passageiro
   text: () => `No trem, o vendedor anuncia: "Três chocolates por ${R$(P(5))}! É promoção! É só hoje! Amanhã eu não venho!" (Ele vem todo dia.)`,
   choices: [
     { t: 'Comprar os chocolates', fx: () => { gasta(P(5)); S('hap', 3); return 'O chocolate derreteu no bolso em quatro minutos. Mesmo assim, melhor investimento do dia.'; } },
@@ -508,7 +509,7 @@ ev({ id: 'rz_vendedor_trem', min: 10, max: 90, p: 0.03, cd: 5, icon: '🚆', tit
   ] });
 
 ev({ id: 'rz_cobrador_troco', min: 10, max: 80, p: 0.025, icon: '💵', title: 'Nota grande',
-  text: () => `Você entrou no ônibus com uma nota de ${R$(P(100))}. O cobrador olhou a nota, olhou pra você e suspirou como quem perdeu um parente.`,
+  text: () => 'O caixa eletrônico só tinha nota grande, e foi com ela que você entrou no ônibus. O cobrador olhou a nota, olhou pra você e suspirou como quem perdeu um parente.',
   choices: [
     { t: 'Pedir troco aos passageiros', fx: () => { if (L(0.55)) { S('hap', 4); S('karma', 1); return ok('Uma senhora trocou em moedas, um rapaz completou com notas de dois e você ainda ganhou um bombom. O ônibus virou uma família.'); } S('hap', 2); return 'Ninguém tinha troco. Um senhor pagou sua passagem só pra acabar logo com aquilo. Você nunca vai esquecer o rosto do Seu Benedito.'; } },
     { t: 'Pagar com as moedas do cofrinho', fx: () => { S('hap', 3); return 'Você contou 47 moedas na frente de todo mundo. Levou seis minutos. Quando terminou, o ônibus aplaudiu.'; } },
@@ -533,7 +534,7 @@ const REG = {
 };
 ev({ id: 'rz_sotaque', min: 10, max: 80, p: 0.025, icon: '🗣️', dx: 'O sotaque novo', title: 'Sotaque novo',
   setup: G => { const ks = Object.keys(REG); const mine = ks.find(k => REG[k].c.split('|').includes(G.city)); return { r: REG[B.pick(ks.filter(k => k !== mine))], p: one('primo') }; },
-  text: (G, c) => `Você passou duas semanas com ${c.p ? quem(c.p) : 'os primos'} ${c.r.n} e voltou falando "${c.r.w[0]}" e "${c.r.w[1]}" a cada três palavras.`,
+  text: (G, c) => `${c.p ? `Você e ${quem(c.p)} passaram duas semanas na casa dos parentes` : 'Você passou duas semanas com os primos'} ${c.r.n}, e você voltou falando "${c.r.w[0]}" e "${c.r.w[1]}" a cada três palavras.`,
   choices: [
     { t: 'Assumir o sotaque novo', fx: (G, c) => { if (tem('carismatico') || L(0.5)) { S('hap', 4); return ok(`Fez sucesso! Todo mundo acha charmoso e pede pra você falar "${c.r.w[0]}" de novo.`); } return 'Seus amigos te zoaram por um mês. Você manteve o sotaque por pura teimosia. Agora é traço de personalidade.'; } },
     { t: 'Misturar todos os sotaques', fx: () => { S('hap', 3); return '"Oxe, bah, que trem bão, mermão!" Ninguém sabe mais de onde você é. Nem você.'; } },
@@ -792,9 +793,9 @@ ev({ id: 'rz_t_role_shopping', min: 13, max: 17, p: 0.04, icon: '🛍️', title
 ev({ id: 'rz_v_comissao_obra', min: 60, max: 110, p: 0.04, icon: '👷', title: 'Fiscal de obra',
   text: () => `Na praça, os aposentados formaram uma "comissão de fiscalização" da obra da esquina. Eles te convidaram pra ser ${g('o presidente', 'a presidente')}.`,
   choices: [
-    { t: 'Aceitar e fiscalizar com rigor', fx: () => { S('hap', 7); return ok('Você passou o ano de mãos pra trás, comentando cada tijolo. O engenheiro começou a pedir sua opinião. A obra terminou antes do prazo, pela primeira vez na história.'); } },
-    { t: 'Fazer relatórios no grupo da família', fx: () => { S('hap', 4); return 'Fotos diárias da obra no grupo da família, com legendas como "Hoje chegou a areia". A família silenciou o grupo, mas alguém, em segredo, acompanha cada tijolo.'; } },
-    { t: 'Recusar o cargo', fx: () => { S('hap', 3); return `Você recusou. Eles te elegeram mesmo assim, por aclamação, na sua ausência. É a democracia da praça.`; } }
+    { t: 'Aceitar e fiscalizar com rigor', fx: () => { S('hap', 7); return ok('Você passou o ano de mãos pra trás, comentando cada tijolo. O engenheiro começou a pedir sua opinião, e depois a sua cadeira. A obra terminou antes do prazo, e a comissão passou uma semana sem ter para onde ir.'); } },
+    { t: 'Fazer relatórios no grupo da família', fx: () => { S('hap', 4); return 'Fotos diárias da obra no grupo da família: "Hoje chegou a areia." No dia em que você esqueceu, alguém perguntou da areia.'; } },
+    { t: 'Recusar o cargo', fx: () => { S('hap', 3); return `Você recusou. Eles te elegeram mesmo assim, por aclamação, na sua ausência. A ata diz que você chorou.`; } }
   ] });
 
 // =====================================================================

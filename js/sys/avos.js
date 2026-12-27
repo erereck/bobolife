@@ -356,6 +356,21 @@ VH.ECO.voz2 = { min: 2, t: (h, i) => { S('hap', 5); return [`Você ouviu a grava
 VH.ECO.caderno = { min: 1, t: (h, i) => [`Estourou um cano. Você abriu o caderno ${h.dn}: "Atrás do tanque, gira ao contrário." Levou quarenta segundos.`, `Você foi ver a data da conta no caderno ${h.dn}. Embaixo, estava escrito: "E apaga a luz do corredor." Estava acesa.`, `Você dobrou uma toalha do jeito do caderno ${h.dn}, seguindo as nove páginas. Ficou perfeita. Não serve para nada, e ficou perfeita.`][i] };
 
 const nomeH = h => Object.assign({}, h, { quem: h.g === 'f' ? 'sua mãe' : 'seu pai', dn: h.g === 'f' ? 'da sua mãe' : 'do seu pai', dele: h.g === 'f' ? 'dela' : 'dele' });
+// o que as cenas de events/old.js deixam (marca() de lá): vontades, livro, folheto, cofre, ipê, orquídea, netos postiços
+Object.assign(VH.ECO, {
+  vontades: { min: 1, t: (h, i) => [`Um ano depois, ainda param você na rua para elogiar a despedida ${h.dn}. Foi roda de samba, picanha e pudim, como estava escrito. Uma pessoa perguntou quando é a próxima.`,
+    `Você releu a carta que ${h.n} deixou para você. São duas páginas. A segunda é uma lista do que está emprestado, para quem e desde quando.`,
+    `O clube do coração ${h.dn} respondeu o e-mail de ${h.x}: "Vamos conversar." Você foi. Deixaram você sentar no banco de reservas por uma tarde, com a camisa ${h.dele}.`][i] },
+  memorias: { min: 1, t: (h, v) => ({ verdade: `No Natal, alguém leu em voz alta o capítulo do vaso, do livro ${h.dn}. Um primo de vocês levou a culpa por aquele vaso a vida inteira. Fizeram um prato para ele levar.`,
+    florear: `Uma criança da família levou o livro ${h.dn} para a escola, para um trabalho sobre onças. Tirou dez. Você achou melhor não comentar.`,
+    familia: `Você fez o pudim da página 64 do caderno ${h.dn}. No canto da folha estava escrito: "Não abra o forno, que eu te conheço." Você já tinha aberto.`,
+    gaveta: `Você abriu o embrulho ${h.dn}. Por cima estava escrito: "Só quando eu não estiver mais aqui. Ou se acabar a internet." Você leu até o capítulo 3 e apareceu lá, com 6 anos, mordendo um dentista.` }[v]) },
+  folheto: { min: 1, id: 16, t: (h, l) => `Na gaveta ${h.dn} tinha um folheto de viagem (${l}) com uma conta a lápis atrás, de ${h.x}. Faltava pouco. Você passou o folheto para a sua gaveta.` },
+  gastar: { min: 1, id: 16, t: h => `No cofre ${h.dn} tinha um envelope com o seu nome. Dentro, três recibos de cruzeiro e um bilhete: "Eu avisei."` },
+  ipe: { min: 2, t: h => `O ipê que ${h.quem} ${h.n} plantou em ${h.x} encheu a rua de flor. Um vizinho reclamou da sujeira. Você varreu tudo e deixou o montinho na porta dele, arrumado.` },
+  orquidea: { min: 1, id: 16, t: h => `A orquídea teimosa ${h.dn} mora com você. Este ano, numa terça, abriu uma flor. Você ficou sem jeito e foi mostrar para a foto ${h.dele}.` },
+  postico: { min: 1, t: h => `Uma pessoa que você nunca viu parou você no mercado. Quando era criança, chamava ${h.n} de ${h.g === 'f' ? 'vó' : 'vô'}, junto com a rua toda. Quis saber se você joga xadrez.` }
+});
 const ecoOk = G => { const h = G.vh && G.vh.h; if (!h || !h.e) return []; return h.e.filter(e => (e[0] === '-' ? G.year - h.y >= 2 && G.me.age >= 16 : VH.ECO[e[0]] && G.year - (e[0] === 'arvore' ? e[1] : h.y) >= (VH.ECO[e[0]].min || 1) && G.me.age >= (VH.ECO[e[0]].id || 8))); };
 B.ev({ id: 'vh_eco', min: 8, max: 110, p: 0.34, once: false, cond: G => livre(G) && ecoOk(G).length > 0 && (G.vh.h.u == null || G.year - G.vh.h.u >= 2),
   fx: G => { const h = G.vh.h, e = B.pick(ecoOk(G)); h.e = h.e.filter(x => x !== e); h.u = G.year; const H = nomeH(h); let t = null;
@@ -369,7 +384,7 @@ B.on('newLife', (G, legado, old) => {
   if (!legado || !old || old === G) return;
   const o = old.vh || {}, e = (o.m || []).slice();
   for (const k of o.k || []) { const d = dF(k.i); if (d && !k.d && d.eco && !['arvore', 'voz'].includes(k.i)) e.push(['-', k.i]); }
-  const s = {}; if (e.length) s.h = { n: old.me.first, g: old.me.g, y: old.year, e: B.shuffle(e).slice(0, 7) };
+  const s = {}; if (e.length) s.h = { n: old.me.first, g: old.me.g, y: old.year, e: B.shuffle(e).slice(0, 9) };
   if (KID) { const eu = {}; for (const k of ['j', 'q', 'a', 'w', 'wg', 'e']) if (KID[k] != null) eu[k] = KID[k]; if (eu.q || (eu.e && eu.e.length)) { s.eu = eu; (eu.e || []).forEach(i => { const E = VH.ENSINA[i]; if (E && E.sk) B.skill(E.sk, 15); }); } }
   if (s.h || s.eu) { s.f = {}; G.vh = s; }
 }, 60);

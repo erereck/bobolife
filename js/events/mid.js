@@ -30,7 +30,7 @@ const lic = k => !!(B.G.licenses && B.G.licenses[k]);
 const fit = d => { B.G.fit = Math.min(14, (B.G.fit || 0) + d); };
 const familia = () => B.npcs(['mae', 'pai', 'irmao', 'tio', 'primo', 'avo', 'sobrinho', 'cunhado']);
 // flags com ano: sagas e cooldowns
-const desde = (k, n) => { const y = B.flag(k); return typeof y === 'number' && B.G.year - y >= n; };
+const desde = (k, n) => { const y = B.flag(k); return typeof y === 'number' && !B.flag(k + '_x') && B.G.year - y >= n; }; // _x: o assunto já teve o fim contado (PAR, no pé do arquivo)
 const livre = (k, n) => { const y = B.flag(k); return typeof y !== 'number' || B.G.year - y >= n; };
 const marca = k => B.setFlag(k, B.G.year);
 // kids2 (filhos que crescem) é a fonte da verdade sobre a vida do filho (formatura do médio, carteira, empréstimos)
@@ -48,7 +48,7 @@ const proViz = () => (vizG() === 'f' ? 'pra ' : 'pro ') + vz();
 const vzEle = () => (vizG() === 'f' ? 'ela' : 'ele');
 const vzDele = () => (vizG() === 'f' ? 'dela' : 'dele');
 // pais que faleceram há pouco (marcados pelo hook abaixo)
-const morto = (n = 4) => one(B.allNpcs(['mae', 'pai']).filter(p => !p.alive && typeof p.mdDied === 'number' && p.mdDied > 0 && B.G.year - p.mdDied <= n));
+const morto = (n = 4) => one(B.allNpcs(['mae', 'pai']).filter(p => !p.alive && !p.away && typeof p.mdDied === 'number' && p.mdDied > 0 && B.G.year - p.mdDied <= n));
 const doPai = p => B.gp(p, 'do seu pai', 'da sua mãe');
 
 // marca o ano em que pai/mãe faleceu (saves antigos: mortes anteriores ficam de fora)
@@ -123,7 +123,7 @@ B.ev({
 B.ev({
   id: 'md_tattoo_40', min: 40, max: 55, p: 0.03,
   setup: () => ({ ks: B.kids() }),
-  icon: '🖋️', dx: 'A tatuagem dos 40', title: 'Tinta na pele, versão 4.0',
+  icon: '🖋️', dx: 'A tatuagem da meia-idade', title: () => `Tinta na pele, versão ${Math.floor(B.age() / 10)}.0`,
   text: () => `Você decidiu: aos ${B.age()} anos, vai fazer aquela tatuagem. O tatuador perguntou se é "a primeira ou a da crise".`,
   choices: [
     { t: (G, c) => (c.ks.length > 1 ? 'O nome dos filhos' : `O nome de ${B.first(c.ks[0])}`), cond: (G, c) => c.ks.length > 0, fx: (G, c) => {
@@ -579,7 +579,7 @@ B.ev({
 
 B.ev({
   id: 'md_pais_colchao', min: 35, max: 62, p: 0.04,
-  setup: () => { const p = paiVelho(68); return p ? { p, v: P(B.rand(6, 12) * 1000), it: B.pick(['um colchão magnético que "cura até tristeza"', 'uma panela que "cozinha sozinha"', 'um purificador de água "com energia quântica"']) } : null; },
+  setup: () => { const p = paiVelho(68); return p ? { p, v: P(B.rand(15, 35) * 100), it: B.pick(['um colchão magnético que "cura até tristeza"', 'uma panela que "cozinha sozinha"', 'um purificador de água "com energia quântica"']) } : null; },
   icon: '🛏️', title: 'A compra milagrosa',
   text: (G, c) => `${Quem(c.p)} comprou ${c.it} de um vendedor que bateu na porta. Preço: ${R$(c.v)}, em 24 vezes.`,
   choices: [
@@ -716,11 +716,11 @@ B.ev({
 
 B.ev({
   id: 'md_reforma_1', min: 35, max: 60, p: 0.04,
-  cond: () => !!casa(),
+  cond: () => { const o = B.flag('s2_obra'); return !!casa() && !(o >= 1 && o < 99); }, // uma obra por vez
   icon: '🧱', title: 'Só uma reforminha',
   text: 'Você decidiu reformar o banheiro. O pedreiro, Seu Zé, olhou, coçou a cabeça e garantiu: "Quinze dias, no máximo."',
   choices: [
-    { t: () => `Contratar o Seu Zé (${R$(P(8000))})`, fx: () => { B.money(-P(8000)); marca('md_reforma'); B.setFlag('md_ref_k', 'ze'); return 'Seu Zé começou na segunda. Na terça quebrou a parede errada. Na quarta sumiu pra um batizado.'; } },
+    { t: () => `Contratar o Seu Zé (${R$(P(8000))})`, fx: () => { B.money(-P(8000)); marca('md_reforma'); B.setFlag('md_ref_k', 'ze'); return 'Seu Zé começou na segunda. Na terça, foi buscar uma peça. Na quinta, mandou foto do batizado do sobrinho.'; } },
     { t: () => `Empreiteira com contrato (${R$(P(20000))})`, cond: () => B.cash() >= P(20000), fx: () => { B.money(-P(20000)); marca('md_reforma'); B.setFlag('md_ref_k', 'emp'); return 'A empreiteira chegou de uniforme, cronograma e capacete. Você se sentiu numa obra de novela.'; } },
     { t: () => `Fazer você mesm${B.o()} vendo tutorial`, fx: () => { B.money(-P(2500)); B.skill('marcenaria', 4); marca('md_reforma'); B.setFlag('md_ref_k', 'diy'); return 'Você comprou ferramentas, assistiu a 14 tutoriais e quebrou o primeiro azulejo. Faltam 399.'; } }
   ]
@@ -894,7 +894,7 @@ B.ev({
 
 B.ev({
   id: 'md_bonsai', min: 38, max: 60, p: 0.03,
-  setup: () => ({ p: paiVelho(55) }),
+  setup: () => { const p = paiVelho(55); return { p: p && p.age < 76 ? p : null }; },
   icon: '🌳', title: 'A arte do bonsai',
   text: 'Você comprou um bonsai pra "trabalhar a paciência". O vendedor disse que, bem cuidado, ele vive 100 anos. Mal cuidado, uma semana.',
   choices: [
@@ -1295,7 +1295,7 @@ B.ev({
 
 B.ev({
   id: 'md_meu_tempo', min: 40, max: 60, p: 0.04,
-  setup: () => { const k = filhoEntre(10, 25); return { k, w: k ? B.first(k) : B.pick(['o estagiário', 'o sobrinho', 'a moça do caixa']) }; },
+  setup: () => { const k = filhoEntre(10, 25); return { k, w: k ? B.first(k) : B.pick([B.hasJob() ? 'o estagiário' : 'o menino do elevador', 'o sobrinho', 'a moça do caixa']) }; },
   icon: '📼', title: 'No meu tempo...',
   text: (G, c) => `Você se pegou dizendo "no meu tempo era melhor" para ${c.w}. A frase saiu sozinha, com a voz de quem mandava você levar um casaco.`,
   choices: [
@@ -1478,5 +1478,33 @@ B.ev({
   icon: '🏋️',
   fx: () => { B.money(-P(400)); return 'Você comprou um par de halteres pra "malhar em casa". Hoje eles seguram a porta da cozinha com muita eficiência.'; }
 });
+
+// ======================================================================
+// ASSUNTOS QUE ABRIRAM E NÃO TIVERAM SEGUNDO CAPÍTULO: seis anos depois, uma linha no diário conta no que deu
+// ======================================================================
+const PAR = {
+  md_moto: G => (lic('moto') && !(G.assets || []).some(a => /moto|scooter/i.test((a.cat || '') + ' ' + (a.name || ''))) ? 'Você renovou a carteira de moto sem nunca ter tido uma moto. No exame, perguntaram quanto você rodava. “Pouco”, você disse.' : null),
+  md_turma: () => 'A festa dos 20 anos de formatura não saiu. A enquete do local terminou empatada entre o clube e “tanto faz”.',
+  md_corrida: () => 'Os Bobo Runners trocaram o domingo às cinco e meia por um café às nove. O grupo dobrou de tamanho. Ninguém corre.',
+  md_cerveja: () => 'Uma garrafa da sua primeira leva de cerveja ficou esquecida na área de serviço e, numa tarde de calor, estourou sozinha. O teto pegou um tom de trigo. Já elogiaram a tinta.',
+  md_carreira: G => (B.flag('md_carreira_k') === 'noite' && G.job ? 'Você terminou aquele curso da noite e continuou no mesmo trabalho. O diploma mora na sua gaveta de lá. Nos dias ruins, você abre a gaveta um dedo.' : null),
+  md_mestrado: () => 'A sua dissertação está “quase” há anos. O orientador se aposentou. O novo foi seu colega de turma, aquele de 24 anos, e pediu para você chamar de professor.',
+  md_fiador: () => { const k = B.npc(B.flag('md_fiador_k')); return k && k.alive && !B.flag('md_fiador_fim') ? `O contrato de aluguel de ${B.first(k)} acabou sem um dia de atraso. A imobiliária te devolveu as 14 páginas, e você leu pela primeira vez.` : null; },
+  md_reforma: () => 'A reforma do banheiro acabou numa terça-feira, sem festa. Sobraram doze azulejos e meio, que ninguém tem coragem de jogar fora.',
+  ya_planta: () => ({ suculenta: 'Sueli, a suculenta, está do mesmo tamanho desde que chegou. Você começou a desconfiar que ela é de plástico e achou melhor não perguntar.', samambaia: 'A samambaia gigante ficou com a sala. Na última poda apareceu, lá dentro, o controle de uma TV que você nem tem mais.', cacto: 'O cacto impossível de matar deu uma flor, de madrugada, e fechou antes do café. Você só soube porque alguém fotografou da rua.' })[B.flag('ya_planta_tipo')] || null,
+  ya_coach: () => 'O coach do “Do Zero ao Milhão em 30 Dias” reapareceu com um curso novo, chamado “Recomeçar”. Continua sem meia.',
+  ya_camping: () => 'O acampamento com os amigos nunca saiu do grupo. A barraca foi armada uma vez só, na sala, para conferir se faltava uma vareta. Faltava.',
+  ya_bolo: () => 'A sua fase de bolo de pote acabou quando os clientes devolveram os potes, todos na mesma semana. Você tem 140 potes e nenhuma tampa que sirva.',
+  ya_terapia: () => 'Você teve alta da terapia. Passou a última sessão inteira falando sobre a alta.'
+};
+B.on('year', G => {
+  if (G.dead || G.prison) return;
+  for (const k in PAR) {
+    const y = B.flag(k); if (typeof y !== 'number' || B.flag(k + '_x') || G.year - y < 6 || (G.evDone && G.evDone[k + '_2'] != null)) continue;
+    if (k.startsWith('ya_') && B.age() < 41) continue; // o segundo capítulo (young.js) ainda pode chegar
+    B.setFlag(k + '_x', 1);
+    const t = PAR[k](G); if (t) { B.log(t, '', { e: 1 }); break; }
+  }
+}, 88);
 
 })();

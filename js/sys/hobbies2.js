@@ -120,7 +120,7 @@ const TOUR = {
     w: ['Seu solo foi tão bonito que até o técnico de som largou o celular.', 'Uma corda arrebentou no meio e você venceu com cinco. Lenda.',
       'Você tocou um chorinho tão rápido que o júri pediu para ver seus dedos de perto.', 'No último acorde, a plateia ficou em silêncio de respeito e depois explodiu.'],
     l: ['Uma corda arrebentou no meio da música e você terminou assobiando.', 'Você afinou o violão por oito minutos e o tempo acabou.',
-      'A palheta caiu dentro do violão no primeiro acorde. Você tocou com a unha e com fé.', 'Você abriu com "Asa Branca" e o júri suspirou: era a nona "Asa Branca" do dia.'],
+      'A palheta caiu dentro do violão no primeiro acorde. Você tocou com a unha e com fé.', 'Você abriu com a música que todo mundo aprende primeiro, e o júri suspirou: era a nona vez naquele dia.'],
     q: ['Seu arranjo era lindo, mas o júri achou "longo demais". Eram 11 minutos. Ficou na porta do pódio.', 'Você errou um acorde só, no finalzinho. O suficiente para ficar fora do pódio por um triz.'] },
   piano: { nm: 'piano', mg: 'rhy', kind: 'judge', art: 1, sub: 'Toque no tempo da partitura!',
     lv: ['Recital da Escolinha de Música', 'Concurso {c} de Piano', 'Concurso Estadual de Piano', 'Concurso Nacional de Piano Bobo', 'Concurso Internacional de Piano Bobo'],
@@ -618,7 +618,7 @@ B.ev({
     return { k, L, wild: L > base };
   },
   icon: '📨', dx: 'O convite para o torneio', title: 'Convite para torneio',
-  text: (G, c) => `Chegou um convite: ${pa(tn(c.k, c.L))} está procurando ${B.g('competidores', 'competidoras')} de ${TOUR[c.k].nm}${c.wild ? ', e te ofereceram uma vaga direta, sem passar pela classificatória!' : '.'} Alguém viu você treinando e espalhou que você é ${B.g('bom', 'boa')}.`,
+  text: (G, c) => `Chegou um convite: ${pa(tn(c.k, c.L))} está procurando ${B.g('competidores', 'competidoras')} de ${TOUR[c.k].nm}${c.wild ? ', e te ofereceram uma vaga direta, sem passar pela classificatória!' : '.'} ${B.astro && B.astro(G) ? 'Prometeram tratar você como qualquer pessoa, e a faixa com o seu nome já está pronta.' : `Alguém viu você treinando e espalhou que você é ${B.g('bom', 'boa')}.`}`,
   choices: [
     { t: 'Aceitar e competir', sub: 'minijogo', fx: (G, c) => compete(c.k, c.L, { wild: c.wild }) },
     { t: 'Agradecer e recusar', fx: () => ({ t: 'Você recusou o convite. O organizador mandou um áudio de quatro minutos lamentando.' }) }
@@ -799,10 +799,10 @@ B.ev({
   cond: G => okG(G) && KEYS.some(k => B.skill(k) && convida(k)),
   setup: G => { const k = bestHobby(convida); if (!k) return null; const base = avail(k, 'mas'), L = Math.min(maxBySkill(k, 'mas'), base + 1); return { k, L, wild: L > base }; },
   icon: '👴', title: 'Chamado da categoria master',
-  text: (G, c) => `A categoria master ${de(tn(c.k, c.L))} te chamou. Lá todo mundo tem joelho de vidro, remédio de pressão na pochete e muita vontade de ganhar.`,
+  text: (G, c) => `A categoria master ${de(tn(c.k, c.L))} te chamou. ${B.freshPick('hb_master_t', ['Lá todo mundo tem joelho de vidro, remédio de pressão na pochete e muita vontade de ganhar.', 'O regulamento prevê três intervalos, uma ambulância e o direito de esquecer o placar.', 'O favorito tem 84 anos e duas próteses. Diz que as próteses são a parte nova.', 'A inscrição pede nome, idade e o telefone de alguém que venha buscar.'])}`,
   choices: [
     { t: 'Competir!', sub: 'minijogo', fx: (G, c) => compete(c.k, c.L, { wild: c.wild }) },
-    { t: 'Ir só para torcer e comer pastel', fx: () => { B.stat('hap', 3); return { t: 'Você torceu, comeu dois pastéis e deu palpite em tudo. Dia perfeito.' }; } }
+    { t: 'Ir só para torcer e comer pastel', fx: () => { B.stat('hap', 3); return { t: B.freshPick('hb_master_r', ['Você torceu para os dois lados, comeu dois pastéis e deu palpite em tudo. O juiz veio perguntar se você queria o apito.', 'O pastel saiu antes da final. A final parou para esperar o pastel.', 'Você ficou na arquibancada, do lado da ambulância. O motorista entende muito do assunto.']) }; } }
   ]
 });
 

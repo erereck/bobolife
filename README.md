@@ -9,6 +9,18 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **+3.000 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **Truco com a família**: cada pessoa blefa com um cacoete, joga valendo a louça, e o baralho passa de geração com as marcas de quem perdeu carta
+- **O carro da sua vida**: tem nome, porta-luvas e barulho próprio, leva a família na estrada e envelhece com você
+- **Viver um dia**: um dia comum, de hora em hora. Depois dos 65 dá para voltar a ele, sabendo o que os outros não sabem
+- **Do outro lado**: a vida acabou, e três pessoas dela contam como foi, da mãe ao cachorro, com um segredo que você nunca soube
+- **Feira de domingo**: pechinche com quem se lembra de você, leve uma coisa com passado e, um dia, ache lá uma que era sua
+- **Na beira do campo**: treine a escolinha, a várzea ou a seleção com uma prancheta, um grito e uma frase no intervalo
+- **Com o seu nome na embalagem**: o famoso lança um molho, a família vende a receita da avó e a criança monta uma barraca
+- **Feijão no algodão**: a planta da escola cresce do jeito que foi cuidada, passa para os netos e, cortada, conta a vida ano a ano
+- **O seu signo**: um zodíaco inventado, com previsão que acerta uma vez em cada três e um mapa da vida para guardar como imagem
+- **Ser a sorte de alguém**: sete empurrões para a vida inteira de uma pessoa que nunca vai saber que você existe
+- **Ter um afilhado**: quarenta anos de batismo, conselho e um caderno com o que ele guardou de você
+- **Quem me conhece?**: a família faz uma prova sobre você e, no fim, quem faz a prova é você
 - **Vida em roda**: um celular, de duas a seis pessoas e uma vida só. Cada escolha é de alguém, e no fim o jogo diz de quem foi a culpa
 - **Desenhar com o dedo**: o desenho dos seis anos vai para a geladeira e volta décadas depois, e o ateliê leva a leilão, a falsários e a um museu das suas vidas
 - **O circo**: chega à cidade uma vez na vida, e dá para ir embora com ele, com número, trupe e cartaz desenhado

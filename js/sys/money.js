@@ -118,14 +118,15 @@ B.on('year', G => {
     // despejo: aluguel atrasado demais e conta no vermelho; sem renda e afundad@ (o aluguel já ficou sem pagar no ano passado), é certo
     const atraso = !!G.flags.aluguelAtraso && G.flags.aluguelAtraso < G.year && M.broke(G) && G.money < -B.price(20000);
     if (G.rent && !B.rico(G) && (atraso || (G.money < -B.price(40000) && B.chance(0.5)))) {
-      const pais = B.parents().some(p => !p.away && p.alive);
+      const deCa = p => !p.away && p.alive && (!B.sys.home || !B.sys.home.perto || B.sys.home.perto(G, p)), pais = B.parents().some(deCa); // quem ficou em outro país não abre a porta
       G.rent = null; delete G.flags.aluguelAtraso;
       const roca = B.sys.sitio && B.sys.sitio.abrigo ? B.sys.sitio.abrigo(G) : ''; // quem tem sítio vai para lá
-      B.log(roca ? `Você foi despejad${B.o()}. ${roca}` : pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? (ps => ps.length > 1 ? 'dos seus pais' : ps[0].g === 'f' ? 'da sua mãe' : 'do seu pai')(B.parents().filter(p => !p.away && p.alive)) : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
+      B.log(roca ? `Você foi despejad${B.o()}. ${roca}` : pais && !sp ? `Você foi despejad${B.o()} e voltou para o seu quarto de infância. O pôster ainda estava na parede.` : `Você foi despejad${B.o()}. ${sp ? 'Vocês foram' : 'Você foi'} morar de favor na casa ${pais ? (ps => ps.length > 1 ? 'dos seus pais' : ps[0].g === 'f' ? 'da sua mãe' : 'do seu pai')(B.parents().filter(deCa)) : G.flags.tr_born && G.flags.tr_born !== G.country ? 'de um conhecido' : 'de um parente'}, com as caixas da mudança no corredor.`, 'bad');
       if (!roca && !(pais && !sp)) G.flags.despejoY = G.year;
       B.stat('hap', -8); B.memory('Foi despejad' + B.o(), '📦');
     }
-    const withParents = !G.home && !G.rent && !sp && (B.sys.home && B.sys.home.where ? (B.sys.home.where(G) === 'pais' || (B.sys.home.where(G) === 'palacio' && B.parents().some(p => !p.away))) : B.parents().some(p => !p.away));
+    const criaAvo = a < 25 && !B.parents().some(p => !p.away) && B.npcs('avo').some(p => !p.away); // quem foi criado por avó viva segue na casa dela, sem conta de adulto aos 18
+    const withParents = !G.home && !G.rent && !sp && (criaAvo || (B.sys.home && B.sys.home.where ? (B.sys.home.where(G) === 'pais' || (B.sys.home.where(G) === 'palacio' && B.parents().some(p => !p.away))) : B.parents().some(p => !p.away)));
     const noIncome = M.noIncome(G);
     // morando por conta própria (casa ou aluguel): R$ 12 mil/ano; de favor com o par: R$ 7 mil; com os pais, a partir dos 25
     // e com renda, ajuda com 30% das contas da casa (antes era de graça até os pais morrerem)
@@ -175,7 +176,7 @@ B.on('year', G => {
       B.memory('Declarou falência pessoal', '📉');
     }
   }
-  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serabobo */ if (B.parents().length && B.chance(0.5)) { G.money = 0; const ps = B.parents().filter(p => !p.away), p1 = ps.length === 1 && ps[0]; B.log(`${p1 ? (p1.g === 'f' ? 'Sua mãe' : 'Seu pai') + ' cobriu' : 'Seus pais cobriram'} suas dívidas (e o sermão veio de brinde).`); } }
+  if (G.money < 0 && G.me.age < 18) { /* menor: a família cobre o rombo, sem juros nem Serabobo */ if (B.parents().length && B.chance(0.5)) { G.money = 0; const ps = B.parents().filter(p => !p.away), p1 = ps.length === 1 && ps[0]; B.log(`${p1 ? (p1.g === 'f' ? 'Sua mãe' : 'Seu pai') + ' cobriu' : ps.length ? 'Seus pais cobriram' : 'Quem cuida de você cobriu'} suas dívidas (e o sermão veio de brinde).`); } }
   else if (G.money < 0) {
     // juros do cheque especial: 12% a.a., mas só sobre os primeiros R$ 100 mil (de hoje) — acima disso o banco
     // para de rolar a dívida e manda para a cobrança (sem bola de neve infinita para quem não tem renda)

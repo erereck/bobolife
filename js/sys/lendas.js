@@ -421,7 +421,7 @@ button.ln-f{cursor:pointer}button.ln-f:active{transform:scale(.96)}button.ln-f:f
 .ln-x{position:absolute;right:2px;top:2px;z-index:2;background:var(--tom-d);color:#fff;font:600 13px/1 var(--f-t);padding:4px 7px;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .ln-novo{position:absolute;right:4px;bottom:38px;z-index:2;background:#ffc83d;color:#2a2540;font:700 11px/1 var(--f-t);padding:4px 8px;border-radius:8px;transform:rotate(-8deg)}
 .ln-f.falta{background:transparent;box-shadow:inset 0 0 0 2px #cdbf9b}
-.ln-f.falta .ln-art{background:#efe4c6}.ln-f.falta .ln-nome{background:transparent;color:#7a6f55}.ln-f.falta .ln-num{background:#efe4c6;color:#7a6f55}
+.ln-f.falta .ln-art{background:#efe4c6}.ln-f.falta .ln-nome{background:transparent;color:#7a6f55}.ln-f.falta .ln-num{background:#efe4c6;color:#675c43}
 .ln-f.falta.ln-r1{box-shadow:inset 0 0 0 2px #7fc4be}.ln-f.falta.ln-r2{box-shadow:inset 0 0 0 2px #b9a0e0}.ln-f.falta.ln-r3{box-shadow:inset 0 0 0 2px #e6b84e}
 .ln-f.ln-r3:not(.falta){background:linear-gradient(115deg,#f0b429,#fff0b3 28%,#ff9ec7 46%,#9fe0ff 60%,#f7d774 78%,#e09a1a);background-size:260% 260%;animation:ln-holo 6s linear infinite}
 .ln-f.ln-r2:not(.falta){background:linear-gradient(135deg,#6a3fb5,#b48cf0 50%,#6a3fb5)}
@@ -443,7 +443,7 @@ button.ln-f{cursor:pointer}button.ln-f:active{transform:scale(.96)}button.ln-f:f
 .ln-pts{display:flex;flex:1;justify-content:center}.ln-pts button{position:relative;flex:1;max-width:24px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 .ln-pts button::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px;border-radius:50%;background:var(--tx2);opacity:.4}
 .ln-pts button.on::before{background:var(--tom);opacity:1;transform:scale(1.35)}.ln-pts button.nv::before{background:#ffc83d;opacity:1}
-.ln-capa{text-align:center;background:linear-gradient(160deg,#14a39a,#0d6f7c 70%);color:#fff;border-radius:12px;padding:14px 12px 14px;box-shadow:inset 0 0 0 3px #ffc83d}
+.ln-capa{text-align:center;background:linear-gradient(160deg,#0c7a73,#0a5964 70%);color:#fff;border-radius:12px;padding:14px 12px 14px;box-shadow:inset 0 0 0 3px #ffc83d}
 .ln-capa h3{font:700 44px/1 var(--f-t);letter-spacing:3px;margin:0 0 10px;color:#ffc83d;text-shadow:0 3px 0 rgba(0,0,0,.25)}.ln-ct0{margin:0;font:600 17px/1.2 var(--f-t)}
 .ln-c0{width:112px;margin:0 auto 10px}.ln-c0 .ln-f.falta{background:#fff6e0}
 .ln-tt{margin:0 0 6px;font-size:16px}.ln-tt b{font:700 24px/1 var(--f-t)}

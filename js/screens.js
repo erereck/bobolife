@@ -331,7 +331,7 @@ S.viewHelp = () => ({
     { icon: '⚡', t: 'Ações', s: 'Academia, hobbies, saúde, viagens, cassino, crimes, redes sociais e loucuras.' },
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalhos', s: 'No computador: espaço passa o ano, 1 a 9 escolhem no popup, Tab anda pelos botões e Esc volta.' },
-    { h: 'Novidades da versão 15' },
+    { h: 'Novidades das versões 16 e 15' },
     B.sys.novidades ? { icon: '🎈', t: 'Ver e experimentar', s: 'Cada novidade com um botão que leva até ela.', hot: true, go: true, fn: () => UI.push(B.sys.novidades.tela) } : null,
     ...(B.sys.novidades ? B.sys.novidades.ajuda() : []), // uma linha por novidade: moram em js/sys/novidades.js
     { h: 'Da versão 14' },

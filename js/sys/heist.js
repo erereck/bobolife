@@ -81,7 +81,7 @@ H.SPEC = {
     ['é claustrofóbic{o}', '{n} se recusou a entrar no duto e foi pela porta da frente.', -1],
     ['para pra almoçar a cada metro', '{n} parou pra comer uma marmita no meio da operação. Com farofa.', -1]] },
   distracao: { n: ['Especialista em distração', 'Especialista em distração'], icon: '🎆', nick: ['Faísca', 'Confete', 'Tagarela'], defs: [
-    ['puxa conversa sobre signo com todo mundo', '{n} prendeu o segurança numa conversa de 40 minutos sobre ascendente em Escorpião.', 1],
+    ['puxa conversa sobre signo com todo mundo', '{n} prendeu o segurança numa conversa de 40 minutos sobre ascendente em Panela de Pressão.', 1],
     ['solta rojão de festa junina na hora errada', '{n} soltou um rojão antes da hora. O bairro inteiro olhou.', -1],
     ['faz dancinha pra câmera sem parar', '{n} fez uma dancinha pra câmera de segurança. Viralizou.', -1]] },
   brutamontes: { n: ['Brutamontes', 'Brutamontes'], icon: '💪', nick: ['Armário', 'Geladeira', 'Bigorna'], defs: [

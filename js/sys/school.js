@@ -31,8 +31,13 @@ S.passa = (G, e, a) => {
   if (g >= 20) return B.chance(0.35) ? 'cc' : null;
   return null;
 };
+const REPETIU2 = [ // a mesma série pela segunda vez seguida, ou mais
+  (s, m) => `Você repetiu o ${s} de novo.${m} A sua carteira já tem a sua inicial, feita a compasso no ano passado.`,
+  (s, m) => `Outra vez o ${s}.${m} A professora pulou o seu nome na apresentação da turma: "você a gente já conhece".`,
+  (s, m) => `Você não passou do ${s} mais uma vez.${m} Os colegas novos te perguntam onde fica tudo, e você sabe.`
+];
 const REPETIU = [
-  (s, m) => `Você repetiu o ${s}.${m} Que vergonha na reunião de pais...`,
+  (s, m) => `Você repetiu o ${s}.${m} Na reunião da escola, a sua família sentou na última fileira e assinou a lista com letra pequena.`,
   (s, m) => `Você vai repetir o ${s}.${m} A mochila é a mesma; a turma, não.`,
   (s, m) => `Reprovação: ano que vem tem ${s} de novo.${m} Em casa, o assunto virou "aquilo que aconteceu".`,
   (s, m) => `Você repetiu o ${s}.${m} Pelo menos você já sabe onde fica o banheiro da sala.`
@@ -48,9 +53,11 @@ S.schoolName = (stage, priv) => {
   // morando fora: nada de "Universidade Federal", Escola Estadual Tiradentes nem rede de colégio brasileira
   if (G && G.country && G.country !== 'BR') {
     if (stage === 'facul') return priv ? B.pick(['Universidade Bobo Internacional', `Universidade Particular ${B.deCid(G.city)}`]) : `Universidade Pública ${B.deCid(G.city)}`;
+    if (G.royal && stage !== 'facul') return B.pick(['Escola do Palácio', 'Colégio da Corte', 'Liceu Real']);
     return priv ? B.pick(['Colégio Internacional Bobo', 'Escola Bilíngue Bobolândia', 'Colégio Saint-Bobo']) : B.pick([`Escola Pública Nº ${B.rand(2, 48)} ${B.deCid(G.city)}`, `Escola Municipal ${B.deCid(G.city)}`, `Escola Central ${B.deCid(G.city)}`]);
   }
   if (stage === 'facul') return priv ? B.pick(['Universidade Bobo-Paulista', 'Centro Universitário Unibobo', 'Faculdade Estácio de Bobá', 'PUC (Pontifícia Universidade dos Bobos)']) : `Universidade Federal ${B.deCid(G.city)}`;
+  if (G && G.royal) return B.pick(['Escola do Palácio', 'Colégio da Corte', 'Liceu Real']);
   if (priv) return B.pick(['Colégio Objetivo Bobo', 'Colégio Santa Bobolina', 'Colégio Anglo-Bobo', 'Colégio Elite do Saber', 'Colégio Marista São Bobo']);
   return B.pick([(gn => `Escola Municipal ${B.pick(gn === 'm' ? ['Prof.', 'Dr.'] : ['Profa.', 'Dra.', 'Dona'])} ${B.firstName(gn, 'BR')} ${B.lastName('BR')}`)(B.chance(.5) ? 'm' : 'f'), `Escola Estadual ${B.pick(['Tiradentes', 'Rui Barbosa', 'Castro Alves', 'Monteiro Lobato', 'Cecília Meireles', 'Machado de Assis', 'Anísio Teixeira', 'Paulo Freire'])}`]);
 };
@@ -126,7 +133,8 @@ B.on('year', G => {
     G.yr.passWhy = why;
     if (!why) {
       const serie = `${e.year + 1}º ano${e.stage === 'medio' ? ' do Ensino Médio' : ''}`;
-      B.log((B.freshPick ? B.freshPick('sc_repetiu', REPETIU) : REPETIU[0])(serie, B.sys.boletim ? '' : ` Média final: ${mediaTxt(e.grade)}.`), 'bad');
+      const dnv = e.rpS === serie; e.rpS = serie;
+      B.log(B.freshPick(dnv ? 'sc_repetiu2' : 'sc_repetiu', dnv ? REPETIU2 : REPETIU)(serie, B.sys.boletim ? '' : ` Média final: ${mediaTxt(e.grade)}.`), 'bad');
       B.stat('hap', -8); B.incFlag('repetiu'); B.parents().forEach(p => B.bond(p, -5));
       // refazer a série ajuda: a matéria já não é novidade (o bônus entra no ano que vem, depois do boletim deste)
       e.rb = B.rand(6, 12);

@@ -680,7 +680,7 @@ B.DEATH.push({
 // ======================================================================
 const CSS = `
 .al-tabs{display:flex;gap:6px;margin:2px 2px 6px;background:var(--bg2);border-radius:14px;padding:4px}
-.al-tab{flex:1;min-height:38px;border-radius:11px;font:600 15px var(--f-t);color:var(--tx2)}
+.al-tab{flex:1;min-height:44px;border-radius:11px;font:600 15px var(--f-t);color:var(--tx2)}
 .al-tab.on{background:var(--card);color:var(--tx);box-shadow:0 0 0 2px var(--tx)}
 .al-sum{margin:4px 6px 0;font-size:13px;font-weight:700;color:var(--tx2)}
 .al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:22px 14px;padding:14px 6px 10px}
@@ -693,13 +693,13 @@ const CSS = `
 .al-blur .al-a{filter:blur(1.1px)}
 .al-st{position:absolute;top:5px;right:5px;font-size:20px;line-height:1;transform:rotate(12deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .al-cap{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 15px/1.15 var(--hand);color:#2b2230;padding:7px 2px 1px;min-height:2.6em}
-.al-dt{display:block;font:700 10.5px/1.2 var(--f-b);color:#6b6577;padding:2px 2px 8px}
+.al-dt{display:block;font:700 11px/1.2 var(--f-b);color:#6b6577;padding:2px 2px 8px}
 .al-death{width:100%;max-width:420px;margin:4px 0 14px;padding:12px 0 4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px}
 .al-dh{font:600 20px/1.15 var(--f-t);color:var(--sun);margin:0 0 2px;text-align:center}
 .al-strip{display:flex;gap:14px;overflow-x:auto;padding:16px 14px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .al-pol.al-sm{flex:none;width:112px;scroll-snap-align:center;padding:5px 5px 0}
 .al-sm .al-cap{font-size:12.5px;padding-top:5px}
-.al-sm .al-dt{font-size:9.5px;padding-bottom:6px}
+.al-sm .al-dt{font-size:11px;padding-bottom:6px}
 .al-sm .al-st{font-size:16px}
 .al-dn{margin:0 0 6px;font-size:12.5px;font-weight:700;opacity:.65;text-align:center}
 .al-zoom{display:flex;flex-direction:column;align-items:center;white-space:normal}

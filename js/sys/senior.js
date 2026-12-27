@@ -62,7 +62,7 @@ const QUIRKS = [
 // a história que a turma conta no velório (mesma ordem das manias)
 const STORIES = [
   p => `a vez em que ${ele(p)} perdeu no dominó e pôs a culpa no vento`,
-  p => `o dia em que ${ele(p)} recitou a escalação de 1970 pro padre, no meio da missa`,
+  p => `o dia em que ${ele(p)} recitou a escalação de um time que já não existe, no meio da missa, e o padre completou o ataque`,
   p => `a quinta-feira em que o bolo de fubá ${dele(p)} solou e ${ele(p)} anunciou, com a cara mais séria do mundo, que era "pudim de fubá"`,
   p => `a piada do papagaio, pela última vez, do jeitinho que ${ele(p)} contava`,
   p => `a fofoca que ${ele(p)} espalhou sobre um casamento que nunca existiu (e que quase aconteceu, de tanto que falaram)`,
@@ -213,7 +213,7 @@ const hidro = (G, pay) => {
     `Aula de hidro com sertanejo no último volume. ${a ? seu(a) + ' jura' : 'A turma jura'} que perdeu dois quilos; a balança jura que não.`,
     `Você fez a aula inteira com o macarrão de piscina debaixo do braço, como ${B.g('um gondoleiro', 'uma gondoleira')} de Veneza.`,
     `${a ? seu(a) + ' chegou' : 'Uma senhora chegou'} de touca florida e óculos de mergulhador. Na semana seguinte, a turma inteira estava igual.`,
-    'O professor pediu polichinelo dentro d\'água. Metade da turma afundou, a outra metade riu tanto que engoliu água. Aula excelente.',
+    'O professor pediu polichinelo dentro d\'água. Metade da turma afundou, a outra metade riu tanto que engoliu água. Ele anotou alguma coisa na prancheta e não pediu mais.',
     'A piscina estava gelada e vocês fizeram a aula inteira gritando "uuuh!" em coro, como torcida de estádio.'
   ]), icon: '🏊', c: 'good' };
 };
@@ -229,7 +229,7 @@ const domino = G => {
     'A partida foi interrompida três vezes: pelo pipoqueiro, por uma discussão sobre novela e por um pombo que pousou em cima das pedras.',
     `${seu(a)} perdeu e acusou a mesa de estar torta. Vocês mudaram de mesa. ${Ele(a)} perdeu de novo.`,
     `Vocês jogaram das 14h às 18h e só pararam porque o vigia acendeu a luz da praça. Placar final: ninguém lembra${b ? ', mas ' + seu(b) + ' jura que ganhou' : ''}.`,
-    `${seu(a)}, ${quirk(a)}, passou a partida inteira contando vantagem. Você ganhou em silêncio, como manda o figurino.`
+    `${seu(a)}, ${quirk(a)}, passou a partida inteira contando vantagem. Você ganhou em silêncio, e foi isso que doeu.`
   ]), icon: '🎲', c: 'good' };
 };
 const coral = G => {
@@ -238,16 +238,16 @@ const coral = G => {
   if (fraco()) return { t: 'Você ensaiou sentad' + o() + ', na primeira fila, com uma garrafinha de água e uma almofada. O maestro diz que a sua voz vale por duas.', icon: '🎶', c: 'good' };
   const s = st(), L = [
     'O maestro dividiu as vozes: sopranos, contraltos, tenores e "os que cantam alto". Você ficou no último grupo, com orgulho.',
-    B.npcs('pet').some(p => p.species === 'Gato') ? 'Você ensaiou "Asa Branca" o ano inteiro. Em casa, até o gato já sabe fazer a segunda voz.' : 'Você ensaiou "Asa Branca" o ano inteiro. Em casa, até a chaleira já apita no tom certo.',
+    B.npcs('pet').some(p => p.species === 'Gato') ? 'Você ensaiou "Saudade de Rodoviária" o ano inteiro. Em casa, o gato sai da sala no refrão e volta para o final.' : 'Você ensaiou "Saudade de Rodoviária" o ano inteiro. O vizinho, que nunca foi ao coral, já sabe a segunda voz.',
     'O coral ganhou camiseta nova, com o seu nome bordado errado. Você usa mesmo assim, toda semana.',
     `${a ? seu(a) + ' entrou' : 'Um vizinho entrou'} no coral só pelo lanche do intervalo. Canta pouco, come muito e é muito querid${a ? oa(a) : 'o'}.`
   ];
   // voz afinada: variantes (o elogio do maestro, com intervalo, para não virar refrão)
   if (B.skill('canto') >= 55) {
-    L.push('O maestro te deu o solo de "Carinhoso" no ensaio geral. Você ensaiou no chuveiro até o vizinho pedir bis pela janela.',
+    L.push('O maestro te deu o solo da valsa no ensaio geral. Você ensaiou no chuveiro até o vizinho pedir bis pela janela.',
       'O coral da paróquia vizinha tentou te contratar com uma proposta irrecusável: lanche melhor. Você ficou, por lealdade (e pelo bolo de cenoura).',
       `Agora é você quem dá o tom antes de cada música. O maestro só aponta e você solta o "lááá", ${B.g('sério e compenetrado', 'séria e compenetrada')}.`);
-    if (G.year - (s.cd.afinada ?? -99) >= 6) L.push('O maestro te chamou de "a voz mais afinada do bairro" na frente de todo mundo. Você fingiu modéstia por três segundos inteiros.');
+    if (G.year - (s.cd.afinada ?? -99) >= 6) L.push('O maestro te chamou de "a voz mais afinada do bairro" na frente de todo mundo. Você olhou para trás, procurando de quem ele estava falando, com muito capricho.');
   }
   const t = varia('coral', L);
   if (/voz mais afinada/.test(t)) s.cd.afinada = G.year;
@@ -256,7 +256,7 @@ const coral = G => {
 const baile = (G, pay) => {
   pay();
   const ic = B.g('🕺', '💃');
-  if (fraco()) { S('hap', 3); return { t: 'Você foi ao baile, sentou numa mesa perto do salão e marcou o ritmo batendo o pé (e a bengala). Dançou de coração, que também vale.', icon: ic, c: 'good' }; }
+  if (fraco()) { S('hap', 3); return { t: 'Você foi ao baile, sentou numa mesa perto do salão e marcou o ritmo com o pé. Vieram três pessoas buscar você para dançar. Na quarta, você já respondia antes da pergunta.', icon: ic, c: 'good' }; }
   S('hap', B.rand(4, 8)); S('hea', 1); B.skill('danca', 2);
   const s = st();
   if (!B.partner() && B.chance(0.14)) {
@@ -268,7 +268,7 @@ const baile = (G, pay) => {
   return { t: varia('baile', [
     'Forró, bolero e samba de gafieira até as 22h, que é a madrugada da terceira idade.',
     a ? `${seu(a)} te tirou pra dançar um bolero e pisou no seu pé quatro vezes. Pediu desculpa cinco.` : 'Um senhor muito educado te tirou pra dançar e pisou no seu pé quatro vezes. Pediu desculpa cinco.',
-    'O DJ do baile tem 74 anos e só toca vinil. Quando tocou "a sua música", você dançou de olhos fechados.',
+    'O DJ do baile tem 74 anos e trabalha sentado. Quando tocou “a sua música”, ele levantou.',
     'Você ganhou o concurso de dança da noite: uma cesta com panetone, vinho de garrafão e um pano de prato bordado.'
   ]), icon: ic, c: 'good' };
 };
@@ -309,14 +309,14 @@ const info = G => {
   ]), icon: '💻', c: 'good' };
 };
 const UNATI = [
-  ['História da Arte', null, 'Agora você visita qualquer exposição e comenta "isso aí é barroco" com uma confiança que impressiona.'],
+  ['História da Arte', null, 'Agora você visita exposição e diz "isso aí é barroco". Já disse do extintor.'],
   ['Astronomia', null, 'Agora você aponta pro céu e explica as constelações pro porteiro, que finge interesse muito bem.'],
-  ['Espanhol para viagem', 'espanhol', 'Você já pede "un cafecito, por favor" na padaria, onde ninguém entende, mas todo mundo acha chique.'],
+  ['Espanhol para viagem', 'espanhol', 'A professora proibiu inventar palavra terminada em "ción". Você ficou uma aula inteira sem assunto.'],
   ['Fotografia com celular', 'fotografia', 'Suas fotos de flor da praça viraram exposição no corredor da universidade. Nenhuma tem o dedo na frente.'],
   ['Filosofia', null, 'Você agora responde "depende do que você entende por almoço" quando perguntam o que tem pro almoço.'],
-  ['Inglês básico', 'ingles', 'Você aprendeu "the book is on the table" e agora usa a frase em qualquer situação, com orgulho.'],
-  ['Escrita de memórias', 'escrita', 'Você escreveu um conto sobre a sua infância. A professora chorou; a turma pediu continuação.'],
-  ['Culinária saudável', 'culinaria', 'Você aprendeu a fazer brigadeiro de batata-doce. Ninguém na família acredita que é saudável. Nem você.']
+  ['Inglês básico', 'ingles', 'O livro ensina a pedir informação na rua. Você treinou com um turista perdido, e agora são dois sem saber onde fica o museu.'],
+  ['Escrita de memórias', 'escrita', 'Você escreveu três páginas sobre um portão. A professora escreveu na margem: "E o cachorro?" Você não tinha contado do cachorro.'],
+  ['Culinária saudável', 'culinaria', 'Você aprendeu a fazer brigadeiro de batata-doce e levou para a família. Comeram a forminha e devolveram o recheio.']
 ];
 const unati = G => {
   const c0 = varia('unati', UNATI.map(u => u[0])), [c, sk, tx] = UNATI.find(u => u[0] === c0) || B.pick(UNATI);
@@ -352,7 +352,7 @@ const horta = G => {
     'Você plantou alface, couve e uma pimenta que já fez um homem adulto pedir leite. A horta comunitária agradece.',
     'Sua abóbora cresceu tanto que precisou de duas pessoas pra carregar. Foi parar na sopa da igreja.',
     a ? `Você e ${seu(a)} discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando ${B.gpar(a, 'os dois', 'as duas')}.` : 'Você e um vizinho discutiram uma hora sobre a melhor hora de regar. Os tomates cresceram ignorando os dois.',
-    'As formigas levaram metade das suas mudas. Você declarou guerra com borra de café e muita fé.'
+    'As formigas levaram metade das suas mudas, em fila, no meio da manhã. Você acompanhou até o formigueiro. Estava tudo muito bem organizado.'
   ]), icon: '🌱', c: 'good' };
 };
 const volun = G => {
@@ -360,7 +360,7 @@ const volun = G => {
   return { t: varia('volun', [
     'Você tricotou doze sapatinhos pro berçário do hospital. Um deles saiu do tamanho de uma bota. Foi o mais disputado.',
     'Você ensinou a receita do seu bolo de fubá pras crianças da escola do bairro. Saíram quarenta bolos e uma cozinha irreconhecível.',
-    'Você ajudou na campanha do agasalho e separou trezentos casacos. Voltou pra casa com um no braço, que ninguém sabe de onde veio.',
+    'Você separou trezentos casacos na campanha do agasalho. Num bolso tinha uma lista de compras: pão, vela, desculpa pra Neide. Você pôs de volta.',
     'Você passou o sábado ouvindo os moradores do lar de idosos do bairro. Ouviu a mesma história de pescaria seis vezes e riu em todas.',
     'Você leu histórias pra uma roda de crianças na biblioteca do bairro. Fez voz de lobo, de vovó e de caçador; as crianças pediram bis do lobo.',
     'Você serviu sopa na quermesse beneficente da paróquia e ainda convenceu o padre a repetir o prato. A arrecadação dobrou.',
@@ -374,15 +374,15 @@ const excursao = (G, pay) => {
   // ônibus fretado não é avião: contador próprio (não libera upgrade, voo atrasado nem mala extraviada)
   S('hap', B.rand(6, 10)); bondTurma(3, 5); B.incFlag('sn_trips');
   if (fraco()) return { t: `Excursão da turma para ${dest}! Com a saúde pedindo calma, você aproveitou do seu jeito: janelinha no ônibus, banco na sombra e o melhor pastel da viagem.`, icon: '🚌', c: 'good' };
-  if (B.chance(0.06)) return { t: `Excursão da turma para ${dest}! O ônibus quebrou na serra e a turma fez um piquenique no acostamento, com farofa e cantoria. Foi a melhor parte da viagem.`, icon: '🚌', c: 'good' };
+  if (B.chance(0.06)) return { t: `Excursão da turma para ${dest}! O ônibus quebrou na serra e a turma fez um piquenique no acostamento, com farofa e cantoria. Quando o motor pegou, ninguém quis subir.`, icon: '🚌', c: 'good' };
   const ida = varia('excIda', [
     'Ônibus fretado saindo às 5h, com karaokê a bordo e uma caixa de som que só tocava brega.',
     'A saída era às 6h; às 5h40 a turma inteira já estava na porta do ônibus, de boné, pochete e garrafinha d\'água.',
-    'O motorista pôs um DVD de seresta e o ônibus virou um baile sobre rodas, com bolero no corredor.',
+    'O motorista pôs uma seresta para tocar, e em dez minutos tinha bolero no corredor. Ele pediu para dançarem só nas retas.',
     a ? `${seu(a)} levou farofa, frango assado e um isopor que pesava mais que a mala.` : 'Uma senhora levou farofa, frango assado e um isopor que pesava mais que a mala.',
-    'O guia contou a mesma piada em todas as paradas. Vocês riram em todas, por educação e por costume.',
+    'O guia esqueceu o microfone ligado e contou para a esposa, no telefone, o que achava da turma. Achava bem. Ganhou três marmitas.',
     'No meio da estrada, o ônibus inteiro cantou parabéns pro motorista, que nem fazia aniversário.',
-    'Teve bingo no corredor do ônibus, com cartela xerocada e prêmio de pano de prato. A disputa foi mais acirrada que final de campeonato.',
+    'Teve bingo no corredor do ônibus, com cartela xerocada e prêmio de pano de prato. O pano de prato foi e voltou no colo de quem ganhou, dobrado, como documento.',
     'A coordenadora da excursão fez chamada três vezes antes de sair e, mesmo assim, voltou pra buscar um senhor que tinha ido ao banheiro.',
     'O ar-condicionado do ônibus tinha duas opções: Polo Norte e desligado. A turma votou e venceu o casaco.',
     'Na primeira curva da serra, alguém puxou uma moda de viola, e a turma cantou até o motorista pedir trégua.'
@@ -401,13 +401,13 @@ const excursao = (G, pay) => {
 };
 const cuidarNetos = G => {
   const n = one(netos(0, 12));
-  if (!n) return { t: 'Os netos cresceram (ou ainda nem chegaram). Por enquanto, quem você mima são os pombos.', icon: '🧸' };
+  if (!n) return { t: 'Não tem neto pequeno na família agora. A caixa de brinquedos continua no corredor, pronta.', icon: '🧸' };
   B.bond(n, B.rand(5, 8)); S('hap', B.rand(3, 6));
   if (fraco()) return { t: `Com a saúde fraquinha, você cuidou d${oa(n)} ${nm(n)} do sofá: contou histórias, cantou cantiga e foi muito obedecid${o()}. ${B.me().g === 'f' && n.g === 'f' ? 'As duas cochilaram juntas' : 'Os dois cochilaram juntos'}.`, icon: '🧸', c: 'good' };
   S('hea', -1);
   if (n.age < 3) return { t: `Você passou a tarde com ${netoW(n)} no colo, cantando cantiga e trocando fralda com a técnica de quem já trocou milhares. Dormiu antes do bebê.`, icon: '🍼', c: 'good' };
   if (n.age <= 6) return { t: B.pick([
-    `Massinha no sofá, desenho na parede (autorizado por você) e bolo de caneca. Os pais vão reclamar; ${nm(n)} vai lembrar pra sempre.`,
+    `Massinha no sofá, desenho na parede (autorizado por você) e bolo de caneca. O desenho é você, segundo ${nm(n)}. Você resolveu não perguntar o que é a parte de cima.`,
     `Você brincou de esconde-esconde com ${netoW(n)} e se escondeu tão bem atrás da cortina que cochilou lá mesmo.`
   ]), icon: '🧸', c: 'good' };
   return { t: B.pick([
@@ -425,7 +425,7 @@ const ACTS = [
   { k: 'info', icon: '💻', t: 'Curso de informática para idosos', s: 'ZapZap, BoboTube e golpes', lim: 1, fn: info, full: 'O módulo deste ano já terminou. A professora mandou praticar em casa.' },
   { k: 'unati', icon: '🎓', t: 'Universidade Aberta da Terceira Idade', s: 'Um semestre por ano · inteligência', lim: 1, fn: unati, full: 'Você já fez o semestre deste ano. As matrículas abrem de novo no ano que vem.' },
   { k: 'horta', icon: '🌱', t: 'Horta comunitária', s: 'Terra na mão, cabeça leve', lim: 2, fn: horta, full: 'A horta já está regada até demais. As alfaces pediram um descanso.' },
-  { k: 'volun', icon: '🤲', t: 'Voluntariado', s: 'Karma e coração quentinho', lim: 1, fn: volun, full: 'Você já fez o seu voluntariado deste ano. A ONG agradece e manda lembranças.' },
+  { k: 'volun', icon: '🤲', t: 'Voluntariado', s: 'Karma, alegria e uma tarde ocupada', lim: 1, fn: volun, full: 'Você já fez o seu voluntariado deste ano. A ONG agradece e manda lembranças.' },
   { k: 'exc', icon: '🚌', t: 'Excursão com o grupo', s: 'Ônibus fretado e parada pro pastel', lim: 1, cost: 450, fn: excursao, full: 'A excursão do ano já foi. O grupo está juntando dinheiro pra próxima.' },
   { k: 'netos', icon: '🧸', t: 'Cuidar dos netos', s: 'Vínculo com os pequenos', lim: 2, fn: cuidarNetos, need: () => netos(0, 12).length > 0, full: 'Você já cuidou dos netos o bastante este ano. Os pais estão com ciúme.' }
 ];
@@ -455,7 +455,7 @@ const recruit = () => {
   if (!s.made) s.made = G.year;
   s.lastY = G.year; s.lastNew = G.year;
   S('hap', 4);
-  return { t: `Você sentou no banco da praça, comentou o calor e, em dez minutos, ${seu(p)}, ${quirk(p)}, já estava te contando a vida. Entrou pra turma.`, icon: '🪑', c: 'good' };
+  return { t: `Você sentou no banco da praça, comentou o calor e ${seu(p)}, ${quirk(p)}, discordou. Meia hora depois ainda discordava. Entrou pra turma.`, icon: '🪑', c: 'good' };
 };
 // prosa com um membro da turma (tela da pessoa)
 const prosa = p => {
@@ -604,22 +604,22 @@ ev({
     const peq = !real && netos().length > 0, CARRO = ['Bati o carro numa viatura.', 'Levei uma multa numa blitz e guincharam o carro.'];
     return { real, peq, guess: real ? nm(real) : B.pick(['Juninho', 'Netinho', 'Rafinha']), v: P(B.pick([2000, 3500, 5000])), hist: B.pick(peq ? CARRO : CARRO.concat(['Perdi a carteira numa viagem e o hotel não me deixa sair.', 'Quebrei o celular e estou sem dinheiro na rodoviária.'])) };
   },
-  icon: '☎️', dx: 'O golpe do falso neto', title: 'Adivinha quem é?',
-  text: (G, c) => `O telefone fixo tocou às 7h. Uma voz chorosa: "${B.cap(vo())}, sou eu! Adivinha quem é?". Você chutou "${c.guess}?" e a voz respondeu na hora: "Isso, sou eu! ${c.hist} Preciso de ${R$(c.v)} agora. Não conta pra ninguém, tá?"`,
+  icon: '☎️', dx: 'O golpe do falso neto', title: 'Não reconhece a minha voz?',
+  text: (G, c) => `Ligação às sete da manhã, número desconhecido, voz de choro: "${B.cap(vo())}? Sou eu! Não reconhece a minha voz?" Você arriscou: "${c.guess}?" A voz melhorou na hora: "Isso, sou eu! ${c.hist} Preciso de ${R$(c.v)} agora. Não conta pra ninguém, tá?"`,
   choices: [
     { t: 'Correr pro banco e mandar o dinheiro', fx: (G, c) => {
-      if (B.cash() < c.v) { S('hap', -1); return `Você foi ao banco decidid${o()} a ajudar, mas o saldo não chegava nem perto. O gerente perguntou o motivo, ouviu a história e disse, com carinho: "Isso é golpe." Salv${o()} pelo extrato.`; }
+      if (B.cash() < c.v) { S('hap', -1); return `Você foi ao banco decidid${o()} a ajudar, mas o saldo não chegava nem perto. O gerente perguntou o motivo, ouviu a história e disse, com carinho: "Isso é golpe." Foi a primeira vez que o seu saldo protegeu você.`; }
       B.pay(c.v); S('hap', -6); B.incFlag('ol_golpes');
       if (c.real) { B.bond(c.real, 3); return ruim(`Você mandou ${R$(c.v)}. À noite, ${nm(c.real)} ligou pra dar boa-noite, sem saber de nada. Era golpe, e dos bem ensaiados. ${Ele(c.real)} prometeu te visitar toda semana, pra você nunca mais confundir a voz.`); }
-      return ruim(`Você mandou ${R$(c.v)}. Só no caminho de volta caiu a ficha: era golpe, e dos bem ensaiados. Na praça, a turma te consolou com pastel e uma lista de truques pra não cair de novo.`);
+      return ruim(`Você mandou ${R$(c.v)}. Só no caminho de volta caiu a ficha: era golpe, e dos bem ensaiados. Na praça, quando você contou, três pessoas confessaram que já tinham caído no mesmo.`);
     } },
     { t: 'Desconfiar e fazer uma pergunta que só o neto saberia', fx: (G, c) => {
       const curso = B.flag('sn_digital') || (st().n.info || 0) >= 5;
       if (curso || esperto(0.45)) { S('int', 2); S('hap', 4); return ok(`Você perguntou: "Qual é o apelido que eu te dei quando você era bebê?". Silêncio. A voz arriscou "Campeão?". Errado: era "Pudinzinho". Você desligou com a calma de ${B.g('um delegado', 'uma delegada')} de novela.${curso ? ' A aula de segurança do curso de informática valeu cada centavo (era de graça).' : ''}`); }
-      S('hap', 1); return 'A voz respondeu tudo com tanta confiança que você ficou na dúvida. Por via das dúvidas, disse que ia pensar e desligou. Ninguém ligou de volta. Melhor assim.';
+      S('hap', 1); return 'A voz respondeu tudo com tanta confiança que você ficou na dúvida. Disse que ia pensar e desligou. Ligaram de volta uma vez, para perguntar se você já tinha pensado.';
     } },
     { t: (G, c) => `Desligar e ligar pr${oa(c.real)} ${nm(c.real)} de verdade`, cond: (G, c) => !!c.real && c.real.alive, fx: (G, c) => { B.bond(c.real, 5); S('hap', 4); S('karma', 1); return ok(`${nm(c.real)} atendeu de boca cheia, no intervalo ${c.real.age < 18 ? 'da escola' : 'do trabalho'}, comendo pastel, sem problema nenhum na vida além ${c.real.age < 18 ? 'da prova de sexta' : 'do boleto do mês'}. ${Ele(c.real)} ficou tão comovid${oa(c.real)} com o susto que agora liga toda semana "pra você conhecer a voz verdadeira".`); } },
-    { t: (G, c) => { if (!c.peq) return 'Responder: "Mas eu não tenho neto!"'; const ns = netos(); return ns.length === 1 ? `Responder: "Mas ${B.gp(ns[0], 'meu neto', 'minha neta')} ainda nem sabe dirigir!"` : 'Responder: "Mas meus netos ainda nem sabem dirigir!"'; }, cond: (G, c) => !c.real, fx: () => { S('hap', 4); return ok('Do outro lado, um silêncio constrangido. O golpista gaguejou, pediu desculpas e desligou. Dez minutos depois, ligou de novo com outra voz. Você deu risada e desligou de novo.'); } }
+    { t: (G, c) => { if (!c.peq) return 'Responder: "Mas eu não tenho neto!"'; const ns = netos(); return ns.length === 1 ? `Responder: "Mas ${B.gp(ns[0], 'meu neto', 'minha neta')} ainda nem sabe dirigir!"` : 'Responder: "Mas meus netos ainda nem sabem dirigir!"'; }, cond: (G, c) => !c.real, fx: () => { S('hap', 4); return ok('Do outro lado, um silêncio constrangido. O golpista gaguejou, pediu desculpas e desligou. Dez minutos depois, ligou de novo com outra voz. Agora era sobrinho. Você perguntou pelo neto.'); } }
   ]
 });
 
@@ -635,10 +635,10 @@ ev({
     { t: 'Anotar tudo num caderninho, passo a passo', fx: (G, c) => {
       B.bond(c.n, 6); S('int', 3); B.setFlag('sn_celular', G.year);
       if (c.pro) return ok(`Você deixou ${nm(c.n)} explicar tudo, com paciência. No fim, mostrou um atalho secreto que aprendeu no curso. ${Ele(c.n)} ficou de queixo caído: "Desde quando você sabe isso?"`);
-      return ok(`Você encheu seis páginas: "apertar o verde", "não apertar o vermelho sem querer", "print = foto da tela (pra quê, meu Deus?)". Na mesma noite, fez sua primeira videochamada pr${oa(c.n)} ${nm(c.n)}, filmando o próprio queixo. Já é um começo.`);
+      return ok(`Você encheu seis páginas: "apertar o verde", "não apertar o vermelho sem querer", "print = foto da tela (pra quê, meu Deus?)". Na mesma noite, fez sua primeira videochamada pr${oa(c.n)} ${nm(c.n)}, filmando o próprio queixo. ${Ele(c.n)} conversou com o queixo por quarenta minutos.`);
     } },
     { t: 'Fingir que entendeu, pra não dar trabalho', fx: (G, c) => { B.bond(c.n, 2); S('hap', 1); return `Você balançou a cabeça pra tudo. Dois dias depois, mandou uma foto do próprio dedão pro grupo da igreja e ligou sem querer pra uma rádio. ${nm(c.n)} recebeu o chamado de emergência: "Vem cá, que o celular está possuído."`; } },
-    { t: 'Trocar a aula: ensinar algo do seu tempo', fx: (G, c) => { B.bond(c.n, 7); S('hap', 4); return ok(`Em troca da aula de celular, você ensinou ${nm(c.n)} a ${c.x}. ${Ele(c.n)} filmou tudo, postou, e o vídeo fez mais sucesso que qualquer dancinha.`); } }
+    { t: 'Trocar a aula: ensinar algo do seu tempo', fx: (G, c) => { B.bond(c.n, 7); S('hap', 4); return ok(`Em troca da aula de celular, você ensinou ${nm(c.n)} a ${c.x}. ${Ele(c.n)} levou o resto do dia e só foi embora quando conseguiu. O celular ficou esquecido no seu sofá.`); } }
   ]
 });
 
@@ -651,7 +651,7 @@ ev({
     return { fam: fam.length > 0, tm: tm.length > 0, par, aj: netos(6).length >= 2 ? 'dois netos ajudando' : tm.length >= 2 ? 'dois amigos da praça ajudando' : 'meio salão ajudando' };
   },
   icon: '🎂', title: 'Noventa!',
-  text: (G, c) => `90 anos! ${c.fam && c.tm ? 'A família e a turma da praça juntaram forças' : c.fam ? 'A família caprichou' : c.tm ? 'A turma da praça se organizou' : 'A vizinhança inteira se juntou'}: salão da paróquia enfeitado, bolo de três andares e um telão com fotos da sua vida inteira, ${B.g('inclusive aquela de costeleta', 'inclusive aquela de permanente')} que você jurava ter queimado.`,
+  text: (G, c) => `90 anos! ${c.fam && c.tm ? 'A família e a turma da praça juntaram forças' : c.fam ? 'A família caprichou' : c.tm ? 'A turma da praça se organizou' : 'A vizinhança inteira se juntou'}: salão da paróquia enfeitado, bolo de três andares e um telão com fotos da sua vida inteira, inclusive aquela do cabelo azul, que você jurava ter apagado.`,
   choices: [
     { t: 'Soprar as 90 velinhas (ou pelo menos tentar)', fx: (G, c) => { S('hap', 10); B.memory('Festa de 90 anos', '🎂'); return ok(`Foram três tentativas, ${c.aj} e um extintor de prontidão. Na quarta, você apagou tudo sozinh${o()} e o salão veio abaixo.`); } },
     { t: (G, c) => `Abrir a pista com ${quemP(c.par)} numa valsa`, cond: (G, c) => !!c.par && c.par.alive, fx: (G, c) => { S('hap', 12); B.bond(c.par, 8); if (G.me.hea < 40) S('hea', -1); B.memory('Dançou a valsa na festa de 90 anos', '🎂', c.par.id); return ok(`Você e ${quemP(c.par)} abriram a pista com uma valsa lenta. No meio, o tecladista emendou um forró, e ninguém mais segurou o salão.`); } },
@@ -673,10 +673,10 @@ ev({
     { t: 'Fazer todos os exames direitinho', fx: (G, c) => {
       S('hea', B.rand(3, 5));
       const d = c.cr && G.dis.find(x => x.id === c.cr);
-      if (d) { d.treated = true; return ok(`O médico olhou os resultados, ajustou a sua medicação pra ${B.DISEASES[d.id].name} e disse: "Continue assim." Você saiu se sentindo ${B.g('aprovado', 'aprovada')} no vestibular.`); }
+      if (d) { d.treated = true; return ok(`O médico olhou os resultados, ajustou a sua medicação pra ${B.DISEASES[d.id].name} e disse: "Continue assim." Na saída, você deixou a receita bem à mostra no bolso, para alguém perguntar.`); }
       return ok('Resultados ótimos! O médico perguntou o seu segredo. Você respondeu "dominó e fofoca". Ele anotou.');
     } },
-    { t: 'Ir pensando só no café da padaria', fx: () => { S('hap', 5); S('hea', 1); return 'Você fez os exames pensando no pão na chapa. Saiu do laboratório com o algodão no braço e foi direto pra padaria pedir "o maior café com leite da casa e dois pães de queijo". O resultado do exame ficou na gaveta; o do café, na camisa.'; } },
+    { t: 'Ir pensando só no café da padaria', fx: () => { S('hap', 5); S('hea', 1); return 'Você fez os exames pensando no pão na chapa. Saiu do laboratório com o algodão no braço e foi direto pra padaria pedir "o maior café com leite da casa e dois pães de queijo". O envelope do exame serviu de descanso para o copo. Tem uma roda bem em cima do colesterol.'; } },
     { t: 'Comparar os resultados com a turma', cond: (G, c) => !!c.a && c.a.alive, fx: (G, c) => { S('hap', 4); S('hea', 2); bondTurma(3, 5); return ok(`Na praça, a turma abriu os envelopes como se fosse boletim. ${seu(c.a)} ganhou no colesterol, ${c.b ? seu(c.b) : 'você'} na glicose, e você levou o título de "melhor vitamina D do bairro". Teve até pódio no banco.`); } }
   ]
 });
@@ -688,7 +688,7 @@ ev({
   setup: G => ({ low: B.eduLevel() < 2 }),
   icon: '📘', title: 'De volta aos cadernos',
   text: (G, c) => c.low
-    ? `Você nunca terminou a escola: a vida chamou cedo, o trabalho também. Aos ${G.me.age} anos, a escola do bairro abriu uma turma de supletivo à noite, e a diretora disse que "ainda dá tempo". Sempre dá.`
+    ? `Você nunca terminou a escola: a vida chamou cedo, o trabalho também. Aos ${G.me.age} anos, a escola do bairro abriu uma turma de supletivo à noite, e a diretora passou na sua porta com a ficha de matrícula já meio preenchida.`
     : `Aos ${G.me.age} anos, você decidiu que o cérebro já descansou demais. A escola de idiomas do bairro tem uma turma "60+, sem pressa", e a escola de música, uma de violão "pra quem tem tempo e paciência".`,
   choices: [
     { t: 'Voltar pra escola, de mochila e tudo', sub: 'acerte 2 de 3', cond: (G, c) => c.low, fx: async G => {
@@ -700,12 +700,12 @@ ev({
         return ok(`Você estudou o ano inteiro à noite, de caderno de capa dura e estojo novo. Na formatura do supletivo, a turma da praça ocupou a primeira fila com uma faixa: "${B.g('NOSSO FORMANDO', 'NOSSA FORMANDA')}". Diploma do Ensino Médio na mão, aos ${G.me.age} anos!`);
       }
       S('int', 2); S('hap', 1);
-      return 'As provas de matemática venceram desta vez. Mas você aprendeu a calcular porcentagem pra conferir o desconto da feira, e isso nenhum diploma ensina.';
+      return 'A prova de matemática venceu desta vez. Mas você aprendeu porcentagem, e a feira inteira está revendo os descontos.';
     } },
     { t: 'Fazer as aulas de leitura e escrita da paróquia', cond: (G, c) => c.low, fx: () => { S('int', 3); B.skill('escrita', 4); S('hap', 5); return ok('Toda quarta, caderno de caligrafia e café com bolo. No fim do ano, você escreveu um bilhete de amor pra família inteira, sem nenhum erro de ortografia (a professora revisou).'); } },
-    { t: 'Aprender inglês "pra entender os filmes sem legenda"', cond: (G, c) => !c.low, fx: () => { B.skill('ingles', B.rand(8, 12)); S('int', 2); S('hap', 5); return ok('Na primeira aula, "the book is on the table". Na última, você já pedia café em inglês na padaria, onde ninguém entendia nada. Progresso é progresso.'); } },
-    { t: 'Aprender violão (finalmente)', cond: (G, c) => !c.low, fx: () => { B.skill('violao', B.rand(8, 12)); S('hap', 6); return ok('Os dedos doeram, os vizinhos sofreram e o violão desafinou mais que você. Seis meses depois, você tocou "Asa Branca" inteirinha na praça e a turma pediu bis.'); } },
-    { t: 'Deixar pra lá: "eu estudei na escola da vida"', fx: () => { S('hap', 1); return 'Você decidiu que a escola da vida já te deu diploma, mestrado e doutorado. E nela a prova é todo dia.'; } }
+    { t: 'Aprender inglês "pra entender os filmes sem legenda"', cond: (G, c) => !c.low, fx: () => { B.skill('ingles', B.rand(8, 12)); S('int', 2); S('hap', 5); return ok('Em seis meses você viu um filme inteiro sem legenda. Entendeu que ele estava bravo com ela. Era o garçom, mas estava bravo mesmo.'); } },
+    { t: 'Aprender violão (finalmente)', cond: (G, c) => !c.low, fx: () => { B.skill('violao', B.rand(8, 12)); S('hap', 6); return ok('Os dedos doeram, os vizinhos sofreram e o violão desafinou mais que você. Seis meses depois, você tocou "Saudade de Rodoviária" na praça, inteira. São três acordes. Você ficou esperando os aplausos entre um e outro.'); } },
+    { t: 'Deixar pra lá: "eu estudei na escola da vida"', fx: () => { S('hap', 1); return 'Você deixou pra lá. O panfleto do curso ficou preso na geladeira, e toda manhã você corrige a vírgula dele com o olho.'; } }
   ]
 });
 
@@ -730,13 +730,13 @@ ev({
       const p = B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: B.rand(62, 75), job: 'Aposentad' + gg(c.g, 'o', 'a') });
       const entra = turma().length < 4; if (entra) addToTurma(p);
       S('hap', 7);
-      return ok(`Foram quatro horas de estrada e ${faz(G, c)} anos de assunto. Na parada do restaurante de beira de estrada, vocês dividiram um pastel e uma saudade. ${entra ? `Agora ${gg(c.g, 'ele', 'ela')} também bate ponto no banco da praça.` : 'Vocês trocaram telefone e juraram não sumir de novo.'}`);
+      return ok(`Foram quatro horas de estrada e ${faz(G, c)} anos de assunto. Na parada do restaurante de beira de estrada, vocês dividiram um pastel e discordaram sobre quem quebrou a vidraça. ${entra ? `Agora ${gg(c.g, 'ele', 'ela')} também bate ponto no banco da praça.` : 'Vocês trocaram telefone e juraram não sumir de novo.'}`);
     } },
     { t: 'Reacender a chama na janela do ônibus', cond: (G, c) => c.amor && !B.partner(), fx: (G, c) => {
       const age = B.clamp(G.me.age + B.rand(-3, 3), 60, 104);
       if (charme(0.55)) { const p = B.newNpc({ rel: 'namorado', g: c.g, first: c.n, age, bond: 85 }); p.together = 0; B.incFlag('partners'); S('hap', 14); B.memory(`Reencontrou o primeiro amor, ${nm(p)}, numa excursão`, '💞', p.id); return ok(`Na volta, vocês dividiram o fone de ouvido e a mesma música de ${faz(G, c)} anos atrás. Desceram do ônibus de mãos dadas, sob os aplausos da excursão inteira.`); }
       B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age, bond: 70 }); S('hap', 4);
-      return 'Foi bonito lembrar, mas a chama virou uma fogueirinha de amizade. Quentinha, e já está ótimo.';
+      return 'Vocês lembraram do bilhetinho, palavra por palavra. Eram bilhetes diferentes. Desceram do ônibus amigos, e curiosos.';
     } },
     { t: 'Fingir que está dormindo, de vergonha', fx: (G, c) => { S('hap', 5); B.newNpc({ rel: 'amigo', g: c.g, first: c.n, age: B.clamp(G.me.age + B.rand(-2, 2), 60, 104), bond: 55 }); return `Você passou a viagem de olho fechado, sem dormir. Na parada, ${gg(c.g, 'ele', 'ela')} cutucou o seu ombro: "Eu sei que é você. Ninguém ronca acordado desse jeito." Vocês riram até a volta.`; } }
   ]
@@ -753,7 +753,7 @@ ev({
     { t: 'Topar: a dupla de seis no braço', fx: (G, c) => { B.incFlag('tattoos'); S('hap', 8); bondTurma(5, 7); B.memory(`Tatuou uma pedra de dominó com a turma da praça aos ${G.me.age} anos`, '🖋️'); return ok(`Você segurou a mão ${doSeu(c.a)}, fechou os olhos e aguentou firme. Agora a turma tem uniforme: ${c.n} braços enrugados com a mesma pedra de dominó. O tatuador disse que foi o grupo mais corajoso (e mais falante) que ele já atendeu.`); } },
     { t: 'Fazer uma só sua: o nome de quem você ama', fx: (G, c) => { B.incFlag('tattoos'); S('hap', 6); return ok(`Você tatuou "${c.amor}" dentro de um coração, com letra caprichada. A turma achou tão bonito que ${seu(c.b)} desistiu do dominó e fez igual, com outro nome.`); } },
     { t: 'Ir só pra segurar a mão de quem tem medo', fx: (G, c) => { B.bond(c.b, 5); B.bond(c.a, 3); S('karma', 2); S('hap', 3); return ok(`Você não tatuou nada, mas segurou a mão de todo mundo e contou piada durante as agulhadas. ${seu(c.b)} disse que sem você não teria aguentado.`); } },
-    { t: 'Fazer de henna, "pra testar"', fx: () => { S('hap', 3); return 'A henna saiu em duas semanas. A turma ainda pergunta, desconfiada, se você "amarelou". Você responde que foi "estratégia".'; } }
+    { t: 'Fazer de henna, "pra testar"', fx: () => { S('hap', 3); return 'A henna saiu em duas semanas. Você passa caneta por cima aos domingos, antes de ir para a praça. A turma sabe e não comenta.'; } }
   ]
 });
 
@@ -762,7 +762,7 @@ const VOOS_BR = ['Salvador', 'Recife', 'Fortaleza', 'Manaus', 'Natal', 'Maceió'
 ev({
   id: 'sn_aviao', min: 62, max: 92, p: 0.08,
   // só viagens de verdade contam (a excursão de ônibus tem contador próprio; em saves antigos, desconta as que somaram em trips)
-  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^Mudou-se para /.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.a_europa && !G.flags.sn_aviao && G.me.hea >= 20,
+  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^Mudou-se para /.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.a_europa && !G.flags.sn_aviao && G.me.hea >= 20 && !G.royal && (G.fame || 0) < 30 && B.netWorth(G) < P(1500000),
   setup: G => {
     const giver = one(B.npcs(['filho', 'neto']).filter(p => p.age >= 20 && !p.away));
     const pool = VOOS_BR.filter(c => c !== G.city);
@@ -773,7 +773,7 @@ ev({
   choices: [
     { t: 'Pedir a janela e não piscar na decolagem', fx: (G, c) => { S('hap', 12); fim(G, c); return ok('Você grudou o nariz na janela e narrou tudo em voz alta: "Olha as casinhas! Olha a nuvem por baixo!". O passageiro do lado, que voa toda semana, olhou pela janela pela primeira vez em anos.'); } },
     { t: 'Rezar da decolagem ao pouso', fx: (G, c) => { S('hap', 8); S('karma', 1); fim(G, c); return ok('Você rezou o terço inteiro, emendou outro e, no pouso, puxou uma salva de palmas. O avião todo aplaudiu junto, até o piloto.'); } },
-    { t: 'Aceitar todos os lanchinhos que oferecerem', fx: (G, c) => { S('hap', 9); fim(G, c); return ok(`Biscoito, suco, amendoim e mais um biscoito "pra levar pros netos". Você desembarcou com a bolsa cheia de saquinhos e a certeza de que o avião é a melhor invenção do mundo.`); } }
+    { t: 'Aceitar todos os lanchinhos que oferecerem', fx: (G, c) => { S('hap', 9); fim(G, c); return ok(`Biscoito, suco, amendoim e mais um biscoito "pra levar pros netos". Você desembarcou com a bolsa cheia de saquinhos e um saco de enjoo dobrado, sem uso, que achou bonito.`); } }
   ]
 });
 function fim(G, c) { B.setFlag('sn_aviao', G.year); B.incFlag('trips'); if (c.giver && c.giver.alive) B.bond(c.giver, 6); B.memory(`Andou de avião pela primeira vez aos ${G.me.age} anos`, '✈️'); }
@@ -787,10 +787,10 @@ ev({
   text: (G, c) => `Chegou o grande dia: o coral da terceira idade vai se apresentar ${c.lugar}. Beca nova, pastilha de mel no bolso e o maestro suando frio.${c.a ? ` ${seu(c.a)} está na plateia com um cartaz com o seu nome.` : ''}`,
   choices: [
     { t: 'Encarar o solo', fx: G => {
-      if (L(0.35 + (B.skill('canto') || 0) / 150)) { S('hap', 12); B.skill('canto', 3); B.fame(1); B.memory(`Fez o solo do coral aos ${G.me.age} anos`, '🎤'); return ok('Você soltou a voz e o lugar silenciou. No agudo final, até o maestro fechou os olhos. Aplausos de pé, choro na plateia e um convite pra cantar no casamento da neta da vizinha.'); }
+      if (L(0.35 + (B.skill('canto') || 0) / 150)) { S('hap', 12); B.skill('canto', 3); B.fame(1); B.memory(`Fez o solo do coral aos ${G.me.age} anos`, '🎤'); return ok('Você soltou a voz e o lugar silenciou. No agudo final, até o maestro fechou os olhos. Aplausos de pé, choro na plateia e um convite pra cantar no casamento da neta da vizinha. O noivo ainda não sabe.'); }
       S('hap', 4); return 'No meio do solo, você esqueceu a letra e cantou "lá-lá-lá" com tanta convicção que a plateia achou que era arranjo novo. O maestro, inclusive.';
     } },
-    { t: () => `Fazer a segunda voz, firme e afinad${o()}`, fx: () => { B.skill('canto', 2); S('hap', 6); return ok('Você segurou a segunda voz do começo ao fim. Ninguém repara na segunda voz, mas sem ela tudo desmorona. Você sabe disso. O maestro também.'); } },
+    { t: () => `Fazer a segunda voz, firme e afinad${o()}`, fx: () => { B.skill('canto', 2); S('hap', 6); return ok('Você segurou a segunda voz do começo ao fim. Ninguém repara na segunda voz. Na saída, o maestro apertou a sua mão e não disse nada, o que nele é raro.'); } },
     { t: 'Puxar a plateia pra cantar junto', fx: () => { S('hap', 8); S('karma', 1); bondTurma(2, 3); return ok('No último número, você virou pra plateia e regeu todo mundo. O lugar inteiro cantou junto, até o segurança. O maestro fingiu que estava no roteiro.'); } }
   ]
 });
@@ -801,11 +801,11 @@ ev({
   cond: () => amigos().length >= 2,
   setup: () => { const t = B.shuffle(amigos()); return t.length >= 2 ? { a: t[0], b: t[1], tema: B.pick(['quem é o vilão de verdade da novela', 'se o pão de queijo é de Minas ou "do Brasil todo"', 'qual foi a melhor Seleção de todos os tempos', 'se tomate é fruta ou legume', 'quem roubou no último dominó']) } : null; },
   icon: '😤', dx: 'A briga na praça', title: 'Climão no banco',
-  text: (G, c) => `${seu(c.a)} e ${seu(c.b)} brigaram feio por causa de ${c.tema}. Faz uma semana que ${c.a.g === 'f' && c.b.g === 'f' ? 'uma senta numa ponta do banco, a outra' : 'um senta numa ponta do banco, o outro'} na outra, e você no meio, fazendo de pombo-correio.`,
+  text: (G, c) => `${seu(c.a)} e ${seu(c.b)} brigaram feio. A discussão era ${c.tema}. Faz uma semana que ${c.a.g === 'f' && c.b.g === 'f' ? 'uma senta numa ponta do banco, a outra' : 'um senta numa ponta do banco, o outro'} na outra, e você no meio, fazendo de pombo-correio.`,
   choices: [
     { t: 'Organizar um café da paz', fx: (G, c) => { B.bond(c.a, 5); B.bond(c.b, 5); S('karma', 2); S('hap', 3); return ok('Você marcou um café na padaria "por acaso" com ' + (c.a.g === 'f' && c.b.g === 'f' ? 'as duas' : 'os dois') + '. Teve bico, cara feia e, no terceiro pão de queijo, um abraço. A turma voltou a sentar no meio do banco.'); } },
     { t: (G, c) => `Tomar o partido ${doSeu(c.a)}`, fx: (G, c) => { B.bond(c.a, 6); B.bond(c.b, -6); return `Você ficou do lado ${doSeu(c.a)}. ${seu(c.b)} passou duas semanas sem te dar bom-dia, até concluir que você tinha razão (segundo você).`; } },
-    { t: 'Montar um júri popular no coreto', fx: (G, c) => { S('hap', 5); B.bond(c.a, 2); B.bond(c.b, 2); return ok('Você montou um tribunal no coreto: o pipoqueiro de testemunha, os pombos de plateia e o padre de juiz. Deu empate, todo mundo riu, e a briga virou piada interna da turma.'); } }
+    { t: 'Montar um júri popular no coreto', fx: (G, c) => { S('hap', 5); B.bond(c.a, 2); B.bond(c.b, 2); return ok('Você montou um tribunal no coreto: o pipoqueiro de testemunha, os pombos de plateia e o padre de juiz. Deu empate. Os dois recorreram, juntos, sentados do mesmo lado.'); } }
   ]
 });
 
@@ -821,14 +821,14 @@ ev({
     const s = st(), r = recente(G); if (!r.length || !velOk(G)) return null;
     const e = r[r.length - 1]; s.pend = s.pend.filter(x => x !== e); s.velY = G.year;
     const p = B.npc(e.id); if (!p) return null;
-    return { p, tm: turma(), par: ['namorado', 'noivo', 'conjuge'].includes(p.rel) };
+    return { p, tarde: G.year - e.y >= 1, tm: turma(), par: ['namorado', 'noivo', 'conjuge'].includes(p.rel) };
   },
   icon: '🕊️', dx: 'O velório na turma da praça', title: 'A turma se despede',
-  text: (G, c) => `${c.par ? `${nm(c.p)}, o seu amor e parte da turma da praça,` : seu(c.p)} partiu aos ${c.p.deathAge ?? c.p.age} anos. No velório, ${c.tm.length ? `${nomesTurma(c.tm)} ${c.tm.length === 1 ? 'chegou' : 'chegaram'} junto com você, de roupa escura e olhos vermelhos` : 'você chegou cedo, de roupa escura e olhos vermelhos'}. Alguém trouxe flores da horta comunitária; alguém trouxe uma caixa de dominó.`,
+  text: (G, c) => `${c.par ? `${nm(c.p)}, o seu amor e parte da turma da praça,` : seu(c.p)} partiu aos ${c.p.deathAge ?? c.p.age} anos${c.tarde ? ' no ano passado. Na missa de um ano' : '. No velório'}, ${c.tm.length ? `${nomesTurma(c.tm)} ${c.tm.length === 1 ? 'chegou' : 'chegaram'} junto com você, de roupa escura e olhos vermelhos` : 'você chegou cedo, de roupa escura e olhos vermelhos'}. Alguém trouxe flores da horta comunitária; alguém trouxe uma caixa de dominó.`,
   choices: [
     { t: (G, c) => `Contar a história mais engraçada ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}`, fx: (G, c) => { S('hap', 3); S('karma', 2); bondTurma(2, 4); return ok(`Você contou ${STORIES[qIdx(c.p)](c.p)}. Riram no meio das lágrimas, primeiro os netos. A família agradeceu: "${Ele(c.p)} ia adorar."`); } },
-    { t: 'Jogar uma última partida de dominó em homenagem', fx: (G, c) => { S('hap', 2); bondTurma(4, 6); return ok(`Depois do enterro, ${c.tm.length ? 'a turma voltou' : 'você voltou'} pra praça e jogou uma partida com uma cadeira vazia na mesa. Em cima dela, uma pedra de dominó, a dupla de seis, guardando o lugar ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}.`); } },
-    { t: 'Fazer uma vaquinha pra uma plaquinha no banco', fx: (G, c) => { S('hap', 3); S('karma', 3); if (B.cash() >= P(100)) B.money(-P(100)); B.memory(`A turma da praça homenageou ${c.par ? nm(c.p) : seu(c.p)} com uma plaquinha no banco`, '🕊️', c.p.id); return ok(`A plaquinha ficou pronta em uma semana: "Aqui sentava ${c.par ? nm(c.p) : seu(c.p)}. Saudade da turma." Todo mundo que senta ali agora sabe. E a turma cumprimenta a plaquinha todo dia.`); } }
+    { t: 'Jogar uma última partida de dominó em homenagem', fx: (G, c) => { S('hap', 2); bondTurma(4, 6); return ok(`Depois ${c.tarde ? 'da missa' : 'do enterro'}, ${c.tm.length ? 'a turma voltou' : 'você voltou'} pra praça e jogou uma partida com uma cadeira vazia na mesa. Em cima dela, uma pedra de dominó, a dupla de seis, guardando o lugar ${c.par ? 'de ' + nm(c.p) : doSeu(c.p)}.`); } },
+    { t: 'Fazer uma vaquinha pra uma plaquinha no banco', fx: (G, c) => { S('hap', 3); S('karma', 3); if (B.cash() >= P(100)) B.money(-P(100)); B.memory(`A turma da praça homenageou ${c.par ? nm(c.p) : seu(c.p)} com uma plaquinha no banco`, '🕊️', c.p.id); return ok(`A plaquinha ficou pronta em uma semana: "Aqui sentava ${c.par ? nm(c.p) : seu(c.p)}." Ninguém senta mais naquela ponta. A turma se aperta no resto do banco e não explica para quem chega.`); } }
   ]
 });
 // quando não coube popup (ou você estava longe), a turma homenageia do mesmo jeito, no diário
@@ -841,7 +841,7 @@ ev({
     const p = B.npc(e.id); return p ? { p } : null;
   },
   icon: '🕊️', title: 'Homenagem',
-  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.pick(['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó até o fim do mês', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' Saudade que vira conversa boa.', ' Depois apareceu uma história inédita, e das boas.', ' Teve quem jurasse ouvir a risada de sempre.', ''])}`; }
+  fx: (G, c) => { S('hap', 1); bondTurma(1, 2); const q = ['namorado', 'noivo', 'conjuge'].includes(c.p.rel) ? nm(c.p) : seu(c.p); return `A turma da praça fez uma homenagem a ${q}: ${B.freshPick('sn_homi', ['um minuto de silêncio antes do dominó', 'uma cadeira vazia na mesa de dominó até o fim do mês', 'uma partida inteira sem ninguém reclamar do parceiro', 'três versões da mesma história, cada uma com um culpado', `um bolo de fubá na praça, do jeito que ${ele(c.p)} gostava`, 'uma roda de histórias no coreto, com mais risada que choro'])}.${B.freshPick('sn_hom', [' No fim, uma pessoa que ninguém conhecia também contou a sua.', ' Depois apareceu uma história inédita, com testemunha.', ' O pipoqueiro fechou o carrinho e veio ficar junto.', ' Ninguém quis ser o primeiro a ir embora.', ''])}`; }
 });
 
 // ---------- aniversários com a turma (diário) ----------
@@ -859,14 +859,14 @@ ev({
   cond: () => turma().length >= 1,
   setup: () => { const a = tm1(); return a ? { a } : null; },
   icon: '🗞️', title: 'Notícia da praça',
-  fx: (G, c) => { S('hap', 2); return `Na praça, ${seu(c.a)} trouxe a notícia da semana: ${B.pick(['o padeiro vai casar de novo', 'a farmácia da esquina vai virar loja de capinha de celular', 'o neto da vizinha passou em Medicina (ou em "medição", ninguém entendeu direito)', 'a prefeitura quer trocar os bancos da praça, e a turma já fez abaixo-assinado'])}. Em uma hora, o bairro sabia.`; }
+  fx: (G, c) => { S('hap', 2); return `Na praça, ${seu(c.a)} trouxe a notícia da semana: ${B.pick(['o padeiro vai casar de novo', 'a farmácia da esquina vai virar outra farmácia', 'o neto da vizinha passou em Medicina (ou em "medição", ninguém entendeu direito)', 'a prefeitura quer trocar os bancos da praça, e a turma já fez abaixo-assinado'])}. Em uma hora, o bairro sabia.`; }
 });
 ev({
   id: 'sn_futebol', min: 60, max: 110, p: 0.05, cd: 5,
   cond: () => turma().length >= 2,
   setup: () => { const a = tm1(); return a ? { a } : null; },
   icon: '⚽', title: 'Seleção de todos os tempos',
-  fx: (G, c) => { S('hap', 2); return `A turma passou a tarde escalando a Seleção de todos os tempos. Saíram quatro escalações diferentes, um quase rompimento e ${seu(c.a)} com a última palavra, como sempre.`; }
+  fx: (G, c) => { S('hap', 2); return `A turma passou a tarde escalando a Seleção de todos os tempos. ${seu(c.a)} escalou a si ${B.gp(c.a, 'mesmo', 'mesma')} no banco de reservas. Ninguém teve coragem de cortar.`; }
 });
 ev({
   id: 'sn_bolo', min: 60, max: 110, p: 0.05, cd: 5,

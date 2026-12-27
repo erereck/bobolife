@@ -357,7 +357,7 @@ const ARC = {
   cadeira: { w: x => x.W.k !== 'aut' && x.W.as[1] !== 'cadeira', n: 1, d: (G, x) => ({ a: x.as }), p: [
     { f: (G, x, d) => frase('cad0', [
       `Todo mundo tem lugar certo para sentar ${x.nca}. Você ficou com ${d.a}, que balança. Pôs um papelão dobrado embaixo e não contou para ninguém.`,
-      `${cap(d.a)} que sobrou para você ${x.nca} balançava. Um papelão dobrado resolveu. Agora é a mais disputada da firma.`]) },
+      `${cap(d.a)} que sobrou para você ${x.nca} balançava. Um papelão dobrado resolveu. Agora todo mundo quer sentar ali.`]) },
     { e: 7, f: (G, x, d) => frase('cad1', [
       `${cap(d.a)} já é seu lugar. Ninguém combinou. Quem chega depois descobre no primeiro dia, pelo silêncio.`,
       `Você faltou uma terça e deixaram ${d.a} vazi${W0(x.W.as)}, com um café na frente. Contaram na quarta, rindo. O café era de verdade.`]) },

@@ -204,6 +204,7 @@ T.estrago = {
 // O QUE OS OBJETOS CONTAM — funções recebem um objeto com os dados da vida
 // ======================================================================
 T.OB = {
+  bcf: [o => o.t], // da feira (feira.js)
   casal: [o => `${o.d}: você e ${o.n}. O bolo da foto era de isopor, o choro não.`, o => `Casamento com ${o.n}, em ${o.y}. Alguém piscou, e a família escolheu esta mesmo assim.`, o => `Você e ${o.n} em ${o.y}. O fotógrafo pediu naturalidade, e foi isso que saiu.`, o => `O dia do casamento com ${o.n}. Atrás de vocês, um tio já procurava o buffet.`],
   casalv: [o => `Você e ${o.n}, em ${o.y}. A foto continua na parede, e você continua dando bom-dia.`, o => `${o.n} no dia do casamento. Todo ano você limpa este vidro com mais cuidado que os outros.`],
   bodas: [o => `As bodas com ${o.n}. A moldura é nova, os dois não.`, o => `${o.y}, as bodas. ${o.n} segura a sua mão como quem confere se está tudo aí.`],

@@ -370,7 +370,8 @@ RL.actionsFor = p => {
   }
   if (r === 'neto') h = B.g('Coisas de vovô', 'Coisas de vovó');
   if (r === 'sobrinho') h = B.g('Coisas de tio', 'Coisas de tia');
-  if (['filho', 'enteado', 'neto', 'sobrinho'].includes(r) && p.age >= 3 && p.age <= 12 && a >= 18) out.push(A('🎡', 'Passeio especial', () => RL.passeio(p), R$(P$(250))));
+  if (r === 'afilhado') h = B.g('Coisas de dindo', 'Coisas de dinda');
+  if (['filho', 'enteado', 'neto', 'sobrinho', 'afilhado'].includes(r) && p.age >= 3 && p.age <= 12 && a >= 18) out.push(A('🎡', 'Passeio especial', () => RL.passeio(p), R$(P$(250))));
   if (r === 'neto' && p.age >= 4 && p.age <= 17 && a >= 40) out.push(A('🤫', 'Dar um dinheirinho escondido', () => RL.agrado(p)));
   if (['mae', 'pai', 'avo', 'padrasto'].includes(r) && !p.away) {
     h = 'Em família';
@@ -524,7 +525,7 @@ B.ev({
   icon: '💼', dx: 'A sociedade em família', title: 'Sociedade em família',
   text: (G, c) => `${Quem(c.c)} quer você de sóci${B.o()} num "negócio que não tem como dar errado": ${c.neg}. Investimento: ${R$(c.v)}.`,
   choices: [
-    { t: 'Investir', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); const r = Math.random(); if (r < 0.3) { const g = Math.round(c.v * B.randf(1.8, 3.5)); B.money(g); B.bond(c.c, 12); return { t: `Deu certo! O negócio bombou e você recebeu ${R$(g)} de volta. Agora todo almoço de família vira reunião de sócios.`, c: 'good' }; } if (r < 0.7) { B.money(Math.round(c.v / 2)); B.bond(c.c, -3); return 'O negócio fechou em oito meses. Você recuperou metade do dinheiro e ganhou um estoque de guardanapos personalizados.'; } B.bond(c.c, -10); B.stat('hap', -6); return { t: `O negócio faliu antes de abrir. ${B.first(c.c)} jura que a culpa foi "do mercado". Você jura que foi ${dele(c.c)}.`, c: 'bad' }; } },
+    { t: 'Investir', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); const r = Math.random(); if (r < 0.3) { const g = Math.round(c.v * B.randf(1.8, 3.5)); B.money(g); B.bond(c.c, 12); return { t: `Deu certo! O negócio bombou e você recebeu ${R$(g)} de volta. Agora todo almoço de família vira reunião de sócios.`, c: 'good' }; } if (r < 0.7) { B.money(Math.round(c.v / 2)); B.bond(c.c, -3); return `O negócio fechou em oito meses. Você recuperou metade do dinheiro e ganhou oitocentos cartões de visita com o seu nome e a palavra “sóci${B.o()}”.`; } B.bond(c.c, -10); B.stat('hap', -6); return { t: `O negócio faliu antes de abrir. ${B.first(c.c)} jura que a culpa foi "do mercado". Você jura que foi ${dele(c.c)}.`, c: 'bad' }; } },
     { t: 'Recusar com educação', fx: (G, c) => { B.bond(c.c, -5); return `${B.first(c.c)} disse que você "não tem visão". Seis meses depois, o negócio ${B.pick(['tinha falido', 'ainda estava "quase abrindo"'])}. Você não disse nada. Mas pensou.`; } },
     { t: 'Ajudar com uma planilha em vez de dinheiro', fx: (G, c) => { B.stat('int', 1); B.bond(c.c, 3); return `Você montou uma planilha. ${B.first(c.c)} viu que o lucro era negativo e desistiu sozinh${o(c.c)}. Você salvou o dinheiro e a paz da família.`; } }
   ]
@@ -898,15 +899,18 @@ B.ev({
   ]
 });
 
+// o convite de padrinho ou madrinha: a criança, os quarenta anos seguintes e o caderno ficam em js/sys/afilhado.js
 B.ev({
-  id: 'rl_padrinho_batismo', min: 22, max: 60, p: 0.04,
-  setup: () => { const s = pickOf(B.npcs(['irmao', 'amigo', 'melhoramigo']).filter(x => x.age >= 22 && x.age <= 45)); return s ? { s, bg: B.chance(0.5) ? 'm' : 'f' } : null; },
-  icon: '🕯️', title: 'Convite de batizado',
-  text: (G, c) => `${Quem(c.s)} teve ${c.bg === 'm' ? 'um menino' : 'uma menina'} e te convidou pra ser ${B.g('padrinho', 'madrinha')} de batismo! Isso significa vela, roupa clarinha e presente em todo aniversário, pra sempre.`,
+  id: 'rl_padrinho_batismo', min: 20, max: 54, p: 0.03,
+  cond: G => !!B.sys.afilhado && B.sys.afilhado.pode(G),
+  setup: G => B.sys.afilhado.convite(G),
+  icon: '🧸', dx: 'O convite', title: () => B.g('Quer ser padrinho?', 'Quer ser madrinha?'),
+  text: (G, c) => B.sys.afilhado.texto(c),
   choices: [
-    { t: () => `Aceitar emocionad${B.o()}`, fx: (G, c) => { B.bond(c.s, 12); B.stat('karma', 3); B.stat('hap', 6); B.incFlag('rl_afilhados'); B.memory(`Virou ${B.g('padrinho', 'madrinha')} de batismo`, '🕯️'); return { t: `Na cerimônia, o bebê berrou, você soluçou e o padre pediu um minuto. Agora você tem ${c.bg === 'm' ? 'um afilhado' : 'uma afilhada'} e um motivo oficial pra mimar alguém.${sobrinhoDe(c, true)}`, c: 'good' }; } },
-    { t: () => `Aceitar, mas avisar que é péssim${B.o()} com datas`, fx: (G, c) => { B.bond(c.s, 6); B.incFlag('rl_afilhados'); return `Você aceitou e colocou alarme pra todo aniversário. O celular lembra; você chega à festa convencid${B.o()} de que foi a sua memória. Funciona.${sobrinhoDe(c, true)}`; } },
-    { t: 'Recusar com carinho', fx: (G, c) => { B.bond(c.s, -8); return { t: `${B.first(c.s)} entendeu... mais ou menos. O bebê ganhou ${B.g('outro padrinho', 'outra madrinha')}, que agora é a pessoa favorita da família.${sobrinhoDe(c, true)}`, c: 'bad' }; } }
+    { t: () => `Aceitar emocionad${B.o()}`, fx: (G, c) => { const AF = B.sys.afilhado, s = AF.aceita(c); B.bond(c.s, 12); B.stat('karma', 3); B.stat('hap', 6); return { t: AF.T('Você disse sim antes de %P terminar a frase. %N espirrou em cima de você. Ficou combinado.', s), c: 'good' }; } },
+    { t: () => `Aceitar, mas avisar que é péssim${B.o()} com datas`, fx: (G, c) => { const AF = B.sys.afilhado, s = AF.aceita(c, 1); B.bond(c.s, 8); B.stat('hap', 4); return { t: AF.T('“Eu esqueço aniversário”, você avisou. “Eu também”, disse %P. %N tem onze dias e já sabe com quem está lidando.', s), c: 'good' }; } },
+    { t: 'Recusar com carinho', fx: (G, c) => { const AF = B.sys.afilhado, s = AF.recusa(c); B.bond(c.s, -8); return { t: AF.T('%P disse que entendia, e entendeu mesmo, lá por agosto. %N ganhou <outro padrinho|outra madrinha>, que toca violão.', s), c: 'bad' }; } },
+    { t: 'Dizer que vai pensar', fx: (G, c) => { const AF = B.sys.afilhado, s = AF.pensa(c); return AF.T('“Pensa com calma”, disse %P. %N arrotou. Você entendeu aquilo como um prazo.', s); } }
   ]
 });
 
@@ -1131,7 +1135,7 @@ B.ev({
 B.ev({
   id: 'rl_filho_vestibular', min: 33, max: 75, p: 0.06,
   // com o kids2, a escolha do curso vem antes do ENEM (15–16 anos, caminho ainda em aberto): o curso conversado em casa vira o curso prestado
-  setup: () => { const k = K2() ? kidIn(15, 16, x => !(x.kd && (x.kd.path || (x.kd.m && x.kd.m.enem != null)))) : kidIn(16, 18); return k ? { k, curso: B.pick(['Artes Cênicas', 'Música', 'Filosofia', 'Gastronomia', 'Cinema', 'Dança']), opina: B.pick(['A família inteira já opinou.', 'A avó perguntou se "isso dá dinheiro".', 'O tio disse que "isso não é profissão".']) } : null; },
+  setup: () => { const k = K2() ? kidIn(15, 16, x => !(x.kd && (x.kd.path || (x.kd.m && x.kd.m.enem != null)))) : kidIn(16, 18); return k ? { k, curso: B.pick(['Artes Cênicas', 'Música', 'Filosofia', 'Gastronomia', 'Cinema', 'Dança']), opina: B.pick(['A família inteira já opinou.', 'Uma vizinha perguntou se "isso dá dinheiro".', 'O tio disse que "isso não é profissão".']) } : null; },
   icon: '🎓', title: 'Escolha de curso',
   text: (G, c) => `${B.first(c.k)} anunciou que quer prestar vestibular para ${c.curso}. ${c.opina}`,
   choices: [

@@ -14,12 +14,27 @@
 'use strict';
 (function () {
 const B = window.B; if (!B || !B.sys) return;
-const NV = B.sys.novidades = { v: 15 }, UI = () => B.ui, S = B.sys, esc = s => B.esc(String(s == null ? '' : s));
+const NV = B.sys.novidades = { v: 16 }, UI = () => B.ui, S = B.sys, esc = s => B.esc(String(s == null ? '' : s));
 const tenta = (f, d) => { try { return f(); } catch (e) { console.error('novidades', e); return d; } };
 const vidas = () => (S.vidas && S.vidas.total ? S.vidas.total() : ((B.meta && B.meta.cemetery) || []).length);
 const PRIMEIRA = 'Quando uma vida terminar';
 
 NV.L = [
+  { i: '🃏', t: 'Baralho na mesa', s: 'Truco com a sua avó, com o chefe, com quem não fala com você. Todo mundo tem um cacoete.', a: 'Ações → Gente, ou na página da pessoa, a partir dos 5 anos. Vale a louça, o último pedaço de bolo ou só a honra.', k: 'truco baralho carta cartas jogo rouba monte blefe', de: ['acts', 'bj_menu'], cv: 'bj' },
+  { i: '🚗', t: 'O carro da sua vida', s: 'Ele tem nome, porta-luvas e um barulho que só você entende.', a: 'Ações → O carro. Antes de ter um seu, é o carro da família. Uma viagem por ano, com quem você escolher, e o porta-luvas guarda o que sobrou.', k: 'carro porta luvas estrada viagem oficina banco de tras', de: ['acts', 'kr_carro'], cv: 'kr' },
+  { i: '🕰️', t: 'Viver um dia', s: 'Um só, de hora em hora, sem nada importante. Depois dos 65, dá para voltar a ele.', a: 'Ações → Viver um dia, uma vez por ano, a partir dos 5.', k: 'viver um dia terca domingo hora voltar tempo rotina', de: ['acts', 'ud_dia'], cv: 'ud' },
+  { i: '👀', t: 'Do outro lado', s: 'A vida acabou. Três pessoas dela contam como foi, e uma coisa que você nunca soube.', a: 'Na despedida, abra Quem ficou. As vidas antigas também têm: ficam em Suas vidas.', k: 'outro lado contaram segredo mae cachorro', tem: () => S.outrolado, falta: () => (vidas() ? '' : PRIMEIRA), abre: () => S.vidas.abre() },
+  { i: '🧺', t: 'Feira de domingo', s: 'Pechinche, vá embora, volte. Um dia aparece lá uma coisa que é sua.', a: 'Ações → Feira de domingo, uma vez por ano, a partir dos 5. Ir embora é o que mais derruba o preço.', k: 'feira pechincha barraca antiguidade brecho usado', de: ['acts', 'bc_feira'], cv: 'bc' },
+  { i: '📋', t: 'Na beira do campo', s: 'O jogo é dos outros. Você só tem a prancheta, o grito e uma frase no intervalo.', a: 'Carreira → Na beira do campo, a partir dos 25, ou dos 20 para quem jogou bola: escolinha, várzea ou time grande, conforme o que você já fez na vida.', k: 'tecnico tecnica treinador treinadora prancheta escolinha varzea futebol', de: ['career', 'td_beira'], cv: 'td' },
+  { i: '🏷️', t: 'Com o seu nome na embalagem', s: 'Molho, travesseiro, adubo. O rosto é seu; a letra miúda, também.', a: 'Ações → Experimentar algo novo. Com fama, vira marca. Sem fama, é a receita da família, e criança monta uma barraca.', k: 'marca produto embalagem rotulo vender receita barraca limonada', de: ['acts', 'mr_menu'], cv: 'mr' },
+  { i: '🫘', t: 'Feijão no algodão', s: 'Quase todos morrem na segunda-feira. O seu pode passar para os netos.', a: 'Ações → Experimentar algo novo, a partir dos 6. Um gesto por ano, e a planta cresce do jeito que você cuidou.', k: 'planta plantar feijao algodao vaso regar arvore', de: ['acts', 'fj_vaso'], cv: 'fj' },
+  { i: '🌙', t: 'O seu signo', s: 'Doze signos novos, entre eles o seu. A previsão do ano acerta uma vez em cada três.', a: 'Toque no seu rosto, no alto da tela: previsão, combinação e o mapa da sua vida, para guardar como imagem.', k: 'signo horoscopo zodiaco ascendente mapa astral', de: ['me', 'hz'], cv: 'hz' },
+  { i: '🍀', t: 'Ser a sorte de alguém', s: 'Você não é ninguém: é a moeda que rolou, o ônibus que atrasou.', a: 'Na tela inicial, em Ser outra coisa. São sete empurrões para uma vida inteira, e não mexer também conta.', capa: 1, k: 'ser sorte azar destino acaso', kt: 1, tem: () => S.sorte && S.sorte.abre, abre: () => S.sorte.abre() },
+  { i: '🧸', t: 'Ter um afilhado', s: 'Um bebê espirra em você e pronto: quarenta anos de história.', a: 'Ações → Gente, na vida adulta, quando um casal de amigos tem filho. Todo ano ele guarda alguma coisa de você num caderno.', k: 'afilhado afilhada padrinho madrinha batizado', de: ['acts', 'af_menu'], cv: 'af', min: 20 },
+  { i: '📝', t: 'Quem me conhece?', s: 'A sua família faz uma provinha sobre você. A sua mãe discorda do gabarito.', a: 'Em Pessoas, a partir dos 8 anos. Na despedida, quem faz a prova é você.', k: 'prova conhece perguntas teste familia nota', de: ['people', 'qz_prova'], cv: 'qz' },
+  { i: '⭐', t: 'Fama com assunto', s: 'Dos 35 em diante, quem ficou famoso tem o que viver: o cover que canta melhor, a rua com o seu nome errado.', a: 'Acontece sozinho nas vidas de música, futebol, cinema, política e canal, e mais ainda em quem foi duas coisas.', so: 1 },
+  { i: '✍️', t: 'Mais de setecentas frases reescritas', s: 'Três leituras da vida inteira, do berço ao herdeiro. História que começava e sumia agora termina.', a: 'Dezenas de assuntos que o jogo abria e esquecia ganharam um fim, às vezes anos depois.', so: 1 },
+  // ---------- da versão 15 para trás: ficam na Ajuda e em “O que chegou antes”
   { i: '🖍️', t: 'Desenhar com o dedo', s: 'O desenho dos seis anos vai para a geladeira. Os outros, com sorte, para um museu.', a: 'Ações → Hobbies → Ateliê, a partir dos 12 anos. Se não quiser desenhar, toque em “Deixar que a tinta decida”.', k: 'desenhar desenho pintar pintura quadro atelie arte museu', de: ['dz_hob', 'dz_at'], cv: 'dz' },
   { i: '🎪', t: 'O circo', s: 'Ele chega à cidade uma vez na vida. Dá para ir embora junto.', a: 'Carreira → Começar algo novo, dos 18 aos 62 anos. Se ele passar antes, espera por você. O convite não tem data.', k: 'circo picadeiro palhaco trapezio magico malabares', de: ['career', 'cx_circo'], cv: 'cx', min: 18, max: 62 },
   { i: '🎙️', t: 'Palco aberto', s: 'Faça graça, no bar da esquina, com o que aconteceu de verdade na sua vida.', a: 'Carreira → Começar algo novo, a partir dos 16: escolha três histórias suas, leia a plateia e segure a pausa antes do final.', k: 'palco piada comedia humor humorista stand up standup microfone', de: ['career', 'hu_palco'], cv: 'hu' },
@@ -145,21 +160,22 @@ NV.jovem = async n => {
 // ======================================================================
 // A PÁGINA
 // ======================================================================
+const NOVAS = 14; // quantas linhas do alto de NV.L são desta versão
 const rotulo = { ok: 'Experimentar', nasce: 'Experimentar' };
 const cartao = (n, k, e) => {
   const c = n.cv, sim = e.p && S.descoberta.pedido(c);
   return `<div class="nd-c"><span class="nd-i" aria-hidden="true">${n.i}</span><div class="nd-t"><b>${esc(n.t)}</b><p>${esc(n.s)}</p>${e.so ? '' : `<div class="nd-a">${e.t ? `<span class="nd-q">${esc(e.t)}</span>${e.p ? `<button type="button" class="btn sm" data-nda="${k}" aria-pressed="${!!sim}" aria-label="${esc(`${sim ? 'O diário vai avisar' : 'Me avise'}: ${n.t}`)}">${sim ? '✓ Vou avisar' : 'Me avise'}</button>` : ''}` : `<button type="button" class="btn sm primary" data-ndv="${k}" aria-label="${esc(`${rotulo[e.ok ? 'ok' : 'nasce']}: ${n.t}`)}">Experimentar</button>`}</div>`}</div></div>`;
 };
-NV.tela = () => {
-  releGuardada(); const G = viva(), L = NV.linhas().map(n => ({ n, k: NV.L.indexOf(n), e: estado(n) })), it = [];
+const pagina = velhas => () => {
+  releGuardada(); const G = viva(), L = NV.linhas().map(n => ({ n, k: NV.L.indexOf(n) })).filter(x => (x.k >= NOVAS) === velhas).map(x => ({ n: x.n, k: x.k, e: estado(x.n) })), it = [];
   const bloco = (h, X) => { if (X.length) it.push(...(h ? [{ h }] : []), { html: X.map(x => cartao(x.n, x.k, x.e)).join('') }); };
   bloco('', L.filter(x => x.e.ok || x.e.nasce));
   bloco(G ? `Mais adiante, com ${G.me.first}` : 'Mais adiante', L.filter(x => x.e.t));
   bloco('Já está em toda vida', L.filter(x => x.e.so));
   return {
-    title: 'Novidades', semLupa: true,
+    title: velhas ? 'O que chegou antes' : 'Novidades', semLupa: true,
     top: `<p class="nd-s">${G ? (UI().cur === 'game' ? `Toque e vá direto, com ${esc(G.me.first)}, ${B.anos(G.me.age)}.` : `Os botões abrem na vida de ${esc(G.me.first)}, ${B.anos(G.me.age)}.`) : 'Toque e vá direto. Se precisar de uma vida, eu arrumo uma.'}</p>`,
-    items: it.concat([{ icon: '❔', t: 'Como jogar', s: 'Tudo o que já existia, explicado em uma linha', go: true, fn: () => UI().push(B.screens.viewHelp) }]),
+    items: it.concat(velhas ? [] : [{ icon: '🎈', t: 'O que chegou antes', s: 'O circo, o palco, os mundos tortos e o resto da versão 15', go: true, fn: () => UI().push(NV.antes) }, { icon: '❔', t: 'Como jogar', s: 'Tudo o que já existia, explicado em uma linha', go: true, fn: () => UI().push(B.screens.viewHelp) }]),
     mount: el => {
       if (B.meta.nd !== NV.v) { B.meta.nd = NV.v; B.saveMeta(); }
       el.querySelectorAll('[data-ndv]').forEach(b => { b.onclick = () => { B.sfx('tap'); NV.vai(NV.L[+b.dataset.ndv]); }; });
@@ -167,6 +183,7 @@ NV.tela = () => {
     }
   };
 };
+NV.tela = pagina(false); NV.antes = pagina(true);
 NV.abre = () => UI().open(NV.tela);
 if (B.addMenu) B.addMenu('cfg', { id: 'nd_cfg', order: 1, prison: true, space: true, item: () => ({ aj: 'novo', icon: '🎈', t: 'Novidades da versão ' + NV.v, s: 'Um botão leva até cada uma', hot: B.meta.nd !== NV.v, go: true, busca: 'novidade novo versao atualizacao mudou experimentar o que tem de novo', fn: () => UI().push(NV.tela) }) });
 

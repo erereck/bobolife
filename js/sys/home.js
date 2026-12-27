@@ -199,6 +199,7 @@ const herdaCasa = (G, why) => {
   if (f.hm_casaFam || f.despejoY || longeDosPais(G)) return false;
   const ps = (G.npcs || []).filter(p => p.rel === 'mae' || p.rel === 'pai');
   if (!ps.length || ps.some(p => p.alive && !p.away)) return false;
+  if (why === 'ano' && G.me.age < 25 && B.npcs('avo').some(p => !p.away)) return false; // quem foi criado por avó viva continua na casa dela
   const apto = paisPredio(G), fx = CASA_FAM[G.cls] || CASA_FAM.media;
   const v = Math.round(P(B.rand(fx[0], fx[1])) / 1000) * 1000;
   const it = B.addItem({ kind: 'casa', name: apto ? 'Apartamento da família' : 'Casa da família', icon: apto ? '🏢' : '🏡', value: v, price: v, cond: B.rand(55, 80), cat: apto ? 'apto' : 'casa', addr: G.city || '', fam: true });
@@ -617,7 +618,7 @@ const placeOf = G => {
   if (w === 'pais') return { icon: '🏡', n: (paisPredio(G) ? 'Apartamento ' : 'Casa ') + B.dosPais(1), d: `Com ${B.quemCria('', '', 1).trim()}: sem aluguel, com supervisão`, city: G.city };
   if (w === 'palacio') return { icon: '🏰', n: 'Palácio Real', d: 'Ala da família real: criados, protocolo e nenhum boleto', city: G.city };
   const hf = comFilho(G); if (hf) return { icon: '🏡', n: `Casa d${quemCasa(hf)}`, d: 'Um quarto só seu, café passado e palpite de graça na cozinha', city: G.city };
-  if (G.flags && G.flags.despejoY) return { icon: '📦', n: 'De favor na casa de um parente', d: 'Com as caixas da mudança no corredor, até as contas voltarem ao azul', city: G.city };
+  if (G.flags && G.flags.despejoY) return { icon: '📦', n: `De favor na casa de um ${G.flags.tr_born && G.flags.tr_born !== G.country ? 'conhecido' : 'parente'}`, d: 'Com as caixas da mudança no corredor, até as contas voltarem ao azul', city: G.city };
   if (longeDosPais(G)) return { icon: '🧳', n: 'Quarto provisório', d: 'Colchão no chão, mala meio aberta e um cacto que já se considera da casa', city: G.city };
   return { icon: '🎒', n: 'Sem endereço fixo', d: 'Sofá de amigo, quarto de parente, vida de mochila', city: G.city };
 };
@@ -963,9 +964,9 @@ H({ id: 'hm_assombrada', need: 'own', p: 0.02, max: 99,
 
 const sogra = () => B.npcs('sogro').find(p => p.g === 'f' && !p.away && p.age <= 92);
 H({ id: 'hm_sogra', need: 'own', cd: 8, p: 0.03, min: 20, max: 85,
-  cond: () => !!B.spouse() && !!sogra(),
+  cond: G => !!B.spouse() && !!sogra() && !(G.evDone && G.evDone.rl_sogra_visita != null && G.me.age - G.evDone.rl_sogra_visita < 15), // relations.js tem a visita dela
   setup: () => { const sg = sogra(), sp = B.spouse(); return sg && sp ? { sg, sp } : null; },
-  icon: '🧳', dx: 'A sogra e as malas', title: 'Visita surpresa',
+  icon: '🧳', dx: 'A sogra e as malas', title: 'Duas malas na porta',
   text: (G, c) => `Campainha num sábado, 8h da manhã. É Dona ${F(c.sg)}, sua sogra, com duas malas: "Vim passar uns dias!" Ela não disse quantos.`,
   choices: [
     { t: 'Receber com café e bolo', fx: (G, c) => { if (c.sg) B.bond(c.sg, 8); if (c.sp) B.bond(c.sp, 4); S('hap', -2); astral(st(G), 3);

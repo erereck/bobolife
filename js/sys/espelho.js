@@ -944,8 +944,8 @@ if (B.css) B.css(`
 .vs-n small{font-size:12px;color:var(--tx2);white-space:nowrap;margin-top:1px}
 .vs-o.on{box-shadow:0 0 0 3px light-dark(var(--ink),var(--sun)),0 0 0 5px light-dark(var(--sun),transparent);background:var(--card)}
 .vs-o:active,.vs-c:active{transform:translateY(1px)}
-.vs-cs{display:flex;flex-wrap:wrap;gap:8px 7px;padding:4px}
-.vs-c{width:35px;height:35px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}
+.vs-cs{display:flex;flex-wrap:wrap;gap:9px;padding:4px}
+.vs-c::after{content:'';position:absolute;inset:-4.5px}.vs-c{position:relative;width:35px;height:35px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}
 .vs-c.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--tx)}
 .vs-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 2px}
 .vs-acts .btn{min-height:42px}

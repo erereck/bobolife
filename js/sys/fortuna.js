@@ -290,6 +290,10 @@ const carr = G => G.career || {};
 SO('a_assalto a_bootcamp a_carteira a_conselho_ponto a_dinamica_grupo a_food_truck a_mochilao a_paquera_onibus a_promo_passagem hm_conta_luz hol_natal_bico_noel md_carro_familia md_churras_vizinho md_consorcio ol_viagem_sonhos pt_passeador pt_racao'
   + ' gr_esquema rz_cobrador_troco rz_feira_xepa rz_fila_banco rz_onda_calor rz_onibus_lotado rz_pagode_laje rz_promo_mercado rz_radio_sorteio rz_simpatia_emprego rz_tampinha rz_testemunha_ponto rz_vendedor_trem s_figurante_1 tr_aula_lingua tr_bico tr_promo_passagem tr_upgrade tr_visita_casa'
   + ' ya_brecho ya_caronas ya_carro_1 ya_cartao_1 ya_coach_1 ya_concurso ya_conta_bar ya_crise_25 ya_intercambio ya_largar_tudo ya_lista_presentes ya_marmita ya_movel_caixa ya_parede_fina ya_vaga_falsa rl_comparacao_irmao', G => B.comum(G));
+// quem nasceu no palácio não vende sacolé nem quebra vidro na rua; filho de milionário não divide batata nem entrega panfleto
+const berco = G => !!G.royal || (G.me.age < 18 && G.cls === 'milionaria');
+SO('k_sacole k_vidro_vizinho k_primeiro_emprego tn_bico tn_brigadeiro tn_role_sem_grana tn_mcbobos k_wifi_vizinho', G => !berco(G));
+SO('rz_onibus_lotado rz_cobrador_troco rz_testemunha_ponto rz_vendedor_trem rz_feira_xepa', G => !berco(G));
 SO('hb_patrocinio', G => B.comum(G)); // R$ 600 e um saco de pão por semana
 SO('hb_tecnico', G => !B.astro(G) && !B.rico(G));
 // bico de fim de semana e vaga que o cunhado arranjou: só para quem ainda não vive do palco nem tem meio milhão guardado

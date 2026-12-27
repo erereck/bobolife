@@ -108,7 +108,7 @@ add('pt_zoo', '🦜', 'Zoológico em casa', 'Tenha 5 bichos vivos ao mesmo tempo
 add('rl_prata', '🥈', 'Bodas de prata', 'Complete 25 anos de casamento com a mesma pessoa', G => marriedYrs(G) >= 25);
 add('rl_ouro', '🥇', 'Bodas de ouro', 'Complete 50 anos de casamento com a mesma pessoa', G => marriedYrs(G) >= 50);
 add('rl_meio', '🧬', 'Tem o seu nariz', 'Descubra um(a) meio-irmão(ã)', G => npcs(G).some(p => p && p.rlHalf));
-add('rl_padrinho', '🕯️', 'Padrinho/Madrinha de batismo', 'Aceite ser padrinho ou madrinha de batismo', G => fn(G, 'rl_afilhados') >= 1);
+add('rl_padrinho', '🕯️', 'Padrinho/Madrinha', 'Aceite ser padrinho ou madrinha de alguém', G => fn(G, 'rl_afilhados') >= 1);
 add('rl_sogra', '🫖', 'Genro/Nora dos sonhos', 'Tenha 90% de relação com o sogro ou a sogra', G => npcs(G).some(p => p && p.alive && p.rel === 'sogro' && num(p.bond) >= 90));
 add('rl_netos', '🍼', 'Fábrica de netos', 'Tenha 7 netos', G => npcs(G).filter(p => p && p.rel === 'neto').length >= 7);
 

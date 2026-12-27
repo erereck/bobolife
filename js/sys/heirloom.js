@@ -408,7 +408,7 @@ B.on('afterYear', G => {
 const ev = d => B.ev(d);
 const primoOf = G => B.shuffle(B.npcs('primo').filter(p => p.age >= 12 && !p.away))[0] || null;
 const realPrimo = (G, c) => c.p && !c.p.fake ? c.p : B.newNpc({ rel: 'primo', g: c.p.g, first: c.p.first, age: c.p.age, bond: B.rand(35, 65) });
-const fakePrimo = G => { const g = B.chance(0.5) ? 'm' : 'f'; return { fake: true, g, first: B.firstName(g, G.country), age: B.clamp(G.me.age + B.rand(-5, 6), 12, 95) }; };
+const fakePrimo = G => { const g = B.chance(0.5) ? 'm' : 'f'; return { fake: true, g, first: B.freshName(g, G.country), age: B.clamp(G.me.age + B.rand(-5, 6), 12, 95) }; };
 
 // ---------- 1) ganhar a relíquia ----------
 ev({

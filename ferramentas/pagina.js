@@ -38,6 +38,6 @@ exports.abre = (dir, o = {}) => new Promise((ok, ruim) => {
   const baixa = e => { setImmediate(async () => { if (o.segura) await o.segura(limpa(e.href)); if (e.onload) e.onload(); }); };
   (async () => { for (const s of srcs(cab)) { executa(s); await null; } for (const f of ouve.DOMContentLoaded || []) f(new ctx.Event('DOMContentLoaded')); pronto = true;
     const t0 = Date.now(), quer = o.ate || (() => !doc.documentElement.classList.contains('abrindo'));
-    const v = setInterval(() => { if (quer(ctx) || Date.now() - t0 > 120000) { clearInterval(v); if (quer(ctx)) ok({ ctx, B: ctx.B, erros, loja, estilos, info: ctx.__info || [], ev: c => vm.runInContext(c, ctx), fecha: () => relogios.forEach(clearInterval) }); else ruim(new Error('não abriu ' + erros.slice(0, 5).join('\n'))); } }, 5);
+    const v = setInterval(() => { if (quer(ctx) || Date.now() - t0 > (+process.env.BOBO_ESPERA || 120000)) { clearInterval(v); if (quer(ctx)) ok({ ctx, B: ctx.B, erros, loja, estilos, info: ctx.__info || [], ev: c => vm.runInContext(c, ctx), fecha: () => relogios.forEach(clearInterval) }); else ruim(new Error('não abriu ' + erros.slice(0, 5).join('\n'))); } }, 5);
   })().catch(ruim);
 });

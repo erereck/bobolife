@@ -650,7 +650,7 @@ loucas;🍽️;A véspera do casamento;20-80;A
 {QQ} vai a um casamento e te levou junto. Na véspera, manda a tradição quebrar louça na porta dos noivos. Você está com um prato na mão e a educação que recebeu em casa.
 Quebrar|Que alívio. Você quebrou outro. {N} teve de esconder a travessa.|hap+5 N+4
 Quebrar o que já estava lascado|Os noivos varreram juntos até a meia-noite, que é a parte séria da brincadeira. Quase discutiram pela pá.|hap+4 N+3
-Guardar o seu prato no casaco|Ele está no seu armário. Você sente que salvou alguém.|hap+3 karma+1
+Guardar o seu prato no casaco|Ele está no seu armário, na prateleira de cima, ao lado das toalhas boas.|hap+3 karma+1
 
 cera;🕯️;O futuro na bacia;8-95
 Última noite do ano. Derrete-se cera numa colher, joga-se na água, e a forma diz o que vem. A sua saiu parecida com um pé.

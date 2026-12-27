@@ -302,7 +302,7 @@ DE.convida = (G, c) => {
   const m = M(); m['n_' + c.id] = (m['n_' + c.id] || 0) + 1; if (m['q_' + c.id]) m['q_' + c.id] = 0; grava();
   return true;
 };
-const NOVO = /^(hu|cx|xp|iv|tw|kp|dz|bp|nr|sp|mn|gb|mt|bt|hj)$/; // o que chegou na versão 15 passa na frente: quem já conhece o jogo encontra o que é novo
+const NOVO = /^(bj|kr|ud|bc|td|mr|fj|hz|af|qz)$/; // o que chegou na versão 16 passa na frente: quem já conhece o jogo encontra o que é novo
 const SORTE = [0, 0.1, 0.35, 0.75]; // espera a hora certa em vez de cumprir tabela
 // o aviso pedido em Novidades é promessa: sai no ano em que a porta abre. Ano comprido (a linha nasceria fora da tela) adia uma vez só, e a Copa não espera
 const promessa = (G, s) => {

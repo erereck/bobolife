@@ -56,7 +56,7 @@ const nCar = n => ['nenhuma cárie', 'uma cárie', 'duas cáries', 'três cárie
 const planoN = () => (fora() ? 'seguro saúde' : 'plano de saúde');
 // quem leva a criança: só quem está presente na vida dela (pai que sumiu não leva)
 const leva = () => {
-  const ps = B.parents().filter(p => !p.away);
+  const ps = B.parents().filter(p => !p.away && !B.outraCasa(p));
   if (ps.length > 1) return { q: 'seus pais', pl: true };
   if (ps.length) return { q: ps[0].rel === 'mae' ? 'sua mãe' : 'seu pai', pl: false };
   const av = B.npcs('avo');

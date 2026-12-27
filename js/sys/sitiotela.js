@@ -520,7 +520,7 @@ if (A && A.viewOwned) { const v0 = A.viewOwned; A.viewOwned = function (uid) { c
 
 B.css(`
 .si-leg{margin:9px 4px 8px;font:600 15.5px/1.35 var(--f-t);color:var(--tx);text-align:center}
-.si-seg{flex-wrap:nowrap;gap:5px;margin:0 0 10px}.si-seg button{min-width:0;padding:6px 2px;font-size:13.5px;color:var(--tx)}.si-seg button.on{color:var(--sun)}
+.si-seg{flex-wrap:nowrap;gap:5px;margin:0 0 10px}.si-seg button{min-width:0;padding:6px 2px;font-size:13.5px;color:var(--tx)}.si-seg button.on{color:light-dark(var(--sun),var(--ink))}
 .si-cts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
 .si-ct{display:flex;align-items:center;gap:8px;min-height:58px;padding:7px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--tx);min-width:0}
 .si-ct:active{transform:scale(.98)}.si-ci{flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden;background:#cfe9f0}

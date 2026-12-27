@@ -336,6 +336,12 @@ P.obit = (G = B.G) => {
     if (c2.music && c2.music.hits) tails.push(`Emplacou ${c2.music.hits === 1 ? 'um hit' : c2.music.hits + ' hits'} — e cantava em todo karaokê, sem dó.`);
     if (c2.act && c2.act.lvl >= 3) tails.push('Brilhou na TV e nunca mais conseguiu ir ao mercado em paz.');
     if (c2.pol && c2.pol.terms) tails.push(c2.pol.terms > 3 ? `Foi eleit${o} ${vezes(c2.pol.terms)} e prometeu, em todas, "a mudança que o povo merece".` : c2.pol.terms === 1 ? `Foi eleit${o} uma vez, prometendo "a mudança que o povo merece".` : `Foi eleit${o} ${vezes(c2.pol.terms)} e prometeu, em todas, "a mudança que o povo merece".`);
+    const tdv = (G.ft && G.ft.v2) || (G.td && G.td.v), tdh = ((G.td && G.td.h) || []).concat(tdv && tdv.cid ? [[tdv.cy || tdv.y0 || G.year, G.year, '', tdv.tc || 0]] : []), tda = tdh.reduce((s, h) => s + Math.max(0, h[1] - h[0]), 0), tdt = tdh.reduce((s, h) => s + (h[3] || 0), 0);
+    if (tda >= 3) tails.push(`Foi técnic${o} ${tdh.length > 1 ? `de ${tdh.length} times` : tdh[0][2] ? `do ${tdh[0][2]}` : 'de futebol'}${tdt ? `, levantou ${tdt === 1 ? 'uma taça' : tdt + ' taças'}` : ''}${pick([' e dava instrução até para quem estacionava na rua', ' e nunca mais viu um jogo sentado', '. No supermercado, organizava a fila em duas linhas de quatro'])}.`);
+    const tbp = G.tube ? Math.max(G.tube.peak || 0, G.tube.subs || 0) : 0;
+    if (tbp >= 10000) tails.push(`Teve o canal “${G.tube.name}”, com ${fols(tbp).replace(/ de seguidores$| seguidores$/, m => (/ de /.test(m) ? ' de inscritos' : ' inscritos'))}${pick([', e pedia para deixar o like até em bilhete de geladeira', ', e dizia “fala, galera” ao entrar no elevador', '. A luz de gravar ficou acesa no corredor até hoje'])}.`);
+    const mrl = ((G.mr && G.mr.l) || []).filter(p => p.k === 'f');
+    if (mrl.length) tails.push(`Pôs o próprio rosto em ${mrl.length === 1 ? `“${mrl[0].n}”` : mrl.length === 2 ? `dois produtos, “${mrl[0].n}” e “${mrl[1].n}”` : `${mrl.length} produtos, de “${mrl[0].n}” a “${mrl[mrl.length - 1].n}”`}${pick([', e a família ainda tem caixa fechada na garagem', ' e comprava escondido, para ajudar na conta', '. No mercado, virava a embalagem de costas quando estava com pressa'])}.`);
     const jog = G.ob && Array.isArray(G.ob.jg) ? G.ob.jg : [], esp = jog.length && B.obD && B.obD.ESP && B.obD.ESP[jog[jog.length - 1].m];
     if (esp) tails.push(`Disputou os Jogos ${jog.length > 1 ? vezes(jog.length) + ' ' : ''}${esp.e} e guardou a credencial na gaveta dos talheres.`);
     const inv = G.ce && Array.isArray(G.ce.l) ? G.ce.l.filter(I => !I.au).length : 0;
@@ -909,11 +915,11 @@ B.addMenu('me', { id: 'px_clips', order: 61, prison: true, cond: G => (G.press &
 B.css(`
 .dx-press{width:100%;max-width:440px;margin:6px 0 4px}
 .px-np{background:#f4efe1;color:#1c1530;text-align:left;border-radius:4px;padding:12px 13px 10px;margin:4px 0 6px;font-family:Georgia,'Times New Roman',Times,serif;line-height:1.4;box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 0 46px rgba(120,95,40,.14);overflow-wrap:break-word}
-.px-top{display:flex;justify-content:space-between;gap:8px;font:700 10px/1.2 var(--f-b);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.px-top{display:flex;justify-content:space-between;gap:8px;font:700 11px/1.2 var(--f-b);letter-spacing:.03em;text-transform:uppercase;opacity:.75}
 .px-mast{font-family:Georgia,'Times New Roman',Times,serif;font-weight:900;line-height:1.02;text-align:center;letter-spacing:-.02em;margin:8px 0 3px;text-wrap:balance}
 .px-slog{text-align:center;font-style:italic;font-size:11px;line-height:1.3;opacity:.8;margin:0 0 6px}
-.px-date{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-top:3px double #1c1530;border-bottom:1px solid #1c1530;padding:3px 0;margin:0 0 10px;font:700 10px/1.3 var(--f-b);letter-spacing:.05em;text-transform:uppercase}
-.px-kick{display:inline-block;background:#1c1530;color:#f4efe1;font:800 10px/1 var(--f-b);letter-spacing:.15em;text-transform:uppercase;padding:4px 7px 3px;border-radius:2px}
+.px-date{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-top:3px double #1c1530;border-bottom:1px solid #1c1530;padding:3px 0;margin:0 0 10px;font:700 11px/1.3 var(--f-b);letter-spacing:.03em;text-transform:uppercase}
+.px-kick{display:inline-block;background:#1c1530;color:#f4efe1;font:800 11px/1 var(--f-b);letter-spacing:.12em;text-transform:uppercase;padding:4px 7px 3px;border-radius:2px}
 .px-head{font-family:Georgia,'Times New Roman',Times,serif;font-weight:800;font-size:23px;line-height:1.12;letter-spacing:-.01em;margin:6px 0;color:#1c1530;text-wrap:balance}
 .px-sub{font-style:italic;font-size:14px;line-height:1.35;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid rgba(28,21,48,.3);color:#3b3350}
 .px-fig{display:flex;gap:10px;align-items:center;margin:0}
@@ -926,7 +932,7 @@ B.css(`
 .px-cols p:first-child::first-letter{float:left;font-size:40px;line-height:.82;font-weight:800;padding:4px 5px 0 0}
 .px-q{margin:12px 0 4px;padding:8px 10px 8px 12px;border-left:4px solid #1c1530;background:rgba(28,21,48,.06);font-style:italic;font-size:15px;line-height:1.35}
 .px-q cite{display:block;font:700 11.5px/1.3 var(--f-b);margin-top:4px;opacity:.75}
-.px-foot b{font-family:var(--f-b);font-weight:800;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.px-foot b{font-family:var(--f-b);font-weight:800;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .px-foot{display:grid;grid-template-columns:1.35fr 1fr;gap:0 14px;border-top:3px double #1c1530;margin-top:12px}
 .px-foot p{font-size:11px;line-height:1.3;margin:0 0 5px}
 @media(max-width:370px){.px-foot{grid-template-columns:1fr}.px-head{font-size:21px}}

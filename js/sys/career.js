@@ -138,7 +138,7 @@ B.on('year', G => {
     const oq = d ? `o trabalho de ${t.charAt(0).toLowerCase() + t.slice(1)}` : 'o seu trabalho por conta própria';
     G.job = null; B.npcs('chefe').forEach(p => { p.rel = 'conhecido'; });
     if (aut) B.log(crise ? B.freshPick('cr_aut_crise', [`A crise chegou e os clientes sumiram: ${oq} parou de render. Por enquanto, você está sem renda.`, `Com a crise, ninguém mais quis pagar pelo seu serviço, e ${oq} acabou. "Não é você, é a economia."`]) : B.freshPick('cr_aut_fim', [`Os clientes foram sumindo e ${oq} acabou. Nem quem é patrão de si mesmo escapa de um ano ruim.`, `Sem cliente e sem pedido, ${oq} parou de dar dinheiro. Você guardou as coisas e foi procurar outra coisa.`, `As avaliações caíram, os chamados pararam e ${oq} chegou ao fim. Hora de recomeçar.`]), 'bad big');
-    else B.log(crise ? `A crise chegou na empresa e você foi demitid${B.o()}. "Não é você, é a economia."` : `Você foi demitid${B.o()} do cargo de ${t}. Desempenho péssimo.`, 'bad big');
+    else B.log(crise ? B.freshPick('cr_dem_crise', [`A crise chegou na empresa e você foi demitid${B.o()}. "Não é você, é a economia."`, `A empresa cortou gente por causa da crise e você foi demitid${B.o()}. O e-mail começava com “Olá, [NOME]”.`]) : B.freshPick('cr_dem', [`Você foi demitid${B.o()} do cargo de ${t}. Desempenho péssimo, dizia o relatório. Você leu o relatório inteiro, e isso surpreendeu todo mundo.`, `Você foi demitid${B.o()} do cargo de ${t}. A reunião estava na agenda como “café”. Não teve café.`, `Você foi demitid${B.o()} do cargo de ${t} por desempenho. Para não ficar só nisso, elogiaram a sua pontualidade na hora do almoço.`]), 'bad big');
     B.stat('hap', -12); B.incFlag('fired');
     return;
   }

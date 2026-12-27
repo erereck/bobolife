@@ -68,7 +68,7 @@ const idioma = G => IDI[lang(G)] || 'no idioma local';
 // "à moda alemã": festa do jeito do país (sem artigo errado na frente do nome do país)
 const MODA = { PT: 'portuguesa', US: 'americana', AR: 'argentina', JP: 'japonesa', IT: 'italiana', FR: 'francesa', DE: 'alemã', ES: 'espanhola', MX: 'mexicana', GB: 'britânica', CA: 'canadense', AO: 'angolana', KR: 'coreana', AU: 'australiana', BO: 'bobonesa' };
 const moda = G => (MODA[G.country] ? `à moda ${MODA[G.country]}` : 'do jeito de lá');
-const parabens = G => (lang(G) === 'pt' ? `o parabéns com sotaque ${G.country === 'AO' ? 'angolano' : 'português'}` : `o parabéns em ${idioma(G)}`);
+const parabens = G => (lang(G) === 'pt' ? 'o parabéns cantado duas vezes, porque um tio chegou no fim da primeira' : `o parabéns em ${idioma(G)}`);
 // nome de gente da terra que não repete ninguém da família (tia da creche, tia da bochecha lá fora)
 const nomeLocal = (G, gn) => (B.freshName ? B.freshName(gn, G.country === 'BO' ? 'BR' : G.country) : B.firstName(gn, G.country === 'BO' ? 'BR' : G.country));
 
@@ -468,7 +468,7 @@ auto({ id: 'if_pelucia', min: 1, max: 3, icon: '🧸',
     const s = inf(G);
     if (s.pel && s.pel.de) return { her: 1 };
     const taken = new Set(G.npcs.map(p => p.first).concat([G.me.first]));
-    const tp = B.pick(PEL), n = B.pick(PELN.concat(tp.a === 'a' ? PELN_F : PELN_M).filter(x => !taken.has(x)));
+    const tp = B.pick(PEL), nX = (B.sys.exterior || {}).nomeB || ((g, x) => x), n = nX(G, B.pick(PELN.concat(tp.a === 'a' ? PELN_F : PELN_M).filter(x => !taken.has(x))));
     return { tp, n, v: one(avos(G)), r: umResp(G) };
   },
   fx: (G, c) => {
@@ -733,7 +733,7 @@ auto({ id: 'if_festa', min: 1, max: 6, once: false, icon: '🎂',
     ]);
     else if (!BRs) ab = fresh('f_fora', [
       `Sua festa de ${anos} foi ${moda(G)}: ${parabens(G)}, docinhos da confeitaria da esquina e meia dúzia de crianças falando ao mesmo tempo.`,
-      `Festa de ${anos} na sala de casa, com balões, chapéu de cone e ${parabens(G).replace('o parabéns', 'o parabéns cantado')} por uma família que desafina em qualquer língua.`,
+      `Festa de ${anos} na sala de casa, com balões, chapéu de cone e ${lang(G) === 'pt' ? 'o parabéns cantado' : parabens(G).replace('o parabéns', 'o parabéns cantado')} por uma família que desafina em qualquer língua.`,
       `Sua festa de ${anos} foi num parquinho da cidade, com piquenique na grama, bolo de padaria e os vizinhos ${pd ? 'de prédio' : 'de rua'} como convidados.`,
       `Festa de ${anos} ${moda(G)}, no quintal de um vizinho: bexigas, suco de caixinha e crianças que você só conhecia de vista e que viraram amigas na mesma tarde.`
     ]);

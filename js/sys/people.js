@@ -5,7 +5,7 @@ const B = window.B;
 const P = B.sys.people = {};
 const UI = () => B.ui;
 
-const FAMILY = ['mae', 'pai', 'padrasto', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'enteado', 'sogro', 'sobrinho', 'cunhado', 'genro'];
+const FAMILY = ['mae', 'pai', 'padrasto', 'irmao', 'avo', 'tio', 'primo', 'filho', 'neto', 'enteado', 'sogro', 'sobrinho', 'cunhado', 'genro', 'afilhado'];
 const LOVE = ['namorado', 'noivo', 'conjuge', 'amante'];
 const isPartner = p => ['namorado', 'noivo', 'conjuge'].includes(p.rel);
 P.prefG = () => { const me = B.me(); if (me.orient === 'g') return me.g; if (me.orient === 'b') return B.chance(0.5) ? 'm' : 'f'; return me.g === 'm' ? 'f' : 'm'; };
@@ -71,7 +71,7 @@ B.on('year', G => {
     if (s.age >= 22 && s.age <= 45 && !s.married && B.chance(0.07)) {
       s.married = true;
       const c = B.newNpc({ rel: 'cunhado', country: terra, g: s.g === 'f' ? 'm' : 'f', age: s.age + B.rand(-4, 4), bond: B.rand(30, 70) });
-      B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.G.prison ? B.pick(['Guardaram um bem-casado para você. Passou por três revistas e chegou plano.', 'Chegou uma foto da festa. No verso, a família inteira assinou.', 'Um tio fez um discurso de 40 minutos, e mandaram para você por escrito.']) : B.freshPick('pp_irmcas', ['A festa teve até chuva de arroz.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos.', 'O bolo chegou depois dos noivos irem embora. Teve convidado que levou três pedaços para casa.', 'O padre errou um dos nomes e acertou na segunda. O vídeo ficou com as duas versões.', 'Na foto oficial, você saiu de olho fechado. Foi essa que eles puseram na moldura.', 'O buquê caiu na mão de quem estava servindo os salgados.', 'Na hora dos votos, um celular tocou forró. Era o do fotógrafo.', 'Você cuidou da mesa dos presentes e já sabe que o liquidificador veio repetido, e o repetido também.', 'O noivo da festa do lado entrou no salão errado e foi muito bem recebido.', 'Vocês dançaram na mesma roda pela primeira vez desde a infância. Pisaram nos mesmos pés.'])}`);
+      B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.G.prison ? B.pick(['Guardaram um bem-casado para você. Passou por três revistas e chegou plano.', 'Chegou uma foto da festa. No verso, a família inteira assinou.', 'Um tio fez um discurso de 40 minutos, e mandaram para você por escrito.']) : B.freshPick('pp_irmcas', ['Jogaram arroz na saída. Uma tia recolheu o que deu.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos. Os noivos dançaram durante.', 'O bolo chegou depois dos noivos irem embora. Teve convidado que levou três pedaços para casa.', 'O padre errou um dos nomes e acertou na segunda. O vídeo ficou com as duas versões.', 'Na foto oficial, você saiu de olho fechado. Foi essa que eles puseram na moldura.', 'O buquê caiu na mão de quem estava servindo os salgados.', 'Na hora dos votos, um celular tocou forró. Era o do fotógrafo.', 'Você cuidou da mesa dos presentes e já sabe que o liquidificador veio repetido, e o repetido também.', 'O noivo da festa do lado entrou no salão errado e foi muito bem recebido.', 'Vocês dançaram na mesma roda pela primeira vez desde a infância. Pisaram nos mesmos pés.'])}`);
     }
     if (s.married && s.age >= 24 && s.age <= 42 && B.chance(0.08)) {
       const n = B.newNpc({ rel: 'sobrinho', country: terra, age: 0, last: s.g === 'm' ? s.last : B.lastName(terra), av: B.mixAv(s.av, null), bond: B.rand(55, 85) });
@@ -130,7 +130,7 @@ P.viewPerson = id => {
     <div class="meter"><span>Inteligência</span><span class="tr"><i style="width:${p.int}%;background:#4d7cfe"></i></span><span>${p.int}%</span></div>` : ''}</div>`;
   const top = `<div class="prof"><div class="pa">${B.avatar(p)}</div><div><h4>${B.esc(B.name(p))}</h4><p>${B.esc(B.relName(p))} · ${dead ? (p.cause === 'fugiu' ? 'sumiu de casa' : 'faleceu aos ' + B.anos(p.deathAge ?? p.age)) : B.anos(p.age)}${p.rel === 'pet' ? '' : ' · ' + B.esc(p.job || (p.age < 6 ? 'Criança' : p.age < 18 ? 'Estudante' : 'Sem emprego'))}</p>${dead ? (p.cause === 'fugiu' ? '<p>Ninguém nunca soube para onde foi.</p>' : `<p>Causa: ${B.esc(p.cause || 'desconhecida')}</p>`) : `<p>Vocês são: ${bondWord(p.bond, p)}</p>`}</div></div>${meters}`;
   if (dead && p.cause === 'fugiu') return { title: B.first(p), top, items: [{ icon: '🚪', t: 'Deixar a porta encostada', s: 'Vai que', fn: () => UI().act(() => { if (!B.limit('grave_' + p.id, 1)) return { t: 'A porta já está encostada.', icon: '🚪' }; B.stat('hap', 2); return { t: B.freshPick('pet_porta', [`Você deixou a porta encostada e a ração de ${B.first(p)} no pote. De manhã, o pote estava vazio. Podia ser qualquer um.`, `Você chamou ${B.first(p)} do portão, baixinho, para os vizinhos não ouvirem. Um vizinho chamou junto.`, `Você passou na rua de sempre olhando embaixo dos carros. Achou três gatos, um tênis e nenhum sinal de ${B.first(p)}.`]), icon: '🚪' }; }) }] };
-  if (dead) return { title: B.first(p), top, items: [{ icon: '💐', t: 'Visitar o túmulo', s: 'Levar flores', fn: () => UI().act(() => { if (!B.limit('grave_' + p.id, 1)) return { t: 'Você já visitou este ano.', icon: '💐' }; B.stat('hap', 3); B.stat('karma', 1); const n = B.first(p); return { t: B.freshPick(p.rel === 'pet' ? 'pp_tum_p' : 'pp_tum', p.rel === 'pet' ? [`Você levou flores ao túmulo de ${n} e lembrou dos bons tempos.`, `Você levou flores ao túmulo de ${n}. ${n} teria comido as flores.`, `Você visitou ${n} e contou que a casa anda em ordem. Contou como queixa.`, `Você foi ver ${n} e assobiou na chegada, por costume. Esperou um pouco.`, `Você ficou um tempo com ${n}. Passou um cachorro vivo, cheirou tudo e seguiu em frente. Bom conselho.`, `Você limpou a plaquinha de ${n}, que diz “bom bicho”. Foi você quem escolheu, e continua achando pouco.`] : [`Você levou flores ao túmulo de ${n} e lembrou dos bons tempos.`, `Você levou flores a ${n} e contou as novidades em voz baixa. Demorou: eram muitas.`, `Você tirou as folhas secas do túmulo de ${n}, trocou a água e ficou mais um pouco, sem motivo.`, `No túmulo de ${n} já tinha uma flor. Você não sabe quem deixou e passou a semana fazendo lista.`, `Você foi ver ${n}. Na floricultura, já separam o maço quando você aponta na esquina.`, `Choveu no meio da visita a ${n}. Você segurou o guarda-chuva em cima da lápide, e não de você.`, `Você levou a ${n} justamente a flor de que ${n} reclamava. Quase deu para ouvir.`, `Você sentou perto do túmulo de ${n} e comeu um pastel. Era o que ${n} faria.`, `Você contou a ${n} que o tomate subiu de novo. Tem conversa que não muda.`, `Uma senhora no cemitério perguntou quem era ${n}. Você contou tudo, com nomes e datas. Ela só queria saber as horas.`]), icon: '💐' }; }) }] };
+  if (dead) return { title: B.first(p), top, items: [{ icon: '💐', t: 'Visitar o túmulo', s: 'Levar flores', fn: () => UI().act(() => { if (!B.limit('grave_' + p.id, 1)) return { t: 'Você já visitou este ano.', icon: '💐' }; B.stat('hap', 3); B.stat('karma', 1); const n = B.first(p), visitas = p.vt = (p.vt || 0) + 1; return { t: B.freshPick(p.rel === 'pet' ? 'pp_tum_p' : 'pp_tum', p.rel === 'pet' ? [`Você levou flores ao túmulo de ${n} e lembrou dos bons tempos.`, `Você levou flores ao túmulo de ${n}. ${n} teria comido as flores.`, `Você visitou ${n} e contou que a casa anda em ordem. Contou como queixa.`, `Você foi ver ${n} e assobiou na chegada, por costume. Esperou um pouco.`, `Você ficou um tempo com ${n}. Passou um cachorro vivo, cheirou tudo e seguiu em frente. Bom conselho.`, `Você limpou a plaquinha de ${n}, que diz “bom bicho”. Foi você quem escolheu, e continua achando pouco.`] : [`Você levou flores ao túmulo de ${n} e lembrou dos bons tempos.`, `Você levou flores a ${n} e contou as novidades em voz baixa. Demorou: eram muitas.`, `Você tirou as folhas secas do túmulo de ${n}, trocou a água e ficou mais um pouco, sem motivo.`, `No túmulo de ${n} já tinha uma flor. Você não sabe quem deixou e passou a semana fazendo lista.`, visitas > 2 ? `Você foi ver ${n}. Na floricultura, já separam o maço quando você aponta na esquina.` : `Você foi ver ${n}. Na floricultura perguntaram para quem era, e você respondeu no presente.`, `Choveu no meio da visita a ${n}. Você segurou o guarda-chuva em cima da lápide, e não de você.`, `Você levou a ${n} justamente a flor de que ${n} reclamava. Quase deu para ouvir.`, `Você sentou perto do túmulo de ${n} e comeu um pastel. Era o que ${n} faria.`, `Você contou a ${n} que o tomate subiu de novo. Tem conversa que não muda.`, `Uma senhora no cemitério perguntou quem era ${n}. Você contou tudo, com nomes e datas. Ela só queria saber as horas.`]), icon: '💐' }; }) }] };
   return { title: B.first(p), top, items: P.actionsFor(p) };
 };
 
@@ -165,12 +165,12 @@ P.actionsFor = p => {
   if (!kid) { if (a >= 4) out.push(A('🥰', 'Elogiar', () => P.compliment(p))); if (a >= 8) out.push(A('🎁', 'Dar presente', () => P.gift(p))); out.push(A('🤗', 'Abraçar', () => P.hug(p))); }
   if (a >= 6 && (['mae', 'pai', 'avo', 'padrasto'].includes(r) || (r === 'conjuge') || (r === 'filho' && p.age >= 25) || (['amigo', 'melhoramigo', 'irmao'].includes(r) && p.age >= 18))) out.push(A('💸', a < 14 ? 'Pedir um trocado' : 'Pedir dinheiro', () => P.askMoney(p)));
   if (a >= 8 && !kid) out.push(A('😜', 'Pregar uma peça', () => P.prank(p)), A('😤', 'Discutir', () => P.argue(p)), A('🤬', 'Insultar', () => P.insult(p)));
-  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'avo', 'mae', 'pai', 'padrasto'].includes(r) && !isPartner(p) && a <= 70 && p.age <= 75 && (B.G.me.hea || 0) >= 35 && (a >= 18 ? p.age >= 18 : (p.age < 18 && Math.abs(p.age - a) <= 3))) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
+  if (a >= 12 && p.age >= 12 && !['filho', 'neto', 'enteado', 'sobrinho', 'afilhado', 'avo', 'mae', 'pai', 'padrasto'].includes(r) && !isPartner(p) && a <= 70 && p.age <= 75 && (B.G.me.hea || 0) >= 35 && (a >= 18 ? p.age >= 18 : (p.age < 18 && Math.abs(p.age - a) <= 3))) out.push(A('🥊', 'Sair na mão', () => P.fight(p)));
   // específicos
   if (['amigo', 'colega', 'conhecido'].includes(r) && a >= 6) out.push(A('⭐', 'Chamar de melhor amig' + B.gp(p, 'o', 'a'), () => P.bestie(p)));
   if (['amigo', 'melhoramigo', 'colega', 'conhecido', 'ex'].includes(r) && a >= 14 && p.age >= 14 && ((a >= 18 && p.age >= 18 && Math.abs(p.age - a) < 25) || (a < 18 && p.age < 18 && Math.abs(p.age - a) <= 2))) out.push(A(a < 18 ? '💌' : '😏', a < 18 ? 'Mandar um bilhete' : 'Dar em cima', () => P.flirt(p)));
   if (a >= 6 && ['amigo', 'melhoramigo', 'inimigo', 'colega'].includes(r)) out.push(A('✂️', r === 'inimigo' ? 'Fazer as pazes' : 'Terminar amizade', () => r === 'inimigo' ? P.makePeace(p) : P.unfriend(p)));
-  if (['filho', 'neto', 'irmao', 'enteado', 'sobrinho'].includes(r) && p.age < 14 && a >= 16) out.push(A('📖', 'Ler uma história', () => P.read(p)), A('🎮', 'Brincar', () => P.play(p)));
+  if (['filho', 'neto', 'irmao', 'enteado', 'sobrinho', 'afilhado'].includes(r) && p.age < 14 && a >= 16) out.push(A('📖', 'Ler uma história', () => P.read(p)), A('🎮', 'Brincar', () => P.play(p)));
   if (r === 'filho' && p.age >= 6 && p.age < 18 && a >= 18) out.push(A('💵', 'Dar mesada', () => P.allowance(p)), A('🚫', 'Colocar de castigo', () => P.ground(p)));
   if (r === 'filho' && p.age >= 18) out.push(A('🏠', 'Ajudar com dinheiro', () => P.giveMoney(p)));
   if (['mae', 'pai', 'avo'].includes(r) && p.age >= 70 && a >= 25) out.push(A('🏥', 'Cuidar da saúde', () => P.care(p)));
@@ -238,6 +238,7 @@ P.findDad = p => {
   const n = B.first(p);
   if (B.chance(0.28)) {
     p.away = false; p.bond = Math.max(p.bond || 0, 22); B.stat('hap', B.rand(-2, 6));
+    if (B.parents().some(x => x !== p && !x.away)) B.setFlag('parentsDivorced', true); // voltou para a sua vida, não para a sua casa
     B.memory(`Reencontrou o pai, ${n}`, '📱');
     return { keep: true, t: `Você achou ${n} numa rede social e mandou mensagem. Ele demorou três dias e respondeu: "Eu pensava em você todo aniversário." Vocês marcaram um café. Foi estranho, foi pouco, mas foi um começo.`, icon: '📱' };
   }
@@ -391,7 +392,7 @@ P.propose = async p => {
   if (B.chance(ch)) { p.rel = 'noivo'; B.bond(p, 12); B.stat('hap', 15); B.memory('Ficou noiv' + B.o() + ' de ' + B.first(p), '💍'); return { t: `${B.first(p)} disse SIM! Vocês estão noiv${B.gpar(p, 'os', 'as')}! 💍`, icon: '💍', c: 'good big', confetti: true }; }
   B.bond(p, -15); B.stat('hap', -15);
   if (B.chance(0.3)) { p.rel = 'ex'; return { t: `${B.first(p)} disse não... e terminou com você na frente de todo mundo.`, icon: '💔', c: 'bad big' }; }
-  return { t: `${B.first(p)} disse que ainda não está pront${B.gp(p, 'o', 'a')}. Que climão.`, icon: '😬', c: 'bad' };
+  return { t: B.freshPick('pp_naopronto', [`${B.first(p)} disse que ainda não está pront${B.gp(p, 'o', 'a')}. A sobremesa que você tinha encomendado chegou com “parabéns” escrito em calda.`, `${B.first(p)} disse “ainda não”. Você passou o resto da noite repetindo o “ainda”.`, `${B.first(p)} pediu tempo para pensar. Você pediu a conta. O anel voltou no mesmo bolso, dentro da mesma caixinha.`]), icon: '😬', c: 'bad' };
 };
 P.wedding = async p => {
   if (B.away && B.away()) return { t: 'De Marte não dá: isso fica para a volta.', icon: '🚀' };
@@ -399,7 +400,7 @@ P.wedding = async p => {
   const i = await UI().modal({ icon: '💒', title: 'O grande dia', text: `Como vai ser o casamento com ${B.first(p)}?`, choices: opts.map(o => ({ t: `${o[0]} · ${B.fmt(B.price(o[1]))}` })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= opts.length) return null;
   const cost = B.price(opts[i][1]);
-  if (!B.pay(cost)) return { t: 'Vocês não têm dinheiro para esse casamento ainda.', icon: '💸', c: 'bad' };
+  if (!B.pay(cost)) return { t: B.freshPick('pp_casafalta', [`O casamento sai por ${B.fmt(cost)}. Vocês contaram o que tinham, contaram de novo e foram comer um pastel, que dava.`, `${B.fmt(cost)}, disse o moço. Vocês agradeceram e voltaram para casa de mãos dadas e de ônibus.`, `Ainda não deu: são ${B.fmt(cost)}. A família parou de perguntar o dia do casamento e passou a perguntar o ano.`, `Faltou dinheiro para o casamento. ${B.first(p)} guardou o orçamento na gaveta dos orçamentos. Este ano está em ${B.fmt(cost)}.`, `Vocês não têm os ${B.fmt(cost)} do casamento. Têm a lista de convidados, com três nomes riscados e um deles escrito outra vez.`]), icon: '💸', c: 'bad' };
   let prenup = false;
   if (B.G.money > B.price(500000)) prenup = await UI().confirm('Acordo pré-nupcial?', 'Protege seu patrimônio em caso de divórcio.', 'Fazer acordo', 'Confiar no amor', '📄');
   if (prenup && B.chance(0.25)) { B.bond(p, -15); }
@@ -416,12 +417,12 @@ P.trip = p => {
   const c = B.price(d[1]);
   if (!B.pay(c)) return { t: `Uma viagem para ${d[0]} custa ${B.fmt(c)}. Vocês não podem pagar.`, icon: '💸', c: 'bad' };
   B.bond(p, B.rand(10, 18)); B.stat('hap', B.rand(8, 15) * (B.trait('aventureiro') ? 2 : 1)); B.incFlag('trips');
-  return { t: `Você e ${B.first(p)} viajaram para ${d[0]}! Melhores dias do ano.`, icon: '✈️', c: 'good' };
+  return { t: `Você e ${B.first(p)} viajaram para ${d[0]}! ${B.freshPick('pp_viagem', ['Vocês brigaram por causa do mapa e fizeram as pazes por causa da sobremesa.', 'De trezentas fotos, só duas têm vocês juntos. Numa delas, o dedo é de quem tirou.', 'Choveu em metade dos dias, e foram os melhores.', 'Voltaram com um ímã de geladeira que é de outra cidade.', 'Prometeram voltar todo ano. A mala ficou no corredor até março, por via das dúvidas.'])}`, icon: '✈️', c: 'good' };
 };
 P.breakup = async p => {
   if (!await UI().confirm('Terminar?', `Terminar com ${B.first(p)}?`, 'Terminar', 'Cancelar', '💔')) return null;
   p.rel = 'ex'; B.bond(p, -30); B.stat('hap', -6);
-  return { t: `Você terminou com ${B.first(p)}. ${B.pick(['Choro e sorvete.', 'Bloqueou em todas as redes.', 'Vai ouvir sofrência por um mês.'])}`, icon: '💔', c: 'bad' };
+  return { t: `Você terminou com ${B.first(p)}. ${B.freshPick('pp_termino', ['Vocês dividiram a conta do último café.', 'Você bloqueou, desbloqueou para conferir e bloqueou de novo.', 'Ficou um casaco seu lá e um carregador aqui. Ninguém vai buscar.', 'Levou doze minutos. Você tinha ensaiado para uma hora.', 'A lista de músicas de vocês mudou de nome quatro vezes na mesma semana.'])}`, icon: '💔', c: 'bad' };
 };
 P.divorce = (p, theirs) => {
   const G = B.G;
@@ -431,7 +432,7 @@ P.divorce = (p, theirs) => {
     if (!p.prenup && G.money > 0) { lost = Math.round(G.money * 0.5); B.money(-lost); p.money = (p.money || 0) + lost; }
     B.incFlag('divorces');
     B.memory('Divorciou-se de ' + B.first(p), '📄');
-    return { t: `${theirs ? B.first(p) + ' pediu o divórcio.' : 'Você pediu o divórcio.'} ${lost ? 'Você perdeu ' + B.fmt(lost) + ' na partilha.' : p.prenup ? 'O acordo pré-nupcial salvou seu patrimônio.' : ''}`, icon: '📄', c: 'bad big' };
+    return { t: `${theirs ? B.first(p) + ' pediu o divórcio.' : 'Você pediu o divórcio.'} ${lost ? `Na partilha, ${B.first(p)} ficou com ${B.fmt(lost)} e com ${B.freshPick('pp_partilha', ['o jogo de panelas bom', 'o sofá, que não passou na porta e saiu pela janela', 'os dois controles remotos', 'a forma de bolo da família'])}.` : p.prenup ? 'O acordo pré-nupcial, que tinha rendido três jantares em silêncio, foi lido em dois minutos e resolveu o dinheiro.' : 'Não havia o que dividir. Levou a manhã inteira assim mesmo.'}`, icon: '📄', c: 'bad big' };
   };
   if (theirs) { const r = go(); B.log(r.t, r.c); return; }
   return UI().confirm('Divórcio?', 'Sem acordo pré-nupcial, metade do seu dinheiro vai junto.', 'Divorciar', 'Cancelar', '📄').then(ok => ok ? go() : null);
@@ -450,7 +451,7 @@ P.candidate = (o = {}) => {
   const age = B.romanceAge(B.clamp(a + B.rand(a < 18 ? -1 : -6, a < 18 ? 1 : 8), a < 18 ? 13 : 18, 95)); // menor só conhece menor, adulto só conhece adulto
   const p = B.person({ rel: 'conhecido', g: o.g || P.prefG(), age, bond: B.rand(30, 60) });
   p.city = B.pick(B.COUNTRIES[B.G.country].cities);
-  p.bio = B.pick(['Ama pagode e açaí', 'Viciad' + B.gp(p, 'o', 'a') + ' em academia', 'Procuro alguém pra dividir a pizza', 'Signo: ' + B.pick(['Leão', 'Escorpião', 'Gêmeos', 'Peixes']) + ' (cuidado)', B.gp(p, 'Pai', 'Mãe') + ' de pet', 'Só quero um amor tranquilo', 'Não respondo "oi sumido"', 'Mochileir' + B.gp(p, 'o', 'a') + ' raiz', B.gp(p, 'Dono', 'Dona') + ' de um bar de karaokê', 'Faço o melhor brigadeiro da cidade', 'Corro maratonas (de série)', 'Procuro alguém pra ir no show do Bobo Jovem']);
+  p.bio = B.pick(['Ama pagode e açaí', 'Viciad' + B.gp(p, 'o', 'a') + ' em academia', 'Procuro alguém pra dividir a pizza', 'Signo: ' + (B.sys.signo && B.sys.signo.nome ? B.sys.signo.nome(p) : 'Boleto') + ' (cuidado)', B.gp(p, 'Pai', 'Mãe') + ' de pet', 'Só quero um amor tranquilo', 'Não respondo "oi sumido"', 'Mochileir' + B.gp(p, 'o', 'a') + ' raiz', B.gp(p, 'Dono', 'Dona') + ' de um bar de karaokê', 'Faço o melhor brigadeiro da cidade', 'Corro maratonas (de série)', 'Procuro alguém pra ir no show do Bobo Jovem']);
   return p;
 };
 P.findLove = async () => {
@@ -564,7 +565,7 @@ P.tryBaby = (pt, bio) => {
   if (pt && pt.age < 18) return { t: `Vocês ainda são muito nov${B.gpar(pt, 'os', 'as')} para isso.`, icon: '✋' };
   if (B.age() < 18) return { t: `Calma, você ainda é muito ${B.g('novo', 'nova')} para isso.`, icon: '✋' };
   if (!B.limit('trybaby', 1)) return { t: 'Vocês já tentaram este ano.', icon: '⏳' };
-  if (!bio) { const c = B.price(25000); if (!B.pay(c)) return { t: `A ${pt && pt.g === 'f' && B.me().g === 'f' ? 'inseminação' : 'barriga solidária'} custa ${B.fmt(c)}.`, icon: '💸', c: 'bad' }; }
+  if (!bio) { const c = B.price(25000); if (!B.pay(c)) { const q = pt && pt.g === 'f' && B.me().g === 'f' ? 'inseminação' : 'barriga solidária'; return { t: B.freshPick('pp_clinica', [`A clínica mandou o orçamento da ${q}: ${B.fmt(c)}. Vocês leram, dobraram e guardaram com os documentos bons.`, `A ${q} saía por ${B.fmt(c)}. A moça da clínica disse que o café estava incluído. Vocês tomaram o café.`, `Faltou dinheiro para a ${q}: ${B.fmt(c)}. Na volta, vocês escolheram o nome assim mesmo.`, `${B.fmt(c)} pela ${q}. Vocês abriram um pote de moedas em cima da geladeira e puseram duas.`, `Vocês ligaram outra vez para a clínica. Este ano a ${q} está em ${B.fmt(c)}. A atendente já reconhece a voz e fala baixo.`]), icon: '💸', c: 'bad' }; } }
   if (pt.bond < 40 && B.chance(0.6)) return { t: `${B.first(pt)} não quer ter filhos agora.`, icon: '🙅', c: 'bad' };
   const age = Math.max(B.age(), pt.age);
   if (B.chance(age > 42 ? 0.25 : 0.65)) return P.baby(pt, true, false, !bio);

@@ -63,7 +63,7 @@ const rnd5 = (a, b) => B.rand(a / 5, b / 5) * 5;
 
 // ---------- pais presentes ----------
 const pra = P => (P.pl ? (P.q.startsWith('suas') ? 'pras ' : 'pros ') : (P.q.startsWith('sua') ? 'pra ' : 'pro ')) + P.q;
-const paisP = () => B.npcs(['mae', 'pai']).filter(p => !p.away);
+const paisP = () => B.npcs(['mae', 'pai']).filter(p => !p.away && !B.outraCasa(p)); // pais separados: quem lê o boletim é quem mora com você
 const PAIS = () => {
   const ps = paisP(); if (!ps.length) return null;
   const pl = ps.length > 1, fem = ps.every(p => p.g === 'f');
@@ -208,7 +208,7 @@ const ctxTxt = (G, b, stage) => {
   const fav = favK(G, stage), hat = hatK(G, stage), iF = ks.indexOf(fav), iH = ks.indexOf(hat);
   const best = idx.slice().sort((x, y) => n[y] - n[x] || (y === iF) - (x === iF))[0];
   const worst = idx.slice().sort((x, y) => n[x] - n[y] || (y === iH) - (x === iH))[0];
-  const ult = b.ult, bis = b.bis ? ', segunda tentativa' : '', bolN = ult ? 'o último boletim da escola' : `o boletim do ${serie(b.c)}${bis}`;
+  const ult = b.ult, bis = b.bis ? (b.bis > 1 ? ', terceira tentativa' : ', segunda tentativa') : '', bolN = ult ? 'o último boletim da escola' : `o boletim do ${serie(b.c)}${bis}`;
   return {
     ks, m: nf(b.m), BOL: B.cap(ult ? 'último boletim da escola' : `boletim do ${serie(b.c)}${bis}`), bol: bolN, ser: serie(b.c),
     best: nome(ks[best]), bestN: nf(n[best]), worst: nome(ks[worst]), worstN: nf(n[worst]), minN: nf(n[worst]),
@@ -399,7 +399,7 @@ const R_PAL_MAU = [
 
 // reação dos pais (só pai/mãe vivos e presentes)
 const R_TOP = [
-  (P, c, a) => `${P.Q} ${P.v('pendurou', 'penduraram')} o boletim na parede da sala, do lado da foto do casamento.`,
+  (P, c, a) => `${P.Q} ${P.v('pendurou', 'penduraram')} o boletim na parede da sala, no prego que era do calendário.`,
   (P, c, a) => `${P.Q} ${P.v('mandou', 'mandaram')} foto do boletim no grupo da família. A tia respondeu "puxou a mim", sem nenhuma prova.`,
   (P, c, a) => (B.trait('genio') ? `${P.Q} ${P.v('olhou', 'olharam')} o boletim e ${P.v('disse', 'disseram')}: "não fez mais que a obrigação". Mas ${P.v('guardou', 'guardaram')} uma cópia na carteira.` : `${P.Q} ${P.v('leu', 'leram')} o boletim em voz alta para cada visita que passou pela sala. O moço do gás ouviu também.`),
   (P, c, a) => (a >= 13 ? `${P.Q} ${P.v('liberou', 'liberaram')} o passeio do fim de semana sem nem perguntar com quem. Boletim bom é passaporte.` : `${P.Q} ${P.v('comemorou', 'comemoraram')} com sorvete de massa no domingo. Duas bolas, que é a cotação oficial de boletim bom.`),
@@ -568,7 +568,7 @@ B.on('year', G => {
   const why = G.yr && G.yr.passWhy;
   // a mesma série pela segunda vez (repetiu no ano passado): o título avisa
   const hl = s.h[s.h.length - 1];
-  if (hl && hl[1] === code(pre.st, pre.y) && hl[3] === 'x') b.bis = 1;
+  if (hl && hl[1] === code(pre.st, pre.y) && hl[3] === 'x') { b.bis = 1; for (let i = s.h.length - 2; i >= 0 && s.h[i][1] === hl[1] && s.h[i][3] === 'x'; i--) b.bis++; }
   let kind = 'ok';
   if (rep) { b.x = 'x'; kind = 'rep'; }
   else if ((why === 'ciclo' || why === 'fluxo') && (red.length >= 5 || m < 40)) { b.x = 'c'; kind = 'cc'; b.k2 = why; }

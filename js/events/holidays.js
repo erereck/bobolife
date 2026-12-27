@@ -166,7 +166,7 @@ H({ ...NATAL, id: 'hol_natal_peru', min: 25, max: 85, p: 0.035, cond: G => !emig
 });
 
 H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, cond: G => !emigrou(G), icon: '🎄', title: 'Onde vai ser a ceia?',
-  setup: () => { const p = B.spouse(); return p ? { p } : null; },
+  setup: () => { const p = B.spouse(); return p && familia().length && B.npcs('sogro').length ? { p } : null; }, // sem uma das duas famílias não há o que perguntar
   text: (G, c) => `A pergunta mais perigosa do ano: a ceia de Natal vai ser na casa da sua família ou na da família d${B.gp(c.p, 'o', 'a')} ${B.first(c.p)}?`,
   choices: [
     { t: 'Na casa da sogra', cond: () => B.npcs('sogro').some(s => s.g === 'f'), fx: (G, c) => { B.bond(c.p, 8);
@@ -177,7 +177,9 @@ H({ ...NATAL, id: 'hol_natal_sogra', min: 20, max: 85, p: 0.04, cond: G => !emig
     { t: 'Nas duas (maratona de ceias)', cond: () => familia().length > 0 && B.npcs('sogro').length > 0, fx: (G, c) => { B.bond(c.p, 3); S('hea', -2); S('hap', 2);
       return 'Ceia às 20h numa casa, às 23h na outra. Você comeu dois perus, três farofas e chegou à meia-noite rolando. Diplomacia tem preço.'; } },
     { t: 'Só a gente, em casa', fx: (G, c) => { B.bond(c.p, 6); S('hap', 3);
-      if (B.kids().length) return ok('Vocês e as crianças, de pijama, com pizza e filme de Natal. As duas famílias ficaram ofendidas, mas foi o melhor Natal em anos.');
+      const ks = B.kids();
+      if (ks.some(k => k.age <= 12)) return ok('Vocês e as crianças, de pijama, com pizza e filme de Natal. As duas famílias ficaram ofendidas, mas foi o melhor Natal em anos.');
+      if (ks.length) return ok(`${ks.length > 1 ? 'Os filhos, já com conta para pagar, vieram' : `${B.first(ks[0])} veio`} de pijama, porque o convite dizia pijama. Teve pizza e o filme de sempre. As duas famílias souberam pela foto.`);
       return ok('Pijama, pizza e filme de Natal a dois. As duas famílias ficaram ofendidas. Vocês não se arrependeram nem um pouco.'); } }
   ]
 });
@@ -255,7 +257,7 @@ H({ ...NATAL, id: 'hol_natal_idoso', min: 65, max: 110, p: 0.045, icon: '🎄', 
   text: () => `Agora você é ${B.g('o patriarca', 'a matriarca')} da família e a ceia de Natal acontece na sua casa. São 31 pessoas confirmadas e quatro cadeiras de plástico emprestadas.`,
   choices: [
     { t: () => `Cozinhar tudo sozinh${o()}, como sempre`, fx: () => { S('hea', -2); S('hap', 6); bondAll(B.kids().concat(netos()), 3);
-      return 'Você cozinhou por três dias e não deixou ninguém entrar na cozinha. Todo mundo comeu demais e você ficou feliz em silêncio.'; } },
+      return `Você cozinhou por três dias e não deixou ninguém entrar na cozinha. Às onze da noite, encostad${o()} na pia, você comeu a única coisa que ninguém quis: a uva-passa.`; } },
     { t: () => netos().length ? 'Delegar pros filhos e netos' : 'Delegar pros filhos', cond: () => B.kids().length + netos().length > 0, fx: () => { bondAll(B.kids().concat(netos()), 4);
       if (L(0.5)) { S('hap', 6); return ok(`${netos().length ? 'Os netos' : 'Os filhos'} fizeram a ceia. O arroz queimou, o pernil ficou cru no meio e foi a ceia mais divertida em anos.`); }
       S('hap', 3); return 'Cada um levou uma coisa. Vieram cinco saladas de maionese e nenhuma carne. Você fez um macarrão às 23h e salvou o Natal.'; } },
@@ -374,7 +376,7 @@ H({ ...REV, id: 'hol_rev_plantao', min: 18, max: 65, p: 0.03, icon: '⏰', title
       if (L(0.5)) { S('hap', 4); return 'Um colega topou a troca, desde que ficasse com o seu Carnaval. Você ganhou a virada e perdeu o bloquinho. Negociação justa.'; }
       perf(-1); B.money(P(900)); S('hap', -3); return ruim('Ninguém quis trocar. Você trabalhou na virada do mesmo jeito, agora de mau humor.'); } },
     { t: 'Inventar que a avó está doente', fx: () => {
-      if (L(0.5)) { S('hap', 3); B.stat('karma', -1); return 'Colou. Você passou a virada na praia, rezando pra ninguém do trabalho postar foto com você ao fundo.'; }
+      if (L(0.5)) { S('hap', 3); B.stat('karma', -1); if (!B.npcs('avo').length) return 'Colou bem demais. O chefe mandou flores para a sua avó, que já morreu. Você pôs num copo, do lado da foto dela, e pediu desculpa.'; return 'Colou. Você passou a virada na praia, rezando pra ninguém do trabalho postar foto com você ao fundo.'; }
       perf(-6); S('hap', -4); return ruim('Um colega postou uma foto sua pulando ondinha. Na volta, o chefe perguntou se a sua avó já estava melhor.'); } }
   ]
 });
@@ -407,7 +409,7 @@ H({ ...CARN, id: 'hol_carn_escola', min: 16, max: 75, p: 0.025, icon: '🥁', ti
     { t: 'Tocar tamborim na bateria', fx: () => {
       if (L(0.25 + B.skill('bateria') / 120)) { B.skill('bateria', 4); S('hap', 10); return ok('Você tocou tamborim sem errar uma virada. O mestre de bateria te olhou e acenou com a cabeça. Você vai lembrar disso pelo resto da vida.'); }
       B.skill('bateria', 2); S('hap', 3); return 'Você atravessou o samba duas vezes e o mestre de bateria te olhou como quem olha uma conta de luz alta.'; } },
-    { t: () => `Desfilar na ala (${R$(P(900))} a fantasia)`, fx: G => { B.money(-P(900)); S('hap', 9);
+    { t: () => `Desfilar na ala (${R$(P(900))} a fantasia)`, cond: () => B.G.me.age >= 18 || tem(P(900)), fx: G => { B.money(-P(900)); S('hap', 9);
       if (L(0.35)) { B.memory('Desfilou na escola campeã do Carnaval', '🏆'); return ok(`A escola foi campeã! Você chorou na apuração, abraçad${o()} a desconhecidos fantasiados de queijo minas.`); }
       return 'A escola ficou em sétimo lugar, mas você sambou como se ela fosse campeã e apareceu na TV por dois segundos inteiros.'; } },
     { t: 'Subir num carro alegórico', fx: () => {
@@ -537,14 +539,14 @@ H({ ...JUN, id: 'hol_junina_arraia', min: 18, max: 65, p: 0.035, icon: '🌽', t
       if (L(0.45 + B.skill('danca') / 200)) { S('hap', 6); return ok(`Anarriê! Balancê! Você não errou um passo e ainda puxou o "olha a chuva!". ${c && c.pr ? 'A síndica' : 'A organizadora'} te promoveu a marcador oficial.`); }
       S('hap', 3); return 'Você foi pro lado errado no "caminho da roça" e derrubou três casais. Foi o momento mais aplaudido da festa.'; } },
     { t: () => `Ser ${B.g('o noivo', 'a noiva')} do casamento caipira`, fx: (G, c) => { S('hap', 5);
-      return c && c.pr ? `Casamento caipira completo: o padre era o porteiro, o delegado era o síndico e ${B.g('a noiva', 'o noivo')} era alguém do 302 que você nunca tinha visto. Foi lindo.`
+      return c && c.pr ? `Casamento caipira completo: o padre era o porteiro, a delegada era a síndica e ${B.g('a noiva', 'o noivo')} era alguém do 302 que você nunca tinha visto. Foi lindo.`
         : `Casamento caipira completo: o padre era o dono da padaria, o delegado era o seu vizinho da frente e ${B.g('a noiva', 'o noivo')} era alguém da casa amarela que você nunca tinha visto. Foi lindo.`; } },
     { t: 'Ficar na barraca do quentão', fx: () => { S('hap', 4); S('hea', -1);
       return 'Você ficou entre o quentão e o caldo verde. Saiu da festa sabendo a vida de todos os vizinhos e com cheiro de canela.'; } },
     { t: 'Mandar um correio elegante', cond: () => !B.partner() && B.age() <= 55, fx: (G, c) => {
       const pr = c && c.pr;
       if (L(0.3)) { const p = novoAmor(); S('hap', 9); return ok(`Você mandou um correio elegante anônimo e ${B.gp(p, 'o vizinho', 'a vizinha')} ${pr ? 'do 501' : 'da casa da esquina'} respondeu: "Sei que foi você. Aceita um café?". Vocês estão namorando.`); }
-      S('hap', -2); return `Seu correio elegante foi entregue ${pr ? 'ao síndico' : 'ao presidente da associação de moradores'} por engano. Ele respondeu: "Agradeço, mas sou comprometido". Que vergonha.`; } }
+      S('hap', -2); return `Seu correio elegante foi entregue ${pr ? 'ao zelador' : 'ao presidente da associação de moradores'} por engano. Ele respondeu: "Agradeço, mas sou comprometido". Que vergonha.`; } }
   ]
 });
 
@@ -1347,7 +1349,7 @@ H({ fam: 'cosme', cd: [4, 6], id: 'hol_cosme_adulto', min: 30, max: 95, p: 0.02,
     { t: 'Comprar saquinhos prontos', fx: () => { B.money(-P(250)); B.stat('karma', 2); S('hap', 2);
       return 'Você comprou saquinhos prontos. As crianças nem perceberam, mas a vizinha mais antiga da rua comentou que "no tempo da sua avó era diferente".'; } },
     { t: 'Passar a tarefa pra frente', fx: () => { S('hap', -1);
-      return 'Você passou a tarefa pro primo, que esqueceu. Este ano a rua ficou sem os saquinhos da sua família, e todo mundo perguntou.'; } }
+      return 'Você passou a tarefa no grupo da família, e todo mundo respondeu com um joinha. No dia, uma fila de crianças parou no portão. Você distribuiu bolacha.'; } }
   ]
 });
 

@@ -719,7 +719,7 @@ const partoDef = (G, p) => {
     const ges = gestante(p);
     choices.push({ t: `Entrar na sala de parto e segurar a mão de ${ge}`, fx: () => { const tp = tipo(); return fx(tp, h => (tp === 'c' ? `Na cesárea, você ficou do lado de ${ge}, segurando a mão dela e olhando só pro rosto dela, por ordem médica. ${cap(h)}.` : `Você segurou a mão de ${ge} por ${B.rand(5, 12)} horas e ouviu coisas que nunca tinha ouvido. ${cap(h)}, e ${ge} disse que estava tudo perdoado.`))(); } });
     choices.push({ t: 'Cortar o cordão umbilical', fx: () => fx(tipo(), h => `${cap(h)}! A enfermeira te passou a tesoura e você cortou o cordão umbilical com a mão tremendo mais que vara verde.`)() });
-    choices.push({ t: 'Filmar tudo pro grupo da família', fx: () => { if (ges && B.chance(0.5)) B.bond(ges, -1); return fx(tipo(), h => `${cap(h)}. Você filmou tudo: o teto, o chão e o próprio dedo. O vídeo tem quarenta minutos e nenhuma imagem do bebê; ${ge} decidiu que da próxima vez quem filma é a sogra.`, { semFoto: true })(); } });
+    choices.push({ t: 'Filmar tudo pro grupo da família', fx: () => { if (ges && B.chance(0.5)) B.bond(ges, -1); return fx(tipo(), h => `${cap(h)}. ${B.freshPick('gv_filmou', [`Você filmou tudo: o teto, o chão e o próprio dedo. O vídeo tem quarenta minutos e nenhuma imagem do bebê; ${ge} decidiu que da próxima vez quem filma é ${B.npcs('sogro').some(s => s.g === 'f') ? 'a sogra' : 'a enfermeira'}.`, `Você filmou com a câmera virada. São trinta e um minutos do seu rosto, de baixo para cima, dizendo “vai dar tudo certo”. ${ge} assiste nos dias ruins.`, 'O grupo da família recebeu onze segundos de porta, um choro lá dentro e a sua voz perguntando se já podia olhar. É o vídeo mais repetido do grupo até hoje.'])}`, { semFoto: true })(); } });
   } else {
     const tipo = () => (B.chance(0.4) ? 'c' : 'n');
     const vc = cap(voces(x));
@@ -793,7 +793,7 @@ const licenca = (G, kind, p, x) => {
   if (preso(G) || away() || G.dead) return null;
   const r = regime(G), c0 = G.ep && G.ep.cur, ec = c0 && c0.s != null ? ((c0.s * 7 + (c0.y0 || 0)) % 100) < 45 : B.chance(0.45);
   const bb = p ? oBebe(p.sx) : 'a criança';
-  if (r === 'real') return kind === 'mat' ? 'A Casa Real suspendeu sua agenda oficial por seis meses. O povo mandou três mil bodies de presente; o palácio doou quase todos.' : 'O protocolo real te deu um mês sem cortar fita de inauguração. Você trocou fralda de luva branca.';
+  if (r === 'real') return kind === 'mat' ? fresh('real_m', ['A Casa Real suspendeu sua agenda oficial por seis meses. O povo mandou três mil bodies de presente; o palácio doou quase todos.', 'Seis meses sem agenda oficial, por decreto. Às três da manhã, o guarda da porta te ensinou a fazer um bebê arrotar. Tem quatro.']) : fresh('real_p', ['O protocolo real te deu um mês sem cortar fita de inauguração. Você trocou fralda de luva branca.', 'Um mês sem discurso, por decreto. O único que você fez foi para o berço, às quatro da manhã, e foi vaiado.']);
   if (kind === 'ado') {
     const eu = !x || !x.job || /Desempreg|Aposent|Estudante/.test(x.job) || B.chance(0.5);
     if (['clt', 'pub', 'ml'].includes(r)) {
@@ -819,6 +819,7 @@ const licenca = (G, kind, p, x) => {
     if (r === 'facul') return 'A faculdade te deu o regime de exercícios domiciliares, que é direito de estudante gestante: três meses de trabalhos mandados de casa, entre uma mamada e outra.';
     if (r === 'escola') return 'A escola te deu o regime de exercícios domiciliares, que é direito de estudante gestante: três meses de lição feita em casa, entre uma mamada e outra.';
     if ((B.G.biz || []).length) return fresh('bizM', ['Você é a chefia, então pediu licença a si mesma. Concedeu. Depois ligou todo dia para saber como estava.', `Com a empresa no seu nome, a licença durou até a primeira ligação do contador. Quem atendeu foi ${bb}.`]);
+    if ((G.fame || 0) >= 35) return fresh('mat0f', [`Você desmarcou tudo por seis meses. Agora quem decide a hora de tudo mede meio metro.`, `Ofereceram uma quantia pela primeira foto ${de(bb)}. Você mandou uma da chupeta, fora de foco, de graça.`, 'Você passou meses sem agenda e sem meia igual. Naquela casa, ninguém te pediu autógrafo.']);
     return fresh('mat0', ['Sem emprego no momento, a licença foi integral: a única chefe agora usa fralda e não respeita horário.', `Sem trabalho fora, você ficou em tempo integral com ${bb}. O expediente começa às três da manhã.`]);
   }
   // paternidade (pai ou pai na barriga solidária) e mãe não gestante
@@ -956,7 +957,7 @@ const preNatalTxt = (G, p, v) => {
     pub: `Pré-natal no hospital público de ${G.city || 'sua cidade'}${fresh('pn_pub', [lingua(G) !== 'pt' && B.sys.exterior && B.sys.exterior.imig && B.sys.exterior.imig(G) ? ', com uma enfermeira que te ensinou a palavra "contração" na língua local' : ', com consultas marcadas e fila organizada', ', sempre com a mesma parteira, que media a sua barriga e perguntava do seu trabalho na mesma ordem', '. Você levava uma lista de perguntas e saía com outra, da médica'])}.`,
     seg: `Pré-natal pelo seguro saúde, em ${G.city || 'sua cidade'}, com uma papelada que você assinou sem entender metade.`,
     part: fresh('pn_part', ['Pré-natal numa clínica particular: hora marcada que era mesmo a hora, ultrassom em 3D e um bebê que parecia uma batata simpática.', 'No pré-natal particular, a recepcionista decorou o seu nome, o seu enjoo e o biscoito que você aguentava.']) + contaPart(G, v),
-    real: 'O pré-natal foi com o médico da Casa Real, que mede a barriga com fita métrica banhada a ouro e dá boletim diário à imprensa.',
+    real: fresh('pn_real', ['O pré-natal foi com o médico da Casa Real, que mede a barriga com fita métrica banhada a ouro e dá boletim diário à imprensa.', 'Cada consulta do pré-natal real tem ata, testemunha e chá. Na ata, o bebê aparece como “o volume”.', 'O médico da Casa Real anunciou o pré-natal com trombeta. Na trombeta, veio um chute. Está registrado como o primeiro ato oficial.']),
     pris: 'Pré-natal na enfermaria do presídio, com escolta até o ultrassom e uma colega de cela que tricotou um sapatinho com linha de cadarço.'
   };
   return (T[v] || T.sus) + alto;

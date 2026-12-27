@@ -97,7 +97,7 @@ const BR = KX.BR = {
 
   feijao: {
     ic: '🍛', n: 'o feijão', de: 'do feijão', l: ['por cima', 'do lado'], ig: ['põe o feijão por cima do arroz', 'põe o feijão do lado do arroz'], br: 1,
-    o: { T: 'O primeiro prato', t: 'Primeiro almoço feito em casa. %N está com a concha no ar, esperando: feijão por cima do arroz ou do lado?',
+    o: { T: 'Por cima ou do lado', t: 'Almoço feito em casa, com calma. %N está com a concha no ar, esperando: feijão por cima do arroz ou do lado?',
       a: ['Por cima', '%N pôs o próprio do lado e ficou olhando você misturar tudo. “Cada um sabe de si”, disse. Foi a última vez que alguém disse isso naquela mesa.'],
       b: ['Do lado', '%N despejou o próprio por cima de tudo e ficou olhando o seu prato arrumado. “Parece mapa”, disse.'],
       c: ['Por baixo', '%N baixou a concha devagar. “Por baixo”, repetiu. Foi para o corredor ligar para alguém da família e falou baixinho.'] },

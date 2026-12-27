@@ -222,7 +222,9 @@ const poe = (S, t) => { if (S.size > 400) S.clear(); S.add(t); return t; };
 X.livre = t => (typeof t === 'string' ? poe(LIVRE, t) : t && typeof t.t === 'string' ? (poe(LIVRE, t.t), t) : t);
 // o noticiário do futuro que vem do Brasil, e a festa junina que virou mundial, são do Brasil mesmo
 const PULA = /^📰 Do Brasil|festa junina (?:virou|mundial)|Noruega pediu ajuda/;
-const temNome = (G, n) => G.npcs.some(p => p && p.first && (p.first === n || p.first.endsWith(' ' + n)));
+const temNome = (G, n) => ((G.inf || {}).pel || {}).n === n || G.npcs.some(p => p && p.first && (p.first === n || p.first.endsWith(' ' + n)));
+// o bichinho de pelúcia de quem nasceu lá fora já é batizado com o nome de lá: a prova e a feira leem o mesmo nome que a história conta
+X.nomeB = (G, n) => (fora(G) && !br(G) && NOMEB[n] && !temNome(G, NOMEB[n]) ? NOMEB[n] : n);
 const inicio = (s, i) => { const a = s.slice(0, i).replace(/["“”'‘’«(\[\s\u2013\u2014¦•\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]+$/u, ''); return !a || /[.!?:…>]$/.test(a); };
 // o nome sorteado para o vizinho não pode ser o do seu marido nem o do seu filho
 const daCasa = n => { const G = B.G; return G.me.first === n || G.npcs.some(p => p && p.first === n && /^(mae|pai|irmao|filho|neto|conjuge|noivo|namorado|sogro|cunhado|melhoramigo)$/.test(p.rel)); };
@@ -251,6 +253,8 @@ const troca = (t, G) => {
   let s = t;
   if (!eu) s = s.replace(/Farofa Elétrica/g, 'Pipoca Elétrica').replace(/(Dra?\.|Doutora?) Pamonha/g, '$1 Panqueca');
   const PR = []; if (eu) s = guardaNomes(s, PR);
+  // no almanaque, Boleto, Cuscuz e Capivara são signos (js/sys/signo.js): iguais no mundo todo
+  if (/signo|ascendente|horóscopo|almanaque|certidão/i.test(s)) s = s.replace(/(^|[^A-Za-zÀ-ÿ])(Boletos?|Cuscuz|Capivaras?)(?![A-Za-zÀ-ÿ])/g, (m, a, n) => { PR.push(n); return a + '\uE000' + (PR.length - 1) + '\uE001'; });
   for (const f of FR) { if (f[2] && eu) continue; f[0].lastIndex = 0; if (f[0].test(s)) { f[0].lastIndex = 0; s = s.replace(f[0], (...a) => f[1](k, G, ...a)); } }
   // nome próprio no meio da frase: bicho e brinquedo
   if (/[A-Z]/.test(s)) s = s.replace(RNB, (m, a, n, i) => { if (eu || temNome(G, n) || inicio(s, i + a.length)) return m; return a + '\u0001' + NOMEB[n] + '\u0002'; });

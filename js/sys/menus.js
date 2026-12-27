@@ -193,11 +193,13 @@ const COMECOU = {
   ce_lab: G => !!(G.ce && (G.ce.p || (G.ce.l || []).some(I => !I.au))),
   vs_espelho: G => !!(G.vs && G.vs.u),
   iv_bancada: G => !!(G.iv && ((G.iv.l || []).length || (G.iv.m && G.iv.m.f))),
+  mr_menu: G => !!(G.mr && ((G.mr.l || []).length || (G.mr.m && G.mr.m.st))) || (!!B.sys.rotulo && B.sys.rotulo.famoso(G)),
   fu_mundo: G => !!(G.fu && (G.fu.l || []).some(x => x && x[3])),
   lv_menu: G => !!(G.lv && (G.lv.w || (G.lv.b || []).length)),
   mn_pais: G => !!G.mn,
   vo_menu: G => real(G) || !!(G.vo && (G.vo.c || G.vo.sg || (G.vo.hi || []).length)),
   tw_menu: G => !!(G.tw && (G.tw.q || G.tw.s)) || (!!B.sys.televisao && B.sys.televisao.famoso(G)),
+  af_menu: G => !!(G.af && (G.af.ok || G.af.of)),
   doar: G => !!(G.flags && G.flags.donated)
 };
 const usa = (G, it) => { const f = COMECOU[it._m || it.k]; if (it.hot || !f) return true; try { return !!f(G); } catch (e) { return true; } };

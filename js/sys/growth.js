@@ -247,7 +247,7 @@ const offerGain = (G, mv) => {
   const t = mv.t, why = TAG[mv.key] || 'A vida', s = st();
   return B.softPop({
     icon: icon(t), title: `Ficando ${GR.adj(t)}?`,
-    text: `${(WHY[mv.key] || WHY[t] || (() => 'A vida está te mudando.'))()} Você sente que está ficando ${GR.adj(t)}.`,
+    text: `${(WHY[mv.key] || WHY[t] || (() => 'A vida está te mudando.'))()} ${B.freshPick('gr_oferta', [`Já teve gente comentando que você anda ${GR.adj(t)}.`, `De uns tempos pra cá, a palavra que usam para você é “${GR.adj(t)}”.`, `Se continuar nesse passo, você vai acabar ${GR.adj(t)}.`, `Duas pessoas, sem combinar, chamaram você de ${GR.adj(t)}.`])}`,
     choices: [
       { t: 'Abraçar a mudança', fx: () => { const r = GR.gain(t, why); if (!r) return 'No fim, você continuou do mesmo jeito.'; B.stat('hap', 2); return { t: '🧬 ' + r, c: tcls(t, true) }; } },
       { t: 'Nem pensar, eu sou assim', fx: () => { const nn = s.nn || (s.nn = {}); nn[mv.key] = [B.G.me.age, ((nn[mv.key] || [])[1] || 0) + 1]; s.p[mv.key] = T * 0.3; s.last = B.G.me.age; return B.freshPick('gr_naomudo', ['Você bateu o pé e continuou do seu jeito. Por enquanto.', 'Você pensou bem e decidiu continuar igual. O espelho pediu recontagem.', 'Você voltou a ser você no mesmo dia. A saída durou menos que o café.', `Você avisou a si mesm${B.o()} que não ia mudar. Você entendeu e não insistiu.`, 'Você segurou o seu jeito com as duas mãos. Ele tentou sair pela janela mais uma vez e sossegou.', 'Ficou tudo como estava. Mudar dava um trabalho danado, e era terça.']); } }

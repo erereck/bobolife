@@ -290,7 +290,9 @@ B.ev({
         return readOut(G, 2, `"Pechinchar com vidente?!" A ${VID} ficou vermelha, agarrou a sua mão e gritou pra quermesse inteira ouvir:`);
       } },
     { t: 'Dispensar e ir comer pastel',
-      fx: G => readOut(G, 2, `Você agradeceu e foi saindo de fininho. A ${VID} não deixou barato e gritou pra quermesse inteira ouvir: "Então leva de graça, e de praga!"`) }
+      fx: G => readOut(G, 2, `Você agradeceu e foi saindo de fininho. A ${VID} não deixou barato e gritou pra quermesse inteira ouvir: "Então leva de graça, e de praga!"`) },
+    { t: 'Dizer o seu signo', // js/sys/signo.js
+      fx: G => readOut(G, 0, `"Signo?" A ${VID} largou a sua mão e limpou os dedos no lenço. "Isso é superstição." Depois leu tudo de graça, para você não sair dali acreditando em bobagem:`) }
   ]
 });
 

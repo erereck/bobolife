@@ -90,7 +90,7 @@ const famPay = amt => {
 X.famPay = famPay;
 X.paga = amt => (B.age() < 18 && famPay(amt)) || B.pay(amt); // conta de menor: primeiro a casa, depois o cofrinho
 // quem cria (sempre plural, para o verbo não mudar): 'Seus pais', 'Sua mãe e sua avó', 'Seus avós'... com 1, em minúscula
-B.osPais = m => { const ps = B.parents().filter(p => !p.away && p.alive !== false), av = B.npcs('avo').filter(p => !p.away), n = p => B.gp(p, 'seu ', 'sua ') + B.relName(p).toLowerCase(), t = ps.length > 1 ? (ps.every(p => p.rel === 'mae') ? 'suas mães' : 'seus pais') : ps.length && av.length ? `${n(ps[0])} e ${n(av[0])}` : av.length > 1 ? (av.every(p => p.g === 'f') ? 'suas avós' : 'seus avós') : 'os adultos da casa'; return m ? t : B.cap(t); };
+B.osPais = m => { const ps = B.parents().filter(p => !p.away && p.alive !== false && !B.outraCasa(p)), av = B.npcs('avo').filter(p => !p.away), n = p => B.gp(p, 'seu ', 'sua ') + B.relName(p).toLowerCase(), t = ps.length > 1 ? (ps.every(p => p.rel === 'mae') ? 'suas mães' : 'seus pais') : ps.length && av.length ? `${n(ps[0])} e ${n(av[0])}` : av.length > 1 ? (av.every(p => p.g === 'f') ? 'suas avós' : 'seus avós') : 'os adultos da casa'; return m ? t : B.cap(t); };
 X.practice = async k => {
   const s = B.SKILLS[k];
   const i = await UI().modal({ icon: s.icon, title: s.name, text: `Nível atual: ${B.skill(k)} (${X.skillWord(B.skill(k))})`, choices: [{ t: 'Praticar sozinh' + B.o() }, { t: (B.age() < 18 ? (B.parents().some(p => !p.away) ? 'Fazer aulas (a família paga) · ' : 'Fazer aulas (com a poupança) · ') : 'Fazer aulas · ') + B.fmt(B.price(1800)) }, { t: 'Cancelar' }] });
@@ -362,7 +362,7 @@ X.tattoo = (n, c, i) => {
 // ---------- testamento / nome ----------
 X.viewWill = () => {
   const G = B.G;
-  const opts = G.npcs.filter(p => p.alive && ['filho', 'conjuge', 'neto', 'irmao', 'melhoramigo', 'namorado', 'noivo', 'enteado'].includes(p.rel));
+  const opts = G.npcs.filter(p => p.alive && (['filho', 'conjuge', 'neto', 'irmao', 'melhoramigo', 'namorado', 'noivo', 'enteado', 'afilhado'].includes(p.rel) || (p.af && p.rel === 'sobrinho')));
   return { title: 'Testamento', items: [{ note: 'Escolha um herdeiro universal. Sem testamento, tudo é dividido entre cônjuge e filhos (com 8% de imposto).' }, { icon: '⚖️', t: 'Divisão legal (padrão)', hot: !G.flags.heir, fn: () => { G.flags.heir = null; UI().refresh(); UI().toast('Testamento: divisão legal', '⚖️'); } }, ...opts.map(p => ({ av: p, t: B.name(p), s: B.relName(p), hot: G.flags.heir === p.id, fn: () => { G.flags.heir = p.id; UI().refresh(); UI().toast('Herdeiro: ' + B.first(p), '📝'); } })), { icon: '🐈', t: 'Deixar tudo para um gato', s: 'Por que não?', hot: G.flags.heir === 'gato', fn: () => { G.flags.heir = 'gato'; UI().refresh(); UI().toast('Sua fortuna vai para um gato.', '🐈'); } }] };
 };
 X.rename = async () => {

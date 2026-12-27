@@ -696,7 +696,7 @@ B.ev({ id: 'ml_desfile', min: 17, max: 62, p: 0.07, once: false, cond: G => acti
   ] });
 
 B.ev({ id: 'ml_sargento', min: 17, max: 35, p: 0.08, cond: G => active(G) && (G.ml.esc > 0 || G.ml.tr === 'eng'),
-  setup: G => { const g = B.chance(0.5) ? 'm' : 'f'; return { g, n: B.lastName('BR'), addr: G.ml.tr === 'eng' ? 'RECRUTA' : G.ml.tr === 'of' ? (G.ml.f === 'mb' ? 'ASPIRANTE' : 'CADETE') : B.g('ALUNO', 'ALUNA') }; },
+  setup: G => { const g = B.chance(0.5) ? 'm' : 'f'; return { g, n: B.lastName('BR'), addr: G.ml.tr === 'eng' ? ((G.ml.yrs || 0) > 1 ? 'PRAÇA' : 'RECRUTA') : G.ml.tr === 'of' ? (G.ml.f === 'mb' ? 'ASPIRANTE' : 'CADETE') : B.g('ALUNO', 'ALUNA') }; },
   icon: '📢', title: 'Sargento linha-dura',
   text: (G, c) => `${oA(c.g)} Sargento ${c.n} tem a voz mais potente ${G.ml.f === 'mb' ? 'dos sete mares' : 'do ' + FN(G.ml).base.replace('base aérea', 'hangar')}: dizem que ${c.g === 'f' ? 'ela' : 'ele'} já acordou um batalhão inteiro só de pigarrear. Hoje, parou a dez centímetros do seu nariz e berrou: "TÁ RINDO DE QUÊ, ${c.addr}?!"`,
   choices: [

@@ -148,7 +148,7 @@ X.BRIGA = {
     f: 'A receita do bolo estava no verso da lata de fermento. {A} e {B} descobriram no mesmo dia e só contaram para você.', q: '{A} e {B} puseram dois pratos na sua frente. É o mesmo bolo. Só uma receita é a verdadeira.', m: ['Comer os dois até o fim', 'Você comeu os dois e pediu mais, dos dois. Fizeram um terceiro, {AB:juntos|juntas}, para tirar a dúvida.'] },
   folha: { n: 'a briga das folhas', s: ['A árvore fica na calçada {dB}. As folhas caem na calha {dA}.', '{A} juntou as folhas de um mês e devolveu {aB}, em sacos, com etiqueta.', '{B} varre as folhas de manhã. {A} diz que é para o lado errado.'],
     f: '{A} anda varrendo a calçada {dB} também. Diz que é para não perder o costume.', q: '{A} apareceu com um saco de folhas. {B} apareceu com a foto da árvore em agosto, pelada, como álibi. Você ficou de juiz.', m: ['Buscar uma vassoura', 'Você varreu as duas calçadas. {AB:Os dois|As duas} apontaram onde faltou, e nisso concordaram.'] },
-  som: { n: 'a briga do ensaio', s: ['{A} comprou um trompete.', '{B} bate na parede quando {A} ensaia. {A} acha que é acompanhamento.', '{B} começou a bater na parede no ritmo certo. {A} não comentou, mas espera a entrada.'],
+  som: { n: 'a briga do ensaio', s: ['{A} trocou o trompete por um maior.', '{B} bate na parede quando {A} ensaia. {A} acha que é acompanhamento.', '{B} começou a bater na parede no ritmo certo. {A} não comentou, mas espera a entrada.'],
     f: '{A} e {B} tocaram na calçada, {AB:juntos|juntas}. A rua pediu silêncio. {AB:Eles|Elas} entenderam bis.', q: '{A} ensaia trompete às seis. {B} dorme às seis. {AB:Os dois|As duas} bateram na sua porta às seis e dez.', m: ['Pedir uma música só', '{A} tocou uma só, inteira, sem errar. {B} disse da janela que essa podia.'] }
 };
 

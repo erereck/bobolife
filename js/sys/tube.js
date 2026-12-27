@@ -70,13 +70,13 @@ const TITLES = {
     p: [() => `Coloquei ${P(['leite condensado', 'abacaxi', 'ketchup', 'farofa'])} na receita de ${P(PRATOS)} e a Itália me bloqueou`, () => `Arroz com feijão é superestimado (podem vir)`]
   },
   vlog: {
-    c: [() => `UM DIA NA MINHA VIDA (ninguém pediu, mas toma)`, () => `FUI ${P(LUGARES).toUpperCase()} E OLHA NO QUE DEU 😳`, () => `CONTEI TUDO: ${P(['por que eu sumi', 'minha verdade', 'o que aconteceu naquele dia', 'o fim de um ciclo'])}`],
-    h: [() => `Minha rotina produtiva às 5h da manhã (acordei às 11h)`, () => `Respondendo perguntas de vocês (3 pessoas perguntaram)`, () => `Arrume-se comigo pra ir ${P(LUGARES)}`],
-    p: [() => `Por que eu PAREI de falar com ${P(['o grupo da família', 'minha prima', 'meu sócio do brechó', 'a turma do colégio'])}`, () => `EXPONDO o vizinho do apartamento ${B.rand(11, 904)}`]
+    c: [() => `UM DIA NA MINHA VIDA (ninguém pediu, mas toma)`, () => `PASSEI 24 HORAS SEM ${P(['CELULAR', 'FALAR', 'SOFÁ', 'CAFÉ', 'RECLAMAR'])} (durei quatro)`, () => `ACHEI ISSO ATRÁS DO ${P(['SOFÁ', 'FOGÃO', 'GUARDA-ROUPA', 'ARMÁRIO'])} E NÃO SEI O QUE É`, () => `O DIA EM QUE ${P(['A LUZ ACABOU', 'O CANO ESTOUROU', 'A CHAVE QUEBROU NA PORTA', 'O PORTEIRO CHOROU'])} (história real)`, () => `FUI ${P(LUGARES).toUpperCase()} E OLHA NO QUE DEU 😳`, () => `CONTEI TUDO: ${P(['por que eu sumi', 'minha verdade', 'o que aconteceu naquele dia', 'o fim de um ciclo'])}`],
+    h: [() => `Minha rotina produtiva às 5h da manhã (acordei às 11h)`, () => `Arrumando a gaveta que ninguém abre (parte ${B.rand(2, 14)})`, () => `Três coisas que aprendi ${P(['com o meu vizinho', 'na fila do banco', 'lavando a louça', 'esperando o encanador'])}`, () => `Sem roteiro: conversando com vocês enquanto o ${P(['feijão', 'bolo', 'arroz', 'café'])} não fica pronto`, () => `Respondendo perguntas de vocês (3 pessoas perguntaram)`, () => `Arrume-se comigo pra ir ${P(LUGARES)}`],
+    p: [() => `Por que eu PAREI de falar com ${P(['o grupo da família', 'minha prima', 'meu sócio do brechó', 'a turma do colégio'])}`, () => `EXPONDO o vizinho do apartamento ${B.rand(11, 904)}`, () => `A verdade sobre ${P(['o amigo-oculto da firma', 'a vaquinha do presente', 'quem comeu o meu iogurte', 'o churrasco de domingo'])}`, () => `Parem de me perguntar ${P(['quanto eu ganho', 'do meu cabelo', 'quando eu volto', 'se eu estou bem'])}`]
   },
   humor: {
-    c: [() => `TIPOS DE PESSOAS ${P(LUGARES).toUpperCase()} (você é qual?)`, () => `SE ${P(['O GPS', 'A GELADEIRA', 'O BOLETO', 'O DESPERTADOR', 'O GRUPO DA FAMÍLIA'])} FALASSE...`, () => `Quando sua mãe fala "${P(['vamos conversar', 'pode ir, mas...', 'tem comida em casa', 'já volto'])}" 💀`],
-    h: [() => `Esquete: a reunião que podia ser um e-mail`, () => `Imitando ${P(['professores', 'tias no churrasco', 'atendentes de telemarketing', 'motoristas de app'])} (parte ${B.rand(2, 9)})`],
+    c: [() => `TIPOS DE PESSOAS ${P(LUGARES).toUpperCase()} (você é qual?)`, () => `SE ${P(['O GPS', 'A GELADEIRA', 'O BOLETO', 'O DESPERTADOR', 'O GRUPO DA FAMÍLIA', 'O ELEVADOR', 'O CARRINHO DO MERCADO', 'A IMPRESSORA', 'O PÃO DE ONTEM', 'O SOFÁ'])} FALASSE...`, () => `Quando sua mãe fala "${P(['vamos conversar', 'pode ir, mas...', 'tem comida em casa', 'já volto', 'não precisa me trazer nada', 'faz o que você achar melhor', 'eu não estou brava'])}" 💀`],
+    h: [() => `Esquete: ${P(['a reunião que podia ser um e-mail', 'o garçom que decorou tudo errado', 'dois educados na mesma porta', 'a senha tem que ter um símbolo', 'o técnico chega entre as oito e as dezoito', 'o parabéns que ninguém sabe terminar', 'a ligação que cai na hora boa'])}`, () => `Imitando ${P(['professores', 'tias no churrasco', 'atendentes de telemarketing', 'motoristas de app', 'gente pedindo desconto', 'narrador de rodeio lendo bula', 'o meu dentista'])} (parte ${B.rand(2, 9)})`],
     p: [() => `Piada que vai me CANCELAR (é sobre ${P(['quem põe ketchup na pizza', 'torcedor de time pequeno', 'quem bate palma quando o avião pousa', 'quem fala "biscoito"'])})`]
   },
   asmr: {
@@ -131,9 +131,11 @@ const TITLES = {
   }
 };
 const KIND = { c: '🎣 Clickbait', h: '😇 Sincero', p: '🌶️ Polêmico' };
+const chT = s => { let h = 7; for (const c of String(s).replace(/\d+/g, '')) h = (h * 31 + c.charCodeAt(0)) % 99991; return h; };
 TB.titles = t => {
   const T = TITLES[t.niche] || TITLES.vlog;
-  return B.shuffle(['c', 'h', 'p'].map(k => ({ t: P(T[k])(), k })));
+  const um = k => { let x = ''; for (let i = 0; i < 7; i++) { x = P(T[k])(); if (!(t.ut || []).includes(chT(x))) break; } return { t: x, k }; }; // foge dos últimos títulos deste canal
+  return B.shuffle(['c', 'h', 'p'].map(um));
 };
 
 const COMMENTS = [
@@ -156,7 +158,12 @@ const COMMENTS = [
 const POLEMIC_BAD = [
   () => 'A polêmica pegou mal: já tem gente fazendo vídeo de 40 minutos sobre você.',
   () => `Uma parte da internet decidiu que você está cancelad${B.o()}.`,
-  () => `Os comentários viraram um tribunal, e você é ${B.g('o réu', 'a ré')} sem advogado.`
+  () => `Os comentários viraram um tribunal, e você é ${B.g('o réu', 'a ré')} sem advogado.`,
+  () => 'Pediram explicação. Você explicou. Pediram explicação da explicação.',
+  () => 'O vizinho, que você nem conhece direito, deu entrevista.',
+  () => 'Fizeram um abaixo-assinado contra e outro a favor. Muita gente assinou os dois.',
+  () => 'Uma tia sua entrou nos comentários para te defender e piorou bastante.',
+  () => 'Cortaram o vídeo no meio da frase. Metade do país só conhece a primeira metade.'
 ];
 
 const GEAR = [
@@ -187,7 +194,9 @@ const sub = d => { const t = B.G.tube; d = Math.round(d) || 0; const s0 = t.subs
 const pct = (a, b) => Math.round(B.G.tube.subs * B.randf(a, b));
 const sgn = n => { n = Math.round(n) || 0; return n > 0 ? '+' + B.short(n) : n < 0 ? B.short(n) : '0'; };
 const CAPTXT = 'a agenda lotada não deixou o canal crescer';
-const ins = n => { n = Math.round(n) || 0; if (!n) return capHit ? `0 inscritos novos (${CAPTXT})` : '0 inscritos novos'; return sgn(n) + (Math.abs(n) === 1 ? ' inscrito' : ' inscritos') + (capHit && n > 0 ? ` (${CAPTXT} mais)` : ''); };
+// a explicação do teto sai uma vez a cada oito anos; depois disso a pessoa já sabe
+const jaDisse = () => { const G = B.G, t = G && G.tube; if (!t) return false; if (t.cpy && G.year - t.cpy < 8) return true; t.cpy = G.year; return false; };
+const ins = n => { n = Math.round(n) || 0; if (!n) return !capHit ? '0 inscritos novos' : !jaDisse() ? `0 inscritos novos (${CAPTXT})` : `os mesmos ${B.short(B.G.tube.subs)} inscritos de sempre`; return sgn(n) + (Math.abs(n) === 1 ? ' inscrito' : ' inscritos') + (capHit && n > 0 && !jaDisse() ? ` (${CAPTXT} mais)` : ''); };
 // público de quem é famoso fora do canal (seguidores e fama): ajuda live e produtos, com teto
 const fanBase = () => { const G = B.G; return Math.min(2e7, Math.round((G.followers || 0) * 0.05 + ((G.fame || 0) >= 30 ? B.fameAudience(G.fame) * 0.3 : 0))); };
 TB.calcQ = t => { const g = t.gear || {}; t.quality = Math.round(((g.cam || 0) + (g.mic || 0) + (g.luz || 0) + (g.pc || 0)) / 12 * 100); return t.quality; };
@@ -320,7 +329,7 @@ TB.publish = (title, kind, feat, extra) => {
   if (kind === 'p' && B.chance(viral ? 0.15 : 0.3)) {
     t.cancel = Math.min(3, (t.cancel || 0) + 1);
     if (!viral) { gain = -s0 * B.randf(0.02, 0.06); c = 'bad'; }
-    lines.push(P(POLEMIC_BAD)());
+    lines.push(B.freshPick('tb_pol', POLEMIC_BAD)());
   } else if (kind === 'c' && !viral && B.chance(0.12)) {
     gain *= 0.4; B.stat('karma', -1);
     lines.push('Chuva de deslikes: "cadê o que o título prometeu?"');
@@ -355,7 +364,7 @@ TB.video = async () => {
   const i = await UI().modal({ icon: '🎬', title: 'Qual vai ser o título?', text: 'O título faz metade do trabalho. A outra metade é a thumbnail com sua cara de espanto.', choices: opts.map(o => ({ t: o.t, sub: KIND[o.k] })).concat([{ t: 'Desistir' }]) });
   if (typeof i !== 'number' || i < 0 || i >= opts.length) return null;
   if (!B.G.tube || B.bigFull() || !B.limit('tb_vid', VID_MAX)) return null;
-  B.bigUse();
+  B.bigUse(); const T = B.G.tube; T.ut = (T.ut || []).concat(chT(opts[i].t)).slice(-16);
   return TB.publish(opts[i].t, opts[i].k);
 };
 
@@ -391,6 +400,13 @@ const LIVE = [
   () => 'O filtro bugou e você passou 20 minutos com orelhas de coelho sem perceber. O chat não avisou, claro.',
   () => 'Sua cadeira gamer quebrou no meio da live e você sumiu do quadro com um sonoro "ploft".'
 ];
+// como a live terminou, conforme a saída escolhida
+const LV = {
+  ok: [() => `Você riu de si mesm${B.o()} e o chat amou. Virou o melhor momento do mês.`, () => 'Você riu até perder o ar. O chat pediu para repetir, e não tinha como.', () => 'Você riu primeiro, e aí todo mundo teve licença. Fizeram uma camiseta.', () => 'Você riu tanto que derrubou a luz. A live seguiu no escuro, e foi a melhor parte.', () => 'Você contou outras duas iguais, bem piores. Ninguém saiu até o fim.'],
+  ri: [() => 'Você tentou rir, mas saiu um riso nervoso. Virou figurinha de "quando o boleto chega".', () => 'Você riu sozinh' + B.o() + ' por onze segundos. Alguém cronometrou.', () => 'A risada saiu fina e comprida. Um cachorro respondeu, na casa de um inscrito.', () => 'Você riu fora de hora, e o chat achou que era a internet travando.'],
+  nada: [() => 'Ninguém percebeu. Ou todo mundo percebeu e foi educado.', () => `Você seguiu firme como ${B.g('apresentador', 'apresentadora')} de telejornal. O chat te chamou de "profissional".`, () => 'Você mudou de assunto e falou de panela por quarenta minutos. Funcionou.', () => 'Você olhou para a câmera e não piscou. O chat piscou primeiro.', () => 'Você agradeceu uma doação que ninguém tinha feito. Aí fizeram.', () => 'O chat fingiu também. No fim da live, um inscrito mandou: “a gente viu, tá?”.'],
+  fim: [() => 'Você encerrou na hora. O chat ficou comentando o assunto por uma semana.', () => 'Você clicou em encerrar e encerrou a janela errada. Foram mais quatro minutos.', () => 'Você puxou o fio da tomada. O último quadro é a sua mão, enorme.', () => 'Você disse “já volto” e não voltou. Tem gente esperando até hoje.', () => 'A tela ficou preta, mas o som continuou. O chat ouviu você perguntar para a parede por quê.', () => 'Você encerrou tão rápido que a despedida ficou para o ano que vem.']
+};
 TB.live = async () => {
   const G = B.G, t = G.tube; if (!t) return null;
   if (B.used('tb_live') >= LIVE_MAX) return { t: 'Duas lives por ano já é muita exposição. Sua garganta pediu folga.', icon: '🤐' };
@@ -408,14 +424,14 @@ TB.live = async () => {
     if (ok) {
       g = vSub * B.randf(0.3, 1.2) + B.rand(5, 50); don *= 1.3; B.stat('hap', 4); c = 'good';
       if (B.chance(0.12)) { g += B.rand(3000, 30000); out = 'Você gargalhou junto e o momento virou corte que rodou a internet inteira!'; }
-      else out = 'Você riu de si mesm' + B.o() + ' e o chat amou. Virou o melhor momento do mês.';
-    } else { g = vSub * B.randf(0.05, 0.3); B.stat('hap', -3); out = 'Você tentou rir, mas saiu um riso nervoso. Virou figurinha de "quando o boleto chega".'; }
+      else out = B.freshPick('tb_lv_ok', LV.ok)();
+    } else { g = vSub * B.randf(0.05, 0.3); B.stat('hap', -3); out = B.freshPick('tb_lv_ri', LV.ri)(); }
   } else if (i === 1) {
     g = vSub * B.randf(0.1, 0.4);
-    out = B.chance(0.5) ? 'Ninguém percebeu. Ou todo mundo percebeu e foi educado.' : `Você seguiu firme como ${B.g('apresentador', 'apresentadora')} de telejornal. O chat te chamou de "profissional".`;
+    out = B.freshPick('tb_lv_nada', LV.nada)();
   } else {
     don *= 0.4; g = -t.subs * B.randf(0, 0.01); B.stat('hap', -3); c = 'bad';
-    out = 'Você encerrou na hora. O chat ficou comentando o assunto por uma semana.';
+    out = B.freshPick('tb_lv_fim', LV.fim)();
   }
   don = Math.round(don); g = sub(g); t.lives++; t.burnout = B.clamp(t.burnout + 5);
   B.money(don); t.earnings += don;
@@ -432,13 +448,22 @@ const mkCreator = (t, subs, us) => { const g = B.chance(0.5) ? 'm' : 'f'; const 
 const COLLAB_NO = [
   c => `${c.name} visualizou sua proposta e respondeu só "kkkk". Era um não.`,
   c => `O empresário ${B.gp(c, 'do', 'da')} ${c.name} pediu um "cachê de presença" do tamanho da sua conta bancária. Não rolou.`,
-  c => `${c.name} disse que adoraria, "mas a agenda está cheia até ${B.G.year + 3}".`
+  c => `${c.name} disse que adoraria, "mas a agenda está cheia até ${B.G.year + 3}".`,
+  c => `${c.name} aceitou na hora, marcou o dia e apareceu no canal de outra pessoa.`,
+  c => `${c.name} pediu para ver o roteiro. Leu, agradeceu e disse que ia pensar com carinho. O carinho dura até hoje.`,
+  c => `${c.name} topa, desde que seja no canal ${B.gp(c, 'dele', 'dela')}, com a ideia ${B.gp(c, 'dele', 'dela')} e sem você na capa. Não rolou.`,
+  c => `${c.name} respondeu com um áudio de sete minutos. O “não” estava no sexto.`,
+  c => `${c.name} pediu para adiar, depois para remarcar e depois para esquecer. Você só fez a primeira parte.`,
+  c => `${c.name} disse que sim por educação e mandou o cachorro ficar doente. O cachorro posou para a foto.`
 ];
 // quem já é famoso leva outro tipo de não
 const COLLAB_NO_F = [
   c => `${c.name} disse que tem medo de dividir a tela com você e sumir no canto. Era um não.`,
   c => `O empresário ${B.gp(c, 'do', 'da')} ${c.name} exigiu que o nome dos dois tivesse o mesmo tamanho na capa. O seu tem mais letras. Não rolou.`,
-  COLLAB_NO[2]
+  COLLAB_NO[2],
+  c => `${c.name} mandou três advogados combinarem a data. Os advogados se deram bem e gravaram sem vocês.`,
+  c => `${c.name} achou que era trote e desligou. Você ligou de novo. ${B.gp(c, 'Ele', 'Ela')} elogiou a imitação.`,
+  c => `${c.name} aceitou, contou para a família e passou mal de nervoso no elevador. Ficou para outro ano.`
 ];
 const COLLAB_T = ['24 horas trancados num quarto', 'Quem ri primeiro perde', 'Trocamos de canal por um dia', 'Provando comidas estranhas do mercado', 'Desafio do sotaque', 'Respondendo perguntas sem mentir'];
 TB.collab = async () => {
@@ -458,7 +483,7 @@ TB.collab = async () => {
   if (B.chance(0.3)) {
     const f = B.newNpc({ rel: 'amigo', g: c.g, first: c.first, age: B.clamp(B.age() + (B.age() < 18 ? B.rand(-1, 1) : B.rand(-4, 6)), B.age() < 18 ? 12 : 18, 95), bond: B.rand(55, 75) });
     f.job = 'BoboTuber';
-    txt += ` Vocês viraram ${B.me().g === 'f' && c.g === 'f' ? 'amigas' : 'amigos'} de verdade — ${B.gp(c, 'ele', 'ela')} agora está na sua lista de pessoas.`;
+    txt += ` Vocês viraram ${B.me().g === 'f' && c.g === 'f' ? 'amigas' : 'amigos'} de verdade, e ${B.gp(c, 'ele', 'ela')} agora está na sua lista de pessoas.`;
   } else if (B.chance(0.12)) { t.rival = { name: c.name, g: c.g }; txt += ' Mas rolou um climão nos bastidores... isso ainda vai dar treta.'; }
   return withPlaque({ t: txt, icon: '🤝', c: 'good' });
 };
@@ -562,7 +587,12 @@ const VAC = [
   'Você desligou o celular por 30 dias e descobriu que o mundo continua girando sem você postar.',
   'Você foi pra praia e não filmou nada. Seus dedos tremiam de vontade de fazer um vlog.',
   'Você passou as férias dormindo. Melhor conteúdo que você já produziu.',
-  'Você foi pro sítio de um amigo, sem sinal. Voltou outra pessoa (com picada de mosquito).'
+  'Você foi pro sítio de um amigo, sem sinal. Voltou outra pessoa (com picada de mosquito).',
+  'Você passou duas semanas numa cidade onde ninguém tem canal. Perguntaram o que você fazia, e você disse que conversava.',
+  'Você montou um quebra-cabeça de duas mil peças. Faltou uma. Você não contou para ninguém.',
+  'Você passou as férias aprendendo a nadar de costas. Olhando para cima não dá para ver o contador.',
+  'Você dormiu numa rede por nove dias. No décimo, a rede pediu folga.',
+  'Você visitou uma tia que não tem televisão. Ela te mostrou os canteiros, um por um, sem pular o começo.'
 ];
 TB.vacation = () => {
   const t = B.G.tube; if (!t) return null;
@@ -570,7 +600,7 @@ TB.vacation = () => {
   t.burnout = B.clamp(t.burnout - B.rand(35, 55));
   const l = Math.round(t.subs * B.randf(0.005, 0.025)); t.subs = Math.max(0, t.subs - l);
   B.stat('hap', B.rand(5, 10)); B.stat('hea', B.rand(1, 3));
-  return { t: `${P(VAC)} Energia criativa recarregada${l > 0 ? `; o algoritmo sentiu sua falta (-${B.short(l)} inscritos)` : ''}.`, icon: '🏝️', c: 'good' };
+  return { t: `${B.freshPick('tb_vac', VAC)} Energia criativa recarregada${l > 0 ? `; o algoritmo sentiu sua falta (-${B.short(l)} inscritos)` : ''}.`, icon: '🏝️', c: 'good' };
 };
 
 TB.buy = k => {
@@ -773,7 +803,7 @@ B.on('year', G => {
   // polêmica esfria aos poucos
   if (t.cancel > 0) {
     const l = Math.round(t.subs * B.randf(0.02, 0.05) * t.cancel); t.subs = Math.max(0, t.subs - l); t.cancel--;
-    if (l > 0) B.log(t.cancel ? B.freshPick('tb_pol', [`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. Tem gente guardando print.`, `A polêmica do canal continua: menos ${B.short(l)} inscritos. Saiu um vídeo de duas horas explicando o caso, com gráfico.`]) : B.freshPick('tb_polf', [`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. Finalmente, a internet achou outra pessoa pra cancelar.`, `A polêmica do canal levou mais ${B.short(l)} inscritos e acabou numa terça, sem cerimônia. Na quarta, o assunto era um pudim.`, `Mais ${B.short(l)} inscritos foram embora por causa da polêmica. Quem ficou já não lembra o que foi, mas lembra que era sério.`]), 'bad');
+    if (l > 0) B.log(t.cancel ? B.freshPick('tb_pol', [`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. Tem gente guardando print.`, `A polêmica do canal continua: menos ${B.short(l)} inscritos. Saiu um vídeo de duas horas explicando o caso, com gráfico.`]) : B.freshPick('tb_polf', [`A polêmica ainda rende: você perdeu ${B.short(l)} inscritos. Finalmente, a internet achou outra pessoa pra cancelar.`, `A polêmica do canal levou mais ${B.short(l)} inscritos e acabou numa terça, sem cerimônia. Na quarta, o assunto era um pudim.`, `Mais ${B.short(l)} inscritos foram embora por causa da polêmica. Quem ficou já não lembra o que foi, mas lembra que era sério.`, `A polêmica acabou por falta de assunto e levou ${B.short(l)} inscritos. Dois já voltaram, com outro nome.`, `Menos ${B.short(l)} inscritos com a polêmica. Um deles avisou que ia embora em nove comentários.`]), 'bad');
   }
   // strikes expiram
   if (t.strikes > 0 && G.year - (t.strikeY || 0) >= 3) { t.strikes--; t.strikeY = G.year; B.log('Um strike antigo do seu canal expirou. Ficha (quase) limpa no BoboTube.', 'good'); }

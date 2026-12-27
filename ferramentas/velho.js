@@ -63,7 +63,7 @@ const T = [
   ['filter no canvas ?', 52, 18, 49, 'sem o efeito', ['CanvasRenderingContext2D.prototype.filter'], null, /\b(ctx|cx|x|c)\.filter\s*=[^=]/g],
   ['OffscreenCanvas', 69, 16.4, 105, 'quebra', ['OffscreenCanvas']],
   ['AbortSignal.timeout e any', 116, 17.4, 124, 'quebra', ['AbortSignal.timeout', 'AbortSignal.any']],
-  ['inert', 102, 15.5, 112, 'tanto faz: só o teclado', ['HTMLElement.prototype.inert'], /ese_tela|filme_tela|sono|fantasma|televisao/],
+  ['inert', 102, 15.5, 112, 'tanto faz: só o teclado', ['HTMLElement.prototype.inert'], /ese_tela|filme_tela|sono|fantasma|televisao|outrolado|feira_tela|umdia_tela/],
   ['popover', 114, 17, 125, 'quebra: não abre', ['HTMLElement.prototype.popover', 'HTMLElement.prototype.showPopover'], null, /\bpopover(target)?=|showPopover/g],
   ['startViewTransition', 111, 18, 144, 'quebra', ['Document.prototype.startViewTransition']],
   ['requestIdleCallback', 47, N, 55, 'quebra', ['requestIdleCallback', 'cancelIdleCallback']],

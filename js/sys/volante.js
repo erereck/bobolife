@@ -81,7 +81,7 @@ const cnhFlow = async () => {
   B.pay(custo);
   st.aulas = true;
   const ansioso = B.trait('ansioso');
-  const sim = B.clamp(B.rand(3, 10) + (B.trait('esforcado') ? 1 : 0) + (B.trait('genio') ? 1 : 0) - (B.trait('preguicoso') ? 2 : 0), 0, 10);
+  const sim = B.clamp(B.rand(3, 10) + (B.trait('esforcado') ? 1 : 0) + (B.trait('genio') ? 1 : 0) + (B.G.kr && B.G.kr.a ? 1 : 0) - (B.trait('preguicoso') ? 2 : 0), 0, 10); // kr.a: já treinou no estacionamento com a família
   const app = sim >= 7 ? `O aplicativo disse "você está ${B.g('pronto', 'pronta')}", com a confiança de quem nunca viu uma baliza.` : 'O aplicativo mandou estudar mais, com um emoji triste.';
   const pre = !novo ? 'Duas aulas de reforço depois, o simulado deu' : realeza(G) ? 'Aula teórica no palácio, com o motorista da família assistindo do fundo, preocupado com o emprego. Simulado:' : 'Depois de 45 horas de aula teórica, o simulado deu';
   UI().toast(`${pre} ${sim}/10. ${app}${ansioso ? ' A ansiedade já começou a fazer o relógio andar mais rápido.' : ''}`, '📝');

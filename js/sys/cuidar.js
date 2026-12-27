@@ -975,6 +975,9 @@ const ultimaConversa = (G, p, pl, r, junto) => {
     `💬 A última conversa com ${quem(p)} foi por telefone, sobre nada: o preço do tomate e se ia chover no fim de semana. Você não sabia que era a última. Talvez por isso tenha sido tão boa.`,
     r && r.d >= 2 ? `💬 Na última visita, ${quem(p)} pediu para você abrir a janela "para ver o movimento" e ficou comentando quem passava na rua. Você nunca mais vai olhar uma janela do mesmo jeito.` : `💬 Na última visita, ${quem(p)} te acompanhou até o portão, como sempre, e ficou acenando até você virar a esquina. Você virou a esquina devagar.`,
     `💬 A última coisa que ${quem(p)} te disse foi "leva um casaco, que vai esfriar". Esfriou. Você estava de casaco.`,
+    `💬 Na última ligação, ${quem(p)} quis desligar logo, para a sua conta não vir cara. Faz vinte anos que ligação não custa nada. Você nunca contou.`,
+    `💬 Na última vez em que vocês se viram, ${quem(p)} perguntou se você tinha comido. Você disse que sim. Veio um prato assim mesmo, e você comeu tudo.`,
+    gen ? `💬 Na última semana, ${quem(p)} contou de novo a história do dia em que você nasceu. Errou a hora, o hospital e o tempo que fazia. Você não corrigiu nada.` : `💬 Na última semana, ${quem(p)} pediu para você explicar, outra vez, como se aumenta a letra do celular. Você explicou. Demorou de propósito.`,
     `💬 A última mensagem ${doP(p)} no seu celular é um bom-dia com flores e um "Deus abençoe" em letra dourada. Você não vai apagar nunca.`
   ]);
 };
@@ -1037,7 +1040,9 @@ const casaDestino = (G, iv, p) => {
     return `${K.A} ${dele(p)}, ${fc}, foi vendid${K.o} para pagar as contas do fim. O que sobrou entrou nas economias, e a samambaia da varanda foi morar com você.`;
   }
   if (h && h.alive) return `${K.A} ${dele(p)}, fechad${K.o} desde que ${ele(p)} foi morar com ${irm(h)}, ficou com ${gp(h, 'ele', 'ela')}, por acordo de todo mundo. Quase todo mundo.`;
-  if (pobre) return `${K.A} era alugad${K.o} havia décadas. Vocês devolveram a chave ao dono, que pediu para ficar cinco minutos na sala, sem acender a luz.`;
+  const dev = iv.n === 1 ? 'Você devolveu' : 'Vocês devolveram';
+  if (pobre && (G.evDone || {}).md_pais_casa != null) return `O apartamento “sem escada e sem goteira” era alugado. Tinha uma goteira, em cima do tanque, e ninguém nunca contou para você. ${dev} a chave numa sexta.`; // mid.js: a casa antiga já tinha sido vendida
+  if (pobre) return `${K.A} era alugad${K.o} havia décadas. ${dev} a chave ao dono, que pediu para ficar cinco minutos na sala, sem acender a luz.`;
   // só quem não deixou uma fortuna precisou vender o imóvel para pagar a casa de repouso
   if (vendeuAntes(iv)) return `${K.A} já tinha sido vendid${K.o} para pagar a casa de repouso, e ${ele(p)} dizia que tinha sido o melhor negócio da vida: "troquei escada por bingo".`;
   const cuidou = irs.find(x => st(G).ir[x.id] === 'a');
@@ -1267,7 +1272,7 @@ B.evCap(B.ev({
     } else if (Lg) {
       B.bond(Lg, -2);
       zap(G, [[Lg, 'Acho que a gente precisa de uma escala mais justa pra cuidar ' + (p.rel === 'mae' ? 'da mãe' : p.rel === 'pai' ? 'do pai' : gp(p, 'do ', 'da ') + F(p))], ['me', '...']].concat(lendo ? [[p, 'Eu tô lendo tudo, viu? 👀']] : []));
-      t = `🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, sugeriu no grupo da família "uma escala mais justa" para cuidar ${doP(p)}. Quem mora perto visualizou, digitou por um tempo e mandou um joinha.`;
+      t = fp('longe', [`🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, sugeriu no grupo da família "uma escala mais justa" para cuidar ${doP(p)}. Quem mora perto visualizou, digitou por um tempo e mandou um joinha.`, `🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, mandou no grupo da família a escala nova para cuidar ${doP(p)}. O próprio nome aparece uma vez, no dia 30 de fevereiro.`, `🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, pediu no grupo da família uma divisão mais justa para cuidar ${doP(p)}. Perguntaram que dia ficava bom. A resposta foi um áudio com muito vento.`]);
     } else if (H) {
       B.bond(H, 1);
       zap(G, [[H, 'Desabafo: tô fazendo quase tudo sozinh' + oP(H) + ' 😮‍💨'], ['me', '❤️ Mando um Pix e passo aí no sábado']]);

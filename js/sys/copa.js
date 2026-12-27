@@ -256,20 +256,24 @@ const letras = (svg, w, h) => {
     d.innerHTML = svg; document.body.appendChild(d); const sv = d.querySelector('svg'), L = []; sv.style.cssText = `display:block;box-sizing:border-box;margin:0;padding:0;border:0;max-width:none;max-height:none;transform:none;width:${w}px;height:${h}px`; const R = sv.getBoundingClientRect(), k = w / R.width;
     for (const x of [...sv.querySelectorAll('text')]) {
       if (!/[0-9A-Za-zÀ-ú]/.test(x.textContent)) continue; const p = x.querySelectorAll('tspan');
-      for (const e of p.length ? p : [x]) { if (!e.textContent) continue; const o = e.getStartPositionOfChar(0), m = e.getScreenCTM(), c = getComputedStyle(e), q = getComputedStyle(x); L.push({ s: e.textContent, x: o.x, y: o.y, m: [m.a * k, m.b * k, m.c * k, m.d * k, (m.e - R.left) * k, (m.f - R.top) * k], f: `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, c: c.fill, o: (+c.fillOpacity || 1) * (+q.opacity || 1) }); }
+      for (const e of p.length ? p : [x]) { if (!e.textContent) continue; const o = e.getStartPositionOfChar(0), m = e.getScreenCTM(), c = getComputedStyle(e), q = getComputedStyle(x); L.push({ s: e.textContent, x: o.x, y: o.y, m: [m.a * k, m.b * k, m.c * k, m.d * k, (m.e - R.left) * k, (m.f - R.top) * k], f: `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, c: c.fill, o: (+c.fillOpacity || 1) * (+q.opacity || 1), b: c.stroke !== 'none' && c.stroke, bw: parseFloat(c.strokeWidth) }); }
       x.setAttribute('data-fora', '1');
     }
     sv.querySelectorAll('[data-fora]').forEach(x => x.remove()); sv.removeAttribute('style'); return [sv.outerHTML.replace(/ xmlns="[^"]*"/, ''), L];
   } catch (e) { return [svg, []]; } finally { d.remove(); }
 };
-const salva = async (svg, w, h, nm) => {
-  try {
+// qualquer desenho do jogo em canvas, com a letra certa (o rótulo também usa)
+B.svgImg = async (svg, w, h) => {
     if (document.fonts && document.fonts.ready) await document.fonts.ready; const [sem, L] = letras(svg, w, h);
     const s = sem.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `), img = new Image(), url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml;charset=utf-8' }));
     await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
-    for (const l of L) { c.setTransform(...l.m); c.font = l.f; c.fillStyle = l.c; c.globalAlpha = l.o; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(l.s, l.x, l.y); }
-    if (await B.mandaImg(cv, nm, 'Meu álbum da Copa. Troco repetida.') === 'baixou') UI().toast('Imagem salva.', '🖼️');
+    for (const l of L) { c.setTransform(...l.m); c.font = l.f; c.fillStyle = l.c; c.globalAlpha = l.o; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; if (l.b) { c.lineJoin = 'round'; c.strokeStyle = l.b; c.lineWidth = l.bw; c.strokeText(l.s, l.x, l.y); } c.fillText(l.s, l.x, l.y); }
+    return cv;
+};
+const salva = async (svg, w, h, nm) => {
+  try {
+    if (await B.mandaImg(await B.svgImg(svg, w, h), nm, 'Meu álbum da Copa. Troco repetida.') === 'baixou') UI().toast('Imagem salva.', '🖼️');
   } catch (e) { UI().toast('Não deu para salvar a imagem. O print funciona.', '📸'); }
 };
 
@@ -447,8 +451,9 @@ B.on('year', G => {
   const E = ed(G, G.year), r = E[E.g].f, br = E.m.c === 'BR' || E.f.c === 'BR';
   if (se.br) fl[r === 'c' ? 'w_copa' : 'quiz_copa_fora'] = G.year; else { fl[r === 'c' ? 'selCopa' : 'selFora'] = G.year; fl[br ? 'w_copa' : 'quiz_copa_fora'] = G.year; }
   const L = linhaRes(G, E);
-  if (r === 'c') { B.stat('hap', 8); if (!S.t1) { S.t1 = 1; B.memory(`Viu ${pais('o', se.k)} ser ${/^os?$|^$/.test(PA[se.k][1]) ? 'campeão' : 'campeã'} do mundo`, '🏆'); } B.log(`${L} ${cena(G, E, r)}`.trim(), 'good'); }
-  else { B.stat('hap', -2); const c = cena(G, E, r); B.log((/^(O álbum|Saiu o álbum|A banca)/.test(c) ? `${c} ${L}` : `${L} ${c}`).trim()); }
+  const eu = B.sys.astro && B.sys.astro.copa ? B.sys.astro.copa(G) : ''; // quem já jogou uma Copa assiste de outro jeito (astro.js)
+  if (r === 'c') { B.stat('hap', 8); if (!S.t1) { S.t1 = 1; B.memory(`Viu ${pais('o', se.k)} ser ${/^os?$|^$/.test(PA[se.k][1]) ? 'campeão' : 'campeã'} do mundo`, '🏆'); } B.log(`${L} ${eu || cena(G, E, r)}`.trim(), 'good'); }
+  else { B.stat('hap', -2); const c = eu || cena(G, E, r); B.log((/^(O álbum|Saiu o álbum|A banca)/.test(c) ? `${c} ${L}` : `${L} ${c}`).trim()); }
   if (f && f.stage === 'pro' && f.tier >= 2 && a >= 18 && !G.prison && Math.random() < 0.6) B.cor({ k: 'kp_nao', p: 1, fn: () => B.freshPick('kp_nao', T.NAO) });
 }, 3.5);
 T.SAIU = ['📒 Saiu o álbum da Copa, e a camisa {n} é você. Na banca, ninguém te reconheceu sem a moldura.', '📒 Você está no álbum da Copa. A sua família comprou quarenta pacotinhos e ainda não tirou você.', '📒 Uma criança te parou na rua para pedir autógrafo em você mesm{o}, em papel, com a camisa {n}.', '📒 O álbum da Copa saiu com o seu rosto na página 1. O porteiro já tem três e perguntou se você quer trocar.'];

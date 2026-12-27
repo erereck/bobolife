@@ -1507,7 +1507,7 @@ B.css(`
 .pz-aut{background:#fffaf0;color:#2b2533;border:2px solid #d9cdb4;border-radius:6px;padding:11px 14px;font-size:14.5px;font-weight:600;line-height:1.4}
 .pz-aut b{font:600 16px var(--f-t)}
 .pz-aut p{margin:7px 0 0;padding-left:10px;border-left:4px solid #ffc83d}
-.pz-lista{background:#8d8a96;color:#fbf7ea;border:3px solid var(--ink);border-radius:16px;padding:13px 16px;margin:4px 0 10px;text-align:left;font:600 17px/1.3 var(--f-t)}
+.pz-lista{background:#696673;color:#fbf7ea;border:3px solid var(--ink);border-radius:16px;padding:13px 16px;margin:4px 0 10px;text-align:left;font:600 17px/1.3 var(--f-t)}
 .pz-lista b{display:block;font-size:14px;color:#ffe08a;margin-bottom:4px}
 .pz-lista div{padding:3px 0;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#ffc83d}
 .pz-lista .n{text-decoration:none}

@@ -536,7 +536,7 @@ troca('k_carnaval_fantasia', [['Abacaxi costurado pela avó', 'Abacaxi costurado
 // dinheiro de criança é de criança: conta de adulto (veterinário, conserto) quem paga é a família
 {
   const m0 = B.money;
-  B.money = d => { const G = B.G; if (d < 0 && G && G.me && G.me.age < 12 && !G.dead) d = -Math.min(-d, Math.max(0, G.money)); return m0(d); };
+  B.money = d => { const G = B.G; if (d < 0 && G && G.me && G.me.age < 18 && !G.dead) d = -Math.min(-d, Math.max(0, G.money)); return m0(d); };
   const e = EV('pt_idoso'), ch = e && e.choices && e.choices[0];
   if (ch && ch.fx) { const f0 = ch.fx; ch.fx = function (G, c) { if (G.me.age >= 14) return f0.apply(this, arguments); c.p.maxAge = (c.p.maxAge || 14) + 2; B.bond(c.p, 10); S('karma', 2); return { t: `Você pediu, e ${pais(G).t} ${pais(G).pl ? 'pagaram' : 'pagou'}: rampinha, caminha macia e remédio na hora certa. Você ficou com o cargo de lembrar a hora.`, c: 'good' }; }; }
 }

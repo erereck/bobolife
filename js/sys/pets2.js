@@ -213,7 +213,7 @@ const FLOPS = [
 const contest = async p => {
   if (tired(p, 'pt_contest', 1)) return { t: `${p.first} já disputou um concurso este ano. O júri precisa se recuperar.`, icon: '🏅' };
   const d = ptd(p), tk = tricks(p);
-  if (!tk.length && d.look < 60) return { t: `${p.first} ainda não está pront${ao(p)} para concursos. Ensine um truque ou capriche no visual.`, icon: '🏅' };
+  if (!tk.length && d.look < 60) return { t: `Por enquanto, ${p.first} não passa da inscrição. Ensine um truque ou capriche no visual.`, icon: '🏅' };
   const list = CONTESTS.filter(c => !c.req || c.req(d));
   const i = await UI().modal({ icon: '🏅', title: 'Concurso de pets', text: `${p.first} sabe ${tk.length} ${tk.length === 1 ? 'truque' : 'truques'}, tem ${d.look}% de visual e ${d.wins} ${d.wins === 1 ? 'troféu' : 'troféus'}. Onde vamos competir?`, choices: list.map(c => ({ t: c.n, sub: c.fee ? 'Inscrição ' + B.fmt(B.price(c.fee)) : 'Grátis' })).concat([{ t: 'Cancelar' }]) });
   if (i == null || i >= list.length) return null;
@@ -572,7 +572,7 @@ B.ev({ id: 'pt_viral', min: 12, max: 100, p: 0.025, setup: need(null, p => p.spe
   text: (G, c) => `Você filmou ${c.p.first} ${({ Cachorro: 'tentando pegar o próprio rabo até cair no sofá', Gato: 'tentando caber numa caixa de sapato três números menor', Papagaio: 'cantando sofrência com mais emoção que o cantor original', Hamster: 'enfiando 14 amendoins na bochecha', Porco: 'correndo de alegria com as orelhas voando', Bode: 'gritando igualzinho a uma pessoa', Coelho: 'dando pulinhos de felicidade no ar' })[c.p.species] || 'fazendo absolutamente nada, com muito carisma'}. O vídeo explodiu: 2 milhões de visualizações em um dia!`,
   choices: [
     { t: (G, c) => `Criar um perfil oficial para ${c.p.first}`, cond: () => B.age() >= 13, fx: (G, c) => { const h = igOpen(c.p, B.rand(20000, 120000)); B.stat('hap', 6); return ok(`Nasceu ${h}, com ${B.short(ptd(c.p).fol)} seguidores em uma semana. Marcas de ração já estão na sua caixa de entrada.`); } },
-    { t: 'Postar no seu perfil e surfar a onda', fx: (G, c) => { if (!G.social) { B.stat('hap', 2); return `Você nem tem Bobogram. Seu primo repostou o vídeo e ficou com toda a fama. ${c.p.first} nem ligou.`; } const g = B.rand(3000, 40000); B.followers(g); B.fame(1); return ok(`Você ganhou ${B.short(g)} seguidores. Todos perguntam por ${c.p.first}, nenhum por você.`); } },
+    { t: 'Postar no seu perfil e surfar a onda', fx: (G, c) => { if (!G.social && !(G.followers >= 1000)) { B.stat('hap', 2); return `Você nem tem Bobogram. Seu primo repostou o vídeo e ficou com toda a fama. ${c.p.first} nem ligou.`; } const g = B.rand(3000, 40000); B.followers(g); B.fame(1); return ok(`Você ganhou ${B.short(g)} seguidores. Todos perguntam por ${c.p.first}, nenhum por você.`); } },
     { t: 'Deixar quieto: fama não é para todo mundo', fx: (G, c) => { B.stat('karma', 1); return `Você não alimentou a fama. ${c.p.first} continua anônim${ao(c.p)}, feliz e cochilando.`; } }
   ] });
 
@@ -646,7 +646,7 @@ B.ev({ id: 'pt_capivara_volta', min: 7, max: 110, p: 0.1, once: false, cond: G =
     if (cp.visits === 2) return `${capiArt(cp, true)} voltou e te reconheceu! Sentou do seu lado ${prev === G.me.age - 1 ? 'como no ano passado' : 'como da última vez'}.`;
     return B.pick([`${capiArt(cp, true)} apareceu de novo, pontual como Copa do Mundo. Vocês dividiram uma tarde de sol.`, `${capiArt(cp, true)} voltou com um passarinho nas costas. Turma completa.`, `Você levou uma melancia para o parque e ${capiArt(cp)} surgiu na hora. Coincidência? Jamais.`, `${capiArt(cp, true)} virou celebridade do bairro e agora tem até placa no parque. Mas sempre senta do seu lado.`, `${capiArt(cp, true)} entrou na lagoa, saiu, sacudiu e te molhou inteir${B.o()}. Amizade é isso.`]);
   } });
-B.ev({ id: 'pt_capivara_familia', min: 8, max: 110, p: 0.25, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.visits >= 3; }, icon: '🦫', dx: 'Filhotes de capivara', title: 'A família cresceu',
+B.ev({ id: 'pt_capivara_familia', min: 8, max: 110, p: 0.25, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.visits >= 3; }, icon: '🦫', dx: 'A família da lagoa', title: 'A família cresceu',
   text: G => `${capiArt(G.petlife.capi, true)} apareceu com quatro capivarinhas enfileiradas atrás. O parque parou para ver.`,
   choices: [
     { t: 'Fazer um abaixo-assinado para proteger a lagoa', fx: G => { B.stat('karma', 6); B.stat('hap', 5); B.memory('Ajudou a proteger a lagoa das capivaras', '🌿'); return ok(`Mil assinaturas depois, a prefeitura transformou a lagoa em área protegida. ${capiArt(G.petlife.capi, true)} aprovou com um bocejo.`); } },

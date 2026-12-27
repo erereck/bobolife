@@ -1390,9 +1390,10 @@ const DERROTA = [
 ];
 const obraInd = G => cn(G).w.filter(w => (w[F_] & F.ind) && w[Q_] >= 0).sort((a, b) => b[Y_] - a[Y_])[0];
 const rivaisOuro = (G, w) => { const c = cn(G), g = w[P_] === 'D' ? null : G.me.g; while (c.el.filter((e, i) => (!g || e[1] === g) && coVivo(G, i)).length < 2 && c.el.length < 14) novoColega(G, g || 'f', B.clamp(age() + rnd(-8, 12), 20, 70)); return c.el.map((e, i) => i).filter(i => (!g || c.el[i][1] === g) && coVivo(G, i)).sort((a, b) => (CZ.semente('g' + G.year + a)()) - (CZ.semente('g' + G.year + b)())).slice(0, 2); };
+const GALA = ['O carro chega às oito.', 'O convite pede “traje de noite”, e a festa começa às quatro da tarde.', 'O carro chega às oito e já está te esperando desde as seis.', 'Puseram você na terceira fila, atrás de um penteado.', 'Pediram para você treinar a cara de quem perde. Vão filmar as duas.', 'O discurso está no bolso desde a outra vez. Você só trocou o título.', 'A sua cadeira fica do lado da saída, e ninguém quis explicar por quê.'];
 B.ev({ id: 'cn_gala', p: 0, once: false, icon: '🏆', cond: () => false, title: 'Troféu Bobo de Ouro',
   setup: G => { const w = tem(G) && G.career.act && obraInd(G); if (!w || G.year - w[Y_] > 1) return null; cn(G).gl = G.year; const p = B.partner() || mae(G); return { s: w[S_], h: w[H_], r: rivaisOuro(G, w), pid: p ? p.id : 0 }; },
-  text: (G, c) => { const w = achaObra(G, c); if (!w) return ''; const l = (c.r || []).map(i => coN(G, i)); return `Você concorre a ${catOuro(G, w)} por “${tit(G, w)}”.${l.length ? ` Do outro lado: ${l.join(' e ')}.` : ''} O carro chega às oito. Com que roupa?`; },
+  text: (G, c) => { const w = achaObra(G, c); if (!w) return ''; const l = (c.r || []).map(i => coN(G, i)); const n = G.career.act.awards || 0; return `Você concorre a ${catOuro(G, w)} por “${tit(G, w)}”.${l.length ? ` Do outro lado: ${l.join(' e ')}.` : ''} ${GALA[(G.year + n * 3) % GALA.length]} Com que roupa?`; },
   choices: ROUPA.map((r, k) => ({ t: () => gx(r[0], B.G.me.g), sub: r[1], fx: (G, c) => noite(G, c, k) })).concat([{ t: 'Ver pela TV, de meia', sub: 'e se ganhar?', fx: (G, c) => noite(G, c, 3) }]) });
 const noite = async (G, c, k) => {
   await 0; // solta o popup antes de abrir o do envelope

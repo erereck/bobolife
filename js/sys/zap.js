@@ -12,7 +12,7 @@ const LIM = 3;     // respostas rápidas por conversa por ano
 // CSS
 // =====================================================================
 B.css(`
-.zap-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;padding:12px 16px;border-radius:var(--r);background:var(--teal);color:#fff}
+.zap-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;padding:12px 16px;border-radius:var(--r);background:#0f8277;color:#fff}
 .zap-hd b{font:700 24px/1 var(--f-t);letter-spacing:-.5px}
 .zap-hd b span{color:var(--sun)}
 .zap-hd small{font-size:12px;font-weight:800;text-align:right;line-height:1.3;opacity:.92}
@@ -29,12 +29,12 @@ B.css(`
 .zap-me .zap-b{border-radius:13px 4px 13px 13px;background:light-dark(#dcf8c6,#1e4a38);border-color:light-dark(#c3e8a8,#2b5f49)}
 .zap-cont .zap-b{border-radius:13px}
 .zap-n{display:block;font-size:12.5px;font-weight:800;line-height:1.25;margin-bottom:1px}
-.zap-t{float:right;margin:5px 0 -2px 10px;font-size:10.5px;font-weight:700;color:var(--tx2);white-space:nowrap}
+.zap-t{float:right;margin:5px 0 -2px 10px;font-size:11px;font-weight:700;color:var(--tx2);white-space:nowrap}
 .zap-t i{font-style:normal;color:#34b7f1}
 .zap-fw{display:block;font-size:12px;font-style:italic;color:var(--tx2)}
 .zap-del{font-style:italic;color:var(--tx2)}
 .zap-au{display:flex;align-items:center;gap:8px;min-width:180px;padding:2px 0}
-.zap-play{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:12px}
+.zap-play{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0f8277;color:#fff;font-size:12px}
 .zap-wave{flex:1;display:flex;align-items:center;gap:2px;height:22px;color:var(--tx2)}
 .zap-wave i{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.75}
 .zap-dur{font-size:12px;font-weight:800;color:var(--tx2)}
@@ -45,13 +45,13 @@ B.css(`
 .zap-ph{display:grid;place-items:center;width:210px;max-width:100%;height:128px;margin:2px 0 4px;border-radius:9px;font-size:54px;background:linear-gradient(135deg,var(--sun),var(--tom))}
 .zap-lk{display:block;margin:2px 0 3px;padding:6px 9px;border-radius:8px;border-left:3px solid var(--teal);background:var(--bg2)}
 .zap-lk b{display:block;font-size:13.5px}
-.zap-lk small{display:block;font-size:12px;font-weight:700;color:var(--teal);text-decoration:underline}
+.zap-lk small{display:block;font-size:12px;font-weight:700;color:light-dark(#0b6f66,#4fd0c5);text-decoration:underline}
 .zap-rp{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 2px}
 .zap-r{min-height:40px;padding:7px 14px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--tx);font:600 14.5px var(--f-t);transition:transform .08s}
 .zap-r:hover{border-color:var(--teal)}
 .zap-r:active{transform:scale(.96)}
 .zap-r.zap-out{color:var(--bad)}
-.zap-r.zap-back{background:var(--teal);border-color:var(--teal);color:#fff}
+.zap-r.zap-back{background:#0f8277;border-color:#0f8277;color:#fff}
 .zap-r[disabled]{opacity:.45;pointer-events:none}
 .zap-lim{text-align:center;font-size:12px;font-weight:700;color:var(--tx2);margin:6px 0 0}
 .zap-c0{color:light-dark(#c2410c,#fdba74)}.zap-c1{color:light-dark(#0f766e,#5eead4)}.zap-c2{color:light-dark(#7c3aed,#c4b5fd)}.zap-c3{color:light-dark(#be185d,#f9a8d4)}
@@ -1410,10 +1410,10 @@ const secRisk = S => {
 const famOn = S => S.c.fam && !S.c.fam.left;
 const URG = [
   { ok: S => famOn(S) && B.npcs('mae').length, mk: () => { const p = B.npcs('mae')[0]; return { text: 'Sua mãe te mandou: “ME LIGA AGORA” 😱', choices: [
-    { t: 'Ligar na hora 😰', fx: () => { B.bond(p, 3); B.stat('hap', -1); return { t: B.freshPick('zp_mae1', ['Você ligou com o coração na boca. Era só pra perguntar a senha do Bobflix.', 'Você ligou em dois segundos. Ela tinha achado uma blusa sua e queria saber se podia virar pano de chão.', 'Você ligou tremendo. Era para contar que a vizinha do 12 voltou com o marido. De novo.', 'Você ligou de dentro do banheiro. Ela atendeu com calma: "Só queria ouvir a sua voz. Já almoçou?"']) }; } },
+    { t: 'Ligar na hora 😰', fx: () => { B.bond(p, 3); B.stat('hap', -1); return { t: B.freshPick('zp_mae1', ['Você ligou com o coração na boca. Era só pra perguntar a senha do Bobflix.', 'Você ligou em dois segundos. Ela tinha achado uma blusa sua e queria saber se podia virar pano de chão.', 'Você ligou tremendo. Era para contar que a vizinha do 12 voltou com o marido. De novo.', 'Você ligou de dentro do banheiro. Ela atendeu com calma: "Só queria ouvir a sua voz. Já almoçou?"' + (B.moraCom(p) ? ' Ela estava na cozinha.' : '')]) }; } },
     { t: 'Responder “o que houve??”', fx: () => { B.stat('hap', -2); return { t: B.freshPick('zp_mae2', ['Ela respondeu 40 minutos depois: “nada não, já resolvi”. Você envelheceu uns 3 anos.', 'Ela mandou um áudio de um segundo, com barulho de panela. Nunca mais tocou no assunto.', '“Era pra ver se você tava vivo.” Você estava. Ela mandou um joinha.'.replace('vivo', B.g('vivo', 'viva'))]) }; } }] }; } },
   { ok: S => famOn(S) && B.npcs('pai').some(p => !p.away), mk: () => { const p = B.npcs('pai').find(x => !x.away); return { text: `Seu pai mandou: “URGENTE ${B.g('FILHO', 'FILHA')}”`, choices: [
-    { t: 'Ligar correndo 📞', fx: () => { B.bond(p, 3); return { t: B.freshPick('zp_pai1', ['Ele queria saber como aumenta a letra do celular. A letra já estava no tamanho máximo.', 'Ele tinha achado um parafuso no chão da garagem e queria saber se era seu. Vocês ficaram meia hora tentando descobrir de onde caiu.', 'Era para avisar que ia chover aí. Ele acompanha a previsão da sua cidade todo dia, e nunca tinha contado.']) }; } },
+    { t: 'Ligar correndo 📞', fx: () => { B.bond(p, 3); return { t: B.freshPick('zp_pai1', ['Ele queria saber como aumenta a letra do celular. A letra já estava no tamanho máximo.', 'Ele tinha achado um parafuso no chão da garagem e queria saber se era seu. Vocês ficaram meia hora tentando descobrir de onde caiu.', B.moraCom(p) ? 'Era para avisar que ia chover. Ele estava na janela da sala. Você estava no quarto ao lado.' : 'Era para avisar que ia chover aí. Ele acompanha a previsão da sua cidade todo dia, e nunca tinha contado.']) }; } },
     { t: 'Mandar um áudio', fx: () => { B.bond(p, 1); return { t: B.freshPick('zp_pai2', ['Ele respondeu com um áudio de 9 minutos. Você ainda não ouviu. Nunca vai ouvir.', 'Ele respondeu com uma foto do próprio queixo e a palavra “ok”. Devia estar tudo resolvido.', 'Ele respondeu “já consegui”. No dia seguinte você soube o que era: a TV da sala, desmontada na mesa.']) }; } }] }; } },
   { ok: S => famOn(S) && B.npcs('avo').length, mk: () => { const p = B.pick(B.npcs('avo')); const f = p.g === 'f'; return { text: `${f ? 'Sua avó' : 'Seu avô'} mandou 27 mensagens seguidas: “???????”`, choices: [
     { t: `Ligar pra ${f ? 'ela' : 'ele'} ☎️`, fx: () => { B.bond(p, 4); B.stat('karma', 1); return { t: B.freshPick('zp_vo1', [`${f ? 'Ela' : 'Ele'} tinha mandado uma foto do dedo sem querer e queria saber se “apagou pra todo mundo”. Vocês conversaram por uma hora.`, `${f ? 'Ela' : 'Ele'} tinha sentado em cima do celular. Já que você ligou, contou a semana inteira, incluindo o preço do tomate.`, `${f ? 'Ela' : 'Ele'} queria saber se dava para mandar bolo pelo ZapZap. Vocês combinaram de resolver pessoalmente, no domingo.`]), c: 'good' }; } },

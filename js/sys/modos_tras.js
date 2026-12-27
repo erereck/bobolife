@@ -160,7 +160,7 @@ B.css(`
 .qt-p span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#ffffff14;position:relative;filter:grayscale(1);opacity:.75}
 .qt-p span::after{content:"?";position:absolute;right:-3px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#fff;color:#1e1b2e;font:700 12px/17px var(--f-t);text-align:center}
 .qt-p span.ok{filter:none;opacity:1;background:#ffc83d}
-.qt-p span.ok::after{content:"✓";background:#2ec27e;color:#fff}
+.qt-p span.ok::after{content:"✓";background:#168050;color:#fff}
 .qt-c{position:relative;margin:4px 12px 0;border-radius:20px;overflow:hidden;aspect-ratio:320/200;flex:none;background:#333}
 .qt-c>svg{position:absolute;inset:0;display:block;width:100%;height:100%}
 .qt-c .g{position:absolute}

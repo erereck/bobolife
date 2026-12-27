@@ -184,7 +184,7 @@ const zapNome = (G, nome, quem) => {
 const ORI = { escola: 'do colégio', facul: 'da faculdade', trampo: 'do trabalho', bairro: 'do bairro', real: 'do colégio real', legado: 'de longa data' };
 const candidatos = G => {
   const a = G.me.age, teen = a < 18;
-  return B.friends().filter(p => p.alive && !p.away && !p.snTurma && p.age >= 13 && (teen ? (p.age <= 19 && Math.abs(p.age - a) <= 3) : (p.age >= a - 7 && p.age <= a + 9)));
+  return B.friends().filter(p => p.alive && !p.away && !p.snTurma && !p.mudou && p.age >= 13 && (teen ? (p.age <= 19 && Math.abs(p.age - a) <= 3) : (p.age >= a - 7 && p.age <= a + 9)));
 };
 const formar = (G, modo) => {
   const s = st(G), a = G.me.age, teen = a < 18;

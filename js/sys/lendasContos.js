@@ -199,7 +199,7 @@ L({
       ['Negar', () => F('“Terça-feira, quatro da tarde”, completou ele. O bar olhou para você. O gato, que nem era do bar, também.')],
       ['Comprar o silêncio com girassol', () => F('O papagaio comeu o girassol devagar e mudou de assunto. Toda vez que você passa na porta, ele grita “BONITO VASO” e pisca.')]
     ])],
-    ['Apostar um almoço contra ele', () => F('Você perguntou de um jogo de 1962. Ele recitou os onze de cada lado, o juiz e o que o juiz tinha comido antes. Você pagou o almoço. Ele pediu pastel.')]
+    ['Desafiar a memória dele', () => F('Você perguntou de um jogo de 1962. Ele recitou os onze de cada lado, o juiz e o que o juiz tinha comido antes. Era pastel. Depois disso, ele só aceitou conversar com um na mão de alguém.')]
   ],
   d: 'Nunca errou um resultado. Todos os jogos já tinham acabado.', obj: ['🦜', 'uma pena verde que sabe o placar de 1987'],
   onde: 'Em bar antigo, de preferência com gaiola aberta e televisão ligada.'

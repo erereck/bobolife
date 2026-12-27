@@ -42,6 +42,8 @@ const club = FT.club = id => {
     const x = D.FORA[id]; c = { id, n: x[0], s: x[1], i: x[2], a: x[3], b: x[4], k: x[5], ci: x[6], cs: [x[6]], st: 'Arena ' + x[1], t: x[7], rv: x[8] };
   } else if (/^[A-Z]{2}\d$/.test(id || '') && D.LOCAL[id.slice(0, 2)]) {
     const x = D.LOCAL[id.slice(0, 2)][+id[2]]; if (x) c = { id, n: x[1], s: x[2], i: x[3], a: x[4], b: x[5], k: id.slice(0, 2), ci: x[6], cs: [x[6]], st: 'Estádio de ' + x[6], t: x[0], rv: '' };
+  } else if (/^[ezs]:/.test(id || '')) {   // sub-13, várzea e seleção de quem treina (js/sys/treinador.js)
+    const n = id.slice(2), sl = id[0] === 's', e = id[0] === 'e', br = n === 'BR'; c = sl ? { id, n: 'Selecionado Nacional', s: 'Selecionado', i: (B.COUNTRIES[n] || {}).flag || '🏳️', a: br ? '#ffd23f' : '#2455b5', b: br ? '#1f8a4c' : '#ffffff', k: n, ci: '', cs: [], st: 'Estádio Nacional', t: 5, rv: '' } : { id, n, s: n, i: e ? '🧒' : '🥅', a: e ? '#f07f2c' : '#1f8a4c', b: '#ffffff', k: '', ci: '', cs: [], st: e ? 'campinho' : 'campo de terra', t: e ? -2 : -1, rv: '' };
   } else if (/^c:/.test(id || '')) {
     const n = id.slice(2); c = { id, n: 'Unidos de ' + n, s: 'Unidos de ' + n, i: '🏟️', a: '#66758c', b: '#ffffff', k: '', ci: n, cs: [n], st: 'Estádio Municipal', t: 1, rv: '' };
   } else if (/^v:/.test(id || '')) {   // clube de save antigo que não existe mais no registro
@@ -60,6 +62,7 @@ const idDe = nome => {
 const divDe = (G, id) => {
   const S = G.ft || {}, c = club(id);
   if (S.dv && S.dv[id] != null) return S.dv[id];
+  if (G.td && G.td.dv && G.td.dv[id] != null) return G.td.dv[id];
   if (id === meuTime(G) && G.tc && DIV[G.tc.d] != null) return DIV[G.tc.d];
   return c.t;
 };
@@ -1100,7 +1103,8 @@ const aceita2 = async (G, S, v) => {
   return { t: `Você assumiu o ${c.s}.${my ? ' A primeira coisa que fez foi sentar na arquibancada vazia, no lugar de antigamente.' : ` No ${de}, deixaram a sua cadeira virada para a parede.`}${via}`, icon: c.i, c: 'good big' };
 };
 const novaJoia = (G, S, v) => { const gg = CH(0.5) ? 'f' : 'm'; v.jo = { n: nomeL(gg, G.country), g: gg, a: R(9, 12), p: R(28, 45) }; };
-const SAL2 = { tec: [90e3, 220e3, 700e3, 2e6, 5e6] };
+const SAL2 = { tec: [90e3, 220e3, 700e3, 2e6, 5e6, 6e6] };
+const nomeT = t => t === 5 ? 'Seleção' : t >= 3 ? SP.TIERS[t].n : ['terceira divisão', 'segunda divisão', 'primeira divisão'][t] || (t === -1 ? 'várzea' : 'sub-13');
 const cena2 = async (G, S, v) => {
   const X = ctx(G); X.v2 = v; X.v.jo = v.jo; X.v.bor = v.bor;
   if (v.k === 'tec') { X.v.D = S.dez ? S.dez.n : 'Tonico'; X.v.A = X.ami ? X.ami.first : X.v.A; }
@@ -1149,7 +1153,7 @@ const joga2 = async (G, S) => {
   if (v.k === 'com') { if (!v.i) { await cena2(G, S, v); v.i = 1; return null; } await palpitar(G, S, v); v.i = 0; v.y = G.year; return null; }
   await cena2(G, S, v); v.y = G.year; return null;
 };
-const fim2 = (G, S, t, icon) => { const v = S.v2; if (!v) return; S.v2f = { k: v.k, a: v.y0, b: G.year, n: v.nom || '', tit: v.tit || 0 }; if (!S.fig.some(x => x[0] === 'v2')) cola(G, S, 'v2'); if (/^Técnic|^Comentarista de futebol|^Don[oa] da Escolinha/.test(G.career.special || '')) G.career.special = null; S.v2 = null; if (t) { B.log(t); B.memory({ tec: 'Largou a prancheta', com: 'Desligou o microfone', esc: `Passou a ${v.nom} adiante` }[v.k], icon || '👋'); } };
+const fim2 = (G, S, t, icon) => { const v = S.v2; if (!v) return; if (v.k === 'tec' && G.td) G.td.o = null; S.v2f = { k: v.k, a: v.y0, b: G.year, n: v.nom || '', tit: v.tit || 0 }; if (!S.fig.some(x => x[0] === 'v2')) cola(G, S, 'v2'); if (/^Técnic|^Comentarista de futebol|^Don[oa] da Escolinha/.test(G.career.special || '')) G.career.special = null; S.v2 = null; if (t) { B.log(t); B.memory({ tec: 'Largou a prancheta', com: 'Desligou o microfone', esc: `Passou a ${v.nom} adiante` }[v.k], icon || '👋'); } };
 B.on('year', G => {
   const S = G.ft, v = S && S.v2; if (!v || G.dead) return; const a = G.me.age;
   if (longe(G)) { fim2(G, S, { tec: 'O clube arranjou outro treinador antes de você terminar de explicar.', com: 'A emissora pôs um cactus na sua cadeira. A audiência se manteve.', esc: `A ${v.nom} ficou com os pais das crianças, que se revezam no apito.` }[v.k]); return; }
@@ -1186,7 +1190,9 @@ B.on('year', G => {
   }
   if (S.v2) { especial2(G, S, S.v2); if (S.v2.an >= 3) cola(G, S, 'v2'); }
 }, 78);
-if (SP.FULL && !SP.FULL.some(x => x.k === 'ftec')) SP.FULL.push({ k: 'ftec', n: 'o cargo de treinador', on: G => !!(G.ft && G.ft.v2 && G.ft.v2.k === 'tec' && G.ft.v2.cid) });
+if (SP.FULL && !SP.FULL.some(x => x.k === 'ftec')) SP.FULL.push({ k: 'ftec', n: 'o cargo de treinador', on: G => !!((G.ft && G.ft.v2 && G.ft.v2.k === 'tec' && G.ft.v2.cid) || (G.td && G.td.v && G.td.v.cid && G.td.v.t >= 0)) });
+// o que a beira do campo (js/sys/treinador.js) usa daqui: a carreira de quem jogou continua em G.ft.v2, com as mesmas regras
+FT.tec = { est: st, comeca2, tecClube, convite2, aceita2, especial2, fim2, doPais, divDe, podeFora, longe, cola, nk, fbOf, patria, nomeT, SAL: SAL2.tec };
 const endFor0 = SP.endFor;
 SP.endFor = (G, what) => { const f = fbOf(G), era = f && f.stage === 'pro' && (!what || what.includes('fb')), r = endFor0(G, what); try { const S = G.ft; if (era && S && S.pos) { if (S.cl) registraSaida(G, S, 'livre'); S.fim = G.year; S.pr = []; S.s = null; S.les = null; cola(G, S, 'des', G.year); } if (S && S.v2 && (!what || what.includes('fb')) && S.v2.k === 'tec') fim2(G, S, `O ${S.v2.cid ? club(S.v2.cid).s : 'clube'} agradeceu os serviços e pediu a prancheta de volta.`); } catch (e) { console.error('ft endFor', e); } return r; };
 
@@ -1223,9 +1229,10 @@ const it2 = (G, S) => {
   const v = S.v2, L = []; if (!v) return L; const N = V2N[v.k];
   if (v.k === 'tec') {
     L.push({ h: `📋 ${g('Técnico', 'Técnica')}${v.cid ? ' do ' + club(v.cid).s : ' sem clube'}` });
-    L.push({ html: `<div class="ft-bx">${bar('🏅 Prestígio', v.pr, 'var(--sun)', humor(v.pr, ['ninguém liga', 'promessa', 'respeito', 'renome', 'estátua']))}${v.cid ? bar('👥 Grupo', v.gr, 'var(--teal)', humor(v.gr, ['rachado', 'desconfiado', 'unido', 'fechado', 'uma família'])) : ''}<p class="ft-m">${v.cid ? `${v.tit ? `${pl(v.tit, 'título', 'títulos')} como ${g('técnico', 'técnica')}` : 'Nenhuma taça ainda'}. ${v.t >= 3 ? SP.TIERS[v.t].n : ['Terceira', 'Segunda', 'Primeira'][v.t] + ' divisão'}.` : 'O telefone deve tocar no ano que vem. Ou no outro.'}</p></div>` });
-    if (v.cid) L.push(v.y === G.year ? { note: 'O campeonato deste ano acabou. A diretoria está "avaliando o cenário".' } : { icon: v.i ? '⏱️' : '🗣️', t: v.i ? 'Reta final do campeonato' : 'Resolver o vestiário', s: `Decisão ${v.i + 1} de 2`, hot: true, fn: act(() => joga2(G, S)) });
-    if (v.cid && v.cv && !v.i) { const k = club(v.cv.c); L.push({ icon: k.i, t: `O ${k.s} quer você`, s: `${v.cv.t >= 3 ? SP.TIERS[v.cv.t].n : ['terceira divisão', 'segunda divisão', 'primeira divisão'][v.cv.t]} · ${B.fmt(B.price(SAL2.tec[v.cv.t]))}/ano`, go: true, fn: act(() => aceita2(G, S, v)) }); }
+    L.push({ html: `<div class="ft-bx">${bar('🏅 Prestígio', v.pr, 'var(--sun)', humor(v.pr, ['ninguém liga', 'promessa', 'respeito', 'renome', 'estátua']))}${v.cid ? bar('👥 Grupo', v.gr, 'var(--teal)', humor(v.gr, ['rachado', 'desconfiado', 'unido', 'fechado', 'uma família'])) : ''}<p class="ft-m">${v.cid ? `${v.tit ? `${pl(v.tit, 'título', 'títulos')} como ${g('técnico', 'técnica')}` : 'Nenhuma taça ainda'}. ${cap1(nomeT(v.t))}.` : 'O telefone deve tocar no ano que vem. Ou no outro.'}</p></div>` });
+    const TD = B.sys.treinador && B.sys.treinador.item ? B.sys.treinador : null, it = TD && (!v.i || TD.aberta(G)) ? TD.item(G) : null; if (it) L.push(it);
+    if (v.cid && !(TD && TD.aberta(G))) L.push(v.y === G.year ? { note: 'O campeonato deste ano acabou. A diretoria está "avaliando o cenário".' } : { icon: v.i ? '⏱️' : '🗣️', t: v.i ? 'Reta final do campeonato' : 'Resolver o vestiário', s: `Decisão ${v.i + 1} de 2${it ? ' · o jeito curto' : ''}`, hot: !it, fn: act(() => joga2(G, S)) });
+    if (v.cid && v.cv && !v.i) { const k = club(v.cv.c); L.push({ icon: k.i, t: `O ${k.s} quer você`, s: `${nomeT(v.cv.t)} · ${B.fmt(B.price(SAL2.tec[v.cv.t]))}/ano`, go: true, fn: act(() => (TD && TD.aceita ? TD.aceita(G) : aceita2(G, S, v))) }); }
   } else if (v.k === 'com') {
     L.push({ h: '🎙️ Comentarista' }, { html: `<div class="ft-bx">${bar('📺 Audiência', v.au, 'var(--plum)', humor(v.au, ['só a família', 'morna', 'boa', 'alta', 'para o país']))}<p class="ft-m">${v.bor ? `Bordão: "${esc(v.bor)}" · ` : ''}${v.ac ? pl(v.ac, 'palpite certo', 'palpites certos') : 'Nenhum palpite certo, por enquanto'}</p></div>` });
     L.push(v.y === G.year ? { note: v.pal ? `Palpite gravado: ${club(v.pal.c).s}. No ano que vem, a verdade.` : 'O programa voltou ano que vem.' } : { icon: v.i ? '🔮' : '🔴', t: v.i ? 'Dar o palpite do ano' : 'Entrar no ar', s: v.i ? 'vão guardar o vídeo' : 'ao vivo, sem corte', hot: true, fn: act(() => joga2(G, S)) });
@@ -1233,7 +1240,7 @@ const it2 = (G, S) => {
     L.push({ h: `⚽ ${v.nom}` }, { html: `<div class="ft-bx">${bar('🌟 Fama', v.nm, 'var(--sun)', humor(v.nm, ['só na rua', 'no bairro', 'na cidade', 'no estado', 'no país']))}<p class="ft-m">${v.al} alunos${v.jo ? `. De olho em <b>${esc(v.jo.n)}</b>, ${B.anos(v.jo.a)}` : ''}.${v.fo && v.fo.length ? ` Saíram daqui: ${esc(v.fo.map(x => x[0] + (x[1] ? ` (${x[1]})` : '')).join(', '))}.` : ''}</p>${v.jo ? bar('💎 ' + esc(v.jo.n), v.jo.p, 'var(--teal)', humor(v.jo.p, ['tímida|tímido', 'leva jeito', 'promessa', 'talento', 'fenômeno']).split('|')[v.jo.g === 'f' || v.jo.p >= 20 ? 0 : 1]) : ''}</div>` });
     L.push(v.y === G.year ? { note: 'Treino encerrado. Os coletes estão de molho.' } : { icon: '🧒', t: 'Dia de treino', s: 'as crianças já chegaram', hot: true, fn: act(() => joga2(G, S)) });
   }
-  L.push({ icon: '👋', t: { tec: 'Largar a prancheta', com: 'Desligar o microfone', esc: 'Passar a escolinha adiante' }[v.k], fn: act(async () => { if (!await UI().confirm('Parar por aqui?', 'Você pode escolher outra vida no futebol depois.', 'Parar', 'Continuar')) return null; const n = { tec: 'Você deixou a prancheta em cima do banco de reservas, virada para baixo.', com: 'Você tirou o fone, deu boa-noite e esqueceu o paletó.', esc: `Você entregou as chaves da ${S.v2.nom}. A bola murcha ficou com você.` }[v.k]; fim2(G, S); B.memory({ tec: 'Largou a prancheta', com: 'Desligou o microfone', esc: 'Passou a escolinha adiante' }[v.k], '👋'); return { t: n, icon: '👋' }; }) });
+  L.push({ icon: '👋', t: { tec: 'Largar a prancheta', com: 'Desligar o microfone', esc: 'Passar a escolinha adiante' }[v.k], fn: act(async () => { if (!await UI().confirm('Parar por aqui?', 'Você pode escolher outra vida no futebol depois.', 'Parar', 'Continuar')) return null; const n = { tec: 'Você deixou a prancheta em cima do banco de reservas, virada para baixo.', com: 'Você tirou o fone, deu boa-noite e esqueceu o paletó.', esc: `Você entregou as chaves da ${S.v2.nom}. A bola murcha ficou com você.` }[v.k], TD = B.sys.treinador; if (v.k === 'tec' && TD && TD.fim) TD.fim(G); else fim2(G, S); B.memory({ tec: 'Largou a prancheta', com: 'Desligou o microfone', esc: 'Passou a escolinha adiante' }[v.k], '👋'); return { t: n, icon: '👋' }; }) });
   return L;
 };
 SP.viewFb = () => {
@@ -1322,14 +1329,14 @@ SP.items = () => {
 // =====================================================================
 B.ev({ id: 'ft_proposta', p: 0, once: false, min: 16, max: 42, cond: G => { const f = fbOf(G); return !!f && f.stage === 'pro' && !!G.ft && !!(G.ft.pr || []).length && !longe(G); }, icon: '📞', title: 'Proposta na mesa',
   setup: G => { const S = st(G), f = fbOf(G), p = S.pr.find(x => x.tp === 'cor') || S.pr.find(x => x.t > f.tier) || S.pr[0]; return p ? { id: p.c, n: club(p.c).s, sal: B.price(p.sal), de: club(S.cid).s, tp: p.tp, dv: p.t >= 3 ? SP.TIERS[p.t].n : club(p.c).k === 'BR' ? SP.TIERS[p.t].n : 'primeira divisão', ci: club(p.c).ci } : null; },
-  text: (G, c) => `${c.tp === 'cor' ? `É o ${c.n}, o time da sua infância.` : `O ${c.n} (${c.dv}${c.ci ? ', ' + c.ci : ''}) quer você.`} Oferecem ${B.fmt(c.sal)} por ano. ${PK(PORQ[c.tp] || PORQ.sobe)}`,
+  text: (G, c) => `${c.tp === 'cor' ? `O ${c.n} ligou.` : `O ${c.n} (${c.dv}${c.ci ? ', ' + c.ci : ''}) quer você.`} Oferecem ${B.fmt(c.sal)} por ano. ${PK(PORQ[c.tp] || PORQ.sobe)}`,
   choices: [
     { t: 'Assinar', fx: async (G, c) => { const S = st(G), f = fbOf(G), p = S.pr.find(x => x.c === c.id); if (!p || f.stage !== 'pro') return 'Quando você ligou de volta, a vaga já tinha dono.'; return assina(G, S, f, p); } },
     { t: (G, c) => `Ficar no ${c.de}`, sub: 'a torcida vai saber', fx: (G, c) => { const S = st(G), f = fbOf(G), p = S.pr.find(x => x.c === c.id); return p ? recusa(G, S, f, p) : 'Você ficou.'; } },
     { t: 'Ver com calma na tela do futebol', cls: 'soft' }
   ] });
 B.ev({ id: 'ft_copa', p: 0, once: false, min: 18, max: 45, cond: G => { const f = fbOf(G); return !!f && f.stage === 'pro' && f.called === G.year && G.year % 4 === 2 && SP.copaRes(G) == null && !longe(G); }, icon: '🌍', title: 'Você está na Copa',
-  text: G => { const se = SP.selecao(G); return `Leram vinte e seis nomes, e um deles era o seu. ${se.flag} A ${se.n} passou da primeira fase e agora é mata-mata: quatro jogos separam você da taça.`; },
+  text: G => { const se = SP.selecao(G); return `${['Leram vinte e seis nomes, e um deles era o seu.', 'O seu nome saiu na lista, entre dois que você sempre confunde.', 'Leram a lista bem devagar, e você parou de mastigar no seu nome.', 'Você está na lista. A mala já estava pronta desde março, por superstição.', 'A lista vazou de manhã, com o seu nome escrito errado. À noite, saiu certo.'][Math.floor(G.year / 4) % 5]} ${se.flag} A ${se.n} passou da primeira fase e agora é mata-mata: quatro jogos separam você da taça.`; },
   choices: [
     { t: 'Entrar em campo', cls: 'primary', sub: 'quatro decisões, uma por jogo', fx: async G => { await null; const r = await copaJoga(G); if (r && r.confetti && UI().confetti) UI().confetti(); return r || 'A Copa já tinha acabado.'; } },
     { t: 'Deixar acontecer', sub: 'o resultado sai sozinho', fx: G => copaAuto(G) || 'A Copa já tinha acabado.' }

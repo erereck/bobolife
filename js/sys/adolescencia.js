@@ -95,7 +95,7 @@ const COD = IG.COD = {
     ad: 'Numa festa chata, aos {id} anos, você disse em voz alta que a sua avó tinha ligado. {a} já estava de casaco na mão.',
     ca: 'No meio da noite, {a} avisou que a avó tinha ligado. A avó {de a} morreu faz tempo. Vocês saíram da própria festa para comer cachorro-quente em roupa de gala.',
     lu: 'Velório {de p}, uma hora de conversa sobre doença. {a} encostou em você: “Minha avó ligou.” Vocês saíram e riram até passar mal, que era o que {p} teria feito.' },
-  ovo: { n: 'o 🥚', t: 'Mandar só um ovo no grupo: 🥚', s: 'todo mundo {nlu} em dez minutos', r: '{b} perguntou por que um ovo. Faltou resposta, e por isso ficou.',
+  ovo: { n: 'o ovo', t: 'Mandar só um ovo no grupo: 🥚', s: 'todo mundo {nlu} em dez minutos', r: '{b} perguntou por que um ovo. Faltou resposta, e por isso ficou.',
     ad: '{a} mandou um 🥚 no grupo às seis da manhã. Você foi. Era para mostrar um filhote de gato. Valeu a viagem.',
     ca: 'De presente, a turma mandou uma caixa com doze ovos e nenhum bilhete. Você quase chorou. {par} quase devolveu.',
     lu: 'No dia em que {p} partiu, {a} mandou um 🥚 no grupo. Só isso. Em uma hora a turma estava {nlu}.' },
@@ -190,7 +190,7 @@ const cabe = (s, c, ks = ['a', 'b', 'c']) => ks.every(k => !usa(s, k) || daTurma
 const podeFormar = G => vivo(G) && !(G.am && G.am.nm) && !palacio(G) && id(G) >= 12 && id(G) <= 14;
 const elenco = G => {
   const a = id(G), trio = G.es && Array.isArray(G.es.trio) ? G.es.trio : [];
-  const L = B.friends().filter(p => p.alive && !p.away && !p.snTurma && Math.abs(p.age - a) <= 2)
+  const L = B.friends().filter(p => p.alive && !p.away && !p.snTurma && !p.mudou && Math.abs(p.age - a) <= 2)
     .sort((x, y) => ((trio.includes(y.id) ? 40 : 0) + (y.rel === 'melhoramigo' ? 30 : 0) + (y.bond || 0)) - ((trio.includes(x.id) ? 40 : 0) + (x.rel === 'melhoramigo' ? 30 : 0) + (x.bond || 0)));
   const ps = [], nomes = new Set([G.me.first]), quer = B.pickW([3, 4], x => (x === 3 ? 3 : 2));
   for (const p of L) { if (ps.length >= quer) break; if (nomes.has(p.first)) continue; ps.push(p); nomes.add(p.first); }

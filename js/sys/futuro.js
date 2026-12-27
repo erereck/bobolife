@@ -65,7 +65,7 @@ M({ id: 'sindic', a: 2046, dep: ['robo', 7], cat: 'trab', mu: 1, ic: '✊', ft: 
   news: 'Robôs domésticos fundam sindicato; primeira pauta é a panela que fica de molho',
   log: 'Os robôs domésticos fundaram um sindicato. Exigem folga no domingo, tomada própria e o fim da panela que fica de molho uma semana.',
   dia: ['Dia de assembleia dos robôs: a louça do bairro amanheceu na pia.', 'Passou o carro de som do sindicato dos robôs. Volume baixo, dicção perfeita, hora marcada.'],
-  vel: ['Eu apoio. Trabalhei quarenta anos e nunca me deram uma tomada só minha.', 'Eles fazem greve e ninguém percebe até acabar o garfo.'], nov: ['A gente teve robô substituto na escola. O nosso estava em greve.', 'O robô falou que é estatutário. Eu falei que sou do quarto ano.'],
+  vel: ['Eu apoio. Trabalhei quarenta anos e nunca me deram uma tomada só minha.', 'Eles fazem greve e ninguém percebe até acabar o garfo.'], nov: ['A gente teve robô substituto na escola. O nosso estava em greve.', 'O robô falou que é estatutário. Eu falei que sou do quarto dos fundos.'],
   q: ['Assinar a convenção', 'Não assinar nada'],
   sim: 'Você assinou a convenção coletiva dos robôs e colou na porta da geladeira. Os robôs da rua passaram a te dar bom-dia.', nao: 'Você não quis assinar a convenção dos robôs. Desde então, toda encomenda sua chega com a caixa virada.',
   lem: 'Eu furei uma greve de robô uma vez. Lavei quatro pratos e quebrei dois.', man: ['Robôs entram em greve; país descobre quantas colheres tem', 'Robôs conquistam folga no domingo e não sabem o que fazer com ela'], ad: 'ROBÔ DIARISTA, 12 anos de casa, não faz janela. Tratar com a delegada sindical.', cmp: ['Greve', 'de robô, com ata'] });
@@ -1817,9 +1817,9 @@ B.css(`
 #ticker{cursor:pointer}
 .fu-np{background:#f4efe1;color:#1c1530;border-radius:5px;padding:12px 13px 11px;margin:2px 0 12px;font-family:Georgia,'Times New Roman',Times,serif;font-weight:400;font-size:15px;line-height:1.38;text-align:left;box-shadow:0 6px 18px rgba(28,21,48,.22),inset 0 0 46px rgba(120,95,40,.14);overflow-wrap:anywhere}
 .fu-np h3,.fu-np h4,.fu-np p,.fu-np ul{margin:0}
-.fu-top{display:flex;justify-content:space-between;gap:8px;font:700 10.5px/1.2 var(--f-b);letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.fu-top{display:flex;justify-content:space-between;gap:8px;font:700 11px/1.2 var(--f-b);letter-spacing:.04em;text-transform:uppercase;opacity:.75}
 .fu-mast{font-weight:900;line-height:1.04;text-align:center;letter-spacing:-.02em;margin:7px 0 6px;text-wrap:balance}
-.fu-date{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;border-top:3px double #1c1530;border-bottom:1px solid #1c1530;padding:3px 0;font:700 10.5px/1.3 var(--f-b);letter-spacing:.05em;text-transform:uppercase}
+.fu-date{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;border-top:3px double #1c1530;border-bottom:1px solid #1c1530;padding:3px 0;font:700 11px/1.3 var(--f-b);letter-spacing:.04em;text-transform:uppercase}
 .fu-rec .fu-date{justify-content:space-between;border-top:0;padding-top:0}
 .fu-np .fu-head{font:800 23px/1.12 Georgia,'Times New Roman',Times,serif;letter-spacing:-.01em;margin:9px 0 8px;color:#1c1530;text-wrap:balance}
 .fu-rec .fu-head{font-size:19px}
@@ -1832,7 +1832,7 @@ B.css(`
 .fu-np .fu-h{font:800 11.5px/1.25 var(--f-b);letter-spacing:.06em;text-transform:uppercase;color:#1c1530;border-bottom:2px solid #1c1530;padding:0 0 3px;margin:13px 0 6px}
 .fu-tb{border:1.5px solid #1c1530;border-radius:3px;overflow:hidden}
 .fu-tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(28,21,48,.28)}
-.fu-tr b{grid-column:1/-1;font:800 10.5px/1.2 var(--f-b);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px 0;opacity:.72}
+.fu-tr b{grid-column:1/-1;font:800 11px/1.2 var(--f-b);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px 0;opacity:.72}
 .fu-tr span{padding:1px 8px 5px;font-size:14px;line-height:1.25}
 .fu-tr span+span{font-weight:700}
 .fu-th{border-top:0;background:#1c1530;color:#f4efe1}

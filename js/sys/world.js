@@ -226,7 +226,7 @@ B.ev({
 });
 B.ev({
   id: 'w_idoso_tecnologia', min: 70, max: 120, p: 0.05, once: false, icon: '📱',
-  fx: () => B.pick([`Você mandou "bom dia" com uma imagem de flores para ${B.rand(9, 31)} grupos.`, 'Você fez uma chamada de vídeo só pra perguntar como se liga a câmera do celular.', 'Você compartilhou uma notícia falsa sobre limão curar tudo.', 'Você aprendeu a mandar figurinha e não parou mais.', 'Você digitou "COMO FAZ PRA PESQUISAR" no Bobogle.'])
+  fx: () => B.pick([`Você mandou "bom dia" com uma imagem de flores para ${B.rand(9, 31)} grupos.`, 'Você fez uma chamada de vídeo só pra perguntar como se liga a câmera do celular.', 'Você compartilhou que limão cura tudo. À tarde compartilhou que limão faz mal. Os dois foram muito elogiados.', 'Você aprendeu a mandar figurinha. O grupo da família pediu uma reunião.', 'Você digitou "COMO FAZ PRA PESQUISAR" no Bobogle.'])
 });
 B.ev({
   id: 'w_pais_idosos', min: 30, max: 70, p: 0.08, once: false, setup: () => { const p = B.parents().filter(x => x.age >= 75 && !x.away); return p.length ? { p: B.pick(p) } : null; }, icon: '👴', title: 'Pais idosos',
@@ -256,7 +256,7 @@ B.ev({
 });
 B.ev({
   id: 'w_neto_visita', min: 55, max: 110, p: 0.15, once: false, setup: () => { const n = B.npcs('neto').filter(x => x.age <= 17); return n.length ? { n: B.pick(n) } : null; }, icon: '👶',
-  fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); const L = c.n.age < 4 ? [`Você ninou ${B.gp(c.n, 'o neto', 'a neta')} até ${B.gp(c.n, 'ele', 'ela')} dormir no seu colo.`, 'Você trocou uma fralda pela primeira vez em décadas. Ainda leva jeito.', `Você cantou as mesmas três cantigas 40 vezes. ${B.gp(c.n, 'Ele', 'Ela')} pediu bis.`] : [c.n.age >= 6 ? 'Vocês fizeram bolo de cenoura.' : 'Vocês fizeram bolo de cenoura — ou melhor, você fez e ' + B.gp(c.n, 'ele', 'ela') + ' lambeu a colher.', c.n.age >= 6 ? `Você ${B.gp(c.n, 'o', 'a')} ensinou a jogar dominó.` : `Vocês montaram uma cabana de lençol na sala.`, c.n.age >= 6 ? `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a usar o tablet.` : `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a dança do desenho favorito.`, `Você mimou ${B.gp(c.n, 'o neto', 'a neta')} até não poder mais.`]; return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(L)}`, c: 'good' }; }
+  fx: (G, c) => { B.bond(c.n, 6); B.stat('hap', 5); const L = c.n.age < 4 ? [`Você ninou ${B.gp(c.n, 'o neto', 'a neta')} até ${B.gp(c.n, 'ele', 'ela')} dormir no seu colo.`, 'Você trocou uma fralda pela primeira vez em décadas. Ainda leva jeito.', `Você cantou as mesmas três cantigas 40 vezes. ${B.gp(c.n, 'Ele', 'Ela')} pediu bis.`] : [c.n.age >= 6 ? 'Vocês fizeram bolo de cenoura.' : 'Vocês fizeram bolo de cenoura. Você fez a massa, ' + B.gp(c.n, 'ele', 'ela') + ' fez o chão.', c.n.age >= 6 ? `Você ${B.gp(c.n, 'o', 'a')} ensinou a jogar dominó.` : `Vocês montaram uma cabana de lençol na sala.`, c.n.age >= 6 ? `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a usar o tablet.` : `${B.gp(c.n, 'Ele', 'Ela')} te ensinou a dança do desenho favorito.`, `Você mimou ${B.gp(c.n, 'o neto', 'a neta')} até não poder mais.`]; return { t: `${B.first(c.n)} passou o fim de semana com você. ${B.pick(L)}`, c: 'good' }; }
 });
 B.ev({
   id: 'w_heranca_misteriosa', min: 20, max: 90, p: 0.01, icon: '📜', dx: 'A herança misteriosa', title: 'Ligação do advogado', cond: G => !G.flags.herancaMisteriosa, setup: G => { G.flags.herancaMisteriosa = G.year; return {}; },
@@ -268,10 +268,10 @@ B.evCap(B.ev({
   setup: () => ({ n: B.npcs('neto').length > 0 }),
   text: () => `"Alô, ${B.g('vô', 'vó')}? Sou eu, seu neto! Estou preso e preciso de um Pix urgente!"`,
   choices: [
-    { t: 'Fazer o Pix', cond: (G, c) => !c || c.n, fx: () => { const v = B.price(B.rand(1000, 8000)); B.money(-v); return { t: `Era golpe. Você perdeu ${B.fmt(v)}.`, c: 'bad' }; } },
+    { t: 'Fazer o Pix', cond: (G, c) => !c || c.n, fx: () => { const v = B.price(B.rand(1000, 8000)); B.money(-v); return { t: `Seu neto de verdade ligou no domingo, sem saber de nada, para perguntar do almoço. Você perdeu ${B.fmt(v)}.`, c: 'bad' }; } },
     { t: '"Neto? Eu nem tenho neto!"', cond: (G, c) => !!c && !c.n, fx: () => { B.stat('hap', 4); return 'Silêncio do outro lado. O golpista pediu desculpas pelo engano, desejou boa tarde e desligou. Você contou a história pra rua toda.'; } },
-    { t: 'Desligar na cara', fx: () => 'Você desligou e ainda deu uma bronca no golpista. Malandragem de quem já viveu muito.' },
-    { t: 'Enrolar o golpista por 1 hora', fx: () => { B.stat('hap', 5); return 'Você contou a história da sua vida inteira pro golpista até ele desligar chorando.'; } }
+    { t: 'Desligar na cara', fx: () => 'Você desligou. Ligaram de novo, para reclamar do seu tom.' },
+    { t: 'Enrolar o golpista por 1 hora', fx: () => { B.stat('hap', 5); return 'Você perguntou se estava comendo direito, se tinha levado casaco e de quem era a culpa. Depois de uma hora ele prometeu devolver uma bicicleta que você nunca viu.'; } }
   ]
 }), { cd: 5, max: 3 });
 })();
