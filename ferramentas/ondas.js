@@ -69,7 +69,7 @@ const prova = async (blc, tarde, nb, nv) => { // devolve a lista do que saiu dif
   if (nb) { // bebês: o berço sozinho, sem o resto, precisa dar os mesmos sorteios, o mesmo diário e as mesmas pessoas
     const a = await abreTudo(h), b = await abreBerco(h, tarde), V = `(async()=>{const o=[];const L=(sd)=>0;for(let sd=1;sd<=${nb};sd++){const v=JSON.parse(await window.__v(sd));o.push(v)}return JSON.stringify(o)})()`;
     for (const p of [a, b]) p.ctx.__v = sd => p.ev(VIDA(sd * 5 - 1, -1, velho.ate)); // semente % 5 = 4: compara o que a pessoa vê, dos 0 aos 4
-    const x = JSON.parse(await a.ev(V)), y = JSON.parse(await b.ev(V)); a.fecha(); b.fecha(); x.forEach((l, i) => { const j = l.findIndex((v, w) => v !== y[i][w]); if (j >= 0 && !/^morte/.test(l[j]) && ruim.length < 9) ruim.push(`bebê ${i + 1} no passo ${j}`); });
+    const x = JSON.parse(await a.ev(V)), y = JSON.parse(await b.ev(V)); a.fecha(); b.fecha(); x.forEach((l, i) => { const j = l.findIndex((v, w) => v !== y[i][w]); if (j >= 0 && !/^morte/.test(l[j]) && ruim.length < 9) { const u = String(l[j]), z = String(y[i][j]); let w = 0; while (w < u.length && u[w] === z[w]) w++; ruim.push(`bebê ${i + 1} no passo ${j}: …${u.slice(Math.max(0, w - 60), w + 90)} × …${z.slice(Math.max(0, w - 60), w + 90)}`); } });
     if (ruim.length) return ruim;
   }
   let anos = 0; for (let i = 0; i < nv; i++) { anos += await vive(1000 + i, 130); if (ruim.length) return ruim; if (nv > 2) diz(`vida ${i + 1} de ${nv} igual`); }
@@ -89,10 +89,14 @@ const kb = l => Math.round(l.reduce((t, s) => t + require('zlib').gzipSync(fs.re
   // primeiro, todos os novos depois do bebê, que é o lugar de quase todo pacote (e onde ele encontra pronto o que veio antes dele na lista)
   const todos = new Set([...tarde, ...novos]); let r = novos.length ? await prova(bloco(todos, D), todos, nb, 2) : [];
   if (!r.length) { if (novos.length) diz('os novos podem todos chegar depois'); tarde = todos; }
-  else { // senão, um por um, partindo do berço
-    diz('todos depois não dá: ' + r[0].slice(0, 200)); r = await prova(bloco(tarde, D), tarde, nb, 0);
+  else { // senão, qual pacote (nome antes do _) o bebê precisa ter no berço? E, se nenhum sozinho resolver, um por um, partindo do berço
+    diz('todos depois não dá: ' + r[0].slice(0, 200)); const pacote = s => s.replace(/^.*\//, '').replace(/(_.*|\d+)$/, ''); let achou = '';
+    for (const g of new Set(novos.map(pacote))) { const t = new Set([...todos].filter(s => !novos.includes(s) || pacote(s) !== g)); r = await prova(bloco(t, D), t, nb, 1); diz('só', g, 'no berço:', r.length ? r[0].slice(0, 160) : 'certo'); if (!r.length) { achou = g; tarde = t; break; } }
+    if (!achou) {
+    r = await prova(bloco(tarde, D), tarde, nb, 0);
     if (r.length) { diz('com os novos no berço já não fica igual; provável remendo em arquivo que chega depois (veja B.tarde em js/core.js). Nada gravado.\n' + r.slice(0, 20).join('\n')); process.exit(1); }
     for (const s of novos) { const t = new Set([...tarde, s]); r = await prova(bloco(t, D), t, nb, 1); if (!r.length) tarde = t; diz(s, r.length ? 'fica no berço: ' + r[0].slice(0, 200) : 'pode chegar depois'); }
+    }
   }
   const b = bloco(tarde, D); r = await prova(b, tarde, nb, nv);
   if (r.length) { diz('FALHOU, nada gravado\n' + r.slice(0, 20).join('\n')); process.exit(1); }

@@ -70,7 +70,7 @@ const chargeParents = amt => {
   // órfão (ou pais sem dinheiro) com herança guardada: os responsáveis pagam com a poupança da criança
   const G = B.G;
   if (left > 0 && G && G.me && G.me.age < 18 && (G.kidSave || 0) > 0) { const take = Math.min(G.kidSave, left); G.kidSave -= take; left -= take;
-    if (ps.length && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`O dinheiro da escola apertou, e ${ps.length > 1 ? 'seus pais usaram' : ps[0].g === 'f' ? 'sua mãe usou' : 'seu pai usou'} ${B.fmt(take)} da sua poupança para pagar a mensalidade. Avisaram você na mesa da cozinha, com cara de quem preferia não avisar.`); } else if (!ps.length && take > 0 && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`A mensalidade da escola está saindo da sua poupança: ${B.fmt(take)} este ano. Fica tudo anotado num caderno, centavo por centavo.`); } }
+    if (ps.length && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`O dinheiro da escola apertou, e ${ps.length > 1 ? B.seusPais() + ' usaram' : ps[0].g === 'f' ? 'sua mãe usou' : 'seu pai usou'} ${B.fmt(take)} da sua poupança para pagar a mensalidade. Avisaram você na mesa da cozinha, com cara de quem preferia não avisar.`); } else if (!ps.length && take > 0 && G.flags.kidEsc == null) { G.flags.kidEsc = G.year; B.log(`A mensalidade da escola está saindo da sua poupança: ${B.fmt(take)} este ano. Fica tudo anotado num caderno, centavo por centavo.`); } }
   return left <= 0;
 };
 
@@ -321,7 +321,7 @@ S.items = () => {
       out.push({ icon: '🙋', t: 'Puxar o saco dos professores', s: 'Bajulação estratégica', fn: () => UI().act(S.teacher) });
       if (a >= 12) out.push({ icon: '🏃', t: 'Matar aula', s: 'Vale a pena?', fn: () => UI().act(S.skip) });
       if (a >= 16 && e.stage === 'medio') out.push({ icon: '🚪', t: 'Largar a escola', s: 'Decisão drástica', fn: () => UI().act(S.dropout) });
-      if (!e.private && famPays() > B.price(60000)) out.push({ icon: '💎', t: 'Pedir escola particular', s: 'Se seus pais toparem pagar', fn: () => UI().act(S.askPrivate) });
+      if (!e.private && famPays() > B.price(60000)) out.push({ icon: '💎', t: 'Pedir escola particular', s: `Se ${B.quemCria('topar', 'toparem')} pagar`, fn: () => UI().act(S.askPrivate) });
     }
   } else if (['facul', 'tecnico', 'pos'].includes(e.stage)) {
     const m = B.majorDef(e.major);
@@ -409,7 +409,7 @@ S.skip = () => {
   B.stat('hap', B.rand(3, 8));
   if (B.chance(0.35)) {
     e.grade = B.clamp(e.grade - 8); B.parents().forEach(p => B.bond(p, -8));
-    return { t: 'A coordenação ligou pros seus pais. Você ficou de castigo sem celular.', icon: '📞', c: 'bad' };
+    return { t: 'A coordenação ligou pra sua casa. Você ficou de castigo sem celular.', icon: '📞', c: 'bad' };
   }
   e.grade = B.clamp(e.grade - 3); e.pop = B.clamp(e.pop + 3);
   return { t: B.pick(['Você matou aula e foi pra praça comer pastel.', 'Você pulou o muro e foi jogar bola.', 'Você passou a tarde no fliperama.']), icon: '🏃', c: 'good' };

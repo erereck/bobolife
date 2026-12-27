@@ -324,7 +324,7 @@ CS.exam = async () => {
 
 CS.view = () => {
   const G = B.G, s = st(G), items = [], langs = CS.langsFor(G), a = G.me.age, br = isBR(G);
-  items.push({ note: a < 18 ? 'Um curso por vez. Quem paga a mensalidade são seus pais, e o progresso aparece no fim de cada ano.' : 'Um curso por vez. A matrícula é em parcelas anuais e o progresso acontece no fim de cada ano.' });
+  items.push({ note: a < 18 ? `Um curso por vez. Quem paga a mensalidade é a sua casa, e o progresso aparece no fim de cada ano.` : 'Um curso por vez. A matrícula é em parcelas anuais e o progresso acontece no fim de cada ano.' });
   const cc = s.cur && CAT[s.cur.id];
   if (cc) {
     items.push({ h: 'Em andamento' });
@@ -364,7 +364,7 @@ B.addMenu('acts', {
   cond: G => !royalOn(G),
   item: G => {
     const s = st(G), cc = s.cur && CAT[s.cur.id];
-    const sub = CS.examOpen(G) ? 'Edital aberto: a prova do concurso está aqui' : cc ? `Em andamento: ${cc.n}` : s.certs.length ? `${s.certs.length} certificado(s) · idiomas, profissões e mais` : G.me.age < 14 ? 'Idiomas (quem paga são seus pais)' : 'Idiomas, profissões e mais';
+    const sub = CS.examOpen(G) ? 'Edital aberto: a prova do concurso está aqui' : cc ? `Em andamento: ${cc.n}` : s.certs.length ? `${s.certs.length} certificado(s) · idiomas, profissões e mais` : G.me.age < 14 ? `Idiomas (${B.quemCria('paga', 'pagam')})` : 'Idiomas, profissões e mais';
     return { icon: '🎓', t: 'Cursos', s: sub, go: true, fn: () => UI().push(CS.view) };
   }
 });

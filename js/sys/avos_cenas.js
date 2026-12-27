@@ -65,7 +65,7 @@ cena({ id: 'vh_combinado', min: 60, max: 95, w: 1.4, rei: 1, cond: () => netos(8
   choices: [
     { t: '"Tem problema, sim"', fx: (G, c) => { B.bond(c.n, 12); S('hap', 5); return ok(`"Foi horrível", você disse. ${N(c.n)} olhou para você com alívio: "Foi." Vocês ficaram achando horrível juntos por uma hora, com batata frita.`); } },
     { t: 'Contar uma derrota sua, com detalhes', fx: (G, c) => { B.bond(c.n, 10); S('hap', 6); return ok(`Você contou de quando caiu na frente da escola inteira, levantou, agradeceu e caiu de novo. ${N(c.n)} riu com o nariz. Hoje usa a história quando erra: "Pelo menos não agradeci."`); } },
-    { t: 'Treinar aquela jogada no quintal', fx: (G, c) => { B.bond(c.n, 11); S('hea', -1); S('hap', 7); return ok(`Vocês repetiram a jogada até escurecer. ${N(c.n)} acertou onze. Você, no gol, também acertou: uma, com a testa.`); } }
+    { t: 'Treinar aquela jogada na pracinha', fx: (G, c) => { B.bond(c.n, 11); S('hea', -1); S('hap', 7); return ok(`Vocês repetiram a jogada até escurecer. ${N(c.n)} acertou onze. Você, no gol, também acertou: uma, com a testa.`); } }
   ] });
 cena({ id: 'vh_bis1', min: 66, max: 120, w: 3, rei: 1, cond: G => VH.bisnetos(G).some(b => b.age <= 3), icon: '🍼', title: 'Quatro gerações, um sofá', setup: G => { const b = one(VH.bisnetos(G).filter(x => x.age <= 3)); return b ? { b: b.n, g: b.g } : null; },
   text: (G, c) => `Puseram ${c.g === 'f' ? 'a bisneta' : 'o bisneto'}, ${c.b}, no seu colo para a foto das quatro gerações. São oitenta anos de sofá, do mais novo ao mais velho. O fotógrafo mandou todo mundo olhar para a câmera. ${c.b} está olhando para você.`,
@@ -146,7 +146,7 @@ cena({ id: 'vh_fila', min: 65, max: 88, w: 1.4, icon: '🎫', title: 'Fila profi
     { t: 'Dar o lugar para quem está com criança chorando', fx: () => { S('karma', 4); S('hap', 7); return ok('A criança parou de chorar na hora, por educação. A fila inteira começou a ceder a vez. O caixa ficou vinte minutos parado, e nunca se viu fila mais feliz.'); } },
     { t: 'Organizar a fila por urgência', fx: () => { S('hap', 6); B.karma(2); return ok('Você perguntou a cada um o que ia fazer e reordenou todo mundo. O gerente saiu para ver o que era. Ofereceu um colete. Você aceitou o colete.'); } }
   ] });
-cena({ id: 'vh_orelhao', min: 66, max: 95, w: 1.3, icon: '📞', title: 'O telefone com fio tocou',
+cena({ id: 'vh_orelhao', min: 66, max: 95, w: 1.3, cond: G => !(G.or && G.or.v), icon: '📞', title: 'O telefone com fio tocou',
   text: () => `Na parede da farmácia tem o último telefone com fio da cidade. Sobreviveu por esquecimento. Hoje, quando você passou, ele tocou.`,
   choices: [
     { t: 'Atender', fx: () => { S('hap', 9); mem('Atendeu o último telefone com fio da cidade', '📞'); return ok('"É da farmácia?", perguntou uma voz. Você olhou a vitrine e disse que era. Leu o preço do xarope, desejou melhoras e desligou. No dia seguinte, no mesmo horário, tocou de novo: "Melhorei."'); } },

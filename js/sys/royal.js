@@ -805,7 +805,7 @@ B.ev({
   choices: [
     { t: 'Festa gigante', fx: () => { const v = B.price(2e6); if (!B.pay(v)) { pop(4); return 'O Tesouro Real estava apertado, então a festa gigante virou uma festa média com bolo de padaria. Ainda assim, foi animada.'; } pop(12); B.stat('hap', 10); B.memory('Celebrou o jubileu real', '🎉'); return { t: 'Três dias de festa! O bolo alimentou a capital inteira e ainda sobrou para os pombos.', c: 'good' }; } },
     { t: 'Festa modesta e doar o resto', fx: () => { B.stat('karma', 5); pop(8); B.memory('Celebrou o jubileu real', '🎉'); return { t: 'Você fez um bolinho no palácio e doou o resto para hospitais. O povo se emocionou.', c: 'good' }; } },
-    { t: 'Um jubileu online', fx: () => { pop(-3); B.fame(1); return 'Você fez uma live de jubileu. A conexão caiu três vezes e sua tia comentou "kkkkk" em todas.'; } }
+    { t: 'Um jubileu online', fx: () => { pop(-3); B.fame(1); return 'Você fez uma live de jubileu. A conexão caiu três vezes e ' + B.tia() + ' comentou "kkkkk" em todas.'; } }
   ]
 });
 B.ev({

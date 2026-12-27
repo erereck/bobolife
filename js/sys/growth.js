@@ -368,7 +368,7 @@ B.ev({
       if (B.chance(0.75)) { B.cure('ansiedade'); B.stat('hap', 4); return okc(`Meses de sessões depois, você aprendeu a respirar antes de surtar.${sp(GR.lose('ansioso', 'Terapia'))}`); }
       return 'A terapia ajudou, mas a ansiedade é teimosa. Um passo de cada vez.';
     } },
-    { t: 'Procurar atendimento gratuito', sub: 'A fila é longa', fx: () => {
+    { t: 'Procurar atendimento gratuito', sub: 'A fila é longa', cond: G => !(G.royal && B.sys.royal && B.sys.royal.active(G)), fx: () => {
       B.stat('hap', 3);
       if (B.chance(0.5)) { B.cure('ansiedade'); return okc(`A fila demorou, mas o psicólogo do posto era ótimo.${sp(GR.lose('ansioso', 'Terapia'))}`); }
       return 'A fila andou devagar e você desistiu no meio. Mas pelo menos deu o primeiro passo.';
@@ -422,7 +422,7 @@ B.ev({
 });
 
 B.ev({
-  id: 'gr_fatura', min: 20, max: 75, p: 0.03, cond: G => !G.prison,
+  id: 'gr_fatura', min: 20, max: 75, p: 0.03, cond: G => !G.prison && B.comum(G),
   setup: () => ({ n: B.rand(9, 23) }),
   icon: '🧾', title: 'A fatura do cartão',
   text: (G, c) => `Você finalmente abriu a fatura do cartão: ${c.n} assinaturas que você não lembra de ter feito, incluindo um aplicativo de horóscopo para pets.`,

@@ -114,6 +114,8 @@ const maior = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.m
 CL.lapide = l => [l.name, l.born, l.died, l.cause, l.kids || 0, l.gen || 1].join('|'); // o mesmo nome pode ter vivido os mesmos anos duas vezes
 // Ser a sorte (B.meta.lk): os finais dos dois aparelhos somam, e a ficha fechada em qualquer um conta
 const sorte = (a, b) => { const fi = [...new Set((String(a.fi || '') + ',' + String(b.fi || '')).split(',').filter(Boolean))]; return Object.assign({}, b, a, { fi: fi.join(','), n: Math.max(a.n || 0, b.n || 0, new Set(fi.map(x => x.split('.')[0])).size), cv: Math.max(a.cv || 0, b.cv || 0) }); };
+// a nota de vinte (B.meta.vt): a contagem é a maior, os finais somam, e a partida aberta é a de quem jogou mais (senão a que já acabou lá voltaria)
+const notinha = (a, b) => { const na = a.n || 0, nb = b.n || 0; return Object.assign({}, b, a, { n: Math.max(na, nb), cur: (na > nb ? a.cur : nb > na ? b.cur : a.cur || b.cur) || '' }); };
 function junta(cm, aba, limpo) {
   const lm = B.meta; if (!isO(cm) || !lm) return;
   if (limpo) { const st = lm.settings, meus = cresce(lm), ap = lm.ap; for (const k of Object.keys(lm)) delete lm[k]; Object.assign(lm, cm); if (!aba) lm.settings = st; if (!cm.ap || cm.ap === ap) junta(meus); return; } // ap: o jogador apagou tudo lá, de propósito
@@ -125,7 +127,7 @@ function junta(cm, aba, limpo) {
   if (cm.challenges) lm.challenges = Object.assign({}, cm.challenges, lm.challenges || {}); lm.tut = lm.tut || cm.tut;
   if (aba && isO(cm.settings)) lm.settings = Object.assign(lm.settings || {}, cm.settings);
   // chaves de pacotes (vida do dia, recordes do fliperama...): mescla rasa
-  for (const k of Object.keys(cm)) { if (['ach', 'cemetery', 'lives', 'challenges', 'tut', 'settings'].includes(k)) continue; if (lm[k] === undefined) lm[k] = cm[k]; else if (k === 'cl') lm.cl = maior(lm.cl, cm.cl); else if (k === 'lk' && isO(lm.lk) && isO(cm.lk)) lm.lk = sorte(lm.lk, cm.lk); else if (isO(lm[k]) && isO(cm[k])) lm[k] = Object.assign({}, cm[k], lm[k]); }
+  for (const k of Object.keys(cm)) { if (['ach', 'cemetery', 'lives', 'challenges', 'tut', 'settings'].includes(k)) continue; if (lm[k] === undefined) lm[k] = cm[k]; else if (k === 'cl') lm.cl = maior(lm.cl, cm.cl); else if (k === 'lk' && isO(lm.lk) && isO(cm.lk)) lm.lk = sorte(lm.lk, cm.lk); else if (k === 'vt' && isO(lm.vt) && isO(cm.vt)) lm.vt = notinha(lm.vt, cm.vt); else if (isO(lm[k]) && isO(cm[k])) lm[k] = Object.assign({}, cm[k], lm[k]); }
   if (cm.cl && B.sys && B.sys.vidas && B.sys.vidas.dobra) B.sys.vidas.dobra(); // vida que já tinha virado figurinha não conta outra vez
 }
 

@@ -44,9 +44,9 @@ const txs = (G, l, o) => l.map(s => tx(G, s, o)).filter(Boolean);
 const diz = (G, k, l, o) => { const v = txs(G, l, o); return v.length ? fp('cx_' + k, v) : ''; };
 
 const nasce = (G, r, o = {}) => {
-  const c = G.cx, q = r === 'SX' ? o.q || B.pick(X.SEXTA.filter(x => !(c.t || []).some(p => p.q === x) && !(c.an || []).some(a => a[1] === x))) || 'CZ' : '', d = X.G[q || r], g = d.g || (B.chance(0.5) ? 'f' : 'm');
+  const c = G.cx, q = r === 'SX' ? o.q || (B.fresco ? l => B.fresco('cx_sx', l) : B.pick)(X.SEXTA.filter(x => !(c.t || []).some(p => p.q === x) && !(c.an || []).some(a => a[1] === x))) || 'CZ' : '', d = X.G[q || r], g = d.g || (B.chance(0.5) ? 'f' : 'm');
   const us = new Set((c.t || []).map(p => p.n).concat((c.an || []).map(a => a[0]), [G.me.first], G.npcs.filter(p => p && p.alive).map(p => p.first))), L = (d.nm.x || d.nm[g] || []).filter(n => !us.has(n));
-  const p = { r, n: L.length ? B.pick(L) : B.freshName(g, G.country), g, b: G.year - B.rand(o.i ? o.i[0] : d.id[0], o.i ? o.i[1] : d.id[1]), h: d.B ? o.h || (B.chance(0.5) ? 'A' : 'B') : 'A', c: 0, l: B.rand(30, 45), av: B.avGen() }; if (q) p.q = q; return p;
+  const p = { r, n: L.length ? B.pick(L) : B.freshName(g, G.country), g, b: G.year - B.rand(o.i ? o.i[0] : d.id[0], o.i ? o.i[1] : d.id[1]), h: d.B ? o.h || (B.fresco ? B.fresco('cx_h' + r + (q || ''), ['A', 'B']) : B.chance(0.5) ? 'A' : 'B') : 'A', c: 0, l: B.rand(30, 45), av: B.avGen() }; if (q) p.q = q; return p;
 };
 const elenco = G => { const c = G.cx, tr = nasce(G, 'TR'); c.t = []; for (const r of ['DO', 'PA']) c.t.push(nasce(G, r)); c.t.push(tr); c.t.push(nasce(G, 'MG')); c.t.push(nasce(G, 'DM', tr.h === 'B' ? { h: 'A' } : {})); c.t.push(nasce(G, 'SX')); };
 
@@ -57,7 +57,7 @@ const luto = G => G.npcs.some(p => p && !p.alive && ['mae', 'pai', 'irmao', 'con
 const livre = G => !G.prison && !B.away() && !G.royal && !modo(G);
 const chega = G => { // a trupe passa a existir
   const c = G.cx = G.cx || { k: 0 }; if (c.v) return c;
-  Object.assign(c, { v: G.year, nm: B.rand(0, X.CIRCO.length - 1), ci: G.city, ca: B.rand(0, X.CAO.length - 1), yc: G.year - B.rand(6, 14), rl: {}, an: [], cs: [], sk: {}, no: 0, lo: 64, yt: 0, on: 0, num: '', pn: '' }); elenco(G); return c;
+  Object.assign(c, { v: G.year, nm: B.fresco ? B.fresco('cx_nm', X.CIRCO.map((x, i) => i)) : B.rand(0, X.CIRCO.length - 1), ci: G.city, ca: B.fresco ? B.fresco('cx_ca', X.CAO.map((x, i) => i)) : B.rand(0, X.CAO.length - 1), yc: G.year - B.rand(6, 14), rl: {}, an: [], cs: [], sk: {}, no: 0, lo: 64, yt: 0, on: 0, num: '', pn: '' }); elenco(G); return c;
 };
 // motivo para não poder ir agora (texto), ou vazio
 const barra = G => {
@@ -82,7 +82,7 @@ if (SP() && SP().FULL) SP().FULL.push({ k: 'cx', n: 'o circo', on: G => !!(G.cx 
 const palco = (G, n) => { const v = { n: G.me.first, O: B.g('O', 'A'), o: B.g('o', 'a'), a: B.g('', 'a'), e: B.g('e', 'a') }; return X.PALCO[n].map(s => s.replace(/\{(\w)\}/g, (m, k) => (v[k] != null ? v[k] : m))); };
 const temporada = G => {
   const c = G.cx, L = ((B.COUNTRIES[G.country] || {}).cities || [G.city]), ja = c.cs.slice(-Math.max(1, L.length - 2)).map(x => x[1]); let l = L.filter(x => !ja.includes(x)); if (!l.length) l = L;
-  const up = c.cs.slice(-16).map(x => x[2]); const pl = X.PLA.map((_, i) => i).filter(i => !up.includes(i) && i < X.PLA.length - 1), cid = B.pick(l); c.sh = { c: cid, p: cid === G.city ? X.PLA.length - 1 : B.pick(pl) };
+  const up = c.cs.slice(-16).map(x => x[2]); const pl = X.PLA.map((_, i) => i).filter(i => !up.includes(i) && i < X.PLA.length - 1), cid = B.pick(l); const jv = B.frescor && B.frescor.ha && !pl.some(i => B.frescor.ha('f:cx_pl#' + i) > 2) ? 1 : 0; c.sh = { c: cid, v: jv, p: cid === G.city ? X.PLA.length - 1 : B.fresco ? B.fresco('cx_pl', pl) : B.pick(pl) };
 };
 const entra = (G, cena) => { // sobe no caminhão; devolve o cartão em que se escolhe o número
   const c = G.cx, volta = !!c.num, tinha = G.job && !G.job.cx; if (tinha) C().quit(true); if (id(G) >= 18 && SP() && SP().endFor) SP().endFor(G, ['edu']);
@@ -125,12 +125,12 @@ const mostra = (G, toque) => {
   B.stat('hap', [1, 4, 8][n]); if (n === 2 && c.no > 60) G.fame = Math.min(100, Math.max(G.fame || 0, Math.min(38, (G.fame || 0) + 1)));
   return { n, fez, rea, pla: pl[0], sobe: X.LEG.filter(l => l[0] <= c.no).length > X.LEG.filter(l => l[0] <= antes).length };
 };
-const linhaShow = (G, r, cid) => `${cap(B.emCid(cid))}, ${r.pla[0].toLowerCase() + r.pla.slice(1)}. ${r.fez} ${r.rea}`;
+const linhaShow = (G, r, cid, viu) => `${cap(B.emCid(cid))}, ${r.pla[0].toLowerCase() + r.pla.slice(1)}. ${viu ? '' : r.fez + ' '}${viu > 1 ? '' : r.rea}`.trim(); // viu 1: o número acabou de sair na janela, o diário guarda a plateia · 2: plateia de vida recente, só o nome dela
 const apresenta = async G => {
   const c = G.cx; if (!confere(G) || c.sh.d) return null; let toque = null;
   if (!(B.m3 && B.m3.off && B.m3.off())) toque = await J.joga(c.num, { sk: c.sk[c.num] || 0, mestre: mestre(G) ? nome(mestre(G)) : '' });
   if (B.G !== G || G.dead || c.sh.d) return null; c.at = 1;
-  const r = mostra(G, toque); emprega(G); B.log(linhaShow(G, r, c.sh.c), r.n === 2 ? 'good' : '');
+  const r = mostra(G, toque); emprega(G); B.log(linhaShow(G, r, c.sh.c, c.sh.v ? 2 : 1), r.n === 2 ? 'good' : '');
   if (r.n === 2) J.musica(0.13, 9);
   return { icon: ['🫣', '👏', '🌟'][r.n], title: ['Foi', 'Foi bem', 'Foi lindo'][r.n], nolog: true, keep: true, confetti: r.n === 2, c: r.n ? 'good' : '', html: `<div class="cx-res"><p>${esc(r.fez)}</p><p>${esc(r.rea)}</p>${r.sobe ? `<p><b>${esc(X.LEG.filter(l => l[0] <= c.no).pop()[1])}</b></p>` : ''}</div>` };
 };
@@ -140,7 +140,7 @@ const PAR = { TR: 'TRDM', DM: 'TRDM', MG: 'MGPA', PA: 'MGPA' };
 const capitulo = (G, menos) => {
   const c = G.cx, L = [];
   for (const p of c.t) { if (p === menos || p.st === 'morto' || p.st === 'parou') continue; const cs = ficha(p)[p.h] || [], q = cs[p.c]; if (!q) continue; const [s, e] = Array.isArray(q) ? q : [q, {}]; if (p.st === 'fora' ? !e.volta : e.volta) continue; const rk = c.rl[PAR[p.r]], de = rk && rk[0]; if (e.sai && de) continue; if ((e.paz && de !== 'bri') || (e.bri && PAR[p.r] === 'TRDM' && de !== 'cas') || (p.r === 'TR' && p.h === 'B' && !p.c && c.t.some(q => q.r === 'DM' && q.h === 'B' && q.c < 3))) { if (p.c) p.c = cs.length; continue; } const t = tx(G, s, { E: p }); if (t) { L.push([p, t, e]); if (p.st === 'fora') L.push([p, t, e], [p, t, e]); } }
-  if (!L.length) return null; const [p, t, e] = B.pick(L); p.c++; (p.hs = p.hs || []).push([G.year, onde(G)]); const k = PAR[p.r];
+  if (!L.length) return null; const cap1 = z => 'cxk' + (z.q || z.r) + z.h + z.c, H = B.frescor && B.frescor.ha, [p, t, e] = H ? B.pickW(L.map(z => ({ z, w: [0.1, 0.12, 0.3, 0.6][H(cap1(z[0]))] || 1 }))).z : B.pick(L); if (H) B.frescor.anota(cap1(p)); p.c++; (p.hs = p.hs || []).push([G.year, onde(G)]); const k = PAR[p.r];
   if (e.cas) c.rl[k] = ['cas', G.year]; if (e.bri) c.rl[k] = ['bri', G.year]; if (e.paz) { if (k === 'TRDM') c.rl[k] = ['cas', G.year]; else delete c.rl[k]; } if (e.sai) p.st = 'fora'; if (e.volta) p.st = '';
   return { t, p, f: +!!(e.cas || e.bri || e.paz || e.sai || e.volta) };
 };
@@ -202,7 +202,7 @@ B.on('year', G => {
   if (estava && c.y < G.year && sh && !sh.d && G.year - 1 >= c.y && !G.prison) { c.at = 0; const y = G.year; G.year = y - 1; let r; try { r = mostra(G, null); } finally { G.year = y; } L.push({ t: linhaShow(G, r, sh.c), f: 0 }); }
   if (estava) confere(G); const on = c.on; if (on) { c.yt++; c.lo = lim(c.lo - 6.5, 0, 100); }
   const cap0 = on ? { t: null } : null; let N = tempo(G);
-  if (on && c.lo <= 4) { c.lo = 46; N.push({ t: tx(G, X.SEMP), f: 1 }); }
+  if (on && c.lo <= 4) { c.lo = 46; N.push({ t: diz(G, 'semp', X.SEMP), f: 1 }); }
   if (on) temporada(G);
   if (B.chance(on ? 0.85 : 0.4)) { const k = capitulo(G); if (k) N.push(k); if (k && on && B.chance(0.3)) { const j = capitulo(G, k.p); if (j) N.push(j); } }
   if (!on) return;
@@ -293,7 +293,7 @@ const vPessoa = r => () => {
   const G = B.G, p = G.cx && G.cx.t && gente(G, r); if (!p) return null; const d = ficha(p), a = G.year - p.b, it = [], perto = G.cx.on && p.st !== 'morto' && p.st !== 'fora', L = [];
   for (let i = 0; i < p.c; i++) { const q = d[p.h][i], h = (p.hs || [])[i] || [G.year, G.city], t = tx(G, Array.isArray(q) ? q[0] : q, { E: p, c: h[1] }); if (t) L.push([h[0], t]); }
   if (perto) it.push({ icon: '💬', t: p.r === 'DM' ? `Sentar com ${nome(p)} e ${X.CAO[G.cx.ca]}` : `Sentar com ${nome(p)}`, s: B.used('cx_c' + r) ? 'Vocês já se sentaram este ano' : bem(p.l), dis: !!B.used('cx_c' + r), fn: () => UI().act(() => conversa(G, r)) });
-  if (p.s) it.push({ h: 'O que só você sabe' }, { note: esc(tx(G, p.r === 'AP' && !p.cv ? X.APSEG : d.sg, { E: p }) || '') }); else if (perto) it.push({ note: esc(`Tem uma coisa que ${nome(p)} ainda não contou a ninguém.`) });
+  if (p.s) it.push({ h: 'O que só você sabe' }, { note: esc(tx(G, p.r === 'AP' && !p.cv ? X.APSEG : d.sg, { E: p }) || '') }); else if (perto) it.push({ note: esc([`Tem uma coisa que ${nome(p)} ainda não contou a ninguém.`, `${nome(p)} quase disse uma coisa ontem. Depois perguntou das horas.`, `Tem um assunto em que ${nome(p)} sempre troca de assunto.`, `${nome(p)} guarda uma lata embaixo da cama do trailer. Não é de biscoito.`][(p.b + G.birthYear) % 4]) });
   if (L.length) it.push({ h: 'Na estrada' }, { html: fio(L.reverse()) });
   return { title: nome(p), top: `<div class="cx-top"><div style="width:104px;margin:0 auto 6px">${B.avatar({ id: 'cx' + r + p.n, first: p.n, g: p.g, age: lim(a, 18, 99), av: p.av, bond: p.l, alive: p.st !== 'morto' })}</div><p class="cx-leg">${esc(`${papel(p)}, ${B.anos(a)}${p.st === 'morto' ? '. O nome fica no cartaz' : p.st === 'fora' ? '. Fora da trupe, por enquanto' : p.st === 'parou' ? '. Não se apresenta mais' : ''}`)}</p><p class="cx-leg" style="color:var(--tx)">${esc(tx(G, d.ma, { E: p }) || '')}</p></div>`, items: it };
 };

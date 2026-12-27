@@ -125,7 +125,7 @@ const PEND = [
     const L = (G.dis || []).filter(d => { const x = B.DISEASES[d.id]; return x && !d.treated && (x.lethal || (x.cure !== 'auto' && x.hit >= 2)) && !B.used('treat_' + d.id); });
     if (!L.length) return null;
     const n = L.map(d => B.DISEASES[d.id].name.replace(/^uma /, '')), grave = L.some(d => B.DISEASES[d.id].lethal);
-    return { w: grave ? 100 : 60, icon: grave ? '🚑' : '🩺', t: n.length === 1 ? 'Tratar ' + n[0] : 'Cuidar da saúde', s: n.length === 1 ? (G.me.age < 18 ? 'Sem tratamento · seus pais levam' : 'Sem tratamento ainda') : 'Sem tratamento: ' + (n.length > 3 ? n.slice(0, 2).join(', ') + ` e mais ${n.length - 2}` : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]), v: B.sys.health && B.sys.health.view, marca: L.length === 1 ? B.cap(B.DISEASES[L[0].id].name) : '' };
+    return { w: grave ? 100 : 60, icon: grave ? '🚑' : '🩺', t: n.length === 1 ? 'Tratar ' + n[0] : 'Cuidar da saúde', s: n.length === 1 ? (G.me.age < 18 ? 'Sem tratamento · ' + B.quemCria('leva', 'levam') : 'Sem tratamento ainda') : 'Sem tratamento: ' + (n.length > 3 ? n.slice(0, 2).join(', ') + ` e mais ${n.length - 2}` : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]), v: B.sys.health && B.sys.health.view, marca: L.length === 1 ? B.cap(B.DISEASES[L[0].id].name) : '' };
   },
   // pai ou mãe que precisa de ajuda e está sem plano
   G => { const it = menuDe('people', 'cu').find(x => x.hot); return it && { w: 85, icon: it.icon, t: 'Cuidar ' + (/^Meus/.test(it.t) ? 'dos seus pais' : /mãe/i.test(it.t) ? 'da sua mãe' : 'do seu pai'), s: it.s, fn: it.fn }; },
@@ -359,7 +359,7 @@ const arrCareer = (G, items) => {
       out.push({ h: hJ, r: P.h[hJ] });
       if (!muitos) return void out.push(...emp);
       const um = emp.filter((it, i) => i < 1 || /^Meu emprego/.test(it.t) || EMP1.test(it.t) || it._m === 'tp_firma' || it._m === 'oc_dia'), dois = emp.filter(it => !um.includes(it));
-      out.push(...um, ...farda); dobra(out, 'c_emp', '🏢', hJ === 'Farda' ? 'Mais no quartel' : 'Mais na firma', dois, 3);
+      out.push(...um, ...farda); dobra(out, 'c_emp', '🏢', hJ === 'Farda' ? 'Mais no quartel' : B.temFirma(G) ? 'Mais na firma' : 'Mais no trabalho', dois, 3);
     },
     trabalho: () => secao(out, G.job ? 'Outros trabalhos' : 'Trabalho', trab),
     estudos: () => { if (!est.length) return; if (!muitos || a <= 30) secao(out, 'Estudos', est); else { const D = []; dobra(D, 'c_est', '🎓', 'Voltar a estudar', est); comTitulo(out, 'Estudos', D); } },

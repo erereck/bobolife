@@ -107,7 +107,7 @@ DE.add({ id: 'cv', de: ['acts', 'cv_menu'], tela: /^Escola de samba$/, ja: G => 
   t: [
     G => id(G) <= 13 ? '🎭 A costureira da rua pediu para medir a sua cabeça. Era para um chapéu de peixe. Estava faltando um peixe na ala das crianças.' : '',
     G => id(G) >= 14 ? '🎭 Às onze da noite, um surdo chamou e outro respondeu, lá do lado da quadra. O seu pé já sabia o que fazer. Você ficou olhando para ele.' : '',
-    () => '🎭 Amanheceu no seu portão uma pluma cor de laranja de um metro e meio. A quadra da escola de samba fica a quatro ruas e, pelo visto, está soltando pena.',
+    () => '🎭 Amanheceu na sua calçada uma pluma cor de laranja de um metro e meio. A quadra da escola de samba fica a quatro ruas e, pelo visto, está soltando pena.',
     G => id(G) >= 14 ? com(['irmao', 'amigo', 'melhoramigo', 'primo', 'tio', 'cunhado'], p => `🎭 ${Nome(p)} foi à quadra só para buscar uma encomenda. Voltou às quatro da manhã, sem a encomenda e com um cargo.`, p => p.age >= 16) : ''
   ] });
 
@@ -302,7 +302,7 @@ DE.convida = (G, c) => {
   const m = M(); m['n_' + c.id] = (m['n_' + c.id] || 0) + 1; if (m['q_' + c.id]) m['q_' + c.id] = 0; grava();
   return true;
 };
-const NOVO = /^(bj|kr|ud|bc|td|mr|fj|hz|af|qz)$/; // o que chegou na versão 16 passa na frente: quem já conhece o jogo encontra o que é novo
+const NOVO = id => (/^(or|ni|oh|tk|nn)$/.test(id) ? 9 : /^(bj|kr|ud|bc|td|mr|fj|hz|af|qz)$/.test(id) ? 2 : 1); // o que chegou na versão 17 passa na frente, e o da 16 logo atrás: quem já conhece o jogo encontra o que é novo
 const SORTE = [0, 0.1, 0.35, 0.75]; // espera a hora certa em vez de cumprir tabela
 // o aviso pedido em Novidades é promessa: sai no ano em que a porta abre. Ano comprido (a linha nasceria fora da tela) adia uma vez só, e a Copa não espera
 const promessa = (G, s) => {
@@ -321,7 +321,7 @@ B.on('afterYear', G => {
   const C = DE.candidatos(G); if (!C.length) return;
   const topo = Math.max(...C.map(x => x[1])); if (!B.chance(SORTE[topo])) return;
   let P = C;
-  while (P.length) { const x = B.pickW(P, y => y[1] ** 3 * (NOVO.test(y[0].id) ? 4 : 1)); if (DE.convida(G, x[0])) return; P = P.filter(y => y !== x); }
+  while (P.length) { const x = B.pickW(P, y => y[1] ** 3 * NOVO(y[0].id)); if (DE.convida(G, x[0])) return; P = P.filter(y => y !== x); }
 }, 1001); // depois de o diário fechar o ano: é a última linha
 B.on('death', G => { if (G) { confere(G); apaga(G); } }, 90);
 
@@ -334,7 +334,10 @@ const UI = () => B.ui;
 DE.abre = () => {
   const G = B.G, c = G && G.de && POR[G.de.o]; if (!c || G.dead) return false;
   const it = G.prison || (B.away && B.away()) ? null : acha(c); let v = null;
-  if (it) { const u = UI(), p0 = u.push; u.push = x => { v = x; }; try { it.fn(); } finally { u.push = p0; } }
+  // a folha que o item abriria é guardada (uns chamam push, outros open) e aberta no fim. Quem põe a própria tela na página, como “Viver um dia”, já abriu
+  const filhos = () => (typeof document !== 'undefined' && document.body && document.body.children ? document.body.children.length : 0) || 0; let so = false;
+  if (it) { const u = UI(), p0 = u.push, o0 = u.open, n0 = filhos(), m0 = !!(u.modalOpen && u.modalOpen()); u.push = u.open = x => { v = x; }; try { it.fn(); } finally { u.push = p0; u.open = o0; } so = !v && (filhos() > n0 || (!m0 && !!(u.modalOpen && u.modalOpen()))); }
+  if (so) { if (marca(c.id)) grava(); return true; }
   if (!v) { apaga(G); if (UI().toast) UI().toast('A vida andou, e isso ficou para trás.', '🍃'); return false; }
   if (marca(c.id)) grava();
   UI().open(v); return true;

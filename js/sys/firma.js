@@ -956,7 +956,7 @@ const hap = n => () => B.stat('hap', n);
 // chance de um hábito pegar: g(G, c, feito) → 0..1
 const sorteHab = (G, c, feito) => B.clamp((c.e ? 0.55 : 0.36) + 0.3 * feito + (B.trait('esforcado') ? 0.1 : 0) - (B.trait('preguicoso') ? 0.12 : 0), 0.05, 0.9);
 const NM = [
-  { id: 'fm_mae', icon: '📞', min: 20, w: 1.4, ok: () => !!eMae(), mk: () => comP(eMae()), n: () => 'Ligar para a mãe aos domingos', rw: laco(6, 1),
+  { id: 'fm_mae', icon: '📞', min: 20, w: 1.4, ok: () => { const m = eMae(); return !!m && !B.moraCom(m); }, mk: () => comP(eMae()), n: () => 'Ligar para a mãe aos domingos', rw: laco(6, 1),
     win: () => frase('g1w', ['No terceiro mês ela já atendia dizendo “eu ia te ligar”.', 'Foram cinquenta e um domingos. No que faltou, quem ligou foi ela, para saber quem tinha morrido.']),
     fail: () => frase('g1f', ['Você ligou para a sua mãe em sete domingos. Nos outros, ela ligou na segunda e não comentou nada, com ênfase.', 'A ligação de domingo virou figurinha de domingo. Sua mãe responde com outra. As duas têm flores.', 'Você ligou no primeiro domingo e falaram duas horas. Precisaram de um ano para se recuperar.']) },
   { id: 'fm_almoco', icon: '🍽️', min: 18, w: 1.3, ok: trab, n: () => 'Almoçar longe do trabalho', rw: () => { B.stat('hap', 2); B.stat('hea', 1); },
@@ -978,7 +978,7 @@ const NM = [
     win: () => frase('g7w', ['Na primeira noite de silêncio, você não conseguiu dormir.', 'Você mesm' + '§' + ' trocou a borrachinha. Custou dois reais e a sua modéstia.']),
     fail: () => frase('g7f', ['Você apertou a torneira com força. Agora ela pinga em outro ritmo.', 'Você pôs um pano embaixo. Depois um balde. O balde já tem lugar fixo e, segundo as visitas, combina.', 'Você assistiu a seis vídeos sobre torneira, comprou a peça certa e mora com ela desde março.']) },
   { id: 'fm_irmao', icon: '👋', min: 22, w: 1.3, ok: () => B.npcs('irmao').some(p => !p.away && p.age >= 16), mk: () => comP(B.npcs('irmao').filter(p => !p.away && p.age >= 16).sort((a, b) => a.bond - b.bond)[0]), n: c => `Se aproximar ${c.f ? 'da sua irmã' : 'do seu irmão'} ${c.nm}`, rw: laco(9, 2),
-    win: c => frase('g8w', [`Vocês criaram o costume de um café por mês. ${c.nm} sempre chega antes e finge que acabou de chegar.`, `Você e ${c.nm} consertaram uma cerca juntos, sem falar de nada importante. Foi a conversa mais comprida em anos.`]),
+    win: c => frase('g8w', [`Vocês criaram o costume de um café por mês. ${c.nm} sempre chega antes e finge que acabou de chegar.`, `Você e ${c.nm} consertaram uma cerca ${c.f && B.G.me.g === 'f' ? 'juntas' : 'juntos'}, sem falar de nada importante. Foi a conversa mais comprida em anos.`]),
     fail: c => frase('g8f', [`Você e ${c.nm} marcaram de se ver o ano inteiro. No Natal, marcaram de marcar.`, `Você ligou para ${c.nm} para se aproximar. Em quatro minutos já discutiam quem quebrou o abajur em casa.`, `Você mandou “saudade” para ${c.nm}. ${c.f ? 'Ela' : 'Ele'} respondeu “quem morreu?”.`]) },
   { id: 'fm_escola', icon: '🎭', min: 20, w: 1.8, ok: () => !!eFi(4, 13), mk: () => comP(eFi(4, 13)), n: c => `Ir a tudo da escola ${c.f ? 'da' : 'do'} ${c.nm}`, rw: laco(8, 3),
     win: c => frase('g9w', [`${c.nm} foi uma árvore na peça. Balançou no texto dos outros e te procurou na plateia. Você estava lá.`, `Festa junina, feira de ciências, reunião e um vulcão de bicarbonato. ${c.nm} parou de perguntar se você ia.`]),
@@ -1000,7 +1000,7 @@ const NM = [
     fail: () => frase('g14f', ['Você comprou uma garrafa de dois litros. Ela segura a porta da área de serviço.', 'Café tem água. Foi a sua defesa, e você não foi absolvid§.', 'O aplicativo te lembrava de beber água de hora em hora. Você bebeu a paciência dele.']) },
   { id: 'fm_cao', icon: '🐕', min: 14, w: 1.5, ok: () => B.npcs('pet').some(p => !p.away), mk: () => comP(B.npcs('pet').find(p => !p.away)), n: c => `Dar mais atenção para ${c.nm}`, rw: laco(8, 2),
     win: c => frase('g15w', [`${c.nm} agora te espera na porta. Antes esperava a comida.`, `${c.nm} ganhou uma hora do seu dia. Escolheu a das seis da manhã.`]),
-    fail: c => frase('g15f', [`Você comprou um brinquedo para ${c.nm}. ${c.nm} preferiu a caixa, e vocês dois respeitaram isso.`, `${c.nm} dormiu no seu lugar do sofá o ano inteiro. No fim, quem recebeu atenção foi o sofá.`]) },
+    fail: c => frase('g15f', [`Você comprou um brinquedo para ${c.nm}. ${c.nm} preferiu a caixa, e ${c.f && B.G.me.g === 'f' ? 'vocês duas' : 'vocês dois'} respeitaram isso.`, `${c.nm} dormiu no seu lugar do sofá o ano inteiro. No fim, quem recebeu atenção foi o sofá.`]) },
   { id: 'fm_vizinho', icon: '🚪', min: 20, w: 0.9, n: () => 'Saber o nome dos vizinhos', rw: () => { B.stat('hap', 2); B.stat('karma', 1); },
     win: () => frase('g16w', ['A vizinha da frente se chama Neide e também estava há seis anos sem coragem de perguntar.', 'Você aprendeu todos. Agora leva doze minutos para sair de casa.']),
     fail: () => frase('g16f', ['Você perguntou o nome do vizinho. Ele disse com a chave na boca. Agora é “seu Mmf”.', 'Vocês continuam se chamando de “opa”. O nome do cachorro dele você sabe: Rodrigo.', 'Você fez um bolo para se apresentar. Provou um pedaço, por garantia, e o bolo não chegou à porta.']) },

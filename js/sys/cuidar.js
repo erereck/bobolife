@@ -247,12 +247,16 @@ const linhaCusto = (G, p, r, pt) => {
   return fp('custo' + (B.rico(G) ? 'r' : ''), B.rico(G) ? [
     `🧾 ${R$(pt.me)} da sua conta foram para ${para} ${doP(p)} este ano${fora0}. É o único gasto do ano que você nunca pediu para rever.`,
     `🧾 Conta do ano: ${R$(pt.me)} para ${para} ${doP(p)}${fora0}. ${Ele(p)} acha caro e manda você economizar.`,
+    `🧾 ${cap(para)} ${doP(p)} levou ${R$(pt.me)} este ano${fora0}. ${Ele(p)} viu o valor e agora chama a sopa de investimento.`,
+    `🧾 ${R$(pt.me)} no ano para ${para} ${doP(p)}${fora0}. ${Ele(p)} perguntou se não tinha uma opção sem cuidado, mais em conta.`,
     `🧾 Mais um ano ${deA(para)} ${doP(p)}: a sua parte foi ${R$(pt.me)}${fora0}. O gerente do banco já reconhece essa transferência de longe.`
   ] : [
     `🧾 ${oq} custou ${R$(pt.c)} no ano. A aposentadoria ${dele(p)} pagou uma parte${divT}, e a sua ficou em ${R$(pt.me)}.`,
     `🧾 Conta do ano: ${R$(pt.me)} saíram da sua conta para ${para} ${doP(p)}${fora0}. Você chama de "boleto do amor" e paga resmungando.`,
     `🧾 ${R$(pt.me)} da sua conta foram para ${para} ${doP(p)} este ano${fora0}. A viagem de férias virou um fim de semana na praia mais perto. Valeu a troca.`,
     `🧾 ${cap(para)} ${doP(p)} levou ${R$(pt.me)} da sua conta este ano${fora0}. Você ajustou o orçamento: menos delivery, mais marmita e nenhum arrependimento.`,
+    `🧾 A sua parte ${deA(para)} ${doP(p)} deu ${R$(pt.me)} no ano${fora0}. ${Ele(p)} ofereceu pagar em bolo. Você aceitou o bolo também.`,
+    `🧾 ${R$(pt.me)} seus foram para ${para} ${doP(p)} este ano${fora0}. Você anotou no caderno das contas, numa página só para isso.`,
     `🧾 Mais um ano ${deA(para)} ${doP(p)}: a sua parte foi ${R$(pt.me)}${fora0}. O gerente do banco já reconhece essa transferência de longe.`
   ]);
 };
@@ -764,7 +768,7 @@ const viewPai = id => {
     const junto = r.pl === 'casa' || moraCom(G, p);
     A('🫶', junto ? 'Passar a tarde junto' : 'Visitar', lon ? `${R$(P(500))} de estrada` : junto ? 'Sem sair de casa' : 'Até duas vezes por ano', () => visitar(p));
   }
-  if (p.age >= 60) A('🩺', 'Levar ao médico', fora(G) ? 'Marcar de longe' : `${SUS(G)} ou particular`, () => medico(p));
+  if (p.age >= 60) A('🩺', 'Levar ao médico', real(G) ? 'O médico da corte vem ao palácio' : fora(G) ? 'Marcar de longe' : `${SUS(G)} ou particular`, () => medico(p));
   if (p.age >= 65) {
     items.push({ h: 'Plano de cuidado', r: planoTxt(G, p, r) });
     if (r.pl && r.pl !== 'vis') A('🗓️', moraCom(G, p) ? 'Só a rotina de casa' : 'Só visitas e rotina', 'De graça; dá conta enquanto der', () => acVis(p));
@@ -834,8 +838,8 @@ const rodaPlano = (G, p, r) => {
   else if ((r.pl === 'ilpi' || r.pl === 'ilpp') && !(r.vis >= G.year - 1)) B.bond(p, -2);
   if ((r.pl === 'cui' || r.pl === 'ilpp') && r.pg !== G.year) {
     const x = cobrar(G, p, r);
-    // quando ele(a) mesmo(a) paga, o diário fala do custo no começo e de três em três anos; quando sai do seu bolso, todo ano
-    if (x.ok) return x.pt.c && (x.pt.me > 0 || (G.year - (r.pY || G.year)) % 3 === 1) ? [4, linhaCusto(G, p, r, x.pt)] : null;
+    // quando ele(a) mesmo(a) paga, o diário fala do custo no começo e de três em três anos; quando sai do seu bolso, ano sim, ano não
+    if (x.ok) return x.pt.c && (G.year - (r.pY || G.year)) % (x.pt.me > 0 ? 2 : 3) === 1 ? [4, linhaCusto(G, p, r, x.pt)] : null;
     return [1].concat(semDinheiro(G, p, r, x.pt));
   }
   return null;
@@ -906,7 +910,7 @@ const noticia = (G, p, r, lv) => {
   if (G.prison) return `✉️ Carta da família: ${quem(p)} ${lv >= 2 ? 'agora precisa de alguém por perto o dia todo' : 'passou a precisar de ajuda ' + fp('ajuda', AJUDA)}. Por enquanto, ${quemOlha(G, p)}.`;
   if (a < 18) return `🧓 ${QuemN(p)}, passou a precisar de ajuda ${fp('ajuda', AJUDA)}. Você virou ${g('o encarregado', 'a encarregada')} oficial do controle remoto e das receitas.`;
   const cuida = CUIDA.includes(r.pl) || moraCom(G, p);
-  const quemC = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn}, já está lá` : r.pl === 'casa' ? `${ele(p)} já mora com você` : r.pl === 'irm' ? 'tem gente da família por perto o dia todo' : moraCom(G, p) ? (G.cx && G.cx.on ? 'a vizinha tem a chave e você liga de cada cidade' : B.gpar(p, 'vocês moram juntos', 'vocês moram juntas')) : 'a casa de repouso tem gente o dia todo';
+  const quemC = r.pl === 'cui' ? `${cuidA(r)}, ${r.cn}, já está lá` : r.pl === 'casa' ? `${ele(p)} já mora com você` : r.pl === 'irm' ? 'tem gente da família por perto o dia todo' : moraCom(G, p) ? (G.cx && G.cx.on ? fp('longe_cx', ['a vizinha tem a chave e você liga de cada cidade', 'uma prima dorme lá e você manda dinheiro de cada praça', 'o porteiro sobe todo dia e te conta tudo por áudio, com efeitos', 'quem está de folga no circo vai lá dormir']) : B.gpar(p, 'vocês moram juntos', 'vocês moram juntas')) : 'a casa de repouso tem gente o dia todo';
   if (lv >= 2) return `🧓 ${Quem(p)}, aos ${p.age}, agora precisa de alguém por perto o dia todo.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl === 'vis' || r.pl === 'fila' ? ' Só as visitas já não dão conta.' + dica(G) : ' Está na hora de decidir quem cuida.' + dica(G)}`;
   return `🧓 ${QuemN(p)}, ${p.age} anos, passou a precisar de ajuda ${fp('ajuda', AJUDA)}.${cuida ? ' Ainda bem que ' + quemC + '.' : r.pl ? '' : dica(G)}`;
 };
@@ -1260,7 +1264,7 @@ B.evCap(B.ev({
       const x = Oc || Lg; B.bond(x, -3);
       if (Oc) {
         zap(G, [['me', 'Lista do mês: médico, farmácia, banho, remédio da pressão. Alguém quer um dia?'], [Oc, 'Gente, essa semana foi muito difícil pra mim, vou mandar um áudio explicando']]);
-        t = `🗯️ Briga no grupo da família: você mandou a lista do mês (médico, farmácia, banho e remédio da pressão ${doP(p)}), e ${F(Oc)} respondeu com um áudio de nove minutos sobre a semana difícil que teve. Você ouviu em velocidade 2x.`;
+        t = B.freshPick('cu_lista', [`🗯️ Briga no grupo da família: você mandou a lista do mês (médico, farmácia, banho e remédio da pressão ${doP(p)}), e ${F(Oc)} respondeu com um áudio de nove minutos sobre a semana difícil que teve. Você ouviu em velocidade 2x.`, `🗯️ Você perguntou no grupo da família quem podia ficar com ${quem(p)} no sábado. ${F(Oc)} explicou a semana inteira, de segunda a sexta. Sobre o sábado, nada.`, `🗯️ Você mandou no grupo da família os horários do remédio ${doP(p)}. ${F(Oc)} respondeu com um coração e uma semana cheia. Você respondeu com os horários de novo.`]);
       } else {
         zap(G, [[Lg, 'Vi um vídeo ótimo sobre cuidado humanizado, vou mandar aqui 🙏'], ['me', '👍']]);
         t = `🗯️ ${F(Lg)}, que mora ${longeEm(G, Lg)}, mandou no grupo da família um vídeo sobre "cuidado humanizado". Você, que ${G.cx && G.cx.on ? `volta para casa toda folga por causa ${doP(p)}` : `cuida ${doP(p)} todo dia`}, respondeu com um joinha muito educado.`;

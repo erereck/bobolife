@@ -140,37 +140,63 @@ const MARCO = 0.3;
 // peso de um popup pelo número de vidas desde a última vez (índice 0 = já saiu nesta vida)
 const PESO = [0.01, 0.004, 0.007, 0.011, 0.016, 0.023, 0.032, 0.044, 0.06, 0.08, 0.11, 0.3, 0.43, 0.48, 0.53, 0.58, 0.63, 0.68, 0.73, 0.78, 0.82, 0.86, 0.9, 0.94, 0.97];
 // a raiz achata a chance: evento de 0,02 disputa de verdade com o de 0,1 (antes a mesma centena de favoritos levava a vaga em toda vida)
-const leve = e => { const p = e.p ?? 0.05; return p <= 0.012 ? p * 4.5 : Math.sqrt(p); }; // herança da gata e bilhete dourado são raros de propósito: não entram no achatamento
-const peso = e => leve(e) * (PESO[ha('e:' + e.id)] ?? 1);
+const leve = p => (p <= 0.012 ? p * 4.5 : Math.sqrt(p)); // herança da gata e bilhete dourado são raros de propósito: não entram no achatamento
+// o que não muda num evento (a marca na memória e se é continuação) é calculado uma vez só
+const FICHA = new Map(), ficha = e => { let f = FICHA.get(e); if (!f || f.id !== e.id) FICHA.set(e, f = { id: e.id, h: marca('e:' + e.id), c: /_[2-9]$/.test(e.id) }); return f; };
 // vida sem o fio do amor (ou da vaga): solteiro (ou sem emprego), quem puxa assunto é o encontro às cegas, o ex, o antigo chefe... eventos que já existiam e quase não saíam
 const CHAMA = { amor: ['a_app_encontro', 'a_paquera_onibus', 'a_crush_trabalho', 'rl_encontro_cegas', 'hol_namor_solteiro', 'a_ex_oi_sumida', 'ya_ex_mercado', 'pt_pet_parque', 'rz_casamento_caipira'], vaga: ['wk_ex_chefe'] };
 const chama = G => (G.rt && G.me.age >= 20 ? [].concat(!CF.fio('amor') && !B.partner() ? CHAMA.amor : [], !CF.fio('vaga') && !G.job ? CHAMA.vaga : []) : []);
 // marco da vida, capítulo de história e continuação (_2, _3...) não perdem a vez
-const fixo = e => !!e.chain || (e.p ?? 0.05) >= MARCO || /_[2-9]$/.test(e.id);
+const fixo = e => !!e.chain || ficha(e).c || (e.p ?? 0.05) >= MARCO;
 // parte dos sorteados sempre deu em nada (a cena pede um gato, um cunhado...). Quem nunca viu a cena tropeça mais nisso do que quem
 // repete as mesmas, então a perda de sempre é descontada aqui e a vaga que sobra vai para o próximo da roda.
 const FALHA = a => (a < 5 ? 0.06 : a < 18 ? 0.18 : 0.33);
 let vez = null; // { s: sorteados do ano, l: próximos da roda }
-CF.sorteia = (L, mult = 1) => {
-  const autos = L.filter(e => !e.choices), pops = L.filter(e => e.choices), q = FALHA(B.G.me.age);
+// a roda dos que não são marco, na ordem do peso (chance do evento x tempo sem aparecer, sem repor). A condição só é conferida quando chega a vez de cada um
+const fazRoda = (G, todos) => {
+  const ch = chama(G), m = memo(), E = [], W = [];
+  let tot = 0;
+  for (const e of todos) {
+    if (!e.choices || e.chain) continue; const f = ficha(e); if (f.c) continue; const p = e.p ?? 0.05; if (!(p > 0) || p >= MARCO) continue;
+    let w = leve(p); if (m.eu.has(f.h)) w *= PESO[0]; else { const v = m.ant.get(f.h); if (v) w *= PESO[v] ?? 1; } if (ch.length && ch.includes(e.id)) w *= 10;
+    E.push(e); W.push(w = Math.max(1e-6, w)); tot += w;
+  }
+  let n = E.length;
+  return { shift() {
+    while (n > 0) {
+      let r = Math.random() * tot, i = 0, u = -1;
+      for (; i < E.length; i++) { if (!W[i]) continue; u = i; r -= W[i]; if (r <= 0) break; }
+      if (u < 0) break; tot -= W[u]; W[u] = 0; n--;
+      if (B.podeSair(E[u], G)) return E[u];
+    }
+    n = 0; return null;
+  } };
+};
+// L: quem já ganhou no dado do ano e pode sair; todos: quem tem a idade (a condição ainda não foi olhada)
+CF.sorteia = (L, todos) => {
+  const autos = L.filter(e => !e.choices), q = FALHA(B.G.me.age);
   // 1) o dado de sempre: quantos popups passariam, e em que ordem
-  const saiu = pops.filter(e => B.chance((e.p ?? 0.05) * mult) && (fixo(e) || !B.chance(q)));
+  const saiu = L.filter(e => e.choices && (fixo(e) || !B.chance(q)));
   if (!saiu.length) return autos;
-  // 2) quem não é marco cede a vaga para o mais novo da roda (sem repor; peso = chance do evento x tempo sem aparecer)
-  const ch = chama(B.G), roda = pops.filter(e => !fixo(e) && (e.p ?? 0.05) > 0).map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, peso(e) * (ch.includes(e.id) ? 10 : 1))), e]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
-  const r = saiu.map(e => (fixo(e) ? e : roda.shift()));
+  // 2) quem não é marco cede a vaga para o mais novo da roda
+  if (saiu.every(fixo)) return saiu.concat(autos);
+  const roda = fazRoda(B.G, todos), r = saiu.map(e => (fixo(e) ? e : roda.shift())).filter(Boolean);
   vez = { s: new Set(r.filter(e => !fixo(e))), l: roda };
   return r.concat(autos);
 };
 B.on('year', () => { vez = null; }, 91);
 const viu = e => { try { anota('e:' + e.id); } catch (er) { console.error('frescor viu', er); } };
+// popup sorteado com um botão só ("Recusar", porque o dinheiro não dá para o resto) não é escolha: a vez passa para o próximo da roda.
+// Quem tem uma saída só de propósito diz uma: 1 no evento. Escolha que depende do contexto da cena conta como disponível
+const sobram = (L, G, c) => L.filter(ch => { try { return !ch.cond || !!ch.cond(G, c); } catch (er) { return true; } }).length;
+const umaSo = (e, G) => !e.uma && !CARAS[e.id] && e.choices.length > 1 && sobram(e.choices.filter(ch => !(ch.cond && ch.cond.length > 1)), G, {}) + e.choices.filter(ch => ch.cond && ch.cond.length > 1).length < 2;
 const fire0 = B.fireEvent;
 B.fireEvent = function (e) {
-  const r = fire0.apply(this, arguments), G = B.G;
+  const G = B.G, dado = !!(e && e.choices && G && vez && vez.s.has(e)); let r = false; if (!dado || !umaSo(e, G)) { exige = dado; try { r = fire0.apply(this, arguments); } finally { exige = false; } }
   if (!e || !e.choices || !G) return r;
   if (r) { viu(e); return r; }
   if (!vez || !vez.s.has(e)) return r;
-  for (let n = 0; n < 20 && vez.l.length && !(G.yr && G.yr.dsCap <= 0); n++) { const x = vez.l.shift(); if (fire0(x)) { viu(x); return true; } }
+  for (let n = 0; n < 20 && !(G.yr && G.yr.dsCap <= 0); n++) { const x = vez.l.shift(); if (!x) break; if (umaSo(x, G)) continue; exige = true; let s = false; try { s = fire0(x); } finally { exige = false; } if (s) { viu(x); return true; } }
   return false;
 };
 
@@ -203,7 +229,7 @@ CF.v = {
 // Sem "o", ficam as escolhas de sempre. A cena original continua no páreo como mais uma cara.
 // ======================================================================
 const val = (v, G, c) => (typeof v === 'function' ? v(G, c) : v);
-const CARAS = CF.CARAS = {};
+const CARAS = CF.CARAS = {}; let exige = false; // exige: popup sorteado (não é capítulo de história), que precisa de pelo menos duas opções
 const serve = (k, G, c) => { if (!k.q) return {}; try { const r = k.q(G, c); return r ? (r === true ? {} : r) : null; } catch (e) { console.error('cara', e); return null; } };
 CF.caras = (id, L) => {
   const e = B.EVENTS.find(x => x.id === id); if (CARAS[id]) return null;
@@ -214,7 +240,8 @@ CF.caras = (id, L) => {
   e.setup = function (G) {
     const c = s0 ? s0.apply(this, arguments) : {}; if (!c) return c;
     const ks = CF._forca != null ? [CF._forca] : [0].concat(L.map((_, i) => i + 1)), ok = {};
-    const ids = ks.filter(i => i === 0 || (ok[i] = serve(L[i - 1], G, c)));
+    let ids = ks.filter(i => i === 0 || (ok[i] = serve(L[i - 1], G, c)));
+    if (CF._forca == null && !e.uma) { const da = ids.filter(i => sobram(e.choices, G, Object.assign({}, c, ok[i], { cf: i })) > 1); if (da.length) ids = da; else if (exige) return null; } // cara em que só sobrou um botão fica para quem pode pagar
     const n = CF.menos('c:' + id, ids.length ? ids : [0]);
     if (!n) return c;
     const r = Object.assign({}, c, ok[n], { cf: n });
@@ -271,7 +298,7 @@ CF.troca = (id, test, L, o = {}) => TROCAS.push({ id, test, L, o });
 // um evento de escolhas que não aparece há mais de dez vidas (ou nunca visto) e que caiba neste ano (null se não houver)
 const novidade = G => {
   const a = G.me.age, L = B.EVENTS.filter(e => e.choices && !fixo(e) && (e.p ?? 0.05) > 0 && a >= (e.min ?? 0) && a <= (e.max ?? 130) && G.evDone[e.id] == null && (!G.prison || e.prison) && ha('e:' + e.id) > 10 && (!e.cond || (() => { try { return e.cond(G); } catch (er) { return false; } })()));
-  const R = L.map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, leve(e))), e]).sort((x, y) => y[0] - x[0]);
+  const R = L.map(e => [Math.pow(Math.random(), 1 / Math.max(1e-6, leve(e.p ?? 0.05))), e]).sort((x, y) => y[0] - x[0]);
   for (const [, e] of R.slice(0, 12)) if (B.fireEvent(e)) return e;
   return null;
 };

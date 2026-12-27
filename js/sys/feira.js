@@ -16,7 +16,7 @@ const lista = l => (l.length < 2 ? l[0] || '' : l.slice(0, -1).join(', ') + ' e 
 // ---------- texto ----------
 const diz = FE.diz = (s, d = {}, f = B.G.me.g === 'f') => String(s).replace(/\{([^{}/]*)\/([^{}]*)\}/g, (m, a, b) => (f ? b : a)).replace(/\{(\w+)\}/g, (m, k) => d[k] ?? '');
 const formas = (a, c) => { const f = a[0] === 'a'; return { o: `${a} ${c}`, O: `${cap(a)} ${c}`, um: a[1] ? 'uns' : f ? 'uma' : 'um', do: `d${a} ${c}`, pel: `pel${a} ${c}`, a: f ? 'a' : 'o' }; };
-const OBJ = FE.OBJ = {}, novo = o => { const [c, r = ''] = o[2].split('|'); OBJ[o[0]] = { i: o[0], a: o[1], c, l: c + r, ds: o[3], v: o[4], tg: o[5], h: o[6], df: o[7], q: o[8] || X.ULTV, f: formas(o[1], c) }; };
+const OBJ = FE.OBJ = {}, novo = o => { const [c, r = ''] = o[2].split('|'); OBJ[o[0]] = { i: o[0], a: o[1], c, l: c + r, ds: o[3], v: o[4], tg: o[5], h: o[6], df: o[7], q: o[8] || X.ULTV[X.ULT.indexOf(o) % X.ULTV.length] || X.ULTV[0], f: formas(o[1], c) }; };
 X.OBJ.concat(Object.values(X.LA), X.ULT).forEach(novo);
 // o que é seu, venha da banca ou da sua história
 const def = FE.def = o => (o.s ? Object.assign({ v: 10, tg: '', h: '', l: o.s.c, f: formas(o.s.a, o.s.c) }, o.s) : OBJ[o.i]);
@@ -35,7 +35,7 @@ FE.feirante = (G, id) => {
   const n = v[5], F = { id, d, v, idade, novo: herdou, n: trata(G, id, g, n, idade), first: n, cres: id === 'jul' && idade >= 14, P: { id: 'bc' + key, first: n, g, age: idade, av: rosto(G, key + n, d.x, idade) } };
   if (d.par === 3) { F.par = { bicho: 1 }; F.n += ` e o ${X.SOCIO[sem(G, 's') % 4]}`; }
   else if (d.par) { const pn = v[6] = v[6] || nomeDe(G, 'm', key + 'p' + v[3], 1); F.par = { fundo: d.par === 1, P: { id: 'bcp' + key, first: pn, g: 'm', age: Math.min(95, idade + 5), av: Object.assign(rosto(G, key + pn, d.par === 1 ? { r: 'pij', k: 1 } : { r: 'soc', k: 5, b: 'bg' }, 70), { style: 5 }) } }; if (d.par === 2) F.n += ` e ${trata(G, id, 'm', pn, idade)}`; }
-  const f = F.cres ? X.JUL.filter(z => idade >= z[0]).pop() : 0; F.t = f ? diz(f[1], { n }) : d.t; F.j = herdou ? diz(X.HERDA[v[3] % 2], { v: v[7], n: F.n }) : f ? f[2] : diz(d.j[(sem(G, key) + G.year) % 2], { y: G.year - (id === 'ult' ? 11 : 30) }); return F;
+  const f = F.cres ? X.JUL.filter(z => idade >= z[0]).pop() : 0; F.t = f ? diz(f[1], { n }) : d.t; F.j = herdou ? diz(X.HERDA[(v[3] + sem(G, key)) % X.HERDA.length], { v: v[7], n: F.n }) : f ? f[2] : diz(d.j[(sem(G, key) + G.year) % 2], { y: G.year - (id === 'ult' ? 11 : 30) }); return F;
 };
 
 // ---------- a coisa que é sua: sai da sua história de verdade ----------
@@ -54,16 +54,16 @@ FE.pode = G => !!G && !G.dead && !G.prison && !B.away() && G.me.age >= 5;
 FE.abre = (G = B.G) => {
   if (!FE.pode(G) || !B.limit('bc_ida', 2)) return null;
   const s = est(G), a = G.me.age, kid = a < 12, teen = !kid && a < 18, ad = vivos(['mae', 'pai', 'avo', 'padrasto', 'tio']).find(p => p.age >= 18), V = { G, s, kid, teen, A: ad ? pes(ad) : 'quem cuida de você', grana: kid ? 5 : teen ? 20 : null, L: [] }; s.n++;
-  V.tem = () => V.grana ?? B.real(G.money, G); V.nome = X.LUGAR[G.country] || X.LUGAR.BR; V.ceu = B.freshPick('bc_ceu', X.CEU);
+  V.tem = () => V.grana ?? B.real(G.money, G); V.nome = X.LUGAR[G.country] || X.LUGAR.BR; V.ceu = B.freshPick('bc_ceu', X.CEU); { const L = X.CEUX.filter(z => seguro(() => z[0](G))); if (L.length && B.chance(0.35)) V.ceu = B.fresco ? B.fresco('bc_ceux', L.map(z => z[1])) : L[0][1]; }
   if (kid) V.ceu = `${cap(V.A)} levou você e lhe deu ${real(5)}. ` + B.freshPick('bc_ceuk', ['Avisou que não tem mais.', 'Disse que era muito.', 'Mandou guardar no bolso de dentro.']);
   else if (teen) V.ceu += ` Você tem ${real(20)} da mesada.`; else if (G.royal) V.ceu = `Você foi ${B.g('disfarçado', 'disfarçada')}: chapéu, óculos escuros e um sobrenome comum. Todo mundo fez que não viu.`;
   // cada vida cruza com cinco dos seis; o da última peça quase nunca falta
   const E = Object.keys(X.VEND).slice(1).sort((x, y) => sem(G, x) - sem(G, y)).slice(0, 4), r = s.n * 2 + sem(G, '') % 4, q = [E[r % 4], E[(r + 1) % 4]]; q.splice(s.n % 3, 0, s.n % 4 ? 'ult' : E[(r + 2) % 4]);
   const usa = new Set(s.o.map(o => o.i)), la = X.LA[G.country];
   const pega = (F, i) => {
-    if (F.id === 'ult') { s.ul = s.ul || [sem(G, 'u') % 3, 0]; return OBJ[X.ULT[s.ul[0]][0]]; } if (la && i === (s.n + 1) % 3 && !usa.has(la[0])) { usa.add(la[0]); return OBJ[la[0]]; }
-    const L = X.OBJ.filter(o => !usa.has(o[0]) && (a > 17 || o[0] !== 'lic') && (!kid || /k/.test(o[5]) || o[4] <= 22) && (F.id !== 'jul' || F.cres || /k/.test(o[5]))), N = L.filter(o => !s.vi.includes(o[0])), o = pesa((N.length ? N : L.length ? L : X.OBJ).map(o => [o, 1 + ([...F.d.g].some(x => o[5].includes(x)) ? 4 : 0) + (kid && /k/.test(o[5]) ? 3 : 0)]))[0];
-    usa.add(o); s.vi.push(o); if (s.vi.length > 45) s.vi.splice(0, 15); return OBJ[o];
+    if (F.id === 'ult') { s.ul = s.ul || [B.fresco ? B.fresco('bc_ul', X.ULT.map((z, i) => i)) : sem(G, 'u') % 3, 0]; return OBJ[X.ULT[s.ul[0]][0]]; } if (la && i === (s.n + 1) % 3 && !usa.has(la[0])) { usa.add(la[0]); return OBJ[la[0]]; }
+    const L = X.OBJ.filter(o => !usa.has(o[0]) && (a > 17 || o[0] !== 'lic') && (!kid || /k/.test(o[5]) || o[4] <= 22) && (F.id !== 'jul' || F.cres || /k/.test(o[5]))), N = L.filter(o => !s.vi.includes(o[0])), ha = o => (B.frescor && B.frescor.ha ? [0.3, 0.04, 0.08, 0.15, 0.3, 0.5][B.frescor.ha('bc_o' + o[0])] || 1 : 1), o = pesa((N.length ? N : L.length ? L : X.OBJ).map(o => [o, 1 + ([...F.d.g].some(x => o[5].includes(x)) ? 4 : 0) + (kid && /k/.test(o[5]) ? 3 : 0)]).map(q => [q[0], q[1] * ha([q[0]])]))[0];
+    if (B.frescor && B.frescor.anota) B.frescor.anota('bc_o' + o); usa.add(o); s.vi.push(o); if (s.vi.length > 45) s.vi.splice(0, 15); return OBJ[o];
   };
   V.b = q.map((id, i) => { const F = FE.feirante(G, id); return { F, o: pega(F, i) }; });
   // uma vez na vida, a coisa na mesa é sua
@@ -175,8 +175,8 @@ FE.venda = (G = B.G) => {
   // o que vai para a mesa: duas coisas da sua história, uma da feira e o que toda casa tem
   const I = (seguro(() => S.comodo.historia(G).filter(o => !/^(rel|dz|bc|cas|fil|net|pais|marca|bodas|urna|sap$|capsula$)/.test(o.id) && /^[oa] (?!diploma)/.test(o.nd || '') && !(G.dc.x || {})[o.id])) || []).sort((a, b) => a.w - b.w).slice(0, 2).map(o => ({ w: o.id, a: o.nd[0], c: o.nd.slice(2), l: o.nd.slice(2), k: o.k, o: o.o, v: 40 + hash(o.id) % 90 }));
   // quem aparece: até três da sua vida, o resto é da rua
-  const Q = [], ex = daqui(['excon', 'ex']).sort((a, b) => (b.id === m.pid) - (a.id === m.pid))[0], mp = daqui(['mae', 'pai']), quem = (k, p) => { if (p && Q.length < 3) Q.push([V[k], p, k]); }; if (m.k === 'sepa' || B.chance(0.4)) quem('ex', ex); if (mp.length) { const p = B.pick(mp); quem('mae', p); } quem('fil', daqui(['filho', 'enteado']).find(p => p.age >= 5 && p.age <= 13)); quem('ami', daqui(['melhoramigo', 'amigo']).find(p => !(G.am && G.am.lg && G.am.lg[p.id])));
-  const D = V.des.slice(), n = Math.min(5, Q.length + 3); while (Q.length < n) Q.push([D.splice(B.rand(0, D.length - 1), 1)[0], null, 'des']); const O = [0, 3, 1, 4, 2].filter(i => i < n), bc = meus(G).filter(o => !o.s && !vale(o))[0], T = V.tem.filter(t => !I.some(x => t[1].split(/\W/)[0] === x.c.split(/\W/)[0]));
+  const Q = [], ex = daqui(['excon', 'ex']).sort((a, b) => (b.id === m.pid) - (a.id === m.pid))[0], mp = daqui(['mae', 'pai']), quem = (k, p) => { if (p && Q.length < 3) Q.push([V[k + 2] && pega1('vg' + k, ['a', 'b']) === 'b' ? V[k + 2] : V[k], p, k]); }; if (m.k === 'sepa' || B.chance(0.4)) quem('ex', ex); if (mp.length) { const p = B.pick(mp); quem('mae', p); } quem('fil', daqui(['filho', 'enteado']).find(p => p.age >= 5 && p.age <= 13)); quem('ami', daqui(['melhoramigo', 'amigo']).find(p => !(G.am && G.am.lg && G.am.lg[p.id])));
+  const D = V.des.map(z => z[0]).sort(() => B.rand(0, 1) - 0.5), D2 = []; while (D.length) { const z = B.fresco ? B.fresco('bc_des', D) : D[0]; D2.push(V.des.find(q => q[0] === z)); D.splice(D.indexOf(z), 1); if (D2.length > 4) break; } const n = Math.min(5, Q.length + 3); while (Q.length < n) Q.push([D2.shift(), null, 'des']); const O = [0, 3, 1, 4, 2].filter(i => i < n), bc = meus(G).filter(o => !o.s && !vale(o))[0], T = V.tem.filter(t => !I.some(x => t[1].split(/\W/)[0] === x.c.split(/\W/)[0]));
   // a coisa da feira fica por último: quem a pega é gente da rua
   while (I.length < n - (bc ? 1 : 0)) { const t = T.splice(B.rand(0, T.length - 1), 1)[0], [c, r = ''] = t[1].split('|'); I.push({ a: t[0], c, l: c + r, ds: t[2], v: t[3] }); }
   if (bc) { const d = def(bc); I[n - 1] = { bc, a: d.a[0], c: d.c, l: d.l, ds: d.ds, v: d.v }; }

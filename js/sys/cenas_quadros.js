@@ -291,7 +291,7 @@ X.bodas = z => {
   s += gente(p, 226, 58, 0.82, { m: z.o.m ?? 84 }) + z.eu(112, 58, 0.84, { m: z.o.m ?? 86 }) + mesa(98, '', '#fbf0e0');
   s += [156, 182].map((x, i) => gira(P(`M${x - 6} 76h12l-1.5 12h-9z`, '#fff3cf') + P(`M${x - 5} 80h10l-1 8h-8z`, '#ffd76a') + S(`M${x} 88v13M${x - 5} 102h10`, $w, 2), i ? -8 : 8, x, 96)).join('') + S('M56 102v-14M284 102v-14', $w, 5) + vivo(P('M56 76q5 7 0 11q-5 -4 0 -11zM284 76q5 7 0 11q-5 -4 0 -11z', '#ffb627'), 'p2');
   s += (an ? Q(18, 14, 60, 30, $w, 4) + T(an + ' anos', 48, 34, 14, '#ff5a6e') : coracao(48, 30, 1.2)) + vivo(coracao(169, 66, 0.6), 'f') + (z.gato ? bicho(z.gato, 312, 100, 1.4) : planta(312, 104, 0.9));
-  return [s, `Você e ${F(p) || 'seu amor'} brindando${an ? ' ' + an + ' anos juntos' : ''}, com a foto do casamento na parede`];
+  return [s, `Você e ${F(p) || 'seu amor'} brindando${an ? ' ' + an + ' anos ' + B.gpar(p || {}, 'juntos', 'juntas') : ''}, com a foto do casamento na parede`];
 };
 X.netos = z => { // o sofá de casa cheio
   const N = (z.o.p ? [z.o.p] : z.quem.filter(p => p.age < 15)).concat(z.netos, z.filhos.filter(p => p.age < 15)).filter((p, i, a) => a.indexOf(p) === i), a = N[0] || z.fig('nt', 6), b = N[1], par = z.par;

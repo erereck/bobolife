@@ -901,7 +901,7 @@ EV({ id: 'cv_filho', p: 0.12, once: true, max: 80, icon: '🧒', dx: (G, x) => `
   text: (G, x) => `${B.first(x.p)}, ${x.p.age} anos, foi com você ao ensaio "só para ver". Voltou com um tamborim emprestado, um pirulito e a decisão tomada.`,
   choices: [
     { t: 'Inscrever na ala mirim', fx: (G, x) => { B.bond(x.p, 10); B.stat('hap', 5); moral(mem(G), 3); return ok(`${B.first(x.p)} desfilou na ala mirim, dormiu na dispersão e acordou perguntando quando era o próximo.`); } },
-    { t: 'Ensinar em casa primeiro', fx: (G, x) => { B.bond(x.p, 7); B.skill('bateria', 1); return `Vocês dois batucaram na mesa por um mês. A mesa pediu demissão, e o vizinho aprendeu o samba.`; } },
+    { t: 'Ensinar em casa primeiro', fx: (G, x) => { B.bond(x.p, 7); B.skill('bateria', 1); return `${B.gpar(x.p, 'Vocês dois', 'Vocês duas')} batucaram na mesa por um mês. A mesa pediu demissão, e o vizinho aprendeu o samba.`; } },
     { t: 'Deixar para quando crescer', fx: (G, x) => { B.bond(x.p, -4); return `${B.first(x.p)} concordou, sério demais para a idade, e desde então batuca nas portas quando passa.`.replace('sério', B.gp(x.p, 'sério', 'séria')); } }] });
 EV({ id: 'cv_rival', p: 0.04, once: false, cd: 9, icon: '🤫', dx: 'O convite da escola rival', title: 'Um convite no bolso', cond: (G, c) => nn(c) >= 5 && ['bateria', 'casal', 'puxador', 'carnavalesco', 'passista'].includes(c.f),
   setup: G => { const c = mem(G), L = c.lg.a.filter(i => i < 6 && i !== c.e); return L.length ? { i: B.pick(L) } : null; },

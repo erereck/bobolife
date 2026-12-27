@@ -109,7 +109,9 @@ X.PAR = `51|Dois Boletos. A relação vence todo mês, e os dois fingem surpresa
 49|Dois Ventiladores no mesmo quarto: muito vento, nenhuma decisão.
 14|Vapor e vento na mesma cozinha. Fez uma neblina bonita, e ninguém achou a porta.
 52|Duas Panelas de Pressão no mesmo fogão. A rua inteira já sabe o cardápio e o motivo.`.split('\n');
-X.LUGAR = ['fogão dividido', 'churrasco', 'prato no colo', 'comida para viagem', 'mato alto', 'pé sujo no tapete', 'portão aberto', 'briga pelo controle', 'visita que não senta', 'ninguém em casa']; // 00 01 02 03 11 12 13 22 23 33
+X.TOQUE = ['Toque no que for mentira.', 'Toque no que não é você. O almanaque aguenta.', 'O que for calúnia, toque.', 'Pode negar. Todo mundo nega.'];
+X.PLACAR = ['O almanaque acertou %c de %o com você.', 'Placar com você: %c de %o. O almanaque pede para não divulgar.', 'Até aqui, %c de %o. O padeiro acerta mais, mas não tem capa.', '%c em %o. O almanaque diz que o resto você é que não reparou.'];
+X.LUGAR = ['fogão dividido|colher de pau com dono|a última fatia', 'churrasco|carvão que não pega|sal grosso no chinelo', 'prato no colo|migalha na almofada|novela com farofa', 'comida para viagem|marmita trocada|pastel no ponto de ônibus', 'mato alto|mangueira esquecida aberta|rede para um', 'pé sujo no tapete|vaso que muda de lugar|formiga no sofá', 'portão aberto|bola no telhado|conversa de muro', 'briga pelo controle|um cobertor só|o lado bom do sofá', 'visita que não senta|tchau de quarenta minutos|sapato na porta', 'ninguém em casa|chave na mão|carona até a esquina']; // 00 01 02 03 11 12 13 22 23 33
 // a conta do signo contra a vida de vocês: [parentesco, quando, peso, frase, contas]. A que fala em primeira vez (X.UMA) só sai uma vez por vida. s nota, r o que falta para 100, b relação, y anos de convivência, m minha idade quando nos conhecemos, d diferença de idade (positiva: a pessoa é mais velha), c anos de namoro, j profissão, tm time: 1 o mesmo | -1 outro, k anos de casados, n idade da pessoa, f filhos
 X.FATO = [
   [/^conjuge$/, x => x.k >= 5 && x.s < 45 && x.b >= 50, 5, '%s%, diz o almanaque. Quem fez essa conta nunca dividiu um cobertor por %k anos.'],
@@ -180,20 +182,33 @@ X.FATO = [
   [/./, x => x.s >= 60 && x.b >= 60 && !x.pet, 2, '%s%. Pela primeira vez na história, o zodíaco e a vida real leram a mesma folha.'],
   [/./, x => x.s < 40 && x.b < 40 && !x.pet, 3, '%s%, e vocês acharam alto.'],
   [/^(conjuge|namorado|noivo)$/, x => x.fama, 4, 'Uma revista publicou os %s% de vocês com a foto de outro casal. O casal também gostou.'],
+  [/^irmao$/, x => x.n > 6, 4, '%s%. %A pediu para você ler de novo, trocando os nomes. Deu o mesmo e virou discussão.'],
+  [/^irmao$/, x => x.n > 12, 4, '%A disse que o almanaque foi comprado. Custou menos que o vaso.'],
+  [/^mae$/, () => 1, 4, 'Sua mãe leu “%T”, tirou os óculos e perguntou se você está comendo direito.'],
+  [/^mae$/, x => x.s >= 45, 4, '%s%. Sua mãe mandou a foto do almanaque para a família inteira. Saiu o dedo dela.'],
+  [/^pai$/, x => x.s >= 50, 4, '%s%. Seu pai disse que não acredita. A folha apareceu na porta da geladeira.'],
+  [/^pai$/, () => 1, 4, 'Seu pai achou que %T era a marca. Perguntou quanto custou.'],
+  [/^filho$/, x => x.n >= 5, 4, '%A quis saber o signo do ventilador. Vocês fizeram a conta.'],
+  [/^conjuge$/, x => x.k >= 2, 4, '%A leu até o fim, dobrou a folha e disse: “isso é por causa da janela”. Faz tempo que é por causa da janela.'],
+  [/^(namorado|noivo|conjuge)$/, () => 1, 4, '%s%. %A arredondou em voz alta, para cima, e mudou de assunto.'],
+  [/^(amigo|melhoramigo)$/, x => x.n >= 10, 4, '%A respondeu “%T, claro” e foi procurar o que isso queria dizer.'],
+  [/^(amigo|melhoramigo)$/, x => x.s < 45, 4, '%s%. Vocês combinaram de culpar o almanaque da próxima vez que alguém se atrasar.'],
+  [/^avo$/, x => x.s >= 40, 4, '%s%. %A recortou a folha com a tesoura de costura e guardou junto com as receitas.'],
+  [/^pet$/, () => 1, 5, 'Segundo o almanaque, %a precisa de mais liberdade. %A está há uma hora deitad[o|a] na sua blusa.'],
   [/./, () => 1, 0.4, '%s%. O almanaque recomenda não discutir com almanaque.']
 ];
 X.UMA = /primeira vez que|ninguém tinha perguntado|ninguém tocava|descobriu hoje|acertou o seu nome/;
 // como cada signo recebe a notícia
 X.MANDA = [
-  ['%A agradeceu e pediu por escrito.', '%A quis saber até quando vale.'], ['%A disse que não acredita nisso e mudou o sofá de lugar.', '%A leu, bateu na madeira e leu de novo.'],
+  ['%A agradeceu e pediu por escrito.', '%A quis saber até quando vale.', '%A respondeu com um boleto. Era outro assunto, mas aproveitou.'], ['%A disse que não acredita nisso e mudou o sofá de lugar.', '%A leu, bateu na madeira e leu de novo.', '%A perguntou se isso era bom ou ruim. Você disse que era bom. %A não acreditou.'],
   ['%A só viu a mensagem uma semana depois, no bolso de um casaco.', '%A disse que ia pensar e esqueceu onde deixou o pensamento.'], ['%A respondeu “e esse tempo, hein?”.', '%A gostou, desgostou e gostou de novo, nessa ordem.'],
-  ['%A respondeu “legal”. Está guardado, ainda quente, para quando for preciso.', '%A sorriu. Daqui a uns anos você descobre o que era aquele sorriso.'], ['%A perguntou se você já jantou.', '%A marcou um café para comemorar. Vão dez pessoas.'],
-  ['%A perguntou por que você demorou tanto para perguntar.', '%A disse que está ótimo. O “ótimo” durou a tarde toda.'], ['%A respondeu em quatro segundos. Já estava no portão.', '%A mandou nove corações e um áudio em que só se ouve vento.'],
+  ['%A respondeu “legal”. Está guardado, ainda quente, para quando for preciso.', '%A sorriu. Daqui a uns anos você descobre o que era aquele sorriso.', '%A disse “não precisava”. Fazia três semanas que estava esperando.'], ['%A perguntou se você já jantou.', '%A marcou um café para comemorar. Vão dez pessoas.', '%A leu em voz alta para a cozinha inteira e serviu mais um pouco.', '%A disse que porcentagem não enche barriga e pôs um prato na sua frente.'],
+  ['%A perguntou por que você demorou tanto para perguntar.', '%A disse que está ótimo. O “ótimo” durou a tarde toda.', '%A leu e ficou perto da janela, esperando você perguntar o que foi.'], ['%A respondeu em quatro segundos. Já estava no portão.', '%A mandou nove corações e um áudio em que só se ouve vento.', '%A leu, correu até a esquina, voltou e leu de novo.'],
   ['%A apareceu para discutir o resultado bem na hora do lanche.', '%A leu andando, esbarrou num poste e curtiu.'], ['%A respondeu “rs”. Vindo de Capivara, é uma carta.', '%A visualizou. É o máximo que já se conseguiu.'],
-  ['%A espalhou. A rua toda já sabe a porcentagem.', '%A voltou ao assunto três vezes na mesma ligação.'], ['%A ligou na hora, aos gritos. Era alegria.', '%A disse “QUÊ?” e depois riu por dez minutos.']
+  ['%A espalhou. A rua toda já sabe a porcentagem.', '%A voltou ao assunto três vezes na mesma ligação.', '%A leu tão rápido que respondeu a pergunta da semana que vem.'], ['%A ligou na hora, aos gritos. Era alegria.', '%A disse “QUÊ?” e depois riu por dez minutos.', '%A gostou. O prédio de trás também ficou sabendo.', '%A pediu um minuto, fechou a porta e gritou na almofada. Saiu ótim[o|a].']
 ];
-X.MANDAB = ['%A babou no resultado.', '%A tentou comer o papel.', '%A riu do seu dedo. O resto não interessou.']; // menos de 4 anos
-X.MANDAP = ['%A inclinou a cabeça para o lado. Isso quer dizer sim.', '%A ouviu tudo olhando para o pote.', '%A lambeu a sua mão bem em cima da porcentagem.'];
+X.MANDAB = ['%A babou no resultado.', '%A tentou comer o papel.', '%A riu do seu dedo. O resto não interessou.', '%A ouviu tudo com muita atenção na sua orelha.', '%A respondeu “bu”. O almanaque não prevê isso.']; // menos de 4 anos
+X.MANDAP = ['%A inclinou a cabeça para o lado. Isso quer dizer sim.', '%A ouviu tudo olhando para o pote.', '%A lambeu a sua mão bem em cima da porcentagem.', '%A ouviu até a palavra “passear”, que ninguém tinha dito.', '%A sentou em cima do resultado. Considere lido.', '%A espirrou. Foi a crítica mais curta que o almanaque já recebeu.'];
 // previsões que não dão em nada: [idades, etiquetas, o que promete, o que foi]. b bebê não abre · k até 11 · t 12 a 17 · a adulto · v 62+ · x vale preso ou no espaço · T tem emprego · F famoso · N não famoso
 X.ERRA = [
   ['av', '', 'Dinheiro vai entrar por uma porta que você nunca reparou.', 'Era a porta de baixo. Entrou a conta de luz.'],
@@ -232,7 +247,7 @@ X.ERRA = [
   ['v', '', 'Prepare-se para uma aventura radical.', 'Você subiu no ônibus com ele andando.'],
   ['ta', 'F', 'Este ano ninguém vai falar de você.', 'Durou até as nove da manhã do dia dois.'],
   ['av', 'F', 'Uma pessoa vai olhar para você e não ver a fama.', 'Era um oftalmologista. Depois pediu uma foto.'],
-  ['tav', 'P', 'Novos horizontes.', 'Mudaram você para a cela com janela.']
+  ['tav', 'P', 'Novos horizontes.', 'Mudaram você para a cela com janela.'], ['tav', 'x', 'Uma resposta que você espera vai chegar.', 'Chegou: “ok”.'], ['av', '', 'Vão bater palma para você.', 'Era o moço do gás, no portão.'], ['ta', '', 'Você vai conhecer um lugar onde nunca esteve.', 'Era o outro lado do guichê. Tinham trocado a fila.'], ['tav', '', 'Um presente vem embrulhado em jornal.', 'Era peixe.'], ['k', '', 'Você vai fazer um amigo muito diferente de você.', 'É um caracol. Ele ainda está chegando.'], ['v', '', 'Alguém vai segurar a sua mão com muita atenção.', 'Era a manicure. Depois, o ortopedista.'], ['av', 'x', 'Tudo vai se encaixar.', 'Menos a tampa.'], ['tav', 'x', 'Vai chover na sua horta.', 'Você não tem horta. Choveu.']
 ];
 // conselhos: [idades, etiquetas, conselho, botão, o que deu]. O efeito mora em signo.js, pela posição do nome no fim
 X.CONS = [
@@ -265,8 +280,20 @@ X.CONS = [
   ['ktav', 'C', 'Apague a luz ao sair.', 'Apagar', 'Você apagou a luz ao sair. %A estava no banho.', 'luz'],
   ['tav', '', 'Dê o primeiro passo.', 'Dar', 'Era degrau.', 'degrau'],
   ['tav', 'P', 'Troque de lado no pátio.', 'Atravessar o pátio', 'Do outro lado do pátio bate sol às dez. Ninguém tinha contado isso para você.', 'bom'],
-  ['av', 'E', 'Mantenha os pés no chão.', 'Tentar', 'Você tentou. Aqui em cima é um conselho difícil.', 'bom']
+  ['av', 'E', 'Mantenha os pés no chão.', 'Tentar', 'Você tentou. Aqui em cima é um conselho difícil.', 'bom'], ['tav', '', 'Chegue atrasad{o|a} de propósito.', 'Atrasar', 'Você chegou meia hora depois. Foi a primeira pessoa a chegar.', 'bom'], ['av', '', 'Leia o manual.', 'Ler', 'Você leu o manual do micro-ondas. Tem uma função que pergunta se você está com fome.', 'conta'], ['av', 'C', 'Mude os talheres de gaveta.', 'Mudar', 'Você mudou. %A comeu sopa de garfo até quinta, por princípio.', 'casa'], ['tav', 'A', 'Mande um bilhete para %n, sem motivo.', 'Escrever', '%A leu procurando o motivo. Virou o papel, cheirou e guardou. Depois mandou outro, também sem motivo.', 'liga'], ['ktav', '', 'Dê nome a uma pedra.', 'Batizar', 'Ela se chama Sandra. Está no mesmo lugar, o que diz muito sobre a Sandra.', 'bom'], ['tav', '', 'Cante no lugar errado.', 'Cantar na fila', 'Você cantou na fila do banco. Uma senhora fez a segunda voz.', 'bom']
 ];
+// as mesmas, com outra cara, para quem já viu a primeira noutra vida
+X.CERTA2 = {
+  copa: [['Em junho, alguém da sua casa vai gritar com um aparelho. O aparelho não vai mudar de ideia.', 'Gritaram. O aparelho manteve o placar.'], ['Vejo a rua vazia às quatro da tarde e um cachorro sem entender.', 'Foi num jogo do Brasil. O cachorro atravessou no meio da rua, com calma.'], ['Uma bola vai decidir se o seu chefe sorri na quinta.', 'A bola decidiu. A quinta foi longa.']],
+  bis: [['Fevereiro vai trazer uma coisa que não trouxe no ano passado.', 'Era o dia 29. Você usou para lavar roupa.'], ['O calendário esconde um dia. Você vai trabalhar nele de graça.', 'Dia 29 de fevereiro. Ninguém pagou a mais.']],
+  maior: [['Vão pedir a sua assinatura e você vai descobrir que não tem uma.', 'Você fez 18 e assinou de quatro jeitos diferentes. O banco escolheu o pior.']],
+  tia: [['Uma mochila maior que você vai passar por uma porta. Você vai junto.', 'Era o primeiro dia de aula. A mochila entrou primeiro.']],
+  oito: [['Um caderno só não vai mais bastar.', 'São oito matérias e dez cadernos. Dois são só de desenho.']],
+  passa: [['No fim do ano, alguém vai perguntar se é pavê.', 'Era. A piada veio inteira.'], ['Vejo uma travessa que ninguém pediu e que todo ano volta.', 'Era salpicão, com maçã. Voltou para casa com a tampa trocada.'], ['Em dezembro você vai ganhar uma coisa que já tem, embrulhada por alguém que sabia.', 'Era um par de meias. Você agradeceu com a meia igual no pé.']],
+  taca: [['À meia-noite do dia 31, sete ondas vão esperar por você. Ou a poça do quintal.', 'Foi a poça. Você pulou sete vezes e escorregou na oitava, que não era necessária.'], ['No último minuto do ano, alguém vai errar a contagem.', 'Pularam do seis para o quatro. O ano novo entrou um segundo antes.']],
+  quando: [['Uma tia vai olhar para a sua mão antes de olhar para você.', 'Olhou. Não tinha aliança. Ela disse “tudo tem o seu tempo” e serviu você por último.', 'Este ano ela olhou direto nos seus olhos. Já tinham contado.']],
+  nada: [['Você vai dizer “chego em cinco minutos” de dentro do banho.', 'Você disse. Eram quarenta.'], ['Alguém vai pedir uma caneta emprestada e olhar nos seus olhos ao prometer.', 'A caneta mora em outra casa agora.'], ['Você vai entrar num cômodo e esquecer o que foi buscar.', 'Aconteceu umas trinta vezes. Era a tesoura.'], ['Uma senha sua vai deixar de ser aceita sem explicação.', 'Faltava uma maiúscula. Agora falta você lembrar qual.']]
+};
 // previsões que acertam porque já estava marcado: id → [o que diz, o que foi, se não foi]. %q e %m vêm de signo.js
 X.CERTA = {
   copa: ['Por volta de julho, onze pessoas que você nunca viu vão decidir o humor da sua casa.', 'Decidiram.'],

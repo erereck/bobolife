@@ -56,7 +56,7 @@ M({ id: 'perna', a: 2036, cat: 'tec', mu: 1, ic: '📱', ft: '📱', n: 'o celul
 M({ id: 'robo', a: 2036, cat: 'casa', mu: 1, brq: 1, ic: '🤖', ft: '🤖', n: 'o robô doméstico', d: 0, leg: 'O modelo novo lava, passa e comenta',
   news: 'Robô que lava louça chega às lojas; manual tem quatro páginas sobre esponja e noventa sobre mágoa',
   log: 'Chegou o robô doméstico. A primeira casa da rua a comprar passou o domingo ouvindo quantos copos tinha usado na semana.',
-  dia: ['O robô da vizinha de cima arrasta os próprios móveis ao amanhecer.', 'O robô de uma casa da rua estendeu a roupa em ordem de quem ajuda mais.', 'Dois robôs passaram a tarde no portão, cada um com uma sacola vazia, falando dos patrões.', 'O robô do mercado agora se recusa a embalar ovo com melancia. Ninguém achou ruim.', 'Um robô da rua entrou em férias. Mandou foto da tomada.', 'O robô do vizinho cumprimentou você pelo nome e o vizinho por um número.'],
+  dia: ['O robô da vizinha da frente arrasta os próprios móveis ao amanhecer.', 'O robô de uma casa da rua estendeu a roupa em ordem de quem ajuda mais.', 'Dois robôs passaram a tarde no portão, cada um com uma sacola vazia, falando dos patrões.', 'O robô do mercado agora se recusa a embalar ovo com melancia. Ninguém achou ruim.', 'Um robô da rua entrou em férias. Mandou foto da tomada.', 'O robô do vizinho cumprimentou você pelo nome e o vizinho por um número.'],
   vel: ['Robô na minha cozinha? Só se ele aceitar que aquele pano de prato não é de usar.', 'O robô faz o serviço bem-feito, mas suspira. Eu também suspirava.'], nov: ['Então quem lavava a louça era quem perdia no par ou ímpar?', 'O robô fala que eu sou o preferido dele. Ele fala isso pra todo mundo.'],
   lem: 'Eu lavei louça com a mão. E sempre aparecia mais um copo.',
   man: ['Robôs domésticos lideram ranking de reclamações: as deles, contra os donos', 'Robô aprende a dizer "não está" no telefone e é promovido a membro da família'], ad: 'VENDO robô seminovo, lava, passa e comenta. Motivo da venda: comenta.', cmp: ['Quem lava a louça', 'o robô, suspirando'] });
@@ -1044,7 +1044,7 @@ const lemDe = (G, e, us) => { if (!(e.s < 0)) return T(e.c.lem, e, G); let i = c
 const lembrancas = G => todas(G).filter(e => !e.r && aqui(G, e.c) && e.c.lem && cabeLem(G, e) && e.y0 > G.birthYear + 4 && (e.yf ? G.year >= e.yf && e.yf > G.birthYear + 8 : G.year - e.y0 >= 8) && !todas(G).some(x => x.id === e.id && x.r && x.viva));
 FU.lembrancas = lembrancas;
 // cada fala e cada cena sai uma vez por vida
-const jaSaiu = (G, t) => G.log.some(b => b.items.some(i => i && typeof i.t === 'string' && i.t.includes(t)));
+const jaSaiu = (G, t) => { const X = B.sys.exterior, u = X && X.tr ? X.tr(t) : t; return G.log.some(b => b.items.some(i => i && typeof i.t === 'string' && (i.t.includes(t) || i.t.includes(u)))); };
 const inedita = (G, k, L, e, p) => { const R = L.map((x, i) => i).filter(i => !(i === 0 && (st(G).bg || []).includes(e.id)) && !jaSaiu(G, T(L[i], e, G, p))); return R.length ? T(L[B.fresco(k, R)], e, G, p) : null; };
 const linhaDia = G => {
   const V = vivas(G).filter(e => !e.r && aqui(G, e.c) && G.year > e.y0); const a = G.me.age;

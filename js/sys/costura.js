@@ -12,9 +12,11 @@ const SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sába
 
 // ==== O QUE JÁ SAIU
 const POR = {}, LU = {}, GR = {}; for (const e of X.E) { POR[e[0]] = e; (LU[e[1]] = LU[e[1]] || []).push(e); if (e[4]) (GR[e[4]] = GR[e[4]] || []).push(e[0]); }
+// costura17.js entra por aqui: leitores novos (R), intervalos novos (F) e encontros (L)
+CZ.mais = (L, R, F) => { Object.assign(LE, R || {}); Object.assign(FOLGA, F || {}); for (const e of L) { if (POR[e[0]]) continue; X.E.push(e); POR[e[0]] = e; (LU[e[1]] = LU[e[1]] || []).push(e); if (e[4]) (GR[e[4]] = GR[e[4]] || []).push(e[0]); } };
 const st = CZ.st = G => G.cst || (G.cst = {}), marca = CZ.marca = (G, id) => { const s = st(G); if (s[id] == null) s[id] = G.year; }, quando = (G, id) => { const s = G.cst || {}, L = GR[id] || [id]; for (const i of L) if (s[i] != null) return s[i]; return null; };
 // cada vida só tem parte dos encontros possíveis (65% dos do diário, 40% dos das telas), sempre os mesmos: assim a vida seguinte encontra outros
-const falta = (G, e) => !e[4] && hash(vida(G) + '#' + e[0]) % 100 >= (e[1] === 'diario' ? 65 : 40);
+const falta = CZ.falta = (G, e) => !e[4] && hash(vida(G) + '#' + e[0]) % 100 >= (e[1] === 'diario' ? 65 : 40);
 const usado = (G, e) => falta(G, e) || quando(G, e[4] || e[0]) != null || (e[1] === 'umdia' && !!(G.ud && G.ud.u && G.ud.u[e[0]])), fila = o => (/^(diario|caderno)$/.test(o) ? 'd' : o === 'prova' || o === 'umdia' ? o : 't');
 // há quantos anos saiu o último: do mesmo tipo (diário, tela, prova, um dia) ou, sem tipo, de qualquer um
 const faz = (G, tipo) => { let m = -99; const s = G.cst || {}; for (const k in s) if (s[k] > m && POR[k] && (!tipo || fila(POR[k][1]) === tipo)) m = s[k]; return G.year - m; };
@@ -66,16 +68,16 @@ CZ.em = (onde, x, G = B.G) => {
 CZ.fica = (onde, x, G = B.G) => {
   if (!pode(G)) return ''; const s = G.cst || {}; for (const e of LU[onde] || []) if (s[e[0]] === G.year) return seg(() => e[3](olha(G), x || {}), ''); return CZ.em(onde, x, G);
 };
-const livre = (G, t) => { const E = S.exterior; return E && E.livre && E.fora && E.fora(G) ? E.livre(t) : t; };
+const livre = CZ.livre = (G, t) => { const E = S.exterior; return E && E.livre && E.fora && E.fora(G) ? E.livre(t) : t; };
 
 // ==== O ANO: uma linha no diário ou uma folha no caderno do afilhado
-const LUTO = /^(mae|pai|irmao|conjuge|filho|neto|melhoramigo|avo|noivo|pet)$/, preso = G => !!(G.prison || G.royal || seg(() => B.away(), false));
+const LUTO = /^(mae|pai|irmao|conjuge|filho|neto|melhoramigo|avo|noivo|pet)$/, preso = CZ.preso = G => !!(G.prison || G.royal || seg(() => B.away(), false));
 const ano = CZ._ano = G => {
   if (!pode(G) || preso(G) || G.npcs.some(p => p && p.alive === false && p.deathYear === G.year && LUTO.test(p.rel))) return;
   const s = G.af, c = olha(G);
   if (s && s.ok === 1 && c.af && !c.af.longe && c.af.a >= 6 && faz(G, 'd') >= 8 && rola(G, 'caderno') < 0.2) {
     const tem = { baralho: c.bj, planta: c.pl, feira: c.fe, rotulo: c.pr && c.pr.k !== 'k' && c.pr.st === 'p', carro: c.car && !c.moto && c.a >= 18, treinador: c.td && c.td.at, signo: c.sg }, ja = arr(s.h).filter(e => e[1] === 'F');
-    const L = Object.keys(X.AF).filter(k => !usado(G, POR[k]) && X.AF[k][0].split(',').every(p => tem[p])); if (L.length && ja.length < 7 && ja.filter(e => X.AF[e[2]]).length < 2) { const k = um(G, 'cad', L); s.h.push([G.year, 'F', k, c.af.a < 13 ? 0 : 1]); marca(G, k); return; }
+    const L = Object.keys(X.AF).filter(k => !usado(G, POR[k]) && (X.AF[k][3] ? seg(() => X.AF[k][3](c), false) : X.AF[k][0].split(',').every(p => tem[p]))); if (L.length && ja.length < 7 && ja.filter(e => X.AF[e[2]]).length < 2) { const k = um(G, 'cad', L); s.h.push([G.year, 'F', k, c.af.a < 13 ? 0 : 1]); marca(G, k); return; }
   }
   const t = CZ.em('diario', null, G); if (!t) return; const id = Object.keys(G.cst).find(k => G.cst[k] === G.year && POR[k][1] === 'diario'); if (POR[id][4] === 'mud') { B.log(livre(G, t)); return; } delete G.cst[id]; // só conta como gasto se couber no ano; se não couber, tenta de novo no outro
   B.cor({ k: 'cst_' + id, p: 4, fn: () => { marca(G, id); B.log(livre(G, t)); } });
@@ -107,7 +109,7 @@ CZ.anota = G => { const t = olha(G).td; return t && t.au ? CZ.em('treino', null,
 { const K = S.carro; if (K && K.segue) { const s0 = K.segue; K.segue = function (G) { const r = s0.apply(this, arguments); if (r && r.t) { const t = CZ.em('viagem', null, G); if (t) r.t += ' ' + t; } return r; }; } }
 
 // ==== O CADERNO
-{ const A = S.afilhadoTxt; if (A && A.F) for (const k in X.AF) A.F[k] = X.AF[k].slice(1); }
+{ const A = S.afilhadoTxt; if (A && A.F) for (const k in X.AF) A.F[k] = X.AF[k].slice(1, 3); }
 
 // ==== A PROVA: uma pergunta nova por ano, no máximo; a que cair fica gasta quando o ano virar
 { const Q = S.prova; if (Q && Q.fatos && Q.sorteia) {
@@ -122,16 +124,17 @@ CZ.anota = G => { const t = olha(G).td; return t && t.au ? CZ.em('treino', null,
 { const U = S.umdia; if (U && U.M && U.POR) {
   const hoje = new WeakMap(), qual = c => { const G = c.G; if (!hoje.has(c.dia)) { const o = olha(G); let id = ''; if (!preso(G) && pode(G) && faz(G, 'umdia') >= 11 && rola(G, 'umdia') < 0.5) { const L = X.UD.filter(u => !usado(G, POR[u[0]]) && !(u[5].a && (c.a < u[5].a[0] || c.a > u[5].a[1])) && seg(() => u[6](o), null)); if (L.length) id = um(G, 'udq', L)[0]; } hoje.set(c.dia, id); } return hoje.get(c.dia); };
   const poe = (s, z) => s.replace(/\$\(([^|()]*)\|([^|()]*)\)/g, (m, a, b) => (z.t === 'a' ? b : a)).replace(/\$([vVw])/g, (m, k) => (k === 'V' ? cap(z.v || '') : z[k] || ''));
-  for (const [id, , sl, lu, q, k, f, t, o] of X.UD) {
+  const poeUD = CZ.ud = ([id, , sl, lu, q, k, f, t, o]) => {
     const foto = c => { const d = c.dia; if (!d.cz) d.cz = {}; return d.cz[id] || (d.cz[id] = seg(() => f(olha(c.G)), null) || {}); }, v = s => (/\$/.test(s) ? c => poe(s, foto(c)) : s), abre = c => { if (c.dia.y === c.G.year) marca(c.G, id); return poe(t, foto(c)); };
     const m = { id, sl, lu, q, c: Object.assign({ tp: 'semana domingo chuva vespera semluz' }, k.a ? { a: k.a } : {}, { s: c => qual(c) === id && !usado(c.G, POR[id]) }), t: abre, o: o.map(z => z.map(v)) }; U.M.push(m); U.POR[id] = m;
-  }
+  }; X.UD.forEach(poeUD);
 } }
 
 // ==== DO OUTRO LADO: a cada voz, no máximo um fato destes, e nunca o mesmo assunto em duas
 { const L = S.outrolado; if (L && L.fatos) {
   const fato = (G, P, k, c) => {
     const lo = Math.max(P.m, P.d + 4, 5), hi = P.e, dentro = (a, m = 0) => { a = Math.max(a, lo, m); return a <= hi ? a : null; }, id = y => y - G.birthYear, dos = L => L.map(id).filter(a => a >= lo && a <= hi)[0];
+    if (CZ.fato && CZ.fato[k]) return seg(() => CZ.fato[k](G, P, c, dentro, id), null);
     if (k === 'truco') { const R = G.bj && Object.values(G.bj.p || {}); if (!R || !R.length) return null; const y = Math.min(...R.map(r => r.y0 != null ? r.y0 : r.y1 != null ? r.y1 : 9999)); return y < 9999 ? [dentro(id(y), 10)] : null; }
     if (k === 'planta') { const s = G.fj; if (!s || !s.e || (s.md && id(s.md.y) < lo)) return null; const a = dentro(id(s.y) + 1, P.r === 'mae' ? 16 : 5); return a != null && !(s.md && a > id(s.md.y)) ? [a] : null; }
     if (k === 'carro') { const A = arr(G.assets).filter(a => a && a.kind === 'carro' && !/moto|bici|patin/i.test(a.name || '')); return A.length ? [dentro(A[0].bought || 18, 18)] : null; }

@@ -495,7 +495,7 @@ B.ev({
 
 B.ev({
   id: 'tn_fofoca', min: 12, max: 17, p: 0.05, icon: '🤫', title: 'Fofoca quentíssima',
-  setup: () => ({ f: B.pick(['o casal mais famoso da galera terminou por causa de uma pizza', 'o garoto mais metido do bairro dorme de pijama de dinossauro', 'a menina mais popular do prédio tem medo de pombo', 'o síndico canta sertanejo na garagem de madrugada']) }),
+  setup: () => ({ f: B.pick(['o casal mais famoso da galera terminou por causa de uma pizza', 'o garoto mais metido do bairro dorme de pijama de dinossauro', 'a menina mais popular da rua tem medo de pombo', 'o dono da padaria canta sertanejo no depósito de madrugada']) }),
   text: (G, c) => `Você descobriu, de fonte seguríssima, que ${c.f}. A informação queima nas suas mãos.`,
   choices: [
     { t: 'Espalhar pro grupo', fx: () => { S('karma', -3);
@@ -703,7 +703,7 @@ B.ev({
     { t: 'Negociar: espera no carro', fx: (G, c) => {
       if (charme(0.5)) { B.bond(c.n, 6); S('hap', 5); return ok(`${Seu(c.p)} ficou no carro. Você e ${B.first(c.n)} tiveram uma tarde ótima, só interrompida por três buzinadas "sem querer".`); }
       S('hap', 1); return `${Seu(c.p)} topou ficar no carro... estacionado de frente pra sorveteria, com o vidro aberto e o pescoço esticado.`; } },
-    { t: 'Ir escondido de ônibus', cond: () => ousado(), fx: (G, c) => {
+    { t: () => B.g('Ir escondido de ônibus', 'Ir escondida de ônibus'), cond: () => ousado(), fx: (G, c) => {
       if (L(0.5)) { B.bond(c.n, 5); S('hap', 6); S('karma', -1); return ok(`O encontro foi perfeito e ninguém descobriu. Você é ${B.g('um agente secreto', 'uma agente secreta')} do amor.`); }
       B.bond(c.p, -8); castigo(); S('hap', -4); return ruim(`${Seu(c.p)} apareceu na sorveteria com o app de localização aberto na mão. ${B.first(c.n)} ganhou um sermão de brinde.`); } }
   ]

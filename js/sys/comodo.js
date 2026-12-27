@@ -125,6 +125,7 @@ const historia = C.historia = (G = B.G, ate = G.year, lite) => {
   if (B.sys.atelie && B.sys.atelie.naCasa) B.sys.atelie.naCasa(G, ate).forEach(q => add(q.id, q.k, q.tk, q.dado, q.o, q.w, q.t, q.y)); // os quadros que você pintou (atelie.js)
   if (B.sys.feira && B.sys.feira.naCasa) B.sys.feira.naCasa(G, ate).forEach(q => add(q.id, q.k, q.tk, q.dado, q.o, q.w, q.t, q.y, q.nd)); // o que veio da feira (feira.js)
   if (B.sys.planta && B.sys.planta.naCasa) seguro(() => B.sys.planta.naCasa(G, ate).forEach(q => add(q.id, q.k, q.tk, q.dado, q.o, q.w, q.t, q.y))); // o vaso (planta.js)
+  if (B.sys.orelhao && B.sys.orelhao.naCasa) seguro(() => B.sys.orelhao.naCasa(G, ate).forEach(q => add(q.id, q.k, q.tk, q.dado, q.o, q.w, q.t, q.y))); // a linha cruzou (orelhao.js)
   // casamentos
   const div = {}; for (const m of M) { const q = /^Divorciou-se de (.+?)$/.exec(m.t); if (q) (div[q[1]] = div[q[1]] || []).push(m.year); }
   let nCas = 0;

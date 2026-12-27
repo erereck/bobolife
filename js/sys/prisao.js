@@ -1151,7 +1151,7 @@ PZ.injusto = (G, q = {}) => {
   garante(G); abreCaso(G, 'eu');
 };
 const ENGANO = ['roubo de uma carga de sorvete', 'furto de um relógio de praça', 'roubo de um caminhão de colchões', 'furto da renda de um circo'];
-B.ev(B.evCap({ id: 'pz_engano', min: 19, max: 68, p: 0.006, icon: '🖼️', dx: 'A sua foto na delegacia', title: 'Reconhecimento por foto',
+B.ev(B.evCap({ id: 'pz_engano', uma: 1, min: 19, max: 68, p: 0.006, icon: '🖼️', dx: 'A sua foto na delegacia', title: 'Reconhecimento por foto',
   cond: G => livre(G) && !real(G) && G.record.some(r => (r.years || 0) > 0) && !G.flags.wanted && (G.fame || 0) < 60 && G.country === 'BR',
   setup: G => ({ cr: B.pick(ENGANO), h: B.pick(['jantando sozinh' + o(), 'lavando a louça', 'dormindo no sofá, com a TV ligada']) }),
   text: (G, c) => `Bateram na sua porta por causa de um ${c.cr}. Na delegacia ainda tem uma foto sua, antiga, e alguém olhou para ela e disse "pode ser". Dessa vez, você não fez nada. Estava ${c.h}.`,

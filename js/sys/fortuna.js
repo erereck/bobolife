@@ -110,7 +110,7 @@ visita('clube', '🥅', 'O clube do bairro', null,
   () => fp('clube', ['O clube do bairro faliu. O presidente quer te vender tudo: estádio, dívida, mascote e um técnico que ainda não sabe.', 'O presidente do clube do bairro apareceu com a chave do estádio num envelope. O gramado tem um buraco com nome.']), [
     ['Comprar o clube', 0.17, () => { hap(8); B.fame(3); B.memory('Comprou o clube do bairro', '🥅'); return bom('Na estreia, o time perdeu de quatro e a torcida cantou o seu nome, que rima com pouca coisa. Você nunca se divertiu tanto perdendo dinheiro.'); }],
     ['Pagar os salários atrasados', 0.03, () => { kar(5); return bom('O goleiro chorou, o roupeiro chorou e o técnico descobriu que estava demitido. Você contratou ele de volta, por educação.'); }],
-    ['Comprar só o mascote', 30000, () => { hap(3); return 'É um tatu de um metro e oitenta. Mora na sua garagem e assusta o rapaz do gás.'; }]
+    ['Comprar só o mascote', 30000, () => { hap(3); return 'É um tatu de um metro e oitenta. Mora na sua sala e assusta o rapaz do gás.'; }]
   ]);
 visita('ilha', '🏝️', 'Uma ilha em promoção', null,
   () => fp('ilha', ['Um corretor te ofereceu uma ilha. Está barata porque some na maré alta. “Mas volta”, ele garantiu.', 'Tem uma ilha à venda com casa, coqueiro e um galo que não consta no contrato.']), [
@@ -298,6 +298,12 @@ SO('a_assalto a_bootcamp a_carteira a_conselho_ponto a_dinamica_grupo a_food_tru
 const berco = G => !!G.royal || (G.me.age < 18 && G.cls === 'milionaria');
 SO('k_sacole k_vidro_vizinho k_primeiro_emprego tn_bico tn_brigadeiro tn_role_sem_grana tn_mcbobos k_wifi_vizinho', G => !berco(G));
 SO('rz_onibus_lotado rz_cobrador_troco rz_testemunha_ponto rz_vendedor_trem rz_feira_xepa', G => !berco(G));
+// segundo capítulo de história da escola ou da adolescência passa na frente dos avulsos (a turma ocupava as vagas do ano e ele nunca chegava)
+for (const e of B.EVENTS) if (/^(tn|sc)_.+_2$/.test(e.id) && e.choices && (e.p ?? 0) >= 0.35) e.chain = true;
+// quem mora no palácio não pega fila no posto, não vota em síndico, não anda de ônibus e não tem vizinho de muro
+const palacio = G => { try { return !!B.sys.royal.active(G); } catch (e) { return false; } };
+SO('a_bolao a_vizinho_festa a_obra_infinita a_fila_preferencial a_pergunta_constrangedora a_protesto a_vacina ya_emprestar_nome ya_plano_saude md_dentista md_festa_rua ol_admin_grupo ol_bilhete_premiado ol_passe_livre ol_paquera_posto ol_onibus_queijo ol_feijao_fogo'
+  + ' pt_cobra_sumiu pt_vacina sn_exame k_merenda sc_salsicha cr_heroi s2_heroi_1 s2_bilhete_1 s_churrasco_1 tn_segurar_vela tn_sorveteria_1 gr_fila pt_vizinho_latido', G => !palacio(G));
 SO('hb_patrocinio', G => B.comum(G)); // R$ 600 e um saco de pão por semana
 SO('hb_tecnico', G => !B.astro(G) && !B.rico(G));
 // bico de fim de semana e vaga que o cunhado arranjou: só para quem ainda não vive do palco nem tem meio milhão guardado

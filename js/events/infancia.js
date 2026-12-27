@@ -683,7 +683,7 @@ auto({ id: 'if_agenda', min: 3, max: 5, p: 0.16, icon: '📒',
     const bil = fresh('agenda', [
       `Hoje ${nm} comeu toda a beterraba e pediu mais. Favor confirmar se é a mesma criança que vocês mandaram.`,
       `Mandar duas mudas de roupa com urgência. O parquinho tinha uma poça e ${nm} tinha certeza de que era ${g('um sapo', 'uma rã')}.`,
-      `Pedimos rolinhos de papel higiênico, potes de iogurte e tampinhas para o projeto de sucata. ${nm} se ofereceu para trazer “a casa inteira”.`,
+      `Pedimos rolinhos de papel higiênico, potes de iogurte e tampinhas para o projeto de sucata. ${nm} se ofereceu para trazer ‘a casa inteira’.`,
       `Hoje ${nm} ensinou a turma inteira a imitar um galo. A soneca foi cancelada por motivo de força maior.`,
       `${nm} se recusa a tirar a fantasia de ${g('super-herói', 'super-heroína')} pela terceira semana seguida. Pedimos que, pelo menos, ela seja lavada.`,
       `Hoje ${nm} deu um aperto de mão em cada coleguinha na saída, como quem está em campanha. Ainda não sabemos para qual cargo.`

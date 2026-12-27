@@ -267,18 +267,18 @@ TW.opcoes = G => { // três ou quatro convites possíveis, com peso; a planta en
   return r.map(g => Object.assign(g, { rot: rotulo(G, g) }));
 };
 const rotulo = (G, g) => { const p = g.p; switch (g.tipo) {
-  case 'professora': return [`Dona ${p.first}`, 'Sua professora do terceiro ano'];
+  case 'professora': return [`Dona ${p.first}`, ['Sua professora do terceiro ano', 'Do terceiro ano. Trouxe o seu caderno', 'Do terceiro ano. Ainda corrige você'][hash(p.first + p.id) % 3]];
   case 'sindico': return [p.first, 'Cuida do seu prédio, e das bicicletas'];
   case 'vizinho': return [p.first, 'Mora do outro lado da sua parede'];
   case 'fa': return [p.first, 'Escreve cartas para você'];
   case 'portao': return [p.first, 'Fotografa o seu portão há anos'];
   case 'assessor': return [p.first, 'Escreve as suas frases'];
-  case 'caixa': return [p.first, 'De “O Último Centavo”. Pediu a passagem adiantada'];
+  case 'caixa': return [p.first, ['De “O Último Centavo”. Pediu a passagem adiantada', 'De “O Último Centavo”. Vem a pé e vai cobrar a sola', 'De “O Último Centavo”. Quer recibo do lanche'][hash(p.first + p.id + G.birthYear) % 3]];
   case 'vida': return [p.first, 'Não consta na lista. Está na recepção'];
   case 'pet': return [p.first, 'Exige camarim com pote'];
   case 'planta': return [p.first, 'Nunca faltou a uma gravação'];
   case 'melhores': return [p.first, 'Ninguém novo aceitou este ano'];
-  default: return [B.cap(nomeDe(p)).replace(/^(A|O) (sua|seu) /, (_, a, b) => B.cap(b) + ' '), { rival: 'Aceitou antes de você convidar', ex: 'Perguntou se podia levar uma caixa', mae: 'Já escolheu a sua roupa', pai: 'Quer saber onde estaciona', conjuge: 'Perguntou se valia jantar', filho: p.age < 13 ? 'Aceitou em troca de sobremesa' : 'Aceitou com um “tá”', neto: 'Quer apertar um botão', avo: 'Leva comida', irmao: ['Tem uma foto', 'Vem de carona com a sua mãe', 'Quer falar do vaso', 'Já sabe o que vai negar'][!B.npcs('mae').some(p => !p.away) && hash(p.first + p.id) % 4 === 1 ? 0 : hash(p.first + p.id) % 4], amigo: ['Vai chegar atrasad' + (p.g === 'f' ? 'a' : 'o'), 'Pediu para levar mais três pessoas', 'Já contou para o bairro inteiro', 'Vai de graça e pelo sanduíche', 'Prometeu não falar daquilo'][hash(p.first + p.id) % 5] }[g.tipo.replace(/2$/, '')] || '']; } };
+  default: return [B.cap(nomeDe(p)).replace(/^(A|O) (sua|seu) /, (_, a, b) => B.cap(b) + ' '), { ...(q => ({ rival: q('Aceitou antes de você convidar', 'Já está maquiad' + (p.g === 'f' ? 'a' : 'o'), 'Pediu para sentar mais alto'), ex: q('Perguntou se podia levar uma caixa', 'Quer ler um trecho', 'Só vem se for ao vivo'), mae: q('Já escolheu a sua roupa', 'Avisou o prédio inteiro', 'Trouxe fotos. Muitas'), pai: q('Quer saber onde estaciona', 'Quer conhecer o cabo da luz', 'Vai dizer “hum”'), conjuge: q('Perguntou se valia jantar', 'Sabe o que você não vai contar', 'Combinou um sinal com você') }))((...z) => z[hash(p.first + p.id + 'l') % z.length]), filho: p.age < 13 ? 'Aceitou em troca de sobremesa' : 'Aceitou com um “tá”', neto: 'Quer apertar um botão', avo: 'Leva comida', irmao: ['Tem uma foto', 'Vem de carona com a sua mãe', 'Quer falar do vaso', 'Já sabe o que vai negar'][!B.npcs('mae').some(p => !p.away) && hash(p.first + p.id) % 4 === 1 ? 0 : hash(p.first + p.id) % 4], amigo: ['Vai chegar atrasad' + (p.g === 'f' ? 'a' : 'o'), 'Pediu para levar mais três pessoas', 'Já contou para o bairro inteiro', 'Vai de graça e pelo sanduíche', 'Prometeu não falar daquilo'][hash(p.first + p.id) % 5] }[g.tipo.replace(/2$/, '')] || '']; } };
 // uma edição
 TW.edicao = (G, g) => {
   const s = st(G).s, p = g.p, g2 = (m, f) => (p.g === 'f' ? f : m), T = X.CV[g.tipo], l = L(G), u = l[l.length - 1];

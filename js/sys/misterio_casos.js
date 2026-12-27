@@ -342,7 +342,7 @@ D.CASOS = [
   ],
   fim: 'A estátua da praça passou o inverno sem casaco. As pessoas evitam olhar.',
   pub: x => `Foram todos até a praça. ${x.N} subiu no banco e arrumou a gola da estátua, sem dizer nada. Todo mundo entendeu. Uma pessoa perguntou o preço do cachecol.`,
-  seg: x => `Você guardou segredo e ganhou um cachecol igual ao da estátua. Quando vocês dois estão de cachecol, ${x.N} acha graça sozinh${x.o}.`,
+  seg: x => `Você guardou segredo e ganhou um cachecol igual ao da estátua. Quando ${x.o === 'a' && B.G.me.g === 'f' ? 'vocês duas' : 'vocês dois'} estão de cachecol, ${x.N} acha graça sozinh${x.o}.`,
   conta: x => `Você contou. Agora existe uma comissão de figurino, com ata e votação. ${x.N} perdeu a primeira, por causa de um chapéu.`,
   eco: x => `A estátua da praça apareceu de óculos de sol e camisa florida. ${x.N} disse que "o fundador também é filho de Deus" e mudou de assunto.`,
   nd: ['oculos'],

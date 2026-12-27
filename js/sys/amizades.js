@@ -844,12 +844,13 @@ const anosTurma = (G, n) => { const s = G.am; return !!(s && typeof s.y0 === 'nu
 // você mora longe da turma: o reencontro tem uma viagem no meio
 const VEIO = [' Você pegou avião só pra isso e chegou com presente pra todo mundo e fuso de sobra.', ' Você veio de outro país com uma mala de mão e voltou pagando excesso de bagagem.', ' Foram duas conexões pra chegar, e você cochilou na primeira meia hora. Roncou na segunda.', ' Dessa vez a passagem foi comprada com seis meses de antecedência, e você contou os dias no calendário da cozinha.'];
 const veioDeLonge = G => (!euLonge(G) ? '' : euFora(G) ? VEIO[ANIV.filter(([id]) => { const a = (G.evDone || {})[id]; return a != null && a < G.me.age; }).length % VEIO.length] : ` Você veio de ${G.city} só pra isso.`);
+const vieramLonge = L => (L.length ? ` ${B.cap(nomes(L))} ${vieram(L)} de longe só pra isso.` : '');
 const ANIV = [['am_dez', 10], ['am_vinte', 20], ['am_trinta', 30], ['am_cinquenta', 50]];
 const devido = G => ANIV.some(([id, n]) => (G.evDone || {})[id] == null && anosTurma(G, n)) && naTurma().length >= 1 && semReuniao(G) && !G.prison;
 const reencontro = (id, n, p, fx) => ev({
   id, min: 18, max: 120, p, icon: n >= 30 ? '🥂' : '📸',
   cond: G => anosTurma(G, n) && naTurma().length >= 1 && semReuniao(G) && !(G.prison),
-  setup: G => { if (!semReuniao(G)) return null; const ps = B.shuffle(amigos()); return { ps, a: ps[0] || null, b: ps[1] || null, far: ps.filter(longe), sm: sumidos(), mt: mortos().filter(p => AMIG.includes(p.rel) || SUMIU.includes(p.rel)), G, n: G.year - st().y0 }; },
+  setup: G => { if (!semReuniao(G)) return null; const ps = B.shuffle(amigos()); const px = ps.filter(p => !longe(p)).concat(ps.filter(longe)); return { ps, a: px[0] || null, b: px[1] || null, far: ps.filter(longe), sm: sumidos(), mt: mortos().filter(p => AMIG.includes(p.rel) || SUMIU.includes(p.rel)), G, n: G.year - st().y0 }; },
   fx: (G, c) => { const r = fx(G, c); if (r) { bondTodos(c.ps, 3, 6); B.stat('hap', B.rand(4, 7)); mk('r' + n); st(G).rY = G.year; } return r; }
 });
 reencontro('am_dez', 10, 0.55, (G, c) => {
@@ -884,9 +885,9 @@ reencontro('am_trinta', 30, 0.55, (G, c) => {
   const ps = amigos(); if (!ps.length) return null;
   const s = st(G), mt = c.mt;
   const t = mt.length
-    ? `${Ext(c.n)} anos de turma ${NM()}. Na mesa, ${lista(ps.map(F).concat('você'))}, mais grisalhos e mais barulhentos. Teve uma cadeira vazia com um copo cheio, ${mt.length === 1 ? 'pra ' + F(mt[0]) : 'pra ' + nomes(mt)}. O garçom entendeu.`
+    ? `${Ext(c.n)} anos de turma ${NM()}. Na mesa, ${lista(ps.map(F).concat('você'))}, mais grisalhos e mais barulhentos. Teve uma cadeira vazia com um copo cheio, ${mt.length === 1 ? 'pra ' + F(mt[0]) : 'pra ' + nomes(mt)}. O garçom entendeu.${vieramLonge(c.far)}`
     : vary('r30', [
-      () => `${Ext(c.n)} anos de turma ${NM()}: ${lista(ps.map(F).concat('você'))}, juntos de novo pra contar as mesmas histórias com detalhes cada vez mais inventados. ${F(ps[0])} jura que a pizza de ${s.y0 + 2} tinha um metro.`,
+      () => `${Ext(c.n)} anos de turma ${NM()}: ${lista(ps.map(F).concat('você'))}, juntos de novo pra contar as mesmas histórias com detalhes cada vez mais inventados. ${F(ps[0])} jura que a pizza de ${s.y0 + 2} tinha um metro.${vieramLonge(c.far)}`,
       () => `A turma fez ${ext(c.n)} anos e ganhou um álbum de verdade, de papel, montado por ${F(ps[0])}. Na última página, uma foto em branco com a legenda: "a próxima".`,
       () => `${Ext(c.n)} anos de turma ${NM()}. ${F(ps[0])} fez a conta: disseram “vamos marcar” umas novecentas vezes e marcaram umas dez. Esta conta como duas.`
     ], { G });

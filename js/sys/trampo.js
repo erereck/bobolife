@@ -211,10 +211,10 @@ B.on('year', G => {
   t.azedoYrs = b.tpH <= -2 ? (t.azedoYrs || 0) + 1 : 0;
   if (b.tpH <= -2 && B.chance(0.3)) j.perf = B.clamp(j.perf - 1);
   if (b.tpH >= 2 && B.chance(0.3)) { j.perf = B.clamp(j.perf + 1); B.stat('hap', 1); }
-  if (b.tpH <= -2 && t.sala !== t.stamp) {
-    t.sala = t.stamp;
-    B.softPop({ icon: '🚪', title: `${oChefe(b, true)} te chamou na sala`, text: `${oChefe(b, true)} fechou a porta, o que nunca é bom sinal. "Preciso conversar com você. Não é nada grave." ${ele(b, true)} trazia uma pasta vermelha e não abriu.`, choices: [
-      { t: 'Pedir feedback sincero', fx: () => { const bb = chefeOf(); if (B.chance(0.5)) { B.bond(bb, 4); if (B.G.job) B.G.job.perf = B.clamp(B.G.job.perf + 3); return { t: `${oChefe(bb, true)} listou três coisas que você faz bem e uma que precisa melhorar. A que precisa melhorar era a primeira da lista, mas veio com carinho.`, c: 'good' }; } B.bond(bb, -2); return { t: `${oChefe(bb, true)} listou seus defeitos em tópicos. Eram sete. Você anotou todos com a letra mais bonita que conseguiu.`, c: 'bad' }; } },
+  if (b.tpH <= -2 && t.sala !== t.stamp && !(t.salaY && G.year - t.salaY < 12)) { // a mesma sala, no máximo uma vez a cada doze anos
+    t.sala = t.stamp; t.salaY = G.year;
+    B.softPop({ icon: '🚪', title: `${oChefe(b, true)} te chamou na sala`, text: B.freshPick('tp_sala', [`${oChefe(b, true)} fechou a porta, o que nunca é bom sinal. "Preciso conversar com você. Não é nada grave." ${ele(b, true)} trazia uma pasta vermelha e não abriu.`, `"Senta", disse ${oChefe(b)}. A cadeira era mais baixa que a ${dele(b)}. Na mesa, uma pasta vermelha com o seu nome escrito errado.`, `${oChefe(b, true)} pediu cinco minutos e desligou o celular. Ninguém desliga o celular por coisa boa. A pasta vermelha ficou entre vocês, fechada.`]), choices: [
+      { t: 'Pedir feedback sincero', fx: () => { const bb = chefeOf(); if (B.chance(0.5)) { B.bond(bb, 4); if (B.G.job) B.G.job.perf = B.clamp(B.G.job.perf + 3); return { t: B.freshPick('tp_fbom', [`${oChefe(bb, true)} listou três coisas que você faz bem e uma que precisa melhorar. A que precisa melhorar era a primeira da lista, mas veio com carinho.`, `A pasta tinha uma folha só, com um elogio de cliente. ${oChefe(bb, true)} não sabia dar notícia boa e tinha treinado a cara errada.`, `${oChefe(bb, true)} pediu que você chegasse no horário e disse que o resto podia continuar igual. O resto era muita coisa.`]), c: 'good' }; } B.bond(bb, -2); return { t: B.freshPick('tp_fruim', [`${oChefe(bb, true)} listou seus defeitos em tópicos. Eram sete. Você anotou todos com a letra mais bonita que conseguiu.`, `${oChefe(bb, true)} abriu a pasta e leu em voz alta um e-mail seu de março. Lido assim, devagar, era mesmo um e-mail ruim.`, `O feedback sincero durou quarenta minutos e teve gráfico. Você era a linha que descia.`]), c: 'bad' }; } },
       { t: 'Dizer que está tudo ótimo', fx: () => { const bb = chefeOf(); B.bond(bb, 1); return B.freshPick('tp_tudo_otimo', [`${oChefe(bb, true)} aceitou o "tudo ótimo" com um sorriso que não chegou aos olhos. Ficou combinado um café que nunca vai acontecer.`, `${oChefe(bb, true)} disse "então tá bom" e mandou um joinha com cara de despedida.`, `${oChefe(bb, true)} aceitou o "tudo ótimo" e pediu que você mandasse isso por e-mail, com o assunto "tudo ótimo".`]); } },
       { t: 'Oferecer um cafezinho e um elogio', sub: 'diplomacia', fx: () => { const bb = chefeOf(); if (B.chance(0.55 + (B.trait('carismatico') ? 0.15 : 0))) { B.bond(bb, 5); if (bb) bb.tpH = Math.min(2, (bb.tpH || 0) + 1); return { t: `Você elogiou a camisa ${dele(bb)}, e ${ele(bb)} relaxou pela primeira vez no ano. A pasta vermelha foi para a gaveta.`, c: 'good' }; } B.bond(bb, -1); return `Você elogiou a camisa errada. ${oChefe(bb, true)} disse "obrigad${oa(bb)}" e abriu a pasta de novo.`; } }
     ] });
@@ -237,9 +237,9 @@ B.on('year', G => {
 
   // marmita de peixe: o cheiro é eterno
   const px = porK(G, 'peixe')[0];
-  if (px && B.chance(0.25)) {
-    B.stat('hap', -1);
-    B.log(B.noLugar(B.freshPick('tp_peixe', [`${nome(px)} esquentou sardinha no micro-ondas da copa. O andar inteiro trabalhou de janela aberta até as cinco.`, `O RH colou um aviso na copa: "proibido esquentar peixe". ${nome(px)} leu, concordou e esquentou bacalhau.`, `${nome(px)} trouxe tilápia "bem leve, quase sem cheiro". O elevador discordou por uma semana.`, `${oChefe(b, true)} marcou a reunião semanal para quinta, às 13h, no horário da marmita de ${nome(px)}. Coincidência, segundo a ata.`])), '');
+  if (px && B.chance((px.tpN || 0) < 3 ? 0.25 : 0.07)) { // depois de três marmitas o andar já se acostumou
+    px.tpN = (px.tpN || 0) + 1; B.stat('hap', -1);
+    B.log(B.noLugar(B.freshPick('tp_peixe', [`${nome(px)} esquentou sardinha no micro-ondas da copa. O andar inteiro trabalhou de janela aberta até as cinco.`, `O RH colou um aviso na copa: "proibido esquentar peixe". ${nome(px)} leu, concordou e esquentou bacalhau.`, `${nome(px)} trouxe tilápia "bem leve, quase sem cheiro". O elevador discordou por uma semana.`, `${nome(px)} trocou o peixe por ovo cozido. Fizeram uma reunião e pediram o peixe de volta.`, `Alguém escondeu o prato do micro-ondas. ${nome(px)} esquentou o atum no radiador da copiadora. As cópias saíram com cheiro até sexta.`, `${oChefe(b, true)} marcou a reunião semanal para quinta, às 13h, no horário da marmita de ${nome(px)}. Coincidência, segundo a ata.`])), '');
   }
 
   // gente boa: vira amigo de verdade quando o laço já é forte e a convivência dura

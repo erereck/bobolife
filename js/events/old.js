@@ -349,7 +349,7 @@ ev({
   icon: '🎙️', dx: 'O golpe do parente', title: 'Uma voz conhecida',
   text: (G, c) => `Chegou um áudio no ZapZap, de um número novo, com a voz igualzinha à d${gg(c.g, 'o', 'a')} ${c.nome}: "Oi, ${c.cham}! Meu celular quebrou, tô nesse número. Preciso de ${R$(c.v)} pra um boleto urgente, depois te explico!" Até a risadinha no final era igual.`,
   choices: [
-    { t: 'Fazer o Pix: a voz era igual!', fx: (G, c) => { B.money(-c.v); S('hap', -6); B.incFlag('ol_golpes'); return ruim(`Era golpe, com a voz imitada por computador. ${B.cap(gg(c.g, 'o', 'a'))} ${c.nome} de verdade nem sabia de nada. Foram-se ${R$(c.v)}, e você agora desconfia até do papagaio.`); } },
+    { t: 'Fazer o Pix: a voz era igual!', cond: (G, c) => B.cash() >= c.v, fx: (G, c) => { B.money(-c.v); S('hap', -6); B.incFlag('ol_golpes'); return ruim(`Era golpe, com a voz imitada por computador. ${B.cap(gg(c.g, 'o', 'a'))} ${c.nome} de verdade nem sabia de nada. Foram-se ${R$(c.v)}, e você agora desconfia até do papagaio.`); } },
     { t: (G, c) => `Perguntar algo que só ${c.nome} saberia`, fx: () => { S('int', 2); S('hap', 4); return ok(`Você perguntou: "Qual era o nome do meu primeiro cachorro?". A "voz" demorou, gaguejou e respondeu: "Cachorro". Número bloqueado com a dignidade de ${B.g('um detetive aposentado', 'uma detetive aposentada')}.`); } },
     { t: 'Pedir uma chamada de vídeo', fx: (G, c) => { S('hap', 3); S('karma', 1); if (c.p) B.bond(c.p, 3); return ok(`O número sumiu na hora. Você ligou pr${gg(c.g, 'o', 'a')} ${c.nome} de verdade, contou tudo e avisou o grupo da família. Ganhou o apelido de "Delegad${o()} do Zap".`); } }
   ]
@@ -439,7 +439,7 @@ ev({
 ev({
   id: 'ol_filtro', min: 62, max: 100, p: 0.03,
   icon: '🐶', title: 'Filtros',
-  fx: () => { S('hap', 3); return 'Você descobriu os filtros do Bobogram e mandou uma foto com orelhas de cachorrinho pro seu médico, pro padre e pro grupo da firma. Ninguém comentou, mas todo mundo salvou.'; }
+  fx: () => { S('hap', 3); return 'Você descobriu os filtros do Bobogram e mandou uma foto com orelhas de cachorrinho pro seu médico, pro padre e pro grupo da rua. Ninguém comentou, mas todo mundo salvou.'; }
 });
 
 ev({
@@ -515,7 +515,7 @@ ev({
   icon: '🔐', title: 'Cartão bloqueado',
   text: () => `Você errou a senha do banco três vezes e o cartão bloqueou. De novo. A senha era "fácil de lembrar", segundo você mesm${o()} há dois meses.`,
   choices: [
-    { t: 'Anotar a senha num papelzinho na carteira', fx: () => { if (L(0.75)) { S('hap', 1); return 'Funciona perfeitamente. Agora você só precisa lembrar onde deixou a carteira.'; } const v = P(1500); B.money(-v); S('hap', -5); return ruim(`Um dia você perdeu a carteira, com o cartão e a senha juntinhos, como um kit pronto pro ladrão. Foram ${R$(v)} até bloquear tudo.`); } },
+    { t: 'Anotar a senha num papelzinho na carteira', fx: () => { if (L(0.75)) { S('hap', 1); return 'Funciona perfeitamente. Agora você só precisa lembrar onde deixou a carteira.'; } const v = Math.min(P(1500), Math.max(P(30), B.cash())); B.money(-v); S('hap', -5); return ruim(`Um dia você perdeu a carteira, com o cartão e a senha juntinhos, como um kit pronto pro ladrão. Foram ${R$(v)} até bloquear tudo.`); } },
     { t: G => `Usar o ano em que ${G.country === 'BR' ? 'o Brasil' : 'a seleção'} ganhou a Copa`, fx: () => { S('hap', 2); return 'Você nunca mais esqueceu. Metade do país também sabe essa senha, mas isso é detalhe.'; } },
     { t: 'Criar uma rima pra decorar', fx: () => { S('int', 2); return ok('"Quatro, sete, nove e um, sem senha não pago nenhum." Funciona. Você só precisa parar de recitar em voz alta no caixa eletrônico.'); } }
   ]
@@ -538,7 +538,7 @@ ev({
   icon: '😴', title: 'Só descansando a vista',
   fx: () => { S('hea', 1); return B.pick([
     'Você cochilou no sofá às 19h com a TV ligada. Quando tentaram desligar, você acordou gritando: "Tô assistindo!". Não estava.',
-    'Você cochilou na missa, no aniversário de um parente e na reunião de condomínio. Recorde pessoal de cochilos sentad' + o() + '.',
+    'Você cochilou na missa, no aniversário de um parente e na sala de espera do dentista. Recorde pessoal de cochilos sentad' + o() + '.',
     'Você tirou um cochilo de "15 minutinhos" depois do almoço, acordou três horas depois achando que era o dia seguinte e tomou café da manhã às 17h.'
   ]); }
 });
@@ -566,7 +566,7 @@ ev({
   text: '"O quê?" virou a sua palavra mais usada. A família já fala com você no volume de narração de futebol.',
   choices: [
     { t: () => `Comprar um aparelho auditivo (${R$(P(5000))})`, cond: () => B.cash() >= P(5000), fx: () => { B.money(-P(5000)); S('hap', 8); return ok('Você voltou a ouvir os passarinhos, a chuva no telhado e todas as fofocas que a família contava na sua frente achando que você não ouvia. Material pra um ano inteiro.'); } },
-    { t: 'Pedir pelo SUS e esperar', fx: () => { if (B.chance(0.5)) { S('hap', 5); return ok('Depois de oito meses de fila, chegou o aparelho. Você ouviu o próprio "finalmente!" e levou um susto com a sua voz.'); } return 'A fila ainda está andando. Enquanto isso, você responde "é mesmo?" pra tudo, e tem funcionado.'; } },
+    { t: G => (G.country === 'BR' ? 'Pedir pelo SUS e esperar' : 'Pedir na rede pública e esperar'), cond: G => !(G.royal && B.sys.royal && B.sys.royal.active(G)), fx: () => { if (B.chance(0.5)) { S('hap', 5); return ok('Depois de oito meses de fila, chegou o aparelho. Você ouviu o próprio "finalmente!" e levou um susto com a sua voz.'); } return 'A fila ainda está andando. Enquanto isso, você responde "é mesmo?" pra tudo, e tem funcionado.'; } },
     { t: 'Ouvir só o que convém', fx: () => { S('hap', 3); if (B.trait('malandro')) S('hap', 2); return 'Pedido pra lavar a louça? Não ouviu. "Tem bolo na cozinha"? Ouviu do outro lado da casa. Audição seletiva é um superpoder.'; } }
   ]
 });
@@ -624,7 +624,7 @@ ev({
   icon: '🪂', dx: 'O salto de paraquedas', title: 'O que falta fazer?',
   text: 'Na festa de família, alguém perguntou: "O que falta você fazer na vida?". Você respondeu: "Pular de paraquedas". Na outra ponta da mesa já tinha gente com o telefone do instrutor aberto.',
   choices: [
-    { t: () => (B.cash() >= P(1500) ? `Pular! Salto duplo com instrutor (${R$(P(1500))})` : 'Pular! A família fez uma vaquinha'), sub: 'emoção máxima', fx: () => {
+    { t: () => (B.cash() >= P(1500) ? `Pular! Salto duplo com instrutor (${R$(P(1500))})` : 'Pular! A família fez uma vaquinha'), sub: 'emoção máxima', cond: () => B.cash() >= P(1500), fx: () => {
       if (B.cash() >= P(1500)) B.money(-P(1500)); B.setFlag('skydive');
       if (B.chance(0.015)) { B.die(`emoção demais num salto de paraquedas aos ${B.age()} anos`); return ruim('Você saltou gritando de alegria, viu a cidade inteira lá de cima e sorriu como nunca. O coração, emocionado demais, decidiu que aquela era a despedida perfeita.'); }
       S('hap', 20); B.memory(`Pulou de paraquedas aos ${B.age()} anos`, '🪂');
@@ -1047,7 +1047,7 @@ ev({
 
 ev({
   id: 'ol_casas_separadas', min: 62, max: 100, p: 0.035,
-  cond: () => { const p = B.partner(); return !!p && p.rel !== 'conjuge'; },
+  cond: () => { const p = B.partner(); return !!p && p.rel !== 'conjuge' && !p.livesWith && ((p.together || 0) < 4 || B.sys.home.where(B.G) === 'pais'); },
   setup: () => { const p = B.partner(); return p ? { p } : null; },
   icon: '🏡', title: 'Morar junto?',
   text: (G, c) => `${nm(c.p)} sugeriu que vocês morem ${B.gpar(c.p, 'juntos', 'juntas')}. Mas você tem a sua casa, as suas manias e o seu controle remoto.`,

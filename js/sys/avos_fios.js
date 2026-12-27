@@ -125,7 +125,7 @@ cena({ id: 'vh_banda1', ini: 'banda', min: 65, max: 84, w: 1.2, menu: ['Entrar n
 cena({ id: 'vh_banda2', fio: ['banda', 2], icon: '🎼', dx: 'O seu solo na banda', title: 'Oito compassos só seus',
   text: () => `O maestro Nicanor escreveu um solo de oito compassos para ${INS[v('banda', 0)]}. Vai ser no coreto, domingo, para umas doze pessoas e o carrinho de pipoca.`,
   choices: [
-    { t: 'Ensaiar em casa todo dia', fx: () => { const p = B.partner(); anda('banda', 2, 0); S('hap', 7); if (p) B.bond(p, -3); return ok(`Você ensaiou tanto que ${p ? N(p) : 'o vizinho de cima'} assobiava o solo no banho. No domingo saiu perfeito, e quem mais bateu palma foi ${p ? N(p) : 'ele'}, de alívio.`); } },
+    { t: 'Ensaiar em casa todo dia', fx: () => { const p = B.partner(); anda('banda', 2, 0); S('hap', 7); if (p) B.bond(p, -3); return ok(`Você ensaiou tanto que ${p ? N(p) : 'o vizinho'} assobiava o solo no banho. No domingo saiu perfeito, e quem mais bateu palma foi ${p ? N(p) : 'ele'}, de alívio.`); } },
     { t: 'Improvisar na hora', fx: () => { const b = L(0.5); anda('banda', 2, 1); S('hap', b ? 9 : 4); return b ? ok('Os oito compassos viraram vinte e dois. O maestro largou a batuta e ficou só olhando. O pipoqueiro parou de vender.') : 'Os oito compassos viraram três. A banda entrou em seguida, bem alto, como quem cobre alguém com um cobertor.'; } },
     { t: 'Dividir o solo com o pipoqueiro', fx: () => { anda('banda', 2, 2); S('hap', 8); return ok('Ele entrou com a tampa da panela, no tempo certo. Foram dois bis. Hoje o carrinho de pipoca tem estante de partitura.'); } }
   ] });

@@ -225,7 +225,7 @@ L({
   op: [
     ['Dirigir como se nada fosse', () => F('Foram noventa quilômetros de silêncio e seta em toda curva. No posto ela desceu, encostou a cabeça na sua porta um instante e sumiu no mato. Nunca ninguém elogiou tanto a sua direção.')],
     ['Perguntar para onde ela vai', () => P('Ela pôs a pata no mapa: uma reserva, quarenta minutos fora do caminho. Depois apontou para o ar-condicionado e fez que não.', [
-      ['Desviar o caminho', () => F('Ela desceu na porteira e voltou dois minutos depois com um filhote de cada lado. Os três ficaram olhando o seu carro até a curva. O banco está cheio de pelo até hoje e você não deixa limpar.', { karma: 3 })],
+      ['Desviar o caminho', () => F('Ela desceu na porteira e voltou dois minutos depois com um filhote de cada lado. Os três ficaram olhando o carro até a curva. O banco está cheio de pelo até hoje e você não deixa limpar.', { karma: 3 })],
       ['Parar no posto policial', () => F('O guarda apontou a lanterna para trás. “Ela está de cinto.” A luz veio para o seu lado. “Você, não.” A onça balançou a cabeça, decepcionada.')]
     ])]
   ],

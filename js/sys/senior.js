@@ -720,9 +720,9 @@ ev({
   id: 'sn_reencontro', min: 62, max: 92, p: 0.07,
   cond: G => G.me.hea >= 20 && !(B.sys.exterior && B.sys.exterior.imig(G)),
   setup: G => {
-    const amor = !B.partner() && G.flags.ol_reencontro == null && B.chance(0.5);
+    const amor = !B.partner() && !(G.moments || []).some(m => /o primeiro amor/.test(m.t || '')) && B.chance(0.5); // primeiro amor só se reencontra uma vez
     const g = amor ? prefG() : (B.chance(0.5) ? 'm' : 'f');
-    return { amor, g, n: nomeLivre(g), dest: B.pick(EXCURSOES), quem: amor ? 'seu primeiro amor, do tempo do bilhetinho na carteira da escola' : B.pick(QUEM[g]) };
+    return { amor, g, n: nomeLivre(g), dest: B.pick(EXCURSOES), quem: amor ? 'seu primeiro amor, do tempo do bilhetinho na carteira da escola' : B.pick(QUEM[g].slice(0, (G.jobsHad || []).length ? 3 : 2)) };
   },
   icon: '🚌', dx: (G, c) => (c.amor ? 'Um amor antigo no ônibus' : 'O reencontro na excursão'), title: 'Poltrona 24',
   text: (G, c) => `Excursão para ${c.dest}. Você sentou na poltrona 23 e, na 24, sentou... ${gg(c.g, 'Seu ', 'Dona ')}${c.n}! ${B.cap(c.quem)}. Uns ${faz(G, c)} anos depois, ${gg(c.g, 'ele', 'ela')} te reconheceu pela risada.`,
@@ -763,7 +763,7 @@ const VOOS_BR = ['Salvador', 'Recife', 'Fortaleza', 'Manaus', 'Natal', 'Maceió'
 ev({
   id: 'sn_aviao', min: 62, max: 92, p: 0.08,
   // só viagens de verdade contam (a excursão de ônibus tem contador próprio; em saves antigos, desconta as que somaram em trips)
-  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^Mudou-se para /.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.a_europa && !G.flags.sn_aviao && G.me.hea >= 20 && !G.royal && (G.fame || 0) < 30 && B.netWorth(G) < P(1500000),
+  cond: G => tripsN(G) - (st().excOld || 0) < 1 && !(G.moments || []).some(m => /^(Mudou-se para|Emigrou|Interc[âa]mbio|Viaj|Viagem|Mochilão) |[Pp]ilot|[Cc]omissári|astronauta/.test(m.t || '')) && !G.flags.exchange && !G.flags.countries && !G.flags.space && !G.flags.a_europa && !G.flags.sn_aviao && G.me.hea >= 20 && !G.royal && (G.fame || 0) < 30 && B.netWorth(G) < P(1500000),
   setup: G => {
     const giver = one(B.npcs(['filho', 'neto']).filter(p => p.age >= 20 && !p.away));
     const pool = VOOS_BR.filter(c => c !== G.city);

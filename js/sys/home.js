@@ -134,6 +134,9 @@ const intro = (G, s, first) => {
 };
 HM.nbName = () => { const s = B.G && B.G.hm; return s && s.nb ? nbN(s.nb) : null; };
 HM.predio = (G = B.G) => !!(G && predio(G));
+// quem mora em prédio não tem portão: a frase pronta troca de entrada no caminho do diário e do popup
+const entrada = t => (typeof t === 'string' && t.includes('seu portão') && B.G && predio(B.G) ? t.replace(/\b([Nn])o seu portão/g, (m, n) => n + 'a sua portaria').replace(/\bdo seu portão/g, 'da sua portaria') : t);
+{ const log0 = B.log, pop0 = B.popup; B.log = function (t, ...r) { return log0.call(this, entrada(t), ...r); }; B.popup = function (d) { if (d) { d.title = entrada(d.title); d.text = entrada(d.text); } return pop0.call(this, d); }; }
 HM.where = (G = B.G) => (G ? where(G) : 'sem');
 
 // ---------- ciclo de vida do vizinho: envelhece, pode ir morar perto da família ou partir; a casa fica vazia por um ano ----------
@@ -588,7 +591,7 @@ HM.moveOut = async () => {
   const opts = empty.map(h => ({ own: h, t: `📦 Mudar para o seu imóvel: ${h.name}` }))
     .concat(RENTS.filter(([, c]) => P(c) <= inc * 0.45 || G.money >= P(c) * 2).map(([n, c]) => ({ n, c, t: `🔑 ${n} · ${R$(P(c))}/ano` })));
   if (!opts.length) return { t: 'Nenhum proprietário topou: sem renda comprovada e sem fiador, nem a república aceitou. Melhor juntar um dinheiro antes.', icon: '🙅' };
-  const i = await UI().modal({ icon: '📦', title: 'Sair de casa', text: `Opções que cabem no seu bolso (renda de ${R$(inc)}/ano). Para alugar, tem caução e frete da mudança.`, choices: opts.map(x => ({ t: x.t })).concat([{ t: 'Cancelar' }]) });
+  const i = await UI().modal({ icon: '📦', title: 'Sair de casa', text: `Opções que cabem no seu bolso (${inc > 0 ? `renda de ${R$(inc)}/ano` : 'sem renda, só com o que está guardado'}). Para alugar, tem caução e frete da mudança.`, choices: opts.map(x => ({ t: x.t })).concat([{ t: 'Cancelar' }]) });
   const x = opts[i]; if (!x) return null;
   const wasPais = where(G) === 'pais';
   if (x.own) {
@@ -724,7 +727,7 @@ H({ id: 'hm_nb_madrugada', need: 'nb', cd: 6, p: 0.04, max: 95,
       S('karma', -2); nbBond(nb, -6);
       if (B.chance(0.5)) { S('hea', -2); S('hap', -1); return 'Duelo sonoro até as 5h. Às 5h01, um cachorro da rua uivou e os dois pararam, por respeito.'; }
       S('hap', 3); return `Você venceu: ${nbN(nb)} ${c.pr ? 'bateu no chão' : 'bateu na parede'} pedindo trégua. Mas agora a ${c.pr ? 'portaria inteira' : 'vizinhança'} te olha torto.`; }) },
-    { t: () => `Comprar protetor de ouvido (${R$(P(40))})`, fx: () => { B.money(-P(40)); S('hap', 1); return 'Você dormiu como um bebê. Perdeu o despertador, o ônibus e a primeira reunião, mas dormiu como um bebê.'; } }
+    { t: () => `Comprar protetor de ouvido (${R$(P(40))})`, cond: () => B.age() < 18 || B.cash() >= P(40), fx: () => { B.money(-P(40)); S('hap', 1); return 'Você dormiu como um bebê. Perdeu o despertador, o ônibus e a primeira reunião, mas dormiu como um bebê.'; } }
   ] });
 
 const LEND = [['furadeira', 'a'], ['escada', 'a'], ['forma de pudim', 'a'], ['carrinho de mão', 'o'], ['cadeira de praia', 'a'], ['ventilador', 'o'], ['panela de pressão', 'a'], ['jogo de taças', 'o']];
@@ -810,7 +813,7 @@ H({ id: 'hm_nb_vazamento', need: 'nb', cd: 10, p: 0.025, max: 95,
       const v = P(c.pr ? 1200 : 700); B.money(-v); nbBond(nb, -6); astral(s, -2);
       return ruim(`${nbN(nb)} disse que "${c.pr ? 'o cano é do prédio' : 'água não tem dono'}". Você pagou ${R$(v)} de conserto e um pouco da sua fé na humanidade.`); }) },
     { t: 'Colocar um balde e esperar', fx: G => { astral(sync(G), -6); S('hap', -2); return 'O balde virou parte da decoração. As visitas perguntam se é arte contemporânea.'; } },
-    { t: () => `Chamar um encanador por conta própria (${R$(P(600))})`, fx: G => { B.money(-P(600)); S('hap', 1); astral(sync(G), 1); return 'O encanador resolveu em 15 minutos e cobrou "a visita, o diagnóstico e a experiência".'; } }
+    { t: () => `Chamar um encanador por conta própria (${R$(P(600))})`, cond: () => B.age() < 18 || B.cash() >= P(600), fx: G => { B.money(-P(600)); S('hap', 1); astral(sync(G), 1); return 'O encanador resolveu em 15 minutos e cobrou "a visita, o diagnóstico e a experiência".'; } }
   ] });
 
 const catN = nb => nb.cat ? nb.cat[0] : 'Bigode';
@@ -821,7 +824,7 @@ H({ id: 'hm_nb_gato', need: 'nb', p: 0.03, max: 95,
     return `${catN(nb)}, ${catA(nb, 'o gato', 'a gata')} de ${nbN(nb)}, decidiu que a sua casa agora é a casa ${catA(nb, 'dele', 'dela')}. Entra pela janela, dorme no seu sofá e te trata como ${g('o hóspede', 'a hóspede')}.`; },
   choices: [
     { t: 'Devolver todo dia', fx: live((G, c, nb) => { nbBond(nb, 3); S('hap', -1); return `Você devolveu ${catN(nb)} 47 vezes. ${catN(nb)} voltou 48.`; }) },
-    { t: () => `Assumir a guarda compartilhada (${R$(P(150))} de ração)`, fx: live((G, c, nb, s) => { B.money(-P(150)); nbBond(nb, 5); S('hap', 5); astral(s, 3); return ok(`Agora ${catN(nb)} tem dois lares, duas vasilhas e nenhum compromisso. Você e ${nbN(nb)} dividem a conta do veterinário.`); }) },
+    { t: () => `Assumir a guarda compartilhada (${R$(P(150))} de ração)`, cond: () => B.age() < 18 || B.cash() >= P(150), fx: live((G, c, nb, s) => { B.money(-P(150)); nbBond(nb, 5); S('hap', 5); astral(s, 3); return ok(`Agora ${catN(nb)} tem dois lares, duas vasilhas e nenhum compromisso. Você e ${nbN(nb)} dividem a conta do veterinário.`); }) },
     { t: (G, c) => { const nb = NB(G, c); return `Pedir para ${nb ? nbG(nb, 'o vizinho', 'a vizinha') : 'o vizinho'} colocar tela na janela`; }, fx: live((G, c, nb) => { nbBond(nb, -3); return `${nbN(nb)} instalou a tela. ${catN(nb)} passou a te encarar pelo vidro com um desprezo que você nunca tinha visto num ser vivo.`; }) },
     { t: 'Adotar um gato só seu', cond: () => !B.npcs('pet').some(p => p.species === 'Gato'), fx: live((G, c, nb) => { const p = B.addPet({ species: 'Gato' }); S('hap', 6); return ok(`Você foi ao abrigo "só olhar" e voltou com ${gp(p, 'o', 'a')} ${p.first}. ${catN(nb)} ficou com ciúme e agora visita o dobro.`); }) }
   ] });
@@ -956,8 +959,8 @@ H({ id: 'hm_assombrada', need: 'own', p: 0.02, max: 99,
   icon: '👻', dx: 'A casa mal-assombrada', title: 'Tem alguém aí?',
   text: 'Toda noite, por volta das 3h, a casa faz "TUM... TUM... fiiiiuuu". Seu instinto diz fantasma. Seu bolso torce para que seja fantasma, porque encanador é mais caro.',
   choices: [
-    { t: () => `Chamar uma benzedeira (${R$(P(100))})`, fx: () => { B.money(-P(100)); S('hap', 2); return 'Dona Zuleide benzeu os cômodos com arruda e disse que a casa "tem uma energia muito canalizada". Ela estava mais certa do que imaginava: era o encanamento.'; } },
-    { t: () => `Chamar um encanador (${R$(P(700))})`, fx: G => { B.money(-P(700)); astral(st(G), 3); return 'O encanador abriu a parede, achou um cano cheio de ar e disse: "Seu fantasma tá aqui, ó." Sem o TUM, a casa ficou silenciosa demais. Você sente falta.'; } },
+    { t: () => `Chamar uma benzedeira (${R$(P(100))})`, cond: () => B.age() < 18 || B.cash() >= P(100), fx: () => { B.money(-P(100)); S('hap', 2); return 'Dona Zuleide benzeu os cômodos com arruda e disse que a casa "tem uma energia muito canalizada". Ela estava mais certa do que imaginava: era o encanamento.'; } },
+    { t: () => `Chamar um encanador (${R$(P(700))})`, cond: () => B.age() < 18 || B.cash() >= P(700), fx: G => { B.money(-P(700)); astral(st(G), 3); return 'O encanador abriu a parede, achou um cano cheio de ar e disse: "Seu fantasma tá aqui, ó." Sem o TUM, a casa ficou silenciosa demais. Você sente falta.'; } },
     { t: 'Fazer uma live caça-fantasma no Bobogram', fx: () => { B.followers(B.rand(200, 5000)); S('hap', 4); return ok('Duas horas de live no escuro. No clímax, o cano fez "fiiiiuuu" e o chat foi à loucura. Um encanador comentou "é ar na tubulação". Foi expulso do chat.'); } },
     { t: 'Batizar o fantasma e conviver', fx: () => { S('hap', 2); return 'Você batizou o fantasma de Valdemar. Quando o cano faz TUM, você diz "boa noite, Valdemar". Ele nunca reclama de nada.'; } }
   ] });

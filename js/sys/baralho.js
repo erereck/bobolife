@@ -47,8 +47,8 @@ const tx = BJ.tx = (t, p, x = {}) => String(t).replace(/\{([^{}|]+)\|([^{}]*)\}/
 // fala de mesa: junta o que é da relação, do gênio e de qualquer um, e não repete o que saiu há pouco (nesta vida, entre todas as pessoas)
 const cod = s => (hash(s) % 1296).toString(36).padStart(2, '0');
 const usou = t => { const u = st(B.G).u || '', c = cod(t); for (let i = u.length - 2; i >= 0; i -= 2) if (u.substr(i, 2) === c) return i + 1; return 0; };
-// a que nunca saiu ou, se todas já saíram, uma das que saíram há mais tempo
-const novo = BJ.novo = L => { const s = st(B.G), v = L.map(t => [t, usou(t)]).sort((a, b) => a[1] - b[1]), z = v.filter(x => !x[1]), t = B.pick(z.length ? z : v.slice(0, Math.ceil(v.length / 3)))[0]; s.u = ((s.u || '') + cod(t)).slice(-180); return t; };
+// a que nunca saiu ou, se todas já saíram, uma das que saíram há mais tempo; no empate, a que as últimas vidas não ouviram (frescor.js)
+const novo = BJ.novo = L => { const s = st(B.G), v = L.map(t => [t, usou(t)]).sort((a, b) => a[1] - b[1]), z = v.filter(x => !x[1]), Z = (z.length ? z : v.slice(0, Math.ceil(v.length / 3))).map(x => x[0]), t = B.fresco ? B.fresco('bj', Z) : B.pick(Z); s.u = ((s.u || '') + cod(t)).slice(-180); return t; };
 BJ.fala = (p, k, x) => {
   const e = genio(p), F = X.F[k] || [], meu = [], ge = [], tod = []; let g = grupo(p); if (k[0] === 'r' && p.age > 13 && 'aie'.includes(g)) g = 't'; // fala de criança só na boca de criança
   for (const l of F) { const i = l.indexOf('|', 0), q = i > 0 && i < 8 && /^[a-zDSMPRA+]+$/.test(l.slice(0, i)) ? l.slice(0, i) : '*', t = q === '*' ? l : l.slice(i + 1); if (q.includes('+') && B.G.me.age < 18) continue; if (q === '*') tod.push(t); else if (q.includes(g)) meu.push(t); else if (q.includes(e)) ge.push(t); }

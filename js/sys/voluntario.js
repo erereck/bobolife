@@ -1280,7 +1280,7 @@ B.addMenu('acts', {
   cond: G => !G.prison || G.me.age >= 14,
   item: G => {
     if (G.prison) return { icon: '📖', t: 'Projeto de leitura', s: 'Ajudar colegas na remição pela leitura', go: true, fn: () => UI().push(VO.view) };
-    if (G.me.age < 14) return { icon: '🧤', t: 'Voluntariado em família', s: 'Doações e mutirões com seus pais', go: true, fn: () => UI().push(VO.view) };
+    if (G.me.age < 14) return { icon: '🧤', t: 'Voluntariado em família', s: `Doações e mutirões com ${B.quemCria('', '').trim()}`, go: true, fn: () => UI().push(VO.view) };
     const s = G.vo;
     if (ryOn(G)) { const n = s && s.ry ? s.ry.length : 0; return { icon: '👑', t: 'Patronatos reais', s: n ? (n === 1 ? '1 instituição' : `${n} instituições`) : 'Empreste o seu nome a uma causa', go: true, fn: () => UI().push(VO.view) }; }
     const sub = s && s.c ? `${org(s.c, G)[1]} · ${fmtH(s.h)}` : s && s.sg ? `Causas e doações · ${num(s.sg)} ${s.sg === 1 ? 'bolsa' : 'bolsas'} de sangue` : 'Causas, sangue e doações';

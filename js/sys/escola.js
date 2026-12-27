@@ -208,7 +208,7 @@ const ensureStaff = G => {
 
 // ---------- trio de colegas (amigos da mesma idade; se faltar, colegas novos entram como amigos) ----------
 const FORA = ['inimigo', 'ex', 'excon', 'conjuge', 'noivo', 'sogro', 'filho', 'neto', 'mae', 'pai', 'chefe'];
-const mudou = p => !!(B.G.am && B.G.am.lg && B.G.am.lg[p.id]); // foi morar em outra cidade (turma de amizades.js): não divide mais a sala
+const mudou = p => !!((B.G.am && B.G.am.lg && B.G.am.lg[p.id]) || (p.mudou && B.G.year - p.mudou < 9)); // foi morar em outra cidade (turma de amizades.js): não divide mais a sala
 const trio = () => st().trio.map(id => B.G.npcs.find(p => p.id === id)).filter(p => p && p.alive && !FORA.includes(p.rel) && !mudou(p));
 // s.ex: quem ficou na escola antiga (continua amigo, mas não volta pra turma)
 const fillTrio = G => {

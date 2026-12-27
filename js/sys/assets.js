@@ -240,7 +240,7 @@ A.viewOwned = uid => {
     items.push({ icon: '🛣️', t: 'Dar uma volta', fn: () => UI().act(() => { if (B.age() < 18 && x.cat !== 'bike') return { t: 'Você ainda não pode dirigir. O carro fica na garagem.', icon: '🚫' }; if (!B.limit('drive', 1)) return null; B.stat('hap', 4); if (x.cat !== 'bike' && !G.licenses[(x.lic === 'moto' || /moto/i.test(x.name || '')) ? 'moto' : 'carro'] && B.chance(0.3)) { B.money(-B.price(2934)); x.impounded = true; return { t: 'Blitz! Você foi ' + B.g('pego', 'pega') + ' dirigindo sem habilitação. Multa gravíssima e veículo guinchado.', icon: '🚓', c: 'bad' }; } return { t: B.pick(['Você deu uma volta com o som no talo.', 'Passeio de domingo pela orla.', 'Você foi buscar pão... a 80 km de casa.']), icon: x.icon, c: 'good' }; }) });
   }
   items.push({ icon: '💰', t: 'Vender', s: x.loan ? `Quita o financiamento de ${B.fmt(A.payoff(x))}` : '', r: B.fmt(Math.max(0, sellV)), fn: () => UI().act(async () => {
-    if (!await UI().confirm('Vender?', `Vender "${x.name}" por ${B.fmt(sellV)}?`, 'Vender', 'Cancelar', '💰')) return null;
+    if (!await UI().confirm('Vender?', `Vender “${x.name}” por ${B.fmt(sellV)}?`, 'Vender', 'Cancelar', '💰')) return null;
     const vai = () => {
       G.assets = G.assets.filter(a => a !== x); if (G.home === x.uid) G.home = null;
       B.money(sellV);

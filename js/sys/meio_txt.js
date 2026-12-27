@@ -9,6 +9,9 @@ B.sys.meioTxt = (H, E, V) => {
 const { P, R$, perto, paisT, onde, F, N, De, ele, Ele, dele, oa, g, o, cap, sx, nome, seu, propria, predio, aqui, mesmaCasa, br, um, pais, amigo, carro, emprego, anos } = H;
 const faz = (G, z) => Math.max(1, G.year - z.y);
 
+// quem ficou famoso vive as cenas com "fa: 1"; onde o rosto conhecido muda a história, o texto pergunta fam()
+const fam = () => B.astro(B.G);
+
 // 1. A reunião que elegeu você
 E('sindico', { min: 31, max: 56, i: '📋', t: 'Assuntos gerais', dx: 'A reunião de condomínio', volta: [8, 14], se: G => propria(G) && predio(G),
   s: () => { const s = sx(), q = seu(s) + nome(s); return { q, g: { q, s } }; },
@@ -44,7 +47,7 @@ V('cirurgia', { i: '🪟', t: 'A sua vez na janela', dx: 'O churrasco da sua cir
   ] });
 
 // 3. O primo que voltou
-E('primo', { min: 32, max: 55, i: '🎒', t: 'O primo que voltou', dx: 'O primo do sorvete', volta: [6, 12], se: G => onde(G) !== 'sem',
+E('primo', { fa: 1, min: 32, max: 55, i: '🎒', t: 'O primo que voltou', dx: 'O primo do sorvete', volta: [6, 12], se: G => onde(G) !== 'sem',
   s: G => { const s = sx(); return { s, n: nome(s), y: G.birthYear + 12, g: {} }; },
   x: c => `Tocou a campainha ${c.s === 'f' ? 'uma prima' : 'um primo'} de segundo grau que você não via desde os 12 anos. ${c.s === 'f' ? 'Ela' : 'Ele'} trazia uma mochila e uma calculadora. “Você me pagou um sorvete em ${c.y}. Fiz a conta com juros.”`,
   o: [
@@ -63,7 +66,7 @@ V('primo', { i: '📒', t: 'A última linha do caderno', dx: 'O caderno do primo
   ] });
 
 // 4. A lasanha
-E('lasanha', { min: 30, max: 55, i: '🍝', t: 'Família e Família de Verdade', dx: 'O racha da lasanha', volta: [4, 10], se: br,
+E('lasanha', { fa: 1, min: 30, max: 55, i: '🍝', t: 'Família e Família de Verdade', dx: 'O racha da lasanha', volta: [4, 10], se: br,
   s: () => { const a = nome('f'); let b = nome('f'); for (let i = 0; i < 6 && b === a; i++) b = nome('f'); return { a, b, g: { a, b } }; },
   x: c => `No grupo da família, alguém escreveu que a lasanha da tia ${c.a} “quase chega na da tia ${c.b}”. Foram 214 mensagens. De manhã existiam dois grupos, “Família” e “Família de Verdade”, e você estava nos dois.`,
   o: [
@@ -80,7 +83,7 @@ V('lasanha', { i: '🎄', t: 'O mesmo salão, às oito', dx: 'O Natal das duas l
   ] });
 
 // 5. A primeira vez que chamaram você de senhor
-E('senhor', { min: 34, max: 46, i: '🚪', t: 'Pode passar', dx: 'O menino da padaria', volta: [18, 24],
+E('senhor', { fa: 1, min: 34, max: 46, i: '🚪', t: 'Pode passar', dx: 'O menino da padaria', volta: [18, 24],
   x: () => `Na padaria, um menino de uns oito anos segurou a porta e disse: “Pode passar, ${g('senhor', 'senhora')}.” Você olhou para trás. Não tinha ninguém.`,
   o: [
     ['Agradecer e passar', 'h1', 'Você passou com a dignidade que deu. Comprou o pão de sempre e, sem ter planejado, um com fibras.', { v: 1 }],
@@ -96,7 +99,7 @@ V('senhor', { max: 80, i: '🥖', t: 'A mesma porta', dx: 'A porta da padaria', 
   ] });
 
 // 6. O exame que era de outra pessoa
-E('exame', { min: 38, max: 57, i: '🩸', t: 'Colesterol de atleta', dx: 'O exame trocado', volta: [5, 10], se: G => !!G.me.last,
+E('exame', { fa: 1, min: 38, max: 57, i: '🩸', t: 'Colesterol de atleta', dx: 'O exame trocado', volta: [5, 10], se: G => !!G.me.last,
   x: () => `O seu exame de sangue veio perfeito: colesterol de atleta, açúcar exemplar, ferro sobrando. No rodapé, o seu nome completo e a idade: 23 anos.`,
   o: [
     ['Ligar para o laboratório', 'h1 k1', () => `Destrocaram. O seu tem um asterisco em cada linha. ${g('O outro', 'A outra')} ${B.name(B.me())}, de 23 anos, mandou um recado pelo laboratório: “força”.`, { v: 1 }],
@@ -107,13 +110,13 @@ V('exame', { i: '💌', t: 'O seu casamento é no sábado', dx: 'O convite com o
   s: G => ({ x: nome(G.me.orient === 'g' ? G.me.g : G.me.g === 'f' ? 'm' : 'f') }),
   x: (c, z) => `Chegou o convite do seu casamento. Sábado, às cinco da tarde: ${B.name(B.me())} e ${c.x}. Você nunca ouviu falar de ${c.x}. Levou um minuto para lembrar ${g('do outro', 'da outra')} ${B.name(B.me())}, ${o()} do colesterol perfeito.`,
   o: [
-    ['Ir, com presente', 'h9 k2', () => 'Na entrada perguntaram o seu nome. Você disse. Levaram você direto para o altar.', { $: 220 }],
+    ['Ir, com presente', 'h9 k2', () => (fam() ? `Na entrada perguntaram o seu nome. Você disse. Acharam que ${g('o noivo', 'a noiva')} tinha contratado atração surpresa e puseram você em cima do palco, com um microfone.` : 'Na entrada perguntaram o seu nome. Você disse. Levaram você direto para o altar.'), { $: 220 }],
     ['Mandar um bilhete', 'h6 k1', () => `Você escreveu: “Boa sorte para nós.” Uma semana depois chegaram um pedaço de bolo e um exame de sangue novinho, para a sua geladeira.`],
     ['Ligar dizendo que não autorizou', 'h7', () => `Do outro lado, três segundos de silêncio. Depois uma gargalhada, e puseram você na mesa da família, entre dois tios que vieram pedir dinheiro emprestado a você.`]
   ] });
 
 // 7. A chave da casa dos pais
-E('chave', { min: 32, max: 55, i: '🗝️', t: 'Não virou', dx: 'A fechadura nova', volta: [7, 18], se: G => onde(G) !== 'pais' && pais().length > 0 && !G.assets.some(a => a.kind === 'casa' && /da família|da infância/.test(a.name || '')),
+E('chave', { fa: 1, min: 32, max: 55, i: '🗝️', t: 'Não virou', dx: 'A fechadura nova', volta: [7, 18], se: G => onde(G) !== 'pais' && pais().length > 0 && !G.assets.some(a => a.kind === 'casa' && /da família|da infância/.test(a.name || '')),
   s: () => { const p = pais()[0]; return { p, g: { id: p.id } }; },
   x: c => `Você foi ver ${N(c.p)} e usou a chave que carrega desde os 12 anos. A chave entrou e não virou. ${Ele(c.p)} abriu por dentro: “Ah, a fechadura é nova. Desde março.”`,
   o: [
@@ -127,7 +130,7 @@ V('chave', { i: '🗝️', t: (c, z) => (c.p ? 'Um envelope sem assunto' : 'O po
   x: c => (c.p ? `${cap(N(c.p))} pôs um envelope na sua mão, na hora de ir embora, e mudou de assunto. Dentro tinha uma chave nova. “Para o dia em que eu não ouvir a campainha.”` : `No fundo da bolsa você achou a chave velha da casa ${De(c.q)} e passou por lá. Portão novo, cor nova, outra família. No canto do muro continua o portãozinho de serviço, que ninguém nunca trocou.`),
   o: [
     [c => (c.p ? 'Testar na hora' : 'Experimentar no portãozinho'), 'h7 b7', c => (c.p ? `Você saiu, fechou a porta e abriu. ${cap(N(c.p))} esperava do lado de dentro, de braços abertos, como se fosse Natal.` : `Virou na primeira. Você ficou um tempo com a mão no trinco. Depois fechou, com duas voltas, do jeito que ${ele(c.q)} gostava.`)],
-    [c => (c.p ? 'Pôr no chaveiro, junto da velha' : 'Tocar a campainha'), 'h6 b4', c => (c.p ? 'As duas andam juntas no chaveiro. Só uma abre. A outra é a que você segura no ônibus.' : 'Uma moça atendeu. Você mostrou a chave e não soube explicar. “Entra”, ela disse. “Na cozinha a gente não mexeu.”')],
+    [c => (c.p ? 'Pôr no chaveiro, junto da velha' : 'Tocar a campainha'), 'h6 b4', c => (c.p ? 'As duas andam juntas no chaveiro. Só uma abre. A outra é a que você segura em sala de espera.' : 'Uma moça atendeu. Você mostrou a chave e não soube explicar. “Entra”, ela disse. “Na cozinha a gente não mexeu.”')],
     [c => (c.p ? 'Perguntar se está tudo bem' : 'Deixar na caixa de correio'), 'h5 b6', c => (c.p ? `“Está ótimo”, disse ${N(c.p)}. E, já fechando a porta: “Quinta eu faço bolo.” Você nunca tinha ido lá numa quinta. Agora vai.` : 'Você deixou a chave num envelope: “É do portãozinho. Tem que puxar para cima.” Passou a semana estranhando o peso do bolso.')]
   ] });
 
@@ -145,7 +148,8 @@ V('rico', { i: '🍟', t: 'Sem carteira', dx: 'O amigo que perdeu os prédios', 
   o: [
     ['Pagar a conta inteira', 'h6 b12 k3', c => `Você pagou. ${F(c.p)} leu a nota linha por linha, dobrou e guardou no bolso da camisa. No mês seguinte chegou ao bar com ela, para pagar a metade.`, { $: 140 }],
     ['Dividir, como sempre', 'h7 b12', c => `Você dividiu até o último centavo e emprestou a parte ${dele(c.p)}. ${F(c.p)} riu pela primeira vez na noite.`, { $: 70 }],
-    ['Perguntar por que não contou', 'h5 b9', c => `“Porque você era a única pessoa que reclamava do preço da batata na minha frente”, disse ${F(c.p)}. Vocês reclamaram do preço da batata.`]
+    ['Perguntar por que não contou', 'h5 b9', c => `“Porque você era a única pessoa que reclamava do preço da batata na minha frente”, disse ${F(c.p)}. Vocês reclamaram do preço da batata.`],
+    ['Pedir para o bar pendurar', 'h5 b8', c => `O dono do bar abriu uma folha nova e escreveu os dois nomes. ${F(c.p)} pediu para assinar também. Fazia anos que não assinava nada.`]
   ] });
 
 // 9. A poltrona da caçamba
@@ -167,7 +171,7 @@ V('poltrona', { i: '🏷️', t: 'Peça única', dx: 'A poltrona na vitrine',
 
 // 10. O pote da tampa azul
 const cozinha = () => um(B.npcs(['mae']).filter(p => perto(p) && !B.moraCom(p))) || um(B.npcs(['avo', 'pai']).filter(p => perto(p) && !B.moraCom(p) && p.age < 97));
-E('pote', { min: 30, max: 52, i: '🫙', t: 'Devolver', dx: 'O pote da tampa azul', volta: [8, 20], se: G => propria(G) && !!cozinha(),
+E('pote', { fa: 1, min: 30, max: 52, i: '🫙', t: 'Devolver', dx: 'O pote da tampa azul', volta: [8, 20], se: G => propria(G) && !!cozinha(),
   s: () => { const p = cozinha(); return p ? { p, g: { id: p.id } } : null; },
   x: (c, z, G) => `${cap(N(c.p))} mandou você para casa com feijão num pote de tampa azul. Na tampa, em fita crepe: DEVOLVER. O último que você devolveu foi em ${G.year - 6}.`,
   o: [
@@ -175,7 +179,7 @@ E('pote', { min: 30, max: 52, i: '🫙', t: 'Devolver', dx: 'O pote da tampa azu
     ['Guardar com os outros seis', 'h2', 'Agora são sete tampas azuis no seu armário. Nenhuma fecha no pote que está embaixo dela.', { v: 2 }],
     ['Devolver com o seu feijão dentro', 'h5 b7', c => `${cap(N(c.p))} provou em pé, na cozinha, e disse que faltava sal. Repetiu duas vezes.`, { v: 3 }]
   ] });
-V('pote', { i: '🫙', t: (c, z) => (c.m ? 'No fundo do armário' : 'Dezenove tampas azuis'), dx: 'O pote da tampa azul', se: (G, z) => { const p = B.npc(z.id); return !!p && propria(G) && (p.alive ? perto(p) && !B.moraCom(p) : p.deathYear != null && G.year - p.deathYear >= 2); },
+V('pote', { i: '🫙', t: (c, z) => (c.m ? 'No fundo do armário' : 'Dezenove tampas azuis'), dx: 'O pote da tampa azul', se: (G, z) => { const p = B.npc(z.id); return !!p && propria(G) && (p.alive ? perto(p) && !B.moraCom(p) && !((((G.cu || {}).p || {})[p.id] || {}).d >= 2) : p.deathYear != null && G.year - p.deathYear >= 2); },
   s: (G, z) => { const p = B.npc(z.id); return p.alive ? { p } : { m: 1, q: p, n: G.year - p.deathYear }; },
   x: c => (c.m ? `No fundo do armário apareceu um pote de tampa azul. Na fita crepe, com a letra ${De(c.q)}: DEVOLVER. Faz ${anos(c.n)} que você não tem para quem.` : `${cap(N(c.p))} veio almoçar na sua casa e abriu o armário errado. Caíram dezenove tampas azuis. ${Ele(c.p)} contou em voz alta, uma por uma.`),
   o: [
@@ -185,7 +189,7 @@ V('pote', { i: '🫙', t: (c, z) => (c.m ? 'No fundo do armário' : 'Dezenove ta
   ] });
 
 // 11. Flores para Celeste
-E('flores', { min: 31, max: 54, i: '💐', t: 'Para Celeste', dx: 'As flores para outra pessoa', volta: [6, 12], se: propria,
+E('flores', { fa: 1, min: 31, max: 54, i: '💐', t: 'Para Celeste', dx: 'As flores para outra pessoa', volta: [6, 12], se: propria,
   s: () => { const n = B.homonimo && B.takenNames(1).has('Celeste') ? nome('f') : 'Celeste'; return { n, g: { n } }; },
   x: c => `Hoje, 12 de agosto, entregaram na sua porta um buquê para “${c.n}”. Não mora nenhuma ${c.n} com você. O entregador mostrou a ordem: todo ano, neste endereço, já pago.`,
   o: [
@@ -203,9 +207,9 @@ V('flores', { i: '🎩', t: 'Doze de agosto', dx: 'O homem das flores', se: (G, 
 
 // 12. O que você faz no trabalho
 const COMP = () => B.officeJob();
-E('oficio', { min: 30, max: 54, i: '🖍️', t: 'O que faz quem cuida de mim', dx: 'O seu trabalho, na escola', volta: [13, 18], se: G => !!G.job && B.kids().some(k => k.age >= 6 && k.age <= 9 && !k.away && perto(k)),
-  s: () => { const p = um(B.kids().filter(k => k.age >= 6 && k.age <= 9 && !k.away && perto(k))); return p ? { p, e: COMP() ? 1 : 0, g: { id: p.id, e: COMP() ? 1 : 0 } } : null; },
-  x: c => `Na escola, cada criança explicou o trabalho de alguém da família. ${F(c.p)} mostrou um desenho seu com fumaça na cabeça e disse: ${c.e ? `“${g('Meu pai fica bravo', 'Minha mãe fica brava')} com o computador até dar seis horas.”` : `“${g('Meu pai', 'Minha mãe')} sai bem, volta ${g('cansado', 'cansada')}, e ninguém sabe o que acontece no meio.”`}`,
+E('oficio', { fa: 1, min: 30, max: 54, i: '🖍️', t: 'O que faz quem cuida de mim', dx: 'O seu trabalho, na escola', volta: [13, 18], se: G => (!!G.job || B.astro(G)) && B.kids().some(k => k.age >= 6 && k.age <= 9 && !k.away && perto(k)),
+  s: () => { const p = um(B.kids().filter(k => k.age >= 6 && k.age <= 9 && !k.away && perto(k))); const e = fam() ? 2 : COMP() ? 1 : 0; return p ? { p, e, g: { id: p.id, e } } : null; },
+  x: c => `Na escola, cada criança explicou o trabalho de alguém da família. ${F(c.p)} mostrou um desenho seu com fumaça na cabeça e disse: ${c.e === 2 ? `“Todo mundo quer tirar foto com ${g('o meu pai', 'a minha mãe')}. Lá em casa ${g('ele', 'ela')} não acha os óculos.”` : c.e ? `“${g('Meu pai fica bravo', 'Minha mãe fica brava')} com o computador até dar seis horas.”` : `“${g('Meu pai', 'Minha mãe')} sai bem, volta ${g('cansado', 'cansada')}, e ninguém sabe o que acontece no meio.”`}`,
   o: [
     ['Explicar direito em casa', 'h2 b2', c => `Você explicou por quinze minutos. ${F(c.p)} ouviu tudo e perguntou: “E por que eles pagam?”`, { v: 1 }],
     [c => `Levar ${F(c.p)} para ver`, 'h5 b6', c => `${F(c.p)} passou a manhã do seu lado e fez um relatório completo para a turma: “Lá tem biscoito.”`, { v: 2 }],
@@ -213,7 +217,7 @@ E('oficio', { min: 30, max: 54, i: '🖍️', t: 'O que faz quem cuida de mim', 
   ] });
 const ofK = (G, z) => { const k = B.npc(z.id); return k && k.alive && !k.away && k.age >= 21 && k.age <= 36 && k.job && !/^(Desempregad|Estudante|Alun|Aposentad|Vestibuland|Univers|Estagi)/.test(k.job) ? k : null; };
 V('oficio', { i: '☎️', t: 'Era isso?', dx: 'O telefonema das seis e dez', se: (G, z) => !!ofK(G, z), s: (G, z) => ({ p: ofK(G, z) }),
-  x: (c, z) => `${F(c.p)} ligou às seis e dez da tarde, saindo do trabalho. ${z.e ? `“Hoje eu fiquei ${B.gp(c.p, 'bravo', 'brava')} com o computador até dar seis horas.”` : `“Hoje eu saí bem, voltei ${B.gp(c.p, 'cansado', 'cansada')} e não sei o que aconteceu no meio.”`} Ficou um silêncio. “Era isso?”`,
+  x: (c, z) => `${F(c.p)} ligou às seis e dez da tarde, saindo do trabalho. ${z.e === 2 ? '“Hoje tiraram uma foto minha no trabalho. Era para o crachá. E eu não achava os óculos.”' : z.e ? `“Hoje eu fiquei ${B.gp(c.p, 'bravo', 'brava')} com o computador até dar seis horas.”` : `“Hoje eu saí bem, voltei ${B.gp(c.p, 'cansado', 'cansada')} e não sei o que aconteceu no meio.”`} Ficou um silêncio. “Era isso?”`,
   o: [
     ['“Era isso”', 'h8 b8', c => `“Era isso”, você disse. ${F(c.p)} riu. Vocês ficaram na linha mais uns minutos, sem assunto, ${B.gpar(c.p, 'cansados', 'cansadas')} do mesmo jeito.`],
     ['Perguntar se tem biscoito', 'h7 b7', (c, z) => `“${z.v === 2 ? 'Foi a primeira coisa que eu olhei' : 'Tem'}”, disse ${F(c.p)}. “De polvilho.” Então estava tudo certo.`],
@@ -221,9 +225,9 @@ V('oficio', { i: '☎️', t: 'Era isso?', dx: 'O telefonema das seis e dez', se
   ] });
 
 // 13. Traição no salão
-E('salao', { min: 34, max: 57, i: '💇', t: 'Quem foi?', dx: 'O corte com outra pessoa', volta: [5, 12], se: () => !B.hasDisease('calvicie'),
+E('salao', { fa: 1, min: 34, max: 57, i: '💇', t: 'Quem foi?', dx: 'O corte com outra pessoa', volta: [5, 12], se: () => !B.hasDisease('calvicie'),
   s: () => { const s = sx(), n = nome(s); return { s, n, g: { s, n } }; },
-  x: c => `Numa viagem, você cortou o cabelo com outra pessoa. Na volta, ${c.n}, que cuida da sua cabeça há onze anos, girou a cadeira, levantou uma mecha e perguntou: “Quem foi?”`,
+  x: c => (fam() ? `Saiu na internet uma foto sua com um corte que ${c.n} não reconheceu. ${c.n} cuida da sua cabeça há onze anos. Hoje girou a cadeira, levantou uma mecha e fez a pergunta: “Quem foi?”` : `Numa viagem, você cortou o cabelo com outra pessoa. Na volta, ${c.n}, que cuida da sua cabeça há onze anos, girou a cadeira, levantou uma mecha e perguntou: “Quem foi?”`),
   o: [
     ['Confessar', 'h2 k1', c => `Você contou tudo: a cidade, a rua, o preço. ${c.n} cortou em silêncio. No fim, quis saber se pelo menos lavaram antes.`, { v: 1 }],
     [() => `Dizer que foi você ${g('mesmo', 'mesma')}`, 'h3', c => `“Graças a Deus”, disse ${c.n}, e contou para o salão inteiro que você tinha tido um surto.`, { v: 2 }],
@@ -238,9 +242,9 @@ V('salao', { i: '💈', t: 'Na cadeira do canto', dx: 'O flagra no salão', se: 
   ] });
 
 // 14. Testemunha no cartório
-E('testemunha', { min: 31, max: 55, i: '💍', t: 'Você tem dez minutos?', dx: 'O casamento de dois estranhos', volta: [4, 11], se: br,
+E('testemunha', { fa: 1, min: 31, max: 55, i: '💍', t: 'Você tem dez minutos?', dx: 'O casamento de dois estranhos', volta: [4, 11], se: br,
   s: () => { const a = sx(), b = B.chance(0.85) ? (a === 'f' ? 'm' : 'f') : a, A = nome(a); let C = nome(b); for (let i = 0; i < 6 && C === A; i++) C = nome(b); const w = a === 'f' && b === 'f' ? 1 : 0; return { A, C, w, g: { A, C, w } }; },
-  x: c => `Você foi ao cartório reconhecer firma. ${c.w ? 'Duas noivas' : 'Um casal'} de roupa boa e chinelo parou na sua frente. A testemunha ficou presa no trânsito, o juiz vai almoçar ao meio-dia, e são 11h48. Você nunca viu ${c.A} nem ${c.C} na vida.`,
+  x: c => (fam() ? `Você foi ao cartório reconhecer firma, de boné. ${c.w ? 'Duas noivas' : 'Um casal'} de roupa boa e chinelo parou na sua frente e pediu a sua assinatura. Não era autógrafo. A testemunha ficou presa no trânsito, o juiz vai almoçar ao meio-dia, e são 11h48. Nem ${c.A} nem ${c.C} fazem ideia de quem você é.` : `Você foi ao cartório reconhecer firma. ${c.w ? 'Duas noivas' : 'Um casal'} de roupa boa e chinelo parou na sua frente. A testemunha ficou presa no trânsito, o juiz vai almoçar ao meio-dia, e são 11h48. Você nunca viu ${c.A} nem ${c.C} na vida.`),
   o: [
     ['Assinar', 'h6 k3', c => `Você assinou e saiu em nove fotos do casamento de ${c.w ? 'duas desconhecidas' : 'dois desconhecidos'}. Em uma delas está chorando.`, { v: 1 }],
     ['Assinar e dar um conselho', 'h6 k3', c => `Você disse para nunca discutirem com fome. ${c.A} anotou na mão, embaixo do horário do ônibus.`, { v: 2 }],
@@ -255,7 +259,7 @@ V('testemunha', { i: '🖋️', t: 'Precisa ser você', dx: 'O casal do cartóri
   ] });
 
 // 15. O café de quatro reais
-E('cafe', { min: 30, max: 54, i: '☕', t: 'Mensagem: café', dx: 'O Pix de uma desconhecida', volta: [4, 9], se: br,
+E('cafe', { fa: 1, min: 30, max: 54, i: '☕', t: 'Mensagem: café', dx: 'O Pix de uma desconhecida', volta: [4, 9], se: br,
   s: () => { const n = nome('f'); return { n, g: { n } }; },
   x: c => `Caíram ${R$(P(4))} na sua conta, de uma ${c.n} que você não conhece. Na mensagem, só “café”. No dia 5 do mês passado também. E no outro.`,
   o: [
@@ -272,7 +276,7 @@ V('cafe', { i: '☕', t: 'Dia 6, e nada', dx: 'O café que não veio', se: br,
   ] });
 
 // 16. A nota errada
-E('nota', { min: 32, max: 54, i: '🎻', t: 'Sempre a mesma nota', dx: 'O violino das sete', volta: [9, 17], se: propria,
+E('nota', { fa: 1, min: 32, max: 54, i: '🎻', t: 'Sempre a mesma nota', dx: 'O violino das sete', volta: [9, 17], se: propria,
   s: G => ({ pr: predio(G) }),
   x: c => `Alguém ${c.pr ? 'do prédio' : 'da rua'} está aprendendo violino. Todo dia às sete da noite toca a mesma música e erra a mesma nota. Você já para de mastigar para esperar por ela.`,
   o: [
@@ -286,11 +290,11 @@ V('nota', { i: '🎼', t: 'A célebre variação', dx: 'A nota errada, no teatro
   o: [
     ['Esperar na saída', 'h9', (c, z) => `Você disse o nome da rua. ${c.n} ${c.l} largou o estojo. ${z.v === 1 ? '“Então era você cantando!”' : z.v === 2 ? '“Então foi você que pediu às seis!”' : '“Então era você batendo palma!”'} Na dedicatória, desenhou uma janela acesa.`],
     ['Cantar a nota certa, baixinho', 'h7', 'A mulher da frente virou para trás e mandou você estudar música.'],
-    ['Assobiar na volta para casa', 'h6', 'Você assobiou o caminho todo, com o erro. Um rapaz no ponto de ônibus corrigiu você. Vocês discutiram por dois quarteirões.']
+    ['Assobiar na volta para casa', 'h6', () => (fam() ? 'Você assobiou o caminho todo, com o erro. Um rapaz na calçada reconheceu a música, não você, e fez questão de corrigir.' : 'Você assobiou o caminho todo, com o erro. Um rapaz no ponto de ônibus corrigiu você. Vocês discutiram por dois quarteirões.')]
   ] });
 
 // 17. O abacaxi de cerâmica
-E('abacaxi', { min: 30, max: 54, i: '🍍', t: 'Abre no meio', dx: 'O abacaxi de cerâmica', volta: [6, 14],
+E('abacaxi', { fa: 1, min: 30, max: 54, i: '🍍', t: 'Abre no meio', dx: 'O abacaxi de cerâmica', volta: [6, 14],
   se: () => B.npcs(['amigo', 'melhoramigo', 'tio', 'sogro', 'cunhado', 'primo', 'irmao']).some(p => p.age >= 20 && perto(p)),
   s: () => { const p = um(B.npcs(['amigo', 'melhoramigo', 'tio', 'sogro', 'cunhado', 'primo', 'irmao']).filter(q => q.age >= 20 && perto(q))); return p ? { p, g: { n: p.first } } : null; },
   x: c => `De aniversário, ${N(c.p)} deu a você um abacaxi de cerâmica de meio metro. Ele abre no meio. Dentro tem outro abacaxi.`,
@@ -326,7 +330,7 @@ V('terreno', { i: '🏐', t: 'O terreno apareceu', dx: 'O terreno que saiu do ma
   ] });
 
 // 19. A aposta do guardanapo
-E('aposta', { min: 30, max: 50, i: '✍️', t: 'Daqui a dez anos', dx: 'A aposta do guardanapo', volta: [10, 10], se: G => !!G.job && !!amigo(26),
+E('aposta', { fa: 1, min: 30, max: 50, i: '✍️', t: 'Daqui a dez anos', dx: 'A aposta do guardanapo', volta: [10, 10], se: G => !!G.job && !!amigo(26),
   s: G => { const p = amigo(26); return p ? { p, g: { id: p.id, j: emprego(G) } } : null; },
   x: c => `No bar, ${F(c.p)} escreveu num guardanapo: “Daqui a dez anos, quem ainda estiver no mesmo emprego paga o jantar.” ${Ele(c.p)} já assinou. Falta você.`,
   o: [
@@ -336,7 +340,7 @@ E('aposta', { min: 30, max: 50, i: '✍️', t: 'Daqui a dez anos', dx: 'A apost
   ] });
 V('aposta', { i: '🍽️', t: (c, z) => (c.p ? 'É hoje' : 'O guardanapo'), dx: 'O guardanapo de dez anos', se: (G, z) => { const p = B.npc(z.id); return !!p && (!p.alive || perto(p)); },
   s: (G, z) => { const p = B.npc(z.id), e = G.job && emprego(G) === z.j ? 1 : 0; return p.alive ? { p, e, a: B.chance(0.4) ? 1 : 0, w: G.job ? 1 : 0 } : { q: p }; },
-  x: (c, z, G) => (c.q ? `Chegou um envelope da família de ${c.q.first}. Dentro, o guardanapo do bar, amarelo, com as duas assinaturas e a data deste ano. ${Ele(c.q)} tinha guardado na carteira até o fim.` : `${F(c.p)} ligou às oito da manhã: “É ${faz(G, z) > 10 ? 'este ano' : 'hoje'}.” O guardanapo venceu. ${c.e && c.a ? 'Você continua no mesmo emprego. O pior é que ' + ele(c.p) + ' também.' : c.e ? `Você continua no mesmo emprego. ${F(c.p)} já passou por três.` : c.a ? `Você mudou de vida. ${F(c.p)} continua na mesma mesa e levou o crachá, de vergonha.` : c.w ? `Você mudou de emprego. ${F(c.p)} também. O guardanapo não previa isso.` : `Você não tem emprego nenhum no momento. ${F(c.p)} leu o guardanapo três vezes e concluiu que isso conta como vitória.`}`),
+  x: (c, z, G) => (c.q ? `Chegou um envelope da família de ${c.q.first}. Dentro, o guardanapo do bar, amarelo, com as duas assinaturas e a data deste ano. ${Ele(c.q)} tinha guardado na carteira até o fim.` : `${F(c.p)} ligou às oito da manhã: “É ${faz(G, z) > 10 ? 'este ano' : 'hoje'}.” O guardanapo venceu. ${c.e && c.a ? 'Você continua no mesmo emprego. O pior é que ' + ele(c.p) + ' também.' : c.e ? `Você continua no mesmo emprego. ${F(c.p)} já passou por três.` : c.a ? `Você mudou de vida. ${F(c.p)} continua na mesma mesa e levou o crachá, de vergonha.` : c.w ? `Você mudou de emprego. ${F(c.p)} também. O guardanapo não previa isso.` : fam() ? `Você não tem emprego, tem agenda. ${F(c.p)} levou o guardanapo a um advogado, que pediu uma foto com você e não resolveu nada.` : `Você não tem emprego nenhum no momento. ${F(c.p)} leu o guardanapo três vezes e concluiu que isso conta como vitória.`}`),
   o: [
     [c => (c.q ? 'Jantar no mesmo bar' : 'Pagar o jantar'), 'h7 b9', (c, z) => (c.q ? 'Você pediu mesa para dois. No fim, o garçom foi tirar o outro prato, que estava limpo. Você pediu para deixar mais um pouco.' : `Você pagou. ${F(c.p)} pediu ${z.v === 2 ? 'a sobremesa da cláusula e leu a cláusula em voz alta' : 'sobremesa, com a cara de quem esperou dez anos por ela'}.`), { $: 160 }],
     [c => (c.q ? 'Guardar na carteira' : 'Renovar por mais dez anos'), 'h7 b9', c => (c.q ? 'Você pôs o guardanapo na sua carteira. Ele já veio com a dobra certa.' : 'Vocês assinaram outro guardanapo. O garçom, de uns vinte anos, pediu para assinar também. Ninguém teve coragem de explicar.')],
@@ -345,7 +349,7 @@ V('aposta', { i: '🍽️', t: (c, z) => (c.p ? 'É hoje' : 'O guardanapo'), dx:
 
 // 20. O perfil do ex
 const exs = () => B.npcs(['ex', 'excon']).filter(p => p.age >= 25 && p.age <= 52 && !p.away);
-E('perfil', { min: 30, max: 46, i: '📺', t: 'Continuar assistindo?', dx: 'O perfil do ex', volta: [3, 7], se: () => exs().length > 0,
+E('perfil', { fa: 1, min: 30, max: 46, i: '📺', t: 'Continuar assistindo?', dx: 'O perfil do ex', volta: [3, 7], se: () => exs().length > 0,
   s: () => { const p = um(exs()); return p ? { p, g: { id: p.id } } : null; },
   x: c => `Na sua conta do Bobflix ainda existe o perfil de ${F(c.p)}. Vocês terminaram, mas ${ele(c.p)} está na sexta temporada de uma novela turca.`,
   o: [
@@ -363,8 +367,8 @@ V('perfil', { i: '🦕', t: 'Perfil novo', dx: 'O dinossauro na sua conta', se: 
   ] });
 
 // 21. A foto do documento
-E('espirro', { min: 31, max: 50, i: '🪪', t: 'Vale por dez anos', dx: 'A foto do documento', volta: [10, 10],
-  x: 'Na foto do documento novo você saiu no meio de um espirro. A moça do guichê olhou, carimbou e disse: “Vale por dez anos.”',
+E('espirro', { fa: 1, min: 31, max: 50, i: '🪪', t: 'Vale por dez anos', dx: 'A foto do documento', volta: [10, 10],
+  x: () => (fam() ? 'Você já saiu em muita foto boa. Na do documento novo, saiu no meio de um espirro. A moça do guichê olhou, carimbou e disse: “Vale por dez anos.”' : 'Na foto do documento novo você saiu no meio de um espirro. A moça do guichê olhou, carimbou e disse: “Vale por dez anos.”'),
   o: [
     ['Aceitar', 'h2', 'No mesmo dia, um porteiro olhou para a foto, olhou para você e deixou passar por pena.', { v: 1 }],
     ['Pedir para tirar outra', 'h-1', 'Nova senha, três horas de fila. Na segunda foto você saiu de olhos fechados. A moça achou que a primeira tinha mais vida, e ficou a primeira.', { v: 2 }],
@@ -380,7 +384,7 @@ V('espirro', { max: 64, i: '🤧', t: 'O mesmo guichê', dx: 'A renovação do d
 
 // 22. O nome certo
 const irm = () => um(B.npcs('irmao')), bicho = () => um(B.allNpcs('pet').filter(p => p.first && /Cachorro|Gato/.test(p.species || '')));
-E('nome', { min: 32, max: 54, i: '📣', t: 'Você aí', dx: 'O seu nome, na sexta tentativa', volta: [5, 14], se: () => paisT().length > 0 && !!irm(),
+E('nome', { fa: 1, min: 32, max: 54, i: '📣', t: 'Você aí', dx: 'O seu nome, na sexta tentativa', volta: [5, 14], se: () => paisT().length > 0 && !!irm(),
   s: () => { const p = paisT()[0], a = irm(); const b = bicho(); return p && a ? { p, a: a.first, b: b ? `${B.gp(b, 'o do', 'o da')} ${b.first}, que é ${B.gp(b, 'um', 'uma')} ${B.relName(b).toLowerCase()}` : 'o da vizinha', g: { a: a.first, id: p.id } } : null; },
   x: c => `${cap(N(c.p))} quis chamar você para a mesa. Saiu “${c.a}”. Depois o nome de uma tia. Depois ${c.b}. Por fim: “Você! Você aí! Vem comer!”`,
   o: [
@@ -388,7 +392,7 @@ E('nome', { min: 32, max: 54, i: '📣', t: 'Você aí', dx: 'O seu nome, na sex
     [c => `Esperar ${ele(c.p)} acertar`, 'h4 b3', c => `Você esperou no corredor, de braços cruzados. ${cap(N(c.p))} chegou ao seu nome na sexta tentativa e comemorou.`, { v: 2 }],
     ['Responder “já vou, tia”', 'h6 b5', c => `${cap(N(c.p))} pôs a mão na cintura. No almoço contou a história três vezes, e na terceira quem tinha dito “tia” era ${ele(c.p)}.`, { v: 3 }]
   ] });
-V('nome', { min: 40, max: 74, i: '🗣️', t: 'Saiu o nome errado', dx: 'O nome errado, agora na sua boca', se: () => B.kids().some(k => k.age >= 4 && k.age <= 22 && !k.away && perto(k)),
+V('nome', { min: 40, max: 74, i: '🗣️', t: 'Saiu o nome errado', dx: 'O nome errado, agora na sua boca', se: (G, z) => !G.npcs.some(p => p.rel === 'irmao' && !p.alive && p.first === z.a) && B.kids().some(k => k.age >= 4 && k.age <= 22 && !k.away && perto(k)),
   s: (G, z) => { const k = um(B.kids().filter(q => q.age >= 4 && q.age <= 22 && !q.away && perto(q))), m = B.npc(z.id); return k ? { p: k, m: m && m.alive && !m.away ? m : null, q: m && !m.alive ? m : null } : null; },
   x: (c, z) => `Você foi chamar ${N(c.p)} para jantar e saiu “${z.a}”. Tentou de novo e saiu “tia”. ${F(c.p)} esperou no corredor, de braços cruzados, exatamente como você fazia.`,
   o: [
@@ -398,7 +402,7 @@ V('nome', { min: 40, max: 74, i: '🗣️', t: 'Saiu o nome errado', dx: 'O nome
   ] });
 
 // 23. O número que você sabe de cor
-E('fixo', { min: 31, max: 52, i: '☎️', t: 'O único número que você sabe', dx: 'O telefone fixo', volta: [6, 13], se: G => onde(G) !== 'pais' && pais().length > 0,
+E('fixo', { fa: 1, min: 31, max: 52, i: '☎️', t: 'O único número que você sabe', dx: 'O telefone fixo', volta: [6, 13], se: G => onde(G) !== 'pais' && pais().length > 0,
   s: () => { const p = pais()[0]; return { p, g: { id: p.id } }; },
   x: c => `${cap(N(c.p))} vai cancelar o telefone fixo. É o único número que você sabe de cor, e só toca para vender plano funerário.`,
   o: [
@@ -416,7 +420,7 @@ V('fixo', { i: '🍕', t: 'Atenderam', dx: 'O número que você sabe de cor', se
   ] });
 
 // 24. Dez minutos dentro do carro
-E('vaga', { min: 32, max: 56, i: '🚗', t: 'Dez minutos', dx: 'Dez minutos dentro do carro', volta: [5, 12], se: G => propria(G) && carro(G),
+E('vaga', { fa: 1, min: 32, max: 56, i: '🚗', t: 'Dez minutos', dx: 'Dez minutos dentro do carro', volta: [5, 12], se: G => propria(G) && carro(G),
   s: G => ({ pr: predio(G) }),
   x: c => `Você chegou em casa, desligou o carro e ficou dez minutos sentad${o()} no escuro, sem motivo. ${c.pr ? 'Na vaga ao lado' : 'Do outro lado da rua'}, no carro desligado, tinha alguém fazendo a mesma coisa.`,
   o: [
@@ -434,9 +438,9 @@ V('vaga', { i: '📝', t: 'Um bilhete dobrado', dx: 'O carro do lado', se: (G, z
   ] });
 
 // 25. O nome no copo
-E('copo', { min: 30, max: 50, i: '🥤', t: 'O de sempre?', dx: 'O nome errado no copo', volta: [8, 15],
+E('copo', { fa: 1, min: 30, max: 50, i: '🥤', t: 'O de sempre?', dx: 'O nome errado no copo', volta: [8, 15],
   s: () => { const n = br(B.G) ? g('Everaldo', 'Edileuza') : nome(B.me().g), t = B.me().first === n ? g('Ademar', 'Marinalva') : n; return { n: t, g: { n: t } }; },
-  x: c => `Na cafeteria escreveram “${c.n}” no seu copo. Você não corrigiu. Isso foi há dois anos. Hoje a moça já pergunta: “O de sempre, ${c.n}?”`,
+  x: c => (fam() ? `Na cafeteria tem um cartaz com a sua cara. Embaixo dele, a moça escreveu “${c.n}” no seu copo. Você não corrigiu. Isso foi há dois anos. Hoje ela já pergunta: “O de sempre, ${c.n}?”` : `Na cafeteria escreveram “${c.n}” no seu copo. Você não corrigiu. Isso foi há dois anos. Hoje a moça já pergunta: “O de sempre, ${c.n}?”`),
   o: [
     ['Corrigir, finalmente', 'h2', c => `“É ${B.me().first}”, você disse. A moça pediu mil desculpas e escreveu certinho no copo. Depois gritou para o salão: “${c.n}!”`, { v: 1 }],
     [c => `Assumir ${g('o', 'a')} ${c.n}`, 'h6', c => `${c.n} toma café sem açúcar, dá gorjeta e tem opinião sobre futebol. Você gosta mais ${g('dele', 'dela')} do que esperava.`, { v: 2 }],
@@ -460,7 +464,7 @@ E('chuveiro', { min: 30, max: 55, i: '🚿', t: 'Sexta-feira, água fria', dx: '
   ] });
 
 // 27. Sábado, 20h40 (sem volta)
-E('sabado', { min: 37, max: 59, i: '🌙', t: 'Sábado, 20h40', dx: 'O convite de sábado à noite',
+E('sabado', { fa: 1, min: 37, max: 59, i: '🌙', t: 'Sábado, 20h40', dx: 'O convite de sábado à noite',
   x: () => `Sábado, 20h40. O grupo combinou de sair às dez. Você já tomou banho, já pôs o pijama, e hoje é noite de lençol limpo.`,
   o: [
     ['Ir mesmo assim', 'h4', 'A mesa inteira estava de banho tomado. Às 23h05 alguém bocejou. Foi como abrir a porteira: em quatro minutos a conta estava paga.', { $: 70 }],
@@ -469,7 +473,7 @@ E('sabado', { min: 37, max: 59, i: '🌙', t: 'Sábado, 20h40', dx: 'O convite d
   ] });
 
 // 28. Quem é na foto (sem volta)
-E('foto', { min: 40, max: 59, i: '📷', t: 'Quem é?', dx: 'A sua foto aos vinte e dois', se: G => onde(G) !== 'sem',
+E('foto', { fa: 1, min: 40, max: 59, i: '📷', t: 'Quem é?', dx: 'A sua foto aos vinte e dois', se: G => onde(G) !== 'sem',
   s: G => { const k = um(B.npcs(['filho', 'sobrinho', 'enteado', 'neto']).filter(q => q.age >= 6 && q.age <= 17 && perto(q))), s = sx(); return k ? { p: k, n: N(k), y: G.birthYear + 22 } : { n: `${nome(s)}, de 19 anos, que faz ${s === 'f' ? 'as entregas da floricultura' : 'as entregas da farmácia'},`, y: G.birthYear + 22 }; },
   x: c => `${cap(c.n)} viu na sua estante uma foto de ${c.y}: você aos vinte e dois, de cinto enorme, encostad${o()} num carro que não era seu. E perguntou: “Quem é?”`,
   o: [

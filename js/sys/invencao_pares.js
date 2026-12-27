@@ -48,7 +48,7 @@ desp rede|Rede Pontual|a|Balança até as sete. Às sete, vira.|{F} dormiu como 
 desp papa|Louro das Seis|o|Ele não toca. Ele comenta.|Às seis, disse “de novo essa cara?”. {F} levantou só para discutir.|u|Despertador nenhum convence mais ninguém. O mundo descobriu que só se levanta por raiva.
 desp chin|Chinelada|a|Acorda como mãe acordava.|{F} levantou na primeira e pediu desculpa. Ninguém sabe do quê.
 desp dent|Bate-Queixo|o|Às seis em ponto, ela começa.|A dentadura saiu andando pela mesa de cabeceira. {F} nunca mais dormiu de costas para ela.
-desp panp|Feijão Pontual|o|Apita quando o feijão está pronto. E quando você está atrasado.|Às seis apitou e {f} correu para desligar o fogo. Era o despertador. À noite apitou de novo e {f} virou para o lado. Era o feijão.
+desp panp|Feijão Pontual|o|Apita quando o feijão está pronto. E quando você se atrasa.|Às seis apitou e {f} correu para desligar o fogo. Era o despertador. À noite apitou de novo e {f} virou para o lado. Era o feijão.
 desp trav|Só Mais Cinco|o|O travesseiro que já vem com soneca.|{F} apertou a soneca com a cabeça, dormindo. Vinte e duas vezes.
 desp bald|Último Aviso|o|Primeiro ele toca. Depois ele vira.|{F} achou que tinha mais tempo entre uma coisa e outra.|u
 desp mega|Bairro Acordado|o|Um só para a rua inteira. Economize.|Acordou {f}, o prédio da frente e um galo, que levou para o lado pessoal.

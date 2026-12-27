@@ -375,7 +375,7 @@ B.on('year', G => {
   const car = veics(G)[0];
   if (car && G.country === 'BR' && !G.prison && !B.away() && B.chance(0.12)) {
     const ipva = R(Math.round(car.value * 0.02)), seg = R(Math.round(car.value * 0.015)), man = R(Math.round(car.value * 0.015));
-    B.log(pick('vl_ipva_t', [`IPVA (${ipva}), seguro (${seg}) e revisão (${man}) ${doV(car)} saíram da conta sem fazer barulho.`, `${OV(car)} custou ${ipva} de IPVA, ${seg} de seguro e ${man} de manutenção. Ter veículo é ter um filho que nunca sai de casa.`]), '');
+    B.log(pick('vl_ipva_t', [`IPVA (${ipva}), seguro (${seg}) e revisão (${man}) ${doV(car)} saíram da conta sem fazer barulho.`, `${OV(car)} custou ${ipva} de IPVA, ${seg} de seguro e ${man} de manutenção. Ter veículo é ter um filho que nunca sai de casa.`, `Chegou o ano ${doV(car)}: ${ipva} de IPVA, ${seg} de seguro, ${man} de oficina. Você pagou e foi a pé até a padaria, para economizar.`, `Você somou IPVA, seguro e revisão ${doV(car)}. Deu ${R(Math.round(car.value * 0.02) + Math.round(car.value * 0.015) * 2)}. Somou de novo, mais devagar. Deu a mesma coisa.`]), '');
   }
 }, 75);
 
@@ -431,7 +431,7 @@ VL.view = () => {
   const vs = veics(G);
   items.push({ h: 'Seus veículos', r: vs.length + '' });
   if (vs.length) vs.forEach(c => items.push({ icon: c.icon, t: c.name, s: c.vlPatio ? `No pátio desde ${c.vlPatio}` : `${G.country === 'BR' ? 'IPVA' : 'Impostos'}, seguro e revisão: uns 5% do valor por ano`, r: R(c.value), go: true, fn: () => UI().push(() => A.viewOwned(c.uid)) }));
-  else items.push({ empty: 'Sem carro. Ônibus, aplicativo e o amigo da vez.' });
+  else items.push({ empty: (G.job && G.job.id === 'motorista_app') || (G.mi && G.mi.a === 'motorista') ? 'Nenhum no seu nome. O das corridas é alugado, e a locadora liga toda segunda.' : 'Sem carro. Ônibus, aplicativo e o amigo da vez.' });
   return { title: 'Minha carteira', items };
 };
 B.addMenu('assets', {

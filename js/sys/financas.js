@@ -71,7 +71,7 @@ const ITENS = ['o mercado do mês', 'a farmácia', 'o delivery de sexta', 'duas 
 const pickItens = () => { const a = B.shuffle(ITENS.slice()).slice(0, 2); return { a, p: B.pick(ITENS12) }; };
 
 FZ.canAsk = (G = B.G) => {
-  if (!adult(G)) return `Só a partir dos 18. Até lá, quem tem cartão são os seus pais.`;
+  if (!adult(G)) return `Só a partir dos 18. Até lá, quem tem cartão são os adultos da casa.`;
   if (G.royal) return 'A Coroa não usa cartão de banco: as contas reais são assunto do Tesouro do Reino.';
   if (!isBR(G)) return 'O cartão do BoboBank só é emitido para quem mora no Brasil.';
   if (G.flags.serasa) return 'Com o nome sujo, nenhum banco libera cartão de crédito.';
@@ -719,7 +719,7 @@ FZ.uiExtra = async () => {
 };
 FZ.view = () => {
   const G = B.G, s = st(G);
-  if (!adult(G)) return { title: 'Minhas finanças', items: [{ empty: 'Cartão, previdência e Imposto de Renda são coisa de adulto. Por enquanto, quem cuida disso são os seus pais.' }] };
+  if (!adult(G)) return { title: 'Minhas finanças', items: [{ empty: 'Cartão, previdência e Imposto de Renda são coisa de adulto. Por enquanto, quem cuida disso são os adultos da casa.' }] };
   const g = s.gp, items = [];
   items.push(...FZ.viewCard(G));
   items.push(...FZ.viewIR(G));

@@ -251,7 +251,7 @@ const vCena = (G, v, o) => {
   const s = st(G), c = clube(v), L = elenco(G, v), items = [], h = x => items.push({ html: x }), k = nv(v), I = o.id != null ? X.IDEIA[o.id] : null;
   if (o.c === 0) {
     if (o.ht === 0) o.ht = 1 + fp('ti' + o.h, [0, 1, 2]);
-    h(`<p class="td-x">Primeiro dia de treino. ${esc(X.TIME[o.h][o.ht - 1])} Qual é a ideia para este ano?</p>`);
+    h(`<p class="td-x">${[t => `Primeiro dia de treino. ${t} Qual é a ideia para este ano?`, t => `${t} O quadro está limpo, e todo mundo está olhando para o quadro.`, t => `A grama foi cortada ontem. ${t} Falta a ideia.`, t => `${t} Sentaram todos na sombra e estão esperando uma frase.`, t => `Um ano novo e os mesmos coletes. ${t} O que vai ser?`][(G.year + G.birthYear + G.me.first.length * 3 + G.me.last.length) % 5](esc(X.TIME[o.h][o.ht - 1]))}</p>`);
     o.ca.forEach(i => { const q = X.IDEIA[i]; items.push({ icon: quadro(q[7]), cls: 'td-c', t: tx(G, q[3]), s: q[4], fn: passo((G, v, o) => F_IDEIA(G, v, o, i)) }); });
   } else if (o.c === 1) {
     h(`<div class="td-gd">${quadro(I[7], 1)}</div><p class="td-r">${esc(tx(G, I[o.ok ? 5 : 6]))}</p><p class="td-an">✍️ ${esc(o.an)}</p>`); items.push(seg(`Jogo contra o ${o.D}`, F_INTER, 'você entra no vestiário no intervalo'));
@@ -287,7 +287,7 @@ const vBeira = () => {
   const G = B.G, v = V(G), s = G.td || {}, items = [], T0 = { title: 'Na beira do campo', items };
   if (!pode(G)) { items.push({ empty: 'O campo fica longe daqui, por enquanto.' }); return T0; }
   if (!v) {
-    items.push({ html: `<div class="td-gd">${quadro(X.IDEIA[8][7], 1)}</div><p class="td-x">${esc(s.fz ? 'O apito ainda está na gaveta. Ele não reclama, mas também não esquece.' : craque(G) ? 'Você sabe jogar. Falta descobrir se sabe explicar.' : 'Um time precisa de alguém que olhe, grite e aguente. Você sabe pelo menos duas dessas coisas.')}</p>` });
+    items.push({ html: `<div class="td-gd">${quadro(X.IDEIA[8][7], 1)}</div><p class="td-x">${esc(s.fz ? 'O apito ainda está na gaveta. Ele não reclama, mas também não esquece.' : craque(G) ? 'Você sabe jogar. Falta descobrir se sabe explicar.' : ['Um time precisa de alguém que olhe, grite e aguente. Você sabe pelo menos duas dessas coisas.', 'Tem um campo de terra, onze coletes e ninguém para dizer quem fica no gol.', 'Você já grita com a televisão. Aqui eles escutam. Às vezes.', 'O apito custa pouco. A segunda-feira depois da derrota é à parte.'][(G.birthYear + G.me.first.length) % 4])}</p>` });
     if (exJog(G) && id(G) <= 68) items.push({ icon: '🏟️', t: 'Um clube profissional', s: 'o seu nome ainda abre portas', hot: true, fn: act(async () => { if (!await UI().confirm('Virar ' + tec() + '?', 'Treinar um clube é tempo integral: quem tem emprego precisa largar.', 'Topar', 'Pensar mais', '📋')) return null; const r = T.comeca2(G, T.est(G), 'tec'); if (V(G)) { auxiliar(G, st(G)); G.td.f1 = 1; G.td.f = G.me.g; } return r; }) });
     const livro = () => { if (s.cd && s.cd.length) items.push({ icon: '📓', t: 'O caderno', s: 'tudo o que você disse no vestiário', go: true, fn: () => UI().push(vCaderno) }); };
     if (id(G) > 78) { items[0] = { html: '<p class="td-x">Da arquibancada você enxerga melhor do que enxergava do banco. E tem quem traga o amendoim.</p>' }; livro(); return T0; }
@@ -299,12 +299,12 @@ const vBeira = () => {
   if (s.o && s.o.y === G.year && v.cid && s.o.c < 8) return vCena(G, v, s.o);
   const u = s.u && s.u.y >= G.year - 1 ? s.u : null, c = v.cid ? clube(v) : null, S0 = st(G);
   if (c) T0.top = `<div class="td-tp"><p class="td-ti">${c.i} ${esc(c.s)}</p><p class="td-su">${esc(nivel(v.t))}${v.t !== -2 && S0.f ? (S0.f === 'f' ? ' · feminino' : ' · masculino') : ''} · ${v.tit ? `${v.tit} ${v.tit === 1 ? 'taça' : 'taças'}` : 'nenhuma taça ainda'} · prestígio\u00a0${Math.round(v.pr)}</p></div>`;
-  if (u && u.y === G.year) { items.push({ html: (u.pr ? `<p class="td-x">${esc(u.pr)}</p>` : '') + pagina(G, u) + (u.rua ? caixa(G, u) : '') }); if (v.cid) items.push({ note: `O campeonato acabou${u.pg ? ` e te pagou ${B.fmt(u.pg)}` : ''}. O próximo começa no ano que vem.` }); }
+  if (u && u.y === G.year) { items.push({ html: (u.pr ? `<p class="td-x">${esc(u.pr)}</p>` : '') + pagina(G, u) + (u.rua ? caixa(G, u) : '') }); if (v.cid) items.push({ note: (u.pg ? [`O campeonato acabou e te pagou ${B.fmt(u.pg)}.`, `Entrou ${B.fmt(u.pg)} na conta. A grama está de férias.`, `${B.fmt(u.pg)} pelo ano inteiro, com bronca incluída.`] : ['O campeonato acabou.', 'A grama está de férias.', 'Os coletes estão no varal.'])[G.year % 3] + ' O próximo começa no ano que vem.' }); }
   if (!v.cid) {
-    if (v.dem === G.year) items.push({ note: 'O telefone costuma tocar no ano seguinte.' });
+    if (v.dem === G.year) items.push({ note: ['O telefone costuma tocar no ano seguinte.', 'O telefone está quieto. Ele também viu a tabela.', 'Ano que vem alguém liga. Sempre tem um time precisando.'][G.year % 3] });
     else { items.push({ html: `<p class="td-x">${esc(tx(G, (telefone(G, v).length > 1 ? 'O telefone tocou duas vezes na mesma manhã.' : 'O telefone tocou.') + ' {X} já está de agasalho.'))}</p>` }); telefone(G, v).forEach((o, i) => { const k = FT.club(o[0]); items.push({ icon: k.i, t: `Assumir o ${k.s}`, s: `${nivel(o[1])} · ${B.fmt(B.price(SAL(o[1])))}/ano`, hot: !i, fn: act(() => atende(G, i)) }); }); }
   } else if (v.y !== G.year && !(ex(G) && v.i)) {
-    if (S0.f1 || !S0.au) { auxiliar(G, S0); S0.ini = tx(G, X.INICIO[craque(G) && ex(G) ? 'c' : nv(v)], { P: P(elenco(G, v)[8]) }); auxiliar(G, S0); delete S0.f1; } if (S0.ini && !S0.cd.length) items.push({ html: `<p class="td-x">${esc(S0.ini)}</p>` });
+    if (S0.f1 || !S0.au) { auxiliar(G, S0); S0.ini = tx(G, (q => { const L = X.INICIO[q].split('¦'); return L.length > 1 ? fp('ini' + q, L) : L[0]; })(craque(G) && ex(G) ? 'c' : nv(v)), { P: P(elenco(G, v)[8]) }); auxiliar(G, S0); delete S0.f1; } if (S0.ini && !S0.cd.length) items.push({ html: `<p class="td-x">${esc(S0.ini)}</p>` });
     items.push({ icon: '📋', t: `Começar o campeonato de ${G.year}`, s: 'cinco cenas, um toque em cada', hot: true, cls: 'td-go', fn: () => { auxiliar(G, st(G)); abre(G, v); if (B.save) B.save(); UI().refresh(); topo(); } });
   }
   if (v.cid && v.cv && !(s.o && s.o.y === G.year)) { const k = FT.club(v.cv.c); items.push({ icon: k.i, t: `O ${k.s} quer você`, s: `${nivel(v.cv.t)} · ${B.fmt(B.price(SAL(v.cv.t)))}/ano`, go: true, fn: act(() => TD.aceita(G)) }); }

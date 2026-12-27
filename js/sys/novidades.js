@@ -14,12 +14,25 @@
 'use strict';
 (function () {
 const B = window.B; if (!B || !B.sys) return;
-const NV = B.sys.novidades = { v: 16.1 }, UI = () => B.ui, S = B.sys, esc = s => B.esc(String(s == null ? '' : s));
+const NV = B.sys.novidades = { v: 17 }, UI = () => B.ui, S = B.sys, esc = s => B.esc(String(s == null ? '' : s));
 const tenta = (f, d) => { try { return f(); } catch (e) { console.error('novidades', e); return d; } };
 const vidas = () => (S.vidas && S.vidas.total ? S.vidas.total() : ((B.meta && B.meta.cemetery) || []).length);
 const PRIMEIRA = 'Quando uma vida terminar';
 
 NV.L = [
+  { i: '☎️', t: 'O orelhão da esquina', s: 'Tocou, e é para você. Do outro lado também é você, uns cinquenta anos depois.', a: 'Entre os 9 e os 14 anos, em Ações → O orelhão da esquina: atenda e faça três perguntas. Depois dos 62, volte lá e disque o ano da ligação.', k: 'orelhao telefone ficha ligacao futuro passado voz crianca', de: ['acts', 'or_menu'], cv: 'or', max: 14 },
+  { i: '💵', t: 'Ser uma nota de vinte', s: 'Doze mãos, quinze anos e três gestos. No começo você compra uma feira. No fim, um pastel.', a: 'Na tela inicial, em Ser outra coisa. Escorregar, grudar e fazer-se de falsa têm uso contado. Ouvir é de graça.', capa: 1, k: 'ser nota vinte dinheiro cedula papel', kt: 1, tem: () => S.nota && S.nota.abre, abre: () => S.nota.abre() },
+  { i: '🛋️', t: 'A foto de todo ano', s: 'A família inteira no mesmo sofá e uma pose só. Alguém vai piscar, e vai ficar na parede para sempre.', a: 'Ações → A foto da família, a partir dos 5 anos. Arrume o sofá, espere a hora e toque uma vez. Cabem até oito por vida, e as antigas têm coisas no fundo que ninguém viu.', k: 'foto fotografia retrato familia sofa parede album camera', de: ['acts', 'oh_menu'], cv: 'oh' },
+  { i: '🍽️', t: 'Quem senta com quem', s: 'A lista das mesas da festa, com a sua família dentro. Ponha lado a lado quem não se fala e espere trinta anos.', a: 'Ações → Quem senta com quem, na vida adulta. Toque em alguém e depois numa mesa, ou puxe pelo rosto. Cada convidado traz uma pista. Sem vontade, deixe que a sua mãe arruma.', k: 'mesa mesas convidados festa casamento lista jantar lugar', de: ['acts', 'tk_menu'], cv: 'tk' },
+  { i: '🌙', t: 'História de dormir', s: 'Interrompa quem conta, invente o resto e, décadas depois, ouça do corredor a sua história com um detalhe trocado.', a: 'Ações → História de dormir: dos 4 aos 8 anos você ouve, depois você conta. As versões ficam em A história da família, para guardar como imagem.', k: 'historia dormir ninar conto era uma vez cama filho neto', de: ['acts', 'ni_menu'], cv: 'ni' },
+  { i: '🎧', t: 'Ligar e cancelar', s: 'A sua ligação é muito importante. O protocolo também: guarde, que um dia ele abre um cofre.', a: 'Ações → Ligar e cancelar, a partir dos 19. Ouça o menu até o fim, porque a saída costuma estar onde ninguém mais está ouvindo. Se precisar sair, a ligação fica no viva-voz.', k: 'cancelar internet ligar telefone atendente protocolo academia plano banco', de: ['acts', 'nn_menu'], cv: 'nn', min: 19 },
+  { i: '🤝', t: 'Irmão é para a vida toda', s: 'A regra que vocês inventaram aos oito anos ainda vale aos oitenta. A dívida também.', a: 'Entre os 5 e os 12 anos, você e um irmão podem assinar um tratado. A regra fica na página dele, em Pessoas, e volta quando vocês menos esperam.', so: 1, tem: () => S.irmaos && S.irmaos.pronta },
+  { i: '🎭', t: 'Mais três Vidas prontas', s: 'Um orelhão que toca todo ano, gêmeos que trocaram de nome para uma prova e sete molduras vazias de herança.', a: 'Na tela inicial, em Vidas prontas, cada história tem três estrelas. Durante a vida, toque na etiqueta amarela com o nome dela para ver o que falta.', k: 'vidas prontas historia estrela estrelas gemeos', tem: () => S.modos && S.modos.abre && S.modos.def && S.modos.def('molduras'), abre: () => S.modos.abre(), capa: 1 },
+  { i: '🪡', t: 'Tudo se conhece', s: 'Cento e cinquenta encontros: a história de dormir contada com o fone tampado, a Bobonet ligando para quem já morreu.', a: 'Acontece sozinho, no diário e dentro das telas: o que chegou agora se mistura com o que você já tinha vivido.', so: 1, tem: () => S.costura && S.costura.E7 },
+  { i: '🏅', t: 'Vinte e seis conquistas e onze barulhos', s: 'O fone no gancho, o prego na parede, a colher na taça e um aperto de mão com cuspe.', a: 'As conquistas ficam na tela inicial. Três são secretas, e uma é para quem perde a ligação no minuto 58.', so: 1 },
+  { i: '🔁', t: 'Jogou de novo, veio diferente', s: 'Os brinquedos lembram das suas outras vidas e guardam para depois o que você acabou de ler.', a: 'O que saiu nas últimas vidas espera a vez. Vale para o dia, a feira, o afilhado, a planta, a Copa e mais uns tantos.', so: 1 },
+  { i: '🤖', t: 'Um fiscal leu dezenas de vidas', s: 'Saíram mais de duzentos absurdos: tio vivo de quem tem 90, elevador em casa térrea, conta cobrada de quem não tem um tostão.', a: 'Se ainda achar algum, a culpa é do fiscal.', so: 1 },
+  { i: '🎈', t: 'O +1 ano ficou mais leve', s: 'Principalmente o primeiro, logo depois de abrir o jogo.', a: 'Nada a fazer. É só apertar.', so: 1 },
   { i: '🎭', t: 'Três Vidas prontas novas', s: 'Um baralho com onze cartas faltando, uma barraca onde tudo é a última peça e um pênalti que espera desde 2008.', a: 'Na tela inicial, em Vidas prontas, cada história tem três estrelas. Durante a vida, toque na etiqueta amarela com o nome dela para ver o que falta.', k: 'vidas prontas historia estrela estrelas', tem: () => S.modos && S.modos.abre && S.modos.def && S.modos.def('onze'), capa: 1, abre: () => S.modos.abre() },
   { i: '🧵', t: 'Uma coisa lembra da outra', s: 'A planta viaja no banco da frente, o afilhado dá palpite na preleção e o cachorro tem opinião sobre a sua voz.', a: 'Acontece sozinho, no diário e dentro das telas. Quanto mais coisa você viver, mais elas se encontram.', so: 1, tem: () => S.costura },
   { i: '💼', t: 'Carreiras com mais conversa', s: 'Vestiário, gabinete, quartel, plantão e live param de repetir. Quem trabalha por conta própria ficou sem chefe.', a: 'Trabalhar mais duro, pedir aumento e as cenas da carreira agora mudam conforme a profissão.', so: 1 },
@@ -141,10 +154,10 @@ NV.vai = async n => {
   if (e.nasce) return semVida(n);
 };
 const semVida = async n => {
-  const d = reg(n), min = n.min ?? d.min, s = B.loadSave(), fim = !s || !s.dead || !s.me ? '' : (s.npcs || []).some(x => x && x.alive && x.rel === 'filho') ? ` Para continuar a família ${s.me.last}, faça isso antes.` : ` ${s.me.first} continua em Suas vidas.`;
-  const i = await UI().modal({ icon: n.i, title: n.t, text: `Isto acontece dentro de uma vida${min ? `, a partir dos ${min} anos` : ''}. Posso adiantar uma até os 18: a infância passa em alguns segundos e você já chega lá.${fim}`, choices: [{ t: 'Começar aos 18', cls: 'primary' }, { t: 'Nascer do zero', sub: n.cv ? 'O diário avisa quando chegar a hora' : '' }, { t: 'Agora não' }] });
-  if (i === 0) return NV.jovem(n);
-  if (i === 1) { if (n.cv && S.descoberta.pede) S.descoberta.pede(n.cv, 1); if (UI().close) UI().close(); B.clearSave(); B.G = null; B.screens.create(); }
+  const d = reg(n), min = n.min ?? d.min, cedo = (n.max ?? d.max ?? 99) < 18, s = B.loadSave(), fim = !s || !s.dead || !s.me ? '' : (s.npcs || []).some(x => x && x.alive && x.rel === 'filho') ? ` Para continuar a família ${s.me.last}, faça isso antes.` : ` ${s.me.first} continua em Suas vidas.`;
+  const i = await UI().modal({ icon: n.i, title: n.t, text: `Isto acontece dentro de uma vida${cedo ? `, entre os ${min} e os ${n.max ?? d.max} anos` : min ? `, a partir dos ${min} anos` : ''}. ${cedo ? 'Tem que ser desde o berço.' : 'Posso adiantar uma até os 18: a infância passa em alguns segundos e você já chega lá.'}${fim}`, choices: [{ t: cedo ? 'Nascer agora' : 'Começar aos 18', cls: 'primary' }, { t: 'Nascer do zero', sub: n.cv ? 'O diário avisa quando chegar a hora' : '' }, { t: 'Agora não' }].filter((c, k) => !cedo || k !== 1) });
+  if (i === 0 && !cedo) return NV.jovem(n);
+  if (cedo ? i === 0 : i === 1) { if (n.cv && S.descoberta.pede) S.descoberta.pede(n.cv, 1); if (UI().close) UI().close(); B.clearSave(); B.G = null; B.screens.create(); }
 };
 // uma vida comum que já começa com 18 anos, vivida no automático pelo motor das Vidas prontas (js/sys/modos.js). Não conta como vida pronta
 let indo = false;
@@ -164,7 +177,7 @@ NV.jovem = async n => {
 // ======================================================================
 // A PÁGINA
 // ======================================================================
-const NOVAS = 18; // quantas linhas do alto de NV.L são desta versão
+const NOVAS = 13; // quantas linhas do alto de NV.L são desta versão
 const rotulo = { ok: 'Experimentar', nasce: 'Experimentar' };
 const cartao = (n, k, e) => {
   const c = n.cv, sim = e.p && S.descoberta.pedido(c);

@@ -23,7 +23,7 @@ const de = SG.de = p => { // gêmeos nasceram no mesmo dia (gem e achado: os seu
 SG.nome = p => N[de(p)][0];
 const par = (i, j) => { if (i > j) [i, j] = [j, i]; const [s, ...t] = X.PAR[i * 12 - i * (i - 1) / 2 + j - i].split('|'); return { s: +s, t: t.join('|') }; };
 SG.par = par;
-const lugar = (i, j) => { let [a, b] = [X.S[i][0], X.S[j][0]].sort(); return X.LUGAR[[0, 4, 7, 9][a] + b - a]; };
+const lugar = (i, j) => { let [a, b] = [X.S[i][0], X.S[j][0]].sort(); return X.LUGAR[[0, 4, 7, 9][a] + b - a].split('|')[(i * 5 + j * 5) % 3]; };
 const dia = ([d, m]) => `${d === 1 ? '1º' : d} de ${X.MES[m - 1]}`, datas = i => `10 de ${X.MES[i]} a 9 de ${X.MES[(i + 1) % 12]}`, por = s => 'por ' + s, pel = s => por(s).replace(/^por (o|a) /, 'pel$1 ');
 // ---------- texto ----------
 const curto = p => (p.rel === 'mae' ? 'sua mãe' : p.rel === 'pai' ? 'seu pai' : p.rel === 'avo' ? B.gp(p, 'seu avô ', 'sua avó ') + p.first : p.rel === 'pet' ? p.first : B.first(p));
@@ -102,7 +102,7 @@ const EFEITO = {
   escada: (p, s) => { B.bond(p, -2); B.stat('hap', 2); s.b = 1; }, casa: p => { B.bond(p, 2); B.stat('hap', 1); }, planta: () => B.stat('hap', 3), bom: () => B.stat('hap', 2), mau: () => B.stat('hap', -1), cama: () => B.stat('hap', 1),
   liga: p => { B.bond(p, 6); B.stat('hap', 2); }, saude: () => B.stat('hea', 2), cabo: () => B.stat('hap', -1), conta: () => B.stat('int', 1), franja: () => { B.stat('look', -2); B.stat('hap', 1); }, rifa: () => B.stat('hap', 2), luz: p => { B.bond(p, -2); B.stat('hap', 2); }, degrau: () => { B.stat('hea', -1); B.stat('hap', 1); }
 };
-const diz = (p, i) => { const L = p.c ? X.CERTA[p.c] : X.ERRA[p.e]; return L ? fala(L[p.c ? i : i + 2] || '', { q: p.q, m: p.m }) : ''; };
+const diz = (p, i) => { const L = p.c ? (X.CERTA2[p.c] || [])[(p.v || 0) - 1] || X.CERTA[p.c] : X.ERRA[p.e]; return L ? fala(L[p.c ? i : i + 2] || '', { q: p.q, m: p.m }) : ''; };
 const confere = (G, s) => { const p = s.p; if (!p) return; let ok = 0; if (p.c) { const f = (CERTA[p.c] || [])[2]; try { ok = !f || f(G, p) ? 1 : 0; } catch (e) { ok = 0; } } s.o = (s.o || 0) + 1; if (ok) s.c = (s.c || 0) + 1; s.u = { y: p.y, c: p.c, e: p.e, q: p.q, m: p.m, r: ok }; };
 SG.prevista = G => !!(G.hz && G.hz.p && G.hz.p.y === G.year);
 SG.preve = G => {
@@ -111,7 +111,7 @@ SG.preve = G => {
   s.n = n + 1; s.l = s.l || [];
   if (vez) {
     const L = []; for (const k in CERTA) { const c = CERTA[k]; if (s.l.slice(-4).includes(k)) continue; if (preso && !(c[3] && !(k === 'solto' && fora()))) continue; let d = false; try { d = c[1](G); } catch (e) { } if (d) L.push({ k, d: d === true ? {} : d, w: c[0] ** 2 / (s.l.includes(k) ? 40 : 1) }); }
-    if (L.length) { const c = pesa(r, L, x => x.w); Object.assign(p, c.d, { c: c.k }); s.l.push(c.k); if (s.l.length > 14) s.l.shift(); }
+    if (L.length) { const c = pesa(r, L, x => x.w); Object.assign(p, c.d, { c: c.k }); if (X.CERTA2[c.k]) p.v = fresco('hz_v' + c.k, [0].concat(X.CERTA2[c.k].map((q, n) => n + 1))); s.l.push(c.k); if (s.l.length > 14) s.l.shift(); }
   }
   if (!p.c) { const ok = bate(G, X.ERRA), ids = X.ERRA.map((e, i) => i).filter(ok); p.e = usa(s, 'e', ids, 30); }
   Object.assign(p, conselho(G, s, r)); s.p = p; return p;
@@ -129,7 +129,7 @@ const conta = SG.conta = (G, p) => {
   const x = { mesmo: i === j, m: p.met || 0, d: p.age - a, c: p.together || 0, gem: !!(p.gem || p.achado), half: !!(p.rlHalf || p.adopted), sp: p.species, tm: meuT && tc ? (meuT === tc ? 1 : -1) : 0, j: p.age >= 18 && p.job && !/^(Aposentad|Estudante|Sem emprego|Desempregad|Do lar)/.test(p.job) ? p.job : '', s: P.s, r: 100 - P.s, b: p.bond == null ? 50 : p.bond, n: p.age, i: B.anos(p.age), eu: a, y: Math.max(0, sangue ? Math.min(a, p.age) : a - (p.met || 0)), k: p.rel === 'conjuge' && p.married != null ? Math.max(0, a - p.married) : 0, f: kids, fora: !!p.away, pai: B.npcs('pai').some(q => !q.away), fama: (G.fame || 0) >= 60, pet: p.rel === 'pet' };
   const z = st(G); if (!z.fa || z.fa.y !== G.year) z.fa = { y: G.year, m: {} }; const V = z.fa.m, U = z.fs = z.fs || []; let f = V[p.id];
   if (f == null || !(X.FATO[f][0].test(p.rel) && X.FATO[f][1](x))) {
-    const L = X.FATO.map((q, n) => n).filter(n => { const q = X.FATO[n]; return !(X.UMA.test(q[3]) && U.includes(n)) && q[0].test(p.rel) && q[1](x) && (!q[4] || q[4](x)) && (!x.fora || q[2] === 99); }), novas = L.filter(n => !U.includes(n)); f = V[p.id] = L.length ? pesa(rng(st(G).z + '|' + p.id + '|' + G.year), novas.length ? novas : L, n => X.FATO[n][2]) : null; if (f != null) { U.push(f); if (U.length > 26) U.splice(Math.max(0, U.findIndex(n => !X.UMA.test(X.FATO[n][3]))), 1); }
+    const L = X.FATO.map((q, n) => n).filter(n => { const q = X.FATO[n]; return !(X.UMA.test(q[3]) && U.includes(n)) && q[0].test(p.rel) && q[1](x) && (!q[4] || q[4](x)) && (!x.fora || q[2] === 99); }), novas = L.filter(n => !U.includes(n)); f = V[p.id] = L.length ? pesa(rng(st(G).z + '|' + p.id + '|' + G.year), novas.length ? novas : L, n => X.FATO[n][2] * (B.frescor && B.frescor.ha ? [1, 0.05, 0.1, 0.2, 0.35, 0.5][B.frescor.ha('hz_f' + n)] || 1 : 1)) : null; if (f != null) { if (B.frescor && B.frescor.anota) B.frescor.anota('hz_f' + f); U.push(f); if (U.length > 26) U.splice(Math.max(0, U.findIndex(n => !X.UMA.test(X.FATO[n][3]))), 1); }
   }
   const q = f == null ? null : X.FATO[f];
   return { i, j, s: P.s, t: P.t, l: lugar(i, j), f: q ? fala(q[3], Object.assign({}, x, q[4] ? q[4](x) : null), p) : '' };
@@ -264,7 +264,7 @@ const previsao = G => {
   const r = rng(s.z + 'c' + G.year), c = X.CONS[p.a], w = p.w ? B.npc(p.w) : null, v = c && CUSTO[c[5]] ? B.price(CUSTO[c[5]]) : 0, dado = { d: B.fmt(v), n: w ? B.first(w) : '', l: w ? w.first[0] : '' };
   h.unshift(`<p class="hz-pr">${esc(diz(p, 0))}</p><dl><div><dt>Cor</dt><dd>${esc(um(r, X.COR))}</dd></div><div><dt>Número</dt><dd>${esc(um(r, X.NUM))}</dd></div><div><dt>Evite</dt><dd>${esc(um(r, X.EVITE))}</dd></div></dl>`);
   if (c) h.splice(1, 0, `<p class="hz-co"><b>Conselho:</b> ${esc(fala(c[2], dado))}</p>${p.r ? `<p class="hz-re" role="status">${esc(p.r)}</p>` : p.w && !vivo(w) ? '' : `<button type="button" class="btn" data-sg>${esc(fala(c[3], dado))}</button>`}`);
-  return `<section class="hz-pv"><h4>Previsão de ${G.year}</h4>${h.join('')}${s.o ? `<p class="hz-pl">O almanaque acertou ${s.c || 0} de ${s.o} com você.</p>` : ''}</section>`;
+  return `<section class="hz-pv"><h4>Previsão de ${G.year}</h4>${h.join('')}${s.o ? `<p class="hz-pl">${X.PLACAR[(s.z + s.o) % X.PLACAR.length || 0].replace('%c', s.c || 0).replace('%o', s.o)}</p>` : ''}</section>`;
 };
 const creusa = G => {
   const v = G.dst && G.dst.v; if (!v || G.year - v.y > 45) return ''; const s = st(G), i = meu(G), r = rng(s.z + 'mc' + G.year); let E = null; try { E = B.sys.destiny.evalV(G); } catch (e) { }
@@ -276,7 +276,7 @@ SG.view = () => {
   it.push({ html: `<section class="hz-cab"><span class="hz-em">${simb(i, 92, N[i][0])}</span><div><h3>${esc(N[i][0])}</h3><p>${datas(i)}</p><p>Signo de ${X.COM[S[0]]}, regido ${pel(S[1])}</p></div></section>` });
   it.push({ html: `<section class="hz-as">${s.h ? `<span>${simb(a, 44)}</span><p><b>Ascendente em ${esc(N[a][0])}.</b> ${hora[s.z + '|' + G.year] ? esc(hora[s.z + '|' + G.year]) + ' ' : ''}${esc(a === i ? 'É o mesmo de fora e de dentro. Não tem para onde fugir.' : fala(S === X.S[a] ? '' : X.S[a][5]))}</p>` : `<p><b>Falta o ascendente</b>, que é quem atende a porta. Depende da hora em que você nasceu.</p><button type="button" class="btn" data-as>${quem ? `Perguntar para ${esc(comArt(quem))}` : 'Procurar a certidão'}</button>`}</section>` });
   it.push({ html: previsao(G) });
-  it.push({ html: `<section class="hz-tr"><h4>Quem é de ${esc(N[i][0])}</h4><p class="hz-di">Toque no que for mentira.</p>${S[7].map((t, k) => `<button type="button" data-tr="${k}" aria-pressed="${g.includes(k)}"${g.includes(k) ? ' class="nao"' : ''}>${esc(fala(t))}</button>`).join('')}<p class="hz-ne" role="status">${g.length ? esc(g.length === 5 ? `Você negou os cinco. Negar os cinco é o sexto traço de ${N[i][0]}.` : fala(S[6]) + (g.length > 2 ? ` É a ${['terceira', 'quarta'][g.length - 3]} vez.` : '')) : ''}</p></section>` });
+  it.push({ html: `<section class="hz-tr"><h4>Quem é de ${esc(N[i][0])}</h4><p class="hz-di">${X.TOQUE[(s.z + G.year) % X.TOQUE.length || 0]}</p>${S[7].map((t, k) => `<button type="button" data-tr="${k}" aria-pressed="${g.includes(k)}"${g.includes(k) ? ' class="nao"' : ''}>${esc(fala(t))}</button>`).join('')}<p class="hz-ne" role="status">${g.length ? esc(g.length === 5 ? `Você negou os cinco. Negar os cinco é o sexto traço de ${N[i][0]}.` : fala(S[6]) + (g.length > 2 ? ` É a ${['terceira', 'quarta'][g.length - 3]} vez.` : '')) : ''}</p></section>` });
   if (L.length) { it.push({ h: 'Combina com quem?' }); const T = L.length > 8 && !mais ? L.slice(0, 7) : L; T.forEach(p => it.push({ av: p, t: p.rel === 'pet' ? p.first : B.name(p), s: livre(`${B.relName(p)} · ${N[de(p)][0]}`), go: true, fn: () => UI().push(() => SG.viewPar(p.id)) })); if (T.length < L.length) it.push({ icon: '👥', t: 'Ver mais gente', s: `${L.length - T.length} pessoas e bichos`, fn: () => { mais = true; UI().refresh(); } }); }
   if (G.me.age >= 12) it.push({ html: `<button type="button" class="hz-mp" data-mp><span aria-hidden="true">${simb(i, 34)}${simb(a, 34)}</span><b>O mapa da sua vida</b><small>Três verdades sobre você, num cartão para guardar</small></button>` });
   const mc = creusa(G); if (mc) it.push({ html: mc });

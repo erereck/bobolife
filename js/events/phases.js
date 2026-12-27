@@ -266,7 +266,7 @@ frases('ph_fb', { min: 1, max: 5, p: 0.05, icon: '🍼' }, [
 // ======================================================================
 auto({ id: 'ph_26_rachar', min: 26, max: 32, p: 0.14, icon: '🧾', cond: comum, ctx: () => { const f = amigo(); return f ? { f } : null; }, t: [
   c => `Aniversário de ${F(c.f)} num bar: dez pessoas e uma comanda só. Na hora de rachar, três "só beberam água" e um sumiu no banheiro. Você pagou por uma porção de batata que nem viu passar.`,
-  c => `Vocês racharam a pizza no Pix. ${F(c.f)} mandou a parte ${dele(c.f)} três dias depois, com a mensagem "juros não, né?".`,
+  c => `Vocês racharam a pizza. ${F(c.f)} mandou a parte ${dele(c.f)} três dias depois, com a mensagem "juros não, né?".`,
   () => 'Você virou a pessoa que abre a calculadora no fim do jantar. Ninguém pediu, todo mundo agradece, ninguém confere.',
   c => `${F(c.f)} propôs que "cada um paga o que comeu". Você tinha comido uma salada e, mesmo assim, pagou três chopes que ninguém assumiu.`
 ] });
@@ -340,7 +340,7 @@ auto({ id: 'ph_33_saude', min: 33, max: 40, p: 0.14, icon: '💊', t: [
 ] });
 auto({ id: 'ph_33_festinha', min: 33, max: 40, p: 0.14, icon: '🎈', ctx: () => {
   const k = filho(1, 10); if (k) return { onde: `na festa de aniversário de ${F(k)}` };
-  const s = sobrinho(1, 10); if (s) return { onde: `na festa de ${F(s)}, ${seu(s)} ${rel(s)}` };
+  const s = sobrinho(1, 10); if (s) return { onde: `na festa ${B.gp(s, 'do', 'da')} ${seu(s)} ${rel(s)} ${F(s)}` };
   const f = amigo(25); return f ? { onde: `na festa ${B.chance(0.5) ? 'do filho' : 'da filha'} de ${F(f)}` } : null;
 }, t: [
   c => `Você entrou na piscina de bolinhas ${c.onde} "só pra ajudar uma criança". Ficaram presas lá dentro uma perna sua e toda a sua dignidade.`,
@@ -1016,6 +1016,38 @@ eco({ id: 'ph_eco_apelido', f: 'sc_apelido', de: 8, min: 24, p: 0.12, icon: '�
 ] });
 eco({ id: 'ph_eco_grupo', f: 'sc_grupo', de: 6, min: 22, p: 0.12, icon: '📄', cond: G => G.flags.sc_grupo === 'nomes', t: [
   () => 'Um dos três nomes que você pôs na capa daquele trabalho em grupo te pediu uma carta de recomendação. Escreveu que vocês "sempre trabalharam muito bem em equipe".'
+] });
+// promessas e brigas que ficaram no ar: aqui elas acabam
+const fecha = d => { eco(d); const e = B.EVENTS.find(x => x.id === d.id); if (e) e.chain = true; }; // desfecho não disputa vaga com linha de enchimento
+const daMarca = k => G => { const p = B.npc(G.flags[k]); return p && p.alive ? { p } : null; };
+fecha({ id: 'ph_eco_visita', f: 'a_promessa_visita', de: 3, p: 0.4, icon: '🧳', ctx: daMarca('a_promessa_visita'), fx: (G, c) => { B.bond(c.p, 8); B.stat('hap', 3); }, t: [
+  c => `${F(c.p)} cansou de esperar a sua visita e veio te ver. Ficou nove dias. No portão, prometeu voltar “ano que vem”.`
+] });
+fecha({ id: 'ph_eco_leao', f: 'a_sonegou', de: 2, p: 0.4, icon: '🦁', t: [
+  () => 'Chegou uma carta da Receita. Você lembrou daquela renda “esquecida” e passou o fim de semana sem abrir. Era uma restituição. Não pagava o estacionamento.',
+  c => `${B.cap(B.anos(c.n))} depois daquela renda “esquecida”, você declarou tudo, até a rifa da igreja. O contador perguntou se estava tudo bem em casa.`
+] });
+fecha({ id: 'ph_eco_som', f: 'a_vizinho_inimigo', de: 4, p: 0.4, icon: '🔊', t: [
+  () => 'Você cruzou no mercado com o vizinho daquela guerra do som. Ele está usando aparelho auditivo. Vocês se cumprimentaram aos gritos e ficou por isso mesmo.'
+] });
+fecha({ id: 'ph_eco_racha', f: 'a_familia_rachada', de: 1, p: 0.5, icon: '🎄', t: [
+  () => 'Os dois grupos de zap da família voltaram a ser um só, porque ninguém sabia quem ia levar a maionese no Natal. O pedido de desculpa veio em figurinha.'
+] });
+fecha({ id: 'ph_eco_calote', f: 'a_calote', de: 3, p: 0.4, icon: '🤝', ctx: daMarca('a_calote'), t: [
+  c => `${F(c.p)}, que te deve dinheiro há ${B.anos(c.n)}, postou uma foto na praia com a frase “a vida é agora”. Você curtiu. Foi a cobrança mais dura que conseguiu fazer.`
+] });
+fecha({ id: 'ph_eco_naocanada', f: 'a_par_imaginario', de: 2, p: 0.4, icon: '🍁', ctx: () => ({ par: B.partner() }), t: [
+  c => c.par && c.par.alive && `Você levou ${F(c.par)} ao almoço da família. Uma tia te puxou num canto e perguntou como o Canadá tinha recebido a notícia.`,
+  c => !c.par && 'A família concluiu sozinha que você e o Canadá terminaram. Teve bolo de consolação. Você aceitou o segundo pedaço.'
+] });
+fecha({ id: 'ph_eco_senha', f: 'rz_sem_firma', de: 4, p: 0.4, icon: '🎫', t: [
+  () => 'Pediram num balcão aquele documento que você desistiu de tirar. Você mostrou a senha do cartório, ainda na carteira. A moça do balcão tirou os óculos, em respeito.'
+] });
+fecha({ id: 'ph_eco_fogueira', f: 'tn_acamp', de: 3, min: 18, p: 0.4, icon: '🔥', cond: G => G.flags.tn_acamp === 'romance' && G.evDone.tn_acampamento_2 == null, ctx: daMarca('tn_acamp_npc'), t: [
+  c => `O próximo verão do Acampamento Bobo Feliz nunca veio. ${F(c.p)} te achou no Bobogram, ${B.anos(c.n)} depois. A foto do perfil ainda era a fogueira.`
+] });
+fecha({ id: 'ph_eco_toalha', f: 'tn_tattoo', de: 3, min: 22, p: 0.4, icon: '🖋️', cond: G => G.flags.tn_tattoo === 'escondida' && G.evDone.tn_tattoo_2 == null, ctx: () => { const m = mae(); return m ? { m } : null; }, t: [
+  c => `Na praia, sua mãe olhou para a tatuagem que você escondeu por ${B.anos(c.n)} e disse que sabia desde a primeira semana. Era ela que lavava as toalhas.`
 ] });
 eco({ id: 'ph_eco_comissao', f: 'sc_comissao', de: 5, min: 23, p: 0.12, icon: '🎊', t: [
   () => 'O bufê da sua formatura do colégio ainda te manda feliz aniversário. É o único contato que sobrou da comissão, e nunca atrasou.'

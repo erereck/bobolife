@@ -145,12 +145,12 @@ const tribute = (G, x, sp) => {
     add(1, 'Ligava todo domingo para perguntar se eu tinha comido. Eu tinha. Eu dizia que não, para a conversa durar.');
   }
   if (age >= 25) {
-    add(1, `Toda vez que eu saía, ${F} dizia “avisa quando chegar”. Hoje quem tem que avisar é ${x.g('ele', 'ela')}.`);
+    add(1, `Toda vez que eu saía, ${F} dizia ‘avisa quando chegar’. Hoje quem tem que avisar é ${x.g('ele', 'ela')}.`);
     add(1, `${F} contava a mesma história todo ano, e todo ano ela melhorava um pouco. Este ano quem conta sou eu. Vai sair pior.`);
     add(1, `${F} me devia dinheiro. Estou aqui para dizer que está perdoad${o}. Era pouco.`);
-    add(1, `${F} tinha um jeito de dizer “depois a gente vê”. A gente nunca viu, e ficou tudo certo.`);
+    add(1, `${F} tinha um jeito de dizer ‘depois a gente vê’. A gente nunca viu, e ficou tudo certo.`);
   }
-  add(1, 'Escrevi frente e verso e vou ler só a última linha: “e sempre repetia o prato”.');
+  add(1, 'Escrevi frente e verso e vou ler só a última linha: ‘e sempre repetia o prato’.');
   add(1, `${F} viveu do jeito que quis: meio bob${o}, muito intens${o} e sempre atrasad${o} para o almoço.`);
   add(1, 'A gente vai sentir falta até das suas manias. Principalmente das suas manias.');
   add(1, `Valeu por tudo, ${F}. Inclusive pelas piadas ruins.`);

@@ -137,7 +137,7 @@ const bloco = G => { const b = G.log[G.log.length - 1]; return b && b.age === G.
 const peso = G => { const b = bloco(G); return (b ? b.items.length : 0) + ((G.yr && G.yr.npop) || 0); };
 const naoDa = G => !!(G.dead || G.prison || (B.away && B.away()) || (G.rs && G.rs.in) || G._queue.length > 2 || luto(G) || (G.so && G.so.y === G.year) || (G.fa && Array.isArray(G.fa.bo) && G.fa.bo.some(b => b.y === G.year)) || BT.cala.some(f => { try { return f(G); } catch (e) { return false; } }));
 let nova = null;
-const poe = (G, r, t) => { t = local(t); B.log('🗣️ ' + t); const b = bloco(G), it = b && b.items[b.items.length - 1]; if (!it) return false; nova = { G, it, t: it.t, i: r.i }; return true; };
+const poe = (G, r, t) => { t = local(t).replace(/“([^“”]*)“([^“”]*)”([^“”]*)”/g, '“$1‘$2’$3”'); B.log('🗣️ ' + t); const b = bloco(G), it = b && b.items[b.items.length - 1]; if (!it) return false; nova = { G, it, t: it.t, i: r.i }; return true; };
 const cabe = (G, s, r) => { while (s.l.length > 5 || (s.l.length > 2 && JSON.stringify(s.l).length > 5400)) { const j = s.l.findIndex(z => z !== r && z.y < G.year - 3); s.l.splice(j < 0 ? (s.l[0] === r ? 1 : 0) : j, 1); } }; // no máximo 5, e uns 6 KB no save: sai o mais antigo
 const guarda = (G, s, r) => { r.i = s.n = (s.n || 0) + 1; r.y = G.year; r.a = G.me.age; s.l.push(r); cabe(G, s, r); };
 const zapeia = (G, r) => { // quem está no grupo da família recebe a própria história de volta

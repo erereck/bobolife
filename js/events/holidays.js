@@ -90,7 +90,7 @@ H({ ...NATAL, id: 'hol_natal_carta', min: 4, max: 9, p: 0.05, icon: '✉️', ti
       S('hap', 2); return 'Você ganhou a versão genérica: o "Robô Transformadô". Ele se transforma principalmente em peças soltas.'; } },
     { t: 'Pedir uma bicicleta', fx: () => {
       if (L(0.4)) { S('hap', 8); S('hea', 1); return ok('Ganhou a bicicleta! Você andou tanto no dia 25 que dormiu de capacete.'); }
-      S('hap', -1); const L1 = B.parents().filter(p => !p.away); return `Você ganhou um par de rodinhas. A bicicleta, segundo ${L1.length > 1 ? 'seus pais' : L1.length ? B.gp(L1[0], 'seu pai', 'sua mãe') : 'a sua família'}, "vem no ano que vem".`; } },
+      S('hap', -1); const L1 = B.parents().filter(p => !p.away); return `Você ganhou um par de rodinhas. A bicicleta, segundo ${L1.length > 1 ? B.seusPais() : L1.length ? B.gp(L1[0], 'seu pai', 'sua mãe') : 'a sua família'}, "vem no ano que vem".`; } },
     { t: () => { const L = B.parents().filter(p => !p.away); return L.length === 1 ? `Pedir ${B.gp(L[0], 'pro seu pai', 'pra sua mãe')} trabalhar menos` : 'Pedir pros seus pais trabalharem menos'; }, cond: () => B.parents().some(p => !p.away), fx: () => {
       B.stat('karma', 3); bondAll(B.parents(), 5); S('hap', 6);
       const L = B.parents().filter(p => !p.away); return ok(`${L.length === 1 ? B.gp(L[0], 'Seu pai', 'Sua mãe') + ' leu a carta escondido e passou' : 'Seus pais leram a carta escondido e passaram'} o dia 25 inteirinho brincando com você. O Papai Noel é bom nessas coisas.`); } },
@@ -154,7 +154,7 @@ H({ ...NATAL, id: 'hol_natal_peru', min: 25, max: 85, p: 0.035, cond: G => !emig
     { t: 'Temperar na véspera e torcer', fx: () => {
       if (L(0.4 + B.skill('culinaria') / 150)) { B.skill('culinaria', 2); S('hap', 6); return ok('O peru saiu dourado, suculento, digno de comercial. O termômetro de plástico pulou na hora certa e você quase chorou.'); }
       S('hap', -2); return 'O peru ficou tão seco que dava pra lixar madeira. A família comeu com muito molho e muita educação.'; } },
-    { t: () => `Encomendar já assado (${R$(P(280))})`, fx: () => { B.money(-P(280)); S('hap', 3);
+    { t: () => `Encomendar já assado (${R$(P(280))})`, cond: () => B.cash() >= P(280), fx: () => { B.money(-P(280)); S('hap', 3);
       return ok('O peru chegou pronto, você tirou da embalagem e sujou uma assadeira pra disfarçar. Álibi impecável.'); } },
     { t: 'Trocar o peru por lasanha', fx: () => {
       if (L(0.5)) { S('hap', 4); return 'Revolução na ceia: lasanha no lugar do peru. Metade da família te odeia, a outra metade repetiu três vezes.'; }
@@ -225,7 +225,7 @@ H({ ...NATAL, id: 'hol_natal_filhos', min: 22, max: 60, p: 0.045, icon: '🎅', 
     { t: () => `Se fantasiar de ${papaiNoel()}`, fx: (G, c) => {
       if (L(0.5)) { B.bond(c.k, 8); S('hap', 6); return ok(`${B.first(c.k)} ficou de boca aberta, te abraçou e só depois perguntou por que ${B.g('o Papai Noel', 'a Mamãe Noel')} usa o mesmo chinelo que você.`); }
       B.bond(c.k, 3); S('hap', 3); return `${B.first(c.k)} te reconheceu na hora: "${B.g('Pai', 'Mãe')}, por que você tá de barba de algodão?". Você disse que era ${B.g('um ajudante', 'uma ajudante')}. Colou mais ou menos.`; } },
-    { t: 'Caçar o brinquedo esgotado', fx: (G, c) => { B.money(-P(600));
+    { t: 'Caçar o brinquedo esgotado', cond: () => B.cash() >= P(600), fx: (G, c) => { B.money(-P(600));
       if (L(0.5)) { B.bond(c.k, 8); S('hap', 4); return ok('Você rodou seis lojas e conseguiu o último BoboBlaster da cidade, disputado no braço com outro adulto desesperado. Valeu cada arranhão.'); }
       B.bond(c.k, 3); return 'Esgotado em todo lugar. Você comprou um parecido e explicou que "o Papai Noel trouxe a versão especial".'; } },
     { t: 'Botar pra dormir e comer os biscoitos do Noel', fx: (G, c) => { B.bond(c.k, 4); S('hap', 3); S('hea', -1);
@@ -317,7 +317,7 @@ H({ ...REV, id: 'hol_rev_copacabana', min: 18, max: 65, p: 0.025, icon: '🎇', 
     ? 'Réveillon em Copacabana! Você mora no Rio e todo ano promete que "esse ano vai". Esse ano vai?'
     : 'Os amigos estão organizando uma ida ao Réveillon de Copacabana: dois milhões de pessoas, 16 minutos de fogos e quase nenhum banheiro.',
   choices: [
-    { t: 'Ir cedo, de branco, com isopor', fx: G => { B.money(-P(G.city === 'Rio de Janeiro' ? 150 : 1500)); S('hap', 10);
+    { t: 'Ir cedo, de branco, com isopor', cond: G => tem(P(G.city === 'Rio de Janeiro' ? 150 : 1500)), fx: G => { B.money(-P(G.city === 'Rio de Janeiro' ? 150 : 1500)); S('hap', 10);
       if (!st(G).copa) { st(G).copa = 1; B.memory('Réveillon em Copacabana', '🎇'); }
       const r = Math.random();
       if (r < 0.35) return ok('Você chegou às 14h, defendeu seu metro quadrado de areia como um guerreiro e viu os fogos mais bonitos da sua vida. Voltou a pé, sem chinelo e feliz.');
@@ -326,7 +326,7 @@ H({ ...REV, id: 'hol_rev_copacabana', min: 18, max: 65, p: 0.025, icon: '🎇', 
     { t: () => `Ver de um barco (${R$(P(8000))})`, cond: () => tem(P(8000)), fx: () => { B.money(-P(8000)); S('hap', 8); S('hea', -1);
       return 'Você viu a virada de um barco no mar, com espumante e música ao vivo. Tudo lindo até o enjoo bater às 00h20.'; } },
     { t: 'Assistir pela TV', fx: () => { S('hap', 2);
-      return 'Você viu Copacabana pela TV, comendo lentilha no sofá. O repórter estava mais molhado que você, e isso já é uma vitória.'; } }
+      return B.freshPick('hol_copa_tv', ['Você viu Copacabana pela TV, comendo lentilha no sofá. O repórter estava mais molhado que você, e isso já é uma vitória.', 'Você viu os fogos pela TV e, pela janela, os da sua rua. Os da rua chegaram antes.', 'Na TV, dois milhões de pessoas procuravam um banheiro. O seu estava livre, com toalha limpa.']); } }
   ]
 });
 
@@ -409,7 +409,7 @@ H({ ...CARN, id: 'hol_carn_escola', min: 16, max: 75, p: 0.025, icon: '🥁', ti
     { t: 'Tocar tamborim na bateria', fx: () => {
       if (L(0.25 + B.skill('bateria') / 120)) { B.skill('bateria', 4); S('hap', 10); return ok('Você tocou tamborim sem errar uma virada. O mestre de bateria te olhou e acenou com a cabeça. Você vai lembrar disso pelo resto da vida.'); }
       B.skill('bateria', 2); S('hap', 3); return 'Você atravessou o samba duas vezes e o mestre de bateria te olhou como quem olha uma conta de luz alta.'; } },
-    { t: () => `Desfilar na ala (${R$(P(900))} a fantasia)`, cond: () => B.G.me.age >= 18 || tem(P(900)), fx: G => { B.money(-P(900)); S('hap', 9);
+    { t: () => `Desfilar na ala (${R$(P(900))} a fantasia)`, cond: () => tem(P(900)), fx: G => { B.money(-P(900)); S('hap', 9);
       if (L(0.35)) { B.memory('Desfilou na escola campeã do Carnaval', '🏆'); return ok(`A escola foi campeã! Você chorou na apuração, abraçad${o()} a desconhecidos fantasiados de queijo minas.`); }
       return 'A escola ficou em sétimo lugar, mas você sambou como se ela fosse campeã e apareceu na TV por dois segundos inteiros.'; } },
     { t: 'Subir num carro alegórico', fx: () => {
@@ -439,7 +439,7 @@ H({ ...CARN, id: 'hol_carn_quarta', min: 18, max: 65, p: 0.03, icon: '🎊',
   fx: () => { S('hap', 1); return B.pick([
     'Quarta-feira de Cinzas: você chegou ao trabalho ao meio-dia com purpurina na orelha e jurou que "foi um Carnaval tranquilo".',
     'Na reunião de Quarta-feira de Cinzas, metade da equipe estava sem voz e a outra metade ainda estava no bloco, espiritualmente.',
-    'Você achou confete no teclado do computador em julho. O Carnaval nunca acaba de verdade.'
+    B.mesa() ? 'Você achou confete no teclado do computador em julho. O Carnaval nunca acaba de verdade.' : 'Você achou confete no bolso do uniforme em julho. O Carnaval nunca acaba de verdade.'
   ]); }
 });
 
@@ -502,7 +502,7 @@ H({ ...PASCOA, id: 'hol_pascoa_caca', min: 22, max: 60, p: 0.045, icon: '🐰', 
     { t: 'Esconder os ovos muito bem', fx: (G, c) => { B.bond(c.k, 4);
       if (L(0.5)) { S('hap', 4); return ok(`Foi uma caça épica! ${B.first(c.k)} achou todos os ovos e gritou de alegria a cada um.`); }
       return 'Você escondeu tão bem que um ovo só foi encontrado em outubro, derretido dentro da bota de chuva.'; } },
-    { t: () => `Um ovo gigante de uma vez (${R$(P(250))})`, fx: (G, c) => { B.money(-P(250)); B.bond(c.k, 5); S('hap', 3);
+    { t: () => `Um ovo gigante de uma vez (${R$(P(250))})`, cond: () => B.cash() >= P(250), fx: (G, c) => { B.money(-P(250)); B.bond(c.k, 5); S('hap', 3);
       return `Você comprou um ovo do tamanho de ${B.first(c.k)}. Deu dor de barriga, mas ${ele(c.k)} jura que foi a melhor Páscoa da vida.`; } }
   ]
 });
@@ -510,7 +510,7 @@ H({ ...PASCOA, id: 'hol_pascoa_caca', min: 22, max: 60, p: 0.045, icon: '🐰', 
 H({ ...PASCOA, id: 'hol_pascoa_almoco', min: 25, max: 100, p: 0.03, icon: '🐟',
   fx: () => { S('hap', 2); return B.pick([
     'Almoço de Páscoa com bacalhau a preço de ouro. A família passou meia hora discutindo se aquilo era bacalhau mesmo ou "um peixe parecido".',
-    'Na Sexta-feira Santa, a família lembrou que "não se come carne". Seu tio respeitou a tradição comendo seis pastéis de queijo.',
+    'Na Sexta-feira Santa, a família lembrou que "não se come carne". ' + B.cap(B.tio()) + ' respeitou a tradição comendo seis pastéis de queijo.',
     ...(B.hasJob() ? ['Você ganhou um ovo de Páscoa de brinde no trabalho. Estava vencido desde a Páscoa passada. A firma é coerente.'] : [])
   ]); }
 });
@@ -776,7 +776,7 @@ H({ ...CRI, id: 'hol_criancas_pais', min: 22, max: 55, p: 0.04, icon: '🎁', ti
     { t: 'Comprar o BoboBlaster', fx: (G, c) => {
       if (!B.pay(P(700))) return ruim('Você não tinha esse dinheiro. Prometeu "no Natal" e ganhou um prazo de dois meses.');
       B.bond(c.k, 7); return ok(`${B.first(c.k)} pulou de alegria. Você vai ouvir o barulho de nave espacial até o fim da década.`); } },
-    { t: 'Dar um dia no parque', fx: (G, c) => { B.money(-P(300)); B.bond(c.k, 8); S('hap', 4);
+    { t: 'Dar um dia no parque', cond: () => B.cash() >= P(300), fx: (G, c) => { B.money(-P(300)); B.bond(c.k, 8); S('hap', 4);
       return ok(`Vocês passaram o dia no parque. ${B.first(c.k)} esqueceu o brinquedo e lembra daquele dia até hoje.`); } },
     { t: 'Fazer um brinquedo de garrafa PET "como no meu tempo"', fx: (G, c) => {
       if (L(0.4)) { B.bond(c.k, 6); return ok(`Você fez um carrinho de garrafa PET com tampinhas de roda. ${B.first(c.k)} achou o máximo e levou pra mostrar na escola.`); }
@@ -831,7 +831,7 @@ H({ ...HAL, id: 'hol_halloween_festa', min: 16, max: 40, p: 0.035, icon: '🦇',
 
 H({ ...HAL, id: 'hol_halloween_doces', min: 25, max: 90, p: 0.03, icon: '🍬',
   fx: () => { S('hap', 2); return B.pick([
-    'As crianças do prédio bateram na sua porta pedindo "gostosuras ou travessuras". Você só tinha bala de gengibre e um sachê de ketchup. Elas escolheram travessura.',
+    'As crianças da vizinhança bateram na sua porta pedindo "gostosuras ou travessuras". Você só tinha bala de gengibre e um sachê de ketchup. Elas escolheram travessura.',
     'Você comprou um saco de doces pras crianças do Halloween. Nenhuma criança apareceu. Você comeu tudo assistindo à novela.',
     'Os vizinhos decoraram a casa com aranhas gigantes e um esqueleto que dança. Você decorou com uma abóbora de plástico desbotada. Começou uma rivalidade.'
   ]); }
@@ -876,7 +876,7 @@ H({ ...NIVER, id: 'hol_niver_surpresa', min: 25, max: 75, p: 0.035, icon: '🎂'
 H({ ...NIVER, id: 'hol_niver_parabens', min: 3, max: 10, p: 0.04, icon: '🧁',
   fx: () => { S('hap', 3); const l = [
     'No parabéns, seu primo assoprou suas velinhas antes de você. Você chorou, ele chorou, o bolo sobreviveu.',
-    'Na sua festinha, o "É pique, é pique!" foi tão animado que o vizinho de baixo bateu no teto com a vassoura.',
+    'Na sua festinha, o "É pique, é pique!" foi tão animado que ' + (B.sys.home && B.sys.home.paisPredio && !B.sys.home.paisPredio(B.G) ? 'o vizinho do lado bateu no muro com a vassoura.' : 'o vizinho de baixo bateu no teto com a vassoura.'),
     'Sua festa de aniversário teve tema de dinossauro, bolo de dinossauro e um primo fantasiado de dinossauro que mordeu outro primo.'
   ];
   if (mae()) l.push('Você ganhou o primeiro pedaço do bolo e deu pra sua mãe. Ela guardou o guardanapo de lembrança.');
@@ -892,7 +892,7 @@ H({ ...NIVER, id: 'hol_niver_dia', min: 12, max: 100, p: 0.03, icon: '🎈',
       l = ['Você recebeu parabéns de todo mundo e respondeu cada mensagem com um áudio de quatro minutos. Ninguém ouviu até o fim, mas todo mundo curtiu.'];
       if (netos().length) l.push('No seu aniversário, os netos acenderam tantas velinhas que o detector de fumaça disparou. Você assoprou em três tentativas.');
     } else {
-      l = ['O grupo da família mandou 37 áudios de parabéns. O mais longo tinha oito minutos e era o seu tio cantando.',
+      l = ['O grupo da família mandou 37 áudios de parabéns. O mais longo tinha oito minutos e era ' + (B.age() < 70 ? 'o seu tio' : 'o seu sobrinho') + ' cantando.',
         'O primeiro a te dar parabéns este ano foi o banco, seguido pela operadora de celular e pela clínica odontológica. Família de verdade.'];
       if (B.hasJob()) l.push('Parabéns no trabalho: bolo de supermercado dividido com mais quatro aniversariantes do mês e um "parabéns pra você" cantado no ritmo de quem tem reunião às três.');
       if (!B.partner()) l.push(`No seu aniversário, a tia puxou o "com quem será que ${B.g('ele', 'ela')} vai casar?" na frente de todo mundo. Você sorriu por fora.`);
@@ -926,7 +926,7 @@ H({ ...REDONDO, id: 'hol_niver_18', min: 18, max: 18, once: true, p: 0.5, icon: 
 H({ ...REDONDO, id: 'hol_niver_30', min: 30, max: 30, once: true, p: 0.5, icon: '🍻', title: 'Trintou!',
   text: 'Trinta anos! O grupo de amigos quer saber: vai ter festa ou você vai fingir que ainda tem 29?',
   choices: [
-    { t: 'Festa "Trintou" com tema de boteco', fx: () => { B.money(-P(800)); bondAll(B.friends(), 4); S('hap', 8);
+    { t: 'Festa "Trintou" com tema de boteco', cond: () => tem(P(800)), fx: () => { B.money(-P(800)); bondAll(B.friends(), 4); S('hap', 8);
       return ok('Bolo em formato de engradado e uma playlist só com músicas de quando você tinha 15. Você dançou a noite toda e sentiu a lombar no dia seguinte.'); } },
     { t: 'Jantar tranquilo e cama cedo', fx: () => { S('hap', 4); S('hea', 1);
       return 'Você comemorou com um jantar tranquilo e estava na cama às 22h30. Os 30 chegaram, e com eles o amor verdadeiro pelo travesseiro.'; } },
@@ -950,7 +950,7 @@ H({ ...REDONDO, id: 'hol_niver_40', min: 40, max: 40, once: true, p: 0.5, icon: 
 H({ ...REDONDO, id: 'hol_niver_50', min: 50, max: 50, once: true, p: 0.5, icon: '🎂', title: 'Meio século',
   text: 'Cinquenta anos! Meio século de vida, e o médico já te deu de presente um pedido de exames.',
   choices: [
-    { t: 'Festa com banda de flashback', fx: () => { B.money(-P(4000)); S('hap', 10);
+    { t: 'Festa com banda de flashback', cond: () => tem(P(4000)), fx: () => { B.money(-P(4000)); S('hap', 10);
       return ok(`A banda tocou todas as músicas da sua juventude. Você pegou o microfone, cantou ${B.g('desafinado', 'desafinada')} e foi ${B.g('aplaudido', 'aplaudida')} de pé (por educação, mas foi).`); } },
     { t: 'Ganhar um vídeo com fotos antigas', fx: () => { bondAll(familia().concat(B.kids()), 3); S('hap', 6);
       return 'A família fez um vídeo de homenagem com fotos suas desde bebê: corte de cabelo duvidoso, aparelho nos dentes e muita emoção. Você riu e chorou ao mesmo tempo.'; } },
@@ -1121,7 +1121,7 @@ H({ ...COPA, id: 'hol_copa_rua', min: 14, max: 75, p: 0.08, icon: '🎨', title:
       S('hap', 4); return 'O craque ficou a cara do Seu Joaquim da padaria. A rua inteira passou a chamar o desenho de "Seu Joaquim". Ele adorou.'; } },
     { t: 'Pintar só a bandeira e pendurar bandeirinhas', fx: () => { S('hap', 4);
       return 'Você pintou a bandeira no asfalto e pendurou 400 bandeirinhas. Na primeira chuva, metade caiu. Na segunda, a outra metade.'; } },
-    { t: () => `Bancar a tinta do mutirão (${R$(P(400))})`, fx: () => { B.money(-P(400)); B.stat('karma', 3); S('hap', 3);
+    { t: () => `Bancar a tinta do mutirão (${R$(P(400))})`, cond: () => B.age() < 18 || B.cash() >= P(400), fx: () => { B.money(-P(400)); B.stat('karma', 3); S('hap', 3);
       return ok('Você pagou a tinta. Seu nome foi pintado num cantinho do asfalto com a palavra "PATROCÍNIO". Imortalidade de bairro.'); } }
   ]
 });
@@ -1131,7 +1131,7 @@ H({ ...COPA, id: 'hol_copa_expediente', min: 18, max: 65, p: 0.06, icon: '📺',
   fx: G => { S('hap', 3);
     if (campeao(G)) return ok(`No dia da final, a firma liberou geral. Você viu o título no bar da esquina, ${B.g('abraçado', 'abraçada')} ao chefe, os dois chorando. Nunca mais tocaram no assunto.`);
     return B.pick([
-      'Jogo do Brasil às onze da manhã de uma terça: a empresa liberou e o escritório inteiro foi pro bar da esquina. Produtividade nacional: zero.',
+      'Jogo do Brasil às onze da manhã de uma terça: a empresa liberou e foi todo mundo pro bar da esquina. Produtividade nacional: zero.',
       `O chefe não liberou pro jogo do Brasil e você assistiu ${B.g('escondido', 'escondida')} no celular, no banheiro. Gritou "GOL!" e assustou o diretor na cabine ao lado.`,
       'A firma colocou um telão no refeitório pro jogo do Brasil e você descobriu que o estagiário sabe a escalação de todas as seleções de cor.'
     ]); }
@@ -1196,7 +1196,7 @@ H({ ...OLI, id: 'hol_olimp_kid', min: 6, max: 12, p: 0.06, icon: '🤸',
   fx: () => { S('hap', 3); return B.pick([
     `${B.g('Inspirado', 'Inspirada')} pelas Olimpíadas, você treinou ginástica artística no sofá e quebrou o abajur da sala. Nota 10 na execução, zero na aterrissagem.`,
     'Depois das Olimpíadas, você e os amigos fizeram uma "olimpíada da rua", com salto em distância no meio-fio e arremesso de chinelo. Você levou ouro no chinelo.',
-    'Você viu a final do skate e passou o mês tentando dar um "flip" no corredor do prédio. O síndico não gostou.'
+    'Você viu a final do skate e passou o mês tentando dar um "flip" ' + (B.emPredio() ? 'no corredor do prédio. O síndico não gostou.' : 'na calçada. A calçada não gostou.')
   ]); }
 });
 
@@ -1344,7 +1344,7 @@ H({ fam: 'cosme', cd: [4, 6], id: 'hol_cosme_adulto', min: 30, max: 95, p: 0.02,
   cond: BR,
   text: 'Na sua família, todo ano alguém distribui saquinhos de Cosme e Damião, tradição que veio da sua avó. Este ano, a tarefa sobrou pra você.',
   choices: [
-    { t: () => `Montar 100 saquinhos com capricho (${R$(P(400))})`, fx: () => { B.money(-P(400)); B.stat('karma', 5); S('hap', 6);
+    { t: () => `Montar 100 saquinhos com capricho (${R$(P(400))})`, cond: () => B.cash() >= P(400), fx: () => { B.money(-P(400)); B.stat('karma', 5); S('hap', 6);
       return ok('Você passou a madrugada montando saquinhos com pipoca doce, suspiro e pé de moleque. De manhã, a fila de crianças dava a volta no quarteirão. Sua avó ficaria orgulhosa.'); } },
     { t: 'Comprar saquinhos prontos', fx: () => { B.money(-P(250)); B.stat('karma', 2); S('hap', 2);
       return 'Você comprou saquinhos prontos. As crianças nem perceberam, mas a vizinha mais antiga da rua comentou que "no tempo da sua avó era diferente".'; } },

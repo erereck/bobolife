@@ -228,7 +228,7 @@ S.sheetMe = () => {
     title: 'Sua ficha',
     top: `<div class="prof"><div class="pa">${B.avatar(me)}</div><div><h4>${esc(B.name(me))}</h4><p>${B.anos(me.age)} · ${me.sign[1]} ${me.sign[0]} · ${B.COUNTRIES[G.country].flag} ${esc(G.city)}</p><p>${esc(UI.status())}</p></div></div>
     <div style="margin:2px 4px 10px">${me.traits.map(t => `<span class="trait" title="${esc(B.TRAITS[t].d)}">${B.TRAITS[t].icon} ${esc(B.traitName(t))}</span>`).join('')}</div>
-    <div class="fic">${cx(B.fmt(G.money), 'Dinheiro')}${cx(B.fmt(nw), 'Patrimônio')}${cx(G.karma >= 80 ? 'Iluminado 😇' : G.karma >= 60 ? 'Do bem 🙂' : G.karma >= 40 ? 'Neutro 😐' : G.karma >= 20 ? 'Duvidoso 😏' : 'Péssimo 😈', 'Karma')}${cx(G.fame + '%', 'Fama' + (G.followers ? ` · ${B.short(G.followers)} seguidores` : ''))}</div>`,
+    <div class="fic">${cx(B.fmt(G.money), 'Dinheiro')}${cx(B.fmt(nw), 'Patrimônio')}${cx(G.karma >= 80 ? 'Iluminado 😇' : G.karma >= 60 ? 'Do bem 🙂' : G.karma >= 40 ? 'Neutro 😐' : G.karma >= 20 ? 'Duvidoso 😏' : 'Péssimo 😈', 'Karma')}${cx(G.fame + '%', 'Fama' + (G.followers ? ` · ${B.short(G.followers)} seguidor${G.followers === 1 ? '' : 'es'}` : ''))}</div>`,
     items: [
       { k: 'dados', html: `<div class="fic-m">${B.hoje(nw) ? kv('Patrimônio em valores de hoje', B.fmtReal(nw)) : ''}${kv('Escolaridade', B.eduLabel(G))}${G.edu.degrees.length ? kv('Diplomas', G.edu.degrees.length + '') : ''}${me.age >= 13 ? kv('Orientação', { h: 'Hétero', g: me.g === 'f' ? 'Lésbica' : 'Gay', b: 'Bissexual' }[me.orient]) : ''}${kv('Geração', G.gen + 'ª' + (G.dynasty ? ' · família ' + G.dynasty.name : ''))}${G.record.length ? kv('Ficha criminal', G.record.map(r => r.crime).join(', ')) : kv('Ficha criminal', 'Limpa')}${Object.keys(G.licenses).length ? kv('Licenças', Object.keys(G.licenses).map(k => ({ carro: 'Carro', moto: 'Moto', barco: 'Barco', piloto: 'Piloto' })[k]).join(', ')) : ''}${G.challenge ? kv('Desafio', (B.sys.ach.CHALLENGES.find(c => c.id === G.challenge) || {}).n + (G.flags.challengeDone ? ' ✅' : '')) : ''}</div><div class="chart" style="margin:10px 0">${UI.chart(G.hist, [{ name: 'Felicidade', c: '#ffc83d', get: h => h.hap, min: 0, max: 100 }, { name: 'Saúde', c: '#ff5a4e', get: h => h.hea, min: 0, max: 100 }, { name: 'Inteligência', c: '#4d7cfe', get: h => h.int, min: 0, max: 100 }])}</div>` }, // js/sys/menus.js guarda numa dobra
       skills.length ? { h: 'Habilidades' } : null,
@@ -331,7 +331,7 @@ S.viewHelp = () => ({
     { icon: '⚡', t: 'Ações', s: 'Academia, hobbies, saúde, viagens, cassino, crimes, redes sociais e loucuras.' },
     { icon: '🪦', t: 'Morte e legado', s: 'Quando morrer, veja seu túmulo e continue jogando como um dos seus filhos.' },
     { icon: '⌨️', t: 'Atalhos', s: 'No computador: espaço passa o ano, 1 a 9 escolhem no popup, Tab anda pelos botões e Esc volta.' },
-    { h: 'Novidades das versões 16 e 15' },
+    { h: 'Novidades das versões 17 e 16' },
     B.sys.novidades ? { icon: '🎈', t: 'Ver e experimentar', s: 'Cada novidade com um botão que leva até ela.', hot: true, go: true, fn: () => UI.push(B.sys.novidades.tela) } : null,
     ...(B.sys.novidades ? B.sys.novidades.ajuda() : []), // uma linha por novidade: moram em js/sys/novidades.js
     { h: 'Da versão 14' },

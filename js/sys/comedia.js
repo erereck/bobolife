@@ -20,7 +20,8 @@ const ASS = { fam: 'família', amor: 'amor', trampo: 'trabalho', grana: 'dinheir
 const GERAL = new Set(['nome', 'signo', 'grupo', 'sofa', 'trinta', 'tempo', 'mala', 'sem_cnh', 'sonho', 'cidade']); // valem para qualquer um: vão para o fim da lista
 const COMUM = new Set(['materia', 'irmao', 'um_ano', 'palavra', 'prova', 'compais', 'oculos', 'namoro']); // quase toda vida tem: dão lugar ao que é só desta
 const DOI = new Set(['demissao', 'separou', 'assalto', 'golpe', 'golpeamor', 'cancelado', 'loteria', 'processo', 'rua_piada', 'dengue', 'pedra', 'costas', 'silencio', 'bolao', 'cadeia', 'ufo']); // recente, a plateia tem pena antes de rir
-const NOTA = ['silêncio', 'um “he”', 'risinho', 'risada', 'gargalhada'], FIM = ['Noite longa', 'Noite difícil', 'Deu para o gasto', 'Noite boa', 'Noite ótima', 'A casa veio abaixo'];
+const NOTA = ['silêncio', 'um “he”', 'risinho', 'risada', 'gargalhada'], FIM = [['Noite longa', 'Dava para ouvir o gelo', 'O garçom foi gentil'], ['Noite difícil', 'Riram do lado errado', 'A mesa quatro tentou'], ['Deu para o gasto', 'Ninguém pediu o dinheiro de volta', 'Metade riu, e a metade certa', 'Teve gente que ficou'], ['Noite boa', 'Repetiram uma sua no banheiro', 'Pediram mais uma, de leve'], ['Noite ótima', 'O dono anotou o seu telefone', 'Chegaram a bater na mesa'], ['A casa veio abaixo', 'Um homem precisou sair para respirar', 'Saiu gente com dor na barriga']],
+  fimDe = (g, y) => FIM[g][y % FIM[g].length], SEGURA = ['Falta o final. Segure o silêncio e solte na hora.', 'Falta o final. A mesa do fundo acha que já sabe.', 'Falta o final. Alguém parou o garfo no ar.', 'Falta o final. Deixe o gelo derreter mais um pouco.', 'Falta o final. Respire por onde não aparece.'], pausaT = (G, o) => SEGURA[G.hu.n < 1 && !o.i ? 0 : (G.year + o.i * 2 + G.hu.n) % SEGURA.length];
 const COR = ['#8a7f95', '#c98b5a', '#f2b13c', '#f28a3c', '#ef5b4c'];
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const fresh = (k, L) => (B.freshPick ? B.freshPick('hu_' + k, L) : B.pick(L));
@@ -52,13 +53,14 @@ const mao = (G, v) => {
   }
   return h.m[v];
 };
+const saiu = k => (B.frescor && B.frescor.ha ? [0, 1, .8, .6, .45, .3, .15][B.frescor.ha('hu_j' + k)] || 0 : 0); // a piada contada nas últimas vidas vai para o fim do caderninho
 const ordena = (G, m) => {
   const h = st(G);
   return mat(G).map(x => {
-    const k = x.d.k, L = x.L.slice().sort((a, b) => usos(h, k + ':' + a) - usos(h, k + ':' + b) || hash(k + a + m.s) - hash(k + b + m.s));
+    const k = x.d.k, L = x.L.slice().sort((a, b) => usos(h, k + ':' + a) - usos(h, k + ':' + b) || saiu(k + ':' + a) - saiu(k + ':' + b) || hash(k + a + m.s) - hash(k + b + m.s));
     x.j = x.b ? h.b[1] : L[0]; x.k = k + ':' + x.j; x.u = usos(h, x.k);
     const rec = x.d.j.some((_, i) => { const u = h.u[k + ':' + i]; return u && G.year - u[1] <= 7; });
-    x.w = hash(k + m.s) + (x.u ? 2 + x.u : 0) + (GERAL.has(k) ? .45 : COMUM.has(k) ? .22 : 0) + (rec ? .4 : 0) - (x.c.y && G.year - x.c.y <= 6 ? .25 : 0) - (x.b ? 9 : 0);
+    x.w = hash(k + m.s) + (x.u ? 2 + x.u : saiu(x.k)) + saiu(k) * .5 + (GERAL.has(k) ? .45 : COMUM.has(k) ? .22 : 0) + (rec ? .4 : 0) - (x.c.y && G.year - x.c.y <= 6 ? .25 : 0) - (x.b ? 9 : 0);
     return x;
   }).sort((a, b) => a.w - b.w);
 };
@@ -152,6 +154,7 @@ const passo = fn => { const G = B.G; if (!G || !G.hu || !G.hu.o) return UI().ref
 const solta = (G, o, pz) => {
   const r = calcula(G, o, o.i, pz), x = acha(G, o.L[o.i]), h1 = o.v === 4 && o.i === 2 && G.hu.p1, p = h1 ? { s: h1.s, p: h1.p, b: '' } : x ? pecas(x, x.j) : { s: '', p: '', b: '' };
   o.R[o.i] = { n: r.n, s: Math.round(r.s), t: (pz ? (HU.PA[o.a].q === 1 ? noLugar(o, 'ps_' + pz, HU.SO[pz]) : noLugar(o, 'pz_' + pz, HU.PAUSA[pz])) + ' ' : '') + reage(G, o, o.i, r), z: pz || '', q: p };
+  if (x && B.frescor && B.frescor.anota) { B.frescor.anota('hu_j' + x.k); B.frescor.anota('hu_j' + x.d.k); }
   o.f = 'r'; if (typeof B.sfx === 'function') B.sfx(r.n >= 3 ? 'good' : r.n <= 1 ? 'bad' : 'tap');
 };
 const CHAPEU = [[0, 6, 18, 35, 60, 90], [400, 700, 1000, 1500, 2000, 2800], [5000, 8000, 11000, 15000, 20000, 28000], [60000, 90000, 140000, 200000, 270000, 380000], [0, 0, 0, 0, 0, 0]];
@@ -188,11 +191,11 @@ const fecha = (G, o) => {
     HU.S.forEach(q => { if (h.re.includes(q.k)) return; const p = q.r.length ? cit.find(z => q.r.includes(z.rel) && (!q.c || q.c(G, z))) : null; if (q.r.length ? p : (!q.c || q.c(G)) && g >= 2) L.push([q, p, q.r.length ? 6 * (q.w || 1) : 1]); });
     if (L.length && B.chance(ini ? 1 : .72)) { let t = B.rand(1, L.reduce((s, z) => s + z[2], 0)), z = L[0]; for (const w of L) { t -= w[2]; if (t <= 0) { z = w; break; } } o.q = { k: z[0].k, a: z[1] ? z[1].id : 0, p: z[1] ? o.L.find(k => { const x = acha(G, k); return x && x.c.a === z[1]; }) : '' }; h.re.push(z[0].k); if (h.re.length > 24) h.re.shift(); }
   }
-  B.log(`🎙️ ${ini ? (palcoAntes(G) ? 'A sua primeira noite de comédia' : 'A sua primeira noite num palco') : o.v === 3 ? `A gravação do especial “${o.t}”` : o.v === 4 ? 'Uma última noite' : 'Uma noite de comédia'}, ${em(lugar(G, o.v, o.a))}${o.v === 4 ? '' : ': ' + (a.n[0].toLowerCase() + a.n.slice(1))}. ${o.v === 4 ? 'Você fechou com a primeira piada que contou na vida.' : FIM[g] + '.'}${lv0 !== h.lv ? ' Tem gente querendo mais.' : ''}`, g >= 3 ? 'good' : g === 0 ? 'bad' : '');
+  B.log(`🎙️ ${ini ? (palcoAntes(G) ? 'A sua primeira noite de comédia' : 'A sua primeira noite num palco') : o.v === 3 ? `A gravação do especial “${o.t}”` : o.v === 4 ? 'Uma última noite' : ['Uma noite de comédia', 'Três piadas', 'Você e um microfone', 'Mais uma noite em pé'][G.year % 4]}, ${em(lugar(G, o.v, o.a))}${o.v === 4 ? '' : ': ' + (a.n[0].toLowerCase() + a.n.slice(1))}. ${o.v === 4 ? 'Você fechou com a primeira piada que contou na vida.' : fimDe(g, G.year) + '.'}${lv0 !== h.lv ? ' Tem gente querendo mais.' : ''}`, g >= 3 ? 'good' : g === 0 ? 'bad' : '');
   o.f = 'f'; if (g === 5 && o.v !== 4 && B.confetti) B.confetti();
 };
 const LAB = ['Abriu', 'Meio', 'Fechou'];
-const cartaz = (G, o) => { const q = o.R[o.v === 4 ? 2 : o.m].q, a = HU.PA[o.a]; return `<div class="hu-ct"><small>${esc(lugar(G, o.v, o.a))} · ${G.year}${o.v === 4 ? '' : ' · ' + esc(a.n)}</small><h3>${esc(o.v === 4 ? 'Uma última noite' : o.v === 3 ? `“${o.t}”` : FIM[o.g])}</h3><p>${esc(q.s)}</p><p class="f">${esc(q.p)}</p><div class="hu-md">${o.R.map((r, i) => `<div><u>${[0, 1, 2, 3].map(n => `<i${r.n > n ? ` style="background:${COR[r.n]}"` : ''}></i>`).join('')}</u>${LAB[i]}: ${NOTA[r.n]}</div>`).join('')}</div></div>`; };
+const cartaz = (G, o) => { const q = o.R[o.v === 4 ? 2 : o.m].q, a = HU.PA[o.a]; return `<div class="hu-ct"><small>${esc(lugar(G, o.v, o.a))} · ${G.year}${o.v === 4 ? '' : ' · ' + esc(a.n)}</small><h3>${esc(o.v === 4 ? 'Uma última noite' : o.v === 3 ? `“${o.t}”` : fimDe(o.g, G.year))}</h3><p>${esc(q.s)}</p><p class="f">${esc(q.p)}</p><div class="hu-md">${o.R.map((r, i) => `<div><u>${[0, 1, 2, 3].map(n => `<i${r.n > n ? ` style="background:${COR[r.n]}"` : ''}></i>`).join('')}</u>${LAB[i]}: ${NOTA[r.n]}</div>`).join('')}</div></div>`; };
 const pagaPausa = (G, o) => { const p = .32 + G.hu.sk * .004; return B.chance(p) ? 'certo' : B.chance(.5) ? 'cedo' : 'tarde'; };
 const vNoite = HU.vNoite = () => {
   const G = B.G, o = G && G.hu && G.hu.o; if (!o) return null;
@@ -202,11 +205,11 @@ const vNoite = HU.vNoite = () => {
     const lab = ['Primeira', 'Segunda', 'Para fechar'][o.i];
     const top = palco(G, o, '') + (o.i ? '' : `<p class="hu-a">${esc(o.e)}</p>`) + (o.i === 2 && o.v === 4 ? `<p class="hu-a">Você guardou esta para o fim. É a primeira que contou na vida, em ${G.hu.p1.y}.</p>` : '') + `<p class="hu-s">${esc((o.v === 4 && o.i === 2 ? G.hu.p1.s : q.s).replace(/([a-zà-ú])$/, '$1…'))}</p>`;
     if (o.i < 2) return { title: tt, top, items: [{ icon: '🎙️', t: 'Soltar o final', s: lab + ' de três', hot: true, fn: () => passo((g, w) => solta(g, w)) }] };
-    return { title: tt, top: top + `<p class="hu-dc" aria-live="polite">Falta o final. Segure o silêncio e solte na hora.</p><button type="button" class="hu-bt" aria-label="Segurar a pausa: aperte e segure, solte para contar o final">Segurar a pausa</button>`, items: [{ icon: '💬', t: 'Contar sem segurar', s: 'O tempo sai como sair', fn: () => passo((g, w) => solta(g, w, pagaPausa(g, w))) }], mount: segura };
+    return { title: tt, top: top + `<p class="hu-dc" aria-live="polite">${pausaT(G, o)}</p><button type="button" class="hu-bt" aria-label="Segurar a pausa: aperte e segure, solte para contar o final">Segurar a pausa</button>`, items: [{ icon: '💬', t: 'Contar sem segurar', s: 'O tempo sai como sair', fn: () => passo((g, w) => solta(g, w, pagaPausa(g, w))) }], mount: segura };
   }
   if (o.f === 'r') {
     const r = o.R[o.i], ap = o.x && !o.x.ok && o.i === o.x.d;
-    return { title: tt, top: palco(G, o, '', r.n) + `<p class="hu-s">${esc(r.q.s)}</p><p class="hu-p">${esc(r.q.p)}</p><p class="hu-r" aria-live="polite">${esc(r.t)}</p>`, items: [{ icon: o.i === 2 ? '🌙' : ap ? '👀' : '🎙️', t: o.i === 2 ? 'Agradecer e descer' : ap ? 'Espera. O que foi isso?' : o.i ? 'A última' : 'A segunda', hot: true, fn: () => passo((g, w) => { if (w.i === 2) fecha(g, w); else if (ap) w.f = 'x'; else { w.i++; w.f = 's'; } }) }] };
+    return { title: tt, top: palco(G, o, '', r.n) + `<p class="hu-s">${esc(r.q.s)}</p><p class="hu-p">${esc(r.q.p)}</p><p class="hu-r" aria-live="polite">${esc(r.t)}</p>`, items: [{ icon: o.i === 2 ? '🌙' : ap ? '👀' : '🎙️', t: o.i === 2 ? 'Agradecer e descer' : ap ? ['Espera. O que foi isso?', 'Tem alguém na porta', 'Olhar para a plateia', 'Um barulho na terceira mesa'][G.year % 4] : o.i ? 'A última' : 'A segunda', hot: true, fn: () => passo((g, w) => { if (w.i === 2) fecha(g, w); else if (ap) w.f = 'x'; else { w.i++; w.f = 's'; } }) }] };
   }
   if (o.f === 'x' || o.f === 'y') {
     const d = HU.I.find(z => z.k === o.x.k), c = { a: G.npcs.find(p => p.id === o.x.p) };
@@ -235,7 +238,7 @@ function segura(body) {
   const fim = () => { if (!t0) return; const t = (performance.now() - t0) / 1000; para(); if (!b.isConnected) return; if (t < .25) { dc.textContent = 'Segure mais. A plateia nem viu que você parou.'; return; } passo((g, w) => { if (w.f === 's' && w.i === 2) solta(g, w, medePausa(a, t)); }); };
   const vai = () => { if (t0) return; t0 = performance.now(); b.classList.add('on'); pal.classList.add('hu-seg'); b.textContent = '…'; dc.textContent = DC[0][1]; dc.classList.remove('ja'); let i = 0; tic = setInterval(() => { if (!b.isConnected) return para(); const t = (performance.now() - t0) / 1000; while (DC[i + 1] && t >= DC[i + 1][0]) { i++; dc.textContent = DC[i][1]; dc.classList.toggle('ja', !!DC[i][2]); } if (t > 10) fim(); }, 60); };
   b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } vai(); });
-  b.addEventListener('pointerup', fim); b.addEventListener('pointercancel', () => { para(); b.textContent = 'Segurar a pausa'; dc.textContent = 'Falta o final. Segure o silêncio e solte na hora.'; });
+  b.addEventListener('pointerup', fim); b.addEventListener('pointercancel', () => { para(); b.textContent = 'Segurar a pausa'; dc.textContent = SEGURA[0]; });
   b.addEventListener('contextmenu', e => e.preventDefault());
   b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) vai(); } }); b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fim(); } });
   b.addEventListener('blur', para);
@@ -286,10 +289,10 @@ const vCad = () => {
   const G = B.G, h = st(G), items = [], L = contadas(G);
   items.push({ html: `<div class="hu-cd"><p>${h.r < 18 ? 'No bar já sabem o que você bebe.' : h.r < 50 ? 'Já tem gente que vem por sua causa.' : h.r < 80 ? 'Outros comediantes ficam para te ver.' : 'Quando você entra, os outros fecham o caderninho.'}</p><small>${h.n} ${h.n === 1 ? 'noite' : 'noites'} · respeito ${Math.round(h.r)} de 100</small></div>` });
   if (h.b) items.push({ h: 'Bordão' }, { html: `<div class="hu-cd"><p>“${esc(h.b[2])}”</p><small>Pegou em ${h.b[3]}</small></div>` });
-  if (h.es) items.push({ h: 'Especial' }, { html: `<div class="hu-cd"><p>“${esc(h.es.t)}”</p><small>Gravado em ${h.es.y} · ${FIM[h.es.g].toLowerCase()}</small></div>` });
+  if (h.es) items.push({ h: 'Especial' }, { html: `<div class="hu-cd"><p>“${esc(h.es.t)}”</p><small>Gravado em ${h.es.y} · ${fimDe(h.es.g, h.es.y).toLowerCase()}</small></div>` });
   if (h.p1) items.push({ h: 'A primeira de todas' }, { html: `<div class="hu-cd"><p>${esc(h.p1.s)}</p><p>${esc(h.p1.p)}</p><small>${esc(h.br || '')}, ${h.p1.y}</small></div>` });
   if (L.length) items.push({ h: 'As suas piadas', r: String(L.length) }); L.slice(0, 40).forEach(x => { const q = pecas(x, x.j); items.push({ html: `<div class="hu-cd"><p>${esc(q.s)}</p><p>${esc(q.p)}</p><small>${esc(x.t)} · ${vez(x.u)} · melhor noite: ${NOTA[h.u[x.k][2]]}</small></div>` }); });
-  items.push({ h: 'Noites' }); h.h.slice().reverse().forEach(n => items.push({ html: `<div class="hu-cd"><small>${n[0]} · ${esc(lugar(G, n[1], n[2]))}</small><p>${esc((HU.PA[n[2]] || {}).n || '')}: ${FIM[n[3]].toLowerCase()}</p></div>` }));
+  items.push({ h: 'Noites' }); h.h.slice().reverse().forEach(n => items.push({ html: `<div class="hu-cd"><small>${n[0]} · ${esc(lugar(G, n[1], n[2]))}</small><p>${esc((HU.PA[n[2]] || {}).n || '')}: ${fimDe(n[3], n[0]).toLowerCase()}</p></div>` }));
   return { title: 'Caderninho', items };
 };
 
@@ -322,7 +325,7 @@ ev({ id: 'hu_conta', min: 18, max: 84, p: .07, dx: 'Pediram uma piada', cond: G 
   title: (G, c) => PEDE[c.i][0], text: (G, c) => PEDE[c.i][1], choices: [{ t: 'Contar uma', fx: (G, c) => { B.stat('hap', 3); sk(G, 2); return PEDE[c.i][2]; } }, { t: 'Dizer que hoje não', fx: G => { B.stat('hap', -1); return '“Ih, pessoalmente nem é engraçad' + B.o() + '.” Isso foi dito a meio metro de você. E foi a única risada.'; } }] }, { cd: 7, max: 3 });
 ev({ id: 'hu_camiseta', min: 18, max: 82, p: .14, once: true, dx: 'O bordão na camiseta', title: 'Alguém está vendendo você', icon: '👕', cond: G => !!(ativo(G) && G.hu.b && G.hu.lv >= 1), setup: G => ({ x: G.hu.b[2] }),
   text: (G, c) => `Na feira tem uma barraca de camiseta com o seu bordão: “${c.x}” Três cores. ${famoso(G) ? 'Você estava de boné, e a moça não olhou duas vezes.' : 'A moça não reconheceu você.'} Ofereceu desconto.`,
-  choices: [{ t: 'Fazer a oficial', fx: G => { const v = B.price(9000); B.earn(v); return `A oficial vendeu bem: ${B.fmt(v)}. A da feira vendeu mais. A da feira tinha um erro de português, e as pessoas gostavam do erro.`; } }, { t: 'Comprar uma', sub: () => B.fmt(B.price(35)), fx: G => { B.money(-B.price(35)); B.stat('hap', 4); return 'Você usa para dormir. Encolheu na primeira lavagem, e agora só dá para ler a metade. A metade também é engraçada.'; } }, { t: 'Contar quem você é', fx: G => { B.stat('hap', 2); B.stat('karma', 2); return '“Ah, é você? Está meio parado, viu. O do papagaio sai mais.” Vocês almoçaram juntos. Ela explicou o mercado.'; } }] });
+  choices: [{ t: 'Fazer a oficial', fx: G => { const v = B.price(9000); B.earn(v); return `A oficial vendeu bem: ${B.fmt(v)}. A da feira vendeu mais. A da feira tinha um erro de português, e as pessoas gostavam do erro.`; } }, { t: 'Comprar uma', sub: () => B.fmt(B.price(35)), cond: () => B.cash() >= B.price(35), fx: G => { B.money(-B.price(35)); B.stat('hap', 4); return 'Você usa para dormir. Encolheu na primeira lavagem, e agora só dá para ler a metade. A metade também é engraçada.'; } }, { t: 'Contar quem você é', fx: G => { B.stat('hap', 2); B.stat('karma', 2); return '“Ah, é você? Está meio parado, viu. O do papagaio sai mais.” Vocês almoçaram juntos. Ela explicou o mercado.'; } }] });
 // aos oitenta
 const montaUltima = G => {
   const h = st(G); let L = contadas(G).map(x => x.k); if (L.length < 3) L = L.concat(ordena(G, { s: 1 }).map(x => x.k).filter(k => !L.includes(k)));

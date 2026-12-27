@@ -25,7 +25,7 @@ const O = () => B.o().toUpperCase();
 // menores de idade: decisões de adulto passam pelos pais, e dinheiro grande vai pra poupança
 const menor = () => B.age() < 18;
 const resp = () => { const ps = B.parents().filter(p => !p.away); return ps.length > 1 ? 'seus pais' : ps.length ? B.gp(ps[0], 'seu pai', 'sua mãe') : 'quem cuida de você'; };
-const poupanca = (o = 'cuidaram de tudo') => (menor() ? ` Como você ainda é menor de idade, seus pais ${o} e guardaram boa parte na poupança até você fazer 18.` : '');
+const poupanca = (o = 'cuidaram de tudo') => (menor() ? ` Como você ainda é menor de idade, ${B.parents().filter(p => !p.away).length > 1 ? B.seusPais() : 'seus responsáveis'} ${o} e guardaram boa parte na poupança até você fazer 18.` : '');
 // mora fora da casa dos pais (casa própria, aluguel, república, ou casado)
 const moraFora = () => { const G = B.G, f = G.flags; return !!(G.home || G.rent || ((f.a_morou_sozinho || f.republica) && !f.ya_voltou_pais) || B.spouse()); };
 // mora em prédio? (home.js sabe, inclusive a casa dos pais): síndico, bloco e "vizinho de porta" só aí
@@ -210,7 +210,7 @@ cap(K, 4, {
   text: () => `Uma van do Instituto Bobo de Biologia parou na sua porta. Uma bióloga de colete cheio de bolsos explicou: ${nm()} é de uma linhagem raríssima, e o lugar d${eg('ele', 'ela')} é numa reserva natural, com outros da mesma espécie. "Mas a decisão é sua. ${eg('Ele', 'Ela')} claramente te escolheu."`,
   choices: [
     { t: () => `Levar ${nm()} pra reserva e visitar sempre`, fx: (G, c) => { fim(K); tirarNpc(c.p); S('karma', 8); S('hap', 3); B.memory(`Devolveu ${nm()} à natureza`, bi().ic); return ok(`Na reserva, ${nm()} encontrou outros da espécie e, antes de sumir no mato, voltou pra te dar uma última cabeçada carinhosa. Todo ano você visita — e ${eg('ele', 'ela')} te reconhece de longe.`); } },
-    { t: () => (menor() ? `Implorar pros seus pais tirarem a licença ambiental de ${nm()}` : `Ficar com ${nm()}, com licença ambiental (${R$(P(1500))})`), cond: (G, c) => !!c.p && (menor() || B.cash() >= P(1500)), fx: (G, c) => { fim(K); if (!menor()) B.money(-P(1500)); B.bond(c.p, 10); S('hap', 6); B.memory(`Ganhou a licença oficial para criar ${nm()}`, bi().ic); return menor() ? `Seus pais preencheram 14 formulários, pagaram ${R$(P(1500))} de taxas (resmungando) e encararam uma vistoria. ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.` : `Depois de 14 formulários, ${R$(P(1500))} de taxas e uma vistoria, ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.`; } },
+    { t: () => (menor() ? `Implorar em casa pela licença ambiental de ${nm()}` : `Ficar com ${nm()}, com licença ambiental (${R$(P(1500))})`), cond: (G, c) => !!c.p && (menor() || B.cash() >= P(1500)), fx: (G, c) => { fim(K); if (!menor()) B.money(-P(1500)); B.bond(c.p, 10); S('hap', 6); B.memory(`Ganhou a licença oficial para criar ${nm()}`, bi().ic); return menor() ? `${B.parents().filter(p => !p.away).length > 1 ? 'Seus pais' : 'Seus responsáveis'} preencheram 14 formulários, pagaram ${R$(P(1500))} de taxas (resmungando) e encararam uma vistoria. ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.` : `Depois de 14 formulários, ${R$(P(1500))} de taxas e uma vistoria, ${nm()} virou oficialmente seu. O quintal nunca mais teve grama, mas teve amor.`; } },
     { t: () => `Virar ${B.g('voluntário', 'voluntária')} da reserva`, fx: (G, c) => { fim(K); tirarNpc(c.p); S('int', 5); S('hap', 6); B.memory(`Virou voluntári${B.o()} do Instituto Bobo de Biologia`, '🌿'); return ok(`A bióloga riu e te deu um colete igual ao dela. Nas férias você cuida da reserva, com ${nm()} três passos atrás, como no primeiro dia.`); } }
   ]
 });
@@ -366,7 +366,7 @@ cap(K, 4, {
   text: () => `FINAL DA COPA DA VÁRZEA contra o ${get(K, 'rival') || 'Fúria do Asfalto'}! Umas 300 pessoas (recorde), churrasquinho no alambrado e uma taça de alumínio do tamanho de uma criança. Empate no tempo normal. Pênaltis. E a cobrança decisiva é ${gol() ? 'do adversário, com você no gol' : 'sua'}.`,
   choices: [
     { t: () => (gol() ? 'Pular no canto esquerdo' : 'Bater forte, no ângulo'), fx: () => final(0, false) },
-    { t: () => (gol() ? 'Ficar parado no meio, encarando' : 'Bater de cavadinha'), sub: 'ousado', fx: () => final(-0.1, true) },
+    { t: () => (gol() ? `Ficar parad${B.o()} no meio, encarando` : 'Bater de cavadinha'), sub: 'ousado', fx: () => final(-0.1, true) },
     { t: 'Chamar o Seu Nonato pra decidir', fx: () => {
       fim(K);
       if (L(0.5)) { S('hap', 15); B.addItem({ kind: 'item', name: 'Taça da Copa da Várzea', icon: '🏆', value: P(300) }); B.memory(`${B.g('Campeão', 'Campeã')} da Copa da Várzea graças ao Seu Nonato`, '🏆'); return ok(gol() ? 'Seu Nonato, 67 anos, entrou no gol de chinelo. O batedor riu, se desconcentrou e chutou pra fora. CAMPEÕES! O campo veio abaixo.' : 'Seu Nonato, 67 anos, pegou a bola, ajeitou a calça e bateu de bico. GOL! O campo veio abaixo e ele precisou de um banquinho.'); }
@@ -388,7 +388,7 @@ function final(b, ousado) {
   }
   S('hap', -5); B.memory(`Vice da Copa da Várzea com o ${time()}`, '🥈');
   return ruim(gol()
-    ? (ousado ? 'Você ficou parado no meio. A bola também foi no meio, mas passou entre as suas pernas. Vice-campeonato, com estilo duvidoso.' : 'Você pulou no canto certo. A bola foi no outro. Vice-campeonato e um churrasquinho de consolação.')
+    ? (ousado ? `Você ficou parad${B.o()} no meio. A bola também foi no meio, mas passou entre as suas pernas. Vice-campeonato, com estilo duvidoso.` : 'Você pulou no canto certo. A bola foi no outro. Vice-campeonato e um churrasquinho de consolação.')
     : (ousado ? 'A cavadinha subiu, subiu... e caiu no telhado da escola vizinha. Vice-campeonato e um meme eterno no bairro.' : 'Bola no travessão de bambu, que balançou mas não quebrou. Vice-campeonato. O churrasquinho estava ótimo.'));
 }
 }
@@ -502,7 +502,7 @@ cap(K, 4, {
   text: () => `A fama de ${nm()} se espalhou. Um juiz quer ${pg('ele', 'ela')} como testemunha no caso do "sumiço das galinhas do prefeito", e o programa de TV "Verdade ou Bobagem" ofereceu ${R$(P(50000))} por uma temporada.`,
   choices: [
     { t: () => `Levar ${nm()} ao tribunal`, fx: (G, c) => { fim(K); S('karma', 6); B.fame(4); if (c.p) B.bond(c.p, 5); B.memory(`${nm()}, seu papagaio sincero, resolveu o caso das galinhas do prefeito`, '⚖️'); return ok(`No banco das testemunhas, ${nm()} olhou pro prefeito e gritou: "FOI ELE! COMEU COM FAROFA!" Caso encerrado. ${nm()} ganhou uma medalha de honra ao mérito e tentou comer a medalha.`); } },
-    { t: () => (menor() ? 'Aceitar o programa de TV (seus pais assinam)' : 'Aceitar o programa de TV'), fx: () => { fim(K); const v = P(50000); B.money(v); B.fame(8); B.followers(B.rand(20000, 150000)); B.memory(`Transformou ${nm()}, o papagaio sincero, em estrela da TV`, '📺'); if (L(0.6)) return ok(`Audiência recorde! Ao vivo, ${nm()} desmentiu o apresentador, o patrocinador e a moça do tempo (e acertou: choveu). Cachê: ${R$(v)}.${poupanca('assinaram o contrato')}`); return `Na estreia, ${nm()} revelou ao vivo quanto você ganhava. Depois, quanto o apresentador ganhava. O programa durou uma temporada só, mas o cachê de ${R$(v)} foi pago.${poupanca('assinaram o contrato')}`; } },
+    { t: () => (menor() ? `Aceitar o programa de TV (${B.quemCria('assina', 'assinam')})` : 'Aceitar o programa de TV'), fx: () => { fim(K); const v = P(50000); B.money(v); B.fame(8); B.followers(B.rand(20000, 150000)); B.memory(`Transformou ${nm()}, o papagaio sincero, em estrela da TV`, '📺'); if (L(0.6)) return ok(`Audiência recorde! Ao vivo, ${nm()} desmentiu o apresentador, o patrocinador e a moça do tempo (e acertou: choveu). Cachê: ${R$(v)}.${poupanca('assinaram o contrato')}`); return `Na estreia, ${nm()} revelou ao vivo quanto você ganhava. Depois, quanto o apresentador ganhava. O programa durou uma temporada só, mas o cachê de ${R$(v)} foi pago.${poupanca('assinaram o contrato')}`; } },
     { t: () => `Recusar tudo: ${nm()} é da família`, fx: (G, c) => { fim(K); S('hap', 8); if (c.p) B.bond(c.p, 15); B.memory(`Recusou a fama por ${nm()}, seu papagaio sincero`, '🦜'); return ok(`Você recusou. ${nm()} te olhou, pensou e disse, baixinho: "VOCÊ É GENTE BOA." Vindo de quem só fala a verdade, foi o maior elogio da sua vida.`); } }
   ]
 });
@@ -588,7 +588,7 @@ cap(K, 2, {
   text: (G, c) => `Dona Levedura tem personalidade: cresce feliz quando toca samba, murcha quando tem briga e, semana passada, transbordou do pote quando ${c.q ? B.first(c.q) : 'uma visita'} chegou perto. ${vendeu() ? 'Na sua cozinha, ela já ocupa meia geladeira.' : 'Os pães feitos com ela têm fila na porta às 6h.'}`,
   choices: [
     { t: 'Colocar samba pra ela todo dia', fx: () => { avanca(K, 2); S('hap', 4); return 'Você instalou uma caixinha de som do lado do pote. Ela cresce no ritmo do pandeiro, e os pães saem com um leve swing.'; } },
-    { t: () => `Alimentar com farinha importada (${R$(P(1500))})`, fx: () => { B.money(-P(1500)); avanca(K, 2); put(K, 'chique'); return 'Dona Levedura provou a farinha italiana e borbulhou em êxtase. Agora ela é chique: recusa farinha de mercado com um "plop" de desdém.'; } },
+    { t: () => `Alimentar com farinha importada (${R$(P(1500))})`, cond: () => B.age() < 18 || B.cash() >= P(1500), fx: () => { B.money(-P(1500)); avanca(K, 2); put(K, 'chique'); return 'Dona Levedura provou a farinha italiana e borbulhou em êxtase. Agora ela é chique: recusa farinha de mercado com um "plop" de desdém.'; } },
     { t: 'Desabafar com ela antes de dormir', fx: () => { avanca(K, 2); S('hap', 3); S('karma', 1); return 'Você contou seus problemas pro pote. Ela borbulhou em silêncio, como quem escuta. Nenhuma sessão passou de duas colheres de farinha.'; } }
   ]
 });
@@ -660,7 +660,7 @@ cap(K, 2, {
   choices: [
     { t: 'Revistar a copa com lupa', fx: () => { avanca(K, 2); if (esperto()) return ok(`Achado importante: ${pista()}. O caso esquentou.`); return 'Você achou só um palito de dente e um iogurte vencido de dono desconhecido. Outro mistério, mas não hoje.'; } },
     { t: 'Interrogar todo mundo no cafezinho', fx: () => { avanca(K, 2); if (charme(0.5)) return ok(`Entre um café e outro, alguém deixou escapar: ${pista()}.`); return 'Todo mundo virou suspeito: a moça do RH chorou, o porteiro pediu advogado e o Kauã confessou ter roubado um biscoito... em outra ocasião.'; } },
-    { t: () => `Montar uma armadilha com um bolo-isca (${R$(P(80))})`, fx: () => { B.money(-P(80)); avanca(K, 2); put(K, 'armadilha'); return 'Você comprou um bolo-isca e encheu de glitter comestível. Quem pegar vai brilhar por uma semana.'; } }
+    { t: () => `Montar uma armadilha com um bolo-isca (${R$(P(80))})`, cond: () => B.age() < 18 || B.cash() >= P(80), fx: () => { B.money(-P(80)); avanca(K, 2); put(K, 'armadilha'); return 'Você comprou um bolo-isca e encheu de glitter comestível. Quem pegar vai brilhar por uma semana.'; } }
   ]
 });
 cap(K, 3, {
@@ -769,7 +769,7 @@ cap(K, 2, {
   text: (G, c) => `A GelaBobo ficou ciumenta. Quando ${c.q ? B.first(c.q) : 'alguma visita'} abre a porta dela, ela apita, apaga a luz de dentro e esconde o requeijão. Ontem, pediu ${R$(P(300))} em chocolate no seu cartão "pra comemorar nosso mês".`,
   choices: [
     { t: 'Ter uma conversa franca com a geladeira', fx: () => { avanca(K, 2); if (charme(0.5)) return ok(`Você explicou, com carinho, que a relação de vocês é de ${B.g('dono', 'dona')} e eletrodoméstico. Ela ficou em silêncio, gelou o suco além da conta e respondeu: "Eu entendo. Mas não aceito."`); return ruim('A conversa não foi bem: ela trancou a porta por dois dias. Você jantou miojo com água da torneira.'); } },
-    { t: 'Retribuir o carinho: ela merece', fx: () => { B.money(-P(300)); avanca(K, 2); S('hap', 4); return `Você aceitou os chocolates e agora dá boa-noite pra geladeira antes de dormir. Seus amigos estão preocupados. Você está ótim${B.o()} e muito bem hidratad${B.o()}.`; } },
+    { t: 'Retribuir o carinho: ela merece', cond: () => B.cash() >= P(300), fx: () => { B.money(-P(300)); avanca(K, 2); S('hap', 4); return `Você aceitou os chocolates e agora dá boa-noite pra geladeira antes de dormir. Seus amigos estão preocupados. Você está ótim${B.o()} e muito bem hidratad${B.o()}.`; } },
     { t: 'Chamar o suporte técnico', fx: () => { avanca(K, 2); return `O atendente ouviu tudo e suspirou: "${B.g('Senhor', 'Senhora')}, ela está apaixonada. Isso não é coberto pela garantia." E desligou.`; } }
   ]
 });
@@ -851,7 +851,7 @@ cap(K, 1, {
   min: 30, max: 65, p: 0.03, icon: '🎤', dx: 'A volta da boyband', title: 'Eles voltaram!',
   text: () => `Notícia bombástica: os Bobo Boys, a boyband que te fez chorar abraçad${B.o()} no pôster aos 14 anos, anunciaram a turnê de reencontro! Você foi presidente do fã-clube oficial da cidade, o "Bobolovers". Seu coração adolescente acordou na hora.`,
   choices: [
-    { t: () => `Comprar ingresso na pré-venda (${R$(P(600))})`, fx: () => { B.money(-P(600)); avanca(K, 1); S('hap', 5); return 'Fila virtual de quatro horas, três quedas de internet e um grito que acordou o prédio: CONSEGUI!'; } },
+    { t: () => `Comprar ingresso na pré-venda (${R$(P(600))})`, cond: () => B.age() < 18 || B.cash() >= P(600), fx: () => { B.money(-P(600)); avanca(K, 1); S('hap', 5); return 'Fila virtual de quatro horas, três quedas de internet e um grito que acordou o prédio: CONSEGUI!'; } },
     { t: 'Reativar o fã-clube Bobolovers', fx: () => { avanca(K, 1); put(K, 'fa'); B.followers(B.rand(100, 1000)); return `Você achou a galera do fã-clube no Bobogram. Em uma semana, eram 40 pessoas de ${turma()} anos ensaiando a coreografia do hit "Meu Coração é Wi-Fi".`; } },
     { t: 'Fingir que nunca foi fã', fx: () => { fim(K); return `Você disse "Bobo Boys? Nunca ouvi falar". À noite, sozinh${B.o()}, cantou "Meu Coração é Wi-Fi" inteirinha no chuveiro. Com coreografia.`; } }
   ]
@@ -902,7 +902,7 @@ cap(K, 1, {
   text: () => `Você precisava trocar o piso da cozinha e chamou o Seu Valdir, pedreiro recomendado pela vizinha. "Coisa de duas semaninhas", ele garantiu, tomando o seu café. Orçamento: ${R$(P(8000))}. O sobrinho dele, Wesley, faz por ${R$(P(3000))}, "com a ajuda dos tutoriais".`,
   choices: [
     { t: () => `Contratar o Seu Valdir (${R$(P(8000))})`, cond: () => B.cash() >= P(8000), fx: () => { B.money(-P(8000)); avanca(K, 1); return 'No primeiro dia, Seu Valdir chegou com um ajudante, um rádio de pilha e uma marreta. Quebrou a parede errada. "Fica mais ventilado", explicou.'; } },
-    { t: () => `Contratar o sobrinho Wesley (${R$(P(3000))})`, fx: () => { B.money(-P(3000)); avanca(K, 1); put(K, 'barato'); return 'Wesley chegou de skate, com uma marreta e um tutorial aberto no celular. No primeiro dia, quebrou a parede errada. "Tá no vídeo", explicou.'; } },
+    { t: () => `Contratar o sobrinho Wesley (${R$(P(3000))})`, cond: () => B.age() < 18 || B.cash() >= P(3000), fx: () => { B.money(-P(3000)); avanca(K, 1); put(K, 'barato'); return 'Wesley chegou de skate, com uma marreta e um tutorial aberto no celular. No primeiro dia, quebrou a parede errada. "Tá no vídeo", explicou.'; } },
     { t: 'Deixar a reforma pra depois', fx: () => { fim(K); return 'Você desistiu da reforma. O piso continua rachado, mas a paz continua inteira.'; } }
   ]
 });
@@ -912,7 +912,7 @@ cap(K, 2, {
   choices: [
     { t: 'Entrar e investigar', fx: () => { avanca(K, 2); S('int', 2); return 'Lá dentro, um calendário parado num mês de muito tempo atrás e um disco de bolero na vitrola. A porta do cadeado em forma de coração não abre de jeito nenhum.'; } },
     { t: 'Chamar a polícia, por via das dúvidas', fx: () => { avanca(K, 2); return `O policial olhou, coçou a cabeça e concluiu: "Isso aí é problema de cartório, não de polícia." Pediu um café. ${Ped()} serviu o SEU café.`; } },
-    { t: () => `Mandar fechar tudo de novo (${R$(P(1500))})`, fx: () => { B.money(-P(1500)); avanca(K, 2); return `${Ped()} fechou a parede de novo, por mais ${R$(P(1500))}. Mas, de madrugada, você jura que ouve um bolero tocando lá dentro.`; } }
+    { t: () => `Mandar fechar tudo de novo (${R$(P(1500))})`, cond: () => B.age() < 18 || B.cash() >= P(1500), fx: () => { B.money(-P(1500)); avanca(K, 2); return `${Ped()} fechou a parede de novo, por mais ${R$(P(1500))}. Mas, de madrugada, você jura que ouve um bolero tocando lá dentro.`; } }
   ]
 });
 cap(K, 3, {
@@ -920,7 +920,7 @@ cap(K, 3, {
   text: () => `As "duas semaninhas" já duram bem mais que isso. ${Ped()} agora almoça na sua casa, tem chave própria e trouxe a família pro churrasco de domingo. A cozinha continua sem piso. E a porta do cadeado em forma de coração continua trancada.`,
   choices: [
     { t: 'Dar um ultimato', fx: () => { avanca(K, 3); if (L(0.5) && (put(K, 'piso'), true)) return ok(`${Ped()} ficou ofendido, mas terminou o piso em uma semana. Ficou lindo e meio torto. "É o estilo", garantiu.`); return `${Ped()} chorou. Contou que a obra da sua casa é o único lugar onde ele se sente feliz. Você não teve coragem. A obra continua.`; } },
-    { t: () => `Chamar um chaveiro pro cadeado (${R$(P(200))})`, fx: () => { B.money(-P(200)); avanca(K, 3); return 'O chaveiro abriu o cadeado e encontrou... outra porta. Com outro cadeado. Cobrou dobrado e foi embora assobiando.'; } },
+    { t: () => `Chamar um chaveiro pro cadeado (${R$(P(200))})`, cond: () => B.age() < 18 || B.cash() >= P(200), fx: () => { B.money(-P(200)); avanca(K, 3); return 'O chaveiro abriu o cadeado e encontrou... outra porta. Com outro cadeado. Cobrou dobrado e foi embora assobiando.'; } },
     { t: 'Aceitar: a obra agora é da família', fx: () => { avanca(K, 3); S('hap', 3); return `Você desistiu de lutar. ${Ped()} virou tipo um parente que mora no fundo da casa martelando coisas. Tem seu charme.`; } }
   ]
 });
@@ -971,7 +971,7 @@ cap(K, 2, {
   text: 'Chá de casa nova dos noivos! Sua missão: comandar as brincadeiras. A futura sogra trouxe 40 convidados a mais, a tia levou um pavê suspeito e alguém deu de presente um jogo de panelas... usado.',
   choices: [
     { t: 'Animar a brincadeira de adivinhar os presentes', fx: () => { avanca(K, 2); if (charme(0.5)) { S('hap', 5); return ok(`Você comandou o chá feito ${B.g('apresentador', 'apresentadora')} de auditório. Os noivos erraram todos os presentes e pagaram prenda: dançaram a dança da cadeira com a sogra. Momento histórico.`); } return 'A brincadeira descambou: a sogra e a tia disputaram o último salgado. Você separou as duas com uma bandeja.'; } },
-    { t: () => `Dar um presente caprichado (${R$(P(800))})`, fx: () => { B.money(-P(800)); avanca(K, 2); B.bond(prima(), 8); return `Você deu uma batedeira planetária que faz tudo, menos pagar boleto. Virou ${B.g('o padrinho favorito', 'a madrinha favorita')} na hora.`; } },
+    { t: () => `Dar um presente caprichado (${R$(P(800))})`, cond: () => B.age() < 18 || B.cash() >= P(800), fx: () => { B.money(-P(800)); avanca(K, 2); B.bond(prima(), 8); return `Você deu uma batedeira planetária que faz tudo, menos pagar boleto. Virou ${B.g('o padrinho favorito', 'a madrinha favorita')} na hora.`; } },
     { t: 'Ficar o chá inteiro na mesa dos salgados', fx: () => { avanca(K, 2); S('hea', -2); S('hap', 3); return 'Você comeu 47 coxinhas e não se arrepende de nada.'; } }
   ]
 });
@@ -1032,7 +1032,7 @@ cap(K, 2, {
   choices: [
     { t: 'Secar com o secador de cabelo', fx: () => { avanca(K, 2); if (L(0.55)) { soma(K, 'pts', 1); return ok('Duas horas de ventinho morno, sem respirar. O bilhete secou, enrugado, mas com os números no lugar.'); } return ruim('O secador estava no máximo. O bilhete voou, bateu no ventilador e caiu no copo de café. Resgatado, mas com aroma de cappuccino.'); } },
     { t: 'Passar a ferro, entre duas folhas', sub: 'arriscado', fx: () => { avanca(K, 2); if (L(0.4)) { soma(K, 'pts', 2); return ok(`Funcionou! O bilhete ficou lisinho, quase novo. Você se sentiu ${B.g('um cirurgião', 'uma cirurgiã')} de papel.`); } soma(K, 'pts', -1); return ruim('Bilhete de lotérica é papel térmico: ficou todo preto. Agora é um bilhete gótico. Dá pra ver os números contra a luz, se você apertar os olhos e tiver fé.'); } },
-    { t: () => `Levar a um restaurador de documentos (${R$(P(3000))})`, fx: () => { B.money(-P(3000)); avanca(K, 2); soma(K, 'pts', 2); return ok('O restaurador, um senhor de luvas brancas, examinou com lupa: "Já salvei certidão de imperador. Isso aqui é fichinha." Devolveu o bilhete numa pastinha plástica.'); } }
+    { t: () => `Levar a um restaurador de documentos (${R$(P(3000))})`, cond: () => B.age() < 18 || B.cash() >= P(3000), fx: () => { B.money(-P(3000)); avanca(K, 2); soma(K, 'pts', 2); return ok('O restaurador, um senhor de luvas brancas, examinou com lupa: "Já salvei certidão de imperador. Isso aqui é fichinha." Devolveu o bilhete numa pastinha plástica.'); } }
   ]
 });
 cap(K, 3, {
@@ -1041,7 +1041,7 @@ cap(K, 3, {
   text: (G, c) => `Antes de levar o bilhete pra agência da Bobo Loterias, um problema: ${c.pet ? `${B.first(c.pet)} achou o bilhete na mesa e deu uma mastigadinha no canto.` : 'apareceu um vizinho dizendo que o bilhete é metade dele, porque "a calça foi lavada com a água do condomínio".'}`,
   choices: [
     { t: 'Levar do jeito que está e torcer', fx: () => { avanca(K, 3); return 'Você colocou o bilhete numa pasta, a pasta numa caixa e a caixa no colo. Foi de táxi, segurando a respiração.'; } },
-    { t: () => `Contratar um advogado (${R$(P(5000))})`, fx: () => { B.money(-P(5000)); avanca(K, 3); soma(K, 'pts', 1); return `O advogado leu o caso, fez "hmm" três vezes e cobrou ${R$(P(5000))}. Mas garantiu: "Vamos até o fim."`; } },
+    { t: () => `Contratar um advogado (${R$(P(5000))})`, cond: () => B.age() < 18 || B.cash() >= P(5000), fx: () => { B.money(-P(5000)); avanca(K, 3); soma(K, 'pts', 1); return `O advogado leu o caso, fez "hmm" três vezes e cobrou ${R$(P(5000))}. Mas garantiu: "Vamos até o fim."`; } },
     { t: 'Contar pra família toda', fx: () => { avanca(K, 3); put(K, 'familia'); return 'Em uma hora, você ganhou 14 parentes novos, três pedidos de empréstimo e um primo que já escolheu o carro que você vai dar pra ele.'; } }
   ]
 });
@@ -1085,7 +1085,7 @@ cap(K, 1, {
   text: (G, c) => `Numa terça qualquer, você chegou em casa e ${gg(c.g, 'ele', 'ela')} estava ${gg(c.g, 'sentado', 'sentada')} no seu sofá: ${c.n}, ${gg(c.g, 'seu amigo imaginário', 'sua amiga imaginária')} de quando você tinha 5 anos. Mesma capa, mesmo chapéu, mesma voz fininha: "Você prometeu que a gente ia construir um foguete. Eu esperei esse tempo todo."`,
   choices: [
     { t: (G, c) => `Abraçar ${c.n}`, fx: (G, c) => { avanca(K, 1); guarda(c); S('hap', 8); return 'Vocês se abraçaram. Pra quem olhava de fora, você estava abraçando o ar no meio da sala. Valeu a pena.'; } },
-    { t: () => `Marcar uma consulta médica urgente (${R$(P(300))})`, fx: (G, c) => { B.money(-P(300)); avanca(K, 1); guarda(c); return `O médico disse que você está ótim${B.o()}, só estressad${B.o()}. ${nm()} passou a consulta inteira ${ig('sentado', 'sentada')} na maca, fazendo careta pro médico.`; } },
+    { t: () => `Marcar uma consulta médica urgente (${R$(P(300))})`, cond: () => B.age() < 18 || B.cash() >= P(300), fx: (G, c) => { B.money(-P(300)); avanca(K, 1); guarda(c); return `O médico disse que você está ótim${B.o()}, só estressad${B.o()}. ${nm()} passou a consulta inteira ${ig('sentado', 'sentada')} na maca, fazendo careta pro médico.`; } },
     { t: 'Fingir que não vê', fx: (G, c) => { fim(K); return `Você fingiu que não viu. ${c.n} esperou um pouco, deixou um desenho de foguete na porta da geladeira e foi embora. O desenho continua lá.`; } }
   ]
 });
@@ -1133,7 +1133,7 @@ cap(K, 1, {
   text: (G, c) => `${c.n ? `${B.gp(c.n, 'Seu neto', 'Sua neta')} ${B.first(c.n)} esqueceu` : 'Alguém esqueceu'} um skate na sua porta. Você olhou pra ele. Ele olhou pra você. Seu joelho disse "não". Seu coração disse "a gente só vive uma vez". Os dois ficaram esperando você decidir.`,
   choices: [
     { t: 'Subir no skate', fx: () => { avanca(K, 1); if (L(0.55 + (B.trait('atleta') ? 0.15 : 0))) { S('hap', 6); return ok('Três remadas, uma curva e nenhum tombo! Você sentiu o vento nos (poucos) cabelos.'); } S('hea', -3); return ruim('O skate foi pra frente e você foi pra trás. Nada quebrado, só o orgulho. E o vaso de samambaia.'); } },
-    { t: () => `Comprar equipamento de proteção antes (${R$(P(300))})`, fx: () => { B.money(-P(300)); avanca(K, 1); S('int', 2); return 'Você assistiu a 40 tutoriais e comprou joelheira, cotoveleira, capacete e pomada pra dor. Agora sim.'; } },
+    { t: () => `Comprar equipamento de proteção antes (${R$(P(300))})`, cond: () => B.age() < 18 || B.cash() >= P(300), fx: () => { B.money(-P(300)); avanca(K, 1); S('int', 2); return 'Você assistiu a 40 tutoriais e comprou joelheira, cotoveleira, capacete e pomada pra dor. Agora sim.'; } },
     { t: 'Doar o skate pra igreja', fx: () => { fim(K); return 'Você doou o skate. O padre, 71 anos, foi visto na praça fazendo manobras. A inveja te corrói até hoje.'; } }
   ]
 });
@@ -1301,7 +1301,7 @@ cap(K, 2, {
   icon: '📦', dx: () => `O negócio ${pg('do primo', 'da prima')} na sala`, title: 'O negócio da sala',
   text: (G, c) => `A "semaninha" virou um ano. ${Pr()} agora tem um negócio próprio: ${c.ng}, operado direto da sua sala.`,
   choices: [
-    { t: () => `Virar ${B.g('sócio', 'sócia')} (${R$(P(1000))})`, fx: () => { B.money(-P(1000)); avanca(K, 2); put(K, 'socio'); return `Você investiu ${R$(P(1000))} e ganhou um crachá de "${B.g('Diretor Financeiro', 'Diretora Financeira')}". Agora vocês fazem reunião de sócios no café da manhã, de pijama.`; } },
+    { t: () => `Virar ${B.g('sócio', 'sócia')} (${R$(P(1000))})`, cond: () => B.age() < 18 || B.cash() >= P(1000), fx: () => { B.money(-P(1000)); avanca(K, 2); put(K, 'socio'); return `Você investiu ${R$(P(1000))} e ganhou um crachá de "${B.g('Diretor Financeiro', 'Diretora Financeira')}". Agora vocês fazem reunião de sócios no café da manhã, de pijama.`; } },
     { t: 'Cobrar aluguel', fx: () => { avanca(K, 2); const v = P(1200); B.money(v); return `${Pr()} pagou o primeiro mês em dinheiro (${R$(v)}), o segundo em bolo de pote e o terceiro em "divulgação no canal".`; } },
     { t: 'Dar um prazo final', fx: () => { avanca(K, 2); return `Você deu seis meses. ${Pr()} concordou, te abraçou e pendurou um quadro na parede da sala. Não parece alguém de saída.`; } }
   ]

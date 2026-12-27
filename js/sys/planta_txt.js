@@ -40,6 +40,15 @@ X.ANO={
   k:[c=>`${c.C} disse que aquilo já tinha morrido. Abriu folha na mesma semana.`,c=>`${c.C} levou o vaso até o lixo e voltou do portão com ele na mão. Tinha um broto.`],
   t:[()=>'O vento entrou, derrubou o vaso e saiu.',()=>'Ventania de setembro. Ficou com a inclinação.']
 };
+// só para planta nascida da 17 em diante: o álbum das antigas não muda. s.l2 (1 a 3) diz de onde cada vida começa a ler
+X.ANO2={
+  s:[()=>'Passou o ano de costas para a sala, olhando a rua.',()=>'Você mudou o vaso de janela. Levou um mês para confiar na nova.',()=>'Meia volta em março. Um galho não quis ir junto.'],
+  p:[()=>'Três pessoas disseram que era a lua errada. Rebrotou na seguinte.',()=>'Você cortou um galho e pediu desculpa em voz alta. Alguém ouviu.'],
+  v:[()=>'O vaso novo veio com o preço embaixo. Ainda está lá.',()=>'Trocou de vaso num domingo. A colher da terra voltou para a gaveta, e ninguém ficou sabendo.',()=>'Casa nova, com furo embaixo. O chão descobriu primeiro.'],
+  u:[c=>`${c.P} pediu um pedaço. Levou o pedaço bonito.`,c=>`Um broto trocou de endereço com ${c.p}.`]
+};
+X.LUTO2=['A vela ficou do lado do vaso. Cresceu para o lado da vela.','Não se sabe quem regou em junho. Alguém regou.'];
+X.NADA2=['Perguntaram como foi o seu ano. Você disse “passou”.','Desse ano sobrou um recibo de chaveiro.','Nesse ano você perdeu um guarda-chuva e achou outro.'];
 X.SEQ=n=>(n===2?'Segundo ano sem ninguém com água. Soltou folha só de um lado.':n===3?'Terceiro ano seguido. Já não contava com você.':`${n} anos sem regador. Aprendeu a beber do ar.`);
 X.LUTOBOM=['Foi o ano em que você mais regou. Era uma coisa para fazer com as mãos.','Todo dia às seis alguém punha água. Era você.'];
 X.PRIMEIRA={
@@ -79,27 +88,27 @@ X.SEDE=['A terra está dura.','Ela está inclinada na direção da pia.','As fol
 X.MUDANCA=['O caminhão está na porta e ainda cabe um vaso, se alguém levar no colo.','Tudo encaixotado, menos o vaso. Os homens da mudança estão esperando você decidir.'];
 X.LEVAR=['Foi no seu colo, com o cinto passando pelos dois.','Você levou no banco da frente. Quem ia ali foi atrás, com o micro-ondas.'];
 X.VOLTOU=c=>`🪴 ${c.n} voltou para você, com um bilhete colado no vaso: “quarta e sábado, pouca água”. A letra é ${c.d}.`;
-X.DAR=[c=>`Você deu uma muda para ${c.p}, num copo de requeijão. “É só não esquecer”, você disse. ${c.P} riu primeiro.`,c=>`${c.P} levou o galho em papel molhado, de pé no ônibus, segurando como quem segura um passarinho.`,c=>`Você escreveu o ano num palito e fincou na terra. ${c.P} prometeu mandar foto. Mandou uma.`];
+X.DAR=[c=>`Você deu uma muda para ${c.p}, num copo de requeijão. “É só não esquecer”, você disse. ${c.P} riu primeiro.`,c=>`${c.P} levou o galho em papel molhado, de pé no ônibus, segurando como quem segura um passarinho.`,c=>`Você escreveu o ano num palito e fincou na terra. ${c.P} prometeu mandar foto. Mandou uma.`, c=>`${c.P} perguntou quanto tempo dura. Você disse “depende”, e vocês olharam para o vaso.`, c=>`Você deu um galho para ${c.p}, embrulhado no jornal de ontem. ${c.P} leu a notícia antes de plantar.`];
 X.DAREX=[c=>`Você deu uma muda para ${c.p}. Foi a partilha mais tranquila que vocês já fizeram.`];
 X.DARCRI=[c=>`${c.P} levou a muda para o quarto e deu boa-noite para ela. Pediu para você não regar, que agora é assunto de lá.`];
 X.HERANCA=[c=>`🪴 Ninguém brigou pelo vaso. ${c.N} tem ${c.a}, era de ${c.d}, e agora está na sua janela, estranhando a luz.`,c=>`🪴 Na casa de ${c.d} já não tinha móvel nenhum. Tinha ${c.nu}, de ${c.a}, e um copo d’água do lado. Você levou no colo.`];
 X.MORTE={
-  feijao:c=>`O pé de feijão morreu com ${c.a}. Para um feijão, é idade de lenda.`,jabuticabeira:c=>(c.antes>0?`A jabuticabeira morreu com ${c.a}. Falta${c.antes === 1 ? 'va' : 'vam'} ${B.anos(c.antes)} para a primeira fruta.`:`A jabuticabeira morreu com ${c.a}. As últimas ficaram num pote no congelador, e ninguém abre.`),abacateiro:c=>`O abacateiro morreu com ${c.a}, sem nunca ter entendido o tamanho da sala.`,manjericao:()=>'O manjericão morreu. Ninguém fez nada de errado. Ele é assim.',pimenteira:()=>'A pimenteira secou numa semana de muita visita. Você tem uma lista.',
+  feijao:c=>[`O pé de feijão morreu com ${c.a}. Para um feijão, é idade de lenda.`,`O pé de feijão morreu com ${c.a}. Os irmãos dele tinham ido para a panela na primeira semana.`,`O pé de feijão secou aos ${c.a}, de pé, encostado no palito. Ninguém percebeu na segunda. Na quinta, todo mundo.`,`Com ${c.a}, o pé de feijão se deitou no vaso. Sobraram três feijões. Você não cozinhou nenhum.`][(c.sd||0)%4],jabuticabeira:c=>(c.antes>0?`A jabuticabeira morreu com ${c.a}. Falta${c.antes === 1 ? 'va' : 'vam'} ${B.anos(c.antes)} para a primeira fruta.`:`A jabuticabeira morreu com ${c.a}. As últimas ficaram num pote no congelador, e ninguém abre.`),abacateiro:c=>`O abacateiro morreu com ${c.a}, sem nunca ter entendido o tamanho da sala.`,manjericao:()=>'O manjericão morreu. Ninguém fez nada de errado. Ele é assim.',pimenteira:()=>'A pimenteira secou numa semana de muita visita. Você tem uma lista.',
   samambaia:()=>'A samambaia morreu como viveu: caindo em cima do sofá.',espada:()=>'Você conseguiu matar uma espada-de-são-jorge. Duas pessoas pediram para ver.',jiboia:()=>'A jiboia secou da ponta para o vaso. A notícia levou três meses para chegar à raiz.',mandacaru:()=>'O mandacaru morreu de excesso de carinho, que no caso dele é água.',orquidea:()=>'A orquídea morreu, ou está fingindo. Depois de catorze meses, você ficou com a primeira opção.'
 };
 X.ENTERRO=[()=>'O enterro foi no balde, às sete da noite. Compareceram você e a vassoura.',()=>'Foi para o balde com terra e tudo. Você ficou um minuto em silêncio, até lembrar do arroz no fogo.',c=>(c.g?`${c.G} chegou antes e deitou no balde. A cerimônia ficou para depois do jantar.`:''),c=>(c.m?`${c.M} perguntou se podia usar o vaso. Você disse que era cedo para falar disso.`:''),()=>'Você enterrou no balde e pôs o palito com o ano em cima. Três semanas depois nasceu um tomate, que não tem nada a ver com a história.'];
 // -- a escola, na segunda-feira
 X.COPO={
-  esc:['O copinho do feijão','A professora deu a cada um um copinho, um algodão e um feijão. São vinte e oito no parapeito, e o seu está com o nome escrito errado. “Na segunda a gente vê quem nasceu.”'],
-  avo:['Um feijão na mão',c=>`${c.Q} pôs um feijão na sua mão, fechou os seus dedos por cima e trouxe um algodão molhado. Você perguntou quanto tempo demora. “Até segunda”, disse, com cara de quem já viu muita segunda.`],
-  casa:['O feijão que caiu','Um feijão caiu do saco, rolou até o pé da pia e parou olhando para você. Tem algodão na gaveta e um copinho limpo. O resto dos feijões não precisa saber.'],
+  esc:[['O copinho do feijão','A professora deu a cada um um copinho, um algodão e um feijão. São vinte e oito no parapeito, e o seu está com o nome escrito errado. “Na segunda a gente vê quem nasceu.”'],['Trinta copinhos','A professora escreveu FEIJÃO no quadro e passou uma caixa de ovos. Cada buraco tinha um. O seu veio com uma mancha em forma de vaca.'],['O feijão da sala','Cada um ganhou um feijão, um algodão e uma responsabilidade. O menino do lado comeu a dele.']],
+  avo:[['Um feijão na mão',c=>`${c.Q} pôs um feijão na sua mão, fechou os seus dedos por cima e trouxe um algodão molhado. Você perguntou quanto tempo demora. “Até segunda”, disse, com cara de quem já viu muita segunda.`],['A lata de feijão',c=>`${c.Q} estava catando feijão na mesa e parou num. “Esse aqui não quer ir para a panela.” Pôs num copinho e empurrou para o seu lado.`]],
+  casa:[['O feijão que caiu','Um feijão caiu do saco, rolou até o pé da pia e parou olhando para você. Tem algodão na gaveta e um copinho limpo. O resto dos feijões não precisa saber.'],['Um a menos na panela','A panela já estava no fogo quando você achou um feijão no bolso. Ninguém sabe como. Ele parecia aliviado.']],
   o:['Pôr no sol e não mexer','Regar toda vez que passar','Dar boa-noite para ele'],
   vivo:['Na segunda, os outros copinhos tinham cheiro de pano molhado. No seu havia uma coisa verde de dois centímetros, muito metida.','Nasceu no domingo, sem ninguém olhando. Na segunda já estava empurrando o algodão com a cabeça.','Na segunda ele tinha dois braços abertos e o caroço ainda na testa. Você levou para casa no colo, andando devagar.'],
   morto:['Na segunda, o algodão era uma sopa e o feijão boiava de barriga para cima. Disseram que acontece. Acontece com quase todos.','Na segunda não tinha acontecido nada. Na terça, também não. Na quarta, o copinho foi lavado e virou copinho.','Ele não acordou na segunda. O enterro foi no lixo da cozinha, com o algodão por cima.']
 };
 // -- a muda que voltou, e o galho que caiu
 X.VOLTA={
-  casa:['Aquilo ali é seu',c=>`Você foi à casa ${c.dp} devolver uma travessa e deu de cara com ${c.gr}. No vaso, um palito com a sua letra: “${c.y}”.`],
+  casa:['Aquilo ali é seu',c=>`Você foi à casa ${c.dp} devolver uma travessa e deu de cara com ${c.gr}. No vaso, um palito com a sua letra: “${c.y}”.`,c=>`Na sala ${c.dp}, atrás da cortina, tinha ${c.gr}. Você reconheceu o vaso antes da planta. Era o seu balde de praia.`,c=>`${c.gr} ocupava a varanda ${c.dp} inteira. A cadeira tinha mudado para o corredor. A muda era de ${c.y}, e era sua.`],
   ex:['Na janela de quem foi seu',c=>`Você passou na rua ${c.dp} e precisou olhar duas vezes: ${c.gr}. É a muda que você deu em ${c.y}. ${c.sua?'A sua não ficou desse tamanho.':'A sua morreu faz tempo.'}`],
   fam:['A casa está sendo esvaziada',c=>`A família ${c.dp} está desmontando a casa e ninguém sabe o que fazer com ${c.gr}. Ligaram porque no vaso tem um palito: “presente de ${c.eu}, ${c.y}”.`],
   conta:[c=>`“${c.y}?”, disse ${c.p}. Foi até o vaso, conferiu o palito e pôs mais água do que precisava.`,c=>`${c.P} contou que quase jogou fora no terceiro ano. “Aí ela percebeu e cresceu.”`],

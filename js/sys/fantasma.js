@@ -214,7 +214,7 @@ GH.abre = G => {
     const y = A.lay(v), ini = v.gente.length > 2 && !P.outro ? y.lugar : y.eu; poe('.gh-e', `<g class="gh-boia">${A.vulto(env(P.me, 0), 34, 'feliz')}</g>`); eu(ini);
     if (P.outro && v.onde !== 'praca') { const o = ini === y.lugar ? y.eu : y.lugar; poe('.gh-e2', `<g transform="translate(${o[0]} ${o[1]}) scale(.94)"><g class="gh-boia" style="animation-delay:-1.2s">${A.vulto(P.outro, 34, 'feliz')}</g></g>`); } else poe('.gh-e2', '');
     const b = A.bichoXY(v); pet(b, b[0] < ini[0]);
-    $('h2').textContent = v.natal ? (P.ano ? 'Ano-Novo' : 'Natal') + ', 15 anos depois' : B.anos(v.n) + ' depois'; $('.gh-q').textContent = quem(); const o = abertura(P, v, st); diz2([o.a, o.e, o.s]);
+    $('h2').textContent = v.natal ? (P.ano ? 'Ano-Novo' : 'Natal') + ', 15 anos depois' : B.anos(v.n) + ' depois'; $('.gh-q').textContent = quem(); const o = GH.abertura(P, v, st); diz2([o.a, o.e, o.s]);
     v.L = oferta(P, v, st); v.L.forEach(k => { st.of[k] = (st.of[k] || 0) + 1; }); botoes(opcoes(v.L)); tela.classList.remove('gh-baixo'); if (tela.scrollHeight > tela.clientHeight + 90) tela.classList.add('gh-baixo'); palco.classList.remove('gh-escuro'); som([262, 330, 392].map(f => f * (1 + (j % 3) * 0.125)), 0.03);
   };
   const faz = k => {

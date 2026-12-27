@@ -41,7 +41,7 @@ B.fmtReal = (v, G) => B.fmt(B.real(v, G));
 B.hoje = (v, G = B.G) => ((G && G.cpi) || 1) >= 1.1 ? `≈ ${B.fmtReal(v, G)} em valores de hoje` : '';
 B.num = n => { n = Math.round(n); return Math.abs(n) < 1e15 ? mil(n) : n.toLocaleString('pt-BR'); };
 B.short = n => { n = Math.round(n); const a = Math.abs(n); if (a >= 1e12) return Math.round(n / 1e12).toLocaleString('pt-BR') + 'tri'; if (a >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'bi'; if (a >= 999500) return (n / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, '') + 'mi'; if (a >= 1e4) return (n / 1e3).toFixed(0) + 'mil'; return B.num(n); };
-const colaReal = s => (s.indexOf('R$ ') < 0 ? s : s.replace(/R\$ (?=[\d-])(\S+)(?: (mi|bi|tri)\b)?/g, (m, n, u) => 'R$\u00a0' + n + (u ? '\u00a0' + u : ''))); // o valor não quebra no meio da linha
+const colaReal = B.cola = s => (typeof s !== 'string' || s.indexOf('R$ ') < 0 ? s : s.replace(/R\$ (?=[\d-])(\S+)(?: (mil|mi|bi|tri|milhão|milhões|bilhão|bilhões)(?![A-Za-zÀ-ÿ]))?/g, (m, n, u) => 'R$\u00a0' + n + (u ? '\u00a0' + u : ''))); // o valor não quebra no meio da linha
 B.esc = s => colaReal(String(s ?? '')).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 B.cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 B.anos = n => n === 1 ? '1 ano' : n + ' anos';
@@ -228,7 +228,12 @@ B.dosPais = casa => { const s = B.quemCria('', '', casa).trim(); return (/^seus/
 B.maeOu = alt => (B.npcs('mae').length ? 'sua mãe' : B.npcs('pai').length ? 'seu pai' : alt); // quem dá palpite de mãe quando a mãe já morreu
 // pais que se separaram moram em casas diferentes: você ficou com a mãe (ou com quem sobrou). casa = 1: só quem mora com você
 B.outraCasa = p => { const G = B.G; if (!G || !p || !(G.flags && G.flags.parentsDivorced)) return false; const L = G.npcs.filter(x => (x.rel === 'mae' || x.rel === 'pai') && !x.away && (x.alive || x.deathYear === G.year)); return L.length > 1 && L.includes(p) && p !== (L.find(x => x.rel === 'mae') || L[0]); };
-B.quemCria = (um, varios, casa) => { const L = B.parents().filter(p => !p.away && !(casa && B.outraCasa(p))); return L.length > 1 ? 'seus pais ' + varios : (L.length ? (L[0].g === 'f' ? 'sua mãe ' : 'seu pai ') : 'quem cuida de você ') + um; };
+// tio e tia de quem já passou dos 70 viram sobrinho e sobrinha
+B.tia = () => (B.age() < 70 ? 'sua tia' : 'uma sobrinha sua'); B.tio = () => (B.age() < 70 ? 'seu tio' : 'um sobrinho seu');
+// mora em prédio? Menor e quem mora com os pais respondem pela casa deles; na dúvida, não
+B.emPredio = (G = B.G) => { const H = B.sys.home; try { if (!H || !H.predio) return false; const p = G.me.age < 18 || (H.where && H.where(G) === 'pais'); return !!(p && H.paisPredio ? H.paisPredio(G) : H.predio(G)); } catch (e) { return false; } };
+B.seusPais = () => { const L = B.parents().filter(p => !p.away); return L.length > 1 && L.every(p => p.rel === 'mae') ? 'suas mães' : 'seus pais'; };
+B.quemCria = (um, varios, casa) => { const L = B.parents().filter(p => !p.away && !(casa && B.outraCasa(p))); return L.length > 1 ? B.seusPais() + ' ' + varios : (L.length ? (L[0].g === 'f' ? 'sua mãe ' : 'seu pai ') : 'quem cuida de você ') + um; };
 // mora na mesma casa que esse pai ou essa mãe (com eles, ou eles com você): nada de ligar, mandar foto "do que você perde" ou se mudar
 B.moraCom = p => {
   const G = B.G; if (!G || !p || G.prison) return false;
@@ -562,6 +567,17 @@ if (typeof document !== 'undefined' && document.documentElement) {
     B.completa(B.G);
     const q = quer; if (jogando()) B.ui.render(); else refaz(q);
     solta(); const b = q && naTela(q); if (b) { if (q.fn) q.fn(); else b.click(); }
+    setTimeout(() => folga(esquenta), 1500);
+  };
+  // O navegador só monta uma função quando ela roda pela primeira vez, e o primeiro +1 da sessão pagava de uma vez os ganchos do ano e as contas das conquistas
+  // (num celular simples, mais de um segundo parado). Aqui, na folga depois de abrir, elas são chamadas com vida nula, em pedacinhos de 10 ms. As condições dos eventos ficam de fora: medido, não ajuda. Só entra a
+  // função em que se lê que nada acontece: a primeira coisa que ela faz é G.algo (e para ali) ou if (!G …) return. As outras montam na vez delas, como sempre
+  const VAZIA = /^(?:\(\s*G\s*(?:,[^)=]*)?\)|G)\s*=>\s*(?:\{\s*(?:\/\/[^\n]*\n\s*)*(?:if \(!G(?: \|\| [^;{}]*)?\) return;|(?:if\s*\(|const [\w$]+ = |const \{[^}=]*\} = |let [\w$]+ = |return )?[!(\s]*G\.[a-zA-Z])|[!(\s]*G\.[a-zA-Z])/;
+  const folga = f => (window.requestIdleCallback ? window.requestIdleCallback(f) : setTimeout(f, 40)); // o iPhone não tem a de verdade: um respiro entre um pedacinho e outro
+  let fria = null, quente = 0; const esquenta = () => {
+    const t = performance.now(), L = fria || (fria = B.hooks.year.concat(B.hooks.afterYear).map(h => h.fn).concat(((B.sys.ach && B.sys.ach.ALL) || []).map(a => a.chk)));
+    while (quente < L.length && performance.now() - t < 10) { const f = L[quente++]; if (typeof f === 'function' && !Object.prototype.hasOwnProperty.call(f, 'toString') && VAZIA.test(String(f))) try { f(null); } catch (e) { /* é o esperado */ } }
+    if (quente < L.length) folga(esquenta); else fria = [];
   };
   // a tela que estava aberta ganha o que os pacotes trouxeram, sem trocar a cara sorteada nem fechar o teclado de quem está digitando o nome
   const refaz = q => {

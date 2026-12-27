@@ -105,12 +105,14 @@ const enche = (s, G, n, c) => {
 };
 const metaDe = q => { const m = B.meta && B.meta.nr && B.meta.nr[q]; return m && m.l ? m : { v: 0, l: {} }; };
 // escolhe a fala do momento k: nunca repete na mesma vida, prefere a que faz mais vidas que não sai
+// o que ele disse na vida passada, nesta ele não diz: prefere ficar quieto. Só o que não pode passar em branco sai de novo
+const SEMPRE = /^(mae|pai|par|fil|avo|avoeu|pet|nasceu|seg|herda|troca|chega|fim|jovem|r_)/;
 const escolhe = (G, n, k, c) => {
   let L = T[n.q].L[k]; if (!L) return null;
   if (k === 'seg') L = [L[n.s[n.q] || 0]].filter(Boolean).map(x => x[1]);
-  const M = metaDe(n.q).l, usa = n.u[n.q], base = semente(G); let melhor = null, nota = Infinity;
+  const mm = metaDe(n.q), M = mm.l, mv = mm.v, usa = n.u[n.q], base = semente(G); let melhor = null, nota = Infinity;
   L.forEach((s, i) => {
-    const cod = k + (k === 'seg' ? n.s[n.q] || 0 : i); if (usa.includes(cod)) return;
+    const cod = k + (k === 'seg' ? n.s[n.q] || 0 : i); if (usa.includes(cod) || (mv && M[cod] === mv && !SEMPRE.test(k))) return;
     const m = /^([a-z0-9]+)~/.exec(s); let cc = c, v = 0;
     if (m) { const r = VALE[m[1]] && VALE[m[1]](G, c, n); if (!r) return; if (typeof r === 'object') cc = Object.assign({}, c, r); s = s.slice(m[0].length); v = /^any/.test(m[1]) ? 400 : m[1] === 'mem' ? -200 : /^(bebe|mais|viva|morta|sem|fui)$/.test(m[1]) ? -300 : 0; }
     v += (M[cod] || 0) * 1000 + marca(cod + base) % 997; if (v >= nota) return;
@@ -303,7 +305,7 @@ const fecha = G => {
   if (tem(n, 'F')) c.push({ k: 'fama', c: {}, w: PESO.fama, solo: 1, fim: 'F' });
   if (n.lu && a - n.lu[0] >= 2) { if (a - n.lu[0] > 5) delete n.lu; else c.push({ k: 'volta', c: { p: n.lu[1] || null }, w: PESO.volta, solo: 1, fim: 'l' }); }
   const SG = T[n.q].L.seg; let s = n.s[n.q] || 0;
-  if (n.q === 'avo') { const w = avoDe(G, n), nunca = w === 'sem' ? /^(viva|morta)~/ : w === 'viva' ? /^sem~/ : /^(sem|viva)~/; while (SG[s] && nunca.test(SG[s][1])) s++; if (s) n.s.avo = s; } // segredo que não é desta avó não segura a fila
+  if (n.q === 'avo') { const w = avoDe(G, n), nunca = w === 'sem' ? /^(viva|morta)~/ : w === 'viva' ? /^sem~/ : /^(sem|viva)~/; const mm = metaDe('avo'); while (SG[s] && (nunca.test(SG[s][1]) || (mm.v && mm.l['seg' + s] === mm.v))) s++; if (s) n.s.avo = s; } // segredo que não é desta avó, ou que ela contou na vida passada, não segura a fila
   const sg = SG[s];
   if (sg && a >= sg[0] && a - (n.sy || -9) >= 5 && !tem(n, 'c') && a - n.i >= 5) { if (n.q === 'bic' && s === 2 && n.i > 7) n.s.bic = 3; else c.push({ k: 'seg', c: {}, w: PESO.seg + Math.min(2, (a - sg[0]) / 4), solo: 1 }); }
   const z = marca('q' + a + semente(G)); const um = G.moments[G.moments.length - 1]; // “faz tantos anos que nada acontece” conta de tudo o que ficou no álbum
@@ -396,5 +398,5 @@ if (B.css) B.css(`
 .nr_t{margin:0;color:var(--tx);font-size:16.5px;line-height:1.55;font-weight:500}
 .nr_q{margin:12px 0 0;font-size:13px;color:var(--tx2)}
 `);
-Object.assign(NR, { lembra, est, despede, corta, verbo });
+Object.assign(NR, { lembra, est, despede, corta, verbo, VALE });
 })();

@@ -381,7 +381,7 @@ B.ev({
     { t: 'Descer a ladeira sem freio', fx: () => {
       if (brabo(0.35)) { S('hap', 6); B.memory('Aprendeu a andar de bicicleta (na marra)', '🚲'); return ok('Você desceu a ladeira gritando e sobreviveu. A rua inteira te respeita agora.'); }
       S('hea', -6); S('hap', -2); return ruim('Você desceu a ladeira e parou num muro. O dono do muro saiu, olhou o muro e só depois olhou você.'); } },
-    { t: 'Desistir e ir de patinete', fx: () => { S('hap', 1); return 'Você foi de patinete. A bicicleta ficou na garagem e virou cabide de toalha, com uma rodinha só.'; } }
+    { t: 'Desistir e ir de patinete', fx: () => { S('hap', 1); return 'Você foi de patinete. A bicicleta ficou no corredor e virou cabide de toalha, com uma rodinha só.'; } }
   ]
 });
 
@@ -773,7 +773,7 @@ B.ev({
 
 B.ev({
   id: 'k_celular_primeiro', min: 9, max: 12, p: 0.1, icon: '📱', title: 'Primeiro celular',
-  cond: () => !B.flag('k_celular'),
+  cond: () => !B.flag('k_celular') && !B.flag('zap_cel'),
   text: 'Você ganhou seu primeiro celular: um iBobo usado da prima, com a tela trincada em formato de teia de aranha.',
   choices: [
     { t: 'Baixar o Bobogram e postar 300 selfies', fx: () => { B.setFlag('k_celular', true); const f = B.rand(20, 80); B.followers(f); S('hap', 5);
@@ -781,7 +781,7 @@ B.ev({
     { t: 'Usar só pra jogar', fx: () => { B.setFlag('k_celular', true); S('hap', 4); nota(-3); return 'Você virou top 1 da escola em Bobo Crush Saga. Notas? Que notas?'; } },
     { t: 'Baixar todos os joguinhos grátis', fx: () => { B.setFlag('k_celular', true);
       if (L(0.5)) { S('hap', -3); return ruim('O celular agora só mostra propaganda de colchão e esquenta igual ferro de passar.'); }
-      S('hap', 2); return 'Alguns jogos eram bons. Outros pediam o CPF do seu pai.'; } }
+      S('hap', 2); return 'Alguns jogos eram bons. Outros pediam o CPF de um adulto.'; } }
   ]
 });
 
@@ -1071,7 +1071,7 @@ B.ev({
 
 B.ev({
   id: 'k_golpe_sorteio', min: 12, max: 17, p: 0.06, icon: '🎣', title: 'Sorteio milagroso',
-  text: 'Chegou mensagem: "PARABÉNS! Você ganhou um iBobo 15 Pro Max! Clique no link e informe o cartão dos seus pais pro frete".',
+  text: () => `Chegou mensagem: "PARABÉNS! Você ganhou um iBobo 15 Pro Max! Clique no link e informe o cartão ${B.parents().filter(p => !p.away).length > 1 ? 'dos seus pais' : 'de um adulto'} pro frete".`,
   choices: [
     { t: 'Clicar no link', fx: () => {
       if (esperto(-0.1)) { S('int', 1); return 'Você abriu o link, viu o site escrito "iBobo Ofisial" e fechou correndo. Escapou por pouco!'; }
@@ -1215,7 +1215,7 @@ B.ev({
   setup: () => ({ n: B.pick(['do Bruninho', 'da Taynara', 'do Kauê', 'da Bia']), p: par() }),
   text: (G, c) => `Vai ter festa na casa ${c.n}. Os pais viajaram e a lista de convidados é "quem quiser".`,
   choices: [
-    { t: 'Ir escondido pela janela', fx: (G, c) => {
+    { t: () => B.g('Ir escondido pela janela', 'Ir escondida pela janela'), fx: (G, c) => {
       if (!c.p || L(0.55)) { S('hap', 8); pop(5); return ok('Teve karaokê e alguém caiu na piscina de roupa. Você voltou sem ninguém notar, com a meia trocada pela de outra pessoa.'); }
       paisBond(-8); S('hap', -6); B.setFlag('k_castigo', B.G.year);
       return ruim(`Você voltou pela janela e deu de cara com ${seu(c.p)} sentad${B.gp(c.p, 'o', 'a')} na sua cama, no escuro. Castigo até o fim do ano.`); } },
@@ -1310,7 +1310,7 @@ B.ev({
     { t: 'Ajudante na lanchonete do bairro', fx: () => { B.skill('culinaria', 4); B.setFlag('k_primeiro_emprego', 'lanchonete');
       if (L(0.3 + B.skill('culinaria') / 200)) { const v = ganha(B.rand(2000, 3500)); return ok(`Seu X-tudo ficou famoso no bairro e o dono te deu aumento. Total: ${v}.`); }
       const v = ganha(B.rand(1200, 2000)); return `Você fritou batata o verão inteiro. Ganhou ${v} e um cheiro de óleo que não sai.`; } },
-    { t: 'Passear com os cachorros do prédio', fx: () => { const v = ganha(B.rand(600, 1500)); S('karma', 1); S('hea', 2); B.setFlag('k_primeiro_emprego', 'dogwalker');
+    { t: 'Passear com os cachorros da vizinhança', fx: () => { const v = ganha(B.rand(600, 1500)); S('karma', 1); S('hea', 2); B.setFlag('k_primeiro_emprego', 'dogwalker');
       return `Você passeou com seis cachorros ao mesmo tempo e foi arrastad${B.o()} três vezes. Lucro: ${v}.`; } }
   ]
 });

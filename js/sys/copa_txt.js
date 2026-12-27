@@ -334,6 +334,14 @@ T.INT = [
 // PACOTINHO, TROCA E BAFO
 // ======================================================================
 T.PEDE = L(`
+Você fez um desenho de um pacotinho e deixou na porta da geladeira. Entenderam.
+{R} perguntou se você preferia figurinha ou sobremesa. Você respondeu antes do “ou”.
+Você prometeu comer tudo o que tivesse no prato. Tinha jiló.
+{R} disse não, foi à rua e voltou com um pacotinho. Disse que tinha achado.
+Você apresentou um gráfico. O gráfico era um rosto triste.
+Você achou uma moeda no sofá. {R} completou o que faltava, que era quase tudo.
+{R} deu, desde que você contasse quantos já foram. Você errou a conta de propósito.
+Você se ofereceu para ir comprar o alho. Voltou com o troco em pacotinho e sem o alho.
 {R} disse que este era o último. O anterior também era o último.
 Você varreu a sala, a varanda e um pedaço da rua. Valeu um pacotinho.
 {R} comprou para você e abriu no caminho. Jura que só olhou.
@@ -341,45 +349,77 @@ Saiu do dinheiro do pão. O pão veio menor.
 Você ficou quinze minutos em silêncio na frente da banca. Funcionou.
 {R} trocou um pacotinho por três dias de cama arrumada. Ainda faltam os três dias.
 Você tirou 8 e pediu em pacotinhos.`);
-T.NEGA = ['Agora acabou de verdade. {R} escondeu a carteira e apontou para as repetidas.', '{R} disse que figurinha também se troca, que foi assim que o mundo começou.'];
+T.NEGA = ['Agora acabou de verdade. {R} escondeu a carteira e apontou para as repetidas.', '{R} disse que figurinha também se troca, que foi assim que o mundo começou.', '{R} mostrou a conta do mercado e a da banca, uma do lado da outra. Você entendeu.', '{R} disse que a banca fechou. Da janela dava para ver a banca aberta.', '{R} ofereceu uma banana. Foi a resposta inteira.'];
 T.COMPRA = L(`
+O homem da banca perguntou se a criança estava gostando. Você disse que ele estava falando com a criança.
+Você prometeu abrir só em casa. A casa fica a duas quadras. Os pacotinhos não chegaram.
+Um senhor atrás de você na fila pediu o mesmo. Ninguém se olhou.
+Você pagou em moedas, para parecer menos.
+Você escondeu os pacotinhos dentro do jornal. O jornal de hoje você não leu.
+A banca pôs uma cadeira do lado de fora. Tem três adultos em pé em volta dela, rasgando.
+Você jurou que era o último dinheiro do mês. Era dia sete.
+O homem da banca soprou os pacotinhos, para dar sorte. Cobrou o mesmo.
+Você escolheu pelo peso, de olhos fechados. A fila respeitou.
+Você abriu um por um na fila do banco. Chamaram a sua senha duas vezes.
+Você disse que era presente. Perguntaram para quem, e você disse o seu nome.
+Você desceu para levar o lixo. Voltou com quatro pacotinhos e o lixo.
 A moça da banca já separa o seu troco.
 Você foi comprar pão. Voltou sem o pão.
 Você disse que era para uma criança. A moça da banca concordou devagar.
 Abriu na calçada mesmo, encostad{o} no poste.
 O homem da banca perguntou quantos. Você disse um e mostrou três dedos.
 Você rasgou o pacote com o dente, como um profissional.`);
+// a partir do terceiro álbum, a banca já conhece você
+T.COMPRAV = L(`
+“De novo você?”, disse o homem da banca. Ele falou igual na Copa passada.
+A banca já tinha separado quatro. Só faltava você chegar.
+A banca mudou de dono. No balcão ficou um bilhete: “essa pessoa compra de quatro em quatro”.
+Quem atende agora é a filha do dono. “O meu pai falava de você”, ela disse, já pegando os pacotinhos.
+Você disse que nesta Copa ia só olhar. A banca inteira riu, até quem estava lendo.
+Reformaram a banca. O seu lugar no balcão continua gasto.`);
+T.ABRE = L(`
+Cheiro de tinta nova. Esse você já conhece.
+A capa mudou. O barulho é o mesmo.
+Você lavou as mãos antes. Desta vez, as duas.
+Vinte e quatro quadrados vazios. De novo.
+Dizem que nesta Copa o papel é melhor. Dizem isso em toda Copa.
+Você prometeu que o da Copa passada era o último. O da Copa passada está ouvindo.`);
 T.CAIXA = 'Você mandou comprar a caixa fechada. Foram 80 pacotinhos numa noite, a sala coberta de papel, e o álbum inteiro colado antes da meia-noite. Quase inteiro. Falta uma.';
 
 // quem troca com você. c: quantas repetidas pede · v: quantas dá · jeito: 'torto' = já vem colada no álbum, torta
 T.TROCA = {
   primo: { c: 5, v: 1, a: ['{N} não troca por menos de cinco. Já ofereceram uma bicicleta.', '{N} espalhou as {dele|dela} no chão, em ordem, e pediu para ninguém respirar em cima.', '{N} diz que a oferta é boa e pede mais duas.'],
-    d: ['Foram cinco por uma. {N} contou duas vezes, molhando o dedo.', 'Fechado com aperto de mão. {N} limpou a mão na calça, antes e depois.', '{N} aceitou e perguntou se você queria recibo.'] },
+    d: ['Foram cinco por uma. {N} contou duas vezes, molhando o dedo.', 'Fechado com aperto de mão. {N} limpou a mão na calça, antes e depois.', '{N} aceitou e perguntou se você queria recibo.', 'Cinco por uma, com testemunha. A testemunha ficou com uma, de comissão.'] },
   avo: { c: 0, v: 3, torto: 1, a: ['{N} achou as suas figurinhas em cima da mesa e quer ajudar.', '{N} pôs os óculos e pediu a cola.', '{N} tem três pacotinhos no bolso do casaco e uma ideia.'],
-    d: ['{N} não entendeu a parte de trocar. Colou três direto no seu álbum, todas tortas. Uma ficou de cabeça para baixo, e é a que você mais gosta.', '{N} usou cola de sapateiro. Estão tortas, uma está de ponta-cabeça, e vão durar mais que o álbum.', '{N} colou três do jeito {dele|dela} e beijou cada uma. Uma está de cabeça para baixo. Ninguém vai mexer.'] },
+    d: ['{N} não entendeu a parte de trocar. Colou três direto no seu álbum, todas tortas. Uma ficou de cabeça para baixo, e é a que você mais gosta.', '{N} usou cola de sapateiro. Estão tortas, uma está de ponta-cabeça, e vão durar mais que o álbum.', '{N} colou três do jeito {dele|dela} e beijou cada uma. Uma está de cabeça para baixo. Ninguém vai mexer.', '{N} colou três e escreveu o número de novo por cima, à caneta, porque achou o impresso pequeno. Estão tortas e muito bem numeradas.', '{N} deu cinquenta centavos e três figurinhas, tudo embrulhado no mesmo lenço. Colou sem abrir os óculos.'] },
   pais: { c: 2, v: 1, a: ['{N} pode levar as suas repetidas para o trabalho.', '{N} diz que tem um colega com pasta, planilha e tudo.', '{N} conhece alguém que conhece alguém.'],
-    d: ['{N} voltou do trabalho com uma nova e uma inimizade na contabilidade.', '{N} trocou na fila do banco. A fila andou e ninguém viu.', '{N} trocou com um homem de crachá, que ficou emocionado.'] },
+    d: ['{N} voltou do trabalho com uma nova e uma inimizade na contabilidade.', '{N} trocou na fila do banco. A fila andou e ninguém viu.', '{N} trocou com um homem de crachá, que ficou emocionado.', '{N} trocou com o porteiro da firma. Agora os dois almoçam no mesmo horário.', '{N} trouxe a figurinha dentro do crachá, para não amassar.'] },
   amigo: { c: 1, v: 1, a: ['{N} troca uma por uma, sem conversa.', '{N} só tem uma que você não tem, e sabe disso.', '{N} quer a sua mais amassada. Não explicou.'],
-    d: ['Uma por uma, sem conferir. Amizade é isso.', '{N} trocou e, meia hora depois, quis destrocar. Já estava colada.', '{N} levou a repetida e deu um abraço de troco.'] },
+    d: ['Uma por uma, sem conferir. Amizade é isso.', '{N} trocou e, meia hora depois, quis destrocar. Já estava colada.', '{N} levou a repetida e deu um abraço de troco.', '{N} disse que essa valia por duas. Você disse que a amizade também. Ficou uma por uma.', 'Trocaram no portão, de longe, como dois espiões. A rua inteira viu.'] },
   firma: { c: 3, v: 1, a: ['{N} abriu a gaveta do escritório. Não tem um documento ali.', '{N} marcou uma reunião de trinta minutos com você. Assunto: “repetidas”.', '{N} troca no café, de pé, olhando para os lados.'],
-    d: ['Três por uma. {N} pôs na planilha e congelou a primeira linha.', 'Negócio fechado na copa, do lado do café. A ata não registra.', '{N} disse que é para o filho. {N} não tem filho.'] },
+    d: ['Três por uma. {N} pôs na planilha e congelou a primeira linha.', 'Negócio fechado na copa, do lado do café. A ata não registra.', '{N} disse que é para o filho. {N} não tem filho.', 'Três por uma. {N} deu baixa no estoque e pediu para não comentar perto do chefe.'] },
   par: { c: 0, v: 1, a: ['{N} acha que isso é coisa de criança. Tem oito no bolso.', '{N} achou uma no chão do ônibus e guardou para você três dias.', '{N} aceita trocar por uma semana de louça.'],
-    d: ['{N} entregou a figurinha e a condição: a louça é sua até a final.', '{N} colou no espelho do banheiro para você achar de manhã.', '{N} fingiu que não ligava e ficou até você colar.'] },
+    d: ['{N} entregou a figurinha e a condição: a louça é sua até a final.', '{N} colou no espelho do banheiro para você achar de manhã.', '{N} fingiu que não ligava e ficou até você colar.', '{N} pôs a figurinha embaixo do seu prato. Nunca se jantou tão depressa.'] },
   filho: { c: 4, v: 1, a: ['{N} cobra taxa. É da família, mas negócio é negócio.', '{N} pôs as repetidas em fila e chamou você pelo nome completo.', '{N} avisou que o preço sobe depois do lanche.'],
-    d: ['{N} te explicou o valor de mercado de cada uma. Você perdeu quatro e saiu com orgulho.', 'Quatro por uma. {N} guardou as suas num pote com cadeado.', '{N} fez cara de pena e aceitou. Você reconhece a técnica: é sua.'] },
+    d: ['{N} te explicou o valor de mercado de cada uma. Você perdeu quatro e saiu com orgulho.', 'Quatro por uma. {N} guardou as suas num pote com cadeado.', '{N} fez cara de pena e aceitou. Você reconhece a técnica: é sua.', '{N} pediu para você assinar um papel com as regras da troca. Você não leu, e agora a sexta-feira é de {N}.'] },
   banca: { c: 4, v: 1, a: ['Na banca, um homem de pochete guarda as {dele|dela} numa pasta, em ordem de sofrimento.', 'Na praça, sábado de manhã, quarenta adultos trocam figurinha muito sérios.', 'Uma menina de oito anos está atendendo na escada da igreja. Tem senha.'],
-    d: ['Quatro por uma, sem sorriso. Profissional.', 'Fecharam em pé, no meio dos outros. Teve gente que veio olhar.', 'Você saiu com a que queria e com a sensação de ter perdido alguma coisa.'] }
+    d: ['Quatro por uma, sem sorriso. Profissional.', 'Fecharam em pé, no meio dos outros. Teve gente que veio olhar.', 'Você saiu com a que queria e com a sensação de ter perdido alguma coisa.', 'Você esperou a vez atrás de um rapaz com uma mala. Quatro por uma. Ele ainda está lá.', 'Veio dentro de um envelope, com a data. Quatro por uma e um aceno de cabeça.'] }
 };
 // só para quem tem 23
-T.RARA = { a: '{Um homem|Uma mulher} de pochete tem {F}. Abriu a pasta, mostrou e fechou.', ok: 'Nove repetidas em cima do capô de um carro, uma por uma. {F} veio num plástico, dentro de outro plástico. Você não respirou até em casa.', no: 'Quando você voltou com as nove repetidas, a banca tinha fechado. A pochete também.' };
+T.RARA = { a: ['{Um homem|Uma mulher} de pochete tem {F}. Abriu a pasta, mostrou e fechou.', '{Um homem|Uma mulher} de pochete disse o nome de {F} sem mexer a boca.', '{Um homem|Uma mulher} de pochete encostou no poste. O preço está nos dedos: nove.', 'A pochete daquela esquina tem três zíperes. {F} mora no do meio.'], ok: ['Nove repetidas em cima do capô de um carro, uma por uma. {F} veio num plástico, dentro de outro plástico. Você não respirou até em casa.', 'A pochete abriu com barulho de cofre. Foram nove repetidas, e {F} veio. Ninguém se despediu.', 'Contaram as nove duas vezes, embaixo de uma árvore. {F} mudou de mão, e você voltou pelo caminho mais longo, para ninguém seguir.', '{F} estava num envelope com data, hora e temperatura. Você assinou um recibo de nove repetidas.'], no: ['Quando você voltou com as nove repetidas, a banca tinha fechado. A pochete também.', 'Alguém ofereceu dez. Você chegou com as nove a tempo de ouvir o zíper.', 'Choveu dez minutos. A pochete sumiu, e você ficou na calçada com nove repetidas molhadas.', 'A pochete olhou as suas nove, uma por uma, e devolveu. Tinha uma com a ponta dobrada.'] };
 
 T.BAFO = [
-  ['Ninguém virou nada, e a sua mão ficou vermelha até a saída. {N} disse que foi vento e guardou {q} das suas.', '{N} bateu uma vez e virou {q} das suas. Você bateu quatorze. O monte nem olhou.', 'Você bateu com força. A mesa sentiu. As figurinhas, não. Foram {q} embora.'],
-  ['Deu briga boa. Você saiu com três e uma história.', 'Você virou umas, {N} virou outras, e tocou o sinal. Os dois juram que estavam na frente.', 'Mão em concha, joelho no chão. Você ganhou três e perdeu a pressa.'],
-  ['Você virou o monte. {N} pediu para ver a sua mão, dos dois lados.', 'Juntou gente em volta. Você bateu como quem fecha uma mala, e virou quase tudo.', '{N} soprou, rezou e trocou de lado. Não adiantou. Hoje a mão era sua.']
+  ['Ninguém virou nada, e a sua mão ficou vermelha até a saída. {N} disse que foi vento e guardou {q} das suas.', '{N} bateu uma vez e virou {q} das suas. Você bateu quatorze. O monte nem olhou.', 'Você bateu com força. A mesa sentiu. As figurinhas, não. Foram {q} embora.', '{N} molhou a palma da mão na garrafinha. Não é contra a regra, porque ninguém escreveu a regra. Foram {q} embora.', 'Você virou a mesa, o copo e um guardanapo. {N} virou {q} das suas.', '{N} pediu para você olhar um passarinho. Foram {q} embora. Tinha mesmo um passarinho.'],
+  ['Deu briga boa. Você saiu com três e uma história.', 'Você virou umas, {N} virou outras, e tocou o sinal. Os dois juram que estavam na frente.', 'Mão em concha, joelho no chão. Você ganhou três e perdeu a pressa.', 'Ninguém ganhou, ninguém perdeu, e juntou fila para jogar. Você saiu com três.', '{N} pediu tempo para alongar os dedos. Voltou pior. Três para você.', 'Discutiram a regra por dez minutos e jogaram por dois. Você levou três.'],
+  ['Você virou o monte. {N} pediu para ver a sua mão, dos dois lados.', 'Juntou gente em volta. Você bateu como quem fecha uma mala, e virou quase tudo.', '{N} soprou, rezou e trocou de lado. Não adiantou. Hoje a mão era sua.', 'Virou tudo de uma vez, com um vento que não estava ali. {N} procurou a janela.', '{N} disse que a próxima valia o dobro, depois o triplo. Você levou tudo e uma carona.', 'Você bateu sem olhar, conversando com outra pessoa. {N} ainda não perdoou a parte da conversa.']
 ];
-T.BAFOA = 'Você e {N} resolveram no par ou ímpar. Saíram duas repetidas e uma nova.';
+T.BAFOA = ['Você e {N} resolveram no par ou ímpar. Saíram duas repetidas e uma nova.', 'Você e {N} tiraram na moeda. Na primeira, ela caiu em pé. Saíram duas repetidas e uma nova.', '{N} propôs pedra, papel e tesoura. Foram onze empates. Saíram duas repetidas e uma nova.'];
 T.FULL = L(`
+Você pôs o álbum na estante, de frente, e passou a semana passando na frente da estante.
+Você ficou com a cola na mão e sem ter o que colar. Colou o polegar.
+Você ligou para contar. Do outro lado perguntaram: “parabéns de quê?”
+No dia seguinte você foi até a banca por costume e voltou com um jornal.
+Alguém perguntou quanto tinha custado. Você mudou de assunto e mostrou {F}.
 Você fechou, abriu de novo e conferiu. Continuava completo.
 Você saiu para contar para alguém, e qualquer pessoa servia.
 A última entrou sem bolha. Fez um segundo de silêncio. Depois você gritou.
@@ -388,6 +428,9 @@ Você passou a mão na página inteira, devagar, e lembrou de respirar.
 {F}, depois de tanto tempo, coube certinho no quadrado.
 Você mostrou para a visita, para o carteiro e para um gato.`);
 T.FULLI = L(`
+O vizinho perguntou em que posição você joga. Você mostrou a página.
+As outras vão descolar um dia. A sua levou meio tubo.
+Daqui a muitos anos, alguém vai procurar esse nome na escalação.
 Não é o que a editora queria, e ficou melhor.
 Ninguém reclamou da convocação.
 De longe, parece oficial. De perto, parece você.
@@ -397,6 +440,9 @@ Quem abre o álbum ri na página 1 e fecha com cuidado.`);
 // ANOS DEPOIS
 // ======================================================================
 T.ACHA = L(`
+📒 Você foi trocar uma lâmpada e achou o álbum da Copa de {y} em cima do guarda-roupa. A lâmpada ficou para amanhã. Você leu perto da janela.
+📒 O álbum da Copa de {y} estava servindo de calço para uma mesa. Você tirou. A mesa balança, e ninguém reclamou.
+📒 De dentro do álbum da Copa de {y} caiu um papel dobrado, com uma lista: “faltam 7, 12 e 19”. A letra era sua. Ainda faltam.
 📒 Numa arrumação, caiu do armário o seu álbum da Copa de {y}. Você ia guardar em dois minutos. Escureceu.
 📒 O álbum da Copa de {y} apareceu dentro de uma mala. Você sabia de cor três nomes e nenhum preço de lá para cá.
 📒 Atrás das panelas, embrulhado em jornal: o álbum da Copa de {y}. Alguém achou que era valioso. Era você.
@@ -422,11 +468,11 @@ T.FEIRA = 'Você procurou o nome {dele|dela} na lista, só para conferir.';
 // ======================================================================
 T.RES = {
   c: ['🏆 O BRASIL É CAMPEÃO DA COPA!', '🏆 O BRASIL É CAMPEÃO DA COPA, com gol de {H}!', '🏆 O BRASIL É CAMPEÃO DA COPA! A final foi {SEDE}, contra {oOP}.', '🏆 O BRASIL É CAMPEÃO DA COPA! {H} bateu o último pênalti.', '🏆 O BRASIL É CAMPEÃO DA COPA, de virada, contra {oOP}!', '🏆 O BRASIL É CAMPEÃO DA COPA! {H} levantou a taça e quase derrubou.'],
-  v: ['A Seleção caiu na final da Copa, para {oOP}.', 'O Brasil perdeu nos pênaltis na Copa, na final, para {oOP}.', 'Vice. A Seleção caiu na final da Copa, com gol de canela {dOP}.'],
-  s: ['A Seleção caiu na semifinal da Copa, para {oOP}.', 'O Brasil perdeu nos pênaltis na Copa, na semifinal. {H} bateu para fora.', 'A Seleção caiu na semifinal da Copa {SEDE}, aos 48 do segundo tempo.', 'A Seleção caiu na semifinal da Copa, para {oOP}, com {H} mancando.'],
-  q: ['A Seleção caiu nas quartas da Copa, para {oOP}.', 'O Brasil perdeu nos pênaltis na Copa, nas quartas, para {oOP}.', 'A Seleção caiu nas quartas da Copa, com gol no último minuto.', 'Quartas de final da Copa: a Seleção caiu, e só {H} parou para falar com o microfone.', 'A Seleção caiu nas quartas da Copa {SEDE}, num jogo que já estava ganho.', 'O Brasil perdeu nos pênaltis na Copa, nas quartas. {H} acertou a placa de publicidade.'],
-  o: ['A Seleção caiu nas oitavas da Copa, para {oOP}.', 'A Seleção caiu nas oitavas da Copa {SEDE}. Fizeram a mala em dez minutos.', 'O Brasil perdeu nos pênaltis na Copa, nas oitavas, para {oOP}.', 'A Seleção caiu nas oitavas da Copa, com dois a menos e um gol impedido.'],
-  g: ['A Seleção caiu na primeira fase da Copa.', 'A Seleção caiu na primeira fase da Copa {SEDE}. A mala ainda estava fechada.', 'A Seleção caiu na primeira fase da Copa, empatando tudo o que era possível empatar.']
+  v: ['A Seleção caiu na final da Copa, para {oOP}.', 'O Brasil perdeu nos pênaltis na Copa, na final, para {oOP}.', 'Vice. A Seleção caiu na final da Copa, com gol de canela {dOP}.', 'A Seleção caiu na final da Copa. {H} ficou no gramado até apagarem a luz.', 'A Seleção caiu na final da Copa, para {oOP}, na prorrogação, com o país inteiro em pé na sala.'],
+  s: ['A Seleção caiu na semifinal da Copa, para {oOP}.', 'O Brasil perdeu nos pênaltis na Copa, na semifinal. {H} bateu para fora.', 'A Seleção caiu na semifinal da Copa {SEDE}, aos 48 do segundo tempo.', 'A Seleção caiu na semifinal da Copa, para {oOP}, com {H} mancando.', 'A Seleção caiu na semifinal da Copa. A bola bateu nas duas traves e saiu para pensar.', 'O Brasil perdeu nos pênaltis na Copa, na semifinal, para {oOP}. O goleiro acertou todos os cantos, com um segundo de atraso.'],
+  q: ['A Seleção caiu nas quartas da Copa, para {oOP}.', 'O Brasil perdeu nos pênaltis na Copa, nas quartas, para {oOP}.', 'A Seleção caiu nas quartas da Copa, com gol no último minuto.', 'Quartas de final da Copa: a Seleção caiu, e só {H} parou para falar com o microfone.', 'A Seleção caiu nas quartas da Copa {SEDE}, num jogo que já estava ganho.', 'O Brasil perdeu nos pênaltis na Copa, nas quartas. {H} acertou a placa de publicidade.', 'A Seleção caiu nas quartas da Copa, para {oOP}, com gol contra. O autor pediu para não ser citado.', 'A Seleção caiu nas quartas da Copa. O juiz viu o lance onze vezes, uma por jogador.', 'A Seleção caiu nas quartas da Copa {SEDE}. O avião da volta já estava com o motor ligado.'],
+  o: ['A Seleção caiu nas oitavas da Copa, para {oOP}.', 'A Seleção caiu nas oitavas da Copa {SEDE}. Fizeram a mala em dez minutos.', 'O Brasil perdeu nos pênaltis na Copa, nas oitavas, para {oOP}.', 'A Seleção caiu nas oitavas da Copa, com dois a menos e um gol impedido.', 'A Seleção caiu nas oitavas da Copa. O técnico disse que o importante foi o segundo jogo.', 'A Seleção caiu nas oitavas da Copa, para {oOP}, que ninguém tinha treinado para enfrentar.'],
+  g: ['A Seleção caiu na primeira fase da Copa.', 'A Seleção caiu na primeira fase da Copa {SEDE}. A mala ainda estava fechada.', 'A Seleção caiu na primeira fase da Copa, empatando tudo o que era possível empatar.', 'A Seleção caiu na primeira fase da Copa, e {H} pediu desculpa em três idiomas.', 'A Seleção caiu na primeira fase da Copa. Fizeram a conta do saldo de gols até na padaria.']
 };
 T.RESX = {
   c: ['🏆 A {SEL} É CAMPEÃ DA COPA!', '🏆 A TAÇA É DA {SEL}! A final da Copa foi {SEDE}.', '🏆 A {SEL} GANHOU A COPA, com gol de {H}!', '🏆 A {SEL} É CAMPEÃ DA COPA, de virada, contra {oOP}!', '🏆 A {SEL} GANHOU A COPA! {H} levantou a taça e quase derrubou.'],
@@ -456,7 +502,7 @@ ac Você tinha prometido parar de tomar café se desse título. Faz dois dias. J
 a* Na fila do banco, alguém gritou gol. O vigia, a gerente e dois clientes se abraçaram. Depois, cada um voltou para a sua senha.
 a* A entrega do almoço chegou aos 43 do segundo tempo. O entregador entrou, sentou, e vocês dividiram a marmita.
 ad Você apagou a luz da sala, como se o time fosse ver e ficar com vergonha.
-ac Já era tarde e ainda buzinavam. Uma hora, você reconheceu a buzina. Era o seu carro, com a sua família dentro.
+ac Já era tarde e ainda buzinavam. Uma hora, você reconheceu a buzina. Era a sua família, num carro que ninguém lembra de quem era.
 v* Você acertou placar atrás de placar. Perguntaram o segredo. Você respondeu “idade”, e mudaram de assunto.
 vd Vieram te consolar em fila. Você já tinha treinado em outras Copas e deu bala para todos.
 v* Na hora dos pênaltis, todo mundo segurou na sua mão. Você não sabe se foi carinho ou superstição. Serviu.

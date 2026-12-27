@@ -111,7 +111,7 @@ const dor = (G, s, a) => {
     const l = leva();
     paga(P(250));
     s.cn += B.chance(0.25) ? 1 : 0;
-    return B.log(fp('dorkid', [
+    return B.log(royal() ? fp('dorry', ['Dor de dente no meio da noite. Acordaram o dentista da Casa Real, a babá e dois guardas. Uma obturação depois, você quis saber se o dente também tinha título.', 'Você apareceu de bochecha inchada na foto oficial. O dentista da Casa Real resolveu em meia hora. A foto já tinha virado selo.', 'Um dente doeu durante o hino. Você chorou, e o povo achou bonito. O dentista da Casa Real tratou a cárie antes do banquete.']) : fp('dorkid', [
       `Dor de dente no meio da noite. ${levou(l, 'ao dentista')} logo cedo; uma obturação depois, você voltou a comer bala. Escondido.`,
       `Bochecha inchada e choro de dente. ${levou(l, 'ao posto')}, e a dentista tratou a cárie com direito a sermão e desenho de bactéria.`,
       `Um dente doeu tanto que você não quis nem sorvete. ${levou(l, 'ao dentista')}, e você saiu de lá com uma obturação e a promessa solene de escovar antes de dormir.`
@@ -151,7 +151,9 @@ const visitaKid = (G, s, a) => {
   const recAp = s.tt && s.ap == null && a >= 10 && a <= 15 && !s.apR;
   if (recAp) s.apR = y;
   let t = '';
-  if (n) t = fp('kidcar', [
+  if (royal()) t = n ? fp('kidryc', [`O dentista da Casa Real achou ${nCar(n)}. A notícia chegou à cozinha antes de você, e o doce sumiu do palácio por um mês.`, `${cap(nCar(n))}. O dentista da Casa Real pedia licença antes de cada cutucada. Você negou duas.`, `Dentista no palácio: ${nCar(n)}. Você mordeu o dedo dele, sem querer, e ele agradeceu a honra.`])
+    : recAp || B.chance(0.3) ? fp('kidryo', ['O dentista da Casa Real não achou nenhuma cárie e se curvou para os seus dentes.', 'Nenhuma cárie. No relatório, o dentista da Casa Real escreveu “tesouro sem alterações”.', 'Zero cárie na consulta do palácio. Você condecorou o dentista com um adesivo. Ele usa até hoje, do lado de dentro do paletó.']) : '';
+  else if (n) t = fp('kidcar', [
     `${cap(nCar(n))}. O dentista contou uma piada com a mão dentro da sua boca e esperou a risada.`,
     `Dentista: ${nCar(n)}. Você apertou o braço da cadeira com tanta força que o dentista elogiou a mão.`,
     `O dentista perguntou se você comia muito doce. Tinha um pirulito no seu bolso. ${cap(nCar(n))}.`,
@@ -216,6 +218,7 @@ const dentes = (G, s, a) => {
   // velhice sem prótese: o posto (ou a família) resolve
   if (a >= 65 && s.dp >= 12 && !s.pr && !preso && !longe && B.chance(0.12)) {
     s.pr = 'dentadura';
+    if (royal()) { s.pr = 'implante'; return B.log('Faltavam tantos dentes que o dentista da Casa Real pôs implantes. No brinde seguinte, você mordeu a taça só para ouvir o barulho.'); }
     if (B.rico(G)) { s.pr = 'implante'; const c = P(60000); B.money(-c); return B.log(`Faltavam tantos dentes que você pôs implantes, por ${R$(c)}. O dentista mostrou o espelho, e você mordeu uma maçã só para ouvir o barulho.`); }
     B.log(fora() ? 'Faltavam tantos dentes que a família se juntou e te deu uma dentadura nova. Os primeiros dias foram de sopa e de assobio involuntário a cada "s".'
       : 'Pelo SUS, você ganhou uma dentadura feita sob medida. Os primeiros dias foram de sopa e de assobio involuntário a cada "s".');
@@ -345,7 +348,7 @@ const cedoTxt = id => (id === 'cancer'
 const fila = (G, s) => {
   const q = s.fq; if (!q || G.year < q.y) return;
   s.fq = null;
-  if (G.prison || B.away() || (q.br && fora())) return;
+  if (G.prison || B.away() || royal() || (q.br && fora())) return;
   const f = FAZ[q.k]; if (!f) return;
   const r = f(G, s, q.v || 'sus', true);
   if (r && r.t) B.log(`${fp('filaok', q.br ? ['A vaga do SUS saiu, depois de meses na fila.', 'Chegou o dia marcado no posto.', 'O SUS ligou: a vaga tinha saído.'] : ['A consulta marcada na rede pública finalmente chegou.'])} ${r.t}`, r.c || '');

@@ -917,7 +917,7 @@ const ok = t => ({ t, c: 'good' });
 const bad = t => ({ t, c: 'bad' });
 // menor de idade: contrato, processo e visita de estranho passam pelos adultos
 const menor = () => B.age() < 18;
-const pais = () => (B.parents().some(p => !p.away) ? 'seus pais' : 'seus responsáveis');
+const pais = () => (B.parents().filter(p => !p.away).length > 1 ? B.seusPais() : 'seus responsáveis');
 
 B.ev({
   id: 'tb_hater', min: 12, p: 0.06, cond: has(500),
@@ -950,7 +950,7 @@ B.ev({
   icon: '🏠', dx: 'Fã na porta de casa', title: 'Visita inesperada',
   text: (G, c) => `${c.g === 'f' ? 'Uma fã' : 'Um fã'} descobriu seu endereço pelo reflexo de uma janela num vídeo e apareceu no seu portão com um cartaz: "${B.me().first.toUpperCase()}, ME NOTA!"`,
   choices: [
-    { t: 'Tirar foto e dar autógrafo', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', 4); const g = sub(pct(0, 0.01) + B.rand(20, 200)); return ok(`${c.g === 'f' ? 'Ela' : 'Ele'} chorou, você se emocionou e o porteiro tirou a foto. Virou notícia fofa. ${ins(g)}.`); } },
+    { t: 'Tirar foto e dar autógrafo', fx: (G, c) => { B.stat('karma', 3); B.stat('hap', 4); const g = sub(pct(0, 0.01) + B.rand(20, 200)); return ok(`${c.g === 'f' ? 'Ela' : 'Ele'} chorou, você se emocionou e o carteiro tirou a foto. Virou notícia fofa. ${ins(g)}.`); } },
     { t: 'Convidar pra um café', cond: () => !menor(), fx: (G, c) => { if (B.chance(0.7)) { B.stat('hap', 4); return ok(`Foi um amor de pessoa e saiu falando bem de você pela internet inteira.`); } B.stat('hap', -3); return `${c.g === 'f' ? 'Ela' : 'Ele'} ficou 7 horas e só foi embora quando o vizinho ligou a mangueira "sem querer".`; } },
     { t: () => `Chamar ${pais()}`, cond: () => menor(), fx: (G, c) => { B.stat('hap', 2); return `${B.cap(pais())} desceram, agradeceram o carinho, tiraram uma foto e explicaram com toda a educação que endereço é coisa privada. ${c.g === 'f' ? 'A fã' : 'O fã'} pediu desculpas e foi embora com um autógrafo.`; } },
     { t: 'Fingir que não tem ninguém', fx: () => { B.stat('hap', -2); return 'A pessoa esperou até a noite e deixou uma carta de 12 páginas e um bolo de pote. O bolo estava ótimo.'; } },
@@ -1014,7 +1014,7 @@ B.ev({
   icon: '🙋', title: 'Encontro de fãs',
   text: (G, c) => `Você marcou um encontro de fãs ${c.where}. Agora é torcer pra aparecer alguém.`,
   choices: [
-    { t: 'Ir com tudo (camiseta, brindes, discurso)', sub: 'Custa uma graninha', fx: () => { B.money(-B.price(2000)); const n = Math.max(2, Math.round(TT().subs * B.randf(0.0005, 0.004))); if (n < 12) { B.stat('hap', -3); return `Apareceram ${n} pessoas. Uma era sua tia; outra estava esperando o ônibus.`; } const g = sub(pct(0.01, 0.04)); B.stat('hap', 8); if (n >= 1000) B.memory(`Reuniu ${B.num(n)} fãs num encontro`, '🙋'); return ok(`Apareceram ${B.num(n)} fãs! Você autografou até gesso de braço quebrado. ${ins(g)}.`); } },
+    { t: 'Ir com tudo (camiseta, brindes, discurso)', sub: 'Custa uma graninha', cond: () => B.cash() >= B.price(2000), fx: () => { B.money(-B.price(2000)); const n = Math.max(2, Math.round(TT().subs * B.randf(0.0005, 0.004))); if (n < 12) { B.stat('hap', -3); return `Apareceram ${n} pessoas. Uma era sua tia; outra estava esperando o ônibus.`; } const g = sub(pct(0.01, 0.04)); B.stat('hap', 8); if (n >= 1000) B.memory(`Reuniu ${B.num(n)} fãs num encontro`, '🙋'); return ok(`Apareceram ${B.num(n)} fãs! Você autografou até gesso de braço quebrado. ${ins(g)}.`); } },
     { t: 'Fazer simples, só abraços', fx: () => { const n = Math.max(2, Math.round(TT().subs * B.randf(0.0003, 0.003))); B.stat('hap', n >= 12 ? 6 : -2); return n >= 12 ? ok(`Apareceram ${B.num(n)} fãs e você abraçou cada um. Seu braço ainda dói, seu coração também (de alegria).`) : `Apareceram ${n} pessoas. Vocês tomaram um sorvete e foi ótimo mesmo assim.`; } },
     { t: 'Desmarcar de última hora', fx: () => { const l = sub(-pct(0.005, 0.015)); B.stat('hap', -2); return bad(`Você desmarcou num story chorando. Metade entendeu; a outra metade fez montagem. ${ins(l)}.`); } }
   ]
@@ -1096,7 +1096,7 @@ B.ev({
 B.ev({
   id: 'tb_recebidos', min: 12, p: 0.05, once: false, cond: has(10000),
   icon: '📦', title: 'Recebidos',
-  fx: () => { B.stat('hap', 2); return `Chegou uma caixa de recebidos com ${P(['40 garrafas de molho de pimenta', 'um travesseiro com a sua cara', 'uma air fryer e um cupom de 5% de desconto', 'um kit de skincare para cachorros', 'meia tonelada de paçoca'])}. ${P(['Você vai abrir num vídeo, claro.', 'Sua casa virou depósito.', 'O porteiro ficou com metade.'])}`; }
+  fx: () => { B.stat('hap', 2); return `Chegou uma caixa de recebidos com ${P(['40 garrafas de molho de pimenta', 'um travesseiro com a sua cara', 'uma air fryer e um cupom de 5% de desconto', 'um kit de skincare para cachorros', 'meia tonelada de paçoca'])}. ${P(['Você vai abrir num vídeo, claro.', 'Sua casa virou depósito.', 'O carteiro ficou com metade.'])}`; }
 });
 
 B.ev({
@@ -1120,7 +1120,7 @@ B.ev({
 B.ev({
   id: 'tb_burnout', min: 12, p: 0.3, once: false, cond: G => !!G.tube && G.tube.burnout >= 70,
   icon: '🫠', dx: 'Esgotamento no canal', title: 'Esgotamento criativo',
-  text: 'Você chorou editando vídeo às 3h da manhã, ao som de uma música motivacional. A energia criativa acabou.',
+  text: () => B.freshPick('tb_burn', ['Você chorou editando vídeo às 3h da manhã, ao som de uma música motivacional. A energia criativa acabou.', 'Você abriu o programa de edição e ficou quarenta minutos olhando para o cursor. O cursor piscava. Você também.', 'Você pediu uma ideia de vídeo em casa. Sugeriram descansar. Você filmou a sugestão e não teve forças para editar.']),
   choices: [
     { t: 'Anunciar uma pausa', fx: () => { const t = TT(); t.burnout = B.clamp(t.burnout - 50); const l = sub(-pct(0.03, 0.06)); B.stat('hap', 6); return ok(`Você postou "precisamos conversar" e tirou um tempo. Sua cabeça agradece (${ins(l)}).`); } },
     { t: 'Contratar alguém pra editar', cond: G => !G.tube.editor, fx: () => { const t = TT(), cost = B.price(EDITOR_COST); if (!B.pay(cost)) { B.stat('hap', -4); return bad('Você não tinha dinheiro pra um editor. Seguiu editando e sofrendo.'); } t.editor = true; t.burnout = B.clamp(t.burnout - 20); return ok(`Você contratou um editor (${B.fmt(cost)}/ano). Agora você só grava — e surta bem menos.`); } },

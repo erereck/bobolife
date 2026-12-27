@@ -25,7 +25,7 @@ const casa=G=>seguro(()=>B.sys.comodo._t.morando(G),[]).filter(p=>p.age>=8),vizi
 const ajuda=G=>{if(longe(G)){const l=perto(['conjuge','mae','pai','irmao','filho'],p=>p.age>=14);return l.length?rot(l[0]):vizinha(G);}const l=G.me.age<18?paisDe(G).concat(casa(G)):casa(G);return l.length?rot(l[hash(G.year+l[0].id)%l.length]):'';};
 const paisDe=G=>perto(['mae','pai'],p=>!B.outraCasa(p));
 // O ANO
-const nasce=J.nasce=(G,e,og)=>{const s=G.fj={e,sd:B.rand(1,99999),y:G.year,r:'..',k:{},ct:[],v:[ESP[e].v,0],h:62,lu:'c',og:og||'loja',mu:(G.fj&&G.fj.mu)||[],u:G.year};if(G.fj&&G.fj.cv)s.cv=1;return s;};
+const nasce=J.nasce=(G,e,og)=>{const s=G.fj={e,sd:B.rand(1,99999),y:G.year,r:'..',k:{},ct:[],v:[ESP[e].v,0],h:62,lu:'c',og:og||'loja',mu:(G.fj&&G.fj.mu)||[],u:G.year};if(G.fj&&G.fj.cv)s.cv=1;if(B.fresco)s.l2=B.fresco('fj_l2',[1,2,3]);return s;};
 const poe=(s,g,v)=>{const i=s.r.length-2;s.r=s.r.slice(0,i)+(g||s.r[i])+(v||s.r[i+1]);};
 const muda=(s,d)=>{s.h=B.clamp(Math.round(s.h+d));};
 const morre=(G,s)=>{
@@ -33,7 +33,7 @@ const morre=(G,s)=>{
   if(n>=15)B.memory(loc(`Enterrou no balde ${s.n?s.n+', ':''}${um(s)} de ${B.anos(n)}`),'🪣');
   if(n>=8||en)B.log(loc('🪣 '+t),en?'bad':'');else B.cor({k:'fj_fim',p:1,fn:()=>loc('🪣 '+t)});
 };
-J.obito=(G,s)=>{const n=N(s),t=X.MORTE[s.e]({a:B.anos(n),antes:s.pf?0:E(s).fr-n});return s.n?t.replace(new RegExp('^(.*?)([OoAa]) '+E(s).n),(m,a)=>a+s.n):t;};
+J.obito=(G,s)=>{const n=N(s),t=X.MORTE[s.e]({sd:s.sd,a:B.anos(n),antes:s.pf?0:E(s).fr-n});return s.n?t.replace(new RegExp('^(.*?)([OoAa]) '+E(s).n),(m,a)=>a+s.n):t;};
 const fecha=(G,s)=>{ // o ano que passou sem você: alguém regou?
   const i=N(s)-1,g=s.r[i*2];let uv=0;for(let j=0;j<=i;j++)if(s.r[j*2]==='v')uv=j;
   if(g==='.'){const q=s.lu==='p'?rot(paisDe(G)[0]):ajuda(G);if(q&&B.chance(s.lu==='p'?0.85:G.me.age<13?0.75:longe(G)?0.6:0.5)){poe(s,'o');if(!s.k[i])s.k[i]=q;muda(s,5);}else if(!q&&B.rico(G)&&!longe(G)&&B.chance(0.6)){poe(s,'o');s.k[i]=s.k[i]||'o jardineiro|o jardineiro';muda(s,5);}else muda(s,-E(s).re*(s.e==='feijao'&&i<4?1.5:1));}
@@ -68,13 +68,13 @@ const momento=(G,s,i)=>{ // o que você (ou quem era dono) viveu naquele ano, co
 };
 const linha=J.linha=(G,s,i)=>{
   const g=s.r[i*2],v=s.r[i*2+1],y=s.y+i,h=donoEm(s,i),q=String((s.k||{})[i]||'').split('|')[0],c={a:i+1,o:h?(h.g==='f'?'a':'o'):B.o()};for(const k in CHAVE){c[k]=q||CHAVE[k];c[k.toUpperCase()]=cap(c[k]);}
-  const vez=(cod,L,um)=>{let k=0;for(let j=0;j<i;j++)if(s.r[j*2+(um?1:0)]===cod)k++;if(um&&k>=L.length)return'';const t=L[(k+hash(s.sd+cod))%L.length];return typeof t==='function'?t(c):t;};let t=''; // o que se repete muito dá a vez ao gesto do ano
+  const vez=(cod,L,um)=>{let k=0;for(let j=0;j<i;j++)if(s.r[j*2+(um?1:0)]===cod)k++;if(um&&k>=L.length)return'';if(s.l2&&!um&&X.ANO2[cod])L=L.concat(X.ANO2[cod]);const t=L[(k+(s.l2?s.l2*Math.ceil(L.length/3):hash(s.sd+cod)))%L.length];return typeof t==='function'?t(c):t;};let t=''; // o que se repete muito dá a vez ao gesto do ano
   const mo=momento(G,s,i),par=mo&&X.PAR.find(p=>p[0].test(mo));
-  if(!i&&v==='.')t=!/esc|avo|casa/.test(s.og)?E(s).ch:'Chegou num copinho, com o caroço ainda na testa.';else if(v==='i')t=X.PRIMEIRA[s.e](c);else if(v==='f')t=vez('f',X.FLOR[s.e],1);else if((v==='.'||v==='l')&&par){const L=par['rsv'.includes(g)?1:2];t=L[hash(s.sd+y+'p')%L.length];}else if(v==='l'&&'rs'.includes(g))t=X.LUTOBOM[hash(s.sd+y)%2];else if(v!=='.')t=vez(v,X.ANO[v],!'uhm'.includes(v));
+  if(!i&&v==='.')t=!/esc|avo|casa/.test(s.og)?E(s).ch:'Chegou num copinho, com o caroço ainda na testa.';else if(v==='i')t=X.PRIMEIRA[s.e](c);else if(v==='f')t=vez('f',X.FLOR[s.e],1);else if((v==='.'||v==='l')&&par){let L=par['rsv'.includes(g)?1:2];if(s.l2&&L===X.PAR[0][2])L=L.concat(X.LUTO2);t=L[hash(s.sd+y+'p')%L.length];}else if(v==='l'&&'rs'.includes(g))t=X.LUTOBOM[hash(s.sd+y)%2];else if(v!=='.')t=vez(v,X.ANO[v],!'uhm'.includes(v));
   if(!t){const gs=s.r.slice(0,i*2+2).replace(/(.)./g,'$1'),z=/\.*$/.exec(gs)[0].length;t=z===5||z===10||z===20||((z===2||z===3)&&gs.indexOf('.'.repeat(z))===i+1-z)?X.SEQ(z):vez(g,X.ANO[g]||X.ANO.r);}
   if(h)t=t.replace(/(^|[^\p{L}])[Vv]ocê(?![\p{L}])/gu,(m,a)=>a+h.n);return loc(t);
 };
-const suaVida=(G,s,i)=>{let z=0;const m=momento(G,s,i),h=donoEm(s,i),a=s.y+i-G.birthYear;if(m)return/[.!?”]$/.test(m)?m:m+'.';if(h)return (i+s.sd)%7?'':`${h.n} não contou nada desse ano.`;return a>=6&&a<=11?X.CRIANCA[a%3]:(()=>{for(let j=0;j<i;j++)if(!momento(G,s,j))z++;return X.NADA[z]||'';})();};
+const suaVida=(G,s,i)=>{let z=0;const m=momento(G,s,i),h=donoEm(s,i),a=s.y+i-G.birthYear;if(m)return/[.!?”]$/.test(m)?m:m+'.';if(h)return (i+s.sd)%7?'':`${h.n} não contou nada desse ano.`;return a>=6&&a<=11?X.CRIANCA[a%3]:(()=>{for(let j=0;j<i;j++)if(!momento(G,s,j))z++;const L=s.l2?X.NADA.concat(X.NADA2):X.NADA;return z<(s.l2?3:X.NADA.length)?L[(z+(s.l2||0)*3)%L.length]:'';})();};
 const peso=(G,s,i)=>{const v=s.r[i*2+1],m=momento(G,s,i);return({i:4,l:3,h:4,c:4,d:2.4,g:2.4,q:2,k:2.6,u:2.4,m:1.4,a:2,e:4}[v]||(s.r[i*2]==='.'?0.8:0))+(m?(X.PAR.some(p=>p[0].test(m))?3:1):0)+(i?0:2)+(hash(s.sd+'w'+i)%10)/20;};
 // TELA
 const T=J.T={modo:null,msg:'',vs:null,sel:0};
@@ -199,8 +199,8 @@ const liga=el=>{
 const avoDe=()=>perto('avo')[0];
 B.ev({
   id:'fj_copinho',min:6,max:8,p:0,icon:'🫘',dx:'O feijão no algodão',cond:G=>!tem(G)&&!longe(G),
-  setup:G=>{if(tem(G)||longe(G))return null;const a=avoDe(),es=G.edu&&G.edu.stage==='fund'&&!G.royal&&B.chance(0.8);return es?{m:'esc'}:a?{m:'avo',a}:{m:'casa'};},
-  title:(G,c)=>loc(X.COPO[c.m][0]),text:(G,c)=>{const t=X.COPO[c.m][1];return loc(typeof t==='function'?t({Q:cap(quem(c.a))}):t);},
+  setup:G=>{if(tem(G)||longe(G))return null;const a=avoDe(),es=G.edu&&G.edu.stage==='fund'&&!G.royal&&B.chance(0.8);const m=es?'esc':a?'avo':'casa',z=fresh('co'+m,X.COPO[m].map((q,i)=>i));return a&&!es?{m,a,z}:{m,z};},
+  title:(G,c)=>loc(X.COPO[c.m][c.z||0][0]),text:(G,c)=>{const t=X.COPO[c.m][c.z||0][1];return loc(typeof t==='function'?t({Q:cap(quem(c.a))}):t);},
   choices:[0.74,0.34,0.62].map((ch,i)=>({t:X.COPO.o[i],fx:(G,c)=>{if(B.chance(ch)){const s=nasce(G,'feijao',c.m);if(i===1)poe(s,'r');B.stat('hap',4);return loc({t:fresh('cv',c.m==='esc'?X.COPO.vivo:X.COPO.vivo.slice(0,2)),c:'good'});}B.stat('hap',-1);return loc(fresh('cm',X.COPO.morto));}}))
 });
 const velha=G=>{const s=G.fj;if(!s||!Array.isArray(s.mu))return null;const L=s.mu.filter(m=>G.year-m.y>=15).map(m=>({m,p:G.npcs.find(p=>p.id===m.i)})).filter(z=>z.p&&!(z.p.alive&&z.p.away)&&aqui(z.p));return L.length?L[hash(G.year)%L.length]:null;};
@@ -208,7 +208,7 @@ const cv=(G,z)=>({p:quem(z),P:cap(quem(z)),dp:de(quem(z))});
 B.ev({
   id:'fj_volta',min:22,max:110,p:0,icon:'🪴',dx:'A muda que você deu',cond:G=>!longe(G)&&!!velha(G)&&!G.fj.cv,
   setup:G=>{const z=velha(G);return z&&!longe(G)?{p:z.p,i:G.fj.mu.indexOf(z.m),k:!z.p.alive?'fam':['ex','excon'].includes(z.p.rel)?'ex':'casa'}:null;},
-  title:(G,c)=>X.VOLTA[c.k][0],text:(G,c)=>{const m=G.fj.mu[c.i];return loc(X.VOLTA[c.k][1](Object.assign(cv(G,c.p),{gr:ESP[m.e].gr,y:m.y,sua:viva(G),eu:G.me.first})));},
+  title:(G,c)=>X.VOLTA[c.k][0],text:(G,c)=>{const m=G.fj.mu[c.i],q=X.VOLTA[c.k];return loc(q[1+(m.sd||0)%(q.length-1)](Object.assign(cv(G,c.p),{gr:ESP[m.e].gr,y:m.y,sua:viva(G),eu:G.me.first})));},
   choices:[
     {t:'Contar em que ano foi',cond:(G,c)=>c.k!=='fam',fx:(G,c)=>{G.fj.cv=1;B.bond(c.p,8);B.stat('hap',5);return{t:fresh('vc',X.VOLTA.conta)(Object.assign(cv(G,c.p),{y:G.fj.mu[c.i].y})),c:'good'};}},
     {t:'Dizer que a sua está maior',cond:(G,c)=>c.k!=='fam'&&viva(G),fx:(G,c)=>{G.fj.cv=1;B.bond(c.p,3);B.stat('hap',3);return X.VOLTA.maior[0](cv(G,c.p));}},

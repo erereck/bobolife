@@ -31,6 +31,19 @@ const spouseOf = s => (s && s.rlInlawOf ? B.npc(s.rlInlawOf) : null);
 const isPartner = p => p && ['namorado', 'noivo', 'conjuge'].includes(p.rel);
 const MOBILE = ['Cachorro', 'Gato', 'Coelho', 'Porco', 'Cavalo', 'Macaco', 'Papagaio'];
 
+// ---------- onde mora o irmão ----------
+// a cidade fica em G.cu.irc (cuidar.js e irmaos.js escrevem). Enquanto é menor, mora com a família; se foi você que se mudou, ele ficou na cidade natal
+const IR = B.sys.irmaos = {
+  onde: p => { const G = B.G; if (!G || !p || p.rel !== 'irmao') return ''; const c = p.age >= 18 && G.cu && G.cu.irc && G.cu.irc[p.id]; return c || (B.age() >= 18 && G.cd && G.cd.natal) || G.city; },
+  perto: p => { const H = B.sys.home; try { return !!p && B.perto(p) && (!H || !H.perto || !!H.perto(B.G, p)); } catch (e) { return !!p && !p.away; } }
+};
+const perto0 = B.perto, npcs0 = B.npcs;
+// o cunhado e o sobrinho pequeno moram na casa do irmão deles: se ele mudou de cidade ou sumiu, a casa inteira está longe
+const casaDe = p => (p.rel === 'sobrinho' ? (p.age < 18 && p.ofSib ? B.npc(p.ofSib) : null) : p.rel === 'cunhado' && !p.rlInlawOf ? B.G.npcs.find(s => s.rel === 'irmao' && (p.cunhadoOf === s.id || (p.arS && p.arS === String(s.id).slice(0, 5)))) : null);
+B.perto = p => { if (!perto0(p)) return false; if (p.rel === 'irmao') return IR.onde(p) === B.G.city; const s = casaDe(p); return !s || s.rel !== 'irmao' || IR.onde(s) === B.G.city; };
+// o irmão que sumiu (G.im.sm) continua na família, só não aparece em almoço, rifa nem foto
+B.npcs = k => { const L = npcs0(k), s = k != null && B.G.im && B.G.im.sm; return s ? L.filter(p => p.id !== s) : L; };
+
 // ---------- estado (G.rl) ----------
 const st = () => {
   const G = B.G;
@@ -282,7 +295,7 @@ RL.conselho = p => {
 // --- irmãos, primos, cunhados ---
 RL.infancia = p => {
   if (!lim('infancia', p)) return busy;
-  const mem = B.pick(['a vez que vocês quebraram o vaso da vó e culparam o cachorro', 'as brigas pelo controle do videogame', 'a fantasia de Festa Junina costurada com toalha de mesa', 'aquela viagem de carro em que alguém vomitou na serra', 'quando vocês venderam geladinho na porta de casa e comeram o estoque']);
+  const nossas = IR.lembra ? IR.lembra(p) : [], mem = nossas.length && B.chance(0.5) ? B.pick(nossas) : B.freshPick('rl_infancia', ['a vez que vocês quebraram o vaso da vó e culparam o cachorro', 'as brigas pelo controle do videogame', 'a fantasia de Festa Junina costurada com toalha de mesa', 'aquela viagem de carro em que alguém vomitou na serra', 'quando vocês venderam geladinho na porta de casa e comeram o estoque', 'o verão em que só tinha um ventilador, e ele girava', 'a feira de ciências do vulcão que não apagava']);
   if (B.chance(0.8)) { B.bond(p, B.rand(6, 10)); B.stat('hap', 3); return { t: `Você e ${B.first(p)} passaram a tarde lembrando ${mem}. Riram até doer a barriga.`, icon: '📼', c: 'good' }; }
   B.bond(p, -3);
   return { t: `Relembrando ${mem}, vocês descobriram que cada um lembra de um jeito — e a culpa, claro, sempre foi do outro. Briga reaberta, anos depois.`, icon: '😤', c: 'bad' };
@@ -690,8 +703,9 @@ B.ev({
   text: (G, c) => `Com o fim do relacionamento com ${B.first(c.ex)}, surgiu a questão mais difícil de todas: quem fica com ${c.pet.first}?`,
   choices: [
     { t: 'Guarda compartilhada', fx: (G, c) => { B.bond(c.ex, 6); B.stat('hap', 2); return { t: `Fins de semana alternados, uma planilha e um grupo no zap só pra falar de ${c.pet.first}. A separação mais civilizada da história.`, c: 'good' }; } },
-    { t: 'Brigar na justiça', fx: (G, c) => { B.money(-P$(5000)); B.bond(c.ex, -15); if (B.chance(0.5)) { B.bond(c.pet, 5); B.stat('hap', 4); return `Depois de ${R$(P$(5000))} em advogados, o juiz te deu a guarda de ${c.pet.first}. ${B.first(c.ex)} ganhou o direito de mandar foto no aniversário.`; } c.pet.alive = false; c.pet.rel = 'conhecido'; c.pet.cause = 'foi morar com ' + B.first(c.ex); B.stat('hap', -8); return { t: `Você gastou ${R$(P$(5000))} e perdeu a guarda. ${c.pet.first} foi morar com ${B.first(c.ex)}. Dói mais que o término.`, c: 'bad' }; } },
-    { t: (G, c) => `Deixar ${c.pet.first} escolher`, cond: (G, c) => MOBILE.includes(c.pet.species), fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.pet, 10); B.stat('hap', 5); return { t: `Vocês ficaram cada um num canto da sala chamando. ${c.pet.first} veio correndo até você. Vitória emocional.`, c: 'good' }; } c.pet.alive = false; c.pet.rel = 'conhecido'; c.pet.cause = 'foi morar com ' + B.first(c.ex); B.stat('hap', -6); return { t: `${c.pet.first} correu até ${B.first(c.ex)}... que estava segurando um petisco. Traição dupla.`, c: 'bad' }; } }
+    { t: () => `Brigar na justiça (${R$(P$(5000))})`, cond: () => B.canPay(P$(5000)), fx: (G, c) => { B.pay(P$(5000)); B.bond(c.ex, -15); if (B.chance(0.5)) { B.bond(c.pet, 5); B.stat('hap', 4); return `Depois de ${R$(P$(5000))} em advogados, o juiz te deu a guarda de ${c.pet.first}. ${B.first(c.ex)} ganhou o direito de mandar foto no aniversário.`; } c.pet.alive = false; c.pet.rel = 'conhecido'; c.pet.cause = 'foi morar com ' + B.first(c.ex); B.stat('hap', -8); return { t: `Você gastou ${R$(P$(5000))} e perdeu a guarda. ${c.pet.first} foi morar com ${B.first(c.ex)}. Dói mais que o término.`, c: 'bad' }; } },
+    { t: (G, c) => `Deixar ${c.pet.first} escolher`, cond: (G, c) => MOBILE.includes(c.pet.species), fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.pet, 10); B.stat('hap', 5); return { t: `Vocês ficaram cada um num canto da sala chamando. ${c.pet.first} veio correndo até você. Vitória emocional.`, c: 'good' }; } c.pet.alive = false; c.pet.rel = 'conhecido'; c.pet.cause = 'foi morar com ' + B.first(c.ex); B.stat('hap', -6); return { t: `${c.pet.first} correu até ${B.first(c.ex)}... que estava segurando um petisco. Traição dupla.`, c: 'bad' }; } },
+    { t: (G, c) => `Deixar com ${B.first(c.ex)}`, cond: () => !B.canPay(P$(5000)), fx: (G, c) => { c.pet.alive = false; c.pet.rel = 'conhecido'; c.pet.cause = 'foi morar com ' + B.first(c.ex); B.bond(c.ex, 8); B.stat('hap', -4); return `Você arrumou a mala de ${c.pet.first}: ração, coberta e uma meia sua. ${B.first(c.ex)} manda foto todo domingo. A meia aparece em todas.`; } }
   ]
 });
 
@@ -930,6 +944,7 @@ B.ev({
 // ======================================================================
 // EVENTOS — FAMÍLIA
 // ======================================================================
+const volta = (c, w) => { if (IR.partilha) IR.partilha(c.s, c.obj.d, w); }; // o objeto volta anos depois (irmaos.js)
 const HERANCA = [
   { n: 'TV de tubo', d: 'a TV de tubo de 29 polegadas (que nem liga mais)', icon: '📺' },
   { n: 'Panela de pressão da família', d: 'a panela de pressão "que nunca explodiu"', icon: '🍲' },
@@ -944,9 +959,9 @@ B.ev({
   icon: '📦', dx: 'A partilha da herança', title: 'Partilha',
   text: (G, c) => `Depois da partida de ${quem(c.d)}, chegou a parte chata: dividir as coisas. Você e ${quem(c.s)} estão de olho no mesmo objeto: ${c.obj.d}.`,
   choices: [
-    { t: 'Abrir mão pra evitar briga', fx: (G, c) => { B.bond(c.s, 10); B.stat('karma', 4); B.stat('hap', -1); return { t: `Você deixou o objeto com ${B.first(c.s)}. Ganhou um abraço demorado e a certeza de que ${B.first(c.d)} teria ficado orgulhos${o(c.d)}.`, c: 'good' }; } },
-    { t: 'Brigar até o fim', fx: (G, c) => { B.bond(c.s, -15); if (B.chance(0.5)) { B.addItem({ kind: 'item', name: c.obj.n, icon: c.obj.icon, value: P$(200) }); B.stat('hap', 2); return { t: `Você ficou com o objeto — e com ${B.gp(c.s, 'um irmão', 'uma irmã')} que agora só fala com você por áudio de três segundos.`, c: 'bad' }; } B.stat('hap', -5); return { t: 'Vocês brigaram tanto que a tia mais velha confiscou o objeto "até vocês aprenderem". Ninguém ficou com nada.', c: 'bad' }; } },
-    { t: 'Resolver no par ou ímpar, como na infância', fx: (G, c) => { B.bond(c.s, 6); B.stat('hap', 4); const won = B.chance(0.5); if (won) B.addItem({ kind: 'item', name: c.obj.n, icon: c.obj.icon, value: P$(200) }); return { t: `Vocês tiraram par ou ímpar, como quando brigavam pela janela do carro. ${won ? 'Você ganhou' : `${B.first(c.s)} ganhou`}, mas o melhor foi rir junto pela primeira vez desde o velório.`, c: 'good' }; } }
+    { t: 'Abrir mão pra evitar briga', fx: (G, c) => { volta(c, 'p'); B.bond(c.s, 10); B.stat('karma', 4); B.stat('hap', -1); return { t: `Você deixou o objeto com ${B.first(c.s)}. Ganhou um abraço demorado e a certeza de que ${B.first(c.d)} teria ficado orgulhos${o(c.d)}.`, c: 'good' }; } },
+    { t: 'Brigar até o fim', fx: (G, c) => { B.bond(c.s, -15); if (B.chance(0.5)) { B.addItem({ kind: 'item', name: c.obj.n, icon: c.obj.icon, value: P$(200) }); volta(c, 'eu'); B.stat('hap', 2); return { t: `Você ficou com o objeto — e com ${B.gp(c.s, 'um irmão', 'uma irmã')} que agora só fala com você por áudio de três segundos.`, c: 'bad' }; } volta(c, 'tia'); B.stat('hap', -5); return { t: 'Vocês brigaram tanto que a tia mais velha confiscou o objeto "até vocês aprenderem". Ninguém ficou com nada.', c: 'bad' }; } },
+    { t: 'Resolver no par ou ímpar, como na infância', fx: (G, c) => { B.bond(c.s, 6); B.stat('hap', 4); const won = B.chance(0.5); if (won) B.addItem({ kind: 'item', name: c.obj.n, icon: c.obj.icon, value: P$(200) }); volta(c, won ? 'eu' : 'p'); return { t: `Vocês tiraram par ou ímpar, como quando brigavam pela janela do carro. ${won ? 'Você ganhou' : `${B.first(c.s)} ganhou`}, mas o melhor foi rir junto pela primeira vez desde o velório.`, c: 'good' }; } }
   ]
 });
 

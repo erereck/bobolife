@@ -755,7 +755,7 @@ B.ev({
     return B.pick([
       `Na cerimônia ${de(c.w.n)}, tocaram o hino errado. Você cantou mesmo assim, com a mão no peito.`,
       `A prefeitura pendurou uma faixa "PARABÉNS, ${wrong.toUpperCase()}!" na praça. Escreveram seu nome errado, mas a intenção valeu.`,
-      `Sua tia mandou a foto do pódio ${de(c.w.n)} em 38 grupos de ZapZap. Até o grupo do condomínio de outra cidade viu.`,
+      `${B.cap(B.tia())} mandou a foto do pódio ${de(c.w.n)} em 38 grupos de ZapZap. Até o grupo do condomínio de outra cidade viu.`,
       `O padeiro colou a notícia do seu título ${em(c.w.n)} ao lado da máquina de café. Agora você ganha um pão de queijo a mais.`
     ]);
   }

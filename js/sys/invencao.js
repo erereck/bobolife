@@ -128,7 +128,7 @@ const res = (I, t, x) => `<div class="iv-res">${fig(I)}</div>${x || ''}<p>${esc(
 // a feira do bairro
 const feira = async (G, alvo) => {
   const pv = alvo || { a: mesa(G).f[0], b: mesa(G).f[1] }, F = feiraDe(pv), c = ctx(G, Object.assign({ y: G.year }, pv), { q: F.q });
-  const L = X.PREGAO.map(p => ({ k: p.k, t: T(fp('pg' + p.k, p.t), c) })), j = await UI().modal({ icon: '🧺', title: 'Banca montada', text: `${F.q} unidades em cima de um pano. Alguém diminuiu o passo. O que você diz?`, choices: L.map(p => ({ t: p.t, cls: ' ' })).concat({ t: 'Desmontar a banca' }), plain: true });
+  const L = X.PREGAO.map(p => ({ k: p.k, t: T(fp('pg' + p.k, p.t), c) })), j = await UI().modal({ icon: '🧺', title: 'Banca montada', text: `${F.q} unidades em cima de um pano. ${fp('pano', ['Alguém diminuiu o passo.', 'Uma senhora parou para amarrar o sapato e já está olhando.', 'Um menino pegou uma e está procurando onde liga.', 'O vizinho de barraca, que vende alho, está torcendo.', 'Duas pessoas já perguntaram o preço do pano.', 'Um homem parou e disse “ah, não”, com interesse.'])} O que você diz?`, choices: L.map(p => ({ t: p.t, cls: ' ' })).concat({ t: 'Desmontar a banca' }), plain: true });
   const p = L[j]; if (!p || G.money < F.v || !B.limit('iv_feira', 2)) return null;
   const I = alvo || cria(G), as = B.astro(G), mei = !!(G.mi && (G.mi.on || G.mi.at) && !G.mi.fim); let f = chance(G, I) + (mei ? 0.08 : 0), pr = precoUn(I);
   if (p.k === 'g') f += 0.04; if (p.k === 's') f += base(I.a, I.b).u ? 0.1 : -0.03; if (p.k === 'd') f += B.pick([-0.18, 0.05, 0.24]); if (p.k === 'b') { f += 0.14; pr = Math.round(pr * 0.8); } if (as) f = Math.max(f, 0.85);
@@ -143,7 +143,7 @@ const segredo = () => { const na = typeof document !== 'undefined' && !!document
 const conta = () => { QT = CENAS - 1; UI().refresh(); UI().render(); };
 const comercial = async (G, alvo) => {
   const pv = alvo || { a: mesa(G).f[0], b: mesa(G).f[1] }, C = tvDe(pv), L = B.shuffle(X.IDS.filter(x => x !== pv.a && x !== pv.b)).slice(0, 3);
-  const j = await UI().modal({ icon: '📺', title: 'E não é só isso!', text: `Todo comercial precisa de um brinde. Ligando agora, a pessoa leva também…`, choices: L.map(x => ({ t: O[x].b, cls: ' ' })).concat({ t: 'Pensando bem, não' }), plain: true });
+  const j = await UI().modal({ icon: '📺', title: 'E não é só isso!', text: fp('brinde', ['Todo comercial precisa de um brinde. Ligando agora, a pessoa leva também…', 'O diretor quer saber qual é o brinde. Você esqueceu o brinde. Ligando agora, a pessoa leva também…', 'Sobrou um minuto de fita e um canto da mesa. Ligando agora, a pessoa leva também…', 'O apresentador já disse “mas espere”. Estão todos esperando. A pessoa leva também…']), choices: L.map(x => ({ t: O[x].b, cls: ' ' })).concat({ t: 'Pensando bem, não' }), plain: true });
   if (!L[j] || G.money < C.v || !B.limit('iv_tv', 1)) return null;
   const I = alvo || cria(G), as = B.astro(G), f = Math.max(chance(G, I) + 0.17 + (O[L[j]].v > 60 ? 0.06 : 0), as ? 0.6 : 0), vd = vende(G, I, C.q, f), n = nivel(vd, C.q), v = vd * precoUn(I) - C.v, K = as && n < 2 ? 'f' : n;
   I.cx = (I.cx || 0) + C.q - vd; ganha(I, v); const lg = vd + B.rand(4, 19) + (n === 2 ? B.rand(40, 200) : 0), r = B.freshPick('iv_tvr' + K, X.TVR[K].map((x, i) => i));
@@ -199,7 +199,7 @@ const caminhos = (G, alvo) => {
     if (!alvo || (!alvo.pt && !alvo.ng && !alvo.vo)) it.push({ icon: '📜', t: 'Patentear', s: `É sua por ${VALE} anos, no papel`, r: B.fmt(custoPat(G)), dis: G.money < custoPat(G), fn: () => age(() => patenteia(G, alvo), fim) });
     if (b && !(alvo && alvo.vit)) it.push({ icon: b.icon || '🏪', t: 'Pôr na vitrine', s: `De ${b.name}, sem custo`, dis: !!B.used('iv_vit'), fn: () => age(() => vitrine(G, alvo), fim) });
   }
-  if (!alvo) it.push({ icon: '🗄️', t: 'Guardar na gaveta', s: 'De graça. Às vezes é só cedo demais', fn: () => age(() => guarda(G, alvo), fim) });
+  if (!alvo) it.push({ icon: '🗄️', t: 'Guardar na gaveta', s: ['De graça. Às vezes é só cedo demais', 'De graça. A gaveta não julga', 'De graça. Tem companhia lá dentro', 'De graça, e longe das visitas'][(G.year + (G.iv && G.iv.l || []).length) % 4], fn: () => age(() => guarda(G, alvo), fim) });
   return it;
 };
 const cxCard = (a, b, o = {}) => { const Z = base(a, b), I = { a, b }; return `<section class="iv-caixa${o.nova ? ' nova' : ''}" aria-live="polite">${o.nova ? `<div class="iv-voa" aria-hidden="true"><span>${A.coisa(a)}</span><span>${A.coisa(b)}</span></div>` : ''}<div class="iv-cxd"><i class="iv-novo" aria-hidden="true">NOVO!</i>${fig(I, { r: 0.86 })}<h4>${esc(cap(Z.n))}</h4><p>${esc(Z.p)}</p><small>${esc(contem(a, b))}</small></div></section>`; };
@@ -240,7 +240,7 @@ const verTV = i => () => {
     () => `<div class="iv-q sol">${fig(I)}</div><p><b>${esc(T(V.chegou[S % V.chegou.length], c))}</b></p>`,
     () => `<div class="iv-q dep"><span>${esc(T(V.dep[I.tv.d] || V.dep[0], c))}</span><small>${esc(V.quem[S % V.quem.length])}</small></div><p>${esc(cap(base(I.a, I.b).p.replace(/[“”]/g, '')))}</p>`,
     () => `<div class="iv-q sol dois">${fig(I)}<b>+</b>${A.coisa(I.tv.b)}</div><p><b>E não é só isso!</b> Ligando agora, você leva também: ${esc(O[I.tv.b].b.charAt(0).toLowerCase() + O[I.tv.b].b.slice(1))}.</p>`,
-    () => `<div class="iv-q pre"><s>${esc(B.fmt(pr * 4))}</s><b>${esc(B.fmt(pr))}</b><em>Ligue agora!</em><small>${esc(V.letra)}</small></div><p>Ligue já. Nossas atendentes estão acordadas, coitadas.</p>`,
+    () => `<div class="iv-q pre"><s>${esc(B.fmt(pr * 4))}</s><b>${esc(B.fmt(pr))}</b><em>Ligue agora!</em><small>${esc(V.letra)}</small></div><p>${['Ligue já. Nossas atendentes estão acordadas, coitadas.', 'Ligue já. A Sandra atende. É só a Sandra.', 'Ligue já. Se der ocupado, somos nós ligando para nós.', 'Ligue já. Quem ligar depois paga o mesmo, mas com vergonha.'][S % 4]}</p>`,
     () => `<div class="iv-q fim"><b>${I.tv.lg}</b><span>ligações</span>${caixinhas(I.tv.vd, I.tv.q)}</div><p>${esc(tvRes(G, I))} ${esc(saldo(I.tv.v))}</p>`
   ];
   const k = Math.min(QT, CENAS - 1), fim = k === CENAS - 1;
@@ -317,7 +317,7 @@ B.ev({
     { t: 'Abrir a gaveta na frente das câmeras', cond: (G, c) => { const I = doC(c); return !!I && !vale(G, I) && !I.cx && I.gv && !I.au && G.me.age >= 18; }, fx: (G, c) => { const I = doC(c); I.r = (I.r || 0) + c.g; const s = poe(G, c.g); B.fame(2); B.stat('hap', 8); return { t: T(fp('veg', X.VENDEU.g), ctx(G, I, { s })), c: 'good' }; } },
     { t: 'Assinar o contrato', cond: (G, c) => { const I = doC(c); return !!I && !!I.au && !I.kd && !vale(G, I) && !I.cx && G.me.age >= 18; }, fx: (G, c) => { const I = doC(c); I.r = (I.r || 0) + c.g; const s = poe(G, c.g); B.stat('hap', 9); return { t: `No campo “inventor”, você escreveu ${I.au[0]}, devagar, com a letra mais bonita que tem. Pagaram ${s}. A caneta era boa. Você ficou com ela.`, c: 'good' }; } },
     { t: 'Dar uma entrevista', fx: (G, c) => { const I = doC(c); B.fame(G.fame > 40 ? 1 : 3); B.stat('hap', 7); return { t: I.au ? T(fp('en' + (I.kd ? 'k' : 'f'), I.kd ? X.ENTKD : X.ENTFAM), { au: I.au[0] }) : fp('ent', [`Perguntaram qual tinha sido a inspiração. Você respondeu a verdade: “eram as duas coisas que estavam na mesa”. Virou frase de caneca.`, `Você explicou tudo em quarenta minutos. Foram ao ar seis segundos, e neles você diz “fita isolante”.`, `O repórter quis saber se você já imaginava. Você disse que sim. Na sala, alguém da família tossiu.`, `Pediram para você inventar outra ali, na hora. Você olhou em volta, pegou o microfone e uma maçã. Cortaram para o intervalo.`]), c: 'good' }; } },
-    { t: 'Comprar uma e não dizer nada', fx: (G, c) => { const I = doC(c); const v = precoUn(I); if (G.me.age >= 18 && G.money >= v) B.money(-v); B.stat('hap', 6); B.karma(2); return { t: fp('cal', [`Você entrou na loja, pagou o preço inteiro e pediu para embrulhar. “É para presente?” Era.`, `A vendedora explicou as funções. Você ouviu até o fim, com muita atenção. Ela esqueceu uma, e você deixou passar.`, `Você comprou, levou para casa e pôs do lado da original. São iguais. A original faz mais barulho.`]), c: 'good' }; } }
+    { t: () => ['Comprar uma e não dizer nada', 'Entrar e comprar uma, como qualquer um', 'Pedir uma para ver de perto e levar'][B.G.year % 3], fx: (G, c) => { const I = doC(c); const v = precoUn(I); if (G.me.age >= 18 && G.money >= v) B.money(-v); B.stat('hap', 6); B.karma(2); return { t: fp('cal', [`Você entrou na loja, pagou o preço inteiro e pediu para embrulhar. “É para presente?” Era.`, `A vendedora explicou as funções. Você ouviu até o fim, com muita atenção. Ela esqueceu uma, e você deixou passar.`, `Você comprou, levou para casa e pôs do lado da original. São iguais. A original faz mais barulho.`]), c: 'good' }; } }
   ]
 });
 B.ev({

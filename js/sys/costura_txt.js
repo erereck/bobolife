@@ -202,7 +202,18 @@ X.OL = [
   ['cao', 'carro', 'carro', 'Janela aberta. O mundo inteiro passou pelo meu nariz em vinte minutos. Depois era o veterinário.'],
   ['cao', 'truco', 'baralho', 'Quatro pessoas batiam na mesa e gritavam. Gritei junto. Só eu fui para a área de serviço.'],
   ['gato', 'planta', 'planta', 'Comi uma ponta de folha por dia. Você trocou a terra, trocou o vaso e chamou uma pessoa. Eu assisti a tudo do sofá.'],
-  ['gato', 'carta', 'baralho', 'Vocês passaram a tarde procurando %1. Está embaixo do sofá, junto com as tampinhas. Procuraram mal.']
+  ['gato', 'carta', 'baralho', 'Vocês passaram a tarde procurando %1. Está embaixo do sofá, junto com as tampinhas. Procuraram mal.'],
+  // da 17: quem diz a idade e o detalhe é CZ.fato, em costura17.js
+  ['mae', 'or7', 'orelhao', 'Eu vi da janela você no telefone da rua. Falava baixo e fazia que sim com a cabeça. Em casa, você disse que era engano. Ninguém faz que sim para um engano.'],
+  ['cao', 'or7', 'orelhao', 'O telefone da rua tocou, e eu ouvi antes de todo mundo. A voz de dentro tinha o seu cheiro.'],
+  ['par', 'nn7', 'sac', '#18-99§Você passava a tarde esperando %1 atender. Eu ficava na cozinha, dançando a música de espera com o pano de prato. Não contei porque você estava com ódio.'],
+  ['filho', 'nn7', 'sac', '#4-60§Aprendi a esperar vendo você no telefone com %1. Aprendi também três palavras.'],
+  ['pai', 'oh7', 'foto', 'Na foto da família eu fechava o olho de propósito. Assim vocês sempre queriam tirar mais uma.'],
+  ['gato', 'oh7', 'foto', 'Vocês passavam dez minutos se arrumando no sofá. Eu entrava no último segundo, com o rabo. É a única parte boa da foto.'],
+  ['amigo', 'tk7', 'mesa', '#18-99§Você me pôs na mesa perto do banheiro. Conheci a festa inteira. Todo mundo passa por ali uma hora.'],
+  ['rival', 'tk7', 'mesa', '#18-99§Na sua festa você me deu um lugar ótimo. Passei a noite procurando o defeito. Era isso que você queria, não era?'],
+  ['irmao', 'im7', 'irmaos', 'O nosso tratado eu cumpri sempre: %1. Teve um sábado que não. Você estava de costas.'],
+  ['avo', 'vt7', 'nota', 'Sabe aquela nota de vinte no bolso do casaco? Fui eu. Eu passava, punha e saía. Casaco de neto tem que ter alguma coisa no bolso.']
 ];
 { const L = B.sys.outroladoTxt; for (const [r, k, pk, t] of X.OL) { E.push([`o_${r}_${k}`, 'outrolado', 'outrolado,' + pk, null]); if (L && L[r] && L[r].m) { const m = L[r].m; m[k] = (m[k] || []).concat(t); } } }
 

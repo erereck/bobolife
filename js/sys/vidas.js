@@ -226,7 +226,8 @@ CL.monta = () => {
   let n = 0; for (const l of falta) { const h = marcaL(l); if (h === eu) continue; m['c' + h] = daLapide(l, novo ? n : ordem()); n++; mudou(); }
   if (!novo && !n) return;
   if (novo) {
-    m.v = 1; const bits = dobradas(), A = B.meta.ach || {}; for (const id in CONQ) if (A[id] && POS[CONQ[id]]) bits.add(POS[CONQ[id]]);
+    // a conquista da vida em curso é gravada por um relógio (ach.js) e podia chegar antes ou depois daqui: ela não conta como passado. A figurinha dela entra com o registro da própria vida
+    m.v = 1; const bits = dobradas(), A = B.meta.ach || {}, meu = G && G.me && !(G.cl && G.cl.ok) ? B.name(G.me) : '', desta = x => !!meu && x.who === meu; for (const id in CONQ) if (A[id] && !desta(A[id]) && POS[CONQ[id]]) bits.add(POS[CONQ[id]]);
     if (bits.size) m.fc = [paraBits(bits)]; mudou(); if (n) { m.q = Math.max(m.q || 0, n); } m.r = Math.max(m.r || 0, CL.figs());
   }
   if (B.saveMeta) B.saveMeta();

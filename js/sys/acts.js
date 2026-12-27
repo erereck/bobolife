@@ -18,7 +18,7 @@ X.view = () => {
     { icon: '🎉', t: 'Diversão', s: a < 12 ? 'Cinema e parque' : a < 16 ? 'Rolês e jogos' : 'Rolês e viagens', fn: () => UI().push(X.viewFun) }
   ] });
   items.push({ h: 'Mais' });
-  if (a >= 13) items.push({ k: 'redes', icon: '📱', t: 'Redes sociais', s: G.social ? `${B.short(G.followers)} seguidores` : 'Bobogram', go: true, fn: () => UI().push(B.sys.fame.view) });
+  if (a >= 13) items.push({ k: 'redes', icon: '📱', t: 'Redes sociais', s: G.social ? `${B.short(G.followers)} seguidor${G.followers === 1 ? '' : 'es'}` : 'Bobogram', go: true, fn: () => UI().push(B.sys.fame.view) });
   if (a >= 12) items.push({ k: 'crimes', icon: '🦹', t: 'Crimes', s: 'O lado sombrio', go: true, fn: () => UI().push(B.sys.crime.view) });
   if (a >= 18) items.push({ k: 'apostas', icon: '🎰', t: 'Apostas & cassino', s: 'Loteria, blackjack, caça-níquel', go: true, fn: () => UI().push(X.viewBets) });
   if (a >= 16) items.push({ k: 'licencas', icon: '🪪', t: 'Licenças', s: 'Habilitação e outras', go: true, fn: () => UI().push(X.viewLic) });

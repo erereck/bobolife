@@ -192,7 +192,7 @@ B.evCap(B.ev({
   ]), c: 'good' }; }
 }), { max: 4, cd: 2 });
 B.ev({
-  id: 'w_namoro_pede_morar', min: 20, max: 60, p: 0.12, setup: () => { const p = B.partner(); return p && p.rel === 'namorado' && p.together >= 1 && p.bond > 60 ? { p } : null; }, icon: '📦', title: 'Morar junto?',
+  id: 'w_namoro_pede_morar', min: 20, max: 60, p: 0.12, setup: () => { const p = B.partner(); return p && p.rel === 'namorado' && p.together >= 1 && p.bond > 60 && !p.livesWith && (p.together < 4 || B.sys.home.where(B.G) === 'pais') ? { p } : null; }, icon: '📦', title: 'Morar junto?',
   text: (G, c) => `${B.first(c.p)} perguntou se vocês não deveriam morar ${B.g('juntos', c.p.g === 'f' ? 'juntas' : 'juntos')}.`,
   choices: [
     { t: 'Bora!', fx: (G, c) => { B.bond(c.p, 12); B.stat('hap', 8); c.p.livesWith = true; return { t: `Você e ${B.first(c.p)} foram morar ${B.g('juntos', c.p.g === 'f' ? 'juntas' : 'juntos')}. A briga pela tampa da pasta de dente começou.`, c: 'good' }; } },

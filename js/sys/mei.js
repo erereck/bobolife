@@ -840,7 +840,7 @@ EV({ id: 'mi_estrela', p: 0.12, fx: G => {
     m.nt = Math.min(50, m.nt + 1); B.stat('hap', 2);
     return ok(fresh('estrela_b', [
       `Avaliação nova ${ond}: cinco estrelas e um "atendimento nota mil, voltarei!". Você printou e mandou para a família.`,
-      `Um cliente escreveu um textão ${ond} elogiando ${NM(G)}, com emoji de coração e tudo. Você leu e mandou para a sua mãe.`,
+      `Um cliente escreveu um textão ${ond} elogiando ${NM(G)}, com emoji de coração e tudo. Você leu e mandou para ${B.npcs('mae').some(p => !p.away) ? 'a sua mãe' : 'o grupo da família'}.`,
       `Cinco estrelas ${ond}, com a legenda "melhor da cidade". Exagero, claro. Mas ficou fixado no topo.`,
       `Um cliente deixou cinco estrelas ${ond} e uma foto do resultado. Virou a melhor propaganda do ano, e foi de graça.`
     ]));
@@ -858,7 +858,7 @@ EV({ id: 'mi_fiel', p: 0.1, cond: G => !APPS.includes(G.mi.a), fx: G => {
   const m = G.mi; m.fi += B.rand(2, 5); m.bn = Math.min(0.2, m.bn + 0.04); B.stat('hap', 2);
   return ok(fresh('fiel', [
     `Uma cliente fiel indicou ${NM(G)} no grupo da família, e choveram pedidos. Boca a boca ainda é o melhor anúncio.`,
-    'A vizinha do 302 virou cliente fiel e agora faz propaganda grátis no elevador, para quem quiser e para quem não quiser.',
+    'A vizinha da esquina virou cliente fiel e agora faz propaganda grátis na fila da padaria, para quem quiser e para quem não quiser.',
     'Você ganhou um cliente que volta todo mês, paga em dia e ainda agradece. Espécie rara, a ser protegida.',
     `Um cliente antigo apareceu com dois amigos e uma frase: "falei que aqui é o melhor da cidade". Você fingiu modéstia por um instante.`
   ]));

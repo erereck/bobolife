@@ -199,7 +199,7 @@ B.css(`
 `);
 const presentes = (G, vs) => lista(vs.slice(0, 5).map(p => p.first).concat('você'));
 B.ev({
-  id: 'ig_abre', min: 38, max: 90, p: 0, icon: '🍪', title: (G, c) => `A lata de ${c.y}`,
+  id: 'ig_abre', uma: 1, min: 38, max: 90, p: 0, icon: '🍪', title: (G, c) => `A lata de ${c.y}`,
   cond: G => tem(G) && vivo(G) && !!G.ig.cap && !G.ig.cap.ab,
   setup: G => { const cap = tem(G) && G.ig.cap; if (!cap || cap.ab) return null; const vs = B.shuffle(gente()); return { y: cap.y, a: vs[0] || null, b: vs[1] || null, n: ext(G.year - cap.y), ad: cap.ad ? 1 : 0 }; },
   text: (G, c) => {

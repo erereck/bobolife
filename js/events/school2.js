@@ -287,7 +287,7 @@ B.ev({
   choices: [
     { t: 'Ensaiar todo dia no recreio', fx: (G, c) => { B.skill('danca', 3);
       if (L(0.6)) { S('hap', 4); pop(3); return ok(`Vocês ensaiaram tanto que no "anarriê" arrancaram aplausos. ${c.n} virou ${c.g === 'f' ? 'sua grande parceira' : 'seu grande parceiro'} de dança.`); }
-      return 'Vocês ensaiaram muito, mas na hora H a sanfona desafinou e todo mundo foi pro lado errado. Vocês dois foram para o certo, e por isso apareceram na foto fora da roda.'; } },
+      return 'Vocês ensaiaram muito, mas na hora H a sanfona desafinou e todo mundo foi pro lado errado. ' + B.gpar(c, 'Vocês dois', 'Vocês duas') + ' foram para o certo, e por isso apareceram na foto fora da roda.'; } },
     { t: 'Trocar de par escondido', fx: () => {
       if (malandro(0.45)) { S('hap', 2); return 'Você trocou de par com um colega em troca de duas paçocas. A professora percebeu, mas fingiu que não viu.'; }
       pop(-3); return ruim('A professora percebeu a troca e dançou ela mesma com você, na frente da escola inteira.'); } },
@@ -1494,7 +1494,7 @@ B.ev({
   setup: () => ({ e: B.pick(['uma startup chamada Bobify', 'um escritório "com cultura jovem"', 'uma agência que tem pufe, mas não tem salário', 'uma multinacional com crachá bonito']) }),
   text: (G, c) => `Você recebeu uma proposta de estágio em ${c.e}: "experiência incrível, networking e muito aprendizado". Salário: zero. Vale-transporte: "estamos vendo".`,
   choices: [
-    { t: 'Aceitar pelo currículo', fx: () => { B.money(-B.price(2400)); S('int', 3); nota(-2); S('hea', -2);
+    { t: 'Aceitar pelo currículo', cond: () => B.cash() >= B.price(2400), fx: () => { B.money(-B.price(2400)); S('int', 3); nota(-2); S('hea', -2);
       if (L(0.35 + (nt() - 50) / 200)) { B.setFlag('sc_estagio_promessa', E().major); return ok('Depois de seis meses de cafezinho e planilha, prometeram uma vaga remunerada para quando você se formar. Pelo menos isso.'); }
       return 'Você aprendeu planilha avançada, a fingir ocupação e que "networking" é ficar perto do café. Na despedida, ganhou um caderno com o logotipo da empresa. Estava usado.'; } },
     { t: 'Negociar uma bolsa', fx: () => {
@@ -1638,7 +1638,7 @@ B.ev({
     { t: 'Pôster e cafezinho', fx: () => { S('int', 2);
       if (L(0.3)) { B.setFlag('sc_congresso', true); return ok('Você passou quatro horas ao lado do pôster. Quase ninguém parou, mas a pessoa que parou era a mais importante do congresso.'); }
       return 'Você passou quatro horas ao lado do pôster. Três pessoas pararam: duas para perguntar onde era o banheiro.'; } },
-    { t: 'Apresentar correndo e fazer turismo', fx: (G, c) => { B.money(-B.price(1500)); S('hap', 8); return `Você apresentou às pressas e passou o resto do tempo conhecendo ${c.city}. O certificado diz que você participou. E participou mesmo. Do turismo.`; } }
+    { t: 'Apresentar correndo e fazer turismo', cond: () => B.cash() >= B.price(1500), fx: (G, c) => { B.money(-B.price(1500)); S('hap', 8); return `Você apresentou às pressas e passou o resto do tempo conhecendo ${c.city}. O certificado diz que você participou. E participou mesmo. Do turismo.`; } }
   ]
 });
 

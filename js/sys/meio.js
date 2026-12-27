@@ -12,8 +12,10 @@ const st = G => (G.mz && typeof G.mz === 'object' ? G.mz : (G.mz = {}));
 const HM = () => B.sys.home || {};
 const onde = G => { try { return HM().where(G); } catch (e) { return 'sem'; } };
 const endereco = G => (G.home ? 'c' + G.home : G.rent ? 'r' + (G.rent.hmId || G.rent.name) : 'p');
-const luto = G => { try { return !!B.sys.festas.luto(G); } catch (e) { return false; } };
-const vale = G => !!(G && G.me && !G.dead && !G.prison && !B.away() && !G.royal && !B.astro(G) && !luto(G));
+// neste ano ou no anterior. festas.luto só conta par, pais e filhos; aqui irmão, neto e o melhor amigo também pesam
+const PERTINHO = ['irmao', 'neto', 'melhoramigo', 'enteado', 'padrasto'];
+const luto = G => { try { return !!B.sys.festas.luto(G) || G.npcs.some(p => p && !p.alive && PERTINHO.includes(p.rel) && p.deathYear != null && G.year - p.deathYear <= 1); } catch (e) { return false; } };
+const vale = (G, fa) => !!(G && G.me && !G.dead && !G.prison && !B.away() && !G.royal && (fa || !B.astro(G)) && !luto(G));
 const perto = p => { try { return !!p && p.alive && !p.away && B.perto(p) && (!HM().perto || HM().perto(B.G, p)); } catch (e) { return false; } };
 
 // ainda mora na própria casa (nem casa de repouso, nem com outro filho: G.cu)
@@ -69,7 +71,7 @@ const cria = (k, n, d) => {
   const e = B.ev({
     id: 'mz_' + k + (volta ? '_2' : ''), min: d.min || 30, max: d.max || (volta ? 92 : 58), p: volta ? 0 : d.p || 0.035, icon: d.i, dx: d.dx, title: volta || typeof d.t === 'function' ? (G, c) => val(d.t, c, st(G)[k] || {}, G) : d.t,
     cond: G => {
-      if (!vale(G)) return false;
+      if (!vale(G, volta || d.fa)) return false; // a volta vem mesmo para quem ficou famoso no caminho
       const z = st(G)[k];
       if (volta ? !(z && z.y != null && z.f == null && G.year >= z.d) : !!z) return false;
       return !d.se || !!d.se(G, z);
@@ -83,6 +85,12 @@ const cria = (k, n, d) => {
 };
 B.sys.meioTxt(H, (k, d) => cria(k, 1, d), (k, d) => cria(k, 2, d));
 delete B.sys.meioTxt;
+
+// quem perdeu alguém depois do sorteio do ano não abre uma cena destas em cima da notícia: ela sai da fila e pode vir em outro ano
+B.on('year', G => {
+  if (!G || G.dead || !G._queue || !G._queue.some(q => q && /^mz_/.test(q.ev || '')) || !luto(G)) return;
+  for (let i = G._queue.length - 1; i >= 0; i--) if (/^mz_/.test(G._queue[i].ev || '')) { delete G.evDone[G._queue[i].ev]; G._queue.splice(i, 1); }
+}, 98);
 
 // a volta entra na vaga de um evento avulso que já ia sair naquele ano (o avulso fica para outro ano). Uma por ano, com folga de 2 anos
 const AVULSO = /^(a|md|wk|p|rz|rl|ya|ig|sz|fl|hm|hol|mz)_/;

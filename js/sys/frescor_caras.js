@@ -88,7 +88,7 @@ C('ds_capsula', [
 const fichaQ = [
   ['📝', 'Letra caprichada', (G, x) => 'Junto com o objeto vai uma ficha, para preencher sem borrar. Primeira linha: “O que você quer ser quando crescer?”. Tem espaço para uma palavra só.'],
   ['🖊️', 'Uma pergunta em voz alta', () => 'Para a ficha da lata, cada um tem que responder em pé, na frente da turma: o que você quer ser quando crescer? A sala já riu de duas respostas. A próxima é a sua.'],
-  ['🔖', 'O verso da ficha', () => 'Vai uma ficha junto. No verso está escrito: “não vale responder o que os seus pais querem”. O que você quer ser quando crescer?']
+  ['🔖', 'O verso da ficha', () => 'Vai uma ficha junto. No verso está escrito: “não vale responder o que querem lá em casa”. O que você quer ser quando crescer?']
 ];
 const fichaA = [
   ['🤝', 'A última linha da ficha', () => 'Última linha da ficha: “Quem é o seu melhor amigo?”. Do seu lado, alguém cobriu a própria ficha com o braço.'],

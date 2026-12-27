@@ -113,7 +113,7 @@ K('in_muro', T,
     'Você desceu de costas, depois de lado, depois de costas de novo. Quando o pé encostou no chão, a turma já brincava de outra coisa.',
     'Você cruzou as pernas e disse que a vista era boa. Era. Uma menina subiu pra conferir, depois subiram mais dois. Às cinco, embaixo não tinha mais ninguém.']);
 K('in_buraco', T,
-  ['O mundo é redondo', 'Passou na TV que o mundo é redondo. Então o Japão fica embaixo do seu quintal. Você pegou uma colher de sopa e avisou que talvez não voltasse pro jantar.',
+  ['O mundo é redondo', 'Passou na TV que o mundo é redondo. Então o Japão fica embaixo da praça. Você pegou uma colher de sopa e avisou que talvez não voltasse pro jantar.',
     'Com meio metro, a terra foi ficando mais escura. “Lá já é noite”, você concluiu. Gritou “bom dia!” pro buraco, por educação, e foi jantar.',
     'Você enterrou o bilhete dobrado em oito: “Posso ir aí? Marque um X: sim ou sim.” Choveu no dia seguinte. A tinta já deve ter chegado.',
     'Virou piscina, depois sopa, depois assunto de família. {arte}']);

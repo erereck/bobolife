@@ -7,7 +7,7 @@
 (function () {
 const B = window.B; if (!B || !B.sys || !B.sys.prova || !B.addMenu) return;
 const QZ = B.sys.prova, X = QZ.X;
-const nor = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const NOR = new Map(), nor = s => { s = String(s == null ? '' : s); let r = NOR.get(s); if (r === undefined) { if (NOR.size > 1500) NOR.clear(); NOR.set(s, r = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()); } return r; }; // os mesmos nomes e momentos voltam dezenas de vezes por ano
 const sorte = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const um = (r, L) => L[Math.floor(r() * L.length)], mistura = (r, L) => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 QZ.nor = nor; QZ.sorte = sorte;
@@ -41,10 +41,10 @@ const COMUM = /falec|partiu|^Sonho|^Realizou o sonho|^Tornou-se|anos da turma|^�
 const ACAO = /^\S*(ou|eu|iu)\s|^(Foi|Fez|Pôs|Quis|Trouxe) /;
 const idadeDe = m => { const x = /\baos (\d+)\b/.exec(m.t); return x && Math.abs(x[1] - m.age) < 3 ? +x[1] : m.age; };
 let cache = null;
-QZ.fatos = G => {
-  const sig = [semente(G), G.year, G.moments.length, G.npcs.length, G.dead ? 1 : 0].join(); if (cache && cache.s === sig) return cache.L;
-  const L = monta(G); cache = { s: sig, L }; return L;
-};
+const doAno = G => { const s = [semente(G), G.year, G.moments.length, G.npcs.length, G.dead ? 1 : 0].join(); return cache && cache.s === s ? cache : (cache = { s, T: monta(G), L: null }); }, serve4 = f => f.c.t && opcoes(f, sorte(f.k)).length === 4;
+QZ.fatos = G => { const c = doAno(G); return c.L || (c.L = c.T.filter(serve4)); };
+// só para saber se já dá uma prova (o convite pergunta todo ano): para de conferir na sexta. Quem embrulha QZ.fatos só acrescenta
+const bastam = G => { const c = doAno(G); if (c.L) return c.L.length >= 6; let n = 0; return c.T.some(f => serve4(f) && ++n >= 6); };
 const monta = G => {
   const N = G.me.first, g = (m, f) => (G.me.g === 'f' ? f : m), L = [], M = G.moments || [], fl = G.flags || {}, inf = G.inf || {}, X9 = t => veste(G, t);
   const acha = re => { for (const m of M) { const x = re.exec(m.t); if (x) return { a: idadeDe(m), x, m }; } return null; }, todos = re => M.map(m => { const x = re.exec(m.t); return x && { a: idadeDe(m), x, m }; }).filter(Boolean);
@@ -106,7 +106,7 @@ const monta = G => {
   // idades, ordem, verdade e mentira
   const mk = []; for (const [re, f] of MARCO) for (const x of todos(re)) mk.push({ a: x.a, ph: X9(f.replace(/\$(\d)/g, (m, i) => (x.x[i] || '').trim())) }); const uni = mk.filter(m => m.ph.length < 62 && mk.filter(y => y.ph === m.ph).length === 1), idd = uni.filter(m => m.a >= 5);
   // a idade de um acontecimento parecido (a habilitação de moto, a quitação do sítio) não serve de alternativa
-  const vizinhas = m => { const w = nor(m.ph).split(' ').slice(1).filter(x => x.length > 4); return w.length ? M.filter(z => { const t = nor(z.t); return w.every(x => t.includes(x)); }).flatMap(z => [z.age, idadeDe(z)]).filter(n => n !== m.a).map(n => B.anos(n)) : []; };
+  const nM = idd.length ? M.map(z => nor(z.t)) : [], vizinhas = m => { const w = nor(m.ph).split(' ').slice(1).filter(x => x.length > 4); return w.length ? M.filter((z, j) => { const t = nM[j]; return w.every(x => t.includes(x)); }).flatMap(z => [z.age, idadeDe(z)]).filter(n => n !== m.a).map(n => B.anos(n)) : []; };
   idd.forEach((m, i) => põe({ k: 'i_' + nor(m.ph).slice(0, 26), g: 'idade', t: `Com quantos anos ${N} ${m.ph}?`, no: vizinhas(m), c: { t: B.anos(m.a), d: 'a idade certa', k: 'i', n: m.a }, e: idd.filter(y => Math.abs(y.a - m.a) > 2).map(y => ({ t: B.anos(y.a), d: y.ph, k: 'i', n: y.a })), f: [3, 5, 8, 11, 14].map(d => m.a + (i % 2 ? d : -d)).filter(n => n >= 5 && n <= Math.max(18, G.me.age)).map(n => B.anos(n)), a: m.a, pe: 1 }));
   { const s = uni.filter(m => !/^deu os primeiros|^foi à escola/.test(m.ph)).sort((a, b) => a.a - b.a); for (let i = 0; i + 3 < s.length && i < 3; i++) { const e = s.slice(i + 1).filter(y => y.a - s[i].a >= 2); if (e.length >= 3) põe({ k: 'ordem' + i, g: 'ordem', t: `O que ${N} fez primeiro?`, c: { t: B.cap(s[i].ph), d: 'a primeira', k: 'o', n: s[i].a }, e: e.map(y => ({ t: B.cap(y.ph), d: '', k: 'o', n: y.a })), a: s[i].a, no: s.slice(0, i).map(y => B.cap(y.ph)), so: 1 }); } }
   const raro = M.filter(m => !COMUM.test(m.t) && ACAO.test(m.t) && m.t.length <= 78 && m.t.length > 14 && !/["“].{30}/.test(m.t)), vida = () => M.map(m => m.t).join(' ') + ' ' + (G.log || []).map(b => b.items.map(i => i.t).join(' ')).join(' '), tx = raro.length ? vida() : '', falso = raro.length ? X.FALSO.filter(x => !x[1].test(tx)).map(x => X9(x[0])) : [];
@@ -117,7 +117,7 @@ const monta = G => {
   const C9 = [[nf, 'o número de filhos', 0], [ni, 'o número de irmãos', 0], [nn, 'o número de netos', 0], [nc, 'o número de cidades', 1], [ncs, 'o número de casamentos', 0], [pets.length, 'o número de bichos', 0]], num = (n, f) => (f && F9[n]) || N9[n] || String(n);
   const ct = (k, i, t, a) => { const n = C9[i][0], f = C9[i][2] || k === 'ncasou'; põe({ k, g: 'conta', t, c: { t: num(n, f), d: 'a conta certa', k: 'n', n }, e: C9.filter((x, j) => j !== i && x[0] !== n && x[0] > 0).map(x => ({ t: num(x[0], f), d: x[1], k: 'n', n: x[0] })), f: [n + 1, n + 2, n - 1, n + 4].filter(y => y > 0).map(y => num(y, f)), a }); };
   if (nf && nf === fl.kids) ct('nfilhos', 0, `Quantos filhos ${N} teve?`, 45); if (nc > 1) ct('ncidades', 3, `Em quantas cidades ${N} morou?`, 50); if (ncs && ncs === fl.marriages) ct('ncasou', 4, `Quantas vezes ${N} se casou?`, 50);
-  return L.filter(f => f.c.t && opcoes(f, sorte(f.k)).length === 4);
+  return L;
 };
 const achaP2 = (NP, id) => NP.find(p => p.id === id);
 const cidades = G => { const mo = (G.cd && G.cd.morou) || [], o = []; mo.forEach((x, i) => { if (x.c && !o.some(y => nor(y.t) === nor(x.c))) o.push({ t: x.c, d: i === 0 ? 'a cidade em que nasceu' : `a casa dos ${x.from - G.birthYear} anos`, k: 'l' }); }); return o; };
@@ -155,15 +155,16 @@ QZ.chance = (G, p, f) => { const v = QZ.voz(p); if (nor(f.c.t) === nor(p.first))
 const limpa = (G, t, f, p, x, y) => B.cap(veste(G, t.replace(/^[+-]/, ''), p).replace(/\{c\}/g, () => f.c.t.replace(/\.$/, '')).replace(/\{x\}/g, () => String(x || '').replace(/\.$/, '')).replace(/\{y\}/g, y || ''));
 const serve = (G, t, p, f) => (t[0] === '+' ? p.age > G.me.age && p.met === 0 : t[0] === '-' ? f.a < chegou(p) : true);
 // uma resposta: { ok, t (o que a pessoa escreveu), x (o miolo, se errou) }. usadas: frases que já saíram nesta prova
+const novaF = (r, L) => (L.length && B.fresco ? B.fresco('qz_l', L) : um(r, L));
 QZ.responde = (G, p, f, r, usadas, antes) => {
-  const v = QZ.voz(p), V = X.V[v], eu = nor(f.c.t) === nor(p.first), pega = L => { const n = L.filter(t => serve(G, t, p, f) && !usadas.includes(t)), t = um(r, n.length ? n : L.filter(t => serve(G, t, p, f))); if (t) usadas.push(t); return t; };
+  const v = QZ.voz(p), V = X.V[v], eu = nor(f.c.t) === nor(p.first), pega = L => { const n = L.filter(t => serve(G, t, p, f) && !usadas.includes(t)), t = novaF(r, n.length ? n : L.filter(t => serve(G, t, p, f))); if (t) usadas.push(t); return t; };
   if (eu) return { ok: true, t: limpa(G, v === 'crianca' ? 'EU.' : pega(X.EU), f, p) };
   const velha = antes && antes[4] === f.k ? antes : null, ok = r() < (velha ? 0.5 : QZ.chance(G, p, f));
   if (ok) return { ok, t: limpa(G, velha ? um(r, X.VOLTA) : pega(V.C), f, p, '', velha && velha[0]) };
   if (velha && velha[5]) return { ok, t: limpa(G, um(r, X.TEIMA), f, p, velha[5].replace(/([^.!?…])$/, '$1.') + '\u0001', velha[0]).replace('\u0001', ''), x: velha[5] };
   const errada = opcoes(f, r).filter(x => x.t !== f.c.t && nor(x.t) !== nor(p.first)), e = um(r, errada.filter(x => x.k !== 'x').length && r() < 0.7 ? errada.filter(x => x.k !== 'x') : errada) || { t: '' }, junto = t => { const a = ` ${nor(limpa(G, t, f, p, ''))} `, b = nor(f.c.t); return b.length > 2 && a.includes(` ${b} `); };
   const R = (V.R[f.g] || []).filter(t => serve(G, t, p, f) && !usadas.includes(t) && !junto(t));
-  const t = R.length && (r() < 0.72 || e.t.length > 46) ? um(r, R) : null; if (t) { usadas.push(t); const s = limpa(G, t, f, p); return { ok, t: s, x: s }; }
+  const t = R.length && (r() < 0.72 || e.t.length > 46) ? novaF(r, R) : null; if (t) { usadas.push(t); const s = limpa(G, t, f, p); return { ok, t: s, x: s }; }
   const s = limpa(G, pega(V.D), f, p, e.t); return { ok, t: s, x: s };
 };
 
@@ -240,7 +241,7 @@ QZ.escola = G => { const s = G.es && G.es.staff && G.es.staff.sc; return s || (G
 QZ.professora = G => { const L = ((G.es && G.es.old) || []).filter(x => x.g === 'f' && x.n && x.r !== 'coord'), p = L[0]; return !p ? 'Profª substituta' : G.me.age < 45 ? `Profª ${p.n}` : `Profª substituta, no lugar da Profª ${p.n}`; };
 
 // ---------- portas ----------
-const pronta = QZ.pronta = G => { try { return QZ.quem(G).length > 0 && QZ.fatos(G).length >= 6; } catch (e) { console.error('qz', e); return false; } };
+const pronta = QZ.pronta = G => { try { return QZ.quem(G).length > 0 && (bastam(G) || QZ.fatos(G).length >= 6); } catch (e) { console.error('qz', e); return false; } };
 B.addMenu('people', { id: 'qz_prova', order: 32, min: 8, top: true, busca: 'prova quem me conhece pergunta perguntas quiz teste aposta família sabe sobre mim', cond: G => !G.prison && !(B.away && B.away()) && pronta(G), item: G => ({ icon: '📝', t: 'Quem me conhece?', s: ((G.qz || {}).h || []).length ? `Última prova: ${G.qz.h[G.qz.h.length - 1][6]}, nota ${QZ.nota(G.qz.h[G.qz.h.length - 1][2] * 2)}` : 'Uma prova sobre a sua vida', go: true, fn: () => B.ui.push(QZ.view) }) });
 if (B.sys.descoberta && B.sys.descoberta.add) B.sys.descoberta.add({ id: 'qz', de: ['people', 'qz_prova'], tela: /^Quem me conhece\?$/, ja: G => !!((G.qz || {}).h || []).length, ok: G => (G.me.age < 14 || G.prison || !pronta(G) ? 0 : G.me.age >= 30 ? 2 : 1),
   t: [G => { const p = QZ.quem(G).find(x => x.age >= 14 && x.rel !== 'rival'); return p ? `📝 ${B.sys.descoberta.nome(p)} disse numa mesa de seis pessoas que sabe tudo da sua vida. Você ficou com vontade de aplicar uma prova.` : ''; }, G => { const p = QZ.quem(G).find(x => ['filho', 'neto', 'irmao'].includes(x.rel) && x.age >= 9); return p ? `📝 ${B.sys.descoberta.nome(p)} contou a história da sua infância para uma visita. Errou a cidade, o ano e o cachorro. Alguém precisa corrigir isso.` : ''; }] });

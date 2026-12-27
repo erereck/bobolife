@@ -606,7 +606,7 @@ const sim = (G, s) => {
 
 const momentos = (G, s, kind, x) => {
   if (G.me.age < 5) return;
-  if ((kind === 'tit' || kind === 'copa') && !s.mt) { s.mt = 1; B.memory(`Viu o ${x.T} campeão pela primeira vez`, '🏆'); }
+  if ((kind === 'tit' || kind === 'copa') && !s.mt) { s.mt = 1; if (!(G.gen > 1 && G.me.age > 25)) B.memory(`Viu o ${x.T} campeão pela primeira vez`, '🏆'); } // quem entra na história já adulto viu antes
   if (kind === 'lib') { s.mt = 1; B.memory(`Viu o ${x.T} campeão da Libertabobos`, '🌎'); }
   if (kind === 'reb' && !s.mr) { s.mr = 1; B.memory(`Viu o ${x.T} cair pra ${x.dn}`, '🕯️'); }
   if (kind === 'ace' && !s.ma && TEAMS[s.t].sz !== 'g') { s.ma = 1; B.memory(`Comemorou o acesso do ${x.T}`, '🎉'); }
@@ -1136,8 +1136,8 @@ TC.view = () => {
   const n = s.ul == null ? -1 : G.year - s.ul;
   if (n < 0 || n >= 5) items.push({ icon: '⏳', t: 'Fila', s: n < 0 ? 'Nunca ganhou um título nacional' : `${n} anos sem título` });
   const cl = s.cl, cy = s.cy === G.year ? ` · este ano: ${s.cr === 'v' ? 'vitória' : s.cr === 'd' ? 'derrota' : 'empate'} (${s.cs})` : '';
-  items.push({ icon: '⚔️', t: `${clName(k)} (contra o ${nm(t.rv)})`, s: `${cl[0]} vitórias, ${cl[1]} empates, ${cl[2]} derrotas${cy}` });
-  items.push({ icon: '🏟️', t: 'Jogos no estádio', r: String(s.jg || 0), s: s.jg ? `Com você lá: ${s.jv || 0} vitórias e ${s.jd || 0} derrotas` : 'Nenhum ainda' });
+  items.push({ icon: '⚔️', t: `${clName(k)} (contra o ${nm(t.rv)})`, s: `${cl[0]} vitória${cl[0] === 1 ? '' : 's'}, ${cl[1]} empate${cl[1] === 1 ? '' : 's'}, ${cl[2]} derrota${cl[2] === 1 ? '' : 's'}${cy}` });
+  items.push({ icon: '🏟️', t: 'Jogos no estádio', r: String(s.jg || 0), s: s.jg ? `Com você lá: ${s.jv || 0} vitória${s.jv === 1 ? '' : 's'} e ${s.jd || 0} derrota${s.jd === 1 ? '' : 's'}` : 'Nenhum ainda' });
   if (s.cam) items.push({ icon: '👕', t: 'Camisas', r: String(s.cam) });
   items.push({ icon: '🎫', t: roy ? g('Sócio honorário', 'Sócia honorária') : g('Sócio-torcedor', 'Sócia-torcedora'), s: roy ? 'Camarote real, cortesia da Coroa' : s.so ? `Desde ${s.so} · ${R$(socioFee(k))}/ano · meia-entrada` : g('Não é sócio', 'Não é sócia') });
   // família

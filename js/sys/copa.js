@@ -235,7 +235,7 @@ const bandeja = (G, r) => {
   const O = album(G, r), q = r.q || [];
   if (q.length) { const o = O[q[0]]; return `<div class="kp-bj"><button type="button" class="kp-mao" id="kpMao" aria-label="${esc(`Colar a ${o.nu}, ${o.n}`)}">${A.fig(o, 'aria-hidden="true"')}</button><div class="kp-dz"><p>${esc(o.d)}</p><div class="kp-bt"><button type="button" class="btn primary" id="kpCola">Colar</button>${q.length > 1 ? `<button type="button" class="btn soft" id="kpTudo">Colar as ${q.length}</button>` : ''}</div></div></div>`; }
   if (r.f) return `<div class="kp-bj vz"><div class="kp-dz só"><p><b>24 de 24.</b> ${esc(r.f === 2 ? 'Com você no meio, como devia ser.' : 'Não falta ninguém.')}</p></div></div>`;
-  if (r.p > 0) return `<div class="kp-bj"><button type="button" class="kp-pk" id="kpPac" aria-label="Rasgar um pacotinho">${A.pacote(O)}</button><div class="kp-dz"><p>${esc(V.msg || (cheias(r) ? 'Passe o dedo no picote, ou toque.' : 'O álbum ainda estala quando abre. Rasgue o primeiro.'))}</p><div class="kp-bt"><button type="button" class="btn primary" id="kpRas">Rasgar</button><small>${r.p === 1 ? 'É o último pacotinho' : `Você tem ${r.p} pacotinhos`}</small></div></div></div>`;
+  if (r.p > 0) return `<div class="kp-bj"><button type="button" class="kp-pk" id="kpPac" aria-label="Rasgar um pacotinho">${A.pacote(O)}</button><div class="kp-dz"><p>${esc(V.msg || (cheias(r) ? (st(G).a.length > 1 ? `Faltam ${24 - cheias(r)}.` : 'Passe o dedo no picote, ou toque.') : st(G).a.length > 1 ? T.ABRE[(st(G).s + (r.y >> 2)) % T.ABRE.length || 0] : 'O álbum ainda estala quando abre. Rasgue o primeiro.'))}</p><div class="kp-bt"><button type="button" class="btn primary" id="kpRas">Rasgar</button><small>${r.p === 1 ? 'É o último pacotinho' : `Você tem ${r.p} pacotinhos`}</small></div></div></div>`;
   const F = O.fal; return `<div class="kp-bj vz"><div class="kp-dz só"><p>${esc(V.msg || (soFalta(r) ? `Falta uma. É ${F.n}. É sempre ${F.n}.` : r.r >= 1 ? 'Acabaram os pacotinhos. Sobraram as repetidas, que também são moeda.' : 'Acabaram os pacotinhos.'))}</p></div></div>`;
 };
 const colaUma = (G, r, letra) => { const i = r.q.shift(); if (i == null) return; poeLetra(r, i, letra || A.letra((Math.random() - 0.5) * 5)); V.nv = i; V.msg = ''; sfx('tap'); grava(); return i; };
@@ -313,15 +313,15 @@ let svT = 0; const grava = () => { clearTimeout(svT); const G = B.G; svT = setTi
 const itensVivos = (G, r) => {
   const I = [], a = G.me.age, k = a < 18, so = soFalta(r), O = album(G, r), F = O.fal, S = st(G), L = 23 - cheias(r) - (r.q || []).length;
   if (!r.f) {
-    if (k) { if (r.b < 5) I.push({ icon: '🙏', t: 'Pedir mais um pacotinho', s: r.b >= 4 ? 'Você já pediu quatro vezes' : 'Com jeito', fn: () => { r.b++; if (r.b > 4) { fala(tx(T.NEGA[(r.y >> 2) % T.NEGA.length], { R: R_(G) })); UI().refresh(); return; } r.p++; fala(tx(B.freshPick('kp_pede', T.PEDE), { R: R_(G) })); sfx('tap'); UI().refresh(); } }); }
+    if (k) { if (r.b < 5) I.push({ icon: '🙏', t: 'Pedir mais um pacotinho', s: r.b >= 4 ? 'Você já pediu quatro vezes' : 'Com jeito', fn: () => { r.b++; if (r.b > 4) { fala(tx(B.freshPick('kp_nega', T.NEGA), { R: R_(G) })); UI().refresh(); return; } r.p++; fala(tx(B.freshPick('kp_pede', T.PEDE), { R: R_(G) })); sfx('tap'); UI().refresh(); } }); }
     else {
-      const v = P(6), v4 = P(24); if (r.b < 24) I.push({ icon: '🎴', t: 'Comprar quatro pacotinhos', s: 'Na banca da esquina', r: R$(v4), dis: B.cash() < v4, fn: () => { if (!paga(v4)) return UI().toast('O dinheiro não deu nem para o chiclete.', '💸'); r.b += 4; r.p += 4; fala(tx(B.freshPick('kp_compra', T.COMPRA))); UI().refresh(); } });
+      const v = P(6), v4 = P(24); if (r.b < 24) I.push({ icon: '🎴', t: 'Comprar quatro pacotinhos', s: 'Na banca da esquina', r: R$(v4), dis: B.cash() < v4, fn: () => { if (!paga(v4)) return UI().toast('O dinheiro não deu nem para o chiclete.', '💸'); r.b += 4; r.p += 4; fala(tx(S.a.length > 2 && r.b > 4 && Math.random() < 0.25 ? B.freshPick('kp_comprav', T.COMPRAV) : B.freshPick('kp_compra', T.COMPRA))); UI().refresh(); } });
       if (rich(G) && L > 0) { const c = P(480); I.push({ icon: '📦', t: 'Mandar comprar a caixa fechada', s: 'Oitenta pacotinhos numa noite', r: R$(c), dis: B.cash() < c, fn: () => { if (!paga(c)) return; r.q = []; r.p = 0; enche(G, r, 23); r.r += 90; r.b = 24; r.av = 1; fala(T.CAIXA); UI().refresh(); } }); }
     }
     if (!so && L > 0) for (const q of trocas(G, r)) if (!r.t[q.k]) I.push({ icon: ICT[q.k], t: q.k === 'banca' ? 'Trocar na banca' : q.torto ? `Deixar ${nomeP(q.p)} ajudar` : `Trocar com ${nomeP(q.p)}`, s: q.a, r: q.c ? `${q.c} por ${q.v}` : 'de graça', dis: r.r < q.c, fn: () => trocaCom(G, r, q) });
     if ((r.bf || 0) < 3) { const q = rivalBafo(G, r); I.push({ icon: '✋', t: `Bater bafo com ${q.n}`, s: r.r < 2 ? 'Precisa de duas repetidas' : so ? `Dizem que ${F.n} está no monte` : a < 18 ? 'No recreio, valendo repetida' : 'Quinze segundos, mão em concha', dis: r.r < 2, fn: () => jogaBafo(G, r, q) }); }
     if (so) {
-      const g2 = hash('pochete' + S.s + r.y) % 2 ? 'f' : 'm', FF = { g: g2, F: F.n }; if (!r.rr) I.push({ icon: '👝', t: 'Falar com a pochete', s: tx(T.RARA.a, FF), r: '9 por 1', dis: r.r < 9, fn: async () => { r.rr = 1; if (Math.random() < 0.38) { r.r -= 9; r.q.push(r.fi); V.pg = 0; sfx('good'); await UI().modal({ icon: '👝', title: F.n, text: tx(T.RARA.ok, FF), choices: [{ t: 'Colar', cls: 'primary' }] }); } else fala(tx(T.RARA.no, FF)); UI().refresh(); } });
+      const g2 = hash('pochete' + S.s + r.y) % 2 ? 'f' : 'm', FF = { g: g2, F: F.n }; if (!r.rr) I.push({ icon: '👝', t: 'Falar com a pochete', s: tx(T.RARA.a[(S.s + (r.y >> 2)) % T.RARA.a.length || 0], FF), r: '9 por 1', dis: r.r < 9, fn: async () => { r.rr = 1; if (Math.random() < 0.38) { r.r -= 9; r.q.push(r.fi); V.pg = 0; sfx('good'); await UI().modal({ icon: '👝', title: F.n, text: tx(B.freshPick('kp_raok', T.RARA.ok), FF), choices: [{ t: 'Colar', cls: 'primary' }] }); } else fala(tx(B.freshPick('kp_rano', T.RARA.no), FF)); UI().refresh(); } });
       I.push({ icon: '✂️', t: 'Colar você no lugar', s: a < 14 ? 'Canetinha, tesoura sem ponta e coragem' : 'A gráfica da esquina faz na hora', r: a < 18 ? '' : R$(P(9)), dis: a >= 18 && B.cash() < P(9), hot: 1, fn: () => intruso(G, r) });
     }
   }
@@ -380,7 +380,7 @@ const jogaBafo = async (G, r, q) => {
   const x = await B.m3.play('kp_bafo', { figs, n: q.n, F: O.F }); if (B.G !== G || !r.t) return;
   let t; if (q.p) B.bond(q.p, 2);
   if (x.quit) t = `Você recolheu as suas e disse que era hora do lanche. ${q.n} olhou o relógio.`;
-  else if (x.auto) { r.r += 2; const v = vagas(r); if (v.length) r.q.push(um(v)); else r.r++; t = tx(T.BAFOA, { N: q.n }); if (!v.length) t = t.replace('uma nova', 'mais uma repetida'); }
+  else if (x.auto) { r.r += 2; const v = vagas(r); if (v.length) r.q.push(um(v)); else r.r++; t = tx(B.freshPick('kp_bafoa', T.BAFOA), { N: q.n }); if (!v.length) t = t.replace('uma nova', 'mais uma repetida'); }
   else { const k = x.q, n = Math.min(r.r, 2 + Math.floor(Math.random() * 3)); if (k === 0) r.r -= n; else r.r += k === 1 ? 3 : 7; t = tx(B.freshPick('kp_bafo' + k, T.BAFO[k]), { N: q.n, q: ['', 'uma', 'duas', 'três', 'quatro'][n] || n }); if (k === 0 && n === 1) t = t.replace('Foram uma embora', 'Foi uma embora'); const v = vagas(r); if (k === 2 && v.length) { r.q.push(um(v)); t += ' No meio, tinha uma nova.'; } else if (k === 2 && so && Math.random() < 0.3) { r.q.push(r.fi); t += ` E lá embaixo, de cara para o chão, estava ${O.fal.n}.`; sfx('good'); } B.stat('hap', [0, 1, 3][k]); }
   fala(''); if ((r.q || []).length) V.pg = Math.floor(r.q[0] / 6); await UI().modal({ icon: '✋', title: 'Bafo', text: t, choices: [{ t: 'Guardar o monte', cls: 'primary' }] }); UI().refresh();
 };
@@ -431,10 +431,18 @@ const cena = (G, E, f) => {
   return tx(T.CENA[i][3].replace(/(^|[.!?] )\{(PAR|FILHO|NETO)\}/g, (m, p, k) => p + B.cap(O[k] || '')), Object.assign({ H: KP.heroi(G, E.y), F: falta(S.s, sel(G).k).n, ORD: n + 'ª' }, O));
 };
 const RUIM = { m: 'Já a seleção masculina', f: 'Já a seleção feminina' };
+// sorteia pelo índice da lista inteira: o filtro da sede muda de Copa para Copa e não pode embaralhar o que já saiu
+const sorteia = (G, k, L, ok) => {
+  const w = G.wtx && typeof G.wtx === 'object' ? G.wtx : (G.wtx = {}), u = Array.isArray(w[k]) ? w[k] : (w[k] = []); let C = L.map((_, i) => i).filter(i => ok(L[i])); if (!C.length) C = L.map((_, i) => i);
+  let N = C.filter(i => !u.includes(i)); if (!N.length) { u.splice(0, u.length - Math.max(1, Math.floor(L.length / 3))); N = C.filter(i => !u.includes(i)); if (!N.length) N = C; }
+  const i = B.fresco ? B.fresco(k, N) : B.pick(N); u.push(i); return L[i];
+};
 const linhaRes = (G, E) => {
   const se = sel(G), g = E.g, x = E[g], o = E[g === 'm' ? 'f' : 'm'], og = g === 'm' ? 'f' : 'm', H = KP.heroi(G, E.y), D = { H, SEDE: pais('em', E.sede), oOP: pais('o', x.op), dOP: pais('de', x.op), sel: se.n, SEL: se.n.toUpperCase() };
   if (x.f === 'c' && o.f === 'c') return (se.br ? '🏆🏆 O BRASIL É CAMPEÃO DA COPA' : `🏆🏆 A ${D.SEL} É CAMPEÃ DA COPA`) + ', com elas e com eles, no mesmo ano!';
-  let t = tx(B.freshPick('kp_r' + (se.br ? '' : 'x') + x.f + (E.sede === G.country || E.sede === x.op ? 's' : ''), (se.br ? T.RES : T.RESX)[x.f].filter(l => !l.includes('{SEDE}') || (E.sede !== G.country && (E.sede !== x.op || !l.includes('{oOP}'))))), D);
+  const pen = l => /pênaltis/.test(l), F = G.flags, LR = (se.br ? T.RES : T.RESX)[x.f];
+  let l0 = sorteia(G, 'kp_r' + (se.br ? '' : 'x') + x.f, LR, l => (!l.includes('{SEDE}') || (E.sede !== G.country && (E.sede !== x.op || !l.includes('{oOP}')))) && !(x.f !== 'c' && pen(l) && F.kpPen && E.y - F.kpPen < 22)); if (x.f !== 'c' && pen(l0)) F.kpPen = E.y;
+  let t = tx(l0, D);
   if (x.f === 'c' && Math.random() < 0.35) t += ` ${RUIM[og]} ${{ v: 'perdeu a final', s: 'parou na semifinal', q: 'parou nas quartas', o: 'parou nas oitavas', g: 'parou na primeira fase' }[o.f]}.`;
   return t;
 };

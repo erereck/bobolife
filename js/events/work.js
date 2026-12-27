@@ -13,7 +13,7 @@ const cat = G => { const d = def(G); return d ? d.cat : ''; };
 const perf = d => { const j = B.G.job; if (j) j.perf = B.clamp(Math.round((j.perf == null ? 50 : j.perf) + d)); };
 const perfOf = () => (B.G.job && B.G.job.perf != null ? B.G.job.perf : 50);
 const sal = () => (B.G.job && B.sys.career ? B.sys.career.salary() : 0);
-const aumento = r => { const j = B.G.job; if (j) j.raise = (j.raise || 0) + r; };
+const aumento = r => { const j = B.G.job; if (j) { j.raise = (j.raise || 0) + r; j.aumY = B.G.year; } };
 const pct = r => Math.round(r * 100);
 const sorte = p => B.clamp(p + (B.trait('sortudo') ? 0.12 : 0) - (B.trait('azarado') ? 0.12 : 0), 0.03, 0.97);
 const intB = () => (B.me().int - 50) / 250;
@@ -163,7 +163,7 @@ B.ev({ id: 'wk_plr', min: 18, max: 75, p: 0.04, once: false, cond: G => firma(G)
 B.ev({ id: 'wk_cracha', min: 16, max: 75, p: PG, cond: firma, icon: '🪪', title: 'Crachá perdido',
   text: 'Você perdeu o crachá. A catraca não te reconhece e o segurança, que te vê todo santo dia, finge que nunca te viu na vida.',
   choices: [
-    { t: () => `Pagar a segunda via (${R$(P(60))})`, fx: () => { B.money(-P(60)); B.stat('hap', -1); return `O RH cobrou a segunda via e tirou uma foto nova às 7h da manhã. Agora você parece foragid${B.o()} todo dia.`; } },
+    { t: () => `Pagar a segunda via (${R$(P(60))})`, cond: () => B.age() < 18 || B.cash() >= P(60), fx: () => { B.money(-P(60)); B.stat('hap', -1); return `O RH cobrou a segunda via e tirou uma foto nova às 7h da manhã. Agora você parece foragid${B.o()} todo dia.`; } },
     { t: () => `Passar grudad${B.o()} num colega na catraca`, fx: () => { if (B.chance(0.6)) { B.stat('hap', 2); return `Você passou colad${B.o()} num colega como um ninja corporativo. Repetiu isso por três semanas.`; } perf(-3); return { t: 'A catraca travou com vocês dois dentro. Chamaram a manutenção e o vídeo foi parar no grupo da firma.', c: 'bad' }; } },
     { t: 'Procurar no bolso da calça de ontem', fx: () => { if (B.chance(0.5)) { B.money(P(10)); return { t: 'Estava lá! Junto com uma nota de dez e uma bala de coco. Dia abençoado.', c: 'good' }; } return 'Não estava. Mas você achou um fone que jurava ter perdido no ano passado.'; } }
   ] });
@@ -187,7 +187,7 @@ B.ev({ id: 'wk_familia', min: 18, max: 75, p: PG, cond: temChefia, icon: '👨�
 B.ev({ id: 'wk_vaquinha', min: 16, max: 75, p: PG, cond: temChefia, icon: '🎂', title: 'Vaquinha do aniversário',
   text: () => { const k = chf(); return `Passaram a vaquinha do aniversário d${k.o} chefe. A planilha mostra quem deu e quanto: tem gente que deu ${R$(P(5))}, tem gente que deu ${R$(P(200))}.`; },
   choices: [
-    { t: () => `Dar ${R$(P(20))}`, fx: () => { const k = chf(); B.money(-P(20)); return `Você deu o valor justo e assinou o cartão com "Felicidades! 🎉". Nem sabe quantos anos ${k.o} chefe está fazendo.`; } },
+    { t: () => `Dar ${R$(P(20))}`, cond: () => B.age() < 18 || B.cash() >= P(20), fx: () => { const k = chf(); B.money(-P(20)); return `Você deu o valor justo e assinou o cartão com "Felicidades! 🎉". Nem sabe quantos anos ${k.o} chefe está fazendo.`; } },
     { t: () => `Dar ${R$(P(150))} e assinar em destaque`, cond: () => B.cash() >= P(150), fx: () => { const k = chf(); B.money(-P(150)); bondChefe(6); perf(2); return `${B.cap(k.o)} chefe viu seu nome em destaque no cartão. Você subiu um pontinho no conceito. Investimento de alto risco.`; } },
     { t: 'Dizer que já deu', sub: 'mentirinha', fx: () => { B.stat('karma', -2); if (B.chance(0.3)) { B.stat('hap', -4); return { t: 'A planilha não mente. A organizadora te olhou como quem anota uma dívida eterna.', c: 'bad' }; } B.stat('hap', 2); return 'Ninguém conferiu. Você ainda comeu dois pedaços de bolo. Crime perfeito.'; } }
   ] });
@@ -537,7 +537,7 @@ B.ev({ id: 'wk_ju_audiencia', min: 22, max: 80, p: PC, cond: isCat('Jurídico'),
 B.ev({ id: 'wk_ju_churrasco', min: 22, max: 80, p: PC, cond: isJob('advogado', 'socio_escritorio', 'defensor_publico'), icon: '🍖', dx: 'Consulta jurídica no churrasco', title: 'Consulta no churrasco',
   text: 'No churrasco de família, um tio te puxou num canto: "Coisa rápida, só uma dúvida jurídica." É sobre um terreno, três irmãos e uma vaca.',
   choices: [
-    { t: 'Responder de graça', fx: () => { B.stat('karma', 2); B.stat('hap', -2); return 'Você explicou tudo por duas horas. Seu tio agradeceu e disse que vai "ver com outro advogado".'; } },
+    { t: 'Responder de graça', fx: () => { B.stat('karma', 2); B.stat('hap', -2); return 'Você explicou tudo por duas horas. ' + B.cap(B.tio()) + ' agradeceu e disse que vai "ver com outro advogado".'; } },
     { t: '"Marca no escritório"', fx: () => { if (B.chance(0.5)) { const v = P(B.rand(500, 2000)); B.money(v); perf(1); return { t: `Ele marcou! E pagou ${R$(v)} pela consulta! A vaca foi junto, como testemunha.`, c: 'good' }; } B.stat('hap', -2); return 'Ele ficou ofendido e contou pra família toda que você "mudou depois da faculdade".'; } },
     { t: 'Fugir pra churrasqueira', fx: () => { B.stat('hap', 3); return 'Você passou o resto do churrasco protegid' + B.o() + ' pela fumaça. Picanha ao ponto, consciência também.'; } }
   ] });
@@ -1283,7 +1283,13 @@ const atestado = () => {
     const k = chf();
     perf(-B.rand(8, 14)); bondChefe(-8); B.stat('karma', -1);
     if (!concurso(G) && perfOf() < 20 && B.chance(0.4)) { demitir(); B.stat('hap', -8); return { t: 'Você pegou atestado de "dor nas costas", mas apareceu no fundo da live de um pagode. Foi a gota d\'água: justa causa.', icon: '📸', c: 'bad' }; }
-    return { t: `Você pegou atestado de "virose", mas postaram uma foto sua jogando futevôlei na praia. ${B.cap(k.o)} chefe curtiu a foto. Depois te chamou na sala.`, icon: '📸', c: 'bad' };
+    const ch = `${B.cap(k.o)} chefe`, f = G.country === 'BR' && B.sys.cidades && B.sys.cidades.ficha && B.sys.cidades.ficha[G.city], mar = !!(f && f.lt);
+    return { t: B.freshPick('wk_atest_foto', [
+      `Você pegou atestado de "virose", mas postaram uma foto sua jogando futevôlei ${mar ? 'na praia' : 'na quadra de areia do clube'}. ${ch} curtiu a foto. Depois te chamou na sala.`,
+      `Você pegou atestado de "virose" e foi a um churrasco. Na foto do grupo, você aparece de avental, abanando a carne. ${ch} comentou “bom apetite” e te chamou na sala.`,
+      `Você estava de atestado quando uma rádio sorteou um liquidificador ao vivo. Quem ganhou foi você, com nome, sobrenome e barulho de piscina no fundo. ${ch} estava ouvindo.`,
+      `Você pegou atestado de "dor na coluna". Na mesma tarde, uma vizinha postou um agradecimento por você ter subido a geladeira dela pela escada. ${ch} segue a vizinha.`
+    ]), icon: '📸', c: 'bad' };
   }
   B.stat('hap', B.rand(3, 6)); B.stat('hea', B.rand(2, 4));
   return { t: B.pick(['Atestado na mão, você passou o dia de pijama vendo novela. Recuperação milagrosa às 18h.', 'Você dormiu até meio-dia pela primeira vez em anos. O corpo agradeceu; a consciência, só um pouquinho.', 'Um dia inteiro de canja, sofá e cobertor. A melhor "virose" da sua vida.']), icon: '🤒', c: 'good' };

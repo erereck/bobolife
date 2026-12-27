@@ -128,7 +128,8 @@ const PH = {
   alias: X => (X.c && X.c.nm) || 'Borracharia',
   chefe: () => { const p = B.npcs('chefe')[0]; return p ? p.first : 'o chefe'; }
 };
-const fill = (s, X) => String(s).replace(/\{(\w+)(?::([^{}]*))?\}/g, (all, k, a) => { const f = PH[k]; if (!f) return all; const r = f(X || {}, a); return r == null ? '' : String(r); });
+const fill0 = (s, X) => String(s).replace(/\{(\w+)(?::([^{}]*))?\}/g, (all, k, a) => { const f = PH[k]; if (!f) return all; const r = f(X || {}, a); return r == null ? '' : String(r); });
+const fill = (s, X) => (B.sys.exterior && B.sys.exterior.tr ? B.sys.exterior.tr(fill0(s, X)) : fill0(s, X));
 
 const COND = {
   teen: () => B.age() <= 17, adult: () => B.age() >= 18, old: () => B.age() >= 60,
@@ -1246,7 +1247,7 @@ const sync = (S, quiet) => {
     C.ami.nm = nm; C.ami.ic = '🍻';
   }
   // trabalho
-  if (B.hasJob()) { const jk = G.job.id + ':' + (G.jobsHad || []).length; if (!C.trab || C.trab.jk !== jk) C.trab = mkTrab(S, jk); }
+  if (B.hasJob() && B.temFirma(G)) { const jk = G.job.id + ':' + (G.jobsHad || []).length; if (!C.trab || C.trab.jk !== jk) C.trab = mkTrab(S, jk); }
   else if (C.trab && !C.trab.off) offTrab(S);
   if (C.trab && C.trab.off && G.year - C.trab.off >= 2) delete C.trab;
   // condomínio

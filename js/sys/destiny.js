@@ -338,7 +338,7 @@ const ITEMS = {
     op: () => 'A bala de tamarindo tinha virado fóssil. Alguém da turma lambeu mesmo assim.' },
   pendrive: { t: 'Um pen drive com as músicas da época', np: 'um pen drive com as músicas da época',
     op: () => 'O pen drive estava inteirinho. Pena que nenhum aparelho do mundo tem mais entrada pra ele.' },
-  prova: { t: 'A prova com nota vermelha que você escondeu', np: 'a prova com nota vermelha que você escondeu dos seus pais',
+  prova: { t: 'A prova com nota vermelha que você escondeu', np: 'a sua prova da nota vermelha',
     op: (G, c) => { const m = (G.npcs || []).find(x => x.rel === 'mae' && x.alive && !x.away); return m ? `Sua mãe foi junto na abertura e finalmente viu a nota vermelha. ${G.me.age - c.a} anos depois, você levou bronca do mesmo jeito.` : 'A prova com nota vermelha, finalmente, veio à luz. A essa altura, já prescreveu.'; } },
   slime: { t: 'Um slime caseiro', np: 'um slime caseiro',
     op: () => 'O slime caseiro tinha criado vida própria. A diretora pediu pra ninguém encostar.' },

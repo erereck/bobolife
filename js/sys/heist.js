@@ -441,7 +441,7 @@ B.ev({ id: 'cr_reconhecido', min: 18, max: 95, p: 0.05, cond: G => free(G) && (G
   icon: '👵', dx: 'Reconheceram você na rua', title: 'Eu conheço você!',
   text: () => `Na fila do pão, uma senhora apertou os olhos, apontou e gritou: "EU CONHEÇO VOCÊ! Você é ${B.g('aquele', 'aquela')} do jornal!" A fila se virou, com o pão na mão.`,
   choices: [
-    { t: () => `Dizer que é ${B.g('seu gêmeo', 'sua gêmea')} do mal`, fx: () => { if (B.chance(0.6)) return `Ela acreditou e ainda deu um conselho: "Não fica igual ${B.g('ao seu irmão', 'à sua irmã')}, hein?"`; H.addHeat(5); return { t: 'Ela não acreditou e tirou uma selfie com você "pra mostrar pras amigas".', c: 'bad' }; } },
+    { t: () => `Dizer que é ${B.g('seu gêmeo', 'sua gêmea')} do mal`, fx: () => { if (B.chance(0.6)) return `Ela acreditou e ainda deu um conselho: "Não fica igual ${B.g('a ele', 'a ela')}, hein?"`; H.addHeat(5); return { t: 'Ela não acreditou e tirou uma selfie com você "pra mostrar pras amigas".', c: 'bad' }; } },
     { t: 'Dar um autógrafo', fx: () => { B.fame(2); H.addHeat(6); B.stat('hap', 4); return { t: 'Você autografou o pacote de pão dela. Agora ela conta pra todo mundo que é sua fã número um.', c: 'good' }; } },
     { t: 'Sair correndo sem o pão', fx: () => { B.stat('hap', -3); return 'Você fugiu sem o pão. No dia seguinte, o padeiro tinha guardado o seu, com um bilhete: "Sem julgamentos."'; } }
   ] });
@@ -452,7 +452,7 @@ B.ev({ id: 'cr_documentario', min: 20, max: 95, p: 0.06, cond: G => free(G) && (
   choices: [
     { t: 'Dar entrevista com o rosto borrado', fx: () => { const v = B.price(B.rand(30000, 80000)); B.money(v); B.fame(4); H.addHeat(10); B.memory('Virou documentário da Bobflix', '🎬'); return { t: `Você recebeu ${B.fmt(v)} pela entrevista. O borrão no seu rosto ficou tão famoso que ganhou fã-clube.`, c: 'good' }; } },
     { t: 'Processar a Bobflix', cond: G => G.money >= B.price(15000), fx: () => { B.money(-B.price(15000)); if (B.chance(0.4)) { const v = B.price(B.rand(60000, 150000)); B.money(v); return { t: `Você ganhou o processo e ${B.fmt(v)} de indenização. O documentário saiu mesmo assim, com outro nome: "O Golpe de Alguém".`, c: 'good' }; } return { t: 'Você perdeu o processo. O juiz admitiu que já tinha maratonado a série.', c: 'bad' }; } },
-    { t: 'Assistir escondido com pipoca', fx: () => { B.stat('hap', 6); return `${B.g('O ator que te interpreta', 'A atriz que te interpreta')} é muito mais ${B.g('bonito', 'bonita')} que você. Você aprovou.`; } }
+    { t: () => B.g('Assistir escondido com pipoca', 'Assistir escondida com pipoca'), fx: () => { B.stat('hap', 6); return `${B.g('O ator que te interpreta', 'A atriz que te interpreta')} é muito mais ${B.g('bonito', 'bonita')} que você. Você aprovou.`; } }
   ] });
 
 B.ev({ id: 'cr_bobao_cafe', min: 22, max: 85, p: 0.05, cond: G => free(G) && met(G) && hs(G).ok >= 1 && !hs(G).reformed && !hs(G).bobao.ret,
@@ -547,8 +547,8 @@ B.ev({ id: 'cr_celular', min: 18, max: 85, p: 0.03, cond: free,
   icon: '📱', dx: 'O celular sumido no show', title: 'Cadê meu celular?',
   text: 'No meio do show de pagode, você colocou a mão no bolso e... nada. Seu celular sumiu. Só sobrou um chiclete e um recibo de farmácia.',
   choices: [
-    { t: 'Rastrear pelo aplicativo', fx: () => { if (B.chance(0.45)) { const v = B.price(B.rand(200, 450)); B.money(-v); return { t: `O mapa mostrou o celular numa feira do rolo. Você comprou ele de volta por ${B.fmt(v)}. Pelo menos veio com capinha nova.`, c: 'good' }; } B.money(-B.price(2500)); return { t: 'O celular aparecia num lugar diferente a cada minuto. Você desistiu quando ele apareceu no meio do mar e comprou outro.', c: 'bad' }; } },
-    { t: 'Correr atrás do suspeito', fx: () => { if (B.chance(0.35 + (B.trait('atleta') ? 0.15 : 0))) { B.stat('hap', 2); return 'Você alcançou o suspeito: era o seu primo. O celular estava no seu outro bolso o tempo todo.'; } B.money(-B.price(2500)); B.stat('hap', -5); return { t: 'Você correu meio bairro atrás da pessoa errada, perdeu o show e teve que comprar outro celular.', c: 'bad' }; } },
+    { t: 'Rastrear pelo aplicativo', fx: () => { if (B.chance(0.45)) { const v = B.price(B.rand(200, 450)); B.money(-v); return { t: `O mapa mostrou o celular numa feira do rolo. Você comprou ele de volta por ${B.fmt(v)}. Pelo menos veio com capinha nova.`, c: 'good' }; } B.money(-Math.max(B.price(200), Math.min(B.price(2500), Math.round(Math.max(0, B.cash()) * 0.6)))); return { t: 'O celular aparecia num lugar diferente a cada minuto. Você desistiu quando ele apareceu no meio do mar e comprou outro.', c: 'bad' }; } },
+    { t: 'Correr atrás do suspeito', fx: () => { if (B.chance(0.35 + (B.trait('atleta') ? 0.15 : 0))) { B.stat('hap', 2); return 'Você alcançou o suspeito: era o seu primo. O celular estava no seu outro bolso o tempo todo.'; } B.money(-Math.max(B.price(200), Math.min(B.price(2500), Math.round(Math.max(0, B.cash()) * 0.6)))); B.stat('hap', -5); return { t: 'Você correu meio bairro atrás da pessoa errada, perdeu o show e teve que comprar outro celular.', c: 'bad' }; } },
     { t: 'Comprar outro e seguir a vida', fx: () => { B.money(-B.price(2500)); B.stat('hap', -3); return `Você comprou outro celular${B.rico() ? '' : ' em 12 vezes'}. ${B.npcs('avo').some(p => p.g === 'f') ? 'Sua avó ligou pra perguntar' : 'Meia agenda ligou pra perguntar'} por que você mudou de número.`; } }
   ] });
 

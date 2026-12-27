@@ -1,0 +1,93 @@
+/* BoboLife — Quem senta com quem (tk_, 3 de 3): a folha das mesas, a noite e o retrato da festa. CARREGAR DEPOIS de mesa.js.
+   Toque em alguém e depois na mesa, ou puxe pelo rosto. A lista fica em G.tk.f a cada toque: fechar no meio não perde nada. Teclado: tudo é botão, com nome e mesa. */
+'use strict';
+(function () {
+const B = window.B, TK = B && B.sys && B.sys.mesa; if (!TK || !TK.abre) return;
+const X = TK.X, UI = () => B.ui, esc = s => B.esc(String(s == null ? '' : s)), DOM = typeof document !== 'undefined' && !!document.head && typeof document.createElement === 'function';
+TK.podeTela = () => { try { return DOM && !!document.body && document.body.children.length > 0 && !!document.getElementById('app') && !!document.createElement('div').querySelector; } catch (e) { return false; } };
+const COR = { pis: '#ffd166', coz: '#a7d7a0', cri: '#8ecae6', can: '#d5b8ea', vao: '#ffc9b5', pen: '#ffc9b5' };
+const ICO = { pis: '🎵', coz: '🍲', cri: '🖍️', can: '🚪', vao: '👀', pen: '🪑' };
+const cara = p => (p.bicho ? '<span class="tk-bi">🐶</span>' : B.avatar(p));
+let guarda = 0; const salva = () => { clearTimeout(guarda); guarda = setTimeout(() => { if (B.G && !B.G.dead) B.save(); }, 900); };
+
+TK.tela = () => {
+  const G = B.G, f = TK.pronta(G); if (!f) return; const P = f.g.map(e => TK.quem(G, e[0])), T = TK.TIPO(G, f), arr = TK.arrumador(G); let sel = -1, dito = '', noite = null, i = 0;
+  // ---------- as mesas ----------
+  const rot = p => TK.rotulo(p).replace(/^(seu|sua) /, ''), livres = k => TK.LUG - f.m[k].length;
+  const mesa = k => { const me = X.MESA[T[k]], m = f.m[k]; return `<div class="tk-m" data-m="${k}"><button type="button" class="tk-c" data-c="${k}" style="background:${COR[T[k]]}" aria-label="${esc(`${me.nome}, ${me.sub}. ${m.length ? 'Tem ' + m.map(z => P[z].first).join(', ') : 'Vazia'}. ${livres(k) ? livres(k) + (livres(k) === 1 ? ' lugar' : ' lugares') : 'Cheia'}.`)}">${me.curto}</button>${[0, 1, 2, 3].map(n => (m[n] != null ? `<button type="button" class="tk-s s${n}" data-i="${m[n]}" aria-pressed="${sel === m[n]}" aria-label="${esc(P[m[n]].first)}, ${esc(me.nome)}"><span class="tk-av" aria-hidden="true">${cara(P[m[n]])}</span><b>${esc(TK.placa(P[m[n]]))}</b></button>` : `<i class="tk-s s${n} v" aria-hidden="true"></i>`)).join('')}</div>`; };
+  const ficha = () => { if (sel >= 0 && !dito) return `<p><b>${esc(P[sel].first)}</b>, ${esc(rot(P[sel]))}, ${B.anos(P[sel].age)}. ${esc(TK.pista(G, f, sel, 1))}</p>${TK.onde(f, sel) >= 0 ? '<button type="button" class="tk-l" data-tira>Levantar</button>' : ''}`; const n = TK.falta(f).length; return `<p>${dito ? esc(dito) : n === P.length ? 'Toque em alguém e depois numa mesa. Cada mesa tem quatro cadeiras.' : n ? `${n === 1 ? 'Falta sentar uma pessoa' : `Falta sentar ${n}`}.` : `Todo mundo sentado. ${sobra()}`}</p>`; };
+  const sobra = () => { const n = f.m.reduce((s, m) => s + TK.LUG - m.length, 0); return `${n === 1 ? 'Sobra uma cadeira' : `Sobram ${n} cadeiras`}, e sempre vem alguém que não estava na lista.`; };
+  const carta = z => `<button type="button" class="tk-p" data-i="${z}" aria-pressed="${sel === z}"><span class="tk-av" aria-hidden="true">${cara(P[z])}</span><span><b>${esc(P[z].first)}</b> <small>${esc(rot(P[z]))}</small><em>${esc(TK.pista(G, f, z))}</em></span></button>`;
+  const lista = () => { const L = TK.falta(f); return (L.length ? `<div class="tk-li">${L.map(carta).join('')}</div>` : '') + `<div class="tk-pe">${L.length ? '' : '<button type="button" class="btn primary" data-abre>Abrir a porta</button>'}<button type="button" class="btn" data-mae>Deixa que ${esc(arr.a)} arruma${L.length && L.length < P.length ? ' o resto' : ''}</button></div>`; };
+  const arrumar = () => `<div class="tk"><div class="tk-fx"><div class="tk-ms n${f.m.length}">${f.m.map((m, k) => mesa(k)).join('')}</div><div class="tk-fi" aria-live="polite">${ficha()}</div></div><div class="tk-lt">${lista()}</div></div>`;
+  // ---------- a noite ----------
+  const redonda = c => { const g = c.g.map(z => P[z]).concat(c.x ? [c.x] : []); return `<div class="tk-r r${Math.min(5, g.length)}" aria-hidden="true"><i style="background:${COR[c.ty]}">${ICO[c.ty]}</i>${g.slice(0, 5).map((p, n) => `<span class="q${n}"><span class="tk-av">${cara(p)}</span><b>${esc(TK.placa(p))}</b></span>`).join('')}</div>`; };
+  const cena = () => { const c = noite.cenas[i], ult = i + 1 >= noite.cenas.length; return `<div class="tk tk-n"><p class="tk-q">${i + 1} de ${noite.cenas.length}</p>${redonda(c)}<div aria-live="polite">${i === 0 && noite.mae ? `<p class="tk-ma">${esc(noite.mae)}</p>` : ''}${c.p.map(t => `<p>${esc(t)}</p>`).join('')}</div><div class="tk-pe"><button type="button" class="btn primary" data-ir>${ult ? 'Como acabou' : noite.cenas[i + 1].ty === 'vao' || noite.cenas[i + 1].ty === 'pen' ? 'Continuar' : 'Próxima mesa'}</button></div></div>`; };
+  const fim = () => `<div class="tk tk-n"><div class="tk-rt" role="img" aria-label="${esc(noite.resumo)}">${retrato()}</div>${noite.fic.length ? `<h4>O que ficou</h4><ul>${noite.fic.slice(0, 5).map(x => `<li>${esc(TK.ficou(G, x))}</li>`).join('')}</ul>` : ''}<div class="tk-pe"><button type="button" class="btn primary" data-fim>Apagar a luz</button>${B.svgImg && B.mandaImg ? '<button type="button" class="btn" data-img>Guardar a imagem</button>' : ''}</div></div>`;
+  // o retrato: o salão visto de cima, com a gente no lugar onde você pôs
+  const quebra = (t, n) => t.split(' ').reduce((L, w) => { if (L.length && (L[L.length - 1] + ' ' + w).length <= n) L[L.length - 1] += ' ' + w; else L.push(w); return L; }, []);
+  const retrato = () => {
+    const nm = f.m.length, C = nm > 3 ? [[180, 162], [540, 162], [180, 397], [540, 397]] : [[180, 162], [540, 162], [360, 397]], tit = quebra(`A festa ${noite.ap}`, 23), txt = quebra(noite.porque || noite.txt, 50), y0 = 548, pen = noite.cenas.find(c => c.ty === 'pen'), h = y0 + tit.length * 56 + txt.length * 34 + 78;
+    const gente = (p, x, y) => `<text x="${x}" y="${y + 57}" font-size="20" text-anchor="middle" fill="${p.papel === 'veio sem convite' ? '#ffc83d' : '#fff'}">${esc(TK.placa(p))}</text><svg x="${x - 38}" y="${y - 38}" width="76" height="76" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff"/>${p.bicho ? '<text x="50" y="70" font-size="58" text-anchor="middle">🐶</text>' : B.avatar(p).replace(/<svg([^>]*)>/, (m, a) => `<svg x="4" y="4" width="92" height="92"${a.replace(/\s(width|height|class|x|y)="[^"]*"/g, '')}>`)}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${h}" font-family="Fredoka,Nunito,'Trebuchet MS',sans-serif"><rect width="720" height="${h}" fill="#2c2142"/><g stroke="#3a2d55" stroke-width="3">${Array.from({ length: 9 }, (_, n) => `<path d="M${n * 90} 0V${y0 - 40}"/>`).join('')}</g><path d="M0 14Q90 60 180 14T360 14T540 14T720 14" fill="none" stroke="#ffc83d" stroke-width="3"/>${[45, 90, 135, 225, 270, 315, 405, 450, 495, 585, 630, 675].map((x, n) => `<circle cx="${x}" cy="${n % 3 === 1 ? 40 : 32}" r="8" fill="${['#ffc83d', '#ff8fa3', '#8ecae6'][n % 3]}"/>`).join('')}${f.m.map((m, k) => { const [x, y] = C[k], g = m.map(z => P[z]).concat(pen && pen.k === k && pen.x ? [pen.x] : []); return `<circle cx="${x}" cy="${y}" r="62" fill="${COR[T[k]]}"/><text x="${x}" y="${y + 8}" font-size="24" font-weight="600" text-anchor="middle" fill="#1e1b2e">${X.MESA[T[k]].curto}</text>${g.map((p, n) => gente(p, x + (n % 2 ? 112 : -112), y + (n > 1 ? 58 : -58))).join('')}`; }).join('')}<rect y="${y0 - 20}" width="720" height="${h - y0 + 20}" fill="#fffaf0"/>${txt.map((t, n) => `<text x="360" y="${y0 + tit.length * 56 + 34 + n * 34}" font-size="26" text-anchor="middle" fill="#3a3350">${esc(t)}</text>`).join('')}${tit.map((t, n) => `<text x="360" y="${y0 + 40 + n * 56}" font-size="52" font-weight="600" text-anchor="middle" fill="#1e1b2e">${esc(t)}</text>`).join('')}<text x="360" y="${h - 24}" font-size="22" text-anchor="middle" fill="#6c6879">${esc(TK.festa(G, f, 0))} · ${f.y}</text></svg>`;
+  };
+  // ---------- o dedo ----------
+  const v = () => ({ title: noite ? (i < noite.cenas.length ? noite.cenas[i].t : 'O fim da festa') : TK.festa(G, f, 0), semLupa: true, items: [{ html: noite ? (i < noite.cenas.length ? cena() : fim()) : arrumar() }], mount: el => {
+    const q = s => el.querySelector(s), R = q('.tk'); if (!R) return; const topo = () => { const b = document.getElementById('sheetBody'); if (b) b.scrollTop = 0; };
+    if (noite) {
+      const ir = q('[data-ir]'), im = q('[data-img]'), fe = q('[data-fim]');
+      if (ir) ir.onclick = () => { B.sfx('tap'); i++; UI().refresh(); topo(); if (i >= noite.cenas.length) { B.sfx('good'); if (B.confetti) B.confetti(); } const x = document.querySelector('.tk [data-ir],.tk [data-fim]'); if (x) x.focus({ preventScroll: true }); };
+      if (fe) fe.onclick = () => { B.sfx('tap'); UI().back(); UI().refresh(); };
+      if (im) im.onclick = async () => { if (im.disabled) return; const t = im.textContent; im.disabled = true; im.textContent = 'Revelando…'; try { const s = retrato(), h = +/viewBox="0 0 720 (\d+)"/.exec(s)[1]; if (await B.mandaImg(await B.svgImg(s, 720, h), 'mesas-bobolife.png', `🍽️ ${noite.lin}`) === 'baixou') UI().toast('Imagem guardada', '🖼️'); } catch (e) { console.error('tk imagem', e); UI().toast('A foto queimou. Tente de novo.', '⚠️'); } im.disabled = false; im.textContent = t; };
+      return;
+    }
+    const desenha = foco => { q('.tk-ms').innerHTML = f.m.map((m, k) => mesa(k)).join(''); q('.tk-fi').innerHTML = ficha(); q('.tk-lt').innerHTML = lista(); const x = foco && q(foco); if (x) x.focus({ preventScroll: true }); };
+    const poe = (z, k, foco) => { if (TK.onde(f, z) === k) { sel = -1; desenha(foco); return; } if (!TK.senta(f, z, k)) { dito = 'Essa mesa está cheia. Toque em quem está lá para trocar de lugar.'; desenha(foco); dito = ''; return; } B.sfx('tap'); sel = -1; salva(); desenha(foco); };
+    const troca = (a, b) => { const ka = TK.onde(f, a), kb = TK.onde(f, b); f.m[kb][f.m[kb].indexOf(b)] = a; if (ka >= 0) f.m[ka][f.m[ka].lastIndexOf(a)] = b; B.sfx('tap'); sel = -1; salva(); desenha(`[data-i="${a}"]`); };
+    const gente = (z, k) => { if (sel === z) sel = -1; else if (sel >= 0 && k >= 0 && TK.onde(f, sel) !== k) { if (f.m[k].length < TK.LUG) poe(sel, k, `[data-c="${k}"]`); else troca(sel, z); return; } else sel = z; B.sfx('tap'); desenha(`[data-i="${z}"]`); };
+    let arrastou = 0;
+    R.addEventListener('click', e => {
+      if (Date.now() - arrastou < 350) return; const t = e.target, g = t.closest('[data-i]'), m = t.closest('[data-m]');
+      if (g) { gente(+g.dataset.i, m ? +m.dataset.m : -1); return; }
+      if (m) { const k = +m.dataset.m; if (sel >= 0) poe(sel, k, `[data-c="${k}"]`); else { const me = X.MESA[T[k]]; dito = `${me.nome}: ${me.sub}.`; desenha(`[data-c="${k}"]`); dito = ''; } return; }
+      if (t.closest('[data-tira]')) { const z = sel; sel = -1; TK.senta(f, z, -1); salva(); desenha(`[data-i="${z}"]`); return; }
+      const mae = t.closest('[data-mae]'); if (mae || t.closest('[data-abre]')) { if (mae) TK.arruma(G, f); try { noite = TK.abre(G, f, mae ? arr.n : ''); } catch (er) { console.error('tk', er); UI().toast('A chave da porta sumiu. Tente de novo.', '🗝️'); return; } i = 0; B.sfx('good'); B.log(`🍽️ ${noite.resumo}`, 'good'); B.save(); UI().refresh(); topo(); const x = document.querySelector('.tk [data-ir]'); if (x) x.focus({ preventScroll: true }); }
+    });
+    // puxar pelo rosto (no toque) ou por qualquer parte (no mouse)
+    R.addEventListener('pointerdown', e => {
+      const g = e.target.closest('[data-i]'); if (!g || e.button > 0 || (e.pointerType !== 'mouse' && !e.target.closest('.tk-av'))) return;
+      const z = +g.dataset.i, x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let gh = null, alvo = null;
+      const sob = ev => { const t = document.elementFromPoint(ev.clientX, ev.clientY), m = t && t.closest('.tk-m'), n = m && R.contains(m) ? m : null; if (n !== alvo) { if (alvo) alvo.classList.remove('sob'); alvo = n; if (n) n.classList.add('sob'); } return t; };
+      const anda = ev => { if (ev.pointerId !== id) return; if (!gh) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; gh = document.createElement('div'); gh.className = 'tk-gh'; gh.innerHTML = `<span class="tk-av">${cara(P[z])}</span>`; document.body.appendChild(gh); g.classList.add('foi'); } if (ev.cancelable) ev.preventDefault(); gh.style.transform = `translate(${ev.clientX - 30}px,${ev.clientY - 44}px)`; sob(ev); };
+      const solta = ev => { if (ev.pointerId !== id) return; ['pointermove', 'pointerup', 'pointercancel'].forEach((n, k) => window.removeEventListener(n, k ? solta : anda)); if (!gh) return; gh.remove(); g.classList.remove('foi'); arrastou = Date.now(); const t = ev.type === 'pointerup' ? sob(ev) : null; if (alvo) alvo.classList.remove('sob'); if (!t) return; const m = t.closest('.tk-m'), o = t.closest('.tk-m [data-i]'); if (m && R.contains(m)) { const k = +m.dataset.m; if (o && +o.dataset.i !== z && f.m[k].length >= TK.LUG && TK.onde(f, z) !== k) troca(z, +o.dataset.i); else poe(z, k); } else if (t.closest('.tk-lt') && TK.onde(f, z) >= 0) { sel = -1; TK.senta(f, z, -1); salva(); desenha(); } };
+      window.addEventListener('pointermove', anda, { passive: false }); window.addEventListener('pointerup', solta); window.addEventListener('pointercancel', solta);
+    });
+  } });
+  if (UI().sheetOpen && UI().sheetOpen()) UI().push(v); else UI().open(v);
+};
+
+if (DOM) B.css(`
+.tk{color:var(--tx);-webkit-user-select:none;user-select:none}.tk p{margin:0}.tk button{font-family:var(--f-b);color:inherit;cursor:pointer}.tk button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+.tk-av{display:block;border-radius:50%;overflow:hidden;background:var(--bg2);flex:none}.tk-av svg{display:block;width:100%;height:100%;pointer-events:none}.tk-bi{display:grid;place-items:center;height:100%;font-size:32px}
+.tk-fx{position:sticky;top:-8px;z-index:2;background:var(--bg);margin:-8px -12px 0;padding:8px 12px 6px;border-bottom:1px solid var(--line)}
+.tk-ms{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tk-ms.n3 .tk-m:last-child{grid-column:1/-1;width:calc(50% - 3px);margin:0 auto}
+.tk-m{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-items:center;min-height:112px;padding:3px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-sizing:border-box}.tk-m.sob{background:var(--bg2);border-color:var(--tx)}
+.tk-c{grid-area:1/2/3/3;width:60px;height:60px;padding:0;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.75),0 3px 8px rgba(30,20,50,.28);font-size:calc(12.5px + 3px*var(--tg,0));font-weight:800;line-height:1}.tk button.tk-c{color:#1e1b2e}
+.tk-s{position:relative;z-index:1;width:100%;min-width:0;min-height:50px;padding:0;background:none;border-radius:12px;text-align:center}.tk-s .tk-av{width:36px;height:36px;margin:0 auto}.tk-s b{display:block;margin:0 -3px;font-size:calc(11.5px + 6px*var(--tg,0));line-height:1.15;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-s.s0{grid-area:1/1}.tk-s.s1{grid-area:1/3}.tk-s.s2{grid-area:2/1}.tk-s.s3{grid-area:2/3}.tk-s.v{width:32px;height:32px;min-height:0;border:2px dashed var(--line);border-radius:50%;box-sizing:border-box}
+.tk [aria-pressed=true]{background:#ffe39a;color:#1e1b2e}.tk .tk-p[aria-pressed=true] small,.tk .tk-p[aria-pressed=true] em{color:#4a3a10}.tk .foi{opacity:.35}
+.tk-fi{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 2px 0;font-size:14.5px;line-height:1.28}.tk-fi p{flex:1}.tk-l{min-height:44px;padding:0 12px;border-radius:12px;background:var(--bg2);font-size:14.5px;font-weight:700}
+.tk-li{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:8px}.tk-p{display:flex;gap:7px;align-items:flex-start;text-align:left;padding:7px 6px;min-height:64px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-width:0}.tk-p>span:last-child{min-width:0;flex:1;line-height:1.12}[data-texto="2"] .tk-li{grid-template-columns:1fr}.tk-p .tk-av{width:42px;height:42px}
+.tk-p b{font-size:15px;line-height:1.1}.tk-p small{font-size:12.5px;line-height:1.1;color:var(--tx2)}.tk-p em{display:block;margin-top:2px;font-style:normal;font-size:13px;line-height:1.22}.tk-av{touch-action:none}
+.tk-pe{display:grid;gap:8px;padding-top:12px}.tk-pe .btn{width:100%;white-space:normal;line-height:1.2}
+.tk-gh{position:fixed;left:0;top:0;z-index:999;pointer-events:none}.tk-gh .tk-av{width:60px;height:60px;box-shadow:0 8px 18px rgba(20,10,40,.4)}
+.tk-n{font-size:17px;line-height:1.42;padding:0 4px}.tk-n p+p{margin-top:12px}.tk-n .tk-q{text-align:center;font-size:13.5px;color:var(--tx2)}.tk-n .tk-ma{padding:9px 13px;border-radius:14px;background:var(--bg2);font-size:15.5px}
+.tk-r{position:relative;height:216px;max-width:330px;margin:0 auto 16px}.tk-r>i{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-60px 0 0 -52px;border-radius:50%;display:grid;place-items:center;font:normal 38px/1 var(--f-b);box-shadow:0 0 0 6px rgba(255,255,255,.8),0 6px 16px rgba(30,20,50,.3)}
+.tk-r>span{position:absolute;width:82px;text-align:center;transform:translate(-50%,-50%)}.tk-r .tk-av{width:66px;height:66px;margin:0 auto;box-shadow:0 0 0 3px var(--bg)}.tk-r b{display:block;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-r .q0{left:20%;top:24%}.tk-r .q1{left:80%;top:24%}.tk-r .q2{left:20%;top:76%}.tk-r .q3{left:80%;top:76%}.tk-r .q4{left:50%;top:14%}.tk-r .q4 b{width:fit-content;max-width:100%;margin:-3px auto 0;padding:1px 7px;border-radius:9px;background:var(--bg);box-sizing:border-box;position:relative}.r1 .q0{left:18%;top:48%}.r2 .q0{left:18%;top:48%}.r2 .q1{left:82%;top:48%}.r3 .q2{left:50%;top:82%}
+.tk-rt{border-radius:16px;overflow:hidden;margin:2px 0 12px;line-height:0}.tk-rt>svg{width:100%;height:auto;display:block}.tk-n h4{margin:14px 0 4px;font:600 17px var(--f-t)}.tk-n ul{margin:0;padding-left:20px;font-size:16px}.tk-n li{margin:3px 0}
+[data-texto="2"] .tk-s b{font-size:calc(11.5px + 4px*var(--tg,0))}[data-texto="2"] .tk-c{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+@media(max-height:700px){.tk-m{min-height:98px}.tk-s .tk-av{width:32px;height:32px}.tk-s{min-height:46px}.tk-r{height:176px}.tk-r .tk-av{width:54px;height:54px}.tk-r>i{width:84px;height:84px;margin:-50px 0 0 -42px}}
+@media(prefers-reduced-motion:no-preference){.tk-r>span{animation:tkche .3s backwards}.tk-r .q1{animation-delay:.08s}.tk-r .q2{animation-delay:.16s}.tk-r .q3{animation-delay:.24s}.tk-r .q4{animation-delay:.5s}@keyframes tkche{from{opacity:0;margin-top:14px}}}
+`);
+})();

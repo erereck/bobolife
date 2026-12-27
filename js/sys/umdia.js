@@ -85,7 +85,7 @@ UD.novo = G => {
   const t = B.pickW(T.filter(t => serveTipo(t, c0)).map(t => ({ t, w: t.c.w * (s.d.some(q => q.t === t.id) ? 0.03 : 1) * (ha && ha('ud:' + t.id) < 3 ? 0.35 : 1) }))).t, a = 'a' + t.id;
   seg(() => B.frescor.anota('ud:' + t.id)); if (!t.c.mo) delete d.P.mo;
   d.t = t.id; [d.m, d.dd] = data(G, t); d.tp = t.c.t || (!t.c.casa && B.chance(0.12) ? 'nublado' : ''); const c = ctx(G, d), L = t.ab.map((x, i) => i).filter(i => cabe(c, t.ab[i], t.ab[i].q));
-  d.ab = L.length ? L[(s.u[a] || 0) % L.length] : 0; s.u[a] = (s.u[a] || 0) + 1; d.mn = t.ab[d.ab].h || (t.c.noite ? PLAN : HORA)[1] + B.rand(-8, 8); s.c = d; poe(G, d, 'ab', t.ab[d.ab]); return d;
+  const ub = (s.d.filter(z => z.t === t.id).pop() || {}).ab, L1 = L.length > 1 ? L.filter(i => i !== ub) : L; d.ab = L.length ? (B.fresco ? B.fresco('ud_ab' + t.id, L1) : L1[(s.u[a] || 0) % L1.length]) : 0; s.u[a] = (s.u[a] || 0) + 1; d.mn = t.ab[d.ab].h || (t.c.noite ? PLAN : HORA)[1] + B.rand(-8, 8); s.c = d; poe(G, d, 'ab', t.ab[d.ab]); return d;
 };
 const serve = (c, m) => {
   const k = m.c, F = c.F; if (k.f ? !F[k.f] : k.tp ? !tem(k.tp, c.tipo.id) : c.t.noite || tem(k.nt, c.tipo.id)) return false;
@@ -96,11 +96,12 @@ const poe = (G, d, id, m) => { // entra um momento: de preferência com quem ain
   const c = ctx(G, d), r = (m.q || '').split('|').filter(r => quem(c, r)), n = r.filter(x => !d.s.some(y => y[3] === x)), L = n.length ? n : r; d.s.push([id, -1, d.mn, L.length ? L[(d.w + d.s.length) % L.length] : '']);
 };
 UD.segue = (G, d) => { // o próximo momento, conforme o que já aconteceu. Vaga que só tem repetido pode passar em branco, uma vez por dia
+  const ha = seg(() => B.frescor.ha, null), velho = m => (m.c.f || !ha ? 1 : [1, 0.06, 0.15, 0.3, 0.5][ha('udm:' + m.id)] || 1); // o que saiu nas últimas vidas espera a vez
   const c = ctx(G, d), s = st(G), H = c.t.noite ? PLAN : HORA, pulou = d.s.length < (d.v || 1), ult = d.s.slice(-2).map(x => x[3]); let v = d.v || 1;
   while (++v <= 7) {
     const L = M.filter(m => m.sl.includes(v) && !d.s.some(x => x[0] === m.id) && serve(c, m)); if (!L.length || (!pulou && !L.some(m => m.c.f || !s.u[m.id]) && d.s.length + 8 - v >= 7)) continue;
-    const m = B.pickW(L.map(m => ({ m, w: (m.c.f ? 60 : m.c.tp ? 9 : 1) * (s.u[m.id] ? 0.05 / s.u[m.id] ** 3 : 1) * (m.q ? (m.q.split('|').every(r => ult.includes(r) || !quem(c, r)) ? 0.5 : 1.5) : 1) }))).m;
-    d.v = v; d.mn = m.c.h ? Math.max(m.c.h, d.mn + 4) : Math.max(d.mn + 18, H[v] + B.rand(-14, 18)); s.u[m.id] = (s.u[m.id] || 0) + 1; return poe(G, d, m.id, m);
+    const m = B.pickW(L.map(m => ({ m, w: (m.c.f ? 60 : m.c.tp ? 9 : 1) * (s.u[m.id] ? 0.05 / s.u[m.id] ** 3 : 1) * velho(m) * (m.q ? (m.q.split('|').every(r => ult.includes(r) || !quem(c, r)) ? 0.5 : 1.5) : 1) }))).m;
+    d.v = v; d.mn = m.c.h ? Math.max(m.c.h, d.mn + 4) : Math.max(d.mn + 18, H[v] + B.rand(-14, 18)); s.u[m.id] = (s.u[m.id] || 0) + 1; seg(() => B.frescor.anota('udm:' + m.id)); return poe(G, d, m.id, m);
   }
   d.v = 8; d.mn = d.t === 'vespera' ? 1429 : Math.max(d.mn + 25, H[8] + B.rand(-10, 20)); d.s.push(['fim', -1, d.mn, '']);
 };
@@ -111,7 +112,7 @@ UD.antes = (G, d, id) => { const z = antes(G, d, id); return z ? `De novo. Aos $
 const olha = UD.passo = (G, d, i) => {
   const c = ctx(G, d), [id, , mn, r] = d.s[i], T1 = c.tipo, n = c.t.noite, q = r ? quem(c, r) : null;
   if (id === 'fim') return { id, c, q, lu: n ? 'cort' : 'noite', mn, t: [tx(T1.fim[d.w % T1.fim.length], c)].concat(Object.keys(c.F).filter(k => UD.ECO[k]).slice(0, 2).map(k => tx(UD.ECO[k], c))), o: [n ? ['Fechar os olhos', 'Você fechou.'] : UD.FIM[0], UD.FIM[1 + d.w % (UD.FIM.length - 1)]].map((o, k) => [o[0], o[1], '', '', k]) };
-  const m = id === 'ab' ? T1.ab[d.ab] || T1.ab[0] : POR[id] || POR.no_janela, z = antes(G, d, id), igual = (o, k) => (z && z.k === k && !(m.c.f || m.c.tp) ? [tx(UD.IGUAL[(d.w + i) % 4], c, q, { ia: z.a }), ''] : [o[1], o[3] || '']);
+  const m = id === 'ab' ? T1.ab[d.ab] || T1.ab[0] : POR[id] || POR.no_janela, z = antes(G, d, id), igual = (o, k) => (z && z.k === k && !(m.c.f || m.c.tp) ? [tx(UD.IGUAL[(d.w + i) % UD.IGUAL.length], c, q, { ia: z.a }), ''] : [o[1], o[3] || '']);
   return { id, c, q, m, lu: m.lu || (n ? 'coz' : 'qua'), mn, t: [tx(m.t, c, q, { novo: !d.s.slice(0, i).some(x => x[3] === r) })], o: m.o.map((o, k) => { const r = igual(o, k); return [tx(o[0], c, q), r[0], o[2] || '', r[1], k, o[4]]; }).filter(o => !o[5] || (o[5] === 'j' ? c.j : o[5] === 's' ? !c.j : o[5](c))) };
 };
 const pega = (p, k) => p.o.find(x => x[4] === k) || p.o[0];

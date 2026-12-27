@@ -496,11 +496,11 @@ B.ev({ id: 'ag_seguido', min: 18, max: 85, p: 0.08, once: false, cond: G => acti
   ] });
 
 B.ev({ id: 'ag_vizinha', min: 18, max: 80, p: 0.06, cond: G => active(G), icon: '🏘️', title: 'A vizinha desconfia',
-  text: 'Dona Cleide, a vizinha do 302, anda dizendo no elevador que você "chega de madrugada, viaja demais e recebe pacotes estranhos". A teoria dela: contrabando de muamba.',
+  text: () => (B.emPredio() ? 'Dona Cleide, a vizinha do 302, anda dizendo no elevador' : 'Dona Cleide, a vizinha da frente, anda dizendo na fila da padaria') + ' que você "chega de madrugada, viaja demais e recebe pacotes estranhos". A teoria dela: contrabando de muamba.',
   choices: [
     { t: 'Dizer que trabalha com consórcio', fx: G => { const s = S2(G); s.heat = Math.max(0, s.heat - 5); return 'Ao ouvir a palavra "consórcio", Dona Cleide perdeu todo o interesse na sua vida. Funciona sempre.'; } },
-    { t: 'Dar uma lembrancinha de viagem', fx: G => { B.money(-B.price(80)); B.stat('karma', 2); return 'Você deu a ela um chaveiro da Torre Eiffel. Agora ela conta para o prédio inteiro que você é "uma pessoa muito fina".'; } },
-    { t: 'Recrutá-la como informante', fx: G => { const s = S2(G); s.informant = true; s.heat = Math.max(0, s.heat - 8); return { t: 'Dona Cleide agora é seus olhos e ouvidos no prédio. Ela nunca esteve tão feliz. O relatório semanal dela tem 9 páginas.', c: 'good' }; } }
+    { t: 'Dar uma lembrancinha de viagem', fx: G => { B.money(-B.price(80)); B.stat('karma', 2); return 'Você deu a ela um chaveiro da Torre Eiffel. Agora ela conta para a vizinhança inteira que você é "uma pessoa muito fina".'; } },
+    { t: 'Recrutá-la como informante', fx: G => { const s = S2(G); s.informant = true; s.heat = Math.max(0, s.heat - 8); return { t: 'Dona Cleide agora é os seus olhos e ouvidos na vizinhança. Ela nunca esteve tão feliz. O relatório semanal dela tem 9 páginas.', c: 'good' }; } }
   ] });
 
 B.ev({ id: 'ag_condominio', min: 18, max: 90, p: 0.06, cond: G => active(G) && !!(B.sys.home && B.sys.home.predio && B.sys.home.predio(G)), fx: () => { B.stat('hap', 2); return '🕶️ Você usou técnicas de interrogatório da ABOBRA na reunião de condomínio e descobriu quem deixa o lixo na escada. Era o síndico.'; } });

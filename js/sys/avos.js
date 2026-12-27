@@ -104,10 +104,10 @@ if (D && D.ordena) {
     const G = B.G, id = G && G.yr && G.yr.vh, vez = id && Lx.find(e => e.id === id);
     let r = ord0.call(this, Lx.filter(e => !e.vhCena));
     if (G && G.me.age >= 65) {
-      const f = G.flags, y = G.year, fim = [];
+      const fim = [];
       r = r.filter(e => {
         if (!e.choices) return true;
-        if (GOLPE.has(e.id)) { if ((f.vh_golpe != null && y - f.vh_golpe < 6) || [...GOLPE].some(id => G.evDone[id] >= Math.max(65, G.me.age - 5)) || !B.chance(0.6)) return false; return true; }
+        if (GOLPE.has(e.id)) return true;
         if (B.chance(CANSOU.has(e.id) ? 0.85 : AVULSO.test(e.id) ? 0.6 : 0)) { fim.push(e); return false; }
         return true;
       }).concat(fim);
@@ -116,6 +116,8 @@ if (D && D.ordena) {
     return vez ? [vez].concat(r) : r;
   };
 }
+// depois dos 65, um golpe a cada seis anos no máximo, e nem sempre
+B.quando(() => { for (const e of B.EVENTS) if (GOLPE.has(e.id) && !e._vhG) { const c0 = e.cond; e._vhG = 1; e.cond = function (G) { const f = G.flags; if (G.me.age >= 65 && ((f.vh_golpe != null && G.year - f.vh_golpe < 6) || [...GOLPE].some(id => G.evDone[id] >= Math.max(65, G.me.age - 5)) || !B.chance(0.6))) return false; return !c0 || c0.apply(this, arguments); }; } });
 { const f0 = B.fireEvent; B.fireEvent = function (e) { const r = f0.apply(this, arguments); if (r && e && GOLPE.has(e.id) && B.G && B.G.me.age >= 65) B.G.flags.vh_golpe = B.G.year; return r; }; }
 
 // ano de várias despedidas distantes: uma linha só (os de perto continuam com a linha deles)

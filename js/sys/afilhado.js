@@ -17,6 +17,12 @@ const tocou = s => s.h.some(e => !/^(F|X|NAO)$/.test(e[1])), feito = (s, id) => 
 
 // O TEXTO
 const cx = id => (id === 'oi' ? X.OI : /^nao$/i.test(id) ? X.NAO : X.C[id]);
+// a mesma cena com outra história: cada vida pega a que faz mais tempo que não aparece. s.vr guarda qual foi, e o caderno anota a certa
+const cv = (s, id) => {
+  const A = X.C2[id], C = cx(id); if (!A || !s || !s.h) return C; const r = s.vr = s.vr || {};
+  if (r[id] == null) r[id] = s.h.some(e => e[1] === id) || !B.fresco ? 0 : B.fresco('af_v' + id, [0].concat(A.map((x, i) => i + 1)));
+  return r[id] ? Object.assign({}, C, A[r[id] - 1]) : C;
+};
 const GEN = [/\{([^{}|]*)\|([^{}|]*)\}/g, /<([^<>|]*)\|([^<>|]*)>/g, /\[([^[\]|]*)\|([^[\]|]*)\]/g, /~([^~|]*)\|([^~|]*)~/g];
 // eu: gênero de quem é <padrinho|madrinha> (na vida seguinte, o de antes) · y: ano da anotação · extra: { u, $, '#' }
 const T = AF.T = (t, s, o = {}) => {
@@ -58,8 +64,14 @@ AF.pensa = espera(2); AF.recusa = espera(3);
 // QUANDO CADA CENA PODE
 const LONGE = 9, longe = s => idade(s) >= 16 && B.G.year - (s.u || s.y) >= LONGE;
 const paiMorto = s => { const p = s.p && B.npc(s.p); return p && !p.alive && B.G.year - (p.deathYear || 0) <= 3 ? p : null; };
+// das cenas que saíram na última vida com afilhado, até três tiram folga nesta (s.fo). As que seguram a história (presente, ensinar, casamento, consulta, caderno) vêm sempre
+const OPC = ['noite', 'segredo', 'corrige', 'grana', 'plano', 'versao'], fora = (s, id) => {
+  if (!B.frescor || !B.frescor.ha || !OPC.includes(id)) return false;
+  if (s.fo == null) { const V = OPC.map(z => B.frescor.ha('afc:' + z) || 99), m = Math.min(...V); s.fo = OPC.filter((z, i) => !feito(s, z) && V[i] === m && m < 25 && B.chance(0.65)).sort(() => B.rand(0, 1) - 0.5).slice(0, 3).join(','); }
+  return s.fo.split(',').includes(id);
+};
 const cabe = (id, G, s) => {
-  const c = X.C[id], a = idade(s); if (!c || feito(s, id) || a < c.de || a > c.ate || (c.eu && G.me.age < c.eu)) return false;
+  const c = X.C[id], a = idade(s); if (!c || feito(s, id) || a < c.de || a > c.ate || (c.eu && G.me.age < c.eu) || fora(s, id)) return false;
   if (c.on && G.country !== s.ct) return false; if (c.on === 'cid' && G.city !== s.cy) return false;
   const f = s.f ? G.year - s.f[2] : -1;
   switch (id) {
@@ -85,14 +97,15 @@ const prontas = AF.prontas = (G = B.G) => {
 // AS CENAS: uma pergunta, o que você faz, o que você diz. Só guarda no fim: largar no meio não perde nada
 const linha = (t, h, c = 'good', dica) => { const G = B.G; B.log(t, c, dica); const b = G.log[G.log.length - 1], i = b && b.items[b.items.length - 1]; if (i && i.t === t && h) i.h = h; return i; };
 const fecha = (s, id, a, b, t, d, own, diz) => {
+  if (B.frescor && B.frescor.anota) B.frescor.anota('afc:' + id);
   const G = B.G, e = [G.year, id, a, b == null ? 0 : b]; if (own) e.push(own); s.h.push(e); s.u = G.year; const k = kid(s); if (k) B.bond(k, d == null ? 6 : d);
-  B.stat('hap', d < 0 ? -2 : 4); B.stat('karma', d < 0 ? 0 : 1); linha(diz || t, T(cx(id).t, s).replace(/\?$/, ''), d < 0 ? 'bad' : 'good');
+  B.stat('hap', d < 0 ? -2 : 4); B.stat('karma', d < 0 ? 0 : 1); linha(diz || t, T(cv(s, id).t, s).replace(/\?$/, ''), d < 0 ? 'bad' : 'good');
   return { t, c: d < 0 ? 'bad' : 'good', nolog: 1, av: k && k.alive ? k : undefined };
 };
 const escreve = () => DOM && !mudo() && !!(UI() && UI().ask);
 // o que você diz: três frases da cena e, se quiser, as suas palavras
 const fala = (s, id, a, antes, qf, F, d, fim) => {
-  const c = X.C[id], k = kid(s), vai = (b, own) => { const f = own ? null : F[b]; if (f && f[3]) marca(s, f[3]); return fecha(s, id, a, own ? 9 : b, [own ? T(um(s, id + own.length, ['{Ele|Ela} ficou olhando para você e repetiu baixinho, para decorar.', '{Ele|Ela} mexeu a boca, como quem anota sem lápis.', '{Ele|Ela} fez que sim com a cabeça, bem devagar.']), s) : T(f[1], s), fim].filter(Boolean).join(' '), d, own, antes || undefined); };
+  const c = cv(s, id), k = kid(s), vai = (b, own) => { const f = own ? null : F[b]; if (f && f[3]) marca(s, f[3]); return fecha(s, id, a, own ? 9 : b, [own ? T(um(s, id + own.length, ['{Ele|Ela} ficou olhando para você e repetiu baixinho, para decorar.', '{Ele|Ela} mexeu a boca, como quem anota sem lápis.', '{Ele|Ela} fez que sim com a cabeça, bem devagar.']), s) : T(f[1], s), fim].filter(Boolean).join(' '), d, own, antes || undefined); };
   const L = mistura(s, id + 'f', F.map((x, i) => i)).slice(0, 3), ch = L.map(i => ({ t: T(F[i][0], s), fx: () => vai(i) }));
   const eu = { av: k, title: T(c.t, s), text: [antes, T(qf, s)].filter(Boolean).join(' '), choices: ch };
   if (escreve()) ch.push({ t: 'Dizer com as suas palavras', fx: async () => { const v = await UI().ask(T(c.t, s), T(qf, s), '', { max: 70, icon: '💬', ok: 'Dizer', placeholder: 'O que você diz?' }); const t = v && String(v).replace(/[“”"%{}<>~[\]]/g, '').trim(); return t ? vai(9, t) : { nolog: 1, next: eu }; } });
@@ -100,7 +113,7 @@ const fala = (s, id, a, antes, qf, F, d, fim) => {
 };
 const preco = v => B.price(v), valor = s => preco(B.rico() ? 25000 : 4000);
 const presente = s => {
-  const c = X.C.presente, K = mistura(s, 'pr', Object.keys(X.P)), barato = K.find(i => X.P[i].c <= 110), L = K.slice(0, 3); if (!L.includes(barato)) L[2] = barato;
+  const c = cv(s, 'presente'), K = mistura(s, 'pr', Object.keys(X.P)), barato = K.find(i => X.P[i].c <= 110), L = K.slice(0, 3); if (!L.includes(barato)) L[2] = barato;
   const dar = i => { const P = X.P[i], v = preco(P.c); B.pay(v); s.pr = i; return { nolog: 1, next: fala(s, 'presente', i, T(P.a, s), c.qf, c.f, 7) }; };
   return { av: kid(s), title: T(c.t, s), text: T(X.J[s.j].v + ' ' + c.q, s), choices: L.map(i => ({ t: B.cap(X.P[i].n), sub: B.fmt(preco(X.P[i].c)), cond: () => B.canPay(preco(X.P[i].c)), fx: () => dar(i) })).concat({ t: c.nada[0], sub: 'de graça', fx: () => fecha(s, 'presente', 'nada', 0, T(c.nada[1], s), 8) }) };
 };
@@ -109,7 +122,7 @@ const ensina = s => {
   const lic = i => { const l = X.L[i]; return { av: kid(s), title: B.cap(l.v), text: T(c.q2, Object.assign({}, s, { e: i, k: 0 })), choices: l.k.map((x, n) => ({ t: x[0], fx: () => { s.e = i; s.k = n; assobia(s); return fecha(s, 'ensina', i, n, T(`${l.a} ${c.fim}`, s), 10); } })).concat({ t: 'Pensar em outra coisa', fx: () => ({ nolog: 1, next: ensina(s) }) }) }; };
   return { av: kid(s), title: T(c.t, s), text: T(c.q, s), choices: L.map(i => ({ t: X.L[i].i + ' ' + B.cap(X.L[i].v), sub: T(X.L[i].s, s), fx: () => ({ nolog: 1, next: lic(i) }) })) };
 };
-const noite = s => { const c = X.C.noite, i = Math.floor(rn(s, 'nq') * c.p.length), q = c.p[i]; return fala(s, 'noite', i, '', c.q + q[0], q[1], 9); };
+const noite = s => { const c = X.C.noite, r = s.vr = s.vr || {}, i = r.nq = r.nq == null ? (B.fresco ? B.fresco('af_nq', c.p.map((x, n) => n)) : Math.floor(rn(s, 'nq') * c.p.length)) : r.nq, q = c.p[i]; return fala(s, 'noite', i, '', c.q + q[0], q[1], 9); };
 const casal = s => { if (!s.c) { const g = rn(s, 'cg') < 0.12 ? s.g : s.g === 'f' ? 'm' : 'f'; s.c = [B.freshName(g, s.ct || B.G.country), g]; } return s.c; };
 // o começo próprio de cada cena
 const ANTES = { segredo: s => T(X.J[s.j].s, s), versao: s => `“${T(X.J[s.j].r[0], s)}”`, volta: s => T(X.L[s.e].z, s), medico: s => um(s, 'dor', X.C.medico.dor) };
@@ -118,7 +131,7 @@ const cena = AF.cena = id => {
   if (id === 'presente') return presente(s); if (id === 'ensina') return ensina(s); if (id === 'noite') return noite(s);
   if (id === 'oi' || id === 'nao') { const c = cx(id), u = T('%u', s), v2 = id === 'oi' && s.h.some(e => e[1] === 'oi'); return { icon: c.ic, av: id === 'oi' ? k : undefined, title: T(c.t, s), text: T(v2 ? c.q2 : c.q, s), choices: c.o.map((o, i) => [o, i]).filter(x => (x[1] > 2) === v2).map(([o, i]) => ({ t: T(o[0], s), fx: () => { if (id === 'nao') { comeca(s); marca(s, 'tarde'); } return Object.assign(fecha(s, id === 'nao' ? 'NAO' : 'oi', i, id === 'oi' ? u : 0, T(o[1], s, { u }), o[3]), { av: kid(s) }); } })) }; }
   if (id === 'casa') casal(s);
-  const c = X.C[id], J = X.J[s.j], L = s.e && X.L[s.e], morta = !k || !k.alive;
+  const c = cv(s, id), J = X.J[s.j], L = s.e && X.L[s.e], morta = !k || !k.alive;
   if (id === 'caderno') return { av: k, title: morta ? `O caderno de ${s.n}` : T(c.t, s), text: morta ? T(`Era um caderno de capa verde, com o elástico frouxo. Estava na gaveta d{ele|ela}. ${paisVivos(s) ? '“Acho que é seu”, disse %P.' : 'Veio pelo correio, com o seu nome.'}`, s) : T(c.q, s), choices: [{ t: 'Abrir', fx: () => { AF._abre = 1; } }] };
   const v = valor(s), o$ = { $: B.fmt(v), '#': T(J.d[0], s) }, q = id === 'corrige' ? um(s, 'co', c.q2) : id === 'medico' ? `${tem(s, 'ch') ? 'Você ouviu a chave na porta. Era %N, com a cópia que você deu há muitos anos. ' : 'A campainha tocou às sete e dez. Era %N. '}${c.q}` : c.q;
   const fim = id === 'medico' ? [L && T(L.h, s), !B.kids().length && T('No formulário, em “parente responsável”, {ele|ela} pôs o próprio nome. Em “grau de parentesco”, escreveu “sim”.', s)].filter(Boolean).join(' ') : id === 'plano' ? T(J.p, s) + (B.rico() ? T(' Você podia pagar o exame cem vezes. %N disse que não era essa a questão.', s) : '') : '';
@@ -129,7 +142,7 @@ const cena = AF.cena = id => {
       if (id === 'grana') { if (i < 2) B.pay(v); s.m = [G.year, i, i < 2 ? v : 0]; }
       if (id === 'medico') B.stat('hea', 5);
       let t = id === 'versao' && i === 1 ? T(J.r[1], s) + T(' ~Ele|Ela~ ouviu até o fim e disse que preferia a outra.', s) : T(o[1], s);
-      if (id === 'escola') t += ' ' + T(J.e, s);
+      if (id === 'escola' && !c.sj) t += ' ' + T(J.e, s);
       if (id === 'casa') { casada(s); t = [T(um(s, 'w', [J.w, L && L.w].filter(Boolean)), s), t].filter(Boolean).join(' '); }
       if (c.f) return { nolog: 1, next: fala(s, id, i, t, id === 'segredo' && i === 1 ? c.q3 : c.qf, c.f, o[3]) };
       return fecha(s, id, i, 0, [t, fim].filter(Boolean).join(' '), o[3], '', id === 'plano' ? T(J.p, s) : id === 'volta' ? T(L.z, s) : id === 'corrige' ? T(q, s) + ' ' + t : t);
@@ -158,7 +171,7 @@ B.on('year', G => {
     if (a === 1) cartao(s, '%P perguntou se você já pensou. Você disse que está quase. %N já senta {sozinho|sozinha}.');
     else if (a >= 2) { comeca(s); s.h.push([G.year, 'X', 'sim']); cartao(s, '%P parou de perguntar e começou a apresentar você como <padrinho|madrinha> de %N. Você procurou uma brecha e não achou.', 'good'); } return;
   }
-  if (s.ok === 3) { if (a === 9 && P && P.alive && !G.prison && !B.away()) aviso(G, s, 'nao', X.NAO.n); return; }
+  if (s.ok === 3) { if (a === 9 && P && P.alive && !G.prison && !B.away() && !G.npcs.some(n => n.rel === 'sobrinho' && n.alive && n.first === s.n)) aviso(G, s, 'nao', X.NAO.n); return; }
   const k = kid(s); if (!k) { s.ok = 0; return; } s.n = k.first;
   if (!k.alive) { if (!tem(s, 'mor')) { marca(s, 'mor'); if (s.h.length >= 3) cartao(s, paisVivos(s) ? '%P trouxe um caderno verde que estava na gaveta de %N. “Acho que é seu”, disse.' : 'Chegou pelo correio um caderno verde que era de %N. No envelope, o seu nome.', 'bad'); } return; }
   // a vida dela
@@ -169,7 +182,7 @@ B.on('year', G => {
   if (a === X.C.casa.ate + 1 && !tem(s, 'casada') && rn(s, 'cs') < 0.7) { casal(s); casada(s); s.h.push([G.year, 'X', 'casa']); cartao(s, '%N casou com %C. Você soube pela foto.'); }
   if (!s.f && a >= 25 && (tem(s, 'casada') ? G.year - s.x.cy >= 1 + Math.floor(rn(s, 'fy') * 4) : a === 37) && rn(s, 'fi') < 0.85) { const g = rn(s, 'fg') < 0.5 ? 'm' : 'f'; s.f = [B.freshName(g, G.country), g, G.year]; cartao(s, longe(s) ? 'Você viu numa foto que %N tem ~um filho|uma filha~.' : `%N teve ~um filho|uma filha~: %F. Mandou a foto para você antes de mandar para %P.`, 'good', 2); }
   // o que {ele|ela} deixou de ter para contar
-  for (const id of ['presente', 'escola', 'noite', 'segredo']) if (a === X.C[id].ate + 1 && !feito(s, id) && (id !== 'noite' && id !== 'escola' || !feito(s, id === 'noite' ? 'escola' : 'noite')) && (id !== 'presente' && id !== 'noite' || G.country === s.ct) && s.y < G.year - 2 && !tem(s, 'tarde')) s.h.push([G.year, 'X', id]); // com oceano no meio, ninguém fica na janela esperando
+  for (const id of ['presente', 'escola', 'noite', 'segredo']) if (a === X.C[id].ate + 1 && !feito(s, id) && !fora(s, id) && (id !== 'noite' && id !== 'escola' || !feito(s, id === 'noite' ? 'escola' : 'noite')) && (id !== 'presente' && id !== 'noite' || G.country === s.ct) && s.y < G.year - 2 && !tem(s, 'tarde')) s.h.push([G.year, 'X', id]); // com oceano no meio, ninguém fica na janela esperando
   if (longe(s) && !tem(s, 'branco')) { marca(s, 'branco'); s.h.push([G.year, 'X', 'mudo']); }
   fato(G, s, a);
   if (G.prison || B.away()) return;
@@ -177,7 +190,7 @@ B.on('year', G => {
   s.ns = s.ns || []; const id = prontas(G)[0]; if (a >= 14 && id !== 'mudo' && G.year - s.u === 5) return aviso(G, s, 'liga', Math.max(s.nd || 0, s.f ? s.f[2] || 0 : 0, s.m ? s.m[0] + 3 : 0) > s.u ? B.freshPick('af_cincom', X.CINCOM) : B.freshPick('af_cinco', X.CINCO));
   if (!id || s.ns.includes(id) || (s.nd && G.year - s.nd < 4 && id !== 'luto')) return;
   if (!tocou(s) && s.ns.length >= 3 && id !== 'oi') return; // quem não quis brincar não é cutucado
-  aviso(G, s, id, cx(id).n);
+  aviso(G, s, id, cv(s, id).n);
 }, 88);
 // a linha do diário que abre a cena com um toque (vale até a virada do ano)
 const aviso = (G, s, id, t) => { const i = cartao(s, t, '', 1); if (i) { i.k = 'af'; i.af = id; } s.nd = G.year; (s.ns = s.ns || []).push(id); };
@@ -189,7 +202,7 @@ const fato = (G, s, a) => {
   x[f[0]] = 1; if (G.year - (s.u || s.y) < LONGE && !(f[0] === 'casou' && G.country !== s.ct)) s.h.push([G.year, 'F', f[0], a < 13 ? 0 : 1]);
 };
 // dois dos encontros vêm sozinhos, e só para quem já entrou na vida dela
-const vem = (id, min, max, dx) => B.ev({ id: 'af_' + id, min, max, p: 0.6, icon: X.C[id].ic, dx, title: () => T(X.C[id].t, S()), cond: G => { const s = dono(); return !!s && tocou(s) && !longe(s) && G.year !== s.nd && !(G.yr.acts && G.yr.acts.af_cena) && prontas(G).includes(id); },
+const vem = (id, min, max, dx) => B.ev({ id: 'af_' + id, min, max, p: 0.6, icon: X.C[id].ic, dx, title: () => T(cv(S(), id).t, S()), cond: G => { const s = dono(); return !!s && tocou(s) && !longe(s) && G.year !== s.nd && !(G.yr.acts && G.yr.acts.af_cena) && prontas(G).includes(id); },
   setup: () => { const s = dono(), k = kid(s); return k ? { k, d: cena(id) } : null; }, text: (G, c) => c.d.text,
   choices: [0, 1, 2].map(i => ({ t: (G, c) => (c.d.choices ? c.d : cena(id)).choices[i].t, fx: () => { B.limit('af_cena', 2); return cena(id).choices[i].fx(); } })) });
 vem('segredo', 30, 72, 'O segredo'); vem('medico', 65, 100, 'A consulta');
@@ -202,7 +215,7 @@ const erra = AF.erra = (t, a, sd, nomes) => {
 };
 // uma anotação: o que está escrito, com a letra daquela idade
 const nota = (s, e) => {
-  const [y, id, a, b, own] = e, o = { y }, pt = /[.!?…]$/.test(own || '') ? '' : '.', eu = `%O falou: “${own}”${pt}`, c = X.C[id], f = own ? '' : c && c.f && c.f[b] ? c.f[b][2] : ''; let t = '';
+  const [y, id, a, b, own] = e, o = { y }, pt = /[.!?…]$/.test(own || '') ? '' : '.', eu = `%O falou: “${own}”${pt}`, c = X.C[id] && cv(s, id), f = own ? '' : c && c.f && c.f[b] ? c.f[b][2] : ''; let t = '';
   if (id === 'F') t = (X.F[a] || [])[b] || ''; else if (id === 'X') { const L = X.FALTA[a]; t = L ? um(s, 'x' + a, L) : ''; }
   else if (id === 'presente') t = a === 'nada' ? c.nada[2] + '.' : `Ganhei ${X.P[a].l}. ${own ? `No cartão está escrito: ${own}${pt}` : f}`;
   else if (id === 'ensina') t = X.L[a].l; else if (id === 'noite') t = own ? `Perguntei uma coisa difícil de noite. ${eu}` : c.p[a][1][b][2];
@@ -261,7 +274,7 @@ const desenho = s => {
 const nomeTela = s => (s.g === 'f' ? 'Sua afilhada' : 'Seu afilhado');
 const ligar = s => { const G = B.G, k = kid(s), a = idade(s); if (!B.limit('af_liga', 1)) return { t: 'Vocês já se falaram este ano. Deixa assunto para o outro.', icon: '📞' };
   const f = a < 12 ? 'c' : a < 18 ? 't' : G.me.age >= 66 ? 'v' : 'a', L = X.LIGA[f], t = T(B.freshPick('af_l' + f, L), s); s.u = G.year; B.bond(k, 4); B.stat('hap', 2); return { t, av: k, c: 'good' }; };
-const rotulo = (s, e) => { const [y, id, a, b, own] = e, c = cx(id); if (/^(F|X|eu|caderno)$/.test(id)) return null; const i = id === 'ensina' ? X.L[a].i : c.ic;
+const rotulo = (s, e) => { const [y, id, a, b, own] = e, c = cv(s, id); if (/^(F|X|eu|caderno)$/.test(id)) return null; const i = id === 'ensina' ? X.L[a].i : c.ic;
   const t = id === 'presente' ? (a === 'nada' ? 'Você foi o presente' : B.cap(X.P[a].n)) : id === 'ensina' ? B.cap(X.L[a].v) : T(c.t, s);
   const f = own ? `“${own}”` : id === 'noite' ? c.p[a][1][b][0] : id === 'ensina' ? `“${X.L[a].k[b][1]}”` : c && c.f && c.f[b] && !(id === 'presente' && a === 'nada') ? c.f[b][0] : c && c.o ? c.o[a][0] : ''; return { icon: i, t, s: `${y} · ${T(f, s)}` }; };
 const tela = AF.tela = () => {
@@ -269,7 +282,7 @@ const tela = AF.tela = () => {
   const k = kid(s), v = k && k.alive, R = prontas(G), it = [], J = X.J[s.j], ho = s.h.map(e => { try { return rotulo(s, e); } catch (er) { return null; } }).filter(Boolean).reverse();
   if (v && idade(s) >= 3) it.push({ html: desenho(s) });
   it.push({ html: `<p class="af-q"><b>${esc(s.n)}</b> ${v ? `${esc(B.anos(k.age))} · ${esc(T(J.n, s))}${k.job && k.age >= 18 ? ' · ' + esc(k.job.toLowerCase()) : ''}` : 'faz falta'}</p>` });
-  if (R.length) it.push({ h: 'Agora' }, ...R.map(id => { const c = cx(id); if (id === 'casa') casal(s); return { icon: c.ic, t: T(c.t, s), s: T(c.s, s), go: true, hot: true, fn: () => abre(id) }; }));
+  if (R.length) it.push({ h: 'Agora' }, ...R.map(id => { const c = cv(s, id); if (id === 'casa') casal(s); return { icon: c.ic, t: T(c.t, s), s: T(c.s, s), go: true, hot: true, fn: () => abre(id) }; }));
   else if (v) it.push({ note: esc(T(idade(s) < 1 ? '%N ainda não anda. Por enquanto, o seu trabalho é segurar a cabeça.' : idade(s) < 14 ? 'Nada marcado este ano. %N está crescendo sem ajuda.' : 'Nada marcado este ano. Dá para ligar sem motivo.', s)) });
   if (v && idade(s) >= 5 && !longe(s)) it.push({ icon: '📞', t: 'Ligar para saber da vida', s: B.used('af_liga') ? 'Já se falaram este ano' : 'Sem assunto mesmo', fn: () => UI().act(() => ligar(s)) });
   if (feito(s, 'caderno')) it.push({ icon: '📓', t: T('Coisas que %D fala', s), s: 'O caderno está com você', go: true, fn: () => { PG = 0; UI().push(caderno); } });
@@ -293,7 +306,7 @@ B.addMenu('acts', { id: 'af_menu', order: 45, min: 8, grupo: 'gente', busca: 'af
 // na ficha da pessoa, logo no alto
 const naFicha = (G, p) => { const s = S(G), R = prontas(G); if (!s || !p || !p.alive || G.prison || B.away() || G.me.age < 8) return null;
   if (s.o && p.id === s.o.id) return { icon: '📓', t: T('Coisas que %D fala', s.o), s: T('O caderno %Q', s.o), go: true, fn: () => { PG = 0; UI().push(heranca); } };
-  return s.ok === 1 && p.id === s.id ? { icon: R[0] ? cx(R[0]).ic : '🧸', t: R[0] ? T(cx(R[0]).t, s) : 'Vocês', s: R[0] ? T(cx(R[0]).s, s) : 'O que já foi e o que vem', go: true, hot: !!R[0], fn: () => { PG = 0; UI().push(tela); } } : null; };
+  return s.ok === 1 && p.id === s.id ? { icon: R[0] ? cx(R[0]).ic : '🧸', t: R[0] ? T(cv(s, R[0]).t, s) : 'Vocês', s: R[0] ? T(cv(s, R[0]).s, s) : 'O que já foi e o que vem', go: true, hot: !!R[0], fn: () => { PG = 0; UI().push(tela); } } : null; };
 { const PE = B.sys.people, a0 = PE.actionsFor; PE.actionsFor = function (p) { const L = a0.apply(this, arguments), i = naFicha(B.G, p); if (i && Array.isArray(L)) L.splice(L[0] && L[0].h ? 1 : 0, 0, i); return L; }; }
 if (B.sys.descoberta && B.sys.descoberta.add) B.sys.descoberta.add({ id: 'af', de: ['acts', 'af_menu'], tela: /^(Seu afilhado|Sua afilhada|Ser padrinho|Ser madrinha)$/, ja: G => !!(G.af && (G.af.ok || G.af.of)), ok: G => (G.me.age >= 24 && G.me.age <= 46 && AF.pode(G) && B.npcs(AMIGO).some(p => p.age >= 20 && p.age <= 45 && (p.bond || 0) >= 50 && daqui(p)) ? (B.kids().length ? 1 : 3) : 0),
   t: [G => { const p = B.npcs(AMIGO).filter(x => x.age >= 20 && x.age <= 45 && x.bond >= 50 && daqui(x))[0]; return p ? `🧸 ${B.first(p)} perguntou se você leva jeito com criança. Perguntou olhando para o lado.` : ''; }] });

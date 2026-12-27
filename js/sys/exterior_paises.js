@@ -272,7 +272,7 @@ Pedir para ela decidir|Ela decidiu. Era torta de cereja. Você nunca tinha gosta
 ~18-110~Avisaram que vinha tempestade, e todo mundo correu para comprar pão e leite. Você também. Ninguém soube dizer por quê.
 ~Uma pessoa desconhecida elogiou o seu casaco na rua e foi embora. Você usou o casaco onze dias seguidos.
 ~O ar-condicionado do cinema estava no modo inverno. Você viu a comédia inteira de cobertor.
-~18-110~O cupom vencia hoje. Você dirigiu doze quilômetros para economizar menos do que a gasolina.
+~18-110~O cupom vencia hoje. Você atravessou a cidade inteira para economizar menos do que a passagem.
 ~7-12~Na feira de ciências, foram quatro vulcões e a sua batata que acende lâmpada. A batata ficou em segundo.
 ~13-18~O armário da escola emperrou com o seu casaco dentro. Era o dia mais frio do ano, e o armário sabia.
 ~22-110~Você guardou todos os recibos do ano para o imposto. Na hora, só achou o do chiclete.

@@ -37,6 +37,7 @@ const conta = (v, adultTxt) => { if (menor()) return `${B.fmt(v)}, pagos ${pelos
 
 // ---------- gênero dos bichos ----------
 const ao = p => B.gp(p, 'o', 'a');
+const noPredio = () => B.emPredio();
 const ele = p => B.gp(p, 'ele', 'ela');
 const Ele = p => B.gp(p, 'Ele', 'Ela');
 const SPN = {
@@ -452,14 +453,14 @@ B.ev({ id: 'pt_ciume_bebe', min: 18, max: 60, p: 0.35, once: false, cond: () => 
   choices: [
     { t: () => 'Incluir o pet na rotina do bebê', fx: (G, c) => { B.bond(c.p, 8); B.stat('hap', 4); const k = B.kids().find(x => x.age <= 1); if (k) B.bond(k, 2); return ok(`Passeios em família, carinho dobrado e um cantinho perto do berço. Hoje ${c.p.first} se acha ${B.gp(c.p, 'segurança particular', 'babá oficial')} do bebê.`); } },
     { t: 'Apresentar com calma, com o cheirinho da roupinha', fx: (G, c) => { B.bond(c.p, 5); B.stat('karma', 1); return ok(`Você deixou ${c.p.first} cheirar uma roupinha do bebê e fez a apresentação devagar. Funcionou: agora vocês têm dois bebês em casa.`); } },
-    { t: 'Deixar o pet no quintal até passar', fx: (G, c) => { B.bond(c.p, -12); B.stat('karma', -2); return ruim(`${c.p.first} ficou triste no quintal, olhando pela porta de vidro. Ciúme não passa com isolamento: passa com carinho.`); } }
+    { t: () => `Deixar o pet ${noPredio() ? 'na varanda' : 'no quintal'} até passar`, fx: (G, c) => { B.bond(c.p, -12); B.stat('karma', -2); return ruim(`${c.p.first} ficou triste ${noPredio() ? 'na varanda' : 'no quintal'}, olhando pela porta de vidro. Ciúme não passa com isolamento: passa com carinho.`); } }
   ] });
 
 // 6. pet idoso
 B.ev({ id: 'pt_idoso', min: 6, max: 120, p: 0.08, once: false, setup: needMark(null, p => (p.maxAge || 14) >= 3 && p.age >= Math.max(2, Math.ceil((p.maxAge || 14) * 0.75)), 'oldCare'), icon: '🧓', dx: 'O bicho velhinho', title: 'Na melhor idade',
   text: (G, c) => { const p = c.p; return `${p.first} está velhinh${ao(p)}: ${p.species === 'Cachorro' ? 'dorme 20 horas por dia, ouve pouco e sobe no sofá com ajuda. Mas abana o rabo e o resto quando você chega.' : p.species === 'Gato' ? 'dorme ainda mais que antes (parecia impossível) e pula menos alto. Mas o ronronar continua o mesmo.' : `anda mais devagar e mais dorminhoc${ao(p)}, mas ainda te reconhece de longe.`}`; },
   choices: [
-    { t: 'Rampinha, caminha ortopédica e check-up', fx: (G, c) => { const v = B.price(800); B.money(-v); c.p.maxAge = (c.p.maxAge || 14) + 2; B.bond(c.p, 10); B.stat('karma', 3); return ok(`Você investiu ${B.fmt(v)} no conforto de ${c.p.first}. A velhice ficou macia, quentinha e com remédio na hora certa.`); } },
+    { t: 'Rampinha, caminha ortopédica e check-up', cond: () => B.age() < 18 || B.cash() >= B.price(800), fx: (G, c) => { const v = B.price(800); B.money(-v); c.p.maxAge = (c.p.maxAge || 14) + 2; B.bond(c.p, 10); B.stat('karma', 3); return ok(`Você investiu ${B.fmt(v)} no conforto de ${c.p.first}. A velhice ficou macia, quentinha e com remédio na hora certa.`); } },
     { t: 'Muito carinho e passeios curtinhos', fx: (G, c) => { c.p.maxAge = (c.p.maxAge || 14) + 1; B.bond(c.p, 8); B.stat('hap', 3); return ok(`Passeios de dez minutos, cafuné de uma hora. ${c.p.first} encosta a cabeça no seu pé toda noite.`); } },
     { t: 'Montar um álbum de memórias', fx: (G, c) => { B.bond(c.p, 4); B.stat('hap', 4); B.memory(`Montou o álbum de memórias de ${c.p.first}`, '📔'); return ok(`Fotos de filhote, da primeira bagunça, de cada aniversário. Você chorou já na capa. ${c.p.first} dormiu em cima do álbum.`); } }
   ] });
@@ -479,7 +480,7 @@ B.ev({ id: 'pt_caramelo_heroi', min: 6, max: 95, p: 0.02, setup: () => { const l
   choices: [
     { t: (G, c) => `Abraçar ${c.p ? c.p.first : 'o herói'} e chorar`, cond: (G, c) => !!c.p, fx: (G, c) => { B.bond(c.p, 15); B.stat('karma', 2); B.stat('hap', 8); B.fame(1); B.memory(`${c.p.first} salvou a casa de um vazamento de gás`, '🦸'); return ok(`Você abriu as janelas, chamou a companhia de gás e abraçou ${c.p.first} até amassar. O jornal do bairro estampou: "${c.p.first}, ${B.gp(c.p, 'o herói', 'a heroína')} do gás".`); } },
     { t: (G, c) => `Banquete de petiscos para ${c.p ? B.gp(c.p, 'o herói', 'a heroína') : 'o herói'}`, cond: (G, c) => !!c.p, fx: (G, c) => { B.money(-B.price(80)); B.bond(c.p, 10); B.stat('hap', 6); return ok(`Depois do susto, ${c.p.first} ganhou bife, petisco e o direito vitalício de dormir na sua cama.`); } },
-    { t: () => B.age() < 18 ? 'Implorar aos seus pais para adotar o caramelo' : 'Adotar o caramelo herói', cond: (G, c) => !c.p, fx: () => { const k = B.addPet({ species: 'Cachorro', name: 'Herói', age: B.rand(2, 6), bond: 85, g: 'm' }); B.stat('hap', 10); B.stat('karma', 4); B.memory('Adotou o caramelo que salvou sua vida', '🦸'); return ok(`Você levou ${k.first} para casa. Ele salvou sua vida; você deu a ele um sofá. Parece justo.`); } },
+    { t: () => B.age() < 18 ? 'Implorar em casa para adotar o caramelo' : 'Adotar o caramelo herói', cond: (G, c) => !c.p, fx: () => { const k = B.addPet({ species: 'Cachorro', name: 'Herói', age: B.rand(2, 6), bond: 85, g: 'm' }); B.stat('hap', 10); B.stat('karma', 4); B.memory('Adotou o caramelo que salvou sua vida', '🦸'); return ok(`Você levou ${k.first} para casa. Ele salvou sua vida; você deu a ele um sofá. Parece justo.`); } },
     { t: 'Pagar um lanche e agradecer', cond: (G, c) => !c.p, fx: () => { B.stat('karma', 2); return 'Você comprou duas salsichas da carrocinha. Ele comeu, abanou o rabo e seguiu protegendo o bairro.'; } }
   ] });
 
@@ -543,9 +544,9 @@ B.ev({ id: 'pt_galinha', min: 6, max: 90, p: 0.015, icon: '🐔', title: () => `
 B.ev({ id: 'pt_incendio', min: 8, max: 105, p: 0.012, setup: need(['Cachorro', 'Gato', 'Papagaio']), icon: '🔥', title: 'Fogo na cozinha!',
   text: (G, c) => `De madrugada, ${c.p.first} começou a ${c.p.species === 'Cachorro' ? 'latir e puxar seu pijama' : c.p.species === 'Gato' ? 'miar e pular na sua cara' : 'gritar "FOGO! FOGO!"'} até você acordar. A cozinha estava pegando fogo!`,
   choices: [
-    { t: (G, c) => `Pegar ${c.p.first} no colo e correr para fora`, fx: (G, c) => { if (!menor()) B.money(-B.price(3000)); B.bond(c.p, 20); B.stat('karma', 2); B.fame(1); B.memory(`${c.p.first} salvou a família de um incêndio`, '🚒'); return ok(`Os bombeiros controlaram o fogo. Prejuízo: a cozinha. Lucro: todo mundo vivo. Manchete do jornal do bairro: "${c.p.first}, ${B.gp(c.p, 'herói', 'heroína')} de ${c.p.species === 'Papagaio' ? 'penas' : 'quatro patas'}".`); } },
-    { t: 'Ligar para os bombeiros (193) e sair com todos', fx: (G, c) => { if (!menor()) B.money(-B.price(1500)); B.bond(c.p, 15); B.stat('karma', 1); return ok(`Você ligou, juntou a família e ${c.p.first} na calçada. Os bombeiros chegaram rápido. ${c.p.first} ganhou um tour no caminhão.`); } },
-    { t: 'Tentar apagar com o extintor', cond: () => B.age() >= 14, fx: (G, c) => { B.bond(c.p, 12); if (B.chance(0.6)) return ok(`Você apagou o fogo como num filme de ação. ${c.p.first} supervisionou tudo da porta, com cara de chefe.`); B.stat('hea', -6); if (!menor()) B.money(-B.price(4000)); return ruim(`O fogo era maior que o extintor. Você saiu com fumaça no pulmão e ${c.p.first} no colo. Ninguém se feriu gravemente, mas a cozinha já era.`); } }
+    { t: (G, c) => `Pegar ${c.p.first} no colo e correr para fora`, fx: (G, c) => { if (!menor()) B.money(-Math.min(B.price(3000), Math.max(0, B.cash()))); B.bond(c.p, 20); B.stat('karma', 2); B.fame(1); B.memory(`${c.p.first} salvou a família de um incêndio`, '🚒'); return ok(`Os bombeiros controlaram o fogo. Prejuízo: a cozinha. Lucro: todo mundo vivo. Manchete do jornal do bairro: "${c.p.first}, ${B.gp(c.p, 'herói', 'heroína')} de ${c.p.species === 'Papagaio' ? 'penas' : 'quatro patas'}".`); } },
+    { t: 'Ligar para os bombeiros (193) e sair com todos', fx: (G, c) => { if (!menor()) B.money(-Math.min(B.price(1500), Math.max(0, B.cash()))); B.bond(c.p, 15); B.stat('karma', 1); return ok(`Você ligou, juntou a família e ${c.p.first} na calçada. Os bombeiros chegaram rápido. ${c.p.first} ganhou um tour no caminhão.`); } },
+    { t: 'Tentar apagar com o extintor', cond: () => B.age() >= 14, fx: (G, c) => { B.bond(c.p, 12); if (B.chance(0.6)) return ok(`Você apagou o fogo como num filme de ação. ${c.p.first} supervisionou tudo da porta, com cara de chefe.`); B.stat('hea', -6); if (!menor()) B.money(-Math.min(B.price(4000), Math.max(0, B.cash()))); return ruim(`O fogo era maior que o extintor. Você saiu com fumaça no pulmão e ${c.p.first} no colo. Ninguém se feriu gravemente, mas a cozinha já era.`); } }
   ] });
 
 // 16. pet pressente algo
@@ -633,7 +634,7 @@ B.ev({ id: 'pt_capivara', min: 6, max: 95, p: 0.03, cond: G => !(G.petlife && G.
   choices: [
     { t: 'Dar um nome para ela', fx: () => { const cp = st().capi = newCapi(); cp.nm = 1; B.stat('hap', 4); return ok(`Você batizou: ${cp.name}. ${capiArt(cp, true)} piscou devagar, o que em capivarês significa "fechado".`); } },
     { t: 'Sentar em silêncio e curtir a paz', fx: () => { st().capi = newCapi(); B.stat('hap', 6); return ok('Vinte minutos de sol, vento e uma capivara do lado. Na hora de ir embora, foi ela que levantou primeiro.'); } },
-    { t: 'Tentar levar para casa', fx: () => { st().capi = newCapi(); B.stat('karma', -2); if (menor()) return ruim(`Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência, primeiro pra você e depois, com mais detalhes, ${B.parents().some(p => !p.away) ? 'pros seus pais' : 'pra sua família'}. Ela não guardou rancor.`); B.money(-B.price(300)); return ruim('Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência e uma multa educativa. Ela não guardou rancor.'); } }
+    { t: 'Tentar levar para casa', fx: () => { st().capi = newCapi(); B.stat('karma', -2); if (menor()) return ruim(`Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência, primeiro pra você e depois, com mais detalhes, ${B.npcs(['mae', 'pai']).filter(p => !p.away).length > 1 ? 'pros seus pais' : 'pra sua família'}. Ela não guardou rancor.`); B.money(-B.price(300)); return ruim('Capivara é animal silvestre: o lugar dela é na natureza. Um fiscal ambiental explicou isso com muita paciência e uma multa educativa. Ela não guardou rancor.'); } }
   ] });
 // p era 0.2: a capivara aparecia quase todo ano
 B.ev({ id: 'pt_capivara_volta', min: 7, max: 110, p: 0.1, once: false, cond: G => { const cp = G.petlife && G.petlife.capi; return !!cp && !cp.gone && cp.last < G.me.age; }, icon: '🦫',
@@ -687,7 +688,7 @@ B.ev({ id: 'pt_passarinho', min: 6, max: 95, p: 0.035, icon: '🐦', dx: 'O pass
   choices: [
     { t: 'Levar a um centro de reabilitação de animais silvestres', fx: () => { B.setFlag('pt_bird'); B.stat('karma', 5); B.stat('hap', 4); B.memory('Salvou um passarinho ferido', '🐦'); return ok('Os biólogos cuidaram da asinha e, um mês depois, te mandaram o vídeo da soltura. Você assistiu umas 40 vezes.'); } },
     { t: 'Cuidar numa caixa de sapato e soltar depois', fx: () => { B.stat('karma', 3); if (B.chance(0.65)) { B.setFlag('pt_bird'); return ok('Uma semana de papinha e muito cuidado. Ele voou do seu dedo direto para a mangueira do quintal.'); } return 'Você percebeu que não sabia cuidar direito e levou ao centro de reabilitação. Lá ele se recuperou. Pedir ajuda também é cuidar.'; } },
-    { t: 'Colocar numa gaiola e ficar com ele', fx: () => { B.stat('karma', -6); if (menor()) return ruim(`Ave silvestre não é pet. Um vizinho chamou a fiscalização, que levou o passarinho para reabilitação e deu um sermão de 40 minutos em você e ${B.parents().some(p => !p.away) ? 'nos seus pais' : 'na sua família'}.`); B.money(-B.price(500)); return ruim('Ave silvestre não é pet. Um vizinho chamou a fiscalização, que levou o passarinho para reabilitação e te deu uma multa e um sermão de 40 minutos.'); } }
+    { t: 'Colocar numa gaiola e ficar com ele', fx: () => { B.stat('karma', -6); if (menor()) return ruim(`Ave silvestre não é pet. Um vizinho chamou a fiscalização, que levou o passarinho para reabilitação e deu um sermão de 40 minutos em você e ${B.npcs(['mae', 'pai']).filter(p => !p.away).length > 1 ? 'nos seus pais' : 'na sua família'}.`); B.money(-B.price(500)); return ruim('Ave silvestre não é pet. Um vizinho chamou a fiscalização, que levou o passarinho para reabilitação e te deu uma multa e um sermão de 40 minutos.'); } }
   ] });
 B.ev({ id: 'pt_passarinho_volta', min: 7, max: 110, p: 0.25, cond: () => !!B.flag('pt_bird'), icon: '🐦',
   fx: () => { B.stat('hap', 4); return 'Um sabiá pousou na sua janela e cantou até o almoço. Você jura que é aquele passarinho que você salvou.'; } });
@@ -705,7 +706,7 @@ B.ev({ id: 'pt_vizinho_latido', min: 14, max: 90, p: 0.03, icon: '🔊', dx: 'Os
   choices: [
     { t: 'Conversar com o vizinho com educação', fx: () => { B.stat('karma', 1); if (B.chance(0.6)) return ok('O cachorro estava sozinho e entediado. O vizinho passou a levá-lo para passear e a madrugada voltou a ser silenciosa.'); return 'O vizinho disse que o cachorro "tem personalidade". A personalidade late até as 5h.'; } },
     { t: 'Gravar os latidos e fazer um remix', fx: G => { B.stat('hap', 4); if (G.social) { const g = B.rand(1000, 20000); B.followers(g); return ok(`O "Funk do Totó" bombou: +${B.short(g)} seguidores. O cachorro nem ficou sabendo.`); } return 'Você fez o "Funk do Totó" e mostrou para a família. A tia achou lindo e mandou no grupo.'; } },
-    { t: 'Reclamar no grupo do condomínio', fx: () => { B.stat('hap', -2); return '47 mensagens, 3 brigas, 1 figurinha de cachorro e nenhuma solução. O latido continua.'; } }
+    { t: () => `Reclamar no grupo ${noPredio() ? 'do condomínio' : 'da rua'}`, fx: () => { B.stat('hap', -2); return '47 mensagens, 3 brigas, 1 figurinha de cachorro e nenhuma solução. O latido continua.'; } }
   ] });
 
 // 34. ninhada surpresa
@@ -741,7 +742,7 @@ B.ev({ id: 'pt_racao', min: 16, max: 100, p: 0.035, setup: need(DOGCAT), icon: '
   choices: [
     { t: 'Continuar com a ração premium', fx: (G, c) => { const v = B.price(1200); B.money(-v); B.bond(c.p, 3); return `Mais ${B.fmt(v)} no ano. ${c.p.first} come melhor que você, e está tudo bem.`; } },
     { t: 'Trocar pela marca "Bobo Can"', fx: (G, c) => B.chance(0.7) ? `${c.p.first} cheirou a ração nova, te olhou com desdém... e comeu tudo.` : `${c.p.first} fez greve de fome por seis horas. Depois comeu escondid${ao(c.p)} para não dar o braço a torcer.` },
-    { t: 'Fazer comida natural (receita do veterinário)', fx: (G, c) => { B.money(-B.price(400)); B.skill('culinaria', 3); B.bond(c.p, 5); c.p.maxAge = (c.p.maxAge || 14) + (B.chance(0.3) ? 1 : 0); return ok(`Você virou chef de pet: frango, abóbora e arroz. ${c.p.first} agora te segue até o banheiro na esperança de um prato extra.`); } }
+    { t: 'Fazer comida natural (receita do veterinário)', cond: () => B.cash() >= B.price(400), fx: (G, c) => { B.money(-B.price(400)); B.skill('culinaria', 3); B.bond(c.p, 5); c.p.maxAge = (c.p.maxAge || 14) + (B.chance(0.3) ? 1 : 0); return ok(`Você virou chef de pet: frango, abóbora e arroz. ${c.p.first} agora te segue até o banheiro na esperança de um prato extra.`); } }
   ] });
 
 // 38. pet acima do peso
@@ -782,9 +783,9 @@ B.ev({ id: 'pt_exotico', min: 16, max: 100, p: 0.12, once: false, setup: need(EX
 
 // 42. cobra sumiu
 B.ev({ id: 'pt_cobra_sumiu', min: 12, max: 100, p: 0.05, setup: need('Cobra'), icon: '🐍', dx: 'A cobra sumida', title: 'Fuga do terrário',
-  text: (G, c) => `${c.p.first} escapou do terrário. Em algum lugar do prédio tem uma cobra passeando.`,
+  text: (G, c) => `${c.p.first} escapou do terrário. Em algum lugar ${noPredio() ? 'do prédio' : 'da rua'} tem uma cobra passeando.`,
   choices: [
-    { t: 'Avisar o síndico', fx: (G, c) => { B.stat('hap', -2); B.stat('karma', 1); return `Pânico no grupo do condomínio. ${c.p.first} foi encontrad${ao(c.p)} enrolad${ao(c.p)} no aquecedor do 201, dormindo. O morador do 201 se mudou.`; } },
+    { t: () => (noPredio() ? 'Avisar o síndico' : 'Avisar a vizinhança'), fx: (G, c) => { B.stat('hap', -2); B.stat('karma', 1); if (!noPredio()) return `Pânico no grupo da rua. ${c.p.first} foi encontrad${ao(c.p)} enrolad${ao(c.p)} no aquecedor da casa 201, dormindo. O morador da 201 se mudou.`; return `Pânico no grupo do condomínio. ${c.p.first} foi encontrad${ao(c.p)} enrolad${ao(c.p)} no aquecedor do 201, dormindo. O morador do 201 se mudou.`; } },
     { t: 'Procurar em silêncio', fx: (G, c) => B.chance(0.7) ? `Você achou ${c.p.first} dentro da sua caixa de sapatos. Ninguém nunca soube.` : ruim(`Quem achou ${c.p.first} foi a vizinha, dentro da máquina de lavar. O grito foi ouvido em três bairros.`) }
   ] });
 
@@ -800,7 +801,7 @@ B.ev({ id: 'pt_filho_pede', min: 25, max: 70, p: 0.06, setup: () => { const k = 
 
 // 44. ladrão e o cão de guarda
 B.ev({ id: 'pt_ladrao', min: 18, max: 100, p: 0.02, setup: () => { const l = pets('Cachorro'); return l.length ? { p: B.pick(l), brave: B.chance(0.5) } : null; }, icon: '🦹', dx: 'O ladrão e o bicho', title: 'Visita indesejada',
-  text: (G, c) => c.brave ? `De madrugada, alguém tentou pular o seu muro. ${c.p.first} latiu tanto que o ladrão saiu correndo e deixou um chinelo para trás.` : `De madrugada, alguém tentou pular o seu muro. ${c.p.first} foi receber o ladrão abanando o rabo e lambendo a mão dele. O ladrão ficou tão sem graça que foi embora.`,
+  text: (G, c) => c.brave ? `De madrugada, alguém tentou ${noPredio() ? 'abrir a sua porta' : 'pular o seu muro'}. ${c.p.first} latiu tanto que o ladrão saiu correndo e deixou um chinelo para trás.` : `De madrugada, alguém tentou ${noPredio() ? 'abrir a sua porta' : 'pular o seu muro'}. ${c.p.first} foi receber o ladrão abanando o rabo e lambendo a mão dele. O ladrão ficou tão sem graça que foi embora.`,
   choices: [
     { t: 'Dar um bife de prêmio', fx: (G, c) => { B.bond(c.p, 8); return ok(c.brave ? `${c.p.first} comeu o bife como quem recebe uma medalha.` : `${c.p.first} ganhou um bife pela "estratégia de constrangimento". Funcionou, não funcionou?`); } },
     { t: 'Colocar a placa "Cuidado com o cão"', fx: () => { B.money(-B.price(40)); return 'A placa assusta mais que o cachorro. Segurança garantida.'; } },
@@ -855,7 +856,7 @@ B.ev({ id: 'pt_cachorro_namoro', min: 8, max: 100, p: 0.04, setup: need('Cachorr
   text: (G, c) => `${c.p.first} se apaixonou ${c.p.g === 'f' ? 'pelo Thor, o pastor-alemão' : 'pela Pituca, a poodle'} do vizinho, e passa o dia uivando no portão como em música sertaneja.`,
   choices: [
     { t: 'Organizar um passeio supervisionado', fx: (G, c) => { B.bond(c.p, 5); B.stat('hap', 3); return ok(`Os dois passearam juntos e voltaram de focinho colado. O vizinho já fala em "consogros".`); } },
-    { t: 'Castrar e acabar com o drama', fx: (G, c) => { B.money(-B.price(600)); ptd(c.p).fixed = true; B.stat('karma', 2); return ok(`${c.p.first} foi castrad${ao(c.p)}. O amor virou amizade e os uivos acabaram. O vizinho agradeceu.`); } },
+    { t: 'Castrar e acabar com o drama', cond: () => B.cash() >= B.price(600), fx: (G, c) => { B.money(-B.price(600)); ptd(c.p).fixed = true; B.stat('karma', 2); return ok(`${c.p.first} foi castrad${ao(c.p)}. O amor virou amizade e os uivos acabaram. O vizinho agradeceu.`); } },
     { t: 'Deixar uivando', fx: () => { B.stat('hap', -2); return 'O bairro conhece essa história de amor. De madrugada, principalmente.'; } }
   ] });
 
@@ -865,16 +866,17 @@ B.ev({ id: 'pt_doacao_abrigo', min: 14, max: 95, p: 0.03, icon: '🏠', title: '
   choices: [
     { t: 'Doar ração', fx: () => { const v = B.price(300); if (!B.pay(v)) { B.stat('karma', 2); return 'Sem dinheiro, você doou o que tinha em casa: dois sacos de arroz e muito carinho. Também vale.'; } B.stat('karma', 4); B.stat('hap', 3); return ok(`Você doou ${B.fmt(v)} em ração. Recebeu de volta uma foto de 80 focinhos agradecendo.`); } },
     { t: () => `Passar um sábado como voluntári${B.o()}`, fx: () => { B.stat('karma', 3); B.stat('hap', 4); B.stat('hea', 1); return ok('Você deu banho em 12 cachorros e saiu com cheiro de xampu de coco e alma lavada.'); } },
-    { t: 'Compartilhar o post', fx: () => { B.stat('karma', 1); return 'Você compartilhou. A sua tia viu, doou e marcou você no agradecimento. O abrigo respondeu para as duas com a foto de um cachorro de três patas pulando.'; } }
+    { t: 'Compartilhar o post', fx: () => { B.stat('karma', 1); return 'Você compartilhou. ' + B.cap(B.tia()) + ' viu, doou e marcou você no agradecimento. O abrigo respondeu com a foto de um cachorro de três patas pulando.'; } }
   ] });
 
 // 52. viagem: quem cuida do pet?
 B.ev({ id: 'pt_pet_hotel', min: 18, max: 95, p: 0.035, setup: need(['Cachorro', 'Gato', 'Coelho', 'Papagaio']), icon: '🧳', title: 'Vai viajar? E o pet?',
   text: (G, c) => `Você vai viajar uma semana e precisa decidir o que fazer com ${c.p.first}.`,
   choices: [
-    { t: 'Hotelzinho pet de luxo com webcam', fx: (G, c) => { B.money(-B.price(800)); B.bond(c.p, 2); return `${c.p.first} teve piscina de bolinhas, massagem e playlist relaxante. Voltou mais esnobe que antes.`; } },
+    { t: 'Hotelzinho pet de luxo com webcam', cond: () => B.cash() >= B.price(800), fx: (G, c) => { B.money(-B.price(800)); B.bond(c.p, 2); return `${c.p.first} teve piscina de bolinhas, massagem e playlist relaxante. Voltou mais esnobe que antes.`; } },
     { t: 'Deixar com a sua mãe', cond: () => B.npcs('mae').some(p => !p.away), fx: (G, c) => { const m = B.npcs('mae').find(p => !p.away); B.bond(m, 3); return ok(`Sua mãe disse que "não queria". Agora manda 40 fotos por dia do "neto peludo" e não quer devolver ${c.p.first}.`); } },
-    { t: 'Levar junto na viagem', cond: (G, c) => c.p.species !== 'Papagaio', fx: (G, c) => { B.money(-B.price(300)); B.bond(c.p, 6); B.stat('hap', 5); return ok(`${c.p.first} enjoou no carro, mas amou a viagem. As melhores fotos das férias são todas ${B.gp(c.p, 'dele', 'dela')}.`); } }
+    { t: 'Levar junto na viagem', cond: (G, c) => c.p.species !== 'Papagaio', fx: (G, c) => { B.money(-B.price(300)); B.bond(c.p, 6); B.stat('hap', 5); return ok(`${c.p.first} enjoou no carro, mas amou a viagem. As melhores fotos das férias são todas ${B.gp(c.p, 'dele', 'dela')}.`); } },
+    { t: 'Desistir da viagem', fx: (G, c) => { B.bond(c.p, 4); return `Você desfez a mala. ${c.p.first} ficou olhando, entrou na mala vazia e dormiu lá até quinta.`; } }
   ] });
 
 // 53. hamster da turma (crianças)

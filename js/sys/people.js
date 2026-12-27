@@ -70,7 +70,7 @@ B.on('year', G => {
   for (const s of B.npcs('irmao')) {
     if (s.age >= 22 && s.age <= 45 && !s.married && B.chance(0.07)) {
       s.married = true;
-      const c = B.newNpc({ rel: 'cunhado', country: terra, g: s.g === 'f' ? 'm' : 'f', age: s.age + B.rand(-4, 4), bond: B.rand(30, 70) });
+      const c = B.newNpc({ rel: 'cunhado', cunhadoOf: s.id, country: terra, g: s.g === 'f' ? 'm' : 'f', age: s.age + B.rand(-4, 4), bond: B.rand(30, 70) });
       B.log(`${B.relName(s)} ${B.first(s)} se casou com ${B.name(c)}. ${B.G.prison ? B.pick(['Guardaram um bem-casado para você. Passou por três revistas e chegou plano.', 'Chegou uma foto da festa. No verso, a família inteira assinou.', 'Um tio fez um discurso de 40 minutos, e mandaram para você por escrito.']) : B.freshPick('pp_irmcas', ['Jogaram arroz na saída. Uma tia recolheu o que deu.', 'Você chorou na cerimônia (de fome: a festa atrasou).', 'Um tio fez um discurso de 40 minutos. Os noivos dançaram durante.', 'O bolo chegou depois dos noivos irem embora. Teve convidado que levou três pedaços para casa.', 'O padre errou um dos nomes e acertou na segunda. O vídeo ficou com as duas versões.', 'Na foto oficial, você saiu de olho fechado. Foi essa que eles puseram na moldura.', 'O buquê caiu na mão de quem estava servindo os salgados.', 'Na hora dos votos, um celular tocou forró. Era o do fotógrafo.', 'Você cuidou da mesa dos presentes e já sabe que o liquidificador veio repetido, e o repetido também.', 'O noivo da festa do lado entrou no salão errado e foi muito bem recebido.', 'Vocês dançaram na mesma roda pela primeira vez desde a infância. Pisaram nos mesmos pés.'])}`);
     }
     if (s.married && s.age >= 24 && s.age <= 42 && B.chance(0.08)) {
@@ -110,7 +110,7 @@ P.view = () => {
     { icon: '🤝', t: 'Fazer amigos', s: 'Gente nova', fn: () => UI().act(P.makeFriend) },
     a >= 18 ? { icon: '👶', t: 'Família', s: 'Filhos e adoção', fn: () => UI().push(P.viewFamilyPlan) } : a >= 16 ? { icon: '🐾', t: 'Adotar um pet', s: 'Abrigo ou pet shop', fn: () => UI().push(P.viewPets) } : { icon: '🐾', t: 'Pedir um pet', s: 'Para a casa toda', fn: () => UI().act(P.askPet) }
   ].filter(Boolean) });
-  else if (a >= 4) items.push({ tiles: [{ icon: '🤝', t: 'Fazer amigos', s: 'No parquinho', fn: () => UI().act(P.makeFriend) }, { icon: '🐾', t: 'Pedir um pet', s: 'Aos seus pais', fn: () => UI().act(P.askPet) }] });
+  else if (a >= 4) items.push({ tiles: [{ icon: '🤝', t: 'Fazer amigos', s: 'No parquinho', fn: () => UI().act(P.makeFriend) }, { icon: '🐾', t: 'Pedir um pet', s: 'Para quem manda em casa', fn: () => UI().act(P.askPet) }] });
   if (love.length) items.push({ h: 'Amor' }, ...love.map(row));
   if (fam.length) items.push({ h: 'Família' }, ...fam.map(row));
   if (fr.length) items.push({ h: 'Amigos' }, ...fr.map(row));
@@ -419,7 +419,7 @@ P.trip = p => {
   const c = B.price(d[1]);
   if (!B.pay(c)) return { t: `Uma viagem para ${d[0]} custa ${B.fmt(c)}. Vocês não podem pagar.`, icon: '💸', c: 'bad' };
   B.bond(p, B.rand(10, 18)); B.stat('hap', B.rand(8, 15) * (B.trait('aventureiro') ? 2 : 1)); B.incFlag('trips');
-  return { t: `Você e ${B.first(p)} viajaram para ${d[0]}! ${B.freshPick('pp_viagem', ['Vocês brigaram por causa do mapa e fizeram as pazes por causa da sobremesa.', 'De trezentas fotos, só duas têm vocês juntos. Numa delas, o dedo é de quem tirou.', 'Choveu em metade dos dias, e foram os melhores.', 'Voltaram com um ímã de geladeira que é de outra cidade.', 'Prometeram voltar todo ano. A mala ficou no corredor até março, por via das dúvidas.'])}`, icon: '✈️', c: 'good' };
+  return { t: `Você e ${B.first(p)} viajaram para ${d[0]}! ${B.freshPick('pp_viagem', ['Vocês brigaram por causa do mapa e fizeram as pazes por causa da sobremesa.', 'De trezentas fotos, só duas têm vocês ' + B.gpar(p, 'juntos', 'juntas') + '. Numa delas, o dedo é de quem tirou.', 'Choveu em metade dos dias, e foram os melhores.', 'Voltaram com um ímã de geladeira que é de outra cidade.', 'Prometeram voltar todo ano. A mala ficou no corredor até março, por via das dúvidas.'])}`, icon: '✈️', c: 'good' };
 };
 P.breakup = async p => {
   if (!await UI().confirm('Terminar?', `Terminar com ${B.first(p)}?`, 'Terminar', 'Cancelar', '💔')) return null;
@@ -485,7 +485,7 @@ P.makeFriend = () => {
   const p = B.newNpc({ rel: 'amigo', age: B.clamp(a + B.rand(-3, 3), 4, 99), bond: B.rand(45, 70) });
   B.stat('hap', 4); B.incFlag('friendsMade');
   const n = B.name(p), f = B.first(p);
-  return { t: B.freshPick(a < 12 ? 'pp_ami_c' : a < 18 ? 'pp_ami_t' : 'pp_ami', a < 12 ? [`Você fez amizade com ${n} no parquinho!`, `Você e ${n} dividiram um balde, uma pá e, em dez minutos, um segredo.`, `“Quer ser meu amigo?”, perguntou ${n}. Você quis. Foi simples assim.`, `Você fez amizade com ${n} no alto do escorregador, porque a fila de descer parou.`] : a < 18 ? [`Você fez amizade com ${n} na escola!`, `Você e ${n} descobriram que odeiam a mesma matéria. É base mais que suficiente.`, `Você emprestou uma borracha a ${n}. Voltou meia borracha e uma amizade.`, `Você e ${n} riram da mesma coisa na hora errada. Foram juntos para o corredor e saíram de lá amigos de infância.`.replace('amigos de', B.gpar(p, 'amigos de', 'amigas de'))] : [`Você fez amizade com ${n}!`, `Você e ${n} pegaram a mesma fila errada. Quando chegaram ao guichê, já eram ${B.gpar(p, 'amigos', 'amigas')}.`, `Você puxou papo com ${n} sobre o tempo. No fim da fila, já sabia o nome da sogra.`, `${n} riu da sua pior piada. Amizade fechada.`, `Você e ${n} descobriram um inimigo em comum: o vizinho da furadeira.`, `Você fez amizade com ${n}. ${f} salvou o seu número com um ponto de exclamação.`]), icon: '🤝', c: 'good' };
+  return { t: B.freshPick(a < 12 ? 'pp_ami_c' : a < 18 ? 'pp_ami_t' : 'pp_ami', a < 12 ? [`Você fez amizade com ${n} no parquinho!`, `Você e ${n} dividiram um balde, uma pá e, em dez minutos, um segredo.`, `“Quer ser meu amigo?”, perguntou ${n}. Você quis. Foi simples assim.`, `Você fez amizade com ${n} no alto do escorregador, porque a fila de descer parou.`] : a < 18 ? [`Você fez amizade com ${n} na escola!`, `Você e ${n} descobriram que odeiam a mesma matéria. É base mais que suficiente.`, `Você emprestou uma borracha a ${n}. Voltou meia borracha e uma amizade.`, `Você e ${n} riram da mesma coisa na hora errada. Foram ${B.gpar(p, 'juntos', 'juntas')} para o corredor e saíram de lá amigos de infância.`.replace('amigos de', B.gpar(p, 'amigos de', 'amigas de'))] : [`Você fez amizade com ${n}!`, `Você e ${n} pegaram a mesma fila errada. Quando chegaram ao guichê, já eram ${B.gpar(p, 'amigos', 'amigas')}.`, `Você puxou papo com ${n} sobre o tempo. No fim da fila, já sabia o nome da sogra.`, `${n} riu da sua pior piada. Amizade fechada.`, `Você e ${n} descobriram um inimigo em comum: o vizinho da furadeira.`, `Você fez amizade com ${n}. ${f} salvou o seu número com um ponto de exclamação.`]), icon: '🤝', c: 'good' };
 };
 P.askPet = () => {
   if (!B.limit('askpet', 1)) return { t: B.osPais() + ' já disseram não. Insistir só piora.', icon: '🙅' };

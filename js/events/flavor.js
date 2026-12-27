@@ -32,7 +32,7 @@ const mark = (id, k) => {
 };
 // contexto comum: listas embaralhadas para cada frase achar a pessoa certa
 const base = G => {
-  const ks = B.shuffle(B.kids()), ns = B.shuffle(B.npcs('neto')), ps = B.shuffle(B.npcs('pet')), ir = B.shuffle(B.npcs('irmao'));
+  const ks = B.shuffle(B.kids()), ns = B.shuffle(B.npcs('neto')), ps = B.shuffle(B.npcs('pet')), ir = B.shuffle(B.npcs('irmao').filter(p => p.age < 18 || B.perto(p)));
   const inR = (arr, lo, hi) => arr.find(p => p.age >= lo && p.age <= hi) || null;
   return {
     a: G.me.age,
@@ -335,7 +335,7 @@ grp({ id: 'quartel', min: 17, max: 70, p: 0.1, cd: 3, icon: '🪖', cond: farda,
 grp({ id: 'trampo', min: 14, max: 90, p: 0.1, cd: 3, icon: '💼', cond: G => !!G.job && !farda(G),
   ctx: G => { const t = B.jobTitle(); return t && t !== '—' ? { t: low(t), j: G.job } : null; },
   lines: [
-    c => `Você explicou de novo para a família o que faz no trabalho (${c.t}). Sua tia continua achando que você "mexe no computador".`,
+    c => `Você explicou de novo para a família o que faz no trabalho (${c.t}). ${B.cap(B.tia())} continua achando que você "mexe no computador".`,
     c => `Você sonhou com o trabalho de ${c.t} a noite inteira e acordou cansad${o()} como se tivesse feito hora extra.`,
     () => 'Você respondeu "tudo certo!" num e-mail em que nada estava certo. Ossos do ofício.',
     c => `No aniversário de um primo, perguntaram se ${c.t} ganha bem. Você sorriu e foi buscar mais farofa.`,

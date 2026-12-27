@@ -114,7 +114,11 @@ const PASSA = { ny: 'US', orlando: 'US', vegas: 'US', paris: 'FR', japao: 'JP', 
 const JOGO = { nordeste: 'Praia no Nordeste', serra: 'Serra Gaúcha', noronha: 'Fernando de Noronha', ny: 'Nova York', paris: 'Paris', japao: 'Japão', safari: 'Safári na África', maldivas: 'Maldivas', orlando: 'Parques em Orlando', baires: 'Buenos Aires', roma: 'Roma', espaco: 'Turismo espacial' }; // nomes que o resto do jogo já conhece
 const PORNOME = {}; for (const k in JOGO) PORNOME[JOGO[k]] = k;
 const X = () => B.sys.acts;
-const semanal = G => { const r = PT.semente('of' + G.year + G.me.first), ps = IDS.filter(i => D[i].gr === 'p'), bs = IDS.filter(i => D[i].gr === 'b'), ms = IDS.filter(i => D[i].gr === 'm' && i !== 'espaco' && i !== 'antartida'), pk = a => a[Math.floor(r() * a.length)]; return [pk(ps), pk(bs), pk(ms)]; };
+// quem já mora lá não viaja para lá: o Shopping da capital é passeio de quem não mora na capital
+const CAPITAL = new Set('São Paulo|Rio de Janeiro|Belo Horizonte|Salvador|Recife|Fortaleza|Porto Alegre|Curitiba|Manaus|Belém|Goiânia|Florianópolis|Brasília|Natal|Vitória|João Pessoa|Maceió|Cuiabá|Teresina|São Luís|Campo Grande|Aracaju|Macapá|Boa Vista|Palmas|Rio Branco|Porto Velho|Lisboa|Buenos Aires|Tóquio|Roma|Paris|Berlim|Madri|Cidade do México|Londres|Luanda|Seul|Bobópolis'.split('|'));
+const FCID = G => (B.sys.cidades && B.sys.cidades.ficha && B.sys.cidades.ficha[G.city]) || {};
+const moraLa = (G, i) => { const d = D[i], c = G.city; return !!c && (d.n === c || (d.cid === c && i !== 'neve') || (i === 'shopping' && CAPITAL.has(c)) || (i === 'nordeste' && !LONGE(G) && FCID(G).r === 'Nordeste' && !!FCID(G).lt) || (i === 'bobonia' && G.country === 'BO')); };
+const semanal = G => { const r = PT.semente('of' + G.year + G.me.first), ps = IDS.filter(i => D[i].gr === 'p' && !moraLa(G, i)), bs = IDS.filter(i => D[i].gr === 'b' && !moraLa(G, i)), ms = IDS.filter(i => D[i].gr === 'm' && i !== 'espaco' && i !== 'antartida' && !moraLa(G, i)), pk = a => a[Math.floor(r() * a.length)]; return [pk(ps), pk(bs), pk(ms)]; };
 const LONGE = G => G.country && G.country !== 'BR';
 // preço de tabela (sem inflação): quem mora fora paga o voo até o Brasil e conhece o próprio país mais barato
 const tabela = (G, i, n = [], of) => {
@@ -184,10 +188,10 @@ let sel = { i: '', ids: [], of: 0 };
 const visto = (G, i) => le(G).c.some(c => c.i === i && !c.de);
 const resta = G => Math.max(0, 2 - B.used('trip'));
 const itemLugar = (G, i, of) => { const d = D[i], g = menor(G); return { icon: d.ic, t: d.n, s: (visto(G, i) ? 'já foi · ' : '') + d.g, r: g ? (d.gr === 'p' ? 'pedir' : 'pedir muito') : B.fmt(B.price(tabela(G, i, [], of))), fn: () => { sel = { i, ids: [], of: of ? 1 : 0 }; UI().push(PC.telaLugar); } }; };
-const lugares = (gr, t) => () => { const G = B.G, L = IDS.filter(i => D[i].gr === gr && podeIr(G, i)); return { title: t, items: L.slice().sort((a, b) => D[a].p - D[b].p).map(i => itemLugar(G, i)) }; };
+const lugares = (gr, t) => () => { const G = B.G, L = IDS.filter(i => D[i].gr === gr && podeIr(G, i) && !moraLa(G, i)); return { title: t, items: L.slice().sort((a, b) => D[a].p - D[b].p).map(i => itemLugar(G, i)) }; };
 PC.telaViajar = () => {
   const G = B.G, a = G.me.age, of = semanal(G).filter(i => podeIr(G, i) && (a >= 18 || D[i].gr !== 'm')), n = resta(G), cs = le(G).c, foi = new Set(cs.filter(c => !c.de).map(c => c.i)).size;
-  const conta = gr => IDS.filter(i => D[i].gr === gr).length, ex = gr => IDS.filter(i => D[i].gr === gr).slice(0, 3).map(i => D[i].n).join(', ');
+  const conta = gr => IDS.filter(i => D[i].gr === gr && !moraLa(G, i)).length, ex = gr => IDS.filter(i => D[i].gr === gr && !moraLa(G, i)).slice(0, 3).map(i => D[i].n).join(', ');
   return { title: 'Viajar', items: [
     { note: menor(G) ? 'Quem paga é a família, e quem pede é você. Dá para pedir uma vez por ano.' : n ? `Dá para fazer mais ${n === 1 ? 'uma viagem' : 'duas viagens'} este ano. Cada uma volta com um cartão-postal.` : 'Por este ano chega de mala. Os cartões continuam no mural.' },
     of.length ? { h: menor(G) ? 'Estão anunciando' : 'Promoção deste ano' } : null, ...of.map(i => itemLugar(G, i, 1)),
@@ -322,7 +326,7 @@ const paraVoce = (G, s) => {
   const a = G.me.age, anos = B.rand(28, 33), y = G.year - anos, C = [];
   if (s.he && G.year >= s.he.at) { const h = s.he; delete s.he; s.su = G.year; const c = poe(G, { i: h.i, y: h.y, a: h.a, t: 'so', q: [], s: h.s, de: 'pcx', dx: { id: 'pcx', first: h.n, g: h.g, av: h.av }, r: h.r, pa: h.p, at: G.year, x: 1 }); anuncia(G, c, h.n, y); return true; }
   if (y - G.birthYear < 1) return false;
-  for (const p of G.npcs || []) { if (!p || ehPet(p) || !['mae', 'pai', 'avo', 'irmao', 'melhoramigo', 'amigo'].includes(p.rel)) continue; const id = p.alive === false ? (p.deathAge == null ? null : p.deathAge - ((p.deathYear || G.year) - y)) : p.age - anos; if (id == null || (p.alive === false && p.deathYear <= y)) continue; 
+  for (const p of G.npcs || []) { if (!p || ehPet(p) || p.rlHalf || p.achado || !['mae', 'pai', 'avo', 'irmao', 'melhoramigo', 'amigo'].includes(p.rel)) continue; const id = p.alive === false ? (p.deathAge == null ? null : p.deathAge - ((p.deathYear || G.year) - y)) : p.age - anos; if (id == null || (p.alive === false && p.deathYear <= y)) continue; 
     const eu = y - G.birthYear, cria = ['mae', 'pai', 'avo'].includes(p.rel) ? id >= 18 && eu <= 12 : p.rel === 'irmao' && id >= 8 && id <= 15 && eu >= 4 && eu <= 13, adulto = eu >= 18 && id >= 18, amigo = AMIGO.includes(p.rel); // o texto depende de quem você era naquele ano
     if (amigo ? adulto && p.met != null && p.met <= eu : cria || adulto) C.push([p, id, p.alive === false ? 4 : 1, amigo ? 'amigo' : p.rel + (cria ? '' : '2')]); }
   if (!C.length) return false;
@@ -339,14 +343,14 @@ const livre = G => G && !G.dead && !G.prison && !B.away() && !G.royal && G.me.he
 const passeio = G => { // férias de infância
   const a = G.me.age, s = le(G); if (a < 5 || a > 15 || s.c.filter(c => c.x && c.a < 17).length >= 2 || !B.chance(0.085)) return false;
   const r = responsavel(G); if (!r || emLuto(G)) return false;
-  const L = IDS.filter(i => D[i].gr === 'p' && !['fronteira', 'laje'].includes(i)), i = LONGE(G) && B.chance(0.3) && Object.keys(PASSA).some(z => PASSA[z] === G.country && D[z].n !== G.city && z !== 'canada') ? B.pick(Object.keys(PASSA).filter(z => PASSA[z] === G.country && D[z].n !== G.city && z !== 'canada')) : LONGE(G) || B.chance(0.78) ? B.pick(L) : B.pick(IDS.filter(z => D[z].gr === 'b' && z !== 'cruzeiro'));
+  const L = IDS.filter(i => D[i].gr === 'p' && !['fronteira', 'laje'].includes(i) && !moraLa(G, i) && !(i === 'frango' && FCID(G).lt)), i = LONGE(G) && B.chance(0.3) && Object.keys(PASSA).some(z => PASSA[z] === G.country && D[z].n !== G.city && z !== 'canada') ? B.pick(Object.keys(PASSA).filter(z => PASSA[z] === G.country && D[z].n !== G.city && z !== 'canada')) : LONGE(G) || B.chance(0.78) ? B.pick(L) : B.pick(IDS.filter(z => D[z].gr === 'b' && z !== 'cruzeiro' && !moraLa(G, z)));
   const fam = (G.npcs || []).filter(p => aqui(p) && !separado(G, p, r) && (['mae', 'pai', 'padrasto'].includes(p.rel) || (p.rel === 'irmao' && p.age < 18))).sort((x, y) => (x.rel === 'irmao') - (y.rel === 'irmao')).slice(0, 4), g = fam.length ? fam : [r];
   B.stat('hap', 2); const c = novo(G, i, g, { t: 'pais', x: 1 }); linha(G, c, frase(G, c)); return true;
 };
 const TRAB = ['sampa', 'sampa', 'rio', 'salvador', 'baires', 'lisboa', 'ny', 'londres', 'suica', 'paris', 'luanda'];
 const aTrabalho = G => {
   const a = G.me.age, s = le(G); if (!B.officeJob(G) || !B.temFirma(G) || a < 21 || a > 66 || LONGE(G) || s.c.filter(c => c.t === 'trabalho').length >= 2 || !B.chance(0.022)) return false;
-  const h = B.freshPick('pc_tr', ['sala', 'chefe']), c = novo(G, B.pick(TRAB), [], { t: 'trabalho', x: 1, h, e: B.rand(0, 3) }); linha(G, c, `Viagem a trabalho ${X().para(D[c.i].n)}. No verso do cartão: “${corta(textoDe(G, c))}”`); return true;
+  const h = B.freshPick('pc_tr', ['sala', 'chefe']), c = novo(G, B.pick(TRAB.filter(z => !moraLa(G, z))), [], { t: 'trabalho', x: 1, h, e: B.rand(0, 3) }); linha(G, c, `Viagem a trabalho ${X().para(D[c.i].n)}. No verso do cartão: “${corta(textoDe(G, c))}”`); return true;
 };
 let pend = null; // uma viagem de outro lugar do jogo, esperando o texto que diz para onde foi
 const procura = t => { for (const [i, re] of PT.ACHA) if (re.test(t)) return i; return null; };

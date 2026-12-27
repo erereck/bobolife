@@ -18,15 +18,25 @@ D('semana', '{Umdia} qualquer', { d: 'u', w: 3 }, [
   { t: 'Você acordou com a certeza de que era sábado. Durou quatro segundos.', c: { a: [8, 99] }, o: [
     ['Aceitar que é {dia}', 'Você sentou na beira da cama e olhou para a parede. A parede também achava que era sábado.', '', 'os quatro segundos em que era sábado'], ['Defender o sábado', 'Você fechou os olhos para continuar no sábado. Funcionou por quinze minutos.', 'cama +15']] },
   { t: 'Antes do despertador, um passarinho. Ele só sabe três notas e a terceira está errada.', c: { a: [6, 99], cl: 1 }, o: [
-    ['Assobiar a nota certa', 'Silêncio. Depois ele repetiu do jeito dele, mais alto.', 'mus', 'o passarinho da terceira nota errada'], ['Cobrir a cabeça', 'Dava para ouvir igual, só que com cheiro de fronha.', 'cama +15']] }
-], ['Você conferiu a porta, a torneira e a porta. Nada aconteceu hoje, e deu trabalho.', 'O dia acabou do lado de dentro da pálpebra. Você ainda lembrou de uma coisa que ia fazer e deixou para {amanha}.']);
+    ['Assobiar a nota certa', 'Silêncio. Depois ele repetiu do jeito dele, mais alto.', 'mus', 'o passarinho da terceira nota errada'], ['Cobrir a cabeça', 'Dava para ouvir igual, só que com cheiro de fronha.', 'cama +15']] },
+  { t: 'O despertador tocou no sonho antes de tocar no quarto. No sonho, você já tinha chegado.', c: { a: [10, 99] }, o: [
+    ['Chegar de novo, agora de verdade', 'Demorou mais, e ninguém aplaudiu.', '', 'o sonho em que você já tinha chegado'], ['Desligar os dois', 'Só um tinha botão.', 'cama +15']] },
+  { t: 'Você acordou, e o seu braço direito continuou dormindo.', o: [
+    ['Sacudir', 'Voltou cheio de formiga e de mau humor.', '', 'o braço que acordou depois'], ['Carregar com a outra mão', 'Você atravessou o corredor levando o próprio braço, como quem leva um peixe.']] },
+  { t: 'Às seis da manhã, alguém na rua disse "então é isso" e foi embora. Você acordou por causa do "isso".', c: { a: [9, 99] }, o: [
+    ['Ir até a janela', 'Não tinha mais ninguém. Tinha um sofá na calçada.', '', '"então é isso", dito na rua às seis'], ['Inventar o começo da conversa', 'Você inventou três. Numa delas, ninguém ia embora.', 'cama +15']] }
+], ['Você conferiu a porta, a torneira e a porta. Nada aconteceu hoje, e deu trabalho.', 'O dia acabou do lado de dentro da pálpebra. Você ainda lembrou de uma coisa que ia fazer e deixou para {amanha}.', 'Você deitou, e o dia começou a passar de novo, com cortes. Ficou melhor assim.', 'O dia foi pequeno e coube inteiro embaixo do cobertor.', 'A última coisa que você ouviu foi a geladeira desligando, como quem também encerra o expediente.']);
 
 D('domingo', 'Um domingo qualquer', { d: 'f', w: 2.4 }, [
   { h: 362, q: 'cria', c: { a: [5, 11] }, t: 'Domingo, seis da manhã. A casa dorme e a televisão é toda sua, no volume um.', o: [
     ['Assistir de pertinho', 'Você viu tudo lendo a boca do desenho.'], ['Ver se alguém acordou', 'Você ficou de pé ao lado da cama de {p}, respirando, até funcionar.', '+10', 'a cama {dele}, vista da altura do colchão']] },
   { h: 505, t: 'Você acordou sem despertador e olhou a hora, para saber quanto tinha ganhado.', c: { a: [12, 99] }, o: [
-    ['Virar para o outro lado', 'O outro lado do travesseiro estava gelado. É o melhor lugar da casa e ninguém fala disso.', 'cama +40', 'o lado frio do travesseiro'], ['Levantar antes de todo mundo', 'A casa sem ninguém acordado faz uns barulhos que ela esconde durante a semana.', '', 'os barulhos que a casa esconde', 'j'], ['Levantar e abrir a janela', 'A rua estava vazia, com um sapato no meio. Um só.', '', 'um sapato sozinho no meio da rua', 's']] }
-], ['Domingo à noite tem barulho próprio: gente lembrando de coisa que era para sexta.', 'A última hora do domingo é a mais curta da semana. Você gastou escovando os dentes devagar.']);
+    ['Virar para o outro lado', 'O outro lado do travesseiro estava gelado. É o melhor lugar da casa e ninguém fala disso.', 'cama +40', 'o lado frio do travesseiro'], ['Levantar antes de todo mundo', 'A casa sem ninguém acordado faz uns barulhos que ela esconde durante a semana.', '', 'os barulhos que a casa esconde', 'j'], ['Levantar e abrir a janela', 'A rua estava vazia, com um sapato no meio. Um só.', '', 'um sapato sozinho no meio da rua', 's']] },
+  { h: 540, t: 'Domingo, nove da manhã, e alguém no prédio ao lado tem uma furadeira. Faz um furo e pensa. Faz outro e pensa.', c: { a: [12, 99] }, o: [
+    ['Contar os furos', 'Foram onze. Depois, o barulho de pendurarem um quadro só.', '', 'onze furos para um quadro'], ['Cantar na mesma nota', 'A furadeira respondeu. Vocês chegaram a um acordo às dez.', '+20']] },
+  { h: 520, t: 'Cheiro de bolo. Você seguiu o cheiro pela casa inteira. O bolo é dos vizinhos.', c: { a: [10, 99] }, o: [
+    ['Abrir mais a janela', 'O cheiro entrou. Só ele.', '', 'o cheiro do bolo dos vizinhos'], ['Fazer um também', 'Faltavam o ovo, a farinha e a vontade. Você comeu pão pensando em bolo.']] }
+], ['Domingo à noite tem barulho próprio: gente lembrando de coisa que era para sexta.', 'A última hora do domingo é a mais curta da semana. Você gastou escovando os dentes devagar.', 'O domingo foi embora às seis da tarde e deixou o resto da noite tomando conta.', 'Você pôs a roupa de amanhã na cadeira. No escuro, a cadeira parecia alguém com compromisso.']);
 
 D('semluz', 'O dia em que acabou a luz', { w: 1.2, casa: 1 }, [
   { t: 'A luz acabou de madrugada e não voltou. A geladeira está quieta, e só agora você reparou que ela falava.', o: [
@@ -227,7 +237,37 @@ A('cs_espelho', '237', 'ban', '', { a: [30, 99], nt: 'enterro' }, 'No espelho, u
 A('cs_chave', '56', 'por', '', { a: [14, 90], cm: 1, s: c => !c.t.casa }, 'Na porta de casa, todos os bolsos. De novo, todos os bolsos. Pela janela dá para ver a chave, descansando em cima da mesa.', [
   ['Sentar no degrau', 'Passaram um gato, um vizinho e a sua dignidade. O gato ficou.', '', 'o gato que ficou com você no degrau'], ['Tentar a janela do banheiro', 'Você entrou até a metade e passou um tempo sendo metade de cada coisa.']], [
   ['Ficar no degrau', 'O degrau ainda está quente do sol. A rua passa inteira na sua frente, e você sabe o nome de todo mundo.', 'o degrau quente às cinco e meia']]);
+A('cz_liq', '2', 'coz', '', { a: [10, 95], nf: 'cama', nt: 'semluz enterro' }, 'O liquidificador só liga se alguém segurar a tampa, o fio e a respiração.', [
+  ['Segurar os três', 'Deu vitamina. Respirar, só depois do segundo copo.', '', 'o liquidificador que pedia três mãos'], ['Comer a banana inteira', 'A banana ficou aliviada.']]);
+A('cz_formiga', '3456', 'coz', '', { a: [6, 99], nt: 'enterro' }, 'Uma fila de formigas sai do açúcar e some atrás do azulejo. Cada uma leva um grão e um plano.', [
+  ['Seguir com o dedo', 'Atrás do azulejo tem mais cozinha do que você pensava.', '+20', 'a estrada das formigas atrás do azulejo'], ['Mudar o açúcar de lugar', 'Elas levaram quatro minutos para achar. Você, da próxima vez que quis café, levou quinze.']], [
+  ['Acompanhar até o fim', 'A fila passa pelo rodapé, sobe o batente e entra num buraco do tamanho de um grão de arroz. Você põe um grão de arroz na porta. À noite, não está mais.', 'o grão de arroz na porta das formigas']]);
+A('cs_camisa', '2', 'qua', '', { a: [14, 95], nf: 'cama', nt: 'enterro gripe' }, 'A camisa está do avesso. Você percebeu com um braço já dentro.', [
+  ['Começar de novo', 'Ficou do lado certo e de trás para a frente.', '', 'a camisa que não acertou nenhum lado'], ['Sair assim mesmo', 'Três pessoas elogiaram a costura.']]);
+A('cs_banho', '237', 'cor', CASA, { a: [8, 95], nt: 'enterro' }, '{P} está no banheiro há vinte e cinco minutos. Dá para ouvir a torneira e um pedaço de discurso.', [
+  ['Bater na porta', '"Já vou." O "já" durou um pão com manteiga e uma maçã.', '', 'o discurso atrás da porta do banheiro'], ['Escutar o discurso', 'Era para o espelho, e {ele} estava ganhando.']], [
+  ['Bater palma no fim', 'Silêncio lá dentro. A porta abre dois dedos. "Você ouviu tudo?" Você diz que só o final. {Ele} pergunta se o final estava bom.', 'o final do discurso {dele}']]);
+A('cs_controle', '3456', 'sal', CASA, { a: [6, 99], nt: 'enterro semluz' }, 'O controle da televisão sumiu. {P} jura que estava com você. Você jura a mesma coisa, ao contrário.', [
+  ['Levantar as almofadas', 'Uma moeda, um grampo e o controle do aparelho antigo, que ninguém teve coragem de jogar fora.', '', 'o controle de um aparelho que não existe mais'], ['Procurar no lugar impossível', 'Estava na geladeira, do lado da manteiga. Vocês [dois|duas] olharam para a manteiga.', '', 'o controle dentro da geladeira']]);
+A('cs_gilmar', '3456', 'tel', '', { a: [18, 99], nt: 'enterro' }, 'O telefone toca. É uma gravação, e ela quer falar com uma pessoa chamada Gilmar.', [
+  ['Explicar para a gravação', 'Ela pediu para você aguardar. Você aguardou, por educação.', '+12', 'a gravação que procurava o Gilmar'], ['Dizer que é o Gilmar', 'O Gilmar deve quarenta e nove prestações de um colchão. Você desligou preocupad<o|a> com ele.', '', 'as quarenta e nove prestações do Gilmar']], [
+  ['Torcer pelo Gilmar', 'Você sabe de uma coisa que a gravação não sabe: daqui a uns meses ela para de ligar. Ou ele pagou, ou mudou de colchão.', 'a dívida do Gilmar, que um dia acabou']]);
+A('cs_carta', '45', 'por', 'vz', { a: [18, 95], cm: 1, nt: 'casanova enterro' }, '{P} veio entregar uma carta sua, que caiu na casa errada. Já sabe o que ela diz.', [
+  ['Agradecer', '"Eu não abri." Pausa. "Parabéns pelo desconto."', '', 'o desconto que {n} soube antes'], ['Perguntar o que diz', '{Ele} contou em voz baixa, com pena. Era a conta da água.']]);
+A('ru_fila', '3456', 'rua', '', { a: [18, 90], cm: 1, s: c => !c.t.casa }, 'Tem uma fila na calçada, de umas vinte pessoas. Ninguém sabe dizer para quê.', [
+  ['Entrar na fila', 'Era para medir a pressão. Doze por oito. Duas pessoas deram parabéns.', '+20', 'a fila que era para medir a pressão'], ['Perguntar lá na frente', 'O primeiro disse que só tinha encostado na parede. Ninguém foi embora.', '', 'o homem que começou uma fila encostando na parede']]);
+A('ru_chuva', '456', 'rua', '', { a: [7, 95], s: c => !c.t.casa }, 'Um guarda-chuva aberto atravessa a rua sem ninguém embaixo. Espera um carro passar e continua.', [
+  ['Correr atrás', 'Você pegou na esquina. Uma senhora agradeceu, do segundo andar, e pediu para deixar na portaria.', '+15', 'o guarda-chuva que atravessou a rua sozinho'], ['Dar passagem', 'Ele virou à esquerda. Parecia saber o caminho.']]);
+A('ru_pao', '3456', 'rua', '', { a: [6, 95], s: c => !c.t.casa }, 'Um cachorro vem pela calçada com uma sacola de pão na boca e ninguém atrás.', [
+  ['Ir atrás', 'Ele entrou numa casa amarela, deixou a sacola na mesa e voltou à porta, para ver se você precisava de alguma coisa.', '+15', 'o cachorro que buscava o pão'], ['Dar bom dia', 'Ele fez que sim com a cabeça. Não dava para responder de boca cheia.']], [
+  ['Ir atrás outra vez', 'Casa amarela, portão baixo. Desta vez alguém abre a janela: "Ele trouxe o troco?" Trouxe. Está no fundo da sacola, dentro de um papel.', 'o troco no fundo da sacola']]);
+A('tr_elev', '34', 'tra', 'co', { d: 'u', job: 1, cm: 1 }, 'O elevador parou entre dois andares. Dentro estão você, {p} e uma torta que era para uma festa às três.', [
+  ['Conversar sobre a torta', 'Era de limão. Vocês combinaram uma versão, e na versão nunca existiu torta.', '+30', 'a torta de limão no elevador'], ['Apertar todos os botões', 'Abriu num andar onde ninguém conhecia vocês. Ofereceram café.', '+10']]);
 // a noite
+A('no_ponto', '7', 'ban', '', { a: [10, 95], nt: 'semluz enterro' }, 'O chuveiro só tem duas temperaturas: gelo e sopa. Entre as duas existe um ponto, da largura de um fio de cabelo.', [
+  ['Procurar o ponto', 'Você achou. Alguém abriu a torneira da cozinha.', '', 'o ponto exato do chuveiro', 'j'], ['Procurar o ponto', 'Você achou e não se mexeu por onze minutos.', '', 'o ponto exato do chuveiro', 's'], ['Escolher a sopa', 'Você saiu cozid<o|a>.']]);
+A('no_mosca', '7', 'cam', '', { a: [8, 99], nt: 'enterro' }, 'Luz apagada. Um pernilongo passa rente à sua orelha, para avisar que chegou.', [
+  ['Acender a luz', 'Não tem pernilongo nenhum. Nunca teve. Você apagou, e ele voltou a contar a mesma história.', '', 'o pernilongo que só existia no escuro'], ['Cobrir a cabeça', 'Ele esperou do lado de fora, assobiando.']]);
 A('no_filme', '7', 'tv', 'par', { nt: 'semluz enterro' }, '{P} escolhe o filme há quarenta minutos. O filme tem noventa.', [
   ['Aceitar qualquer um', '{Ele} dormiu no começo. Você viu até o fim para contar, e {ele} jurou que tinha visto.', '', '{n} dormindo no começo do filme'], ['Escolher você', 'Às onze, vocês conheciam a história de trinta filmes.']], [
   ['Ver {ele} em vez do filme', '{Ele} dormiu no começo, de boca aberta, com a mão no seu joelho. Da outra vez, você tirou a mão para alcançar o controle.', 'a mão {dele} no seu joelho durante o filme']]);
@@ -252,10 +292,10 @@ UD.ECO = {
   disf: 'O boné ficou na cadeira, com o formato da sua cabeça, mais famoso do que você.',
   nada: 'Em cima do armário, o nada fez um barulhinho de papel.'
 };
-UD.IGUAL = ['Igual a quando você tinha {ia} anos. Você até fez a mesma cara.', 'Você já sabia como acabava. Acabou assim.', 'Deu no mesmo. Faz {ig} que dá no mesmo.', 'Da outra vez teve mais graça. Desta vez foi mais rápido.']; // a mesma escolha, no mesmo momento, noutro ano
+UD.IGUAL = ['Igual a quando você tinha {ia} anos. Você até fez a mesma cara.', 'Você já sabia como acabava. Acabou assim.', 'Deu no mesmo. Faz {ig} que dá no mesmo.', 'Da outra vez teve mais graça. Desta vez foi mais rápido.', 'Você mudou a cara, para variar. O resultado não reparou.', 'Aos {ia} anos você achou que da próxima vez faria diferente. Esta era a próxima vez.', 'Faz {ig}, e continua sendo a primeira ideia que aparece.']; // a mesma escolha, no mesmo momento, noutro ano
 UD.FIM = [ // as últimas escolhas do dia
   ['Apagar a luz', 'Você apagou.'], ['Conferir a porta mais uma vez', 'Estava fechada. Agora está fechada e conferida.'], ['Ler mais uma página', 'Você leu a mesma página três vezes. Era boa.'], ['Beber água no escuro', 'Você acertou o caminho, a porta e o copo. Errou a quina.'],
-  ['Pensar em amanhã', 'Amanhã não quis conversar.'], ['Puxar o cobertor até o nariz', 'O pé ficou de fora. Sempre fica.']
+  ['Pensar em amanhã', 'Amanhã não quis conversar.'], ['Puxar o cobertor até o nariz', 'O pé ficou de fora. Sempre fica.'], ['Virar o travesseiro', 'O outro lado estava esperando a vez.'], ['Procurar a ponta do lençol', 'Você achou. Soltou a outra.'], ['Olhar para o teto', 'O teto já estava olhando.'], ['Fechar um olho de cada vez', 'O esquerdo dormiu primeiro.'], ['Pôr o celular para carregar', 'O fio só funciona se ninguém respirar. Você não respirou.']
 ];
 
 // VOLTAR A UM DIA (65 anos ou mais): o começo, o fim e o que serve para qualquer um

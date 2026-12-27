@@ -35,7 +35,7 @@ D.def = id => D.LIST.find(d => d.id === id);
 D.MAXAGE = { atleta: 25, doutor: 55, medico: 45, familia: 45, ator: 60, artista: 60, politico: 70, topo: 60, empresa: 70, aventura: 70, viajar: 75 };
 D.choose = (G, again) => {
   const a = G.me.age;
-  const ok = d => d.id !== G.dream && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && (d.id !== 'amor' || !(B.partner() || G.npcs.some(p => !p.alive && p.rel === 'conjuge'))) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
+  const ok = d => d.id !== G.dream && !(d.id === 'rico' && B.netWorth() >= 1e6) && (!D.MAXAGE[d.id] || a <= D.MAXAGE[d.id]) && (d.id !== 'cem' || a >= 30) && (d.id !== 'amor' || !(B.partner() || G.npcs.some(p => !p.alive && p.rel === 'conjuge'))) && !(() => { try { return d.chk(G); } catch (e) { return false; } })() && !(G.dreamsDone || []).includes(d.id);
   const opts = B.shuffle(D.LIST.filter(ok)).slice(0, 4);
   if (opts.length < 2) return;
   B.popup({

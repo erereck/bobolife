@@ -24,7 +24,8 @@ const tiaOnde = () => (br() || (B.sys.exterior && B.sys.exterior.imig && B.sys.e
 const preso = () => !!(B.G && B.G.prison);
 const marte = () => !!(B.away && B.away());
 const here = () => !preso() && !marte();
-const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro');
+const temCarro = () => (B.G.assets || []).some(a => a && a.kind === 'carro' && a.cat !== 'bike' && !(a.lic === 'moto' || /moto/i.test(a.name || '')) && !a.vlPatio); // bicicleta e moto também são kind 'carro'; o que está no pátio não leva ninguém
+const deApp = () => { const G = B.G, m = G.mi; return !!((G.job && G.job.id === 'motorista_app') || (m && m.a === 'motorista')); }; // dirige o dia inteiro, em carro que pode não ser dele
 const far = k => !!k && (!!k.away || (k.bond ?? 50) < 45 || (k.kdFrio || 0) >= 12); // filho afastado: versões distantes (vínculo baixo ou muita bronca recente)
 const royal = k => !!(k && (k.royal || k.ryJob));
 const via = () => (preso() ? 'Chegou uma carta: ' : marte() ? 'Notícia da Terra: ' : '');
@@ -351,7 +352,7 @@ kev({
 
 kev({
   id: 'carona', ka: 12, kb: 17, q: 0.18, here: true, royalOk: true, icon: '🚗', dx: 'A carona dos adolescentes', title: 'Me dá carona?',
-  ctx: () => ({ pra: B.pick(['pro aniversário de um amigo do outro lado da cidade', 'pro treino de vôlei às 6h da manhã', 'pra um show de banda cover no shopping', 'pra casa de uma amiga fazer trabalho (de novo, e de novo)']), car: temCarro() }),
+  ctx: () => ({ pra: B.pick(['pro aniversário de um amigo do outro lado da cidade', 'pro treino de vôlei às 6h da manhã', 'pra um show de banda cover no shopping', 'pra casa de uma amiga fazer trabalho (de novo, e de novo)']), car: temCarro() || deApp() }),
   text: (G, c) => c.far ? `${c.k.first}, que passa dias sem falar com você, mandou uma mensagem: "me dá carona ${c.pra}?" Primeira mensagem da semana.` : `"${Pai()}, me dá carona ${c.pra}?", pediu ${c.k.first}, já de tênis e mochila nas costas.${c.k.age >= 14 ? ' E completou: "Mas me deixa na esquina, não na porta."' : ''}`,
   choices: [
     { t: (G, c) => c.car ? 'Levar e buscar' : `Ir junto de Ubobo (${R$(P$(60))})`, fx: (G, c) => {
@@ -438,12 +439,12 @@ kev({
 kev({
   id: 'cnh', ka: 18, kb: 19, q: 0.6, here: true, royalOk: true, min: 30, icon: '🪪', title: 'Carteira de motorista',
   ok: k => !kd(k).cnh,
-  ctx: () => ({ v: P$(3500), taxa: P$(900), car: temCarro() }),
-  text: (G, c) => c.far ? `${c.k.first} mandou o print do agendamento do exame de direção. Não disse mais nada. Talvez seja um pedido de ajuda.` : `${c.k.first} ${c.k.age === 18 ? 'fez' : 'está com'} ${c.k.age} anos e só fala de uma coisa: a carteira de motorista. "Agora eu posso, né?" ${c.car ? 'Você sentiu o seguro do carro subir só de ouvir.' : 'Nem tem carro em casa, mas o sonho é grande.'}`,
+  ctx: () => ({ v: P$(3500), taxa: P$(900), car: temCarro(), app: !temCarro() && deApp() }),
+  text: (G, c) => c.far ? `${c.k.first} mandou o print do agendamento do exame de direção. Não disse mais nada. Talvez seja um pedido de ajuda.` : `${c.k.first} ${c.k.age === 18 ? 'fez' : 'está com'} ${c.k.age} anos e só fala de uma coisa: a carteira de motorista. "Agora eu posso, né?" ${c.car ? 'Você sentiu o seguro do carro subir só de ouvir.' : c.app ? 'O seu carro de aplicativo é alugado, e a pergunta seguinte foi se ele fica livre à noite.' : 'Nem tem carro em casa, mas o sonho é grande.'}`,
   choices: [
     { t: (G, c) => `Pagar a autoescola (${R$(c.v)})`, cond: (G, c) => cash(c.v), fx: (G, c) => {
       if (!B.pay(c.v)) return { t: 'O dinheiro não fechou. Fica pro ano que vem.' };
-      if (B.chance(0.7 + (c.k.rlDrive ? 0.15 : 0))) { kd(c.k).cnh = true; B.bond(c.k, c.far ? 10 : 7); return { t: c.car ? `${c.k.first} passou de primeira! Pegou a chave "só pra dar uma voltinha no quarteirão" e voltou duas horas depois.` : `${c.k.first} passou de primeira! Sem carro em casa, comemorou dirigindo o carrinho do supermercado.`, c: 'good' }; }
+      if (B.chance(0.7 + (c.k.rlDrive ? 0.15 : 0))) { kd(c.k).cnh = true; B.bond(c.k, c.far ? 10 : 7); return { t: c.car ? `${c.k.first} passou de primeira! Pegou a chave "só pra dar uma voltinha no quarteirão" e voltou duas horas depois.` : c.app ? `${c.k.first} passou de primeira! No contrato do seu carro de aplicativo só cabe um motorista. ${c.k.first} leu as três páginas para ter certeza.` : `${c.k.first} passou de primeira! Sem carro em casa, comemorou dirigindo o carrinho do supermercado.`, c: 'good' }; }
       B.bond(c.k, 3); kd(c.k).cnhR = G.year; return { t: `${c.k.first} reprovou na baliza. O cone ficou preso embaixo do carro e foi junto até a autoescola. Nova prova quando der.`, c: 'bad' };
     } },
     { t: (G, c) => `Dar aulas você mesm${B.o()} e pagar só as taxas (${R$(c.taxa)})`, cond: (G, c) => c.car && !c.far && cash(c.taxa), fx: (G, c) => {
@@ -451,7 +452,8 @@ kev({
       if (B.chance(0.5 + (c.k.rlDrive ? 0.2 : 0))) { kd(c.k).cnh = true; B.bond(c.k, 6); return { t: `Foram seis domingos no estacionamento do mercado, três sustos e uma veia nova na sua testa. ${c.k.first} passou! Na foto da carteira, dá para ver metade do seu ombro.`, c: 'good' }; }
       B.bond(c.k, -3); kd(c.k).cnhR = G.year; return { t: `Na terceira aula, ${c.k.first} confundiu o freio com o acelerador e você gritou num tom que só os cachorros ouvem. Vocês voltaram com você no volante e o rádio desligado. O exame ficou pra depois.`, c: 'bad' };
     } },
-    { t: 'Sugerir bicicleta por enquanto', fx: (G, c) => { B.bond(c.k, -4); return `"Bicicleta é saúde!", você disse. ${c.k.first} respondeu com silêncio. No sábado, a bicicleta amanheceu com uma placa de VENDE-SE.`; } }
+    { t: 'Sugerir bicicleta por enquanto', fx: (G, c) => { B.bond(c.k, -4); return `"Bicicleta é saúde!", você disse. ${c.k.first} respondeu com silêncio. No sábado, a bicicleta amanheceu com uma placa de VENDE-SE.`; } },
+    { t: 'Prometer para o ano que vem', fx: (G, c) => { kd(c.k).cnhR = G.year; B.bond(c.k, -1); return `“Ano que vem”, você disse. ${c.k.first} anotou o dia, a hora e a testemunha, e pediu para você assinar embaixo.`; } }
   ]
 });
 
@@ -470,7 +472,8 @@ kev({
       if (B.chance(0.6)) { if (!B.pay(Math.round(c.v / 2))) return { t: 'O dinheiro não fechou. Fica pra uma próxima.' }; kd(c.k).inter = c.dst.n; c.k.int = B.clamp((c.k.int || 50) + 3); B.bond(c.k, 7); return { t: `${c.k.first} vendeu brigadeiro, deu aula de reforço e rifou um ventilador. Juntou o resto e foi! Voltou falando ${c.dst.l === 'inglês' ? '"awesome"' : `uma palavra em ${c.dst.l}`} em toda frase.`, c: 'good' }; }
       B.bond(c.k, 2); return `${c.k.first} juntou só um terço até o prazo. O intercâmbio virou "um dia, quem sabe", e a sua metade continuou na poupança, com um suspiro.`;
     } },
-    { t: () => `Propor um intercâmbio cultural... na casa da tia ${tiaOnde()}`, fx: (G, c) => { B.bond(c.k, -5); return `${c.k.first} não achou graça. A tia achou ótimo e já arrumou o quarto. Ninguém foi.`; } }
+    { t: () => `Propor um intercâmbio cultural... na casa da tia ${tiaOnde()}`, fx: (G, c) => { B.bond(c.k, -5); return `${c.k.first} não achou graça. A tia achou ótimo e já arrumou o quarto. Ninguém foi.`; } },
+    { t: 'Abrir o extrato na mesa', cond: (G, c) => !cash(Math.round(c.v / 2)), fx: (G, c) => { B.bond(c.k, 3); return `${c.k.first} leu o extrato inteiro, dobrou a planilha e perguntou se podia ajudar em alguma coisa. O folder virou marcador de livro.`; } }
   ]
 });
 
@@ -516,7 +519,8 @@ kev({
       { t: 'Escrever uma carta caprichada', cond: () => preso(), fx: (G, c) => { B.bond(c.k, 6); B.stat('hap', 4); return fim(G, c, `Você escreveu quatro páginas, frente e verso, com a letra mais bonita que conseguiu. ${c.k.first} leu um trecho no discurso de formatura. A turma inteira aplaudiu de pé.`); } },
       { t: 'Pedir ao diretor pra assistir à transmissão', cond: () => preso(), fx: (G, c) => { if (B.chance(0.5)) { B.bond(c.k, 8); B.stat('hap', 8); return { t: fim(G, c, `O diretor deixou. Você assistiu à colação na sala de TV, e quando chamaram ${c.k.first}, a ala inteira aplaudiu junto.`), c: 'good' }; } B.bond(c.k, 3); return fim(G, c, `Pedido negado. Mas um agente gente boa leu pra você, na hora do banho de sol, o post que ${c.k.first} fez sobre a formatura.`); } },
       { t: 'Mandar um vídeo de parabéns flutuando com um cartaz', cond: () => marte(), fx: (G, c) => { B.bond(c.k, 8); B.stat('hap', 6); return { t: fim(G, c, 'Seu vídeo, girando de ponta-cabeça com um cartaz "PARABÉNS" escrito à mão, passou no telão da festa. Foi o momento mais aplaudido da noite.'), c: 'good' }; } },
-      { t: (G, c) => `Pix interplanetário pra festa (${R$(c.v)})`, cond: (G, c) => marte() && cash(c.v), fx: (G, c) => { B.pay(c.v); B.bond(c.k, 6); return fim(G, c, 'O Pix saiu de Marte com 20 minutos de atraso e chegou bem na hora do bolo. A festa brindou em sua homenagem.'); } }
+      { t: (G, c) => `Pix interplanetário pra festa (${R$(c.v)})`, cond: (G, c) => marte() && cash(c.v), fx: (G, c) => { B.pay(c.v); B.bond(c.k, 6); return fim(G, c, 'O Pix saiu de Marte com 20 minutos de atraso e chegou bem na hora do bolo. A festa brindou em sua homenagem.'); } },
+      { t: 'Levar um bolo de casa', cond: (G, c) => here() && !c.far && !cash(P$(600)), fx: (G, c) => { B.bond(c.k, 6); B.stat('hap', 5); return { t: fim(G, c, `Você levou um bolo de cenoura para a porta da colação. Acabou antes do diploma. Metade da turma de ${c.k.first} pediu a receita, e a outra metade, outro bolo.`), c: 'good' }; } }
     ];
   })()
 });
@@ -637,7 +641,8 @@ kev({
     { t: (G, c) => `Emprestar (${R$(c.v)})`, cond: (G, c) => cash(c.v), fx: (G, c) => { B.pay(c.v); kd(c.k).loan = { v: c.v, y: G.year }; B.bond(c.k, 6); return `Você fez o Pix e ${c.k.first} mandou um "te amo" com três corações. Agora é esperar. E lembrar. Todo mês.`; } },
     { t: 'Dar de presente, sem cobrar', cond: (G, c) => cash(c.v), fx: (G, c) => { B.pay(c.v); B.bond(c.k, 12); B.stat('karma', 2); return { t: `"Não precisa devolver." ${c.k.first} ficou em silêncio, depois te abraçou do jeito que abraçava quando tinha 6 anos.`, c: 'good' }; } },
     { t: (G, c) => `Emprestar metade (${R$(Math.round(c.v / 2))})`, cond: (G, c) => cash(Math.round(c.v / 2)), fx: (G, c) => { const v = Math.round(c.v / 2); B.pay(v); kd(c.k).loan = { v, y: G.year }; B.bond(c.k, 2); return `Metade agora, "e a outra metade com o seu esforço". ${c.k.first} agradeceu com um "valeu" que pesava uns 3 quilos.`; } },
-    { t: 'Negar com carinho', fx: (G, c) => { B.bond(c.k, c.far ? -3 : -5); return { t: `"Agora não dá, ${filh(c.k)}." ${c.k.first} respondeu "tranquilo". Assim, com ponto-final.`, c: 'bad' }; } }
+    { t: 'Negar com carinho', fx: (G, c) => { B.bond(c.k, c.far ? -3 : -5); return { t: `"Agora não dá, ${filh(c.k)}." ${c.k.first} respondeu "tranquilo". Assim, com ponto-final.`, c: 'bad' }; } },
+    { t: 'Contar que você ia pedir a mesma coisa', cond: (G, c) => !cash(Math.round(c.v / 2)), fx: (G, c) => { B.bond(c.k, 4); return `Você e ${c.k.first} ficaram se olhando. ${c.far ? 'Depois riram, um de cada lado da linha, até a ligação cair.' : 'Depois dividiram o café, que pelo menos já estava pago.'}`; } }
   ]
 });
 
@@ -661,7 +666,7 @@ kev({
   choices: (() => {
     const apply = (G, c) => { if (c.kind === 'promo' && c.next) c.k.job = c.next; };
     return [
-      { t: 'Encher o grupo da família de prints', fx: (G, c) => { apply(G, c); B.stat('hap', 6); B.bond(c.k, 3); return { t: `Você mandou o print em 14 grupos, inclusive o do condomínio. ${c.k.first} recebeu parabéns até do síndico.`, c: 'good' }; } },
+      { t: 'Encher o grupo da família de prints', fx: (G, c) => { apply(G, c); B.stat('hap', 6); B.bond(c.k, 3); return { t: `Você mandou o print em 14 grupos, inclusive o da feira. ${c.k.first} recebeu parabéns até do moço do peixe.`, c: 'good' }; } },
       { t: () => `Ligar só pra dizer que está orgulhos${B.o()}`, fx: (G, c) => {
         apply(G, c); B.bond(c.k, c.far ? 12 : 8); B.stat('hap', 4);
         const gift = (c.k.bond ?? 50) > 75 && B.chance(0.3) ? P$(B.rand(2, 8) * 1000) : 0;

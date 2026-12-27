@@ -208,16 +208,22 @@ const liveNpcs = c => (c && typeof c === 'object') ? Object.values(c).filter(v =
 // validade do popup na hora de aparecer (o UI.pump descarta em silêncio o que não vale mais)
 // eventos cuja condição exige emprego/par: se isso sumiu antes do clique, a escolha não faz mais sentido
 const condSrc = e => { try { return e.cond ? String(e.cond) : ''; } catch (er) { return ''; } };
-const validFor = (e, c) => {
+// quantas opções ainda dá para escolher agora: outro popup do mesmo ano pode ter levado o dinheiro, o par ou o bicho
+const serve = (ch, c) => { if (!ch.cond) return true; try { return !!ch.cond(B.G, c); } catch (er) { return false; } };
+// cena sorteada precisa de escolha de verdade. Capítulo de história, cena chamada por código (p: 0) e quem diz uma: 1 podem sair com uma opção só
+const duas = e => !e.chain && !e.uma && ((e.p ?? 0.05) > 0 || !!e._im);
+// era: o que G.evDone dizia antes. Cena sorteada que ficou com um botão só não aparece, e pode voltar num ano melhor
+const validFor = (e, c, era) => {
   const G0 = B.G, freeAt = !(G0 && G0.prison), live = liveNpcs(c), src = condSrc(e);
-  const jobAt = !!(G0 && G0.job) && /hasJob|\.job\b|jobTitle/.test(src), ptAt = /partner\(|spouse\(/.test(src) && !!(G0 && B.partner && B.partner()), soAt = /!B\.partner\(\)/.test(src) && !!G0 && !B.partner(); // soAt: a paquera não vale mais se outro popup do ano já trouxe um par
-  return () => { const G = B.G; return !!G && !G.dead && !(freeAt && G.prison && !e.prison) && !live.some(p => !p.alive) && !(jobAt && !G.job) && !(ptAt && !B.partner()) && !(soAt && B.partner()); };
+  const jobAt = !!(G0 && G0.job) && /hasJob|\.job\b|jobTitle/.test(src), ptAt = /partner\(|spouse\(/.test(src) && !!(G0 && B.partner && B.partner()), soAt = /!B\.partner\(\)/.test(src) && !!G0 && !B.partner(), L = (e.choices || []).filter(ch => serve(ch, c)), min = L.length > 1 && duas(e) ? 2 : L.length ? 1 : 0; // soAt: a paquera não vale mais se outro popup do ano já trouxe um par
+  const desfaz = G => { if (era !== undefined && G === G0) { if (era === null) delete G.evDone[e.id]; else G.evDone[e.id] = era; } return false; };
+  return () => { const G = B.G; return !!G && !G.dead && !(freeAt && G.prison && !e.prison) && !live.some(p => !p.alive) && !(jobAt && !G.job) && !(ptAt && !B.partner()) && !(soAt && B.partner()) && (L.filter(ch => serve(ch, c)).length >= min || desfaz(G)); };
 };
 B.wrapChoices = (e, c) => {
   const G0 = B.G, live = liveNpcs(c), freeAt = !(G0 && G0.prison), jobAt = G0 && G0.job, ptAt = G0 && B.partner();
   const src = condSrc(e), needJob = /hasJob|\.job\b|jobTitle/.test(src), needPt = /partner\(|spouse\(/.test(src);
   return (e.choices || []).filter(ch => !ch.cond || ch.cond(B.G, c)).map(ch => ({
-    t: res(ch.t, B.G, c), sub: ch.sub, cls: ch.cls, mini: ch.mini,
+    t: res(ch.t, B.G, c), sub: ch.sub, cls: ch.cls, mini: ch.mini, cond: ch.cond ? () => serve(ch, c) : undefined, // olhada de novo na hora de mostrar (UI.modal): a opção que não serve mais some, e a ordem não muda
     fx: ch.fx ? () => {
       const G = B.G; if (!G || G.dead) return null;
       if (freeAt && G.prison && !e.prison) return STALE();
@@ -283,10 +289,11 @@ B.fireEvent = (e, force) => {
   const G = B.G;
   let c = {};
   if (e.setup) { try { c = e.setup(G); } catch (er) { console.error(er); c = null; } if (!c) return false; }
-  G.evDone[e.id] = G.me.age;
+  if (e.choices && e.choices.length > 1 && duas(e) && e.choices.filter(ch => serve(ch, c)).length < 2) return false; // sem dinheiro só sobrava “Negar”: a vez passa para outra, e esta fica para um ano melhor
+  const era = G.evDone[e.id] ?? null; G.evDone[e.id] = G.me.age;
   try {
     if (e.choices) {
-      B.popup({ icon: c.ic || e.icon, av: c.cfav, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c) });
+      B.popup({ icon: c.ic || e.icon, av: c.cfav, title: res(e.title, G, c) || '', text: res(e.text, G, c), choices: B.wrapChoices(e, c), ev: e.id, ctx: c, valid: validFor(e, c, era) });
     } else {
       const r = e.fx ? e.fx(G, c) : res(e.text, G, c);
       if (r) { if (typeof r === 'string') B.log(r); else B.log(r.t, r.c || ''); }
@@ -296,33 +303,35 @@ B.fireEvent = (e, force) => {
 };
 // cenas avulsas do dia a dia (assalto, corrente da tia, feriadão) voltam, mas só depois de 9 anos
 const descansa = (e, G) => { const v = G.evDone[e.id]; return v != null && G.me.age - v < 9 && !!e.choices && /^(a|md|wk|p)_|^x_(plantao|bug_producao|caso_famoso|perseguicao|aluno|cliente_chato|obra)$/.test(e.id) && G.me.age - v < (/^p_/.test(e.id) ? 4 : 9); };
-// quem pode acontecer neste ano, na ordem da lista. São milhares de candidatos por ano: laço simples, e o que é barato de negar vem antes da condição
-const candidatos = (G, age) => {
+// quem tem a idade e ainda não saiu, na ordem da lista (sem olhar a condição de cada um)
+const aptos = (G, age) => {
   const L = [], done = G.evDone, preso = !!G.prison;
   for (const e of B.EVENTS) {
     if (!(age >= (e.min ?? 0) && age <= (e.max ?? 130)) || (preso && !e.prison)) continue;
     if (e.once === false ? descansa(e, G) : done[e.id] != null) continue;
-    if (e.cond) { let ok = false; try { ok = e.cond(G); } catch (er) { } if (!ok) continue; }
     L.push(e);
   }
   return L;
 };
+B.podeSair = (e, G) => { if (!e.cond) return true; try { return !!e.cond(G); } catch (er) { return false; } };
 B.on('year', G => {
   const age = G.me.age;
-  let elig = B.shuffle(candidatos(G, age));
+  const mult = G.flags.w_pandemia === G.year ? 1.1 : 1, todos = aptos(G, age);
+  // o dado vem antes da condição: a chance de cada um é a mesma, e só quem ganhou no dado precisa provar que pode sair (eram umas 1.600 condições por ano, quase todas à toa)
+  // com bebê é ao contrário: o resto do jogo pode ainda estar chegando (as ondas do index.html), e evento que não vale para ele não pode gastar um dado
+  const sai = e => B.chance((e.p ?? 0.05) * mult);
+  let elig = B.shuffle(todos.filter(age < 6 ? e => B.podeSair(e, G) && sai(e) : e => sai(e) && B.podeSair(e, G)));
   const ch = elig.find(e => e.chain); if (ch) elig = [ch].concat(elig.filter(e => e !== ch)); // capítulo seguinte de uma história vem antes dos avulsos
   const D = B.enxuto() ? B.diario : null; // diário enxuto: enchimento vira candidato (sai no fim do ano, se couber) e a notícia respeita o peso do ano
   if (D) elig = D.ordena(elig);
   let pop = 0, auto = 0;
   const maxPop = (B.meta.settings.fast ? 1 : (age < 5 ? 1 : 2)) - (G.yr.eq ? 1 : 0), maxAuto = 3; // visita do dinheiro ou mesa da cozinha (fortuna.js) ocupa uma vaga do ano
-  const mult = G.flags.w_pandemia === G.year ? 1.1 : 1;
-  const F = B.frescor; if (F) elig = F.sorteia(elig, mult); // os popups voltam já sorteados: a mesma quantidade, trocando o que você viu nas últimas vidas pelo que ainda não viu (js/sys/frescor.js)
+  const F = B.frescor; if (F) elig = F.sorteia(elig, todos); // a mesma quantidade de popups, trocando o que você viu nas últimas vidas pelo que ainda não viu (js/sys/frescor.js)
   for (const e of elig) {
     if (G.dead) break;
     if (e.choices && pop >= maxPop) continue;
     const cor = !!D && D.ehCor(e);
     if (!e.choices && !cor && auto >= (D ? D.vagas(G, e) : maxAuto)) continue;
-    if (!(F && e.choices) && !B.chance((e.p ?? 0.05) * mult)) continue;
     if (cor) { D.guarda(e); continue; }
     if (B.fireEvent(e)) { if (e.choices) pop++; else { auto++; if (D) D.saiu(e); } }
   }

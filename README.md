@@ -9,6 +9,13 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **+3.000 eventos** com escolhas, da creche à terceira idade, incluindo o caos do dia a dia brasileiro, feriados, escola e faculdade, trabalho, viagens e relacionamentos
 - **49 histórias em capítulos** que atravessam anos (o vizinho super-herói, a avó espiã, a geladeira com IA apaixonada…)
 - **180 profissões**, concursos públicos com prova de verdade, ENEM, faculdade, pós e aposentadoria
+- **O orelhão da esquina**: entre os 9 e os 14 anos ele toca, e quem fala é você, com setenta. Depois dos 62, você disca o ano e atende uma criança
+- **Ser uma nota de vinte**: doze mãos em quinze anos, com três gestos contados. No começo compra uma feira; no fim, um pastel
+- **A foto de todo ano**: a família no mesmo sofá, uma pose só, e uma parede que mostra quem cresceu, quem piscou e quem faltou
+- **Quem senta com quem**: a lista das mesas da festa, com gente que não se fala, e consequências por trinta anos
+- **História de dormir**: inventada a dois na beira da cama, contada por três gerações, com um detalhe trocado em cada uma
+- **Ligar e cancelar**: seis empresas, um menu de voz que não quer que você vá embora e um protocolo que reaparece onde não devia
+- **Um irmão a vida inteira**: tratado assinado na infância, dívida que não prescreve e quem fica por último
 - **Truco com a família**: cada pessoa blefa com um cacoete, joga valendo a louça, e o baralho passa de geração com as marcas de quem perdeu carta
 - **O carro da sua vida**: tem nome, porta-luvas e barulho próprio, leva a família na estrada e envelhece com você
 - **Viver um dia**: um dia comum, de hora em hora. Depois dos 65 dá para voltar a ele, sabendo o que os outros não sabem
@@ -80,7 +87,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Sua casa por dentro**: decore a sala, toque nos objetos para ouvir a história e veja a mesma casa década a década
 - **Várias carreiras na mesma vida**: o ano vira uma história só, e um caderno guarda tudo a que você faltou
 - **O filme da sua vida**: no fim, cada vida vira um filme de um minuto, com gênero, trilha, cartaz e uma cena depois dos créditos
-- **Vidas prontas**: 34 começos diferentes, do berço no circo ao país de uma pessoa só, passando pelo divórcio com papagaio, e uma vida que anda de trás para a frente
+- **Vidas prontas**: 38 começos diferentes, do berço no circo ao país de uma pessoa só, passando pelo divórcio com papagaio, e uma vida que anda de trás para a frente
 - **Um dia de serviço**: 277 casos para as 180 profissões, com gente que volta décadas depois
 - **Negócio da família**, **escola de samba** com desfile e apuração, e **laboratório** com 2.016 invenções patenteáveis
 - **Álbum de lendas**: 60 momentos raros para colecionar entre as vidas
@@ -98,7 +105,7 @@ Humor brasileiro, visual próprio (amarelo e tomate, avatares desenhados que env
 - **Conforto**: letra maior, contraste alto, menos movimento, volumes separados e jogo inteiro pelo teclado
 - **Vida do Dia**: todo mundo nasce com o mesmo personagem e a mesma meta no dia
 - **Na morte**: túmulo com título da vida, gráficos, linha do tempo, primeira página de jornal e cartão para baixar em PNG
-- **325 conquistas** (de fugir com o circo a perder a Presidência para uma criança de pijama), desafios, cemitério com recordes de todas as gerações
+- **358 conquistas** (de fugir com o circo a perder a Presidência para uma criança de pijama), desafios, cemitério com recordes de todas as gerações
 - Música de fundo procedural (opcional) e efeitos sonoros sintetizados
 
 ## Jogar

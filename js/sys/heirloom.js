@@ -461,7 +461,7 @@ ev({
       if (m > 1) { line(r, `Avaliad${r.a} no Antiguidades & Bobagens em ${B.fmt(v)}.`); B.stat('hap', 4); return { t: `Avaliação: ${B.fmt(v)}! Nada de ficar ric${B.o()}, mas você saiu de lá andando mais devagar, que nem gente importante.`, c: 'good' }; }
       if (m === 1) { line(r, `Avaliad${r.a} no Antiguidades & Bobagens: "vale o que vale", disse o especialista.`); return `O especialista disse que ${the(r)} "vale o que vale" (${B.fmt(v)}) e chamou o próximo. Três horas de fila por uma frase de biscoito da sorte.`; }
       line(r, `Avaliad${r.a} no Antiguidades & Bobagens como "réplica de fábrica". A família finge que não ouviu.`); B.stat('hap', -4);
-      return { t: `"Réplica de fábrica", disse o especialista, ao vivo. Valor: ${B.fmt(v)}. Sua tia mandou no grupo que o programa "é comprado".`, c: 'bad' };
+      return { t: `"Réplica de fábrica", disse o especialista, ao vivo. Valor: ${B.fmt(v)}. ${B.cap(B.tia())} mandou no grupo que o programa "é comprado".`, c: 'bad' };
     }) },
     { t: 'Mandar só uma foto pelo zap do programa', fx: live((G, c) => { c.r.ap = true; line(c.r, 'Uma foto foi mandada ao Antiguidades & Bobagens. Responderam com um emoji de joinha.'); return 'A produção respondeu com um emoji de joinha. Até hoje a família debate o que isso significa.'; }) },
     { t: 'Não: o valor é sentimental', fx: live((G, c) => { B.stat('hap', 2); line(c.r, `${G.me.first} se recusou a levar ao Antiguidades & Bobagens: "o valor é sentimental".`); return `Você ficou em casa. ${The(c.r)} continua valendo exatamente o mesmo: tudo.`; }) }

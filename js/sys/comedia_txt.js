@@ -64,7 +64,7 @@ f('avo', '👵', 'fam velho', '<O seu avô|A sua avó> {a}', G => varios(G, ['av
   ['<O meu avô|A minha avó> aprendeu a mandar áudio. Grava, escuta, não gosta e grava outro.', 'Eu recebo os dois. No segundo tem uma opinião sobre o primeiro.'],
   ['<O meu avô|A minha avó> dorme às sete e acorda às quatro. Toma banho, faz café, varre a calçada e senta. Perguntei para quê.', '“Para não me atrasar.” Para o quê, ninguém sabe até hoje.', 'Para não me atrasar!']
 ]);
-f('irmao', '🧑‍🤝‍🧑', 'fam', '{a}, <seu irmão|sua irmã>', G => varios(G, ['irmao'], p => p.age >= 8 && !p.rlHalf && Math.abs(p.age - id(G)) <= 12), [
+f('irmao', '🧑‍🤝‍🧑', 'fam', '{a}, <seu irmão|sua irmã>', G => varios(G, ['irmao'], p => p.age >= 8 && !p.rlHalf && !p.achado && Math.abs(p.age - id(G)) <= 12), [
   ['{a} sempre foi <o|a> responsável da família. Eu perguntei para a minha mãe: “e eu, sou o quê?”', 'Ela pensou e falou: “você é muito querid[o|a]”.', 'Você é muito querid[o|a]!', c => !!c.mae],
   ['Eu e {a} dividimos quarto, bicicleta, roupa, tudo.', 'Só a culpa vinha inteira.'],
   ['{a} me ligou chorando de rir: “lembra quando você ficou pres[o|a] no portão?” Eu lembro. Eu tinha nove anos.', 'O que eu não sabia é que tem foto. E que a foto é a capa do grupo.']

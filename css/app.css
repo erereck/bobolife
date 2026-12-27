@@ -615,3 +615,5 @@ svg{--tg:0}
 .sheet-h h3{white-space:normal;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
 :root{--good:var(--cl,#0b8562) var(--es,#45d6a2)}
 .m-ch .btn.primary small{opacity:1}
+/* a Fredoka encolhe o espaço antes do V pela metade (“SuaVida”). Fica nesta regra, sozinha: junto do atalho font: ela impede a letra maior de aumentar o texto */
+h1,h2,h3,h4,h5,b,button,text,.btn,.sec,.top-name{font-kerning:none!important}
